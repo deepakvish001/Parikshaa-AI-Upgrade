@@ -7,6 +7,7 @@ import { EDGE_FADE, moreEdges } from "@parikshaa/brand/edges";
 import { Empty, PHONE_QUERY, useMedia } from "@parikshaa/brand/kit";
 import { Dialog } from "@parikshaa/brand/ui";
 import { Broken } from "../Broken.tsx";
+import { useLook } from "../look.ts";
 import { isPracticeContestPage } from "../practice/contest-path.ts";
 import { LearnProvider, ScreenLink, useLearn, type LearnState, type Notice, type SahayakAbout } from "./context.tsx";
 import { DEFAULT_LEARN_CONFIG, LEARN_FEATURE_IDS, type LearnConfig, type LearnFeatureId } from "@parikshaa/core/browser";
@@ -148,7 +149,7 @@ const SIDE_KEY = "parikshaa.learn.side";
 
 /**
  * Learn is dark unless the learner chose paper (DESIGN-SYSTEM §3); the brand's tokens follow `data-theme`, and Learn's
- * own look is on the page only while Learn is (`data-look`, learn-look.css).
+ * look is on the page while Learn is (look.ts, brand/src/look.css).
  */
 function useLearnTheme(): ["dark" | "light", (theme: "dark" | "light") => void] {
   const [theme, setThemeState] = useState<"dark" | "light">(() => {
@@ -163,11 +164,7 @@ function useLearnTheme(): ["dark" | "light", (theme: "dark" | "light") => void] 
     root.setAttribute("data-theme", theme);
     return () => root.removeAttribute("data-theme");
   }, [theme]);
-  useLayoutEffect(() => {
-    const root = document.documentElement;
-    root.setAttribute("data-look", "v7");
-    return () => root.removeAttribute("data-look");
-  }, []);
+  useLook();
   const setTheme = useCallback((next: "dark" | "light") => {
     setThemeState(next);
     try {

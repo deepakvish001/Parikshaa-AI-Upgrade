@@ -1,0 +1,419 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-recipe-words-that-keep-company",
+  "version": 1,
+  "title": "Words that sit together more than by luck",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "word-embeddings",
+      "co-occurrence"
+    ],
+    "patterns": [
+      "pointwise-mutual-information",
+      "broadcasting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic positive pointwise mutual information of a co-occurrence table with a smoothed context distribution.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "Word embeddings",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case has a line `W K alpha`, then `W` lines with `K` counts each.",
+  "output_format": "For every case `W` lines with `K` numbers each, with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ W, K ≤ 1000`\n- `W · K over all cases ≤ 60000`\n- `0 ≤ count ≤ 1000000`\n- `0.1 ≤ alpha ≤ 1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "alpha",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If all counts are 0, every value is 0.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shares-do-not-add-up.py"
+      },
+      "expect": "WA",
+      "why": "Takes the power of each context share but does not divide by the new sum, so the shares no longer add up to 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-smooths-the-words.py"
+      },
+      "expect": "WA",
+      "why": "Uses the power on the word side and leaves the contexts as they are."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-log-of-every-cell.py"
+      },
+      "expect": "WA",
+      "why": "Divides and takes the logarithm in every cell, so an empty row or column gives not-a-number."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3 1\n4 0 0\n2 1 1\n",
+          "expected": "0.415037 0.000000 0.000000\n0.000000 1.000000 1.000000\n",
+          "explanation": "N is 8, both rows add to 4, the columns to 6, 1 and 1. The first cell has 0.5 against 0.5 · 0.75 by luck, a ratio of 1.333. Below it 0.25 against 0.375 is less than luck: 0. The two last cells are seen twice as often as luck."
+        },
+        {
+          "input": "1\n2 2 0.5\n1 1\n8 0\n",
+          "expected": "0.000000 1.000000\n0.415037 0.000000\n",
+          "explanation": "The columns add to 9 and 1. Their roots are 3 and 1, so the shares become 0.75 and 0.25. The top right cell has 0.1 against 0.2 · 0.25, a ratio of 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0.5\n7\n",
+          "note": "one cell"
+        },
+        {
+          "input": "1\n1 1 1\n0\n",
+          "note": "one empty cell"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 0.1\n1000000 1 0\n1000000 1000000 1\n",
+          "note": "largest counts, smallest power"
+        },
+        {
+          "input": "2\n1 4 0.75\n3 0 1 9\n4 1 0.75\n3\n0\n1\n9\n",
+          "note": "one row, one column"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 0.5\n3 1\n0 0\n1 6\n",
+          "note": "an empty row"
+        },
+        {
+          "input": "1\n2 4 0.75\n5 0 1 2\n1 0 8 1\n",
+          "note": "an empty column"
+        },
+        {
+          "input": "1\n2 3 0.3\n0 0 0\n0 0 0\n",
+          "note": "all counts are 0"
+        },
+        {
+          "input": "1\n3 2 0.25\n50 50\n4 6\n6 4\n",
+          "note": "rows are uneven and columns even: the power must be on the columns"
+        },
+        {
+          "input": "1\n3 4 0.75\n900 1 0 3\n700 0 2 0\n800 4 0 0\n",
+          "note": "one very common context"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          7,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          7,
+          4,
+          "sparse"
+        ],
+        [
+          13,
+          30,
+          5,
+          5,
+          "one"
+        ],
+        [
+          14,
+          30,
+          6,
+          8,
+          "big"
+        ],
+        [
+          15,
+          40,
+          4,
+          6,
+          "sparse"
+        ],
+        [
+          16,
+          40,
+          8,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1000,
+          60,
+          "full"
+        ],
+        [
+          22,
+          1,
+          60,
+          1000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          40,
+          30,
+          "sparse"
+        ],
+        [
+          32,
+          40,
+          30,
+          40,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "If words and contexts had nothing to do with each other, how large a part of all meetings would one cell get?",
+    "You need three sums of the table: rows, columns and everything. Only the column side goes through the power, and its shares must add up to 1 again.",
+    "Keep row sums as a column shape and context shares as a row shape, so that their product has the shape of the table. Take the logarithm only where the count is above 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(W K (W + K))",
+      "space": "O(W K)",
+      "summary": "For every cell add up its row, its column and all smoothed columns again, then use the formula."
+    },
+    {
+      "name": "optimal",
+      "time": "O(W K)",
+      "space": "O(W K)",
+      "summary": "Take the row and column sums once, smooth the column shares, and let broadcasting compare the whole table with the product of the two."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A small table of counts beside the table of its values. The rows light up one after another and their values are filled in. The slider changes the power for the contexts.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"power","kind":"slider","label":{"en":"Power for contexts","hi-Latn":"Contexts ka power"},"values":["0.25","0.5","0.75","1"],"start":2}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"104 meetings in all. With power 0.25 the context 'namak' has share 0.26, 'elaichi' 0.18.","hi-Latn":"Kul 104 mulaqatein. Power 0.25 par context 'namak' ka share 0.26 hai, 'elaichi' ka 0.18."},"panels":[{"type":"cells","rows":[[30,12,4,0,6],[2,0,9,5,0],[3,0,0,7,0],[14,1,0,0,11]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"heat":[0,30],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"Counts","hi-Latn":"Ginti"}},{"type":"cells","rows":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"More than luck","hi-Latn":"Ittefaq se zyada"}}],"readouts":[{"label":"Share of namak","value":"0.26"},{"label":"Share of elaichi","value":"0.18"}]},{"caption":{"en":"'dal' is most often near 'namak' (30 times; luck gives 13.3). Its highest value is with 'namak': 1.17.","hi-Latn":"'dal' sabse zyada 'namak' ke paas hai (30 baar; ittefaq 13.3 deta). Sabse badi value 'namak' ke saath: 1.17."},"panels":[{"type":"cells","rows":[[30,12,4,0,6],[2,0,9,5,0],[3,0,0,7,0],[14,1,0,0,11]],"tones":[["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"heat":[0,30],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"Counts","hi-Latn":"Ginti"}},{"type":"cells","rows":[["1.17","0.33","0.00","0.00","0.00"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["main","main","mute","mute","mute"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"More than luck","hi-Latn":"Ittefaq se zyada"}}],"readouts":[{"label":"Best","value":"namak","tone":"main"},{"label":"Value","value":"1.17","tone":"main"}]},{"caption":{"en":"'chai' is most often near 'adrak' (9 times; luck gives 2.9). Its highest value is with 'adrak': 1.61.","hi-Latn":"'chai' sabse zyada 'adrak' ke paas hai (9 baar; ittefaq 2.9 deta). Sabse badi value 'adrak' ke saath: 1.61."},"panels":[{"type":"cells","rows":[[30,12,4,0,6],[2,0,9,5,0],[3,0,0,7,0],[14,1,0,0,11]],"tones":[[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null]],"heat":[0,30],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"Counts","hi-Latn":"Ginti"}},{"type":"cells","rows":[["1.17","0.33","0.00","0.00","0.00"],["0.00","0.00","1.61","0.80","0.00"],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,"mute","mute","mute"],["mute","mute","main","main","mute"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"More than luck","hi-Latn":"Ittefaq se zyada"}}],"readouts":[{"label":"Best","value":"adrak","tone":"main"},{"label":"Value","value":"1.61","tone":"main"}]},{"caption":{"en":"'kheer' is most often near 'elaichi' (7 times; luck gives 1.8). Its highest value is with 'elaichi': 1.96.","hi-Latn":"'kheer' sabse zyada 'elaichi' ke paas hai (7 baar; ittefaq 1.8 deta). Sabse badi value 'elaichi' ke saath: 1.96."},"panels":[{"type":"cells","rows":[[30,12,4,0,6],[2,0,9,5,0],[3,0,0,7,0],[14,1,0,0,11]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null]],"heat":[0,30],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"Counts","hi-Latn":"Ginti"}},{"type":"cells","rows":[["1.17","0.33","0.00","0.00","0.00"],["0.00","0.00","1.61","0.80","0.00"],["0.23","0.00","0.00","1.96","0.00"],[null,null,null,null,null]],"tones":[[null,null,"mute","mute","mute"],["mute","mute",null,null,"mute"],["main","mute","mute","main","mute"],[null,null,null,null,null]],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"More than luck","hi-Latn":"Ittefaq se zyada"}}],"readouts":[{"label":"Best","value":"elaichi","tone":"main"},{"label":"Value","value":"1.96","tone":"main"}]},{"caption":{"en":"'puri' is most often near 'namak' (14 times; luck gives 6.7). Its highest value is with 'tel': 1.11.","hi-Latn":"'puri' sabse zyada 'namak' ke paas hai (14 baar; ittefaq 6.7 deta). Sabse badi value 'tel' ke saath: 1.11."},"panels":[{"type":"cells","rows":[[30,12,4,0,6],[2,0,9,5,0],[3,0,0,7,0],[14,1,0,0,11]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"]],"heat":[0,30],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"Counts","hi-Latn":"Ginti"}},{"type":"cells","rows":[["1.17","0.33","0.00","0.00","0.00"],["0.00","0.00","1.61","0.80","0.00"],["0.23","0.00","0.00","1.96","0.00"],["1.07","0.00","0.00","0.00","1.11"]],"tones":[[null,null,"mute","mute","mute"],["mute","mute",null,null,"mute"],[null,"mute","mute",null,"mute"],["main","mute","mute","mute","main"]],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"More than luck","hi-Latn":"Ittefaq se zyada"}}],"readouts":[{"label":"Best","value":"tel","tone":"main"},{"label":"Value","value":"1.11","tone":"main"}]},{"caption":{"en":"The strongest pair is 'kheer' and 'elaichi' with 1.96, from a count of only 7.","hi-Latn":"Sabse mazboot joda 'kheer' aur 'elaichi' hai, 1.96, jabki ginti sirf 7 hai."},"panels":[{"type":"cells","rows":[[30,12,4,0,6],[2,0,9,5,0],[3,0,0,7,0],[14,1,0,0,11]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"heat":[0,30],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"Counts","hi-Latn":"Ginti"}},{"type":"cells","rows":[["1.17","0.33","0.00","0.00","0.00"],["0.00","0.00","1.61","0.80","0.00"],["0.23","0.00","0.00","1.96","0.00"],["1.07","0.00","0.00","0.00","1.11"]],"tones":[[null,null,"mute","mute","mute"],["mute","mute",null,null,"mute"],[null,"mute","mute","good","mute"],[null,"mute","mute","mute",null]],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"More than luck","hi-Latn":"Ittefaq se zyada"}}],"readouts":[{"label":"Strongest","value":"1.96","tone":"good"}]}]},{"frames":[{"caption":{"en":"104 meetings in all. With power 0.5 the context 'namak' has share 0.32, 'elaichi' 0.16.","hi-Latn":"Kul 104 mulaqatein. Power 0.5 par context 'namak' ka share 0.32 hai, 'elaichi' ka 0.16."},"panels":[{"type":"cells","rows":[[30,12,4,0,6],[2,0,9,5,0],[3,0,0,7,0],[14,1,0,0,11]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"heat":[0,30],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"Counts","hi-Latn":"Ginti"}},{"type":"cells","rows":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"More than luck","hi-Latn":"Ittefaq se zyada"}}],"readouts":[{"label":"Share of namak","value":"0.32"},{"label":"Share of elaichi","value":"0.16"}]},{"caption":{"en":"'dal' is most often near 'namak' (30 times; luck gives 16.7). Its highest value is with 'namak': 0.85.","hi-Latn":"'dal' sabse zyada 'namak' ke paas hai (30 baar; ittefaq 16.7 deta). Sabse badi value 'namak' ke saath: 0.85."},"panels":[{"type":"cells","rows":[[30,12,4,0,6],[2,0,9,5,0],[3,0,0,7,0],[14,1,0,0,11]],"tones":[["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"heat":[0,30],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"Counts","hi-Latn":"Ginti"}},{"type":"cells","rows":[["0.85","0.48","0.00","0.00","0.00"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["main","main","mute","mute","mute"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"More than luck","hi-Latn":"Ittefaq se zyada"}}],"readouts":[{"label":"Best","value":"namak","tone":"main"},{"label":"Value","value":"0.85","tone":"main"}]},{"caption":{"en":"'chai' is most often near 'adrak' (9 times; luck gives 2.6). Its highest value is with 'adrak': 1.77.","hi-Latn":"'chai' sabse zyada 'adrak' ke paas hai (9 baar; ittefaq 2.6 deta). Sabse badi value 'adrak' ke saath: 1.77."},"panels":[{"type":"cells","rows":[[30,12,4,0,6],[2,0,9,5,0],[3,0,0,7,0],[14,1,0,0,11]],"tones":[[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null]],"heat":[0,30],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"Counts","hi-Latn":"Ginti"}},{"type":"cells","rows":[["0.85","0.48","0.00","0.00","0.00"],["0.00","0.00","1.77","0.98","0.00"],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,"mute","mute","mute"],["mute","mute","main","main","mute"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"More than luck","hi-Latn":"Ittefaq se zyada"}}],"readouts":[{"label":"Best","value":"adrak","tone":"main"},{"label":"Value","value":"1.77","tone":"main"}]},{"caption":{"en":"'kheer' is most often near 'elaichi' (7 times; luck gives 1.6). Its highest value is with 'elaichi': 2.14.","hi-Latn":"'kheer' sabse zyada 'elaichi' ke paas hai (7 baar; ittefaq 1.6 deta). Sabse badi value 'elaichi' ke saath: 2.14."},"panels":[{"type":"cells","rows":[[30,12,4,0,6],[2,0,9,5,0],[3,0,0,7,0],[14,1,0,0,11]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null]],"heat":[0,30],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"Counts","hi-Latn":"Ginti"}},{"type":"cells","rows":[["0.85","0.48","0.00","0.00","0.00"],["0.00","0.00","1.77","0.98","0.00"],["0.00","0.00","0.00","2.14","0.00"],[null,null,null,null,null]],"tones":[[null,null,"mute","mute","mute"],["mute","mute",null,null,"mute"],["mute","mute","mute","main","mute"],[null,null,null,null,null]],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"More than luck","hi-Latn":"Ittefaq se zyada"}}],"readouts":[{"label":"Best","value":"elaichi","tone":"main"},{"label":"Value","value":"2.14","tone":"main"}]},{"caption":{"en":"'puri' is most often near 'namak' (14 times; luck gives 8.3). Its highest value is with 'tel': 1.16.","hi-Latn":"'puri' sabse zyada 'namak' ke paas hai (14 baar; ittefaq 8.3 deta). Sabse badi value 'tel' ke saath: 1.16."},"panels":[{"type":"cells","rows":[[30,12,4,0,6],[2,0,9,5,0],[3,0,0,7,0],[14,1,0,0,11]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"]],"heat":[0,30],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"Counts","hi-Latn":"Ginti"}},{"type":"cells","rows":[["0.85","0.48","0.00","0.00","0.00"],["0.00","0.00","1.77","0.98","0.00"],["0.00","0.00","0.00","2.14","0.00"],["0.75","0.00","0.00","0.00","1.16"]],"tones":[[null,null,"mute","mute","mute"],["mute","mute",null,null,"mute"],["mute","mute","mute",null,"mute"],["main","mute","mute","mute","main"]],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"More than luck","hi-Latn":"Ittefaq se zyada"}}],"readouts":[{"label":"Best","value":"tel","tone":"main"},{"label":"Value","value":"1.16","tone":"main"}]},{"caption":{"en":"The strongest pair is 'kheer' and 'elaichi' with 2.14, from a count of only 7.","hi-Latn":"Sabse mazboot joda 'kheer' aur 'elaichi' hai, 2.14, jabki ginti sirf 7 hai."},"panels":[{"type":"cells","rows":[[30,12,4,0,6],[2,0,9,5,0],[3,0,0,7,0],[14,1,0,0,11]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"heat":[0,30],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"Counts","hi-Latn":"Ginti"}},{"type":"cells","rows":[["0.85","0.48","0.00","0.00","0.00"],["0.00","0.00","1.77","0.98","0.00"],["0.00","0.00","0.00","2.14","0.00"],["0.75","0.00","0.00","0.00","1.16"]],"tones":[[null,null,"mute","mute","mute"],["mute","mute",null,null,"mute"],["mute","mute","mute","good","mute"],[null,"mute","mute","mute",null]],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"More than luck","hi-Latn":"Ittefaq se zyada"}}],"readouts":[{"label":"Strongest","value":"2.14","tone":"good"}]}]},{"frames":[{"caption":{"en":"104 meetings in all. With power 0.75 the context 'namak' has share 0.39, 'elaichi' 0.14.","hi-Latn":"Kul 104 mulaqatein. Power 0.75 par context 'namak' ka share 0.39 hai, 'elaichi' ka 0.14."},"panels":[{"type":"cells","rows":[[30,12,4,0,6],[2,0,9,5,0],[3,0,0,7,0],[14,1,0,0,11]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"heat":[0,30],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"Counts","hi-Latn":"Ginti"}},{"type":"cells","rows":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"More than luck","hi-Latn":"Ittefaq se zyada"}}],"readouts":[{"label":"Share of namak","value":"0.39"},{"label":"Share of elaichi","value":"0.14"}]},{"caption":{"en":"'dal' is most often near 'namak' (30 times; luck gives 20.5). Its highest value is with 'tadka': 0.66.","hi-Latn":"'dal' sabse zyada 'namak' ke paas hai (30 baar; ittefaq 20.5 deta). Sabse badi value 'tadka' ke saath: 0.66."},"panels":[{"type":"cells","rows":[[30,12,4,0,6],[2,0,9,5,0],[3,0,0,7,0],[14,1,0,0,11]],"tones":[["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"heat":[0,30],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"Counts","hi-Latn":"Ginti"}},{"type":"cells","rows":[["0.55","0.66","0.00","0.00","0.00"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["main","main","mute","mute","mute"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"More than luck","hi-Latn":"Ittefaq se zyada"}}],"readouts":[{"label":"Best","value":"tadka","tone":"main"},{"label":"Value","value":"0.66","tone":"main"}]},{"caption":{"en":"'chai' is most often near 'adrak' (9 times; luck gives 2.3). Its highest value is with 'adrak': 1.95.","hi-Latn":"'chai' sabse zyada 'adrak' ke paas hai (9 baar; ittefaq 2.3 deta). Sabse badi value 'adrak' ke saath: 1.95."},"panels":[{"type":"cells","rows":[[30,12,4,0,6],[2,0,9,5,0],[3,0,0,7,0],[14,1,0,0,11]],"tones":[[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null]],"heat":[0,30],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"Counts","hi-Latn":"Ginti"}},{"type":"cells","rows":[["0.55","0.66","0.00","0.00","0.00"],["0.00","0.00","1.95","1.19","0.00"],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,"mute","mute","mute"],["mute","mute","main","main","mute"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"More than luck","hi-Latn":"Ittefaq se zyada"}}],"readouts":[{"label":"Best","value":"adrak","tone":"main"},{"label":"Value","value":"1.95","tone":"main"}]},{"caption":{"en":"'kheer' is most often near 'elaichi' (7 times; luck gives 1.4). Its highest value is with 'elaichi': 2.35.","hi-Latn":"'kheer' sabse zyada 'elaichi' ke paas hai (7 baar; ittefaq 1.4 deta). Sabse badi value 'elaichi' ke saath: 2.35."},"panels":[{"type":"cells","rows":[[30,12,4,0,6],[2,0,9,5,0],[3,0,0,7,0],[14,1,0,0,11]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null]],"heat":[0,30],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"Counts","hi-Latn":"Ginti"}},{"type":"cells","rows":[["0.55","0.66","0.00","0.00","0.00"],["0.00","0.00","1.95","1.19","0.00"],["0.00","0.00","0.00","2.35","0.00"],[null,null,null,null,null]],"tones":[[null,null,"mute","mute","mute"],["mute","mute",null,null,"mute"],["mute","mute","mute","main","mute"],[null,null,null,null,null]],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"More than luck","hi-Latn":"Ittefaq se zyada"}}],"readouts":[{"label":"Best","value":"elaichi","tone":"main"},{"label":"Value","value":"2.35","tone":"main"}]},{"caption":{"en":"'puri' is most often near 'namak' (14 times; luck gives 10.2). Its highest value is with 'tel': 1.25.","hi-Latn":"'puri' sabse zyada 'namak' ke paas hai (14 baar; ittefaq 10.2 deta). Sabse badi value 'tel' ke saath: 1.25."},"panels":[{"type":"cells","rows":[[30,12,4,0,6],[2,0,9,5,0],[3,0,0,7,0],[14,1,0,0,11]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"]],"heat":[0,30],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"Counts","hi-Latn":"Ginti"}},{"type":"cells","rows":[["0.55","0.66","0.00","0.00","0.00"],["0.00","0.00","1.95","1.19","0.00"],["0.00","0.00","0.00","2.35","0.00"],["0.45","0.00","0.00","0.00","1.25"]],"tones":[[null,null,"mute","mute","mute"],["mute","mute",null,null,"mute"],["mute","mute","mute",null,"mute"],["main","mute","mute","mute","main"]],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"More than luck","hi-Latn":"Ittefaq se zyada"}}],"readouts":[{"label":"Best","value":"tel","tone":"main"},{"label":"Value","value":"1.25","tone":"main"}]},{"caption":{"en":"The strongest pair is 'kheer' and 'elaichi' with 2.35, from a count of only 7.","hi-Latn":"Sabse mazboot joda 'kheer' aur 'elaichi' hai, 2.35, jabki ginti sirf 7 hai."},"panels":[{"type":"cells","rows":[[30,12,4,0,6],[2,0,9,5,0],[3,0,0,7,0],[14,1,0,0,11]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"heat":[0,30],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"Counts","hi-Latn":"Ginti"}},{"type":"cells","rows":[["0.55","0.66","0.00","0.00","0.00"],["0.00","0.00","1.95","1.19","0.00"],["0.00","0.00","0.00","2.35","0.00"],["0.45","0.00","0.00","0.00","1.25"]],"tones":[[null,null,"mute","mute","mute"],["mute","mute",null,null,"mute"],["mute","mute","mute","good","mute"],[null,"mute","mute","mute",null]],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"More than luck","hi-Latn":"Ittefaq se zyada"}}],"readouts":[{"label":"Strongest","value":"2.35","tone":"good"}]}]},{"frames":[{"caption":{"en":"104 meetings in all. With power 1 the context 'namak' has share 0.47, 'elaichi' 0.12.","hi-Latn":"Kul 104 mulaqatein. Power 1 par context 'namak' ka share 0.47 hai, 'elaichi' ka 0.12."},"panels":[{"type":"cells","rows":[[30,12,4,0,6],[2,0,9,5,0],[3,0,0,7,0],[14,1,0,0,11]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"heat":[0,30],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"Counts","hi-Latn":"Ginti"}},{"type":"cells","rows":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"More than luck","hi-Latn":"Ittefaq se zyada"}}],"readouts":[{"label":"Share of namak","value":"0.47"},{"label":"Share of elaichi","value":"0.12"}]},{"caption":{"en":"'dal' is most often near 'namak' (30 times; luck gives 24.5). Its highest value is with 'tadka': 0.88.","hi-Latn":"'dal' sabse zyada 'namak' ke paas hai (30 baar; ittefaq 24.5 deta). Sabse badi value 'tadka' ke saath: 0.88."},"panels":[{"type":"cells","rows":[[30,12,4,0,6],[2,0,9,5,0],[3,0,0,7,0],[14,1,0,0,11]],"tones":[["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"heat":[0,30],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"Counts","hi-Latn":"Ginti"}},{"type":"cells","rows":[["0.29","0.88","0.00","0.00","0.00"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["main","main","mute","mute","mute"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"More than luck","hi-Latn":"Ittefaq se zyada"}}],"readouts":[{"label":"Best","value":"tadka","tone":"main"},{"label":"Value","value":"0.88","tone":"main"}]},{"caption":{"en":"'chai' is most often near 'adrak' (9 times; luck gives 2.0). Its highest value is with 'adrak': 2.17.","hi-Latn":"'chai' sabse zyada 'adrak' ke paas hai (9 baar; ittefaq 2.0 deta). Sabse badi value 'adrak' ke saath: 2.17."},"panels":[{"type":"cells","rows":[[30,12,4,0,6],[2,0,9,5,0],[3,0,0,7,0],[14,1,0,0,11]],"tones":[[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null]],"heat":[0,30],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"Counts","hi-Latn":"Ginti"}},{"type":"cells","rows":[["0.29","0.88","0.00","0.00","0.00"],["0.00","0.00","2.17","1.44","0.00"],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,"mute","mute","mute"],["mute","mute","main","main","mute"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"More than luck","hi-Latn":"Ittefaq se zyada"}}],"readouts":[{"label":"Best","value":"adrak","tone":"main"},{"label":"Value","value":"2.17","tone":"main"}]},{"caption":{"en":"'kheer' is most often near 'elaichi' (7 times; luck gives 1.2). Its highest value is with 'elaichi': 2.60.","hi-Latn":"'kheer' sabse zyada 'elaichi' ke paas hai (7 baar; ittefaq 1.2 deta). Sabse badi value 'elaichi' ke saath: 2.60."},"panels":[{"type":"cells","rows":[[30,12,4,0,6],[2,0,9,5,0],[3,0,0,7,0],[14,1,0,0,11]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null]],"heat":[0,30],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"Counts","hi-Latn":"Ginti"}},{"type":"cells","rows":[["0.29","0.88","0.00","0.00","0.00"],["0.00","0.00","2.17","1.44","0.00"],["0.00","0.00","0.00","2.60","0.00"],[null,null,null,null,null]],"tones":[[null,null,"mute","mute","mute"],["mute","mute",null,null,"mute"],["mute","mute","mute","main","mute"],[null,null,null,null,null]],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"More than luck","hi-Latn":"Ittefaq se zyada"}}],"readouts":[{"label":"Best","value":"elaichi","tone":"main"},{"label":"Value","value":"2.60","tone":"main"}]},{"caption":{"en":"'puri' is most often near 'namak' (14 times; luck gives 12.2). Its highest value is with 'tel': 1.37.","hi-Latn":"'puri' sabse zyada 'namak' ke paas hai (14 baar; ittefaq 12.2 deta). Sabse badi value 'tel' ke saath: 1.37."},"panels":[{"type":"cells","rows":[[30,12,4,0,6],[2,0,9,5,0],[3,0,0,7,0],[14,1,0,0,11]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"]],"heat":[0,30],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"Counts","hi-Latn":"Ginti"}},{"type":"cells","rows":[["0.29","0.88","0.00","0.00","0.00"],["0.00","0.00","2.17","1.44","0.00"],["0.00","0.00","0.00","2.60","0.00"],["0.19","0.00","0.00","0.00","1.37"]],"tones":[[null,null,"mute","mute","mute"],["mute","mute",null,null,"mute"],["mute","mute","mute",null,"mute"],["main","mute","mute","mute","main"]],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"More than luck","hi-Latn":"Ittefaq se zyada"}}],"readouts":[{"label":"Best","value":"tel","tone":"main"},{"label":"Value","value":"1.37","tone":"main"}]},{"caption":{"en":"The strongest pair is 'kheer' and 'elaichi' with 2.60, from a count of only 7.","hi-Latn":"Sabse mazboot joda 'kheer' aur 'elaichi' hai, 2.60, jabki ginti sirf 7 hai."},"panels":[{"type":"cells","rows":[[30,12,4,0,6],[2,0,9,5,0],[3,0,0,7,0],[14,1,0,0,11]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"heat":[0,30],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"Counts","hi-Latn":"Ginti"}},{"type":"cells","rows":[["0.29","0.88","0.00","0.00","0.00"],["0.00","0.00","2.17","1.44","0.00"],["0.00","0.00","0.00","2.60","0.00"],["0.19","0.00","0.00","0.00","1.37"]],"tones":[[null,null,"mute","mute","mute"],["mute","mute",null,null,"mute"],["mute","mute","mute","good","mute"],[null,"mute","mute","mute",null]],"rowNames":["dal","chai","kheer","puri"],"colNames":["namak","tadka","adrak","elaichi","tel"],"title":{"en":"More than luck","hi-Latn":"Ittefaq se zyada"}}],"readouts":[{"label":"Strongest","value":"2.60","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why divide a co-occurrence count by the product of the two shares?",
+    "back": "That product is what luck alone would give. The base 2 logarithm of seen over luck is 0 for luck, above 0 for true friends; negative values become 0. A power below 1 on the contexts lowers the values of rare contexts."
+  },
+  "related": [
+    "ml-recipe-window-pairs",
+    "ml-recipe-count-weighted-fit",
+    "ml-review-average-of-words"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jo shabd ittefaq se zyada saath dikhte hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line `W K alpha` hai, phir `W` lines, har ek mein `K` counts.",
+      "output_format": "Har case ke liye `W` lines, har ek mein `K` numbers, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ W, K ≤ 1000`\n- `W · K over all cases ≤ 60000`\n- `0 ≤ count ≤ 1000000`\n- `0.1 ≤ alpha ≤ 1`",
+      "statement_rules": {
+        "output_when_empty": "Agar saari ginti 0 ho, to har value 0 hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Agar shabd aur context ka aapas mein koi rishta na hota, to ek cell ko saari mulaqaton ka kitna hissa milta?",
+        "Table ke teen sums chahiye: rows, columns aur sab kuch. Sirf column wali taraf power se guzarti hai, aur uske shares ka sum phir se 1 hona chahiye.",
+        "Row sums ko column ki shape mein aur context shares ko row ki shape mein rakho, taaki unka product table ki shape ka ho. Logarithm sirf wahan lo jahan ginti 0 se upar hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har cell ke liye uski row, uska column aur saare power wale columns dobara jodo, phir formula lagao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Row aur column ke sums ek baar lo, column shares ko power se guzaro, aur broadcasting se poori table ko dono ke product se milao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "N 8 hai, dono rows ka sum 4, columns ke 6, 1 aur 1. Pehla cell 0.5 hai jabki ittefaq 0.5 · 0.75 deta, ratio 1.333. Uske neeche 0.25 hai jabki 0.375 hota, ittefaq se kam: 0. Aakhri do cells ittefaq se dugne dikhe."
+            },
+            {
+              "explanation": "Columns ka sum 9 aur 1 hai. Unke root 3 aur 1 hain, isliye shares 0.75 aur 0.25 ban jaate hain. Upar daayein wala cell 0.1 hai jabki 0.2 · 0.25 hota, ratio 2."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ginti ki ek chhoti table aur uske bagal mein uski values ki table. Rows ek ke baad ek chamakti hain aur unki values bharti hain. Slider contexts ka power badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Saath dikhne ki ginti ko dono shares ke product se kyun bhaag dete hain?",
+        "back": "Wo product wahi hai jo sirf ittefaq deta. Dekha hua bhaag ittefaq ka base 2 logarithm ittefaq par 0 hai, sachche dost par 0 se upar; negative values 0 ban jaati hain. Contexts par 1 se kam power rare contexts ki value ghatata hai."
+      }
+    }
+  }
+}

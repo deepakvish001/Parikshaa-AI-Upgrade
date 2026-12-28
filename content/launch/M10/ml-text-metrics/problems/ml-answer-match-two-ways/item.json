@@ -1,0 +1,417 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-answer-match-two-ways",
+  "version": 1,
+  "title": "Two marks for one helpline answer",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "numpy",
+      "text-metrics"
+    ],
+    "patterns": [
+      "normalise-text",
+      "multiset-overlap"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of scoring a short answer by exact match and by the F1 of its words.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "Judging text",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line holding `k`; then one line with the bot's answer; then `k` lines, one accepted answer each. The program around your function reads this and prints the results.",
+  "output_format": "For every case one line: the exact mark as 0 or 1, then the F1 with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 10`\n- every line has 1 to 1000 characters of plain keyboard text (ASCII 32 to 126), and at least one of them is not a space",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "answer",
+      "type": "string",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If both texts have no words after cleaning, both marks are 1; if only one has none, both are 0.",
+    "ties": "Only the largest marks are returned, so it does not matter which accepted answer gave them.",
+    "floating": "F1 is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-each-word-once.py"
+      },
+      "expect": "WA",
+      "why": "Uses sets of words, so a word the bot repeats is counted once and the extra copies cost nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-articles-too-early.py"
+      },
+      "expect": "WA",
+      "why": "Drops a, an and the before the punctuation is gone, so a quoted \"The\" or a \"the,\" stays in the list."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-space-for-a-mark.py"
+      },
+      "expect": "WA",
+      "why": "Puts a space where a mark was, so one word such as don't or 10-30 becomes two."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-average-over-answers.py"
+      },
+      "expect": "WA",
+      "why": "Takes the mean F1 over the accepted answers and not the best one, so one more accepted answer can hurt the bot."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2\nThe gate near Platform 5!\ngate 5\nnear the platform-5 gate\n1\nFive, five, FIVE.\nfive\n",
+          "expected": "0 0.666667\n0 0.500000\n",
+          "explanation": "Case 1 cleans to `gate near platform 5`. Against `gate 5` two words are common: P = 2/4, R = 2/2, F1 = 2/3. The second accepted answer has the word `platform5`, so only `gate` and `near` are common: 4/7. In case 2 only one of the three `five` counts: P = 1/3, R = 1, F1 = 1/2."
+        },
+        {
+          "input": "2\n2\nAt 10-30.\n10 30\nat 1030\n1\nbridge the over\nover bridge\n",
+          "expected": "1 1.000000\n0 1.000000\n",
+          "explanation": "Deleting the marks turns `10-30.` into `1030`, so the second accepted answer matches exactly. In case 2 the same words come in another order: F1 is 1 but exact is 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\nLift\nlift\n",
+          "note": "one word each, equal but for its case"
+        },
+        {
+          "input": "1\n1\nlift\ngate\n",
+          "note": "one word each, different"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\nThe!\n...\n",
+          "note": "nothing is left on either side"
+        },
+        {
+          "input": "1\n10\nexit by gate two\na\nb\nc\nd\ne\nf\ng\nh\ni\ngate two\n",
+          "note": "ten accepted answers, only the last one helps"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1\nthe a an\ngate\n1\ngate\n??\n",
+          "note": "only one side is empty after cleaning"
+        },
+        {
+          "input": "2\n1\n\"The\" train, (a) late one\ntrain late one\n1\nan, a: the; lift\nlift\n",
+          "note": "marks stuck to articles"
+        },
+        {
+          "input": "2\n1\nlow_floor bus #7\nlowfloor bus 7\n1\nrs. 50/-\nRs 50\n",
+          "note": "underscore is a mark too, and other signs"
+        },
+        {
+          "input": "2\n1\nlate late late train\nlate late train train\n1\nno no no no\nno yes\n",
+          "note": "repeats on both sides"
+        },
+        {
+          "input": "2\n2\nanother theatre at anand\nanand theatre another at\nat anand\n1\na-1 the-2\n1 2\n",
+          "note": "articles hide inside other words"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          4,
+          8,
+          "tiny"
+        ],
+        [
+          13,
+          40,
+          3,
+          5,
+          "bare"
+        ],
+        [
+          14,
+          40,
+          4,
+          7,
+          "near"
+        ],
+        [
+          15,
+          50,
+          6,
+          9,
+          "mix"
+        ],
+        [
+          16,
+          50,
+          2,
+          4,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          10,
+          220,
+          "full"
+        ],
+        [
+          22,
+          30,
+          10,
+          150,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          10,
+          40,
+          "tiny"
+        ],
+        [
+          32,
+          60,
+          5,
+          30,
+          "near"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write one small function that cleans a text and returns its list of words, and use it for the bot's answer and for every accepted answer.",
+    "Exact match is a comparison of two lists. For F1 you need how often each word comes in each list, not only which words are there.",
+    "Count the words of both lists, add up the smaller count of every word to get the common number, and look at the empty lists before you divide."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k · w^2)",
+      "space": "O(w)",
+      "summary": "For each accepted answer, cross out one equal word for every word of the bot and count the crosses."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total length)",
+      "space": "O(w)",
+      "summary": "Count the words of each cleaned list once; the sum of the smaller counts is the number of common words, and precision, recall and F1 follow."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two rows of words, the bot's answer above and an accepted answer below. Step by step the texts are cleaned, then equal words are paired and light up while precision, recall and F1 change.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"gold","kind":"choice","label":{"en":"Accepted answer","hi-Latn":"Accepted answer"},"values":["a shorter one","other order","same words","another bus"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The two texts as they were written.","hi-Latn":"Dono texts, jaise likhe gaye the."},"panels":[{"type":"cells","rows":[["The","red","bus,","red","stop","4"],["Red","bus","4",null,null,null]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["bot","accepted"]}]},{"caption":{"en":"Small letters, and the marks are gone.","hi-Latn":"Letters chhote, aur nishaan hat gaye."},"panels":[{"type":"cells","rows":[["the","red","bus","red","stop","4"],["red","bus","4",null,null,null]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["bot","accepted"]}]},{"caption":{"en":"Words to drop (a, an, the): 1 in the two rows.","hi-Latn":"Hatane wale words (a, an, the): dono rows mein 1."},"panels":[{"type":"cells","rows":[["the","red","bus","red","stop","4"],["red","bus","4",null,null,null]],"tones":[["bad",null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["bot","accepted"]}]},{"caption":{"en":"'red' finds a free partner: 1 in common so far.","hi-Latn":"'red' ko khaali saathi mila: ab tak 1 common."},"panels":[{"type":"cells","rows":[["red","bus","red","stop","4",null],["red","bus","4",null,null,null]],"tones":[["good",null,null,null,null,null],["good",null,null,null,null,null]],"rowNames":["bot","accepted"]}],"readouts":[{"label":"Precision","value":"1/5","tone":"main"},{"label":"Recall","value":"1/3","tone":"second"},{"label":"F1","value":"0.250","tone":"good"}]},{"caption":{"en":"'bus' finds a free partner: 2 in common so far.","hi-Latn":"'bus' ko khaali saathi mila: ab tak 2 common."},"panels":[{"type":"cells","rows":[["red","bus","red","stop","4",null],["red","bus","4",null,null,null]],"tones":[["good","good",null,null,null,null],["good","good",null,null,null,null]],"rowNames":["bot","accepted"]}],"readouts":[{"label":"Precision","value":"2/5","tone":"main"},{"label":"Recall","value":"2/3","tone":"second"},{"label":"F1","value":"0.500","tone":"good"}]},{"caption":{"en":"'red' finds no free partner, so it earns nothing.","hi-Latn":"'red' ko koi khaali saathi nahi mila, isliye credit nahi."},"panels":[{"type":"cells","rows":[["red","bus","red","stop","4",null],["red","bus","4",null,null,null]],"tones":[["good","good","bad",null,null,null],["good","good",null,null,null,null]],"rowNames":["bot","accepted"]}],"readouts":[{"label":"Precision","value":"2/5","tone":"main"},{"label":"Recall","value":"2/3","tone":"second"},{"label":"F1","value":"0.500","tone":"good"}]},{"caption":{"en":"'stop' finds no free partner, so it earns nothing.","hi-Latn":"'stop' ko koi khaali saathi nahi mila, isliye credit nahi."},"panels":[{"type":"cells","rows":[["red","bus","red","stop","4",null],["red","bus","4",null,null,null]],"tones":[["good","good","bad","bad",null,null],["good","good",null,null,null,null]],"rowNames":["bot","accepted"]}],"readouts":[{"label":"Precision","value":"2/5","tone":"main"},{"label":"Recall","value":"2/3","tone":"second"},{"label":"F1","value":"0.500","tone":"good"}]},{"caption":{"en":"'4' finds a free partner: 3 in common so far.","hi-Latn":"'4' ko khaali saathi mila: ab tak 3 common."},"panels":[{"type":"cells","rows":[["red","bus","red","stop","4",null],["red","bus","4",null,null,null]],"tones":[["good","good","bad","bad","good",null],["good","good","good",null,null,null]],"rowNames":["bot","accepted"]}],"readouts":[{"label":"Precision","value":"3/5","tone":"main"},{"label":"Recall","value":"3/3","tone":"second"},{"label":"F1","value":"0.750","tone":"good"}]},{"caption":{"en":"Done. Are the lists equal, word by word? Exact = 0. F1 = 0.750.","hi-Latn":"Ho gaya. Kya lists word by word barabar hain? Exact = 0. F1 = 0.750."},"panels":[{"type":"cells","rows":[["red","bus","red","stop","4",null],["red","bus","4",null,null,null]],"tones":[["good","good","bad","bad","good",null],["good","good","good",null,null,null]],"rowNames":["bot","accepted"]}],"readouts":[{"label":"Exact","value":"0","tone":"bad"},{"label":"F1","value":"0.750","tone":"good"}]}]},{"frames":[{"caption":{"en":"The two texts as they were written.","hi-Latn":"Dono texts, jaise likhe gaye the."},"panels":[{"type":"cells","rows":[["The","red","bus,","red","stop","4"],["the","stop,","4","red","red","bus"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["bot","accepted"]}]},{"caption":{"en":"Small letters, and the marks are gone.","hi-Latn":"Letters chhote, aur nishaan hat gaye."},"panels":[{"type":"cells","rows":[["the","red","bus","red","stop","4"],["the","stop","4","red","red","bus"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["bot","accepted"]}]},{"caption":{"en":"Words to drop (a, an, the): 2 in the two rows.","hi-Latn":"Hatane wale words (a, an, the): dono rows mein 2."},"panels":[{"type":"cells","rows":[["the","red","bus","red","stop","4"],["the","stop","4","red","red","bus"]],"tones":[["bad",null,null,null,null,null],["bad",null,null,null,null,null]],"rowNames":["bot","accepted"]}]},{"caption":{"en":"'red' finds a free partner: 1 in common so far.","hi-Latn":"'red' ko khaali saathi mila: ab tak 1 common."},"panels":[{"type":"cells","rows":[["red","bus","red","stop","4",null],["stop","4","red","red","bus",null]],"tones":[["good",null,null,null,null,null],[null,null,"good",null,null,null]],"rowNames":["bot","accepted"]}],"readouts":[{"label":"Precision","value":"1/5","tone":"main"},{"label":"Recall","value":"1/5","tone":"second"},{"label":"F1","value":"0.200","tone":"good"}]},{"caption":{"en":"'bus' finds a free partner: 2 in common so far.","hi-Latn":"'bus' ko khaali saathi mila: ab tak 2 common."},"panels":[{"type":"cells","rows":[["red","bus","red","stop","4",null],["stop","4","red","red","bus",null]],"tones":[["good","good",null,null,null,null],[null,null,"good",null,"good",null]],"rowNames":["bot","accepted"]}],"readouts":[{"label":"Precision","value":"2/5","tone":"main"},{"label":"Recall","value":"2/5","tone":"second"},{"label":"F1","value":"0.400","tone":"good"}]},{"caption":{"en":"'red' finds a free partner: 3 in common so far.","hi-Latn":"'red' ko khaali saathi mila: ab tak 3 common."},"panels":[{"type":"cells","rows":[["red","bus","red","stop","4",null],["stop","4","red","red","bus",null]],"tones":[["good","good","good",null,null,null],[null,null,"good","good","good",null]],"rowNames":["bot","accepted"]}],"readouts":[{"label":"Precision","value":"3/5","tone":"main"},{"label":"Recall","value":"3/5","tone":"second"},{"label":"F1","value":"0.600","tone":"good"}]},{"caption":{"en":"'stop' finds a free partner: 4 in common so far.","hi-Latn":"'stop' ko khaali saathi mila: ab tak 4 common."},"panels":[{"type":"cells","rows":[["red","bus","red","stop","4",null],["stop","4","red","red","bus",null]],"tones":[["good","good","good","good",null,null],["good",null,"good","good","good",null]],"rowNames":["bot","accepted"]}],"readouts":[{"label":"Precision","value":"4/5","tone":"main"},{"label":"Recall","value":"4/5","tone":"second"},{"label":"F1","value":"0.800","tone":"good"}]},{"caption":{"en":"'4' finds a free partner: 5 in common so far.","hi-Latn":"'4' ko khaali saathi mila: ab tak 5 common."},"panels":[{"type":"cells","rows":[["red","bus","red","stop","4",null],["stop","4","red","red","bus",null]],"tones":[["good","good","good","good","good",null],["good","good","good","good","good",null]],"rowNames":["bot","accepted"]}],"readouts":[{"label":"Precision","value":"5/5","tone":"main"},{"label":"Recall","value":"5/5","tone":"second"},{"label":"F1","value":"1.000","tone":"good"}]},{"caption":{"en":"Done. Are the lists equal, word by word? Exact = 0. F1 = 1.000.","hi-Latn":"Ho gaya. Kya lists word by word barabar hain? Exact = 0. F1 = 1.000."},"panels":[{"type":"cells","rows":[["red","bus","red","stop","4",null],["stop","4","red","red","bus",null]],"tones":[["good","good","good","good","good",null],["good","good","good","good","good",null]],"rowNames":["bot","accepted"]}],"readouts":[{"label":"Exact","value":"0","tone":"bad"},{"label":"F1","value":"1.000","tone":"good"}]}]},{"frames":[{"caption":{"en":"The two texts as they were written.","hi-Latn":"Dono texts, jaise likhe gaye the."},"panels":[{"type":"cells","rows":[["The","red","bus,","red","stop","4"],["Red","bus","red","stop","4!",null]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["bot","accepted"]}]},{"caption":{"en":"Small letters, and the marks are gone.","hi-Latn":"Letters chhote, aur nishaan hat gaye."},"panels":[{"type":"cells","rows":[["the","red","bus","red","stop","4"],["red","bus","red","stop","4",null]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["bot","accepted"]}]},{"caption":{"en":"Words to drop (a, an, the): 1 in the two rows.","hi-Latn":"Hatane wale words (a, an, the): dono rows mein 1."},"panels":[{"type":"cells","rows":[["the","red","bus","red","stop","4"],["red","bus","red","stop","4",null]],"tones":[["bad",null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["bot","accepted"]}]},{"caption":{"en":"'red' finds a free partner: 1 in common so far.","hi-Latn":"'red' ko khaali saathi mila: ab tak 1 common."},"panels":[{"type":"cells","rows":[["red","bus","red","stop","4",null],["red","bus","red","stop","4",null]],"tones":[["good",null,null,null,null,null],["good",null,null,null,null,null]],"rowNames":["bot","accepted"]}],"readouts":[{"label":"Precision","value":"1/5","tone":"main"},{"label":"Recall","value":"1/5","tone":"second"},{"label":"F1","value":"0.200","tone":"good"}]},{"caption":{"en":"'bus' finds a free partner: 2 in common so far.","hi-Latn":"'bus' ko khaali saathi mila: ab tak 2 common."},"panels":[{"type":"cells","rows":[["red","bus","red","stop","4",null],["red","bus","red","stop","4",null]],"tones":[["good","good",null,null,null,null],["good","good",null,null,null,null]],"rowNames":["bot","accepted"]}],"readouts":[{"label":"Precision","value":"2/5","tone":"main"},{"label":"Recall","value":"2/5","tone":"second"},{"label":"F1","value":"0.400","tone":"good"}]},{"caption":{"en":"'red' finds a free partner: 3 in common so far.","hi-Latn":"'red' ko khaali saathi mila: ab tak 3 common."},"panels":[{"type":"cells","rows":[["red","bus","red","stop","4",null],["red","bus","red","stop","4",null]],"tones":[["good","good","good",null,null,null],["good","good","good",null,null,null]],"rowNames":["bot","accepted"]}],"readouts":[{"label":"Precision","value":"3/5","tone":"main"},{"label":"Recall","value":"3/5","tone":"second"},{"label":"F1","value":"0.600","tone":"good"}]},{"caption":{"en":"'stop' finds a free partner: 4 in common so far.","hi-Latn":"'stop' ko khaali saathi mila: ab tak 4 common."},"panels":[{"type":"cells","rows":[["red","bus","red","stop","4",null],["red","bus","red","stop","4",null]],"tones":[["good","good","good","good",null,null],["good","good","good","good",null,null]],"rowNames":["bot","accepted"]}],"readouts":[{"label":"Precision","value":"4/5","tone":"main"},{"label":"Recall","value":"4/5","tone":"second"},{"label":"F1","value":"0.800","tone":"good"}]},{"caption":{"en":"'4' finds a free partner: 5 in common so far.","hi-Latn":"'4' ko khaali saathi mila: ab tak 5 common."},"panels":[{"type":"cells","rows":[["red","bus","red","stop","4",null],["red","bus","red","stop","4",null]],"tones":[["good","good","good","good","good",null],["good","good","good","good","good",null]],"rowNames":["bot","accepted"]}],"readouts":[{"label":"Precision","value":"5/5","tone":"main"},{"label":"Recall","value":"5/5","tone":"second"},{"label":"F1","value":"1.000","tone":"good"}]},{"caption":{"en":"Done. Are the lists equal, word by word? Exact = 1. F1 = 1.000.","hi-Latn":"Ho gaya. Kya lists word by word barabar hain? Exact = 1. F1 = 1.000."},"panels":[{"type":"cells","rows":[["red","bus","red","stop","4",null],["red","bus","red","stop","4",null]],"tones":[["good","good","good","good","good",null],["good","good","good","good","good",null]],"rowNames":["bot","accepted"]}],"readouts":[{"label":"Exact","value":"1","tone":"good"},{"label":"F1","value":"1.000","tone":"good"}]}]},{"frames":[{"caption":{"en":"The two texts as they were written.","hi-Latn":"Dono texts, jaise likhe gaye the."},"panels":[{"type":"cells","rows":[["The","red","bus,","red","stop","4"],["A","blue","bus",null,null,null]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["bot","accepted"]}]},{"caption":{"en":"Small letters, and the marks are gone.","hi-Latn":"Letters chhote, aur nishaan hat gaye."},"panels":[{"type":"cells","rows":[["the","red","bus","red","stop","4"],["a","blue","bus",null,null,null]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["bot","accepted"]}]},{"caption":{"en":"Words to drop (a, an, the): 2 in the two rows.","hi-Latn":"Hatane wale words (a, an, the): dono rows mein 2."},"panels":[{"type":"cells","rows":[["the","red","bus","red","stop","4"],["a","blue","bus",null,null,null]],"tones":[["bad",null,null,null,null,null],["bad",null,null,null,null,null]],"rowNames":["bot","accepted"]}]},{"caption":{"en":"'red' finds no free partner, so it earns nothing.","hi-Latn":"'red' ko koi khaali saathi nahi mila, isliye credit nahi."},"panels":[{"type":"cells","rows":[["red","bus","red","stop","4",null],["a","blue","bus",null,null,null]],"tones":[["bad",null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["bot","accepted"]}],"readouts":[{"label":"Precision","value":"0/5","tone":"main"},{"label":"Recall","value":"0/3","tone":"second"},{"label":"F1","value":"0.000","tone":"good"}]},{"caption":{"en":"'bus' finds a free partner: 1 in common so far.","hi-Latn":"'bus' ko khaali saathi mila: ab tak 1 common."},"panels":[{"type":"cells","rows":[["red","bus","red","stop","4",null],["a","blue","bus",null,null,null]],"tones":[["bad","good",null,null,null,null],[null,null,"good",null,null,null]],"rowNames":["bot","accepted"]}],"readouts":[{"label":"Precision","value":"1/5","tone":"main"},{"label":"Recall","value":"1/3","tone":"second"},{"label":"F1","value":"0.250","tone":"good"}]},{"caption":{"en":"'red' finds no free partner, so it earns nothing.","hi-Latn":"'red' ko koi khaali saathi nahi mila, isliye credit nahi."},"panels":[{"type":"cells","rows":[["red","bus","red","stop","4",null],["a","blue","bus",null,null,null]],"tones":[["bad","good","bad",null,null,null],[null,null,"good",null,null,null]],"rowNames":["bot","accepted"]}],"readouts":[{"label":"Precision","value":"1/5","tone":"main"},{"label":"Recall","value":"1/3","tone":"second"},{"label":"F1","value":"0.250","tone":"good"}]},{"caption":{"en":"'stop' finds no free partner, so it earns nothing.","hi-Latn":"'stop' ko koi khaali saathi nahi mila, isliye credit nahi."},"panels":[{"type":"cells","rows":[["red","bus","red","stop","4",null],["a","blue","bus",null,null,null]],"tones":[["bad","good","bad","bad",null,null],[null,null,"good",null,null,null]],"rowNames":["bot","accepted"]}],"readouts":[{"label":"Precision","value":"1/5","tone":"main"},{"label":"Recall","value":"1/3","tone":"second"},{"label":"F1","value":"0.250","tone":"good"}]},{"caption":{"en":"'4' finds no free partner, so it earns nothing.","hi-Latn":"'4' ko koi khaali saathi nahi mila, isliye credit nahi."},"panels":[{"type":"cells","rows":[["red","bus","red","stop","4",null],["a","blue","bus",null,null,null]],"tones":[["bad","good","bad","bad","bad",null],[null,null,"good",null,null,null]],"rowNames":["bot","accepted"]}],"readouts":[{"label":"Precision","value":"1/5","tone":"main"},{"label":"Recall","value":"1/3","tone":"second"},{"label":"F1","value":"0.250","tone":"good"}]},{"caption":{"en":"Done. Are the lists equal, word by word? Exact = 0. F1 = 0.250.","hi-Latn":"Ho gaya. Kya lists word by word barabar hain? Exact = 0. F1 = 0.250."},"panels":[{"type":"cells","rows":[["red","bus","red","stop","4",null],["a","blue","bus",null,null,null]],"tones":[["bad","good","bad","bad","bad",null],[null,null,"good",null,null,null]],"rowNames":["bot","accepted"]}],"readouts":[{"label":"Exact","value":"0","tone":"bad"},{"label":"F1","value":"0.250","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What is the difference between exact match and word F1 for a short answer?",
+    "back": "Clean both texts the same way first. Exact match wants the same words in the same order. Word F1 counts common words with repeats (the smaller count) and joins precision and recall. Take the best over all accepted answers."
+  },
+  "related": [
+    "ml-announcement-heard-wrong",
+    "ml-two-judges-one-song",
+    "ml-subtitle-ngram-credit"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Helpline ke ek jawab ke do marks",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `k` wali line se shuru hota hai; phir ek line mein bot ka jawab; phir `k` lines, har ek mein ek accepted answer. Function ke aas paas ka program ye padhta hai aur result print karta hai.",
+      "output_format": "Har case ke liye ek line: exact mark 0 ya 1, phir F1 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 10`\n- har line mein 1 se 1000 characters ka saada keyboard text hai (ASCII 32 se 126), aur unmein kam se kam ek space nahi hai",
+      "statement_rules": {
+        "output_when_empty": "Saaf karne ke baad dono texts mein word na bache to dono marks 1; sirf ek khaali ho to dono 0.",
+        "ties": "Sirf sabse bade marks return hote hain, isliye kis accepted answer se aaye isse farq nahi padta.",
+        "floating": "F1 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Ek chhota function likho jo text saaf karke words ki list de, aur use bot ke jawab aur har accepted answer dono ke liye chalao.",
+        "Exact match do lists ki tulna hai. F1 ke liye ye chahiye ki har word har list mein kitni baar aaya, sirf ye nahi ki kaunse words hain.",
+        "Dono lists ke words gino, har word ki chhoti ginti jodkar common number nikalo, aur divide karne se pehle khaali lists dekh lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har accepted answer ke liye, bot ke har word par ek barabar word kaato aur kaate hue words gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har saaf list ke words ek baar gino; chhoti gintiyon ka jod common words hai, aur usi se precision, recall aur F1 nikalte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 saaf hokar `gate near platform 5` banta hai. `gate 5` ke saath do words common hain: P = 2/4, R = 2/2, F1 = 2/3. Doosre accepted answer mein word `platform5` hai, isliye sirf `gate` aur `near` common hain: 4/7. Case 2 mein teen `five` mein se ek hi gina jaata hai: P = 1/3, R = 1, F1 = 1/2."
+            },
+            {
+              "explanation": "Nishaan mitane par `10-30.` ban jaata hai `1030`, isliye doosra accepted answer poora milta hai. Case 2 mein wahi words doosre kram mein hain: F1 1 hai par exact 0."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Words ki do rows, upar bot ka jawab aur neeche ek accepted answer. Kadam kadam par text saaf hota hai, phir barabar words jodi banate hain aur chamakte hain, aur precision, recall, F1 badalte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Chhote jawab ke liye exact match aur word F1 mein kya farq hai?",
+        "back": "Pehle dono texts ko ek jaisa saaf karo. Exact match ko wahi words usi kram mein chahiye. Word F1 common words ko repeats ke saath ginta hai (chhoti ginti) aur precision, recall ko jodta hai. Saare accepted answers mein se best lo."
+      }
+    }
+  }
+}

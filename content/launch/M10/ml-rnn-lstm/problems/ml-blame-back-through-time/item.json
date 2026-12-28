@@ -1,0 +1,493 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-blame-back-through-time",
+  "version": 1,
+  "title": "Sending the blame back, step by step",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "numpy",
+      "rnn",
+      "sequences",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "backpropagation-through-time",
+      "softmax-cross-entropy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of backpropagation through time for a plain recurrent network.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "RNN, GRU and LSTM",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case: a line `N T D H K`; `N` lines of `T*D` numbers, the steps of one row one after the other; `N` lines of `T` integers of `Y`; `D` lines of `W`; `H` lines of `U`; one line `b`; `H` lines of `V`; one line `c`.",
+  "output_format": "For every case: a line with the loss, then the rows of `dW`, `dU`, `db` (one line), `dV` and `dc` (one line), with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ N ≤ 300, 1 ≤ T ≤ 60, 1 ≤ D ≤ 6, 1 ≤ H ≤ 80, 1 ≤ K ≤ 8`\n- `the sum of N*T*D over all cases ≤ 60000`\n- `every number of X, W, U and b from -10 to 10`\n- `every number of V and c from -1000 to 1000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "D",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 80
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": -1,
+      "max": 7
+    },
+    {
+      "name": "weight",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one piece of every case is marked, so the mean always exists.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-blames-one-step-only.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the slope that comes back from the next step, so no mistake reaches an earlier state."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-uses-u-the-forward-way.py"
+      },
+      "expect": "WA",
+      "why": "Sends the slope back through U itself and not through U turned over; a square matrix gives no shape error."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pairs-u-with-the-new-state.py"
+      },
+      "expect": "WA",
+      "why": "Pairs the slope with the state after the step, while U was fed the state before it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-every-place.py"
+      },
+      "expect": "WA",
+      "why": "Divides by N times T and so counts the pieces nobody marked."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lets-exp-overflow.py"
+      },
+      "expect": "WA",
+      "why": "Takes exp of the raw scores, which overflows when a score is several hundred."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 2 1 1 2\n1 0\n-1 0\n1\n1\n0\n1 -1\n0 0\n",
+          "expected": "0.244450\n-0.107074\n-0.194171\n-0.362028\n-0.139231 0.139231\n-0.216865 0.216865\n",
+          "explanation": "Only the second piece is marked. Its state is 0.642015, the loss is log(1 + exp(-1.284030)) = 0.244450. The input of step 2 is 0, so all of dW, -0.107074, comes from step 1 through U."
+        },
+        {
+          "input": "1\n2 2 1 2 2\n1 0\n1 1\n0 1\n1 -1\n1 0\n0 1\n0.5 0\n0 0\n1 0\n0 1\n0 0\n",
+          "expected": "0.650242\n0.022500 -0.063668\n0.087530 -0.051452\n0.000000 0.000000\n0.137431 -0.131226\n0.092254 -0.092254\n0.073787 -0.073787\n0.236064 -0.236064\n",
+          "explanation": "Three pieces are marked, so everything is divided by 3, not by 4. After step 1 the second state number is 0, so the second row of dU is 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1\n2\n0\n1\n1\n0\n3\n1\n",
+          "note": "one step, one kind: the loss is 0"
+        },
+        {
+          "input": "1\n1 1 1 1 2\n0.5\n1\n0.8\n0.9\n0.1\n1 -1\n0 0.5\n",
+          "note": "one step: nothing can reach back"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 1 1 3\n3 -3\n1 2\n0 2\n1 -1\n2\n0.5\n0.1\n1000 -1000 500\n-1000 1000 0\n",
+          "note": "scores near the limit"
+        },
+        {
+          "input": "1\n2 3 2 2 2\n0 0 0 0 0 0\n0 0 0 0 0 0\n0 1 -1\n1 1 0\n1 -1\n0.5 2\n1 0.5\n-0.5 1\n0 0\n1 2\n-1 0.5\n0.3 0\n",
+          "note": "no signal at all: every state stays 0"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 5 1 2 3\n-1.06 1.98 -0.12 1.35 -0.09\n-1 -1 -1 -1 2\n0.278 -0.699\n0.305 0.833\n0.052 0.546\n0.171 -0.436\n1.033 0.364 -0.795\n-1.876 1.462 -0.109\n0.438 0.758 0.428\n2 4 2 1 2\n0.14 -0.37 -1.07 -0.65 1.66 -1.89 -0.88 0.42\n0.78 0.79 -0.69 0.17 0.29 -1.58 0.62 0.53\n-1 -1 -1 1\n-1 -1 -1 1\n0.976\n-0.466\n-1.202\n-0.018\n0.555 -0.066\n-0.312 -0.867\n",
+          "note": "only the last piece of each row is marked"
+        },
+        {
+          "input": "2\n2 3 1 3 2\n-1.11 0.15 -0.89\n-1.31 -1.58 -1.14\n-1 0 -1\n-1 -1 -1\n0.855 0.658 0.613\n0.555 -0.566 -0.351\n0.235 0.428 0.655\n0.702 -0.764 0.196\n0.172 0.006 -0.322\n-0.106 -1.643\n1.738 1.462\n0.191 -0.799\n0.818 0.145\n3 5 1 2 2\n-1.27 -0.26 0.36 0.54 -1.21\n-0.71 1.36 0.83 -0.89 0.33\n1.45 -1.51 1.74 -0.84 -1.90\n-1 -1 -1 -1 -1\n0 -1 -1 -1 -1\n-1 0 0 -1 -1\n-0.286 -0.835\n1.051 -0.485\n0.396 -0.391\n-0.177 -0.178\n-1.388 0.608\n1.445 1.478\n0.360 -0.844\n",
+          "note": "few pieces are marked"
+        },
+        {
+          "input": "2\n3 3 2 3 1\n-0.37 -1.27 1.47 -0.44 1.05 -1.71\n0.47 -0.22 -1.47 1.89 -1.98 1.09\n1.84 -1.34 -1.33 -0.75 -1.20 1.50\n-1 -1 0\n-1 0 -1\n0 0 -1\n0.251 -0.637 0.937\n-0.606 0.930 -0.234\n-0.884 -0.157 0.805\n-0.436 -0.311 0.586\n0.159 0.177 0.384\n-0.434 -0.145 -0.194\n0.786\n-1.261\n-0.110\n-0.648\n2 1 2 2 1\n-0.19 0.83\n0.49 1.82\n0\n0\n-0.762 -0.508\n0.639 -0.076\n0.028 0.889\n-0.564 -0.084\n0.090 0.281\n-0.531\n-0.817\n-0.134\n",
+          "note": "one kind only: every gradient is 0"
+        },
+        {
+          "input": "2\n3 1 2 2 2\n-0.72 -1.91\n-0.04 -1.21\n1.49 1.64\n1\n-1\n-1\n0.079 -0.812\n0.127 0.399\n0.518 0.369\n0.249 -0.932\n-0.075 0.490\n-248.147 -162.099\n-449.124 359.318\n230.012 180.672\n2 1 1 1 3\n1.88\n1.57\n0\n2\n0.007\n1.332\n0.133\n-459.188 -126.561 -256.717\n-342.374 0.141 160.755\n",
+          "note": "loud scores"
+        },
+        {
+          "input": "1\n1 14 1 3 2\n0.24 0.73 -1.59 0.28 -1.25 -1.61 0.85 0.26 0.48 -0.01 0.13 1.11 -0.14 1.69\n0 0 -1 0 0 1 0 -1 0 1 0 0 0 1\n-0.277 -0.503 -0.640\n0.517 -0.773 -0.369\n-0.009 -0.289 -0.095\n0.201 -0.789 0.022\n-0.335 -0.158 0.433\n-0.313 1.848\n-1.690 0.232\n1.156 1.273\n-0.320 -0.300\n",
+          "note": "one long row"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          3,
+          5,
+          3,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          3,
+          6,
+          2,
+          3,
+          3,
+          "last"
+        ],
+        [
+          13,
+          20,
+          3,
+          5,
+          2,
+          3,
+          3,
+          "few"
+        ],
+        [
+          14,
+          20,
+          3,
+          4,
+          3,
+          2,
+          4,
+          "all"
+        ],
+        [
+          15,
+          10,
+          2,
+          9,
+          2,
+          4,
+          3,
+          "long"
+        ],
+        [
+          16,
+          30,
+          2,
+          4,
+          2,
+          3,
+          3,
+          "loud"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          300,
+          50,
+          4,
+          80,
+          6,
+          "full"
+        ],
+        [
+          22,
+          2,
+          200,
+          40,
+          3,
+          64,
+          8,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          300,
+          60,
+          3,
+          80,
+          8,
+          "full"
+        ],
+        [
+          32,
+          20,
+          20,
+          30,
+          4,
+          20,
+          5,
+          "last"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Run forward and keep every state. For the scores of one marked step, the slope of the loss is the probabilities minus a 1 at the right kind, divided by the number of marked pieces.",
+    "Now go from the last step to the first. The slope at a state has two parts: one from its own scores, one that comes back from the next step.",
+    "Take the slope at the state times one minus the state squared: that is the slope inside the tanh. It meets `x` for `W`, the previous state for `U`, and goes through `U` turned over to reach the step before."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(P N T H (D + H + K)) for P weights",
+      "space": "O(T + P)",
+      "summary": "Nudge one weight at a time by a tiny imaginary amount, run the whole network forward again, and read the slope from the imaginary part of the loss."
+    },
+    {
+      "name": "optimal",
+      "time": "O(N T H (D + H + K))",
+      "space": "O(N T (H + K))",
+      "summary": "One pass forward that keeps the states, one pass backward that carries the slope from step to step, and a sum over rows and steps for each weight."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A triangle table: each row is the mistake of one step, each column a state. Moving back from the last state, the columns fill with the share of slope each mistake sends there. Bars add up each column. A slider changes the weight between states.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"u","kind":"slider","label":{"en":"Weight between states","hi-Latn":"States ke beech weight"},"values":["0.3","0.8","1.5"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Forward is done. Each step has its own mistake; now we walk back from h6.","hi-Latn":"Aage ka pass ho gaya. Har step ki apni galti hai; ab h6 se peeche chalte hain."},"panels":[{"type":"cells","rows":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["loss 1","loss 2","loss 3","loss 4","loss 5","loss 6"],"colNames":["h1","h2","h3","h4","h5","h6"],"title":{"en":"Slope each loss sends to a state","hi-Latn":"Har loss state ko kitna slope bhejta hai"}},{"type":"bars","names":["h1","h2","h3","h4","h5","h6"],"values":[0,0,0,0,0,0],"range":[-3,3],"tones":["good","good","good","good","good","good"],"title":{"en":"Total slope at each state","hi-Latn":"Har state par kul slope"}}],"readouts":[{"label":"Weight u","value":"0.3","tone":"second"}]},{"caption":{"en":"h6: only its own mistake sends slope, 0.96. No step comes later.","hi-Latn":"h6: sirf apni galti slope bhejti hai, 0.96. Baad mein koi step nahi."},"panels":[{"type":"cells","rows":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,"0.96"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,"second"]],"rowNames":["loss 1","loss 2","loss 3","loss 4","loss 5","loss 6"],"colNames":["h1","h2","h3","h4","h5","h6"],"title":{"en":"Slope each loss sends to a state","hi-Latn":"Har loss state ko kitna slope bhejta hai"}},{"type":"bars","names":["h1","h2","h3","h4","h5","h6"],"values":[0,0,0,0,0,0.9643],"range":[-3,3],"tones":["good","good","good","good","good","main"],"title":{"en":"Total slope at each state","hi-Latn":"Har state par kul slope"}}],"readouts":[{"label":"Own","value":"0.96","tone":"second"},{"label":"From later","value":"0.00","tone":"main"},{"label":"Together","value":"0.96","tone":"good"}]},{"caption":{"en":"h5: its own mistake sends -0.76, later steps send 0.24. Together -0.52.","hi-Latn":"h5: apni galti -0.76 bhejti hai, baad ke steps 0.24 bhejte hain. Kul -0.52."},"panels":[{"type":"cells","rows":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,"-0.76",null],[null,null,null,null,"0.24","0.96"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,"second",null],[null,null,null,null,"main","second"]],"rowNames":["loss 1","loss 2","loss 3","loss 4","loss 5","loss 6"],"colNames":["h1","h2","h3","h4","h5","h6"],"title":{"en":"Slope each loss sends to a state","hi-Latn":"Har loss state ko kitna slope bhejta hai"}},{"type":"bars","names":["h1","h2","h3","h4","h5","h6"],"values":[0,0,0,0,-0.5165,0.9643],"range":[-3,3],"tones":["good","good","good","good","main","good"],"title":{"en":"Total slope at each state","hi-Latn":"Har state par kul slope"}}],"readouts":[{"label":"Own","value":"-0.76","tone":"second"},{"label":"From later","value":"0.24","tone":"main"},{"label":"Together","value":"-0.52","tone":"good"}]},{"caption":{"en":"h4: its own mistake sends -0.47, later steps send -0.15. Together -0.62.","hi-Latn":"h4: apni galti -0.47 bhejti hai, baad ke steps -0.15 bhejte hain. Kul -0.62."},"panels":[{"type":"cells","rows":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,"-0.47",null,null],[null,null,null,"-0.23","-0.76",null],[null,null,null,"0.07","0.24","0.96"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,"second",null,null],[null,null,null,"main","second",null],[null,null,null,"main","good","second"]],"rowNames":["loss 1","loss 2","loss 3","loss 4","loss 5","loss 6"],"colNames":["h1","h2","h3","h4","h5","h6"],"title":{"en":"Slope each loss sends to a state","hi-Latn":"Har loss state ko kitna slope bhejta hai"}},{"type":"bars","names":["h1","h2","h3","h4","h5","h6"],"values":[0,0,0,-0.6203,-0.5165,0.9643],"range":[-3,3],"tones":["good","good","good","main","good","good"],"title":{"en":"Total slope at each state","hi-Latn":"Har state par kul slope"}}],"readouts":[{"label":"Own","value":"-0.47","tone":"second"},{"label":"From later","value":"-0.15","tone":"main"},{"label":"Together","value":"-0.62","tone":"good"}]},{"caption":{"en":"h3: its own mistake sends 0.85, later steps send -0.13. Together 0.72.","hi-Latn":"h3: apni galti 0.85 bhejti hai, baad ke steps -0.13 bhejte hain. Kul 0.72."},"panels":[{"type":"cells","rows":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,"0.85",null,null,null],[null,null,"-0.10","-0.47",null,null],[null,null,"-0.05","-0.23","-0.76",null],[null,null,"0.02","0.07","0.24","0.96"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,"second",null,null,null],[null,null,"main","second",null,null],[null,null,"main","good","second",null],[null,null,"main","good","good","second"]],"rowNames":["loss 1","loss 2","loss 3","loss 4","loss 5","loss 6"],"colNames":["h1","h2","h3","h4","h5","h6"],"title":{"en":"Slope each loss sends to a state","hi-Latn":"Har loss state ko kitna slope bhejta hai"}},{"type":"bars","names":["h1","h2","h3","h4","h5","h6"],"values":[0,0,0.7169,-0.6203,-0.5165,0.9643],"range":[-3,3],"tones":["good","good","main","good","good","good"],"title":{"en":"Total slope at each state","hi-Latn":"Har state par kul slope"}}],"readouts":[{"label":"Own","value":"0.85","tone":"second"},{"label":"From later","value":"-0.13","tone":"main"},{"label":"Together","value":"0.72","tone":"good"}]},{"caption":{"en":"h2: its own mistake sends 0.64, later steps send 0.21. Together 0.85.","hi-Latn":"h2: apni galti 0.64 bhejti hai, baad ke steps 0.21 bhejte hain. Kul 0.85."},"panels":[{"type":"cells","rows":[[null,null,null,null,null,null],[null,"0.64",null,null,null,null],[null,"0.25","0.85",null,null,null],[null,"-0.03","-0.10","-0.47",null,null],[null,"-0.01","-0.05","-0.23","-0.76",null],[null,"0.00","0.02","0.07","0.24","0.96"]],"tones":[[null,null,null,null,null,null],[null,"second",null,null,null,null],[null,"main","second",null,null,null],[null,"main","good","second",null,null],[null,"main","good","good","second",null],[null,"main","good","good","good","second"]],"rowNames":["loss 1","loss 2","loss 3","loss 4","loss 5","loss 6"],"colNames":["h1","h2","h3","h4","h5","h6"],"title":{"en":"Slope each loss sends to a state","hi-Latn":"Har loss state ko kitna slope bhejta hai"}},{"type":"bars","names":["h1","h2","h3","h4","h5","h6"],"values":[0,0.8485,0.7169,-0.6203,-0.5165,0.9643],"range":[-3,3],"tones":["good","main","good","good","good","good"],"title":{"en":"Total slope at each state","hi-Latn":"Har state par kul slope"}}],"readouts":[{"label":"Own","value":"0.64","tone":"second"},{"label":"From later","value":"0.21","tone":"main"},{"label":"Together","value":"0.85","tone":"good"}]},{"caption":{"en":"h1: its own mistake sends -0.46, later steps send 0.24. Together -0.22.","hi-Latn":"h1: apni galti -0.46 bhejti hai, baad ke steps 0.24 bhejte hain. Kul -0.22."},"panels":[{"type":"cells","rows":[["-0.46",null,null,null,null,null],["0.18","0.64",null,null,null,null],["0.07","0.25","0.85",null,null,null],["-0.01","-0.03","-0.10","-0.47",null,null],["-0.00","-0.01","-0.05","-0.23","-0.76",null],["0.00","0.00","0.02","0.07","0.24","0.96"]],"tones":[["second",null,null,null,null,null],["main","second",null,null,null,null],["main","good","second",null,null,null],["main","good","good","second",null,null],["main","good","good","good","second",null],["main","good","good","good","good","second"]],"rowNames":["loss 1","loss 2","loss 3","loss 4","loss 5","loss 6"],"colNames":["h1","h2","h3","h4","h5","h6"],"title":{"en":"Slope each loss sends to a state","hi-Latn":"Har loss state ko kitna slope bhejta hai"}},{"type":"bars","names":["h1","h2","h3","h4","h5","h6"],"values":[-0.2185,0.8485,0.7169,-0.6203,-0.5165,0.9643],"range":[-3,3],"tones":["main","good","good","good","good","good"],"title":{"en":"Total slope at each state","hi-Latn":"Har state par kul slope"}}],"readouts":[{"label":"Own","value":"-0.46","tone":"second"},{"label":"From later","value":"0.24","tone":"main"},{"label":"Together","value":"-0.22","tone":"good"}]}]},{"frames":[{"caption":{"en":"Forward is done. Each step has its own mistake; now we walk back from h6.","hi-Latn":"Aage ka pass ho gaya. Har step ki apni galti hai; ab h6 se peeche chalte hain."},"panels":[{"type":"cells","rows":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["loss 1","loss 2","loss 3","loss 4","loss 5","loss 6"],"colNames":["h1","h2","h3","h4","h5","h6"],"title":{"en":"Slope each loss sends to a state","hi-Latn":"Har loss state ko kitna slope bhejta hai"}},{"type":"bars","names":["h1","h2","h3","h4","h5","h6"],"values":[0,0,0,0,0,0],"range":[-3,3],"tones":["good","good","good","good","good","good"],"title":{"en":"Total slope at each state","hi-Latn":"Har state par kul slope"}}],"readouts":[{"label":"Weight u","value":"0.8","tone":"second"}]},{"caption":{"en":"h6: only its own mistake sends slope, 1.06. No step comes later.","hi-Latn":"h6: sirf apni galti slope bhejti hai, 1.06. Baad mein koi step nahi."},"panels":[{"type":"cells","rows":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,"1.06"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,"second"]],"rowNames":["loss 1","loss 2","loss 3","loss 4","loss 5","loss 6"],"colNames":["h1","h2","h3","h4","h5","h6"],"title":{"en":"Slope each loss sends to a state","hi-Latn":"Har loss state ko kitna slope bhejta hai"}},{"type":"bars","names":["h1","h2","h3","h4","h5","h6"],"values":[0,0,0,0,0,1.063],"range":[-3,3],"tones":["good","good","good","good","good","main"],"title":{"en":"Total slope at each state","hi-Latn":"Har state par kul slope"}}],"readouts":[{"label":"Own","value":"1.06","tone":"second"},{"label":"From later","value":"0.00","tone":"main"},{"label":"Together","value":"1.06","tone":"good"}]},{"caption":{"en":"h5: its own mistake sends -0.57, later steps send 0.55. Together -0.02.","hi-Latn":"h5: apni galti -0.57 bhejti hai, baad ke steps 0.55 bhejte hain. Kul -0.02."},"panels":[{"type":"cells","rows":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,"-0.57",null],[null,null,null,null,"0.55","1.06"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,"second",null],[null,null,null,null,"main","second"]],"rowNames":["loss 1","loss 2","loss 3","loss 4","loss 5","loss 6"],"colNames":["h1","h2","h3","h4","h5","h6"],"title":{"en":"Slope each loss sends to a state","hi-Latn":"Har loss state ko kitna slope bhejta hai"}},{"type":"bars","names":["h1","h2","h3","h4","h5","h6"],"values":[0,0,0,0,-0.01811,1.063],"range":[-3,3],"tones":["good","good","good","good","main","good"],"title":{"en":"Total slope at each state","hi-Latn":"Har state par kul slope"}}],"readouts":[{"label":"Own","value":"-0.57","tone":"second"},{"label":"From later","value":"0.55","tone":"main"},{"label":"Together","value":"-0.02","tone":"good"}]},{"caption":{"en":"h4: its own mistake sends -0.41, later steps send -0.01. Together -0.43.","hi-Latn":"h4: apni galti -0.41 bhejti hai, baad ke steps -0.01 bhejte hain. Kul -0.43."},"panels":[{"type":"cells","rows":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,"-0.41",null,null],[null,null,null,"-0.41","-0.57",null],[null,null,null,"0.40","0.55","1.06"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,"second",null,null],[null,null,null,"main","second",null],[null,null,null,"main","good","second"]],"rowNames":["loss 1","loss 2","loss 3","loss 4","loss 5","loss 6"],"colNames":["h1","h2","h3","h4","h5","h6"],"title":{"en":"Slope each loss sends to a state","hi-Latn":"Har loss state ko kitna slope bhejta hai"}},{"type":"bars","names":["h1","h2","h3","h4","h5","h6"],"values":[0,0,0,-0.4252,-0.01811,1.063],"range":[-3,3],"tones":["good","good","good","main","good","good"],"title":{"en":"Total slope at each state","hi-Latn":"Har state par kul slope"}}],"readouts":[{"label":"Own","value":"-0.41","tone":"second"},{"label":"From later","value":"-0.01","tone":"main"},{"label":"Together","value":"-0.43","tone":"good"}]},{"caption":{"en":"h3: its own mistake sends 0.91, later steps send -0.20. Together 0.71.","hi-Latn":"h3: apni galti 0.91 bhejti hai, baad ke steps -0.20 bhejte hain. Kul 0.71."},"panels":[{"type":"cells","rows":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,"0.91",null,null,null],[null,null,"-0.19","-0.41",null,null],[null,null,"-0.19","-0.41","-0.57",null],[null,null,"0.18","0.40","0.55","1.06"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,"second",null,null,null],[null,null,"main","second",null,null],[null,null,"main","good","second",null],[null,null,"main","good","good","second"]],"rowNames":["loss 1","loss 2","loss 3","loss 4","loss 5","loss 6"],"colNames":["h1","h2","h3","h4","h5","h6"],"title":{"en":"Slope each loss sends to a state","hi-Latn":"Har loss state ko kitna slope bhejta hai"}},{"type":"bars","names":["h1","h2","h3","h4","h5","h6"],"values":[0,0,0.7113,-0.4252,-0.01811,1.063],"range":[-3,3],"tones":["good","good","main","good","good","good"],"title":{"en":"Total slope at each state","hi-Latn":"Har state par kul slope"}}],"readouts":[{"label":"Own","value":"0.91","tone":"second"},{"label":"From later","value":"-0.20","tone":"main"},{"label":"Together","value":"0.71","tone":"good"}]},{"caption":{"en":"h2: its own mistake sends 0.79, later steps send 0.52. Together 1.31.","hi-Latn":"h2: apni galti 0.79 bhejti hai, baad ke steps 0.52 bhejte hain. Kul 1.31."},"panels":[{"type":"cells","rows":[[null,null,null,null,null,null],[null,"0.79",null,null,null,null],[null,"0.67","0.91",null,null,null],[null,"-0.14","-0.19","-0.41",null,null],[null,"-0.14","-0.19","-0.41","-0.57",null],[null,"0.13","0.18","0.40","0.55","1.06"]],"tones":[[null,null,null,null,null,null],[null,"second",null,null,null,null],[null,"main","second",null,null,null],[null,"main","good","second",null,null],[null,"main","good","good","second",null],[null,"main","good","good","good","second"]],"rowNames":["loss 1","loss 2","loss 3","loss 4","loss 5","loss 6"],"colNames":["h1","h2","h3","h4","h5","h6"],"title":{"en":"Slope each loss sends to a state","hi-Latn":"Har loss state ko kitna slope bhejta hai"}},{"type":"bars","names":["h1","h2","h3","h4","h5","h6"],"values":[0,1.311,0.7113,-0.4252,-0.01811,1.063],"range":[-3,3],"tones":["good","main","good","good","good","good"],"title":{"en":"Total slope at each state","hi-Latn":"Har state par kul slope"}}],"readouts":[{"label":"Own","value":"0.79","tone":"second"},{"label":"From later","value":"0.52","tone":"main"},{"label":"Together","value":"1.31","tone":"good"}]},{"caption":{"en":"h1: its own mistake sends -0.46, later steps send 1.04. Together 0.58.","hi-Latn":"h1: apni galti -0.46 bhejti hai, baad ke steps 1.04 bhejte hain. Kul 0.58."},"panels":[{"type":"cells","rows":[["-0.46",null,null,null,null,null],["0.63","0.79",null,null,null,null],["0.53","0.67","0.91",null,null,null],["-0.11","-0.14","-0.19","-0.41",null,null],["-0.11","-0.14","-0.19","-0.41","-0.57",null],["0.11","0.13","0.18","0.40","0.55","1.06"]],"tones":[["second",null,null,null,null,null],["main","second",null,null,null,null],["main","good","second",null,null,null],["main","good","good","second",null,null],["main","good","good","good","second",null],["main","good","good","good","good","second"]],"rowNames":["loss 1","loss 2","loss 3","loss 4","loss 5","loss 6"],"colNames":["h1","h2","h3","h4","h5","h6"],"title":{"en":"Slope each loss sends to a state","hi-Latn":"Har loss state ko kitna slope bhejta hai"}},{"type":"bars","names":["h1","h2","h3","h4","h5","h6"],"values":[0.5806,1.311,0.7113,-0.4252,-0.01811,1.063],"range":[-3,3],"tones":["main","good","good","good","good","good"],"title":{"en":"Total slope at each state","hi-Latn":"Har state par kul slope"}}],"readouts":[{"label":"Own","value":"-0.46","tone":"second"},{"label":"From later","value":"1.04","tone":"main"},{"label":"Together","value":"0.58","tone":"good"}]}]},{"frames":[{"caption":{"en":"Forward is done. Each step has its own mistake; now we walk back from h6.","hi-Latn":"Aage ka pass ho gaya. Har step ki apni galti hai; ab h6 se peeche chalte hain."},"panels":[{"type":"cells","rows":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["loss 1","loss 2","loss 3","loss 4","loss 5","loss 6"],"colNames":["h1","h2","h3","h4","h5","h6"],"title":{"en":"Slope each loss sends to a state","hi-Latn":"Har loss state ko kitna slope bhejta hai"}},{"type":"bars","names":["h1","h2","h3","h4","h5","h6"],"values":[0,0,0,0,0,0],"range":[-3,3],"tones":["good","good","good","good","good","good"],"title":{"en":"Total slope at each state","hi-Latn":"Har state par kul slope"}}],"readouts":[{"label":"Weight u","value":"1.5","tone":"second"}]},{"caption":{"en":"h6: only its own mistake sends slope, 1.20. No step comes later.","hi-Latn":"h6: sirf apni galti slope bhejti hai, 1.20. Baad mein koi step nahi."},"panels":[{"type":"cells","rows":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,"1.20"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,"second"]],"rowNames":["loss 1","loss 2","loss 3","loss 4","loss 5","loss 6"],"colNames":["h1","h2","h3","h4","h5","h6"],"title":{"en":"Slope each loss sends to a state","hi-Latn":"Har loss state ko kitna slope bhejta hai"}},{"type":"bars","names":["h1","h2","h3","h4","h5","h6"],"values":[0,0,0,0,0,1.203],"range":[-3,3],"tones":["good","good","good","good","good","main"],"title":{"en":"Total slope at each state","hi-Latn":"Har state par kul slope"}}],"readouts":[{"label":"Own","value":"1.20","tone":"second"},{"label":"From later","value":"0.00","tone":"main"},{"label":"Together","value":"1.20","tone":"good"}]},{"caption":{"en":"h5: its own mistake sends -0.33, later steps send 0.24. Together -0.10.","hi-Latn":"h5: apni galti -0.33 bhejti hai, baad ke steps 0.24 bhejte hain. Kul -0.10."},"panels":[{"type":"cells","rows":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,"-0.33",null],[null,null,null,null,"0.24","1.20"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,"second",null],[null,null,null,null,"main","second"]],"rowNames":["loss 1","loss 2","loss 3","loss 4","loss 5","loss 6"],"colNames":["h1","h2","h3","h4","h5","h6"],"title":{"en":"Slope each loss sends to a state","hi-Latn":"Har loss state ko kitna slope bhejta hai"}},{"type":"bars","names":["h1","h2","h3","h4","h5","h6"],"values":[0,0,0,0,-0.09565,1.203],"range":[-3,3],"tones":["good","good","good","good","main","good"],"title":{"en":"Total slope at each state","hi-Latn":"Har state par kul slope"}}],"readouts":[{"label":"Own","value":"-0.33","tone":"second"},{"label":"From later","value":"0.24","tone":"main"},{"label":"Together","value":"-0.10","tone":"good"}]},{"caption":{"en":"h4: its own mistake sends -0.30, later steps send -0.04. Together -0.35.","hi-Latn":"h4: apni galti -0.30 bhejti hai, baad ke steps -0.04 bhejte hain. Kul -0.35."},"panels":[{"type":"cells","rows":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,"-0.30",null,null],[null,null,null,"-0.15","-0.33",null],[null,null,null,"0.11","0.24","1.20"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,"second",null,null],[null,null,null,"main","second",null],[null,null,null,"main","good","second"]],"rowNames":["loss 1","loss 2","loss 3","loss 4","loss 5","loss 6"],"colNames":["h1","h2","h3","h4","h5","h6"],"title":{"en":"Slope each loss sends to a state","hi-Latn":"Har loss state ko kitna slope bhejta hai"}},{"type":"bars","names":["h1","h2","h3","h4","h5","h6"],"values":[0,0,0,-0.3452,-0.09565,1.203],"range":[-3,3],"tones":["good","good","good","main","good","good"],"title":{"en":"Total slope at each state","hi-Latn":"Har state par kul slope"}}],"readouts":[{"label":"Own","value":"-0.30","tone":"second"},{"label":"From later","value":"-0.04","tone":"main"},{"label":"Together","value":"-0.35","tone":"good"}]},{"caption":{"en":"h3: its own mistake sends 1.11, later steps send -0.08. Together 1.03.","hi-Latn":"h3: apni galti 1.11 bhejti hai, baad ke steps -0.08 bhejte hain. Kul 1.03."},"panels":[{"type":"cells","rows":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,"1.11",null,null,null],[null,null,"-0.07","-0.30",null,null],[null,null,"-0.04","-0.15","-0.33",null],[null,null,"0.03","0.11","0.24","1.20"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,"second",null,null,null],[null,null,"main","second",null,null],[null,null,"main","good","second",null],[null,null,"main","good","good","second"]],"rowNames":["loss 1","loss 2","loss 3","loss 4","loss 5","loss 6"],"colNames":["h1","h2","h3","h4","h5","h6"],"title":{"en":"Slope each loss sends to a state","hi-Latn":"Har loss state ko kitna slope bhejta hai"}},{"type":"bars","names":["h1","h2","h3","h4","h5","h6"],"values":[0,0,1.032,-0.3452,-0.09565,1.203],"range":[-3,3],"tones":["good","good","main","good","good","good"],"title":{"en":"Total slope at each state","hi-Latn":"Har state par kul slope"}}],"readouts":[{"label":"Own","value":"1.11","tone":"second"},{"label":"From later","value":"-0.08","tone":"main"},{"label":"Together","value":"1.03","tone":"good"}]},{"caption":{"en":"h2: its own mistake sends 0.98, later steps send 0.79. Together 1.77.","hi-Latn":"h2: apni galti 0.98 bhejti hai, baad ke steps 0.79 bhejte hain. Kul 1.77."},"panels":[{"type":"cells","rows":[[null,null,null,null,null,null],[null,"0.98",null,null,null,null],[null,"0.85","1.11",null,null,null],[null,"-0.05","-0.07","-0.30",null,null],[null,"-0.03","-0.04","-0.15","-0.33",null],[null,"0.02","0.03","0.11","0.24","1.20"]],"tones":[[null,null,null,null,null,null],[null,"second",null,null,null,null],[null,"main","second",null,null,null],[null,"main","good","second",null,null],[null,"main","good","good","second",null],[null,"main","good","good","good","second"]],"rowNames":["loss 1","loss 2","loss 3","loss 4","loss 5","loss 6"],"colNames":["h1","h2","h3","h4","h5","h6"],"title":{"en":"Slope each loss sends to a state","hi-Latn":"Har loss state ko kitna slope bhejta hai"}},{"type":"bars","names":["h1","h2","h3","h4","h5","h6"],"values":[0,1.767,1.032,-0.3452,-0.09565,1.203],"range":[-3,3],"tones":["good","main","good","good","good","good"],"title":{"en":"Total slope at each state","hi-Latn":"Har state par kul slope"}}],"readouts":[{"label":"Own","value":"0.98","tone":"second"},{"label":"From later","value":"0.79","tone":"main"},{"label":"Together","value":"1.77","tone":"good"}]},{"caption":{"en":"h1: its own mistake sends -0.46, later steps send 2.19. Together 1.72.","hi-Latn":"h1: apni galti -0.46 bhejti hai, baad ke steps 2.19 bhejte hain. Kul 1.72."},"panels":[{"type":"cells","rows":[["-0.46",null,null,null,null,null],["1.21","0.98",null,null,null,null],["1.05","0.85","1.11",null,null,null],["-0.07","-0.05","-0.07","-0.30",null,null],["-0.03","-0.03","-0.04","-0.15","-0.33",null],["0.02","0.02","0.03","0.11","0.24","1.20"]],"tones":[["second",null,null,null,null,null],["main","second",null,null,null,null],["main","good","second",null,null,null],["main","good","good","second",null,null],["main","good","good","good","second",null],["main","good","good","good","good","second"]],"rowNames":["loss 1","loss 2","loss 3","loss 4","loss 5","loss 6"],"colNames":["h1","h2","h3","h4","h5","h6"],"title":{"en":"Slope each loss sends to a state","hi-Latn":"Har loss state ko kitna slope bhejta hai"}},{"type":"bars","names":["h1","h2","h3","h4","h5","h6"],"values":[1.724,1.767,1.032,-0.3452,-0.09565,1.203],"range":[-3,3],"tones":["main","good","good","good","good","good"],"title":{"en":"Total slope at each state","hi-Latn":"Har state par kul slope"}}],"readouts":[{"label":"Own","value":"-0.46","tone":"second"},{"label":"From later","value":"2.19","tone":"main"},{"label":"Together","value":"1.72","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In backpropagation through time, what makes up the slope at a state?",
+    "back": "Its own step's loss through V turned over, plus the slope inside the next step's tanh through U turned over. Times one minus the state squared it becomes the slope inside this step."
+  },
+  "related": [
+    "ml-how-far-memory-reaches",
+    "ml-short-memory-training",
+    "ml-announcement-state-diary",
+    "ml-tagger-loss-and-push"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Galti ka hisaab peeche tak bhejna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein: line `N T D H K`; `T*D` numbers wali `N` lines, ek row ke steps ek ke baad ek; `Y` ke `T` integers wali `N` lines; `W` ki `D` lines; `U` ki `H` lines; `b` ki ek line; `V` ki `H` lines; `c` ki ek line.",
+      "output_format": "Har case ke liye: loss ki ek line, phir `dW`, `dU`, `db` (ek line), `dV` aur `dc` (ek line) ki rows, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ N ≤ 300, 1 ≤ T ≤ 60, 1 ≤ D ≤ 6, 1 ≤ H ≤ 80, 1 ≤ K ≤ 8`\n- `the sum of N*T*D over all cases ≤ 60000`\n- `every number of X, W, U and b from -10 to 10`\n- `every number of V and c from -1000 to 1000`",
+      "statement_rules": {
+        "output_when_empty": "Har case mein kam se kam ek tukde par nishaan hai, isliye mean hamesha hota hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Aage chalo aur har state sambhal kar rakho. Ek nishaan wale step ke scores par loss ka slope hai: probabilities, sahi kism par 1 ghata kar, nishaan wale tukdon ki ginti se divide.",
+        "Ab aakhri step se pehle ki taraf aao. State par slope ke do hisse hain: ek uske apne scores se, ek jo agle step se wapas aata hai.",
+        "State ke slope ko (ek minus state ka square) se multiply karo: ye tanh ke andar ka slope hai. Ye `W` ke liye `x` se milta hai, `U` ke liye pichhli state se, aur palte hue `U` se hokar pichhle step tak jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek baar mein ek weight ko bahut chhoti imaginary maatra se hilao, poora network dobara aage chalao, aur loss ke imaginary hisse se slope padho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek pass aage jo states rakhta hai, ek pass peeche jo slope ko step dar step le jaata hai, aur har weight ke liye rows aur steps par ek sum."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sirf doosre tukde par nishaan hai. Uski state 0.642015 hai, loss log(1 + exp(-1.284030)) = 0.244450 hai. Step 2 ka input 0 hai, isliye poora dW, -0.107074, U se hokar step 1 se aata hai."
+            },
+            {
+              "explanation": "Teen tukdon par nishaan hai, isliye sab kuch 3 se divide hota hai, 4 se nahi. Step 1 ke baad state ka doosra number 0 hai, isliye dU ki doosri row 0 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek tikona table: har row ek step ki galti hai, har column ek state. Aakhri state se peeche chalte hue columns us slope se bharte hain jo har galti wahan bhejti hai. Bars har column ko jodte hain. Slider states ke beech ka weight badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Backpropagation through time mein ek state par slope kin cheezon se banta hai?",
+        "back": "Apne step ka loss palte hue V se, plus agle step ke tanh ke andar ka slope palte hue U se. Use (ek minus state ka square) se multiply karo to is step ke andar ka slope milta hai."
+      }
+    }
+  }
+}

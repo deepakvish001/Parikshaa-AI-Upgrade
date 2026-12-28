@@ -1,0 +1,414 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-three-ways-to-average-f1",
+  "version": 1,
+  "title": "One paddy app, three report cards",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "numpy",
+      "metrics",
+      "classification"
+    ],
+    "patterns": [
+      "counting-table",
+      "bincount"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic macro, micro and weighted averages of the F1 score.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Judging a classifier",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n` and `k`; then the `n` true diseases; then the `n` guessed diseases.",
+  "output_format": "For every case one line: macro, micro and weighted F1 with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 100000`\n- `the sum of n over all cases ≤ 100000`\n- `2 ≤ k ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "the sum over all cases is at most 100000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 2,
+      "max": 1000
+    },
+    {
+      "name": "disease",
+      "type": "int",
+      "min": 0,
+      "max": 999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one leaf, so at least one disease counts.",
+    "floating": "The three numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-diseases-in-the-truth.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out a disease that was guessed but never true, so a false name costs nothing in the macro mean."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-never-guessed.py"
+      },
+      "expect": "WA",
+      "why": "Treats a disease the app never names as undefined and drops it, which hides exactly the diseases it always misses."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-up-to-the-largest-label.py"
+      },
+      "expect": "WA",
+      "why": "Counts every number up to the largest label seen, so an absent disease in the middle pulls the macro mean down."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n6 4\n0 0 0 1 1 2\n0 0 1 1 2 2\n",
+          "expected": "0.655556 0.666667 0.677778\n",
+          "explanation": "The F1 scores are 0.8, 0.5 and 0.666667. Disease 3 is on no leaf and in no guess, so macro is the mean of three: 0.655556. Micro is 2 × 4 / 12. Weighted is (3 × 0.8 + 2 × 0.5 + 1 × 0.666667) / 6."
+        },
+        {
+          "input": "1\n6 3\n0 0 0 0 1 2\n0 0 0 1 2 2\n",
+          "expected": "0.507937 0.666667 0.682540\n",
+          "explanation": "Disease 1 has one true leaf and one guess, but they are not the same leaf: its F1 is 0. That pulls macro down to 0.507937, while micro and weighted hardly notice."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2\n1\n1\n",
+          "note": "one leaf, right"
+        },
+        {
+          "input": "1\n1 2\n0\n1\n",
+          "note": "one leaf, wrong: two diseases count, both with 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1000\n999 0 999 500\n999 999 0 500\n",
+          "note": "the largest label number, most diseases absent"
+        },
+        {
+          "input": "2\n3 2\n0 0 0\n0 0 0\n3 2\n1 1 1\n1 1 1\n",
+          "note": "the fewest diseases, one of them never seen"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 4\n0 0 1 1 1\n0 3 1 1 3\n",
+          "note": "a disease that is guessed but never true"
+        },
+        {
+          "input": "1\n6 3\n0 0 0 0 2 2\n0 0 0 0 0 0\n",
+          "note": "a disease that is true but never guessed"
+        },
+        {
+          "input": "1\n5 5\n0 0 4 4 4\n0 4 4 4 0\n",
+          "note": "an absent disease between two present ones"
+        },
+        {
+          "input": "1\n4 4\n0 1 2 3\n1 2 3 0\n",
+          "note": "nothing right at all"
+        },
+        {
+          "input": "1\n12 3\n0 0 0 0 0 0 0 0 0 0 0 1\n0 0 0 0 0 0 0 0 0 0 0 0\n",
+          "note": "very unlike sizes: one rare disease is always missed"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          8,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          8,
+          6,
+          "gaps"
+        ],
+        [
+          13,
+          30,
+          10,
+          5,
+          "apart"
+        ],
+        [
+          14,
+          30,
+          12,
+          5,
+          "rare"
+        ],
+        [
+          15,
+          40,
+          6,
+          8,
+          "gaps"
+        ],
+        [
+          16,
+          40,
+          15,
+          4,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          100000,
+          1000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          10000,
+          300,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          1600,
+          1000,
+          "gaps"
+        ],
+        [
+          32,
+          60,
+          1600,
+          1000,
+          "apart"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Work out three counts for every disease first. Everything else is a short formula on them.",
+    "NumPy can count how often each label comes in one call. The hits are the same kind of count, made only from the leaves where both labels agree.",
+    "Dividing 0 by 0 is the danger. Mark the diseases with a true or a guessed leaf and work out the macro mean over those only; the true counts are the weights."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k * n)",
+      "space": "O(k)",
+      "summary": "For each disease walk over all leaves again and count the true ones, the guessed ones and the hits."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + k)",
+      "space": "O(n + k)",
+      "summary": "Three counting calls give the true, guessed and hit counts of all diseases, and whole-array formulas turn them into the three averages."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Bars show the F1 score of three diseases, two common and one rare. Step by step the app misses more leaves of the rare one, and a second set of bars shows how far each of the three averages falls.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"rare","kind":"choice","label":{"en":"True smut leaves","hi-Latn":"Asli smut patte"},"values":["10","50","100"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The app calls 0 of the 10 smut leaves blast. Smut has F1 1.00; macro is 0.92, micro 0.89, weighted 0.89.","hi-Latn":"App 10 smut patton mein se 0 ko blast kehta hai. Smut ka F1 1.00; macro 0.92, micro 0.89, weighted 0.89."},"panels":[{"type":"bars","names":["blast (100)","spot (60)","smut (10)"],"values":[0.9091,0.8525,1],"range":[0,1],"tones":["second","second","good"],"title":{"en":"F1 of each disease (true leaves)","hi-Latn":"Har bimaari ka F1 (true patte)"}},{"type":"bars","names":["macro","micro","weighted"],"values":[0.9205,0.8941,0.8945],"range":[0,1],"tones":["main","third","third"],"title":{"en":"Three averages","hi-Latn":"Teen averages"}}],"readouts":[{"label":"Macro","value":"0.92","tone":"main"},{"label":"Micro","value":"0.89","tone":"third"},{"label":"Weighted","value":"0.89","tone":"third"}]},{"caption":{"en":"The app calls 1 of the 10 smut leaves blast. Smut has F1 0.95; macro is 0.90, micro 0.89, weighted 0.89.","hi-Latn":"App 10 smut patton mein se 1 ko blast kehta hai. Smut ka F1 0.95; macro 0.90, micro 0.89, weighted 0.89."},"panels":[{"type":"bars","names":["blast (100)","spot (60)","smut (10)"],"values":[0.9045,0.8525,0.9474],"range":[0,1],"tones":["second","second","bad"],"title":{"en":"F1 of each disease (true leaves)","hi-Latn":"Har bimaari ka F1 (true patte)"}},{"type":"bars","names":["macro","micro","weighted"],"values":[0.9015,0.8882,0.8887],"range":[0,1],"tones":["main","third","third"],"title":{"en":"Three averages","hi-Latn":"Teen averages"}}],"readouts":[{"label":"Macro","value":"0.90","tone":"main"},{"label":"Micro","value":"0.89","tone":"third"},{"label":"Weighted","value":"0.89","tone":"third"}]},{"caption":{"en":"The app calls 2 of the 10 smut leaves blast. Smut has F1 0.89; macro is 0.88, micro 0.88, weighted 0.88.","hi-Latn":"App 10 smut patton mein se 2 ko blast kehta hai. Smut ka F1 0.89; macro 0.88, micro 0.88, weighted 0.88."},"panels":[{"type":"bars","names":["blast (100)","spot (60)","smut (10)"],"values":[0.9,0.8525,0.8889],"range":[0,1],"tones":["second","second","bad"],"title":{"en":"F1 of each disease (true leaves)","hi-Latn":"Har bimaari ka F1 (true patte)"}},{"type":"bars","names":["macro","micro","weighted"],"values":[0.8804,0.8824,0.8826],"range":[0,1],"tones":["main","third","third"],"title":{"en":"Three averages","hi-Latn":"Teen averages"}}],"readouts":[{"label":"Macro","value":"0.88","tone":"main"},{"label":"Micro","value":"0.88","tone":"third"},{"label":"Weighted","value":"0.88","tone":"third"}]},{"caption":{"en":"The app calls 3 of the 10 smut leaves blast. Smut has F1 0.82; macro is 0.86, micro 0.88, weighted 0.88.","hi-Latn":"App 10 smut patton mein se 3 ko blast kehta hai. Smut ka F1 0.82; macro 0.86, micro 0.88, weighted 0.88."},"panels":[{"type":"bars","names":["blast (100)","spot (60)","smut (10)"],"values":[0.8955,0.8525,0.8235],"range":[0,1],"tones":["second","second","bad"],"title":{"en":"F1 of each disease (true leaves)","hi-Latn":"Har bimaari ka F1 (true patte)"}},{"type":"bars","names":["macro","micro","weighted"],"values":[0.8572,0.8765,0.8761],"range":[0,1],"tones":["main","third","third"],"title":{"en":"Three averages","hi-Latn":"Teen averages"}}],"readouts":[{"label":"Macro","value":"0.86","tone":"main"},{"label":"Micro","value":"0.88","tone":"third"},{"label":"Weighted","value":"0.88","tone":"third"}]},{"caption":{"en":"The app calls 4 of the 10 smut leaves blast. Smut has F1 0.75; macro is 0.83, micro 0.87, weighted 0.87.","hi-Latn":"App 10 smut patton mein se 4 ko blast kehta hai. Smut ka F1 0.75; macro 0.83, micro 0.87, weighted 0.87."},"panels":[{"type":"bars","names":["blast (100)","spot (60)","smut (10)"],"values":[0.8911,0.8525,0.75],"range":[0,1],"tones":["second","second","bad"],"title":{"en":"F1 of each disease (true leaves)","hi-Latn":"Har bimaari ka F1 (true patte)"}},{"type":"bars","names":["macro","micro","weighted"],"values":[0.8312,0.8706,0.8692],"range":[0,1],"tones":["main","third","third"],"title":{"en":"Three averages","hi-Latn":"Teen averages"}}],"readouts":[{"label":"Macro","value":"0.83","tone":"main"},{"label":"Micro","value":"0.87","tone":"third"},{"label":"Weighted","value":"0.87","tone":"third"}]},{"caption":{"en":"The app calls 5 of the 10 smut leaves blast. Smut has F1 0.67; macro is 0.80, micro 0.86, weighted 0.86.","hi-Latn":"App 10 smut patton mein se 5 ko blast kehta hai. Smut ka F1 0.67; macro 0.80, micro 0.86, weighted 0.86."},"panels":[{"type":"bars","names":["blast (100)","spot (60)","smut (10)"],"values":[0.8867,0.8525,0.6667],"range":[0,1],"tones":["second","second","bad"],"title":{"en":"F1 of each disease (true leaves)","hi-Latn":"Har bimaari ka F1 (true patte)"}},{"type":"bars","names":["macro","micro","weighted"],"values":[0.8019,0.8647,0.8617],"range":[0,1],"tones":["main","third","third"],"title":{"en":"Three averages","hi-Latn":"Teen averages"}}],"readouts":[{"label":"Macro","value":"0.80","tone":"main"},{"label":"Micro","value":"0.86","tone":"third"},{"label":"Weighted","value":"0.86","tone":"third"}]},{"caption":{"en":"The app calls 6 of the 10 smut leaves blast. Smut has F1 0.57; macro is 0.77, micro 0.86, weighted 0.85.","hi-Latn":"App 10 smut patton mein se 6 ko blast kehta hai. Smut ka F1 0.57; macro 0.77, micro 0.86, weighted 0.85."},"panels":[{"type":"bars","names":["blast (100)","spot (60)","smut (10)"],"values":[0.8824,0.8525,0.5714],"range":[0,1],"tones":["second","second","bad"],"title":{"en":"F1 of each disease (true leaves)","hi-Latn":"Har bimaari ka F1 (true patte)"}},{"type":"bars","names":["macro","micro","weighted"],"values":[0.7687,0.8588,0.8535],"range":[0,1],"tones":["main","third","third"],"title":{"en":"Three averages","hi-Latn":"Teen averages"}}],"readouts":[{"label":"Macro","value":"0.77","tone":"main"},{"label":"Micro","value":"0.86","tone":"third"},{"label":"Weighted","value":"0.85","tone":"third"}]},{"caption":{"en":"The app calls 7 of the 10 smut leaves blast. Smut has F1 0.46; macro is 0.73, micro 0.85, weighted 0.84.","hi-Latn":"App 10 smut patton mein se 7 ko blast kehta hai. Smut ka F1 0.46; macro 0.73, micro 0.85, weighted 0.84."},"panels":[{"type":"bars","names":["blast (100)","spot (60)","smut (10)"],"values":[0.878,0.8525,0.4615],"range":[0,1],"tones":["second","second","bad"],"title":{"en":"F1 of each disease (true leaves)","hi-Latn":"Har bimaari ka F1 (true patte)"}},{"type":"bars","names":["macro","micro","weighted"],"values":[0.7307,0.8529,0.8445],"range":[0,1],"tones":["main","third","third"],"title":{"en":"Three averages","hi-Latn":"Teen averages"}}],"readouts":[{"label":"Macro","value":"0.73","tone":"main"},{"label":"Micro","value":"0.85","tone":"third"},{"label":"Weighted","value":"0.84","tone":"third"}]},{"caption":{"en":"The app calls 8 of the 10 smut leaves blast. Smut has F1 0.33; macro is 0.69, micro 0.85, weighted 0.83.","hi-Latn":"App 10 smut patton mein se 8 ko blast kehta hai. Smut ka F1 0.33; macro 0.69, micro 0.85, weighted 0.83."},"panels":[{"type":"bars","names":["blast (100)","spot (60)","smut (10)"],"values":[0.8738,0.8525,0.3333],"range":[0,1],"tones":["second","second","bad"],"title":{"en":"F1 of each disease (true leaves)","hi-Latn":"Har bimaari ka F1 (true patte)"}},{"type":"bars","names":["macro","micro","weighted"],"values":[0.6865,0.8471,0.8345],"range":[0,1],"tones":["main","third","third"],"title":{"en":"Three averages","hi-Latn":"Teen averages"}}],"readouts":[{"label":"Macro","value":"0.69","tone":"main"},{"label":"Micro","value":"0.85","tone":"third"},{"label":"Weighted","value":"0.83","tone":"third"}]},{"caption":{"en":"The app calls 9 of the 10 smut leaves blast. Smut has F1 0.18; macro is 0.63, micro 0.84, weighted 0.82.","hi-Latn":"App 10 smut patton mein se 9 ko blast kehta hai. Smut ka F1 0.18; macro 0.63, micro 0.84, weighted 0.82."},"panels":[{"type":"bars","names":["blast (100)","spot (60)","smut (10)"],"values":[0.8696,0.8525,0.1818],"range":[0,1],"tones":["second","second","bad"],"title":{"en":"F1 of each disease (true leaves)","hi-Latn":"Har bimaari ka F1 (true patte)"}},{"type":"bars","names":["macro","micro","weighted"],"values":[0.6346,0.8412,0.8231],"range":[0,1],"tones":["main","third","third"],"title":{"en":"Three averages","hi-Latn":"Teen averages"}}],"readouts":[{"label":"Macro","value":"0.63","tone":"main"},{"label":"Micro","value":"0.84","tone":"third"},{"label":"Weighted","value":"0.82","tone":"third"}]},{"caption":{"en":"The app calls 10 of the 10 smut leaves blast. Smut has F1 0.00; macro is 0.57, micro 0.84, weighted 0.81.","hi-Latn":"App 10 smut patton mein se 10 ko blast kehta hai. Smut ka F1 0.00; macro 0.57, micro 0.84, weighted 0.81."},"panels":[{"type":"bars","names":["blast (100)","spot (60)","smut (10)"],"values":[0.8654,0.8525,0],"range":[0,1],"tones":["second","second","bad"],"title":{"en":"F1 of each disease (true leaves)","hi-Latn":"Har bimaari ka F1 (true patte)"}},{"type":"bars","names":["macro","micro","weighted"],"values":[0.5726,0.8353,0.8099],"range":[0,1],"tones":["main","third","third"],"title":{"en":"Three averages","hi-Latn":"Teen averages"}}],"readouts":[{"label":"Macro","value":"0.57","tone":"main"},{"label":"Micro","value":"0.84","tone":"third"},{"label":"Weighted","value":"0.81","tone":"third"}]}]},{"frames":[{"caption":{"en":"The app calls 0 of the 50 smut leaves blast. Smut has F1 1.00; macro is 0.92, micro 0.91, weighted 0.91.","hi-Latn":"App 50 smut patton mein se 0 ko blast kehta hai. Smut ka F1 1.00; macro 0.92, micro 0.91, weighted 0.91."},"panels":[{"type":"bars","names":["blast (100)","spot (60)","smut (50)"],"values":[0.9091,0.8525,1],"range":[0,1],"tones":["second","second","good"],"title":{"en":"F1 of each disease (true leaves)","hi-Latn":"Har bimaari ka F1 (true patte)"}},{"type":"bars","names":["macro","micro","weighted"],"values":[0.9205,0.9143,0.9146],"range":[0,1],"tones":["main","third","third"],"title":{"en":"Three averages","hi-Latn":"Teen averages"}}],"readouts":[{"label":"Macro","value":"0.92","tone":"main"},{"label":"Micro","value":"0.91","tone":"third"},{"label":"Weighted","value":"0.91","tone":"third"}]},{"caption":{"en":"The app calls 5 of the 50 smut leaves blast. Smut has F1 0.95; macro is 0.90, micro 0.89, weighted 0.89.","hi-Latn":"App 50 smut patton mein se 5 ko blast kehta hai. Smut ka F1 0.95; macro 0.90, micro 0.89, weighted 0.89."},"panels":[{"type":"bars","names":["blast (100)","spot (60)","smut (50)"],"values":[0.8867,0.8525,0.9474],"range":[0,1],"tones":["second","second","bad"],"title":{"en":"F1 of each disease (true leaves)","hi-Latn":"Har bimaari ka F1 (true patte)"}},{"type":"bars","names":["macro","micro","weighted"],"values":[0.8955,0.8905,0.8914],"range":[0,1],"tones":["main","third","third"],"title":{"en":"Three averages","hi-Latn":"Teen averages"}}],"readouts":[{"label":"Macro","value":"0.90","tone":"main"},{"label":"Micro","value":"0.89","tone":"third"},{"label":"Weighted","value":"0.89","tone":"third"}]},{"caption":{"en":"The app calls 10 of the 50 smut leaves blast. Smut has F1 0.89; macro is 0.87, micro 0.87, weighted 0.87.","hi-Latn":"App 50 smut patton mein se 10 ko blast kehta hai. Smut ka F1 0.89; macro 0.87, micro 0.87, weighted 0.87."},"panels":[{"type":"bars","names":["blast (100)","spot (60)","smut (50)"],"values":[0.8654,0.8525,0.8889],"range":[0,1],"tones":["second","second","bad"],"title":{"en":"F1 of each disease (true leaves)","hi-Latn":"Har bimaari ka F1 (true patte)"}},{"type":"bars","names":["macro","micro","weighted"],"values":[0.8689,0.8667,0.8673],"range":[0,1],"tones":["main","third","third"],"title":{"en":"Three averages","hi-Latn":"Teen averages"}}],"readouts":[{"label":"Macro","value":"0.87","tone":"main"},{"label":"Micro","value":"0.87","tone":"third"},{"label":"Weighted","value":"0.87","tone":"third"}]},{"caption":{"en":"The app calls 15 of the 50 smut leaves blast. Smut has F1 0.82; macro is 0.84, micro 0.84, weighted 0.84.","hi-Latn":"App 50 smut patton mein se 15 ko blast kehta hai. Smut ka F1 0.82; macro 0.84, micro 0.84, weighted 0.84."},"panels":[{"type":"bars","names":["blast (100)","spot (60)","smut (50)"],"values":[0.8451,0.8525,0.8235],"range":[0,1],"tones":["second","second","bad"],"title":{"en":"F1 of each disease (true leaves)","hi-Latn":"Har bimaari ka F1 (true patte)"}},{"type":"bars","names":["macro","micro","weighted"],"values":[0.8404,0.8429,0.8421],"range":[0,1],"tones":["main","third","third"],"title":{"en":"Three averages","hi-Latn":"Teen averages"}}],"readouts":[{"label":"Macro","value":"0.84","tone":"main"},{"label":"Micro","value":"0.84","tone":"third"},{"label":"Weighted","value":"0.84","tone":"third"}]},{"caption":{"en":"The app calls 20 of the 50 smut leaves blast. Smut has F1 0.75; macro is 0.81, micro 0.82, weighted 0.82.","hi-Latn":"App 50 smut patton mein se 20 ko blast kehta hai. Smut ka F1 0.75; macro 0.81, micro 0.82, weighted 0.82."},"panels":[{"type":"bars","names":["blast (100)","spot (60)","smut (50)"],"values":[0.8257,0.8525,0.75],"range":[0,1],"tones":["second","second","bad"],"title":{"en":"F1 of each disease (true leaves)","hi-Latn":"Har bimaari ka F1 (true patte)"}},{"type":"bars","names":["macro","micro","weighted"],"values":[0.8094,0.819,0.8153],"range":[0,1],"tones":["main","third","third"],"title":{"en":"Three averages","hi-Latn":"Teen averages"}}],"readouts":[{"label":"Macro","value":"0.81","tone":"main"},{"label":"Micro","value":"0.82","tone":"third"},{"label":"Weighted","value":"0.82","tone":"third"}]},{"caption":{"en":"The app calls 25 of the 50 smut leaves blast. Smut has F1 0.67; macro is 0.78, micro 0.80, weighted 0.79.","hi-Latn":"App 50 smut patton mein se 25 ko blast kehta hai. Smut ka F1 0.67; macro 0.78, micro 0.80, weighted 0.79."},"panels":[{"type":"bars","names":["blast (100)","spot (60)","smut (50)"],"values":[0.8072,0.8525,0.6667],"range":[0,1],"tones":["second","second","bad"],"title":{"en":"F1 of each disease (true leaves)","hi-Latn":"Har bimaari ka F1 (true patte)"}},{"type":"bars","names":["macro","micro","weighted"],"values":[0.7754,0.7952,0.7867],"range":[0,1],"tones":["main","third","third"],"title":{"en":"Three averages","hi-Latn":"Teen averages"}}],"readouts":[{"label":"Macro","value":"0.78","tone":"main"},{"label":"Micro","value":"0.80","tone":"third"},{"label":"Weighted","value":"0.79","tone":"third"}]},{"caption":{"en":"The app calls 30 of the 50 smut leaves blast. Smut has F1 0.57; macro is 0.74, micro 0.77, weighted 0.76.","hi-Latn":"App 50 smut patton mein se 30 ko blast kehta hai. Smut ka F1 0.57; macro 0.74, micro 0.77, weighted 0.76."},"panels":[{"type":"bars","names":["blast (100)","spot (60)","smut (50)"],"values":[0.7895,0.8525,0.5714],"range":[0,1],"tones":["second","second","bad"],"title":{"en":"F1 of each disease (true leaves)","hi-Latn":"Har bimaari ka F1 (true patte)"}},{"type":"bars","names":["macro","micro","weighted"],"values":[0.7378,0.7714,0.7556],"range":[0,1],"tones":["main","third","third"],"title":{"en":"Three averages","hi-Latn":"Teen averages"}}],"readouts":[{"label":"Macro","value":"0.74","tone":"main"},{"label":"Micro","value":"0.77","tone":"third"},{"label":"Weighted","value":"0.76","tone":"third"}]},{"caption":{"en":"The app calls 35 of the 50 smut leaves blast. Smut has F1 0.46; macro is 0.70, micro 0.75, weighted 0.72.","hi-Latn":"App 50 smut patton mein se 35 ko blast kehta hai. Smut ka F1 0.46; macro 0.70, micro 0.75, weighted 0.72."},"panels":[{"type":"bars","names":["blast (100)","spot (60)","smut (50)"],"values":[0.7725,0.8525,0.4615],"range":[0,1],"tones":["second","second","bad"],"title":{"en":"F1 of each disease (true leaves)","hi-Latn":"Har bimaari ka F1 (true patte)"}},{"type":"bars","names":["macro","micro","weighted"],"values":[0.6955,0.7476,0.7213],"range":[0,1],"tones":["main","third","third"],"title":{"en":"Three averages","hi-Latn":"Teen averages"}}],"readouts":[{"label":"Macro","value":"0.70","tone":"main"},{"label":"Micro","value":"0.75","tone":"third"},{"label":"Weighted","value":"0.72","tone":"third"}]},{"caption":{"en":"The app calls 40 of the 50 smut leaves blast. Smut has F1 0.33; macro is 0.65, micro 0.72, weighted 0.68.","hi-Latn":"App 50 smut patton mein se 40 ko blast kehta hai. Smut ka F1 0.33; macro 0.65, micro 0.72, weighted 0.68."},"panels":[{"type":"bars","names":["blast (100)","spot (60)","smut (50)"],"values":[0.7563,0.8525,0.3333],"range":[0,1],"tones":["second","second","bad"],"title":{"en":"F1 of each disease (true leaves)","hi-Latn":"Har bimaari ka F1 (true patte)"}},{"type":"bars","names":["macro","micro","weighted"],"values":[0.6474,0.7238,0.6831],"range":[0,1],"tones":["main","third","third"],"title":{"en":"Three averages","hi-Latn":"Teen averages"}}],"readouts":[{"label":"Macro","value":"0.65","tone":"main"},{"label":"Micro","value":"0.72","tone":"third"},{"label":"Weighted","value":"0.68","tone":"third"}]},{"caption":{"en":"The app calls 45 of the 50 smut leaves blast. Smut has F1 0.18; macro is 0.59, micro 0.70, weighted 0.64.","hi-Latn":"App 50 smut patton mein se 45 ko blast kehta hai. Smut ka F1 0.18; macro 0.59, micro 0.70, weighted 0.64."},"panels":[{"type":"bars","names":["blast (100)","spot (60)","smut (50)"],"values":[0.7407,0.8525,0.1818],"range":[0,1],"tones":["second","second","bad"],"title":{"en":"F1 of each disease (true leaves)","hi-Latn":"Har bimaari ka F1 (true patte)"}},{"type":"bars","names":["macro","micro","weighted"],"values":[0.5917,0.7,0.6396],"range":[0,1],"tones":["main","third","third"],"title":{"en":"Three averages","hi-Latn":"Teen averages"}}],"readouts":[{"label":"Macro","value":"0.59","tone":"main"},{"label":"Micro","value":"0.70","tone":"third"},{"label":"Weighted","value":"0.64","tone":"third"}]},{"caption":{"en":"The app calls 50 of the 50 smut leaves blast. Smut has F1 0.00; macro is 0.53, micro 0.68, weighted 0.59.","hi-Latn":"App 50 smut patton mein se 50 ko blast kehta hai. Smut ka F1 0.00; macro 0.53, micro 0.68, weighted 0.59."},"panels":[{"type":"bars","names":["blast (100)","spot (60)","smut (50)"],"values":[0.7258,0.8525,0],"range":[0,1],"tones":["second","second","bad"],"title":{"en":"F1 of each disease (true leaves)","hi-Latn":"Har bimaari ka F1 (true patte)"}},{"type":"bars","names":["macro","micro","weighted"],"values":[0.5261,0.6762,0.5892],"range":[0,1],"tones":["main","third","third"],"title":{"en":"Three averages","hi-Latn":"Teen averages"}}],"readouts":[{"label":"Macro","value":"0.53","tone":"main"},{"label":"Micro","value":"0.68","tone":"third"},{"label":"Weighted","value":"0.59","tone":"third"}]}]},{"frames":[{"caption":{"en":"The app calls 0 of the 100 smut leaves blast. Smut has F1 1.00; macro is 0.92, micro 0.93, weighted 0.93.","hi-Latn":"App 100 smut patton mein se 0 ko blast kehta hai. Smut ka F1 1.00; macro 0.92, micro 0.93, weighted 0.93."},"panels":[{"type":"bars","names":["blast (100)","spot (60)","smut (100)"],"values":[0.9091,0.8525,1],"range":[0,1],"tones":["second","second","good"],"title":{"en":"F1 of each disease (true leaves)","hi-Latn":"Har bimaari ka F1 (true patte)"}},{"type":"bars","names":["macro","micro","weighted"],"values":[0.9205,0.9308,0.931],"range":[0,1],"tones":["main","third","third"],"title":{"en":"Three averages","hi-Latn":"Teen averages"}}],"readouts":[{"label":"Macro","value":"0.92","tone":"main"},{"label":"Micro","value":"0.93","tone":"third"},{"label":"Weighted","value":"0.93","tone":"third"}]},{"caption":{"en":"The app calls 10 of the 100 smut leaves blast. Smut has F1 0.95; macro is 0.89, micro 0.89, weighted 0.89.","hi-Latn":"App 100 smut patton mein se 10 ko blast kehta hai. Smut ka F1 0.95; macro 0.89, micro 0.89, weighted 0.89."},"panels":[{"type":"bars","names":["blast (100)","spot (60)","smut (100)"],"values":[0.8654,0.8525,0.9474],"range":[0,1],"tones":["second","second","bad"],"title":{"en":"F1 of each disease (true leaves)","hi-Latn":"Har bimaari ka F1 (true patte)"}},{"type":"bars","names":["macro","micro","weighted"],"values":[0.8884,0.8923,0.8939],"range":[0,1],"tones":["main","third","third"],"title":{"en":"Three averages","hi-Latn":"Teen averages"}}],"readouts":[{"label":"Macro","value":"0.89","tone":"main"},{"label":"Micro","value":"0.89","tone":"third"},{"label":"Weighted","value":"0.89","tone":"third"}]},{"caption":{"en":"The app calls 20 of the 100 smut leaves blast. Smut has F1 0.89; macro is 0.86, micro 0.85, weighted 0.86.","hi-Latn":"App 100 smut patton mein se 20 ko blast kehta hai. Smut ka F1 0.89; macro 0.86, micro 0.85, weighted 0.86."},"panels":[{"type":"bars","names":["blast (100)","spot (60)","smut (100)"],"values":[0.8257,0.8525,0.8889],"range":[0,1],"tones":["second","second","bad"],"title":{"en":"F1 of each disease (true leaves)","hi-Latn":"Har bimaari ka F1 (true patte)"}},{"type":"bars","names":["macro","micro","weighted"],"values":[0.8557,0.8538,0.8562],"range":[0,1],"tones":["main","third","third"],"title":{"en":"Three averages","hi-Latn":"Teen averages"}}],"readouts":[{"label":"Macro","value":"0.86","tone":"main"},{"label":"Micro","value":"0.85","tone":"third"},{"label":"Weighted","value":"0.86","tone":"third"}]},{"caption":{"en":"The app calls 30 of the 100 smut leaves blast. Smut has F1 0.82; macro is 0.82, micro 0.82, weighted 0.82.","hi-Latn":"App 100 smut patton mein se 30 ko blast kehta hai. Smut ka F1 0.82; macro 0.82, micro 0.82, weighted 0.82."},"panels":[{"type":"bars","names":["blast (100)","spot (60)","smut (100)"],"values":[0.7895,0.8525,0.8235],"range":[0,1],"tones":["second","second","bad"],"title":{"en":"F1 of each disease (true leaves)","hi-Latn":"Har bimaari ka F1 (true patte)"}},{"type":"bars","names":["macro","micro","weighted"],"values":[0.8218,0.8154,0.8171],"range":[0,1],"tones":["main","third","third"],"title":{"en":"Three averages","hi-Latn":"Teen averages"}}],"readouts":[{"label":"Macro","value":"0.82","tone":"main"},{"label":"Micro","value":"0.82","tone":"third"},{"label":"Weighted","value":"0.82","tone":"third"}]},{"caption":{"en":"The app calls 40 of the 100 smut leaves blast. Smut has F1 0.75; macro is 0.79, micro 0.78, weighted 0.78.","hi-Latn":"App 100 smut patton mein se 40 ko blast kehta hai. Smut ka F1 0.75; macro 0.79, micro 0.78, weighted 0.78."},"panels":[{"type":"bars","names":["blast (100)","spot (60)","smut (100)"],"values":[0.7563,0.8525,0.75],"range":[0,1],"tones":["second","second","bad"],"title":{"en":"F1 of each disease (true leaves)","hi-Latn":"Har bimaari ka F1 (true patte)"}},{"type":"bars","names":["macro","micro","weighted"],"values":[0.7863,0.7769,0.7761],"range":[0,1],"tones":["main","third","third"],"title":{"en":"Three averages","hi-Latn":"Teen averages"}}],"readouts":[{"label":"Macro","value":"0.79","tone":"main"},{"label":"Micro","value":"0.78","tone":"third"},{"label":"Weighted","value":"0.78","tone":"third"}]},{"caption":{"en":"The app calls 50 of the 100 smut leaves blast. Smut has F1 0.67; macro is 0.75, micro 0.74, weighted 0.73.","hi-Latn":"App 100 smut patton mein se 50 ko blast kehta hai. Smut ka F1 0.67; macro 0.75, micro 0.74, weighted 0.73."},"panels":[{"type":"bars","names":["blast (100)","spot (60)","smut (100)"],"values":[0.7258,0.8525,0.6667],"range":[0,1],"tones":["second","second","bad"],"title":{"en":"F1 of each disease (true leaves)","hi-Latn":"Har bimaari ka F1 (true patte)"}},{"type":"bars","names":["macro","micro","weighted"],"values":[0.7483,0.7385,0.7323],"range":[0,1],"tones":["main","third","third"],"title":{"en":"Three averages","hi-Latn":"Teen averages"}}],"readouts":[{"label":"Macro","value":"0.75","tone":"main"},{"label":"Micro","value":"0.74","tone":"third"},{"label":"Weighted","value":"0.73","tone":"third"}]},{"caption":{"en":"The app calls 60 of the 100 smut leaves blast. Smut has F1 0.57; macro is 0.71, micro 0.70, weighted 0.68.","hi-Latn":"App 100 smut patton mein se 60 ko blast kehta hai. Smut ka F1 0.57; macro 0.71, micro 0.70, weighted 0.68."},"panels":[{"type":"bars","names":["blast (100)","spot (60)","smut (100)"],"values":[0.6977,0.8525,0.5714],"range":[0,1],"tones":["second","second","bad"],"title":{"en":"F1 of each disease (true leaves)","hi-Latn":"Har bimaari ka F1 (true patte)"}},{"type":"bars","names":["macro","micro","weighted"],"values":[0.7072,0.7,0.6848],"range":[0,1],"tones":["main","third","third"],"title":{"en":"Three averages","hi-Latn":"Teen averages"}}],"readouts":[{"label":"Macro","value":"0.71","tone":"main"},{"label":"Micro","value":"0.70","tone":"third"},{"label":"Weighted","value":"0.68","tone":"third"}]},{"caption":{"en":"The app calls 70 of the 100 smut leaves blast. Smut has F1 0.46; macro is 0.66, micro 0.66, weighted 0.63.","hi-Latn":"App 100 smut patton mein se 70 ko blast kehta hai. Smut ka F1 0.46; macro 0.66, micro 0.66, weighted 0.63."},"panels":[{"type":"bars","names":["blast (100)","spot (60)","smut (100)"],"values":[0.6716,0.8525,0.4615],"range":[0,1],"tones":["second","second","bad"],"title":{"en":"F1 of each disease (true leaves)","hi-Latn":"Har bimaari ka F1 (true patte)"}},{"type":"bars","names":["macro","micro","weighted"],"values":[0.6619,0.6615,0.6326],"range":[0,1],"tones":["main","third","third"],"title":{"en":"Three averages","hi-Latn":"Teen averages"}}],"readouts":[{"label":"Macro","value":"0.66","tone":"main"},{"label":"Micro","value":"0.66","tone":"third"},{"label":"Weighted","value":"0.63","tone":"third"}]},{"caption":{"en":"The app calls 80 of the 100 smut leaves blast. Smut has F1 0.33; macro is 0.61, micro 0.62, weighted 0.57.","hi-Latn":"App 100 smut patton mein se 80 ko blast kehta hai. Smut ka F1 0.33; macro 0.61, micro 0.62, weighted 0.57."},"panels":[{"type":"bars","names":["blast (100)","spot (60)","smut (100)"],"values":[0.6475,0.8525,0.3333],"range":[0,1],"tones":["second","second","bad"],"title":{"en":"F1 of each disease (true leaves)","hi-Latn":"Har bimaari ka F1 (true patte)"}},{"type":"bars","names":["macro","micro","weighted"],"values":[0.6111,0.6231,0.574],"range":[0,1],"tones":["main","third","third"],"title":{"en":"Three averages","hi-Latn":"Teen averages"}}],"readouts":[{"label":"Macro","value":"0.61","tone":"main"},{"label":"Micro","value":"0.62","tone":"third"},{"label":"Weighted","value":"0.57","tone":"third"}]},{"caption":{"en":"The app calls 90 of the 100 smut leaves blast. Smut has F1 0.18; macro is 0.55, micro 0.58, weighted 0.51.","hi-Latn":"App 100 smut patton mein se 90 ko blast kehta hai. Smut ka F1 0.18; macro 0.55, micro 0.58, weighted 0.51."},"panels":[{"type":"bars","names":["blast (100)","spot (60)","smut (100)"],"values":[0.625,0.8525,0.1818],"range":[0,1],"tones":["second","second","bad"],"title":{"en":"F1 of each disease (true leaves)","hi-Latn":"Har bimaari ka F1 (true patte)"}},{"type":"bars","names":["macro","micro","weighted"],"values":[0.5531,0.5846,0.507],"range":[0,1],"tones":["main","third","third"],"title":{"en":"Three averages","hi-Latn":"Teen averages"}}],"readouts":[{"label":"Macro","value":"0.55","tone":"main"},{"label":"Micro","value":"0.58","tone":"third"},{"label":"Weighted","value":"0.51","tone":"third"}]},{"caption":{"en":"The app calls 100 of the 100 smut leaves blast. Smut has F1 0.00; macro is 0.49, micro 0.55, weighted 0.43.","hi-Latn":"App 100 smut patton mein se 100 ko blast kehta hai. Smut ka F1 0.00; macro 0.49, micro 0.55, weighted 0.43."},"panels":[{"type":"bars","names":["blast (100)","spot (60)","smut (100)"],"values":[0.604,0.8525,0],"range":[0,1],"tones":["second","second","bad"],"title":{"en":"F1 of each disease (true leaves)","hi-Latn":"Har bimaari ka F1 (true patte)"}},{"type":"bars","names":["macro","micro","weighted"],"values":[0.4855,0.5462,0.429],"range":[0,1],"tones":["main","third","third"],"title":{"en":"Three averages","hi-Latn":"Teen averages"}}],"readouts":[{"label":"Macro","value":"0.49","tone":"main"},{"label":"Micro","value":"0.55","tone":"third"},{"label":"Weighted","value":"0.43","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "When do macro, micro and weighted F1 tell different stories?",
+    "back": "Macro gives every class one vote, so a bad rare class shows. Micro pools all counts, and with one label a row it equals accuracy. Weighted lets each class vote by its true size."
+  },
+  "related": [
+    "ml-fraud-alarm-trust-and-catch",
+    "ml-lazy-guess-accuracy-gap",
+    "ml-agreement-beyond-luck"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek dhaan app, teen report card",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n` aur `k`; phir `n` true bimaariyan; phir `n` guess ki hui bimaariyan.",
+      "output_format": "Har case ke liye ek line: macro, micro aur weighted F1, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 100000`\n- `the sum of n over all cases ≤ 100000`\n- `2 ≤ k ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek patta hamesha hota hai, isliye kam se kam ek bimaari ginti mein hoti hai.",
+        "floating": "Teeno numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Pehle har bimaari ke teen counts nikaalo. Baaki sab unpar chhota sa formula hai.",
+        "NumPy ek call mein gin sakta hai ki har label kitni baar aaya. Hits bhi waisi hi ginti hai, sirf un patton se jahan dono labels ek hain.",
+        "Khatra 0 ko 0 se divide karne mein hai. Jin bimaariyon ka koi true ya guessed patta hai unhe mark karo aur macro mean sirf unpar nikaalo; true counts hi weights hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har bimaari ke liye saare patton par dobara chalo aur true, guessed aur hits gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ginti ke teen calls saari bimaariyon ke true, guessed aur hit counts dete hain, aur poore array ke formulas unhe teen averages mein badal dete hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "F1 scores 0.8, 0.5 aur 0.666667 hain. Bimaari 3 na kisi patte par hai na kisi guess mein, isliye macro teen ka mean hai: 0.655556. Micro 2 × 4 / 12 hai. Weighted (3 × 0.8 + 2 × 0.5 + 1 × 0.666667) / 6 hai."
+            },
+            {
+              "explanation": "Bimaari 1 ka ek true patta aur ek guess hai, par wo ek hi patta nahi: uska F1 0 hai. Isse macro 0.507937 tak girta hai, jabki micro aur weighted par kam asar hota hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Bars teen bimaariyon ka F1 score dikhate hain, do aam aur ek rare. Har kadam par app rare wali ke zyada patte chhodta hai, aur doosre bars dikhate hain ki teeno averages mein se kaun kitna girta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Macro, micro aur weighted F1 kab alag kahani sunate hain?",
+        "back": "Macro har class ko ek vote deta hai, isliye kharab rare class dikh jaati hai. Micro saare counts jodta hai, aur har row par ek label ho to wo accuracy ke barabar hai. Weighted mein class apne true size jitna vote deti hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,437 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-redraw-the-late-trains",
+  "version": 1,
+  "title": "Redraw the late trains",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "numpy",
+      "estimation",
+      "confidence-interval"
+    ],
+    "patterns": [
+      "resampling",
+      "vectorised-medians"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of Efron's bootstrap for the median.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m3",
+      "module": "Estimating from data",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `n`, `b`, `seed` and `level`; then the `n` delays in minutes.",
+  "output_format": "For every case one line with the four numbers, with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000`\n- `2 ≤ b ≤ 200000`\n- `the sum of n · b over all cases ≤ 2000000`\n- `0 ≤ seed ≤ 1000000`\n- `1 ≤ level ≤ 99, a whole number`\n- `-1000 ≤ delay ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 2,
+      "max": 200000,
+      "note": "the sum of n * b over all cases is at most 2000000"
+    },
+    {
+      "name": "seed",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "level",
+      "type": "int",
+      "min": 1,
+      "max": 99
+    },
+    {
+      "name": "late",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one train.",
+    "ties": "Equal delays at different places are separate picks.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divisor-is-b.py"
+      },
+      "expect": "WA",
+      "why": "Uses the default standard deviation, which divides by b and not by b - 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-level-off-one-side.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out 100 - level percent on each side, so the range keeps too little in the middle."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-medians-down-the-columns.py"
+      },
+      "expect": "WA",
+      "why": "Takes the median over the redraws and not inside each redraw, which gives n numbers in place of b."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-upper-middle-of-an-even-list.py"
+      },
+      "expect": "WA",
+      "why": "Sorts each redraw and reads place n // 2, which is not the median when n is even."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 4 5 50\n10.0 40.0 20.0\n",
+          "expected": "20.000000 12.583057 17.500000 25.000000\n",
+          "explanation": "The rows of places are 2 2 0, 2 1 1, 1 0 2 and 0 0 1, so the medians are 20, 40, 20 and 10. Sorted: 10, 20, 20, 40. For 50 percent the ends sit at places 0.75 and 2.25: 17.5 and 25."
+        },
+        {
+          "input": "2\n4 1000 11 90\n12.0 3.5 47.0 20.0\n1 5 0 95\n8.5\n",
+          "expected": "16.000000 10.942488 7.750000 47.000000\n8.500000 0.000000 8.500000 8.500000\n",
+          "explanation": "In case 1 the median of four values is (12 + 20) / 2 = 16. In case 2 every redraw is the same single train, so nothing moves."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 0 50\n17.5\n",
+          "note": "one train: nothing can move"
+        },
+        {
+          "input": "1\n2 2 3 1\n0.0 100.0\n",
+          "note": "two trains, two redraws"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 400 1000000 99\n-1000.0 1000.0 0.0 3.0 7.0\n",
+          "note": "the largest seed and the widest level"
+        },
+        {
+          "input": "1\n6 10 1 1\n9.0 1.0 8.0 2.0 7.0 3.0\n",
+          "note": "the narrowest level with an even number of redraws"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 50 42 90\n4.0 4.0 4.0 4.0 4.0 4.0\n",
+          "note": "all delays equal"
+        },
+        {
+          "input": "1\n5 5 8 80\n31.0 2.0 17.0 9.0 60.0\n",
+          "note": "as many redraws as trains"
+        },
+        {
+          "input": "1\n4 300 5 95\n-900.0 900.0 -899.0 899.0\n",
+          "note": "even count, two far groups"
+        },
+        {
+          "input": "1\n12 3 77 60\n5.0 1.0 9.0 14.0 2.0 8.0 33.0 21.0 6.0 7.0 40.0 3.0\n",
+          "note": "fewer redraws than trains"
+        },
+        {
+          "input": "1\n3 200 9 95\n2.0 3.0 1000.0\n",
+          "note": "one far value in a short list"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          9,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          8,
+          40,
+          "even"
+        ],
+        [
+          13,
+          20,
+          9,
+          30,
+          "ties"
+        ],
+        [
+          14,
+          20,
+          7,
+          60,
+          "split"
+        ],
+        [
+          15,
+          40,
+          5,
+          12,
+          "mix"
+        ],
+        [
+          16,
+          5,
+          30,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          10,
+          200000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          2000,
+          1000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          10,
+          4000,
+          "full"
+        ],
+        [
+          32,
+          1,
+          11,
+          180000,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The call gives a table of places with `b` rows. What do you get when you use such a table to index the list?",
+    "Indexing with a table of places gives a table of delays of the same shape. One redraw is one row, so the medians go along the rows.",
+    "You then have `b` medians in one array. The spread and the two ends are taken from that array, not from the delays; mind the divisor."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(b · n log n)",
+      "space": "O(b + n)",
+      "summary": "Rebuild the generator's stream by its published rules in plain Python, then draw, sort and read one redraw after another."
+    },
+    {
+      "name": "optimal",
+      "time": "O(b · n)",
+      "space": "O(b · n)",
+      "summary": "Index the list with the whole table of places at once, take the median of each row, then the spread and two percentiles of those b medians."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Nine delays as bars that show how often each was picked in the present redraw. Beside them the medians of all redraws so far pile up as dots over the minutes. The choice changes the list between trains that are alike and trains in two groups.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"list","kind":"choice","label":{"en":"The nine trains","hi-Latn":"Nau trains"},"values":["alike","two groups"],"start":0}],"marks":[{"type":"segments","pairs":[[27,0,27,9]],"tone":"mute","dashed":true},{"type":"dots","points":[[24,1]],"tone":"good","big":true},{"type":"dots","points":[[24,1]],"tone":"second"},{"type":"dots","points":[[27,1]],"tone":"good","big":true},{"type":"dots","points":[[24,1],[27,1]],"tone":"second"},{"type":"dots","points":[[27,2]],"tone":"good","big":true},{"type":"dots","points":[[24,1],[27,1],[27,2]],"tone":"second"},{"type":"dots","points":[[27,3]],"tone":"good","big":true},{"type":"dots","points":[[24,1],[27,1],[27,2],[27,3]],"tone":"second"},{"type":"dots","points":[[28,1]],"tone":"good","big":true},{"type":"dots","points":[[24,1],[27,1],[27,2],[27,3],[28,1]],"tone":"second"},{"type":"dots","points":[[31,1]],"tone":"good","big":true},{"type":"dots","points":[[24,1],[27,1],[27,2],[27,3],[28,1],[31,1]],"tone":"second"},{"type":"dots","points":[[31,2]],"tone":"good","big":true},{"type":"dots","points":[[24,1],[27,1],[27,2],[27,3],[28,1],[31,1],[31,2]],"tone":"second"},{"type":"dots","points":[[28,2]],"tone":"good","big":true},{"type":"dots","points":[[24,1],[27,1],[27,2],[27,3],[28,1],[31,1],[31,2],[28,2]],"tone":"second"},{"type":"dots","points":[[26,1]],"tone":"good","big":true},{"type":"dots","points":[[24,1],[27,1],[27,2],[27,3],[28,1],[31,1],[31,2],[28,2],[26,1]],"tone":"second"},{"type":"dots","points":[[28,3]],"tone":"good","big":true},{"type":"dots","points":[[24,1],[27,1],[27,2],[27,3],[28,1],[31,1],[31,2],[28,2],[26,1],[28,3]],"tone":"second"},{"type":"dots","points":[[28,4]],"tone":"good","big":true},{"type":"dots","points":[[24,1],[27,1],[27,2],[27,3],[28,1],[31,1],[31,2],[28,2],[26,1],[28,3],[28,4]],"tone":"second"},{"type":"dots","points":[[30,1]],"tone":"good","big":true},{"type":"dots","points":[[24,1],[27,1],[27,2],[27,3],[28,1],[31,1],[31,2],[28,2],[26,1],[28,3],[28,4],[30,1]],"tone":"second"},{"type":"dots","points":[[31,3]],"tone":"good","big":true},{"type":"dots","points":[[24,1],[27,1],[27,2],[27,3],[28,1],[31,1],[31,2],[28,2],[26,1],[28,3],[28,4],[30,1],[31,3]],"tone":"second"},{"type":"dots","points":[[30,2]],"tone":"good","big":true},{"type":"segments","pairs":[[12,0,12,9]],"tone":"mute","dashed":true},{"type":"dots","points":[[6,1]],"tone":"good","big":true},{"type":"dots","points":[[6,1]],"tone":"second"},{"type":"dots","points":[[12,1]],"tone":"good","big":true},{"type":"dots","points":[[6,1],[12,1]],"tone":"second"},{"type":"dots","points":[[12,2]],"tone":"good","big":true},{"type":"dots","points":[[6,1],[12,1],[12,2]],"tone":"second"},{"type":"dots","points":[[12,3]],"tone":"good","big":true},{"type":"dots","points":[[6,1],[12,1],[12,2],[12,3]],"tone":"second"},{"type":"dots","points":[[41,1]],"tone":"good","big":true},{"type":"dots","points":[[6,1],[12,1],[12,2],[12,3],[41,1]],"tone":"second"},{"type":"dots","points":[[47,1]],"tone":"good","big":true},{"type":"dots","points":[[6,1],[12,1],[12,2],[12,3],[41,1],[47,1]],"tone":"second"},{"type":"dots","points":[[47,2]],"tone":"good","big":true},{"type":"dots","points":[[6,1],[12,1],[12,2],[12,3],[41,1],[47,1],[47,2]],"tone":"second"},{"type":"dots","points":[[41,2]],"tone":"good","big":true},{"type":"dots","points":[[6,1],[12,1],[12,2],[12,3],[41,1],[47,1],[47,2],[41,2]],"tone":"second"},{"type":"dots","points":[[8,1]],"tone":"good","big":true},{"type":"dots","points":[[6,1],[12,1],[12,2],[12,3],[41,1],[47,1],[47,2],[41,2],[8,1]],"tone":"second"},{"type":"dots","points":[[41,3]],"tone":"good","big":true},{"type":"dots","points":[[6,1],[12,1],[12,2],[12,3],[41,1],[47,1],[47,2],[41,2],[8,1],[41,3]],"tone":"second"},{"type":"dots","points":[[41,4]],"tone":"good","big":true},{"type":"dots","points":[[6,1],[12,1],[12,2],[12,3],[41,1],[47,1],[47,2],[41,2],[8,1],[41,3],[41,4]],"tone":"second"},{"type":"dots","points":[[44,1]],"tone":"good","big":true},{"type":"dots","points":[[6,1],[12,1],[12,2],[12,3],[41,1],[47,1],[47,2],[41,2],[8,1],[41,3],[41,4],[44,1]],"tone":"second"},{"type":"dots","points":[[47,3]],"tone":"good","big":true},{"type":"dots","points":[[6,1],[12,1],[12,2],[12,3],[41,1],[47,1],[47,2],[41,2],[8,1],[41,3],[41,4],[44,1],[47,3]],"tone":"second"},{"type":"dots","points":[[44,2]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"Redraw 1 leaves out 4 of the 9 trains and repeats others. Its median is 24 minutes.","hi-Latn":"Redraw 1 mein 9 mein se 4 trains chhoot gayin aur kuch dobara aayin. Median 24 minute hai."},"panels":[{"type":"bars","names":["21","23","24","26","27","28","30","31","34"],"values":[1,3,1,0,0,2,0,0,2],"range":[0,5],"tones":["main","main","good","mute","mute","main","mute","mute","main"],"title":{"en":"How often each delay was picked","hi-Latn":"Har delay kitni baar aayi"}},{"type":"plot","x":[0,54],"y":[0,9],"marks":[0,1,1],"xLabel":"median in minutes","yLabel":"redraws","title":{"en":"Dashed line: median of the real list","hi-Latn":"Dashed line: asli list ka median"}}],"readouts":[{"label":"Median now","value":"24","tone":"good"},{"label":"Spread so far","value":"-","tone":"second"}]},{"caption":{"en":"Redraw 2 leaves out 2 of the 9 trains and repeats others. Its median is 27 minutes.","hi-Latn":"Redraw 2 mein 9 mein se 2 trains chhoot gayin aur kuch dobara aayin. Median 27 minute hai."},"panels":[{"type":"bars","names":["21","23","24","26","27","28","30","31","34"],"values":[0,2,1,1,1,1,1,0,2],"range":[0,5],"tones":["mute","main","main","main","good","main","main","mute","main"],"title":{"en":"How often each delay was picked","hi-Latn":"Har delay kitni baar aayi"}},{"type":"plot","x":[0,54],"y":[0,9],"marks":[0,2,3],"xLabel":"median in minutes","yLabel":"redraws","title":{"en":"Dashed line: median of the real list","hi-Latn":"Dashed line: asli list ka median"}}],"readouts":[{"label":"Median now","value":"27","tone":"good"},{"label":"Spread so far","value":"2.1","tone":"second"}]},{"caption":{"en":"Redraw 3 leaves out 4 of the 9 trains and repeats others. Its median is 27 minutes.","hi-Latn":"Redraw 3 mein 9 mein se 4 trains chhoot gayin aur kuch dobara aayin. Median 27 minute hai."},"panels":[{"type":"bars","names":["21","23","24","26","27","28","30","31","34"],"values":[2,0,1,0,3,0,1,2,0],"range":[0,5],"tones":["main","mute","main","mute","good","mute","main","main","mute"],"title":{"en":"How often each delay was picked","hi-Latn":"Har delay kitni baar aayi"}},{"type":"plot","x":[0,54],"y":[0,9],"marks":[0,4,5],"xLabel":"median in minutes","yLabel":"redraws","title":{"en":"Dashed line: median of the real list","hi-Latn":"Dashed line: asli list ka median"}}],"readouts":[{"label":"Median now","value":"27","tone":"good"},{"label":"Spread so far","value":"1.7","tone":"second"}]},{"caption":{"en":"Redraw 4 leaves out 3 of the 9 trains and repeats others. Its median is 27 minutes.","hi-Latn":"Redraw 4 mein 9 mein se 3 trains chhoot gayin aur kuch dobara aayin. Median 27 minute hai."},"panels":[{"type":"bars","names":["21","23","24","26","27","28","30","31","34"],"values":[0,0,2,2,2,0,1,1,1],"range":[0,5],"tones":["mute","mute","main","main","good","mute","main","main","main"],"title":{"en":"How often each delay was picked","hi-Latn":"Har delay kitni baar aayi"}},{"type":"plot","x":[0,54],"y":[0,9],"marks":[0,6,7],"xLabel":"median in minutes","yLabel":"redraws","title":{"en":"Dashed line: median of the real list","hi-Latn":"Dashed line: asli list ka median"}}],"readouts":[{"label":"Median now","value":"27","tone":"good"},{"label":"Spread so far","value":"1.5","tone":"second"}]},{"caption":{"en":"Redraw 5 leaves out 3 of the 9 trains and repeats others. Its median is 28 minutes.","hi-Latn":"Redraw 5 mein 9 mein se 3 trains chhoot gayin aur kuch dobara aayin. Median 28 minute hai."},"panels":[{"type":"bars","names":["21","23","24","26","27","28","30","31","34"],"values":[0,2,1,1,0,1,3,0,1],"range":[0,5],"tones":["mute","main","main","main","mute","good","main","mute","main"],"title":{"en":"How often each delay was picked","hi-Latn":"Har delay kitni baar aayi"}},{"type":"plot","x":[0,54],"y":[0,9],"marks":[0,8,9],"xLabel":"median in minutes","yLabel":"redraws","title":{"en":"Dashed line: median of the real list","hi-Latn":"Dashed line: asli list ka median"}}],"readouts":[{"label":"Median now","value":"28","tone":"good"},{"label":"Spread so far","value":"1.5","tone":"second"}]},{"caption":{"en":"Redraw 6 leaves out 4 of the 9 trains and repeats others. Its median is 31 minutes.","hi-Latn":"Redraw 6 mein 9 mein se 4 trains chhoot gayin aur kuch dobara aayin. Median 31 minute hai."},"panels":[{"type":"bars","names":["21","23","24","26","27","28","30","31","34"],"values":[1,0,2,0,0,1,0,2,3],"range":[0,5],"tones":["main","mute","main","mute","mute","main","mute","good","main"],"title":{"en":"How often each delay was picked","hi-Latn":"Har delay kitni baar aayi"}},{"type":"plot","x":[0,54],"y":[0,9],"marks":[0,10,11],"xLabel":"median in minutes","yLabel":"redraws","title":{"en":"Dashed line: median of the real list","hi-Latn":"Dashed line: asli list ka median"}}],"readouts":[{"label":"Median now","value":"31","tone":"good"},{"label":"Spread so far","value":"2.3","tone":"second"}]},{"caption":{"en":"Redraw 7 leaves out 5 of the 9 trains and repeats others. Its median is 31 minutes.","hi-Latn":"Redraw 7 mein 9 mein se 5 trains chhoot gayin aur kuch dobara aayin. Median 31 minute hai."},"panels":[{"type":"bars","names":["21","23","24","26","27","28","30","31","34"],"values":[0,2,0,1,0,0,0,5,1],"range":[0,5],"tones":["mute","main","mute","main","mute","mute","mute","good","main"],"title":{"en":"How often each delay was picked","hi-Latn":"Har delay kitni baar aayi"}},{"type":"plot","x":[0,54],"y":[0,9],"marks":[0,12,13],"xLabel":"median in minutes","yLabel":"redraws","title":{"en":"Dashed line: median of the real list","hi-Latn":"Dashed line: asli list ka median"}}],"readouts":[{"label":"Median now","value":"31","tone":"good"},{"label":"Spread so far","value":"2.5","tone":"second"}]},{"caption":{"en":"Redraw 8 leaves out 3 of the 9 trains and repeats others. Its median is 28 minutes.","hi-Latn":"Redraw 8 mein 9 mein se 3 trains chhoot gayin aur kuch dobara aayin. Median 28 minute hai."},"panels":[{"type":"bars","names":["21","23","24","26","27","28","30","31","34"],"values":[1,2,0,1,0,1,2,2,0],"range":[0,5],"tones":["main","main","mute","main","mute","good","main","main","mute"],"title":{"en":"How often each delay was picked","hi-Latn":"Har delay kitni baar aayi"}},{"type":"plot","x":[0,54],"y":[0,9],"marks":[0,14,15],"xLabel":"median in minutes","yLabel":"redraws","title":{"en":"Dashed line: median of the real list","hi-Latn":"Dashed line: asli list ka median"}}],"readouts":[{"label":"Median now","value":"28","tone":"good"},{"label":"Spread so far","value":"2.3","tone":"second"}]},{"caption":{"en":"Redraw 9 leaves out 2 of the 9 trains and repeats others. Its median is 26 minutes.","hi-Latn":"Redraw 9 mein 9 mein se 2 trains chhoot gayin aur kuch dobara aayin. Median 26 minute hai."},"panels":[{"type":"bars","names":["21","23","24","26","27","28","30","31","34"],"values":[2,1,1,1,0,2,1,0,1],"range":[0,5],"tones":["main","main","main","good","mute","main","main","mute","main"],"title":{"en":"How often each delay was picked","hi-Latn":"Har delay kitni baar aayi"}},{"type":"plot","x":[0,54],"y":[0,9],"marks":[0,16,17],"xLabel":"median in minutes","yLabel":"redraws","title":{"en":"Dashed line: median of the real list","hi-Latn":"Dashed line: asli list ka median"}}],"readouts":[{"label":"Median now","value":"26","tone":"good"},{"label":"Spread so far","value":"2.2","tone":"second"}]},{"caption":{"en":"Redraw 10 leaves out 3 of the 9 trains and repeats others. Its median is 28 minutes.","hi-Latn":"Redraw 10 mein 9 mein se 3 trains chhoot gayin aur kuch dobara aayin. Median 28 minute hai."},"panels":[{"type":"bars","names":["21","23","24","26","27","28","30","31","34"],"values":[0,1,2,1,0,2,0,1,2],"range":[0,5],"tones":["mute","main","main","main","mute","good","mute","main","main"],"title":{"en":"How often each delay was picked","hi-Latn":"Har delay kitni baar aayi"}},{"type":"plot","x":[0,54],"y":[0,9],"marks":[0,18,19],"xLabel":"median in minutes","yLabel":"redraws","title":{"en":"Dashed line: median of the real list","hi-Latn":"Dashed line: asli list ka median"}}],"readouts":[{"label":"Median now","value":"28","tone":"good"},{"label":"Spread so far","value":"2.1","tone":"second"}]},{"caption":{"en":"Redraw 11 leaves out 4 of the 9 trains and repeats others. Its median is 28 minutes.","hi-Latn":"Redraw 11 mein 9 mein se 4 trains chhoot gayin aur kuch dobara aayin. Median 28 minute hai."},"panels":[{"type":"bars","names":["21","23","24","26","27","28","30","31","34"],"values":[1,0,0,0,3,1,3,1,0],"range":[0,5],"tones":["main","mute","mute","mute","main","good","main","main","mute"],"title":{"en":"How often each delay was picked","hi-Latn":"Har delay kitni baar aayi"}},{"type":"plot","x":[0,54],"y":[0,9],"marks":[0,20,21],"xLabel":"median in minutes","yLabel":"redraws","title":{"en":"Dashed line: median of the real list","hi-Latn":"Dashed line: asli list ka median"}}],"readouts":[{"label":"Median now","value":"28","tone":"good"},{"label":"Spread so far","value":"2.0","tone":"second"}]},{"caption":{"en":"Redraw 12 leaves out 3 of the 9 trains and repeats others. Its median is 30 minutes.","hi-Latn":"Redraw 12 mein 9 mein se 3 trains chhoot gayin aur kuch dobara aayin. Median 30 minute hai."},"panels":[{"type":"bars","names":["21","23","24","26","27","28","30","31","34"],"values":[0,1,1,0,0,2,1,2,2],"range":[0,5],"tones":["mute","main","main","mute","mute","main","good","main","main"],"title":{"en":"How often each delay was picked","hi-Latn":"Har delay kitni baar aayi"}},{"type":"plot","x":[0,54],"y":[0,9],"marks":[0,22,23],"xLabel":"median in minutes","yLabel":"redraws","title":{"en":"Dashed line: median of the real list","hi-Latn":"Dashed line: asli list ka median"}}],"readouts":[{"label":"Median now","value":"30","tone":"good"},{"label":"Spread so far","value":"2.0","tone":"second"}]},{"caption":{"en":"Redraw 13 leaves out 3 of the 9 trains and repeats others. Its median is 31 minutes.","hi-Latn":"Redraw 13 mein 9 mein se 3 trains chhoot gayin aur kuch dobara aayin. Median 31 minute hai."},"panels":[{"type":"bars","names":["21","23","24","26","27","28","30","31","34"],"values":[0,1,0,0,1,1,1,3,2],"range":[0,5],"tones":["mute","main","mute","mute","main","main","main","good","main"],"title":{"en":"How often each delay was picked","hi-Latn":"Har delay kitni baar aayi"}},{"type":"plot","x":[0,54],"y":[0,9],"marks":[0,24,25],"xLabel":"median in minutes","yLabel":"redraws","title":{"en":"Dashed line: median of the real list","hi-Latn":"Dashed line: asli list ka median"}}],"readouts":[{"label":"Median now","value":"31","tone":"good"},{"label":"Spread so far","value":"2.1","tone":"second"}]},{"caption":{"en":"Redraw 14 leaves out 4 of the 9 trains and repeats others. Its median is 30 minutes.","hi-Latn":"Redraw 14 mein 9 mein se 4 trains chhoot gayin aur kuch dobara aayin. Median 30 minute hai."},"panels":[{"type":"bars","names":["21","23","24","26","27","28","30","31","34"],"values":[1,0,0,1,2,0,1,0,4],"range":[0,5],"tones":["main","mute","mute","main","main","mute","good","mute","main"],"title":{"en":"How often each delay was picked","hi-Latn":"Har delay kitni baar aayi"}},{"type":"plot","x":[0,54],"y":[0,9],"marks":[0,26,27],"xLabel":"median in minutes","yLabel":"redraws","title":{"en":"Dashed line: median of the real list","hi-Latn":"Dashed line: asli list ka median"}}],"readouts":[{"label":"Median now","value":"30","tone":"good"},{"label":"Spread so far","value":"2.1","tone":"second"}]}]},{"frames":[{"caption":{"en":"Redraw 1 leaves out 4 of the 9 trains and repeats others. Its median is 6 minutes.","hi-Latn":"Redraw 1 mein 9 mein se 4 trains chhoot gayin aur kuch dobara aayin. Median 6 minute hai."},"panels":[{"type":"bars","names":["3","5","6","8","12","41","44","47","50"],"values":[1,3,1,0,0,2,0,0,2],"range":[0,5],"tones":["main","main","good","mute","mute","main","mute","mute","main"],"title":{"en":"How often each delay was picked","hi-Latn":"Har delay kitni baar aayi"}},{"type":"plot","x":[0,54],"y":[0,9],"marks":[28,29,29],"xLabel":"median in minutes","yLabel":"redraws","title":{"en":"Dashed line: median of the real list","hi-Latn":"Dashed line: asli list ka median"}}],"readouts":[{"label":"Median now","value":"6","tone":"good"},{"label":"Spread so far","value":"-","tone":"second"}]},{"caption":{"en":"Redraw 2 leaves out 2 of the 9 trains and repeats others. Its median is 12 minutes.","hi-Latn":"Redraw 2 mein 9 mein se 2 trains chhoot gayin aur kuch dobara aayin. Median 12 minute hai."},"panels":[{"type":"bars","names":["3","5","6","8","12","41","44","47","50"],"values":[0,2,1,1,1,1,1,0,2],"range":[0,5],"tones":["mute","main","main","main","good","main","main","mute","main"],"title":{"en":"How often each delay was picked","hi-Latn":"Har delay kitni baar aayi"}},{"type":"plot","x":[0,54],"y":[0,9],"marks":[28,30,31],"xLabel":"median in minutes","yLabel":"redraws","title":{"en":"Dashed line: median of the real list","hi-Latn":"Dashed line: asli list ka median"}}],"readouts":[{"label":"Median now","value":"12","tone":"good"},{"label":"Spread so far","value":"4.2","tone":"second"}]},{"caption":{"en":"Redraw 3 leaves out 4 of the 9 trains and repeats others. Its median is 12 minutes.","hi-Latn":"Redraw 3 mein 9 mein se 4 trains chhoot gayin aur kuch dobara aayin. Median 12 minute hai."},"panels":[{"type":"bars","names":["3","5","6","8","12","41","44","47","50"],"values":[2,0,1,0,3,0,1,2,0],"range":[0,5],"tones":["main","mute","main","mute","good","mute","main","main","mute"],"title":{"en":"How often each delay was picked","hi-Latn":"Har delay kitni baar aayi"}},{"type":"plot","x":[0,54],"y":[0,9],"marks":[28,32,33],"xLabel":"median in minutes","yLabel":"redraws","title":{"en":"Dashed line: median of the real list","hi-Latn":"Dashed line: asli list ka median"}}],"readouts":[{"label":"Median now","value":"12","tone":"good"},{"label":"Spread so far","value":"3.5","tone":"second"}]},{"caption":{"en":"Redraw 4 leaves out 3 of the 9 trains and repeats others. Its median is 12 minutes.","hi-Latn":"Redraw 4 mein 9 mein se 3 trains chhoot gayin aur kuch dobara aayin. Median 12 minute hai."},"panels":[{"type":"bars","names":["3","5","6","8","12","41","44","47","50"],"values":[0,0,2,2,2,0,1,1,1],"range":[0,5],"tones":["mute","mute","main","main","good","mute","main","main","main"],"title":{"en":"How often each delay was picked","hi-Latn":"Har delay kitni baar aayi"}},{"type":"plot","x":[0,54],"y":[0,9],"marks":[28,34,35],"xLabel":"median in minutes","yLabel":"redraws","title":{"en":"Dashed line: median of the real list","hi-Latn":"Dashed line: asli list ka median"}}],"readouts":[{"label":"Median now","value":"12","tone":"good"},{"label":"Spread so far","value":"3.0","tone":"second"}]},{"caption":{"en":"Redraw 5 leaves out 3 of the 9 trains and repeats others. Its median is 41 minutes.","hi-Latn":"Redraw 5 mein 9 mein se 3 trains chhoot gayin aur kuch dobara aayin. Median 41 minute hai."},"panels":[{"type":"bars","names":["3","5","6","8","12","41","44","47","50"],"values":[0,2,1,1,0,1,3,0,1],"range":[0,5],"tones":["mute","main","main","main","mute","good","main","mute","main"],"title":{"en":"How often each delay was picked","hi-Latn":"Har delay kitni baar aayi"}},{"type":"plot","x":[0,54],"y":[0,9],"marks":[28,36,37],"xLabel":"median in minutes","yLabel":"redraws","title":{"en":"Dashed line: median of the real list","hi-Latn":"Dashed line: asli list ka median"}}],"readouts":[{"label":"Median now","value":"41","tone":"good"},{"label":"Spread so far","value":"13.9","tone":"second"}]},{"caption":{"en":"Redraw 6 leaves out 4 of the 9 trains and repeats others. Its median is 47 minutes.","hi-Latn":"Redraw 6 mein 9 mein se 4 trains chhoot gayin aur kuch dobara aayin. Median 47 minute hai."},"panels":[{"type":"bars","names":["3","5","6","8","12","41","44","47","50"],"values":[1,0,2,0,0,1,0,2,3],"range":[0,5],"tones":["main","mute","main","mute","mute","main","mute","good","main"],"title":{"en":"How often each delay was picked","hi-Latn":"Har delay kitni baar aayi"}},{"type":"plot","x":[0,54],"y":[0,9],"marks":[28,38,39],"xLabel":"median in minutes","yLabel":"redraws","title":{"en":"Dashed line: median of the real list","hi-Latn":"Dashed line: asli list ka median"}}],"readouts":[{"label":"Median now","value":"47","tone":"good"},{"label":"Spread so far","value":"17.6","tone":"second"}]},{"caption":{"en":"Redraw 7 leaves out 5 of the 9 trains and repeats others. Its median is 47 minutes.","hi-Latn":"Redraw 7 mein 9 mein se 5 trains chhoot gayin aur kuch dobara aayin. Median 47 minute hai."},"panels":[{"type":"bars","names":["3","5","6","8","12","41","44","47","50"],"values":[0,2,0,1,0,0,0,5,1],"range":[0,5],"tones":["mute","main","mute","main","mute","mute","mute","good","main"],"title":{"en":"How often each delay was picked","hi-Latn":"Har delay kitni baar aayi"}},{"type":"plot","x":[0,54],"y":[0,9],"marks":[28,40,41],"xLabel":"median in minutes","yLabel":"redraws","title":{"en":"Dashed line: median of the real list","hi-Latn":"Dashed line: asli list ka median"}}],"readouts":[{"label":"Median now","value":"47","tone":"good"},{"label":"Spread so far","value":"18.7","tone":"second"}]},{"caption":{"en":"Redraw 8 leaves out 3 of the 9 trains and repeats others. Its median is 41 minutes.","hi-Latn":"Redraw 8 mein 9 mein se 3 trains chhoot gayin aur kuch dobara aayin. Median 41 minute hai."},"panels":[{"type":"bars","names":["3","5","6","8","12","41","44","47","50"],"values":[1,2,0,1,0,1,2,2,0],"range":[0,5],"tones":["main","main","mute","main","mute","good","main","main","mute"],"title":{"en":"How often each delay was picked","hi-Latn":"Har delay kitni baar aayi"}},{"type":"plot","x":[0,54],"y":[0,9],"marks":[28,42,43],"xLabel":"median in minutes","yLabel":"redraws","title":{"en":"Dashed line: median of the real list","hi-Latn":"Dashed line: asli list ka median"}}],"readouts":[{"label":"Median now","value":"41","tone":"good"},{"label":"Spread so far","value":"18.2","tone":"second"}]},{"caption":{"en":"Redraw 9 leaves out 2 of the 9 trains and repeats others. Its median is 8 minutes.","hi-Latn":"Redraw 9 mein 9 mein se 2 trains chhoot gayin aur kuch dobara aayin. Median 8 minute hai."},"panels":[{"type":"bars","names":["3","5","6","8","12","41","44","47","50"],"values":[2,1,1,1,0,2,1,0,1],"range":[0,5],"tones":["main","main","main","good","mute","main","main","mute","main"],"title":{"en":"How often each delay was picked","hi-Latn":"Har delay kitni baar aayi"}},{"type":"plot","x":[0,54],"y":[0,9],"marks":[28,44,45],"xLabel":"median in minutes","yLabel":"redraws","title":{"en":"Dashed line: median of the real list","hi-Latn":"Dashed line: asli list ka median"}}],"readouts":[{"label":"Median now","value":"8","tone":"good"},{"label":"Spread so far","value":"18.2","tone":"second"}]},{"caption":{"en":"Redraw 10 leaves out 3 of the 9 trains and repeats others. Its median is 41 minutes.","hi-Latn":"Redraw 10 mein 9 mein se 3 trains chhoot gayin aur kuch dobara aayin. Median 41 minute hai."},"panels":[{"type":"bars","names":["3","5","6","8","12","41","44","47","50"],"values":[0,1,2,1,0,2,0,1,2],"range":[0,5],"tones":["mute","main","main","main","mute","good","mute","main","main"],"title":{"en":"How often each delay was picked","hi-Latn":"Har delay kitni baar aayi"}},{"type":"plot","x":[0,54],"y":[0,9],"marks":[28,46,47],"xLabel":"median in minutes","yLabel":"redraws","title":{"en":"Dashed line: median of the real list","hi-Latn":"Dashed line: asli list ka median"}}],"readouts":[{"label":"Median now","value":"41","tone":"good"},{"label":"Spread so far","value":"17.8","tone":"second"}]},{"caption":{"en":"Redraw 11 leaves out 4 of the 9 trains and repeats others. Its median is 41 minutes.","hi-Latn":"Redraw 11 mein 9 mein se 4 trains chhoot gayin aur kuch dobara aayin. Median 41 minute hai."},"panels":[{"type":"bars","names":["3","5","6","8","12","41","44","47","50"],"values":[1,0,0,0,3,1,3,1,0],"range":[0,5],"tones":["main","mute","mute","mute","main","good","main","main","mute"],"title":{"en":"How often each delay was picked","hi-Latn":"Har delay kitni baar aayi"}},{"type":"plot","x":[0,54],"y":[0,9],"marks":[28,48,49],"xLabel":"median in minutes","yLabel":"redraws","title":{"en":"Dashed line: median of the real list","hi-Latn":"Dashed line: asli list ka median"}}],"readouts":[{"label":"Median now","value":"41","tone":"good"},{"label":"Spread so far","value":"17.5","tone":"second"}]},{"caption":{"en":"Redraw 12 leaves out 3 of the 9 trains and repeats others. Its median is 44 minutes.","hi-Latn":"Redraw 12 mein 9 mein se 3 trains chhoot gayin aur kuch dobara aayin. Median 44 minute hai."},"panels":[{"type":"bars","names":["3","5","6","8","12","41","44","47","50"],"values":[0,1,1,0,0,2,1,2,2],"range":[0,5],"tones":["mute","main","main","mute","mute","main","good","main","main"],"title":{"en":"How often each delay was picked","hi-Latn":"Har delay kitni baar aayi"}},{"type":"plot","x":[0,54],"y":[0,9],"marks":[28,50,51],"xLabel":"median in minutes","yLabel":"redraws","title":{"en":"Dashed line: median of the real list","hi-Latn":"Dashed line: asli list ka median"}}],"readouts":[{"label":"Median now","value":"44","tone":"good"},{"label":"Spread so far","value":"17.3","tone":"second"}]},{"caption":{"en":"Redraw 13 leaves out 3 of the 9 trains and repeats others. Its median is 47 minutes.","hi-Latn":"Redraw 13 mein 9 mein se 3 trains chhoot gayin aur kuch dobara aayin. Median 47 minute hai."},"panels":[{"type":"bars","names":["3","5","6","8","12","41","44","47","50"],"values":[0,1,0,0,1,1,1,3,2],"range":[0,5],"tones":["mute","main","mute","mute","main","main","main","good","main"],"title":{"en":"How often each delay was picked","hi-Latn":"Har delay kitni baar aayi"}},{"type":"plot","x":[0,54],"y":[0,9],"marks":[28,52,53],"xLabel":"median in minutes","yLabel":"redraws","title":{"en":"Dashed line: median of the real list","hi-Latn":"Dashed line: asli list ka median"}}],"readouts":[{"label":"Median now","value":"47","tone":"good"},{"label":"Spread so far","value":"17.3","tone":"second"}]},{"caption":{"en":"Redraw 14 leaves out 4 of the 9 trains and repeats others. Its median is 44 minutes.","hi-Latn":"Redraw 14 mein 9 mein se 4 trains chhoot gayin aur kuch dobara aayin. Median 44 minute hai."},"panels":[{"type":"bars","names":["3","5","6","8","12","41","44","47","50"],"values":[1,0,0,1,2,0,1,0,4],"range":[0,5],"tones":["main","mute","mute","main","main","mute","good","mute","main"],"title":{"en":"How often each delay was picked","hi-Latn":"Har delay kitni baar aayi"}},{"type":"plot","x":[0,54],"y":[0,9],"marks":[28,54,55],"xLabel":"median in minutes","yLabel":"redraws","title":{"en":"Dashed line: median of the real list","hi-Latn":"Dashed line: asli list ka median"}}],"readouts":[{"label":"Median now","value":"44","tone":"good"},{"label":"Spread so far","value":"17.0","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you get an error bar for a median from one sample only?",
+    "back": "Redraw n values from the sample with repeats allowed, many times, and take the median each time. The standard deviation of those medians is the error bar; their percentiles give a range."
+  },
+  "related": [
+    "ml-average-fever-error-bar",
+    "ml-honest-range-few-patients",
+    "ml-divide-by-one-less"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Late trains ko dobara nikalo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `n`, `b`, `seed` aur `level`; phir `n` delays, minutes mein.",
+      "output_format": "Har case ke liye ek line mein chaaron numbers, 6 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000`\n- `2 ≤ b ≤ 200000`\n- `the sum of n · b over all cases ≤ 2000000`\n- `0 ≤ seed ≤ 1000000`\n- `1 ≤ level ≤ 99, a whole number`\n- `-1000 ≤ delay ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek train hamesha hoti hai.",
+        "ties": "Alag jagahon par barabar delays alag picks hain.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Call jagahon ki table deti hai jisme `b` rows hain. Aisi table se list ko index karo to kya milta hai?",
+        "Jagahon ki table se index karne par usi shape ki delays ki table milti hai. Ek redraw ek row hai, isliye medians rows ke andar lene hain.",
+        "Ab ek array mein `b` medians hain. Spread aur dono sire usi array se nikalte hain, delays se nahi; divisor ka dhyan rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Generator ki stream uske published rules se plain Python mein dobara banao, phir ek ek redraw nikalo, sort karo aur padho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Poori jagahon ki table se list ko ek saath index karo, har row ka median lo, phir un b medians ka spread aur do percentiles."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Jagahon ki rows 2 2 0, 2 1 1, 1 0 2 aur 0 0 1 hain, isliye medians 20, 40, 20 aur 10 hain. Sort karke: 10, 20, 20, 40. 50 percent ke liye sire jagah 0.75 aur 2.25 par hain: 17.5 aur 25."
+            },
+            {
+              "explanation": "Case 1 mein chaar values ka median (12 + 20) / 2 = 16 hai. Case 2 mein har redraw mein wahi ek train hai, isliye kuch nahi khisakta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Nau delays bars ki tarah hain jo dikhate hain ki is redraw mein har ek kitni baar aaya. Saath mein ab tak ke saare redraws ke medians minutes ke upar dots ka dher banate hain. Choice list badalti hai: ek jaisi trains ya do group wali trains."
+        }
+      ],
+      "revision_card": {
+        "front": "Sirf ek sample se median ka error bar kaise milta hai?",
+        "back": "Sample se n values dobara nikalo, repeat allowed, kai baar, aur har baar median lo. Un medians ka standard deviation error bar hai; unke percentiles range dete hain."
+      }
+    }
+  }
+}

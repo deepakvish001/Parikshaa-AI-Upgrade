@@ -1,0 +1,430 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-readers-with-same-taste",
+  "version": 1,
+  "title": "Two readers with the same taste",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "numpy",
+      "similarity",
+      "recommenders"
+    ],
+    "patterns": [
+      "cosine-similarity",
+      "masking"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of comparing users or items by the cosine of the ratings they share.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "Recommenders",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line of `users`, `books` and `axis`. Then come `users` lines, each with `books` numbers from 0 to 5.",
+  "output_format": "For every case first a line with `i` and `j`, counted from 0. Then the table `S`, one row a line, with 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ users, books ≤ 200`\n- `the side that is compared has at least 2`\n- `axis is 0 or 1`\n- `0 ≤ ratings ≤ 5, whole numbers`\n- `users × books, added over all cases, ≤ 40000; the cells of S, added over all cases, ≤ 40000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "users",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "books",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "axis",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "rating",
+      "type": "int",
+      "min": 0,
+      "max": 5,
+      "note": "0 means not rated"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Two readers (or books) with nothing in common have similarity 0.",
+    "ties": "The smallest i, then the smallest j, among pairs equal within 0.000000001.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-unshared-books.py"
+      },
+      "expect": "WA",
+      "why": "Takes each reader's length over all their books, so a reader who has read a lot looks unlike everybody."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-compares-readers.py"
+      },
+      "expect": "WA",
+      "why": "Ignores the axis, so a question about books is answered with a table of readers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-pair-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the last of the equal pairs and not the first one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-nothing.py"
+      },
+      "expect": "WA",
+      "why": "Divides also when the two share no book, which gives nan and spoils the search for the largest value."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 4 0\n5 3 0 0\n4 0 2 0\n1 5 4 0\n",
+          "expected": "0 1\n1.00000000 1.00000000 0.67267279\n1.00000000 1.00000000 0.65079137\n0.67267279 0.65079137 1.00000000\n",
+          "explanation": "Readers 0 and 1 share only the first book: 20 / (5 × 4) = 1. Readers 0 and 2 share two books: 20 / √(34 × 26) = 0.6727. Readers 1 and 2: 12 / √(20 × 17) = 0.6508. The pair is 0 1."
+        },
+        {
+          "input": "2\n2 3 1\n4 0 1\n2 0 5\n2 3 0\n0 5 0\n3 0 0\n",
+          "expected": "0 2\n1.00000000 0.00000000 0.61394061\n0.00000000 0.00000000 0.00000000\n0.61394061 0.00000000 1.00000000\n0 1\n1.00000000 0.00000000\n0.00000000 1.00000000\n",
+          "explanation": "Case 1 compares the three books. Nobody rated book 1, so its row is 0 everywhere, even with itself. Books 0 and 2 give 14 / √(20 × 26) = 0.6139. In case 2 the readers share nothing, so the only pair has similarity 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 0\n3\n5\n",
+          "note": "two readers, one book"
+        },
+        {
+          "input": "1\n1 2 1\n2 4\n",
+          "note": "one reader, two books"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n3 2 0\n0 0\n0 0\n0 0\n2 3 1\n0 0 0\n0 0 0\n",
+          "note": "an empty table: every pair ties at 0"
+        },
+        {
+          "input": "1\n4 3 1\n5 5 5\n5 5 5\n5 5 5\n5 5 5\n",
+          "note": "the full marks everywhere"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 4 0\n1 0 0 2\n0 3 0 5\n4 3 0 0\n0 0 2 1\n",
+          "note": "many pairs with one shared book tie at 1"
+        },
+        {
+          "input": "1\n3 6 0\n5 5 5 5 5 5\n0 0 3 0 0 0\n1 2 3 4 5 1\n",
+          "note": "a reader of everything beside a reader of one book"
+        },
+        {
+          "input": "1\n4 3 0\n1 2 1\n2 4 2\n3 1 2\n1 2 1\n",
+          "note": "proportional ratings: rounding must not break the tie"
+        },
+        {
+          "input": "1\n2 5 1\n1 2 3 4 5\n5 4 3 2 1\n",
+          "note": "a wide table compared by its columns"
+        },
+        {
+          "input": "1\n5 4 0\n0 0 0 0\n5 1 0 2\n1 5 2 0\n4 1 0 2\n2 0 5 1\n",
+          "note": "the best pair is not the first one and one reader is silent"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          5,
+          7,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          7,
+          4,
+          "sparse"
+        ],
+        [
+          13,
+          40,
+          4,
+          6,
+          "dense"
+        ],
+        [
+          14,
+          40,
+          5,
+          5,
+          "same"
+        ],
+        [
+          15,
+          60,
+          3,
+          8,
+          "sparse"
+        ],
+        [
+          16,
+          12,
+          12,
+          9,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          22,
+          1,
+          200,
+          200,
+          "full"
+        ],
+        [
+          21,
+          1,
+          180,
+          200,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30,
+          30,
+          30,
+          "sparse"
+        ],
+        [
+          32,
+          30,
+          28,
+          36,
+          "same"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Comparing books is the same job as comparing readers after one simple change to the table. Which one?",
+    "The top of the fraction does not mind the zeros: a missing rating adds nothing. The bottom does: reader `a`'s sum of squares changes with the partner, because only shared books count.",
+    "Make a table of 0 and 1 that says where a rating exists. The squared ratings times this table (turned over) hold, for every pair, the first reader's sum of squares on the shared books."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 · m)",
+      "space": "O(n^2)",
+      "summary": "For every pair walk over all the books, skip those that one of the two has not rated, and add up the three sums."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2 · m)",
+      "space": "O(n^2)",
+      "summary": "Three matrix products give the top and both bottom sums for all pairs at once; pairs with no shared rating stay 0."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A rating table of five readers and six books. Two rows or two columns light up, only their shared cells count, and a bar for each pair shows its similarity.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"side","kind":"choice","label":{"en":"Compare","hi-Latn":"Kise compare karein"},"values":["readers","books"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Asha and Bilal share 2: 7 over the root of 5 x 26 is 0.614.","hi-Latn":"Asha aur Bilal mein 2 common: 7 ko 5 x 26 ke root se bhaag do, 0.614."},"panels":[{"type":"cells","rows":[[5,1,null,4,null,2],[null,5,2,null,4,1],[4,2,null,5,1,null],[1,4,null,2,5,null],[null,null,5,null,null,3]],"tones":[["mute","main","mute","mute","mute","main"],["mute","second","mute","mute","mute","second"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["Asha","Bilal","Chitra","Dev","Esha"],"colNames":["Book 1","Book 2","Book 3","Book 4","Book 5","Book 6"],"title":{"en":"Stars; an empty cell is not read","hi-Latn":"Stars; khaali cell matlab padhi nahi"}},{"type":"bars","names":["A-B"],"values":[0.6139],"range":[0,1],"tones":["good"],"title":{"en":"Similarity of each pair so far","hi-Latn":"Ab tak har pair ki similarity"}}],"readouts":[{"label":"Shared","value":"2"},{"label":"Similarity","value":"0.614","tone":"main"},{"label":"Best so far","value":"0.614","tone":"good"}]},{"caption":{"en":"Asha and Chitra share 3: 42 over the root of 42 x 45 is 0.966.","hi-Latn":"Asha aur Chitra mein 3 common: 42 ko 42 x 45 ke root se bhaag do, 0.966."},"panels":[{"type":"cells","rows":[[5,1,null,4,null,2],[null,5,2,null,4,1],[4,2,null,5,1,null],[1,4,null,2,5,null],[null,null,5,null,null,3]],"tones":[["main","main","mute","main","mute","mute"],[null,null,null,null,null,null],["second","second","mute","second","mute","mute"],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["Asha","Bilal","Chitra","Dev","Esha"],"colNames":["Book 1","Book 2","Book 3","Book 4","Book 5","Book 6"],"title":{"en":"Stars; an empty cell is not read","hi-Latn":"Stars; khaali cell matlab padhi nahi"}},{"type":"bars","names":["A-B","A-C"],"values":[0.6139,0.9661],"range":[0,1],"tones":["mute","good"],"title":{"en":"Similarity of each pair so far","hi-Latn":"Ab tak har pair ki similarity"}}],"readouts":[{"label":"Shared","value":"3"},{"label":"Similarity","value":"0.966","tone":"main"},{"label":"Best so far","value":"0.966","tone":"good"}]},{"caption":{"en":"Asha and Dev share 3: 17 over the root of 42 x 21 is 0.572.","hi-Latn":"Asha aur Dev mein 3 common: 17 ko 42 x 21 ke root se bhaag do, 0.572."},"panels":[{"type":"cells","rows":[[5,1,null,4,null,2],[null,5,2,null,4,1],[4,2,null,5,1,null],[1,4,null,2,5,null],[null,null,5,null,null,3]],"tones":[["main","main","mute","main","mute","mute"],[null,null,null,null,null,null],[null,null,null,null,null,null],["second","second","mute","second","mute","mute"],[null,null,null,null,null,null]],"rowNames":["Asha","Bilal","Chitra","Dev","Esha"],"colNames":["Book 1","Book 2","Book 3","Book 4","Book 5","Book 6"],"title":{"en":"Stars; an empty cell is not read","hi-Latn":"Stars; khaali cell matlab padhi nahi"}},{"type":"bars","names":["A-B","A-C","A-D"],"values":[0.6139,0.9661,0.5724],"range":[0,1],"tones":["mute","good","mute"],"title":{"en":"Similarity of each pair so far","hi-Latn":"Ab tak har pair ki similarity"}}],"readouts":[{"label":"Shared","value":"3"},{"label":"Similarity","value":"0.572","tone":"main"},{"label":"Best so far","value":"0.966","tone":"good"}]},{"caption":{"en":"Asha and Esha share 1: 6 over the root of 4 x 9 is 1.000.","hi-Latn":"Asha aur Esha mein 1 common: 6 ko 4 x 9 ke root se bhaag do, 1.000."},"panels":[{"type":"cells","rows":[[5,1,null,4,null,2],[null,5,2,null,4,1],[4,2,null,5,1,null],[1,4,null,2,5,null],[null,null,5,null,null,3]],"tones":[["mute","mute","mute","mute","mute","main"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],["mute","mute","mute","mute","mute","second"]],"rowNames":["Asha","Bilal","Chitra","Dev","Esha"],"colNames":["Book 1","Book 2","Book 3","Book 4","Book 5","Book 6"],"title":{"en":"Stars; an empty cell is not read","hi-Latn":"Stars; khaali cell matlab padhi nahi"}},{"type":"bars","names":["A-B","A-C","A-D","A-E"],"values":[0.6139,0.9661,0.5724,1],"range":[0,1],"tones":["mute","mute","mute","good"],"title":{"en":"Similarity of each pair so far","hi-Latn":"Ab tak har pair ki similarity"}}],"readouts":[{"label":"Shared","value":"1"},{"label":"Similarity","value":"1.000","tone":"main"},{"label":"Best so far","value":"1.000","tone":"good"}]},{"caption":{"en":"Bilal and Chitra share 2: 14 over the root of 41 x 5 is 0.978.","hi-Latn":"Bilal aur Chitra mein 2 common: 14 ko 41 x 5 ke root se bhaag do, 0.978."},"panels":[{"type":"cells","rows":[[5,1,null,4,null,2],[null,5,2,null,4,1],[4,2,null,5,1,null],[1,4,null,2,5,null],[null,null,5,null,null,3]],"tones":[[null,null,null,null,null,null],["mute","main","mute","mute","main","mute"],["mute","second","mute","mute","second","mute"],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["Asha","Bilal","Chitra","Dev","Esha"],"colNames":["Book 1","Book 2","Book 3","Book 4","Book 5","Book 6"],"title":{"en":"Stars; an empty cell is not read","hi-Latn":"Stars; khaali cell matlab padhi nahi"}},{"type":"bars","names":["A-B","A-C","A-D","A-E","B-C"],"values":[0.6139,0.9661,0.5724,1,0.9778],"range":[0,1],"tones":["mute","mute","mute","good","mute"],"title":{"en":"Similarity of each pair so far","hi-Latn":"Ab tak har pair ki similarity"}}],"readouts":[{"label":"Shared","value":"2"},{"label":"Similarity","value":"0.978","tone":"main"},{"label":"Best so far","value":"1.000","tone":"good"}]},{"caption":{"en":"Bilal and Dev share 2: 40 over the root of 41 x 41 is 0.976.","hi-Latn":"Bilal aur Dev mein 2 common: 40 ko 41 x 41 ke root se bhaag do, 0.976."},"panels":[{"type":"cells","rows":[[5,1,null,4,null,2],[null,5,2,null,4,1],[4,2,null,5,1,null],[1,4,null,2,5,null],[null,null,5,null,null,3]],"tones":[[null,null,null,null,null,null],["mute","main","mute","mute","main","mute"],[null,null,null,null,null,null],["mute","second","mute","mute","second","mute"],[null,null,null,null,null,null]],"rowNames":["Asha","Bilal","Chitra","Dev","Esha"],"colNames":["Book 1","Book 2","Book 3","Book 4","Book 5","Book 6"],"title":{"en":"Stars; an empty cell is not read","hi-Latn":"Stars; khaali cell matlab padhi nahi"}},{"type":"bars","names":["A-B","A-C","A-D","A-E","B-C","B-D"],"values":[0.6139,0.9661,0.5724,1,0.9778,0.9756],"range":[0,1],"tones":["mute","mute","mute","good","mute","mute"],"title":{"en":"Similarity of each pair so far","hi-Latn":"Ab tak har pair ki similarity"}}],"readouts":[{"label":"Shared","value":"2"},{"label":"Similarity","value":"0.976","tone":"main"},{"label":"Best so far","value":"1.000","tone":"good"}]},{"caption":{"en":"Bilal and Esha share 2: 13 over the root of 5 x 34 is 0.997.","hi-Latn":"Bilal aur Esha mein 2 common: 13 ko 5 x 34 ke root se bhaag do, 0.997."},"panels":[{"type":"cells","rows":[[5,1,null,4,null,2],[null,5,2,null,4,1],[4,2,null,5,1,null],[1,4,null,2,5,null],[null,null,5,null,null,3]],"tones":[[null,null,null,null,null,null],["mute","mute","main","mute","mute","main"],[null,null,null,null,null,null],[null,null,null,null,null,null],["mute","mute","second","mute","mute","second"]],"rowNames":["Asha","Bilal","Chitra","Dev","Esha"],"colNames":["Book 1","Book 2","Book 3","Book 4","Book 5","Book 6"],"title":{"en":"Stars; an empty cell is not read","hi-Latn":"Stars; khaali cell matlab padhi nahi"}},{"type":"bars","names":["A-B","A-C","A-D","A-E","B-C","B-D","B-E"],"values":[0.6139,0.9661,0.5724,1,0.9778,0.9756,0.9971],"range":[0,1],"tones":["mute","mute","mute","good","mute","mute","mute"],"title":{"en":"Similarity of each pair so far","hi-Latn":"Ab tak har pair ki similarity"}}],"readouts":[{"label":"Shared","value":"2"},{"label":"Similarity","value":"0.997","tone":"main"},{"label":"Best so far","value":"1.000","tone":"good"}]},{"caption":{"en":"Chitra and Dev share 4: 27 over the root of 46 x 46 is 0.587.","hi-Latn":"Chitra aur Dev mein 4 common: 27 ko 46 x 46 ke root se bhaag do, 0.587."},"panels":[{"type":"cells","rows":[[5,1,null,4,null,2],[null,5,2,null,4,1],[4,2,null,5,1,null],[1,4,null,2,5,null],[null,null,5,null,null,3]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],["main","main","mute","main","main","mute"],["second","second","mute","second","second","mute"],[null,null,null,null,null,null]],"rowNames":["Asha","Bilal","Chitra","Dev","Esha"],"colNames":["Book 1","Book 2","Book 3","Book 4","Book 5","Book 6"],"title":{"en":"Stars; an empty cell is not read","hi-Latn":"Stars; khaali cell matlab padhi nahi"}},{"type":"bars","names":["A-B","A-C","A-D","A-E","B-C","B-D","B-E","C-D"],"values":[0.6139,0.9661,0.5724,1,0.9778,0.9756,0.9971,0.587],"range":[0,1],"tones":["mute","mute","mute","good","mute","mute","mute","mute"],"title":{"en":"Similarity of each pair so far","hi-Latn":"Ab tak har pair ki similarity"}}],"readouts":[{"label":"Shared","value":"4"},{"label":"Similarity","value":"0.587","tone":"main"},{"label":"Best so far","value":"1.000","tone":"good"}]},{"caption":{"en":"Chitra and Esha share nothing, so the similarity is 0.","hi-Latn":"Chitra aur Esha mein kuch common nahi, isliye similarity 0 hai."},"panels":[{"type":"cells","rows":[[5,1,null,4,null,2],[null,5,2,null,4,1],[4,2,null,5,1,null],[1,4,null,2,5,null],[null,null,5,null,null,3]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],["mute","mute","mute","mute","mute","mute"],[null,null,null,null,null,null],["mute","mute","mute","mute","mute","mute"]],"rowNames":["Asha","Bilal","Chitra","Dev","Esha"],"colNames":["Book 1","Book 2","Book 3","Book 4","Book 5","Book 6"],"title":{"en":"Stars; an empty cell is not read","hi-Latn":"Stars; khaali cell matlab padhi nahi"}},{"type":"bars","names":["A-B","A-C","A-D","A-E","B-C","B-D","B-E","C-D","C-E"],"values":[0.6139,0.9661,0.5724,1,0.9778,0.9756,0.9971,0.587,0],"range":[0,1],"tones":["mute","mute","mute","good","mute","mute","mute","mute","mute"],"title":{"en":"Similarity of each pair so far","hi-Latn":"Ab tak har pair ki similarity"}}],"readouts":[{"label":"Shared","value":"0"},{"label":"Similarity","value":"0.000","tone":"main"},{"label":"Best so far","value":"1.000","tone":"good"}]},{"caption":{"en":"Dev and Esha share nothing, so the similarity is 0.","hi-Latn":"Dev aur Esha mein kuch common nahi, isliye similarity 0 hai."},"panels":[{"type":"cells","rows":[[5,1,null,4,null,2],[null,5,2,null,4,1],[4,2,null,5,1,null],[1,4,null,2,5,null],[null,null,5,null,null,3]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"rowNames":["Asha","Bilal","Chitra","Dev","Esha"],"colNames":["Book 1","Book 2","Book 3","Book 4","Book 5","Book 6"],"title":{"en":"Stars; an empty cell is not read","hi-Latn":"Stars; khaali cell matlab padhi nahi"}},{"type":"bars","names":["A-B","A-C","A-D","A-E","B-C","B-D","B-E","C-D","C-E","D-E"],"values":[0.6139,0.9661,0.5724,1,0.9778,0.9756,0.9971,0.587,0,0],"range":[0,1],"tones":["mute","mute","mute","good","mute","mute","mute","mute","mute","mute"],"title":{"en":"Similarity of each pair so far","hi-Latn":"Ab tak har pair ki similarity"}}],"readouts":[{"label":"Shared","value":"0"},{"label":"Similarity","value":"0.000","tone":"main"},{"label":"Best so far","value":"1.000","tone":"good"}]}]},{"frames":[{"caption":{"en":"Book 1 and Book 2 share 3: 17 over the root of 42 x 21 is 0.572.","hi-Latn":"Book 1 aur Book 2 mein 3 common: 17 ko 42 x 21 ke root se bhaag do, 0.572."},"panels":[{"type":"cells","rows":[[5,1,null,4,null,2],[null,5,2,null,4,1],[4,2,null,5,1,null],[1,4,null,2,5,null],[null,null,5,null,null,3]],"tones":[["main","second",null,null,null,null],["mute","mute",null,null,null,null],["main","second",null,null,null,null],["main","second",null,null,null,null],["mute","mute",null,null,null,null]],"rowNames":["Asha","Bilal","Chitra","Dev","Esha"],"colNames":["Book 1","Book 2","Book 3","Book 4","Book 5","Book 6"],"title":{"en":"Stars; an empty cell is not read","hi-Latn":"Stars; khaali cell matlab padhi nahi"}},{"type":"bars","names":["1-2"],"values":[0.5724],"range":[0,1],"tones":["good"],"title":{"en":"Similarity of each pair so far","hi-Latn":"Ab tak har pair ki similarity"}}],"readouts":[{"label":"Shared","value":"3"},{"label":"Similarity","value":"0.572","tone":"main"},{"label":"Best so far","value":"0.572","tone":"good"}]},{"caption":{"en":"Book 1 and Book 3 share nothing, so the similarity is 0.","hi-Latn":"Book 1 aur Book 3 mein kuch common nahi, isliye similarity 0 hai."},"panels":[{"type":"cells","rows":[[5,1,null,4,null,2],[null,5,2,null,4,1],[4,2,null,5,1,null],[1,4,null,2,5,null],[null,null,5,null,null,3]],"tones":[["mute",null,"mute",null,null,null],["mute",null,"mute",null,null,null],["mute",null,"mute",null,null,null],["mute",null,"mute",null,null,null],["mute",null,"mute",null,null,null]],"rowNames":["Asha","Bilal","Chitra","Dev","Esha"],"colNames":["Book 1","Book 2","Book 3","Book 4","Book 5","Book 6"],"title":{"en":"Stars; an empty cell is not read","hi-Latn":"Stars; khaali cell matlab padhi nahi"}},{"type":"bars","names":["1-2","1-3"],"values":[0.5724,0],"range":[0,1],"tones":["good","mute"],"title":{"en":"Similarity of each pair so far","hi-Latn":"Ab tak har pair ki similarity"}}],"readouts":[{"label":"Shared","value":"0"},{"label":"Similarity","value":"0.000","tone":"main"},{"label":"Best so far","value":"0.572","tone":"good"}]},{"caption":{"en":"Book 1 and Book 4 share 3: 42 over the root of 42 x 45 is 0.966.","hi-Latn":"Book 1 aur Book 4 mein 3 common: 42 ko 42 x 45 ke root se bhaag do, 0.966."},"panels":[{"type":"cells","rows":[[5,1,null,4,null,2],[null,5,2,null,4,1],[4,2,null,5,1,null],[1,4,null,2,5,null],[null,null,5,null,null,3]],"tones":[["main",null,null,"second",null,null],["mute",null,null,"mute",null,null],["main",null,null,"second",null,null],["main",null,null,"second",null,null],["mute",null,null,"mute",null,null]],"rowNames":["Asha","Bilal","Chitra","Dev","Esha"],"colNames":["Book 1","Book 2","Book 3","Book 4","Book 5","Book 6"],"title":{"en":"Stars; an empty cell is not read","hi-Latn":"Stars; khaali cell matlab padhi nahi"}},{"type":"bars","names":["1-2","1-3","1-4"],"values":[0.5724,0,0.9661],"range":[0,1],"tones":["mute","mute","good"],"title":{"en":"Similarity of each pair so far","hi-Latn":"Ab tak har pair ki similarity"}}],"readouts":[{"label":"Shared","value":"3"},{"label":"Similarity","value":"0.966","tone":"main"},{"label":"Best so far","value":"0.966","tone":"good"}]},{"caption":{"en":"Book 1 and Book 5 share 2: 9 over the root of 17 x 26 is 0.428.","hi-Latn":"Book 1 aur Book 5 mein 2 common: 9 ko 17 x 26 ke root se bhaag do, 0.428."},"panels":[{"type":"cells","rows":[[5,1,null,4,null,2],[null,5,2,null,4,1],[4,2,null,5,1,null],[1,4,null,2,5,null],[null,null,5,null,null,3]],"tones":[["mute",null,null,null,"mute",null],["mute",null,null,null,"mute",null],["main",null,null,null,"second",null],["main",null,null,null,"second",null],["mute",null,null,null,"mute",null]],"rowNames":["Asha","Bilal","Chitra","Dev","Esha"],"colNames":["Book 1","Book 2","Book 3","Book 4","Book 5","Book 6"],"title":{"en":"Stars; an empty cell is not read","hi-Latn":"Stars; khaali cell matlab padhi nahi"}},{"type":"bars","names":["1-2","1-3","1-4","1-5"],"values":[0.5724,0,0.9661,0.4281],"range":[0,1],"tones":["mute","mute","good","mute"],"title":{"en":"Similarity of each pair so far","hi-Latn":"Ab tak har pair ki similarity"}}],"readouts":[{"label":"Shared","value":"2"},{"label":"Similarity","value":"0.428","tone":"main"},{"label":"Best so far","value":"0.966","tone":"good"}]},{"caption":{"en":"Book 1 and Book 6 share 1: 10 over the root of 25 x 4 is 1.000.","hi-Latn":"Book 1 aur Book 6 mein 1 common: 10 ko 25 x 4 ke root se bhaag do, 1.000."},"panels":[{"type":"cells","rows":[[5,1,null,4,null,2],[null,5,2,null,4,1],[4,2,null,5,1,null],[1,4,null,2,5,null],[null,null,5,null,null,3]],"tones":[["main",null,null,null,null,"second"],["mute",null,null,null,null,"mute"],["mute",null,null,null,null,"mute"],["mute",null,null,null,null,"mute"],["mute",null,null,null,null,"mute"]],"rowNames":["Asha","Bilal","Chitra","Dev","Esha"],"colNames":["Book 1","Book 2","Book 3","Book 4","Book 5","Book 6"],"title":{"en":"Stars; an empty cell is not read","hi-Latn":"Stars; khaali cell matlab padhi nahi"}},{"type":"bars","names":["1-2","1-3","1-4","1-5","1-6"],"values":[0.5724,0,0.9661,0.4281,1],"range":[0,1],"tones":["mute","mute","mute","mute","good"],"title":{"en":"Similarity of each pair so far","hi-Latn":"Ab tak har pair ki similarity"}}],"readouts":[{"label":"Shared","value":"1"},{"label":"Similarity","value":"1.000","tone":"main"},{"label":"Best so far","value":"1.000","tone":"good"}]},{"caption":{"en":"Book 2 and Book 3 share 1: 10 over the root of 25 x 4 is 1.000.","hi-Latn":"Book 2 aur Book 3 mein 1 common: 10 ko 25 x 4 ke root se bhaag do, 1.000."},"panels":[{"type":"cells","rows":[[5,1,null,4,null,2],[null,5,2,null,4,1],[4,2,null,5,1,null],[1,4,null,2,5,null],[null,null,5,null,null,3]],"tones":[[null,"mute","mute",null,null,null],[null,"main","second",null,null,null],[null,"mute","mute",null,null,null],[null,"mute","mute",null,null,null],[null,"mute","mute",null,null,null]],"rowNames":["Asha","Bilal","Chitra","Dev","Esha"],"colNames":["Book 1","Book 2","Book 3","Book 4","Book 5","Book 6"],"title":{"en":"Stars; an empty cell is not read","hi-Latn":"Stars; khaali cell matlab padhi nahi"}},{"type":"bars","names":["1-2","1-3","1-4","1-5","1-6","2-3"],"values":[0.5724,0,0.9661,0.4281,1,1],"range":[0,1],"tones":["mute","mute","mute","mute","good","good"],"title":{"en":"Similarity of each pair so far","hi-Latn":"Ab tak har pair ki similarity"}}],"readouts":[{"label":"Shared","value":"1"},{"label":"Similarity","value":"1.000","tone":"main"},{"label":"Best so far","value":"1.000","tone":"good"}]},{"caption":{"en":"Book 2 and Book 4 share 3: 22 over the root of 21 x 45 is 0.716.","hi-Latn":"Book 2 aur Book 4 mein 3 common: 22 ko 21 x 45 ke root se bhaag do, 0.716."},"panels":[{"type":"cells","rows":[[5,1,null,4,null,2],[null,5,2,null,4,1],[4,2,null,5,1,null],[1,4,null,2,5,null],[null,null,5,null,null,3]],"tones":[[null,"main",null,"second",null,null],[null,"mute",null,"mute",null,null],[null,"main",null,"second",null,null],[null,"main",null,"second",null,null],[null,"mute",null,"mute",null,null]],"rowNames":["Asha","Bilal","Chitra","Dev","Esha"],"colNames":["Book 1","Book 2","Book 3","Book 4","Book 5","Book 6"],"title":{"en":"Stars; an empty cell is not read","hi-Latn":"Stars; khaali cell matlab padhi nahi"}},{"type":"bars","names":["1-2","1-3","1-4","1-5","1-6","2-3","2-4"],"values":[0.5724,0,0.9661,0.4281,1,1,0.7157],"range":[0,1],"tones":["mute","mute","mute","mute","good","good","mute"],"title":{"en":"Similarity of each pair so far","hi-Latn":"Ab tak har pair ki similarity"}}],"readouts":[{"label":"Shared","value":"3"},{"label":"Similarity","value":"0.716","tone":"main"},{"label":"Best so far","value":"1.000","tone":"good"}]},{"caption":{"en":"Book 2 and Book 5 share 3: 42 over the root of 45 x 42 is 0.966.","hi-Latn":"Book 2 aur Book 5 mein 3 common: 42 ko 45 x 42 ke root se bhaag do, 0.966."},"panels":[{"type":"cells","rows":[[5,1,null,4,null,2],[null,5,2,null,4,1],[4,2,null,5,1,null],[1,4,null,2,5,null],[null,null,5,null,null,3]],"tones":[[null,"mute",null,null,"mute",null],[null,"main",null,null,"second",null],[null,"main",null,null,"second",null],[null,"main",null,null,"second",null],[null,"mute",null,null,"mute",null]],"rowNames":["Asha","Bilal","Chitra","Dev","Esha"],"colNames":["Book 1","Book 2","Book 3","Book 4","Book 5","Book 6"],"title":{"en":"Stars; an empty cell is not read","hi-Latn":"Stars; khaali cell matlab padhi nahi"}},{"type":"bars","names":["1-2","1-3","1-4","1-5","1-6","2-3","2-4","2-5"],"values":[0.5724,0,0.9661,0.4281,1,1,0.7157,0.9661],"range":[0,1],"tones":["mute","mute","mute","mute","good","good","mute","mute"],"title":{"en":"Similarity of each pair so far","hi-Latn":"Ab tak har pair ki similarity"}}],"readouts":[{"label":"Shared","value":"3"},{"label":"Similarity","value":"0.966","tone":"main"},{"label":"Best so far","value":"1.000","tone":"good"}]},{"caption":{"en":"Book 2 and Book 6 share 2: 7 over the root of 26 x 5 is 0.614.","hi-Latn":"Book 2 aur Book 6 mein 2 common: 7 ko 26 x 5 ke root se bhaag do, 0.614."},"panels":[{"type":"cells","rows":[[5,1,null,4,null,2],[null,5,2,null,4,1],[4,2,null,5,1,null],[1,4,null,2,5,null],[null,null,5,null,null,3]],"tones":[[null,"main",null,null,null,"second"],[null,"main",null,null,null,"second"],[null,"mute",null,null,null,"mute"],[null,"mute",null,null,null,"mute"],[null,"mute",null,null,null,"mute"]],"rowNames":["Asha","Bilal","Chitra","Dev","Esha"],"colNames":["Book 1","Book 2","Book 3","Book 4","Book 5","Book 6"],"title":{"en":"Stars; an empty cell is not read","hi-Latn":"Stars; khaali cell matlab padhi nahi"}},{"type":"bars","names":["1-2","1-3","1-4","1-5","1-6","2-3","2-4","2-5","2-6"],"values":[0.5724,0,0.9661,0.4281,1,1,0.7157,0.9661,0.6139],"range":[0,1],"tones":["mute","mute","mute","mute","good","good","mute","mute","mute"],"title":{"en":"Similarity of each pair so far","hi-Latn":"Ab tak har pair ki similarity"}}],"readouts":[{"label":"Shared","value":"2"},{"label":"Similarity","value":"0.614","tone":"main"},{"label":"Best so far","value":"1.000","tone":"good"}]},{"caption":{"en":"Book 3 and Book 4 share nothing, so the similarity is 0.","hi-Latn":"Book 3 aur Book 4 mein kuch common nahi, isliye similarity 0 hai."},"panels":[{"type":"cells","rows":[[5,1,null,4,null,2],[null,5,2,null,4,1],[4,2,null,5,1,null],[1,4,null,2,5,null],[null,null,5,null,null,3]],"tones":[[null,null,"mute","mute",null,null],[null,null,"mute","mute",null,null],[null,null,"mute","mute",null,null],[null,null,"mute","mute",null,null],[null,null,"mute","mute",null,null]],"rowNames":["Asha","Bilal","Chitra","Dev","Esha"],"colNames":["Book 1","Book 2","Book 3","Book 4","Book 5","Book 6"],"title":{"en":"Stars; an empty cell is not read","hi-Latn":"Stars; khaali cell matlab padhi nahi"}},{"type":"bars","names":["1-2","1-3","1-4","1-5","1-6","2-3","2-4","2-5","2-6","3-4"],"values":[0.5724,0,0.9661,0.4281,1,1,0.7157,0.9661,0.6139,0],"range":[0,1],"tones":["mute","mute","mute","mute","good","good","mute","mute","mute","mute"],"title":{"en":"Similarity of each pair so far","hi-Latn":"Ab tak har pair ki similarity"}}],"readouts":[{"label":"Shared","value":"0"},{"label":"Similarity","value":"0.000","tone":"main"},{"label":"Best so far","value":"1.000","tone":"good"}]},{"caption":{"en":"Book 3 and Book 5 share 1: 8 over the root of 4 x 16 is 1.000.","hi-Latn":"Book 3 aur Book 5 mein 1 common: 8 ko 4 x 16 ke root se bhaag do, 1.000."},"panels":[{"type":"cells","rows":[[5,1,null,4,null,2],[null,5,2,null,4,1],[4,2,null,5,1,null],[1,4,null,2,5,null],[null,null,5,null,null,3]],"tones":[[null,null,"mute",null,"mute",null],[null,null,"main",null,"second",null],[null,null,"mute",null,"mute",null],[null,null,"mute",null,"mute",null],[null,null,"mute",null,"mute",null]],"rowNames":["Asha","Bilal","Chitra","Dev","Esha"],"colNames":["Book 1","Book 2","Book 3","Book 4","Book 5","Book 6"],"title":{"en":"Stars; an empty cell is not read","hi-Latn":"Stars; khaali cell matlab padhi nahi"}},{"type":"bars","names":["1-2","1-3","1-4","1-5","1-6","2-3","2-4","2-5","2-6","3-4","3-5"],"values":[0.5724,0,0.9661,0.4281,1,1,0.7157,0.9661,0.6139,0,1],"range":[0,1],"tones":["mute","mute","mute","mute","good","good","mute","mute","mute","mute","good"],"title":{"en":"Similarity of each pair so far","hi-Latn":"Ab tak har pair ki similarity"}}],"readouts":[{"label":"Shared","value":"1"},{"label":"Similarity","value":"1.000","tone":"main"},{"label":"Best so far","value":"1.000","tone":"good"}]},{"caption":{"en":"Book 3 and Book 6 share 2: 17 over the root of 29 x 10 is 0.998.","hi-Latn":"Book 3 aur Book 6 mein 2 common: 17 ko 29 x 10 ke root se bhaag do, 0.998."},"panels":[{"type":"cells","rows":[[5,1,null,4,null,2],[null,5,2,null,4,1],[4,2,null,5,1,null],[1,4,null,2,5,null],[null,null,5,null,null,3]],"tones":[[null,null,"mute",null,null,"mute"],[null,null,"main",null,null,"second"],[null,null,"mute",null,null,"mute"],[null,null,"mute",null,null,"mute"],[null,null,"main",null,null,"second"]],"rowNames":["Asha","Bilal","Chitra","Dev","Esha"],"colNames":["Book 1","Book 2","Book 3","Book 4","Book 5","Book 6"],"title":{"en":"Stars; an empty cell is not read","hi-Latn":"Stars; khaali cell matlab padhi nahi"}},{"type":"bars","names":["1-2","1-3","1-4","1-5","1-6","2-3","2-4","2-5","2-6","3-4","3-5","3-6"],"values":[0.5724,0,0.9661,0.4281,1,1,0.7157,0.9661,0.6139,0,1,0.9983],"range":[0,1],"tones":["mute","mute","mute","mute","good","good","mute","mute","mute","mute","good","mute"],"title":{"en":"Similarity of each pair so far","hi-Latn":"Ab tak har pair ki similarity"}}],"readouts":[{"label":"Shared","value":"2"},{"label":"Similarity","value":"0.998","tone":"main"},{"label":"Best so far","value":"1.000","tone":"good"}]},{"caption":{"en":"Book 4 and Book 5 share 2: 15 over the root of 29 x 26 is 0.546.","hi-Latn":"Book 4 aur Book 5 mein 2 common: 15 ko 29 x 26 ke root se bhaag do, 0.546."},"panels":[{"type":"cells","rows":[[5,1,null,4,null,2],[null,5,2,null,4,1],[4,2,null,5,1,null],[1,4,null,2,5,null],[null,null,5,null,null,3]],"tones":[[null,null,null,"mute","mute",null],[null,null,null,"mute","mute",null],[null,null,null,"main","second",null],[null,null,null,"main","second",null],[null,null,null,"mute","mute",null]],"rowNames":["Asha","Bilal","Chitra","Dev","Esha"],"colNames":["Book 1","Book 2","Book 3","Book 4","Book 5","Book 6"],"title":{"en":"Stars; an empty cell is not read","hi-Latn":"Stars; khaali cell matlab padhi nahi"}},{"type":"bars","names":["1-2","1-3","1-4","1-5","1-6","2-3","2-4","2-5","2-6","3-4","3-5","3-6","4-5"],"values":[0.5724,0,0.9661,0.4281,1,1,0.7157,0.9661,0.6139,0,1,0.9983,0.5463],"range":[0,1],"tones":["mute","mute","mute","mute","good","good","mute","mute","mute","mute","good","mute","mute"],"title":{"en":"Similarity of each pair so far","hi-Latn":"Ab tak har pair ki similarity"}}],"readouts":[{"label":"Shared","value":"2"},{"label":"Similarity","value":"0.546","tone":"main"},{"label":"Best so far","value":"1.000","tone":"good"}]},{"caption":{"en":"Book 4 and Book 6 share 1: 8 over the root of 16 x 4 is 1.000.","hi-Latn":"Book 4 aur Book 6 mein 1 common: 8 ko 16 x 4 ke root se bhaag do, 1.000."},"panels":[{"type":"cells","rows":[[5,1,null,4,null,2],[null,5,2,null,4,1],[4,2,null,5,1,null],[1,4,null,2,5,null],[null,null,5,null,null,3]],"tones":[[null,null,null,"main",null,"second"],[null,null,null,"mute",null,"mute"],[null,null,null,"mute",null,"mute"],[null,null,null,"mute",null,"mute"],[null,null,null,"mute",null,"mute"]],"rowNames":["Asha","Bilal","Chitra","Dev","Esha"],"colNames":["Book 1","Book 2","Book 3","Book 4","Book 5","Book 6"],"title":{"en":"Stars; an empty cell is not read","hi-Latn":"Stars; khaali cell matlab padhi nahi"}},{"type":"bars","names":["1-2","1-3","1-4","1-5","1-6","2-3","2-4","2-5","2-6","3-4","3-5","3-6","4-5","4-6"],"values":[0.5724,0,0.9661,0.4281,1,1,0.7157,0.9661,0.6139,0,1,0.9983,0.5463,1],"range":[0,1],"tones":["mute","mute","mute","mute","good","good","mute","mute","mute","mute","good","mute","mute","good"],"title":{"en":"Similarity of each pair so far","hi-Latn":"Ab tak har pair ki similarity"}}],"readouts":[{"label":"Shared","value":"1"},{"label":"Similarity","value":"1.000","tone":"main"},{"label":"Best so far","value":"1.000","tone":"good"}]},{"caption":{"en":"Book 5 and Book 6 share 1: 4 over the root of 16 x 1 is 1.000.","hi-Latn":"Book 5 aur Book 6 mein 1 common: 4 ko 16 x 1 ke root se bhaag do, 1.000."},"panels":[{"type":"cells","rows":[[5,1,null,4,null,2],[null,5,2,null,4,1],[4,2,null,5,1,null],[1,4,null,2,5,null],[null,null,5,null,null,3]],"tones":[[null,null,null,null,"mute","mute"],[null,null,null,null,"main","second"],[null,null,null,null,"mute","mute"],[null,null,null,null,"mute","mute"],[null,null,null,null,"mute","mute"]],"rowNames":["Asha","Bilal","Chitra","Dev","Esha"],"colNames":["Book 1","Book 2","Book 3","Book 4","Book 5","Book 6"],"title":{"en":"Stars; an empty cell is not read","hi-Latn":"Stars; khaali cell matlab padhi nahi"}},{"type":"bars","names":["1-2","1-3","1-4","1-5","1-6","2-3","2-4","2-5","2-6","3-4","3-5","3-6","4-5","4-6","5-6"],"values":[0.5724,0,0.9661,0.4281,1,1,0.7157,0.9661,0.6139,0,1,0.9983,0.5463,1,1],"range":[0,1],"tones":["mute","mute","mute","mute","good","good","mute","mute","mute","mute","good","mute","mute","good","good"],"title":{"en":"Similarity of each pair so far","hi-Latn":"Ab tak har pair ki similarity"}}],"readouts":[{"label":"Shared","value":"1"},{"label":"Similarity","value":"1.000","tone":"main"},{"label":"Best so far","value":"1.000","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you compare two people's ratings when each has rated different things?",
+    "back": "Use only the things both rated: product sum over the root of both square sums, all on the shared part. No shared rating gives 0. One shared rating always gives 1, so trust it little."
+  },
+  "related": [
+    "ml-strict-and-kind-critics",
+    "ml-new-reader-first-shelf"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek jaisi pasand wale do readers",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai jisme `users`, `books` aur `axis` hain. Phir `users` lines aati hain, har ek mein 0 se 5 tak ke `books` numbers.",
+      "output_format": "Har case ke liye pehle ek line mein `i` aur `j`, ginti 0 se. Phir table `S`, har line mein ek row, 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ users, books ≤ 200`\n- `the side that is compared has at least 2`\n- `axis is 0 or 1`\n- `0 ≤ ratings ≤ 5, whole numbers`\n- `users × books, added over all cases, ≤ 40000; the cells of S, added over all cases, ≤ 40000`",
+      "statement_rules": {
+        "output_when_empty": "Jin do readers (ya books) mein kuch common nahi, unki similarity 0 hai.",
+        "ties": "0.000000001 ke andar barabar pairs mein sabse chhota i, phir sabse chhota j.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Books ko compare karna wahi kaam hai jo readers ko compare karna, bas table mein ek aasaan badlaav ke baad. Kaunsa?",
+        "Fraction ka upar wala hissa zeros se nahi bigadta: jo rating nahi hai wo kuch nahi jodti. Neeche wala bigadta hai: reader `a` ke squares ka sum partner ke saath badalta hai, kyunki sirf common books ginni hain.",
+        "0 aur 1 ka ek table banao jo bataye ki rating kahan hai. Squared ratings ko is table (palta hua) se multiply karo to har pair ke liye pehle reader ke squares ka sum common books par mil jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har pair ke liye saari books par chalo, jo dono mein se kisi ne rate nahi ki use chhodo, aur teeno sums jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Teen matrix products se sabhi pairs ka upar wala sum aur neeche ke dono sums ek saath mil jaate hain; jin pairs mein kuch common nahi wo 0 rehte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Readers 0 aur 1 mein sirf pehli book common hai: 20 / (5 × 4) = 1. Readers 0 aur 2 mein do books: 20 / √(34 × 26) = 0.6727. Readers 1 aur 2: 12 / √(20 × 17) = 0.6508. Pair 0 1 hai."
+            },
+            {
+              "explanation": "Case 1 mein teen books compare hoti hain. Book 1 ko kisi ne rate nahi kiya, isliye uski row har jagah 0 hai, khud ke saath bhi. Books 0 aur 2 ka 14 / √(20 × 26) = 0.6139 hai. Case 2 mein readers mein kuch common nahi, isliye eklaute pair ki similarity 0 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Paanch readers aur chhe books ka rating table. Do rows ya do columns roshan hote hain, sirf common cells gine jaate hain, aur har pair ka bar uski similarity dikhata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Do logon ki ratings kaise compare karein jab dono ne alag alag cheezein rate ki hon?",
+        "back": "Sirf wahi cheezein lo jo dono ne rate ki: product ka sum, neeche dono ke squares ke sum ka root, sab common hisse par. Kuch common nahi to 0. Ek hi common rating hamesha 1 deti hai, isliye us par kam bharosa karo."
+      }
+    }
+  }
+}

@@ -1,0 +1,461 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-choose-inside-judge-outside",
+  "version": 1,
+  "title": "The pile that must not help to choose",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "numpy",
+      "k-fold",
+      "validation",
+      "ridge"
+    ],
+    "patterns": [
+      "nested-k-fold",
+      "sums-per-fold",
+      "closed-form"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of nested cross-validation for a one-feature ridge model.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Splitting data right",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has five lines: `n`, `k` and `m`; the `m` brakes; the `n` values of `x`; the `n` values of `y`; the `n` values of `fold`.",
+  "output_format": "For every case two lines: the `k` picked brakes; then the honest score, the brake of the easy way and the easy score. Scores have 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `3 ≤ k ≤ 50, k ≤ n`\n- `n ≤ 40000, the sum of n over all cases ≤ 40000`\n- `1 ≤ m ≤ 100`\n- `0 ≤ brake ≤ 1000000, all different whole numbers in any order`\n- `-20 ≤ x ≤ 20`\n- `-100 ≤ y ≤ 100`\n- `0 ≤ fold < k, every pile holds at least one day`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 3,
+      "max": 40000,
+      "note": "the sum over all cases is at most 40000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 3,
+      "max": 50
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "brake",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -20,
+      "max": 20
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "fold",
+      "type": "int",
+      "min": 0,
+      "max": 49
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A slope whose bottom is 0 is 0. No pile is empty.",
+    "ties": "Among the brakes with an error of at most the smallest error + 0.000001, the largest brake.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-judge-teaches-inside.py"
+      },
+      "expect": "WA",
+      "why": "Inside, it leaves out only the pile v, so the judge pile o still helps to learn the slopes that choose the brake."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-brake-for-all-judges.py"
+      },
+      "expect": "WA",
+      "why": "Chooses one brake with all piles and uses it for every judge, which is the easy way under another name."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-smallest-brake-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Takes the smallest brake among equal errors and not the largest."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-average-of-pile-averages.py"
+      },
+      "expect": "WA",
+      "why": "Averages the error of each inner pile first, so a pile with one day counts as much as a pile with a hundred."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 3 2\n1 4\n0 1 1\n-2 6 2\n0 1 2\n",
+          "expected": "1 4 4\n12.000000 1 10.000000\n",
+          "explanation": "Judge 0: brake 1 has inner misses 25 and 1, brake 4 has 31.36 and 0.64, so 1 is picked; the miss of day 0 is 4. Judge 1: every inner slope is learnt where nothing helps or judges a day with x = 0, so both brakes give 4 and the larger wins; slope 0.4 misses 6 by 5.6. Judge 2 is a tie too, slope 1.2, miss 0.64. Together 36, and a third is 12. The easy way takes brake 1 with 30 / 3 = 10."
+        },
+        {
+          "input": "1\n4 3 2\n0 1\n-3 0 -1 1\n-5 -3 4 -4\n0 1 2 1\n",
+          "expected": "0 1 1\n87.000000 1 57.000000\n",
+          "explanation": "Without pile 0 the other days fit the slope -4 perfectly, so judge 0 gets brake 0. But day 0 lies far from that line: guess 12, real -5, miss 289. The easy way let pile 0 speak while choosing and took brake 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3 1\n0\n1 2 3\n2 4 6\n2 0 1\n",
+          "note": "three days, one brake"
+        },
+        {
+          "input": "1\n3 3 2\n7 0\n1 -1 2\n3 -2 5\n0 1 2\n",
+          "note": "three days, two brakes, the larger one written first"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 3 3\n1000000 0 999999\n20 -20 20 -20\n100 -100 -100 100\n0 1 2 0\n",
+          "note": "the largest values and brakes"
+        },
+        {
+          "input": "1\n4 4 3\n0 5 2\n0 0 0 0\n9 -9 3 1\n3 2 1 0\n",
+          "note": "all warmer days are 0: every slope is 0 and every brake ties"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 3 2\n0 3\n0 2 0 0 3\n1 4 -2 5 7\n0 1 0 2 1\n",
+          "note": "x is 0 outside one pile, with brake 0"
+        },
+        {
+          "input": "1\n5 4 3\n10 0 40\n1 2 3 4 5\n0 0 0 0 0\n0 1 2 3 0\n",
+          "note": "all y are 0"
+        },
+        {
+          "input": "1\n9 3 4\n0 5 50 500\n1 2 3 -4 5 -6 7 1 10\n2 5 5 -9 11 -10 15 -8 -30\n0 0 0 0 0 0 0 1 2\n",
+          "note": "one large pile and small ones"
+        },
+        {
+          "input": "1\n8 4 4\n100 0 10 1000\n3 -2 4 1 5 -5 -3 6\n6 -5 9 1 -20 19 -7 13\n0 0 1 1 2 2 3 3\n",
+          "note": "a pile that goes against all others"
+        },
+        {
+          "input": "1\n6 3 5\n1000 100 10 1 0\n1 -1 2 -2 1 -1\n5 6 -4 -3 7 8\n0 1 2 0 1 2\n",
+          "note": "brakes in falling order, noise only"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          25,
+          8,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          25,
+          10,
+          5,
+          5,
+          "mix"
+        ],
+        [
+          13,
+          25,
+          7,
+          4,
+          4,
+          "zeros"
+        ],
+        [
+          14,
+          25,
+          14,
+          4,
+          6,
+          "lopsided"
+        ],
+        [
+          15,
+          20,
+          12,
+          6,
+          8,
+          "lopsided"
+        ],
+        [
+          16,
+          20,
+          20,
+          3,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          40000,
+          10,
+          100,
+          "full"
+        ],
+        [
+          22,
+          8,
+          5000,
+          20,
+          60,
+          "uneven"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          40000,
+          50,
+          100,
+          "full"
+        ],
+        [
+          32,
+          1,
+          40000,
+          50,
+          100,
+          "uneven"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "In the honest way, how many slopes does one brake need? Look at which piles each of them leaves out: is any day-by-day work done again and again?",
+    "A slope needs only the sum of x·x and the sum of x·y. Leaving out a pile means subtracting its sums. Leaving out two piles means subtracting two.",
+    "Opening the square, the misses of a pile add up to Σy² − 2w·Σxy + w²·Σx². So three sums per pile are enough for everything. With arrays of shape pile by pile by brake there is no loop over the days."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m * k^2 * n)",
+      "space": "O(n)",
+      "summary": "Follow the text word by word: learn every slope from its own list of days and add up the misses day by day."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + m * k^2)",
+      "space": "O(m * k^2)",
+      "summary": "Keep three sums per pile; every slope and every sum of misses, for one or two piles left out, comes from them by subtraction."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table with one row for each brake and one column for each of four piles. The judge pile stays closed while the other three fill the table brake by brake. Beside it the learnt line turns flatter. The last steps open the judge pile. The control changes the judge.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"judge","kind":"choice","label":{"en":"Judge pile","hi-Latn":"Judge pile"},"values":["0","1","2","3"],"start":0}],"marks":[{"type":"segments","pairs":[[-9,-12.49,9,12.49]],"tone":"main"},{"type":"dots","points":[[0,-1],[7,7],[-8,-17],[5,-2],[5,6],[-3,-11],[-7,-3],[-4,-9],[6,14]],"tone":"second"},{"type":"segments","pairs":[[-9,-10.56,9,10.56]],"tone":"main"},{"type":"segments","pairs":[[-9,-9.145,9,9.145]],"tone":"main"},{"type":"segments","pairs":[[-9,-7.211,9,7.211]],"tone":"main"},{"type":"segments","pairs":[[-9,-5.068,9,5.068]],"tone":"main"},{"type":"segments","pairs":[[-9,-10.56,9,10.56]],"tone":"good"},{"type":"dots","points":[[4,8],[-1,3],[-2,-1]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[-9,-16.32,9,16.32]],"tone":"main"},{"type":"dots","points":[[4,8],[7,7],[-8,-17],[-1,3],[5,6],[-3,-11],[-2,-1],[-4,-9],[6,14]],"tone":"second"},{"type":"segments","pairs":[[-9,-13.3,9,13.3]],"tone":"main"},{"type":"segments","pairs":[[-9,-11.22,9,11.22]],"tone":"main"},{"type":"segments","pairs":[[-9,-8.55,9,8.55]],"tone":"main"},{"type":"segments","pairs":[[-9,-5.792,9,5.792]],"tone":"main"},{"type":"segments","pairs":[[-9,-16.32,9,16.32]],"tone":"good"},{"type":"dots","points":[[0,-1],[5,-2],[-7,-3]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[-9,-13.01,9,13.01]],"tone":"main"},{"type":"dots","points":[[4,8],[0,-1],[-8,-17],[-1,3],[5,-2],[-3,-11],[-2,-1],[-7,-3],[6,14]],"tone":"second"},{"type":"segments","pairs":[[-9,-10.45,9,10.45]],"tone":"main"},{"type":"segments","pairs":[[-9,-8.734,9,8.734]],"tone":"main"},{"type":"segments","pairs":[[-9,-6.572,9,6.572]],"tone":"main"},{"type":"segments","pairs":[[-9,-4.396,9,4.396]],"tone":"main"},{"type":"segments","pairs":[[-9,-6.572,9,6.572]],"tone":"good"},{"type":"dots","points":[[7,7],[5,6],[-4,-9]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[-9,-7.638,9,7.638]],"tone":"main"},{"type":"dots","points":[[4,8],[0,-1],[7,7],[-1,3],[5,-2],[5,6],[-2,-1],[-7,-3],[-4,-9]],"tone":"second"},{"type":"segments","pairs":[[-9,-6.013,9,6.013]],"tone":"main"},{"type":"segments","pairs":[[-9,-4.958,9,4.958]],"tone":"main"},{"type":"segments","pairs":[[-9,-3.67,9,3.67]],"tone":"main"},{"type":"segments","pairs":[[-9,-2.415,9,2.415]],"tone":"main"},{"type":"segments","pairs":[[-9,-4.958,9,4.958]],"tone":"good"},{"type":"dots","points":[[-8,-17],[-3,-11],[6,14]],"tone":"bad","shape":"cross","big":true}],"scenes":[{"frames":[{"caption":{"en":"Brake 0: three inner tests without pile 0 give an average miss of 58.8. Best so far: brake 0.","hi-Latn":"Brake 0: pile 0 ke bina teen inner tests ka average miss 58.8. Ab tak sabse achha: brake 0."},"panels":[{"type":"cells","rows":[["shut","75","7","94","58.8"],["shut",null,null,null,null],["shut",null,null,null,null],["shut",null,null,null,null],["shut",null,null,null,null]],"tones":[["mute","main","main","main","main"],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null]],"rowNames":["0","50","100","200","400"],"colNames":["pile 0","pile 1","pile 2","pile 3","mean"],"title":{"en":"Average miss for each brake","hi-Latn":"Har brake ka average miss"}},{"type":"plot","x":[-9,9],"y":[-20,18],"marks":[0,1],"xLabel":"degrees warmer","yLabel":"extra glasses"}],"readouts":[{"label":"Brake","value":"0","tone":"main"},{"label":"Inner error","value":"58.8"},{"label":"Slope","value":"1.39"}]},{"caption":{"en":"Brake 50: three inner tests without pile 0 give an average miss of 56.7. Best so far: brake 50.","hi-Latn":"Brake 50: pile 0 ke bina teen inner tests ka average miss 56.7. Ab tak sabse achha: brake 50."},"panels":[{"type":"cells","rows":[["shut","75","7","94","58.8"],["shut","48","7","115","56.7"],["shut",null,null,null,null],["shut",null,null,null,null],["shut",null,null,null,null]],"tones":[["mute",null,null,null,null],["mute","main","main","main","main"],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null]],"rowNames":["0","50","100","200","400"],"colNames":["pile 0","pile 1","pile 2","pile 3","mean"],"title":{"en":"Average miss for each brake","hi-Latn":"Har brake ka average miss"}},{"type":"plot","x":[-9,9],"y":[-20,18],"marks":[2,1],"xLabel":"degrees warmer","yLabel":"extra glasses"}],"readouts":[{"label":"Brake","value":"50","tone":"main"},{"label":"Inner error","value":"56.7"},{"label":"Slope","value":"1.17"}]},{"caption":{"en":"Brake 100: three inner tests without pile 0 give an average miss of 57.6. Best so far: brake 50.","hi-Latn":"Brake 100: pile 0 ke bina teen inner tests ka average miss 57.6. Ab tak sabse achha: brake 50."},"panels":[{"type":"cells","rows":[["shut","75","7","94","58.8"],["shut","48","7","115","56.7"],["shut","33","10","130","57.6"],["shut",null,null,null,null],["shut",null,null,null,null]],"tones":[["mute",null,null,null,null],["mute",null,null,null,null],["mute","main","main","main","main"],["mute",null,null,null,null],["mute",null,null,null,null]],"rowNames":["0","50","100","200","400"],"colNames":["pile 0","pile 1","pile 2","pile 3","mean"],"title":{"en":"Average miss for each brake","hi-Latn":"Har brake ka average miss"}},{"type":"plot","x":[-9,9],"y":[-20,18],"marks":[3,1],"xLabel":"degrees warmer","yLabel":"extra glasses"}],"readouts":[{"label":"Brake","value":"100","tone":"main"},{"label":"Inner error","value":"57.6"},{"label":"Slope","value":"1.02"}]},{"caption":{"en":"Brake 200: three inner tests without pile 0 give an average miss of 61.2. Best so far: brake 50.","hi-Latn":"Brake 200: pile 0 ke bina teen inner tests ka average miss 61.2. Ab tak sabse achha: brake 50."},"panels":[{"type":"cells","rows":[["shut","75","7","94","58.8"],["shut","48","7","115","56.7"],["shut","33","10","130","57.6"],["shut","19","17","148","61.2"],["shut",null,null,null,null]],"tones":[["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null],["mute","main","main","main","main"],["mute",null,null,null,null]],"rowNames":["0","50","100","200","400"],"colNames":["pile 0","pile 1","pile 2","pile 3","mean"],"title":{"en":"Average miss for each brake","hi-Latn":"Har brake ka average miss"}},{"type":"plot","x":[-9,9],"y":[-20,18],"marks":[4,1],"xLabel":"degrees warmer","yLabel":"extra glasses"}],"readouts":[{"label":"Brake","value":"200","tone":"main"},{"label":"Inner error","value":"61.2"},{"label":"Slope","value":"0.80"}]},{"caption":{"en":"Brake 400: three inner tests without pile 0 give an average miss of 67.5. Best so far: brake 50.","hi-Latn":"Brake 400: pile 0 ke bina teen inner tests ka average miss 67.5. Ab tak sabse achha: brake 50."},"panels":[{"type":"cells","rows":[["shut","75","7","94","58.8"],["shut","48","7","115","56.7"],["shut","33","10","130","57.6"],["shut","19","17","148","61.2"],["shut","9","27","166","67.5"]],"tones":[["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null],["mute","main","main","main","main"]],"rowNames":["0","50","100","200","400"],"colNames":["pile 0","pile 1","pile 2","pile 3","mean"],"title":{"en":"Average miss for each brake","hi-Latn":"Har brake ka average miss"}},{"type":"plot","x":[-9,9],"y":[-20,18],"marks":[5,1],"xLabel":"degrees warmer","yLabel":"extra glasses"}],"readouts":[{"label":"Brake","value":"400","tone":"main"},{"label":"Inner error","value":"67.5"},{"label":"Slope","value":"0.56"}]},{"caption":{"en":"Brake 50 is picked. Only now pile 0 opens (crosses): its average miss is 10.1, the inner one was 56.7.","hi-Latn":"Brake 50 chuna gaya. Ab jaakar pile 0 khulti hai (cross): uska average miss 10.1, inner 56.7 tha."},"panels":[{"type":"cells","rows":[["shut","75","7","94","58.8"],["shut","48","7","115","56.7"],["shut","33","10","130","57.6"],["shut","19","17","148","61.2"],["shut","9","27","166","67.5"]],"tones":[["mute",null,null,null,null],["mute","good","good","good","good"],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null]],"rowNames":["0","50","100","200","400"],"colNames":["pile 0","pile 1","pile 2","pile 3","mean"],"title":{"en":"Average miss for each brake","hi-Latn":"Har brake ka average miss"}},{"type":"plot","x":[-9,9],"y":[-20,18],"marks":[6,1,7],"xLabel":"degrees warmer","yLabel":"extra glasses"}],"readouts":[{"label":"Picked","value":"50","tone":"good"},{"label":"Inner error","value":"56.7"},{"label":"Judge says","value":"10.1","tone":"bad"}]},{"caption":{"en":"The four judges end with brakes 50, 0, 200, 100. The honest score is 54.5; choosing with all piles would claim 42.5.","hi-Latn":"Chaar judges ke brakes 50, 0, 200, 100 hain. Honest score 54.5 hai; saari piles se chunne par 42.5 ka daava hota."},"panels":[{"type":"cells","rows":[["shut","75","7","94","58.8"],["shut","48","7","115","56.7"],["shut","33","10","130","57.6"],["shut","19","17","148","61.2"],["shut","9","27","166","67.5"]],"tones":[["mute",null,null,null,null],["mute","good","good","good","good"],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null]],"rowNames":["0","50","100","200","400"],"colNames":["pile 0","pile 1","pile 2","pile 3","mean"],"title":{"en":"Average miss for each brake","hi-Latn":"Har brake ka average miss"}},{"type":"plot","x":[-9,9],"y":[-20,18],"marks":[6,1,7],"xLabel":"degrees warmer","yLabel":"extra glasses"}],"readouts":[{"label":"Honest score","value":"54.5","tone":"good"},{"label":"Easy score","value":"42.5","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Brake 0: three inner tests without pile 1 give an average miss of 28.1. Best so far: brake 0.","hi-Latn":"Brake 0: pile 1 ke bina teen inner tests ka average miss 28.1. Ab tak sabse achha: brake 0."},"panels":[{"type":"cells","rows":[["10","shut","31","43","28.1"],[null,"shut",null,null,null],[null,"shut",null,null,null],[null,"shut",null,null,null],[null,"shut",null,null,null]],"tones":[["main","mute","main","main","main"],[null,"mute",null,null,null],[null,"mute",null,null,null],[null,"mute",null,null,null],[null,"mute",null,null,null]],"rowNames":["0","50","100","200","400"],"colNames":["pile 0","pile 1","pile 2","pile 3","mean"],"title":{"en":"Average miss for each brake","hi-Latn":"Har brake ka average miss"}},{"type":"plot","x":[-9,9],"y":[-20,18],"marks":[8,9],"xLabel":"degrees warmer","yLabel":"extra glasses"}],"readouts":[{"label":"Brake","value":"0","tone":"main"},{"label":"Inner error","value":"28.1"},{"label":"Slope","value":"1.81"}]},{"caption":{"en":"Brake 50: three inner tests without pile 1 give an average miss of 32.5. Best so far: brake 0.","hi-Latn":"Brake 50: pile 1 ke bina teen inner tests ka average miss 32.5. Ab tak sabse achha: brake 0."},"panels":[{"type":"cells","rows":[["10","shut","31","43","28.1"],["9","shut","9","79","32.5"],[null,"shut",null,null,null],[null,"shut",null,null,null],[null,"shut",null,null,null]],"tones":[[null,"mute",null,null,null],["main","mute","main","main","main"],[null,"mute",null,null,null],[null,"mute",null,null,null],[null,"mute",null,null,null]],"rowNames":["0","50","100","200","400"],"colNames":["pile 0","pile 1","pile 2","pile 3","mean"],"title":{"en":"Average miss for each brake","hi-Latn":"Har brake ka average miss"}},{"type":"plot","x":[-9,9],"y":[-20,18],"marks":[10,9],"xLabel":"degrees warmer","yLabel":"extra glasses"}],"readouts":[{"label":"Brake","value":"50","tone":"main"},{"label":"Inner error","value":"32.5"},{"label":"Slope","value":"1.48"}]},{"caption":{"en":"Brake 100: three inner tests without pile 1 give an average miss of 39.6. Best so far: brake 0.","hi-Latn":"Brake 100: pile 1 ke bina teen inner tests ka average miss 39.6. Ab tak sabse achha: brake 0."},"panels":[{"type":"cells","rows":[["10","shut","31","43","28.1"],["9","shut","9","79","32.5"],["10","shut","6","103","39.6"],[null,"shut",null,null,null],[null,"shut",null,null,null]],"tones":[[null,"mute",null,null,null],[null,"mute",null,null,null],["main","mute","main","main","main"],[null,"mute",null,null,null],[null,"mute",null,null,null]],"rowNames":["0","50","100","200","400"],"colNames":["pile 0","pile 1","pile 2","pile 3","mean"],"title":{"en":"Average miss for each brake","hi-Latn":"Har brake ka average miss"}},{"type":"plot","x":[-9,9],"y":[-20,18],"marks":[11,9],"xLabel":"degrees warmer","yLabel":"extra glasses"}],"readouts":[{"label":"Brake","value":"100","tone":"main"},{"label":"Inner error","value":"39.6"},{"label":"Slope","value":"1.25"}]},{"caption":{"en":"Brake 200: three inner tests without pile 1 give an average miss of 51.3. Best so far: brake 0.","hi-Latn":"Brake 200: pile 1 ke bina teen inner tests ka average miss 51.3. Ab tak sabse achha: brake 0."},"panels":[{"type":"cells","rows":[["10","shut","31","43","28.1"],["9","shut","9","79","32.5"],["10","shut","6","103","39.6"],["12","shut","12","131","51.3"],[null,"shut",null,null,null]],"tones":[[null,"mute",null,null,null],[null,"mute",null,null,null],[null,"mute",null,null,null],["main","mute","main","main","main"],[null,"mute",null,null,null]],"rowNames":["0","50","100","200","400"],"colNames":["pile 0","pile 1","pile 2","pile 3","mean"],"title":{"en":"Average miss for each brake","hi-Latn":"Har brake ka average miss"}},{"type":"plot","x":[-9,9],"y":[-20,18],"marks":[12,9],"xLabel":"degrees warmer","yLabel":"extra glasses"}],"readouts":[{"label":"Brake","value":"200","tone":"main"},{"label":"Inner error","value":"51.3"},{"label":"Slope","value":"0.95"}]},{"caption":{"en":"Brake 400: three inner tests without pile 1 give an average miss of 64.8. Best so far: brake 0.","hi-Latn":"Brake 400: pile 1 ke bina teen inner tests ka average miss 64.8. Ab tak sabse achha: brake 0."},"panels":[{"type":"cells","rows":[["10","shut","31","43","28.1"],["9","shut","9","79","32.5"],["10","shut","6","103","39.6"],["12","shut","12","131","51.3"],["15","shut","23","157","64.8"]],"tones":[[null,"mute",null,null,null],[null,"mute",null,null,null],[null,"mute",null,null,null],[null,"mute",null,null,null],["main","mute","main","main","main"]],"rowNames":["0","50","100","200","400"],"colNames":["pile 0","pile 1","pile 2","pile 3","mean"],"title":{"en":"Average miss for each brake","hi-Latn":"Har brake ka average miss"}},{"type":"plot","x":[-9,9],"y":[-20,18],"marks":[13,9],"xLabel":"degrees warmer","yLabel":"extra glasses"}],"readouts":[{"label":"Brake","value":"400","tone":"main"},{"label":"Inner error","value":"64.8"},{"label":"Slope","value":"0.64"}]},{"caption":{"en":"Brake 0 is picked. Only now pile 1 opens (crosses): its average miss is 72.5, the inner one was 28.1.","hi-Latn":"Brake 0 chuna gaya. Ab jaakar pile 1 khulti hai (cross): uska average miss 72.5, inner 28.1 tha."},"panels":[{"type":"cells","rows":[["10","shut","31","43","28.1"],["9","shut","9","79","32.5"],["10","shut","6","103","39.6"],["12","shut","12","131","51.3"],["15","shut","23","157","64.8"]],"tones":[["good","mute","good","good","good"],[null,"mute",null,null,null],[null,"mute",null,null,null],[null,"mute",null,null,null],[null,"mute",null,null,null]],"rowNames":["0","50","100","200","400"],"colNames":["pile 0","pile 1","pile 2","pile 3","mean"],"title":{"en":"Average miss for each brake","hi-Latn":"Har brake ka average miss"}},{"type":"plot","x":[-9,9],"y":[-20,18],"marks":[14,9,15],"xLabel":"degrees warmer","yLabel":"extra glasses"}],"readouts":[{"label":"Picked","value":"0","tone":"good"},{"label":"Inner error","value":"28.1"},{"label":"Judge says","value":"72.5","tone":"bad"}]},{"caption":{"en":"The four judges end with brakes 50, 0, 200, 100. The honest score is 54.5; choosing with all piles would claim 42.5.","hi-Latn":"Chaar judges ke brakes 50, 0, 200, 100 hain. Honest score 54.5 hai; saari piles se chunne par 42.5 ka daava hota."},"panels":[{"type":"cells","rows":[["10","shut","31","43","28.1"],["9","shut","9","79","32.5"],["10","shut","6","103","39.6"],["12","shut","12","131","51.3"],["15","shut","23","157","64.8"]],"tones":[["good","mute","good","good","good"],[null,"mute",null,null,null],[null,"mute",null,null,null],[null,"mute",null,null,null],[null,"mute",null,null,null]],"rowNames":["0","50","100","200","400"],"colNames":["pile 0","pile 1","pile 2","pile 3","mean"],"title":{"en":"Average miss for each brake","hi-Latn":"Har brake ka average miss"}},{"type":"plot","x":[-9,9],"y":[-20,18],"marks":[14,9,15],"xLabel":"degrees warmer","yLabel":"extra glasses"}],"readouts":[{"label":"Honest score","value":"54.5","tone":"good"},{"label":"Easy score","value":"42.5","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Brake 0: three inner tests without pile 2 give an average miss of 83.4. Best so far: brake 0.","hi-Latn":"Brake 0: pile 2 ke bina teen inner tests ka average miss 83.4. Ab tak sabse achha: brake 0."},"panels":[{"type":"cells","rows":[["9","106","shut","135","83.4"],[null,null,"shut",null,null],[null,null,"shut",null,null],[null,null,"shut",null,null],[null,null,"shut",null,null]],"tones":[["main","main","mute","main","main"],[null,null,"mute",null,null],[null,null,"mute",null,null],[null,null,"mute",null,null],[null,null,"mute",null,null]],"rowNames":["0","50","100","200","400"],"colNames":["pile 0","pile 1","pile 2","pile 3","mean"],"title":{"en":"Average miss for each brake","hi-Latn":"Har brake ka average miss"}},{"type":"plot","x":[-9,9],"y":[-20,18],"marks":[16,17],"xLabel":"degrees warmer","yLabel":"extra glasses"}],"readouts":[{"label":"Brake","value":"0","tone":"main"},{"label":"Inner error","value":"83.4"},{"label":"Slope","value":"1.45"}]},{"caption":{"en":"Brake 50: three inner tests without pile 2 give an average miss of 73.6. Best so far: brake 50.","hi-Latn":"Brake 50: pile 2 ke bina teen inner tests ka average miss 73.6. Ab tak sabse achha: brake 50."},"panels":[{"type":"cells","rows":[["9","106","shut","135","83.4"],["10","55","shut","156","73.6"],[null,null,"shut",null,null],[null,null,"shut",null,null],[null,null,"shut",null,null]],"tones":[[null,null,"mute",null,null],["main","main","mute","main","main"],[null,null,"mute",null,null],[null,null,"mute",null,null],[null,null,"mute",null,null]],"rowNames":["0","50","100","200","400"],"colNames":["pile 0","pile 1","pile 2","pile 3","mean"],"title":{"en":"Average miss for each brake","hi-Latn":"Har brake ka average miss"}},{"type":"plot","x":[-9,9],"y":[-20,18],"marks":[18,17],"xLabel":"degrees warmer","yLabel":"extra glasses"}],"readouts":[{"label":"Brake","value":"50","tone":"main"},{"label":"Inner error","value":"73.6"},{"label":"Slope","value":"1.16"}]},{"caption":{"en":"Brake 100: three inner tests without pile 2 give an average miss of 70.7. Best so far: brake 100.","hi-Latn":"Brake 100: pile 2 ke bina teen inner tests ka average miss 70.7. Ab tak sabse achha: brake 100."},"panels":[{"type":"cells","rows":[["9","106","shut","135","83.4"],["10","55","shut","156","73.6"],["11","33","shut","167","70.7"],[null,null,"shut",null,null],[null,null,"shut",null,null]],"tones":[[null,null,"mute",null,null],[null,null,"mute",null,null],["main","main","mute","main","main"],[null,null,"mute",null,null],[null,null,"mute",null,null]],"rowNames":["0","50","100","200","400"],"colNames":["pile 0","pile 1","pile 2","pile 3","mean"],"title":{"en":"Average miss for each brake","hi-Latn":"Har brake ka average miss"}},{"type":"plot","x":[-9,9],"y":[-20,18],"marks":[19,17],"xLabel":"degrees warmer","yLabel":"extra glasses"}],"readouts":[{"label":"Brake","value":"100","tone":"main"},{"label":"Inner error","value":"70.7"},{"label":"Slope","value":"0.97"}]},{"caption":{"en":"Brake 200: three inner tests without pile 2 give an average miss of 69.7. Best so far: brake 200.","hi-Latn":"Brake 200: pile 2 ke bina teen inner tests ka average miss 69.7. Ab tak sabse achha: brake 200."},"panels":[{"type":"cells","rows":[["9","106","shut","135","83.4"],["10","55","shut","156","73.6"],["11","33","shut","167","70.7"],["14","17","shut","179","69.7"],[null,null,"shut",null,null]],"tones":[[null,null,"mute",null,null],[null,null,"mute",null,null],[null,null,"mute",null,null],["main","main","mute","main","main"],[null,null,"mute",null,null]],"rowNames":["0","50","100","200","400"],"colNames":["pile 0","pile 1","pile 2","pile 3","mean"],"title":{"en":"Average miss for each brake","hi-Latn":"Har brake ka average miss"}},{"type":"plot","x":[-9,9],"y":[-20,18],"marks":[20,17],"xLabel":"degrees warmer","yLabel":"extra glasses"}],"readouts":[{"label":"Brake","value":"200","tone":"main"},{"label":"Inner error","value":"69.7"},{"label":"Slope","value":"0.73"}]},{"caption":{"en":"Brake 400: three inner tests without pile 2 give an average miss of 70.8. Best so far: brake 200.","hi-Latn":"Brake 400: pile 2 ke bina teen inner tests ka average miss 70.8. Ab tak sabse achha: brake 200."},"panels":[{"type":"cells","rows":[["9","106","shut","135","83.4"],["10","55","shut","156","73.6"],["11","33","shut","167","70.7"],["14","17","shut","179","69.7"],["17","8","shut","188","70.8"]],"tones":[[null,null,"mute",null,null],[null,null,"mute",null,null],[null,null,"mute",null,null],[null,null,"mute",null,null],["main","main","mute","main","main"]],"rowNames":["0","50","100","200","400"],"colNames":["pile 0","pile 1","pile 2","pile 3","mean"],"title":{"en":"Average miss for each brake","hi-Latn":"Har brake ka average miss"}},{"type":"plot","x":[-9,9],"y":[-20,18],"marks":[21,17],"xLabel":"degrees warmer","yLabel":"extra glasses"}],"readouts":[{"label":"Brake","value":"400","tone":"main"},{"label":"Inner error","value":"70.8"},{"label":"Slope","value":"0.49"}]},{"caption":{"en":"Brake 200 is picked. Only now pile 2 opens (crosses): its average miss is 15.3, the inner one was 69.7.","hi-Latn":"Brake 200 chuna gaya. Ab jaakar pile 2 khulti hai (cross): uska average miss 15.3, inner 69.7 tha."},"panels":[{"type":"cells","rows":[["9","106","shut","135","83.4"],["10","55","shut","156","73.6"],["11","33","shut","167","70.7"],["14","17","shut","179","69.7"],["17","8","shut","188","70.8"]],"tones":[[null,null,"mute",null,null],[null,null,"mute",null,null],[null,null,"mute",null,null],["good","good","mute","good","good"],[null,null,"mute",null,null]],"rowNames":["0","50","100","200","400"],"colNames":["pile 0","pile 1","pile 2","pile 3","mean"],"title":{"en":"Average miss for each brake","hi-Latn":"Har brake ka average miss"}},{"type":"plot","x":[-9,9],"y":[-20,18],"marks":[22,17,23],"xLabel":"degrees warmer","yLabel":"extra glasses"}],"readouts":[{"label":"Picked","value":"200","tone":"good"},{"label":"Inner error","value":"69.7"},{"label":"Judge says","value":"15.3","tone":"bad"}]},{"caption":{"en":"The four judges end with brakes 50, 0, 200, 100. The honest score is 54.5; choosing with all piles would claim 42.5.","hi-Latn":"Chaar judges ke brakes 50, 0, 200, 100 hain. Honest score 54.5 hai; saari piles se chunne par 42.5 ka daava hota."},"panels":[{"type":"cells","rows":[["9","106","shut","135","83.4"],["10","55","shut","156","73.6"],["11","33","shut","167","70.7"],["14","17","shut","179","69.7"],["17","8","shut","188","70.8"]],"tones":[[null,null,"mute",null,null],[null,null,"mute",null,null],[null,null,"mute",null,null],["good","good","mute","good","good"],[null,null,"mute",null,null]],"rowNames":["0","50","100","200","400"],"colNames":["pile 0","pile 1","pile 2","pile 3","mean"],"title":{"en":"Average miss for each brake","hi-Latn":"Har brake ka average miss"}},{"type":"plot","x":[-9,9],"y":[-20,18],"marks":[22,17,23],"xLabel":"degrees warmer","yLabel":"extra glasses"}],"readouts":[{"label":"Honest score","value":"54.5","tone":"good"},{"label":"Easy score","value":"42.5","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Brake 0: three inner tests without pile 3 give an average miss of 26.0. Best so far: brake 0.","hi-Latn":"Brake 0: pile 3 ke bina teen inner tests ka average miss 26.0. Ab tak sabse achha: brake 0."},"panels":[{"type":"cells","rows":[["13","38","27","shut","26.0"],[null,null,null,"shut",null],[null,null,null,"shut",null],[null,null,null,"shut",null],[null,null,null,"shut",null]],"tones":[["main","main","main","mute","main"],[null,null,null,"mute",null],[null,null,null,"mute",null],[null,null,null,"mute",null],[null,null,null,"mute",null]],"rowNames":["0","50","100","200","400"],"colNames":["pile 0","pile 1","pile 2","pile 3","mean"],"title":{"en":"Average miss for each brake","hi-Latn":"Har brake ka average miss"}},{"type":"plot","x":[-9,9],"y":[-20,18],"marks":[24,25],"xLabel":"degrees warmer","yLabel":"extra glasses"}],"readouts":[{"label":"Brake","value":"0","tone":"main"},{"label":"Inner error","value":"26.0"},{"label":"Slope","value":"0.85"}]},{"caption":{"en":"Brake 50: three inner tests without pile 3 give an average miss of 23.0. Best so far: brake 50.","hi-Latn":"Brake 50: pile 3 ke bina teen inner tests ka average miss 23.0. Ab tak sabse achha: brake 50."},"panels":[{"type":"cells","rows":[["13","38","27","shut","26.0"],["15","18","36","shut","23.0"],[null,null,null,"shut",null],[null,null,null,"shut",null],[null,null,null,"shut",null]],"tones":[[null,null,null,"mute",null],["main","main","main","mute","main"],[null,null,null,"mute",null],[null,null,null,"mute",null],[null,null,null,"mute",null]],"rowNames":["0","50","100","200","400"],"colNames":["pile 0","pile 1","pile 2","pile 3","mean"],"title":{"en":"Average miss for each brake","hi-Latn":"Har brake ka average miss"}},{"type":"plot","x":[-9,9],"y":[-20,18],"marks":[26,25],"xLabel":"degrees warmer","yLabel":"extra glasses"}],"readouts":[{"label":"Brake","value":"50","tone":"main"},{"label":"Inner error","value":"23.0"},{"label":"Slope","value":"0.67"}]},{"caption":{"en":"Brake 100: three inner tests without pile 3 give an average miss of 22.7. Best so far: brake 100.","hi-Latn":"Brake 100: pile 3 ke bina teen inner tests ka average miss 22.7. Ab tak sabse achha: brake 100."},"panels":[{"type":"cells","rows":[["13","38","27","shut","26.0"],["15","18","36","shut","23.0"],["16","11","40","shut","22.7"],[null,null,null,"shut",null],[null,null,null,"shut",null]],"tones":[[null,null,null,"mute",null],[null,null,null,"mute",null],["main","main","main","mute","main"],[null,null,null,"mute",null],[null,null,null,"mute",null]],"rowNames":["0","50","100","200","400"],"colNames":["pile 0","pile 1","pile 2","pile 3","mean"],"title":{"en":"Average miss for each brake","hi-Latn":"Har brake ka average miss"}},{"type":"plot","x":[-9,9],"y":[-20,18],"marks":[27,25],"xLabel":"degrees warmer","yLabel":"extra glasses"}],"readouts":[{"label":"Brake","value":"100","tone":"main"},{"label":"Inner error","value":"22.7"},{"label":"Slope","value":"0.55"}]},{"caption":{"en":"Brake 200: three inner tests without pile 3 give an average miss of 23.3. Best so far: brake 100.","hi-Latn":"Brake 200: pile 3 ke bina teen inner tests ka average miss 23.3. Ab tak sabse achha: brake 100."},"panels":[{"type":"cells","rows":[["13","38","27","shut","26.0"],["15","18","36","shut","23.0"],["16","11","40","shut","22.7"],["18","7","45","shut","23.3"],[null,null,null,"shut",null]],"tones":[[null,null,null,"mute",null],[null,null,null,"mute",null],[null,null,null,"mute",null],["main","main","main","mute","main"],[null,null,null,"mute",null]],"rowNames":["0","50","100","200","400"],"colNames":["pile 0","pile 1","pile 2","pile 3","mean"],"title":{"en":"Average miss for each brake","hi-Latn":"Har brake ka average miss"}},{"type":"plot","x":[-9,9],"y":[-20,18],"marks":[28,25],"xLabel":"degrees warmer","yLabel":"extra glasses"}],"readouts":[{"label":"Brake","value":"200","tone":"main"},{"label":"Inner error","value":"23.3"},{"label":"Slope","value":"0.41"}]},{"caption":{"en":"Brake 400: three inner tests without pile 3 give an average miss of 24.7. Best so far: brake 100.","hi-Latn":"Brake 400: pile 3 ke bina teen inner tests ka average miss 24.7. Ab tak sabse achha: brake 100."},"panels":[{"type":"cells","rows":[["13","38","27","shut","26.0"],["15","18","36","shut","23.0"],["16","11","40","shut","22.7"],["18","7","45","shut","23.3"],["20","5","49","shut","24.7"]],"tones":[[null,null,null,"mute",null],[null,null,null,"mute",null],[null,null,null,"mute",null],[null,null,null,"mute",null],["main","main","main","mute","main"]],"rowNames":["0","50","100","200","400"],"colNames":["pile 0","pile 1","pile 2","pile 3","mean"],"title":{"en":"Average miss for each brake","hi-Latn":"Har brake ka average miss"}},{"type":"plot","x":[-9,9],"y":[-20,18],"marks":[29,25],"xLabel":"degrees warmer","yLabel":"extra glasses"}],"readouts":[{"label":"Brake","value":"400","tone":"main"},{"label":"Inner error","value":"24.7"},{"label":"Slope","value":"0.27"}]},{"caption":{"en":"Brake 100 is picked. Only now pile 3 opens (crosses): its average miss is 120.1, the inner one was 22.7.","hi-Latn":"Brake 100 chuna gaya. Ab jaakar pile 3 khulti hai (cross): uska average miss 120.1, inner 22.7 tha."},"panels":[{"type":"cells","rows":[["13","38","27","shut","26.0"],["15","18","36","shut","23.0"],["16","11","40","shut","22.7"],["18","7","45","shut","23.3"],["20","5","49","shut","24.7"]],"tones":[[null,null,null,"mute",null],[null,null,null,"mute",null],["good","good","good","mute","good"],[null,null,null,"mute",null],[null,null,null,"mute",null]],"rowNames":["0","50","100","200","400"],"colNames":["pile 0","pile 1","pile 2","pile 3","mean"],"title":{"en":"Average miss for each brake","hi-Latn":"Har brake ka average miss"}},{"type":"plot","x":[-9,9],"y":[-20,18],"marks":[30,25,31],"xLabel":"degrees warmer","yLabel":"extra glasses"}],"readouts":[{"label":"Picked","value":"100","tone":"good"},{"label":"Inner error","value":"22.7"},{"label":"Judge says","value":"120.1","tone":"bad"}]},{"caption":{"en":"The four judges end with brakes 50, 0, 200, 100. The honest score is 54.5; choosing with all piles would claim 42.5.","hi-Latn":"Chaar judges ke brakes 50, 0, 200, 100 hain. Honest score 54.5 hai; saari piles se chunne par 42.5 ka daava hota."},"panels":[{"type":"cells","rows":[["13","38","27","shut","26.0"],["15","18","36","shut","23.0"],["16","11","40","shut","22.7"],["18","7","45","shut","23.3"],["20","5","49","shut","24.7"]],"tones":[[null,null,null,"mute",null],[null,null,null,"mute",null],["good","good","good","mute","good"],[null,null,null,"mute",null],[null,null,null,"mute",null]],"rowNames":["0","50","100","200","400"],"colNames":["pile 0","pile 1","pile 2","pile 3","mean"],"title":{"en":"Average miss for each brake","hi-Latn":"Har brake ka average miss"}},{"type":"plot","x":[-9,9],"y":[-20,18],"marks":[30,25,31],"xLabel":"degrees warmer","yLabel":"extra glasses"}],"readouts":[{"label":"Honest score","value":"54.5","tone":"good"},{"label":"Easy score","value":"42.5","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "You choose a setting by k-fold tests. Why is the winning score not an honest score, and what do you do?",
+    "back": "The winner was picked because its score was low, so luck is inside. For each judge pile, choose the setting with the other piles only, then test it once on the judge. Sums per pile make this fast."
+  },
+  "related": [
+    "ml-each-row-tested-once-in-folds",
+    "ml-fresh-folds-many-shuffles",
+    "ml-balanced-folds-of-whole-houses"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wo pile jo chunne mein madad na kare",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein paanch lines hain: `n`, `k` aur `m`; `m` brakes; `x` ki `n` values; `y` ki `n` values; `fold` ki `n` values.",
+      "output_format": "Har case ke liye do lines: `k` chune hue brakes; phir honest score, easy tareeke ka brake aur easy score. Scores 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `3 ≤ k ≤ 50, k ≤ n`\n- `n ≤ 40000, the sum of n over all cases ≤ 40000`\n- `1 ≤ m ≤ 100`\n- `0 ≤ brake ≤ 1000000, all different whole numbers in any order`\n- `-20 ≤ x ≤ 20`\n- `-100 ≤ y ≤ 100`\n- `0 ≤ fold < k, every pile holds at least one day`",
+      "statement_rules": {
+        "output_when_empty": "Jis slope ke neeche 0 hai wo 0 hai. Koi pile khaali nahi.",
+        "ties": "Jin brakes ka error sabse chhote error + 0.000001 tak hai, unme sabse bada brake.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Honest tareeke mein ek brake ke liye kitne slopes chahiye? Dekho har slope kaunsi piles chhodta hai: kya din din ka kaam baar baar ho raha hai?",
+        "Slope ko sirf x·x ka sum aur x·y ka sum chahiye. Ek pile chhodna matlab uske sums ghatana. Do piles chhodna matlab do baar ghatana.",
+        "Square kholne par ek pile ke miss ka jod Σy² − 2w·Σxy + w²·Σx² hai. Isliye har pile ke teen sums sab kuch ke liye kaafi hain. Pile, pile aur brake wale shape ke arrays ho to dinon par koi loop nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Text ko shabd shabd maano: har slope uske apne dinon ki list se seekho aur miss din din karke jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har pile ke teen sums rakho; har slope aur har miss ka jod, chahe ek pile chhoote ya do, unhi se ghatakar milta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Judge 0: brake 1 ke inner miss 25 aur 1 hain, brake 4 ke 31.36 aur 0.64, isliye 1 chuna gaya; din 0 ka miss 4 hai. Judge 1: har inner test mein ya to slope 0 hai ya parkhe jaane wale din ka x = 0 hai, isliye dono brakes 4 dete hain aur bada jeetta hai; slope 0.4 se 6 par 5.6 ki galti. Judge 2 mein bhi tie hai, slope 1.2, miss 0.64. Kul 36, uska tihaai 12. Easy tareeka brake 1 leta hai, 30 / 3 = 10."
+            },
+            {
+              "explanation": "Pile 0 ke bina baaki din slope -4 par bilkul theek baithte hain, isliye judge 0 ko brake 0 milta hai. Par din 0 us line se bahut door hai: guess 12, asli -5, miss 289. Easy tareeke ne chunte waqt pile 0 ko bolne diya aur brake 1 liya."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek table jisme har brake ki ek row aur chaar piles ke columns hain. Judge pile band rehti hai, jabki baaki teen har brake ke liye table bharti hain. Saath mein seekhi hui line chapti hoti jaati hai. Aakhri steps judge pile kholte hain. Control judge badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Tum k-fold tests se ek setting chunte ho. Jeetne wala score honest kyun nahi hai, aur kya karna chahiye?",
+        "back": "Jeetne wala isliye chuna gaya kyunki uska score kam tha, isliye kismat andar hai. Har judge pile ke liye setting sirf baaki piles se chuno, phir judge par ek baar test karo. Har pile ke sums ise tez banate hain."
+      }
+    }
+  }
+}

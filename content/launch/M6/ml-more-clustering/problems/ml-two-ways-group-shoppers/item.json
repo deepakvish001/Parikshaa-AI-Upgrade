@@ -1,0 +1,408 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-two-ways-group-shoppers",
+  "version": 1,
+  "title": "Two ways to group the same shoppers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "clustering",
+      "metrics"
+    ],
+    "patterns": [
+      "contingency-table",
+      "pair-counting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of comparing two clusterings by Rand index, purity and normalised mutual information.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "More clustering",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n`; then the `n` labels of the made groups; then the `n` true types.",
+  "output_format": "For every case one line: Rand index, purity and NMI, each with 9 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 60000`\n- `the sum of n over all cases ≤ 60000`\n- `-1000000 ≤ label ≤ 1000000`\n- `at most 300 different labels in each grouping of a case`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 60000,
+      "note": "the sum over all cases is at most 60000"
+    },
+    {
+      "name": "label",
+      "type": "int",
+      "min": -1000000,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one shopper.",
+    "floating": "Each number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-pairs-together.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the pairs that both groupings keep together and forgets the pairs that both keep apart."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-purity-the-other-way.py"
+      },
+      "expect": "WA",
+      "why": "Takes the largest cell of each true type, not of each made group, so it reads the table along the wrong axis."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-the-root.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the square root of the product of the two entropies, a different normaliser, instead of their mean."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n4\n7 7 3 3\n1 1 1 2\n3\n5 5 5\n-2 -2 -2\n",
+          "expected": "0.500000000 0.750000000 0.343711018\n1.000000000 1.000000000 1.000000000\n",
+          "explanation": "In case 1 the groupings agree on 3 of the 6 pairs. Group 7 is all type 1 and group 3 is half type 1, half type 2, so 3 of 4 shoppers fit. In case 2 each grouping holds everyone in one group."
+        },
+        {
+          "input": "1\n4\n1 2 1 2\n8 8 9 9\n",
+          "expected": "0.333333333 0.500000000 0.000000000\n",
+          "explanation": "The groupings have nothing to do with each other. Only the pairs (1, 4) and (2, 3) of the 6 are apart in both, and each made group is half type 8, half type 9."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n4\n-9\n",
+          "note": "one shopper, no pair"
+        },
+        {
+          "input": "2\n2\n1 1\n1 2\n2\n1 2\n5 5\n",
+          "note": "two shoppers, together in one grouping and apart in the other"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5\n-1000000 1000000 -1000000 1000000 0\n1000000 1000000 0 -1000000 -1000000\n",
+          "note": "labels at both ends of the range"
+        },
+        {
+          "input": "1\n6\n1 2 3 4 5 6\n60 50 40 30 20 10\n",
+          "note": "every shopper alone in both groupings"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7\n0 0 1 1 1 2 2\n2 2 0 0 0 1 1\n",
+          "note": "the same groups under other names"
+        },
+        {
+          "input": "1\n6\n1 2 3 4 5 6\n1 1 1 2 2 2\n",
+          "note": "every shopper alone in the made grouping, two real types"
+        },
+        {
+          "input": "1\n6\n4 4 4 4 4 4\n1 1 2 2 2 3\n",
+          "note": "everyone in one made group, three real types"
+        },
+        {
+          "input": "1\n9\n0 0 0 0 1 1 1 1 1\n0 1 2 3 3 4 4 4 0\n",
+          "note": "more types than groups: rows and columns differ"
+        },
+        {
+          "input": "1\n8\n3 3 3 3 3 3 3 9\n3 3 3 3 3 3 9 3\n",
+          "note": "one big group and one stray shopper"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          8,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          15,
+          4,
+          "wide"
+        ],
+        [
+          13,
+          30,
+          10,
+          3,
+          "single"
+        ],
+        [
+          14,
+          30,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          15,
+          40,
+          5,
+          2,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          40,
+          12,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          60000,
+          300,
+          "full"
+        ],
+        [
+          22,
+          20,
+          3000,
+          40,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          60000,
+          5,
+          "names"
+        ],
+        [
+          32,
+          60,
+          1000,
+          300,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "All three scores can be read from one table: made groups down, true types across, the number of shoppers in each cell.",
+    "First turn the labels into 0, 1, 2, ... with `np.unique(..., return_inverse=True)`. Then one code for each shopper, row times the number of columns plus column, lets one count fill the table.",
+    "A cell of size `c` holds `c(c-1)/2` pairs that both groupings keep together. The row totals give the pairs together in the first grouping, the column totals in the second. The pairs that both keep apart are what is left after adding and subtracting these."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Compare every pair of shoppers for the Rand index, and scan the lists again for each group and type for the other two."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n + r * c)",
+      "space": "O(n + r * c)",
+      "summary": "Count the shoppers of each group and type in one table of r rows and c columns, then read pairs, row maxima and the log terms from the table and its totals."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of twelve shoppers, made groups down and true types across, with totals. Choose a score and step through the table: the cells being read light up and the bars beside it grow into the score.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"score","kind":"choice","label":{"en":"Which score","hi-Latn":"Kaunsa score"},"values":["Rand index","Purity","NMI"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Pairs inside one cell are together in both groupings: 10 pairs.","hi-Latn":"Ek cell ke andar ke pairs dono tareekon mein saath hain: 10 pairs."},"panels":[{"type":"cells","rows":[["4","1","0","5"],["1","2","1","4"],["0","0","3","3"],["5","3","4","12"]],"tones":[["main",null,null,"mute"],[null,"main",null,"mute"],[null,null,"main","mute"],["mute","mute","mute","mute"]],"rowNames":["group 1","group 2","group 3","total"],"colNames":["type A","type B","type C","total"],"title":{"en":"Shoppers in each group and type","hi-Latn":"Har group aur type ke shoppers"}},{"type":"bars","names":["both together","only made","only true","both apart"],"values":[10,0,0,0],"range":[0,46.2],"tones":["good","bad","bad","good"],"title":{"en":"Pairs of shoppers","hi-Latn":"Shoppers ke pairs"}}],"readouts":[{"label":"Pairs in all","value":"66"}]},{"caption":{"en":"Row totals: 19 pairs share a made group. Of these, 9 have different types.","hi-Latn":"Row totals: 19 pairs ek banaye gaye group mein hain. Unmein 9 ke type alag hain."},"panels":[{"type":"cells","rows":[["4","1","0","5"],["1","2","1","4"],["0","0","3","3"],["5","3","4","12"]],"tones":[[null,null,null,"main"],[null,null,null,"main"],[null,null,null,"main"],["mute","mute","mute","mute"]],"rowNames":["group 1","group 2","group 3","total"],"colNames":["type A","type B","type C","total"],"title":{"en":"Shoppers in each group and type","hi-Latn":"Har group aur type ke shoppers"}},{"type":"bars","names":["both together","only made","only true","both apart"],"values":[10,9,0,0],"range":[0,46.2],"tones":["good","bad","bad","good"],"title":{"en":"Pairs of shoppers","hi-Latn":"Shoppers ke pairs"}}],"readouts":[{"label":"Pairs in all","value":"66"}]},{"caption":{"en":"Column totals: 19 pairs share a type. Of these, 9 are in different made groups.","hi-Latn":"Column totals: 19 pairs ka type ek hai. Unmein 9 alag banaye gaye groups mein hain."},"panels":[{"type":"cells","rows":[["4","1","0","5"],["1","2","1","4"],["0","0","3","3"],["5","3","4","12"]],"tones":[[null,null,null,"mute"],[null,null,null,"mute"],[null,null,null,"mute"],["main","main","main","mute"]],"rowNames":["group 1","group 2","group 3","total"],"colNames":["type A","type B","type C","total"],"title":{"en":"Shoppers in each group and type","hi-Latn":"Har group aur type ke shoppers"}},{"type":"bars","names":["both together","only made","only true","both apart"],"values":[10,9,9,0],"range":[0,46.2],"tones":["good","bad","bad","good"],"title":{"en":"Pairs of shoppers","hi-Latn":"Shoppers ke pairs"}}],"readouts":[{"label":"Pairs in all","value":"66"}]},{"caption":{"en":"There are 66 pairs in all, so 38 are apart in both groupings.","hi-Latn":"Kul 66 pairs hain, isliye 38 dono tareekon mein alag hain."},"panels":[{"type":"cells","rows":[["4","1","0","5"],["1","2","1","4"],["0","0","3","3"],["5","3","4","12"]],"tones":[[null,null,null,"mute"],[null,null,null,"mute"],[null,null,null,"mute"],["mute","mute","mute","main"]],"rowNames":["group 1","group 2","group 3","total"],"colNames":["type A","type B","type C","total"],"title":{"en":"Shoppers in each group and type","hi-Latn":"Har group aur type ke shoppers"}},{"type":"bars","names":["both together","only made","only true","both apart"],"values":[10,9,9,38],"range":[0,46.2],"tones":["good","bad","bad","good"],"title":{"en":"Pairs of shoppers","hi-Latn":"Shoppers ke pairs"}}],"readouts":[{"label":"Pairs in all","value":"66"}]},{"caption":{"en":"They agree on 10 + 38 of 66 pairs: the Rand index is 0.7273.","hi-Latn":"10 + 38 pairs par sehmati hai, kul 66 mein se: Rand index 0.7273 hai."},"panels":[{"type":"cells","rows":[["4","1","0","5"],["1","2","1","4"],["0","0","3","3"],["5","3","4","12"]],"tones":[["good","good","good","mute"],["good","good","good","mute"],["good","good","good","mute"],["mute","mute","mute","mute"]],"rowNames":["group 1","group 2","group 3","total"],"colNames":["type A","type B","type C","total"],"title":{"en":"Shoppers in each group and type","hi-Latn":"Har group aur type ke shoppers"}},{"type":"bars","names":["both together","only made","only true","both apart"],"values":[10,9,9,38],"range":[0,46.2],"tones":["good","bad","bad","good"],"title":{"en":"Pairs of shoppers","hi-Latn":"Shoppers ke pairs"}}],"readouts":[{"label":"Rand index","value":"0.7273","tone":"good"}]}]},{"frames":[{"caption":{"en":"Group 1 is named after type A: 4 of its 5 shoppers fit the name.","hi-Latn":"Group 1 ka naam type A par hai: uske 4 shoppers fit hote hain, kul 5 mein se."},"panels":[{"type":"cells","rows":[["4","1","0","5"],["1","2","1","4"],["0","0","3","3"],["5","3","4","12"]],"tones":[["good",null,null,"second"],[null,null,null,"mute"],[null,null,null,"mute"],["mute","mute","mute","mute"]],"rowNames":["group 1","group 2","group 3","total"],"colNames":["type A","type B","type C","total"],"title":{"en":"Shoppers in each group and type","hi-Latn":"Har group aur type ke shoppers"}},{"type":"bars","names":["group 1","group 2","group 3"],"values":[4,0,0],"range":[0,6],"tones":["good","good","good"],"title":{"en":"Shoppers that fit the name","hi-Latn":"Naam se milte shoppers"}}],"readouts":[{"label":"Fit so far","value":"4","tone":"good"}]},{"caption":{"en":"Group 2 is named after type B: 2 of its 4 shoppers fit the name.","hi-Latn":"Group 2 ka naam type B par hai: uske 2 shoppers fit hote hain, kul 4 mein se."},"panels":[{"type":"cells","rows":[["4","1","0","5"],["1","2","1","4"],["0","0","3","3"],["5","3","4","12"]],"tones":[["good",null,null,"mute"],[null,"good",null,"second"],[null,null,null,"mute"],["mute","mute","mute","mute"]],"rowNames":["group 1","group 2","group 3","total"],"colNames":["type A","type B","type C","total"],"title":{"en":"Shoppers in each group and type","hi-Latn":"Har group aur type ke shoppers"}},{"type":"bars","names":["group 1","group 2","group 3"],"values":[4,2,0],"range":[0,6],"tones":["good","good","good"],"title":{"en":"Shoppers that fit the name","hi-Latn":"Naam se milte shoppers"}}],"readouts":[{"label":"Fit so far","value":"6","tone":"good"}]},{"caption":{"en":"Group 3 is named after type C: 3 of its 3 shoppers fit the name.","hi-Latn":"Group 3 ka naam type C par hai: uske 3 shoppers fit hote hain, kul 3 mein se."},"panels":[{"type":"cells","rows":[["4","1","0","5"],["1","2","1","4"],["0","0","3","3"],["5","3","4","12"]],"tones":[["good",null,null,"mute"],[null,"good",null,"mute"],[null,null,"good","second"],["mute","mute","mute","mute"]],"rowNames":["group 1","group 2","group 3","total"],"colNames":["type A","type B","type C","total"],"title":{"en":"Shoppers in each group and type","hi-Latn":"Har group aur type ke shoppers"}},{"type":"bars","names":["group 1","group 2","group 3"],"values":[4,2,3],"range":[0,6],"tones":["good","good","good"],"title":{"en":"Shoppers that fit the name","hi-Latn":"Naam se milte shoppers"}}],"readouts":[{"label":"Fit so far","value":"9","tone":"good"}]},{"caption":{"en":"In all 9 of 12 shoppers fit: the purity is 0.7500.","hi-Latn":"Kul 9 shoppers fit hote hain, 12 mein se: purity 0.7500 hai."},"panels":[{"type":"cells","rows":[["4","1","0","5"],["1","2","1","4"],["0","0","3","3"],["5","3","4","12"]],"tones":[["good",null,null,"mute"],[null,"good",null,"mute"],[null,null,"good","mute"],["mute","mute","mute","mute"]],"rowNames":["group 1","group 2","group 3","total"],"colNames":["type A","type B","type C","total"],"title":{"en":"Shoppers in each group and type","hi-Latn":"Har group aur type ke shoppers"}},{"type":"bars","names":["group 1","group 2","group 3"],"values":[4,2,3],"range":[0,6],"tones":["good","good","good"],"title":{"en":"Shoppers that fit the name","hi-Latn":"Naam se milte shoppers"}}],"readouts":[{"label":"Purity","value":"0.7500","tone":"good"}]}]},{"frames":[{"caption":{"en":"Group 1, type A holds 4. Blind mixing would put 2.08 here. That is more, so the cell adds 0.217.","hi-Latn":"Group 1, type A mein 4 hain. Andhi milawat yahan 2.08 rakhti. Ye zyada hai, isliye cell 0.217 jodta hai."},"panels":[{"type":"cells","rows":[["4","1","0","5"],["1","2","1","4"],["0","0","3","3"],["5","3","4","12"]],"tones":[["good",null,null,"second"],[null,null,null,"mute"],[null,null,null,"mute"],["second","mute","mute","mute"]],"rowNames":["group 1","group 2","group 3","total"],"colNames":["type A","type B","type C","total"],"title":{"en":"Shoppers in each group and type","hi-Latn":"Har group aur type ke shoppers"}},{"type":"bars","names":["I so far","mean entropy"],"values":[0.2174,1.078],"range":[0,1.2],"tones":["main","mute"],"title":{"en":"Shared information","hi-Latn":"Saanjhi information"}}],"readouts":[{"label":"I","value":"0.217","tone":"main"}]},{"caption":{"en":"Group 1, type B holds 1. Blind mixing would put 1.25 here. That is less, so the cell adds -0.019.","hi-Latn":"Group 1, type B mein 1 hain. Andhi milawat yahan 1.25 rakhti. Ye kam hai, isliye cell -0.019 jodta hai."},"panels":[{"type":"cells","rows":[["4","1","0","5"],["1","2","1","4"],["0","0","3","3"],["5","3","4","12"]],"tones":[[null,"bad",null,"second"],[null,null,null,"mute"],[null,null,null,"mute"],["mute","second","mute","mute"]],"rowNames":["group 1","group 2","group 3","total"],"colNames":["type A","type B","type C","total"],"title":{"en":"Shoppers in each group and type","hi-Latn":"Har group aur type ke shoppers"}},{"type":"bars","names":["I so far","mean entropy"],"values":[0.1988,1.078],"range":[0,1.2],"tones":["main","mute"],"title":{"en":"Shared information","hi-Latn":"Saanjhi information"}}],"readouts":[{"label":"I","value":"0.199","tone":"main"}]},{"caption":{"en":"Group 2, type A holds 1. Blind mixing would put 1.67 here. That is less, so the cell adds -0.043.","hi-Latn":"Group 2, type A mein 1 hain. Andhi milawat yahan 1.67 rakhti. Ye kam hai, isliye cell -0.043 jodta hai."},"panels":[{"type":"cells","rows":[["4","1","0","5"],["1","2","1","4"],["0","0","3","3"],["5","3","4","12"]],"tones":[[null,null,null,"mute"],["bad",null,null,"second"],[null,null,null,"mute"],["second","mute","mute","mute"]],"rowNames":["group 1","group 2","group 3","total"],"colNames":["type A","type B","type C","total"],"title":{"en":"Shoppers in each group and type","hi-Latn":"Har group aur type ke shoppers"}},{"type":"bars","names":["I so far","mean entropy"],"values":[0.1563,1.078],"range":[0,1.2],"tones":["main","mute"],"title":{"en":"Shared information","hi-Latn":"Saanjhi information"}}],"readouts":[{"label":"I","value":"0.156","tone":"main"}]},{"caption":{"en":"Group 2, type B holds 2. Blind mixing would put 1.00 here. That is more, so the cell adds 0.116.","hi-Latn":"Group 2, type B mein 2 hain. Andhi milawat yahan 1.00 rakhti. Ye zyada hai, isliye cell 0.116 jodta hai."},"panels":[{"type":"cells","rows":[["4","1","0","5"],["1","2","1","4"],["0","0","3","3"],["5","3","4","12"]],"tones":[[null,null,null,"mute"],[null,"good",null,"second"],[null,null,null,"mute"],["mute","second","mute","mute"]],"rowNames":["group 1","group 2","group 3","total"],"colNames":["type A","type B","type C","total"],"title":{"en":"Shoppers in each group and type","hi-Latn":"Har group aur type ke shoppers"}},{"type":"bars","names":["I so far","mean entropy"],"values":[0.2718,1.078],"range":[0,1.2],"tones":["main","mute"],"title":{"en":"Shared information","hi-Latn":"Saanjhi information"}}],"readouts":[{"label":"I","value":"0.272","tone":"main"}]},{"caption":{"en":"Group 2, type C holds 1. Blind mixing would put 1.33 here. That is less, so the cell adds -0.024.","hi-Latn":"Group 2, type C mein 1 hain. Andhi milawat yahan 1.33 rakhti. Ye kam hai, isliye cell -0.024 jodta hai."},"panels":[{"type":"cells","rows":[["4","1","0","5"],["1","2","1","4"],["0","0","3","3"],["5","3","4","12"]],"tones":[[null,null,null,"mute"],[null,null,"bad","second"],[null,null,null,"mute"],["mute","mute","second","mute"]],"rowNames":["group 1","group 2","group 3","total"],"colNames":["type A","type B","type C","total"],"title":{"en":"Shoppers in each group and type","hi-Latn":"Har group aur type ke shoppers"}},{"type":"bars","names":["I so far","mean entropy"],"values":[0.2478,1.078],"range":[0,1.2],"tones":["main","mute"],"title":{"en":"Shared information","hi-Latn":"Saanjhi information"}}],"readouts":[{"label":"I","value":"0.248","tone":"main"}]},{"caption":{"en":"Group 3, type C holds 3. Blind mixing would put 1.00 here. That is more, so the cell adds 0.275.","hi-Latn":"Group 3, type C mein 3 hain. Andhi milawat yahan 1.00 rakhti. Ye zyada hai, isliye cell 0.275 jodta hai."},"panels":[{"type":"cells","rows":[["4","1","0","5"],["1","2","1","4"],["0","0","3","3"],["5","3","4","12"]],"tones":[[null,null,null,"mute"],[null,null,null,"mute"],[null,null,"good","second"],["mute","mute","second","mute"]],"rowNames":["group 1","group 2","group 3","total"],"colNames":["type A","type B","type C","total"],"title":{"en":"Shoppers in each group and type","hi-Latn":"Har group aur type ke shoppers"}},{"type":"bars","names":["I so far","mean entropy"],"values":[0.5225,1.078],"range":[0,1.2],"tones":["main","mute"],"title":{"en":"Shared information","hi-Latn":"Saanjhi information"}}],"readouts":[{"label":"I","value":"0.522","tone":"main"}]},{"caption":{"en":"I is 0.522 and the mean entropy is 1.078: the NMI is 0.4849.","hi-Latn":"I 0.522 hai aur mean entropy 1.078: NMI 0.4849 hai."},"panels":[{"type":"cells","rows":[["4","1","0","5"],["1","2","1","4"],["0","0","3","3"],["5","3","4","12"]],"tones":[[null,null,null,"second"],[null,null,null,"second"],[null,null,null,"second"],["second","second","second","mute"]],"rowNames":["group 1","group 2","group 3","total"],"colNames":["type A","type B","type C","total"],"title":{"en":"Shoppers in each group and type","hi-Latn":"Har group aur type ke shoppers"}},{"type":"bars","names":["I","mean entropy"],"values":[0.5225,1.078],"range":[0,1.2],"tones":["main","second"],"title":{"en":"Shared information","hi-Latn":"Saanjhi information"}}],"readouts":[{"label":"NMI","value":"0.4849","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Which table gives the Rand index, purity and NMI of two groupings, and how are pairs counted from it?",
+    "back": "The contingency table with its row and column totals. A cell or a total of size c holds c(c-1)/2 pairs. Agreeing pairs = all + 2·cells - rows - columns."
+  },
+  "related": [
+    "ml-shopper-groups-fit-score",
+    "ml-cut-merge-tree",
+    "ml-follow-the-crowd-labels"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Unhi shoppers ko baantne ke do tareeke",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n`; phir banaye gaye groups ke `n` labels; phir `n` asli types.",
+      "output_format": "Har case ke liye ek line: Rand index, purity aur NMI, sab 9 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 60000`\n- `the sum of n over all cases ≤ 60000`\n- `-1000000 ≤ label ≤ 1000000`\n- `at most 300 different labels in each grouping of a case`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek shopper hamesha hota hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Teeno score ek hi table se padhe ja sakte hain: neeche ki taraf banaye gaye groups, daayein ki taraf asli types, cell mein shoppers ki ginti.",
+        "Pehle labels ko `np.unique(..., return_inverse=True)` se 0, 1, 2, ... mein badlo. Phir har shopper ka ek code, row guna columns ki ginti plus column, ek hi count se table bhar deta hai.",
+        "Size `c` ke cell mein `c(c-1)/2` pairs hain jinhe dono tareeke saath rakhte hain. Row totals se pehle tareeke ke saath wale pairs milte hain, column totals se doosre ke. Jo pairs dono alag rakhte hain wo inhe jodne ghatane ke baad bachte hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Rand index ke liye shoppers ka har pair dekho, aur baaki do ke liye har group aur type par lists dobara scan karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har group aur type ke shoppers ko r rows aur c columns ki ek table mein gino, phir pairs, row ke maximum aur log wale hisse table aur uske totals se padho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein dono tareeke 6 mein se 3 pairs par sehmat hain. Group 7 poora type 1 hai aur group 3 aadha type 1, aadha type 2, isliye 4 mein se 3 shoppers fit hain. Case 2 mein har tareeka sabko ek group mein rakhta hai."
+            },
+            {
+              "explanation": "Dono tareekon ka aapas mein koi rishta nahi. 6 mein se sirf pairs (1, 4) aur (2, 3) dono mein alag hain, aur har banaya gaya group aadha type 8, aadha type 9 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baarah shoppers ki table, neeche ki taraf banaye gaye groups aur daayein ki taraf asli types, totals ke saath. Ek score chuno aur table par step karo: jo cells padhe ja rahe hain wo jalte hain aur paas ke bars se score banta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Do tareekon ka Rand index, purity aur NMI kaunsi table deti hai, aur usse pairs kaise ginte hain?",
+        "back": "Contingency table, row aur column totals ke saath. Size c ke cell ya total mein c(c-1)/2 pairs hote hain. Sehmat pairs = sab + 2·cells - rows - columns."
+      }
+    }
+  }
+}

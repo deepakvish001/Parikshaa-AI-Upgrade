@@ -1,0 +1,405 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-canteen-coins-three-sums",
+  "version": 1,
+  "title": "The canteen box that forgets small coins",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "numpy",
+      "floating-point",
+      "summation"
+    ],
+    "patterns": [
+      "compensated-sum",
+      "divide-and-conquer"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic ideas are compensated summation (Kahan, 1965) and pairwise summation.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m0",
+      "module": "Floating point traps",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `n`, then the `n` coins. The program stores each coin as the nearest float32.",
+  "output_format": "For every case one line: the three totals with 9 digits (format `%.9g`), enough to tell any two float32 numbers apart. They must match exactly.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 50000`\n- `-100000000 ≤ coin ≤ 100000000, at most 2 decimals; a negative one is money given back`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum over all cases is at most 50000"
+    },
+    {
+      "name": "coin",
+      "type": "float",
+      "min": -100000000,
+      "max": 100000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one coin.",
+    "floating": "Every step has one exact float32 result, so the answers are compared digit by digit, without a tolerance. A result halfway between two float32 numbers is rounded as NumPy does it."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-np-sum.py"
+      },
+      "expect": "WA",
+      "why": "Uses the ready sum for the plain way; from 8 coins on it adds in groups and not from first to last."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-box-in-float64.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the running total in float64 and rounds only at the end, so it is not the float32 sum that was asked."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-larger-half-first.py"
+      },
+      "expect": "WA",
+      "why": "Rounds the size of the first half up, so for an odd number of coins the pairs are different."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-the-box.py"
+      },
+      "expect": "WA",
+      "why": "Adds the box to the next coin and does not take it off, so every lost part is counted the wrong way round."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4\n16777216 1 1 1\n",
+          "expected": "16777216 16777220 16777218\n",
+          "explanation": "Above 16777216 float32 holds only even numbers. Plain: 16777217 is rounded back to 16777216 each time. With the box: the lost 1 is carried on, so the total moves. By halves: the two last coins become 2 first, and 16777216 + 2 fits. The true total 16777219 cannot be stored."
+        },
+        {
+          "input": "2\n1\n12.50\n3\n0.50 2.25 -1.00\n",
+          "expected": "12.5 12.5 12.5\n1.75 1.75 1.75\n",
+          "explanation": "One coin is its own total. In case 2 the numbers are small and nothing is lost, so all three ways agree."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n0\n",
+          "note": "one coin of 0"
+        },
+        {
+          "input": "1\n2\n0.10 0.20\n",
+          "note": "two coins with no exact float32"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\n100000000 100000000 -100000000\n",
+          "note": "the largest amounts"
+        },
+        {
+          "input": "1\n5\n100000000 0.01 0.01 0.01 0.01\n",
+          "note": "the largest amount and the smallest coin"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\n5.55 -5.55 1.10 -1.10\n",
+          "note": "all money given back"
+        },
+        {
+          "input": "1\n5\n16777216 1 1 1 3\n",
+          "note": "an odd number of coins, so the size of the first half matters"
+        },
+        {
+          "input": "1\n8\n16777216 1 1 1 1 1 1 1\n",
+          "note": "eight coins: here a ready sum stops adding from first to last"
+        },
+        {
+          "input": "1\n6\n0.10 0.10 0.10 0.10 0.10 50000000\n",
+          "note": "a large coin arrives last"
+        },
+        {
+          "input": "1\n7\n0.30 90000000 0.30 -90000000 0.30 33554432 0.01\n",
+          "note": "large amounts that cancel"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          9,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          12,
+          "big"
+        ],
+        [
+          13,
+          30,
+          12,
+          "back"
+        ],
+        [
+          14,
+          30,
+          9,
+          "ones"
+        ],
+        [
+          15,
+          40,
+          20,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          30,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          50000,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          800,
+          "back"
+        ],
+        [
+          32,
+          60,
+          800,
+          "ones"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Add two numbers of type `np.float32` and look at the type of the result. When does a step quietly become float64?",
+    "For the plain way do not trust `np.sum`: it does not add from first to last. Use a loop, or a running total whose last value you take.",
+    "The third rule speaks about itself: write a small function that returns the only coin, or else calls itself on the first `n // 2` coins and on the rest, and adds the two results."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Follow the three rules with Python numbers and round every single result to float32 by packing it into 4 bytes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "`np.cumsum` on a float32 array adds from first to last; the small box needs a loop over float32 numbers, and the halves a function that calls itself."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eight coins, the first one huge, added in float32 in a way you choose. The plain way and the small box go coin by coin and show the stored total, the box and the true total; the halves way fills a tree of pairs from the bottom up.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"way","kind":"choice","label":{"en":"Way of adding","hi-Latn":"Jodne ka tareeka"},"values":["plain","small box","halves"],"start":0},{"id":"small","kind":"choice","label":{"en":"Each small coin","hi-Latn":"Har chhota sikka"},"values":["1","3"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Coin 1 is 20000000. The stored total is 20000000: exactly right.","hi-Latn":"Sikka 1 ka daam 20000000. Stored total 20000000 hai: bilkul sahi."},"panels":[{"type":"cells","rows":[["20000000","1","1","1","1","1","1","1"]],"tones":[["main",null,null,null,null,null,null,null]],"colNames":["coin 1","coin 2","coin 3","coin 4","coin 5","coin 6","coin 7","coin 8"],"title":{"en":"Coins","hi-Latn":"Sikke"}},{"type":"cells","rows":[["20000000"],["20000000"]],"tones":[["second"],["good"]],"rowNames":["true total","stored total"],"title":{"en":"After this coin","hi-Latn":"Is sikke ke baad"}}],"readouts":[{"label":"Stored","value":"20000000","tone":"good"},{"label":"True","value":"20000000","tone":"second"}]},{"caption":{"en":"Coin 2 is 1. The stored total is 20000000: 1 too small.","hi-Latn":"Sikka 2 ka daam 1. Stored total 20000000 hai: 1 kam."},"panels":[{"type":"cells","rows":[["20000000","1","1","1","1","1","1","1"]],"tones":[["mute","main",null,null,null,null,null,null]],"colNames":["coin 1","coin 2","coin 3","coin 4","coin 5","coin 6","coin 7","coin 8"],"title":{"en":"Coins","hi-Latn":"Sikke"}},{"type":"cells","rows":[["20000001"],["20000000"]],"tones":[["second"],["bad"]],"rowNames":["true total","stored total"],"title":{"en":"After this coin","hi-Latn":"Is sikke ke baad"}}],"readouts":[{"label":"Stored","value":"20000000","tone":"bad"},{"label":"True","value":"20000001","tone":"second"}]},{"caption":{"en":"Coin 3 is 1. The stored total is 20000000: 2 too small.","hi-Latn":"Sikka 3 ka daam 1. Stored total 20000000 hai: 2 kam."},"panels":[{"type":"cells","rows":[["20000000","1","1","1","1","1","1","1"]],"tones":[["mute","mute","main",null,null,null,null,null]],"colNames":["coin 1","coin 2","coin 3","coin 4","coin 5","coin 6","coin 7","coin 8"],"title":{"en":"Coins","hi-Latn":"Sikke"}},{"type":"cells","rows":[["20000002"],["20000000"]],"tones":[["second"],["bad"]],"rowNames":["true total","stored total"],"title":{"en":"After this coin","hi-Latn":"Is sikke ke baad"}}],"readouts":[{"label":"Stored","value":"20000000","tone":"bad"},{"label":"True","value":"20000002","tone":"second"}]},{"caption":{"en":"Coin 4 is 1. The stored total is 20000000: 3 too small.","hi-Latn":"Sikka 4 ka daam 1. Stored total 20000000 hai: 3 kam."},"panels":[{"type":"cells","rows":[["20000000","1","1","1","1","1","1","1"]],"tones":[["mute","mute","mute","main",null,null,null,null]],"colNames":["coin 1","coin 2","coin 3","coin 4","coin 5","coin 6","coin 7","coin 8"],"title":{"en":"Coins","hi-Latn":"Sikke"}},{"type":"cells","rows":[["20000003"],["20000000"]],"tones":[["second"],["bad"]],"rowNames":["true total","stored total"],"title":{"en":"After this coin","hi-Latn":"Is sikke ke baad"}}],"readouts":[{"label":"Stored","value":"20000000","tone":"bad"},{"label":"True","value":"20000003","tone":"second"}]},{"caption":{"en":"Coin 5 is 1. The stored total is 20000000: 4 too small.","hi-Latn":"Sikka 5 ka daam 1. Stored total 20000000 hai: 4 kam."},"panels":[{"type":"cells","rows":[["20000000","1","1","1","1","1","1","1"]],"tones":[["mute","mute","mute","mute","main",null,null,null]],"colNames":["coin 1","coin 2","coin 3","coin 4","coin 5","coin 6","coin 7","coin 8"],"title":{"en":"Coins","hi-Latn":"Sikke"}},{"type":"cells","rows":[["20000004"],["20000000"]],"tones":[["second"],["bad"]],"rowNames":["true total","stored total"],"title":{"en":"After this coin","hi-Latn":"Is sikke ke baad"}}],"readouts":[{"label":"Stored","value":"20000000","tone":"bad"},{"label":"True","value":"20000004","tone":"second"}]},{"caption":{"en":"Coin 6 is 1. The stored total is 20000000: 5 too small.","hi-Latn":"Sikka 6 ka daam 1. Stored total 20000000 hai: 5 kam."},"panels":[{"type":"cells","rows":[["20000000","1","1","1","1","1","1","1"]],"tones":[["mute","mute","mute","mute","mute","main",null,null]],"colNames":["coin 1","coin 2","coin 3","coin 4","coin 5","coin 6","coin 7","coin 8"],"title":{"en":"Coins","hi-Latn":"Sikke"}},{"type":"cells","rows":[["20000005"],["20000000"]],"tones":[["second"],["bad"]],"rowNames":["true total","stored total"],"title":{"en":"After this coin","hi-Latn":"Is sikke ke baad"}}],"readouts":[{"label":"Stored","value":"20000000","tone":"bad"},{"label":"True","value":"20000005","tone":"second"}]},{"caption":{"en":"Coin 7 is 1. The stored total is 20000000: 6 too small.","hi-Latn":"Sikka 7 ka daam 1. Stored total 20000000 hai: 6 kam."},"panels":[{"type":"cells","rows":[["20000000","1","1","1","1","1","1","1"]],"tones":[["mute","mute","mute","mute","mute","mute","main",null]],"colNames":["coin 1","coin 2","coin 3","coin 4","coin 5","coin 6","coin 7","coin 8"],"title":{"en":"Coins","hi-Latn":"Sikke"}},{"type":"cells","rows":[["20000006"],["20000000"]],"tones":[["second"],["bad"]],"rowNames":["true total","stored total"],"title":{"en":"After this coin","hi-Latn":"Is sikke ke baad"}}],"readouts":[{"label":"Stored","value":"20000000","tone":"bad"},{"label":"True","value":"20000006","tone":"second"}]},{"caption":{"en":"Coin 8 is 1. The stored total is 20000000: 7 too small.","hi-Latn":"Sikka 8 ka daam 1. Stored total 20000000 hai: 7 kam."},"panels":[{"type":"cells","rows":[["20000000","1","1","1","1","1","1","1"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","main"]],"colNames":["coin 1","coin 2","coin 3","coin 4","coin 5","coin 6","coin 7","coin 8"],"title":{"en":"Coins","hi-Latn":"Sikke"}},{"type":"cells","rows":[["20000007"],["20000000"]],"tones":[["second"],["bad"]],"rowNames":["true total","stored total"],"title":{"en":"After this coin","hi-Latn":"Is sikke ke baad"}}],"readouts":[{"label":"Stored","value":"20000000","tone":"bad"},{"label":"True","value":"20000007","tone":"second"}]}]},{"frames":[{"caption":{"en":"Coin 1 is 20000000. The stored total is 20000000: exactly right.","hi-Latn":"Sikka 1 ka daam 20000000. Stored total 20000000 hai: bilkul sahi."},"panels":[{"type":"cells","rows":[["20000000","3","3","3","3","3","3","3"]],"tones":[["main",null,null,null,null,null,null,null]],"colNames":["coin 1","coin 2","coin 3","coin 4","coin 5","coin 6","coin 7","coin 8"],"title":{"en":"Coins","hi-Latn":"Sikke"}},{"type":"cells","rows":[["20000000"],["20000000"]],"tones":[["second"],["good"]],"rowNames":["true total","stored total"],"title":{"en":"After this coin","hi-Latn":"Is sikke ke baad"}}],"readouts":[{"label":"Stored","value":"20000000","tone":"good"},{"label":"True","value":"20000000","tone":"second"}]},{"caption":{"en":"Coin 2 is 3. The stored total is 20000004: 1 too large.","hi-Latn":"Sikka 2 ka daam 3. Stored total 20000004 hai: 1 zyada."},"panels":[{"type":"cells","rows":[["20000000","3","3","3","3","3","3","3"]],"tones":[["mute","main",null,null,null,null,null,null]],"colNames":["coin 1","coin 2","coin 3","coin 4","coin 5","coin 6","coin 7","coin 8"],"title":{"en":"Coins","hi-Latn":"Sikke"}},{"type":"cells","rows":[["20000003"],["20000004"]],"tones":[["second"],["bad"]],"rowNames":["true total","stored total"],"title":{"en":"After this coin","hi-Latn":"Is sikke ke baad"}}],"readouts":[{"label":"Stored","value":"20000004","tone":"bad"},{"label":"True","value":"20000003","tone":"second"}]},{"caption":{"en":"Coin 3 is 3. The stored total is 20000008: 2 too large.","hi-Latn":"Sikka 3 ka daam 3. Stored total 20000008 hai: 2 zyada."},"panels":[{"type":"cells","rows":[["20000000","3","3","3","3","3","3","3"]],"tones":[["mute","mute","main",null,null,null,null,null]],"colNames":["coin 1","coin 2","coin 3","coin 4","coin 5","coin 6","coin 7","coin 8"],"title":{"en":"Coins","hi-Latn":"Sikke"}},{"type":"cells","rows":[["20000006"],["20000008"]],"tones":[["second"],["bad"]],"rowNames":["true total","stored total"],"title":{"en":"After this coin","hi-Latn":"Is sikke ke baad"}}],"readouts":[{"label":"Stored","value":"20000008","tone":"bad"},{"label":"True","value":"20000006","tone":"second"}]},{"caption":{"en":"Coin 4 is 3. The stored total is 20000012: 3 too large.","hi-Latn":"Sikka 4 ka daam 3. Stored total 20000012 hai: 3 zyada."},"panels":[{"type":"cells","rows":[["20000000","3","3","3","3","3","3","3"]],"tones":[["mute","mute","mute","main",null,null,null,null]],"colNames":["coin 1","coin 2","coin 3","coin 4","coin 5","coin 6","coin 7","coin 8"],"title":{"en":"Coins","hi-Latn":"Sikke"}},{"type":"cells","rows":[["20000009"],["20000012"]],"tones":[["second"],["bad"]],"rowNames":["true total","stored total"],"title":{"en":"After this coin","hi-Latn":"Is sikke ke baad"}}],"readouts":[{"label":"Stored","value":"20000012","tone":"bad"},{"label":"True","value":"20000009","tone":"second"}]},{"caption":{"en":"Coin 5 is 3. The stored total is 20000016: 4 too large.","hi-Latn":"Sikka 5 ka daam 3. Stored total 20000016 hai: 4 zyada."},"panels":[{"type":"cells","rows":[["20000000","3","3","3","3","3","3","3"]],"tones":[["mute","mute","mute","mute","main",null,null,null]],"colNames":["coin 1","coin 2","coin 3","coin 4","coin 5","coin 6","coin 7","coin 8"],"title":{"en":"Coins","hi-Latn":"Sikke"}},{"type":"cells","rows":[["20000012"],["20000016"]],"tones":[["second"],["bad"]],"rowNames":["true total","stored total"],"title":{"en":"After this coin","hi-Latn":"Is sikke ke baad"}}],"readouts":[{"label":"Stored","value":"20000016","tone":"bad"},{"label":"True","value":"20000012","tone":"second"}]},{"caption":{"en":"Coin 6 is 3. The stored total is 20000020: 5 too large.","hi-Latn":"Sikka 6 ka daam 3. Stored total 20000020 hai: 5 zyada."},"panels":[{"type":"cells","rows":[["20000000","3","3","3","3","3","3","3"]],"tones":[["mute","mute","mute","mute","mute","main",null,null]],"colNames":["coin 1","coin 2","coin 3","coin 4","coin 5","coin 6","coin 7","coin 8"],"title":{"en":"Coins","hi-Latn":"Sikke"}},{"type":"cells","rows":[["20000015"],["20000020"]],"tones":[["second"],["bad"]],"rowNames":["true total","stored total"],"title":{"en":"After this coin","hi-Latn":"Is sikke ke baad"}}],"readouts":[{"label":"Stored","value":"20000020","tone":"bad"},{"label":"True","value":"20000015","tone":"second"}]},{"caption":{"en":"Coin 7 is 3. The stored total is 20000024: 6 too large.","hi-Latn":"Sikka 7 ka daam 3. Stored total 20000024 hai: 6 zyada."},"panels":[{"type":"cells","rows":[["20000000","3","3","3","3","3","3","3"]],"tones":[["mute","mute","mute","mute","mute","mute","main",null]],"colNames":["coin 1","coin 2","coin 3","coin 4","coin 5","coin 6","coin 7","coin 8"],"title":{"en":"Coins","hi-Latn":"Sikke"}},{"type":"cells","rows":[["20000018"],["20000024"]],"tones":[["second"],["bad"]],"rowNames":["true total","stored total"],"title":{"en":"After this coin","hi-Latn":"Is sikke ke baad"}}],"readouts":[{"label":"Stored","value":"20000024","tone":"bad"},{"label":"True","value":"20000018","tone":"second"}]},{"caption":{"en":"Coin 8 is 3. The stored total is 20000028: 7 too large.","hi-Latn":"Sikka 8 ka daam 3. Stored total 20000028 hai: 7 zyada."},"panels":[{"type":"cells","rows":[["20000000","3","3","3","3","3","3","3"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","main"]],"colNames":["coin 1","coin 2","coin 3","coin 4","coin 5","coin 6","coin 7","coin 8"],"title":{"en":"Coins","hi-Latn":"Sikke"}},{"type":"cells","rows":[["20000021"],["20000028"]],"tones":[["second"],["bad"]],"rowNames":["true total","stored total"],"title":{"en":"After this coin","hi-Latn":"Is sikke ke baad"}}],"readouts":[{"label":"Stored","value":"20000028","tone":"bad"},{"label":"True","value":"20000021","tone":"second"}]}]},{"frames":[{"caption":{"en":"Coin 1 is 20000000. The stored total is 20000000: exactly right. The box keeps 0 for the next coin.","hi-Latn":"Sikka 1 ka daam 20000000. Stored total 20000000 hai: bilkul sahi. Dabba agle sikke ke liye 0 yaad rakhta hai."},"panels":[{"type":"cells","rows":[["20000000","1","1","1","1","1","1","1"]],"tones":[["main",null,null,null,null,null,null,null]],"colNames":["coin 1","coin 2","coin 3","coin 4","coin 5","coin 6","coin 7","coin 8"],"title":{"en":"Coins","hi-Latn":"Sikke"}},{"type":"cells","rows":[["20000000"],["20000000"],["0"]],"tones":[["second"],["good"],["third"]],"rowNames":["true total","stored total","small box"],"title":{"en":"After this coin","hi-Latn":"Is sikke ke baad"}}],"readouts":[{"label":"Stored","value":"20000000","tone":"good"},{"label":"True","value":"20000000","tone":"second"},{"label":"Box","value":"0","tone":"third"}]},{"caption":{"en":"Coin 2 is 1. The stored total is 20000000: 1 too small. The box keeps -1 for the next coin.","hi-Latn":"Sikka 2 ka daam 1. Stored total 20000000 hai: 1 kam. Dabba agle sikke ke liye -1 yaad rakhta hai."},"panels":[{"type":"cells","rows":[["20000000","1","1","1","1","1","1","1"]],"tones":[["mute","main",null,null,null,null,null,null]],"colNames":["coin 1","coin 2","coin 3","coin 4","coin 5","coin 6","coin 7","coin 8"],"title":{"en":"Coins","hi-Latn":"Sikke"}},{"type":"cells","rows":[["20000001"],["20000000"],["-1"]],"tones":[["second"],["bad"],["third"]],"rowNames":["true total","stored total","small box"],"title":{"en":"After this coin","hi-Latn":"Is sikke ke baad"}}],"readouts":[{"label":"Stored","value":"20000000","tone":"bad"},{"label":"True","value":"20000001","tone":"second"},{"label":"Box","value":"-1","tone":"third"}]},{"caption":{"en":"Coin 3 is 1. The stored total is 20000002: exactly right. The box keeps 0 for the next coin.","hi-Latn":"Sikka 3 ka daam 1. Stored total 20000002 hai: bilkul sahi. Dabba agle sikke ke liye 0 yaad rakhta hai."},"panels":[{"type":"cells","rows":[["20000000","1","1","1","1","1","1","1"]],"tones":[["mute","mute","main",null,null,null,null,null]],"colNames":["coin 1","coin 2","coin 3","coin 4","coin 5","coin 6","coin 7","coin 8"],"title":{"en":"Coins","hi-Latn":"Sikke"}},{"type":"cells","rows":[["20000002"],["20000002"],["0"]],"tones":[["second"],["good"],["third"]],"rowNames":["true total","stored total","small box"],"title":{"en":"After this coin","hi-Latn":"Is sikke ke baad"}}],"readouts":[{"label":"Stored","value":"20000002","tone":"good"},{"label":"True","value":"20000002","tone":"second"},{"label":"Box","value":"0","tone":"third"}]},{"caption":{"en":"Coin 4 is 1. The stored total is 20000004: 1 too large. The box keeps 1 for the next coin.","hi-Latn":"Sikka 4 ka daam 1. Stored total 20000004 hai: 1 zyada. Dabba agle sikke ke liye 1 yaad rakhta hai."},"panels":[{"type":"cells","rows":[["20000000","1","1","1","1","1","1","1"]],"tones":[["mute","mute","mute","main",null,null,null,null]],"colNames":["coin 1","coin 2","coin 3","coin 4","coin 5","coin 6","coin 7","coin 8"],"title":{"en":"Coins","hi-Latn":"Sikke"}},{"type":"cells","rows":[["20000003"],["20000004"],["1"]],"tones":[["second"],["bad"],["third"]],"rowNames":["true total","stored total","small box"],"title":{"en":"After this coin","hi-Latn":"Is sikke ke baad"}}],"readouts":[{"label":"Stored","value":"20000004","tone":"bad"},{"label":"True","value":"20000003","tone":"second"},{"label":"Box","value":"1","tone":"third"}]},{"caption":{"en":"Coin 5 is 1. The stored total is 20000004: exactly right. The box keeps 0 for the next coin.","hi-Latn":"Sikka 5 ka daam 1. Stored total 20000004 hai: bilkul sahi. Dabba agle sikke ke liye 0 yaad rakhta hai."},"panels":[{"type":"cells","rows":[["20000000","1","1","1","1","1","1","1"]],"tones":[["mute","mute","mute","mute","main",null,null,null]],"colNames":["coin 1","coin 2","coin 3","coin 4","coin 5","coin 6","coin 7","coin 8"],"title":{"en":"Coins","hi-Latn":"Sikke"}},{"type":"cells","rows":[["20000004"],["20000004"],["0"]],"tones":[["second"],["good"],["third"]],"rowNames":["true total","stored total","small box"],"title":{"en":"After this coin","hi-Latn":"Is sikke ke baad"}}],"readouts":[{"label":"Stored","value":"20000004","tone":"good"},{"label":"True","value":"20000004","tone":"second"},{"label":"Box","value":"0","tone":"third"}]},{"caption":{"en":"Coin 6 is 1. The stored total is 20000004: 1 too small. The box keeps -1 for the next coin.","hi-Latn":"Sikka 6 ka daam 1. Stored total 20000004 hai: 1 kam. Dabba agle sikke ke liye -1 yaad rakhta hai."},"panels":[{"type":"cells","rows":[["20000000","1","1","1","1","1","1","1"]],"tones":[["mute","mute","mute","mute","mute","main",null,null]],"colNames":["coin 1","coin 2","coin 3","coin 4","coin 5","coin 6","coin 7","coin 8"],"title":{"en":"Coins","hi-Latn":"Sikke"}},{"type":"cells","rows":[["20000005"],["20000004"],["-1"]],"tones":[["second"],["bad"],["third"]],"rowNames":["true total","stored total","small box"],"title":{"en":"After this coin","hi-Latn":"Is sikke ke baad"}}],"readouts":[{"label":"Stored","value":"20000004","tone":"bad"},{"label":"True","value":"20000005","tone":"second"},{"label":"Box","value":"-1","tone":"third"}]},{"caption":{"en":"Coin 7 is 1. The stored total is 20000006: exactly right. The box keeps 0 for the next coin.","hi-Latn":"Sikka 7 ka daam 1. Stored total 20000006 hai: bilkul sahi. Dabba agle sikke ke liye 0 yaad rakhta hai."},"panels":[{"type":"cells","rows":[["20000000","1","1","1","1","1","1","1"]],"tones":[["mute","mute","mute","mute","mute","mute","main",null]],"colNames":["coin 1","coin 2","coin 3","coin 4","coin 5","coin 6","coin 7","coin 8"],"title":{"en":"Coins","hi-Latn":"Sikke"}},{"type":"cells","rows":[["20000006"],["20000006"],["0"]],"tones":[["second"],["good"],["third"]],"rowNames":["true total","stored total","small box"],"title":{"en":"After this coin","hi-Latn":"Is sikke ke baad"}}],"readouts":[{"label":"Stored","value":"20000006","tone":"good"},{"label":"True","value":"20000006","tone":"second"},{"label":"Box","value":"0","tone":"third"}]},{"caption":{"en":"Coin 8 is 1. The stored total is 20000008: 1 too large. The box keeps 1 for the next coin.","hi-Latn":"Sikka 8 ka daam 1. Stored total 20000008 hai: 1 zyada. Dabba agle sikke ke liye 1 yaad rakhta hai."},"panels":[{"type":"cells","rows":[["20000000","1","1","1","1","1","1","1"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","main"]],"colNames":["coin 1","coin 2","coin 3","coin 4","coin 5","coin 6","coin 7","coin 8"],"title":{"en":"Coins","hi-Latn":"Sikke"}},{"type":"cells","rows":[["20000007"],["20000008"],["1"]],"tones":[["second"],["bad"],["third"]],"rowNames":["true total","stored total","small box"],"title":{"en":"After this coin","hi-Latn":"Is sikke ke baad"}}],"readouts":[{"label":"Stored","value":"20000008","tone":"bad"},{"label":"True","value":"20000007","tone":"second"},{"label":"Box","value":"1","tone":"third"}]}]},{"frames":[{"caption":{"en":"Coin 1 is 20000000. The stored total is 20000000: exactly right. The box keeps 0 for the next coin.","hi-Latn":"Sikka 1 ka daam 20000000. Stored total 20000000 hai: bilkul sahi. Dabba agle sikke ke liye 0 yaad rakhta hai."},"panels":[{"type":"cells","rows":[["20000000","3","3","3","3","3","3","3"]],"tones":[["main",null,null,null,null,null,null,null]],"colNames":["coin 1","coin 2","coin 3","coin 4","coin 5","coin 6","coin 7","coin 8"],"title":{"en":"Coins","hi-Latn":"Sikke"}},{"type":"cells","rows":[["20000000"],["20000000"],["0"]],"tones":[["second"],["good"],["third"]],"rowNames":["true total","stored total","small box"],"title":{"en":"After this coin","hi-Latn":"Is sikke ke baad"}}],"readouts":[{"label":"Stored","value":"20000000","tone":"good"},{"label":"True","value":"20000000","tone":"second"},{"label":"Box","value":"0","tone":"third"}]},{"caption":{"en":"Coin 2 is 3. The stored total is 20000004: 1 too large. The box keeps 1 for the next coin.","hi-Latn":"Sikka 2 ka daam 3. Stored total 20000004 hai: 1 zyada. Dabba agle sikke ke liye 1 yaad rakhta hai."},"panels":[{"type":"cells","rows":[["20000000","3","3","3","3","3","3","3"]],"tones":[["mute","main",null,null,null,null,null,null]],"colNames":["coin 1","coin 2","coin 3","coin 4","coin 5","coin 6","coin 7","coin 8"],"title":{"en":"Coins","hi-Latn":"Sikke"}},{"type":"cells","rows":[["20000003"],["20000004"],["1"]],"tones":[["second"],["bad"],["third"]],"rowNames":["true total","stored total","small box"],"title":{"en":"After this coin","hi-Latn":"Is sikke ke baad"}}],"readouts":[{"label":"Stored","value":"20000004","tone":"bad"},{"label":"True","value":"20000003","tone":"second"},{"label":"Box","value":"1","tone":"third"}]},{"caption":{"en":"Coin 3 is 3. The stored total is 20000006: exactly right. The box keeps 0 for the next coin.","hi-Latn":"Sikka 3 ka daam 3. Stored total 20000006 hai: bilkul sahi. Dabba agle sikke ke liye 0 yaad rakhta hai."},"panels":[{"type":"cells","rows":[["20000000","3","3","3","3","3","3","3"]],"tones":[["mute","mute","main",null,null,null,null,null]],"colNames":["coin 1","coin 2","coin 3","coin 4","coin 5","coin 6","coin 7","coin 8"],"title":{"en":"Coins","hi-Latn":"Sikke"}},{"type":"cells","rows":[["20000006"],["20000006"],["0"]],"tones":[["second"],["good"],["third"]],"rowNames":["true total","stored total","small box"],"title":{"en":"After this coin","hi-Latn":"Is sikke ke baad"}}],"readouts":[{"label":"Stored","value":"20000006","tone":"good"},{"label":"True","value":"20000006","tone":"second"},{"label":"Box","value":"0","tone":"third"}]},{"caption":{"en":"Coin 4 is 3. The stored total is 20000008: 1 too small. The box keeps -1 for the next coin.","hi-Latn":"Sikka 4 ka daam 3. Stored total 20000008 hai: 1 kam. Dabba agle sikke ke liye -1 yaad rakhta hai."},"panels":[{"type":"cells","rows":[["20000000","3","3","3","3","3","3","3"]],"tones":[["mute","mute","mute","main",null,null,null,null]],"colNames":["coin 1","coin 2","coin 3","coin 4","coin 5","coin 6","coin 7","coin 8"],"title":{"en":"Coins","hi-Latn":"Sikke"}},{"type":"cells","rows":[["20000009"],["20000008"],["-1"]],"tones":[["second"],["bad"],["third"]],"rowNames":["true total","stored total","small box"],"title":{"en":"After this coin","hi-Latn":"Is sikke ke baad"}}],"readouts":[{"label":"Stored","value":"20000008","tone":"bad"},{"label":"True","value":"20000009","tone":"second"},{"label":"Box","value":"-1","tone":"third"}]},{"caption":{"en":"Coin 5 is 3. The stored total is 20000012: exactly right. The box keeps 0 for the next coin.","hi-Latn":"Sikka 5 ka daam 3. Stored total 20000012 hai: bilkul sahi. Dabba agle sikke ke liye 0 yaad rakhta hai."},"panels":[{"type":"cells","rows":[["20000000","3","3","3","3","3","3","3"]],"tones":[["mute","mute","mute","mute","main",null,null,null]],"colNames":["coin 1","coin 2","coin 3","coin 4","coin 5","coin 6","coin 7","coin 8"],"title":{"en":"Coins","hi-Latn":"Sikke"}},{"type":"cells","rows":[["20000012"],["20000012"],["0"]],"tones":[["second"],["good"],["third"]],"rowNames":["true total","stored total","small box"],"title":{"en":"After this coin","hi-Latn":"Is sikke ke baad"}}],"readouts":[{"label":"Stored","value":"20000012","tone":"good"},{"label":"True","value":"20000012","tone":"second"},{"label":"Box","value":"0","tone":"third"}]},{"caption":{"en":"Coin 6 is 3. The stored total is 20000016: 1 too large. The box keeps 1 for the next coin.","hi-Latn":"Sikka 6 ka daam 3. Stored total 20000016 hai: 1 zyada. Dabba agle sikke ke liye 1 yaad rakhta hai."},"panels":[{"type":"cells","rows":[["20000000","3","3","3","3","3","3","3"]],"tones":[["mute","mute","mute","mute","mute","main",null,null]],"colNames":["coin 1","coin 2","coin 3","coin 4","coin 5","coin 6","coin 7","coin 8"],"title":{"en":"Coins","hi-Latn":"Sikke"}},{"type":"cells","rows":[["20000015"],["20000016"],["1"]],"tones":[["second"],["bad"],["third"]],"rowNames":["true total","stored total","small box"],"title":{"en":"After this coin","hi-Latn":"Is sikke ke baad"}}],"readouts":[{"label":"Stored","value":"20000016","tone":"bad"},{"label":"True","value":"20000015","tone":"second"},{"label":"Box","value":"1","tone":"third"}]},{"caption":{"en":"Coin 7 is 3. The stored total is 20000018: exactly right. The box keeps 0 for the next coin.","hi-Latn":"Sikka 7 ka daam 3. Stored total 20000018 hai: bilkul sahi. Dabba agle sikke ke liye 0 yaad rakhta hai."},"panels":[{"type":"cells","rows":[["20000000","3","3","3","3","3","3","3"]],"tones":[["mute","mute","mute","mute","mute","mute","main",null]],"colNames":["coin 1","coin 2","coin 3","coin 4","coin 5","coin 6","coin 7","coin 8"],"title":{"en":"Coins","hi-Latn":"Sikke"}},{"type":"cells","rows":[["20000018"],["20000018"],["0"]],"tones":[["second"],["good"],["third"]],"rowNames":["true total","stored total","small box"],"title":{"en":"After this coin","hi-Latn":"Is sikke ke baad"}}],"readouts":[{"label":"Stored","value":"20000018","tone":"good"},{"label":"True","value":"20000018","tone":"second"},{"label":"Box","value":"0","tone":"third"}]},{"caption":{"en":"Coin 8 is 3. The stored total is 20000020: 1 too small. The box keeps -1 for the next coin.","hi-Latn":"Sikka 8 ka daam 3. Stored total 20000020 hai: 1 kam. Dabba agle sikke ke liye -1 yaad rakhta hai."},"panels":[{"type":"cells","rows":[["20000000","3","3","3","3","3","3","3"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","main"]],"colNames":["coin 1","coin 2","coin 3","coin 4","coin 5","coin 6","coin 7","coin 8"],"title":{"en":"Coins","hi-Latn":"Sikke"}},{"type":"cells","rows":[["20000021"],["20000020"],["-1"]],"tones":[["second"],["bad"],["third"]],"rowNames":["true total","stored total","small box"],"title":{"en":"After this coin","hi-Latn":"Is sikke ke baad"}}],"readouts":[{"label":"Stored","value":"20000020","tone":"bad"},{"label":"True","value":"20000021","tone":"second"},{"label":"Box","value":"-1","tone":"third"}]}]},{"frames":[{"caption":{"en":"The 8 coins stand at the bottom. Each circle above will hold the sum of the two below it.","hi-Latn":"8 sikke neeche hain. Upar ka har gola apne neeche ke do ka jod rakhega."},"panels":[{"type":"net","nodes":[{"id":"a0","x":0.0625,"y":0.08,"text":"20000000","tone":"mute"},{"id":"a1","x":0.1875,"y":0.08,"text":"1","tone":"mute"},{"id":"a2","x":0.3125,"y":0.08,"text":"1","tone":"mute"},{"id":"a3","x":0.4375,"y":0.08,"text":"1","tone":"mute"},{"id":"a4","x":0.5625,"y":0.08,"text":"1","tone":"mute"},{"id":"a5","x":0.6875,"y":0.08,"text":"1","tone":"mute"},{"id":"a6","x":0.8125,"y":0.08,"text":"1","tone":"mute"},{"id":"a7","x":0.9375,"y":0.08,"text":"1","tone":"mute"},{"id":"b0","x":0.125,"y":0.36,"text":"?","tone":"mute"},{"id":"b1","x":0.375,"y":0.36,"text":"?","tone":"mute"},{"id":"b2","x":0.625,"y":0.36,"text":"?","tone":"mute"},{"id":"b3","x":0.875,"y":0.36,"text":"?","tone":"mute"},{"id":"c0","x":0.25,"y":0.64,"text":"?","tone":"mute"},{"id":"c1","x":0.75,"y":0.64,"text":"?","tone":"mute"},{"id":"d0","x":0.5,"y":0.92,"text":"?","tone":"mute"}],"edges":[{"from":"a0","to":"b0"},{"from":"a1","to":"b0"},{"from":"a2","to":"b1"},{"from":"a3","to":"b1"},{"from":"a4","to":"b2"},{"from":"a5","to":"b2"},{"from":"a6","to":"b3"},{"from":"a7","to":"b3"},{"from":"b0","to":"c0"},{"from":"b1","to":"c0"},{"from":"b2","to":"c1"},{"from":"b3","to":"c1"},{"from":"c0","to":"d0"},{"from":"c1","to":"d0"}],"title":{"en":"Pairs, from the bottom up","hi-Latn":"Pairs, neeche se upar"}}],"readouts":[{"label":"True total","value":"20000007","tone":"second"}]},{"caption":{"en":"20000000 + 1 is stored as 20000000; the true sum of these coins is 20000001.","hi-Latn":"20000000 + 1, 20000000 ban kar store hua; in sikkon ka sach jod 20000001 hai."},"panels":[{"type":"net","nodes":[{"id":"a0","x":0.0625,"y":0.08,"text":"20000000","tone":"second"},{"id":"a1","x":0.1875,"y":0.08,"text":"1","tone":"second"},{"id":"a2","x":0.3125,"y":0.08,"text":"1","tone":"mute"},{"id":"a3","x":0.4375,"y":0.08,"text":"1","tone":"mute"},{"id":"a4","x":0.5625,"y":0.08,"text":"1","tone":"mute"},{"id":"a5","x":0.6875,"y":0.08,"text":"1","tone":"mute"},{"id":"a6","x":0.8125,"y":0.08,"text":"1","tone":"mute"},{"id":"a7","x":0.9375,"y":0.08,"text":"1","tone":"mute"},{"id":"b0","x":0.125,"y":0.36,"text":"20000000","tone":"main"},{"id":"b1","x":0.375,"y":0.36,"text":"?","tone":"mute"},{"id":"b2","x":0.625,"y":0.36,"text":"?","tone":"mute"},{"id":"b3","x":0.875,"y":0.36,"text":"?","tone":"mute"},{"id":"c0","x":0.25,"y":0.64,"text":"?","tone":"mute"},{"id":"c1","x":0.75,"y":0.64,"text":"?","tone":"mute"},{"id":"d0","x":0.5,"y":0.92,"text":"?","tone":"mute"}],"edges":[{"from":"a0","to":"b0","tone":"main"},{"from":"a1","to":"b0","tone":"main"},{"from":"a2","to":"b1"},{"from":"a3","to":"b1"},{"from":"a4","to":"b2"},{"from":"a5","to":"b2"},{"from":"a6","to":"b3"},{"from":"a7","to":"b3"},{"from":"b0","to":"c0"},{"from":"b1","to":"c0"},{"from":"b2","to":"c1"},{"from":"b3","to":"c1"},{"from":"c0","to":"d0"},{"from":"c1","to":"d0"}],"title":{"en":"Pairs, from the bottom up","hi-Latn":"Pairs, neeche se upar"}}],"readouts":[{"label":"Stored","value":"20000000","tone":"bad"},{"label":"True","value":"20000001","tone":"second"}]},{"caption":{"en":"1 + 1 is stored as 2, exactly right.","hi-Latn":"1 + 1, 2 ban kar store hua, bilkul sahi."},"panels":[{"type":"net","nodes":[{"id":"a0","x":0.0625,"y":0.08,"text":"20000000","tone":"mute"},{"id":"a1","x":0.1875,"y":0.08,"text":"1","tone":"mute"},{"id":"a2","x":0.3125,"y":0.08,"text":"1","tone":"second"},{"id":"a3","x":0.4375,"y":0.08,"text":"1","tone":"second"},{"id":"a4","x":0.5625,"y":0.08,"text":"1","tone":"mute"},{"id":"a5","x":0.6875,"y":0.08,"text":"1","tone":"mute"},{"id":"a6","x":0.8125,"y":0.08,"text":"1","tone":"mute"},{"id":"a7","x":0.9375,"y":0.08,"text":"1","tone":"mute"},{"id":"b0","x":0.125,"y":0.36,"text":"20000000","tone":"mute"},{"id":"b1","x":0.375,"y":0.36,"text":"2","tone":"main"},{"id":"b2","x":0.625,"y":0.36,"text":"?","tone":"mute"},{"id":"b3","x":0.875,"y":0.36,"text":"?","tone":"mute"},{"id":"c0","x":0.25,"y":0.64,"text":"?","tone":"mute"},{"id":"c1","x":0.75,"y":0.64,"text":"?","tone":"mute"},{"id":"d0","x":0.5,"y":0.92,"text":"?","tone":"mute"}],"edges":[{"from":"a0","to":"b0"},{"from":"a1","to":"b0"},{"from":"a2","to":"b1","tone":"main"},{"from":"a3","to":"b1","tone":"main"},{"from":"a4","to":"b2"},{"from":"a5","to":"b2"},{"from":"a6","to":"b3"},{"from":"a7","to":"b3"},{"from":"b0","to":"c0"},{"from":"b1","to":"c0"},{"from":"b2","to":"c1"},{"from":"b3","to":"c1"},{"from":"c0","to":"d0"},{"from":"c1","to":"d0"}],"title":{"en":"Pairs, from the bottom up","hi-Latn":"Pairs, neeche se upar"}}],"readouts":[{"label":"Stored","value":"2","tone":"good"},{"label":"True","value":"2","tone":"second"}]},{"caption":{"en":"1 + 1 is stored as 2, exactly right.","hi-Latn":"1 + 1, 2 ban kar store hua, bilkul sahi."},"panels":[{"type":"net","nodes":[{"id":"a0","x":0.0625,"y":0.08,"text":"20000000","tone":"mute"},{"id":"a1","x":0.1875,"y":0.08,"text":"1","tone":"mute"},{"id":"a2","x":0.3125,"y":0.08,"text":"1","tone":"mute"},{"id":"a3","x":0.4375,"y":0.08,"text":"1","tone":"mute"},{"id":"a4","x":0.5625,"y":0.08,"text":"1","tone":"second"},{"id":"a5","x":0.6875,"y":0.08,"text":"1","tone":"second"},{"id":"a6","x":0.8125,"y":0.08,"text":"1","tone":"mute"},{"id":"a7","x":0.9375,"y":0.08,"text":"1","tone":"mute"},{"id":"b0","x":0.125,"y":0.36,"text":"20000000","tone":"mute"},{"id":"b1","x":0.375,"y":0.36,"text":"2","tone":"mute"},{"id":"b2","x":0.625,"y":0.36,"text":"2","tone":"main"},{"id":"b3","x":0.875,"y":0.36,"text":"?","tone":"mute"},{"id":"c0","x":0.25,"y":0.64,"text":"?","tone":"mute"},{"id":"c1","x":0.75,"y":0.64,"text":"?","tone":"mute"},{"id":"d0","x":0.5,"y":0.92,"text":"?","tone":"mute"}],"edges":[{"from":"a0","to":"b0"},{"from":"a1","to":"b0"},{"from":"a2","to":"b1"},{"from":"a3","to":"b1"},{"from":"a4","to":"b2","tone":"main"},{"from":"a5","to":"b2","tone":"main"},{"from":"a6","to":"b3"},{"from":"a7","to":"b3"},{"from":"b0","to":"c0"},{"from":"b1","to":"c0"},{"from":"b2","to":"c1"},{"from":"b3","to":"c1"},{"from":"c0","to":"d0"},{"from":"c1","to":"d0"}],"title":{"en":"Pairs, from the bottom up","hi-Latn":"Pairs, neeche se upar"}}],"readouts":[{"label":"Stored","value":"2","tone":"good"},{"label":"True","value":"2","tone":"second"}]},{"caption":{"en":"1 + 1 is stored as 2, exactly right.","hi-Latn":"1 + 1, 2 ban kar store hua, bilkul sahi."},"panels":[{"type":"net","nodes":[{"id":"a0","x":0.0625,"y":0.08,"text":"20000000","tone":"mute"},{"id":"a1","x":0.1875,"y":0.08,"text":"1","tone":"mute"},{"id":"a2","x":0.3125,"y":0.08,"text":"1","tone":"mute"},{"id":"a3","x":0.4375,"y":0.08,"text":"1","tone":"mute"},{"id":"a4","x":0.5625,"y":0.08,"text":"1","tone":"mute"},{"id":"a5","x":0.6875,"y":0.08,"text":"1","tone":"mute"},{"id":"a6","x":0.8125,"y":0.08,"text":"1","tone":"second"},{"id":"a7","x":0.9375,"y":0.08,"text":"1","tone":"second"},{"id":"b0","x":0.125,"y":0.36,"text":"20000000","tone":"mute"},{"id":"b1","x":0.375,"y":0.36,"text":"2","tone":"mute"},{"id":"b2","x":0.625,"y":0.36,"text":"2","tone":"mute"},{"id":"b3","x":0.875,"y":0.36,"text":"2","tone":"main"},{"id":"c0","x":0.25,"y":0.64,"text":"?","tone":"mute"},{"id":"c1","x":0.75,"y":0.64,"text":"?","tone":"mute"},{"id":"d0","x":0.5,"y":0.92,"text":"?","tone":"mute"}],"edges":[{"from":"a0","to":"b0"},{"from":"a1","to":"b0"},{"from":"a2","to":"b1"},{"from":"a3","to":"b1"},{"from":"a4","to":"b2"},{"from":"a5","to":"b2"},{"from":"a6","to":"b3","tone":"main"},{"from":"a7","to":"b3","tone":"main"},{"from":"b0","to":"c0"},{"from":"b1","to":"c0"},{"from":"b2","to":"c1"},{"from":"b3","to":"c1"},{"from":"c0","to":"d0"},{"from":"c1","to":"d0"}],"title":{"en":"Pairs, from the bottom up","hi-Latn":"Pairs, neeche se upar"}}],"readouts":[{"label":"Stored","value":"2","tone":"good"},{"label":"True","value":"2","tone":"second"}]},{"caption":{"en":"20000000 + 2 is stored as 20000002; the true sum of these coins is 20000003.","hi-Latn":"20000000 + 2, 20000002 ban kar store hua; in sikkon ka sach jod 20000003 hai."},"panels":[{"type":"net","nodes":[{"id":"a0","x":0.0625,"y":0.08,"text":"20000000","tone":"mute"},{"id":"a1","x":0.1875,"y":0.08,"text":"1","tone":"mute"},{"id":"a2","x":0.3125,"y":0.08,"text":"1","tone":"mute"},{"id":"a3","x":0.4375,"y":0.08,"text":"1","tone":"mute"},{"id":"a4","x":0.5625,"y":0.08,"text":"1","tone":"mute"},{"id":"a5","x":0.6875,"y":0.08,"text":"1","tone":"mute"},{"id":"a6","x":0.8125,"y":0.08,"text":"1","tone":"mute"},{"id":"a7","x":0.9375,"y":0.08,"text":"1","tone":"mute"},{"id":"b0","x":0.125,"y":0.36,"text":"20000000","tone":"second"},{"id":"b1","x":0.375,"y":0.36,"text":"2","tone":"second"},{"id":"b2","x":0.625,"y":0.36,"text":"2","tone":"mute"},{"id":"b3","x":0.875,"y":0.36,"text":"2","tone":"mute"},{"id":"c0","x":0.25,"y":0.64,"text":"20000002","tone":"main"},{"id":"c1","x":0.75,"y":0.64,"text":"?","tone":"mute"},{"id":"d0","x":0.5,"y":0.92,"text":"?","tone":"mute"}],"edges":[{"from":"a0","to":"b0"},{"from":"a1","to":"b0"},{"from":"a2","to":"b1"},{"from":"a3","to":"b1"},{"from":"a4","to":"b2"},{"from":"a5","to":"b2"},{"from":"a6","to":"b3"},{"from":"a7","to":"b3"},{"from":"b0","to":"c0","tone":"main"},{"from":"b1","to":"c0","tone":"main"},{"from":"b2","to":"c1"},{"from":"b3","to":"c1"},{"from":"c0","to":"d0"},{"from":"c1","to":"d0"}],"title":{"en":"Pairs, from the bottom up","hi-Latn":"Pairs, neeche se upar"}}],"readouts":[{"label":"Stored","value":"20000002","tone":"bad"},{"label":"True","value":"20000003","tone":"second"}]},{"caption":{"en":"2 + 2 is stored as 4, exactly right.","hi-Latn":"2 + 2, 4 ban kar store hua, bilkul sahi."},"panels":[{"type":"net","nodes":[{"id":"a0","x":0.0625,"y":0.08,"text":"20000000","tone":"mute"},{"id":"a1","x":0.1875,"y":0.08,"text":"1","tone":"mute"},{"id":"a2","x":0.3125,"y":0.08,"text":"1","tone":"mute"},{"id":"a3","x":0.4375,"y":0.08,"text":"1","tone":"mute"},{"id":"a4","x":0.5625,"y":0.08,"text":"1","tone":"mute"},{"id":"a5","x":0.6875,"y":0.08,"text":"1","tone":"mute"},{"id":"a6","x":0.8125,"y":0.08,"text":"1","tone":"mute"},{"id":"a7","x":0.9375,"y":0.08,"text":"1","tone":"mute"},{"id":"b0","x":0.125,"y":0.36,"text":"20000000","tone":"mute"},{"id":"b1","x":0.375,"y":0.36,"text":"2","tone":"mute"},{"id":"b2","x":0.625,"y":0.36,"text":"2","tone":"second"},{"id":"b3","x":0.875,"y":0.36,"text":"2","tone":"second"},{"id":"c0","x":0.25,"y":0.64,"text":"20000002","tone":"mute"},{"id":"c1","x":0.75,"y":0.64,"text":"4","tone":"main"},{"id":"d0","x":0.5,"y":0.92,"text":"?","tone":"mute"}],"edges":[{"from":"a0","to":"b0"},{"from":"a1","to":"b0"},{"from":"a2","to":"b1"},{"from":"a3","to":"b1"},{"from":"a4","to":"b2"},{"from":"a5","to":"b2"},{"from":"a6","to":"b3"},{"from":"a7","to":"b3"},{"from":"b0","to":"c0"},{"from":"b1","to":"c0"},{"from":"b2","to":"c1","tone":"main"},{"from":"b3","to":"c1","tone":"main"},{"from":"c0","to":"d0"},{"from":"c1","to":"d0"}],"title":{"en":"Pairs, from the bottom up","hi-Latn":"Pairs, neeche se upar"}}],"readouts":[{"label":"Stored","value":"4","tone":"good"},{"label":"True","value":"4","tone":"second"}]},{"caption":{"en":"20000002 + 4 is stored as 20000006; the true sum of these coins is 20000007.","hi-Latn":"20000002 + 4, 20000006 ban kar store hua; in sikkon ka sach jod 20000007 hai."},"panels":[{"type":"net","nodes":[{"id":"a0","x":0.0625,"y":0.08,"text":"20000000","tone":"mute"},{"id":"a1","x":0.1875,"y":0.08,"text":"1","tone":"mute"},{"id":"a2","x":0.3125,"y":0.08,"text":"1","tone":"mute"},{"id":"a3","x":0.4375,"y":0.08,"text":"1","tone":"mute"},{"id":"a4","x":0.5625,"y":0.08,"text":"1","tone":"mute"},{"id":"a5","x":0.6875,"y":0.08,"text":"1","tone":"mute"},{"id":"a6","x":0.8125,"y":0.08,"text":"1","tone":"mute"},{"id":"a7","x":0.9375,"y":0.08,"text":"1","tone":"mute"},{"id":"b0","x":0.125,"y":0.36,"text":"20000000","tone":"mute"},{"id":"b1","x":0.375,"y":0.36,"text":"2","tone":"mute"},{"id":"b2","x":0.625,"y":0.36,"text":"2","tone":"mute"},{"id":"b3","x":0.875,"y":0.36,"text":"2","tone":"mute"},{"id":"c0","x":0.25,"y":0.64,"text":"20000002","tone":"second"},{"id":"c1","x":0.75,"y":0.64,"text":"4","tone":"second"},{"id":"d0","x":0.5,"y":0.92,"text":"20000006","tone":"main"}],"edges":[{"from":"a0","to":"b0"},{"from":"a1","to":"b0"},{"from":"a2","to":"b1"},{"from":"a3","to":"b1"},{"from":"a4","to":"b2"},{"from":"a5","to":"b2"},{"from":"a6","to":"b3"},{"from":"a7","to":"b3"},{"from":"b0","to":"c0"},{"from":"b1","to":"c0"},{"from":"b2","to":"c1"},{"from":"b3","to":"c1"},{"from":"c0","to":"d0","tone":"main"},{"from":"c1","to":"d0","tone":"main"}],"title":{"en":"Pairs, from the bottom up","hi-Latn":"Pairs, neeche se upar"}}],"readouts":[{"label":"Stored","value":"20000006","tone":"bad"},{"label":"True","value":"20000007","tone":"second"}]}]},{"frames":[{"caption":{"en":"The 8 coins stand at the bottom. Each circle above will hold the sum of the two below it.","hi-Latn":"8 sikke neeche hain. Upar ka har gola apne neeche ke do ka jod rakhega."},"panels":[{"type":"net","nodes":[{"id":"a0","x":0.0625,"y":0.08,"text":"20000000","tone":"mute"},{"id":"a1","x":0.1875,"y":0.08,"text":"3","tone":"mute"},{"id":"a2","x":0.3125,"y":0.08,"text":"3","tone":"mute"},{"id":"a3","x":0.4375,"y":0.08,"text":"3","tone":"mute"},{"id":"a4","x":0.5625,"y":0.08,"text":"3","tone":"mute"},{"id":"a5","x":0.6875,"y":0.08,"text":"3","tone":"mute"},{"id":"a6","x":0.8125,"y":0.08,"text":"3","tone":"mute"},{"id":"a7","x":0.9375,"y":0.08,"text":"3","tone":"mute"},{"id":"b0","x":0.125,"y":0.36,"text":"?","tone":"mute"},{"id":"b1","x":0.375,"y":0.36,"text":"?","tone":"mute"},{"id":"b2","x":0.625,"y":0.36,"text":"?","tone":"mute"},{"id":"b3","x":0.875,"y":0.36,"text":"?","tone":"mute"},{"id":"c0","x":0.25,"y":0.64,"text":"?","tone":"mute"},{"id":"c1","x":0.75,"y":0.64,"text":"?","tone":"mute"},{"id":"d0","x":0.5,"y":0.92,"text":"?","tone":"mute"}],"edges":[{"from":"a0","to":"b0"},{"from":"a1","to":"b0"},{"from":"a2","to":"b1"},{"from":"a3","to":"b1"},{"from":"a4","to":"b2"},{"from":"a5","to":"b2"},{"from":"a6","to":"b3"},{"from":"a7","to":"b3"},{"from":"b0","to":"c0"},{"from":"b1","to":"c0"},{"from":"b2","to":"c1"},{"from":"b3","to":"c1"},{"from":"c0","to":"d0"},{"from":"c1","to":"d0"}],"title":{"en":"Pairs, from the bottom up","hi-Latn":"Pairs, neeche se upar"}}],"readouts":[{"label":"True total","value":"20000021","tone":"second"}]},{"caption":{"en":"20000000 + 3 is stored as 20000004; the true sum of these coins is 20000003.","hi-Latn":"20000000 + 3, 20000004 ban kar store hua; in sikkon ka sach jod 20000003 hai."},"panels":[{"type":"net","nodes":[{"id":"a0","x":0.0625,"y":0.08,"text":"20000000","tone":"second"},{"id":"a1","x":0.1875,"y":0.08,"text":"3","tone":"second"},{"id":"a2","x":0.3125,"y":0.08,"text":"3","tone":"mute"},{"id":"a3","x":0.4375,"y":0.08,"text":"3","tone":"mute"},{"id":"a4","x":0.5625,"y":0.08,"text":"3","tone":"mute"},{"id":"a5","x":0.6875,"y":0.08,"text":"3","tone":"mute"},{"id":"a6","x":0.8125,"y":0.08,"text":"3","tone":"mute"},{"id":"a7","x":0.9375,"y":0.08,"text":"3","tone":"mute"},{"id":"b0","x":0.125,"y":0.36,"text":"20000004","tone":"main"},{"id":"b1","x":0.375,"y":0.36,"text":"?","tone":"mute"},{"id":"b2","x":0.625,"y":0.36,"text":"?","tone":"mute"},{"id":"b3","x":0.875,"y":0.36,"text":"?","tone":"mute"},{"id":"c0","x":0.25,"y":0.64,"text":"?","tone":"mute"},{"id":"c1","x":0.75,"y":0.64,"text":"?","tone":"mute"},{"id":"d0","x":0.5,"y":0.92,"text":"?","tone":"mute"}],"edges":[{"from":"a0","to":"b0","tone":"main"},{"from":"a1","to":"b0","tone":"main"},{"from":"a2","to":"b1"},{"from":"a3","to":"b1"},{"from":"a4","to":"b2"},{"from":"a5","to":"b2"},{"from":"a6","to":"b3"},{"from":"a7","to":"b3"},{"from":"b0","to":"c0"},{"from":"b1","to":"c0"},{"from":"b2","to":"c1"},{"from":"b3","to":"c1"},{"from":"c0","to":"d0"},{"from":"c1","to":"d0"}],"title":{"en":"Pairs, from the bottom up","hi-Latn":"Pairs, neeche se upar"}}],"readouts":[{"label":"Stored","value":"20000004","tone":"bad"},{"label":"True","value":"20000003","tone":"second"}]},{"caption":{"en":"3 + 3 is stored as 6, exactly right.","hi-Latn":"3 + 3, 6 ban kar store hua, bilkul sahi."},"panels":[{"type":"net","nodes":[{"id":"a0","x":0.0625,"y":0.08,"text":"20000000","tone":"mute"},{"id":"a1","x":0.1875,"y":0.08,"text":"3","tone":"mute"},{"id":"a2","x":0.3125,"y":0.08,"text":"3","tone":"second"},{"id":"a3","x":0.4375,"y":0.08,"text":"3","tone":"second"},{"id":"a4","x":0.5625,"y":0.08,"text":"3","tone":"mute"},{"id":"a5","x":0.6875,"y":0.08,"text":"3","tone":"mute"},{"id":"a6","x":0.8125,"y":0.08,"text":"3","tone":"mute"},{"id":"a7","x":0.9375,"y":0.08,"text":"3","tone":"mute"},{"id":"b0","x":0.125,"y":0.36,"text":"20000004","tone":"mute"},{"id":"b1","x":0.375,"y":0.36,"text":"6","tone":"main"},{"id":"b2","x":0.625,"y":0.36,"text":"?","tone":"mute"},{"id":"b3","x":0.875,"y":0.36,"text":"?","tone":"mute"},{"id":"c0","x":0.25,"y":0.64,"text":"?","tone":"mute"},{"id":"c1","x":0.75,"y":0.64,"text":"?","tone":"mute"},{"id":"d0","x":0.5,"y":0.92,"text":"?","tone":"mute"}],"edges":[{"from":"a0","to":"b0"},{"from":"a1","to":"b0"},{"from":"a2","to":"b1","tone":"main"},{"from":"a3","to":"b1","tone":"main"},{"from":"a4","to":"b2"},{"from":"a5","to":"b2"},{"from":"a6","to":"b3"},{"from":"a7","to":"b3"},{"from":"b0","to":"c0"},{"from":"b1","to":"c0"},{"from":"b2","to":"c1"},{"from":"b3","to":"c1"},{"from":"c0","to":"d0"},{"from":"c1","to":"d0"}],"title":{"en":"Pairs, from the bottom up","hi-Latn":"Pairs, neeche se upar"}}],"readouts":[{"label":"Stored","value":"6","tone":"good"},{"label":"True","value":"6","tone":"second"}]},{"caption":{"en":"3 + 3 is stored as 6, exactly right.","hi-Latn":"3 + 3, 6 ban kar store hua, bilkul sahi."},"panels":[{"type":"net","nodes":[{"id":"a0","x":0.0625,"y":0.08,"text":"20000000","tone":"mute"},{"id":"a1","x":0.1875,"y":0.08,"text":"3","tone":"mute"},{"id":"a2","x":0.3125,"y":0.08,"text":"3","tone":"mute"},{"id":"a3","x":0.4375,"y":0.08,"text":"3","tone":"mute"},{"id":"a4","x":0.5625,"y":0.08,"text":"3","tone":"second"},{"id":"a5","x":0.6875,"y":0.08,"text":"3","tone":"second"},{"id":"a6","x":0.8125,"y":0.08,"text":"3","tone":"mute"},{"id":"a7","x":0.9375,"y":0.08,"text":"3","tone":"mute"},{"id":"b0","x":0.125,"y":0.36,"text":"20000004","tone":"mute"},{"id":"b1","x":0.375,"y":0.36,"text":"6","tone":"mute"},{"id":"b2","x":0.625,"y":0.36,"text":"6","tone":"main"},{"id":"b3","x":0.875,"y":0.36,"text":"?","tone":"mute"},{"id":"c0","x":0.25,"y":0.64,"text":"?","tone":"mute"},{"id":"c1","x":0.75,"y":0.64,"text":"?","tone":"mute"},{"id":"d0","x":0.5,"y":0.92,"text":"?","tone":"mute"}],"edges":[{"from":"a0","to":"b0"},{"from":"a1","to":"b0"},{"from":"a2","to":"b1"},{"from":"a3","to":"b1"},{"from":"a4","to":"b2","tone":"main"},{"from":"a5","to":"b2","tone":"main"},{"from":"a6","to":"b3"},{"from":"a7","to":"b3"},{"from":"b0","to":"c0"},{"from":"b1","to":"c0"},{"from":"b2","to":"c1"},{"from":"b3","to":"c1"},{"from":"c0","to":"d0"},{"from":"c1","to":"d0"}],"title":{"en":"Pairs, from the bottom up","hi-Latn":"Pairs, neeche se upar"}}],"readouts":[{"label":"Stored","value":"6","tone":"good"},{"label":"True","value":"6","tone":"second"}]},{"caption":{"en":"3 + 3 is stored as 6, exactly right.","hi-Latn":"3 + 3, 6 ban kar store hua, bilkul sahi."},"panels":[{"type":"net","nodes":[{"id":"a0","x":0.0625,"y":0.08,"text":"20000000","tone":"mute"},{"id":"a1","x":0.1875,"y":0.08,"text":"3","tone":"mute"},{"id":"a2","x":0.3125,"y":0.08,"text":"3","tone":"mute"},{"id":"a3","x":0.4375,"y":0.08,"text":"3","tone":"mute"},{"id":"a4","x":0.5625,"y":0.08,"text":"3","tone":"mute"},{"id":"a5","x":0.6875,"y":0.08,"text":"3","tone":"mute"},{"id":"a6","x":0.8125,"y":0.08,"text":"3","tone":"second"},{"id":"a7","x":0.9375,"y":0.08,"text":"3","tone":"second"},{"id":"b0","x":0.125,"y":0.36,"text":"20000004","tone":"mute"},{"id":"b1","x":0.375,"y":0.36,"text":"6","tone":"mute"},{"id":"b2","x":0.625,"y":0.36,"text":"6","tone":"mute"},{"id":"b3","x":0.875,"y":0.36,"text":"6","tone":"main"},{"id":"c0","x":0.25,"y":0.64,"text":"?","tone":"mute"},{"id":"c1","x":0.75,"y":0.64,"text":"?","tone":"mute"},{"id":"d0","x":0.5,"y":0.92,"text":"?","tone":"mute"}],"edges":[{"from":"a0","to":"b0"},{"from":"a1","to":"b0"},{"from":"a2","to":"b1"},{"from":"a3","to":"b1"},{"from":"a4","to":"b2"},{"from":"a5","to":"b2"},{"from":"a6","to":"b3","tone":"main"},{"from":"a7","to":"b3","tone":"main"},{"from":"b0","to":"c0"},{"from":"b1","to":"c0"},{"from":"b2","to":"c1"},{"from":"b3","to":"c1"},{"from":"c0","to":"d0"},{"from":"c1","to":"d0"}],"title":{"en":"Pairs, from the bottom up","hi-Latn":"Pairs, neeche se upar"}}],"readouts":[{"label":"Stored","value":"6","tone":"good"},{"label":"True","value":"6","tone":"second"}]},{"caption":{"en":"20000004 + 6 is stored as 20000010; the true sum of these coins is 20000009.","hi-Latn":"20000004 + 6, 20000010 ban kar store hua; in sikkon ka sach jod 20000009 hai."},"panels":[{"type":"net","nodes":[{"id":"a0","x":0.0625,"y":0.08,"text":"20000000","tone":"mute"},{"id":"a1","x":0.1875,"y":0.08,"text":"3","tone":"mute"},{"id":"a2","x":0.3125,"y":0.08,"text":"3","tone":"mute"},{"id":"a3","x":0.4375,"y":0.08,"text":"3","tone":"mute"},{"id":"a4","x":0.5625,"y":0.08,"text":"3","tone":"mute"},{"id":"a5","x":0.6875,"y":0.08,"text":"3","tone":"mute"},{"id":"a6","x":0.8125,"y":0.08,"text":"3","tone":"mute"},{"id":"a7","x":0.9375,"y":0.08,"text":"3","tone":"mute"},{"id":"b0","x":0.125,"y":0.36,"text":"20000004","tone":"second"},{"id":"b1","x":0.375,"y":0.36,"text":"6","tone":"second"},{"id":"b2","x":0.625,"y":0.36,"text":"6","tone":"mute"},{"id":"b3","x":0.875,"y":0.36,"text":"6","tone":"mute"},{"id":"c0","x":0.25,"y":0.64,"text":"20000010","tone":"main"},{"id":"c1","x":0.75,"y":0.64,"text":"?","tone":"mute"},{"id":"d0","x":0.5,"y":0.92,"text":"?","tone":"mute"}],"edges":[{"from":"a0","to":"b0"},{"from":"a1","to":"b0"},{"from":"a2","to":"b1"},{"from":"a3","to":"b1"},{"from":"a4","to":"b2"},{"from":"a5","to":"b2"},{"from":"a6","to":"b3"},{"from":"a7","to":"b3"},{"from":"b0","to":"c0","tone":"main"},{"from":"b1","to":"c0","tone":"main"},{"from":"b2","to":"c1"},{"from":"b3","to":"c1"},{"from":"c0","to":"d0"},{"from":"c1","to":"d0"}],"title":{"en":"Pairs, from the bottom up","hi-Latn":"Pairs, neeche se upar"}}],"readouts":[{"label":"Stored","value":"20000010","tone":"bad"},{"label":"True","value":"20000009","tone":"second"}]},{"caption":{"en":"6 + 6 is stored as 12, exactly right.","hi-Latn":"6 + 6, 12 ban kar store hua, bilkul sahi."},"panels":[{"type":"net","nodes":[{"id":"a0","x":0.0625,"y":0.08,"text":"20000000","tone":"mute"},{"id":"a1","x":0.1875,"y":0.08,"text":"3","tone":"mute"},{"id":"a2","x":0.3125,"y":0.08,"text":"3","tone":"mute"},{"id":"a3","x":0.4375,"y":0.08,"text":"3","tone":"mute"},{"id":"a4","x":0.5625,"y":0.08,"text":"3","tone":"mute"},{"id":"a5","x":0.6875,"y":0.08,"text":"3","tone":"mute"},{"id":"a6","x":0.8125,"y":0.08,"text":"3","tone":"mute"},{"id":"a7","x":0.9375,"y":0.08,"text":"3","tone":"mute"},{"id":"b0","x":0.125,"y":0.36,"text":"20000004","tone":"mute"},{"id":"b1","x":0.375,"y":0.36,"text":"6","tone":"mute"},{"id":"b2","x":0.625,"y":0.36,"text":"6","tone":"second"},{"id":"b3","x":0.875,"y":0.36,"text":"6","tone":"second"},{"id":"c0","x":0.25,"y":0.64,"text":"20000010","tone":"mute"},{"id":"c1","x":0.75,"y":0.64,"text":"12","tone":"main"},{"id":"d0","x":0.5,"y":0.92,"text":"?","tone":"mute"}],"edges":[{"from":"a0","to":"b0"},{"from":"a1","to":"b0"},{"from":"a2","to":"b1"},{"from":"a3","to":"b1"},{"from":"a4","to":"b2"},{"from":"a5","to":"b2"},{"from":"a6","to":"b3"},{"from":"a7","to":"b3"},{"from":"b0","to":"c0"},{"from":"b1","to":"c0"},{"from":"b2","to":"c1","tone":"main"},{"from":"b3","to":"c1","tone":"main"},{"from":"c0","to":"d0"},{"from":"c1","to":"d0"}],"title":{"en":"Pairs, from the bottom up","hi-Latn":"Pairs, neeche se upar"}}],"readouts":[{"label":"Stored","value":"12","tone":"good"},{"label":"True","value":"12","tone":"second"}]},{"caption":{"en":"20000010 + 12 is stored as 20000022; the true sum of these coins is 20000021.","hi-Latn":"20000010 + 12, 20000022 ban kar store hua; in sikkon ka sach jod 20000021 hai."},"panels":[{"type":"net","nodes":[{"id":"a0","x":0.0625,"y":0.08,"text":"20000000","tone":"mute"},{"id":"a1","x":0.1875,"y":0.08,"text":"3","tone":"mute"},{"id":"a2","x":0.3125,"y":0.08,"text":"3","tone":"mute"},{"id":"a3","x":0.4375,"y":0.08,"text":"3","tone":"mute"},{"id":"a4","x":0.5625,"y":0.08,"text":"3","tone":"mute"},{"id":"a5","x":0.6875,"y":0.08,"text":"3","tone":"mute"},{"id":"a6","x":0.8125,"y":0.08,"text":"3","tone":"mute"},{"id":"a7","x":0.9375,"y":0.08,"text":"3","tone":"mute"},{"id":"b0","x":0.125,"y":0.36,"text":"20000004","tone":"mute"},{"id":"b1","x":0.375,"y":0.36,"text":"6","tone":"mute"},{"id":"b2","x":0.625,"y":0.36,"text":"6","tone":"mute"},{"id":"b3","x":0.875,"y":0.36,"text":"6","tone":"mute"},{"id":"c0","x":0.25,"y":0.64,"text":"20000010","tone":"second"},{"id":"c1","x":0.75,"y":0.64,"text":"12","tone":"second"},{"id":"d0","x":0.5,"y":0.92,"text":"20000022","tone":"main"}],"edges":[{"from":"a0","to":"b0"},{"from":"a1","to":"b0"},{"from":"a2","to":"b1"},{"from":"a3","to":"b1"},{"from":"a4","to":"b2"},{"from":"a5","to":"b2"},{"from":"a6","to":"b3"},{"from":"a7","to":"b3"},{"from":"b0","to":"c0"},{"from":"b1","to":"c0"},{"from":"b2","to":"c1"},{"from":"b3","to":"c1"},{"from":"c0","to":"d0","tone":"main"},{"from":"c1","to":"d0","tone":"main"}],"title":{"en":"Pairs, from the bottom up","hi-Latn":"Pairs, neeche se upar"}}],"readouts":[{"label":"Stored","value":"20000022","tone":"bad"},{"label":"True","value":"20000021","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you add many float32 numbers without losing the small ones?",
+    "back": "Carry the lost part in a small box and hand it to the next number, or add by halves so that numbers of similar size meet. A plain running sum loses small numbers once the total is large."
+  },
+  "related": [
+    "ml-float32-counter-gets-stuck",
+    "ml-race-times-negative-spread"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Canteen ka dabba jo chhote sikke bhool jaata hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `n`, phir `n` sikke. Program har sikke ko sabse paas ke float32 mein rakhta hai.",
+      "output_format": "Har case ke liye ek line: teeno totals 9 digits ke saath (format `%.9g`), jo kisi bhi do float32 numbers ko alag dikhane ke liye kaafi hai. Inka bilkul same hona zaroori hai.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 50000`\n- `-100000000 ≤ coin ≤ 100000000, at most 2 decimals; a negative one is money given back`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek sikka hamesha hota hai.",
+        "floating": "Har step ka ek hi pakka float32 result hota hai, isliye jawab digit by digit dekhe jaate hain, bina chhoot ke. Do float32 numbers ke theek beech ka result waise hi round hota hai jaise NumPy karta hai."
+      },
+      "hints": [
+        "`np.float32` type ke do numbers jodo aur result ka type dekho. Koi step chupke se float64 kab ban jaata hai?",
+        "Seedhe tareeke ke liye `np.sum` par bharosa mat karo: wo pehle se aakhri tak nahi jodta. Loop lo, ya running total jiski aakhri value tum le lo.",
+        "Teesra rule apni hi baat karta hai: chhota function likho jo akela sikka return kare, warna khud ko pehle `n // 2` sikkon par aur baaki par chalaye, aur dono results jode."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Python numbers ke saath teeno rules follow karo aur har ek result ko 4 bytes mein pack karke float32 par round karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Float32 array par `np.cumsum` pehle se aakhri tak jodta hai; chhote dabbe ke liye float32 numbers par loop chahiye, aur halves ke liye khud ko bulane wala function."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "16777216 ke upar float32 sirf even numbers rakhta hai. Seedha: 16777217 har baar wapas 16777216 par round hota hai. Dabbe ke saath: khoya hua 1 aage jaata hai, isliye total badhta hai. Halves mein: aakhri do sikke pehle 2 bante hain, aur 16777216 + 2 aa jaata hai. Sach total 16777219 store nahi ho sakta."
+            },
+            {
+              "explanation": "Ek sikka apna hi total hai. Case 2 mein numbers chhote hain aur kuch nahi khota, isliye teeno tareeke ek jaisa jawab dete hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aath sikke, pehla bahut bada, tumhare chune hue tareeke se float32 mein judte hain. Seedha tareeka aur chhota dabba ek ek sikka lete hain aur stored total, dabba aur sach total dikhate hain; halves wala tareeka neeche se upar pairs ka tree bharta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Bahut saare float32 numbers ko chhote numbers khoye bina kaise jodte hain?",
+        "back": "Khoya hissa chhote dabbe mein rakho aur agle number ko do, ya aadha aadha karke jodo taaki ek jaise size ke numbers milen. Seedha running sum total bada hote hi chhote numbers khone lagta hai."
+      }
+    }
+  }
+}

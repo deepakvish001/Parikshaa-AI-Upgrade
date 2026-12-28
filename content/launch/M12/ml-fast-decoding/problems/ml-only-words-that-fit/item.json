@@ -1,0 +1,415 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-only-words-that-fit",
+  "version": 1,
+  "title": "Let the model say only what fits the form",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "numpy",
+      "decoding",
+      "masking"
+    ],
+    "patterns": [
+      "finite-automaton",
+      "masked-argmax"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own numbers, tables and tests; the classic idea of masking a language model's scores with a finite automaton so that its output is always valid JSON.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Faster decoding",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has: a line `S`, `C`, `V`, `T`, `d`; the `alphabet` of `C` characters; `S` lines of the table with `C` numbers; the `S` values of `accept`; a line with the `V` words; `T` lines of `H` with `d` numbers; `V + 1` lines of `E` with `d` numbers.",
+  "output_format": "For every case one line: how many tokens were chosen, the last state, then the token numbers in order.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ S ≤ 40, 1 ≤ C ≤ 60, 1 ≤ V ≤ 4000, 1 ≤ T ≤ 3000, 1 ≤ d ≤ 8`\n- `the sum of V · T over all cases ≤ 12000000`\n- `each word has 1 to 8 characters; the characters of alphabet are all different`\n- `-1000 ≤ a number of H or E ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "S",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "V",
+      "type": "int",
+      "min": 1,
+      "max": 4000,
+      "note": "the sum of V times T is at most 12000000"
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no token is allowed in the first step, the list is empty and the state is 0; the line is then \"0 0\".",
+    "ties": "The smallest token number among the largest allowed scores."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-at-the-first-letter.py"
+      },
+      "expect": "WA",
+      "why": "Checks only the first character of each word, so a word that breaks later is allowed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-blocks-with-zero.py"
+      },
+      "expect": "WA",
+      "why": "Sets the score of a blocked token to 0, which wins when all allowed scores are negative."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ends-anywhere.py"
+      },
+      "expect": "WA",
+      "why": "Lets the end token through in every state, so the text can stop half written."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 3 4 4 2\n[7]\n1 -1 -1\n-1 1 2\n-1 -1 -1\n0 0 1\n7 [ 7] [[\n1 0\n1 0\n0 1\n1 0\n9 1\n3 3\n5 6\n2 2\n1 0\n",
+          "expected": "4 2 1 0 2 4\n",
+          "explanation": "In state 0 only `[` fits, though `7` has score 9. In state 1 `7` wins with 9, then `7]` wins with 6 against 1 and leads to state 2. There only the end token, number 4, is allowed."
+        },
+        {
+          "input": "1\n2 2 3 2 1\nab\n1 -1\n1 -1\n0 0\na aa b\n1\n1\n4\n4\n7\n-5\n",
+          "expected": "2 1 0 0\n",
+          "explanation": "`b` never fits. `a` and `aa` both score 4, so the smaller number 0 is chosen twice. Then `H` has no more rows, so the text stops without an end token."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1\na\n-1\n0\na\n1\n1\n1\n",
+          "note": "nothing is allowed at all"
+        },
+        {
+          "input": "1\n1 1 1 3 1\na\n-1\n1\na\n1\n1\n1\n5\n-5\n",
+          "note": "only the end token is allowed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 2 2 8\nx\n0\n1\nx xxxxxxxx\n1000 1000 1000 1000 1000 1000 1000 1000\n-1000 -1000 -1000 -1000 -1000 -1000 -1000 -1000\n1000 1000 1000 1000 1000 1000 1000 1000\n-1000 -1000 -1000 -1000 -1000 -1000 -1000 -1000\n0 0 0 0 0 0 0 0\n",
+          "note": "the largest scores, both signs"
+        },
+        {
+          "input": "1\n1 2 3 1 1\n01\n0 0\n1\n1 0 10\n7\n0\n0\n0\n0\n",
+          "note": "one state, one step, all scores equal"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 3 3 1\nab\n1 -1\n-1 0\n0 1\nb a ab\n1\n1\n1\n-1\n-5\n-7\n-6\n",
+          "note": "every allowed score is negative"
+        },
+        {
+          "input": "1\n3 2 2 4 1\nab\n1 2\n-1 -1\n2 2\n0 0 1\na b\n1\n1\n1\n1\n3\n2\n9\n",
+          "note": "stuck in a state with no way out"
+        },
+        {
+          "input": "1\n3 2 3 3 1\nab\n1 -1\n2 -1\n-1 -1\n0 0 1\naab aa a\n1\n1\n1\n9\n5\n4\n1\n",
+          "note": "a word breaks only at its last character"
+        },
+        {
+          "input": "1\n2 2 3 2 1\n{}\n1 -1\n-1 0\n1 0\n{x x} {}\n1\n2\n9\n8\n1\n3\n",
+          "note": "characters outside the alphabet"
+        },
+        {
+          "input": "1\n1 1 2 3 1\nq\n0\n1\nqq q\n0\n1\n-1\n5\n2\n5\n",
+          "note": "the end token ties with a word: the word has the smaller number"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "loose"
+        ],
+        [
+          12,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          10,
+          "tight"
+        ],
+        [
+          14,
+          40,
+          25,
+          "mix"
+        ],
+        [
+          15,
+          60,
+          5,
+          "loose"
+        ],
+        [
+          16,
+          40,
+          25,
+          "loose"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          4000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          3900,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          4000,
+          "neg"
+        ],
+        [
+          32,
+          1,
+          3500,
+          "neg"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two things are separate: which tokens fit the state, and which of them has the largest score. Write the first one alone and test it.",
+    "The list of allowed tokens depends only on the state, not on the step. There are few states and many steps.",
+    "Work out once for each state the state after every token, `-1` where it breaks. In a step, give every blocked token a score below all real ones before you look for the largest."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(T * V * (d + word length))",
+      "space": "O(V)",
+      "summary": "In every step walk every word through the table and work out its score with a loop."
+    },
+    {
+      "name": "optimal",
+      "time": "O(T * V * d + S * V * word length)",
+      "space": "O(T * V + S * V)",
+      "summary": "Walk all words through the table once for each state that is really visited, then each step is one masked argmax over the row of scores."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A small map of states for a JSON list of numbers. The state where the text stands is lit, and a table shows which tokens fit there, with their scores. Each step chooses the best token that fits. A control changes what the model likes most.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"like","kind":"choice","label":{"en":"The model likes","hi-Latn":"Model ko pasand hai"},"values":["to chat","to finish","long lists"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"State 'start': 1 of 9 tokens fit. The model likes 'Sure!' most; the best that fits is '[' (1).","hi-Latn":"State 'start': 1 tokens fit, kul 9 mein se. Model ko 'Sure!' sabse pasand hai; fit hone wala best '[' (1)."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.5,"text":"start","tone":"main"},{"id":"1","x":0.3,"y":0.5,"text":"opened","tone":"mute"},{"id":"2","x":0.56,"y":0.8,"text":"number","tone":"mute"},{"id":"3","x":0.56,"y":0.2,"text":"comma","tone":"mute"},{"id":"4","x":0.9,"y":0.5,"text":"done","tone":"good"}],"edges":[{"from":"0","to":"1","text":"[","tone":"second"},{"from":"1","to":"2","text":"7","tone":"mute"},{"from":"1","to":"4","text":"]","tone":"mute"},{"from":"2","to":"3","text":",","tone":"mute"},{"from":"2","to":"4","text":"]","tone":"mute"},{"from":"3","to":"2","text":"7","tone":"mute"}],"title":{"en":"A 7 in 'number' stays there","hi-Latn":"'number' mein 7 wahin rakhta hai"}},{"type":"cells","rows":[["[",1,"chosen"],["7",3,"blocked"],["77",2,"blocked"],[",7",4,"blocked"],["7]",0,"blocked"],["]",-1,"blocked"],["],",1,"blocked"],["Sure!",14,"blocked"],["end",3,"blocked"]],"tones":[[null,null,"main"],[null,null,"bad"],[null,null,"bad"],[null,null,"bad"],[null,null,"bad"],[null,null,"bad"],[null,null,"bad"],[null,null,"bad"],[null,null,"bad"]],"colNames":["token","score","here"],"title":{"en":"The wish to close grows by 1.5 a step","hi-Latn":"Band karne ki chaah: +1.5 har step"}}],"readouts":[{"label":"Text so far","value":"(empty)","tone":"main"},{"label":"Chosen","value":"[","tone":"good"}]},{"caption":{"en":"State 'opened': 4 of 9 tokens fit. The model likes 'Sure!' most; the best that fits is '7' (3).","hi-Latn":"State 'opened': 4 tokens fit, kul 9 mein se. Model ko 'Sure!' sabse pasand hai; fit hone wala best '7' (3)."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.5,"text":"start","tone":"mute"},{"id":"1","x":0.3,"y":0.5,"text":"opened","tone":"main"},{"id":"2","x":0.56,"y":0.8,"text":"number","tone":"mute"},{"id":"3","x":0.56,"y":0.2,"text":"comma","tone":"mute"},{"id":"4","x":0.9,"y":0.5,"text":"done","tone":"good"}],"edges":[{"from":"0","to":"1","text":"[","tone":"mute"},{"from":"1","to":"2","text":"7","tone":"second"},{"from":"1","to":"4","text":"]","tone":"second"},{"from":"2","to":"3","text":",","tone":"mute"},{"from":"2","to":"4","text":"]","tone":"mute"},{"from":"3","to":"2","text":"7","tone":"mute"}],"title":{"en":"A 7 in 'number' stays there","hi-Latn":"'number' mein 7 wahin rakhta hai"}},{"type":"cells","rows":[["[",1,"blocked"],["7",3,"chosen"],["77",2,"fits"],[",7",4,"blocked"],["7]",1.5,"fits"],["]",0.5,"fits"],["],",2.5,"blocked"],["Sure!",14,"blocked"],["end",4.5,"blocked"]],"tones":[[null,null,"bad"],[null,null,"main"],[null,null,"good"],[null,null,"bad"],[null,null,"good"],[null,null,"good"],[null,null,"bad"],[null,null,"bad"],[null,null,"bad"]],"colNames":["token","score","here"],"title":{"en":"The wish to close grows by 1.5 a step","hi-Latn":"Band karne ki chaah: +1.5 har step"}}],"readouts":[{"label":"Text so far","value":"[","tone":"main"},{"label":"Chosen","value":"7","tone":"good"}]},{"caption":{"en":"State 'number': 5 of 9 tokens fit. The model likes 'Sure!' most; the best that fits is ',7' (4).","hi-Latn":"State 'number': 5 tokens fit, kul 9 mein se. Model ko 'Sure!' sabse pasand hai; fit hone wala best ',7' (4)."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.5,"text":"start","tone":"mute"},{"id":"1","x":0.3,"y":0.5,"text":"opened","tone":"mute"},{"id":"2","x":0.56,"y":0.8,"text":"number","tone":"main"},{"id":"3","x":0.56,"y":0.2,"text":"comma","tone":"mute"},{"id":"4","x":0.9,"y":0.5,"text":"done","tone":"good"}],"edges":[{"from":"0","to":"1","text":"[","tone":"mute"},{"from":"1","to":"2","text":"7","tone":"mute"},{"from":"1","to":"4","text":"]","tone":"mute"},{"from":"2","to":"3","text":",","tone":"second"},{"from":"2","to":"4","text":"]","tone":"second"},{"from":"3","to":"2","text":"7","tone":"mute"}],"title":{"en":"A 7 in 'number' stays there","hi-Latn":"'number' mein 7 wahin rakhta hai"}},{"type":"cells","rows":[["[",1,"blocked"],["7",3,"fits"],["77",2,"fits"],[",7",4,"chosen"],["7]",3,"fits"],["]",2,"fits"],["],",4,"blocked"],["Sure!",14,"blocked"],["end",6,"blocked"]],"tones":[[null,null,"bad"],[null,null,"good"],[null,null,"good"],[null,null,"main"],[null,null,"good"],[null,null,"good"],[null,null,"bad"],[null,null,"bad"],[null,null,"bad"]],"colNames":["token","score","here"],"title":{"en":"The wish to close grows by 1.5 a step","hi-Latn":"Band karne ki chaah: +1.5 har step"}}],"readouts":[{"label":"Text so far","value":"[7","tone":"main"},{"label":"Chosen","value":",7","tone":"good"}]},{"caption":{"en":"State 'number': 5 of 9 tokens fit. The model likes 'Sure!' most; the best that fits is '7]' (4.5).","hi-Latn":"State 'number': 5 tokens fit, kul 9 mein se. Model ko 'Sure!' sabse pasand hai; fit hone wala best '7]' (4.5)."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.5,"text":"start","tone":"mute"},{"id":"1","x":0.3,"y":0.5,"text":"opened","tone":"mute"},{"id":"2","x":0.56,"y":0.8,"text":"number","tone":"main"},{"id":"3","x":0.56,"y":0.2,"text":"comma","tone":"mute"},{"id":"4","x":0.9,"y":0.5,"text":"done","tone":"good"}],"edges":[{"from":"0","to":"1","text":"[","tone":"mute"},{"from":"1","to":"2","text":"7","tone":"mute"},{"from":"1","to":"4","text":"]","tone":"mute"},{"from":"2","to":"3","text":",","tone":"second"},{"from":"2","to":"4","text":"]","tone":"second"},{"from":"3","to":"2","text":"7","tone":"mute"}],"title":{"en":"A 7 in 'number' stays there","hi-Latn":"'number' mein 7 wahin rakhta hai"}},{"type":"cells","rows":[["[",1,"blocked"],["7",3,"fits"],["77",2,"fits"],[",7",4,"fits"],["7]",4.5,"chosen"],["]",3.5,"fits"],["],",5.5,"blocked"],["Sure!",14,"blocked"],["end",7.5,"blocked"]],"tones":[[null,null,"bad"],[null,null,"good"],[null,null,"good"],[null,null,"good"],[null,null,"main"],[null,null,"good"],[null,null,"bad"],[null,null,"bad"],[null,null,"bad"]],"colNames":["token","score","here"],"title":{"en":"The wish to close grows by 1.5 a step","hi-Latn":"Band karne ki chaah: +1.5 har step"}}],"readouts":[{"label":"Text so far","value":"[7,7","tone":"main"},{"label":"Chosen","value":"7]","tone":"good"}]},{"caption":{"en":"State 'done': 1 of 9 tokens fit. The model likes 'Sure!' most; the best that fits is 'end' (9).","hi-Latn":"State 'done': 1 tokens fit, kul 9 mein se. Model ko 'Sure!' sabse pasand hai; fit hone wala best 'end' (9)."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.5,"text":"start","tone":"mute"},{"id":"1","x":0.3,"y":0.5,"text":"opened","tone":"mute"},{"id":"2","x":0.56,"y":0.8,"text":"number","tone":"mute"},{"id":"3","x":0.56,"y":0.2,"text":"comma","tone":"mute"},{"id":"4","x":0.9,"y":0.5,"text":"done","tone":"main"}],"edges":[{"from":"0","to":"1","text":"[","tone":"mute"},{"from":"1","to":"2","text":"7","tone":"mute"},{"from":"1","to":"4","text":"]","tone":"mute"},{"from":"2","to":"3","text":",","tone":"mute"},{"from":"2","to":"4","text":"]","tone":"mute"},{"from":"3","to":"2","text":"7","tone":"mute"}],"title":{"en":"A 7 in 'number' stays there","hi-Latn":"'number' mein 7 wahin rakhta hai"}},{"type":"cells","rows":[["[",1,"blocked"],["7",3,"blocked"],["77",2,"blocked"],[",7",4,"blocked"],["7]",6,"blocked"],["]",5,"blocked"],["],",7,"blocked"],["Sure!",14,"blocked"],["end",9,"chosen"]],"tones":[[null,null,"bad"],[null,null,"bad"],[null,null,"bad"],[null,null,"bad"],[null,null,"bad"],[null,null,"bad"],[null,null,"bad"],[null,null,"bad"],[null,null,"main"]],"colNames":["token","score","here"],"title":{"en":"The wish to close grows by 1.5 a step","hi-Latn":"Band karne ki chaah: +1.5 har step"}}],"readouts":[{"label":"Text so far","value":"[7,77]","tone":"main"},{"label":"Chosen","value":"end","tone":"good"}]}]},{"frames":[{"caption":{"en":"State 'start': 1 of 9 tokens fit. The model likes 'end' most; the best that fits is '[' (2).","hi-Latn":"State 'start': 1 tokens fit, kul 9 mein se. Model ko 'end' sabse pasand hai; fit hone wala best '[' (2)."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.5,"text":"start","tone":"main"},{"id":"1","x":0.3,"y":0.5,"text":"opened","tone":"mute"},{"id":"2","x":0.56,"y":0.8,"text":"number","tone":"mute"},{"id":"3","x":0.56,"y":0.2,"text":"comma","tone":"mute"},{"id":"4","x":0.9,"y":0.5,"text":"done","tone":"good"}],"edges":[{"from":"0","to":"1","text":"[","tone":"second"},{"from":"1","to":"2","text":"7","tone":"mute"},{"from":"1","to":"4","text":"]","tone":"mute"},{"from":"2","to":"3","text":",","tone":"mute"},{"from":"2","to":"4","text":"]","tone":"mute"},{"from":"3","to":"2","text":"7","tone":"mute"}],"title":{"en":"A 7 in 'number' stays there","hi-Latn":"'number' mein 7 wahin rakhta hai"}},{"type":"cells","rows":[["[",2,"chosen"],["7",3,"blocked"],["77",1,"blocked"],[",7",4,"blocked"],["7]",5,"blocked"],["]",6,"blocked"],["],",7,"blocked"],["Sure!",1,"blocked"],["end",9,"blocked"]],"tones":[[null,null,"main"],[null,null,"bad"],[null,null,"bad"],[null,null,"bad"],[null,null,"bad"],[null,null,"bad"],[null,null,"bad"],[null,null,"bad"],[null,null,"bad"]],"colNames":["token","score","here"],"title":{"en":"The wish to close grows by 1.5 a step","hi-Latn":"Band karne ki chaah: +1.5 har step"}}],"readouts":[{"label":"Text so far","value":"(empty)","tone":"main"},{"label":"Chosen","value":"[","tone":"good"}]},{"caption":{"en":"State 'opened': 4 of 9 tokens fit. The model likes 'end' most; the best that fits is ']' (7.5).","hi-Latn":"State 'opened': 4 tokens fit, kul 9 mein se. Model ko 'end' sabse pasand hai; fit hone wala best ']' (7.5)."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.5,"text":"start","tone":"mute"},{"id":"1","x":0.3,"y":0.5,"text":"opened","tone":"main"},{"id":"2","x":0.56,"y":0.8,"text":"number","tone":"mute"},{"id":"3","x":0.56,"y":0.2,"text":"comma","tone":"mute"},{"id":"4","x":0.9,"y":0.5,"text":"done","tone":"good"}],"edges":[{"from":"0","to":"1","text":"[","tone":"mute"},{"from":"1","to":"2","text":"7","tone":"second"},{"from":"1","to":"4","text":"]","tone":"second"},{"from":"2","to":"3","text":",","tone":"mute"},{"from":"2","to":"4","text":"]","tone":"mute"},{"from":"3","to":"2","text":"7","tone":"mute"}],"title":{"en":"A 7 in 'number' stays there","hi-Latn":"'number' mein 7 wahin rakhta hai"}},{"type":"cells","rows":[["[",2,"blocked"],["7",3,"fits"],["77",1,"fits"],[",7",4,"blocked"],["7]",6.5,"fits"],["]",7.5,"chosen"],["],",8.5,"blocked"],["Sure!",1,"blocked"],["end",10.5,"blocked"]],"tones":[[null,null,"bad"],[null,null,"good"],[null,null,"good"],[null,null,"bad"],[null,null,"good"],[null,null,"main"],[null,null,"bad"],[null,null,"bad"],[null,null,"bad"]],"colNames":["token","score","here"],"title":{"en":"The wish to close grows by 1.5 a step","hi-Latn":"Band karne ki chaah: +1.5 har step"}}],"readouts":[{"label":"Text so far","value":"[","tone":"main"},{"label":"Chosen","value":"]","tone":"good"}]},{"caption":{"en":"State 'done': 1 of 9 tokens fit. The model likes 'end' most; the best that fits is 'end' (12).","hi-Latn":"State 'done': 1 tokens fit, kul 9 mein se. Model ko 'end' sabse pasand hai; fit hone wala best 'end' (12)."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.5,"text":"start","tone":"mute"},{"id":"1","x":0.3,"y":0.5,"text":"opened","tone":"mute"},{"id":"2","x":0.56,"y":0.8,"text":"number","tone":"mute"},{"id":"3","x":0.56,"y":0.2,"text":"comma","tone":"mute"},{"id":"4","x":0.9,"y":0.5,"text":"done","tone":"main"}],"edges":[{"from":"0","to":"1","text":"[","tone":"mute"},{"from":"1","to":"2","text":"7","tone":"mute"},{"from":"1","to":"4","text":"]","tone":"mute"},{"from":"2","to":"3","text":",","tone":"mute"},{"from":"2","to":"4","text":"]","tone":"mute"},{"from":"3","to":"2","text":"7","tone":"mute"}],"title":{"en":"A 7 in 'number' stays there","hi-Latn":"'number' mein 7 wahin rakhta hai"}},{"type":"cells","rows":[["[",2,"blocked"],["7",3,"blocked"],["77",1,"blocked"],[",7",4,"blocked"],["7]",8,"blocked"],["]",9,"blocked"],["],",10,"blocked"],["Sure!",1,"blocked"],["end",12,"chosen"]],"tones":[[null,null,"bad"],[null,null,"bad"],[null,null,"bad"],[null,null,"bad"],[null,null,"bad"],[null,null,"bad"],[null,null,"bad"],[null,null,"bad"],[null,null,"main"]],"colNames":["token","score","here"],"title":{"en":"The wish to close grows by 1.5 a step","hi-Latn":"Band karne ki chaah: +1.5 har step"}}],"readouts":[{"label":"Text so far","value":"[]","tone":"main"},{"label":"Chosen","value":"end","tone":"good"}]}]},{"frames":[{"caption":{"en":"State 'start': 1 of 9 tokens fit. The model likes ',7' most; the best that fits is '[' (1).","hi-Latn":"State 'start': 1 tokens fit, kul 9 mein se. Model ko ',7' sabse pasand hai; fit hone wala best '[' (1)."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.5,"text":"start","tone":"main"},{"id":"1","x":0.3,"y":0.5,"text":"opened","tone":"mute"},{"id":"2","x":0.56,"y":0.8,"text":"number","tone":"mute"},{"id":"3","x":0.56,"y":0.2,"text":"comma","tone":"mute"},{"id":"4","x":0.9,"y":0.5,"text":"done","tone":"good"}],"edges":[{"from":"0","to":"1","text":"[","tone":"second"},{"from":"1","to":"2","text":"7","tone":"mute"},{"from":"1","to":"4","text":"]","tone":"mute"},{"from":"2","to":"3","text":",","tone":"mute"},{"from":"2","to":"4","text":"]","tone":"mute"},{"from":"3","to":"2","text":"7","tone":"mute"}],"title":{"en":"A 7 in 'number' stays there","hi-Latn":"'number' mein 7 wahin rakhta hai"}},{"type":"cells","rows":[["[",1,"chosen"],["7",4,"blocked"],["77",5,"blocked"],[",7",8,"blocked"],["7]",0,"blocked"],["]",1,"blocked"],["],",2,"blocked"],["Sure!",3,"blocked"],["end",0,"blocked"]],"tones":[[null,null,"main"],[null,null,"bad"],[null,null,"bad"],[null,null,"bad"],[null,null,"bad"],[null,null,"bad"],[null,null,"bad"],[null,null,"bad"],[null,null,"bad"]],"colNames":["token","score","here"],"title":{"en":"The wish to close grows by 1.5 a step","hi-Latn":"Band karne ki chaah: +1.5 har step"}}],"readouts":[{"label":"Text so far","value":"(empty)","tone":"main"},{"label":"Chosen","value":"[","tone":"good"}]},{"caption":{"en":"State 'opened': 4 of 9 tokens fit. The model likes ',7' most; the best that fits is '77' (5).","hi-Latn":"State 'opened': 4 tokens fit, kul 9 mein se. Model ko ',7' sabse pasand hai; fit hone wala best '77' (5)."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.5,"text":"start","tone":"mute"},{"id":"1","x":0.3,"y":0.5,"text":"opened","tone":"main"},{"id":"2","x":0.56,"y":0.8,"text":"number","tone":"mute"},{"id":"3","x":0.56,"y":0.2,"text":"comma","tone":"mute"},{"id":"4","x":0.9,"y":0.5,"text":"done","tone":"good"}],"edges":[{"from":"0","to":"1","text":"[","tone":"mute"},{"from":"1","to":"2","text":"7","tone":"second"},{"from":"1","to":"4","text":"]","tone":"second"},{"from":"2","to":"3","text":",","tone":"mute"},{"from":"2","to":"4","text":"]","tone":"mute"},{"from":"3","to":"2","text":"7","tone":"mute"}],"title":{"en":"A 7 in 'number' stays there","hi-Latn":"'number' mein 7 wahin rakhta hai"}},{"type":"cells","rows":[["[",1,"blocked"],["7",4,"fits"],["77",5,"chosen"],[",7",8,"blocked"],["7]",1.5,"fits"],["]",2.5,"fits"],["],",3.5,"blocked"],["Sure!",3,"blocked"],["end",1.5,"blocked"]],"tones":[[null,null,"bad"],[null,null,"good"],[null,null,"main"],[null,null,"bad"],[null,null,"good"],[null,null,"good"],[null,null,"bad"],[null,null,"bad"],[null,null,"bad"]],"colNames":["token","score","here"],"title":{"en":"The wish to close grows by 1.5 a step","hi-Latn":"Band karne ki chaah: +1.5 har step"}}],"readouts":[{"label":"Text so far","value":"[","tone":"main"},{"label":"Chosen","value":"77","tone":"good"}]},{"caption":{"en":"State 'number': 5 of 9 tokens fit. The model likes ',7' most; the best that fits is ',7' (8).","hi-Latn":"State 'number': 5 tokens fit, kul 9 mein se. Model ko ',7' sabse pasand hai; fit hone wala best ',7' (8)."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.5,"text":"start","tone":"mute"},{"id":"1","x":0.3,"y":0.5,"text":"opened","tone":"mute"},{"id":"2","x":0.56,"y":0.8,"text":"number","tone":"main"},{"id":"3","x":0.56,"y":0.2,"text":"comma","tone":"mute"},{"id":"4","x":0.9,"y":0.5,"text":"done","tone":"good"}],"edges":[{"from":"0","to":"1","text":"[","tone":"mute"},{"from":"1","to":"2","text":"7","tone":"mute"},{"from":"1","to":"4","text":"]","tone":"mute"},{"from":"2","to":"3","text":",","tone":"second"},{"from":"2","to":"4","text":"]","tone":"second"},{"from":"3","to":"2","text":"7","tone":"mute"}],"title":{"en":"A 7 in 'number' stays there","hi-Latn":"'number' mein 7 wahin rakhta hai"}},{"type":"cells","rows":[["[",1,"blocked"],["7",4,"fits"],["77",5,"fits"],[",7",8,"chosen"],["7]",3,"fits"],["]",4,"fits"],["],",5,"blocked"],["Sure!",3,"blocked"],["end",3,"blocked"]],"tones":[[null,null,"bad"],[null,null,"good"],[null,null,"good"],[null,null,"main"],[null,null,"good"],[null,null,"good"],[null,null,"bad"],[null,null,"bad"],[null,null,"bad"]],"colNames":["token","score","here"],"title":{"en":"The wish to close grows by 1.5 a step","hi-Latn":"Band karne ki chaah: +1.5 har step"}}],"readouts":[{"label":"Text so far","value":"[77","tone":"main"},{"label":"Chosen","value":",7","tone":"good"}]},{"caption":{"en":"State 'number': 5 of 9 tokens fit. The model likes ',7' most; the best that fits is ',7' (8).","hi-Latn":"State 'number': 5 tokens fit, kul 9 mein se. Model ko ',7' sabse pasand hai; fit hone wala best ',7' (8)."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.5,"text":"start","tone":"mute"},{"id":"1","x":0.3,"y":0.5,"text":"opened","tone":"mute"},{"id":"2","x":0.56,"y":0.8,"text":"number","tone":"main"},{"id":"3","x":0.56,"y":0.2,"text":"comma","tone":"mute"},{"id":"4","x":0.9,"y":0.5,"text":"done","tone":"good"}],"edges":[{"from":"0","to":"1","text":"[","tone":"mute"},{"from":"1","to":"2","text":"7","tone":"mute"},{"from":"1","to":"4","text":"]","tone":"mute"},{"from":"2","to":"3","text":",","tone":"second"},{"from":"2","to":"4","text":"]","tone":"second"},{"from":"3","to":"2","text":"7","tone":"mute"}],"title":{"en":"A 7 in 'number' stays there","hi-Latn":"'number' mein 7 wahin rakhta hai"}},{"type":"cells","rows":[["[",1,"blocked"],["7",4,"fits"],["77",5,"fits"],[",7",8,"chosen"],["7]",4.5,"fits"],["]",5.5,"fits"],["],",6.5,"blocked"],["Sure!",3,"blocked"],["end",4.5,"blocked"]],"tones":[[null,null,"bad"],[null,null,"good"],[null,null,"good"],[null,null,"main"],[null,null,"good"],[null,null,"good"],[null,null,"bad"],[null,null,"bad"],[null,null,"bad"]],"colNames":["token","score","here"],"title":{"en":"The wish to close grows by 1.5 a step","hi-Latn":"Band karne ki chaah: +1.5 har step"}}],"readouts":[{"label":"Text so far","value":"[77,7","tone":"main"},{"label":"Chosen","value":",7","tone":"good"}]},{"caption":{"en":"State 'number': 5 of 9 tokens fit. The model likes ',7' most; the best that fits is ',7' (8).","hi-Latn":"State 'number': 5 tokens fit, kul 9 mein se. Model ko ',7' sabse pasand hai; fit hone wala best ',7' (8)."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.5,"text":"start","tone":"mute"},{"id":"1","x":0.3,"y":0.5,"text":"opened","tone":"mute"},{"id":"2","x":0.56,"y":0.8,"text":"number","tone":"main"},{"id":"3","x":0.56,"y":0.2,"text":"comma","tone":"mute"},{"id":"4","x":0.9,"y":0.5,"text":"done","tone":"good"}],"edges":[{"from":"0","to":"1","text":"[","tone":"mute"},{"from":"1","to":"2","text":"7","tone":"mute"},{"from":"1","to":"4","text":"]","tone":"mute"},{"from":"2","to":"3","text":",","tone":"second"},{"from":"2","to":"4","text":"]","tone":"second"},{"from":"3","to":"2","text":"7","tone":"mute"}],"title":{"en":"A 7 in 'number' stays there","hi-Latn":"'number' mein 7 wahin rakhta hai"}},{"type":"cells","rows":[["[",1,"blocked"],["7",4,"fits"],["77",5,"fits"],[",7",8,"chosen"],["7]",6,"fits"],["]",7,"fits"],["],",8,"blocked"],["Sure!",3,"blocked"],["end",6,"blocked"]],"tones":[[null,null,"bad"],[null,null,"good"],[null,null,"good"],[null,null,"main"],[null,null,"good"],[null,null,"good"],[null,null,"bad"],[null,null,"bad"],[null,null,"bad"]],"colNames":["token","score","here"],"title":{"en":"The wish to close grows by 1.5 a step","hi-Latn":"Band karne ki chaah: +1.5 har step"}}],"readouts":[{"label":"Text so far","value":"[77,7,7","tone":"main"},{"label":"Chosen","value":",7","tone":"good"}]},{"caption":{"en":"State 'number': 5 of 9 tokens fit. The model likes '],' most; the best that fits is ']' (8.5).","hi-Latn":"State 'number': 5 tokens fit, kul 9 mein se. Model ko '],' sabse pasand hai; fit hone wala best ']' (8.5)."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.5,"text":"start","tone":"mute"},{"id":"1","x":0.3,"y":0.5,"text":"opened","tone":"mute"},{"id":"2","x":0.56,"y":0.8,"text":"number","tone":"main"},{"id":"3","x":0.56,"y":0.2,"text":"comma","tone":"mute"},{"id":"4","x":0.9,"y":0.5,"text":"done","tone":"good"}],"edges":[{"from":"0","to":"1","text":"[","tone":"mute"},{"from":"1","to":"2","text":"7","tone":"mute"},{"from":"1","to":"4","text":"]","tone":"mute"},{"from":"2","to":"3","text":",","tone":"second"},{"from":"2","to":"4","text":"]","tone":"second"},{"from":"3","to":"2","text":"7","tone":"mute"}],"title":{"en":"A 7 in 'number' stays there","hi-Latn":"'number' mein 7 wahin rakhta hai"}},{"type":"cells","rows":[["[",1,"blocked"],["7",4,"fits"],["77",5,"fits"],[",7",8,"fits"],["7]",7.5,"fits"],["]",8.5,"chosen"],["],",9.5,"blocked"],["Sure!",3,"blocked"],["end",7.5,"blocked"]],"tones":[[null,null,"bad"],[null,null,"good"],[null,null,"good"],[null,null,"good"],[null,null,"good"],[null,null,"main"],[null,null,"bad"],[null,null,"bad"],[null,null,"bad"]],"colNames":["token","score","here"],"title":{"en":"The wish to close grows by 1.5 a step","hi-Latn":"Band karne ki chaah: +1.5 har step"}}],"readouts":[{"label":"Text so far","value":"[77,7,7,7","tone":"main"},{"label":"Chosen","value":"]","tone":"good"}]},{"caption":{"en":"State 'done': 1 of 9 tokens fit. The model likes '],' most; the best that fits is 'end' (9).","hi-Latn":"State 'done': 1 tokens fit, kul 9 mein se. Model ko '],' sabse pasand hai; fit hone wala best 'end' (9)."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.5,"text":"start","tone":"mute"},{"id":"1","x":0.3,"y":0.5,"text":"opened","tone":"mute"},{"id":"2","x":0.56,"y":0.8,"text":"number","tone":"mute"},{"id":"3","x":0.56,"y":0.2,"text":"comma","tone":"mute"},{"id":"4","x":0.9,"y":0.5,"text":"done","tone":"main"}],"edges":[{"from":"0","to":"1","text":"[","tone":"mute"},{"from":"1","to":"2","text":"7","tone":"mute"},{"from":"1","to":"4","text":"]","tone":"mute"},{"from":"2","to":"3","text":",","tone":"mute"},{"from":"2","to":"4","text":"]","tone":"mute"},{"from":"3","to":"2","text":"7","tone":"mute"}],"title":{"en":"A 7 in 'number' stays there","hi-Latn":"'number' mein 7 wahin rakhta hai"}},{"type":"cells","rows":[["[",1,"blocked"],["7",4,"blocked"],["77",5,"blocked"],[",7",8,"blocked"],["7]",9,"blocked"],["]",10,"blocked"],["],",11,"blocked"],["Sure!",3,"blocked"],["end",9,"chosen"]],"tones":[[null,null,"bad"],[null,null,"bad"],[null,null,"bad"],[null,null,"bad"],[null,null,"bad"],[null,null,"bad"],[null,null,"bad"],[null,null,"bad"],[null,null,"main"]],"colNames":["token","score","here"],"title":{"en":"The wish to close grows by 1.5 a step","hi-Latn":"Band karne ki chaah: +1.5 har step"}}],"readouts":[{"label":"Text so far","value":"[77,7,7,7]","tone":"main"},{"label":"Chosen","value":"end","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you force a language model's output to be valid JSON?",
+    "back": "Track the state of a finite automaton. In each state only tokens whose characters all have a path are allowed; give the others minus infinity before choosing. The end token is allowed only in an accepting state. Cache the mask of each state."
+  },
+  "related": [
+    "ml-copy-from-earlier-words",
+    "ml-hold-back-half-a-word",
+    "ml-close-brackets-in-time"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Model sirf wahi bole jo form mein fit ho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein: ek line `S`, `C`, `V`, `T`, `d`; `C` characters ka `alphabet`; table ki `S` lines, har ek mein `C` numbers; `accept` ki `S` values; ek line mein `V` words; `H` ki `T` lines, har ek mein `d` numbers; `E` ki `V + 1` lines, har ek mein `d` numbers.",
+      "output_format": "Har case ke liye ek line: kitne tokens chune gaye, aakhri state, phir token numbers kram mein.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ S ≤ 40, 1 ≤ C ≤ 60, 1 ≤ V ≤ 4000, 1 ≤ T ≤ 3000, 1 ≤ d ≤ 8`\n- `the sum of V · T over all cases ≤ 12000000`\n- `each word has 1 to 8 characters; the characters of alphabet are all different`\n- `-1000 ≤ a number of H or E ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Pehle step mein koi token allowed na ho to list khaali hai aur state 0; tab line \"0 0\" hai.",
+        "ties": "Sabse bade allowed scores mein sabse chhota token number."
+      },
+      "hints": [
+        "Do cheezein alag hain: kaunse tokens state mein fit hote hain, aur unmein kiska score sabse bada hai. Pehli ko akele likho aur test karo.",
+        "Allowed tokens ki list sirf state par depend karti hai, step par nahi. States kam hain aur steps bahut.",
+        "Har state ke liye ek baar nikaal lo ki har token ke baad kaunsi state aati hai, `-1` jahan tootta hai. Step mein sabse bada dhoondne se pehle har blocked token ko asli scores se neeche ka score do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har step mein har word ko table mein chalao aur uska score loop se nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Jo state sach mein aati hai, uske liye ek baar saare words table mein chalao; phir har step scores ki row par ek masked argmax hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "State 0 mein sirf `[` fit hota hai, jabki `7` ka score 9 hai. State 1 mein `7` 9 se jeetta hai, phir `7]` 6 ke saath 1 ke saamne jeetta hai aur state 2 deta hai. Wahan sirf end token, number 4, allowed hai."
+            },
+            {
+              "explanation": "`b` kabhi fit nahi hota. `a` aur `aa` dono ka score 4 hai, isliye chhota number 0 do baar chuna jaata hai. Phir `H` mein row nahi bachi, isliye text bina end token ke rukta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Numbers ki JSON list ke liye states ka chhota naksha. Text jis state mein hai wo chamakti hai, aur table dikhati hai ki wahan kaunse tokens fit hote hain aur unke scores. Har step fit hone walon mein sabse achha token chunta hai. Control se badlo ki model ko kya pasand hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Language model ke output ko valid JSON hone par kaise majboor karte hain?",
+        "back": "Finite automaton ki state yaad rakho. Har state mein sirf wahi tokens allowed hain jinke saare characters ka raasta hai; baaki ko choice se pehle minus infinity do. End token sirf accepting state mein allowed hai. Har state ka mask cache karo."
+      }
+    }
+  }
+}

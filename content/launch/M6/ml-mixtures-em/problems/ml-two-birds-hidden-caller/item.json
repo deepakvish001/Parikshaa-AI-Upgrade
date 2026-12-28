@@ -1,0 +1,461 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-two-birds-hidden-caller",
+  "version": 1,
+  "title": "Two birds, one hidden caller",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "numpy",
+      "em-algorithm",
+      "responsibilities",
+      "m-step"
+    ],
+    "patterns": [
+      "expectation-maximisation",
+      "log-likelihood-ratio"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is EM for two coins, here with a learned mix, long sessions and a clip.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "Mixtures, EM and hidden Markov",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n`, `rounds`, `a`, `b` and `q`; then the `n` numbers of long calls; then the `n` numbers of all calls.",
+  "output_format": "For every case one line: the final `a`, `b` and `q` with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, the sum of n over all cases ≤ 20000`\n- `1 ≤ rounds ≤ 100`\n- `1 ≤ m ≤ 5000, 0 ≤ s ≤ m`\n- `0.05 ≤ a, b, q ≤ 0.95, and a and b differ by at least 0.05`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "rounds",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 0,
+      "max": 5000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "a",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "from 0.05 to 0.95"
+    },
+    {
+      "name": "b",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "from 0.05 to 0.95"
+    },
+    {
+      "name": "q",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "from 0.05 to 0.95"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one morning and one round.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-powers.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies the powers as they are, so on a morning with thousands of calls both parts are 0 and the share is nan."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-picks-one-bird.py"
+      },
+      "expect": "WA",
+      "why": "Gives each morning completely to the more likely bird, which throws the doubt away."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-averages-the-mornings.py"
+      },
+      "expect": "WA",
+      "why": "Averages the rate of each morning, so a morning with 3 calls counts as much as one with 3000."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-mix.py"
+      },
+      "expect": "WA",
+      "why": "Learns the two rates but never the fraction of mornings that belong to bird A."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 1 0.60 0.40 0.50\n8 2\n10 10\n",
+          "expected": "0.751576 0.248424 0.500000\n",
+          "explanation": "On morning 1 bird A is likelier by the factor 1.5 to the power 6, so its share is 0.919294; on morning 2 it is 0.080706. Then a = (0.919294 · 8 + 0.080706 · 2) / 10 = 0.751576."
+        },
+        {
+          "input": "1\n3 2 0.50 0.30 0.50\n2400 1000 2600\n4000 4000 4000\n",
+          "expected": "0.625000 0.250000 0.666667\n",
+          "explanation": "With 4000 calls there is no doubt: mornings 1 and 3 are bird A, morning 2 is bird B. Pooled, A has 5000 long calls in 8000. The plain powers would all be 0 here."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0.60 0.40 0.50\n1\n1\n",
+          "note": "one morning, one call"
+        },
+        {
+          "input": "1\n1 1 0.20 0.70 0.30\n0\n4\n",
+          "note": "one morning, one round, no long call"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 100 0.05 0.95 0.95\n0 5000 2500\n5000 5000 5000\n",
+          "note": "the largest mornings and the extreme guesses"
+        },
+        {
+          "input": "1\n4 100 0.50 0.55 0.50\n3 7 4 6\n10 10 10 10\n",
+          "note": "guesses as close as they may be"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 5 0.60 0.30 0.50\n10 400 7\n10 400 7\n",
+          "note": "every call is long: both rates end at the clip"
+        },
+        {
+          "input": "1\n3 5 0.60 0.30 0.50\n0 0 0\n10 400 7\n",
+          "note": "no call is long"
+        },
+        {
+          "input": "1\n4 20 0.70 0.20 0.40\n5 5 5 5\n10 10 10 10\n",
+          "note": "all mornings alike: the birds melt together"
+        },
+        {
+          "input": "1\n2 8 0.60 0.50 0.50\n3 1500\n3 5000\n",
+          "note": "a short morning and a very long one"
+        },
+        {
+          "input": "1\n2 6 0.90 0.10 0.50\n4500 4400\n5000 5000\n",
+          "note": "one bird loses every morning and keeps its rate"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          5,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          8,
+          20,
+          30,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          6,
+          10,
+          3000,
+          "mix"
+        ],
+        [
+          14,
+          30,
+          6,
+          8,
+          40,
+          "ends"
+        ],
+        [
+          15,
+          30,
+          6,
+          10,
+          40,
+          "one"
+        ],
+        [
+          16,
+          30,
+          12,
+          40,
+          300,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          100,
+          200,
+          "full"
+        ],
+        [
+          22,
+          20,
+          1000,
+          100,
+          5000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          300,
+          30,
+          5000,
+          "mix"
+        ],
+        [
+          32,
+          50,
+          300,
+          15,
+          20,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What is 0.4 to the power 3000 on a computer? Write the log of the top of the fraction instead.",
+    "The fraction depends only on the ratio of its two parts. The log of that ratio is a plain sum, linear in the long calls and in the short calls.",
+    "With $z$ as that log ratio, $r$ is $1 / (1 + e^{-z})$. Keep $z$ in a safe range before you use the exponential. Then pool the calls of all mornings; do not average the mornings' own rates."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · rounds)",
+      "space": "O(n)",
+      "summary": "Follow the round morning by morning, with the logs of both parts of the fraction and the larger log taken away before the exponential."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · rounds)",
+      "space": "O(n)",
+      "summary": "Work out the log ratio of the two birds for all mornings at once, turn it into shares with the logistic function, and pool the calls by these shares."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two lines show the guessed rates of long calls of bird A and bird B, round by round. Bars show for six mornings how much each morning is given to bird A. A choice changes the first guess.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"start","kind":"choice","label":{"en":"First guess for A and B","hi-Latn":"A aur B ka pehla andaaza"},"values":["0.6 and 0.5","0.9 and 0.2","0.3 and 0.4"],"start":0}],"marks":[{"type":"dots","points":[[0,0.6]],"tone":"second"},{"type":"dots","points":[[0,0.5]],"tone":"third","shape":"square"},{"type":"words","at":[0.5,0.6],"text":{"en":"A","hi-Latn":"A"},"tone":"second"},{"type":"words","at":[0.5,0.5],"text":{"en":"B","hi-Latn":"B"},"tone":"third"},{"type":"dots","points":[[0,0.6],[1,0.6206]],"tone":"second"},{"type":"dots","points":[[0,0.5],[1,0.4462]],"tone":"third","shape":"square"},{"type":"line","points":[[0,0.6],[1,0.6206]],"tone":"second"},{"type":"line","points":[[0,0.5],[1,0.4462]],"tone":"third"},{"type":"words","at":[1.5,0.6206],"text":{"en":"A","hi-Latn":"A"},"tone":"second"},{"type":"words","at":[1.5,0.4462],"text":{"en":"B","hi-Latn":"B"},"tone":"third"},{"type":"dots","points":[[0,0.6],[1,0.6206],[2,0.6634]],"tone":"second"},{"type":"dots","points":[[0,0.5],[1,0.4462],[2,0.4029]],"tone":"third","shape":"square"},{"type":"line","points":[[0,0.6],[1,0.6206],[2,0.6634]],"tone":"second"},{"type":"line","points":[[0,0.5],[1,0.4462],[2,0.4029]],"tone":"third"},{"type":"words","at":[2.5,0.6634],"text":{"en":"A","hi-Latn":"A"},"tone":"second"},{"type":"words","at":[2.5,0.4029],"text":{"en":"B","hi-Latn":"B"},"tone":"third"},{"type":"dots","points":[[0,0.6],[1,0.6206],[2,0.6634],[3,0.6899]],"tone":"second"},{"type":"dots","points":[[0,0.5],[1,0.4462],[2,0.4029],[3,0.3698]],"tone":"third","shape":"square"},{"type":"line","points":[[0,0.6],[1,0.6206],[2,0.6634],[3,0.6899]],"tone":"second"},{"type":"line","points":[[0,0.5],[1,0.4462],[2,0.4029],[3,0.3698]],"tone":"third"},{"type":"words","at":[3.5,0.6899],"text":{"en":"A","hi-Latn":"A"},"tone":"second"},{"type":"words","at":[3.5,0.3698],"text":{"en":"B","hi-Latn":"B"},"tone":"third"},{"type":"dots","points":[[0,0.6],[1,0.6206],[2,0.6634],[3,0.6899],[4,0.6984]],"tone":"second"},{"type":"dots","points":[[0,0.5],[1,0.4462],[2,0.4029],[3,0.3698],[4,0.3548]],"tone":"third","shape":"square"},{"type":"line","points":[[0,0.6],[1,0.6206],[2,0.6634],[3,0.6899],[4,0.6984]],"tone":"second"},{"type":"line","points":[[0,0.5],[1,0.4462],[2,0.4029],[3,0.3698],[4,0.3548]],"tone":"third"},{"type":"words","at":[4.5,0.6984],"text":{"en":"A","hi-Latn":"A"},"tone":"second"},{"type":"words","at":[4.5,0.3548],"text":{"en":"B","hi-Latn":"B"},"tone":"third"},{"type":"dots","points":[[0,0.6],[1,0.6206],[2,0.6634],[3,0.6899],[4,0.6984],[5,0.6997]],"tone":"second"},{"type":"dots","points":[[0,0.5],[1,0.4462],[2,0.4029],[3,0.3698],[4,0.3548],[5,0.3496]],"tone":"third","shape":"square"},{"type":"line","points":[[0,0.6],[1,0.6206],[2,0.6634],[3,0.6899],[4,0.6984],[5,0.6997]],"tone":"second"},{"type":"line","points":[[0,0.5],[1,0.4462],[2,0.4029],[3,0.3698],[4,0.3548],[5,0.3496]],"tone":"third"},{"type":"words","at":[5.5,0.6997],"text":{"en":"A","hi-Latn":"A"},"tone":"second"},{"type":"words","at":[5.5,0.3496],"text":{"en":"B","hi-Latn":"B"},"tone":"third"},{"type":"dots","points":[[0,0.6],[1,0.6206],[2,0.6634],[3,0.6899],[4,0.6984],[5,0.6997],[6,0.6994]],"tone":"second"},{"type":"dots","points":[[0,0.5],[1,0.4462],[2,0.4029],[3,0.3698],[4,0.3548],[5,0.3496],[6,0.3478]],"tone":"third","shape":"square"},{"type":"line","points":[[0,0.6],[1,0.6206],[2,0.6634],[3,0.6899],[4,0.6984],[5,0.6997],[6,0.6994]],"tone":"second"},{"type":"line","points":[[0,0.5],[1,0.4462],[2,0.4029],[3,0.3698],[4,0.3548],[5,0.3496],[6,0.3478]],"tone":"third"},{"type":"words","at":[6.5,0.6994],"text":{"en":"A","hi-Latn":"A"},"tone":"second"},{"type":"words","at":[6.5,0.3478],"text":{"en":"B","hi-Latn":"B"},"tone":"third"},{"type":"dots","points":[[0,0.6],[1,0.6206],[2,0.6634],[3,0.6899],[4,0.6984],[5,0.6997],[6,0.6994],[7,0.699]],"tone":"second"},{"type":"dots","points":[[0,0.5],[1,0.4462],[2,0.4029],[3,0.3698],[4,0.3548],[5,0.3496],[6,0.3478],[7,0.347]],"tone":"third","shape":"square"},{"type":"line","points":[[0,0.6],[1,0.6206],[2,0.6634],[3,0.6899],[4,0.6984],[5,0.6997],[6,0.6994],[7,0.699]],"tone":"second"},{"type":"line","points":[[0,0.5],[1,0.4462],[2,0.4029],[3,0.3698],[4,0.3548],[5,0.3496],[6,0.3478],[7,0.347]],"tone":"third"},{"type":"words","at":[7.5,0.699],"text":{"en":"A","hi-Latn":"A"},"tone":"second"},{"type":"words","at":[7.5,0.347],"text":{"en":"B","hi-Latn":"B"},"tone":"third"},{"type":"dots","points":[[0,0.6],[1,0.6206],[2,0.6634],[3,0.6899],[4,0.6984],[5,0.6997],[6,0.6994],[7,0.699],[8,0.6987]],"tone":"second"},{"type":"dots","points":[[0,0.5],[1,0.4462],[2,0.4029],[3,0.3698],[4,0.3548],[5,0.3496],[6,0.3478],[7,0.347],[8,0.3467]],"tone":"third","shape":"square"},{"type":"line","points":[[0,0.6],[1,0.6206],[2,0.6634],[3,0.6899],[4,0.6984],[5,0.6997],[6,0.6994],[7,0.699],[8,0.6987]],"tone":"second"},{"type":"line","points":[[0,0.5],[1,0.4462],[2,0.4029],[3,0.3698],[4,0.3548],[5,0.3496],[6,0.3478],[7,0.347],[8,0.3467]],"tone":"third"},{"type":"words","at":[8.5,0.6987],"text":{"en":"A","hi-Latn":"A"},"tone":"second"},{"type":"words","at":[8.5,0.3467],"text":{"en":"B","hi-Latn":"B"},"tone":"third"},{"type":"dots","points":[[0,0.6],[1,0.6206],[2,0.6634],[3,0.6899],[4,0.6984],[5,0.6997],[6,0.6994],[7,0.699],[8,0.6987],[9,0.6985]],"tone":"second"},{"type":"dots","points":[[0,0.5],[1,0.4462],[2,0.4029],[3,0.3698],[4,0.3548],[5,0.3496],[6,0.3478],[7,0.347],[8,0.3467],[9,0.3465]],"tone":"third","shape":"square"},{"type":"line","points":[[0,0.6],[1,0.6206],[2,0.6634],[3,0.6899],[4,0.6984],[5,0.6997],[6,0.6994],[7,0.699],[8,0.6987],[9,0.6985]],"tone":"second"},{"type":"line","points":[[0,0.5],[1,0.4462],[2,0.4029],[3,0.3698],[4,0.3548],[5,0.3496],[6,0.3478],[7,0.347],[8,0.3467],[9,0.3465]],"tone":"third"},{"type":"words","at":[9.5,0.6985],"text":{"en":"A","hi-Latn":"A"},"tone":"second"},{"type":"words","at":[9.5,0.3465],"text":{"en":"B","hi-Latn":"B"},"tone":"third"},{"type":"dots","points":[[0,0.6],[1,0.6206],[2,0.6634],[3,0.6899],[4,0.6984],[5,0.6997],[6,0.6994],[7,0.699],[8,0.6987],[9,0.6985],[10,0.6984]],"tone":"second"},{"type":"dots","points":[[0,0.5],[1,0.4462],[2,0.4029],[3,0.3698],[4,0.3548],[5,0.3496],[6,0.3478],[7,0.347],[8,0.3467],[9,0.3465],[10,0.3464]],"tone":"third","shape":"square"},{"type":"line","points":[[0,0.6],[1,0.6206],[2,0.6634],[3,0.6899],[4,0.6984],[5,0.6997],[6,0.6994],[7,0.699],[8,0.6987],[9,0.6985],[10,0.6984]],"tone":"second"},{"type":"line","points":[[0,0.5],[1,0.4462],[2,0.4029],[3,0.3698],[4,0.3548],[5,0.3496],[6,0.3478],[7,0.347],[8,0.3467],[9,0.3465],[10,0.3464]],"tone":"third"},{"type":"words","at":[10.5,0.6984],"text":{"en":"A","hi-Latn":"A"},"tone":"second"},{"type":"words","at":[10.5,0.3464],"text":{"en":"B","hi-Latn":"B"},"tone":"third"},{"type":"dots","points":[[0,0.9]],"tone":"second"},{"type":"dots","points":[[0,0.2]],"tone":"third","shape":"square"},{"type":"words","at":[0.5,0.9],"text":{"en":"A","hi-Latn":"A"},"tone":"second"},{"type":"words","at":[0.5,0.2],"text":{"en":"B","hi-Latn":"B"},"tone":"third"},{"type":"dots","points":[[0,0.9],[1,0.7267]],"tone":"second"},{"type":"dots","points":[[0,0.2],[1,0.3444]],"tone":"third","shape":"square"},{"type":"line","points":[[0,0.9],[1,0.7267]],"tone":"second"},{"type":"line","points":[[0,0.2],[1,0.3444]],"tone":"third"},{"type":"words","at":[1.5,0.7267],"text":{"en":"A","hi-Latn":"A"},"tone":"second"},{"type":"words","at":[1.5,0.3444],"text":{"en":"B","hi-Latn":"B"},"tone":"third"},{"type":"dots","points":[[0,0.9],[1,0.7267],[2,0.7088]],"tone":"second"},{"type":"dots","points":[[0,0.2],[1,0.3444],[2,0.3505]],"tone":"third","shape":"square"},{"type":"line","points":[[0,0.9],[1,0.7267],[2,0.7088]],"tone":"second"},{"type":"line","points":[[0,0.2],[1,0.3444],[2,0.3505]],"tone":"third"},{"type":"words","at":[2.5,0.7088],"text":{"en":"A","hi-Latn":"A"},"tone":"second"},{"type":"words","at":[2.5,0.3505],"text":{"en":"B","hi-Latn":"B"},"tone":"third"},{"type":"dots","points":[[0,0.9],[1,0.7267],[2,0.7088],[3,0.7033]],"tone":"second"},{"type":"dots","points":[[0,0.2],[1,0.3444],[2,0.3505],[3,0.3497]],"tone":"third","shape":"square"},{"type":"line","points":[[0,0.9],[1,0.7267],[2,0.7088],[3,0.7033]],"tone":"second"},{"type":"line","points":[[0,0.2],[1,0.3444],[2,0.3505],[3,0.3497]],"tone":"third"},{"type":"words","at":[3.5,0.7033],"text":{"en":"A","hi-Latn":"A"},"tone":"second"},{"type":"words","at":[3.5,0.3497],"text":{"en":"B","hi-Latn":"B"},"tone":"third"},{"type":"dots","points":[[0,0.9],[1,0.7267],[2,0.7088],[3,0.7033],[4,0.701]],"tone":"second"},{"type":"dots","points":[[0,0.2],[1,0.3444],[2,0.3505],[3,0.3497],[4,0.3484]],"tone":"third","shape":"square"},{"type":"line","points":[[0,0.9],[1,0.7267],[2,0.7088],[3,0.7033],[4,0.701]],"tone":"second"},{"type":"line","points":[[0,0.2],[1,0.3444],[2,0.3505],[3,0.3497],[4,0.3484]],"tone":"third"},{"type":"words","at":[4.5,0.701],"text":{"en":"A","hi-Latn":"A"},"tone":"second"},{"type":"words","at":[4.5,0.3484],"text":{"en":"B","hi-Latn":"B"},"tone":"third"},{"type":"dots","points":[[0,0.9],[1,0.7267],[2,0.7088],[3,0.7033],[4,0.701],[5,0.6998]],"tone":"second"},{"type":"dots","points":[[0,0.2],[1,0.3444],[2,0.3505],[3,0.3497],[4,0.3484],[5,0.3476]],"tone":"third","shape":"square"},{"type":"line","points":[[0,0.9],[1,0.7267],[2,0.7088],[3,0.7033],[4,0.701],[5,0.6998]],"tone":"second"},{"type":"line","points":[[0,0.2],[1,0.3444],[2,0.3505],[3,0.3497],[4,0.3484],[5,0.3476]],"tone":"third"},{"type":"words","at":[5.5,0.6998],"text":{"en":"A","hi-Latn":"A"},"tone":"second"},{"type":"words","at":[5.5,0.3476],"text":{"en":"B","hi-Latn":"B"},"tone":"third"},{"type":"dots","points":[[0,0.9],[1,0.7267],[2,0.7088],[3,0.7033],[4,0.701],[5,0.6998],[6,0.6991]],"tone":"second"},{"type":"dots","points":[[0,0.2],[1,0.3444],[2,0.3505],[3,0.3497],[4,0.3484],[5,0.3476],[6,0.347]],"tone":"third","shape":"square"},{"type":"line","points":[[0,0.9],[1,0.7267],[2,0.7088],[3,0.7033],[4,0.701],[5,0.6998],[6,0.6991]],"tone":"second"},{"type":"line","points":[[0,0.2],[1,0.3444],[2,0.3505],[3,0.3497],[4,0.3484],[5,0.3476],[6,0.347]],"tone":"third"},{"type":"words","at":[6.5,0.6991],"text":{"en":"A","hi-Latn":"A"},"tone":"second"},{"type":"words","at":[6.5,0.347],"text":{"en":"B","hi-Latn":"B"},"tone":"third"},{"type":"dots","points":[[0,0.9],[1,0.7267],[2,0.7088],[3,0.7033],[4,0.701],[5,0.6998],[6,0.6991],[7,0.6987]],"tone":"second"},{"type":"dots","points":[[0,0.2],[1,0.3444],[2,0.3505],[3,0.3497],[4,0.3484],[5,0.3476],[6,0.347],[7,0.3467]],"tone":"third","shape":"square"},{"type":"line","points":[[0,0.9],[1,0.7267],[2,0.7088],[3,0.7033],[4,0.701],[5,0.6998],[6,0.6991],[7,0.6987]],"tone":"second"},{"type":"line","points":[[0,0.2],[1,0.3444],[2,0.3505],[3,0.3497],[4,0.3484],[5,0.3476],[6,0.347],[7,0.3467]],"tone":"third"},{"type":"words","at":[7.5,0.6987],"text":{"en":"A","hi-Latn":"A"},"tone":"second"},{"type":"words","at":[7.5,0.3467],"text":{"en":"B","hi-Latn":"B"},"tone":"third"},{"type":"dots","points":[[0,0.9],[1,0.7267],[2,0.7088],[3,0.7033],[4,0.701],[5,0.6998],[6,0.6991],[7,0.6987],[8,0.6985]],"tone":"second"},{"type":"dots","points":[[0,0.2],[1,0.3444],[2,0.3505],[3,0.3497],[4,0.3484],[5,0.3476],[6,0.347],[7,0.3467],[8,0.3465]],"tone":"third","shape":"square"},{"type":"line","points":[[0,0.9],[1,0.7267],[2,0.7088],[3,0.7033],[4,0.701],[5,0.6998],[6,0.6991],[7,0.6987],[8,0.6985]],"tone":"second"},{"type":"line","points":[[0,0.2],[1,0.3444],[2,0.3505],[3,0.3497],[4,0.3484],[5,0.3476],[6,0.347],[7,0.3467],[8,0.3465]],"tone":"third"},{"type":"words","at":[8.5,0.6985],"text":{"en":"A","hi-Latn":"A"},"tone":"second"},{"type":"words","at":[8.5,0.3465],"text":{"en":"B","hi-Latn":"B"},"tone":"third"},{"type":"dots","points":[[0,0.9],[1,0.7267],[2,0.7088],[3,0.7033],[4,0.701],[5,0.6998],[6,0.6991],[7,0.6987],[8,0.6985],[9,0.6984]],"tone":"second"},{"type":"dots","points":[[0,0.2],[1,0.3444],[2,0.3505],[3,0.3497],[4,0.3484],[5,0.3476],[6,0.347],[7,0.3467],[8,0.3465],[9,0.3464]],"tone":"third","shape":"square"},{"type":"line","points":[[0,0.9],[1,0.7267],[2,0.7088],[3,0.7033],[4,0.701],[5,0.6998],[6,0.6991],[7,0.6987],[8,0.6985],[9,0.6984]],"tone":"second"},{"type":"line","points":[[0,0.2],[1,0.3444],[2,0.3505],[3,0.3497],[4,0.3484],[5,0.3476],[6,0.347],[7,0.3467],[8,0.3465],[9,0.3464]],"tone":"third"},{"type":"words","at":[9.5,0.6984],"text":{"en":"A","hi-Latn":"A"},"tone":"second"},{"type":"words","at":[9.5,0.3464],"text":{"en":"B","hi-Latn":"B"},"tone":"third"},{"type":"dots","points":[[0,0.9],[1,0.7267],[2,0.7088],[3,0.7033],[4,0.701],[5,0.6998],[6,0.6991],[7,0.6987],[8,0.6985],[9,0.6984],[10,0.6983]],"tone":"second"},{"type":"dots","points":[[0,0.2],[1,0.3444],[2,0.3505],[3,0.3497],[4,0.3484],[5,0.3476],[6,0.347],[7,0.3467],[8,0.3465],[9,0.3464],[10,0.3463]],"tone":"third","shape":"square"},{"type":"line","points":[[0,0.9],[1,0.7267],[2,0.7088],[3,0.7033],[4,0.701],[5,0.6998],[6,0.6991],[7,0.6987],[8,0.6985],[9,0.6984],[10,0.6983]],"tone":"second"},{"type":"line","points":[[0,0.2],[1,0.3444],[2,0.3505],[3,0.3497],[4,0.3484],[5,0.3476],[6,0.347],[7,0.3467],[8,0.3465],[9,0.3464],[10,0.3463]],"tone":"third"},{"type":"words","at":[10.5,0.6983],"text":{"en":"A","hi-Latn":"A"},"tone":"second"},{"type":"words","at":[10.5,0.3463],"text":{"en":"B","hi-Latn":"B"},"tone":"third"},{"type":"dots","points":[[0,0.3]],"tone":"second"},{"type":"dots","points":[[0,0.4]],"tone":"third","shape":"square"},{"type":"words","at":[0.5,0.3],"text":{"en":"A","hi-Latn":"A"},"tone":"second"},{"type":"words","at":[0.5,0.4],"text":{"en":"B","hi-Latn":"B"},"tone":"third"},{"type":"dots","points":[[0,0.3],[1,0.4064]],"tone":"second"},{"type":"dots","points":[[0,0.4],[1,0.59]],"tone":"third","shape":"square"},{"type":"line","points":[[0,0.3],[1,0.4064]],"tone":"second"},{"type":"line","points":[[0,0.4],[1,0.59]],"tone":"third"},{"type":"words","at":[1.5,0.4064],"text":{"en":"A","hi-Latn":"A"},"tone":"second"},{"type":"words","at":[1.5,0.59],"text":{"en":"B","hi-Latn":"B"},"tone":"third"},{"type":"dots","points":[[0,0.3],[1,0.4064],[2,0.3585]],"tone":"second"},{"type":"dots","points":[[0,0.4],[1,0.59],[2,0.6265]],"tone":"third","shape":"square"},{"type":"line","points":[[0,0.3],[1,0.4064],[2,0.3585]],"tone":"second"},{"type":"line","points":[[0,0.4],[1,0.59],[2,0.6265]],"tone":"third"},{"type":"words","at":[2.5,0.3585],"text":{"en":"A","hi-Latn":"A"},"tone":"second"},{"type":"words","at":[2.5,0.6265],"text":{"en":"B","hi-Latn":"B"},"tone":"third"},{"type":"dots","points":[[0,0.3],[1,0.4064],[2,0.3585],[3,0.3369]],"tone":"second"},{"type":"dots","points":[[0,0.4],[1,0.59],[2,0.6265],[3,0.6567]],"tone":"third","shape":"square"},{"type":"line","points":[[0,0.3],[1,0.4064],[2,0.3585],[3,0.3369]],"tone":"second"},{"type":"line","points":[[0,0.4],[1,0.59],[2,0.6265],[3,0.6567]],"tone":"third"},{"type":"words","at":[3.5,0.3369],"text":{"en":"A","hi-Latn":"A"},"tone":"second"},{"type":"words","at":[3.5,0.6567],"text":{"en":"B","hi-Latn":"B"},"tone":"third"},{"type":"dots","points":[[0,0.3],[1,0.4064],[2,0.3585],[3,0.3369],[4,0.3347]],"tone":"second"},{"type":"dots","points":[[0,0.4],[1,0.59],[2,0.6265],[3,0.6567],[4,0.6743]],"tone":"third","shape":"square"},{"type":"line","points":[[0,0.3],[1,0.4064],[2,0.3585],[3,0.3369],[4,0.3347]],"tone":"second"},{"type":"line","points":[[0,0.4],[1,0.59],[2,0.6265],[3,0.6567],[4,0.6743]],"tone":"third"},{"type":"words","at":[4.5,0.3347],"text":{"en":"A","hi-Latn":"A"},"tone":"second"},{"type":"words","at":[4.5,0.6743],"text":{"en":"B","hi-Latn":"B"},"tone":"third"},{"type":"dots","points":[[0,0.3],[1,0.4064],[2,0.3585],[3,0.3369],[4,0.3347],[5,0.3375]],"tone":"second"},{"type":"dots","points":[[0,0.4],[1,0.59],[2,0.6265],[3,0.6567],[4,0.6743],[5,0.6841]],"tone":"third","shape":"square"},{"type":"line","points":[[0,0.3],[1,0.4064],[2,0.3585],[3,0.3369],[4,0.3347],[5,0.3375]],"tone":"second"},{"type":"line","points":[[0,0.4],[1,0.59],[2,0.6265],[3,0.6567],[4,0.6743],[5,0.6841]],"tone":"third"},{"type":"words","at":[5.5,0.3375],"text":{"en":"A","hi-Latn":"A"},"tone":"second"},{"type":"words","at":[5.5,0.6841],"text":{"en":"B","hi-Latn":"B"},"tone":"third"},{"type":"dots","points":[[0,0.3],[1,0.4064],[2,0.3585],[3,0.3369],[4,0.3347],[5,0.3375],[6,0.3405]],"tone":"second"},{"type":"dots","points":[[0,0.4],[1,0.59],[2,0.6265],[3,0.6567],[4,0.6743],[5,0.6841],[6,0.6899]],"tone":"third","shape":"square"},{"type":"line","points":[[0,0.3],[1,0.4064],[2,0.3585],[3,0.3369],[4,0.3347],[5,0.3375],[6,0.3405]],"tone":"second"},{"type":"line","points":[[0,0.4],[1,0.59],[2,0.6265],[3,0.6567],[4,0.6743],[5,0.6841],[6,0.6899]],"tone":"third"},{"type":"words","at":[6.5,0.3405],"text":{"en":"A","hi-Latn":"A"},"tone":"second"},{"type":"words","at":[6.5,0.6899],"text":{"en":"B","hi-Latn":"B"},"tone":"third"},{"type":"dots","points":[[0,0.3],[1,0.4064],[2,0.3585],[3,0.3369],[4,0.3347],[5,0.3375],[6,0.3405],[7,0.3426]],"tone":"second"},{"type":"dots","points":[[0,0.4],[1,0.59],[2,0.6265],[3,0.6567],[4,0.6743],[5,0.6841],[6,0.6899],[7,0.6934]],"tone":"third","shape":"square"},{"type":"line","points":[[0,0.3],[1,0.4064],[2,0.3585],[3,0.3369],[4,0.3347],[5,0.3375],[6,0.3405],[7,0.3426]],"tone":"second"},{"type":"line","points":[[0,0.4],[1,0.59],[2,0.6265],[3,0.6567],[4,0.6743],[5,0.6841],[6,0.6899],[7,0.6934]],"tone":"third"},{"type":"words","at":[7.5,0.3426],"text":{"en":"A","hi-Latn":"A"},"tone":"second"},{"type":"words","at":[7.5,0.6934],"text":{"en":"B","hi-Latn":"B"},"tone":"third"},{"type":"dots","points":[[0,0.3],[1,0.4064],[2,0.3585],[3,0.3369],[4,0.3347],[5,0.3375],[6,0.3405],[7,0.3426],[8,0.344]],"tone":"second"},{"type":"dots","points":[[0,0.4],[1,0.59],[2,0.6265],[3,0.6567],[4,0.6743],[5,0.6841],[6,0.6899],[7,0.6934],[8,0.6954]],"tone":"third","shape":"square"},{"type":"line","points":[[0,0.3],[1,0.4064],[2,0.3585],[3,0.3369],[4,0.3347],[5,0.3375],[6,0.3405],[7,0.3426],[8,0.344]],"tone":"second"},{"type":"line","points":[[0,0.4],[1,0.59],[2,0.6265],[3,0.6567],[4,0.6743],[5,0.6841],[6,0.6899],[7,0.6934],[8,0.6954]],"tone":"third"},{"type":"words","at":[8.5,0.344],"text":{"en":"A","hi-Latn":"A"},"tone":"second"},{"type":"words","at":[8.5,0.6954],"text":{"en":"B","hi-Latn":"B"},"tone":"third"},{"type":"dots","points":[[0,0.3],[1,0.4064],[2,0.3585],[3,0.3369],[4,0.3347],[5,0.3375],[6,0.3405],[7,0.3426],[8,0.344],[9,0.3449]],"tone":"second"},{"type":"dots","points":[[0,0.4],[1,0.59],[2,0.6265],[3,0.6567],[4,0.6743],[5,0.6841],[6,0.6899],[7,0.6934],[8,0.6954],[9,0.6965]],"tone":"third","shape":"square"},{"type":"line","points":[[0,0.3],[1,0.4064],[2,0.3585],[3,0.3369],[4,0.3347],[5,0.3375],[6,0.3405],[7,0.3426],[8,0.344],[9,0.3449]],"tone":"second"},{"type":"line","points":[[0,0.4],[1,0.59],[2,0.6265],[3,0.6567],[4,0.6743],[5,0.6841],[6,0.6899],[7,0.6934],[8,0.6954],[9,0.6965]],"tone":"third"},{"type":"words","at":[9.5,0.3449],"text":{"en":"A","hi-Latn":"A"},"tone":"second"},{"type":"words","at":[9.5,0.6965],"text":{"en":"B","hi-Latn":"B"},"tone":"third"},{"type":"dots","points":[[0,0.3],[1,0.4064],[2,0.3585],[3,0.3369],[4,0.3347],[5,0.3375],[6,0.3405],[7,0.3426],[8,0.344],[9,0.3449],[10,0.3454]],"tone":"second"},{"type":"dots","points":[[0,0.4],[1,0.59],[2,0.6265],[3,0.6567],[4,0.6743],[5,0.6841],[6,0.6899],[7,0.6934],[8,0.6954],[9,0.6965],[10,0.6972]],"tone":"third","shape":"square"},{"type":"line","points":[[0,0.3],[1,0.4064],[2,0.3585],[3,0.3369],[4,0.3347],[5,0.3375],[6,0.3405],[7,0.3426],[8,0.344],[9,0.3449],[10,0.3454]],"tone":"second"},{"type":"line","points":[[0,0.4],[1,0.59],[2,0.6265],[3,0.6567],[4,0.6743],[5,0.6841],[6,0.6899],[7,0.6934],[8,0.6954],[9,0.6965],[10,0.6972]],"tone":"third"},{"type":"words","at":[10.5,0.3454],"text":{"en":"A","hi-Latn":"A"},"tone":"second"},{"type":"words","at":[10.5,0.6972],"text":{"en":"B","hi-Latn":"B"},"tone":"third"}],"scenes":[{"frames":[{"caption":{"en":"After 0 rounds: A 0.600, B 0.500. The morning with 9 of 12 long calls is 73% bird A.","hi-Latn":"0 rounds ke baad: A 0.600, B 0.500. 12 mein 9 lambi awaaz wali subah 73% chidiya A hai."},"panels":[{"type":"plot","x":[-0.3,11.5],"y":[0,1],"marks":[0,1,2,3],"xLabel":"round","yLabel":"rate of long calls"},{"type":"bars","names":["9 of 12","4 of 12","8 of 11","3 of 12","7 of 10","5 of 11"],"values":[0.7254,0.2581,0.6876,0.1883,0.6472,0.3948],"range":[0,1],"tones":["second","third","second","third","second","third"],"title":{"en":"Share of bird A in each morning","hi-Latn":"Har subah mein chidiya A ka share"}}],"readouts":[{"label":"a","value":"0.600","tone":"second"},{"label":"b","value":"0.500","tone":"third"},{"label":"q","value":"0.500","tone":"main"}]},{"caption":{"en":"After 1 rounds: A 0.621, B 0.446. The morning with 9 of 12 long calls is 85% bird A.","hi-Latn":"1 rounds ke baad: A 0.621, B 0.446. 12 mein 9 lambi awaaz wali subah 85% chidiya A hai."},"panels":[{"type":"plot","x":[-0.3,11.5],"y":[0,1],"marks":[4,5,6,7,8,9],"xLabel":"round","yLabel":"rate of long calls"},{"type":"bars","names":["9 of 12","4 of 12","8 of 11","3 of 12","7 of 10","5 of 11"],"values":[0.8542,0.1454,0.8082,0.07735,0.7518,0.3351],"range":[0,1],"tones":["second","third","second","third","second","third"],"title":{"en":"Share of bird A in each morning","hi-Latn":"Har subah mein chidiya A ka share"}}],"readouts":[{"label":"a","value":"0.621","tone":"second"},{"label":"b","value":"0.446","tone":"third"},{"label":"q","value":"0.484","tone":"main"}]},{"caption":{"en":"After 2 rounds: A 0.663, B 0.403. The morning with 9 of 12 long calls is 94% bird A.","hi-Latn":"2 rounds ke baad: A 0.663, B 0.403. 12 mein 9 lambi awaaz wali subah 94% chidiya A hai."},"panels":[{"type":"plot","x":[-0.3,11.5],"y":[0,1],"marks":[10,11,12,13,14,15],"xLabel":"round","yLabel":"rate of long calls"},{"type":"bars","names":["9 of 12","4 of 12","8 of 11","3 of 12","7 of 10","5 of 11"],"values":[0.9399,0.0685,0.9048,0.02456,0.8523,0.2759],"range":[0,1],"tones":["second","third","second","third","second","third"],"title":{"en":"Share of bird A in each morning","hi-Latn":"Har subah mein chidiya A ka share"}}],"readouts":[{"label":"a","value":"0.663","tone":"second"},{"label":"b","value":"0.403","tone":"third"},{"label":"q","value":"0.495","tone":"main"}]},{"caption":{"en":"After 3 rounds: A 0.690, B 0.370. The morning with 9 of 12 long calls is 97% bird A.","hi-Latn":"3 rounds ke baad: A 0.690, B 0.370. 12 mein 9 lambi awaaz wali subah 97% chidiya A hai."},"panels":[{"type":"plot","x":[-0.3,11.5],"y":[0,1],"marks":[16,17,18,19,20,21],"xLabel":"round","yLabel":"rate of long calls"},{"type":"bars","names":["9 of 12","4 of 12","8 of 11","3 of 12","7 of 10","5 of 11"],"values":[0.9715,0.04172,0.9481,0.01136,0.9073,0.2511],"range":[0,1],"tones":["second","third","second","third","second","third"],"title":{"en":"Share of bird A in each morning","hi-Latn":"Har subah mein chidiya A ka share"}}],"readouts":[{"label":"a","value":"0.690","tone":"second"},{"label":"b","value":"0.370","tone":"third"},{"label":"q","value":"0.511","tone":"main"}]},{"caption":{"en":"After 4 rounds: A 0.698, B 0.355. The morning with 9 of 12 long calls is 98% bird A.","hi-Latn":"4 rounds ke baad: A 0.698, B 0.355. 12 mein 9 lambi awaaz wali subah 98% chidiya A hai."},"panels":[{"type":"plot","x":[-0.3,11.5],"y":[0,1],"marks":[22,23,24,25,26,27],"xLabel":"round","yLabel":"rate of long calls"},{"type":"bars","names":["9 of 12","4 of 12","8 of 11","3 of 12","7 of 10","5 of 11"],"values":[0.9802,0.03602,0.9617,0.008794,0.9274,0.2518],"range":[0,1],"tones":["second","third","second","third","second","third"],"title":{"en":"Share of bird A in each morning","hi-Latn":"Har subah mein chidiya A ka share"}}],"readouts":[{"label":"a","value":"0.698","tone":"second"},{"label":"b","value":"0.355","tone":"third"},{"label":"q","value":"0.522","tone":"main"}]},{"caption":{"en":"After 5 rounds: A 0.700, B 0.350. The morning with 9 of 12 long calls is 98% bird A.","hi-Latn":"5 rounds ke baad: A 0.700, B 0.350. 12 mein 9 lambi awaaz wali subah 98% chidiya A hai."},"panels":[{"type":"plot","x":[-0.3,11.5],"y":[0,1],"marks":[28,29,30,31,32,33],"xLabel":"round","yLabel":"rate of long calls"},{"type":"bars","names":["9 of 12","4 of 12","8 of 11","3 of 12","7 of 10","5 of 11"],"values":[0.9827,0.03567,0.9659,0.00846,0.934,0.2578],"range":[0,1],"tones":["second","third","second","third","second","third"],"title":{"en":"Share of bird A in each morning","hi-Latn":"Har subah mein chidiya A ka share"}}],"readouts":[{"label":"a","value":"0.700","tone":"second"},{"label":"b","value":"0.350","tone":"third"},{"label":"q","value":"0.528","tone":"main"}]},{"caption":{"en":"After 6 rounds: A 0.699, B 0.348. The morning with 9 of 12 long calls is 98% bird A.","hi-Latn":"6 rounds ke baad: A 0.699, B 0.348. 12 mein 9 lambi awaaz wali subah 98% chidiya A hai."},"panels":[{"type":"plot","x":[-0.3,11.5],"y":[0,1],"marks":[34,35,36,37,38,39],"xLabel":"round","yLabel":"rate of long calls"},{"type":"bars","names":["9 of 12","4 of 12","8 of 11","3 of 12","7 of 10","5 of 11"],"values":[0.9835,0.03626,0.9674,0.008547,0.9364,0.2628],"range":[0,1],"tones":["second","third","second","third","second","third"],"title":{"en":"Share of bird A in each morning","hi-Latn":"Har subah mein chidiya A ka share"}}],"readouts":[{"label":"a","value":"0.699","tone":"second"},{"label":"b","value":"0.348","tone":"third"},{"label":"q","value":"0.531","tone":"main"}]},{"caption":{"en":"After 7 rounds: A 0.699, B 0.347. The morning with 9 of 12 long calls is 98% bird A.","hi-Latn":"7 rounds ke baad: A 0.699, B 0.347. 12 mein 9 lambi awaaz wali subah 98% chidiya A hai."},"panels":[{"type":"plot","x":[-0.3,11.5],"y":[0,1],"marks":[40,41,42,43,44,45],"xLabel":"round","yLabel":"rate of long calls"},{"type":"bars","names":["9 of 12","4 of 12","8 of 11","3 of 12","7 of 10","5 of 11"],"values":[0.9838,0.03681,0.968,0.008669,0.9375,0.2659],"range":[0,1],"tones":["second","third","second","third","second","third"],"title":{"en":"Share of bird A in each morning","hi-Latn":"Har subah mein chidiya A ka share"}}],"readouts":[{"label":"a","value":"0.699","tone":"second"},{"label":"b","value":"0.347","tone":"third"},{"label":"q","value":"0.532","tone":"main"}]},{"caption":{"en":"After 8 rounds: A 0.699, B 0.347. The morning with 9 of 12 long calls is 98% bird A.","hi-Latn":"8 rounds ke baad: A 0.699, B 0.347. 12 mein 9 lambi awaaz wali subah 98% chidiya A hai."},"panels":[{"type":"plot","x":[-0.3,11.5],"y":[0,1],"marks":[46,47,48,49,50,51],"xLabel":"round","yLabel":"rate of long calls"},{"type":"bars","names":["9 of 12","4 of 12","8 of 11","3 of 12","7 of 10","5 of 11"],"values":[0.984,0.03717,0.9683,0.008757,0.9381,0.2679],"range":[0,1],"tones":["second","third","second","third","second","third"],"title":{"en":"Share of bird A in each morning","hi-Latn":"Har subah mein chidiya A ka share"}}],"readouts":[{"label":"a","value":"0.699","tone":"second"},{"label":"b","value":"0.347","tone":"third"},{"label":"q","value":"0.533","tone":"main"}]},{"caption":{"en":"After 9 rounds: A 0.698, B 0.346. The morning with 9 of 12 long calls is 98% bird A.","hi-Latn":"9 rounds ke baad: A 0.698, B 0.346. 12 mein 9 lambi awaaz wali subah 98% chidiya A hai."},"panels":[{"type":"plot","x":[-0.3,11.5],"y":[0,1],"marks":[52,53,54,55,56,57],"xLabel":"round","yLabel":"rate of long calls"},{"type":"bars","names":["9 of 12","4 of 12","8 of 11","3 of 12","7 of 10","5 of 11"],"values":[0.9841,0.0374,0.9685,0.008813,0.9384,0.269],"range":[0,1],"tones":["second","third","second","third","second","third"],"title":{"en":"Share of bird A in each morning","hi-Latn":"Har subah mein chidiya A ka share"}}],"readouts":[{"label":"a","value":"0.698","tone":"second"},{"label":"b","value":"0.346","tone":"third"},{"label":"q","value":"0.534","tone":"main"}]},{"caption":{"en":"After 10 rounds: A 0.698, B 0.346. The morning with 9 of 12 long calls is 98% bird A.","hi-Latn":"10 rounds ke baad: A 0.698, B 0.346. 12 mein 9 lambi awaaz wali subah 98% chidiya A hai."},"panels":[{"type":"plot","x":[-0.3,11.5],"y":[0,1],"marks":[58,59,60,61,62,63],"xLabel":"round","yLabel":"rate of long calls"},{"type":"bars","names":["9 of 12","4 of 12","8 of 11","3 of 12","7 of 10","5 of 11"],"values":[0.9842,0.03754,0.9686,0.008847,0.9386,0.2697],"range":[0,1],"tones":["second","third","second","third","second","third"],"title":{"en":"Share of bird A in each morning","hi-Latn":"Har subah mein chidiya A ka share"}}],"readouts":[{"label":"a","value":"0.698","tone":"second"},{"label":"b","value":"0.346","tone":"third"},{"label":"q","value":"0.534","tone":"main"}]}]},{"frames":[{"caption":{"en":"After 0 rounds: A 0.900, B 0.200. The morning with 9 of 12 long calls is 100% bird A.","hi-Latn":"0 rounds ke baad: A 0.900, B 0.200. 12 mein 9 lambi awaaz wali subah 100% chidiya A hai."},"panels":[{"type":"plot","x":[-0.3,11.5],"y":[0,1],"marks":[64,65,66,67],"xLabel":"round","yLabel":"rate of long calls"},{"type":"bars","names":["9 of 12","4 of 12","8 of 11","3 of 12","7 of 10","5 of 11"],"values":[0.9993,0.00002444,0.997,6.789e-7,0.9865,0.00699],"range":[0,1],"tones":["second","third","second","third","second","third"],"title":{"en":"Share of bird A in each morning","hi-Latn":"Har subah mein chidiya A ka share"}}],"readouts":[{"label":"a","value":"0.900","tone":"second"},{"label":"b","value":"0.200","tone":"third"},{"label":"q","value":"0.500","tone":"main"}]},{"caption":{"en":"After 1 rounds: A 0.727, B 0.344. The morning with 9 of 12 long calls is 98% bird A.","hi-Latn":"1 rounds ke baad: A 0.727, B 0.344. 12 mein 9 lambi awaaz wali subah 98% chidiya A hai."},"panels":[{"type":"plot","x":[-0.3,11.5],"y":[0,1],"marks":[68,69,70,71,72,73],"xLabel":"round","yLabel":"rate of long calls"},{"type":"bars","names":["9 of 12","4 of 12","8 of 11","3 of 12","7 of 10","5 of 11"],"values":[0.9835,0.01762,0.9658,0.003532,0.9305,0.1789],"range":[0,1],"tones":["second","third","second","third","second","third"],"title":{"en":"Share of bird A in each morning","hi-Latn":"Har subah mein chidiya A ka share"}}],"readouts":[{"label":"a","value":"0.727","tone":"second"},{"label":"b","value":"0.344","tone":"third"},{"label":"q","value":"0.498","tone":"main"}]},{"caption":{"en":"After 2 rounds: A 0.709, B 0.350. The morning with 9 of 12 long calls is 98% bird A.","hi-Latn":"2 rounds ke baad: A 0.709, B 0.350. 12 mein 9 lambi awaaz wali subah 98% chidiya A hai."},"panels":[{"type":"plot","x":[-0.3,11.5],"y":[0,1],"marks":[74,75,76,77,78,79],"xLabel":"round","yLabel":"rate of long calls"},{"type":"bars","names":["9 of 12","4 of 12","8 of 11","3 of 12","7 of 10","5 of 11"],"values":[0.9817,0.02797,0.9638,0.006336,0.9293,0.2245],"range":[0,1],"tones":["second","third","second","third","second","third"],"title":{"en":"Share of bird A in each morning","hi-Latn":"Har subah mein chidiya A ka share"}}],"readouts":[{"label":"a","value":"0.709","tone":"second"},{"label":"b","value":"0.350","tone":"third"},{"label":"q","value":"0.513","tone":"main"}]},{"caption":{"en":"After 3 rounds: A 0.703, B 0.350. The morning with 9 of 12 long calls is 98% bird A.","hi-Latn":"3 rounds ke baad: A 0.703, B 0.350. 12 mein 9 lambi awaaz wali subah 98% chidiya A hai."},"panels":[{"type":"plot","x":[-0.3,11.5],"y":[0,1],"marks":[80,81,82,83,84,85],"xLabel":"round","yLabel":"rate of long calls"},{"type":"bars","names":["9 of 12","4 of 12","8 of 11","3 of 12","7 of 10","5 of 11"],"values":[0.9824,0.03248,0.9653,0.007559,0.9325,0.2449],"range":[0,1],"tones":["second","third","second","third","second","third"],"title":{"en":"Share of bird A in each morning","hi-Latn":"Har subah mein chidiya A ka share"}}],"readouts":[{"label":"a","value":"0.703","tone":"second"},{"label":"b","value":"0.350","tone":"third"},{"label":"q","value":"0.522","tone":"main"}]},{"caption":{"en":"After 4 rounds: A 0.701, B 0.348. The morning with 9 of 12 long calls is 98% bird A.","hi-Latn":"4 rounds ke baad: A 0.701, B 0.348. 12 mein 9 lambi awaaz wali subah 98% chidiya A hai."},"panels":[{"type":"plot","x":[-0.3,11.5],"y":[0,1],"marks":[86,87,88,89,90,91],"xLabel":"round","yLabel":"rate of long calls"},{"type":"bars","names":["9 of 12","4 of 12","8 of 11","3 of 12","7 of 10","5 of 11"],"values":[0.9831,0.03474,0.9666,0.008144,0.935,0.2558],"range":[0,1],"tones":["second","third","second","third","second","third"],"title":{"en":"Share of bird A in each morning","hi-Latn":"Har subah mein chidiya A ka share"}}],"readouts":[{"label":"a","value":"0.701","tone":"second"},{"label":"b","value":"0.348","tone":"third"},{"label":"q","value":"0.528","tone":"main"}]},{"caption":{"en":"After 5 rounds: A 0.700, B 0.348. The morning with 9 of 12 long calls is 98% bird A.","hi-Latn":"5 rounds ke baad: A 0.700, B 0.348. 12 mein 9 lambi awaaz wali subah 98% chidiya A hai."},"panels":[{"type":"plot","x":[-0.3,11.5],"y":[0,1],"marks":[92,93,94,95,96,97],"xLabel":"round","yLabel":"rate of long calls"},{"type":"bars","names":["9 of 12","4 of 12","8 of 11","3 of 12","7 of 10","5 of 11"],"values":[0.9836,0.03599,0.9675,0.00846,0.9366,0.262],"range":[0,1],"tones":["second","third","second","third","second","third"],"title":{"en":"Share of bird A in each morning","hi-Latn":"Har subah mein chidiya A ka share"}}],"readouts":[{"label":"a","value":"0.700","tone":"second"},{"label":"b","value":"0.348","tone":"third"},{"label":"q","value":"0.531","tone":"main"}]},{"caption":{"en":"After 6 rounds: A 0.699, B 0.347. The morning with 9 of 12 long calls is 98% bird A.","hi-Latn":"6 rounds ke baad: A 0.699, B 0.347. 12 mein 9 lambi awaaz wali subah 98% chidiya A hai."},"panels":[{"type":"plot","x":[-0.3,11.5],"y":[0,1],"marks":[98,99,100,101,102,103],"xLabel":"round","yLabel":"rate of long calls"},{"type":"bars","names":["9 of 12","4 of 12","8 of 11","3 of 12","7 of 10","5 of 11"],"values":[0.9838,0.03671,0.968,0.00864,0.9375,0.2656],"range":[0,1],"tones":["second","third","second","third","second","third"],"title":{"en":"Share of bird A in each morning","hi-Latn":"Har subah mein chidiya A ka share"}}],"readouts":[{"label":"a","value":"0.699","tone":"second"},{"label":"b","value":"0.347","tone":"third"},{"label":"q","value":"0.532","tone":"main"}]},{"caption":{"en":"After 7 rounds: A 0.699, B 0.347. The morning with 9 of 12 long calls is 98% bird A.","hi-Latn":"7 rounds ke baad: A 0.699, B 0.347. 12 mein 9 lambi awaaz wali subah 98% chidiya A hai."},"panels":[{"type":"plot","x":[-0.3,11.5],"y":[0,1],"marks":[104,105,106,107,108,109],"xLabel":"round","yLabel":"rate of long calls"},{"type":"bars","names":["9 of 12","4 of 12","8 of 11","3 of 12","7 of 10","5 of 11"],"values":[0.984,0.03713,0.9683,0.008746,0.9381,0.2677],"range":[0,1],"tones":["second","third","second","third","second","third"],"title":{"en":"Share of bird A in each morning","hi-Latn":"Har subah mein chidiya A ka share"}}],"readouts":[{"label":"a","value":"0.699","tone":"second"},{"label":"b","value":"0.347","tone":"third"},{"label":"q","value":"0.533","tone":"main"}]},{"caption":{"en":"After 8 rounds: A 0.699, B 0.346. The morning with 9 of 12 long calls is 98% bird A.","hi-Latn":"8 rounds ke baad: A 0.699, B 0.346. 12 mein 9 lambi awaaz wali subah 98% chidiya A hai."},"panels":[{"type":"plot","x":[-0.3,11.5],"y":[0,1],"marks":[110,111,112,113,114,115],"xLabel":"round","yLabel":"rate of long calls"},{"type":"bars","names":["9 of 12","4 of 12","8 of 11","3 of 12","7 of 10","5 of 11"],"values":[0.9841,0.03738,0.9684,0.008808,0.9384,0.2689],"range":[0,1],"tones":["second","third","second","third","second","third"],"title":{"en":"Share of bird A in each morning","hi-Latn":"Har subah mein chidiya A ka share"}}],"readouts":[{"label":"a","value":"0.699","tone":"second"},{"label":"b","value":"0.346","tone":"third"},{"label":"q","value":"0.534","tone":"main"}]},{"caption":{"en":"After 9 rounds: A 0.698, B 0.346. The morning with 9 of 12 long calls is 98% bird A.","hi-Latn":"9 rounds ke baad: A 0.698, B 0.346. 12 mein 9 lambi awaaz wali subah 98% chidiya A hai."},"panels":[{"type":"plot","x":[-0.3,11.5],"y":[0,1],"marks":[116,117,118,119,120,121],"xLabel":"round","yLabel":"rate of long calls"},{"type":"bars","names":["9 of 12","4 of 12","8 of 11","3 of 12","7 of 10","5 of 11"],"values":[0.9841,0.03752,0.9685,0.008844,0.9385,0.2696],"range":[0,1],"tones":["second","third","second","third","second","third"],"title":{"en":"Share of bird A in each morning","hi-Latn":"Har subah mein chidiya A ka share"}}],"readouts":[{"label":"a","value":"0.698","tone":"second"},{"label":"b","value":"0.346","tone":"third"},{"label":"q","value":"0.534","tone":"main"}]},{"caption":{"en":"After 10 rounds: A 0.698, B 0.346. The morning with 9 of 12 long calls is 98% bird A.","hi-Latn":"10 rounds ke baad: A 0.698, B 0.346. 12 mein 9 lambi awaaz wali subah 98% chidiya A hai."},"panels":[{"type":"plot","x":[-0.3,11.5],"y":[0,1],"marks":[122,123,124,125,126,127],"xLabel":"round","yLabel":"rate of long calls"},{"type":"bars","names":["9 of 12","4 of 12","8 of 11","3 of 12","7 of 10","5 of 11"],"values":[0.9842,0.03761,0.9686,0.008865,0.9387,0.27],"range":[0,1],"tones":["second","third","second","third","second","third"],"title":{"en":"Share of bird A in each morning","hi-Latn":"Har subah mein chidiya A ka share"}}],"readouts":[{"label":"a","value":"0.698","tone":"second"},{"label":"b","value":"0.346","tone":"third"},{"label":"q","value":"0.535","tone":"main"}]}]},{"frames":[{"caption":{"en":"After 0 rounds: A 0.300, B 0.400. The morning with 9 of 12 long calls is 11% bird A.","hi-Latn":"0 rounds ke baad: A 0.300, B 0.400. 12 mein 9 lambi awaaz wali subah 11% chidiya A hai."},"panels":[{"type":"plot","x":[-0.3,11.5],"y":[0,1],"marks":[128,129,130,131],"xLabel":"round","yLabel":"rate of long calls"},{"type":"bars","names":["9 of 12","4 of 12","8 of 11","3 of 12","7 of 10","5 of 11"],"values":[0.1065,0.5206,0.1372,0.6282,0.1749,0.3744],"range":[0,1],"tones":["third","second","third","second","third","third"],"title":{"en":"Share of bird A in each morning","hi-Latn":"Har subah mein chidiya A ka share"}}],"readouts":[{"label":"a","value":"0.300","tone":"second"},{"label":"b","value":"0.400","tone":"third"},{"label":"q","value":"0.500","tone":"main"}]},{"caption":{"en":"After 1 rounds: A 0.406, B 0.590. The morning with 9 of 12 long calls is 5% bird A.","hi-Latn":"1 rounds ke baad: A 0.406, B 0.590. 12 mein 9 lambi awaaz wali subah 5% chidiya A hai."},"panels":[{"type":"plot","x":[-0.3,11.5],"y":[0,1],"marks":[132,133,134,135,136,137],"xLabel":"round","yLabel":"rate of long calls"},{"type":"bars","names":["9 of 12","4 of 12","8 of 11","3 of 12","7 of 10","5 of 11"],"values":[0.04823,0.6753,0.06853,0.8138,0.09651,0.4059],"range":[0,1],"tones":["third","second","third","second","third","third"],"title":{"en":"Share of bird A in each morning","hi-Latn":"Har subah mein chidiya A ka share"}}],"readouts":[{"label":"a","value":"0.406","tone":"second"},{"label":"b","value":"0.590","tone":"third"},{"label":"q","value":"0.324","tone":"main"}]},{"caption":{"en":"After 2 rounds: A 0.358, B 0.626. The morning with 9 of 12 long calls is 2% bird A.","hi-Latn":"2 rounds ke baad: A 0.358, B 0.626. 12 mein 9 lambi awaaz wali subah 2% chidiya A hai."},"panels":[{"type":"plot","x":[-0.3,11.5],"y":[0,1],"marks":[138,139,140,141,142,143],"xLabel":"round","yLabel":"rate of long calls"},{"type":"bars","names":["9 of 12","4 of 12","8 of 11","3 of 12","7 of 10","5 of 11"],"values":[0.01773,0.8148,0.03058,0.9296,0.05225,0.4604],"range":[0,1],"tones":["third","second","third","second","third","third"],"title":{"en":"Share of bird A in each morning","hi-Latn":"Har subah mein chidiya A ka share"}}],"readouts":[{"label":"a","value":"0.358","tone":"second"},{"label":"b","value":"0.626","tone":"third"},{"label":"q","value":"0.351","tone":"main"}]},{"caption":{"en":"After 3 rounds: A 0.337, B 0.657. The morning with 9 of 12 long calls is 1% bird A.","hi-Latn":"3 rounds ke baad: A 0.337, B 0.657. 12 mein 9 lambi awaaz wali subah 1% chidiya A hai."},"panels":[{"type":"plot","x":[-0.3,11.5],"y":[0,1],"marks":[144,145,146,147,148,149],"xLabel":"round","yLabel":"rate of long calls"},{"type":"bars","names":["9 of 12","4 of 12","8 of 11","3 of 12","7 of 10","5 of 11"],"values":[0.01095,0.8933,0.02112,0.9693,0.04037,0.5352],"range":[0,1],"tones":["third","second","third","second","third","second"],"title":{"en":"Share of bird A in each morning","hi-Latn":"Har subah mein chidiya A ka share"}}],"readouts":[{"label":"a","value":"0.337","tone":"second"},{"label":"b","value":"0.657","tone":"third"},{"label":"q","value":"0.384","tone":"main"}]},{"caption":{"en":"After 4 rounds: A 0.335, B 0.674. The morning with 9 of 12 long calls is 1% bird A.","hi-Latn":"4 rounds ke baad: A 0.335, B 0.674. 12 mein 9 lambi awaaz wali subah 1% chidiya A hai."},"panels":[{"type":"plot","x":[-0.3,11.5],"y":[0,1],"marks":[150,151,152,153,154,155],"xLabel":"round","yLabel":"rate of long calls"},{"type":"bars","names":["9 of 12","4 of 12","8 of 11","3 of 12","7 of 10","5 of 11"],"values":[0.01079,0.9279,0.02149,0.9815,0.04238,0.6049],"range":[0,1],"tones":["third","second","third","second","third","second"],"title":{"en":"Share of bird A in each morning","hi-Latn":"Har subah mein chidiya A ka share"}}],"readouts":[{"label":"a","value":"0.335","tone":"second"},{"label":"b","value":"0.674","tone":"third"},{"label":"q","value":"0.412","tone":"main"}]},{"caption":{"en":"After 5 rounds: A 0.338, B 0.684. The morning with 9 of 12 long calls is 1% bird A.","hi-Latn":"5 rounds ke baad: A 0.338, B 0.684. 12 mein 9 lambi awaaz wali subah 1% chidiya A hai."},"panels":[{"type":"plot","x":[-0.3,11.5],"y":[0,1],"marks":[156,157,158,159,160,161],"xLabel":"round","yLabel":"rate of long calls"},{"type":"bars","names":["9 of 12","4 of 12","8 of 11","3 of 12","7 of 10","5 of 11"],"values":[0.01198,0.9439,0.02399,0.9862,0.04746,0.6538],"range":[0,1],"tones":["third","second","third","second","third","second"],"title":{"en":"Share of bird A in each morning","hi-Latn":"Har subah mein chidiya A ka share"}}],"readouts":[{"label":"a","value":"0.338","tone":"second"},{"label":"b","value":"0.684","tone":"third"},{"label":"q","value":"0.431","tone":"main"}]},{"caption":{"en":"After 6 rounds: A 0.340, B 0.690. The morning with 9 of 12 long calls is 1% bird A.","hi-Latn":"6 rounds ke baad: A 0.340, B 0.690. 12 mein 9 lambi awaaz wali subah 1% chidiya A hai."},"panels":[{"type":"plot","x":[-0.3,11.5],"y":[0,1],"marks":[162,163,164,165,166,167],"xLabel":"round","yLabel":"rate of long calls"},{"type":"bars","names":["9 of 12","4 of 12","8 of 11","3 of 12","7 of 10","5 of 11"],"values":[0.0132,0.9521,0.02638,0.9885,0.05205,0.6845],"range":[0,1],"tones":["third","second","third","second","third","second"],"title":{"en":"Share of bird A in each morning","hi-Latn":"Har subah mein chidiya A ka share"}}],"readouts":[{"label":"a","value":"0.340","tone":"second"},{"label":"b","value":"0.690","tone":"third"},{"label":"q","value":"0.445","tone":"main"}]},{"caption":{"en":"After 7 rounds: A 0.343, B 0.693. The morning with 9 of 12 long calls is 1% bird A.","hi-Latn":"7 rounds ke baad: A 0.343, B 0.693. 12 mein 9 lambi awaaz wali subah 1% chidiya A hai."},"panels":[{"type":"plot","x":[-0.3,11.5],"y":[0,1],"marks":[168,169,170,171,172,173],"xLabel":"round","yLabel":"rate of long calls"},{"type":"bars","names":["9 of 12","4 of 12","8 of 11","3 of 12","7 of 10","5 of 11"],"values":[0.01412,0.9565,0.02817,0.9896,0.05541,0.703],"range":[0,1],"tones":["third","second","third","second","third","second"],"title":{"en":"Share of bird A in each morning","hi-Latn":"Har subah mein chidiya A ka share"}}],"readouts":[{"label":"a","value":"0.343","tone":"second"},{"label":"b","value":"0.693","tone":"third"},{"label":"q","value":"0.453","tone":"main"}]},{"caption":{"en":"After 8 rounds: A 0.344, B 0.695. The morning with 9 of 12 long calls is 1% bird A.","hi-Latn":"8 rounds ke baad: A 0.344, B 0.695. 12 mein 9 lambi awaaz wali subah 1% chidiya A hai."},"panels":[{"type":"plot","x":[-0.3,11.5],"y":[0,1],"marks":[174,175,176,177,178,179],"xLabel":"round","yLabel":"rate of long calls"},{"type":"bars","names":["9 of 12","4 of 12","8 of 11","3 of 12","7 of 10","5 of 11"],"values":[0.01475,0.959,0.02937,0.9903,0.05764,0.7139],"range":[0,1],"tones":["third","second","third","second","third","second"],"title":{"en":"Share of bird A in each morning","hi-Latn":"Har subah mein chidiya A ka share"}}],"readouts":[{"label":"a","value":"0.344","tone":"second"},{"label":"b","value":"0.695","tone":"third"},{"label":"q","value":"0.458","tone":"main"}]},{"caption":{"en":"After 9 rounds: A 0.345, B 0.697. The morning with 9 of 12 long calls is 2% bird A.","hi-Latn":"9 rounds ke baad: A 0.345, B 0.697. 12 mein 9 lambi awaaz wali subah 2% chidiya A hai."},"panels":[{"type":"plot","x":[-0.3,11.5],"y":[0,1],"marks":[180,181,182,183,184,185],"xLabel":"round","yLabel":"rate of long calls"},{"type":"bars","names":["9 of 12","4 of 12","8 of 11","3 of 12","7 of 10","5 of 11"],"values":[0.01515,0.9604,0.03014,0.9906,0.05905,0.7203],"range":[0,1],"tones":["third","second","third","second","third","second"],"title":{"en":"Share of bird A in each morning","hi-Latn":"Har subah mein chidiya A ka share"}}],"readouts":[{"label":"a","value":"0.345","tone":"second"},{"label":"b","value":"0.697","tone":"third"},{"label":"q","value":"0.461","tone":"main"}]},{"caption":{"en":"After 10 rounds: A 0.345, B 0.697. The morning with 9 of 12 long calls is 2% bird A.","hi-Latn":"10 rounds ke baad: A 0.345, B 0.697. 12 mein 9 lambi awaaz wali subah 2% chidiya A hai."},"panels":[{"type":"plot","x":[-0.3,11.5],"y":[0,1],"marks":[186,187,188,189,190,191],"xLabel":"round","yLabel":"rate of long calls"},{"type":"bars","names":["9 of 12","4 of 12","8 of 11","3 of 12","7 of 10","5 of 11"],"values":[0.0154,0.9612,0.03061,0.9908,0.05992,0.7241],"range":[0,1],"tones":["third","second","third","second","third","second"],"title":{"en":"Share of bird A in each morning","hi-Latn":"Har subah mein chidiya A ka share"}}],"readouts":[{"label":"a","value":"0.345","tone":"second"},{"label":"b","value":"0.697","tone":"third"},{"label":"q","value":"0.463","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does EM learn two rates when nobody knows which source made each session?",
+    "back": "E-step: the share of source A in each session, from the log-likelihood ratio through the logistic function. M-step: pool successes and trials by those shares, and set the mix to the mean share. Repeat."
+  },
+  "related": [
+    "ml-who-owns-this-call",
+    "ml-refit-clouds-from-shares",
+    "ml-learn-birds-hidden-habits"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do chidiyan, ek chhupi hui awaaz",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n`, `rounds`, `a`, `b` aur `q`; phir lambi awaazon ki `n` ginti; phir saari awaazon ki `n` ginti.",
+      "output_format": "Har case ke liye ek line: aakhri `a`, `b` aur `q`, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, the sum of n over all cases ≤ 20000`\n- `1 ≤ rounds ≤ 100`\n- `1 ≤ m ≤ 5000, 0 ≤ s ≤ m`\n- `0.05 ≤ a, b, q ≤ 0.95, and a and b differ by at least 0.05`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek subah aur ek round hamesha hota hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Computer par 0.4 ki power 3000 kya hai? Uski jagah fraction ke upar wale hisse ka log likho.",
+        "Fraction sirf apne do hisson ke ratio par tika hai. Us ratio ka log ek seedha sum hai, lambi aur chhoti awaazon mein linear.",
+        "Agar $z$ wo log ratio hai, to $r$ $1 / (1 + e^{-z})$ hai. Exponential lene se pehle $z$ ko safe range mein rakho. Phir saari subahon ki awaazein ek saath jodo; har subah ke apne rate ka average mat lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Round ko subah dar subah chalao, fraction ke dono hisson ke logs lekar, aur exponential se pehle bada log ghata kar."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saari subahon ke liye do chidiyon ka log ratio ek saath nikalo, logistic function se use shares mein badlo, aur inhi shares se awaazein jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Subah 1 ko chidiya A 1.5 ki power 6 guna zyada sambhav hai, isliye share 0.919294 hai; subah 2 ko 0.080706. Phir a = (0.919294 · 8 + 0.080706 · 2) / 10 = 0.751576."
+            },
+            {
+              "explanation": "4000 awaazon mein koi shak nahi: subah 1 aur 3 chidiya A hain, subah 2 chidiya B. Jod kar A ki 8000 mein 5000 lambi awaazein hain. Yahan seedhi powers sab 0 hotin."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do lines round dar round chidiya A aur B ke lambi awaaz ke andaaze dikhati hain. Bars chhe subahon ke liye dikhate hain ki har subah ka kitna hissa chidiya A ko mila. Ek choice pehla andaaza badalti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Jab pata nahi ki kaunsa session kis source ka hai, tab EM do rates kaise seekhta hai?",
+        "back": "E-step: har session mein source A ka share, log-likelihood ratio aur logistic function se. M-step: inhi shares se successes aur trials jodo, aur mix ko shares ka mean banao. Dohrao."
+      }
+    }
+  }
+}

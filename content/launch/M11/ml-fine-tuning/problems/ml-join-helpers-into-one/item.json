@@ -1,0 +1,453 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-join-helpers-into-one",
+  "version": 1,
+  "title": "One helper made of many",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1950,
+  "tags": {
+    "topics": [
+      "numpy",
+      "model-merging",
+      "fine-tuning"
+    ],
+    "patterns": [
+      "top-k-selection",
+      "weighted-vote",
+      "masked-mean"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the idea of merging models by trimming, voting on signs and averaging those that agree (after TIES-merging, Yadav and others, 2023).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Fine-tuning and preference",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `K`, `d`, `keep` and `scale`. Then come one line with the `K` ticket counts, one line with the `d` base weights, and `K` lines with the `d` weights of one helper each.",
+  "output_format": "For every case two lines: the number of disputed places; then the `d` joined weights with 9 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ K ≤ 50` and `1 ≤ d ≤ 20000`\n- the sum of `K · d` over all cases is at most 100000\n- `1 ≤ keep ≤ 100`, a whole number\n- `0 < scale ≤ 5`, at most 2 decimals\n- `1 ≤ tickets[k] ≤ 1000000`\n- all weights are whole, from -100000 to 100000",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum of K times d is at most 100000"
+    },
+    {
+      "name": "keep",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "scale",
+      "type": "float",
+      "min": 0,
+      "max": 5
+    },
+    {
+      "name": "tickets",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "weight",
+      "type": "int",
+      "min": -100000,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one helper and one weight.",
+    "ties": "In the trim, equal absolute values go to the smaller place first. A vote of exactly 0 has no winner and the base weight stays.",
+    "floating": "Weights are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-helper-one-vote.py"
+      },
+      "expect": "WA",
+      "why": "Counts how many helpers go up and down in place of adding their weighted changes, so many tiny changes beat one large change."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-all-helpers.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the tickets of all helpers, also of those that were trimmed or lost the vote, so the change becomes too weak."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trims-the-weights.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the places where the helper's weight is large and not those where its change is large."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-later-place-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Sorts by rising size and takes the end of the list, so among equal sizes the larger places stay."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rounds-the-share-down.py"
+      },
+      "expect": "WA",
+      "why": "Rounds the number of kept changes down, and may keep none at all."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 4 50 1.00\n1 1 2\n10 20 30 40\n16 21 30 35\n14 20 22 42\n7 20 29 49\n",
+          "expected": "2\n15.000000000 20.000000000 22.000000000 49.000000000\n",
+          "explanation": "Each helper keeps 2 of its 4 changes: 6 and -5; 4 and -8; -3 and 9. Place 1 votes 6 + 4 - 2 · 3 = 4, so 6 and 4 agree and give 10 + 5. Place 4 votes -5 + 2 · 9 = 13, so only 9 agrees. These two places are disputed."
+        },
+        {
+          "input": "1\n2 3 34 0.50\n1 2\n5 5 5\n7 3 7\n4 9 6\n",
+          "expected": "2\n5.000000000 7.000000000 5.000000000\n",
+          "explanation": "34 percent of 3 places rounds up to 2. The first helper's changes 2, -2 and 2 are equal in size, so places 1 and 2 stay; the second keeps 4 and, by the tie rule, the -1 of place 1. Place 1 votes 2 - 2 · 1 = 0, so its base stays. Place 2 adds half of 4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 0.50\n7\n100\n103\n",
+          "note": "one helper, one weight, the change is scaled"
+        },
+        {
+          "input": "1\n1 3 100 2.00\n5\n1 -2 3\n1 -2 3\n",
+          "note": "one helper that changed nothing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 100 5.00\n1000000 1000000\n-100000 100000 0\n100000 -100000 1\n100000 -99999 -1\n",
+          "note": "the farthest weights and the most tickets"
+        },
+        {
+          "input": "1\n2 4 1 1.00\n3 1\n0 0 0 0\n1 2 5 -4\n-9 3 5 1\n",
+          "note": "1 percent of 4 places still keeps one change"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 5 40 1.00\n1 1\n0 0 0 0 0\n3 -3 3 -3 3\n-2 1 2 -2 2\n",
+          "note": "equal sizes in the trim: the smaller places stay"
+        },
+        {
+          "input": "1\n3 2 100 1.00\n2 1 1\n10 10\n13 8\n7 14\n7 10\n",
+          "note": "votes of exactly 0 by tickets, not by helpers"
+        },
+        {
+          "input": "1\n4 2 100 1.00\n1 1 1 1\n50 50\n51 49\n51 48\n52 49\n41 60\n",
+          "note": "many small changes against one large one"
+        },
+        {
+          "input": "1\n2 4 50 1.50\n2 3\n9000 -8000 1 2\n9001 -8001 31 -28\n9002 -7999 -19 22\n",
+          "note": "large base weights with small changes, small ones with large changes"
+        },
+        {
+          "input": "1\n3 3 34 1.00\n1 1 1\n0 0 0\n5 4 4\n-1 -6 5\n2 3 -7\n",
+          "note": "the trimmed changes must not vote"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          5,
+          7,
+          "tie"
+        ],
+        [
+          13,
+          40,
+          4,
+          6,
+          "even"
+        ],
+        [
+          14,
+          40,
+          6,
+          8,
+          "small"
+        ],
+        [
+          15,
+          60,
+          3,
+          10,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          5,
+          9,
+          "tie"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          5,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          50,
+          2000,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          8,
+          200,
+          "tie"
+        ],
+        [
+          32,
+          60,
+          8,
+          200,
+          "even"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do the four steps as four tables of the same shape `(K, d)`. What does each step change in the table before it?",
+    "For the trim you need an order in which equal sizes stay in the order of their places. Check what your sort does with ties when you turn it round.",
+    "Once you know the winning sign of each column, a table of true and false says who agrees. Two column sums, one with the changes and one with the tickets alone, give the average; watch the columns where nobody agrees."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(K · d²)",
+      "space": "O(K · d)",
+      "summary": "For each helper pick the largest remaining change again and again, then settle every place alone with loops over the helpers."
+    },
+    {
+      "name": "optimal",
+      "time": "O(K · d log d)",
+      "space": "O(K · d)",
+      "summary": "Sort the changes of each helper by falling size with a stable sort, zero the rest, take the sign of the weighted column sums and average only the entries that share it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of four helpers and eight places holds their changes. Play trims the small ones, votes on the direction of every column, and then keeps only those that agree. Bars below compare the joined change with a plain average. A control sets the share that is kept.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"keep","kind":"choice","label":{"en":"Share kept","hi-Latn":"Kitna rakhna hai"},"values":["50%","100%"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The changes of four helpers against the base. The number in brackets is the helper's weight in the vote.","hi-Latn":"Base ke mukable chaar helpers ke badlaav. Bracket ka number vote mein helper ka weight hai."},"panels":[{"type":"cells","rows":[["6","-1",".","5","2","-7","1","3"],["4","2","-6","-4","1","-5",".","8"],["-3","1","-7","6",".","2","9","-1"],["5",".","1","-8","3","-6","2","."],["","","","","","","",""]],"tones":[["second","second","mute","second","second","second","second","second"],["second","second","second","second","second","second","mute","second"],["second","second","second","second","mute","second","second","second"],["second","mute","second","second","second","second","second","mute"],["mute","mute","mute","mute","mute","mute","mute","mute"]],"rowNames":["helper 1 (1)","helper 2 (2)","helper 3 (1)","helper 4 (1)","vote"],"colNames":["p1","p2","p3","p4","p5","p6","p7","p8"],"title":{"en":"All changes","hi-Latn":"Saare badlaav"}},{"type":"bars","names":["p1 plain","p1 joined","p2 plain","p2 joined","p3 plain","p3 joined","p4 plain","p4 joined","p5 plain","p5 joined","p6 plain","p6 joined","p7 plain","p7 joined","p8 plain","p8 joined"],"values":[3.2,0,0.8,0,-3.6,0,-1,0,1.4,0,-4.2,0,2.4,0,3.6,0],"range":[-9,9],"tones":["mute","good","mute","good","mute","good","mute","good","mute","good","mute","good","mute","good","mute","good"],"title":{"en":"Plain average and joined change","hi-Latn":"Seedha average aur juda badlaav"}}],"readouts":[{"label":"Kept by each","value":"4 of 8","tone":"main"},{"label":"Places joined","value":"0 of 8","tone":"good"}]},{"caption":{"en":"Trim: every helper keeps its 4 largest changes; 11 small ones are gone.","hi-Latn":"Trim: har helper apne 4 sabse bade badlaav rakhta hai; 11 chhote hat gaye."},"panels":[{"type":"cells","rows":[["6",".",".","5",".","-7",".","3"],["4",".","-6",".",".","-5",".","8"],["-3",".","-7","6",".",".","9","."],["5",".",".","-8","3","-6",".","."],["","","","","","","",""]],"tones":[["second","mute","mute","second","mute","second","mute","second"],["second","mute","second","mute","mute","second","mute","second"],["second","mute","second","second","mute","mute","second","mute"],["second","mute","mute","second","second","second","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute"]],"rowNames":["helper 1 (1)","helper 2 (2)","helper 3 (1)","helper 4 (1)","vote"],"colNames":["p1","p2","p3","p4","p5","p6","p7","p8"],"title":{"en":"After the trim","hi-Latn":"Trim ke baad"}},{"type":"bars","names":["p1 plain","p1 joined","p2 plain","p2 joined","p3 plain","p3 joined","p4 plain","p4 joined","p5 plain","p5 joined","p6 plain","p6 joined","p7 plain","p7 joined","p8 plain","p8 joined"],"values":[3.2,0,0.8,0,-3.6,0,-1,0,1.4,0,-4.2,0,2.4,0,3.6,0],"range":[-9,9],"tones":["mute","good","mute","good","mute","good","mute","good","mute","good","mute","good","mute","good","mute","good"],"title":{"en":"Plain average and joined change","hi-Latn":"Seedha average aur juda badlaav"}}],"readouts":[{"label":"Kept by each","value":"4 of 8","tone":"main"},{"label":"Places joined","value":"0 of 8","tone":"good"}]},{"caption":{"en":"Place 1: the vote is +16. 3 agree and 1 lose; the joined change is 4.75, the plain average 3.20.","hi-Latn":"Jagah 1: vote +16 hai. 3 sehmat, 1 haare; juda badlaav 4.75 hai, seedha average 3.20."},"panels":[{"type":"cells","rows":[["6",".",".","5",".","-7",".","3"],["4",".","-6",".",".","-5",".","8"],["-3",".","-7","6",".",".","9","."],["5",".",".","-8","3","-6",".","."],["+16","","","","","","",""]],"tones":[["good","mute","mute","second","mute","second","mute","second"],["good","mute","second","mute","mute","second","mute","second"],["bad","mute","second","second","mute","mute","second","mute"],["good","mute","mute","second","second","second","mute","mute"],["main","mute","mute","mute","mute","mute","mute","mute"]],"rowNames":["helper 1 (1)","helper 2 (2)","helper 3 (1)","helper 4 (1)","vote"],"colNames":["p1","p2","p3","p4","p5","p6","p7","p8"],"title":{"en":"Who agrees with the vote","hi-Latn":"Vote se kaun sehmat hai"}},{"type":"bars","names":["p1 plain","p1 joined","p2 plain","p2 joined","p3 plain","p3 joined","p4 plain","p4 joined","p5 plain","p5 joined","p6 plain","p6 joined","p7 plain","p7 joined","p8 plain","p8 joined"],"values":[3.2,4.75,0.8,0,-3.6,0,-1,0,1.4,0,-4.2,0,2.4,0,3.6,0],"range":[-9,9],"tones":["mute","good","mute","good","mute","good","mute","good","mute","good","mute","good","mute","good","mute","good"],"title":{"en":"Plain average and joined change","hi-Latn":"Seedha average aur juda badlaav"}}],"readouts":[{"label":"Kept by each","value":"4 of 8","tone":"main"},{"label":"Places joined","value":"1 of 8","tone":"good"}]},{"caption":{"en":"Place 2: the vote is 0, nobody wins and the base stays.","hi-Latn":"Jagah 2: vote 0 hai, koi nahi jeeta aur base wahi rehta hai."},"panels":[{"type":"cells","rows":[["6",".",".","5",".","-7",".","3"],["4",".","-6",".",".","-5",".","8"],["-3",".","-7","6",".",".","9","."],["5",".",".","-8","3","-6",".","."],["+16","0","","","","","",""]],"tones":[["good","mute","mute","second","mute","second","mute","second"],["good","mute","second","mute","mute","second","mute","second"],["bad","mute","second","second","mute","mute","second","mute"],["good","mute","mute","second","second","second","mute","mute"],["main","main","mute","mute","mute","mute","mute","mute"]],"rowNames":["helper 1 (1)","helper 2 (2)","helper 3 (1)","helper 4 (1)","vote"],"colNames":["p1","p2","p3","p4","p5","p6","p7","p8"],"title":{"en":"Who agrees with the vote","hi-Latn":"Vote se kaun sehmat hai"}},{"type":"bars","names":["p1 plain","p1 joined","p2 plain","p2 joined","p3 plain","p3 joined","p4 plain","p4 joined","p5 plain","p5 joined","p6 plain","p6 joined","p7 plain","p7 joined","p8 plain","p8 joined"],"values":[3.2,4.75,0.8,0,-3.6,0,-1,0,1.4,0,-4.2,0,2.4,0,3.6,0],"range":[-9,9],"tones":["mute","good","mute","good","mute","good","mute","good","mute","good","mute","good","mute","good","mute","good"],"title":{"en":"Plain average and joined change","hi-Latn":"Seedha average aur juda badlaav"}}],"readouts":[{"label":"Kept by each","value":"4 of 8","tone":"main"},{"label":"Places joined","value":"2 of 8","tone":"good"}]},{"caption":{"en":"Place 3: the vote is -19. 2 agree and 0 lose; the joined change is -6.33, the plain average -3.60.","hi-Latn":"Jagah 3: vote -19 hai. 2 sehmat, 0 haare; juda badlaav -6.33 hai, seedha average -3.60."},"panels":[{"type":"cells","rows":[["6",".",".","5",".","-7",".","3"],["4",".","-6",".",".","-5",".","8"],["-3",".","-7","6",".",".","9","."],["5",".",".","-8","3","-6",".","."],["+16","0","-19","","","","",""]],"tones":[["good","mute","mute","second","mute","second","mute","second"],["good","mute","good","mute","mute","second","mute","second"],["bad","mute","good","second","mute","mute","second","mute"],["good","mute","mute","second","second","second","mute","mute"],["main","main","main","mute","mute","mute","mute","mute"]],"rowNames":["helper 1 (1)","helper 2 (2)","helper 3 (1)","helper 4 (1)","vote"],"colNames":["p1","p2","p3","p4","p5","p6","p7","p8"],"title":{"en":"Who agrees with the vote","hi-Latn":"Vote se kaun sehmat hai"}},{"type":"bars","names":["p1 plain","p1 joined","p2 plain","p2 joined","p3 plain","p3 joined","p4 plain","p4 joined","p5 plain","p5 joined","p6 plain","p6 joined","p7 plain","p7 joined","p8 plain","p8 joined"],"values":[3.2,4.75,0.8,0,-3.6,-6.333,-1,0,1.4,0,-4.2,0,2.4,0,3.6,0],"range":[-9,9],"tones":["mute","good","mute","good","mute","good","mute","good","mute","good","mute","good","mute","good","mute","good"],"title":{"en":"Plain average and joined change","hi-Latn":"Seedha average aur juda badlaav"}}],"readouts":[{"label":"Kept by each","value":"4 of 8","tone":"main"},{"label":"Places joined","value":"3 of 8","tone":"good"}]},{"caption":{"en":"Place 4: the vote is +3. 2 agree and 1 lose; the joined change is 5.50, the plain average -1.00.","hi-Latn":"Jagah 4: vote +3 hai. 2 sehmat, 1 haare; juda badlaav 5.50 hai, seedha average -1.00."},"panels":[{"type":"cells","rows":[["6",".",".","5",".","-7",".","3"],["4",".","-6",".",".","-5",".","8"],["-3",".","-7","6",".",".","9","."],["5",".",".","-8","3","-6",".","."],["+16","0","-19","+3","","","",""]],"tones":[["good","mute","mute","good","mute","second","mute","second"],["good","mute","good","mute","mute","second","mute","second"],["bad","mute","good","good","mute","mute","second","mute"],["good","mute","mute","bad","second","second","mute","mute"],["main","main","main","main","mute","mute","mute","mute"]],"rowNames":["helper 1 (1)","helper 2 (2)","helper 3 (1)","helper 4 (1)","vote"],"colNames":["p1","p2","p3","p4","p5","p6","p7","p8"],"title":{"en":"Who agrees with the vote","hi-Latn":"Vote se kaun sehmat hai"}},{"type":"bars","names":["p1 plain","p1 joined","p2 plain","p2 joined","p3 plain","p3 joined","p4 plain","p4 joined","p5 plain","p5 joined","p6 plain","p6 joined","p7 plain","p7 joined","p8 plain","p8 joined"],"values":[3.2,4.75,0.8,0,-3.6,-6.333,-1,5.5,1.4,0,-4.2,0,2.4,0,3.6,0],"range":[-9,9],"tones":["mute","good","mute","good","mute","good","mute","good","mute","good","mute","good","mute","good","mute","good"],"title":{"en":"Plain average and joined change","hi-Latn":"Seedha average aur juda badlaav"}}],"readouts":[{"label":"Kept by each","value":"4 of 8","tone":"main"},{"label":"Places joined","value":"4 of 8","tone":"good"}]},{"caption":{"en":"Place 5: the vote is +3. 1 agree and 0 lose; the joined change is 3.00, the plain average 1.40.","hi-Latn":"Jagah 5: vote +3 hai. 1 sehmat, 0 haare; juda badlaav 3.00 hai, seedha average 1.40."},"panels":[{"type":"cells","rows":[["6",".",".","5",".","-7",".","3"],["4",".","-6",".",".","-5",".","8"],["-3",".","-7","6",".",".","9","."],["5",".",".","-8","3","-6",".","."],["+16","0","-19","+3","+3","","",""]],"tones":[["good","mute","mute","good","mute","second","mute","second"],["good","mute","good","mute","mute","second","mute","second"],["bad","mute","good","good","mute","mute","second","mute"],["good","mute","mute","bad","good","second","mute","mute"],["main","main","main","main","main","mute","mute","mute"]],"rowNames":["helper 1 (1)","helper 2 (2)","helper 3 (1)","helper 4 (1)","vote"],"colNames":["p1","p2","p3","p4","p5","p6","p7","p8"],"title":{"en":"Who agrees with the vote","hi-Latn":"Vote se kaun sehmat hai"}},{"type":"bars","names":["p1 plain","p1 joined","p2 plain","p2 joined","p3 plain","p3 joined","p4 plain","p4 joined","p5 plain","p5 joined","p6 plain","p6 joined","p7 plain","p7 joined","p8 plain","p8 joined"],"values":[3.2,4.75,0.8,0,-3.6,-6.333,-1,5.5,1.4,3,-4.2,0,2.4,0,3.6,0],"range":[-9,9],"tones":["mute","good","mute","good","mute","good","mute","good","mute","good","mute","good","mute","good","mute","good"],"title":{"en":"Plain average and joined change","hi-Latn":"Seedha average aur juda badlaav"}}],"readouts":[{"label":"Kept by each","value":"4 of 8","tone":"main"},{"label":"Places joined","value":"5 of 8","tone":"good"}]},{"caption":{"en":"Place 6: the vote is -23. 3 agree and 0 lose; the joined change is -5.75, the plain average -4.20.","hi-Latn":"Jagah 6: vote -23 hai. 3 sehmat, 0 haare; juda badlaav -5.75 hai, seedha average -4.20."},"panels":[{"type":"cells","rows":[["6",".",".","5",".","-7",".","3"],["4",".","-6",".",".","-5",".","8"],["-3",".","-7","6",".",".","9","."],["5",".",".","-8","3","-6",".","."],["+16","0","-19","+3","+3","-23","",""]],"tones":[["good","mute","mute","good","mute","good","mute","second"],["good","mute","good","mute","mute","good","mute","second"],["bad","mute","good","good","mute","mute","second","mute"],["good","mute","mute","bad","good","good","mute","mute"],["main","main","main","main","main","main","mute","mute"]],"rowNames":["helper 1 (1)","helper 2 (2)","helper 3 (1)","helper 4 (1)","vote"],"colNames":["p1","p2","p3","p4","p5","p6","p7","p8"],"title":{"en":"Who agrees with the vote","hi-Latn":"Vote se kaun sehmat hai"}},{"type":"bars","names":["p1 plain","p1 joined","p2 plain","p2 joined","p3 plain","p3 joined","p4 plain","p4 joined","p5 plain","p5 joined","p6 plain","p6 joined","p7 plain","p7 joined","p8 plain","p8 joined"],"values":[3.2,4.75,0.8,0,-3.6,-6.333,-1,5.5,1.4,3,-4.2,-5.75,2.4,0,3.6,0],"range":[-9,9],"tones":["mute","good","mute","good","mute","good","mute","good","mute","good","mute","good","mute","good","mute","good"],"title":{"en":"Plain average and joined change","hi-Latn":"Seedha average aur juda badlaav"}}],"readouts":[{"label":"Kept by each","value":"4 of 8","tone":"main"},{"label":"Places joined","value":"6 of 8","tone":"good"}]},{"caption":{"en":"Place 7: the vote is +9. 1 agree and 0 lose; the joined change is 9.00, the plain average 2.40.","hi-Latn":"Jagah 7: vote +9 hai. 1 sehmat, 0 haare; juda badlaav 9.00 hai, seedha average 2.40."},"panels":[{"type":"cells","rows":[["6",".",".","5",".","-7",".","3"],["4",".","-6",".",".","-5",".","8"],["-3",".","-7","6",".",".","9","."],["5",".",".","-8","3","-6",".","."],["+16","0","-19","+3","+3","-23","+9",""]],"tones":[["good","mute","mute","good","mute","good","mute","second"],["good","mute","good","mute","mute","good","mute","second"],["bad","mute","good","good","mute","mute","good","mute"],["good","mute","mute","bad","good","good","mute","mute"],["main","main","main","main","main","main","main","mute"]],"rowNames":["helper 1 (1)","helper 2 (2)","helper 3 (1)","helper 4 (1)","vote"],"colNames":["p1","p2","p3","p4","p5","p6","p7","p8"],"title":{"en":"Who agrees with the vote","hi-Latn":"Vote se kaun sehmat hai"}},{"type":"bars","names":["p1 plain","p1 joined","p2 plain","p2 joined","p3 plain","p3 joined","p4 plain","p4 joined","p5 plain","p5 joined","p6 plain","p6 joined","p7 plain","p7 joined","p8 plain","p8 joined"],"values":[3.2,4.75,0.8,0,-3.6,-6.333,-1,5.5,1.4,3,-4.2,-5.75,2.4,9,3.6,0],"range":[-9,9],"tones":["mute","good","mute","good","mute","good","mute","good","mute","good","mute","good","mute","good","mute","good"],"title":{"en":"Plain average and joined change","hi-Latn":"Seedha average aur juda badlaav"}}],"readouts":[{"label":"Kept by each","value":"4 of 8","tone":"main"},{"label":"Places joined","value":"7 of 8","tone":"good"}]},{"caption":{"en":"Place 8: the vote is +19. 2 agree and 0 lose; the joined change is 6.33, the plain average 3.60.","hi-Latn":"Jagah 8: vote +19 hai. 2 sehmat, 0 haare; juda badlaav 6.33 hai, seedha average 3.60."},"panels":[{"type":"cells","rows":[["6",".",".","5",".","-7",".","3"],["4",".","-6",".",".","-5",".","8"],["-3",".","-7","6",".",".","9","."],["5",".",".","-8","3","-6",".","."],["+16","0","-19","+3","+3","-23","+9","+19"]],"tones":[["good","mute","mute","good","mute","good","mute","good"],["good","mute","good","mute","mute","good","mute","good"],["bad","mute","good","good","mute","mute","good","mute"],["good","mute","mute","bad","good","good","mute","mute"],["main","main","main","main","main","main","main","main"]],"rowNames":["helper 1 (1)","helper 2 (2)","helper 3 (1)","helper 4 (1)","vote"],"colNames":["p1","p2","p3","p4","p5","p6","p7","p8"],"title":{"en":"Who agrees with the vote","hi-Latn":"Vote se kaun sehmat hai"}},{"type":"bars","names":["p1 plain","p1 joined","p2 plain","p2 joined","p3 plain","p3 joined","p4 plain","p4 joined","p5 plain","p5 joined","p6 plain","p6 joined","p7 plain","p7 joined","p8 plain","p8 joined"],"values":[3.2,4.75,0.8,0,-3.6,-6.333,-1,5.5,1.4,3,-4.2,-5.75,2.4,9,3.6,6.333],"range":[-9,9],"tones":["mute","good","mute","good","mute","good","mute","good","mute","good","mute","good","mute","good","mute","good"],"title":{"en":"Plain average and joined change","hi-Latn":"Seedha average aur juda badlaav"}}],"readouts":[{"label":"Kept by each","value":"4 of 8","tone":"main"},{"label":"Places joined","value":"8 of 8","tone":"good"}]}]},{"frames":[{"caption":{"en":"The changes of four helpers against the base. The number in brackets is the helper's weight in the vote.","hi-Latn":"Base ke mukable chaar helpers ke badlaav. Bracket ka number vote mein helper ka weight hai."},"panels":[{"type":"cells","rows":[["6","-1",".","5","2","-7","1","3"],["4","2","-6","-4","1","-5",".","8"],["-3","1","-7","6",".","2","9","-1"],["5",".","1","-8","3","-6","2","."],["","","","","","","",""]],"tones":[["second","second","mute","second","second","second","second","second"],["second","second","second","second","second","second","mute","second"],["second","second","second","second","mute","second","second","second"],["second","mute","second","second","second","second","second","mute"],["mute","mute","mute","mute","mute","mute","mute","mute"]],"rowNames":["helper 1 (1)","helper 2 (2)","helper 3 (1)","helper 4 (1)","vote"],"colNames":["p1","p2","p3","p4","p5","p6","p7","p8"],"title":{"en":"All changes","hi-Latn":"Saare badlaav"}},{"type":"bars","names":["p1 plain","p1 joined","p2 plain","p2 joined","p3 plain","p3 joined","p4 plain","p4 joined","p5 plain","p5 joined","p6 plain","p6 joined","p7 plain","p7 joined","p8 plain","p8 joined"],"values":[3.2,0,0.8,0,-3.6,0,-1,0,1.4,0,-4.2,0,2.4,0,3.6,0],"range":[-9,9],"tones":["mute","good","mute","good","mute","good","mute","good","mute","good","mute","good","mute","good","mute","good"],"title":{"en":"Plain average and joined change","hi-Latn":"Seedha average aur juda badlaav"}}],"readouts":[{"label":"Kept by each","value":"8 of 8","tone":"main"},{"label":"Places joined","value":"0 of 8","tone":"good"}]},{"caption":{"en":"Trim: every helper keeps its 8 largest changes; 0 small ones are gone.","hi-Latn":"Trim: har helper apne 8 sabse bade badlaav rakhta hai; 0 chhote hat gaye."},"panels":[{"type":"cells","rows":[["6","-1",".","5","2","-7","1","3"],["4","2","-6","-4","1","-5",".","8"],["-3","1","-7","6",".","2","9","-1"],["5",".","1","-8","3","-6","2","."],["","","","","","","",""]],"tones":[["second","second","mute","second","second","second","second","second"],["second","second","second","second","second","second","mute","second"],["second","second","second","second","mute","second","second","second"],["second","mute","second","second","second","second","second","mute"],["mute","mute","mute","mute","mute","mute","mute","mute"]],"rowNames":["helper 1 (1)","helper 2 (2)","helper 3 (1)","helper 4 (1)","vote"],"colNames":["p1","p2","p3","p4","p5","p6","p7","p8"],"title":{"en":"After the trim","hi-Latn":"Trim ke baad"}},{"type":"bars","names":["p1 plain","p1 joined","p2 plain","p2 joined","p3 plain","p3 joined","p4 plain","p4 joined","p5 plain","p5 joined","p6 plain","p6 joined","p7 plain","p7 joined","p8 plain","p8 joined"],"values":[3.2,0,0.8,0,-3.6,0,-1,0,1.4,0,-4.2,0,2.4,0,3.6,0],"range":[-9,9],"tones":["mute","good","mute","good","mute","good","mute","good","mute","good","mute","good","mute","good","mute","good"],"title":{"en":"Plain average and joined change","hi-Latn":"Seedha average aur juda badlaav"}}],"readouts":[{"label":"Kept by each","value":"8 of 8","tone":"main"},{"label":"Places joined","value":"0 of 8","tone":"good"}]},{"caption":{"en":"Place 1: the vote is +16. 3 agree and 1 lose; the joined change is 4.75, the plain average 3.20.","hi-Latn":"Jagah 1: vote +16 hai. 3 sehmat, 1 haare; juda badlaav 4.75 hai, seedha average 3.20."},"panels":[{"type":"cells","rows":[["6","-1",".","5","2","-7","1","3"],["4","2","-6","-4","1","-5",".","8"],["-3","1","-7","6",".","2","9","-1"],["5",".","1","-8","3","-6","2","."],["+16","","","","","","",""]],"tones":[["good","second","mute","second","second","second","second","second"],["good","second","second","second","second","second","mute","second"],["bad","second","second","second","mute","second","second","second"],["good","mute","second","second","second","second","second","mute"],["main","mute","mute","mute","mute","mute","mute","mute"]],"rowNames":["helper 1 (1)","helper 2 (2)","helper 3 (1)","helper 4 (1)","vote"],"colNames":["p1","p2","p3","p4","p5","p6","p7","p8"],"title":{"en":"Who agrees with the vote","hi-Latn":"Vote se kaun sehmat hai"}},{"type":"bars","names":["p1 plain","p1 joined","p2 plain","p2 joined","p3 plain","p3 joined","p4 plain","p4 joined","p5 plain","p5 joined","p6 plain","p6 joined","p7 plain","p7 joined","p8 plain","p8 joined"],"values":[3.2,4.75,0.8,0,-3.6,0,-1,0,1.4,0,-4.2,0,2.4,0,3.6,0],"range":[-9,9],"tones":["mute","good","mute","good","mute","good","mute","good","mute","good","mute","good","mute","good","mute","good"],"title":{"en":"Plain average and joined change","hi-Latn":"Seedha average aur juda badlaav"}}],"readouts":[{"label":"Kept by each","value":"8 of 8","tone":"main"},{"label":"Places joined","value":"1 of 8","tone":"good"}]},{"caption":{"en":"Place 2: the vote is +4. 2 agree and 1 lose; the joined change is 1.67, the plain average 0.80.","hi-Latn":"Jagah 2: vote +4 hai. 2 sehmat, 1 haare; juda badlaav 1.67 hai, seedha average 0.80."},"panels":[{"type":"cells","rows":[["6","-1",".","5","2","-7","1","3"],["4","2","-6","-4","1","-5",".","8"],["-3","1","-7","6",".","2","9","-1"],["5",".","1","-8","3","-6","2","."],["+16","+4","","","","","",""]],"tones":[["good","bad","mute","second","second","second","second","second"],["good","good","second","second","second","second","mute","second"],["bad","good","second","second","mute","second","second","second"],["good","mute","second","second","second","second","second","mute"],["main","main","mute","mute","mute","mute","mute","mute"]],"rowNames":["helper 1 (1)","helper 2 (2)","helper 3 (1)","helper 4 (1)","vote"],"colNames":["p1","p2","p3","p4","p5","p6","p7","p8"],"title":{"en":"Who agrees with the vote","hi-Latn":"Vote se kaun sehmat hai"}},{"type":"bars","names":["p1 plain","p1 joined","p2 plain","p2 joined","p3 plain","p3 joined","p4 plain","p4 joined","p5 plain","p5 joined","p6 plain","p6 joined","p7 plain","p7 joined","p8 plain","p8 joined"],"values":[3.2,4.75,0.8,1.667,-3.6,0,-1,0,1.4,0,-4.2,0,2.4,0,3.6,0],"range":[-9,9],"tones":["mute","good","mute","good","mute","good","mute","good","mute","good","mute","good","mute","good","mute","good"],"title":{"en":"Plain average and joined change","hi-Latn":"Seedha average aur juda badlaav"}}],"readouts":[{"label":"Kept by each","value":"8 of 8","tone":"main"},{"label":"Places joined","value":"2 of 8","tone":"good"}]},{"caption":{"en":"Place 3: the vote is -18. 2 agree and 1 lose; the joined change is -6.33, the plain average -3.60.","hi-Latn":"Jagah 3: vote -18 hai. 2 sehmat, 1 haare; juda badlaav -6.33 hai, seedha average -3.60."},"panels":[{"type":"cells","rows":[["6","-1",".","5","2","-7","1","3"],["4","2","-6","-4","1","-5",".","8"],["-3","1","-7","6",".","2","9","-1"],["5",".","1","-8","3","-6","2","."],["+16","+4","-18","","","","",""]],"tones":[["good","bad","mute","second","second","second","second","second"],["good","good","good","second","second","second","mute","second"],["bad","good","good","second","mute","second","second","second"],["good","mute","bad","second","second","second","second","mute"],["main","main","main","mute","mute","mute","mute","mute"]],"rowNames":["helper 1 (1)","helper 2 (2)","helper 3 (1)","helper 4 (1)","vote"],"colNames":["p1","p2","p3","p4","p5","p6","p7","p8"],"title":{"en":"Who agrees with the vote","hi-Latn":"Vote se kaun sehmat hai"}},{"type":"bars","names":["p1 plain","p1 joined","p2 plain","p2 joined","p3 plain","p3 joined","p4 plain","p4 joined","p5 plain","p5 joined","p6 plain","p6 joined","p7 plain","p7 joined","p8 plain","p8 joined"],"values":[3.2,4.75,0.8,1.667,-3.6,-6.333,-1,0,1.4,0,-4.2,0,2.4,0,3.6,0],"range":[-9,9],"tones":["mute","good","mute","good","mute","good","mute","good","mute","good","mute","good","mute","good","mute","good"],"title":{"en":"Plain average and joined change","hi-Latn":"Seedha average aur juda badlaav"}}],"readouts":[{"label":"Kept by each","value":"8 of 8","tone":"main"},{"label":"Places joined","value":"3 of 8","tone":"good"}]},{"caption":{"en":"Place 4: the vote is -5. 2 agree and 2 lose; the joined change is -5.33, the plain average -1.00.","hi-Latn":"Jagah 4: vote -5 hai. 2 sehmat, 2 haare; juda badlaav -5.33 hai, seedha average -1.00."},"panels":[{"type":"cells","rows":[["6","-1",".","5","2","-7","1","3"],["4","2","-6","-4","1","-5",".","8"],["-3","1","-7","6",".","2","9","-1"],["5",".","1","-8","3","-6","2","."],["+16","+4","-18","-5","","","",""]],"tones":[["good","bad","mute","bad","second","second","second","second"],["good","good","good","good","second","second","mute","second"],["bad","good","good","bad","mute","second","second","second"],["good","mute","bad","good","second","second","second","mute"],["main","main","main","main","mute","mute","mute","mute"]],"rowNames":["helper 1 (1)","helper 2 (2)","helper 3 (1)","helper 4 (1)","vote"],"colNames":["p1","p2","p3","p4","p5","p6","p7","p8"],"title":{"en":"Who agrees with the vote","hi-Latn":"Vote se kaun sehmat hai"}},{"type":"bars","names":["p1 plain","p1 joined","p2 plain","p2 joined","p3 plain","p3 joined","p4 plain","p4 joined","p5 plain","p5 joined","p6 plain","p6 joined","p7 plain","p7 joined","p8 plain","p8 joined"],"values":[3.2,4.75,0.8,1.667,-3.6,-6.333,-1,-5.333,1.4,0,-4.2,0,2.4,0,3.6,0],"range":[-9,9],"tones":["mute","good","mute","good","mute","good","mute","good","mute","good","mute","good","mute","good","mute","good"],"title":{"en":"Plain average and joined change","hi-Latn":"Seedha average aur juda badlaav"}}],"readouts":[{"label":"Kept by each","value":"8 of 8","tone":"main"},{"label":"Places joined","value":"4 of 8","tone":"good"}]},{"caption":{"en":"Place 5: the vote is +7. 3 agree and 0 lose; the joined change is 1.75, the plain average 1.40.","hi-Latn":"Jagah 5: vote +7 hai. 3 sehmat, 0 haare; juda badlaav 1.75 hai, seedha average 1.40."},"panels":[{"type":"cells","rows":[["6","-1",".","5","2","-7","1","3"],["4","2","-6","-4","1","-5",".","8"],["-3","1","-7","6",".","2","9","-1"],["5",".","1","-8","3","-6","2","."],["+16","+4","-18","-5","+7","","",""]],"tones":[["good","bad","mute","bad","good","second","second","second"],["good","good","good","good","good","second","mute","second"],["bad","good","good","bad","mute","second","second","second"],["good","mute","bad","good","good","second","second","mute"],["main","main","main","main","main","mute","mute","mute"]],"rowNames":["helper 1 (1)","helper 2 (2)","helper 3 (1)","helper 4 (1)","vote"],"colNames":["p1","p2","p3","p4","p5","p6","p7","p8"],"title":{"en":"Who agrees with the vote","hi-Latn":"Vote se kaun sehmat hai"}},{"type":"bars","names":["p1 plain","p1 joined","p2 plain","p2 joined","p3 plain","p3 joined","p4 plain","p4 joined","p5 plain","p5 joined","p6 plain","p6 joined","p7 plain","p7 joined","p8 plain","p8 joined"],"values":[3.2,4.75,0.8,1.667,-3.6,-6.333,-1,-5.333,1.4,1.75,-4.2,0,2.4,0,3.6,0],"range":[-9,9],"tones":["mute","good","mute","good","mute","good","mute","good","mute","good","mute","good","mute","good","mute","good"],"title":{"en":"Plain average and joined change","hi-Latn":"Seedha average aur juda badlaav"}}],"readouts":[{"label":"Kept by each","value":"8 of 8","tone":"main"},{"label":"Places joined","value":"5 of 8","tone":"good"}]},{"caption":{"en":"Place 6: the vote is -21. 3 agree and 1 lose; the joined change is -5.75, the plain average -4.20.","hi-Latn":"Jagah 6: vote -21 hai. 3 sehmat, 1 haare; juda badlaav -5.75 hai, seedha average -4.20."},"panels":[{"type":"cells","rows":[["6","-1",".","5","2","-7","1","3"],["4","2","-6","-4","1","-5",".","8"],["-3","1","-7","6",".","2","9","-1"],["5",".","1","-8","3","-6","2","."],["+16","+4","-18","-5","+7","-21","",""]],"tones":[["good","bad","mute","bad","good","good","second","second"],["good","good","good","good","good","good","mute","second"],["bad","good","good","bad","mute","bad","second","second"],["good","mute","bad","good","good","good","second","mute"],["main","main","main","main","main","main","mute","mute"]],"rowNames":["helper 1 (1)","helper 2 (2)","helper 3 (1)","helper 4 (1)","vote"],"colNames":["p1","p2","p3","p4","p5","p6","p7","p8"],"title":{"en":"Who agrees with the vote","hi-Latn":"Vote se kaun sehmat hai"}},{"type":"bars","names":["p1 plain","p1 joined","p2 plain","p2 joined","p3 plain","p3 joined","p4 plain","p4 joined","p5 plain","p5 joined","p6 plain","p6 joined","p7 plain","p7 joined","p8 plain","p8 joined"],"values":[3.2,4.75,0.8,1.667,-3.6,-6.333,-1,-5.333,1.4,1.75,-4.2,-5.75,2.4,0,3.6,0],"range":[-9,9],"tones":["mute","good","mute","good","mute","good","mute","good","mute","good","mute","good","mute","good","mute","good"],"title":{"en":"Plain average and joined change","hi-Latn":"Seedha average aur juda badlaav"}}],"readouts":[{"label":"Kept by each","value":"8 of 8","tone":"main"},{"label":"Places joined","value":"6 of 8","tone":"good"}]},{"caption":{"en":"Place 7: the vote is +12. 3 agree and 0 lose; the joined change is 4.00, the plain average 2.40.","hi-Latn":"Jagah 7: vote +12 hai. 3 sehmat, 0 haare; juda badlaav 4.00 hai, seedha average 2.40."},"panels":[{"type":"cells","rows":[["6","-1",".","5","2","-7","1","3"],["4","2","-6","-4","1","-5",".","8"],["-3","1","-7","6",".","2","9","-1"],["5",".","1","-8","3","-6","2","."],["+16","+4","-18","-5","+7","-21","+12",""]],"tones":[["good","bad","mute","bad","good","good","good","second"],["good","good","good","good","good","good","mute","second"],["bad","good","good","bad","mute","bad","good","second"],["good","mute","bad","good","good","good","good","mute"],["main","main","main","main","main","main","main","mute"]],"rowNames":["helper 1 (1)","helper 2 (2)","helper 3 (1)","helper 4 (1)","vote"],"colNames":["p1","p2","p3","p4","p5","p6","p7","p8"],"title":{"en":"Who agrees with the vote","hi-Latn":"Vote se kaun sehmat hai"}},{"type":"bars","names":["p1 plain","p1 joined","p2 plain","p2 joined","p3 plain","p3 joined","p4 plain","p4 joined","p5 plain","p5 joined","p6 plain","p6 joined","p7 plain","p7 joined","p8 plain","p8 joined"],"values":[3.2,4.75,0.8,1.667,-3.6,-6.333,-1,-5.333,1.4,1.75,-4.2,-5.75,2.4,4,3.6,0],"range":[-9,9],"tones":["mute","good","mute","good","mute","good","mute","good","mute","good","mute","good","mute","good","mute","good"],"title":{"en":"Plain average and joined change","hi-Latn":"Seedha average aur juda badlaav"}}],"readouts":[{"label":"Kept by each","value":"8 of 8","tone":"main"},{"label":"Places joined","value":"7 of 8","tone":"good"}]},{"caption":{"en":"Place 8: the vote is +18. 2 agree and 1 lose; the joined change is 6.33, the plain average 3.60.","hi-Latn":"Jagah 8: vote +18 hai. 2 sehmat, 1 haare; juda badlaav 6.33 hai, seedha average 3.60."},"panels":[{"type":"cells","rows":[["6","-1",".","5","2","-7","1","3"],["4","2","-6","-4","1","-5",".","8"],["-3","1","-7","6",".","2","9","-1"],["5",".","1","-8","3","-6","2","."],["+16","+4","-18","-5","+7","-21","+12","+18"]],"tones":[["good","bad","mute","bad","good","good","good","good"],["good","good","good","good","good","good","mute","good"],["bad","good","good","bad","mute","bad","good","bad"],["good","mute","bad","good","good","good","good","mute"],["main","main","main","main","main","main","main","main"]],"rowNames":["helper 1 (1)","helper 2 (2)","helper 3 (1)","helper 4 (1)","vote"],"colNames":["p1","p2","p3","p4","p5","p6","p7","p8"],"title":{"en":"Who agrees with the vote","hi-Latn":"Vote se kaun sehmat hai"}},{"type":"bars","names":["p1 plain","p1 joined","p2 plain","p2 joined","p3 plain","p3 joined","p4 plain","p4 joined","p5 plain","p5 joined","p6 plain","p6 joined","p7 plain","p7 joined","p8 plain","p8 joined"],"values":[3.2,4.75,0.8,1.667,-3.6,-6.333,-1,-5.333,1.4,1.75,-4.2,-5.75,2.4,4,3.6,6.333],"range":[-9,9],"tones":["mute","good","mute","good","mute","good","mute","good","mute","good","mute","good","mute","good","mute","good"],"title":{"en":"Plain average and joined change","hi-Latn":"Seedha average aur juda badlaav"}}],"readouts":[{"label":"Kept by each","value":"8 of 8","tone":"main"},{"label":"Places joined","value":"8 of 8","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How can models tuned from one base be joined without training?",
+    "back": "Take each model's change from the base, keep only its largest entries, let the weighted sum choose a sign for every place, and average only the entries with that sign."
+  },
+  "related": [
+    "ml-learn-new-queue-keep-old",
+    "ml-small-fix-beside-big-matrix",
+    "ml-narrow-door-in-each-layer"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kai helpers se bana ek helper",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `K`, `d`, `keep` aur `scale` wali line se shuru hota hai. Phir `K` ticket counts ki ek line, `d` base weights ki ek line, aur `K` lines, har ek mein ek helper ke `d` weights.",
+      "output_format": "Har case ke liye do lines: disputed jagahon ki ginti; phir `d` jude hue weights, 9 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ K ≤ 50` aur `1 ≤ d ≤ 20000`\n- saare cases mein `K · d` ka sum zyada se zyada 100000\n- `1 ≤ keep ≤ 100`, whole number\n- `0 < scale ≤ 5`, zyada se zyada 2 decimals\n- `1 ≤ tickets[k] ≤ 1000000`\n- saare weights whole hain, -100000 se 100000 tak",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek helper aur ek weight hamesha hota hai.",
+        "ties": "Trim mein barabar absolute value par chhoti jagah pehle aati hai. Vote theek 0 ho to koi nahi jeeta aur base weight rehta hai.",
+        "floating": "Weights 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Chaaron steps ko `(K, d)` shape ki chaar tables ki tarah karo. Har step pichhli table mein kya badalta hai?",
+        "Trim ke liye aisa order chahiye jisme barabar size wale apni jagah ke order mein rahein. Dekho ki ulta karne par tumhara sort ties ke saath kya karta hai.",
+        "Har column ka jeetne wala sign pata chalte hi true aur false ki ek table batati hai kaun sehmat hai. Do column sums, ek badlaavon ke saath aur ek sirf tickets ka, average dete hain; un columns ka dhyaan rakho jahan koi sehmat nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har helper ke liye baar baar bacha hua sabse bada badlaav chuno, phir har jagah ko akele, helpers par loops se tay karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har helper ke badlaav ghatte size mein stable sort se lagao, baaki zero karo, weighted column sums ka sign lo aur sirf us sign wali entries ka average nikaalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Har helper apne 4 mein se 2 badlaav rakhta hai: 6 aur -5; 4 aur -8; -3 aur 9. Jagah 1 ka vote 6 + 4 - 2 · 3 = 4 hai, isliye 6 aur 4 sehmat hain aur 10 + 5 dete hain. Jagah 4 ka vote -5 + 2 · 9 = 13 hai, isliye sirf 9 sehmat hai. Yahi do jagahein disputed hain."
+            },
+            {
+              "explanation": "3 jagahon ka 34 percent upar round hokar 2 hota hai. Pehle helper ke badlaav 2, -2 aur 2 size mein barabar hain, isliye jagah 1 aur 2 bachti hain; doosra 4 rakhta hai aur tie rule se jagah 1 ka -1. Jagah 1 ka vote 2 - 2 · 1 = 0 hai, isliye base rehta hai. Jagah 2 mein 4 ka aadha judta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar helpers aur aath jagahon ki table mein unke badlaav hain. Play chhote badlaav hataata hai, har column ki disha par vote karata hai, aur phir sirf sehmat wale rakhta hai. Neeche bars jude hue badlaav ko seedhe average se compare karte hain. Control se rakha jaane wala hissa tay hota hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Ek hi base se tune hue models ko bina training ke kaise jodein?",
+        "back": "Base se har model ka badlaav lo, uski sirf sabse badi entries rakho, weighted sum se har jagah ka sign chuno, aur sirf us sign wali entries ka average lo."
+      }
+    }
+  }
+}

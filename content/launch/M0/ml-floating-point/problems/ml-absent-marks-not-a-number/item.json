@@ -1,0 +1,402 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-absent-marks-not-a-number",
+  "version": 1,
+  "title": "The average when some marks are missing",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1120,
+  "tags": {
+    "topics": [
+      "numpy",
+      "floating-point",
+      "missing-values"
+    ],
+    "patterns": [
+      "boolean-mask",
+      "masked-mean"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of a mean over the finite entries of a table.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m0",
+      "module": "Floating point traps",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n` and `d`; then come `n` lines with `d` values each. A value may be written `nan`, `inf` or `-inf`.",
+  "output_format": "For every case two lines: the `d` averages with 6 decimals, then the `d` counts. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, d ≤ 50000`\n- `the sum of n · d over all cases ≤ 50000`\n- `-1000 ≤ finite mark ≤ 1000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum of n * d over all cases is at most 50000"
+    },
+    {
+      "name": "mark",
+      "type": "float",
+      "min": -1000,
+      "max": 1000,
+      "note": "or nan, inf, -inf"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A subject with no finite mark gets the average 0.0 and the count 0.",
+    "floating": "The averages are compared with a tolerance of 0.000001; nan or inf in the output is wrong."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-skips-only-nan.py"
+      },
+      "expect": "WA",
+      "why": "Skips nan but keeps inf, so one broken cell still makes the whole average inf."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-absent-counts-as-zero.py"
+      },
+      "expect": "WA",
+      "why": "Puts 0 in the missing cells and divides by all children, so an absent child pulls the average down."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-divided-by-zero.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the count without looking at 0, so a subject with no real mark gets nan."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 4\n80.00 nan 40.00 nan\n60.00 50.00 inf nan\n70.00 0.00 60.00 -inf\n",
+          "expected": "70.000000 25.000000 50.000000 0.000000\n3 2 2 0\n",
+          "explanation": "Subject 1 has three marks: 210 / 3 = 70. Subject 2 has 50 and a real 0: 50 / 2 = 25. Subject 3 has 40 and 60: 50. Subject 4 has no real mark, so 0.0 and 0."
+        },
+        {
+          "input": "2\n1 2\n33.50 nan\n2 1\n-inf\n12.25\n",
+          "expected": "33.500000 0.000000\n1 0\n12.250000\n1\n",
+          "explanation": "Case 1 has one child: one real mark and one missing. Case 2 has one subject with one broken cell, so the average is the other mark."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n42.50\n",
+          "note": "one ordinary mark"
+        },
+        {
+          "input": "1\n1 1\nnan\n",
+          "note": "one missing mark"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3\n1000.00 -1000.00 1000.00\n1000.00 -1000.00 -1000.00\n",
+          "note": "largest and smallest marks"
+        },
+        {
+          "input": "1\n4 2\ninf 1.00\n-inf 2.00\n5.00 nan\n7.00 4.00\n",
+          "note": "inf and -inf in the same subject"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2\n10.00 20.00\n30.00 40.00\n50.00 90.00\n",
+          "note": "no bad cell at all"
+        },
+        {
+          "input": "1\n2 3\nnan inf -inf\ninf nan nan\n",
+          "note": "every cell is bad"
+        },
+        {
+          "input": "1\n4 2\n0.00 nan\n0.00 0.00\n0.00 0.00\n8.00 9.00\n",
+          "note": "real zeros must count"
+        },
+        {
+          "input": "1\n1 6\nnan 5.00 inf 0.00 -inf 99.99\n",
+          "note": "one child, many subjects"
+        },
+        {
+          "input": "1\n6 1\nnan\n5.00\ninf\n0.00\n-inf\n99.99\n",
+          "note": "one subject, many children"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          "few"
+        ],
+        [
+          13,
+          40,
+          6,
+          "dead"
+        ],
+        [
+          14,
+          40,
+          6,
+          "absent"
+        ],
+        [
+          15,
+          40,
+          6,
+          "none"
+        ],
+        [
+          16,
+          60,
+          8,
+          "minus"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          12500,
+          "tall"
+        ],
+        [
+          22,
+          1,
+          12500,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          34,
+          "many"
+        ],
+        [
+          32,
+          40,
+          34,
+          "minus"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which question about a cell gives yes for 80 and 0, but no for `nan`, `inf` and `-inf`? NumPy can ask it of the whole table at once.",
+    "The answers make a table of `True` and `False`. Adding it down each column gives the counts.",
+    "Put 0 in the bad cells of a copy, add down each column, and divide by the count, not by `n`. Where the count is 0, divide by 1 instead."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · d)",
+      "space": "O(d)",
+      "summary": "For each subject walk down the children, add the ordinary marks and count them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · d)",
+      "space": "O(n · d)",
+      "summary": "Mark the finite cells of the whole table, put 0 in the others, and divide each column's sum by its own count."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A small marks table with a missing mark and a broken one. The rows are added one by one, and three ways of adding show how one bad cell spoils a subject's total, or does not.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"way","kind":"choice","label":{"en":"Cells to add","hi-Latn":"Kaunse cells jodein"},"values":["every cell","no nan","no nan, no inf"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Nothing is added yet. Every total starts at 0.","hi-Latn":"Abhi kuch nahi juda. Har total 0 se shuru hota hai."},"panels":[{"type":"cells","rows":[["60","45","70"],["80","nan","90"],["50","75","inf"],["90","60","50"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["Asha","Bilal","Chitra","Dev"],"colNames":["Maths","Hindi","Science"],"title":{"en":"Marks","hi-Latn":"Marks"}},{"type":"cells","rows":[["0","0","0"],["0","0","0"],["-","-","-"]],"tones":[["good","good","good"],[null,null,null],["good","good","good"]],"rowNames":["Total","Count","Average"],"colNames":["Maths","Hindi","Science"],"title":{"en":"So far","hi-Latn":"Ab tak"}}],"readouts":[{"label":"Rows added","value":"0 of 4"},{"label":"Spoiled subjects","value":"0","tone":"good"}]},{"caption":{"en":"Asha's row is done. Every total is still an ordinary number.","hi-Latn":"Asha ki row ho gayi. Har total abhi bhi aam number hai."},"panels":[{"type":"cells","rows":[["60","45","70"],["80","nan","90"],["50","75","inf"],["90","60","50"]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["Asha","Bilal","Chitra","Dev"],"colNames":["Maths","Hindi","Science"],"title":{"en":"Marks","hi-Latn":"Marks"}},{"type":"cells","rows":[["60","45","70"],["1","1","1"],["60","45","70"]],"tones":[["good","good","good"],[null,null,null],["good","good","good"]],"rowNames":["Total","Count","Average"],"colNames":["Maths","Hindi","Science"],"title":{"en":"So far","hi-Latn":"Ab tak"}}],"readouts":[{"label":"Rows added","value":"1 of 4"},{"label":"Spoiled subjects","value":"0","tone":"good"}]},{"caption":{"en":"Bilal's row is done. Spoiled totals: Hindi.","hi-Latn":"Bilal ki row ho gayi. Kharab totals: Hindi."},"panels":[{"type":"cells","rows":[["60","45","70"],["80","nan","90"],["50","75","inf"],["90","60","50"]],"tones":[["main","main","main"],["main","bad","main"],[null,null,null],[null,null,null]],"rowNames":["Asha","Bilal","Chitra","Dev"],"colNames":["Maths","Hindi","Science"],"title":{"en":"Marks","hi-Latn":"Marks"}},{"type":"cells","rows":[["140","nan","160"],["2","2","2"],["70","nan","80"]],"tones":[["good","bad","good"],[null,null,null],["good","bad","good"]],"rowNames":["Total","Count","Average"],"colNames":["Maths","Hindi","Science"],"title":{"en":"So far","hi-Latn":"Ab tak"}}],"readouts":[{"label":"Rows added","value":"2 of 4"},{"label":"Spoiled subjects","value":"1","tone":"bad"}]},{"caption":{"en":"Chitra's row is done. Spoiled totals: Hindi, Science.","hi-Latn":"Chitra ki row ho gayi. Kharab totals: Hindi, Science."},"panels":[{"type":"cells","rows":[["60","45","70"],["80","nan","90"],["50","75","inf"],["90","60","50"]],"tones":[["main","main","main"],["main","bad","main"],["main","main","bad"],[null,null,null]],"rowNames":["Asha","Bilal","Chitra","Dev"],"colNames":["Maths","Hindi","Science"],"title":{"en":"Marks","hi-Latn":"Marks"}},{"type":"cells","rows":[["190","nan","inf"],["3","3","3"],["63.33","nan","inf"]],"tones":[["good","bad","bad"],[null,null,null],["good","bad","bad"]],"rowNames":["Total","Count","Average"],"colNames":["Maths","Hindi","Science"],"title":{"en":"So far","hi-Latn":"Ab tak"}}],"readouts":[{"label":"Rows added","value":"3 of 4"},{"label":"Spoiled subjects","value":"2","tone":"bad"}]},{"caption":{"en":"Dev's row is done. Spoiled totals: Hindi, Science.","hi-Latn":"Dev ki row ho gayi. Kharab totals: Hindi, Science."},"panels":[{"type":"cells","rows":[["60","45","70"],["80","nan","90"],["50","75","inf"],["90","60","50"]],"tones":[["main","main","main"],["main","bad","main"],["main","main","bad"],["main","main","main"]],"rowNames":["Asha","Bilal","Chitra","Dev"],"colNames":["Maths","Hindi","Science"],"title":{"en":"Marks","hi-Latn":"Marks"}},{"type":"cells","rows":[["280","nan","inf"],["4","4","4"],["70","nan","inf"]],"tones":[["good","bad","bad"],[null,null,null],["good","bad","bad"]],"rowNames":["Total","Count","Average"],"colNames":["Maths","Hindi","Science"],"title":{"en":"So far","hi-Latn":"Ab tak"}}],"readouts":[{"label":"Rows added","value":"4 of 4"},{"label":"Spoiled subjects","value":"2","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Nothing is added yet. Every total starts at 0.","hi-Latn":"Abhi kuch nahi juda. Har total 0 se shuru hota hai."},"panels":[{"type":"cells","rows":[["60","45","70"],["80","nan","90"],["50","75","inf"],["90","60","50"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["Asha","Bilal","Chitra","Dev"],"colNames":["Maths","Hindi","Science"],"title":{"en":"Marks","hi-Latn":"Marks"}},{"type":"cells","rows":[["0","0","0"],["0","0","0"],["-","-","-"]],"tones":[["good","good","good"],[null,null,null],["good","good","good"]],"rowNames":["Total","Count","Average"],"colNames":["Maths","Hindi","Science"],"title":{"en":"So far","hi-Latn":"Ab tak"}}],"readouts":[{"label":"Rows added","value":"0 of 4"},{"label":"Spoiled subjects","value":"0","tone":"good"}]},{"caption":{"en":"Asha's row is done. Every total is still an ordinary number.","hi-Latn":"Asha ki row ho gayi. Har total abhi bhi aam number hai."},"panels":[{"type":"cells","rows":[["60","45","70"],["80","nan","90"],["50","75","inf"],["90","60","50"]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["Asha","Bilal","Chitra","Dev"],"colNames":["Maths","Hindi","Science"],"title":{"en":"Marks","hi-Latn":"Marks"}},{"type":"cells","rows":[["60","45","70"],["1","1","1"],["60","45","70"]],"tones":[["good","good","good"],[null,null,null],["good","good","good"]],"rowNames":["Total","Count","Average"],"colNames":["Maths","Hindi","Science"],"title":{"en":"So far","hi-Latn":"Ab tak"}}],"readouts":[{"label":"Rows added","value":"1 of 4"},{"label":"Spoiled subjects","value":"0","tone":"good"}]},{"caption":{"en":"Bilal's row is done; Hindi is left out. Every total is still an ordinary number.","hi-Latn":"Bilal ki row ho gayi; Hindi chhoda gaya. Har total abhi bhi aam number hai."},"panels":[{"type":"cells","rows":[["60","45","70"],["80","nan","90"],["50","75","inf"],["90","60","50"]],"tones":[["main","main","main"],["main","mute","main"],[null,null,null],[null,null,null]],"rowNames":["Asha","Bilal","Chitra","Dev"],"colNames":["Maths","Hindi","Science"],"title":{"en":"Marks","hi-Latn":"Marks"}},{"type":"cells","rows":[["140","45","160"],["2","1","2"],["70","45","80"]],"tones":[["good","good","good"],[null,null,null],["good","good","good"]],"rowNames":["Total","Count","Average"],"colNames":["Maths","Hindi","Science"],"title":{"en":"So far","hi-Latn":"Ab tak"}}],"readouts":[{"label":"Rows added","value":"2 of 4"},{"label":"Spoiled subjects","value":"0","tone":"good"}]},{"caption":{"en":"Chitra's row is done. Spoiled totals: Science.","hi-Latn":"Chitra ki row ho gayi. Kharab totals: Science."},"panels":[{"type":"cells","rows":[["60","45","70"],["80","nan","90"],["50","75","inf"],["90","60","50"]],"tones":[["main","main","main"],["main","mute","main"],["main","main","bad"],[null,null,null]],"rowNames":["Asha","Bilal","Chitra","Dev"],"colNames":["Maths","Hindi","Science"],"title":{"en":"Marks","hi-Latn":"Marks"}},{"type":"cells","rows":[["190","120","inf"],["3","2","3"],["63.33","60","inf"]],"tones":[["good","good","bad"],[null,null,null],["good","good","bad"]],"rowNames":["Total","Count","Average"],"colNames":["Maths","Hindi","Science"],"title":{"en":"So far","hi-Latn":"Ab tak"}}],"readouts":[{"label":"Rows added","value":"3 of 4"},{"label":"Spoiled subjects","value":"1","tone":"bad"}]},{"caption":{"en":"Dev's row is done. Spoiled totals: Science.","hi-Latn":"Dev ki row ho gayi. Kharab totals: Science."},"panels":[{"type":"cells","rows":[["60","45","70"],["80","nan","90"],["50","75","inf"],["90","60","50"]],"tones":[["main","main","main"],["main","mute","main"],["main","main","bad"],["main","main","main"]],"rowNames":["Asha","Bilal","Chitra","Dev"],"colNames":["Maths","Hindi","Science"],"title":{"en":"Marks","hi-Latn":"Marks"}},{"type":"cells","rows":[["280","180","inf"],["4","3","4"],["70","60","inf"]],"tones":[["good","good","bad"],[null,null,null],["good","good","bad"]],"rowNames":["Total","Count","Average"],"colNames":["Maths","Hindi","Science"],"title":{"en":"So far","hi-Latn":"Ab tak"}}],"readouts":[{"label":"Rows added","value":"4 of 4"},{"label":"Spoiled subjects","value":"1","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Nothing is added yet. Every total starts at 0.","hi-Latn":"Abhi kuch nahi juda. Har total 0 se shuru hota hai."},"panels":[{"type":"cells","rows":[["60","45","70"],["80","nan","90"],["50","75","inf"],["90","60","50"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["Asha","Bilal","Chitra","Dev"],"colNames":["Maths","Hindi","Science"],"title":{"en":"Marks","hi-Latn":"Marks"}},{"type":"cells","rows":[["0","0","0"],["0","0","0"],["-","-","-"]],"tones":[["good","good","good"],[null,null,null],["good","good","good"]],"rowNames":["Total","Count","Average"],"colNames":["Maths","Hindi","Science"],"title":{"en":"So far","hi-Latn":"Ab tak"}}],"readouts":[{"label":"Rows added","value":"0 of 4"},{"label":"Spoiled subjects","value":"0","tone":"good"}]},{"caption":{"en":"Asha's row is done. Every total is still an ordinary number.","hi-Latn":"Asha ki row ho gayi. Har total abhi bhi aam number hai."},"panels":[{"type":"cells","rows":[["60","45","70"],["80","nan","90"],["50","75","inf"],["90","60","50"]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["Asha","Bilal","Chitra","Dev"],"colNames":["Maths","Hindi","Science"],"title":{"en":"Marks","hi-Latn":"Marks"}},{"type":"cells","rows":[["60","45","70"],["1","1","1"],["60","45","70"]],"tones":[["good","good","good"],[null,null,null],["good","good","good"]],"rowNames":["Total","Count","Average"],"colNames":["Maths","Hindi","Science"],"title":{"en":"So far","hi-Latn":"Ab tak"}}],"readouts":[{"label":"Rows added","value":"1 of 4"},{"label":"Spoiled subjects","value":"0","tone":"good"}]},{"caption":{"en":"Bilal's row is done; Hindi is left out. Every total is still an ordinary number.","hi-Latn":"Bilal ki row ho gayi; Hindi chhoda gaya. Har total abhi bhi aam number hai."},"panels":[{"type":"cells","rows":[["60","45","70"],["80","nan","90"],["50","75","inf"],["90","60","50"]],"tones":[["main","main","main"],["main","mute","main"],[null,null,null],[null,null,null]],"rowNames":["Asha","Bilal","Chitra","Dev"],"colNames":["Maths","Hindi","Science"],"title":{"en":"Marks","hi-Latn":"Marks"}},{"type":"cells","rows":[["140","45","160"],["2","1","2"],["70","45","80"]],"tones":[["good","good","good"],[null,null,null],["good","good","good"]],"rowNames":["Total","Count","Average"],"colNames":["Maths","Hindi","Science"],"title":{"en":"So far","hi-Latn":"Ab tak"}}],"readouts":[{"label":"Rows added","value":"2 of 4"},{"label":"Spoiled subjects","value":"0","tone":"good"}]},{"caption":{"en":"Chitra's row is done; Science is left out. Every total is still an ordinary number.","hi-Latn":"Chitra ki row ho gayi; Science chhoda gaya. Har total abhi bhi aam number hai."},"panels":[{"type":"cells","rows":[["60","45","70"],["80","nan","90"],["50","75","inf"],["90","60","50"]],"tones":[["main","main","main"],["main","mute","main"],["main","main","mute"],[null,null,null]],"rowNames":["Asha","Bilal","Chitra","Dev"],"colNames":["Maths","Hindi","Science"],"title":{"en":"Marks","hi-Latn":"Marks"}},{"type":"cells","rows":[["190","120","160"],["3","2","2"],["63.33","60","80"]],"tones":[["good","good","good"],[null,null,null],["good","good","good"]],"rowNames":["Total","Count","Average"],"colNames":["Maths","Hindi","Science"],"title":{"en":"So far","hi-Latn":"Ab tak"}}],"readouts":[{"label":"Rows added","value":"3 of 4"},{"label":"Spoiled subjects","value":"0","tone":"good"}]},{"caption":{"en":"Dev's row is done. Every total is still an ordinary number.","hi-Latn":"Dev ki row ho gayi. Har total abhi bhi aam number hai."},"panels":[{"type":"cells","rows":[["60","45","70"],["80","nan","90"],["50","75","inf"],["90","60","50"]],"tones":[["main","main","main"],["main","mute","main"],["main","main","mute"],["main","main","main"]],"rowNames":["Asha","Bilal","Chitra","Dev"],"colNames":["Maths","Hindi","Science"],"title":{"en":"Marks","hi-Latn":"Marks"}},{"type":"cells","rows":[["280","180","210"],["4","3","3"],["70","60","70"]],"tones":[["good","good","good"],[null,null,null],["good","good","good"]],"rowNames":["Total","Count","Average"],"colNames":["Maths","Hindi","Science"],"title":{"en":"So far","hi-Latn":"Ab tak"}}],"readouts":[{"label":"Rows added","value":"4 of 4"},{"label":"Spoiled subjects","value":"0","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you average a column that holds `nan` and `inf`?",
+    "back": "Mark the finite cells with `np.isfinite`, add only those, and divide by how many there are, not by the number of rows. Decide what an empty column gives."
+  },
+  "related": [
+    "ml-two-totals-close-enough",
+    "ml-many-tiny-chances-one-log"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kuch marks gayab hon to average",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n` aur `d` wali line se shuru hota hai; phir `n` lines, har ek mein `d` values. Koi value `nan`, `inf` ya `-inf` bhi likhi ho sakti hai.",
+      "output_format": "Har case ke liye do lines: `d` averages 6 decimals ke saath, phir `d` ginti. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, d ≤ 50000`\n- `the sum of n · d over all cases ≤ 50000`\n- `-1000 ≤ finite mark ≤ 1000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Jis subject mein koi finite mark nahi, uska average 0.0 aur ginti 0 hai.",
+        "floating": "Averages 0.000001 ki chhoot ke saath dekhe jaate hain; output mein nan ya inf galat hai."
+      },
+      "hints": [
+        "Cell ke baare mein kaunsa sawaal 80 aur 0 par haan deta hai, par `nan`, `inf` aur `-inf` par nahi? NumPy ise poori table se ek saath pooch sakta hai.",
+        "Jawab `True` aur `False` ki table hai. Use har column mein neeche tak jodo to ginti milti hai.",
+        "Ek copy ke kharab cells mein 0 rakho, har column jodo, aur ginti se divide karo, `n` se nahi. Jahan ginti 0 hai, wahan 1 se divide karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har subject ke liye bachchon par neeche chalo, aam marks jodo aur gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Poori table ke finite cells par nishaan lagao, baaki mein 0 rakho, aur har column ke jod ko uski apni ginti se divide karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Subject 1 mein teen marks hain: 210 / 3 = 70. Subject 2 mein 50 aur ek asli 0 hai: 50 / 2 = 25. Subject 3 mein 40 aur 60 hain: 50. Subject 4 mein koi asli mark nahi, isliye 0.0 aur 0."
+            },
+            {
+              "explanation": "Case 1 mein ek bachcha hai: ek asli mark aur ek gayab. Case 2 mein ek subject hai jiska ek cell bigda hai, isliye average doosra mark hi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chhoti marks table jisme ek mark gayab hai aur ek bigda hua. Rows ek ek karke judti hain, aur jodne ke teen tareeke dikhate hain ki ek kharab cell subject ka total kaise bigaadta hai, ya nahi."
+        }
+      ],
+      "revision_card": {
+        "front": "Jis column mein `nan` aur `inf` hon, uska average kaise nikaalte hain?",
+        "back": "`np.isfinite` se finite cells par nishaan lagao, sirf unhe jodo, aur unki ginti se divide karo, rows ki ginti se nahi. Khaali column ka jawab pehle tay karo."
+      }
+    }
+  }
+}

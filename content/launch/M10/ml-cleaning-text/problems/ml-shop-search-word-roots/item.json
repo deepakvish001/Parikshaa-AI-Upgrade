@@ -1,0 +1,439 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-shop-search-word-roots",
+  "version": 1,
+  "title": "Cutting shop words down to their roots",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "numpy",
+      "stemming",
+      "lemmas"
+    ],
+    "patterns": [
+      "longest-suffix-rule",
+      "pair-counting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules and tests; the classic ideas of suffix stripping with a lemma table and of counting over- and under-stemming.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "Cleaning text",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with `n`, `r`, `q` and `m`. Then come `n` lines with a word and its group, `r` lines with a table word and its root, and `q` lines with a suffix and its `new`, where `-` stands for an empty `new`.",
+  "output_format": "For every case two lines: the `n` roots; then `over`, its share, `under` and its share, the shares with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `0 ≤ r ≤ 1000, the table words are all different`\n- `0 ≤ q ≤ 100, the suffixes are all different`\n- `1 ≤ m ≤ 10`\n- `1 ≤ group ≤ 20000`\n- `a word or root has 1 to 20 letters a-z, a suffix 1 to 8`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "group",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "word",
+      "type": "string",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "suffix",
+      "type": "string",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one word. A share with no pair below the line is 0.",
+    "ties": "The suffixes are all different, so two rules that fit never have suffixes of the same length.",
+    "floating": "Shares are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-longest-first-then-checks.py"
+      },
+      "expect": "WA",
+      "why": "Takes the longest matching suffix and gives up when it leaves too few letters, although a shorter suffix would still fit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-table-only-at-the-start.py"
+      },
+      "expect": "WA",
+      "why": "Looks in the table only for the word as it came, so a word that reaches a table word after a cut misses its root."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-only-once.py"
+      },
+      "expect": "WA",
+      "why": "Uses one rule and stops, so a word with two endings keeps the inner one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shares-of-all-pairs.py"
+      },
+      "expect": "WA",
+      "why": "Divides the wrong joins by all pairs, not only by the pairs from different groups."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n8 1 4 3\ncoats 1\ncoating 2\nlightings 3\nlighting 3\nkapdon 4\nkapda 4\njoote 5\njoota 5\njoote joota\ns -\ning -\non -\ne -\n",
+          "expected": "coat coat light light kapd kapda joota joota\n1 0.040000 1 0.333333\n",
+          "explanation": "`lightings` loses `s` and then `ing`. Of the 25 pairs from different groups one is joined by mistake (`coats`, `coating`), and of the 3 pairs from one group `kapdon` and `kapda` do not meet."
+        },
+        {
+          "input": "1\n2 0 1 2\nbags 1\ngas 2\ns -\n",
+          "expected": "bag ga\n0 0.000000 0 0.000000\n",
+          "explanation": "Both words lose their `s`, for `gas` still leaves 2 letters. The only pair is from different groups and has different roots; there is no pair from one group, so that share is 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0 0 1\na 1\n",
+          "note": "one word, no table, no rule"
+        },
+        {
+          "input": "1\n1 0 1 1\nas 7\ns -\n",
+          "note": "one word, one rule that takes everything but one letter"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 0 1 4\nrings 1\nring 1\nbags 2\nbag 2\ns -\n",
+          "note": "the stem has exactly m letters, or one less"
+        },
+        {
+          "input": "1\n3 0 2 10\nabcdefghijklmnopqrst 1\nabcdefghij 1\nabcdefghijk 20000\nklmnopqr -\nk -\n",
+          "note": "largest m and longest words"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 0 3 3\nkapde 1\nkapd 1\nsariyan 2\npde -\ne -\niyan i\n",
+          "note": "the longest suffix leaves too few letters, a shorter one fits"
+        },
+        {
+          "input": "1\n4 2 2 2\njooton 1\njootas 1\njootasab 2\njoota 1\njoot jootas\nkal aaj\non -\nas -\n",
+          "note": "a cut word is found in the table, and the table's answer is not cut again"
+        },
+        {
+          "input": "1\n3 0 1 1\nas 3\na 3\nbs 3\ns -\n",
+          "note": "all in one group: no pair from different groups"
+        },
+        {
+          "input": "1\n4 0 2 1\na 1\nas 2\nass 3\nasb 4\ns -\nb -\n",
+          "note": "all in different groups, all with one root"
+        },
+        {
+          "input": "1\n3 1 3 2\nchunniyon 1\nchunni 1\nchunno 2\nchunn dupatta\niyon io\nio i\nno n\n",
+          "note": "a new ending opens the next rule"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          14,
+          "mix"
+        ],
+        [
+          13,
+          60,
+          12,
+          "deep"
+        ],
+        [
+          14,
+          60,
+          8,
+          "mix"
+        ],
+        [
+          15,
+          60,
+          16,
+          "deep"
+        ],
+        [
+          16,
+          40,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          4,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          20000,
+          "few"
+        ],
+        [
+          32,
+          1,
+          20000,
+          "chain"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the root as a loop. In each round ask the table first, then look for the longest suffix that still leaves `m` letters.",
+    "For the pairs you do not need to visit each one: `c` words with the same label make `c · (c − 1) / 2` pairs.",
+    "Count the pairs three times: by group, by root, and by group and root together. The third number is the pairs that are right; what is missing from each of the first two is a fault."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Try every rule on every word in each round, then visit every pair of words and compare both groups and roots."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · L · S)",
+      "space": "O(n + r + q)",
+      "summary": "Keep the rules in a dictionary and try suffix lengths from long to short in each round; then get all pair counts from the sizes of the groups, of the roots and of both together."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eight shop words from four groups lose their endings round by round in a table. A slider sets how many letters must stay; two bars show the pairs joined by mistake and the pairs that failed to meet.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"m","kind":"slider","label":{"en":"Letters that must stay","hi-Latn":"Kam se kam letters"},"values":["3","4","5","8"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"No cut yet, at least 3 letters must stay. Pairs of one group that do not meet: 4.","hi-Latn":"Abhi kuch nahi kata, kam se kam 3 letters bachne chahiye. Ek group ke 4 pairs nahi milte."},"panels":[{"type":"cells","rows":[["belts",null,null,null],["belt",null,null,null],["cap",null,null,null],["caps",null,null,null],["cape",null,null,null],["capes",null,null,null],["washings",null,null,null],["washing",null,null,null]],"tones":[["main",null,null,null],["main",null,null,null],["second",null,null,null],["second",null,null,null],["third",null,null,null],["third",null,null,null],["good",null,null,null],["good",null,null,null]],"rowNames":["group 1","group 1","group 2","group 2","group 3","group 3","group 4","group 4"],"colNames":["word","round 1","round 2","round 3"],"title":{"en":"Coloured: new in that round","hi-Latn":"Rangeen: us round mein naya"}},{"type":"bars","names":["wrong join","did not meet"],"values":[0,4],"range":[0,8],"tones":["bad","second"],"title":{"en":"Pairs of words","hi-Latn":"Words ke pairs"}}],"readouts":[{"label":"Joined by mistake","value":"0","tone":"bad"},{"label":"Did not meet","value":"4","tone":"second"}]},{"caption":{"en":"Round 1, at least 3 letters stay. Words cut: 6. Wrong joins: 4. Pairs still apart: 1.","hi-Latn":"Round 1, 3 letters bachte hain: 6 words chhote hue. 4 galat jod, 1 pairs abhi bhi alag."},"panels":[{"type":"cells","rows":[["belts","belt",null,null],["belt","belt",null,null],["cap","cap",null,null],["caps","cap",null,null],["cape","cap",null,null],["capes","cap",null,null],["washings","washing",null,null],["washing","wash",null,null]],"tones":[["main","main",null,null],["main","mute",null,null],["second","mute",null,null],["second","second",null,null],["third","third",null,null],["third","third",null,null],["good","good",null,null],["good","good",null,null]],"rowNames":["group 1","group 1","group 2","group 2","group 3","group 3","group 4","group 4"],"colNames":["word","round 1","round 2","round 3"],"title":{"en":"Coloured: new in that round","hi-Latn":"Rangeen: us round mein naya"}},{"type":"bars","names":["wrong join","did not meet"],"values":[4,1],"range":[0,8],"tones":["bad","second"],"title":{"en":"Pairs of words","hi-Latn":"Words ke pairs"}}],"readouts":[{"label":"Joined by mistake","value":"4","tone":"bad"},{"label":"Did not meet","value":"1","tone":"second"}]},{"caption":{"en":"Round 2, at least 3 letters stay. Words cut: 1. Wrong joins: 4. Pairs still apart: 0.","hi-Latn":"Round 2, 3 letters bachte hain: 1 words chhote hue. 4 galat jod, 0 pairs abhi bhi alag."},"panels":[{"type":"cells","rows":[["belts","belt","belt",null],["belt","belt","belt",null],["cap","cap","cap",null],["caps","cap","cap",null],["cape","cap","cap",null],["capes","cap","cap",null],["washings","washing","wash",null],["washing","wash","wash",null]],"tones":[["main","main","mute",null],["main","mute","mute",null],["second","mute","mute",null],["second","second","mute",null],["third","third","mute",null],["third","third","mute",null],["good","good","good",null],["good","good","mute",null]],"rowNames":["group 1","group 1","group 2","group 2","group 3","group 3","group 4","group 4"],"colNames":["word","round 1","round 2","round 3"],"title":{"en":"Coloured: new in that round","hi-Latn":"Rangeen: us round mein naya"}},{"type":"bars","names":["wrong join","did not meet"],"values":[4,0],"range":[0,8],"tones":["bad","second"],"title":{"en":"Pairs of words","hi-Latn":"Words ke pairs"}}],"readouts":[{"label":"Joined by mistake","value":"4","tone":"bad"},{"label":"Did not meet","value":"0","tone":"second"}]},{"caption":{"en":"Round 3, at least 3 letters stay. Words cut: 0. Wrong joins: 4. Pairs still apart: 0.","hi-Latn":"Round 3, 3 letters bachte hain: 0 words chhote hue. 4 galat jod, 0 pairs abhi bhi alag."},"panels":[{"type":"cells","rows":[["belts","belt","belt","belt"],["belt","belt","belt","belt"],["cap","cap","cap","cap"],["caps","cap","cap","cap"],["cape","cap","cap","cap"],["capes","cap","cap","cap"],["washings","washing","wash","wash"],["washing","wash","wash","wash"]],"tones":[["main","main","mute","mute"],["main","mute","mute","mute"],["second","mute","mute","mute"],["second","second","mute","mute"],["third","third","mute","mute"],["third","third","mute","mute"],["good","good","good","mute"],["good","good","mute","mute"]],"rowNames":["group 1","group 1","group 2","group 2","group 3","group 3","group 4","group 4"],"colNames":["word","round 1","round 2","round 3"],"title":{"en":"Coloured: new in that round","hi-Latn":"Rangeen: us round mein naya"}},{"type":"bars","names":["wrong join","did not meet"],"values":[4,0],"range":[0,8],"tones":["bad","second"],"title":{"en":"Pairs of words","hi-Latn":"Words ke pairs"}}],"readouts":[{"label":"Joined by mistake","value":"4","tone":"bad"},{"label":"Did not meet","value":"0","tone":"second"}]}]},{"frames":[{"caption":{"en":"No cut yet, at least 4 letters must stay. Pairs of one group that do not meet: 4.","hi-Latn":"Abhi kuch nahi kata, kam se kam 4 letters bachne chahiye. Ek group ke 4 pairs nahi milte."},"panels":[{"type":"cells","rows":[["belts",null,null,null],["belt",null,null,null],["cap",null,null,null],["caps",null,null,null],["cape",null,null,null],["capes",null,null,null],["washings",null,null,null],["washing",null,null,null]],"tones":[["main",null,null,null],["main",null,null,null],["second",null,null,null],["second",null,null,null],["third",null,null,null],["third",null,null,null],["good",null,null,null],["good",null,null,null]],"rowNames":["group 1","group 1","group 2","group 2","group 3","group 3","group 4","group 4"],"colNames":["word","round 1","round 2","round 3"],"title":{"en":"Coloured: new in that round","hi-Latn":"Rangeen: us round mein naya"}},{"type":"bars","names":["wrong join","did not meet"],"values":[0,4],"range":[0,8],"tones":["bad","second"],"title":{"en":"Pairs of words","hi-Latn":"Words ke pairs"}}],"readouts":[{"label":"Joined by mistake","value":"0","tone":"bad"},{"label":"Did not meet","value":"4","tone":"second"}]},{"caption":{"en":"Round 1, at least 4 letters stay. Words cut: 4. Wrong joins: 0. Pairs still apart: 2.","hi-Latn":"Round 1, 4 letters bachte hain: 4 words chhote hue. 0 galat jod, 2 pairs abhi bhi alag."},"panels":[{"type":"cells","rows":[["belts","belt",null,null],["belt","belt",null,null],["cap","cap",null,null],["caps","caps",null,null],["cape","cape",null,null],["capes","cape",null,null],["washings","washing",null,null],["washing","wash",null,null]],"tones":[["main","main",null,null],["main","mute",null,null],["second","mute",null,null],["second","mute",null,null],["third","mute",null,null],["third","third",null,null],["good","good",null,null],["good","good",null,null]],"rowNames":["group 1","group 1","group 2","group 2","group 3","group 3","group 4","group 4"],"colNames":["word","round 1","round 2","round 3"],"title":{"en":"Coloured: new in that round","hi-Latn":"Rangeen: us round mein naya"}},{"type":"bars","names":["wrong join","did not meet"],"values":[0,2],"range":[0,8],"tones":["bad","second"],"title":{"en":"Pairs of words","hi-Latn":"Words ke pairs"}}],"readouts":[{"label":"Joined by mistake","value":"0","tone":"bad"},{"label":"Did not meet","value":"2","tone":"second"}]},{"caption":{"en":"Round 2, at least 4 letters stay. Words cut: 1. Wrong joins: 0. Pairs still apart: 1.","hi-Latn":"Round 2, 4 letters bachte hain: 1 words chhote hue. 0 galat jod, 1 pairs abhi bhi alag."},"panels":[{"type":"cells","rows":[["belts","belt","belt",null],["belt","belt","belt",null],["cap","cap","cap",null],["caps","caps","caps",null],["cape","cape","cape",null],["capes","cape","cape",null],["washings","washing","wash",null],["washing","wash","wash",null]],"tones":[["main","main","mute",null],["main","mute","mute",null],["second","mute","mute",null],["second","mute","mute",null],["third","mute","mute",null],["third","third","mute",null],["good","good","good",null],["good","good","mute",null]],"rowNames":["group 1","group 1","group 2","group 2","group 3","group 3","group 4","group 4"],"colNames":["word","round 1","round 2","round 3"],"title":{"en":"Coloured: new in that round","hi-Latn":"Rangeen: us round mein naya"}},{"type":"bars","names":["wrong join","did not meet"],"values":[0,1],"range":[0,8],"tones":["bad","second"],"title":{"en":"Pairs of words","hi-Latn":"Words ke pairs"}}],"readouts":[{"label":"Joined by mistake","value":"0","tone":"bad"},{"label":"Did not meet","value":"1","tone":"second"}]},{"caption":{"en":"Round 3, at least 4 letters stay. Words cut: 0. Wrong joins: 0. Pairs still apart: 1.","hi-Latn":"Round 3, 4 letters bachte hain: 0 words chhote hue. 0 galat jod, 1 pairs abhi bhi alag."},"panels":[{"type":"cells","rows":[["belts","belt","belt","belt"],["belt","belt","belt","belt"],["cap","cap","cap","cap"],["caps","caps","caps","caps"],["cape","cape","cape","cape"],["capes","cape","cape","cape"],["washings","washing","wash","wash"],["washing","wash","wash","wash"]],"tones":[["main","main","mute","mute"],["main","mute","mute","mute"],["second","mute","mute","mute"],["second","mute","mute","mute"],["third","mute","mute","mute"],["third","third","mute","mute"],["good","good","good","mute"],["good","good","mute","mute"]],"rowNames":["group 1","group 1","group 2","group 2","group 3","group 3","group 4","group 4"],"colNames":["word","round 1","round 2","round 3"],"title":{"en":"Coloured: new in that round","hi-Latn":"Rangeen: us round mein naya"}},{"type":"bars","names":["wrong join","did not meet"],"values":[0,1],"range":[0,8],"tones":["bad","second"],"title":{"en":"Pairs of words","hi-Latn":"Words ke pairs"}}],"readouts":[{"label":"Joined by mistake","value":"0","tone":"bad"},{"label":"Did not meet","value":"1","tone":"second"}]}]},{"frames":[{"caption":{"en":"No cut yet, at least 5 letters must stay. Pairs of one group that do not meet: 4.","hi-Latn":"Abhi kuch nahi kata, kam se kam 5 letters bachne chahiye. Ek group ke 4 pairs nahi milte."},"panels":[{"type":"cells","rows":[["belts",null,null,null],["belt",null,null,null],["cap",null,null,null],["caps",null,null,null],["cape",null,null,null],["capes",null,null,null],["washings",null,null,null],["washing",null,null,null]],"tones":[["main",null,null,null],["main",null,null,null],["second",null,null,null],["second",null,null,null],["third",null,null,null],["third",null,null,null],["good",null,null,null],["good",null,null,null]],"rowNames":["group 1","group 1","group 2","group 2","group 3","group 3","group 4","group 4"],"colNames":["word","round 1","round 2","round 3"],"title":{"en":"Coloured: new in that round","hi-Latn":"Rangeen: us round mein naya"}},{"type":"bars","names":["wrong join","did not meet"],"values":[0,4],"range":[0,8],"tones":["bad","second"],"title":{"en":"Pairs of words","hi-Latn":"Words ke pairs"}}],"readouts":[{"label":"Joined by mistake","value":"0","tone":"bad"},{"label":"Did not meet","value":"4","tone":"second"}]},{"caption":{"en":"Round 1, at least 5 letters stay. Words cut: 1. Wrong joins: 0. Pairs still apart: 3.","hi-Latn":"Round 1, 5 letters bachte hain: 1 words chhote hue. 0 galat jod, 3 pairs abhi bhi alag."},"panels":[{"type":"cells","rows":[["belts","belts",null,null],["belt","belt",null,null],["cap","cap",null,null],["caps","caps",null,null],["cape","cape",null,null],["capes","capes",null,null],["washings","washing",null,null],["washing","washing",null,null]],"tones":[["main","mute",null,null],["main","mute",null,null],["second","mute",null,null],["second","mute",null,null],["third","mute",null,null],["third","mute",null,null],["good","good",null,null],["good","mute",null,null]],"rowNames":["group 1","group 1","group 2","group 2","group 3","group 3","group 4","group 4"],"colNames":["word","round 1","round 2","round 3"],"title":{"en":"Coloured: new in that round","hi-Latn":"Rangeen: us round mein naya"}},{"type":"bars","names":["wrong join","did not meet"],"values":[0,3],"range":[0,8],"tones":["bad","second"],"title":{"en":"Pairs of words","hi-Latn":"Words ke pairs"}}],"readouts":[{"label":"Joined by mistake","value":"0","tone":"bad"},{"label":"Did not meet","value":"3","tone":"second"}]},{"caption":{"en":"Round 2, at least 5 letters stay. Words cut: 0. Wrong joins: 0. Pairs still apart: 3.","hi-Latn":"Round 2, 5 letters bachte hain: 0 words chhote hue. 0 galat jod, 3 pairs abhi bhi alag."},"panels":[{"type":"cells","rows":[["belts","belts","belts",null],["belt","belt","belt",null],["cap","cap","cap",null],["caps","caps","caps",null],["cape","cape","cape",null],["capes","capes","capes",null],["washings","washing","washing",null],["washing","washing","washing",null]],"tones":[["main","mute","mute",null],["main","mute","mute",null],["second","mute","mute",null],["second","mute","mute",null],["third","mute","mute",null],["third","mute","mute",null],["good","good","mute",null],["good","mute","mute",null]],"rowNames":["group 1","group 1","group 2","group 2","group 3","group 3","group 4","group 4"],"colNames":["word","round 1","round 2","round 3"],"title":{"en":"Coloured: new in that round","hi-Latn":"Rangeen: us round mein naya"}},{"type":"bars","names":["wrong join","did not meet"],"values":[0,3],"range":[0,8],"tones":["bad","second"],"title":{"en":"Pairs of words","hi-Latn":"Words ke pairs"}}],"readouts":[{"label":"Joined by mistake","value":"0","tone":"bad"},{"label":"Did not meet","value":"3","tone":"second"}]},{"caption":{"en":"Round 3, at least 5 letters stay. Words cut: 0. Wrong joins: 0. Pairs still apart: 3.","hi-Latn":"Round 3, 5 letters bachte hain: 0 words chhote hue. 0 galat jod, 3 pairs abhi bhi alag."},"panels":[{"type":"cells","rows":[["belts","belts","belts","belts"],["belt","belt","belt","belt"],["cap","cap","cap","cap"],["caps","caps","caps","caps"],["cape","cape","cape","cape"],["capes","capes","capes","capes"],["washings","washing","washing","washing"],["washing","washing","washing","washing"]],"tones":[["main","mute","mute","mute"],["main","mute","mute","mute"],["second","mute","mute","mute"],["second","mute","mute","mute"],["third","mute","mute","mute"],["third","mute","mute","mute"],["good","good","mute","mute"],["good","mute","mute","mute"]],"rowNames":["group 1","group 1","group 2","group 2","group 3","group 3","group 4","group 4"],"colNames":["word","round 1","round 2","round 3"],"title":{"en":"Coloured: new in that round","hi-Latn":"Rangeen: us round mein naya"}},{"type":"bars","names":["wrong join","did not meet"],"values":[0,3],"range":[0,8],"tones":["bad","second"],"title":{"en":"Pairs of words","hi-Latn":"Words ke pairs"}}],"readouts":[{"label":"Joined by mistake","value":"0","tone":"bad"},{"label":"Did not meet","value":"3","tone":"second"}]}]},{"frames":[{"caption":{"en":"No cut yet, at least 8 letters must stay. Pairs of one group that do not meet: 4.","hi-Latn":"Abhi kuch nahi kata, kam se kam 8 letters bachne chahiye. Ek group ke 4 pairs nahi milte."},"panels":[{"type":"cells","rows":[["belts",null,null,null],["belt",null,null,null],["cap",null,null,null],["caps",null,null,null],["cape",null,null,null],["capes",null,null,null],["washings",null,null,null],["washing",null,null,null]],"tones":[["main",null,null,null],["main",null,null,null],["second",null,null,null],["second",null,null,null],["third",null,null,null],["third",null,null,null],["good",null,null,null],["good",null,null,null]],"rowNames":["group 1","group 1","group 2","group 2","group 3","group 3","group 4","group 4"],"colNames":["word","round 1","round 2","round 3"],"title":{"en":"Coloured: new in that round","hi-Latn":"Rangeen: us round mein naya"}},{"type":"bars","names":["wrong join","did not meet"],"values":[0,4],"range":[0,8],"tones":["bad","second"],"title":{"en":"Pairs of words","hi-Latn":"Words ke pairs"}}],"readouts":[{"label":"Joined by mistake","value":"0","tone":"bad"},{"label":"Did not meet","value":"4","tone":"second"}]},{"caption":{"en":"Round 1, at least 8 letters stay. Words cut: 0. Wrong joins: 0. Pairs still apart: 4.","hi-Latn":"Round 1, 8 letters bachte hain: 0 words chhote hue. 0 galat jod, 4 pairs abhi bhi alag."},"panels":[{"type":"cells","rows":[["belts","belts",null,null],["belt","belt",null,null],["cap","cap",null,null],["caps","caps",null,null],["cape","cape",null,null],["capes","capes",null,null],["washings","washings",null,null],["washing","washing",null,null]],"tones":[["main","mute",null,null],["main","mute",null,null],["second","mute",null,null],["second","mute",null,null],["third","mute",null,null],["third","mute",null,null],["good","mute",null,null],["good","mute",null,null]],"rowNames":["group 1","group 1","group 2","group 2","group 3","group 3","group 4","group 4"],"colNames":["word","round 1","round 2","round 3"],"title":{"en":"Coloured: new in that round","hi-Latn":"Rangeen: us round mein naya"}},{"type":"bars","names":["wrong join","did not meet"],"values":[0,4],"range":[0,8],"tones":["bad","second"],"title":{"en":"Pairs of words","hi-Latn":"Words ke pairs"}}],"readouts":[{"label":"Joined by mistake","value":"0","tone":"bad"},{"label":"Did not meet","value":"4","tone":"second"}]},{"caption":{"en":"Round 2, at least 8 letters stay. Words cut: 0. Wrong joins: 0. Pairs still apart: 4.","hi-Latn":"Round 2, 8 letters bachte hain: 0 words chhote hue. 0 galat jod, 4 pairs abhi bhi alag."},"panels":[{"type":"cells","rows":[["belts","belts","belts",null],["belt","belt","belt",null],["cap","cap","cap",null],["caps","caps","caps",null],["cape","cape","cape",null],["capes","capes","capes",null],["washings","washings","washings",null],["washing","washing","washing",null]],"tones":[["main","mute","mute",null],["main","mute","mute",null],["second","mute","mute",null],["second","mute","mute",null],["third","mute","mute",null],["third","mute","mute",null],["good","mute","mute",null],["good","mute","mute",null]],"rowNames":["group 1","group 1","group 2","group 2","group 3","group 3","group 4","group 4"],"colNames":["word","round 1","round 2","round 3"],"title":{"en":"Coloured: new in that round","hi-Latn":"Rangeen: us round mein naya"}},{"type":"bars","names":["wrong join","did not meet"],"values":[0,4],"range":[0,8],"tones":["bad","second"],"title":{"en":"Pairs of words","hi-Latn":"Words ke pairs"}}],"readouts":[{"label":"Joined by mistake","value":"0","tone":"bad"},{"label":"Did not meet","value":"4","tone":"second"}]},{"caption":{"en":"Round 3, at least 8 letters stay. Words cut: 0. Wrong joins: 0. Pairs still apart: 4.","hi-Latn":"Round 3, 8 letters bachte hain: 0 words chhote hue. 0 galat jod, 4 pairs abhi bhi alag."},"panels":[{"type":"cells","rows":[["belts","belts","belts","belts"],["belt","belt","belt","belt"],["cap","cap","cap","cap"],["caps","caps","caps","caps"],["cape","cape","cape","cape"],["capes","capes","capes","capes"],["washings","washings","washings","washings"],["washing","washing","washing","washing"]],"tones":[["main","mute","mute","mute"],["main","mute","mute","mute"],["second","mute","mute","mute"],["second","mute","mute","mute"],["third","mute","mute","mute"],["third","mute","mute","mute"],["good","mute","mute","mute"],["good","mute","mute","mute"]],"rowNames":["group 1","group 1","group 2","group 2","group 3","group 3","group 4","group 4"],"colNames":["word","round 1","round 2","round 3"],"title":{"en":"Coloured: new in that round","hi-Latn":"Rangeen: us round mein naya"}},{"type":"bars","names":["wrong join","did not meet"],"values":[0,4],"range":[0,8],"tones":["bad","second"],"title":{"en":"Pairs of words","hi-Latn":"Words ke pairs"}}],"readouts":[{"label":"Joined by mistake","value":"0","tone":"bad"},{"label":"Did not meet","value":"4","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you count over- and under-stemming without visiting every pair?",
+    "back": "Count pairs from sizes, c(c − 1)/2, by group, by root and by both. Root pairs minus both is over-stemming; group pairs minus both is under-stemming."
+  },
+  "related": [
+    "ml-roman-hindi-one-spelling",
+    "ml-review-stop-words-out",
+    "ml-reviews-to-equal-rows"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dukaan ke words ko unki jad tak kaatna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n`, `r`, `q` aur `m` se shuru hota hai. Phir `n` lines mein ek word aur uska group, `r` lines mein table ka word aur uska root, aur `q` lines mein suffix aur uska `new`, jahan `-` ka matlab khaali `new` hai.",
+      "output_format": "Har case ke liye do lines: `n` roots; phir `over`, uska share, `under` aur uska share, shares 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `0 ≤ r ≤ 1000, the table words are all different`\n- `0 ≤ q ≤ 100, the suffixes are all different`\n- `1 ≤ m ≤ 10`\n- `1 ≤ group ≤ 20000`\n- `a word or root has 1 to 20 letters a-z, a suffix 1 to 8`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek word hamesha hota hai. Jis share mein line ke neeche koi pair nahi, wo 0 hai.",
+        "ties": "Suffixes sab alag hain, isliye fit hone wale do rules ke suffix ek length ke kabhi nahi hote.",
+        "floating": "Shares 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Root ko loop ki tarah likho. Har round mein pehle table se poochho, phir sabse lamba suffix dhoondho jo `m` letters chhodta ho.",
+        "Pairs mein har ek par jaana zaroori nahi: ek hi label wale `c` words `c · (c − 1) / 2` pairs banate hain.",
+        "Pairs teen baar gino: group se, root se, aur group aur root dono se saath. Teesra number sahi pairs hain; pehle do mein se har ek mein jo kam pada, wo galti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har round mein har word par har rule aazmao, phir words ke har pair par jao aur group aur root dono milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Rules ko dictionary mein rakho aur har round mein suffix ki length badi se chhoti aazmao; phir saare pair counts groups, roots aur dono ke saath ke sizes se nikalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`lightings` se `s` aur phir `ing` hatta hai. Alag groups ke 25 pairs mein ek galti se juda (`coats`, `coating`), aur ek group ke 3 pairs mein `kapdon` aur `kapda` nahi milte."
+            },
+            {
+              "explanation": "Dono words apna `s` khote hain, kyunki `gas` mein phir bhi 2 letters bachte hain. Ek hi pair hai, alag groups ka aur alag roots wala; ek group ka koi pair nahi, isliye wo share 0 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar groups ke aath dukaan ke words table mein round by round apne ant khote hain. Slider batata hai kitne letters bachne chahiye; do bars galti se jude pairs aur na mil paaye pairs dikhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Har pair par gaye bina over- aur under-stemming kaise ginte hain?",
+        "back": "Sizes se pairs gino, c(c − 1)/2, group se, root se aur dono se. Root pairs minus dono wale over-stemming hai; group pairs minus dono wale under-stemming hai."
+      }
+    }
+  }
+}

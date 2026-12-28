@@ -1,0 +1,422 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-einsum-matching-letters",
+  "version": 1,
+  "title": "Three bills of the school fair, written in letters",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "numpy",
+      "einsum",
+      "dot-product",
+      "outer-product"
+    ],
+    "patterns": [
+      "einsum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own school-fair story, numbers and tests; the classic idea of writing dot, outer and row-wise products with index letters.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m0",
+      "module": "From loops to vectors",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has: a line with `n`, `k`, `r` and `c`; the `n` prices; the `n` sold counts; the `k` pack sizes; `r` lines of `c` stall prices; `r` lines of `c` stall sold counts.",
+  "output_format": "For every case: the total on one line; then the `n` rows of the pack table; then one line with the money of the `r` stalls. All with 1 decimal. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, k, r, c ≤ 2000`\n- `the sum of n · k ≤ 50000 and the sum of r · c ≤ 50000`\n- `0 ≤ price ≤ 500, in steps of 0.5`\n- `0 ≤ sold, packs ≤ 100, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "the sum of n times k is at most 50000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "the sum of r times c is at most 50000"
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "price",
+      "type": "float",
+      "min": 0,
+      "max": 500
+    },
+    {
+      "name": "sold",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one item, one pack size and one stall.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-two-letters-for-one-axis.py"
+      },
+      "expect": "WA",
+      "why": "Gives price and sold different letters, so every price is multiplied with every sold count before adding."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-turned-pack-table.py"
+      },
+      "expect": "WA",
+      "why": "Writes the kept letters the other way round, so the pack sizes become the rows."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-item-letter.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the letter of the columns, so it adds over the stalls and gives money for each item."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2 2 3\n10 20 5\n3 1 4\n1 6\n10 20 5\n8 0 12.5\n1 2 0\n5 3 2\n",
+          "expected": "70.0\n10.0 60.0\n20.0 120.0\n5.0 30.0\n50.0 65.0\n",
+          "explanation": "Total: 10·3 + 20·1 + 5·4 = 70. A pack of 6 costs 6 times the price. Stall 0 earns 10·1 + 20·2 + 5·0 = 50 and stall 1 earns 8·5 + 0·3 + 12.5·2 = 65."
+        },
+        {
+          "input": "1\n2 2 2 2\n1 2\n3 4\n5 0\n1 2\n3 4\n1 1\n0 10\n",
+          "expected": "11.0\n5.0 0.0\n10.0 0.0\n3.0 40.0\n",
+          "explanation": "Total: 1·3 + 2·4 = 11. A pack of 0 pieces costs 0. Stall 0 earns 1·1 + 2·1 = 3, stall 1 earns 3·0 + 4·10 = 40."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n2.5\n4\n3\n7\n2\n",
+          "note": "one of everything"
+        },
+        {
+          "input": "1\n1 1 1 1\n0\n0\n0\n0\n0\n",
+          "note": "all zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 2 2\n500 500\n100 100\n100 100 100\n500 500\n500 500\n100 100\n100 100\n",
+          "note": "the largest values"
+        },
+        {
+          "input": "1\n3 1 1 3\n0.5 0.5 0\n1 0 1\n1\n0.5 0 0.5\n1 1 1\n",
+          "note": "the smallest price step"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 5 1 4\n12.5\n2\n1 2 3 4 5\n1 2 3 4\n4 3 2 1\n",
+          "note": "one item, many packs"
+        },
+        {
+          "input": "1\n5 1 4 1\n1 2 3 4 5\n5 4 3 2 1\n10\n1\n2\n3\n4\n4\n3\n2\n1\n",
+          "note": "many items, one pack size"
+        },
+        {
+          "input": "1\n3 3 3 3\n1 2 3\n0 1 0\n1 10 100\n1 2 3\n4 5 6\n7 8 9\n1 0 0\n1 0 0\n1 0 2\n",
+          "note": "square tables: rows and columns can be mixed up without an error"
+        },
+        {
+          "input": "1\n2 2 3 2\n10 20\n1 1\n2 3\n5 5\n6 6\n7 7\n0 0\n1 2\n3 0\n",
+          "note": "nothing was sold at one stall"
+        },
+        {
+          "input": "1\n3 2 2 2\n0 4 8\n50 1 2\n2 4\n0 9\n9 0\n7 1\n1 7\n",
+          "note": "one item with price 0"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          "tiny"
+        ],
+        [
+          12,
+          30,
+          4,
+          "real"
+        ],
+        [
+          13,
+          40,
+          5,
+          "real"
+        ],
+        [
+          14,
+          20,
+          3,
+          "square"
+        ],
+        [
+          15,
+          60,
+          2,
+          "tiny"
+        ],
+        [
+          16,
+          20,
+          7,
+          "real"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          9,
+          "wide"
+        ],
+        [
+          22,
+          1,
+          9,
+          "tall"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          200,
+          "square"
+        ],
+        [
+          32,
+          8,
+          60,
+          "square"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.2
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For each bill ask two questions: do the two arrays walk along the same axis, or along two different ones? And what shape should come out?",
+    "In the first bill `price` and `sold` share their places, so they share a letter, and nothing is kept after the arrow. In the second each list needs its own letter.",
+    "In the third bill both tables carry the same two letters. Only the letter of the rows stays after the arrow, so the letter of the columns is added up."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * k + r * c)",
+      "space": "O(n * k)",
+      "summary": "Write each letter as a plain loop: walk over the places, multiply the two numbers and add them where they belong."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * k + r * c)",
+      "space": "O(n * k)",
+      "summary": "Give equal places equal letters and keep only the letters of the shape you want; NumPy then runs the loops itself."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table with letters i and j on its axes, a list that shares one of the letters, and the result beside it. Each step lights up the two numbers that meet and the box that receives their product.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"rule","kind":"choice","label":{"en":"Letters","hi-Latn":"Letters"},"values":["ij,j to i","ij,i to j","ij,j to ij"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"i=0, j=0: 2 x 1 = 2. It is added to box i=0: 0 + 2 = 2.","hi-Latn":"i=0, j=0: 2 x 1 = 2. Ye box i=0 mein judta hai: 0 + 2 = 2."},"panels":[{"type":"cells","rows":[["2","1","3"],["4","0","5"],["1","2","3"]],"tones":[["main",null,null],[null,null,null],["second","mute","mute"]],"rowNames":["i=0","i=1","list"],"colNames":["j=0","j=1","j=2"],"title":{"en":"Table i, j and the list j","hi-Latn":"Table i, j aur list j"}},{"type":"cells","rows":[["2"],[null]],"tones":[["good"],[null]],"rowNames":["i=0","i=1"],"colNames":["sum"],"title":{"en":"Result: i","hi-Latn":"Result: i"}}],"readouts":[{"label":"Rule","value":"ij,j to i","tone":"main"},{"label":"Added up","value":"j"}]},{"caption":{"en":"i=0, j=1: 1 x 2 = 2. It is added to box i=0: 2 + 2 = 4.","hi-Latn":"i=0, j=1: 1 x 2 = 2. Ye box i=0 mein judta hai: 2 + 2 = 4."},"panels":[{"type":"cells","rows":[["2","1","3"],["4","0","5"],["1","2","3"]],"tones":[[null,"main",null],[null,null,null],["mute","second","mute"]],"rowNames":["i=0","i=1","list"],"colNames":["j=0","j=1","j=2"],"title":{"en":"Table i, j and the list j","hi-Latn":"Table i, j aur list j"}},{"type":"cells","rows":[["4"],[null]],"tones":[["good"],[null]],"rowNames":["i=0","i=1"],"colNames":["sum"],"title":{"en":"Result: i","hi-Latn":"Result: i"}}],"readouts":[{"label":"Rule","value":"ij,j to i","tone":"main"},{"label":"Added up","value":"j"}]},{"caption":{"en":"i=0, j=2: 3 x 3 = 9. It is added to box i=0: 4 + 9 = 13.","hi-Latn":"i=0, j=2: 3 x 3 = 9. Ye box i=0 mein judta hai: 4 + 9 = 13."},"panels":[{"type":"cells","rows":[["2","1","3"],["4","0","5"],["1","2","3"]],"tones":[[null,null,"main"],[null,null,null],["mute","mute","second"]],"rowNames":["i=0","i=1","list"],"colNames":["j=0","j=1","j=2"],"title":{"en":"Table i, j and the list j","hi-Latn":"Table i, j aur list j"}},{"type":"cells","rows":[["13"],[null]],"tones":[["good"],[null]],"rowNames":["i=0","i=1"],"colNames":["sum"],"title":{"en":"Result: i","hi-Latn":"Result: i"}}],"readouts":[{"label":"Rule","value":"ij,j to i","tone":"main"},{"label":"Added up","value":"j"}]},{"caption":{"en":"i=1, j=0: 4 x 1 = 4. It is added to box i=1: 0 + 4 = 4.","hi-Latn":"i=1, j=0: 4 x 1 = 4. Ye box i=1 mein judta hai: 0 + 4 = 4."},"panels":[{"type":"cells","rows":[["2","1","3"],["4","0","5"],["1","2","3"]],"tones":[[null,null,null],["main",null,null],["second","mute","mute"]],"rowNames":["i=0","i=1","list"],"colNames":["j=0","j=1","j=2"],"title":{"en":"Table i, j and the list j","hi-Latn":"Table i, j aur list j"}},{"type":"cells","rows":[["13"],["4"]],"tones":[[null],["good"]],"rowNames":["i=0","i=1"],"colNames":["sum"],"title":{"en":"Result: i","hi-Latn":"Result: i"}}],"readouts":[{"label":"Rule","value":"ij,j to i","tone":"main"},{"label":"Added up","value":"j"}]},{"caption":{"en":"i=1, j=1: 0 x 2 = 0. It is added to box i=1: 4 + 0 = 4.","hi-Latn":"i=1, j=1: 0 x 2 = 0. Ye box i=1 mein judta hai: 4 + 0 = 4."},"panels":[{"type":"cells","rows":[["2","1","3"],["4","0","5"],["1","2","3"]],"tones":[[null,null,null],[null,"main",null],["mute","second","mute"]],"rowNames":["i=0","i=1","list"],"colNames":["j=0","j=1","j=2"],"title":{"en":"Table i, j and the list j","hi-Latn":"Table i, j aur list j"}},{"type":"cells","rows":[["13"],["4"]],"tones":[[null],["good"]],"rowNames":["i=0","i=1"],"colNames":["sum"],"title":{"en":"Result: i","hi-Latn":"Result: i"}}],"readouts":[{"label":"Rule","value":"ij,j to i","tone":"main"},{"label":"Added up","value":"j"}]},{"caption":{"en":"i=1, j=2: 5 x 3 = 15. It is added to box i=1: 4 + 15 = 19.","hi-Latn":"i=1, j=2: 5 x 3 = 15. Ye box i=1 mein judta hai: 4 + 15 = 19."},"panels":[{"type":"cells","rows":[["2","1","3"],["4","0","5"],["1","2","3"]],"tones":[[null,null,null],[null,null,"main"],["mute","mute","second"]],"rowNames":["i=0","i=1","list"],"colNames":["j=0","j=1","j=2"],"title":{"en":"Table i, j and the list j","hi-Latn":"Table i, j aur list j"}},{"type":"cells","rows":[["13"],["19"]],"tones":[[null],["good"]],"rowNames":["i=0","i=1"],"colNames":["sum"],"title":{"en":"Result: i","hi-Latn":"Result: i"}}],"readouts":[{"label":"Rule","value":"ij,j to i","tone":"main"},{"label":"Added up","value":"j"}]}]},{"frames":[{"caption":{"en":"i=0, j=0: 2 x 10 = 20. It is added to box j=0: 0 + 20 = 20.","hi-Latn":"i=0, j=0: 2 x 10 = 20. Ye box j=0 mein judta hai: 0 + 20 = 20."},"panels":[{"type":"cells","rows":[["2","1","3","10"],["4","0","5","2"]],"tones":[["main",null,null,"second"],[null,null,null,"mute"]],"rowNames":["i=0","i=1"],"colNames":["j=0","j=1","j=2","list"],"title":{"en":"Table i, j and the list i","hi-Latn":"Table i, j aur list i"}},{"type":"cells","rows":[["20",null,null]],"tones":[["good",null,null]],"rowNames":["sum"],"colNames":["j=0","j=1","j=2"],"title":{"en":"Result: j","hi-Latn":"Result: j"}}],"readouts":[{"label":"Rule","value":"ij,i to j","tone":"main"},{"label":"Added up","value":"i"}]},{"caption":{"en":"i=0, j=1: 1 x 10 = 10. It is added to box j=1: 0 + 10 = 10.","hi-Latn":"i=0, j=1: 1 x 10 = 10. Ye box j=1 mein judta hai: 0 + 10 = 10."},"panels":[{"type":"cells","rows":[["2","1","3","10"],["4","0","5","2"]],"tones":[[null,"main",null,"second"],[null,null,null,"mute"]],"rowNames":["i=0","i=1"],"colNames":["j=0","j=1","j=2","list"],"title":{"en":"Table i, j and the list i","hi-Latn":"Table i, j aur list i"}},{"type":"cells","rows":[["20","10",null]],"tones":[[null,"good",null]],"rowNames":["sum"],"colNames":["j=0","j=1","j=2"],"title":{"en":"Result: j","hi-Latn":"Result: j"}}],"readouts":[{"label":"Rule","value":"ij,i to j","tone":"main"},{"label":"Added up","value":"i"}]},{"caption":{"en":"i=0, j=2: 3 x 10 = 30. It is added to box j=2: 0 + 30 = 30.","hi-Latn":"i=0, j=2: 3 x 10 = 30. Ye box j=2 mein judta hai: 0 + 30 = 30."},"panels":[{"type":"cells","rows":[["2","1","3","10"],["4","0","5","2"]],"tones":[[null,null,"main","second"],[null,null,null,"mute"]],"rowNames":["i=0","i=1"],"colNames":["j=0","j=1","j=2","list"],"title":{"en":"Table i, j and the list i","hi-Latn":"Table i, j aur list i"}},{"type":"cells","rows":[["20","10","30"]],"tones":[[null,null,"good"]],"rowNames":["sum"],"colNames":["j=0","j=1","j=2"],"title":{"en":"Result: j","hi-Latn":"Result: j"}}],"readouts":[{"label":"Rule","value":"ij,i to j","tone":"main"},{"label":"Added up","value":"i"}]},{"caption":{"en":"i=1, j=0: 4 x 2 = 8. It is added to box j=0: 20 + 8 = 28.","hi-Latn":"i=1, j=0: 4 x 2 = 8. Ye box j=0 mein judta hai: 20 + 8 = 28."},"panels":[{"type":"cells","rows":[["2","1","3","10"],["4","0","5","2"]],"tones":[[null,null,null,"mute"],["main",null,null,"second"]],"rowNames":["i=0","i=1"],"colNames":["j=0","j=1","j=2","list"],"title":{"en":"Table i, j and the list i","hi-Latn":"Table i, j aur list i"}},{"type":"cells","rows":[["28","10","30"]],"tones":[["good",null,null]],"rowNames":["sum"],"colNames":["j=0","j=1","j=2"],"title":{"en":"Result: j","hi-Latn":"Result: j"}}],"readouts":[{"label":"Rule","value":"ij,i to j","tone":"main"},{"label":"Added up","value":"i"}]},{"caption":{"en":"i=1, j=1: 0 x 2 = 0. It is added to box j=1: 10 + 0 = 10.","hi-Latn":"i=1, j=1: 0 x 2 = 0. Ye box j=1 mein judta hai: 10 + 0 = 10."},"panels":[{"type":"cells","rows":[["2","1","3","10"],["4","0","5","2"]],"tones":[[null,null,null,"mute"],[null,"main",null,"second"]],"rowNames":["i=0","i=1"],"colNames":["j=0","j=1","j=2","list"],"title":{"en":"Table i, j and the list i","hi-Latn":"Table i, j aur list i"}},{"type":"cells","rows":[["28","10","30"]],"tones":[[null,"good",null]],"rowNames":["sum"],"colNames":["j=0","j=1","j=2"],"title":{"en":"Result: j","hi-Latn":"Result: j"}}],"readouts":[{"label":"Rule","value":"ij,i to j","tone":"main"},{"label":"Added up","value":"i"}]},{"caption":{"en":"i=1, j=2: 5 x 2 = 10. It is added to box j=2: 30 + 10 = 40.","hi-Latn":"i=1, j=2: 5 x 2 = 10. Ye box j=2 mein judta hai: 30 + 10 = 40."},"panels":[{"type":"cells","rows":[["2","1","3","10"],["4","0","5","2"]],"tones":[[null,null,null,"mute"],[null,null,"main","second"]],"rowNames":["i=0","i=1"],"colNames":["j=0","j=1","j=2","list"],"title":{"en":"Table i, j and the list i","hi-Latn":"Table i, j aur list i"}},{"type":"cells","rows":[["28","10","40"]],"tones":[[null,null,"good"]],"rowNames":["sum"],"colNames":["j=0","j=1","j=2"],"title":{"en":"Result: j","hi-Latn":"Result: j"}}],"readouts":[{"label":"Rule","value":"ij,i to j","tone":"main"},{"label":"Added up","value":"i"}]}]},{"frames":[{"caption":{"en":"i=0, j=0: 2 x 1 = 2. Both letters are kept, so it gets its own box and nothing is added.","hi-Latn":"i=0, j=0: 2 x 1 = 2. Dono letters bache hain, isliye iska apna box hai aur kuch nahi judta."},"panels":[{"type":"cells","rows":[["2","1","3"],["4","0","5"],["1","2","3"]],"tones":[["main",null,null],[null,null,null],["second","mute","mute"]],"rowNames":["i=0","i=1","list"],"colNames":["j=0","j=1","j=2"],"title":{"en":"Table i, j and the list j","hi-Latn":"Table i, j aur list j"}},{"type":"cells","rows":[["2",null,null],[null,null,null]],"tones":[["good",null,null],[null,null,null]],"rowNames":["i=0","i=1"],"colNames":["j=0","j=1","j=2"],"title":{"en":"Result: ij","hi-Latn":"Result: ij"}}],"readouts":[{"label":"Rule","value":"ij,j to ij","tone":"main"},{"label":"Added up","value":"none"}]},{"caption":{"en":"i=0, j=1: 1 x 2 = 2. Both letters are kept, so it gets its own box and nothing is added.","hi-Latn":"i=0, j=1: 1 x 2 = 2. Dono letters bache hain, isliye iska apna box hai aur kuch nahi judta."},"panels":[{"type":"cells","rows":[["2","1","3"],["4","0","5"],["1","2","3"]],"tones":[[null,"main",null],[null,null,null],["mute","second","mute"]],"rowNames":["i=0","i=1","list"],"colNames":["j=0","j=1","j=2"],"title":{"en":"Table i, j and the list j","hi-Latn":"Table i, j aur list j"}},{"type":"cells","rows":[["2","2",null],[null,null,null]],"tones":[[null,"good",null],[null,null,null]],"rowNames":["i=0","i=1"],"colNames":["j=0","j=1","j=2"],"title":{"en":"Result: ij","hi-Latn":"Result: ij"}}],"readouts":[{"label":"Rule","value":"ij,j to ij","tone":"main"},{"label":"Added up","value":"none"}]},{"caption":{"en":"i=0, j=2: 3 x 3 = 9. Both letters are kept, so it gets its own box and nothing is added.","hi-Latn":"i=0, j=2: 3 x 3 = 9. Dono letters bache hain, isliye iska apna box hai aur kuch nahi judta."},"panels":[{"type":"cells","rows":[["2","1","3"],["4","0","5"],["1","2","3"]],"tones":[[null,null,"main"],[null,null,null],["mute","mute","second"]],"rowNames":["i=0","i=1","list"],"colNames":["j=0","j=1","j=2"],"title":{"en":"Table i, j and the list j","hi-Latn":"Table i, j aur list j"}},{"type":"cells","rows":[["2","2","9"],[null,null,null]],"tones":[[null,null,"good"],[null,null,null]],"rowNames":["i=0","i=1"],"colNames":["j=0","j=1","j=2"],"title":{"en":"Result: ij","hi-Latn":"Result: ij"}}],"readouts":[{"label":"Rule","value":"ij,j to ij","tone":"main"},{"label":"Added up","value":"none"}]},{"caption":{"en":"i=1, j=0: 4 x 1 = 4. Both letters are kept, so it gets its own box and nothing is added.","hi-Latn":"i=1, j=0: 4 x 1 = 4. Dono letters bache hain, isliye iska apna box hai aur kuch nahi judta."},"panels":[{"type":"cells","rows":[["2","1","3"],["4","0","5"],["1","2","3"]],"tones":[[null,null,null],["main",null,null],["second","mute","mute"]],"rowNames":["i=0","i=1","list"],"colNames":["j=0","j=1","j=2"],"title":{"en":"Table i, j and the list j","hi-Latn":"Table i, j aur list j"}},{"type":"cells","rows":[["2","2","9"],["4",null,null]],"tones":[[null,null,null],["good",null,null]],"rowNames":["i=0","i=1"],"colNames":["j=0","j=1","j=2"],"title":{"en":"Result: ij","hi-Latn":"Result: ij"}}],"readouts":[{"label":"Rule","value":"ij,j to ij","tone":"main"},{"label":"Added up","value":"none"}]},{"caption":{"en":"i=1, j=1: 0 x 2 = 0. Both letters are kept, so it gets its own box and nothing is added.","hi-Latn":"i=1, j=1: 0 x 2 = 0. Dono letters bache hain, isliye iska apna box hai aur kuch nahi judta."},"panels":[{"type":"cells","rows":[["2","1","3"],["4","0","5"],["1","2","3"]],"tones":[[null,null,null],[null,"main",null],["mute","second","mute"]],"rowNames":["i=0","i=1","list"],"colNames":["j=0","j=1","j=2"],"title":{"en":"Table i, j and the list j","hi-Latn":"Table i, j aur list j"}},{"type":"cells","rows":[["2","2","9"],["4","0",null]],"tones":[[null,null,null],[null,"good",null]],"rowNames":["i=0","i=1"],"colNames":["j=0","j=1","j=2"],"title":{"en":"Result: ij","hi-Latn":"Result: ij"}}],"readouts":[{"label":"Rule","value":"ij,j to ij","tone":"main"},{"label":"Added up","value":"none"}]},{"caption":{"en":"i=1, j=2: 5 x 3 = 15. Both letters are kept, so it gets its own box and nothing is added.","hi-Latn":"i=1, j=2: 5 x 3 = 15. Dono letters bache hain, isliye iska apna box hai aur kuch nahi judta."},"panels":[{"type":"cells","rows":[["2","1","3"],["4","0","5"],["1","2","3"]],"tones":[[null,null,null],[null,null,"main"],["mute","mute","second"]],"rowNames":["i=0","i=1","list"],"colNames":["j=0","j=1","j=2"],"title":{"en":"Table i, j and the list j","hi-Latn":"Table i, j aur list j"}},{"type":"cells","rows":[["2","2","9"],["4","0","15"]],"tones":[[null,null,null],[null,null,"good"]],"rowNames":["i=0","i=1"],"colNames":["j=0","j=1","j=2"],"title":{"en":"Result: ij","hi-Latn":"Result: ij"}}],"readouts":[{"label":"Rule","value":"ij,j to ij","tone":"main"},{"label":"Added up","value":"none"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In `np.einsum`, what does a repeated letter mean, and what does a letter missing after the arrow mean?",
+    "back": "Repeated: the arrays walk that axis together, place by place. Missing after the arrow: the products are added over it. Kept letters give the result's shape."
+  },
+  "related": [
+    "ml-home-to-stop-distance-table",
+    "ml-every-class-own-weights"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "School mele ke teen hisaab, letters mein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein: `n`, `k`, `r` aur `c` wali line; `n` prices; `n` sold counts; `k` pack sizes; `c` stall prices ki `r` lines; `c` stall sold counts ki `r` lines.",
+      "output_format": "Har case ke liye: ek line mein kul paisa; phir pack table ki `n` rows; phir ek line mein `r` stalls ka paisa. Sab 1 decimal ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, k, r, c ≤ 2000`\n- `the sum of n · k ≤ 50000 and the sum of r · c ≤ 50000`\n- `0 ≤ price ≤ 500, in steps of 0.5`\n- `0 ≤ sold, packs ≤ 100, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek item, ek pack size aur ek stall hamesha hota hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Har hisaab ke liye do sawaal poochho: dono arrays ek hi axis par chalte hain ya do alag axes par? Aur kaunsa shape bahar aana chahiye?",
+        "Pehle hisaab mein `price` aur `sold` ki jagah ek hi hai, isliye letter bhi ek hi hai, aur arrow ke baad kuch nahi bachta. Doosre mein har list ko apna letter chahiye.",
+        "Teesre hisaab mein dono tables par wahi do letters hain. Arrow ke baad sirf rows ka letter rehta hai, isliye columns ka letter jud jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har letter ko ek seedha loop maano: jagahon par chalo, do numbers multiply karo aur jahan banta hai wahan jod do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Same jagah ko same letter do aur sirf us shape ke letters rakho jo chahiye; phir loops NumPy khud chalata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Kul: 10·3 + 20·1 + 5·4 = 70. 6 ke pack ka daam price ka 6 guna hai. Stall 0 kamata hai 10·1 + 20·2 + 5·0 = 50 aur stall 1 kamata hai 8·5 + 0·3 + 12.5·2 = 65."
+            },
+            {
+              "explanation": "Kul: 1·3 + 2·4 = 11. 0 pieces ke pack ka daam 0 hai. Stall 0 kamata hai 1·1 + 2·1 = 3, stall 1 kamata hai 3·0 + 4·10 = 40."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek table jiske axes par letters i aur j hain, ek list jo unmein se ek letter share karti hai, aur saath mein result. Har step un do numbers ko roshan karta hai jo milte hain aur us box ko jisme product jaata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "`np.einsum` mein repeat hone wale letter ka kya matlab hai, aur arrow ke baad na dikhne wale letter ka?",
+        "back": "Repeat: arrays us axis par saath saath chalte hain, jagah by jagah. Arrow ke baad gayab: products us par jud jaate hain. Bache hue letters result ka shape dete hain."
+      }
+    }
+  }
+}

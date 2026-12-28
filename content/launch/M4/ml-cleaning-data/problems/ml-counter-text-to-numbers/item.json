@@ -1,0 +1,400 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-counter-text-to-numbers",
+  "version": 1,
+  "title": "What the counter boy typed",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "numpy",
+      "text-cleaning",
+      "missing-values"
+    ],
+    "patterns": [
+      "ordered-rules",
+      "parsing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, grammar and tests; the everyday job of turning typed amounts into numbers.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Cleaning data",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line holding `n`; the next `n` lines are the texts, one a line, between two `|` signs so that spaces at the ends can be seen. The program removes the two signs before it calls your function.",
+  "output_format": "For every case one line with `n` values: the number with 4 decimals, or the word `missing`. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`, and the sum of `n` over all cases is at most `20000`\n- a text has 0 to 24 characters: letters, digits, spaces and `, . ( ) - / + _`\n- a plain number has at most 9 digits before the point and 3 after it",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "min": 0,
+      "max": 24
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty text, or one with spaces only, is missing.",
+    "no_answer": "A text that does not follow the steps is missing; the program must not stop on it.",
+    "floating": "Values are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lets-float-decide.py"
+      },
+      "expect": "WA",
+      "why": "Trusts float to refuse bad texts, but float also takes 1e5, 1_000, +5 and .5, which are not plain numbers here."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bracket-always-negative.py"
+      },
+      "expect": "WA",
+      "why": "Makes the number in brackets negative instead of changing its sign, so (-45) comes out as -45."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-picks-out-the-digits.py"
+      },
+      "expect": "WA",
+      "why": "Keeps only digits, point and minus and drops everything else, so a text with two numbers or stray letters becomes a wrong amount instead of missing."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5\n|1,250.50|\n|Rs 300|\n|(45)|\n|12k|\n|N/A|\n",
+          "expected": "1250.5000 300.0000 -45.0000 12000.0000 missing\n",
+          "explanation": "The comma goes, the rupee word goes, brackets change the sign, `k` multiplies by 1000, and `N/A` is on the missing list."
+        },
+        {
+          "input": "2\n3\n|  Rs. 2.5 Lakh |\n|(rs -4k)|\n|-Rs 45|\n4\n||\n|12 kg|\n|7 5|\n|,8,|\n",
+          "expected": "250000.0000 4000.0000 missing\nmissing missing missing 8.0000\n",
+          "explanation": "2.5 lakh is 250000. In brackets -4 thousand turns into 4000. After a minus the rupee word is not in front, so it stays and spoils the number. `12 kg` ends with `g`, `7 5` holds a space, and commas go wherever they stand."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n|0|\n",
+          "note": "one digit"
+        },
+        {
+          "input": "1\n1\n|-|\n",
+          "note": "only a dash"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\n|999999999.999|\n|-999,999,999.999|\n|(Rs. 99,99,99,999.999k)|\n|999999999 lakh|\n",
+          "note": "the longest plain numbers"
+        },
+        {
+          "input": "1\n2\n|           7            |\n|abcdefghijklmnopqrstuvwx|\n",
+          "note": "texts of 24 characters"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n9\n|1e5|\n|1_000|\n|+5|\n|.5|\n|5.|\n|nan|\n|inf|\n|-.5|\n|0.5|\n",
+          "note": "what Python's float would take"
+        },
+        {
+          "input": "1\n8\n|(-45)|\n|((45))|\n|--45|\n|( - )|\n|- 45|\n|(45|\n|45)|\n|( 45 )|\n",
+          "note": "signs and brackets together"
+        },
+        {
+          "input": "1\n8\n|()|\n|(|\n|rs|\n|Rs.|\n|k|\n|LAKH|\n|,|\n|(nil)|\n",
+          "note": "nothing left after a step"
+        },
+        {
+          "input": "1\n8\n|2 K|\n|2kk|\n|2k lakh|\n|2 lakh k|\n|k2|\n|0.001 lakh|\n|3,k|\n|Rs 1.5K |\n",
+          "note": "units: only one, only at the end, any case"
+        },
+        {
+          "input": "1\n7\n|Na|\n|nIL|\n|n / a|\n|Rs nil|\n|na 5|\n|Rs Rs 5|\n|rs.rs.5|\n",
+          "note": "the words of the missing list inside longer texts"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          10,
+          "odd"
+        ],
+        [
+          13,
+          30,
+          12,
+          "good"
+        ],
+        [
+          14,
+          50,
+          8,
+          "mix"
+        ],
+        [
+          15,
+          50,
+          10,
+          "odd"
+        ],
+        [
+          16,
+          60,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          20,
+          1000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          20000,
+          "odd"
+        ],
+        [
+          32,
+          60,
+          330,
+          "odd"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.0002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write a small function for one text that returns one number, and follow the six steps from top to bottom. Turn the text into small letters first.",
+    "Keep the sign and the multiplier in two variables, starting at 1, and change them when you remove brackets or a unit. Use them only at the end.",
+    "Python's `float` accepts more than a plain number, such as `1e5`, `1_000`, `nan`, `+5` and `.5`. Check the characters yourself before you call it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total length)",
+      "space": "O(n)",
+      "summary": "Follow the steps on each text and read the plain number digit by digit into whole thousandths, with no help from float."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total length)",
+      "space": "O(n)",
+      "summary": "One helper follows the six steps in order, carrying a sign and a multiplier, and lets a strict pattern decide what a plain number is."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "One typed text goes through the six steps. The cells show its letters before and after the step, letters that fall off are marked; below, the active step lights up in a chain. Another text can be chosen.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"text","kind":"choice","label":{"en":"Typed text","hi-Latn":"Type kiya text"},"values":["Rs 2,40,000","(Rs. 3.5k)","1.2 LAKH","Rs 12 to 15"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Step 1. Trim. Spaces taken off the ends: 1.","hi-Latn":"Step 1. Trim. Siron se hataye gaye spaces: 1."},"panels":[{"type":"cells","rows":[["_","R","s","_","2",",","4","0",",","0","0","0"],["R","s","_","2",",","4","0",",","0","0","0",""]],"tones":[["bad",null,null,null,null,null,null,null,null,null,null,null],["main","main","main","main","main","main","main","main","main","main","main",null]],"rowNames":["before","after"],"title":{"en":"A space is shown as _","hi-Latn":"Space ko _ se dikhaya hai"}},{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.5,"text":"trim","tone":"main"},{"id":"n1","x":0.248,"y":0.5,"text":"( )","tone":"mute"},{"id":"n2","x":0.416,"y":0.5,"text":"rs","tone":"mute"},{"id":"n3","x":0.584,"y":0.5,"text":"unit","tone":"mute"},{"id":"n4","x":0.752,"y":0.5,"text":"comma","tone":"mute"},{"id":"n5","x":0.92,"y":0.5,"text":"check","tone":"mute"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"}]}],"readouts":[{"label":"Sign","value":"+","tone":"second"},{"label":"Multiplier","value":"1","tone":"second"},{"label":"Value","value":"?","tone":"main"}]},{"caption":{"en":"Step 2. No brackets around the text, so the sign stays.","hi-Latn":"Step 2. Text ke aas paas bracket nahi hain, isliye sign wahi rehta hai."},"panels":[{"type":"cells","rows":[["R","s","_","2",",","4","0",",","0","0","0",""],["R","s","_","2",",","4","0",",","0","0","0",""]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],["main","main","main","main","main","main","main","main","main","main","main",null]],"rowNames":["before","after"],"title":{"en":"A space is shown as _","hi-Latn":"Space ko _ se dikhaya hai"}},{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.5,"text":"trim","tone":"good"},{"id":"n1","x":0.248,"y":0.5,"text":"( )","tone":"main"},{"id":"n2","x":0.416,"y":0.5,"text":"rs","tone":"mute"},{"id":"n3","x":0.584,"y":0.5,"text":"unit","tone":"mute"},{"id":"n4","x":0.752,"y":0.5,"text":"comma","tone":"mute"},{"id":"n5","x":0.92,"y":0.5,"text":"check","tone":"mute"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"}]}],"readouts":[{"label":"Sign","value":"+","tone":"second"},{"label":"Multiplier","value":"1","tone":"second"},{"label":"Value","value":"?","tone":"main"}]},{"caption":{"en":"Step 3. The rupee word in front goes: 3 signs with its space.","hi-Latn":"Step 3. Aage ka rupaye wala shabd hatta hai: space ke saath 3 nishaan."},"panels":[{"type":"cells","rows":[["R","s","_","2",",","4","0",",","0","0","0",""],["2",",","4","0",",","0","0","0","","","",""]],"tones":[["bad","bad","bad",null,null,null,null,null,null,null,null,null],["main","main","main","main","main","main","main","main",null,null,null,null]],"rowNames":["before","after"],"title":{"en":"A space is shown as _","hi-Latn":"Space ko _ se dikhaya hai"}},{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.5,"text":"trim","tone":"good"},{"id":"n1","x":0.248,"y":0.5,"text":"( )","tone":"good"},{"id":"n2","x":0.416,"y":0.5,"text":"rs","tone":"main"},{"id":"n3","x":0.584,"y":0.5,"text":"unit","tone":"mute"},{"id":"n4","x":0.752,"y":0.5,"text":"comma","tone":"mute"},{"id":"n5","x":0.92,"y":0.5,"text":"check","tone":"mute"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"}]}],"readouts":[{"label":"Sign","value":"+","tone":"second"},{"label":"Multiplier","value":"1","tone":"second"},{"label":"Value","value":"?","tone":"main"}]},{"caption":{"en":"Step 4. No unit at the end, the multiplier stays 1.","hi-Latn":"Step 4. Ant mein unit nahi hai, multiplier 1 hi rehta hai."},"panels":[{"type":"cells","rows":[["2",",","4","0",",","0","0","0","","","",""],["2",",","4","0",",","0","0","0","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],["main","main","main","main","main","main","main","main",null,null,null,null]],"rowNames":["before","after"],"title":{"en":"A space is shown as _","hi-Latn":"Space ko _ se dikhaya hai"}},{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.5,"text":"trim","tone":"good"},{"id":"n1","x":0.248,"y":0.5,"text":"( )","tone":"good"},{"id":"n2","x":0.416,"y":0.5,"text":"rs","tone":"good"},{"id":"n3","x":0.584,"y":0.5,"text":"unit","tone":"main"},{"id":"n4","x":0.752,"y":0.5,"text":"comma","tone":"mute"},{"id":"n5","x":0.92,"y":0.5,"text":"check","tone":"mute"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"}]}],"readouts":[{"label":"Sign","value":"+","tone":"second"},{"label":"Multiplier","value":"1","tone":"second"},{"label":"Value","value":"?","tone":"main"}]},{"caption":{"en":"Step 5. Commas removed: 2.","hi-Latn":"Step 5. Hataye gaye commas: 2."},"panels":[{"type":"cells","rows":[["2",",","4","0",",","0","0","0","","","",""],["2","4","0","0","0","0","","","","","",""]],"tones":[[null,"bad",null,null,"bad",null,null,null,null,null,null,null],["main","main","main","main","main","main",null,null,null,null,null,null]],"rowNames":["before","after"],"title":{"en":"A space is shown as _","hi-Latn":"Space ko _ se dikhaya hai"}},{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.5,"text":"trim","tone":"good"},{"id":"n1","x":0.248,"y":0.5,"text":"( )","tone":"good"},{"id":"n2","x":0.416,"y":0.5,"text":"rs","tone":"good"},{"id":"n3","x":0.584,"y":0.5,"text":"unit","tone":"good"},{"id":"n4","x":0.752,"y":0.5,"text":"comma","tone":"main"},{"id":"n5","x":0.92,"y":0.5,"text":"check","tone":"mute"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"}]}],"readouts":[{"label":"Sign","value":"+","tone":"second"},{"label":"Multiplier","value":"1","tone":"second"},{"label":"Value","value":"?","tone":"main"}]},{"caption":{"en":"Step 6. Only digits and a point at most: a plain number. The value is 240000.","hi-Latn":"Step 6. Sirf digits aur zyada se zyada ek point: seedha number. Value 240000 hai."},"panels":[{"type":"cells","rows":[["2","4","0","0","0","0","","","","","",""],["2","4","0","0","0","0","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],["good","good","good","good","good","good",null,null,null,null,null,null]],"rowNames":["before","after"],"title":{"en":"A space is shown as _","hi-Latn":"Space ko _ se dikhaya hai"}},{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.5,"text":"trim","tone":"good"},{"id":"n1","x":0.248,"y":0.5,"text":"( )","tone":"good"},{"id":"n2","x":0.416,"y":0.5,"text":"rs","tone":"good"},{"id":"n3","x":0.584,"y":0.5,"text":"unit","tone":"good"},{"id":"n4","x":0.752,"y":0.5,"text":"comma","tone":"good"},{"id":"n5","x":0.92,"y":0.5,"text":"check","tone":"main"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"}]}],"readouts":[{"label":"Sign","value":"+","tone":"second"},{"label":"Multiplier","value":"1","tone":"second"},{"label":"Value","value":"240000","tone":"good"}]}]},{"frames":[{"caption":{"en":"Step 1. Trim. Spaces taken off the ends: 0.","hi-Latn":"Step 1. Trim. Siron se hataye gaye spaces: 0."},"panels":[{"type":"cells","rows":[["(","R","s",".","_","3",".","5","k",")","",""],["(","R","s",".","_","3",".","5","k",")","",""]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],["main","main","main","main","main","main","main","main","main","main",null,null]],"rowNames":["before","after"],"title":{"en":"A space is shown as _","hi-Latn":"Space ko _ se dikhaya hai"}},{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.5,"text":"trim","tone":"main"},{"id":"n1","x":0.248,"y":0.5,"text":"( )","tone":"mute"},{"id":"n2","x":0.416,"y":0.5,"text":"rs","tone":"mute"},{"id":"n3","x":0.584,"y":0.5,"text":"unit","tone":"mute"},{"id":"n4","x":0.752,"y":0.5,"text":"comma","tone":"mute"},{"id":"n5","x":0.92,"y":0.5,"text":"check","tone":"mute"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"}]}],"readouts":[{"label":"Sign","value":"+","tone":"second"},{"label":"Multiplier","value":"1","tone":"second"},{"label":"Value","value":"?","tone":"main"}]},{"caption":{"en":"Step 2. The text stands in brackets. They go, and the sign will change.","hi-Latn":"Step 2. Text brackets mein hai. Wo hatte hain, aur sign palat jaayega."},"panels":[{"type":"cells","rows":[["(","R","s",".","_","3",".","5","k",")","",""],["R","s",".","_","3",".","5","k","","","",""]],"tones":[["bad",null,null,null,null,null,null,null,null,"bad",null,null],["main","main","main","main","main","main","main","main",null,null,null,null]],"rowNames":["before","after"],"title":{"en":"A space is shown as _","hi-Latn":"Space ko _ se dikhaya hai"}},{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.5,"text":"trim","tone":"good"},{"id":"n1","x":0.248,"y":0.5,"text":"( )","tone":"main"},{"id":"n2","x":0.416,"y":0.5,"text":"rs","tone":"mute"},{"id":"n3","x":0.584,"y":0.5,"text":"unit","tone":"mute"},{"id":"n4","x":0.752,"y":0.5,"text":"comma","tone":"mute"},{"id":"n5","x":0.92,"y":0.5,"text":"check","tone":"mute"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"}]}],"readouts":[{"label":"Sign","value":"-","tone":"second"},{"label":"Multiplier","value":"1","tone":"second"},{"label":"Value","value":"?","tone":"main"}]},{"caption":{"en":"Step 3. The rupee word in front goes: 4 signs with its space.","hi-Latn":"Step 3. Aage ka rupaye wala shabd hatta hai: space ke saath 4 nishaan."},"panels":[{"type":"cells","rows":[["R","s",".","_","3",".","5","k","","","",""],["3",".","5","k","","","","","","","",""]],"tones":[["bad","bad","bad","bad",null,null,null,null,null,null,null,null],["main","main","main","main",null,null,null,null,null,null,null,null]],"rowNames":["before","after"],"title":{"en":"A space is shown as _","hi-Latn":"Space ko _ se dikhaya hai"}},{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.5,"text":"trim","tone":"good"},{"id":"n1","x":0.248,"y":0.5,"text":"( )","tone":"good"},{"id":"n2","x":0.416,"y":0.5,"text":"rs","tone":"main"},{"id":"n3","x":0.584,"y":0.5,"text":"unit","tone":"mute"},{"id":"n4","x":0.752,"y":0.5,"text":"comma","tone":"mute"},{"id":"n5","x":0.92,"y":0.5,"text":"check","tone":"mute"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"}]}],"readouts":[{"label":"Sign","value":"-","tone":"second"},{"label":"Multiplier","value":"1","tone":"second"},{"label":"Value","value":"?","tone":"main"}]},{"caption":{"en":"Step 4. The unit at the end goes. The number will be multiplied by 1000.","hi-Latn":"Step 4. Ant ka unit hatta hai. Number ko 1000 se multiply kiya jaayega."},"panels":[{"type":"cells","rows":[["3",".","5","k","","","","","","","",""],["3",".","5","","","","","","","","",""]],"tones":[[null,null,null,"bad",null,null,null,null,null,null,null,null],["main","main","main",null,null,null,null,null,null,null,null,null]],"rowNames":["before","after"],"title":{"en":"A space is shown as _","hi-Latn":"Space ko _ se dikhaya hai"}},{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.5,"text":"trim","tone":"good"},{"id":"n1","x":0.248,"y":0.5,"text":"( )","tone":"good"},{"id":"n2","x":0.416,"y":0.5,"text":"rs","tone":"good"},{"id":"n3","x":0.584,"y":0.5,"text":"unit","tone":"main"},{"id":"n4","x":0.752,"y":0.5,"text":"comma","tone":"mute"},{"id":"n5","x":0.92,"y":0.5,"text":"check","tone":"mute"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"}]}],"readouts":[{"label":"Sign","value":"-","tone":"second"},{"label":"Multiplier","value":"1000","tone":"second"},{"label":"Value","value":"?","tone":"main"}]},{"caption":{"en":"Step 5. Commas removed: 0.","hi-Latn":"Step 5. Hataye gaye commas: 0."},"panels":[{"type":"cells","rows":[["3",".","5","","","","","","","","",""],["3",".","5","","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],["main","main","main",null,null,null,null,null,null,null,null,null]],"rowNames":["before","after"],"title":{"en":"A space is shown as _","hi-Latn":"Space ko _ se dikhaya hai"}},{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.5,"text":"trim","tone":"good"},{"id":"n1","x":0.248,"y":0.5,"text":"( )","tone":"good"},{"id":"n2","x":0.416,"y":0.5,"text":"rs","tone":"good"},{"id":"n3","x":0.584,"y":0.5,"text":"unit","tone":"good"},{"id":"n4","x":0.752,"y":0.5,"text":"comma","tone":"main"},{"id":"n5","x":0.92,"y":0.5,"text":"check","tone":"mute"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"}]}],"readouts":[{"label":"Sign","value":"-","tone":"second"},{"label":"Multiplier","value":"1000","tone":"second"},{"label":"Value","value":"?","tone":"main"}]},{"caption":{"en":"Step 6. Only digits and a point at most: a plain number. The value is -3500.","hi-Latn":"Step 6. Sirf digits aur zyada se zyada ek point: seedha number. Value -3500 hai."},"panels":[{"type":"cells","rows":[["3",".","5","","","","","","","","",""],["3",".","5","","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],["good","good","good",null,null,null,null,null,null,null,null,null]],"rowNames":["before","after"],"title":{"en":"A space is shown as _","hi-Latn":"Space ko _ se dikhaya hai"}},{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.5,"text":"trim","tone":"good"},{"id":"n1","x":0.248,"y":0.5,"text":"( )","tone":"good"},{"id":"n2","x":0.416,"y":0.5,"text":"rs","tone":"good"},{"id":"n3","x":0.584,"y":0.5,"text":"unit","tone":"good"},{"id":"n4","x":0.752,"y":0.5,"text":"comma","tone":"good"},{"id":"n5","x":0.92,"y":0.5,"text":"check","tone":"main"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"}]}],"readouts":[{"label":"Sign","value":"-","tone":"second"},{"label":"Multiplier","value":"1000","tone":"second"},{"label":"Value","value":"-3500","tone":"good"}]}]},{"frames":[{"caption":{"en":"Step 1. Trim. Spaces taken off the ends: 1.","hi-Latn":"Step 1. Trim. Siron se hataye gaye spaces: 1."},"panels":[{"type":"cells","rows":[["1",".","2","_","L","A","K","H","_","","",""],["1",".","2","_","L","A","K","H","","","",""]],"tones":[[null,null,null,null,null,null,null,null,"bad",null,null,null],["main","main","main","main","main","main","main","main",null,null,null,null]],"rowNames":["before","after"],"title":{"en":"A space is shown as _","hi-Latn":"Space ko _ se dikhaya hai"}},{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.5,"text":"trim","tone":"main"},{"id":"n1","x":0.248,"y":0.5,"text":"( )","tone":"mute"},{"id":"n2","x":0.416,"y":0.5,"text":"rs","tone":"mute"},{"id":"n3","x":0.584,"y":0.5,"text":"unit","tone":"mute"},{"id":"n4","x":0.752,"y":0.5,"text":"comma","tone":"mute"},{"id":"n5","x":0.92,"y":0.5,"text":"check","tone":"mute"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"}]}],"readouts":[{"label":"Sign","value":"+","tone":"second"},{"label":"Multiplier","value":"1","tone":"second"},{"label":"Value","value":"?","tone":"main"}]},{"caption":{"en":"Step 2. No brackets around the text, so the sign stays.","hi-Latn":"Step 2. Text ke aas paas bracket nahi hain, isliye sign wahi rehta hai."},"panels":[{"type":"cells","rows":[["1",".","2","_","L","A","K","H","","","",""],["1",".","2","_","L","A","K","H","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],["main","main","main","main","main","main","main","main",null,null,null,null]],"rowNames":["before","after"],"title":{"en":"A space is shown as _","hi-Latn":"Space ko _ se dikhaya hai"}},{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.5,"text":"trim","tone":"good"},{"id":"n1","x":0.248,"y":0.5,"text":"( )","tone":"main"},{"id":"n2","x":0.416,"y":0.5,"text":"rs","tone":"mute"},{"id":"n3","x":0.584,"y":0.5,"text":"unit","tone":"mute"},{"id":"n4","x":0.752,"y":0.5,"text":"comma","tone":"mute"},{"id":"n5","x":0.92,"y":0.5,"text":"check","tone":"mute"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"}]}],"readouts":[{"label":"Sign","value":"+","tone":"second"},{"label":"Multiplier","value":"1","tone":"second"},{"label":"Value","value":"?","tone":"main"}]},{"caption":{"en":"Step 3. No rupee word in front.","hi-Latn":"Step 3. Aage rupaye wala shabd nahi hai."},"panels":[{"type":"cells","rows":[["1",".","2","_","L","A","K","H","","","",""],["1",".","2","_","L","A","K","H","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],["main","main","main","main","main","main","main","main",null,null,null,null]],"rowNames":["before","after"],"title":{"en":"A space is shown as _","hi-Latn":"Space ko _ se dikhaya hai"}},{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.5,"text":"trim","tone":"good"},{"id":"n1","x":0.248,"y":0.5,"text":"( )","tone":"good"},{"id":"n2","x":0.416,"y":0.5,"text":"rs","tone":"main"},{"id":"n3","x":0.584,"y":0.5,"text":"unit","tone":"mute"},{"id":"n4","x":0.752,"y":0.5,"text":"comma","tone":"mute"},{"id":"n5","x":0.92,"y":0.5,"text":"check","tone":"mute"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"}]}],"readouts":[{"label":"Sign","value":"+","tone":"second"},{"label":"Multiplier","value":"1","tone":"second"},{"label":"Value","value":"?","tone":"main"}]},{"caption":{"en":"Step 4. The unit at the end goes. The number will be multiplied by 100000.","hi-Latn":"Step 4. Ant ka unit hatta hai. Number ko 100000 se multiply kiya jaayega."},"panels":[{"type":"cells","rows":[["1",".","2","_","L","A","K","H","","","",""],["1",".","2","","","","","","","","",""]],"tones":[[null,null,null,"bad","bad","bad","bad","bad",null,null,null,null],["main","main","main",null,null,null,null,null,null,null,null,null]],"rowNames":["before","after"],"title":{"en":"A space is shown as _","hi-Latn":"Space ko _ se dikhaya hai"}},{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.5,"text":"trim","tone":"good"},{"id":"n1","x":0.248,"y":0.5,"text":"( )","tone":"good"},{"id":"n2","x":0.416,"y":0.5,"text":"rs","tone":"good"},{"id":"n3","x":0.584,"y":0.5,"text":"unit","tone":"main"},{"id":"n4","x":0.752,"y":0.5,"text":"comma","tone":"mute"},{"id":"n5","x":0.92,"y":0.5,"text":"check","tone":"mute"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"}]}],"readouts":[{"label":"Sign","value":"+","tone":"second"},{"label":"Multiplier","value":"100000","tone":"second"},{"label":"Value","value":"?","tone":"main"}]},{"caption":{"en":"Step 5. Commas removed: 0.","hi-Latn":"Step 5. Hataye gaye commas: 0."},"panels":[{"type":"cells","rows":[["1",".","2","","","","","","","","",""],["1",".","2","","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],["main","main","main",null,null,null,null,null,null,null,null,null]],"rowNames":["before","after"],"title":{"en":"A space is shown as _","hi-Latn":"Space ko _ se dikhaya hai"}},{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.5,"text":"trim","tone":"good"},{"id":"n1","x":0.248,"y":0.5,"text":"( )","tone":"good"},{"id":"n2","x":0.416,"y":0.5,"text":"rs","tone":"good"},{"id":"n3","x":0.584,"y":0.5,"text":"unit","tone":"good"},{"id":"n4","x":0.752,"y":0.5,"text":"comma","tone":"main"},{"id":"n5","x":0.92,"y":0.5,"text":"check","tone":"mute"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"}]}],"readouts":[{"label":"Sign","value":"+","tone":"second"},{"label":"Multiplier","value":"100000","tone":"second"},{"label":"Value","value":"?","tone":"main"}]},{"caption":{"en":"Step 6. Only digits and a point at most: a plain number. The value is 120000.","hi-Latn":"Step 6. Sirf digits aur zyada se zyada ek point: seedha number. Value 120000 hai."},"panels":[{"type":"cells","rows":[["1",".","2","","","","","","","","",""],["1",".","2","","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],["good","good","good",null,null,null,null,null,null,null,null,null]],"rowNames":["before","after"],"title":{"en":"A space is shown as _","hi-Latn":"Space ko _ se dikhaya hai"}},{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.5,"text":"trim","tone":"good"},{"id":"n1","x":0.248,"y":0.5,"text":"( )","tone":"good"},{"id":"n2","x":0.416,"y":0.5,"text":"rs","tone":"good"},{"id":"n3","x":0.584,"y":0.5,"text":"unit","tone":"good"},{"id":"n4","x":0.752,"y":0.5,"text":"comma","tone":"good"},{"id":"n5","x":0.92,"y":0.5,"text":"check","tone":"main"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"}]}],"readouts":[{"label":"Sign","value":"+","tone":"second"},{"label":"Multiplier","value":"100000","tone":"second"},{"label":"Value","value":"120000","tone":"good"}]}]},{"frames":[{"caption":{"en":"Step 1. Trim. Spaces taken off the ends: 0.","hi-Latn":"Step 1. Trim. Siron se hataye gaye spaces: 0."},"panels":[{"type":"cells","rows":[["R","s","_","1","2","_","t","o","_","1","5",""],["R","s","_","1","2","_","t","o","_","1","5",""]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],["main","main","main","main","main","main","main","main","main","main","main",null]],"rowNames":["before","after"],"title":{"en":"A space is shown as _","hi-Latn":"Space ko _ se dikhaya hai"}},{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.5,"text":"trim","tone":"main"},{"id":"n1","x":0.248,"y":0.5,"text":"( )","tone":"mute"},{"id":"n2","x":0.416,"y":0.5,"text":"rs","tone":"mute"},{"id":"n3","x":0.584,"y":0.5,"text":"unit","tone":"mute"},{"id":"n4","x":0.752,"y":0.5,"text":"comma","tone":"mute"},{"id":"n5","x":0.92,"y":0.5,"text":"check","tone":"mute"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"}]}],"readouts":[{"label":"Sign","value":"+","tone":"second"},{"label":"Multiplier","value":"1","tone":"second"},{"label":"Value","value":"?","tone":"main"}]},{"caption":{"en":"Step 2. No brackets around the text, so the sign stays.","hi-Latn":"Step 2. Text ke aas paas bracket nahi hain, isliye sign wahi rehta hai."},"panels":[{"type":"cells","rows":[["R","s","_","1","2","_","t","o","_","1","5",""],["R","s","_","1","2","_","t","o","_","1","5",""]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],["main","main","main","main","main","main","main","main","main","main","main",null]],"rowNames":["before","after"],"title":{"en":"A space is shown as _","hi-Latn":"Space ko _ se dikhaya hai"}},{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.5,"text":"trim","tone":"good"},{"id":"n1","x":0.248,"y":0.5,"text":"( )","tone":"main"},{"id":"n2","x":0.416,"y":0.5,"text":"rs","tone":"mute"},{"id":"n3","x":0.584,"y":0.5,"text":"unit","tone":"mute"},{"id":"n4","x":0.752,"y":0.5,"text":"comma","tone":"mute"},{"id":"n5","x":0.92,"y":0.5,"text":"check","tone":"mute"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"}]}],"readouts":[{"label":"Sign","value":"+","tone":"second"},{"label":"Multiplier","value":"1","tone":"second"},{"label":"Value","value":"?","tone":"main"}]},{"caption":{"en":"Step 3. The rupee word in front goes: 3 signs with its space.","hi-Latn":"Step 3. Aage ka rupaye wala shabd hatta hai: space ke saath 3 nishaan."},"panels":[{"type":"cells","rows":[["R","s","_","1","2","_","t","o","_","1","5",""],["1","2","_","t","o","_","1","5","","","",""]],"tones":[["bad","bad","bad",null,null,null,null,null,null,null,null,null],["main","main","main","main","main","main","main","main",null,null,null,null]],"rowNames":["before","after"],"title":{"en":"A space is shown as _","hi-Latn":"Space ko _ se dikhaya hai"}},{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.5,"text":"trim","tone":"good"},{"id":"n1","x":0.248,"y":0.5,"text":"( )","tone":"good"},{"id":"n2","x":0.416,"y":0.5,"text":"rs","tone":"main"},{"id":"n3","x":0.584,"y":0.5,"text":"unit","tone":"mute"},{"id":"n4","x":0.752,"y":0.5,"text":"comma","tone":"mute"},{"id":"n5","x":0.92,"y":0.5,"text":"check","tone":"mute"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"}]}],"readouts":[{"label":"Sign","value":"+","tone":"second"},{"label":"Multiplier","value":"1","tone":"second"},{"label":"Value","value":"?","tone":"main"}]},{"caption":{"en":"Step 4. No unit at the end, the multiplier stays 1.","hi-Latn":"Step 4. Ant mein unit nahi hai, multiplier 1 hi rehta hai."},"panels":[{"type":"cells","rows":[["1","2","_","t","o","_","1","5","","","",""],["1","2","_","t","o","_","1","5","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],["main","main","main","main","main","main","main","main",null,null,null,null]],"rowNames":["before","after"],"title":{"en":"A space is shown as _","hi-Latn":"Space ko _ se dikhaya hai"}},{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.5,"text":"trim","tone":"good"},{"id":"n1","x":0.248,"y":0.5,"text":"( )","tone":"good"},{"id":"n2","x":0.416,"y":0.5,"text":"rs","tone":"good"},{"id":"n3","x":0.584,"y":0.5,"text":"unit","tone":"main"},{"id":"n4","x":0.752,"y":0.5,"text":"comma","tone":"mute"},{"id":"n5","x":0.92,"y":0.5,"text":"check","tone":"mute"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"}]}],"readouts":[{"label":"Sign","value":"+","tone":"second"},{"label":"Multiplier","value":"1","tone":"second"},{"label":"Value","value":"?","tone":"main"}]},{"caption":{"en":"Step 5. Commas removed: 0.","hi-Latn":"Step 5. Hataye gaye commas: 0."},"panels":[{"type":"cells","rows":[["1","2","_","t","o","_","1","5","","","",""],["1","2","_","t","o","_","1","5","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],["main","main","main","main","main","main","main","main",null,null,null,null]],"rowNames":["before","after"],"title":{"en":"A space is shown as _","hi-Latn":"Space ko _ se dikhaya hai"}},{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.5,"text":"trim","tone":"good"},{"id":"n1","x":0.248,"y":0.5,"text":"( )","tone":"good"},{"id":"n2","x":0.416,"y":0.5,"text":"rs","tone":"good"},{"id":"n3","x":0.584,"y":0.5,"text":"unit","tone":"good"},{"id":"n4","x":0.752,"y":0.5,"text":"comma","tone":"main"},{"id":"n5","x":0.92,"y":0.5,"text":"check","tone":"mute"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"}]}],"readouts":[{"label":"Sign","value":"+","tone":"second"},{"label":"Multiplier","value":"1","tone":"second"},{"label":"Value","value":"?","tone":"main"}]},{"caption":{"en":"Step 6. Letters or spaces are still inside, so this is no plain number: missing.","hi-Latn":"Step 6. Andar abhi bhi letters ya spaces hain, isliye ye seedha number nahi hai: missing."},"panels":[{"type":"cells","rows":[["1","2","_","t","o","_","1","5","","","",""],["1","2","_","t","o","_","1","5","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],["bad","bad","bad","bad","bad","bad","bad","bad",null,null,null,null]],"rowNames":["before","after"],"title":{"en":"A space is shown as _","hi-Latn":"Space ko _ se dikhaya hai"}},{"type":"net","nodes":[{"id":"n0","x":0.08,"y":0.5,"text":"trim","tone":"good"},{"id":"n1","x":0.248,"y":0.5,"text":"( )","tone":"good"},{"id":"n2","x":0.416,"y":0.5,"text":"rs","tone":"good"},{"id":"n3","x":0.584,"y":0.5,"text":"unit","tone":"good"},{"id":"n4","x":0.752,"y":0.5,"text":"comma","tone":"good"},{"id":"n5","x":0.92,"y":0.5,"text":"check","tone":"main"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"}]}],"readouts":[{"label":"Sign","value":"+","tone":"second"},{"label":"Multiplier","value":"1","tone":"second"},{"label":"Value","value":"missing","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you turn a messy text column into numbers safely?",
+    "back": "Fix an order of steps, carry the sign and the multiplier beside the text, and accept only what fits a strict pattern. Everything else is missing, never a guess."
+  },
+  "related": [
+    "ml-sack-weights-three-units",
+    "ml-meter-gaps-filled-by-average",
+    "ml-hostel-dates-that-cannot-be"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Counter wale ne jo type kiya",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n` wali line se shuru hota hai; agli `n` lines texts hain, ek line mein ek, do `|` nishaanon ke beech, taaki siron ke spaces dikhen. Program aapka function bulane se pehle dono nishaan hata deta hai.",
+      "output_format": "Har case ke liye ek line mein `n` values: number 4 decimals ke saath, ya shabd `missing`. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`, aur sab cases ke `n` ka sum zyada se zyada `20000`\n- text mein 0 se 24 characters hain: letters, digits, spaces aur `, . ( ) - / + _`\n- seedhe number mein point se pehle zyada se zyada 9 digits aur baad mein 3",
+      "statement_rules": {
+        "output_when_empty": "Khaali text, ya sirf spaces wala text, missing hai.",
+        "no_answer": "Jo text steps par nahi chalta wo missing hai; program us par rukna nahi chahiye.",
+        "floating": "Values 0.000001 ki chhoot ke saath dekhi jaati hain."
+      },
+      "hints": [
+        "Ek text ke liye chhota function likho jo ek number return kare, aur chhe steps ko upar se neeche chalao. Pehle text ko chhote letters mein badlo.",
+        "Sign aur multiplier ko do variables mein rakho, 1 se shuru, aur bracket ya unit hatate waqt unhe badlo. Unka use sirf ant mein karo.",
+        "Python ka `float` seedhe number se zyada cheezein maan leta hai, jaise `1e5`, `1_000`, `nan`, `+5` aur `.5`. Use bulane se pehle characters khud check karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har text par steps chalao aur seedhe number ko ek ek digit karke poore hazaarvein hisson mein padho, float ki madad ke bina."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek helper chhe steps kram se chalata hai, sign aur multiplier saath rakhta hai, aur ek sakht pattern tay karta hai ki seedha number kya hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Comma hatta hai, rupaye wala shabd hatta hai, bracket sign palatta hai, `k` 1000 se multiply karta hai, aur `N/A` missing list mein hai."
+            },
+            {
+              "explanation": "2.5 lakh yaani 250000. Bracket mein -4 hazaar 4000 ban jaata hai. Minus ke baad rupaye wala shabd aage nahi hai, isliye wo reh jaata hai aur number bigad deta hai. `12 kg` ka ant `g` hai, `7 5` mein space hai, aur commas jahan bhi hon hat jaate hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Type kiya hua ek text chhe steps se guzarta hai. Cells mein step se pehle aur baad ke letters hain, hatne wale letters par nishaan hai; neeche chain mein chalu step jalta hai. Doosra text bhi chun sakte ho."
+        }
+      ],
+      "revision_card": {
+        "front": "Bikhre hue text column ko numbers mein surakshit kaise badlein?",
+        "back": "Steps ka kram tay karo, sign aur multiplier ko text ke saath rakho, aur sirf wahi maano jo sakht pattern par baithe. Baaki sab missing hai, andaaza kabhi nahi."
+      }
+    }
+  }
+}

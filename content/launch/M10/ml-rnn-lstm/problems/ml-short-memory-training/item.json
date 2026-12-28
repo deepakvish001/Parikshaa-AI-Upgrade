@@ -1,0 +1,483 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-short-memory-training",
+  "version": 1,
+  "title": "Learning with a short memory",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "numpy",
+      "rnn",
+      "sequences",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "truncated-backpropagation",
+      "relative-error"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of truncated backpropagation through time.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "RNN, GRU and LSTM",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case: a line `N T D H k`; `N` lines of `T*D` numbers, the steps of one row one after the other; `N` lines of `T` numbers of `Y`; `D` lines of `W`; `H` lines of `U`; one line `b`; one line `v`.",
+  "output_format": "For every case a line with the gap, then the `H` rows of the cut gradient, with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ N ≤ 200, 1 ≤ T ≤ 200, 1 ≤ D ≤ 5, 1 ≤ H ≤ 64`\n- `1 ≤ k ≤ 200; k may be larger than T`\n- `the sum of N*T*D over all cases ≤ 60000`\n- `every number from -10 to 10`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "D",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "weight",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the full gradient is all zeros the gap is 0.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-state-too.py"
+      },
+      "expect": "WA",
+      "why": "Starts every chunk from a state of zeros, so the network loses its memory going forward as well."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-the-border-step.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the first step of each chunk, as if a fixed state could not have met U."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-slides-a-window.py"
+      },
+      "expect": "WA",
+      "why": "Lets every mistake reach back k steps wherever it stands, so slopes cross the borders."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-chunks-from-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Measures the chunks from the last step, so the short chunk comes first and the borders move."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 3 1 1 1\n1 0 0\n0 0 1\n1\n1\n0\n1\n",
+          "expected": "3.918662\n0.098247\n",
+          "explanation": "With chunks of one step, step 2 adds 0.287416 and step 3 adds -0.189169, together 0.098247. The full gradient also lets step 3 blame step 2, which adds -0.131908 and turns the sign: -0.033661. The gap is 0.131908 / 0.033661."
+        },
+        {
+          "input": "2\n1 1 1 1 1\n1\n0\n1\n1\n0\n1\n1 3 1 2 2\n1 0 0\n0 0 1\n1 0\n0 1\n1 0\n0 0\n1 1\n",
+          "expected": "0.000000\n0.000000\n0.881893\n0.488955 0.287416\n-0.189169 -0.278461\n",
+          "explanation": "Case 1 has one step from a state of zeros, so both gradients are 0 and the gap is 0. In case 2 the chunks are steps 1 to 2 and step 3 alone."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 1 1 2\n1 0.5\n0 1\n0.8\n0.6\n0.1\n1.5\n",
+          "note": "two steps, one chunk"
+        },
+        {
+          "input": "1\n1 2 1 1 1\n1 0.5\n0 1\n0.8\n0.6\n0.1\n1.5\n",
+          "note": "two steps, two chunks"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 1 2 200\n1 -1 0.5\n0.2 0.4 -0.6\n1 0 -1\n2 1 0\n0.7 -0.4\n0.5 0.6\n-0.3 0.8\n0.1 0\n1 -2\n",
+          "note": "k far larger than T"
+        },
+        {
+          "input": "1\n2 4 1 2 2\n0 0 0 0\n0 0 0 0\n1 2 3 4\n-1 0 1 0\n1 1\n0.5 0.5\n0.2 0.9\n0 0\n1 1\n",
+          "note": "every state is 0, so the full gradient is 0"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 1 2 3 2\n0.38 -1.30\n-2.92\n0.540 -0.385 -0.425\n0.793 -0.048 0.538\n-0.041 0.241 -0.605\n0.234 0.637 0.040\n0.418 0.297 -0.755\n0.207 0.073 -0.159\n-1.876 1.462 -0.109\n3 1 2 2 2\n1.39 -1.10\n-0.40 -1.39\n-0.02 -0.73\n1.03\n1.67\n2.13\n-0.126 0.534\n0.118 0.055\n-0.196 -0.568\n-0.346 0.882\n-0.377 -0.176\n0.423 0.782\n",
+          "note": "one step only"
+        },
+        {
+          "input": "2\n1 5 1 3 3\n-1.04 -1.30 -0.30 1.25 0.90\n1.59 -1.67 0.22 -1.34 -1.96\n-0.630 -0.457 0.684\n0.570 0.531 0.520\n-0.531 -0.329 0.220\n0.402 0.614 0.658\n-0.331 0.085 0.137\n0.024 -1.289 -0.106\n1 9 2 1 6\n0.61 -0.56 0.80 -0.91 -0.23 -0.64 -0.15 -0.80 -0.72 0.89 -1.26 -0.11 1.49 0.06 0.44 0.60 -1.06 0.52\n-2.60 2.48 0.81 -0.35 -1.90 -0.38 0.53 0.81 -1.81\n-0.282\n0.543\n0.624\n-0.178\n0.329\n",
+          "note": "the last chunk is shorter"
+        },
+        {
+          "input": "2\n3 3 2 3 1\n1.02 0.83 -0.75 -1.34 -1.03 -0.38\n1.11 -0.36 -1.19 -0.75 0.69 -0.28\n-0.95 1.10 -0.33 0.79 -1.28 0.35\n-0.33 -2.21 2.83\n-2.97 1.64 2.76\n-2.00 -2.00 -1.12\n-0.482 0.602 0.201\n-0.509 0.750 -0.485\n0.806 -0.202 -0.829\n-0.147 0.755 -0.409\n-0.291 0.550 0.149\n0.077 0.166 -0.347\n-0.579 -0.776 0.786\n1 4 2 3 1\n-1.33 1.43 -1.43 0.75 1.03 -1.45 0.86 -0.40\n0.47 -2.95 -2.72 -1.91\n0.728 -0.486 0.409\n0.687 0.707 -0.249\n-0.252 0.043 0.477\n-0.679 0.430 0.515\n0.623 -0.803 0.772\n-0.327 -0.127 0.089\n1.672 -0.640 1.697\n",
+          "note": "chunks of one step"
+        },
+        {
+          "input": "2\n3 1 2 2 1\n-1.06 0.26\n1.40 0.70\n-0.54 -1.43\n-0.07\n-1.81\n2.24\n0.657 0.063\n-0.649 0.101\n0.423 0.486\n0.346 0.233\n-0.330 -0.060\n1.961 -0.551\n2 3 2 3 4\n0.60 0.89 -1.21 -1.36 1.21 0.98\n1.24 -0.04 1.00 -0.92 0.23 1.41\n2.35 0.02 2.50\n0.80 -1.53 -0.42\n-0.228 -0.609 0.000\n0.286 -0.481 0.173\n-0.402 0.379 -0.208\n-0.480 0.169 0.579\n0.651 0.038 -0.539\n-0.265 0.118 0.046\n0.685 0.474 -0.501\n",
+          "note": "the chunk covers everything"
+        },
+        {
+          "input": "2\n2 3 1 3 1\n-1.28 0.11 -0.40\n-1.33 0.02 -1.39\n-0.40 -2.58 -2.46\n-0.45 1.96 -2.26\n-0.443 0.204 0.716\n0.214 -0.286 1.320\n-1.257 0.993 -0.583\n-0.986 -1.059 -0.531\n0.253 -0.255 0.065\n0.556 -0.510 0.191\n1 10 1 3 2\n-0.01 0.10 0.83 -0.10 1.27 -0.42 -0.75 -0.96 0.84 -1.25\n-1.20 -0.03 -0.94 -0.31 0.65 -2.56 0.07 -2.01 -0.95 2.60\n-0.125 0.739 -0.676\n0.161 0.801 0.882\n-0.443 -0.415 -0.009\n0.823 -1.195 -1.126\n-0.184 0.158 -0.348\n0.925 -0.762 0.312\n",
+          "note": "strong weights between states"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          3,
+          7,
+          3,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          2,
+          8,
+          2,
+          3,
+          4,
+          "odd"
+        ],
+        [
+          13,
+          20,
+          2,
+          9,
+          2,
+          3,
+          4,
+          "strong"
+        ],
+        [
+          14,
+          20,
+          3,
+          6,
+          2,
+          3,
+          1,
+          "ones"
+        ],
+        [
+          15,
+          15,
+          3,
+          6,
+          2,
+          4,
+          9,
+          "wide"
+        ],
+        [
+          16,
+          30,
+          2,
+          5,
+          2,
+          2,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          150,
+          100,
+          3,
+          64,
+          7,
+          "full"
+        ],
+        [
+          22,
+          2,
+          100,
+          80,
+          3,
+          56,
+          16,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          100,
+          200,
+          3,
+          64,
+          30,
+          "full"
+        ],
+        [
+          32,
+          20,
+          15,
+          40,
+          3,
+          20,
+          12,
+          "odd"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The states and the guesses are the same with and without cuts. Only the way back differs, so one forward pass serves both gradients.",
+    "On the way back the slope that comes from the next step is carried along. At the last step of a chunk nothing may come from the next step, so this carried slope is zero there.",
+    "At the first step of a chunk the handed-over state is a fixed number, but it still multiplied `U`. So that step still adds to the gradient of `U`; only the slope for the state itself is dropped."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(H^2 N T H (D + H))",
+      "space": "O(T H)",
+      "summary": "For each entry of U nudge it by a tiny imaginary amount and rerun every chunk from its fixed starting state; the imaginary part of the chunk losses is the slope."
+    },
+    {
+      "name": "optimal",
+      "time": "O(N T H (D + H))",
+      "space": "O(N T H)",
+      "summary": "Run forward once, then walk back twice with the same code: once with no cut and once setting the carried slope to zero at the last step of every chunk."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eight steps on a line, cut into chunks by dashed borders. The slope runs back as arrows inside one chunk after the other and stops at each border. Below, a curve shows how far the cut gradient is from the full one for every chunk size; a slider picks the size.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"k","kind":"slider","label":{"en":"Chunk size k","hi-Latn":"Chunk size k"},"values":["1","2","3","4","5","6","8"],"start":2}],"marks":[{"type":"segments","pairs":[[1,1,8,1]],"tone":"mute"},{"type":"segments","pairs":[[1.5,0.1,1.5,1.9],[2.5,0.1,2.5,1.9],[3.5,0.1,3.5,1.9],[4.5,0.1,4.5,1.9],[5.5,0.1,5.5,1.9],[6.5,0.1,6.5,1.9],[7.5,0.1,7.5,1.9]],"tone":"bad","dashed":true},{"type":"dots","points":[[1,1],[2,1],[3,1],[4,1],[5,1],[6,1],[7,1]],"tone":"mute","big":true},{"type":"dots","points":[[8,1]],"tone":"main","big":true},{"type":"line","points":[[1,1.151],[2,0.7088],[3,1.286],[4,0.05841],[5,0.1201],[6,0.6137],[7,0.11],[8,0]],"tone":"second"},{"type":"dots","points":[[1,1.151]],"tone":"bad","big":true},{"type":"dots","points":[[1,1],[2,1],[3,1],[4,1],[5,1],[6,1],[8,1]],"tone":"mute","big":true},{"type":"dots","points":[[7,1]],"tone":"main","big":true},{"type":"dots","points":[[1,1],[2,1],[3,1],[4,1],[5,1],[7,1],[8,1]],"tone":"mute","big":true},{"type":"dots","points":[[6,1]],"tone":"main","big":true},{"type":"dots","points":[[1,1],[2,1],[3,1],[4,1],[6,1],[7,1],[8,1]],"tone":"mute","big":true},{"type":"dots","points":[[5,1]],"tone":"main","big":true},{"type":"dots","points":[[1,1],[2,1],[3,1],[5,1],[6,1],[7,1],[8,1]],"tone":"mute","big":true},{"type":"dots","points":[[4,1]],"tone":"main","big":true},{"type":"dots","points":[[1,1],[2,1],[4,1],[5,1],[6,1],[7,1],[8,1]],"tone":"mute","big":true},{"type":"dots","points":[[3,1]],"tone":"main","big":true},{"type":"dots","points":[[1,1],[3,1],[4,1],[5,1],[6,1],[7,1],[8,1]],"tone":"mute","big":true},{"type":"dots","points":[[2,1]],"tone":"main","big":true},{"type":"dots","points":[[2,1],[3,1],[4,1],[5,1],[6,1],[7,1],[8,1]],"tone":"mute","big":true},{"type":"dots","points":[[1,1]],"tone":"main","big":true},{"type":"segments","pairs":[[2.5,0.1,2.5,1.9],[4.5,0.1,4.5,1.9],[6.5,0.1,6.5,1.9]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[8,1.45,7,1.45]],"tone":"main"},{"type":"dots","points":[[1,1],[2,1],[3,1],[4,1],[5,1],[6,1]],"tone":"mute","big":true},{"type":"dots","points":[[7,1],[8,1]],"tone":"main","big":true},{"type":"dots","points":[[2,0.7088]],"tone":"bad","big":true},{"type":"arrows","pairs":[[8,1.45,7,1.45]],"tone":"good"},{"type":"arrows","pairs":[[6,1.45,5,1.45]],"tone":"main"},{"type":"dots","points":[[1,1],[2,1],[3,1],[4,1],[7,1],[8,1]],"tone":"mute","big":true},{"type":"dots","points":[[5,1],[6,1]],"tone":"main","big":true},{"type":"arrows","pairs":[[6,1.45,5,1.45],[8,1.45,7,1.45]],"tone":"good"},{"type":"arrows","pairs":[[4,1.45,3,1.45]],"tone":"main"},{"type":"dots","points":[[1,1],[2,1],[5,1],[6,1],[7,1],[8,1]],"tone":"mute","big":true},{"type":"dots","points":[[3,1],[4,1]],"tone":"main","big":true},{"type":"arrows","pairs":[[4,1.45,3,1.45],[6,1.45,5,1.45],[8,1.45,7,1.45]],"tone":"good"},{"type":"arrows","pairs":[[2,1.45,1,1.45]],"tone":"main"},{"type":"dots","points":[[3,1],[4,1],[5,1],[6,1],[7,1],[8,1]],"tone":"mute","big":true},{"type":"dots","points":[[1,1],[2,1]],"tone":"main","big":true},{"type":"segments","pairs":[[3.5,0.1,3.5,1.9],[6.5,0.1,6.5,1.9]],"tone":"bad","dashed":true},{"type":"dots","points":[[3,1.286]],"tone":"bad","big":true},{"type":"arrows","pairs":[[5,1.45,4,1.45],[6,1.45,5,1.45]],"tone":"main"},{"type":"dots","points":[[1,1],[2,1],[3,1],[7,1],[8,1]],"tone":"mute","big":true},{"type":"dots","points":[[4,1],[5,1],[6,1]],"tone":"main","big":true},{"type":"arrows","pairs":[[5,1.45,4,1.45],[6,1.45,5,1.45],[8,1.45,7,1.45]],"tone":"good"},{"type":"arrows","pairs":[[2,1.45,1,1.45],[3,1.45,2,1.45]],"tone":"main"},{"type":"dots","points":[[4,1],[5,1],[6,1],[7,1],[8,1]],"tone":"mute","big":true},{"type":"dots","points":[[1,1],[2,1],[3,1]],"tone":"main","big":true},{"type":"segments","pairs":[[4.5,0.1,4.5,1.9]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[6,1.45,5,1.45],[7,1.45,6,1.45],[8,1.45,7,1.45]],"tone":"main"},{"type":"dots","points":[[1,1],[2,1],[3,1],[4,1]],"tone":"mute","big":true},{"type":"dots","points":[[5,1],[6,1],[7,1],[8,1]],"tone":"main","big":true},{"type":"dots","points":[[4,0.05841]],"tone":"bad","big":true},{"type":"arrows","pairs":[[6,1.45,5,1.45],[7,1.45,6,1.45],[8,1.45,7,1.45]],"tone":"good"},{"type":"arrows","pairs":[[2,1.45,1,1.45],[3,1.45,2,1.45],[4,1.45,3,1.45]],"tone":"main"},{"type":"dots","points":[[5,1],[6,1],[7,1],[8,1]],"tone":"mute","big":true},{"type":"dots","points":[[1,1],[2,1],[3,1],[4,1]],"tone":"main","big":true},{"type":"segments","pairs":[[5.5,0.1,5.5,1.9]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[7,1.45,6,1.45],[8,1.45,7,1.45]],"tone":"main"},{"type":"dots","points":[[1,1],[2,1],[3,1],[4,1],[5,1]],"tone":"mute","big":true},{"type":"dots","points":[[6,1],[7,1],[8,1]],"tone":"main","big":true},{"type":"dots","points":[[5,0.1201]],"tone":"bad","big":true},{"type":"arrows","pairs":[[7,1.45,6,1.45],[8,1.45,7,1.45]],"tone":"good"},{"type":"arrows","pairs":[[2,1.45,1,1.45],[3,1.45,2,1.45],[4,1.45,3,1.45],[5,1.45,4,1.45]],"tone":"main"},{"type":"dots","points":[[6,1],[7,1],[8,1]],"tone":"mute","big":true},{"type":"dots","points":[[1,1],[2,1],[3,1],[4,1],[5,1]],"tone":"main","big":true},{"type":"segments","pairs":[[6.5,0.1,6.5,1.9]],"tone":"bad","dashed":true},{"type":"dots","points":[[6,0.6137]],"tone":"bad","big":true},{"type":"arrows","pairs":[[2,1.45,1,1.45],[3,1.45,2,1.45],[4,1.45,3,1.45],[5,1.45,4,1.45],[6,1.45,5,1.45]],"tone":"main"},{"type":"dots","points":[[7,1],[8,1]],"tone":"mute","big":true},{"type":"dots","points":[[1,1],[2,1],[3,1],[4,1],[5,1],[6,1]],"tone":"main","big":true},{"type":"arrows","pairs":[[2,1.45,1,1.45],[3,1.45,2,1.45],[4,1.45,3,1.45],[5,1.45,4,1.45],[6,1.45,5,1.45],[7,1.45,6,1.45],[8,1.45,7,1.45]],"tone":"main"},{"type":"dots","points":[[1,1],[2,1],[3,1],[4,1],[5,1],[6,1],[7,1],[8,1]],"tone":"main","big":true},{"type":"dots","points":[[8,0]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"Step 8 is a chunk alone: its slope goes to no other step.","hi-Latn":"Step 8 akela chunk hai: uska slope kisi aur step tak nahi jaata."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,2],"marks":[0,1,2,3],"xLabel":"step","title":{"en":"The way back, chunk by chunk","hi-Latn":"Wapsi, chunk dar chunk"}},{"type":"plot","x":[0.5,8.5],"y":[0,1.479],"marks":[4,5],"xLabel":"chunk size k","yLabel":"gap"}],"readouts":[{"label":"Gap","value":"1.151","tone":"bad"},{"label":"Cut","value":"-0.120","tone":"main"},{"label":"Full","value":"0.796","tone":"second"}]},{"caption":{"en":"Step 7 is a chunk alone: its slope goes to no other step.","hi-Latn":"Step 7 akela chunk hai: uska slope kisi aur step tak nahi jaata."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,2],"marks":[0,1,6,7],"xLabel":"step","title":{"en":"The way back, chunk by chunk","hi-Latn":"Wapsi, chunk dar chunk"}},{"type":"plot","x":[0.5,8.5],"y":[0,1.479],"marks":[4,5],"xLabel":"chunk size k","yLabel":"gap"}],"readouts":[{"label":"Gap","value":"1.151","tone":"bad"},{"label":"Cut","value":"-0.120","tone":"main"},{"label":"Full","value":"0.796","tone":"second"}]},{"caption":{"en":"Step 6 is a chunk alone: its slope goes to no other step.","hi-Latn":"Step 6 akela chunk hai: uska slope kisi aur step tak nahi jaata."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,2],"marks":[0,1,8,9],"xLabel":"step","title":{"en":"The way back, chunk by chunk","hi-Latn":"Wapsi, chunk dar chunk"}},{"type":"plot","x":[0.5,8.5],"y":[0,1.479],"marks":[4,5],"xLabel":"chunk size k","yLabel":"gap"}],"readouts":[{"label":"Gap","value":"1.151","tone":"bad"},{"label":"Cut","value":"-0.120","tone":"main"},{"label":"Full","value":"0.796","tone":"second"}]},{"caption":{"en":"Step 5 is a chunk alone: its slope goes to no other step.","hi-Latn":"Step 5 akela chunk hai: uska slope kisi aur step tak nahi jaata."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,2],"marks":[0,1,10,11],"xLabel":"step","title":{"en":"The way back, chunk by chunk","hi-Latn":"Wapsi, chunk dar chunk"}},{"type":"plot","x":[0.5,8.5],"y":[0,1.479],"marks":[4,5],"xLabel":"chunk size k","yLabel":"gap"}],"readouts":[{"label":"Gap","value":"1.151","tone":"bad"},{"label":"Cut","value":"-0.120","tone":"main"},{"label":"Full","value":"0.796","tone":"second"}]},{"caption":{"en":"Step 4 is a chunk alone: its slope goes to no other step.","hi-Latn":"Step 4 akela chunk hai: uska slope kisi aur step tak nahi jaata."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,2],"marks":[0,1,12,13],"xLabel":"step","title":{"en":"The way back, chunk by chunk","hi-Latn":"Wapsi, chunk dar chunk"}},{"type":"plot","x":[0.5,8.5],"y":[0,1.479],"marks":[4,5],"xLabel":"chunk size k","yLabel":"gap"}],"readouts":[{"label":"Gap","value":"1.151","tone":"bad"},{"label":"Cut","value":"-0.120","tone":"main"},{"label":"Full","value":"0.796","tone":"second"}]},{"caption":{"en":"Step 3 is a chunk alone: its slope goes to no other step.","hi-Latn":"Step 3 akela chunk hai: uska slope kisi aur step tak nahi jaata."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,2],"marks":[0,1,14,15],"xLabel":"step","title":{"en":"The way back, chunk by chunk","hi-Latn":"Wapsi, chunk dar chunk"}},{"type":"plot","x":[0.5,8.5],"y":[0,1.479],"marks":[4,5],"xLabel":"chunk size k","yLabel":"gap"}],"readouts":[{"label":"Gap","value":"1.151","tone":"bad"},{"label":"Cut","value":"-0.120","tone":"main"},{"label":"Full","value":"0.796","tone":"second"}]},{"caption":{"en":"Step 2 is a chunk alone: its slope goes to no other step.","hi-Latn":"Step 2 akela chunk hai: uska slope kisi aur step tak nahi jaata."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,2],"marks":[0,1,16,17],"xLabel":"step","title":{"en":"The way back, chunk by chunk","hi-Latn":"Wapsi, chunk dar chunk"}},{"type":"plot","x":[0.5,8.5],"y":[0,1.479],"marks":[4,5],"xLabel":"chunk size k","yLabel":"gap"}],"readouts":[{"label":"Gap","value":"1.151","tone":"bad"},{"label":"Cut","value":"-0.120","tone":"main"},{"label":"Full","value":"0.796","tone":"second"}]},{"caption":{"en":"First chunk done. With k = 1 the cut gradient is -0.120, the full one 0.796.","hi-Latn":"Pehla chunk bhi ho gaya. k = 1 par cut gradient -0.120 hai, full 0.796."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,2],"marks":[0,1,18,19],"xLabel":"step","title":{"en":"The way back, chunk by chunk","hi-Latn":"Wapsi, chunk dar chunk"}},{"type":"plot","x":[0.5,8.5],"y":[0,1.479],"marks":[4,5],"xLabel":"chunk size k","yLabel":"gap"}],"readouts":[{"label":"Gap","value":"1.151","tone":"bad"},{"label":"Cut","value":"-0.120","tone":"main"},{"label":"Full","value":"0.796","tone":"second"}]}]},{"frames":[{"caption":{"en":"Steps 7 to 8: the slope runs back and stops at the border before step 7.","hi-Latn":"Step 7 se 8: slope peeche jaata hai aur step 7 se pehle ki border par rukta hai."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,2],"marks":[0,20,21,22,23],"xLabel":"step","title":{"en":"The way back, chunk by chunk","hi-Latn":"Wapsi, chunk dar chunk"}},{"type":"plot","x":[0.5,8.5],"y":[0,1.479],"marks":[4,24],"xLabel":"chunk size k","yLabel":"gap"}],"readouts":[{"label":"Gap","value":"0.709","tone":"bad"},{"label":"Cut","value":"0.232","tone":"main"},{"label":"Full","value":"0.796","tone":"second"}]},{"caption":{"en":"Steps 5 to 6: the slope runs back and stops at the border before step 5.","hi-Latn":"Step 5 se 6: slope peeche jaata hai aur step 5 se pehle ki border par rukta hai."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,2],"marks":[0,20,25,26,27,28],"xLabel":"step","title":{"en":"The way back, chunk by chunk","hi-Latn":"Wapsi, chunk dar chunk"}},{"type":"plot","x":[0.5,8.5],"y":[0,1.479],"marks":[4,24],"xLabel":"chunk size k","yLabel":"gap"}],"readouts":[{"label":"Gap","value":"0.709","tone":"bad"},{"label":"Cut","value":"0.232","tone":"main"},{"label":"Full","value":"0.796","tone":"second"}]},{"caption":{"en":"Steps 3 to 4: the slope runs back and stops at the border before step 3.","hi-Latn":"Step 3 se 4: slope peeche jaata hai aur step 3 se pehle ki border par rukta hai."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,2],"marks":[0,20,29,30,31,32],"xLabel":"step","title":{"en":"The way back, chunk by chunk","hi-Latn":"Wapsi, chunk dar chunk"}},{"type":"plot","x":[0.5,8.5],"y":[0,1.479],"marks":[4,24],"xLabel":"chunk size k","yLabel":"gap"}],"readouts":[{"label":"Gap","value":"0.709","tone":"bad"},{"label":"Cut","value":"0.232","tone":"main"},{"label":"Full","value":"0.796","tone":"second"}]},{"caption":{"en":"First chunk done. With k = 2 the cut gradient is 0.232, the full one 0.796.","hi-Latn":"Pehla chunk bhi ho gaya. k = 2 par cut gradient 0.232 hai, full 0.796."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,2],"marks":[0,20,33,34,35,36],"xLabel":"step","title":{"en":"The way back, chunk by chunk","hi-Latn":"Wapsi, chunk dar chunk"}},{"type":"plot","x":[0.5,8.5],"y":[0,1.479],"marks":[4,24],"xLabel":"chunk size k","yLabel":"gap"}],"readouts":[{"label":"Gap","value":"0.709","tone":"bad"},{"label":"Cut","value":"0.232","tone":"main"},{"label":"Full","value":"0.796","tone":"second"}]}]},{"frames":[{"caption":{"en":"Steps 7 to 8: the slope runs back and stops at the border before step 7.","hi-Latn":"Step 7 se 8: slope peeche jaata hai aur step 7 se pehle ki border par rukta hai."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,2],"marks":[0,37,21,22,23],"xLabel":"step","title":{"en":"The way back, chunk by chunk","hi-Latn":"Wapsi, chunk dar chunk"}},{"type":"plot","x":[0.5,8.5],"y":[0,1.479],"marks":[4,38],"xLabel":"chunk size k","yLabel":"gap"}],"readouts":[{"label":"Gap","value":"1.286","tone":"bad"},{"label":"Cut","value":"-0.228","tone":"main"},{"label":"Full","value":"0.796","tone":"second"}]},{"caption":{"en":"Steps 4 to 6: the slope runs back and stops at the border before step 4.","hi-Latn":"Step 4 se 6: slope peeche jaata hai aur step 4 se pehle ki border par rukta hai."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,2],"marks":[0,37,25,39,40,41],"xLabel":"step","title":{"en":"The way back, chunk by chunk","hi-Latn":"Wapsi, chunk dar chunk"}},{"type":"plot","x":[0.5,8.5],"y":[0,1.479],"marks":[4,38],"xLabel":"chunk size k","yLabel":"gap"}],"readouts":[{"label":"Gap","value":"1.286","tone":"bad"},{"label":"Cut","value":"-0.228","tone":"main"},{"label":"Full","value":"0.796","tone":"second"}]},{"caption":{"en":"First chunk done. With k = 3 the cut gradient is -0.228, the full one 0.796.","hi-Latn":"Pehla chunk bhi ho gaya. k = 3 par cut gradient -0.228 hai, full 0.796."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,2],"marks":[0,37,42,43,44,45],"xLabel":"step","title":{"en":"The way back, chunk by chunk","hi-Latn":"Wapsi, chunk dar chunk"}},{"type":"plot","x":[0.5,8.5],"y":[0,1.479],"marks":[4,38],"xLabel":"chunk size k","yLabel":"gap"}],"readouts":[{"label":"Gap","value":"1.286","tone":"bad"},{"label":"Cut","value":"-0.228","tone":"main"},{"label":"Full","value":"0.796","tone":"second"}]}]},{"frames":[{"caption":{"en":"Steps 5 to 8: the slope runs back and stops at the border before step 5.","hi-Latn":"Step 5 se 8: slope peeche jaata hai aur step 5 se pehle ki border par rukta hai."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,2],"marks":[0,46,47,48,49],"xLabel":"step","title":{"en":"The way back, chunk by chunk","hi-Latn":"Wapsi, chunk dar chunk"}},{"type":"plot","x":[0.5,8.5],"y":[0,1.479],"marks":[4,50],"xLabel":"chunk size k","yLabel":"gap"}],"readouts":[{"label":"Gap","value":"0.058","tone":"bad"},{"label":"Cut","value":"0.749","tone":"main"},{"label":"Full","value":"0.796","tone":"second"}]},{"caption":{"en":"First chunk done. With k = 4 the cut gradient is 0.749, the full one 0.796.","hi-Latn":"Pehla chunk bhi ho gaya. k = 4 par cut gradient 0.749 hai, full 0.796."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,2],"marks":[0,46,51,52,53,54],"xLabel":"step","title":{"en":"The way back, chunk by chunk","hi-Latn":"Wapsi, chunk dar chunk"}},{"type":"plot","x":[0.5,8.5],"y":[0,1.479],"marks":[4,50],"xLabel":"chunk size k","yLabel":"gap"}],"readouts":[{"label":"Gap","value":"0.058","tone":"bad"},{"label":"Cut","value":"0.749","tone":"main"},{"label":"Full","value":"0.796","tone":"second"}]}]},{"frames":[{"caption":{"en":"Steps 6 to 8: the slope runs back and stops at the border before step 6.","hi-Latn":"Step 6 se 8: slope peeche jaata hai aur step 6 se pehle ki border par rukta hai."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,2],"marks":[0,55,56,57,58],"xLabel":"step","title":{"en":"The way back, chunk by chunk","hi-Latn":"Wapsi, chunk dar chunk"}},{"type":"plot","x":[0.5,8.5],"y":[0,1.479],"marks":[4,59],"xLabel":"chunk size k","yLabel":"gap"}],"readouts":[{"label":"Gap","value":"0.120","tone":"bad"},{"label":"Cut","value":"0.700","tone":"main"},{"label":"Full","value":"0.796","tone":"second"}]},{"caption":{"en":"First chunk done. With k = 5 the cut gradient is 0.700, the full one 0.796.","hi-Latn":"Pehla chunk bhi ho gaya. k = 5 par cut gradient 0.700 hai, full 0.796."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,2],"marks":[0,55,60,61,62,63],"xLabel":"step","title":{"en":"The way back, chunk by chunk","hi-Latn":"Wapsi, chunk dar chunk"}},{"type":"plot","x":[0.5,8.5],"y":[0,1.479],"marks":[4,59],"xLabel":"chunk size k","yLabel":"gap"}],"readouts":[{"label":"Gap","value":"0.120","tone":"bad"},{"label":"Cut","value":"0.700","tone":"main"},{"label":"Full","value":"0.796","tone":"second"}]}]},{"frames":[{"caption":{"en":"Steps 7 to 8: the slope runs back and stops at the border before step 7.","hi-Latn":"Step 7 se 8: slope peeche jaata hai aur step 7 se pehle ki border par rukta hai."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,2],"marks":[0,64,21,22,23],"xLabel":"step","title":{"en":"The way back, chunk by chunk","hi-Latn":"Wapsi, chunk dar chunk"}},{"type":"plot","x":[0.5,8.5],"y":[0,1.479],"marks":[4,65],"xLabel":"chunk size k","yLabel":"gap"}],"readouts":[{"label":"Gap","value":"0.614","tone":"bad"},{"label":"Cut","value":"0.307","tone":"main"},{"label":"Full","value":"0.796","tone":"second"}]},{"caption":{"en":"First chunk done. With k = 6 the cut gradient is 0.307, the full one 0.796.","hi-Latn":"Pehla chunk bhi ho gaya. k = 6 par cut gradient 0.307 hai, full 0.796."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,2],"marks":[0,64,25,66,67,68],"xLabel":"step","title":{"en":"The way back, chunk by chunk","hi-Latn":"Wapsi, chunk dar chunk"}},{"type":"plot","x":[0.5,8.5],"y":[0,1.479],"marks":[4,65],"xLabel":"chunk size k","yLabel":"gap"}],"readouts":[{"label":"Gap","value":"0.614","tone":"bad"},{"label":"Cut","value":"0.307","tone":"main"},{"label":"Full","value":"0.796","tone":"second"}]}]},{"frames":[{"caption":{"en":"One chunk of 8 steps: nothing is cut, so the gradient is the full one, 0.796.","hi-Latn":"8 steps ka ek hi chunk: kuch nahi kata, isliye gradient full wala hi hai, 0.796."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,2],"marks":[0,69,19,70],"xLabel":"step","title":{"en":"The way back, chunk by chunk","hi-Latn":"Wapsi, chunk dar chunk"}},{"type":"plot","x":[0.5,8.5],"y":[0,1.479],"marks":[4,71],"xLabel":"chunk size k","yLabel":"gap"}],"readouts":[{"label":"Gap","value":"0.000","tone":"good"},{"label":"Cut","value":"0.796","tone":"main"},{"label":"Full","value":"0.796","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What is cut in truncated backpropagation through time, and what is not?",
+    "back": "The states run on through all chunks. Only the slope stops: the state handed to a chunk is a fixed number, though it still meets U in the chunk's first step."
+  },
+  "related": [
+    "ml-blame-back-through-time",
+    "ml-how-far-memory-reaches",
+    "ml-announcement-state-diary"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhoti yaaddaasht se seekhna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein: line `N T D H k`; `T*D` numbers wali `N` lines, ek row ke steps ek ke baad ek; `Y` ke `T` numbers wali `N` lines; `W` ki `D` lines; `U` ki `H` lines; `b` ki ek line; `v` ki ek line.",
+      "output_format": "Har case ke liye gap ki ek line, phir cut gradient ki `H` rows, 6 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ N ≤ 200, 1 ≤ T ≤ 200, 1 ≤ D ≤ 5, 1 ≤ H ≤ 64`\n- `1 ≤ k ≤ 200; k may be larger than T`\n- `the sum of N*T*D over all cases ≤ 60000`\n- `every number from -10 to 10`",
+      "statement_rules": {
+        "output_when_empty": "Agar full gradient poora zeros hai to gap 0 hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "States aur guesses cut ke saath aur bina cut ke ek jaise hain. Sirf wapsi alag hai, isliye ek forward pass dono gradients ke kaam aata hai.",
+        "Wapsi mein agle step se aane wala slope saath chalta hai. Chunk ke aakhri step par agle step se kuch nahi aa sakta, isliye wahan ye slope zero hai.",
+        "Chunk ke pehle step par mili hui state fixed number hai, par wo `U` se multiply to hui thi. Isliye wo step `U` ke gradient mein phir bhi jodta hai; sirf us state ka apna slope chhoda jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "U ki har entry ko bahut chhoti imaginary maatra se hilao aur har chunk ko uski fixed shuruaati state se dobara chalao; chunk losses ka imaginary hissa hi slope hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek baar aage chalo, phir usi code se do baar peeche chalo: ek baar bina cut ke aur ek baar har chunk ke aakhri step par saath chalte slope ko zero karke."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek step ke chunks mein step 2 0.287416 jodta hai aur step 3 -0.189169, kul 0.098247. Full gradient mein step 3 ka slope step 2 tak bhi jaata hai, jo -0.131908 jodta hai aur sign palat deta hai: -0.033661. Gap 0.131908 / 0.033661 hai."
+            },
+            {
+              "explanation": "Case 1 mein zeros ki state se ek hi step hai, isliye dono gradients 0 hain aur gap 0 hai. Case 2 mein chunks step 1 se 2 aur akela step 3 hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek line par aath steps, jinhe dashed borders chunks mein kaatti hain. Slope ek ek chunk ke andar arrows ban kar peeche jaata hai aur har border par rukta hai. Neeche curve dikhata hai ki har chunk size par cut gradient full se kitna door hai; slider size chunta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Truncated backpropagation through time mein kya kat-ta hai aur kya nahi?",
+        "back": "States saare chunks se hokar chalti rehti hain. Sirf slope rukta hai: chunk ko mili hui state fixed number hai, phir bhi chunk ke pehle step mein wo U se milti hai."
+      }
+    }
+  }
+}

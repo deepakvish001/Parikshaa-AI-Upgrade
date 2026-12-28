@@ -1,0 +1,400 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-ruler-of-256-marks",
+  "version": 1,
+  "title": "A ruler with only 256 marks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "numpy",
+      "quantisation",
+      "number-formats"
+    ],
+    "patterns": [
+      "scale-and-zero-point",
+      "vectorised-rounding"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own wording, numbers and tests; the classic idea of storing real numbers as unsigned 8-bit codes with a scale and a zero point.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Quantisation",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `n`, then the `n` values.",
+  "output_format": "For every case three lines: the scale (9 decimals) and the zero point; the `n` codes; the `n` values read back (6 decimals). A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `-1000 ≤ x ≤ 1000, at most 4 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one value.",
+    "ties": "An exact half would go to the even number; the tests hold none.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-left-out.py"
+      },
+      "expect": "WA",
+      "why": "Uses the plain smallest and largest value, so when all values lie on one side of 0 the ruler does not hold 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-from-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Rounds the distance from the low end instead of rounding the value and the zero point each on its own."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-zeros-forgotten.py"
+      },
+      "expect": "FAIL",
+      "why": "Divides by a scale of 0 when every value is 0."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3\n-1.0000 0.3330 4.1000\n",
+          "expected": "0.020000000 50\n0 67 255\n-1.000000 0.340000 4.100000\n",
+          "explanation": "The width is 5.1, so the scale is 0.02 and the zero point is 1 / 0.02 = 50. The value 0.333 is 16.65 gaps from 0: 17 + 50 = 67, read back as 17 times 0.02 = 0.34."
+        },
+        {
+          "input": "1\n4\n2.0000 -0.5500 0.1230 0.0000\n",
+          "expected": "0.010000000 55\n255 0 67 55\n2.000000 -0.550000 0.120000 0.000000\n",
+          "explanation": "The width is 2.55, so the scale is 0.01 and 0 sits on mark 55. The value 0.123 is 12.3 gaps from 0, so it goes to mark 12 + 55 = 67 and is read back as 0.12."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n3.0001\n",
+          "note": "one positive value: the ruler starts at 0"
+        },
+        {
+          "input": "1\n1\n0.0000\n",
+          "note": "one zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\n-1000.0000 999.9999 0.0001 -0.0001\n",
+          "note": "the widest range that has no half"
+        },
+        {
+          "input": "1\n2\n0.0001 0.0000\n",
+          "note": "the smallest width"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\n9.1000 9.2000 9.3000 9.9999\n",
+          "note": "all values positive and far from 0"
+        },
+        {
+          "input": "1\n4\n-5.0001 -4.2000 -4.9000 -0.3000\n",
+          "note": "all values negative"
+        },
+        {
+          "input": "2\n5\n0.0000 0.0000 0.0000 0.0000 0.0000\n2\n0.0000 1.0001\n",
+          "note": "many zeros and nothing else"
+        },
+        {
+          "input": "1\n3\n-7.7777 -7.7777 -7.7777\n",
+          "note": "equal values"
+        },
+        {
+          "input": "1\n8\n-1.0000 -0.7000 -0.3300 0.1000 0.2500 0.4444 1.5000 2.3333\n",
+          "note": "the zero point itself is rounded, so the codes near it differ from a count from the low end"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          8,
+          "both"
+        ],
+        [
+          13,
+          30,
+          6,
+          "far"
+        ],
+        [
+          14,
+          30,
+          6,
+          "neg"
+        ],
+        [
+          15,
+          40,
+          10,
+          "tiny"
+        ],
+        [
+          16,
+          40,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          2000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          300,
+          "far"
+        ],
+        [
+          32,
+          60,
+          300,
+          "both"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First find the two ends of the ruler. What must they be when all values are positive?",
+    "The zero point is one whole number for the whole array. Round it first, then add it to the rounded values.",
+    "Divide the whole array by the scale at once, round, add the zero point and clip to 0 and 255. Look after the array of zeros before you divide."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Walk over the values one at a time and find the nearest mark for each with whole-number steps."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Take the ends of the range, widened to hold 0, then divide, round, shift and clip the whole array at once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Above, a line from -2 to 5.65 with one value on it. Below, the same place seen very close, with the marks of the ruler and their codes. Move the value and see which mark it jumps to.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"x","kind":"slider","label":{"en":"Value x","hi-Latn":"Value x"},"values":["-2","-1.37","-0.655","-0.05","0","0.017","0.04","0.052","0.4","1","1.777","2.5","3.142","4","5.05","5.65"],"start":10}],"marks":[{"type":"segments","pairs":[[-2.01,0.15,-2.01,0.45],[-1.86,0.15,-1.86,0.45],[-1.71,0.15,-1.71,0.45],[-1.56,0.15,-1.56,0.45],[-1.41,0.15,-1.41,0.45],[-1.26,0.15,-1.26,0.45],[-1.11,0.15,-1.11,0.45],[-0.96,0.15,-0.96,0.45],[-0.81,0.15,-0.81,0.45],[-0.66,0.15,-0.66,0.45],[-0.51,0.15,-0.51,0.45],[-0.36,0.15,-0.36,0.45],[-0.21,0.15,-0.21,0.45],[-0.06,0.15,-0.06,0.45],[0.09,0.15,0.09,0.45],[0.24,0.15,0.24,0.45],[0.39,0.15,0.39,0.45],[0.54,0.15,0.54,0.45],[0.69,0.15,0.69,0.45],[0.84,0.15,0.84,0.45],[0.99,0.15,0.99,0.45],[1.14,0.15,1.14,0.45],[1.29,0.15,1.29,0.45],[1.44,0.15,1.44,0.45],[1.59,0.15,1.59,0.45],[1.74,0.15,1.74,0.45],[1.89,0.15,1.89,0.45],[2.04,0.15,2.04,0.45],[2.19,0.15,2.19,0.45],[2.34,0.15,2.34,0.45],[2.49,0.15,2.49,0.45],[2.64,0.15,2.64,0.45],[2.79,0.15,2.79,0.45],[2.94,0.15,2.94,0.45],[3.09,0.15,3.09,0.45],[3.24,0.15,3.24,0.45],[3.39,0.15,3.39,0.45],[3.54,0.15,3.54,0.45],[3.69,0.15,3.69,0.45],[3.84,0.15,3.84,0.45],[3.99,0.15,3.99,0.45],[4.14,0.15,4.14,0.45],[4.29,0.15,4.29,0.45],[4.44,0.15,4.44,0.45],[4.59,0.15,4.59,0.45],[4.74,0.15,4.74,0.45],[4.89,0.15,4.89,0.45],[5.04,0.15,5.04,0.45],[5.19,0.15,5.19,0.45],[5.34,0.15,5.34,0.45],[5.49,0.15,5.49,0.45],[5.64,0.15,5.64,0.45]],"tone":"mute"},{"type":"segments","pairs":[[0,0.1,0,0.6]],"tone":"third"},{"type":"words","at":[0,0.75],"text":{"en":"0 = code 67","hi-Latn":"0 = code 67"},"tone":"third"},{"type":"dots","points":[[-2,0.3]],"tone":"main","big":true},{"type":"segments","pairs":[[-2.01,0.1,-2.01,0.5],[-1.98,0.1,-1.98,0.5],[-1.95,0.1,-1.95,0.5]],"tone":"mute"},{"type":"dots","points":[[-1.98,0.1],[-1.95,0.1]],"tone":"mute","shape":"square","labels":["1","2"]},{"type":"dots","points":[[-2.01,0.1]],"tone":"good","shape":"square","big":true,"labels":["0"]},{"type":"dots","points":[[-2,0.8]],"tone":"main","big":true,"labels":["x"]},{"type":"arrows","pairs":[[-2,0.76,-2.01,0.2]],"tone":"main"},{"type":"dots","points":[[-1.37,0.3]],"tone":"main","big":true},{"type":"segments","pairs":[[-1.44,0.1,-1.44,0.5],[-1.41,0.1,-1.41,0.5],[-1.38,0.1,-1.38,0.5],[-1.35,0.1,-1.35,0.5],[-1.32,0.1,-1.32,0.5]],"tone":"mute"},{"type":"dots","points":[[-1.44,0.1],[-1.41,0.1],[-1.35,0.1],[-1.32,0.1]],"tone":"mute","shape":"square","labels":["19","20","22","23"]},{"type":"dots","points":[[-1.38,0.1]],"tone":"good","shape":"square","big":true,"labels":["21"]},{"type":"dots","points":[[-1.37,0.8]],"tone":"main","big":true,"labels":["x"]},{"type":"arrows","pairs":[[-1.37,0.76,-1.38,0.2]],"tone":"main"},{"type":"dots","points":[[-0.655,0.3]],"tone":"main","big":true},{"type":"segments","pairs":[[-0.72,0.1,-0.72,0.5],[-0.69,0.1,-0.69,0.5],[-0.66,0.1,-0.66,0.5],[-0.63,0.1,-0.63,0.5],[-0.6,0.1,-0.6,0.5]],"tone":"mute"},{"type":"dots","points":[[-0.72,0.1],[-0.69,0.1],[-0.63,0.1],[-0.6,0.1]],"tone":"mute","shape":"square","labels":["43","44","46","47"]},{"type":"dots","points":[[-0.66,0.1]],"tone":"good","shape":"square","big":true,"labels":["45"]},{"type":"dots","points":[[-0.655,0.8]],"tone":"main","big":true,"labels":["x"]},{"type":"arrows","pairs":[[-0.655,0.76,-0.66,0.2]],"tone":"main"},{"type":"dots","points":[[-0.05,0.3]],"tone":"main","big":true},{"type":"segments","pairs":[[-0.12,0.1,-0.12,0.5],[-0.09,0.1,-0.09,0.5],[-0.06,0.1,-0.06,0.5],[-0.03,0.1,-0.03,0.5],[0,0.1,0,0.5]],"tone":"mute"},{"type":"dots","points":[[-0.12,0.1],[-0.09,0.1],[-0.03,0.1],[0,0.1]],"tone":"mute","shape":"square","labels":["63","64","66","67"]},{"type":"dots","points":[[-0.06,0.1]],"tone":"good","shape":"square","big":true,"labels":["65"]},{"type":"dots","points":[[-0.05,0.8]],"tone":"main","big":true,"labels":["x"]},{"type":"arrows","pairs":[[-0.05,0.76,-0.06,0.2]],"tone":"main"},{"type":"dots","points":[[0,0.3]],"tone":"main","big":true},{"type":"segments","pairs":[[-0.06,0.1,-0.06,0.5],[-0.03,0.1,-0.03,0.5],[0,0.1,0,0.5],[0.03,0.1,0.03,0.5],[0.06,0.1,0.06,0.5]],"tone":"mute"},{"type":"dots","points":[[-0.06,0.1],[-0.03,0.1],[0.03,0.1],[0.06,0.1]],"tone":"mute","shape":"square","labels":["65","66","68","69"]},{"type":"dots","points":[[0,0.1]],"tone":"good","shape":"square","big":true,"labels":["67"]},{"type":"dots","points":[[0,0.8]],"tone":"main","big":true,"labels":["x"]},{"type":"arrows","pairs":[[0,0.76,0,0.2]],"tone":"main"},{"type":"dots","points":[[0.017,0.3]],"tone":"main","big":true},{"type":"segments","pairs":[[-0.03,0.1,-0.03,0.5],[0,0.1,0,0.5],[0.03,0.1,0.03,0.5],[0.06,0.1,0.06,0.5],[0.09,0.1,0.09,0.5]],"tone":"mute"},{"type":"dots","points":[[-0.03,0.1],[0,0.1],[0.06,0.1],[0.09,0.1]],"tone":"mute","shape":"square","labels":["66","67","69","70"]},{"type":"dots","points":[[0.03,0.1]],"tone":"good","shape":"square","big":true,"labels":["68"]},{"type":"dots","points":[[0.017,0.8]],"tone":"main","big":true,"labels":["x"]},{"type":"arrows","pairs":[[0.017,0.76,0.03,0.2]],"tone":"main"},{"type":"dots","points":[[0.04,0.3]],"tone":"main","big":true},{"type":"dots","points":[[0.04,0.8]],"tone":"main","big":true,"labels":["x"]},{"type":"arrows","pairs":[[0.04,0.76,0.03,0.2]],"tone":"main"},{"type":"dots","points":[[0.052,0.3]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0.1,0,0.5],[0.03,0.1,0.03,0.5],[0.06,0.1,0.06,0.5],[0.09,0.1,0.09,0.5],[0.12,0.1,0.12,0.5]],"tone":"mute"},{"type":"dots","points":[[0,0.1],[0.03,0.1],[0.09,0.1],[0.12,0.1]],"tone":"mute","shape":"square","labels":["67","68","70","71"]},{"type":"dots","points":[[0.06,0.1]],"tone":"good","shape":"square","big":true,"labels":["69"]},{"type":"dots","points":[[0.052,0.8]],"tone":"main","big":true,"labels":["x"]},{"type":"arrows","pairs":[[0.052,0.76,0.06,0.2]],"tone":"main"},{"type":"dots","points":[[0.4,0.3]],"tone":"main","big":true},{"type":"segments","pairs":[[0.33,0.1,0.33,0.5],[0.36,0.1,0.36,0.5],[0.39,0.1,0.39,0.5],[0.42,0.1,0.42,0.5],[0.45,0.1,0.45,0.5]],"tone":"mute"},{"type":"dots","points":[[0.33,0.1],[0.36,0.1],[0.42,0.1],[0.45,0.1]],"tone":"mute","shape":"square","labels":["78","79","81","82"]},{"type":"dots","points":[[0.39,0.1]],"tone":"good","shape":"square","big":true,"labels":["80"]},{"type":"dots","points":[[0.4,0.8]],"tone":"main","big":true,"labels":["x"]},{"type":"arrows","pairs":[[0.4,0.76,0.39,0.2]],"tone":"main"},{"type":"dots","points":[[1,0.3]],"tone":"main","big":true},{"type":"segments","pairs":[[0.93,0.1,0.93,0.5],[0.96,0.1,0.96,0.5],[0.99,0.1,0.99,0.5],[1.02,0.1,1.02,0.5],[1.05,0.1,1.05,0.5]],"tone":"mute"},{"type":"dots","points":[[0.93,0.1],[0.96,0.1],[1.02,0.1],[1.05,0.1]],"tone":"mute","shape":"square","labels":["98","99","101","102"]},{"type":"dots","points":[[0.99,0.1]],"tone":"good","shape":"square","big":true,"labels":["100"]},{"type":"dots","points":[[1,0.8]],"tone":"main","big":true,"labels":["x"]},{"type":"arrows","pairs":[[1,0.76,0.99,0.2]],"tone":"main"},{"type":"dots","points":[[1.777,0.3]],"tone":"main","big":true},{"type":"segments","pairs":[[1.71,0.1,1.71,0.5],[1.74,0.1,1.74,0.5],[1.77,0.1,1.77,0.5],[1.8,0.1,1.8,0.5],[1.83,0.1,1.83,0.5]],"tone":"mute"},{"type":"dots","points":[[1.71,0.1],[1.74,0.1],[1.8,0.1],[1.83,0.1]],"tone":"mute","shape":"square","labels":["124","125","127","128"]},{"type":"dots","points":[[1.77,0.1]],"tone":"good","shape":"square","big":true,"labels":["126"]},{"type":"dots","points":[[1.777,0.8]],"tone":"main","big":true,"labels":["x"]},{"type":"arrows","pairs":[[1.777,0.76,1.77,0.2]],"tone":"main"},{"type":"dots","points":[[2.5,0.3]],"tone":"main","big":true},{"type":"segments","pairs":[[2.43,0.1,2.43,0.5],[2.46,0.1,2.46,0.5],[2.49,0.1,2.49,0.5],[2.52,0.1,2.52,0.5],[2.55,0.1,2.55,0.5]],"tone":"mute"},{"type":"dots","points":[[2.43,0.1],[2.46,0.1],[2.52,0.1],[2.55,0.1]],"tone":"mute","shape":"square","labels":["148","149","151","152"]},{"type":"dots","points":[[2.49,0.1]],"tone":"good","shape":"square","big":true,"labels":["150"]},{"type":"dots","points":[[2.5,0.8]],"tone":"main","big":true,"labels":["x"]},{"type":"arrows","pairs":[[2.5,0.76,2.49,0.2]],"tone":"main"},{"type":"dots","points":[[3.142,0.3]],"tone":"main","big":true},{"type":"segments","pairs":[[3.09,0.1,3.09,0.5],[3.12,0.1,3.12,0.5],[3.15,0.1,3.15,0.5],[3.18,0.1,3.18,0.5],[3.21,0.1,3.21,0.5]],"tone":"mute"},{"type":"dots","points":[[3.09,0.1],[3.12,0.1],[3.18,0.1],[3.21,0.1]],"tone":"mute","shape":"square","labels":["170","171","173","174"]},{"type":"dots","points":[[3.15,0.1]],"tone":"good","shape":"square","big":true,"labels":["172"]},{"type":"dots","points":[[3.142,0.8]],"tone":"main","big":true,"labels":["x"]},{"type":"arrows","pairs":[[3.142,0.76,3.15,0.2]],"tone":"main"},{"type":"dots","points":[[4,0.3]],"tone":"main","big":true},{"type":"segments","pairs":[[3.93,0.1,3.93,0.5],[3.96,0.1,3.96,0.5],[3.99,0.1,3.99,0.5],[4.02,0.1,4.02,0.5],[4.05,0.1,4.05,0.5]],"tone":"mute"},{"type":"dots","points":[[3.93,0.1],[3.96,0.1],[4.02,0.1],[4.05,0.1]],"tone":"mute","shape":"square","labels":["198","199","201","202"]},{"type":"dots","points":[[3.99,0.1]],"tone":"good","shape":"square","big":true,"labels":["200"]},{"type":"dots","points":[[4,0.8]],"tone":"main","big":true,"labels":["x"]},{"type":"arrows","pairs":[[4,0.76,3.99,0.2]],"tone":"main"},{"type":"dots","points":[[5.05,0.3]],"tone":"main","big":true},{"type":"segments","pairs":[[4.98,0.1,4.98,0.5],[5.01,0.1,5.01,0.5],[5.04,0.1,5.04,0.5],[5.07,0.1,5.07,0.5],[5.1,0.1,5.1,0.5]],"tone":"mute"},{"type":"dots","points":[[4.98,0.1],[5.01,0.1],[5.07,0.1],[5.1,0.1]],"tone":"mute","shape":"square","labels":["233","234","236","237"]},{"type":"dots","points":[[5.04,0.1]],"tone":"good","shape":"square","big":true,"labels":["235"]},{"type":"dots","points":[[5.05,0.8]],"tone":"main","big":true,"labels":["x"]},{"type":"arrows","pairs":[[5.05,0.76,5.04,0.2]],"tone":"main"},{"type":"dots","points":[[5.65,0.3]],"tone":"main","big":true},{"type":"segments","pairs":[[5.58,0.1,5.58,0.5],[5.61,0.1,5.61,0.5],[5.64,0.1,5.64,0.5]],"tone":"mute"},{"type":"dots","points":[[5.58,0.1],[5.61,0.1]],"tone":"mute","shape":"square","labels":["253","254"]},{"type":"dots","points":[[5.64,0.1]],"tone":"good","shape":"square","big":true,"labels":["255"]},{"type":"dots","points":[[5.65,0.8]],"tone":"main","big":true,"labels":["x"]},{"type":"arrows","pairs":[[5.65,0.76,5.64,0.2]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"x = -2.000 is -66.67 gaps from 0. It goes to mark 0, which reads back as -2.010: off by 0.010.","hi-Latn":"x = -2.000, 0 se -66.67 gap door hai. Wo nishaan 0 par jaata hai, jo -2.010 padha jaata hai: farq 0.010."},"panels":[{"type":"plot","x":[-2.4,6.05],"y":[0,1],"marks":[0,1,2,3],"xLabel":"value","title":{"en":"Whole ruler, every 5th mark","hi-Latn":"Poora ruler, har 5va nishaan"}},{"type":"plot","x":[-2.088,-1.932],"y":[0,1],"marks":[4,5,6,7,8],"xLabel":"value, seen close","title":{"en":"Marks near x, with their codes","hi-Latn":"x ke paas ke nishaan aur codes"}}],"readouts":[{"label":"scale","value":"0.030"},{"label":"zero point","value":"67","tone":"third"},{"label":"code","value":"0","tone":"good"},{"label":"back","value":"-2.010","tone":"good"}]}]},{"frames":[{"caption":{"en":"x = -1.370 is -45.67 gaps from 0. It goes to mark 21, which reads back as -1.380: off by 0.010.","hi-Latn":"x = -1.370, 0 se -45.67 gap door hai. Wo nishaan 21 par jaata hai, jo -1.380 padha jaata hai: farq 0.010."},"panels":[{"type":"plot","x":[-2.4,6.05],"y":[0,1],"marks":[0,1,2,9],"xLabel":"value","title":{"en":"Whole ruler, every 5th mark","hi-Latn":"Poora ruler, har 5va nishaan"}},{"type":"plot","x":[-1.458,-1.302],"y":[0,1],"marks":[10,11,12,13,14],"xLabel":"value, seen close","title":{"en":"Marks near x, with their codes","hi-Latn":"x ke paas ke nishaan aur codes"}}],"readouts":[{"label":"scale","value":"0.030"},{"label":"zero point","value":"67","tone":"third"},{"label":"code","value":"21","tone":"good"},{"label":"back","value":"-1.380","tone":"good"}]}]},{"frames":[{"caption":{"en":"x = -0.655 is -21.83 gaps from 0. It goes to mark 45, which reads back as -0.660: off by 0.005.","hi-Latn":"x = -0.655, 0 se -21.83 gap door hai. Wo nishaan 45 par jaata hai, jo -0.660 padha jaata hai: farq 0.005."},"panels":[{"type":"plot","x":[-2.4,6.05],"y":[0,1],"marks":[0,1,2,15],"xLabel":"value","title":{"en":"Whole ruler, every 5th mark","hi-Latn":"Poora ruler, har 5va nishaan"}},{"type":"plot","x":[-0.738,-0.582],"y":[0,1],"marks":[16,17,18,19,20],"xLabel":"value, seen close","title":{"en":"Marks near x, with their codes","hi-Latn":"x ke paas ke nishaan aur codes"}}],"readouts":[{"label":"scale","value":"0.030"},{"label":"zero point","value":"67","tone":"third"},{"label":"code","value":"45","tone":"good"},{"label":"back","value":"-0.660","tone":"good"}]}]},{"frames":[{"caption":{"en":"x = -0.050 is -1.67 gaps from 0. It goes to mark 65, which reads back as -0.060: off by 0.010.","hi-Latn":"x = -0.050, 0 se -1.67 gap door hai. Wo nishaan 65 par jaata hai, jo -0.060 padha jaata hai: farq 0.010."},"panels":[{"type":"plot","x":[-2.4,6.05],"y":[0,1],"marks":[0,1,2,21],"xLabel":"value","title":{"en":"Whole ruler, every 5th mark","hi-Latn":"Poora ruler, har 5va nishaan"}},{"type":"plot","x":[-0.138,0.018],"y":[0,1],"marks":[22,23,24,25,26],"xLabel":"value, seen close","title":{"en":"Marks near x, with their codes","hi-Latn":"x ke paas ke nishaan aur codes"}}],"readouts":[{"label":"scale","value":"0.030"},{"label":"zero point","value":"67","tone":"third"},{"label":"code","value":"65","tone":"good"},{"label":"back","value":"-0.060","tone":"good"}]}]},{"frames":[{"caption":{"en":"x = 0.000 is 0.00 gaps from 0. It goes to mark 67, which reads back as 0.000: off by 0.000.","hi-Latn":"x = 0.000, 0 se 0.00 gap door hai. Wo nishaan 67 par jaata hai, jo 0.000 padha jaata hai: farq 0.000."},"panels":[{"type":"plot","x":[-2.4,6.05],"y":[0,1],"marks":[0,1,2,27],"xLabel":"value","title":{"en":"Whole ruler, every 5th mark","hi-Latn":"Poora ruler, har 5va nishaan"}},{"type":"plot","x":[-0.078,0.078],"y":[0,1],"marks":[28,29,30,31,32],"xLabel":"value, seen close","title":{"en":"Marks near x, with their codes","hi-Latn":"x ke paas ke nishaan aur codes"}}],"readouts":[{"label":"scale","value":"0.030"},{"label":"zero point","value":"67","tone":"third"},{"label":"code","value":"67","tone":"good"},{"label":"back","value":"0.000","tone":"good"}]}]},{"frames":[{"caption":{"en":"x = 0.017 is 0.57 gaps from 0. It goes to mark 68, which reads back as 0.030: off by 0.013.","hi-Latn":"x = 0.017, 0 se 0.57 gap door hai. Wo nishaan 68 par jaata hai, jo 0.030 padha jaata hai: farq 0.013."},"panels":[{"type":"plot","x":[-2.4,6.05],"y":[0,1],"marks":[0,1,2,33],"xLabel":"value","title":{"en":"Whole ruler, every 5th mark","hi-Latn":"Poora ruler, har 5va nishaan"}},{"type":"plot","x":[-0.048,0.108],"y":[0,1],"marks":[34,35,36,37,38],"xLabel":"value, seen close","title":{"en":"Marks near x, with their codes","hi-Latn":"x ke paas ke nishaan aur codes"}}],"readouts":[{"label":"scale","value":"0.030"},{"label":"zero point","value":"67","tone":"third"},{"label":"code","value":"68","tone":"good"},{"label":"back","value":"0.030","tone":"good"}]}]},{"frames":[{"caption":{"en":"x = 0.040 is 1.33 gaps from 0. It goes to mark 68, which reads back as 0.030: off by 0.010.","hi-Latn":"x = 0.040, 0 se 1.33 gap door hai. Wo nishaan 68 par jaata hai, jo 0.030 padha jaata hai: farq 0.010."},"panels":[{"type":"plot","x":[-2.4,6.05],"y":[0,1],"marks":[0,1,2,39],"xLabel":"value","title":{"en":"Whole ruler, every 5th mark","hi-Latn":"Poora ruler, har 5va nishaan"}},{"type":"plot","x":[-0.048,0.108],"y":[0,1],"marks":[34,35,36,40,41],"xLabel":"value, seen close","title":{"en":"Marks near x, with their codes","hi-Latn":"x ke paas ke nishaan aur codes"}}],"readouts":[{"label":"scale","value":"0.030"},{"label":"zero point","value":"67","tone":"third"},{"label":"code","value":"68","tone":"good"},{"label":"back","value":"0.030","tone":"good"}]}]},{"frames":[{"caption":{"en":"x = 0.052 is 1.73 gaps from 0. It goes to mark 69, which reads back as 0.060: off by 0.008.","hi-Latn":"x = 0.052, 0 se 1.73 gap door hai. Wo nishaan 69 par jaata hai, jo 0.060 padha jaata hai: farq 0.008."},"panels":[{"type":"plot","x":[-2.4,6.05],"y":[0,1],"marks":[0,1,2,42],"xLabel":"value","title":{"en":"Whole ruler, every 5th mark","hi-Latn":"Poora ruler, har 5va nishaan"}},{"type":"plot","x":[-0.018,0.138],"y":[0,1],"marks":[43,44,45,46,47],"xLabel":"value, seen close","title":{"en":"Marks near x, with their codes","hi-Latn":"x ke paas ke nishaan aur codes"}}],"readouts":[{"label":"scale","value":"0.030"},{"label":"zero point","value":"67","tone":"third"},{"label":"code","value":"69","tone":"good"},{"label":"back","value":"0.060","tone":"good"}]}]},{"frames":[{"caption":{"en":"x = 0.400 is 13.33 gaps from 0. It goes to mark 80, which reads back as 0.390: off by 0.010.","hi-Latn":"x = 0.400, 0 se 13.33 gap door hai. Wo nishaan 80 par jaata hai, jo 0.390 padha jaata hai: farq 0.010."},"panels":[{"type":"plot","x":[-2.4,6.05],"y":[0,1],"marks":[0,1,2,48],"xLabel":"value","title":{"en":"Whole ruler, every 5th mark","hi-Latn":"Poora ruler, har 5va nishaan"}},{"type":"plot","x":[0.312,0.468],"y":[0,1],"marks":[49,50,51,52,53],"xLabel":"value, seen close","title":{"en":"Marks near x, with their codes","hi-Latn":"x ke paas ke nishaan aur codes"}}],"readouts":[{"label":"scale","value":"0.030"},{"label":"zero point","value":"67","tone":"third"},{"label":"code","value":"80","tone":"good"},{"label":"back","value":"0.390","tone":"good"}]}]},{"frames":[{"caption":{"en":"x = 1.000 is 33.33 gaps from 0. It goes to mark 100, which reads back as 0.990: off by 0.010.","hi-Latn":"x = 1.000, 0 se 33.33 gap door hai. Wo nishaan 100 par jaata hai, jo 0.990 padha jaata hai: farq 0.010."},"panels":[{"type":"plot","x":[-2.4,6.05],"y":[0,1],"marks":[0,1,2,54],"xLabel":"value","title":{"en":"Whole ruler, every 5th mark","hi-Latn":"Poora ruler, har 5va nishaan"}},{"type":"plot","x":[0.912,1.068],"y":[0,1],"marks":[55,56,57,58,59],"xLabel":"value, seen close","title":{"en":"Marks near x, with their codes","hi-Latn":"x ke paas ke nishaan aur codes"}}],"readouts":[{"label":"scale","value":"0.030"},{"label":"zero point","value":"67","tone":"third"},{"label":"code","value":"100","tone":"good"},{"label":"back","value":"0.990","tone":"good"}]}]},{"frames":[{"caption":{"en":"x = 1.777 is 59.23 gaps from 0. It goes to mark 126, which reads back as 1.770: off by 0.007.","hi-Latn":"x = 1.777, 0 se 59.23 gap door hai. Wo nishaan 126 par jaata hai, jo 1.770 padha jaata hai: farq 0.007."},"panels":[{"type":"plot","x":[-2.4,6.05],"y":[0,1],"marks":[0,1,2,60],"xLabel":"value","title":{"en":"Whole ruler, every 5th mark","hi-Latn":"Poora ruler, har 5va nishaan"}},{"type":"plot","x":[1.692,1.848],"y":[0,1],"marks":[61,62,63,64,65],"xLabel":"value, seen close","title":{"en":"Marks near x, with their codes","hi-Latn":"x ke paas ke nishaan aur codes"}}],"readouts":[{"label":"scale","value":"0.030"},{"label":"zero point","value":"67","tone":"third"},{"label":"code","value":"126","tone":"good"},{"label":"back","value":"1.770","tone":"good"}]}]},{"frames":[{"caption":{"en":"x = 2.500 is 83.33 gaps from 0. It goes to mark 150, which reads back as 2.490: off by 0.010.","hi-Latn":"x = 2.500, 0 se 83.33 gap door hai. Wo nishaan 150 par jaata hai, jo 2.490 padha jaata hai: farq 0.010."},"panels":[{"type":"plot","x":[-2.4,6.05],"y":[0,1],"marks":[0,1,2,66],"xLabel":"value","title":{"en":"Whole ruler, every 5th mark","hi-Latn":"Poora ruler, har 5va nishaan"}},{"type":"plot","x":[2.412,2.568],"y":[0,1],"marks":[67,68,69,70,71],"xLabel":"value, seen close","title":{"en":"Marks near x, with their codes","hi-Latn":"x ke paas ke nishaan aur codes"}}],"readouts":[{"label":"scale","value":"0.030"},{"label":"zero point","value":"67","tone":"third"},{"label":"code","value":"150","tone":"good"},{"label":"back","value":"2.490","tone":"good"}]}]},{"frames":[{"caption":{"en":"x = 3.142 is 104.73 gaps from 0. It goes to mark 172, which reads back as 3.150: off by 0.008.","hi-Latn":"x = 3.142, 0 se 104.73 gap door hai. Wo nishaan 172 par jaata hai, jo 3.150 padha jaata hai: farq 0.008."},"panels":[{"type":"plot","x":[-2.4,6.05],"y":[0,1],"marks":[0,1,2,72],"xLabel":"value","title":{"en":"Whole ruler, every 5th mark","hi-Latn":"Poora ruler, har 5va nishaan"}},{"type":"plot","x":[3.072,3.228],"y":[0,1],"marks":[73,74,75,76,77],"xLabel":"value, seen close","title":{"en":"Marks near x, with their codes","hi-Latn":"x ke paas ke nishaan aur codes"}}],"readouts":[{"label":"scale","value":"0.030"},{"label":"zero point","value":"67","tone":"third"},{"label":"code","value":"172","tone":"good"},{"label":"back","value":"3.150","tone":"good"}]}]},{"frames":[{"caption":{"en":"x = 4.000 is 133.33 gaps from 0. It goes to mark 200, which reads back as 3.990: off by 0.010.","hi-Latn":"x = 4.000, 0 se 133.33 gap door hai. Wo nishaan 200 par jaata hai, jo 3.990 padha jaata hai: farq 0.010."},"panels":[{"type":"plot","x":[-2.4,6.05],"y":[0,1],"marks":[0,1,2,78],"xLabel":"value","title":{"en":"Whole ruler, every 5th mark","hi-Latn":"Poora ruler, har 5va nishaan"}},{"type":"plot","x":[3.912,4.068],"y":[0,1],"marks":[79,80,81,82,83],"xLabel":"value, seen close","title":{"en":"Marks near x, with their codes","hi-Latn":"x ke paas ke nishaan aur codes"}}],"readouts":[{"label":"scale","value":"0.030"},{"label":"zero point","value":"67","tone":"third"},{"label":"code","value":"200","tone":"good"},{"label":"back","value":"3.990","tone":"good"}]}]},{"frames":[{"caption":{"en":"x = 5.050 is 168.33 gaps from 0. It goes to mark 235, which reads back as 5.040: off by 0.010.","hi-Latn":"x = 5.050, 0 se 168.33 gap door hai. Wo nishaan 235 par jaata hai, jo 5.040 padha jaata hai: farq 0.010."},"panels":[{"type":"plot","x":[-2.4,6.05],"y":[0,1],"marks":[0,1,2,84],"xLabel":"value","title":{"en":"Whole ruler, every 5th mark","hi-Latn":"Poora ruler, har 5va nishaan"}},{"type":"plot","x":[4.962,5.118],"y":[0,1],"marks":[85,86,87,88,89],"xLabel":"value, seen close","title":{"en":"Marks near x, with their codes","hi-Latn":"x ke paas ke nishaan aur codes"}}],"readouts":[{"label":"scale","value":"0.030"},{"label":"zero point","value":"67","tone":"third"},{"label":"code","value":"235","tone":"good"},{"label":"back","value":"5.040","tone":"good"}]}]},{"frames":[{"caption":{"en":"x = 5.650 is 188.33 gaps from 0. It goes to mark 255, which reads back as 5.640: off by 0.010.","hi-Latn":"x = 5.650, 0 se 188.33 gap door hai. Wo nishaan 255 par jaata hai, jo 5.640 padha jaata hai: farq 0.010."},"panels":[{"type":"plot","x":[-2.4,6.05],"y":[0,1],"marks":[0,1,2,90],"xLabel":"value","title":{"en":"Whole ruler, every 5th mark","hi-Latn":"Poora ruler, har 5va nishaan"}},{"type":"plot","x":[5.562,5.718],"y":[0,1],"marks":[91,92,93,94,95],"xLabel":"value, seen close","title":{"en":"Marks near x, with their codes","hi-Latn":"x ke paas ke nishaan aur codes"}}],"readouts":[{"label":"scale","value":"0.030"},{"label":"zero point","value":"67","tone":"third"},{"label":"code","value":"255","tone":"good"},{"label":"back","value":"5.640","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you turn real numbers into codes from 0 to 255, and back?",
+    "back": "Widen the range to hold 0. Scale = width / 255, zero point = round(-lo / scale). Code = round(x / scale) + zero point, clipped to 0 to 255. Back = (code - zero point) times scale."
+  },
+  "related": [
+    "ml-centred-or-shifted-ruler",
+    "ml-own-scale-for-each-strip",
+    "ml-watch-before-you-fix"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sirf 256 nishaan wala ruler",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `n`, phir `n` values.",
+      "output_format": "Har case ke liye teen lines: scale (9 decimals) aur zero point; `n` codes; wapas padhi hui `n` values (6 decimals). `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `-1000 ≤ x ≤ 1000, at most 4 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek value hamesha hoti hai.",
+        "ties": "Theek aadha even number par jaata; tests mein aisa koi nahi hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Pehle ruler ke do sire nikalo. Jab saari values positive hon tab wo kya hone chahiye?",
+        "Zero point poore array ke liye ek hi whole number hai. Pehle use round karo, phir round ki hui values mein jodo.",
+        "Poore array ko ek saath scale se divide karo, round karo, zero point jodo aur 0 aur 255 par clip karo. Divide karne se pehle zeros wale array ka dhyan rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Values par ek ek karke chalo aur har ek ka sabse paas wala nishaan nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Range ke sire lo, 0 ko andar rakhte hue, phir poore array ko ek saath divide, round, shift aur clip karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Width 5.1 hai, isliye scale 0.02 hai aur zero point 1 / 0.02 = 50. Value 0.333, 0 se 16.65 gap door hai: 17 + 50 = 67, wapas padhne par 17 guna 0.02 = 0.34."
+            },
+            {
+              "explanation": "Width 2.55 hai, isliye scale 0.01 hai aur 0 nishaan 55 par hai. Value 0.123, 0 se 12.3 gap door hai, isliye wo nishaan 12 + 55 = 67 par jaati hai aur 0.12 padhi jaati hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Upar -2 se 5.65 tak ki line aur us par ek value. Neeche wahi jagah bahut paas se, ruler ke nishaan aur unke codes ke saath. Value ko hilao aur dekho ki wo kis nishaan par koodti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Real numbers ko 0 se 255 ke codes mein kaise badalte hain, aur wapas kaise laate hain?",
+        "back": "Range mein 0 ko shaamil karo. Scale = width / 255, zero point = round(-lo / scale). Code = round(x / scale) + zero point, 0 se 255 par clip. Wapas = (code - zero point) guna scale."
+      }
+    }
+  }
+}

@@ -1,0 +1,429 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-tea-stall-nearest-depot",
+  "version": 1,
+  "title": "Which depot serves this tea stall?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 900,
+  "tags": {
+    "topics": [
+      "numpy",
+      "clustering",
+      "distance"
+    ],
+    "patterns": [
+      "nearest-centre",
+      "pairwise-distance"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the assignment step of k-means clustering.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "k-means and friends",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line holding `n` and `k`. Then come `n` lines, the stalls, and `k` lines, the depots. Each of these lines holds `x` and `y`.",
+  "output_format": "For every case one line with `n` row numbers, separated by spaces, in the order of the stalls.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 50000`\n- `1 ≤ k ≤ 40`\n- `-100000 ≤ x, y ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum over all cases is at most 50000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -100000,
+      "max": 100000
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": -100000,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one stall and one depot.",
+    "ties": "The lowest row number among the closest depots."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-plain-gaps.py"
+      },
+      "expect": "WA",
+      "why": "Adds the plain gaps along x and y without squaring them, which is a different distance and can choose another depot."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the last of the equally close depots instead of the first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-small-integers.py"
+      },
+      "expect": "WA",
+      "why": "Uses 32-bit whole numbers, so the squares of far places overflow and turn negative."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2\n0 0\n5 1\n2 0\n1 0\n4 0\n",
+          "expected": "0 1 0\n",
+          "explanation": "The first stall has squared distances 1 and 16, the second 17 and 2, the third 1 and 4. So they go to depots 0, 1 and 0."
+        },
+        {
+          "input": "1\n2 3\n0 0\n0 -5\n3 3\n5 0\n-5 0\n",
+          "expected": "0 1\n",
+          "explanation": "From (0, 0) the values are 18, 25, 25, so depot 0 wins. From (0, -5) they are 73, 50, 50: depots 1 and 2 are equally close and the lower row number is 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n0 0\n7 -7\n",
+          "note": "one stall, one depot"
+        },
+        {
+          "input": "1\n1 2\n3 3\n3 4\n3 3\n",
+          "note": "one stall standing on its depot"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3\n100000 100000\n-100000 -100000\n-100000 -100000\n100000 -100000\n100000 99999\n",
+          "note": "the farthest corners of the map"
+        },
+        {
+          "input": "1\n3 2\n-100000 -100000\n100000 -100000\n0 100000\n100000 100000\n-60000 20000\n",
+          "note": "a very far depot against a far one"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3\n1 1\n-2 5\n4 4\n2 2\n2 2\n2 2\n",
+          "note": "all depots in one place"
+        },
+        {
+          "input": "1\n3 3\n2 0\n6 0\n4 9\n0 0\n4 0\n8 0\n",
+          "note": "exactly halfway between depots"
+        },
+        {
+          "input": "1\n1 5\n0 0\n9 9\n-1 -8\n4 -4\n-4 4\n6 0\n",
+          "note": "more depots than stalls"
+        },
+        {
+          "input": "1\n2 2\n0 0\n1 0\n10 0\n2 0\n",
+          "note": "two stalls and two depots, where a wrong axis hides in the shape"
+        },
+        {
+          "input": "2\n2 2\n0 0\n1 1\n4 4\n0 6\n2 2\n0 0\n-1 -1\n0 -9\n-5 -5\n",
+          "note": "plain gaps and squared gaps disagree"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          5,
+          5,
+          "line"
+        ],
+        [
+          13,
+          40,
+          8,
+          5,
+          4,
+          "same"
+        ],
+        [
+          14,
+          40,
+          8,
+          6,
+          9,
+          "mix"
+        ],
+        [
+          15,
+          40,
+          7,
+          4,
+          2,
+          "corner"
+        ],
+        [
+          16,
+          40,
+          12,
+          8,
+          100000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          40,
+          100000,
+          "full"
+        ],
+        [
+          22,
+          50,
+          1000,
+          40,
+          100000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          800,
+          12,
+          6,
+          "mix"
+        ],
+        [
+          32,
+          60,
+          800,
+          20,
+          100000,
+          "corner"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do it for one stall first: work out its squared distance to every depot and look for the smallest.",
+    "You need a table with one row for each stall and one column for each depot. Subtracting shapes `(n, 1, 2)` and `(1, k, 2)` gives all the differences at once.",
+    "Square the differences, add over the last axis, then take the place of the smallest value in each row. NumPy gives the first place when values are equal."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n k)",
+      "space": "O(1)",
+      "summary": "For each stall walk through the depots and remember the closest one seen so far."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n k)",
+      "space": "O(n k)",
+      "summary": "Build the whole table of squared distances with one subtraction of arrays, then take the place of the smallest value in every row."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Six tea stalls and three depots A, B and C on a map. Play measures the stalls one by one, with a bar for each squared distance, and the slider moves depot C so that stalls change their depot.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"cx","kind":"slider","label":{"en":"Depot C at x","hi-Latn":"Depot C ka x"},"values":["3","5","6","7","8"],"start":2}],"marks":[{"type":"segments","pairs":[[1,6,10,4],[1,6,3,5]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[1,6,2,4]],"tone":"good"},{"type":"dots","points":[[2,4]],"tone":"second","shape":"square","big":true},{"type":"words","at":[2,3.1],"text":{"en":"Depot A"},"tone":"second"},{"type":"dots","points":[[10,4]],"tone":"third","shape":"square","big":true},{"type":"words","at":[10,3.1],"text":{"en":"Depot B"},"tone":"third"},{"type":"dots","points":[[3,5]],"tone":"main","shape":"square","big":true},{"type":"words","at":[3,4.1],"text":{"en":"Depot C"},"tone":"main"},{"type":"dots","points":[[3,2],[5,7],[7,3],[9,6],[11,2]],"tone":"mute"},{"type":"dots","points":[[1,6]],"tone":"good","big":true},{"type":"segments","pairs":[[3,2,10,4],[3,2,3,5]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[3,2,2,4]],"tone":"good"},{"type":"dots","points":[[1,6]],"tone":"second"},{"type":"dots","points":[[5,7],[7,3],[9,6],[11,2]],"tone":"mute"},{"type":"dots","points":[[3,2]],"tone":"good","big":true},{"type":"segments","pairs":[[5,7,2,4],[5,7,10,4]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[5,7,3,5]],"tone":"good"},{"type":"dots","points":[[1,6],[3,2]],"tone":"second"},{"type":"dots","points":[[7,3],[9,6],[11,2]],"tone":"mute"},{"type":"dots","points":[[5,7]],"tone":"good","big":true},{"type":"segments","pairs":[[7,3,2,4],[7,3,3,5]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[7,3,10,4]],"tone":"good"},{"type":"dots","points":[[5,7]],"tone":"main"},{"type":"dots","points":[[9,6],[11,2]],"tone":"mute"},{"type":"dots","points":[[7,3]],"tone":"good","big":true},{"type":"segments","pairs":[[9,6,2,4],[9,6,3,5]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[9,6,10,4]],"tone":"good"},{"type":"dots","points":[[7,3]],"tone":"third"},{"type":"dots","points":[[11,2]],"tone":"mute"},{"type":"dots","points":[[9,6]],"tone":"good","big":true},{"type":"segments","pairs":[[11,2,2,4],[11,2,3,5]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[11,2,10,4]],"tone":"good"},{"type":"dots","points":[[7,3],[9,6]],"tone":"third"},{"type":"dots","points":[[11,2]],"tone":"good","big":true},{"type":"segments","pairs":[[1,6,10,4],[1,6,5,5]],"tone":"mute","dashed":true},{"type":"dots","points":[[5,5]],"tone":"main","shape":"square","big":true},{"type":"words","at":[5,4.1],"text":{"en":"Depot C"},"tone":"main"},{"type":"segments","pairs":[[3,2,10,4],[3,2,5,5]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[5,7,5,5]],"tone":"good"},{"type":"segments","pairs":[[7,3,2,4],[7,3,10,4]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[7,3,5,5]],"tone":"good"},{"type":"segments","pairs":[[9,6,2,4],[9,6,5,5]],"tone":"mute","dashed":true},{"type":"dots","points":[[5,7],[7,3]],"tone":"main"},{"type":"segments","pairs":[[11,2,2,4],[11,2,5,5]],"tone":"mute","dashed":true},{"type":"dots","points":[[9,6]],"tone":"third"},{"type":"segments","pairs":[[1,6,10,4],[1,6,6,5]],"tone":"mute","dashed":true},{"type":"dots","points":[[6,5]],"tone":"main","shape":"square","big":true},{"type":"words","at":[6,4.1],"text":{"en":"Depot C"},"tone":"main"},{"type":"segments","pairs":[[3,2,10,4],[3,2,6,5]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[5,7,6,5]],"tone":"good"},{"type":"segments","pairs":[[7,3,6,5]],"tone":"good"},{"type":"segments","pairs":[[9,6,2,4],[9,6,6,5]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[11,2,2,4],[11,2,6,5]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[1,6,10,4],[1,6,7,5]],"tone":"mute","dashed":true},{"type":"dots","points":[[7,5]],"tone":"main","shape":"square","big":true},{"type":"words","at":[7,4.1],"text":{"en":"Depot C"},"tone":"main"},{"type":"segments","pairs":[[3,2,10,4],[3,2,7,5]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[5,7,7,5]],"tone":"good"},{"type":"segments","pairs":[[7,3,7,5]],"tone":"good"},{"type":"segments","pairs":[[9,6,2,4],[9,6,7,5]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[11,2,2,4],[11,2,7,5]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[1,6,10,4],[1,6,8,5]],"tone":"mute","dashed":true},{"type":"dots","points":[[8,5]],"tone":"main","shape":"square","big":true},{"type":"words","at":[8,4.1],"text":{"en":"Depot C"},"tone":"main"},{"type":"segments","pairs":[[3,2,10,4],[3,2,8,5]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[5,7,8,5]],"tone":"good"},{"type":"segments","pairs":[[7,3,8,5]],"tone":"good"},{"type":"segments","pairs":[[9,6,2,4],[9,6,10,4]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[9,6,8,5]],"tone":"good"},{"type":"segments","pairs":[[11,2,2,4],[11,2,8,5]],"tone":"mute","dashed":true},{"type":"dots","points":[[5,7],[7,3],[9,6]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Stall 1: squared distances 5, 85, 5. Two are equal, so the earlier depot A gets it.","hi-Latn":"Stall 1: squared distances 5, 85, 5. Do barabar hain, isliye pehle wala depot A leta hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,8],"marks":[0,1,2,3,4,5,6,7,8,9],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Map of stalls and depots","hi-Latn":"Stalls aur depots ka map"}},{"type":"bars","names":["to A","to B","to C"],"values":[5,85,5],"range":[0,105],"tones":["good","mute","mute"],"title":{"en":"Squared distance of this stall","hi-Latn":"Is stall ka squared distance"}}],"readouts":[{"label":"Stall","value":"1"},{"label":"Goes to","value":"A","tone":"good"}]},{"caption":{"en":"Stall 2: squared distances 5, 53, 9. The smallest is depot A.","hi-Latn":"Stall 2: squared distances 5, 53, 9. Sabse chhota depot A ka hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,8],"marks":[10,11,2,3,12,4,5,6,7,13,14],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Map of stalls and depots","hi-Latn":"Stalls aur depots ka map"}},{"type":"bars","names":["to A","to B","to C"],"values":[5,53,9],"range":[0,105],"tones":["good","mute","mute"],"title":{"en":"Squared distance of this stall","hi-Latn":"Is stall ka squared distance"}}],"readouts":[{"label":"Stall","value":"2"},{"label":"Goes to","value":"A","tone":"good"}]},{"caption":{"en":"Stall 3: squared distances 18, 34, 8. The smallest is depot C.","hi-Latn":"Stall 3: squared distances 18, 34, 8. Sabse chhota depot C ka hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,8],"marks":[15,16,2,3,17,4,5,6,7,18,19],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Map of stalls and depots","hi-Latn":"Stalls aur depots ka map"}},{"type":"bars","names":["to A","to B","to C"],"values":[18,34,8],"range":[0,105],"tones":["mute","mute","good"],"title":{"en":"Squared distance of this stall","hi-Latn":"Is stall ka squared distance"}}],"readouts":[{"label":"Stall","value":"3"},{"label":"Goes to","value":"C","tone":"good"}]},{"caption":{"en":"Stall 4: squared distances 26, 10, 20. The smallest is depot B.","hi-Latn":"Stall 4: squared distances 26, 10, 20. Sabse chhota depot B ka hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,8],"marks":[20,21,2,3,17,4,5,6,7,22,23,24],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Map of stalls and depots","hi-Latn":"Stalls aur depots ka map"}},{"type":"bars","names":["to A","to B","to C"],"values":[26,10,20],"range":[0,105],"tones":["mute","good","mute"],"title":{"en":"Squared distance of this stall","hi-Latn":"Is stall ka squared distance"}}],"readouts":[{"label":"Stall","value":"4"},{"label":"Goes to","value":"B","tone":"good"}]},{"caption":{"en":"Stall 5: squared distances 53, 5, 37. The smallest is depot B.","hi-Latn":"Stall 5: squared distances 53, 5, 37. Sabse chhota depot B ka hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,8],"marks":[25,26,2,3,17,4,5,27,6,7,22,28,29],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Map of stalls and depots","hi-Latn":"Stalls aur depots ka map"}},{"type":"bars","names":["to A","to B","to C"],"values":[53,5,37],"range":[0,105],"tones":["mute","good","mute"],"title":{"en":"Squared distance of this stall","hi-Latn":"Is stall ka squared distance"}}],"readouts":[{"label":"Stall","value":"5"},{"label":"Goes to","value":"B","tone":"good"}]},{"caption":{"en":"Stall 6: squared distances 85, 5, 73. The smallest is depot B.","hi-Latn":"Stall 6: squared distances 85, 5, 73. Sabse chhota depot B ka hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,8],"marks":[30,31,2,3,17,4,5,32,6,7,22,33],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Map of stalls and depots","hi-Latn":"Stalls aur depots ka map"}},{"type":"bars","names":["to A","to B","to C"],"values":[85,5,73],"range":[0,105],"tones":["mute","good","mute"],"title":{"en":"Squared distance of this stall","hi-Latn":"Is stall ka squared distance"}}],"readouts":[{"label":"Stall","value":"6"},{"label":"Goes to","value":"B","tone":"good"}]}]},{"frames":[{"caption":{"en":"Stall 1: squared distances 5, 85, 17. The smallest is depot A.","hi-Latn":"Stall 1: squared distances 5, 85, 17. Sabse chhota depot A ka hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,8],"marks":[34,1,2,3,4,5,35,36,8,9],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Map of stalls and depots","hi-Latn":"Stalls aur depots ka map"}},{"type":"bars","names":["to A","to B","to C"],"values":[5,85,17],"range":[0,105],"tones":["good","mute","mute"],"title":{"en":"Squared distance of this stall","hi-Latn":"Is stall ka squared distance"}}],"readouts":[{"label":"Stall","value":"1"},{"label":"Goes to","value":"A","tone":"good"}]},{"caption":{"en":"Stall 2: squared distances 5, 53, 13. The smallest is depot A.","hi-Latn":"Stall 2: squared distances 5, 53, 13. Sabse chhota depot A ka hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,8],"marks":[37,11,2,3,12,4,5,35,36,13,14],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Map of stalls and depots","hi-Latn":"Stalls aur depots ka map"}},{"type":"bars","names":["to A","to B","to C"],"values":[5,53,13],"range":[0,105],"tones":["good","mute","mute"],"title":{"en":"Squared distance of this stall","hi-Latn":"Is stall ka squared distance"}}],"readouts":[{"label":"Stall","value":"2"},{"label":"Goes to","value":"A","tone":"good"}]},{"caption":{"en":"Stall 3: squared distances 18, 34, 4. The smallest is depot C.","hi-Latn":"Stall 3: squared distances 18, 34, 4. Sabse chhota depot C ka hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,8],"marks":[15,38,2,3,17,4,5,35,36,18,19],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Map of stalls and depots","hi-Latn":"Stalls aur depots ka map"}},{"type":"bars","names":["to A","to B","to C"],"values":[18,34,4],"range":[0,105],"tones":["mute","mute","good"],"title":{"en":"Squared distance of this stall","hi-Latn":"Is stall ka squared distance"}}],"readouts":[{"label":"Stall","value":"3"},{"label":"Goes to","value":"C","tone":"good"}]},{"caption":{"en":"Stall 4: squared distances 26, 10, 8. The smallest is depot C.","hi-Latn":"Stall 4: squared distances 26, 10, 8. Sabse chhota depot C ka hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,8],"marks":[39,40,2,3,17,4,5,35,36,22,23,24],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Map of stalls and depots","hi-Latn":"Stalls aur depots ka map"}},{"type":"bars","names":["to A","to B","to C"],"values":[26,10,8],"range":[0,105],"tones":["mute","mute","good"],"title":{"en":"Squared distance of this stall","hi-Latn":"Is stall ka squared distance"}}],"readouts":[{"label":"Stall","value":"4"},{"label":"Goes to","value":"C","tone":"good"}]},{"caption":{"en":"Stall 5: squared distances 53, 5, 17. The smallest is depot B.","hi-Latn":"Stall 5: squared distances 53, 5, 17. Sabse chhota depot B ka hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,8],"marks":[41,26,2,3,17,4,5,35,36,42,28,29],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Map of stalls and depots","hi-Latn":"Stalls aur depots ka map"}},{"type":"bars","names":["to A","to B","to C"],"values":[53,5,17],"range":[0,105],"tones":["mute","good","mute"],"title":{"en":"Squared distance of this stall","hi-Latn":"Is stall ka squared distance"}}],"readouts":[{"label":"Stall","value":"5"},{"label":"Goes to","value":"B","tone":"good"}]},{"caption":{"en":"Stall 6: squared distances 85, 5, 45. The smallest is depot B.","hi-Latn":"Stall 6: squared distances 85, 5, 45. Sabse chhota depot B ka hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,8],"marks":[43,31,2,3,17,4,5,44,35,36,42,33],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Map of stalls and depots","hi-Latn":"Stalls aur depots ka map"}},{"type":"bars","names":["to A","to B","to C"],"values":[85,5,45],"range":[0,105],"tones":["mute","good","mute"],"title":{"en":"Squared distance of this stall","hi-Latn":"Is stall ka squared distance"}}],"readouts":[{"label":"Stall","value":"6"},{"label":"Goes to","value":"B","tone":"good"}]}]},{"frames":[{"caption":{"en":"Stall 1: squared distances 5, 85, 26. The smallest is depot A.","hi-Latn":"Stall 1: squared distances 5, 85, 26. Sabse chhota depot A ka hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,8],"marks":[45,1,2,3,4,5,46,47,8,9],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Map of stalls and depots","hi-Latn":"Stalls aur depots ka map"}},{"type":"bars","names":["to A","to B","to C"],"values":[5,85,26],"range":[0,105],"tones":["good","mute","mute"],"title":{"en":"Squared distance of this stall","hi-Latn":"Is stall ka squared distance"}}],"readouts":[{"label":"Stall","value":"1"},{"label":"Goes to","value":"A","tone":"good"}]},{"caption":{"en":"Stall 2: squared distances 5, 53, 18. The smallest is depot A.","hi-Latn":"Stall 2: squared distances 5, 53, 18. Sabse chhota depot A ka hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,8],"marks":[48,11,2,3,12,4,5,46,47,13,14],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Map of stalls and depots","hi-Latn":"Stalls aur depots ka map"}},{"type":"bars","names":["to A","to B","to C"],"values":[5,53,18],"range":[0,105],"tones":["good","mute","mute"],"title":{"en":"Squared distance of this stall","hi-Latn":"Is stall ka squared distance"}}],"readouts":[{"label":"Stall","value":"2"},{"label":"Goes to","value":"A","tone":"good"}]},{"caption":{"en":"Stall 3: squared distances 18, 34, 5. The smallest is depot C.","hi-Latn":"Stall 3: squared distances 18, 34, 5. Sabse chhota depot C ka hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,8],"marks":[15,49,2,3,17,4,5,46,47,18,19],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Map of stalls and depots","hi-Latn":"Stalls aur depots ka map"}},{"type":"bars","names":["to A","to B","to C"],"values":[18,34,5],"range":[0,105],"tones":["mute","mute","good"],"title":{"en":"Squared distance of this stall","hi-Latn":"Is stall ka squared distance"}}],"readouts":[{"label":"Stall","value":"3"},{"label":"Goes to","value":"C","tone":"good"}]},{"caption":{"en":"Stall 4: squared distances 26, 10, 5. The smallest is depot C.","hi-Latn":"Stall 4: squared distances 26, 10, 5. Sabse chhota depot C ka hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,8],"marks":[39,50,2,3,17,4,5,46,47,22,23,24],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Map of stalls and depots","hi-Latn":"Stalls aur depots ka map"}},{"type":"bars","names":["to A","to B","to C"],"values":[26,10,5],"range":[0,105],"tones":["mute","mute","good"],"title":{"en":"Squared distance of this stall","hi-Latn":"Is stall ka squared distance"}}],"readouts":[{"label":"Stall","value":"4"},{"label":"Goes to","value":"C","tone":"good"}]},{"caption":{"en":"Stall 5: squared distances 53, 5, 10. The smallest is depot B.","hi-Latn":"Stall 5: squared distances 53, 5, 10. Sabse chhota depot B ka hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,8],"marks":[51,26,2,3,17,4,5,46,47,42,28,29],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Map of stalls and depots","hi-Latn":"Stalls aur depots ka map"}},{"type":"bars","names":["to A","to B","to C"],"values":[53,5,10],"range":[0,105],"tones":["mute","good","mute"],"title":{"en":"Squared distance of this stall","hi-Latn":"Is stall ka squared distance"}}],"readouts":[{"label":"Stall","value":"5"},{"label":"Goes to","value":"B","tone":"good"}]},{"caption":{"en":"Stall 6: squared distances 85, 5, 34. The smallest is depot B.","hi-Latn":"Stall 6: squared distances 85, 5, 34. Sabse chhota depot B ka hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,8],"marks":[52,31,2,3,17,4,5,44,46,47,42,33],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Map of stalls and depots","hi-Latn":"Stalls aur depots ka map"}},{"type":"bars","names":["to A","to B","to C"],"values":[85,5,34],"range":[0,105],"tones":["mute","good","mute"],"title":{"en":"Squared distance of this stall","hi-Latn":"Is stall ka squared distance"}}],"readouts":[{"label":"Stall","value":"6"},{"label":"Goes to","value":"B","tone":"good"}]}]},{"frames":[{"caption":{"en":"Stall 1: squared distances 5, 85, 37. The smallest is depot A.","hi-Latn":"Stall 1: squared distances 5, 85, 37. Sabse chhota depot A ka hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,8],"marks":[53,1,2,3,4,5,54,55,8,9],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Map of stalls and depots","hi-Latn":"Stalls aur depots ka map"}},{"type":"bars","names":["to A","to B","to C"],"values":[5,85,37],"range":[0,105],"tones":["good","mute","mute"],"title":{"en":"Squared distance of this stall","hi-Latn":"Is stall ka squared distance"}}],"readouts":[{"label":"Stall","value":"1"},{"label":"Goes to","value":"A","tone":"good"}]},{"caption":{"en":"Stall 2: squared distances 5, 53, 25. The smallest is depot A.","hi-Latn":"Stall 2: squared distances 5, 53, 25. Sabse chhota depot A ka hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,8],"marks":[56,11,2,3,12,4,5,54,55,13,14],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Map of stalls and depots","hi-Latn":"Stalls aur depots ka map"}},{"type":"bars","names":["to A","to B","to C"],"values":[5,53,25],"range":[0,105],"tones":["good","mute","mute"],"title":{"en":"Squared distance of this stall","hi-Latn":"Is stall ka squared distance"}}],"readouts":[{"label":"Stall","value":"2"},{"label":"Goes to","value":"A","tone":"good"}]},{"caption":{"en":"Stall 3: squared distances 18, 34, 8. The smallest is depot C.","hi-Latn":"Stall 3: squared distances 18, 34, 8. Sabse chhota depot C ka hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,8],"marks":[15,57,2,3,17,4,5,54,55,18,19],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Map of stalls and depots","hi-Latn":"Stalls aur depots ka map"}},{"type":"bars","names":["to A","to B","to C"],"values":[18,34,8],"range":[0,105],"tones":["mute","mute","good"],"title":{"en":"Squared distance of this stall","hi-Latn":"Is stall ka squared distance"}}],"readouts":[{"label":"Stall","value":"3"},{"label":"Goes to","value":"C","tone":"good"}]},{"caption":{"en":"Stall 4: squared distances 26, 10, 4. The smallest is depot C.","hi-Latn":"Stall 4: squared distances 26, 10, 4. Sabse chhota depot C ka hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,8],"marks":[39,58,2,3,17,4,5,54,55,22,23,24],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Map of stalls and depots","hi-Latn":"Stalls aur depots ka map"}},{"type":"bars","names":["to A","to B","to C"],"values":[26,10,4],"range":[0,105],"tones":["mute","mute","good"],"title":{"en":"Squared distance of this stall","hi-Latn":"Is stall ka squared distance"}}],"readouts":[{"label":"Stall","value":"4"},{"label":"Goes to","value":"C","tone":"good"}]},{"caption":{"en":"Stall 5: squared distances 53, 5, 5. Two are equal, so the earlier depot B gets it.","hi-Latn":"Stall 5: squared distances 53, 5, 5. Do barabar hain, isliye pehle wala depot B leta hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,8],"marks":[59,26,2,3,17,4,5,54,55,42,28,29],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Map of stalls and depots","hi-Latn":"Stalls aur depots ka map"}},{"type":"bars","names":["to A","to B","to C"],"values":[53,5,5],"range":[0,105],"tones":["mute","good","mute"],"title":{"en":"Squared distance of this stall","hi-Latn":"Is stall ka squared distance"}}],"readouts":[{"label":"Stall","value":"5"},{"label":"Goes to","value":"B","tone":"good"}]},{"caption":{"en":"Stall 6: squared distances 85, 5, 25. The smallest is depot B.","hi-Latn":"Stall 6: squared distances 85, 5, 25. Sabse chhota depot B ka hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,8],"marks":[60,31,2,3,17,4,5,44,54,55,42,33],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Map of stalls and depots","hi-Latn":"Stalls aur depots ka map"}},{"type":"bars","names":["to A","to B","to C"],"values":[85,5,25],"range":[0,105],"tones":["mute","good","mute"],"title":{"en":"Squared distance of this stall","hi-Latn":"Is stall ka squared distance"}}],"readouts":[{"label":"Stall","value":"6"},{"label":"Goes to","value":"B","tone":"good"}]}]},{"frames":[{"caption":{"en":"Stall 1: squared distances 5, 85, 50. The smallest is depot A.","hi-Latn":"Stall 1: squared distances 5, 85, 50. Sabse chhota depot A ka hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,8],"marks":[61,1,2,3,4,5,62,63,8,9],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Map of stalls and depots","hi-Latn":"Stalls aur depots ka map"}},{"type":"bars","names":["to A","to B","to C"],"values":[5,85,50],"range":[0,105],"tones":["good","mute","mute"],"title":{"en":"Squared distance of this stall","hi-Latn":"Is stall ka squared distance"}}],"readouts":[{"label":"Stall","value":"1"},{"label":"Goes to","value":"A","tone":"good"}]},{"caption":{"en":"Stall 2: squared distances 5, 53, 34. The smallest is depot A.","hi-Latn":"Stall 2: squared distances 5, 53, 34. Sabse chhota depot A ka hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,8],"marks":[64,11,2,3,12,4,5,62,63,13,14],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Map of stalls and depots","hi-Latn":"Stalls aur depots ka map"}},{"type":"bars","names":["to A","to B","to C"],"values":[5,53,34],"range":[0,105],"tones":["good","mute","mute"],"title":{"en":"Squared distance of this stall","hi-Latn":"Is stall ka squared distance"}}],"readouts":[{"label":"Stall","value":"2"},{"label":"Goes to","value":"A","tone":"good"}]},{"caption":{"en":"Stall 3: squared distances 18, 34, 13. The smallest is depot C.","hi-Latn":"Stall 3: squared distances 18, 34, 13. Sabse chhota depot C ka hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,8],"marks":[15,65,2,3,17,4,5,62,63,18,19],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Map of stalls and depots","hi-Latn":"Stalls aur depots ka map"}},{"type":"bars","names":["to A","to B","to C"],"values":[18,34,13],"range":[0,105],"tones":["mute","mute","good"],"title":{"en":"Squared distance of this stall","hi-Latn":"Is stall ka squared distance"}}],"readouts":[{"label":"Stall","value":"3"},{"label":"Goes to","value":"C","tone":"good"}]},{"caption":{"en":"Stall 4: squared distances 26, 10, 5. The smallest is depot C.","hi-Latn":"Stall 4: squared distances 26, 10, 5. Sabse chhota depot C ka hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,8],"marks":[39,66,2,3,17,4,5,62,63,22,23,24],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Map of stalls and depots","hi-Latn":"Stalls aur depots ka map"}},{"type":"bars","names":["to A","to B","to C"],"values":[26,10,5],"range":[0,105],"tones":["mute","mute","good"],"title":{"en":"Squared distance of this stall","hi-Latn":"Is stall ka squared distance"}}],"readouts":[{"label":"Stall","value":"4"},{"label":"Goes to","value":"C","tone":"good"}]},{"caption":{"en":"Stall 5: squared distances 53, 5, 2. The smallest is depot C.","hi-Latn":"Stall 5: squared distances 53, 5, 2. Sabse chhota depot C ka hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,8],"marks":[67,68,2,3,17,4,5,62,63,42,28,29],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Map of stalls and depots","hi-Latn":"Stalls aur depots ka map"}},{"type":"bars","names":["to A","to B","to C"],"values":[53,5,2],"range":[0,105],"tones":["mute","mute","good"],"title":{"en":"Squared distance of this stall","hi-Latn":"Is stall ka squared distance"}}],"readouts":[{"label":"Stall","value":"5"},{"label":"Goes to","value":"C","tone":"good"}]},{"caption":{"en":"Stall 6: squared distances 85, 5, 18. The smallest is depot B.","hi-Latn":"Stall 6: squared distances 85, 5, 18. Sabse chhota depot B ka hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,8],"marks":[69,31,2,3,17,4,5,62,63,70,33],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Map of stalls and depots","hi-Latn":"Stalls aur depots ka map"}},{"type":"bars","names":["to A","to B","to C"],"values":[85,5,18],"range":[0,105],"tones":["mute","good","mute"],"title":{"en":"Squared distance of this stall","hi-Latn":"Is stall ka squared distance"}}],"readouts":[{"label":"Stall","value":"6"},{"label":"Goes to","value":"B","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find the closest centre for many points at once, without a loop?",
+    "back": "Subtract with shapes `(n, 1, d)` and `(1, k, d)`, square, add over the last axis: a table of `n` rows and `k` columns. The place of the smallest value in each row is the answer."
+  },
+  "related": [
+    "ml-move-depot-to-middle",
+    "ml-depot-travel-bill-split",
+    "ml-bird-call-running-centre"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Is chai stall ko kaunsa depot milega?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `n` aur `k` hain. Phir `n` lines mein stalls aur `k` lines mein depots hain. In sab lines mein `x` aur `y` hote hain.",
+      "output_format": "Har case ke liye ek line, jisme `n` row numbers space ke saath hain, stalls ke kram mein.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 50000`\n- `1 ≤ k ≤ 40`\n- `-100000 ≤ x, y ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek stall aur ek depot hamesha hota hai.",
+        "ties": "Sabse paas wale depots mein sabse chhota row number."
+      },
+      "hints": [
+        "Pehle ek stall ke liye karo: har depot tak uska squared distance nikaalo aur sabse chhota dhoondho.",
+        "Tumhe ek table chahiye jisme har stall ki ek row aur har depot ka ek column ho. Shapes `(n, 1, 2)` aur `(1, k, 2)` ko ghatane par saare differences ek saath milte hain.",
+        "Differences ka square lo, aakhri axis par jodo, phir har row mein sabse chhoti value ki jagah lo. Values barabar hon to NumPy pehli jagah deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har stall ke liye saare depots dekho aur ab tak ka sabse paas wala yaad rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Arrays ko ek baar ghata kar squared distance ki poori table banao, phir har row mein sabse chhoti value ki jagah lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle stall ke squared distances 1 aur 16 hain, doosre ke 17 aur 2, teesre ke 1 aur 4. Isliye wo depots 0, 1 aur 0 par jaate hain."
+            },
+            {
+              "explanation": "(0, 0) se values 18, 25, 25 hain, isliye depot 0 jeetta hai. (0, -5) se 73, 50, 50 hain: depots 1 aur 2 barabar paas hain aur chhota row number 1 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Map par chhe chai stalls aur teen depots A, B aur C hain. Play har stall ko baari baari naapta hai, har squared distance ka ek bar hota hai, aur slider depot C ko khiskata hai to stalls apna depot badalte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Bahut saare points ke liye sabse paas wala centre bina loop ke ek saath kaise milta hai?",
+        "back": "Shapes `(n, 1, d)` aur `(1, k, d)` ko ghatao, square lo, aakhri axis par jodo: `n` rows aur `k` columns ki table. Har row mein sabse chhoti value ki jagah hi jawab hai."
+      }
+    }
+  }
+}

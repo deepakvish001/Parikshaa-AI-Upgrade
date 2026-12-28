@@ -1,0 +1,451 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-sms-folders-word-counts",
+  "version": 1,
+  "title": "Folders for raw SMS text",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "naive-bayes",
+      "text"
+    ],
+    "patterns": [
+      "multinomial-naive-bayes",
+      "laplace-smoothing",
+      "bag-of-words"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the classic idea is the multinomial naive Bayes classifier on word counts.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Naive Bayes and discriminants",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n K m alpha`. Then come `n` lines, each with a folder number, one space and the text of a training SMS. Then come `m` lines with the text of a new SMS each.",
+  "output_format": "For every new SMS one line: the chosen folder, its score with 8 decimals, and the number of skipped words. A difference up to `0.000001` in the score is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 12000, 1 ≤ m ≤ 6000, 1 ≤ K ≤ 20`\n- `0.01 ≤ alpha ≤ 10`\n- `a text has 1 to 400 plain keyboard characters and is not only spaces`\n- `all texts of a test together have at most 800000 characters`\n- `every case has at least one word in its training SMS`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 12000
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 6000
+    },
+    {
+      "name": "alpha",
+      "type": "float",
+      "min": 0,
+      "max": 10,
+      "note": "at least 0.01"
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "min": 1,
+      "max": 400,
+      "note": "printable ASCII characters"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A new SMS without a known word gets the log of the largest folder share as its score.",
+    "ties": "Scores within 0.000000001 of the largest are equal; the smallest folder number wins.",
+    "case": "Upper and lower case letters are the same.",
+    "floating": "Scores are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repeats-count-once.py"
+      },
+      "expect": "WA",
+      "why": "Counts a word only once in each SMS, so repeated words lose their weight."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-words-join-the-vocabulary.py"
+      },
+      "expect": "WA",
+      "why": "Puts the words of the new SMS into the vocabulary too, so V grows and unseen words are scored instead of skipped."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-smooths-the-folder-shares.py"
+      },
+      "expect": "WA",
+      "why": "Smooths the folder shares as well, so a folder without any training SMS can be chosen and the other shares shift."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 2 1\n0 Win a prize! Win now\n1 Call me now\nWIN now\ncall bank\n",
+          "expected": "0 -3.69717826 0\n1 -2.19722458 1\n",
+          "explanation": "There are 6 different words. Folder 0 gives 1/2 · 3/11 · 2/11 to the first SMS. In the second, \"bank\" is unknown and skipped, and folder 1 gives 1/2 · 2/9."
+        },
+        {
+          "input": "1\n2 3 3 0.5\n2 ok ok\n0 ok bye\n???\nbye ok zzz\nOK-ok\n",
+          "expected": "0 -0.69314718 0\n0 -2.07944154 1\n2 -1.05779029 0\n",
+          "explanation": "Folder 1 has no training SMS, so it is never chosen. \"???\" has no words and the shares are equal, so the smaller number 0 wins. \"OK-ok\" is the word \"ok\" twice."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n0 a\na\n",
+          "note": "one word, one folder"
+        },
+        {
+          "input": "1\n1 1 1 0.01\n0 a\nb\n",
+          "note": "one word, nothing known in the new SMS"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 20 2 10\n19 hello world\nhello\nsun\n",
+          "note": "twenty folders, only the last one is used"
+        },
+        {
+          "input": "2\n2 2 2 0.01\n0 rain rain today\n1 sun today\nrain sun sun\ntoday\n2 2 2 10\n0 rain rain today\n1 sun today\nrain sun sun\ntoday\n",
+          "note": "the smallest and the largest alpha"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 2 1\n0 !!!\n0 ...\n1 yes no\nyes\n...\n",
+          "note": "a training SMS without words still counts for its folder's share"
+        },
+        {
+          "input": "1\n2 2 3 1\n0 Don't pay RS.500 now\n1 pay-day is 1st\nDON t\nrs500\nPay,PAY;pAy\n",
+          "note": "marks inside words, digits, upper case"
+        },
+        {
+          "input": "1\n2 2 2 0.1\n1 red blue green green\n0 green red blue blue\nred\ngreen blue\n",
+          "note": "a tie up to rounding: the smaller folder"
+        },
+        {
+          "input": "1\n3 3 2 2\n1 milk bread\n1 milk eggs\n0 train late\nbus bus bus bus bus\nmilk bus bus late\n",
+          "note": "only unseen words, many of them"
+        },
+        {
+          "input": "1\n3 2 3 1\n0 a b c d e f g h i j k l a a a a\n1 a\n1 b\na\na b a b\nl\n",
+          "note": "one folder has far more words than the other"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          4,
+          3,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          4,
+          5,
+          6,
+          "gaps"
+        ],
+        [
+          13,
+          40,
+          8,
+          5,
+          3,
+          8,
+          "repeat"
+        ],
+        [
+          14,
+          40,
+          6,
+          5,
+          3,
+          9,
+          "unseen"
+        ],
+        [
+          15,
+          50,
+          4,
+          4,
+          3,
+          3,
+          "same"
+        ],
+        [
+          16,
+          30,
+          15,
+          6,
+          8,
+          20,
+          "gaps"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          12000,
+          6000,
+          20,
+          3000,
+          "full"
+        ],
+        [
+          22,
+          5,
+          2500,
+          1000,
+          12,
+          800,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          60,
+          30,
+          20,
+          40,
+          "unseen"
+        ],
+        [
+          32,
+          60,
+          60,
+          30,
+          20,
+          30,
+          "repeat"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Give each different training word a number. Then every SMS is a short list of numbers, and a word with no number is a skipped one.",
+    "All counts fit in one table with shape `(K, V)`. The pair (folder, word) can become a single number, so one counting call fills the table.",
+    "Put the known words of all new SMS in one long array, with a second array that tells which SMS each came from. Pick a column of the log table for each word and add the columns up by SMS. Give an empty folder the share log `-inf`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(K · all words)",
+      "space": "O(K · V)",
+      "summary": "Keep one dictionary of counts for each folder and add the logs word by word for every folder."
+    },
+    {
+      "name": "optimal",
+      "time": "O(all words · K)",
+      "space": "O(K · V + known words of the new SMS · K)",
+      "summary": "Number the words, fill the count table with one bincount, turn it into logs, and add the picked columns SMS by SMS."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table counts five words in two folders while the training SMS are read one by one; then a new SMS is read and each word picks its row, or is skipped. Bars show the running scores. Change alpha.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"alpha","kind":"choice","label":{"en":"Alpha","hi-Latn":"Alpha"},"values":["0.1","1","5"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Training SMS 1, \"sale sale today\", goes to offers: 3 counts are added to that column.","hi-Latn":"Training SMS 1, \"sale sale today\", offers mein jaata hai: us column mein 3 ginti judti hai."},"panels":[{"type":"cells","rows":[["2","0"],["1","0"],["0","0"],["0","0"],["0","0"]],"tones":[["main","mute"],["main","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"rowNames":["sale","today","exam","ends","hall"],"colNames":["offers","college"],"title":{"en":"Word counts","hi-Latn":"Words ki ginti"}}],"readouts":[{"label":"SMS read","value":"1"},{"label":"Offers words","value":"3","tone":"main"},{"label":"College words","value":"0","tone":"second"}]},{"caption":{"en":"Training SMS 2, \"exam today\", goes to college: 2 counts are added to that column.","hi-Latn":"Training SMS 2, \"exam today\", college mein jaata hai: us column mein 2 ginti judti hai."},"panels":[{"type":"cells","rows":[["2","0"],["1","1"],["0","1"],["0","0"],["0","0"]],"tones":[["mute","mute"],["mute","main"],["mute","main"],["mute","mute"],["mute","mute"]],"rowNames":["sale","today","exam","ends","hall"],"colNames":["offers","college"],"title":{"en":"Word counts","hi-Latn":"Words ki ginti"}}],"readouts":[{"label":"SMS read","value":"2"},{"label":"Offers words","value":"3","tone":"main"},{"label":"College words","value":"2","tone":"second"}]},{"caption":{"en":"Training SMS 3, \"sale ends today\", goes to offers: 3 counts are added to that column.","hi-Latn":"Training SMS 3, \"sale ends today\", offers mein jaata hai: us column mein 3 ginti judti hai."},"panels":[{"type":"cells","rows":[["3","0"],["2","1"],["0","1"],["1","0"],["0","0"]],"tones":[["main","mute"],["main","mute"],["mute","mute"],["main","mute"],["mute","mute"]],"rowNames":["sale","today","exam","ends","hall"],"colNames":["offers","college"],"title":{"en":"Word counts","hi-Latn":"Words ki ginti"}}],"readouts":[{"label":"SMS read","value":"3"},{"label":"Offers words","value":"6","tone":"main"},{"label":"College words","value":"2","tone":"second"}]},{"caption":{"en":"Training SMS 4, \"exam hall exam\", goes to college: 3 counts are added to that column.","hi-Latn":"Training SMS 4, \"exam hall exam\", college mein jaata hai: us column mein 3 ginti judti hai."},"panels":[{"type":"cells","rows":[["3","0"],["2","1"],["0","3"],["1","0"],["0","1"]],"tones":[["mute","mute"],["mute","mute"],["mute","main"],["mute","mute"],["mute","main"]],"rowNames":["sale","today","exam","ends","hall"],"colNames":["offers","college"],"title":{"en":"Word counts","hi-Latn":"Words ki ginti"}}],"readouts":[{"label":"SMS read","value":"4"},{"label":"Offers words","value":"6","tone":"main"},{"label":"College words","value":"5","tone":"second"}]},{"caption":{"en":"Training SMS 5, \"hall ends\", goes to college: 2 counts are added to that column.","hi-Latn":"Training SMS 5, \"hall ends\", college mein jaata hai: us column mein 2 ginti judti hai."},"panels":[{"type":"cells","rows":[["3","0"],["2","1"],["0","3"],["1","1"],["0","2"]],"tones":[["mute","mute"],["mute","mute"],["mute","mute"],["mute","main"],["mute","main"]],"rowNames":["sale","today","exam","ends","hall"],"colNames":["offers","college"],"title":{"en":"Word counts","hi-Latn":"Words ki ginti"}}],"readouts":[{"label":"SMS read","value":"5"},{"label":"Offers words","value":"6","tone":"main"},{"label":"College words","value":"7","tone":"second"}]},{"caption":{"en":"The new SMS is \"today sale bonus exam\". Start from the folder shares, 2/5 and 3/5: scores -0.92 and -0.51.","hi-Latn":"Naya SMS hai \"today sale bonus exam\". Folder ke hisson 2/5 aur 3/5 se shuru: scores -0.92 aur -0.51."},"panels":[{"type":"cells","rows":[["3","0"],["2","1"],["0","3"],["1","1"],["0","2"]],"tones":[["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"rowNames":["sale","today","exam","ends","hall"],"colNames":["offers","college"],"title":{"en":"Word counts","hi-Latn":"Words ki ginti"}},{"type":"bars","names":["offers","college"],"values":[-0.9163,-0.5108],"range":[-10,0],"tones":["main","second"],"title":{"en":"Scores of the new SMS","hi-Latn":"Naye SMS ke scores"}}],"readouts":[{"label":"Offers","value":"-0.92","tone":"main"},{"label":"College","value":"-0.51","tone":"second"}]},{"caption":{"en":"\"today\" has chance 0.323 in offers and 0.147 in college. The scores become -2.05 and -2.43.","hi-Latn":"\"today\" ka chance offers mein 0.323 aur college mein 0.147 hai. Scores -2.05 aur -2.43 ho gaye."},"panels":[{"type":"cells","rows":[["3","0"],["2","1"],["0","3"],["1","1"],["0","2"]],"tones":[["mute","mute"],["main","second"],["mute","mute"],["mute","mute"],["mute","mute"]],"rowNames":["sale","today","exam","ends","hall"],"colNames":["offers","college"],"title":{"en":"Word counts","hi-Latn":"Words ki ginti"}},{"type":"bars","names":["offers","college"],"values":[-2.046,-2.43],"range":[-10,0],"tones":["main","second"],"title":{"en":"Scores of the new SMS","hi-Latn":"Naye SMS ke scores"}}],"readouts":[{"label":"Offers","value":"-2.05","tone":"main"},{"label":"College","value":"-2.43","tone":"second"},{"label":"Leads","value":"offers","tone":"good"}]},{"caption":{"en":"\"sale\" has chance 0.477 in offers and 0.013 in college. The scores become -2.79 and -6.75.","hi-Latn":"\"sale\" ka chance offers mein 0.477 aur college mein 0.013 hai. Scores -2.79 aur -6.75 ho gaye."},"panels":[{"type":"cells","rows":[["3","0"],["2","1"],["0","3"],["1","1"],["0","2"]],"tones":[["main","second"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"rowNames":["sale","today","exam","ends","hall"],"colNames":["offers","college"],"title":{"en":"Word counts","hi-Latn":"Words ki ginti"}},{"type":"bars","names":["offers","college"],"values":[-2.787,-6.748],"range":[-10,0],"tones":["main","second"],"title":{"en":"Scores of the new SMS","hi-Latn":"Naye SMS ke scores"}}],"readouts":[{"label":"Offers","value":"-2.79","tone":"main"},{"label":"College","value":"-6.75","tone":"second"},{"label":"Leads","value":"offers","tone":"good"}]},{"caption":{"en":"\"bonus\" was never seen in training: it has no row, so it is skipped and no score changes.","hi-Latn":"\"bonus\" training mein kabhi nahi dikha: uski koi row nahi, isliye chhoda jaata hai aur score nahi badalta."},"panels":[{"type":"cells","rows":[["3","0"],["2","1"],["0","3"],["1","1"],["0","2"]],"tones":[["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"rowNames":["sale","today","exam","ends","hall"],"colNames":["offers","college"],"title":{"en":"Word counts","hi-Latn":"Words ki ginti"}},{"type":"bars","names":["offers","college"],"values":[-2.787,-6.748],"range":[-10,0],"tones":["main","second"],"title":{"en":"Scores of the new SMS","hi-Latn":"Naye SMS ke scores"}}],"readouts":[{"label":"Offers","value":"-2.79","tone":"main"},{"label":"College","value":"-6.75","tone":"second"},{"label":"Leads","value":"offers","tone":"good"}]},{"caption":{"en":"\"exam\" has chance 0.015 in offers and 0.413 in college. The scores become -6.96 and -7.63.","hi-Latn":"\"exam\" ka chance offers mein 0.015 aur college mein 0.413 hai. Scores -6.96 aur -7.63 ho gaye."},"panels":[{"type":"cells","rows":[["3","0"],["2","1"],["0","3"],["1","1"],["0","2"]],"tones":[["mute","mute"],["mute","mute"],["main","second"],["mute","mute"],["mute","mute"]],"rowNames":["sale","today","exam","ends","hall"],"colNames":["offers","college"],"title":{"en":"Word counts","hi-Latn":"Words ki ginti"}},{"type":"bars","names":["offers","college"],"values":[-6.961,-7.631],"range":[-10,0],"tones":["main","second"],"title":{"en":"Scores of the new SMS","hi-Latn":"Naye SMS ke scores"}}],"readouts":[{"label":"Offers","value":"-6.96","tone":"main"},{"label":"College","value":"-7.63","tone":"second"},{"label":"Leads","value":"offers","tone":"good"}]}]},{"frames":[{"caption":{"en":"Training SMS 1, \"sale sale today\", goes to offers: 3 counts are added to that column.","hi-Latn":"Training SMS 1, \"sale sale today\", offers mein jaata hai: us column mein 3 ginti judti hai."},"panels":[{"type":"cells","rows":[["2","0"],["1","0"],["0","0"],["0","0"],["0","0"]],"tones":[["main","mute"],["main","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"rowNames":["sale","today","exam","ends","hall"],"colNames":["offers","college"],"title":{"en":"Word counts","hi-Latn":"Words ki ginti"}}],"readouts":[{"label":"SMS read","value":"1"},{"label":"Offers words","value":"3","tone":"main"},{"label":"College words","value":"0","tone":"second"}]},{"caption":{"en":"Training SMS 2, \"exam today\", goes to college: 2 counts are added to that column.","hi-Latn":"Training SMS 2, \"exam today\", college mein jaata hai: us column mein 2 ginti judti hai."},"panels":[{"type":"cells","rows":[["2","0"],["1","1"],["0","1"],["0","0"],["0","0"]],"tones":[["mute","mute"],["mute","main"],["mute","main"],["mute","mute"],["mute","mute"]],"rowNames":["sale","today","exam","ends","hall"],"colNames":["offers","college"],"title":{"en":"Word counts","hi-Latn":"Words ki ginti"}}],"readouts":[{"label":"SMS read","value":"2"},{"label":"Offers words","value":"3","tone":"main"},{"label":"College words","value":"2","tone":"second"}]},{"caption":{"en":"Training SMS 3, \"sale ends today\", goes to offers: 3 counts are added to that column.","hi-Latn":"Training SMS 3, \"sale ends today\", offers mein jaata hai: us column mein 3 ginti judti hai."},"panels":[{"type":"cells","rows":[["3","0"],["2","1"],["0","1"],["1","0"],["0","0"]],"tones":[["main","mute"],["main","mute"],["mute","mute"],["main","mute"],["mute","mute"]],"rowNames":["sale","today","exam","ends","hall"],"colNames":["offers","college"],"title":{"en":"Word counts","hi-Latn":"Words ki ginti"}}],"readouts":[{"label":"SMS read","value":"3"},{"label":"Offers words","value":"6","tone":"main"},{"label":"College words","value":"2","tone":"second"}]},{"caption":{"en":"Training SMS 4, \"exam hall exam\", goes to college: 3 counts are added to that column.","hi-Latn":"Training SMS 4, \"exam hall exam\", college mein jaata hai: us column mein 3 ginti judti hai."},"panels":[{"type":"cells","rows":[["3","0"],["2","1"],["0","3"],["1","0"],["0","1"]],"tones":[["mute","mute"],["mute","mute"],["mute","main"],["mute","mute"],["mute","main"]],"rowNames":["sale","today","exam","ends","hall"],"colNames":["offers","college"],"title":{"en":"Word counts","hi-Latn":"Words ki ginti"}}],"readouts":[{"label":"SMS read","value":"4"},{"label":"Offers words","value":"6","tone":"main"},{"label":"College words","value":"5","tone":"second"}]},{"caption":{"en":"Training SMS 5, \"hall ends\", goes to college: 2 counts are added to that column.","hi-Latn":"Training SMS 5, \"hall ends\", college mein jaata hai: us column mein 2 ginti judti hai."},"panels":[{"type":"cells","rows":[["3","0"],["2","1"],["0","3"],["1","1"],["0","2"]],"tones":[["mute","mute"],["mute","mute"],["mute","mute"],["mute","main"],["mute","main"]],"rowNames":["sale","today","exam","ends","hall"],"colNames":["offers","college"],"title":{"en":"Word counts","hi-Latn":"Words ki ginti"}}],"readouts":[{"label":"SMS read","value":"5"},{"label":"Offers words","value":"6","tone":"main"},{"label":"College words","value":"7","tone":"second"}]},{"caption":{"en":"The new SMS is \"today sale bonus exam\". Start from the folder shares, 2/5 and 3/5: scores -0.92 and -0.51.","hi-Latn":"Naya SMS hai \"today sale bonus exam\". Folder ke hisson 2/5 aur 3/5 se shuru: scores -0.92 aur -0.51."},"panels":[{"type":"cells","rows":[["3","0"],["2","1"],["0","3"],["1","1"],["0","2"]],"tones":[["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"rowNames":["sale","today","exam","ends","hall"],"colNames":["offers","college"],"title":{"en":"Word counts","hi-Latn":"Words ki ginti"}},{"type":"bars","names":["offers","college"],"values":[-0.9163,-0.5108],"range":[-10,0],"tones":["main","second"],"title":{"en":"Scores of the new SMS","hi-Latn":"Naye SMS ke scores"}}],"readouts":[{"label":"Offers","value":"-0.92","tone":"main"},{"label":"College","value":"-0.51","tone":"second"}]},{"caption":{"en":"\"today\" has chance 0.273 in offers and 0.167 in college. The scores become -2.22 and -2.30.","hi-Latn":"\"today\" ka chance offers mein 0.273 aur college mein 0.167 hai. Scores -2.22 aur -2.30 ho gaye."},"panels":[{"type":"cells","rows":[["3","0"],["2","1"],["0","3"],["1","1"],["0","2"]],"tones":[["mute","mute"],["main","second"],["mute","mute"],["mute","mute"],["mute","mute"]],"rowNames":["sale","today","exam","ends","hall"],"colNames":["offers","college"],"title":{"en":"Word counts","hi-Latn":"Words ki ginti"}},{"type":"bars","names":["offers","college"],"values":[-2.216,-2.303],"range":[-10,0],"tones":["main","second"],"title":{"en":"Scores of the new SMS","hi-Latn":"Naye SMS ke scores"}}],"readouts":[{"label":"Offers","value":"-2.22","tone":"main"},{"label":"College","value":"-2.30","tone":"second"},{"label":"Leads","value":"offers","tone":"good"}]},{"caption":{"en":"\"sale\" has chance 0.364 in offers and 0.083 in college. The scores become -3.23 and -4.79.","hi-Latn":"\"sale\" ka chance offers mein 0.364 aur college mein 0.083 hai. Scores -3.23 aur -4.79 ho gaye."},"panels":[{"type":"cells","rows":[["3","0"],["2","1"],["0","3"],["1","1"],["0","2"]],"tones":[["main","second"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"rowNames":["sale","today","exam","ends","hall"],"colNames":["offers","college"],"title":{"en":"Word counts","hi-Latn":"Words ki ginti"}},{"type":"bars","names":["offers","college"],"values":[-3.227,-4.787],"range":[-10,0],"tones":["main","second"],"title":{"en":"Scores of the new SMS","hi-Latn":"Naye SMS ke scores"}}],"readouts":[{"label":"Offers","value":"-3.23","tone":"main"},{"label":"College","value":"-4.79","tone":"second"},{"label":"Leads","value":"offers","tone":"good"}]},{"caption":{"en":"\"bonus\" was never seen in training: it has no row, so it is skipped and no score changes.","hi-Latn":"\"bonus\" training mein kabhi nahi dikha: uski koi row nahi, isliye chhoda jaata hai aur score nahi badalta."},"panels":[{"type":"cells","rows":[["3","0"],["2","1"],["0","3"],["1","1"],["0","2"]],"tones":[["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"rowNames":["sale","today","exam","ends","hall"],"colNames":["offers","college"],"title":{"en":"Word counts","hi-Latn":"Words ki ginti"}},{"type":"bars","names":["offers","college"],"values":[-3.227,-4.787],"range":[-10,0],"tones":["main","second"],"title":{"en":"Scores of the new SMS","hi-Latn":"Naye SMS ke scores"}}],"readouts":[{"label":"Offers","value":"-3.23","tone":"main"},{"label":"College","value":"-4.79","tone":"second"},{"label":"Leads","value":"offers","tone":"good"}]},{"caption":{"en":"\"exam\" has chance 0.091 in offers and 0.333 in college. The scores become -5.63 and -5.89.","hi-Latn":"\"exam\" ka chance offers mein 0.091 aur college mein 0.333 hai. Scores -5.63 aur -5.89 ho gaye."},"panels":[{"type":"cells","rows":[["3","0"],["2","1"],["0","3"],["1","1"],["0","2"]],"tones":[["mute","mute"],["mute","mute"],["main","second"],["mute","mute"],["mute","mute"]],"rowNames":["sale","today","exam","ends","hall"],"colNames":["offers","college"],"title":{"en":"Word counts","hi-Latn":"Words ki ginti"}},{"type":"bars","names":["offers","college"],"values":[-5.625,-5.886],"range":[-10,0],"tones":["main","second"],"title":{"en":"Scores of the new SMS","hi-Latn":"Naye SMS ke scores"}}],"readouts":[{"label":"Offers","value":"-5.63","tone":"main"},{"label":"College","value":"-5.89","tone":"second"},{"label":"Leads","value":"offers","tone":"good"}]}]},{"frames":[{"caption":{"en":"Training SMS 1, \"sale sale today\", goes to offers: 3 counts are added to that column.","hi-Latn":"Training SMS 1, \"sale sale today\", offers mein jaata hai: us column mein 3 ginti judti hai."},"panels":[{"type":"cells","rows":[["2","0"],["1","0"],["0","0"],["0","0"],["0","0"]],"tones":[["main","mute"],["main","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"rowNames":["sale","today","exam","ends","hall"],"colNames":["offers","college"],"title":{"en":"Word counts","hi-Latn":"Words ki ginti"}}],"readouts":[{"label":"SMS read","value":"1"},{"label":"Offers words","value":"3","tone":"main"},{"label":"College words","value":"0","tone":"second"}]},{"caption":{"en":"Training SMS 2, \"exam today\", goes to college: 2 counts are added to that column.","hi-Latn":"Training SMS 2, \"exam today\", college mein jaata hai: us column mein 2 ginti judti hai."},"panels":[{"type":"cells","rows":[["2","0"],["1","1"],["0","1"],["0","0"],["0","0"]],"tones":[["mute","mute"],["mute","main"],["mute","main"],["mute","mute"],["mute","mute"]],"rowNames":["sale","today","exam","ends","hall"],"colNames":["offers","college"],"title":{"en":"Word counts","hi-Latn":"Words ki ginti"}}],"readouts":[{"label":"SMS read","value":"2"},{"label":"Offers words","value":"3","tone":"main"},{"label":"College words","value":"2","tone":"second"}]},{"caption":{"en":"Training SMS 3, \"sale ends today\", goes to offers: 3 counts are added to that column.","hi-Latn":"Training SMS 3, \"sale ends today\", offers mein jaata hai: us column mein 3 ginti judti hai."},"panels":[{"type":"cells","rows":[["3","0"],["2","1"],["0","1"],["1","0"],["0","0"]],"tones":[["main","mute"],["main","mute"],["mute","mute"],["main","mute"],["mute","mute"]],"rowNames":["sale","today","exam","ends","hall"],"colNames":["offers","college"],"title":{"en":"Word counts","hi-Latn":"Words ki ginti"}}],"readouts":[{"label":"SMS read","value":"3"},{"label":"Offers words","value":"6","tone":"main"},{"label":"College words","value":"2","tone":"second"}]},{"caption":{"en":"Training SMS 4, \"exam hall exam\", goes to college: 3 counts are added to that column.","hi-Latn":"Training SMS 4, \"exam hall exam\", college mein jaata hai: us column mein 3 ginti judti hai."},"panels":[{"type":"cells","rows":[["3","0"],["2","1"],["0","3"],["1","0"],["0","1"]],"tones":[["mute","mute"],["mute","mute"],["mute","main"],["mute","mute"],["mute","main"]],"rowNames":["sale","today","exam","ends","hall"],"colNames":["offers","college"],"title":{"en":"Word counts","hi-Latn":"Words ki ginti"}}],"readouts":[{"label":"SMS read","value":"4"},{"label":"Offers words","value":"6","tone":"main"},{"label":"College words","value":"5","tone":"second"}]},{"caption":{"en":"Training SMS 5, \"hall ends\", goes to college: 2 counts are added to that column.","hi-Latn":"Training SMS 5, \"hall ends\", college mein jaata hai: us column mein 2 ginti judti hai."},"panels":[{"type":"cells","rows":[["3","0"],["2","1"],["0","3"],["1","1"],["0","2"]],"tones":[["mute","mute"],["mute","mute"],["mute","mute"],["mute","main"],["mute","main"]],"rowNames":["sale","today","exam","ends","hall"],"colNames":["offers","college"],"title":{"en":"Word counts","hi-Latn":"Words ki ginti"}}],"readouts":[{"label":"SMS read","value":"5"},{"label":"Offers words","value":"6","tone":"main"},{"label":"College words","value":"7","tone":"second"}]},{"caption":{"en":"The new SMS is \"today sale bonus exam\". Start from the folder shares, 2/5 and 3/5: scores -0.92 and -0.51.","hi-Latn":"Naya SMS hai \"today sale bonus exam\". Folder ke hisson 2/5 aur 3/5 se shuru: scores -0.92 aur -0.51."},"panels":[{"type":"cells","rows":[["3","0"],["2","1"],["0","3"],["1","1"],["0","2"]],"tones":[["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"rowNames":["sale","today","exam","ends","hall"],"colNames":["offers","college"],"title":{"en":"Word counts","hi-Latn":"Words ki ginti"}},{"type":"bars","names":["offers","college"],"values":[-0.9163,-0.5108],"range":[-10,0],"tones":["main","second"],"title":{"en":"Scores of the new SMS","hi-Latn":"Naye SMS ke scores"}}],"readouts":[{"label":"Offers","value":"-0.92","tone":"main"},{"label":"College","value":"-0.51","tone":"second"}]},{"caption":{"en":"\"today\" has chance 0.226 in offers and 0.188 in college. The scores become -2.40 and -2.18.","hi-Latn":"\"today\" ka chance offers mein 0.226 aur college mein 0.188 hai. Scores -2.40 aur -2.18 ho gaye."},"panels":[{"type":"cells","rows":[["3","0"],["2","1"],["0","3"],["1","1"],["0","2"]],"tones":[["mute","mute"],["main","second"],["mute","mute"],["mute","mute"],["mute","mute"]],"rowNames":["sale","today","exam","ends","hall"],"colNames":["offers","college"],"title":{"en":"Word counts","hi-Latn":"Words ki ginti"}},{"type":"bars","names":["offers","college"],"values":[-2.404,-2.185],"range":[-10,0],"tones":["main","second"],"title":{"en":"Scores of the new SMS","hi-Latn":"Naye SMS ke scores"}}],"readouts":[{"label":"Offers","value":"-2.40","tone":"main"},{"label":"College","value":"-2.18","tone":"second"},{"label":"Leads","value":"college","tone":"good"}]},{"caption":{"en":"\"sale\" has chance 0.258 in offers and 0.156 in college. The scores become -3.76 and -4.04.","hi-Latn":"\"sale\" ka chance offers mein 0.258 aur college mein 0.156 hai. Scores -3.76 aur -4.04 ho gaye."},"panels":[{"type":"cells","rows":[["3","0"],["2","1"],["0","3"],["1","1"],["0","2"]],"tones":[["main","second"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"rowNames":["sale","today","exam","ends","hall"],"colNames":["offers","college"],"title":{"en":"Word counts","hi-Latn":"Words ki ginti"}},{"type":"bars","names":["offers","college"],"values":[-3.759,-4.041],"range":[-10,0],"tones":["main","second"],"title":{"en":"Scores of the new SMS","hi-Latn":"Naye SMS ke scores"}}],"readouts":[{"label":"Offers","value":"-3.76","tone":"main"},{"label":"College","value":"-4.04","tone":"second"},{"label":"Leads","value":"offers","tone":"good"}]},{"caption":{"en":"\"bonus\" was never seen in training: it has no row, so it is skipped and no score changes.","hi-Latn":"\"bonus\" training mein kabhi nahi dikha: uski koi row nahi, isliye chhoda jaata hai aur score nahi badalta."},"panels":[{"type":"cells","rows":[["3","0"],["2","1"],["0","3"],["1","1"],["0","2"]],"tones":[["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"rowNames":["sale","today","exam","ends","hall"],"colNames":["offers","college"],"title":{"en":"Word counts","hi-Latn":"Words ki ginti"}},{"type":"bars","names":["offers","college"],"values":[-3.759,-4.041],"range":[-10,0],"tones":["main","second"],"title":{"en":"Scores of the new SMS","hi-Latn":"Naye SMS ke scores"}}],"readouts":[{"label":"Offers","value":"-3.76","tone":"main"},{"label":"College","value":"-4.04","tone":"second"},{"label":"Leads","value":"offers","tone":"good"}]},{"caption":{"en":"\"exam\" has chance 0.161 in offers and 0.250 in college. The scores become -5.58 and -5.43.","hi-Latn":"\"exam\" ka chance offers mein 0.161 aur college mein 0.250 hai. Scores -5.58 aur -5.43 ho gaye."},"panels":[{"type":"cells","rows":[["3","0"],["2","1"],["0","3"],["1","1"],["0","2"]],"tones":[["mute","mute"],["mute","mute"],["main","second"],["mute","mute"],["mute","mute"]],"rowNames":["sale","today","exam","ends","hall"],"colNames":["offers","college"],"title":{"en":"Word counts","hi-Latn":"Words ki ginti"}},{"type":"bars","names":["offers","college"],"values":[-5.583,-5.427],"range":[-10,0],"tones":["main","second"],"title":{"en":"Scores of the new SMS","hi-Latn":"Naye SMS ke scores"}}],"readouts":[{"label":"Offers","value":"-5.58","tone":"main"},{"label":"College","value":"-5.43","tone":"second"},{"label":"Leads","value":"college","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In multinomial naive Bayes, what is added below the line when you smooth, and what happens to a word never seen in training?",
+    "back": "Add alpha times V, the size of the training vocabulary, so the chances of one class add to 1. A word outside that vocabulary is skipped for every class."
+  },
+  "related": [
+    "ml-absent-words-also-vote",
+    "ml-tiny-chances-fair-shares"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Raw SMS text ke liye folders",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `n K m alpha` hai. Phir `n` lines hain, har ek mein folder number, ek space aur ek training SMS ka text. Phir `m` lines hain, har ek mein ek naye SMS ka text.",
+      "output_format": "Har naye SMS ke liye ek line: chuna hua folder, uska score 8 decimals ke saath, aur chhode gaye words ki ginti. Score mein `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 12000, 1 ≤ m ≤ 6000, 1 ≤ K ≤ 20`\n- `0.01 ≤ alpha ≤ 10`\n- `a text has 1 to 400 plain keyboard characters and is not only spaces`\n- `all texts of a test together have at most 800000 characters`\n- `every case has at least one word in its training SMS`",
+      "statement_rules": {
+        "output_when_empty": "Jis naye SMS mein koi jaana hua word nahi, uska score sabse bade folder hisse ka log hai.",
+        "ties": "Sabse bade score se 0.000000001 ke andar wale scores barabar hain; sabse chhota folder number jeetta hai.",
+        "case": "Bade aur chhote letters ek jaise maane jaate hain.",
+        "floating": "Scores 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Har alag training word ko ek number do. Tab har SMS numbers ki ek chhoti list hai, aur jis word ka number nahi wo chhoda hua word hai.",
+        "Saari ginti shape `(K, V)` ki ek table mein aa jaati hai. (folder, word) ka joda ek hi number ban sakta hai, isliye ginne ka ek call table bhar deta hai.",
+        "Saare naye SMS ke jaane hue words ek lambe array mein rakho, aur doosre array mein ye ki har word kis SMS se aaya. Har word ke liye log table ka ek column chuno aur columns ko SMS ke hisaab se jodo. Khaali folder ke hisse ka log `-inf` rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har folder ke liye ginti ki ek dictionary rakho aur har folder ke liye logs ek ek word karke jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Words ko number do, ek bincount se ginti ki table bharo, use logs mein badlo, aur chune hue columns ko SMS ke hisaab se jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Alag words 6 hain. Pehle SMS ko folder 0 se 1/2 · 3/11 · 2/11 milta hai. Doosre mein \"bank\" anjaan hai aur chhoda jaata hai, aur folder 1 se 1/2 · 2/9 milta hai."
+            },
+            {
+              "explanation": "Folder 1 mein koi training SMS nahi, isliye wo kabhi nahi chuna jaata. \"???\" mein koi word nahi aur hisse barabar hain, isliye chhota number 0 jeetta hai. \"OK-ok\" mein word \"ok\" do baar hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek table do folders mein paanch words ginti hai jab training SMS ek ek karke padhe jaate hain; phir naya SMS padha jaata hai aur har word apni row chunta hai, ya chhoda jaata hai. Bars chalte scores dikhate hain. Alpha badlo."
+        }
+      ],
+      "revision_card": {
+        "front": "Multinomial naive Bayes mein smoothing karte waqt line ke neeche kya judta hai, aur jo word training mein nahi dikha uska kya hota hai?",
+        "back": "alpha guna V jodo, V training vocabulary ka size hai, taaki ek class ke chances ka sum 1 ho. Vocabulary ke bahar ka word har class ke liye chhoda jaata hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+import sys
+import numpy as np
+
+
+def face_surprise(counts):
+    pass
+
+
+def main():
+    data = sys.stdin.read().split()
+    at = 1
+    for _ in range(int(data[0])):
+        k = int(data[at])
+        counts = np.array(data[at + 1:at + 1 + k], dtype=np.int64)
+        at += 1 + k
+        surprise, average = face_surprise(counts)
+        print(" ".join("%.9f" % x for x in surprise))
+        print("%.9f" % average)
+
+
+main()

@@ -1,0 +1,395 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-archive-page-quality-gate",
+  "version": 1,
+  "title": "Five checks at the archive door",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "numpy",
+      "data-quality",
+      "text-statistics"
+    ],
+    "patterns": [
+      "counting",
+      "rule-chain"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the common idea of simple quality rules over word, symbol and line counts used to clean text for pre-training.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Data for pre-training",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of pages. Each page starts with a line holding `L`, then its `L` lines follow exactly as printed.",
+  "output_format": "For every page one line: `short`, `word-length`, `symbols`, `ellipsis`, `repeats` or `keep`.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ L ≤ 400`\n- `each line has 1 to 200 printable ASCII characters, no space at its start or end, and no two spaces together`\n- `the sum of L over all pages ≤ 20000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 400,
+      "note": "the sum over all pages is at most 20000"
+    },
+    {
+      "name": "line",
+      "type": "string",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every page has at least one line, and every line has at least one word.",
+    "ties": "Checks are tried in the order 1 to 5; only the first failed one is printed."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mean-rounded-down.py"
+      },
+      "expect": "WA",
+      "why": "Compares the mean word length after whole-number division, so a mean of 10.1 is taken as 10 and passes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mark-counts-as-fail.py"
+      },
+      "expect": "WA",
+      "why": "Treats a page exactly on the ellipsis mark as failed, though every mark is strict."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-first-copy-too.py"
+      },
+      "expect": "WA",
+      "why": "Counts every line that appears more than once, the first copy as well, so a page with one repeat in four lines is thrown out."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n1\nThe mill workers met on Monday to ask for more pay\n3\nRates of rice and wheat today\nRates of rice and wheat today\nAsk at the grain shop near the station\n",
+          "expected": "keep\nrepeats\n",
+          "explanation": "Page 1 has 11 words and 40 characters, no symbols, no ellipsis and no repeat: kept. Page 2 passes the first four checks, but 1 of its 3 lines repeats and 4 · 1 > 3."
+        },
+        {
+          "input": "2\n1\n#### **** |||| #### **** |||| #### **** |||| @@@@ !!!!\n1\nPrice two annas only...\n",
+          "expected": "symbols\nshort\n",
+          "explanation": "Page 1 has 11 words of 4 characters, all 44 of them symbols, so check 3 fails. Page 2 has only 4 words."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\na\n",
+          "note": "one word on one line"
+        },
+        {
+          "input": "1\n1\none two six ten red tin cap mat bus jar\n",
+          "note": "exactly ten words of three letters"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1\nabc abc abc abc abc abc abc abc abc\n1\nabcdefghij abcdefghij abcdefghij abcdefghij abcdefghij abcdefghij abcdefghij abcdefghij abcdefghij abcdefghij\n1\nabcdefghijk abcdefghij abcdefghij abcdefghij abcdefghij abcdefghij abcdefghij abcdefghij abcdefghij abcdefghij\n",
+          "note": "nine words and ten words, lengths exactly 3 and 10 on average"
+        },
+        {
+          "input": "2\n1\nab abc abc abc abc abc abc abc abc abc\n1\nab abcd abc abc abc abc abc abc abc abc\n",
+          "note": "a mean just under 3, and one at 3 exactly"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2\n-- -- -- -- --\nab ab ab ab ab\n",
+          "note": "words made only of symbols still count as words"
+        },
+        {
+          "input": "2\n10\nnews from town...\nnews from port...\nnews from mill...\nrain fell on the hills\nthe fair opened today\na ship came to port\nthe mill is shut\nprices went up\nthe tram is late\nschools open soon\n10\nnews from town...\nnews from port...\nnews from mill...\nrain fell on the hills...\nthe fair opened today\na ship came to port\nthe mill is shut\nprices went up\nthe tram is late\nschools open soon\n",
+          "note": "exactly 30 percent of lines end with the ellipsis: kept, then one more: failed"
+        },
+        {
+          "input": "2\n4\nrice rose by two annas\nrice rose by two annas\nwheat fell in the market\nsalt stays the same price\n8\nads ads ads\nthe fair opens on monday\nads ads ads\ntickets at the gate\nads ads ads\nbuses from the stand\ncarts from the village\nmusic in the evening\n",
+          "note": "one repeat in four lines is on the mark; a line seen three times in eight lines is two repeats"
+        },
+        {
+          "input": "2\n1\nab-cd ab-cd ab-cd ab-cd ab-cd ab-cd ab-cd ab-cd ab-cd ab-cd\n1\nab-cd ab-cd ab-cd ab-cd ab-cd ab-cd ab-cd ab-cd ab-cd a--cd\n",
+          "note": "symbols exactly a fifth of the characters, then just over"
+        },
+        {
+          "input": "3\n2\n...\n1234 5678 9012 3456 7890 1234 5678 9012 3456 7890\n2\n19 47 2024 7 1 88 13 650 5 72\n19 47 2024 7 1 88 13 650 5 72\n3\n## ...\n## ...\n## ...\n",
+          "note": "a line that is only dots, digits count as letters, a short check comes before the others"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          "near"
+        ],
+        [
+          13,
+          40,
+          10,
+          "marks"
+        ],
+        [
+          14,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          15,
+          40,
+          8,
+          "near"
+        ],
+        [
+          16,
+          40,
+          20,
+          "marks"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          50,
+          400,
+          "mix"
+        ],
+        [
+          22,
+          50,
+          400,
+          "near"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          300,
+          "marks"
+        ],
+        [
+          32,
+          60,
+          300,
+          "near"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Get all five counts first: words, characters in words, symbols, lines ending with `...`, and repeated lines. Then the checks are one comparison each.",
+    "The mean length is a fraction. Rounding it down lets 10.5 pass as 10; compare $C$ with $3W$ and $10W$ instead.",
+    "A line seen three times repeats an earlier line twice, not three times: $R$ is the number of lines minus the number of different lines."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(L^2 · w)",
+      "space": "O(w)",
+      "summary": "Walk every character to build the words, count each kind by hand, and compare every line with all earlier lines."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total characters)",
+      "space": "O(total characters)",
+      "summary": "Split each line on spaces, count characters and symbols in one pass, and get the repeated lines as the number of lines minus the size of their set."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A small scanned page is shown line by line, with a table of the five checks. Each step runs one check with its counts and marks it passed or failed; the run stops at the first failure.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"page","kind":"choice","label":{"en":"Page","hi-Latn":"Page"},"values":["Fair notice","Price table","Running header"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Check 1, short: W = 21, allowed at least 10, so it passes.","hi-Latn":"Jaanch 1, short: W = 21, chalta hai kam se kam 10, isliye paas."},"panels":[{"type":"cells","rows":[["Grand","cattle","fair","at","Sonepur","from","Monday"],["Buses","leave","the","old","stand","at","six"],["Tickets","cost","two","annas","for","each","child"]],"rowNames":["line 1","line 2","line 3"],"title":{"en":"The page, word by word","hi-Latn":"Page, word dar word"}},{"type":"cells","rows":[["W","21","pass"],["C/W",null,null],["S/C",null,null],["E/L",null,null],["R/L",null,null]],"tones":[["main","main","good"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"]],"rowNames":["short","word-length","symbols","ellipsis","repeats"],"colNames":["count","value","result"],"title":{"en":"Checks in order","hi-Latn":"Kram se jaanch"}}],"readouts":[{"label":"Check","value":"short","tone":"main"},{"label":"Verdict","value":"kept so far","tone":"good"}]},{"caption":{"en":"Check 2, word-length: C/W = 4.33, allowed 3 to 10, so it passes.","hi-Latn":"Jaanch 2, word-length: C/W = 4.33, chalta hai 3 se 10, isliye paas."},"panels":[{"type":"cells","rows":[["Grand","cattle","fair","at","Sonepur","from","Monday"],["Buses","leave","the","old","stand","at","six"],["Tickets","cost","two","annas","for","each","child"]],"rowNames":["line 1","line 2","line 3"],"title":{"en":"The page, word by word","hi-Latn":"Page, word dar word"}},{"type":"cells","rows":[["W","21","pass"],["C/W","4.33","pass"],["S/C",null,null],["E/L",null,null],["R/L",null,null]],"tones":[["mute","mute","good"],["main","main","good"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"]],"rowNames":["short","word-length","symbols","ellipsis","repeats"],"colNames":["count","value","result"],"title":{"en":"Checks in order","hi-Latn":"Kram se jaanch"}}],"readouts":[{"label":"Check","value":"word-length","tone":"main"},{"label":"Verdict","value":"kept so far","tone":"good"}]},{"caption":{"en":"Check 3, symbols: S/C = 0.00, allowed at most 0.20, so it passes.","hi-Latn":"Jaanch 3, symbols: S/C = 0.00, chalta hai zyada se zyada 0.20, isliye paas."},"panels":[{"type":"cells","rows":[["Grand","cattle","fair","at","Sonepur","from","Monday"],["Buses","leave","the","old","stand","at","six"],["Tickets","cost","two","annas","for","each","child"]],"rowNames":["line 1","line 2","line 3"],"title":{"en":"The page, word by word","hi-Latn":"Page, word dar word"}},{"type":"cells","rows":[["W","21","pass"],["C/W","4.33","pass"],["S/C","0.00","pass"],["E/L",null,null],["R/L",null,null]],"tones":[["mute","mute","good"],["mute","mute","good"],["main","main","good"],["mute","mute","mute"],["mute","mute","mute"]],"rowNames":["short","word-length","symbols","ellipsis","repeats"],"colNames":["count","value","result"],"title":{"en":"Checks in order","hi-Latn":"Kram se jaanch"}}],"readouts":[{"label":"Check","value":"symbols","tone":"main"},{"label":"Verdict","value":"kept so far","tone":"good"}]},{"caption":{"en":"Check 4, ellipsis: E/L = 0.00, allowed at most 0.30, so it passes.","hi-Latn":"Jaanch 4, ellipsis: E/L = 0.00, chalta hai zyada se zyada 0.30, isliye paas."},"panels":[{"type":"cells","rows":[["Grand","cattle","fair","at","Sonepur","from","Monday"],["Buses","leave","the","old","stand","at","six"],["Tickets","cost","two","annas","for","each","child"]],"rowNames":["line 1","line 2","line 3"],"title":{"en":"The page, word by word","hi-Latn":"Page, word dar word"}},{"type":"cells","rows":[["W","21","pass"],["C/W","4.33","pass"],["S/C","0.00","pass"],["E/L","0.00","pass"],["R/L",null,null]],"tones":[["mute","mute","good"],["mute","mute","good"],["mute","mute","good"],["main","main","good"],["mute","mute","mute"]],"rowNames":["short","word-length","symbols","ellipsis","repeats"],"colNames":["count","value","result"],"title":{"en":"Checks in order","hi-Latn":"Kram se jaanch"}}],"readouts":[{"label":"Check","value":"ellipsis","tone":"main"},{"label":"Verdict","value":"kept so far","tone":"good"}]},{"caption":{"en":"Check 5, repeats: R/L = 0.00, allowed at most 0.25, so it passes.","hi-Latn":"Jaanch 5, repeats: R/L = 0.00, chalta hai zyada se zyada 0.25, isliye paas."},"panels":[{"type":"cells","rows":[["Grand","cattle","fair","at","Sonepur","from","Monday"],["Buses","leave","the","old","stand","at","six"],["Tickets","cost","two","annas","for","each","child"]],"rowNames":["line 1","line 2","line 3"],"title":{"en":"The page, word by word","hi-Latn":"Page, word dar word"}},{"type":"cells","rows":[["W","21","pass"],["C/W","4.33","pass"],["S/C","0.00","pass"],["E/L","0.00","pass"],["R/L","0.00","pass"]],"tones":[["mute","mute","good"],["mute","mute","good"],["mute","mute","good"],["mute","mute","good"],["main","main","good"]],"rowNames":["short","word-length","symbols","ellipsis","repeats"],"colNames":["count","value","result"],"title":{"en":"Checks in order","hi-Latn":"Kram se jaanch"}}],"readouts":[{"label":"Check","value":"repeats","tone":"main"},{"label":"Verdict","value":"kept so far","tone":"good"}]},{"caption":{"en":"All five checks pass: the page is kept.","hi-Latn":"Paanchon jaanch paas: page rakha jaata hai."},"panels":[{"type":"cells","rows":[["Grand","cattle","fair","at","Sonepur","from","Monday"],["Buses","leave","the","old","stand","at","six"],["Tickets","cost","two","annas","for","each","child"]],"rowNames":["line 1","line 2","line 3"],"title":{"en":"The page, word by word","hi-Latn":"Page, word dar word"}}],"readouts":[{"label":"Verdict","value":"keep","tone":"good"}]}]},{"frames":[{"caption":{"en":"Check 1, short: W = 28, allowed at least 10, so it passes.","hi-Latn":"Jaanch 1, short: W = 28, chalta hai kam se kam 10, isliye paas."},"panels":[{"type":"cells","rows":[["|","rice","|","4","|","2","|"],["|","dal","|","6","|","3","|"],["|","salt","|","1","|","1","|"],["|","oil","|","9","|","5","|"]],"rowNames":["line 1","line 2","line 3","line 4"],"title":{"en":"The page, word by word","hi-Latn":"Page, word dar word"}},{"type":"cells","rows":[["W","28","pass"],["C/W",null,null],["S/C",null,null],["E/L",null,null],["R/L",null,null]],"tones":[["main","main","good"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"]],"rowNames":["short","word-length","symbols","ellipsis","repeats"],"colNames":["count","value","result"],"title":{"en":"Checks in order","hi-Latn":"Kram se jaanch"}}],"readouts":[{"label":"Check","value":"short","tone":"main"},{"label":"Verdict","value":"kept so far","tone":"good"}]},{"caption":{"en":"Check 2, word-length: C/W = 1.36, allowed 3 to 10, so it fails.","hi-Latn":"Jaanch 2, word-length: C/W = 1.36, chalta hai 3 se 10, isliye fail."},"panels":[{"type":"cells","rows":[["|","rice","|","4","|","2","|"],["|","dal","|","6","|","3","|"],["|","salt","|","1","|","1","|"],["|","oil","|","9","|","5","|"]],"rowNames":["line 1","line 2","line 3","line 4"],"title":{"en":"The page, word by word","hi-Latn":"Page, word dar word"}},{"type":"cells","rows":[["W","28","pass"],["C/W","1.36","FAIL"],["S/C",null,null],["E/L",null,null],["R/L",null,null]],"tones":[["mute","mute","good"],["main","main","bad"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"]],"rowNames":["short","word-length","symbols","ellipsis","repeats"],"colNames":["count","value","result"],"title":{"en":"Checks in order","hi-Latn":"Kram se jaanch"}}],"readouts":[{"label":"Check","value":"word-length","tone":"main"},{"label":"Verdict","value":"word-length","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Check 1, short: W = 22, allowed at least 10, so it passes.","hi-Latn":"Jaanch 1, short: W = 22, chalta hai kam se kam 10, isliye paas."},"panels":[{"type":"cells","rows":[["DAILY","MIRROR","PAGE","3","...",null,null],["DAILY","MIRROR","PAGE","3","...",null,null],["Flood","waters","rise","near","the","river","bank"],["DAILY","MIRROR","PAGE","3","...",null,null]],"rowNames":["line 1","line 2","line 3","line 4"],"title":{"en":"The page, word by word","hi-Latn":"Page, word dar word"}},{"type":"cells","rows":[["W","22","pass"],["C/W",null,null],["S/C",null,null],["E/L",null,null],["R/L",null,null]],"tones":[["main","main","good"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"]],"rowNames":["short","word-length","symbols","ellipsis","repeats"],"colNames":["count","value","result"],"title":{"en":"Checks in order","hi-Latn":"Kram se jaanch"}}],"readouts":[{"label":"Check","value":"short","tone":"main"},{"label":"Verdict","value":"kept so far","tone":"good"}]},{"caption":{"en":"Check 2, word-length: C/W = 4.00, allowed 3 to 10, so it passes.","hi-Latn":"Jaanch 2, word-length: C/W = 4.00, chalta hai 3 se 10, isliye paas."},"panels":[{"type":"cells","rows":[["DAILY","MIRROR","PAGE","3","...",null,null],["DAILY","MIRROR","PAGE","3","...",null,null],["Flood","waters","rise","near","the","river","bank"],["DAILY","MIRROR","PAGE","3","...",null,null]],"rowNames":["line 1","line 2","line 3","line 4"],"title":{"en":"The page, word by word","hi-Latn":"Page, word dar word"}},{"type":"cells","rows":[["W","22","pass"],["C/W","4.00","pass"],["S/C",null,null],["E/L",null,null],["R/L",null,null]],"tones":[["mute","mute","good"],["main","main","good"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"]],"rowNames":["short","word-length","symbols","ellipsis","repeats"],"colNames":["count","value","result"],"title":{"en":"Checks in order","hi-Latn":"Kram se jaanch"}}],"readouts":[{"label":"Check","value":"word-length","tone":"main"},{"label":"Verdict","value":"kept so far","tone":"good"}]},{"caption":{"en":"Check 3, symbols: S/C = 0.10, allowed at most 0.20, so it passes.","hi-Latn":"Jaanch 3, symbols: S/C = 0.10, chalta hai zyada se zyada 0.20, isliye paas."},"panels":[{"type":"cells","rows":[["DAILY","MIRROR","PAGE","3","...",null,null],["DAILY","MIRROR","PAGE","3","...",null,null],["Flood","waters","rise","near","the","river","bank"],["DAILY","MIRROR","PAGE","3","...",null,null]],"rowNames":["line 1","line 2","line 3","line 4"],"title":{"en":"The page, word by word","hi-Latn":"Page, word dar word"}},{"type":"cells","rows":[["W","22","pass"],["C/W","4.00","pass"],["S/C","0.10","pass"],["E/L",null,null],["R/L",null,null]],"tones":[["mute","mute","good"],["mute","mute","good"],["main","main","good"],["mute","mute","mute"],["mute","mute","mute"]],"rowNames":["short","word-length","symbols","ellipsis","repeats"],"colNames":["count","value","result"],"title":{"en":"Checks in order","hi-Latn":"Kram se jaanch"}}],"readouts":[{"label":"Check","value":"symbols","tone":"main"},{"label":"Verdict","value":"kept so far","tone":"good"}]},{"caption":{"en":"Check 4, ellipsis: E/L = 0.75, allowed at most 0.30, so it fails.","hi-Latn":"Jaanch 4, ellipsis: E/L = 0.75, chalta hai zyada se zyada 0.30, isliye fail."},"panels":[{"type":"cells","rows":[["DAILY","MIRROR","PAGE","3","...",null,null],["DAILY","MIRROR","PAGE","3","...",null,null],["Flood","waters","rise","near","the","river","bank"],["DAILY","MIRROR","PAGE","3","...",null,null]],"rowNames":["line 1","line 2","line 3","line 4"],"title":{"en":"The page, word by word","hi-Latn":"Page, word dar word"}},{"type":"cells","rows":[["W","22","pass"],["C/W","4.00","pass"],["S/C","0.10","pass"],["E/L","0.75","FAIL"],["R/L",null,null]],"tones":[["mute","mute","good"],["mute","mute","good"],["mute","mute","good"],["main","main","bad"],["mute","mute","mute"]],"rowNames":["short","word-length","symbols","ellipsis","repeats"],"colNames":["count","value","result"],"title":{"en":"Checks in order","hi-Latn":"Kram se jaanch"}}],"readouts":[{"label":"Check","value":"ellipsis","tone":"main"},{"label":"Verdict","value":"ellipsis","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why are the marks of simple page-quality rules written as products of whole numbers, like 5S > C, and not as shares?",
+    "back": "Whole-number products have no rounding, so a page exactly on a mark gets the same verdict every time. Count first, compare once, and test the checks in their fixed order."
+  },
+  "related": [
+    "ml-hide-phones-in-old-ads",
+    "ml-same-news-printed-twice",
+    "ml-pages-too-strange-or-too-plain"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Archive ke darwaze par paanch jaanch",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, pages ki ginti. Har page ek line se shuru hota hai jisme `L` hai, phir uski `L` lines bilkul waise hi aati hain jaise chhapi hain.",
+      "output_format": "Har page ke liye ek line: `short`, `word-length`, `symbols`, `ellipsis`, `repeats` ya `keep`.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ L ≤ 400`\n- `each line has 1 to 200 printable ASCII characters, no space at its start or end, and no two spaces together`\n- `the sum of L over all pages ≤ 20000`",
+      "statement_rules": {
+        "output_when_empty": "Har page mein kam se kam ek line hai, aur har line mein kam se kam ek word.",
+        "ties": "Jaanch 1 se 5 ke kram mein hoti hai; sirf pehli fail hui jaanch print hoti hai."
+      },
+      "hints": [
+        "Pehle paanchon ginti nikaal lo: words, words ke characters, symbols, `...` par khatam lines, aur dohrayi lines. Phir har jaanch ek comparison hai.",
+        "Ausat lambai ek fraction hai. Use neeche round karne se 10.5 bhi 10 ban kar paas ho jaata hai; iske bajaye $C$ ko $3W$ aur $10W$ se milao.",
+        "Teen baar dikhi line pehle wali line ko do baar dohrati hai, teen baar nahi: $R$ lines ki ginti minus alag lines ki ginti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har character par chal kar words banao, har cheez haath se gino, aur har line ko saari pehle wali lines se milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har line ko spaces par split karo, characters aur symbols ek pass mein gino, aur dohrayi lines ko lines ki ginti minus unke set ke size se nikaalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Page 1 mein 11 words aur 40 characters hain, koi symbol, ellipsis ya repeat nahi: rakha gaya. Page 2 pehli chaar jaanch paas karta hai, par 3 mein se 1 line dohrayi hai aur 4 · 1 > 3."
+            },
+            {
+              "explanation": "Page 1 mein 4 characters ke 11 words hain, saare 44 symbols, isliye jaanch 3 fail. Page 2 mein sirf 4 words hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek chhota scanned page line dar line dikhta hai, saath mein paanch jaanch ki table. Har step ek jaanch apni ginti ke saath chalata hai aur use paas ya fail likhta hai; pehli fail par run ruk jaata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Simple page-quality rules ke marks 5S > C jaise poore numbers ke guna se kyon likhe jaate hain, share se kyon nahi?",
+        "back": "Poore numbers ke guna mein rounding nahi hoti, isliye theek mark wala page har baar ek hi faisla paata hai. Pehle gino, ek baar milao, aur jaanch tay kram mein karo."
+      }
+    }
+  }
+}

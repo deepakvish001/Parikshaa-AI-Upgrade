@@ -1,0 +1,415 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-centred-or-shifted-ruler",
+  "version": 1,
+  "title": "A centred ruler or a shifted one",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "numpy",
+      "quantisation",
+      "error"
+    ],
+    "patterns": [
+      "scale-and-zero-point",
+      "mean-squared-error"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own wording, numbers and tests; the classic comparison of symmetric and asymmetric quantisation.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Quantisation",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `n` and `b`; then the `n` values.",
+  "output_format": "For every case one line: the centred error, the shifted error (both with 9 decimals) and the word. A difference up to `0.000001` is accepted in the errors.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 80000`\n- `the sum of n over all cases ≤ 80000`\n- `2 ≤ b ≤ 8`\n- `-100 ≤ x ≤ 100, at most 3 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 80000,
+      "note": "the sum over all cases is at most 80000"
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 2,
+      "max": 8
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one value.",
+    "ties": "Errors that differ by at most 1e-12 are a tie, and the word is centred.",
+    "floating": "The errors are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sign-forgotten.py"
+      },
+      "expect": "WA",
+      "why": "Takes the largest value for the centred ruler and forgets that a negative number can be the largest in size."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-range-without-zero.py"
+      },
+      "expect": "WA",
+      "why": "Lays the shifted ruler only over the data, so for values far from 0 its marks are too close together to be true."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-between-marks.py"
+      },
+      "expect": "WA",
+      "why": "Never rounds the zero point, so 0 falls between two marks and the grid starts at the low end."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tie-to-shifted.py"
+      },
+      "expect": "WA",
+      "why": "Gives an equal error to the shifted ruler."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 3\n-2.000 5.000 2.400 1.000\n",
+          "expected": "0.273333333 0.040000000 shifted\n",
+          "explanation": "Centred: the gap is 5/3, and the values come back as -1.667, 5, 1.667 and 1.667. Shifted: the gap is 7/7 = 1 with 0 on mark 2, so only 2.4 is off, by 0.4: 0.16 / 4 = 0.04."
+        },
+        {
+          "input": "1\n6 3\n-1.500 2.000 1.300 1.300 -0.700 1.300\n",
+          "expected": "0.005370370 0.026666667 centred\n",
+          "explanation": "The shifted gap is 0.5, but four values lie 0.2 from their mark: 4 times 0.04 / 6. The centred gap is wider, 0.667, yet 1.3 and -0.7 lie very near its marks 1.333 and -0.667."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 4\n3.001\n",
+          "note": "one value: both rulers hit it, a tie"
+        },
+        {
+          "input": "1\n1 2\n0.000\n",
+          "note": "one zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2\n-100.000 99.999 40.000 -30.000\n",
+          "note": "the ends of the allowed range, fewest bits"
+        },
+        {
+          "input": "1\n3 8\n0.001 0.000 0.001\n",
+          "note": "the smallest step of the data, most bits"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 3\n-9.001 -8.000 -3.500 -1.200 -0.400\n",
+          "note": "only negative values"
+        },
+        {
+          "input": "1\n5 4\n50.001 48.000 47.300 49.200 46.700\n",
+          "note": "all values far from 0 on the positive side"
+        },
+        {
+          "input": "2\n3 5\n0.000 0.000 0.000\n4 3\n0.000 7.001 7.001 0.000\n",
+          "note": "all zeros in one case, a tie by two values in the other"
+        },
+        {
+          "input": "1\n6 4\n-20.001 3.000 2.200 1.700 0.600 -4.400\n",
+          "note": "a negative value is the largest in size"
+        },
+        {
+          "input": "1\n6 2\n-3.000 3.300 0.000 0.000 0.200 1.100\n",
+          "note": "the zero point is far from a whole number before it is rounded"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          8,
+          "bell"
+        ],
+        [
+          13,
+          30,
+          6,
+          "far"
+        ],
+        [
+          14,
+          30,
+          6,
+          "neg"
+        ],
+        [
+          15,
+          40,
+          6,
+          "ends"
+        ],
+        [
+          16,
+          40,
+          25,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          80000,
+          "full"
+        ],
+        [
+          22,
+          20,
+          4000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          900,
+          "left"
+        ],
+        [
+          32,
+          60,
+          900,
+          "bell"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The two rulers differ in only two things: how far apart the marks are, and where 0 sits. Write each one on its own first.",
+    "For the centred ruler the far end is the largest size without its sign. A list of only negative numbers still has a positive scale.",
+    "For the shifted ruler, widen the range to hold 0, round the zero point once, and only then code the values. Look after a range of width 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "For each value, find its mark on both rulers in a plain loop and add up the squared misses."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Compute each ruler's scale from the array's ends, then round, read back and average the squared misses for the whole array at once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The same pile of 400 numbers drawn twice, with the 3-bit marks of the centred ruler above and of the shifted ruler below. Moving the lean pushes the numbers to the right, and more and more marks of the centred ruler lie where there is no data.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"lean","kind":"slider","label":{"en":"Lean to the right","hi-Latn":"Daayein jhukaav"},"values":["0.0","0.1","0.2","0.3","0.4","0.5","0.6","0.7","0.8","0.9","1.0"],"start":4}],"marks":[{"type":"rects","boxes":[[-2.6,0,-2.167,7],[-2.167,0,-1.733,6],[-1.733,0,-1.3,19],[-1.3,0,-0.8667,51],[-0.8667,0,-0.4333,55],[-0.4333,0,0,79],[0,0,0.4333,60],[0.4333,0,0.8667,53],[0.8667,0,1.3,34],[1.3,0,1.733,19],[1.733,0,2.167,14],[2.167,0,2.6,3]],"tone":"mute"},{"type":"segments","pairs":[[-2.6,0,-2.6,93.81],[-1.733,0,-1.733,93.81],[-0.8667,0,-0.8667,93.81],[0,0,0,93.81],[0.8667,0,0.8667,93.81],[1.733,0,1.733,93.81],[2.6,0,2.6,93.81]],"tone":"second"},{"type":"segments","pairs":[[-2.914,0,-2.914,93.81],[-2.186,0,-2.186,93.81],[-1.457,0,-1.457,93.81],[-0.7286,0,-0.7286,93.81],[0,0,0,93.81],[0.7286,0,0.7286,93.81],[1.457,0,1.457,93.81],[2.186,0,2.186,93.81]],"tone":"good"},{"type":"rects","boxes":[[-2.6,0,-2.167,3],[-2.167,0,-1.733,7],[-1.733,0,-1.3,12],[-1.3,0,-0.8667,51],[-0.8667,0,-0.4333,60],[-0.4333,0,0,84],[0,0,0.4333,56],[0.4333,0,0.8667,46],[0.8667,0,1.3,38],[1.3,0,1.733,19],[1.733,0,2.167,18],[2.167,0,2.6,3],[2.6,0,3.033,3]],"tone":"mute"},{"type":"segments","pairs":[[-2.75,0,-2.75,99.75],[-1.833,0,-1.833,99.75],[-0.9167,0,-0.9167,99.75],[0,0,0,99.75],[0.9167,0,0.9167,99.75],[1.833,0,1.833,99.75],[2.75,0,2.75,99.75]],"tone":"second"},{"type":"segments","pairs":[[-2.181,0,-2.181,99.75],[-1.454,0,-1.454,99.75],[-0.7271,0,-0.7271,99.75],[0,0,0,99.75],[0.7271,0,0.7271,99.75],[1.454,0,1.454,99.75],[2.181,0,2.181,99.75],[2.909,0,2.909,99.75]],"tone":"good"},{"type":"rects","boxes":[[-2.167,0,-1.733,7],[-1.733,0,-1.3,10],[-1.3,0,-0.8667,39],[-0.8667,0,-0.4333,68],[-0.4333,0,0,93],[0,0,0.4333,53],[0.4333,0,0.8667,42],[0.8667,0,1.3,38],[1.3,0,1.733,23],[1.733,0,2.167,13],[2.167,0,2.6,11],[2.6,0,3.033,3]],"tone":"mute"},{"type":"segments","pairs":[[-3,0,-3,110.4],[-2,0,-2,110.4],[-1,0,-1,110.4],[0,0,0,110.4],[1,0,1,110.4],[2,0,2,110.4],[3,0,3,110.4]],"tone":"second"},{"type":"segments","pairs":[[-2.177,0,-2.177,110.4],[-1.451,0,-1.451,110.4],[-0.7257,0,-0.7257,110.4],[0,0,0,110.4],[0.7257,0,0.7257,110.4],[1.451,0,1.451,110.4],[2.177,0,2.177,110.4],[2.903,0,2.903,110.4]],"tone":"good"},{"type":"rects","boxes":[[-2.167,0,-1.733,3],[-1.733,0,-1.3,7],[-1.3,0,-0.8667,29],[-0.8667,0,-0.4333,74],[-0.4333,0,0,104],[0,0,0.4333,49],[0.4333,0,0.8667,40],[0.8667,0,1.3,38],[1.3,0,1.733,24],[1.733,0,2.167,13],[2.167,0,2.6,13],[2.6,0,3.033,3],[3.033,0,3.467,3]],"tone":"mute"},{"type":"segments","pairs":[[-3.25,0,-3.25,123.5],[-2.167,0,-2.167,123.5],[-1.083,0,-1.083,123.5],[0,0,0,123.5],[1.083,0,1.083,123.5],[2.167,0,2.167,123.5],[3.25,0,3.25,123.5]],"tone":"second"},{"type":"segments","pairs":[[-2.173,0,-2.173,123.5],[-1.449,0,-1.449,123.5],[-0.7243,0,-0.7243,123.5],[0,0,0,123.5],[0.7243,0,0.7243,123.5],[1.449,0,1.449,123.5],[2.173,0,2.173,123.5],[2.897,0,2.897,123.5]],"tone":"good"},{"type":"rects","boxes":[[-1.733,0,-1.3,7],[-1.3,0,-0.8667,15],[-0.8667,0,-0.4333,72],[-0.4333,0,0,123],[0,0,0.4333,46],[0.4333,0,0.8667,36],[0.8667,0,1.3,41],[1.3,0,1.733,22],[1.733,0,2.167,13],[2.167,0,2.6,13],[2.6,0,3.033,9],[3.033,0,3.467,1],[3.467,0,3.9,2]],"tone":"mute"},{"type":"segments","pairs":[[-3.5,0,-3.5,146.1],[-2.333,0,-2.333,146.1],[-1.167,0,-1.167,146.1],[0,0,0,146.1],[1.167,0,1.167,146.1],[2.333,0,2.333,146.1],[3.5,0,3.5,146.1]],"tone":"second"},{"type":"segments","pairs":[[-1.446,0,-1.446,146.1],[-0.7229,0,-0.7229,146.1],[0,0,0,146.1],[0.7229,0,0.7229,146.1],[1.446,0,1.446,146.1],[2.169,0,2.169,146.1],[2.891,0,2.891,146.1],[3.614,0,3.614,146.1]],"tone":"good"},{"type":"rects","boxes":[[-1.733,0,-1.3,2],[-1.3,0,-0.8667,11],[-0.8667,0,-0.4333,70],[-0.4333,0,0,134],[0,0,0.4333,44],[0.4333,0,0.8667,36],[0.8667,0,1.3,33],[1.3,0,1.733,25],[1.733,0,2.167,18],[2.167,0,2.6,10],[2.6,0,3.033,12],[3.033,0,3.467,2],[3.467,0,3.9,3]],"tone":"mute"},{"type":"segments","pairs":[[-3.75,0,-3.75,159.1],[-2.5,0,-2.5,159.1],[-1.25,0,-1.25,159.1],[0,0,0,159.1],[1.25,0,1.25,159.1],[2.5,0,2.5,159.1],[3.75,0,3.75,159.1]],"tone":"second"},{"type":"segments","pairs":[[-1.443,0,-1.443,159.1],[-0.7214,0,-0.7214,159.1],[0,0,0,159.1],[0.7214,0,0.7214,159.1],[1.443,0,1.443,159.1],[2.164,0,2.164,159.1],[2.886,0,2.886,159.1],[3.607,0,3.607,159.1]],"tone":"good"},{"type":"rects","boxes":[[-1.3,0,-0.8667,7],[-0.8667,0,-0.4333,49],[-0.4333,0,0,161],[0,0,0.4333,40],[0.4333,0,0.8667,37],[0.8667,0,1.3,29],[1.3,0,1.733,27],[1.733,0,2.167,21],[2.167,0,2.6,8],[2.6,0,3.033,12],[3.033,0,3.467,6],[3.467,0,3.9,1],[3.9,0,4.333,2]],"tone":"mute"},{"type":"segments","pairs":[[-4,0,-4,191.2],[-2.667,0,-2.667,191.2],[-1.333,0,-1.333,191.2],[0,0,0,191.2],[1.333,0,1.333,191.2],[2.667,0,2.667,191.2],[4,0,4,191.2]],"tone":"second"},{"type":"segments","pairs":[[-0.72,0,-0.72,191.2],[0,0,0,191.2],[0.72,0,0.72,191.2],[1.44,0,1.44,191.2],[2.16,0,2.16,191.2],[2.88,0,2.88,191.2],[3.6,0,3.6,191.2],[4.32,0,4.32,191.2]],"tone":"good"},{"type":"rects","boxes":[[-0.8667,0,-0.4333,22],[-0.4333,0,0,195],[0,0,0.4333,38],[0.4333,0,0.8667,34],[0.8667,0,1.3,30],[1.3,0,1.733,25],[1.733,0,2.167,20],[2.167,0,2.6,11],[2.6,0,3.033,11],[3.033,0,3.467,9],[3.467,0,3.9,2],[3.9,0,4.333,3]],"tone":"mute"},{"type":"segments","pairs":[[-4.25,0,-4.25,231.6],[-2.833,0,-2.833,231.6],[-1.417,0,-1.417,231.6],[0,0,0,231.6],[1.417,0,1.417,231.6],[2.833,0,2.833,231.6],[4.25,0,4.25,231.6]],"tone":"second"},{"type":"segments","pairs":[[-0.7186,0,-0.7186,231.6],[0,0,0,231.6],[0.7186,0,0.7186,231.6],[1.437,0,1.437,231.6],[2.156,0,2.156,231.6],[2.874,0,2.874,231.6],[3.593,0,3.593,231.6],[4.311,0,4.311,231.6]],"tone":"good"},{"type":"rects","boxes":[[-0.8667,0,-0.4333,7],[-0.4333,0,0,210],[0,0,0.4333,36],[0.4333,0,0.8667,31],[0.8667,0,1.3,28],[1.3,0,1.733,31],[1.733,0,2.167,19],[2.167,0,2.6,11],[2.6,0,3.033,8],[3.033,0,3.467,11],[3.467,0,3.9,5],[4.333,0,4.767,3]],"tone":"mute"},{"type":"segments","pairs":[[-4.5,0,-4.5,249.4],[-3,0,-3,249.4],[-1.5,0,-1.5,249.4],[0,0,0,249.4],[1.5,0,1.5,249.4],[3,0,3,249.4],[4.5,0,4.5,249.4]],"tone":"second"},{"type":"segments","pairs":[[-0.7171,0,-0.7171,249.4],[0,0,0,249.4],[0.7171,0,0.7171,249.4],[1.434,0,1.434,249.4],[2.151,0,2.151,249.4],[2.869,0,2.869,249.4],[3.586,0,3.586,249.4],[4.303,0,4.303,249.4]],"tone":"good"},{"type":"rects","boxes":[[-0.4333,0,0,217],[0,0,0.4333,36],[0.4333,0,0.8667,27],[0.8667,0,1.3,27],[1.3,0,1.733,31],[1.733,0,2.167,16],[2.167,0,2.6,17],[2.6,0,3.033,7],[3.033,0,3.467,8],[3.467,0,3.9,9],[3.9,0,4.333,2],[4.333,0,4.767,3]],"tone":"mute"},{"type":"segments","pairs":[[-4.75,0,-4.75,257.7],[-3.167,0,-3.167,257.7],[-1.583,0,-1.583,257.7],[0,0,0,257.7],[1.583,0,1.583,257.7],[3.167,0,3.167,257.7],[4.75,0,4.75,257.7]],"tone":"second"},{"type":"segments","pairs":[[0,0,0,257.7],[0.7157,0,0.7157,257.7],[1.431,0,1.431,257.7],[2.147,0,2.147,257.7],[2.863,0,2.863,257.7],[3.579,0,3.579,257.7],[4.294,0,4.294,257.7],[5.01,0,5.01,257.7]],"tone":"good"},{"type":"rects","boxes":[[0,0,0.4333,250],[0.4333,0,0.8667,27],[0.8667,0,1.3,28],[1.3,0,1.733,25],[1.733,0,2.167,20],[2.167,0,2.6,14],[2.6,0,3.033,11],[3.033,0,3.467,8],[3.467,0,3.9,10],[3.9,0,4.333,4],[4.767,0,5.2,3]],"tone":"mute"},{"type":"segments","pairs":[[-5,0,-5,296.9],[-3.333,0,-3.333,296.9],[-1.667,0,-1.667,296.9],[0,0,0,296.9],[1.667,0,1.667,296.9],[3.333,0,3.333,296.9],[5,0,5,296.9]],"tone":"second"},{"type":"segments","pairs":[[0,0,0,296.9],[0.7143,0,0.7143,296.9],[1.429,0,1.429,296.9],[2.143,0,2.143,296.9],[2.857,0,2.857,296.9],[3.571,0,3.571,296.9],[4.286,0,4.286,296.9],[5,0,5,296.9]],"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"Values run from -2.60 to 2.50. 6 centred and 7 shifted marks lie inside them. The smaller error is shifted.","hi-Latn":"Values -2.60 se 2.50 tak hain. Unke andar 6 centred aur 7 shifted nishaan hain. Kam error shifted ka hai."},"panels":[{"type":"plot","x":[-5.2,5.2],"y":[0,98.75],"marks":[0,1],"xLabel":"value","yLabel":"how many","title":{"en":"Centred: 7 marks","hi-Latn":"Centred: 7 nishaan"}},{"type":"plot","x":[-5.2,5.2],"y":[0,98.75],"marks":[0,2],"xLabel":"value","yLabel":"how many","title":{"en":"Shifted: 8 marks","hi-Latn":"Shifted: 8 nishaan"}}],"readouts":[{"label":"centred error","value":"0.0621","tone":"second"},{"label":"shifted error","value":"0.0472","tone":"good"}]}]},{"frames":[{"caption":{"en":"Values run from -2.34 to 2.75. 6 centred and 7 shifted marks lie inside them. The smaller error is shifted.","hi-Latn":"Values -2.34 se 2.75 tak hain. Unke andar 6 centred aur 7 shifted nishaan hain. Kam error shifted ka hai."},"panels":[{"type":"plot","x":[-5.2,5.2],"y":[0,105],"marks":[3,4],"xLabel":"value","yLabel":"how many","title":{"en":"Centred: 7 marks","hi-Latn":"Centred: 7 nishaan"}},{"type":"plot","x":[-5.2,5.2],"y":[0,105],"marks":[3,5],"xLabel":"value","yLabel":"how many","title":{"en":"Shifted: 8 marks","hi-Latn":"Shifted: 8 nishaan"}}],"readouts":[{"label":"centred error","value":"0.0665","tone":"second"},{"label":"shifted error","value":"0.0438","tone":"good"}]}]},{"frames":[{"caption":{"en":"Values run from -2.08 to 3.00. 6 centred and 7 shifted marks lie inside them. The smaller error is shifted.","hi-Latn":"Values -2.08 se 3.00 tak hain. Unke andar 6 centred aur 7 shifted nishaan hain. Kam error shifted ka hai."},"panels":[{"type":"plot","x":[-5.2,5.2],"y":[0,116.2],"marks":[6,7],"xLabel":"value","yLabel":"how many","title":{"en":"Centred: 7 marks","hi-Latn":"Centred: 7 nishaan"}},{"type":"plot","x":[-5.2,5.2],"y":[0,116.2],"marks":[6,8],"xLabel":"value","yLabel":"how many","title":{"en":"Shifted: 8 marks","hi-Latn":"Shifted: 8 nishaan"}}],"readouts":[{"label":"centred error","value":"0.0774","tone":"second"},{"label":"shifted error","value":"0.0425","tone":"good"}]}]},{"frames":[{"caption":{"en":"Values run from -1.82 to 3.25. 5 centred and 7 shifted marks lie inside them. The smaller error is shifted.","hi-Latn":"Values -1.82 se 3.25 tak hain. Unke andar 5 centred aur 7 shifted nishaan hain. Kam error shifted ka hai."},"panels":[{"type":"plot","x":[-5.2,5.2],"y":[0,130],"marks":[9,10],"xLabel":"value","yLabel":"how many","title":{"en":"Centred: 7 marks","hi-Latn":"Centred: 7 nishaan"}},{"type":"plot","x":[-5.2,5.2],"y":[0,130],"marks":[9,11],"xLabel":"value","yLabel":"how many","title":{"en":"Shifted: 8 marks","hi-Latn":"Shifted: 8 nishaan"}}],"readouts":[{"label":"centred error","value":"0.0946","tone":"second"},{"label":"shifted error","value":"0.0435","tone":"good"}]}]},{"frames":[{"caption":{"en":"Values run from -1.56 to 3.50. 5 centred and 7 shifted marks lie inside them. The smaller error is shifted.","hi-Latn":"Values -1.56 se 3.50 tak hain. Unke andar 5 centred aur 7 shifted nishaan hain. Kam error shifted ka hai."},"panels":[{"type":"plot","x":[-5.2,5.2],"y":[0,153.8],"marks":[12,13],"xLabel":"value","yLabel":"how many","title":{"en":"Centred: 7 marks","hi-Latn":"Centred: 7 nishaan"}},{"type":"plot","x":[-5.2,5.2],"y":[0,153.8],"marks":[12,14],"xLabel":"value","yLabel":"how many","title":{"en":"Shifted: 8 marks","hi-Latn":"Shifted: 8 nishaan"}}],"readouts":[{"label":"centred error","value":"0.1132","tone":"second"},{"label":"shifted error","value":"0.0417","tone":"good"}]}]},{"frames":[{"caption":{"en":"Values run from -1.30 to 3.75. 5 centred and 7 shifted marks lie inside them. The smaller error is shifted.","hi-Latn":"Values -1.30 se 3.75 tak hain. Unke andar 5 centred aur 7 shifted nishaan hain. Kam error shifted ka hai."},"panels":[{"type":"plot","x":[-5.2,5.2],"y":[0,167.5],"marks":[15,16],"xLabel":"value","yLabel":"how many","title":{"en":"Centred: 7 marks","hi-Latn":"Centred: 7 nishaan"}},{"type":"plot","x":[-5.2,5.2],"y":[0,167.5],"marks":[15,17],"xLabel":"value","yLabel":"how many","title":{"en":"Shifted: 8 marks","hi-Latn":"Shifted: 8 nishaan"}}],"readouts":[{"label":"centred error","value":"0.1251","tone":"second"},{"label":"shifted error","value":"0.0423","tone":"good"}]}]},{"frames":[{"caption":{"en":"Values run from -1.04 to 4.00. 4 centred and 7 shifted marks lie inside them. The smaller error is shifted.","hi-Latn":"Values -1.04 se 4.00 tak hain. Unke andar 4 centred aur 7 shifted nishaan hain. Kam error shifted ka hai."},"panels":[{"type":"plot","x":[-5.2,5.2],"y":[0,201.2],"marks":[18,19],"xLabel":"value","yLabel":"how many","title":{"en":"Centred: 7 marks","hi-Latn":"Centred: 7 nishaan"}},{"type":"plot","x":[-5.2,5.2],"y":[0,201.2],"marks":[18,20],"xLabel":"value","yLabel":"how many","title":{"en":"Shifted: 8 marks","hi-Latn":"Shifted: 8 nishaan"}}],"readouts":[{"label":"centred error","value":"0.1227","tone":"second"},{"label":"shifted error","value":"0.0428","tone":"good"}]}]},{"frames":[{"caption":{"en":"Values run from -0.78 to 4.25. 4 centred and 7 shifted marks lie inside them. The smaller error is shifted.","hi-Latn":"Values -0.78 se 4.25 tak hain. Unke andar 4 centred aur 7 shifted nishaan hain. Kam error shifted ka hai."},"panels":[{"type":"plot","x":[-5.2,5.2],"y":[0,243.8],"marks":[21,22],"xLabel":"value","yLabel":"how many","title":{"en":"Centred: 7 marks","hi-Latn":"Centred: 7 nishaan"}},{"type":"plot","x":[-5.2,5.2],"y":[0,243.8],"marks":[21,23],"xLabel":"value","yLabel":"how many","title":{"en":"Shifted: 8 marks","hi-Latn":"Shifted: 8 nishaan"}}],"readouts":[{"label":"centred error","value":"0.1140","tone":"second"},{"label":"shifted error","value":"0.0407","tone":"good"}]}]},{"frames":[{"caption":{"en":"Values run from -0.52 to 4.50. 4 centred and 7 shifted marks lie inside them. The smaller error is shifted.","hi-Latn":"Values -0.52 se 4.50 tak hain. Unke andar 4 centred aur 7 shifted nishaan hain. Kam error shifted ka hai."},"panels":[{"type":"plot","x":[-5.2,5.2],"y":[0,262.5],"marks":[24,25],"xLabel":"value","yLabel":"how many","title":{"en":"Centred: 7 marks","hi-Latn":"Centred: 7 nishaan"}},{"type":"plot","x":[-5.2,5.2],"y":[0,262.5],"marks":[24,26],"xLabel":"value","yLabel":"how many","title":{"en":"Shifted: 8 marks","hi-Latn":"Shifted: 8 nishaan"}}],"readouts":[{"label":"centred error","value":"0.0999","tone":"second"},{"label":"shifted error","value":"0.0327","tone":"good"}]}]},{"frames":[{"caption":{"en":"Values run from -0.26 to 4.75. 4 centred and 7 shifted marks lie inside them. The smaller error is shifted.","hi-Latn":"Values -0.26 se 4.75 tak hain. Unke andar 4 centred aur 7 shifted nishaan hain. Kam error shifted ka hai."},"panels":[{"type":"plot","x":[-5.2,5.2],"y":[0,271.2],"marks":[27,28],"xLabel":"value","yLabel":"how many","title":{"en":"Centred: 7 marks","hi-Latn":"Centred: 7 nishaan"}},{"type":"plot","x":[-5.2,5.2],"y":[0,271.2],"marks":[27,29],"xLabel":"value","yLabel":"how many","title":{"en":"Shifted: 8 marks","hi-Latn":"Shifted: 8 nishaan"}}],"readouts":[{"label":"centred error","value":"0.0945","tone":"second"},{"label":"shifted error","value":"0.0233","tone":"good"}]}]},{"frames":[{"caption":{"en":"Values run from 0.00 to 5.00. 4 centred and 8 shifted marks lie inside them. The smaller error is shifted.","hi-Latn":"Values 0.00 se 5.00 tak hain. Unke andar 4 centred aur 8 shifted nishaan hain. Kam error shifted ka hai."},"panels":[{"type":"plot","x":[-5.2,5.2],"y":[0,312.5],"marks":[30,31],"xLabel":"value","yLabel":"how many","title":{"en":"Centred: 7 marks","hi-Latn":"Centred: 7 nishaan"}},{"type":"plot","x":[-5.2,5.2],"y":[0,312.5],"marks":[30,32],"xLabel":"value","yLabel":"how many","title":{"en":"Shifted: 8 marks","hi-Latn":"Shifted: 8 nishaan"}}],"readouts":[{"label":"centred error","value":"0.0993","tone":"second"},{"label":"shifted error","value":"0.0187","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "When does a symmetric ruler lose to an asymmetric one, and why is it still used?",
+    "back": "When the data leans to one side, about half of the symmetric marks lie where there is no data. It is still used, mostly for weights, because its zero point is 0 and the arithmetic is shorter."
+  },
+  "related": [
+    "ml-ruler-of-256-marks",
+    "ml-own-scale-for-each-strip",
+    "ml-cut-tails-or-lose-detail"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Beech wala ruler ya khiska hua ruler",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `n` aur `b`; phir `n` values.",
+      "output_format": "Har case ke liye ek line: centred error, shifted error (dono 9 decimals ke saath) aur word. Errors mein `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 80000`\n- `the sum of n over all cases ≤ 80000`\n- `2 ≤ b ≤ 8`\n- `-100 ≤ x ≤ 100, at most 3 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek value hamesha hoti hai.",
+        "ties": "Jin errors mein 1e-12 tak ka hi farq ho wo tie hain, aur word centred hai.",
+        "floating": "Errors 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Dono ruler mein sirf do cheezein alag hain: nishaanon ki doori, aur 0 kahan baithta hai. Pehle dono ko alag alag likho.",
+        "Centred ruler ka door wala sira bina sign ki sabse badi value hai. Sirf negative numbers ki list ka scale bhi positive hota hai.",
+        "Shifted ruler ke liye range mein 0 ko shaamil karo, zero point ko ek baar round karo, aur uske baad hi values ke codes banao. Width 0 wali range ka dhyan rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har value ke liye simple loop mein dono ruler par uska nishaan nikalo aur squared farq jodte jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Array ke siron se har ruler ka scale nikalo, phir poore array ko ek saath round karo, wapas padho aur squared farq ka mean lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Centred: gap 5/3 hai, aur values -1.667, 5, 1.667 aur 1.667 ban kar wapas aati hain. Shifted: gap 7/7 = 1 hai aur 0 nishaan 2 par hai, isliye sirf 2.4 mein 0.4 ka farq hai: 0.16 / 4 = 0.04."
+            },
+            {
+              "explanation": "Shifted gap 0.5 hai, par chaar values apne nishaan se 0.2 door hain: 4 guna 0.04 / 6. Centred gap zyada chauda hai, 0.667, phir bhi 1.3 aur -0.7 uske nishaan 1.333 aur -0.667 ke bahut paas hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "400 numbers ka ek hi dher do baar bana hai, upar centred ruler ke 3-bit nishaan aur neeche shifted ruler ke. Jhukaav badhane se numbers daayein jaate hain, aur centred ruler ke zyada se zyada nishaan khaali jagah par aa jaate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Symmetric ruler asymmetric se kab haarta hai, aur phir bhi kyun use hota hai?",
+        "back": "Jab data ek taraf jhuka ho, to symmetric ke lagbhag aadhe nishaan khaali jagah par hote hain. Phir bhi use hota hai, zyada tar weights ke liye, kyunki uska zero point 0 hai aur hisaab chhota hai."
+      }
+    }
+  }
+}

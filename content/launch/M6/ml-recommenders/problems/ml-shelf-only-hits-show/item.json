@@ -1,0 +1,454 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-shelf-only-hits-show",
+  "version": 1,
+  "title": "The shelf where only big films show",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "recommenders",
+      "metrics"
+    ],
+    "patterns": [
+      "inverse-popularity-weighting",
+      "catalogue-coverage"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of checking recommendations for popularity bias with inverse-popularity weights, coverage and the share of head items.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "Recommenders",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `n`, `m` and `k`: films, viewers and the length of a shelf. Then one line with the `n` values of `views`, then `m` lines with the `k` films of each shelf, then one line with the `m` values of `watched`.",
+  "output_format": "For every case one line with the five numbers, 6 decimals each. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `1 ≤ m ≤ 10000`\n- `1 ≤ k ≤ 10, k ≤ n`\n- `the sum of n ≤ 20000 and the sum of m · k ≤ 100000 over all cases`\n- `0 ≤ views ≤ 100000, at least one view in all`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 10000,
+      "note": "the sum of m * k over all cases is at most 100000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "views",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "shelves",
+      "type": "int",
+      "min": 0,
+      "max": 19999
+    },
+    {
+      "name": "watched",
+      "type": "int",
+      "min": 0,
+      "max": 19999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one film, one viewer, one place on a shelf and one view.",
+    "ties": "Films with equal views are ordered by their number, the smaller first.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-weights-never-divided-out.py"
+      },
+      "expect": "WA",
+      "why": "Divides the weighted hits by the number of viewers and not by the sum of the weights."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-head-needs-more-than-half.py"
+      },
+      "expect": "WA",
+      "why": "Takes one film too many when the front films hold exactly half of the views."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tie-goes-to-the-last-film.py"
+      },
+      "expect": "WA",
+      "why": "Sorts upwards and turns the order round, so among films with equal views the larger number comes first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-shelf-will-do.py"
+      },
+      "expect": "WA",
+      "why": "Counts a hit when the watched film is on somebody's shelf, not on the viewer's own."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 4 2\n8 3 1 0 0\n0 1\n0 1\n0 2\n0 1\n0 0 3 1\n",
+          "expected": "0.750000 0.320755 0.600000 0.500000 0.750000\n",
+          "explanation": "Three of four viewers are hits. The weights are 1/9, 1/9, 1 and 1/4, and the miss is the heavy one. Film 0 alone has 8 of 12 views, so it is the head and fills 4 of 8 places. The lazy shelf 0, 1 does just as well: 0.75."
+        },
+        {
+          "input": "1\n4 3 1\n2 2 2 2\n3\n2\n3\n3 2 0\n",
+          "expected": "0.666667 0.666667 0.500000 0.000000 0.333333\n",
+          "explanation": "All films are equally watched, so the fair rate is the plain rate. The head is films 0 and 1 (4 of 8 views is at least half), and no shelf shows them. The lazy shelf is film 0, right for one viewer of three."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n5\n0\n0\n",
+          "note": "one film, one viewer"
+        },
+        {
+          "input": "1\n2 1 1\n1 0\n0\n1\n",
+          "note": "two films, a miss"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 3 2\n100000 0 100000 0\n0 2\n1 3\n2 3\n0 3 1\n",
+          "note": "the largest number of views and films nobody has watched"
+        },
+        {
+          "input": "1\n3 2 3\n4 1 1\n2 0 1\n0 1 2\n1 2\n",
+          "note": "the shelf holds the whole catalogue"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 4 2\n5 3 1 1 0\n0 1\n1 4\n2 3\n3 0\n1 1 2 4\n",
+          "note": "the front films hold exactly half"
+        },
+        {
+          "input": "1\n6 3 2\n1 1 1 1 1 1\n5 4\n0 1\n2 5\n5 1 0\n",
+          "note": "all films tie"
+        },
+        {
+          "input": "1\n4 4 1\n9 5 2 1\n0\n1\n2\n3\n1 0 3 2\n",
+          "note": "the watched film is on another viewer's shelf"
+        },
+        {
+          "input": "1\n5 3 2\n7 0 0 2 1\n0 3\n0 4\n3 4\n1 2 1\n",
+          "note": "every viewer is a miss"
+        },
+        {
+          "input": "1\n4 3 3\n1 6 3 3\n0 1 2\n1 2 3\n3 2 0\n2 0 3\n",
+          "note": "as many viewers as places, a square table"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          6,
+          3,
+          "few"
+        ],
+        [
+          12,
+          40,
+          6,
+          6,
+          3,
+          "equal"
+        ],
+        [
+          13,
+          40,
+          8,
+          8,
+          4,
+          "half"
+        ],
+        [
+          14,
+          40,
+          8,
+          6,
+          5,
+          "real"
+        ],
+        [
+          15,
+          60,
+          5,
+          5,
+          2,
+          "half"
+        ],
+        [
+          16,
+          30,
+          12,
+          12,
+          6,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          10000,
+          10,
+          "full"
+        ],
+        [
+          22,
+          20,
+          1000,
+          500,
+          10,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          300,
+          150,
+          10,
+          "half"
+        ],
+        [
+          32,
+          60,
+          300,
+          150,
+          10,
+          "equal"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First find one true or false value per viewer: is the watched film anywhere in that viewer's own row? Two of the five numbers come from this list.",
+    "Compare the whole table with the watched films standing as a column. For the fair rate, look up `views` at the watched films, not at the shown ones, and divide by the sum of all the weights.",
+    "One stable sort of the negative views gives the order with its tie rule. A running sum along it finds the head: stop at the first place where twice the sum reaches the total. Mark the head films in a true or false array and look every shelf place up in it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 + n * m * k)",
+      "space": "O(n)",
+      "summary": "Pick the most watched film again and again for the order, and scan all the shelves for every film."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n + m k)",
+      "space": "O(n + m k)",
+      "summary": "One comparison of the table with the watched column gives the hits; one stable sort with a running sum gives both the head and the lazy shelf; true or false arrays over the films answer the rest by look-up."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Ten films as bars, from the most watched to the least. Viewer by viewer their shelves are shown and the films shown so far light up. A second chart moves the plain hit rate, the fair hit rate, the coverage and the head share.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"maker","kind":"choice","label":{"en":"Who fills the shelves","hi-Latn":"Shelf kaun bharta hai"},"values":["only famous","half and half","own taste"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Viewer 1: shelf 0, 1, watched film 0 (views 60, weight 0.016): a hit.","hi-Latn":"Viewer 1: shelf 0, 1, dekhi film 0 (views 60, wazan 0.016): hit."},"panels":[{"type":"bars","names":["film 0","film 1","film 2","film 3","film 4","film 5","film 6","film 7","film 8","film 9"],"values":[60,40,25,15,10,7,5,3,2,1],"range":[0,60],"tones":["good","main","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Views before (head: films 0, 1)","hi-Latn":"Pehle ke views (head: film 0, 1)"}},{"type":"bars","names":["plain hits","fair hits","coverage","head share"],"values":[1,1,0.2,1],"range":[0,1],"tones":["main","good","second","bad"]}],"readouts":[{"label":"Plain","value":"1.00","tone":"main"},{"label":"Fair","value":"1.00","tone":"good"},{"label":"Coverage","value":"0.2","tone":"second"},{"label":"Head share","value":"1.00","tone":"bad"}]},{"caption":{"en":"Viewer 2: shelf 0, 1, watched film 1 (views 40, weight 0.024): a hit.","hi-Latn":"Viewer 2: shelf 0, 1, dekhi film 1 (views 40, wazan 0.024): hit."},"panels":[{"type":"bars","names":["film 0","film 1","film 2","film 3","film 4","film 5","film 6","film 7","film 8","film 9"],"values":[60,40,25,15,10,7,5,3,2,1],"range":[0,60],"tones":["main","good","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Views before (head: films 0, 1)","hi-Latn":"Pehle ke views (head: film 0, 1)"}},{"type":"bars","names":["plain hits","fair hits","coverage","head share"],"values":[1,1,0.2,1],"range":[0,1],"tones":["main","good","second","bad"]}],"readouts":[{"label":"Plain","value":"1.00","tone":"main"},{"label":"Fair","value":"1.00","tone":"good"},{"label":"Coverage","value":"0.2","tone":"second"},{"label":"Head share","value":"1.00","tone":"bad"}]},{"caption":{"en":"Viewer 3: shelf 0, 1, watched film 8 (views 2, weight 0.333): a miss.","hi-Latn":"Viewer 3: shelf 0, 1, dekhi film 8 (views 2, wazan 0.333): miss."},"panels":[{"type":"bars","names":["film 0","film 1","film 2","film 3","film 4","film 5","film 6","film 7","film 8","film 9"],"values":[60,40,25,15,10,7,5,3,2,1],"range":[0,60],"tones":["main","main","mute","mute","mute","mute","mute","mute","bad","mute"],"title":{"en":"Views before (head: films 0, 1)","hi-Latn":"Pehle ke views (head: film 0, 1)"}},{"type":"bars","names":["plain hits","fair hits","coverage","head share"],"values":[0.6667,0.109,0.2,1],"range":[0,1],"tones":["main","good","second","bad"]}],"readouts":[{"label":"Plain","value":"0.67","tone":"main"},{"label":"Fair","value":"0.11","tone":"good"},{"label":"Coverage","value":"0.2","tone":"second"},{"label":"Head share","value":"1.00","tone":"bad"}]},{"caption":{"en":"Viewer 4: shelf 0, 1, watched film 0 (views 60, weight 0.016): a hit.","hi-Latn":"Viewer 4: shelf 0, 1, dekhi film 0 (views 60, wazan 0.016): hit."},"panels":[{"type":"bars","names":["film 0","film 1","film 2","film 3","film 4","film 5","film 6","film 7","film 8","film 9"],"values":[60,40,25,15,10,7,5,3,2,1],"range":[0,60],"tones":["good","main","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Views before (head: films 0, 1)","hi-Latn":"Pehle ke views (head: film 0, 1)"}},{"type":"bars","names":["plain hits","fair hits","coverage","head share"],"values":[0.75,0.1464,0.2,1],"range":[0,1],"tones":["main","good","second","bad"]}],"readouts":[{"label":"Plain","value":"0.75","tone":"main"},{"label":"Fair","value":"0.15","tone":"good"},{"label":"Coverage","value":"0.2","tone":"second"},{"label":"Head share","value":"1.00","tone":"bad"}]},{"caption":{"en":"Viewer 5: shelf 0, 1, watched film 6 (views 5, weight 0.167): a miss.","hi-Latn":"Viewer 5: shelf 0, 1, dekhi film 6 (views 5, wazan 0.167): miss."},"panels":[{"type":"bars","names":["film 0","film 1","film 2","film 3","film 4","film 5","film 6","film 7","film 8","film 9"],"values":[60,40,25,15,10,7,5,3,2,1],"range":[0,60],"tones":["main","main","mute","mute","mute","mute","bad","mute","mute","mute"],"title":{"en":"Views before (head: films 0, 1)","hi-Latn":"Pehle ke views (head: film 0, 1)"}},{"type":"bars","names":["plain hits","fair hits","coverage","head share"],"values":[0.6,0.1026,0.2,1],"range":[0,1],"tones":["main","good","second","bad"]}],"readouts":[{"label":"Plain","value":"0.60","tone":"main"},{"label":"Fair","value":"0.10","tone":"good"},{"label":"Coverage","value":"0.2","tone":"second"},{"label":"Head share","value":"1.00","tone":"bad"}]},{"caption":{"en":"Viewer 6: shelf 0, 1, watched film 1 (views 40, weight 0.024): a hit.","hi-Latn":"Viewer 6: shelf 0, 1, dekhi film 1 (views 40, wazan 0.024): hit."},"panels":[{"type":"bars","names":["film 0","film 1","film 2","film 3","film 4","film 5","film 6","film 7","film 8","film 9"],"values":[60,40,25,15,10,7,5,3,2,1],"range":[0,60],"tones":["main","good","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Views before (head: films 0, 1)","hi-Latn":"Pehle ke views (head: film 0, 1)"}},{"type":"bars","names":["plain hits","fair hits","coverage","head share"],"values":[0.6667,0.1403,0.2,1],"range":[0,1],"tones":["main","good","second","bad"]}],"readouts":[{"label":"Plain","value":"0.67","tone":"main"},{"label":"Fair","value":"0.14","tone":"good"},{"label":"Coverage","value":"0.2","tone":"second"},{"label":"Head share","value":"1.00","tone":"bad"}]},{"caption":{"en":"Viewer 7: shelf 0, 1, watched film 4 (views 10, weight 0.091): a miss.","hi-Latn":"Viewer 7: shelf 0, 1, dekhi film 4 (views 10, wazan 0.091): miss."},"panels":[{"type":"bars","names":["film 0","film 1","film 2","film 3","film 4","film 5","film 6","film 7","film 8","film 9"],"values":[60,40,25,15,10,7,5,3,2,1],"range":[0,60],"tones":["main","main","mute","mute","bad","mute","mute","mute","mute","mute"],"title":{"en":"Views before (head: films 0, 1)","hi-Latn":"Pehle ke views (head: film 0, 1)"}},{"type":"bars","names":["plain hits","fair hits","coverage","head share"],"values":[0.5714,0.1213,0.2,1],"range":[0,1],"tones":["main","good","second","bad"]}],"readouts":[{"label":"Plain","value":"0.57","tone":"main"},{"label":"Fair","value":"0.12","tone":"good"},{"label":"Coverage","value":"0.2","tone":"second"},{"label":"Head share","value":"1.00","tone":"bad"}]},{"caption":{"en":"Viewer 8: shelf 0, 1, watched film 9 (views 1, weight 0.500): a miss.","hi-Latn":"Viewer 8: shelf 0, 1, dekhi film 9 (views 1, wazan 0.500): miss."},"panels":[{"type":"bars","names":["film 0","film 1","film 2","film 3","film 4","film 5","film 6","film 7","film 8","film 9"],"values":[60,40,25,15,10,7,5,3,2,1],"range":[0,60],"tones":["main","main","mute","mute","mute","mute","mute","mute","mute","bad"],"title":{"en":"Views before (head: films 0, 1)","hi-Latn":"Pehle ke views (head: film 0, 1)"}},{"type":"bars","names":["plain hits","fair hits","coverage","head share"],"values":[0.5,0.06957,0.2,1],"range":[0,1],"tones":["main","good","second","bad"]}],"readouts":[{"label":"Plain","value":"0.50","tone":"main"},{"label":"Fair","value":"0.07","tone":"good"},{"label":"Coverage","value":"0.2","tone":"second"},{"label":"Head share","value":"1.00","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Viewer 1: shelf 0, 2, watched film 0 (views 60, weight 0.016): a hit.","hi-Latn":"Viewer 1: shelf 0, 2, dekhi film 0 (views 60, wazan 0.016): hit."},"panels":[{"type":"bars","names":["film 0","film 1","film 2","film 3","film 4","film 5","film 6","film 7","film 8","film 9"],"values":[60,40,25,15,10,7,5,3,2,1],"range":[0,60],"tones":["good","mute","main","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Views before (head: films 0, 1)","hi-Latn":"Pehle ke views (head: film 0, 1)"}},{"type":"bars","names":["plain hits","fair hits","coverage","head share"],"values":[1,1,0.2,0.5],"range":[0,1],"tones":["main","good","second","bad"]}],"readouts":[{"label":"Plain","value":"1.00","tone":"main"},{"label":"Fair","value":"1.00","tone":"good"},{"label":"Coverage","value":"0.2","tone":"second"},{"label":"Head share","value":"0.50","tone":"bad"}]},{"caption":{"en":"Viewer 2: shelf 1, 5, watched film 1 (views 40, weight 0.024): a hit.","hi-Latn":"Viewer 2: shelf 1, 5, dekhi film 1 (views 40, wazan 0.024): hit."},"panels":[{"type":"bars","names":["film 0","film 1","film 2","film 3","film 4","film 5","film 6","film 7","film 8","film 9"],"values":[60,40,25,15,10,7,5,3,2,1],"range":[0,60],"tones":["second","good","second","mute","mute","main","mute","mute","mute","mute"],"title":{"en":"Views before (head: films 0, 1)","hi-Latn":"Pehle ke views (head: film 0, 1)"}},{"type":"bars","names":["plain hits","fair hits","coverage","head share"],"values":[1,1,0.4,0.5],"range":[0,1],"tones":["main","good","second","bad"]}],"readouts":[{"label":"Plain","value":"1.00","tone":"main"},{"label":"Fair","value":"1.00","tone":"good"},{"label":"Coverage","value":"0.4","tone":"second"},{"label":"Head share","value":"0.50","tone":"bad"}]},{"caption":{"en":"Viewer 3: shelf 0, 8, watched film 8 (views 2, weight 0.333): a hit.","hi-Latn":"Viewer 3: shelf 0, 8, dekhi film 8 (views 2, wazan 0.333): hit."},"panels":[{"type":"bars","names":["film 0","film 1","film 2","film 3","film 4","film 5","film 6","film 7","film 8","film 9"],"values":[60,40,25,15,10,7,5,3,2,1],"range":[0,60],"tones":["main","second","second","mute","mute","second","mute","mute","good","mute"],"title":{"en":"Views before (head: films 0, 1)","hi-Latn":"Pehle ke views (head: film 0, 1)"}},{"type":"bars","names":["plain hits","fair hits","coverage","head share"],"values":[1,1,0.5,0.5],"range":[0,1],"tones":["main","good","second","bad"]}],"readouts":[{"label":"Plain","value":"1.00","tone":"main"},{"label":"Fair","value":"1.00","tone":"good"},{"label":"Coverage","value":"0.5","tone":"second"},{"label":"Head share","value":"0.50","tone":"bad"}]},{"caption":{"en":"Viewer 4: shelf 0, 3, watched film 0 (views 60, weight 0.016): a hit.","hi-Latn":"Viewer 4: shelf 0, 3, dekhi film 0 (views 60, wazan 0.016): hit."},"panels":[{"type":"bars","names":["film 0","film 1","film 2","film 3","film 4","film 5","film 6","film 7","film 8","film 9"],"values":[60,40,25,15,10,7,5,3,2,1],"range":[0,60],"tones":["good","second","second","main","mute","second","mute","mute","second","mute"],"title":{"en":"Views before (head: films 0, 1)","hi-Latn":"Pehle ke views (head: film 0, 1)"}},{"type":"bars","names":["plain hits","fair hits","coverage","head share"],"values":[1,1,0.6,0.5],"range":[0,1],"tones":["main","good","second","bad"]}],"readouts":[{"label":"Plain","value":"1.00","tone":"main"},{"label":"Fair","value":"1.00","tone":"good"},{"label":"Coverage","value":"0.6","tone":"second"},{"label":"Head share","value":"0.50","tone":"bad"}]},{"caption":{"en":"Viewer 5: shelf 1, 4, watched film 6 (views 5, weight 0.167): a miss.","hi-Latn":"Viewer 5: shelf 1, 4, dekhi film 6 (views 5, wazan 0.167): miss."},"panels":[{"type":"bars","names":["film 0","film 1","film 2","film 3","film 4","film 5","film 6","film 7","film 8","film 9"],"values":[60,40,25,15,10,7,5,3,2,1],"range":[0,60],"tones":["second","main","second","second","main","second","bad","mute","second","mute"],"title":{"en":"Views before (head: films 0, 1)","hi-Latn":"Pehle ke views (head: film 0, 1)"}},{"type":"bars","names":["plain hits","fair hits","coverage","head share"],"values":[0.8,0.7009,0.7,0.5],"range":[0,1],"tones":["main","good","second","bad"]}],"readouts":[{"label":"Plain","value":"0.80","tone":"main"},{"label":"Fair","value":"0.70","tone":"good"},{"label":"Coverage","value":"0.7","tone":"second"},{"label":"Head share","value":"0.50","tone":"bad"}]},{"caption":{"en":"Viewer 6: shelf 1, 7, watched film 1 (views 40, weight 0.024): a hit.","hi-Latn":"Viewer 6: shelf 1, 7, dekhi film 1 (views 40, wazan 0.024): hit."},"panels":[{"type":"bars","names":["film 0","film 1","film 2","film 3","film 4","film 5","film 6","film 7","film 8","film 9"],"values":[60,40,25,15,10,7,5,3,2,1],"range":[0,60],"tones":["second","good","second","second","second","second","mute","main","second","mute"],"title":{"en":"Views before (head: films 0, 1)","hi-Latn":"Pehle ke views (head: film 0, 1)"}},{"type":"bars","names":["plain hits","fair hits","coverage","head share"],"values":[0.8333,0.7134,0.8,0.5],"range":[0,1],"tones":["main","good","second","bad"]}],"readouts":[{"label":"Plain","value":"0.83","tone":"main"},{"label":"Fair","value":"0.71","tone":"good"},{"label":"Coverage","value":"0.8","tone":"second"},{"label":"Head share","value":"0.50","tone":"bad"}]},{"caption":{"en":"Viewer 7: shelf 0, 6, watched film 4 (views 10, weight 0.091): a miss.","hi-Latn":"Viewer 7: shelf 0, 6, dekhi film 4 (views 10, wazan 0.091): miss."},"panels":[{"type":"bars","names":["film 0","film 1","film 2","film 3","film 4","film 5","film 6","film 7","film 8","film 9"],"values":[60,40,25,15,10,7,5,3,2,1],"range":[0,60],"tones":["main","second","second","second","bad","second","main","second","second","mute"],"title":{"en":"Views before (head: films 0, 1)","hi-Latn":"Pehle ke views (head: film 0, 1)"}},{"type":"bars","names":["plain hits","fair hits","coverage","head share"],"values":[0.7143,0.617,0.9,0.5],"range":[0,1],"tones":["main","good","second","bad"]}],"readouts":[{"label":"Plain","value":"0.71","tone":"main"},{"label":"Fair","value":"0.62","tone":"good"},{"label":"Coverage","value":"0.9","tone":"second"},{"label":"Head share","value":"0.50","tone":"bad"}]},{"caption":{"en":"Viewer 8: shelf 0, 2, watched film 9 (views 1, weight 0.500): a miss.","hi-Latn":"Viewer 8: shelf 0, 2, dekhi film 9 (views 1, wazan 0.500): miss."},"panels":[{"type":"bars","names":["film 0","film 1","film 2","film 3","film 4","film 5","film 6","film 7","film 8","film 9"],"values":[60,40,25,15,10,7,5,3,2,1],"range":[0,60],"tones":["main","second","main","second","second","second","second","second","second","bad"],"title":{"en":"Views before (head: films 0, 1)","hi-Latn":"Pehle ke views (head: film 0, 1)"}},{"type":"bars","names":["plain hits","fair hits","coverage","head share"],"values":[0.625,0.3539,0.9,0.5],"range":[0,1],"tones":["main","good","second","bad"]}],"readouts":[{"label":"Plain","value":"0.62","tone":"main"},{"label":"Fair","value":"0.35","tone":"good"},{"label":"Coverage","value":"0.9","tone":"second"},{"label":"Head share","value":"0.50","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Viewer 1: shelf 3, 5, watched film 0 (views 60, weight 0.016): a miss.","hi-Latn":"Viewer 1: shelf 3, 5, dekhi film 0 (views 60, wazan 0.016): miss."},"panels":[{"type":"bars","names":["film 0","film 1","film 2","film 3","film 4","film 5","film 6","film 7","film 8","film 9"],"values":[60,40,25,15,10,7,5,3,2,1],"range":[0,60],"tones":["bad","mute","mute","main","mute","main","mute","mute","mute","mute"],"title":{"en":"Views before (head: films 0, 1)","hi-Latn":"Pehle ke views (head: film 0, 1)"}},{"type":"bars","names":["plain hits","fair hits","coverage","head share"],"values":[0,0,0.2,0],"range":[0,1],"tones":["main","good","second","bad"]}],"readouts":[{"label":"Plain","value":"0.00","tone":"main"},{"label":"Fair","value":"0.00","tone":"good"},{"label":"Coverage","value":"0.2","tone":"second"},{"label":"Head share","value":"0.00","tone":"bad"}]},{"caption":{"en":"Viewer 2: shelf 1, 6, watched film 1 (views 40, weight 0.024): a hit.","hi-Latn":"Viewer 2: shelf 1, 6, dekhi film 1 (views 40, wazan 0.024): hit."},"panels":[{"type":"bars","names":["film 0","film 1","film 2","film 3","film 4","film 5","film 6","film 7","film 8","film 9"],"values":[60,40,25,15,10,7,5,3,2,1],"range":[0,60],"tones":["mute","good","mute","second","mute","second","main","mute","mute","mute"],"title":{"en":"Views before (head: films 0, 1)","hi-Latn":"Pehle ke views (head: film 0, 1)"}},{"type":"bars","names":["plain hits","fair hits","coverage","head share"],"values":[0.5,0.598,0.4,0.25],"range":[0,1],"tones":["main","good","second","bad"]}],"readouts":[{"label":"Plain","value":"0.50","tone":"main"},{"label":"Fair","value":"0.60","tone":"good"},{"label":"Coverage","value":"0.4","tone":"second"},{"label":"Head share","value":"0.25","tone":"bad"}]},{"caption":{"en":"Viewer 3: shelf 8, 9, watched film 8 (views 2, weight 0.333): a hit.","hi-Latn":"Viewer 3: shelf 8, 9, dekhi film 8 (views 2, wazan 0.333): hit."},"panels":[{"type":"bars","names":["film 0","film 1","film 2","film 3","film 4","film 5","film 6","film 7","film 8","film 9"],"values":[60,40,25,15,10,7,5,3,2,1],"range":[0,60],"tones":["mute","second","mute","second","mute","second","second","mute","good","main"],"title":{"en":"Views before (head: films 0, 1)","hi-Latn":"Pehle ke views (head: film 0, 1)"}},{"type":"bars","names":["plain hits","fair hits","coverage","head share"],"values":[0.6667,0.9562,0.6,0.1667],"range":[0,1],"tones":["main","good","second","bad"]}],"readouts":[{"label":"Plain","value":"0.67","tone":"main"},{"label":"Fair","value":"0.96","tone":"good"},{"label":"Coverage","value":"0.6","tone":"second"},{"label":"Head share","value":"0.17","tone":"bad"}]},{"caption":{"en":"Viewer 4: shelf 0, 4, watched film 0 (views 60, weight 0.016): a hit.","hi-Latn":"Viewer 4: shelf 0, 4, dekhi film 0 (views 60, wazan 0.016): hit."},"panels":[{"type":"bars","names":["film 0","film 1","film 2","film 3","film 4","film 5","film 6","film 7","film 8","film 9"],"values":[60,40,25,15,10,7,5,3,2,1],"range":[0,60],"tones":["good","second","mute","second","main","second","second","mute","second","second"],"title":{"en":"Views before (head: films 0, 1)","hi-Latn":"Pehle ke views (head: film 0, 1)"}},{"type":"bars","names":["plain hits","fair hits","coverage","head share"],"values":[0.75,0.958,0.8,0.25],"range":[0,1],"tones":["main","good","second","bad"]}],"readouts":[{"label":"Plain","value":"0.75","tone":"main"},{"label":"Fair","value":"0.96","tone":"good"},{"label":"Coverage","value":"0.8","tone":"second"},{"label":"Head share","value":"0.25","tone":"bad"}]},{"caption":{"en":"Viewer 5: shelf 6, 7, watched film 6 (views 5, weight 0.167): a hit.","hi-Latn":"Viewer 5: shelf 6, 7, dekhi film 6 (views 5, wazan 0.167): hit."},"panels":[{"type":"bars","names":["film 0","film 1","film 2","film 3","film 4","film 5","film 6","film 7","film 8","film 9"],"values":[60,40,25,15,10,7,5,3,2,1],"range":[0,60],"tones":["second","second","mute","second","second","second","good","main","second","second"],"title":{"en":"Views before (head: films 0, 1)","hi-Latn":"Pehle ke views (head: film 0, 1)"}},{"type":"bars","names":["plain hits","fair hits","coverage","head share"],"values":[0.8,0.9706,0.9,0.2],"range":[0,1],"tones":["main","good","second","bad"]}],"readouts":[{"label":"Plain","value":"0.80","tone":"main"},{"label":"Fair","value":"0.97","tone":"good"},{"label":"Coverage","value":"0.9","tone":"second"},{"label":"Head share","value":"0.20","tone":"bad"}]},{"caption":{"en":"Viewer 6: shelf 2, 5, watched film 1 (views 40, weight 0.024): a miss.","hi-Latn":"Viewer 6: shelf 2, 5, dekhi film 1 (views 40, wazan 0.024): miss."},"panels":[{"type":"bars","names":["film 0","film 1","film 2","film 3","film 4","film 5","film 6","film 7","film 8","film 9"],"values":[60,40,25,15,10,7,5,3,2,1],"range":[0,60],"tones":["second","bad","main","second","second","main","second","second","second","second"],"title":{"en":"Views before (head: films 0, 1)","hi-Latn":"Pehle ke views (head: film 0, 1)"}},{"type":"bars","names":["plain hits","fair hits","coverage","head share"],"values":[0.6667,0.9299,1,0.1667],"range":[0,1],"tones":["main","good","second","bad"]}],"readouts":[{"label":"Plain","value":"0.67","tone":"main"},{"label":"Fair","value":"0.93","tone":"good"},{"label":"Coverage","value":"1.0","tone":"second"},{"label":"Head share","value":"0.17","tone":"bad"}]},{"caption":{"en":"Viewer 7: shelf 4, 3, watched film 4 (views 10, weight 0.091): a hit.","hi-Latn":"Viewer 7: shelf 4, 3, dekhi film 4 (views 10, wazan 0.091): hit."},"panels":[{"type":"bars","names":["film 0","film 1","film 2","film 3","film 4","film 5","film 6","film 7","film 8","film 9"],"values":[60,40,25,15,10,7,5,3,2,1],"range":[0,60],"tones":["second","second","second","main","good","second","second","second","second","second"],"title":{"en":"Views before (head: films 0, 1)","hi-Latn":"Pehle ke views (head: film 0, 1)"}},{"type":"bars","names":["plain hits","fair hits","coverage","head share"],"values":[0.7143,0.9394,1,0.1429],"range":[0,1],"tones":["main","good","second","bad"]}],"readouts":[{"label":"Plain","value":"0.71","tone":"main"},{"label":"Fair","value":"0.94","tone":"good"},{"label":"Coverage","value":"1.0","tone":"second"},{"label":"Head share","value":"0.14","tone":"bad"}]},{"caption":{"en":"Viewer 8: shelf 9, 8, watched film 9 (views 1, weight 0.500): a hit.","hi-Latn":"Viewer 8: shelf 9, 8, dekhi film 9 (views 1, wazan 0.500): hit."},"panels":[{"type":"bars","names":["film 0","film 1","film 2","film 3","film 4","film 5","film 6","film 7","film 8","film 9"],"values":[60,40,25,15,10,7,5,3,2,1],"range":[0,60],"tones":["second","second","second","second","second","second","second","second","main","good"],"title":{"en":"Views before (head: films 0, 1)","hi-Latn":"Pehle ke views (head: film 0, 1)"}},{"type":"bars","names":["plain hits","fair hits","coverage","head share"],"values":[0.75,0.9652,1,0.125],"range":[0,1],"tones":["main","good","second","bad"]}],"readouts":[{"label":"Plain","value":"0.75","tone":"main"},{"label":"Fair","value":"0.97","tone":"good"},{"label":"Coverage","value":"1.0","tone":"second"},{"label":"Head share","value":"0.12","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why can a high hit rate hide a poor recommender, and how do you check?",
+    "back": "Showing famous items to everyone already hits often. Weigh each hit by 1/(1 + popularity) and divide by all the weights, then look at coverage, the head's share, and the hit rate of the lazy popular list."
+  },
+  "related": [
+    "ml-new-reader-first-shelf",
+    "ml-borrowed-beats-not-borrowed",
+    "ml-guess-unseen-film-stars"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wo shelf jis par sirf badi films dikhti hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n`, `m` aur `k` se shuru hota hai: films, viewers aur shelf ki lambai. Phir ek line mein `views` ki `n` values, phir `m` lines mein har shelf ki `k` films, phir ek line mein `watched` ki `m` values.",
+      "output_format": "Har case ke liye ek line mein paanch numbers, har ek 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `1 ≤ m ≤ 10000`\n- `1 ≤ k ≤ 10, k ≤ n`\n- `the sum of n ≤ 20000 and the sum of m · k ≤ 100000 over all cases`\n- `0 ≤ views ≤ 100000, at least one view in all`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek film, ek viewer, shelf par ek jagah aur ek view hamesha hota hai.",
+        "ties": "Barabar views wali films apne number se lagti hain, chhota pehle.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Pehle har viewer ke liye ek true ya false nikalo: kya dekhi hui film usi viewer ki row mein kahin hai? Paanch mein se do numbers isi list se aate hain.",
+        "Poori table ko dekhi hui films ke khade column se compare karo. Fair rate ke liye `views` dekhi hui films par padho, dikhayi hui films par nahi, aur sab wazan ke sum se bhaag do.",
+        "Negative views ka ek stable sort tie rule ke saath kram de deta hai. Us par running sum head dhoondhta hai: pehli jagah ruko jahan sum ka dugna total tak pahunche. Head films ko ek true ya false array mein mark karo aur shelf ki har jagah usme dekho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Kram ke liye baar baar sabse zyada dekhi film chuno, aur har film ke liye saari shelves dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Table ko watched column se ek baar compare karne par hits milte hain; ek stable sort aur running sum se head aur lazy shelf dono milte hain; baaki films par bane true ya false arrays mein dekh kar nikal aata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chaar mein se teen viewers hit hain. Wazan 1/9, 1/9, 1 aur 1/4 hain, aur miss wala hi bhaari hai. Film 0 ke akele 12 mein se 8 views hain, isliye wahi head hai aur 8 mein se 4 jagah leti hai. Lazy shelf 0, 1 bhi utna hi karti hai: 0.75."
+            },
+            {
+              "explanation": "Sab films barabar dekhi gayi hain, isliye fair rate wahi hai jo plain rate. Head film 0 aur 1 hain (8 mein se 4 views kam se kam aadhe hain), aur koi shelf unhe nahi dikhati. Lazy shelf film 0 hai, teen mein se ek viewer ke liye sahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Das films bars ki tarah, sabse zyada dekhi se sabse kam tak. Viewer ke baad viewer unki shelf dikhti hai aur ab tak dikhi films jal uthti hain. Doosra chart plain hit rate, fair hit rate, coverage aur head share ko hilata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Ooncha hit rate kamzor recommender ko kaise chhupa leta hai, aur check kaise karein?",
+        "back": "Sabko mashhoor cheezein dikhane se hi kaafi hits mil jaate hain. Har hit ko 1/(1 + popularity) ka wazan do aur sab wazan se bhaag do, phir coverage, head ka hissa aur lazy popular list ka hit rate dekho."
+      }
+    }
+  }
+}

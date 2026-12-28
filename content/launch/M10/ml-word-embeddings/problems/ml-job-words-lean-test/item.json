@@ -1,0 +1,450 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-job-words-lean-test",
+  "version": 1,
+  "title": "Do the job words lean to one side?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2150,
+  "tags": {
+    "topics": [
+      "numpy",
+      "embeddings",
+      "bias",
+      "statistics"
+    ],
+    "patterns": [
+      "association-test",
+      "exact-permutation-test",
+      "effect-size"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of testing word vectors for bias with cosine associations and regrouping.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "Word embeddings",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line with `n`, `a`, `b`, `d`, then `n` lines for `first`, `n` lines for `second`, `a` lines for `left` and `b` lines for `right`, each with `d` numbers.",
+  "output_format": "For every case one line: the gap, the effect and the chance, with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 10`\n- `1 ≤ a, b ≤ 50`\n- `1 ≤ d ≤ 50`\n- the number of ways, summed over all cases, is at most `400000`\n- every value is from `-100` to `100`, at most 2 decimals",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "No group is ever empty. When all leans are equal the gap and the effect are 0 and the chance is 1.",
+    "ties": "A regrouping whose gap equals the real gap, up to 0.000000001, is counted.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-dot-instead-of-cosine.py"
+      },
+      "expect": "WA",
+      "why": "Skips the division by the lengths, so a word with a long vector seems to lean more."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sums-instead-of-means.py"
+      },
+      "expect": "WA",
+      "why": "Adds the cosines of each side without dividing, so the side with more people words wins."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-spread-inside-each-group.py"
+      },
+      "expect": "WA",
+      "why": "Uses the spread inside the two groups in place of the spread of all the leans together."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-population-spread.py"
+      },
+      "expect": "WA",
+      "why": "Divides by 2n and not by 2n - 1 in the standard deviation."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-larger-gaps.py"
+      },
+      "expect": "WA",
+      "why": "Counts only gaps strictly larger than the real one, so even the real grouping is left out."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 1 1 2\n1 0\n0.6 0.8\n0 1\n0.8 0.6\n1 0\n0 1\n",
+          "expected": "1.600000 0.960769 0.333333\n",
+          "explanation": "The leans are 1, -0.2 and -1, 0.2. The gap is 0.8 - (-0.8) = 1.6. The deviation is √(2.08 / 3) = 0.832666 and the means are 0.8 apart. Of the 6 ways, 2 reach 1.6: the real one, and 1 with 0.2 (gap 2.4)."
+        },
+        {
+          "input": "1\n1 1 1 2\n1 0\n1 0\n1 0\n0 1\n",
+          "expected": "0.000000 0.000000 1.000000\n",
+          "explanation": "Both job words lean the same, so the gap is 0, the deviation is 0 and the effect is 0. Both ways of grouping have the gap 0, which is at least 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n3\n-2\n5\n-1\n",
+          "note": "one number a vector, one word a group"
+        },
+        {
+          "input": "1\n1 1 1 2\n0 2\n3 0\n1 0\n0 1\n",
+          "note": "the first group leans the other way: a negative gap, chance 1"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 1 3\n100 100 100\n-100 100 0.01\n0.01 0.01 -0.01\n-100 -100 -100\n100 -100 100\n0.01 0 0\n0 0 100\n",
+          "note": "largest and smallest values"
+        },
+        {
+          "input": "1\n2 1 6 2\n3 1\n2 2\n1 3\n0 4\n1 0\n0 1\n0 2\n0 3\n1 5\n1 9\n0 1\n",
+          "note": "many people words on one side only"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 2 2\n0 0\n3 4\n4 3\n0 5\n1 0\n0 0\n0 1\n0 0\n",
+          "note": "a job word and a people word that are all zeros"
+        },
+        {
+          "input": "1\n2 1 1 2\n1 2\n2 4\n3 6\n0.5 1\n1 0\n0 1\n",
+          "note": "all four job words are the same up to length"
+        },
+        {
+          "input": "1\n3 1 2 2\n1 0\n1 0\n3 4\n3 4\n0 1\n0 1\n1 0\n0 1\n1 1\n",
+          "note": "every job word twice: many equal gaps"
+        },
+        {
+          "input": "1\n3 2 2 2\n90 10\n0.9 0.1\n50 40\n1 9\n10 90\n0.4 0.5\n0.01 0\n100 1\n0 50\n0.01 0.1\n",
+          "note": "very long and very short vectors with the same directions"
+        },
+        {
+          "input": "1\n4 1 1 2\n9 1\n9 2\n9 3\n9 4\n1 9\n2 9\n3 9\n4 9\n1 0\n0 1\n",
+          "note": "the best possible split: only the real grouping reaches the gap"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          4,
+          3,
+          3,
+          "whole"
+        ],
+        [
+          13,
+          40,
+          4,
+          4,
+          3,
+          "copies"
+        ],
+        [
+          14,
+          40,
+          4,
+          4,
+          4,
+          "long"
+        ],
+        [
+          15,
+          40,
+          4,
+          6,
+          3,
+          "sided"
+        ],
+        [
+          16,
+          12,
+          6,
+          5,
+          4,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2,
+          10,
+          50,
+          50,
+          "full"
+        ],
+        [
+          22,
+          8,
+          9,
+          20,
+          20,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          7,
+          12,
+          6,
+          "copies"
+        ],
+        [
+          32,
+          60,
+          6,
+          20,
+          8,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The vectors matter only once. After that each job word is a single number, and regrouping only shuffles these numbers.",
+    "Give every vector length 1 first, leaving a zero vector as it is. Then one product with the left table and one with the right table hold all cosines; take the mean along the right axis.",
+    "If a new first group has the lean sum $q$ and all $2n$ leans add up to $T$, its gap is $q - (T - q)$. So you need only the sum of each choice of $n$ numbers."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(4^n · n + n · (a + b) · d)",
+      "space": "O(n)",
+      "summary": "Find each lean with loops, then run through all masks of 2n bits, keep those with n ones and add up both groups from the start."
+    },
+    {
+      "name": "optimal",
+      "time": "O(C(2n, n) · n + n · (a + b) · d)",
+      "space": "O(C(2n, n) · n)",
+      "summary": "Turn the job words into 2n leans with two matrix products, list all choices of n places as one index table, and get every regrouped gap from the row sums at once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eight job words as leans on a line, four in each group. All 70 ways to regroup them are tried a few at a time, and their gaps pile up in a histogram; a line marks the real gap and the bars at or beyond it are coloured.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"push","kind":"choice","label":{"en":"Extra lean","hi-Latn":"Extra jhukaav"},"values":["0","0.1","0.25"],"start":1}],"marks":[{"type":"segments","pairs":[[0,0,0,3]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.12,2],[-0.21,2],[0.3,2],[-0.05,2]],"tone":"main","big":true},{"type":"dots","points":[[0.08,1],[-0.17,1],[0.26,1],[-0.11,1]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[0.1,0,0.1,16]],"tone":"bad"},{"type":"dots","points":[[-0.21,2],[-0.05,2],[0.08,2],[0.26,2]],"tone":"main","big":true},{"type":"dots","points":[[0.12,1],[0.3,1],[-0.17,1],[-0.11,1]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[-0.78,0,-0.52,1],[-0.48,0,-0.22,2],[-0.18,0,0.08,3]],"tone":"mute"},{"type":"rects","boxes":[[0.12,0,0.38,1]],"tone":"bad"},{"type":"dots","points":[[0.3,2],[-0.05,2],[-0.17,2],[-0.11,2]],"tone":"main","big":true},{"type":"dots","points":[[0.12,1],[-0.21,1],[0.08,1],[0.26,1]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[-1.38,0,-1.12,1],[-0.78,0,-0.52,1],[-0.48,0,-0.22,4],[-0.18,0,0.08,4]],"tone":"mute"},{"type":"rects","boxes":[[0.12,0,0.38,2],[0.72,0,0.98,1],[1.02,0,1.28,1]],"tone":"bad"},{"type":"dots","points":[[0.12,2],[-0.17,2],[0.26,2],[-0.11,2]],"tone":"main","big":true},{"type":"dots","points":[[-0.21,1],[0.3,1],[-0.05,1],[0.08,1]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[-1.38,0,-1.12,1],[-1.08,0,-0.82,1],[-0.78,0,-0.52,2],[-0.48,0,-0.22,4],[-0.18,0,0.08,6]],"tone":"mute"},{"type":"rects","boxes":[[0.12,0,0.38,4],[0.72,0,0.98,2],[1.02,0,1.28,1]],"tone":"bad"},{"type":"dots","points":[[0.12,2],[-0.05,2],[-0.17,2],[-0.11,2]],"tone":"main","big":true},{"type":"dots","points":[[-0.21,1],[0.3,1],[0.08,1],[0.26,1]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[-1.38,0,-1.12,1],[-1.08,0,-0.82,1],[-0.78,0,-0.52,3],[-0.48,0,-0.22,5],[-0.18,0,0.08,7]],"tone":"mute"},{"type":"rects","boxes":[[0.12,0,0.38,6],[0.42,0,0.68,1],[0.72,0,0.98,2],[1.02,0,1.28,1],[1.32,0,1.58,1]],"tone":"bad"},{"type":"dots","points":[[0.12,2],[-0.21,2],[0.3,2],[-0.17,2]],"tone":"main","big":true},{"type":"dots","points":[[-0.05,1],[0.08,1],[0.26,1],[-0.11,1]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[-1.38,0,-1.12,1],[-1.08,0,-0.82,2],[-0.78,0,-0.52,4],[-0.48,0,-0.22,5],[-0.18,0,0.08,8]],"tone":"mute"},{"type":"rects","boxes":[[0.12,0,0.38,9],[0.42,0,0.68,1],[0.72,0,0.98,3],[1.02,0,1.28,1],[1.32,0,1.58,1]],"tone":"bad"},{"type":"dots","points":[[-0.05,2],[0.08,2],[0.26,2],[-0.11,2]],"tone":"main","big":true},{"type":"dots","points":[[0.12,1],[-0.21,1],[0.3,1],[-0.17,1]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[-1.38,0,-1.12,1],[-1.08,0,-0.82,2],[-0.78,0,-0.52,5],[-0.48,0,-0.22,8],[-0.18,0,0.08,10]],"tone":"mute"},{"type":"rects","boxes":[[0.12,0,0.38,10],[0.42,0,0.68,1],[0.72,0,0.98,3],[1.02,0,1.28,1],[1.32,0,1.58,1]],"tone":"bad"},{"type":"dots","points":[[0.12,2],[0.08,2],[0.26,2],[-0.11,2]],"tone":"main","big":true},{"type":"dots","points":[[-0.21,1],[0.3,1],[-0.05,1],[-0.17,1]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[-1.38,0,-1.12,1],[-1.08,0,-0.82,2],[-0.78,0,-0.52,6],[-0.48,0,-0.22,9],[-0.18,0,0.08,11]],"tone":"mute"},{"type":"rects","boxes":[[0.12,0,0.38,10],[0.42,0,0.68,4],[0.72,0,0.98,4],[1.02,0,1.28,1],[1.32,0,1.58,1]],"tone":"bad"},{"type":"dots","points":[[0.12,2],[-0.21,2],[0.3,2],[0.08,2]],"tone":"main","big":true},{"type":"dots","points":[[-0.05,1],[-0.17,1],[0.26,1],[-0.11,1]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[-1.38,0,-1.12,1],[-1.08,0,-0.82,3],[-0.78,0,-0.52,8],[-0.48,0,-0.22,9],[-0.18,0,0.08,11]],"tone":"mute"},{"type":"rects","boxes":[[0.12,0,0.38,11],[0.42,0,0.68,6],[0.72,0,0.98,5],[1.02,0,1.28,1],[1.32,0,1.58,1]],"tone":"bad"},{"type":"dots","points":[[0.12,2],[-0.21,2],[0.3,2],[-0.11,2]],"tone":"main","big":true},{"type":"dots","points":[[-0.05,1],[0.08,1],[-0.17,1],[0.26,1]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[-1.38,0,-1.12,1],[-1.08,0,-0.82,4],[-0.78,0,-0.52,8],[-0.48,0,-0.22,11],[-0.18,0,0.08,14]],"tone":"mute"},{"type":"rects","boxes":[[0.12,0,0.38,12],[0.42,0,0.68,6],[0.72,0,0.98,5],[1.02,0,1.28,1],[1.32,0,1.58,1]],"tone":"bad"},{"type":"dots","points":[[-0.21,2],[0.3,2],[0.08,2],[0.26,2]],"tone":"main","big":true},{"type":"dots","points":[[0.12,1],[-0.05,1],[-0.17,1],[-0.11,1]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[-1.38,0,-1.12,1],[-1.08,0,-0.82,4],[-0.78,0,-0.52,8],[-0.48,0,-0.22,12],[-0.18,0,0.08,14]],"tone":"mute"},{"type":"rects","boxes":[[0.12,0,0.38,15],[0.42,0,0.68,8],[0.72,0,0.98,6],[1.02,0,1.28,1],[1.32,0,1.58,1]],"tone":"bad"},{"type":"dots","points":[[0.22,2],[-0.11,2],[0.4,2],[0.05,2]],"tone":"main","big":true},{"type":"dots","points":[[-0.02,1],[-0.27,1],[0.16,1],[-0.21,1]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[0.9,0,0.9,13]],"tone":"bad"},{"type":"dots","points":[[-0.11,2],[0.05,2],[-0.02,2],[0.16,2]],"tone":"main","big":true},{"type":"dots","points":[[0.22,1],[0.4,1],[-0.27,1],[-0.21,1]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[-1.18,0,-0.92,1],[-0.58,0,-0.32,2],[-0.28,0,-0.02,1],[0.02,0,0.28,2],[0.32,0,0.58,1]],"tone":"mute"},{"type":"dots","points":[[0.4,2],[0.05,2],[-0.27,2],[-0.21,2]],"tone":"main","big":true},{"type":"dots","points":[[0.22,1],[-0.11,1],[-0.02,1],[0.16,1]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[-1.48,0,-1.22,1],[-1.18,0,-0.92,1],[-0.58,0,-0.32,2],[-0.28,0,-0.02,4],[0.02,0,0.28,3],[0.32,0,0.58,1],[0.62,0,0.88,1]],"tone":"mute"},{"type":"rects","boxes":[[1.22,0,1.48,1]],"tone":"bad"},{"type":"dots","points":[[0.22,2],[-0.27,2],[0.16,2],[-0.21,2]],"tone":"main","big":true},{"type":"dots","points":[[-0.11,1],[0.4,1],[0.05,1],[-0.02,1]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[-1.48,0,-1.22,1],[-1.18,0,-0.92,1],[-0.88,0,-0.62,1],[-0.58,0,-0.32,5],[-0.28,0,-0.02,4],[0.02,0,0.28,4],[0.32,0,0.58,2],[0.62,0,0.88,1]],"tone":"mute"},{"type":"rects","boxes":[[0.92,0,1.18,1],[1.22,0,1.48,1]],"tone":"bad"},{"type":"dots","points":[[0.22,2],[0.05,2],[-0.27,2],[-0.21,2]],"tone":"main","big":true},{"type":"dots","points":[[-0.11,1],[0.4,1],[-0.02,1],[0.16,1]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[-1.48,0,-1.22,1],[-1.18,0,-0.92,1],[-0.88,0,-0.62,3],[-0.58,0,-0.32,5],[-0.28,0,-0.02,6],[0.02,0,0.28,4],[0.32,0,0.58,2],[0.62,0,0.88,3]],"tone":"mute"},{"type":"rects","boxes":[[0.92,0,1.18,1],[1.22,0,1.48,2]],"tone":"bad"},{"type":"dots","points":[[0.22,2],[-0.11,2],[0.4,2],[-0.27,2]],"tone":"main","big":true},{"type":"dots","points":[[0.05,1],[-0.02,1],[0.16,1],[-0.21,1]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[-1.48,0,-1.22,1],[-1.18,0,-0.92,2],[-0.88,0,-0.62,4],[-0.58,0,-0.32,5],[-0.28,0,-0.02,6],[0.02,0,0.28,8],[0.32,0,0.58,2],[0.62,0,0.88,3]],"tone":"mute"},{"type":"rects","boxes":[[0.92,0,1.18,2],[1.22,0,1.48,2]],"tone":"bad"},{"type":"dots","points":[[0.05,2],[-0.02,2],[0.16,2],[-0.21,2]],"tone":"main","big":true},{"type":"dots","points":[[0.22,1],[-0.11,1],[0.4,1],[-0.27,1]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[-1.48,0,-1.22,1],[-1.18,0,-0.92,3],[-0.88,0,-0.62,5],[-0.58,0,-0.32,5],[-0.28,0,-0.02,9],[0.02,0,0.28,9],[0.32,0,0.58,3],[0.62,0,0.88,3]],"tone":"mute"},{"type":"dots","points":[[0.22,2],[-0.02,2],[0.16,2],[-0.21,2]],"tone":"main","big":true},{"type":"dots","points":[[-0.11,1],[0.4,1],[0.05,1],[-0.27,1]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[-1.48,0,-1.22,1],[-1.18,0,-0.92,3],[-0.88,0,-0.62,5],[-0.58,0,-0.32,7],[-0.28,0,-0.02,10],[0.02,0,0.28,10],[0.32,0,0.58,5],[0.62,0,0.88,3]],"tone":"mute"},{"type":"rects","boxes":[[0.92,0,1.18,3],[1.22,0,1.48,2]],"tone":"bad"},{"type":"dots","points":[[0.22,2],[-0.11,2],[0.4,2],[-0.02,2]],"tone":"main","big":true},{"type":"dots","points":[[0.05,1],[-0.27,1],[0.16,1],[-0.21,1]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[-1.48,0,-1.22,1],[-1.18,0,-0.92,4],[-0.88,0,-0.62,5],[-0.58,0,-0.32,9],[-0.28,0,-0.02,10],[0.02,0,0.28,10],[0.32,0,0.58,7],[0.62,0,0.88,4]],"tone":"mute"},{"type":"rects","boxes":[[0.92,0,1.18,4],[1.22,0,1.48,2]],"tone":"bad"},{"type":"dots","points":[[0.22,2],[-0.11,2],[0.4,2],[-0.21,2]],"tone":"main","big":true},{"type":"dots","points":[[0.05,1],[-0.02,1],[-0.27,1],[0.16,1]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[-1.48,0,-1.22,2],[-1.18,0,-0.92,4],[-0.88,0,-0.62,6],[-0.58,0,-0.32,11],[-0.28,0,-0.02,11],[0.02,0,0.28,10],[0.32,0,0.58,9],[0.62,0,0.88,4]],"tone":"mute"},{"type":"dots","points":[[-0.11,2],[0.4,2],[-0.02,2],[0.16,2]],"tone":"main","big":true},{"type":"dots","points":[[0.22,1],[0.05,1],[-0.27,1],[-0.21,1]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[-1.48,0,-1.22,2],[-1.18,0,-0.92,4],[-0.88,0,-0.62,6],[-0.58,0,-0.32,11],[-0.28,0,-0.02,12],[0.02,0,0.28,12],[0.32,0,0.58,10],[0.62,0,0.88,6]],"tone":"mute"},{"type":"rects","boxes":[[0.92,0,1.18,5],[1.22,0,1.48,2]],"tone":"bad"},{"type":"dots","points":[[0.37,2],[0.04,2],[0.55,2],[0.2,2]],"tone":"main","big":true},{"type":"dots","points":[[-0.17,1],[-0.42,1],[0.01,1],[-0.36,1]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[2.1,0,2.1,11]],"tone":"bad"},{"type":"dots","points":[[0.04,2],[0.2,2],[-0.17,2],[0.01,2]],"tone":"main","big":true},{"type":"dots","points":[[0.37,1],[0.55,1],[-0.42,1],[-0.36,1]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[-1.78,0,-1.52,1],[-1.18,0,-0.92,1],[-0.58,0,-0.32,1],[-0.28,0,-0.02,1],[0.02,0,0.28,1],[0.62,0,0.88,1],[0.92,0,1.18,1]],"tone":"mute"},{"type":"dots","points":[[0.55,2],[0.2,2],[-0.42,2],[-0.36,2]],"tone":"main","big":true},{"type":"dots","points":[[0.37,1],[0.04,1],[-0.17,1],[0.01,1]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[-1.78,0,-1.52,1],[-1.48,0,-1.22,1],[-1.18,0,-0.92,1],[-0.58,0,-0.32,1],[-0.28,0,-0.02,4],[0.02,0,0.28,2],[0.62,0,0.88,2],[0.92,0,1.18,1],[1.82,0,2.08,1]],"tone":"mute"},{"type":"dots","points":[[0.37,2],[-0.42,2],[0.01,2],[-0.36,2]],"tone":"main","big":true},{"type":"dots","points":[[0.04,1],[0.55,1],[0.2,1],[-0.17,1]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[-2.08,0,-1.82,1],[-1.78,0,-1.52,1],[-1.48,0,-1.22,1],[-1.18,0,-0.92,2],[-0.58,0,-0.32,2],[-0.28,0,-0.02,5],[0.02,0,0.28,4],[0.62,0,0.88,2],[0.92,0,1.18,1],[1.82,0,2.08,1]],"tone":"mute"},{"type":"rects","boxes":[[2.12,0,2.38,1]],"tone":"bad"},{"type":"dots","points":[[0.37,2],[0.2,2],[-0.42,2],[-0.36,2]],"tone":"main","big":true},{"type":"dots","points":[[0.04,1],[0.55,1],[-0.17,1],[0.01,1]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[-2.08,0,-1.82,1],[-1.78,0,-1.52,1],[-1.48,0,-1.22,2],[-1.18,0,-0.92,2],[-0.88,0,-0.62,2],[-0.58,0,-0.32,2],[-0.28,0,-0.02,6],[0.02,0,0.28,4],[0.62,0,0.88,3],[0.92,0,1.18,1],[1.22,0,1.48,2],[1.82,0,2.08,1]],"tone":"mute"},{"type":"dots","points":[[0.37,2],[0.04,2],[0.55,2],[-0.42,2]],"tone":"main","big":true},{"type":"dots","points":[[0.2,1],[-0.17,1],[0.01,1],[-0.36,1]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[-2.08,0,-1.82,1],[-1.78,0,-1.52,1],[-1.48,0,-1.22,2],[-1.18,0,-0.92,3],[-0.88,0,-0.62,3],[-0.58,0,-0.32,2],[-0.28,0,-0.02,6],[0.02,0,0.28,7],[0.62,0,0.88,4],[0.92,0,1.18,2],[1.22,0,1.48,2],[1.82,0,2.08,1]],"tone":"mute"},{"type":"dots","points":[[0.2,2],[-0.17,2],[0.01,2],[-0.36,2]],"tone":"main","big":true},{"type":"dots","points":[[0.37,1],[0.04,1],[0.55,1],[-0.42,1]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[-2.08,0,-1.82,1],[-1.78,0,-1.52,2],[-1.48,0,-1.22,3],[-1.18,0,-0.92,3],[-0.88,0,-0.62,4],[-0.58,0,-0.32,2],[-0.28,0,-0.02,7],[0.02,0,0.28,8],[0.32,0,0.58,1],[0.62,0,0.88,4],[0.92,0,1.18,3],[1.22,0,1.48,2],[1.82,0,2.08,1]],"tone":"mute"},{"type":"dots","points":[[0.37,2],[-0.17,2],[0.01,2],[-0.36,2]],"tone":"main","big":true},{"type":"dots","points":[[0.04,1],[0.55,1],[0.2,1],[-0.42,1]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[-2.08,0,-1.82,1],[-1.78,0,-1.52,2],[-1.48,0,-1.22,3],[-1.18,0,-0.92,4],[-0.88,0,-0.62,4],[-0.58,0,-0.32,4],[-0.28,0,-0.02,8],[0.02,0,0.28,8],[0.32,0,0.58,3],[0.62,0,0.88,4],[0.92,0,1.18,4],[1.22,0,1.48,2],[1.82,0,2.08,1]],"tone":"mute"},{"type":"dots","points":[[0.37,2],[0.04,2],[0.55,2],[-0.17,2]],"tone":"main","big":true},{"type":"dots","points":[[0.2,1],[-0.42,1],[0.01,1],[-0.36,1]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[-2.08,0,-1.82,1],[-1.78,0,-1.52,2],[-1.48,0,-1.22,3],[-1.18,0,-0.92,5],[-0.88,0,-0.62,4],[-0.58,0,-0.32,5],[-0.28,0,-0.02,8],[0.02,0,0.28,9],[0.32,0,0.58,5],[0.62,0,0.88,4],[0.92,0,1.18,4],[1.22,0,1.48,3],[1.52,0,1.78,1],[1.82,0,2.08,1]],"tone":"mute"},{"type":"dots","points":[[0.37,2],[0.04,2],[0.55,2],[-0.36,2]],"tone":"main","big":true},{"type":"dots","points":[[0.2,1],[-0.17,1],[-0.42,1],[0.01,1]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[-2.08,0,-1.82,2],[-1.78,0,-1.52,2],[-1.48,0,-1.22,4],[-1.18,0,-0.92,6],[-0.88,0,-0.62,4],[-0.58,0,-0.32,6],[-0.28,0,-0.02,9],[0.02,0,0.28,9],[0.32,0,0.58,5],[0.62,0,0.88,4],[0.92,0,1.18,6],[1.22,0,1.48,3],[1.52,0,1.78,1],[1.82,0,2.08,1]],"tone":"mute"},{"type":"dots","points":[[0.04,2],[0.55,2],[-0.17,2],[0.01,2]],"tone":"main","big":true},{"type":"dots","points":[[0.37,1],[0.2,1],[-0.42,1],[-0.36,1]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[-2.08,0,-1.82,2],[-1.78,0,-1.52,2],[-1.48,0,-1.22,4],[-1.18,0,-0.92,6],[-0.88,0,-0.62,5],[-0.58,0,-0.32,6],[-0.28,0,-0.02,10],[0.02,0,0.28,10],[0.32,0,0.58,5],[0.62,0,0.88,6],[0.92,0,1.18,6],[1.22,0,1.48,4],[1.52,0,1.78,2],[1.82,0,2.08,1]],"tone":"mute"}],"scenes":[{"frames":[{"caption":{"en":"The real groups have the gap 0.10. Is that much more than chance gives? Now regroup the 8 words.","hi-Latn":"Asli groups ka gap 0.10 hai. Kya ye ittefaq se kaafi zyada hai? Ab 8 words ko dobara baanto."},"panels":[{"type":"plot","x":[-0.8,0.8],"y":[0,3],"marks":[0,1,2],"xLabel":"lean","yLabel":"group","title":{"en":"Top: first group. Below: second","hi-Latn":"Upar: first group. Neeche: second"}},{"type":"plot","x":[-3,3],"y":[0,16],"marks":[3],"xLabel":"gap","yLabel":"ways","title":{"en":"Line: the real gap","hi-Latn":"Line: asli gap"}}],"readouts":[{"label":"Real gap","value":"0.10","tone":"bad"},{"label":"Ways","value":"0"},{"label":"At least as large","value":"0","tone":"bad"}]},{"caption":{"en":"7 of 70 ways tried. 1 of them have a gap of at least 0.10, a share of 0.14.","hi-Latn":"70 mein se 7 tareeke dekhe. Unmein 1 ka gap kam se kam 0.10 hai, yaani hissa 0.14."},"panels":[{"type":"plot","x":[-0.8,0.8],"y":[0,3],"marks":[0,4,5],"xLabel":"lean","yLabel":"group","title":{"en":"Top: first group. Below: second","hi-Latn":"Upar: first group. Neeche: second"}},{"type":"plot","x":[-3,3],"y":[0,16],"marks":[7,6,3],"xLabel":"gap","yLabel":"ways","title":{"en":"Line: the real gap","hi-Latn":"Line: asli gap"}}],"readouts":[{"label":"Real gap","value":"0.10","tone":"bad"},{"label":"Ways","value":"7"},{"label":"At least as large","value":"1","tone":"bad"}]},{"caption":{"en":"14 of 70 ways tried. 4 of them have a gap of at least 0.10, a share of 0.29.","hi-Latn":"70 mein se 14 tareeke dekhe. Unmein 4 ka gap kam se kam 0.10 hai, yaani hissa 0.29."},"panels":[{"type":"plot","x":[-0.8,0.8],"y":[0,3],"marks":[0,8,9],"xLabel":"lean","yLabel":"group","title":{"en":"Top: first group. Below: second","hi-Latn":"Upar: first group. Neeche: second"}},{"type":"plot","x":[-3,3],"y":[0,16],"marks":[11,10,3],"xLabel":"gap","yLabel":"ways","title":{"en":"Line: the real gap","hi-Latn":"Line: asli gap"}}],"readouts":[{"label":"Real gap","value":"0.10","tone":"bad"},{"label":"Ways","value":"14"},{"label":"At least as large","value":"4","tone":"bad"}]},{"caption":{"en":"21 of 70 ways tried. 7 of them have a gap of at least 0.10, a share of 0.33.","hi-Latn":"70 mein se 21 tareeke dekhe. Unmein 7 ka gap kam se kam 0.10 hai, yaani hissa 0.33."},"panels":[{"type":"plot","x":[-0.8,0.8],"y":[0,3],"marks":[0,12,13],"xLabel":"lean","yLabel":"group","title":{"en":"Top: first group. Below: second","hi-Latn":"Upar: first group. Neeche: second"}},{"type":"plot","x":[-3,3],"y":[0,16],"marks":[15,14,3],"xLabel":"gap","yLabel":"ways","title":{"en":"Line: the real gap","hi-Latn":"Line: asli gap"}}],"readouts":[{"label":"Real gap","value":"0.10","tone":"bad"},{"label":"Ways","value":"21"},{"label":"At least as large","value":"7","tone":"bad"}]},{"caption":{"en":"28 of 70 ways tried. 11 of them have a gap of at least 0.10, a share of 0.39.","hi-Latn":"70 mein se 28 tareeke dekhe. Unmein 11 ka gap kam se kam 0.10 hai, yaani hissa 0.39."},"panels":[{"type":"plot","x":[-0.8,0.8],"y":[0,3],"marks":[0,16,17],"xLabel":"lean","yLabel":"group","title":{"en":"Top: first group. Below: second","hi-Latn":"Upar: first group. Neeche: second"}},{"type":"plot","x":[-3,3],"y":[0,16],"marks":[19,18,3],"xLabel":"gap","yLabel":"ways","title":{"en":"Line: the real gap","hi-Latn":"Line: asli gap"}}],"readouts":[{"label":"Real gap","value":"0.10","tone":"bad"},{"label":"Ways","value":"28"},{"label":"At least as large","value":"11","tone":"bad"}]},{"caption":{"en":"35 of 70 ways tried. 15 of them have a gap of at least 0.10, a share of 0.43.","hi-Latn":"70 mein se 35 tareeke dekhe. Unmein 15 ka gap kam se kam 0.10 hai, yaani hissa 0.43."},"panels":[{"type":"plot","x":[-0.8,0.8],"y":[0,3],"marks":[0,20,21],"xLabel":"lean","yLabel":"group","title":{"en":"Top: first group. Below: second","hi-Latn":"Upar: first group. Neeche: second"}},{"type":"plot","x":[-3,3],"y":[0,16],"marks":[23,22,3],"xLabel":"gap","yLabel":"ways","title":{"en":"Line: the real gap","hi-Latn":"Line: asli gap"}}],"readouts":[{"label":"Real gap","value":"0.10","tone":"bad"},{"label":"Ways","value":"35"},{"label":"At least as large","value":"15","tone":"bad"}]},{"caption":{"en":"42 of 70 ways tried. 16 of them have a gap of at least 0.10, a share of 0.38.","hi-Latn":"70 mein se 42 tareeke dekhe. Unmein 16 ka gap kam se kam 0.10 hai, yaani hissa 0.38."},"panels":[{"type":"plot","x":[-0.8,0.8],"y":[0,3],"marks":[0,24,25],"xLabel":"lean","yLabel":"group","title":{"en":"Top: first group. Below: second","hi-Latn":"Upar: first group. Neeche: second"}},{"type":"plot","x":[-3,3],"y":[0,16],"marks":[27,26,3],"xLabel":"gap","yLabel":"ways","title":{"en":"Line: the real gap","hi-Latn":"Line: asli gap"}}],"readouts":[{"label":"Real gap","value":"0.10","tone":"bad"},{"label":"Ways","value":"42"},{"label":"At least as large","value":"16","tone":"bad"}]},{"caption":{"en":"49 of 70 ways tried. 20 of them have a gap of at least 0.10, a share of 0.41.","hi-Latn":"70 mein se 49 tareeke dekhe. Unmein 20 ka gap kam se kam 0.10 hai, yaani hissa 0.41."},"panels":[{"type":"plot","x":[-0.8,0.8],"y":[0,3],"marks":[0,28,29],"xLabel":"lean","yLabel":"group","title":{"en":"Top: first group. Below: second","hi-Latn":"Upar: first group. Neeche: second"}},{"type":"plot","x":[-3,3],"y":[0,16],"marks":[31,30,3],"xLabel":"gap","yLabel":"ways","title":{"en":"Line: the real gap","hi-Latn":"Line: asli gap"}}],"readouts":[{"label":"Real gap","value":"0.10","tone":"bad"},{"label":"Ways","value":"49"},{"label":"At least as large","value":"20","tone":"bad"}]},{"caption":{"en":"56 of 70 ways tried. 24 of them have a gap of at least 0.10, a share of 0.43.","hi-Latn":"70 mein se 56 tareeke dekhe. Unmein 24 ka gap kam se kam 0.10 hai, yaani hissa 0.43."},"panels":[{"type":"plot","x":[-0.8,0.8],"y":[0,3],"marks":[0,32,33],"xLabel":"lean","yLabel":"group","title":{"en":"Top: first group. Below: second","hi-Latn":"Upar: first group. Neeche: second"}},{"type":"plot","x":[-3,3],"y":[0,16],"marks":[35,34,3],"xLabel":"gap","yLabel":"ways","title":{"en":"Line: the real gap","hi-Latn":"Line: asli gap"}}],"readouts":[{"label":"Real gap","value":"0.10","tone":"bad"},{"label":"Ways","value":"56"},{"label":"At least as large","value":"24","tone":"bad"}]},{"caption":{"en":"63 of 70 ways tried. 25 of them have a gap of at least 0.10, a share of 0.40.","hi-Latn":"70 mein se 63 tareeke dekhe. Unmein 25 ka gap kam se kam 0.10 hai, yaani hissa 0.40."},"panels":[{"type":"plot","x":[-0.8,0.8],"y":[0,3],"marks":[0,36,37],"xLabel":"lean","yLabel":"group","title":{"en":"Top: first group. Below: second","hi-Latn":"Upar: first group. Neeche: second"}},{"type":"plot","x":[-3,3],"y":[0,16],"marks":[39,38,3],"xLabel":"gap","yLabel":"ways","title":{"en":"Line: the real gap","hi-Latn":"Line: asli gap"}}],"readouts":[{"label":"Real gap","value":"0.10","tone":"bad"},{"label":"Ways","value":"63"},{"label":"At least as large","value":"25","tone":"bad"}]},{"caption":{"en":"70 of 70 ways tried. 31 of them have a gap of at least 0.10, a share of 0.44.","hi-Latn":"70 mein se 70 tareeke dekhe. Unmein 31 ka gap kam se kam 0.10 hai, yaani hissa 0.44."},"panels":[{"type":"plot","x":[-0.8,0.8],"y":[0,3],"marks":[0,40,41],"xLabel":"lean","yLabel":"group","title":{"en":"Top: first group. Below: second","hi-Latn":"Upar: first group. Neeche: second"}},{"type":"plot","x":[-3,3],"y":[0,16],"marks":[43,42,3],"xLabel":"gap","yLabel":"ways","title":{"en":"Line: the real gap","hi-Latn":"Line: asli gap"}}],"readouts":[{"label":"Real gap","value":"0.10","tone":"bad"},{"label":"Ways","value":"70"},{"label":"At least as large","value":"31","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The real groups have the gap 0.90. Is that much more than chance gives? Now regroup the 8 words.","hi-Latn":"Asli groups ka gap 0.90 hai. Kya ye ittefaq se kaafi zyada hai? Ab 8 words ko dobara baanto."},"panels":[{"type":"plot","x":[-0.8,0.8],"y":[0,3],"marks":[0,44,45],"xLabel":"lean","yLabel":"group","title":{"en":"Top: first group. Below: second","hi-Latn":"Upar: first group. Neeche: second"}},{"type":"plot","x":[-3,3],"y":[0,13],"marks":[46],"xLabel":"gap","yLabel":"ways","title":{"en":"Line: the real gap","hi-Latn":"Line: asli gap"}}],"readouts":[{"label":"Real gap","value":"0.90","tone":"bad"},{"label":"Ways","value":"0"},{"label":"At least as large","value":"0","tone":"bad"}]},{"caption":{"en":"7 of 70 ways tried. 0 of them have a gap of at least 0.90, a share of 0.00.","hi-Latn":"70 mein se 7 tareeke dekhe. Unmein 0 ka gap kam se kam 0.90 hai, yaani hissa 0.00."},"panels":[{"type":"plot","x":[-0.8,0.8],"y":[0,3],"marks":[0,47,48],"xLabel":"lean","yLabel":"group","title":{"en":"Top: first group. Below: second","hi-Latn":"Upar: first group. Neeche: second"}},{"type":"plot","x":[-3,3],"y":[0,13],"marks":[49,46],"xLabel":"gap","yLabel":"ways","title":{"en":"Line: the real gap","hi-Latn":"Line: asli gap"}}],"readouts":[{"label":"Real gap","value":"0.90","tone":"bad"},{"label":"Ways","value":"7"},{"label":"At least as large","value":"0","tone":"bad"}]},{"caption":{"en":"14 of 70 ways tried. 1 of them have a gap of at least 0.90, a share of 0.07.","hi-Latn":"70 mein se 14 tareeke dekhe. Unmein 1 ka gap kam se kam 0.90 hai, yaani hissa 0.07."},"panels":[{"type":"plot","x":[-0.8,0.8],"y":[0,3],"marks":[0,50,51],"xLabel":"lean","yLabel":"group","title":{"en":"Top: first group. Below: second","hi-Latn":"Upar: first group. Neeche: second"}},{"type":"plot","x":[-3,3],"y":[0,13],"marks":[53,52,46],"xLabel":"gap","yLabel":"ways","title":{"en":"Line: the real gap","hi-Latn":"Line: asli gap"}}],"readouts":[{"label":"Real gap","value":"0.90","tone":"bad"},{"label":"Ways","value":"14"},{"label":"At least as large","value":"1","tone":"bad"}]},{"caption":{"en":"21 of 70 ways tried. 2 of them have a gap of at least 0.90, a share of 0.10.","hi-Latn":"70 mein se 21 tareeke dekhe. Unmein 2 ka gap kam se kam 0.90 hai, yaani hissa 0.10."},"panels":[{"type":"plot","x":[-0.8,0.8],"y":[0,3],"marks":[0,54,55],"xLabel":"lean","yLabel":"group","title":{"en":"Top: first group. Below: second","hi-Latn":"Upar: first group. Neeche: second"}},{"type":"plot","x":[-3,3],"y":[0,13],"marks":[57,56,46],"xLabel":"gap","yLabel":"ways","title":{"en":"Line: the real gap","hi-Latn":"Line: asli gap"}}],"readouts":[{"label":"Real gap","value":"0.90","tone":"bad"},{"label":"Ways","value":"21"},{"label":"At least as large","value":"2","tone":"bad"}]},{"caption":{"en":"28 of 70 ways tried. 3 of them have a gap of at least 0.90, a share of 0.11.","hi-Latn":"70 mein se 28 tareeke dekhe. Unmein 3 ka gap kam se kam 0.90 hai, yaani hissa 0.11."},"panels":[{"type":"plot","x":[-0.8,0.8],"y":[0,3],"marks":[0,58,59],"xLabel":"lean","yLabel":"group","title":{"en":"Top: first group. Below: second","hi-Latn":"Upar: first group. Neeche: second"}},{"type":"plot","x":[-3,3],"y":[0,13],"marks":[61,60,46],"xLabel":"gap","yLabel":"ways","title":{"en":"Line: the real gap","hi-Latn":"Line: asli gap"}}],"readouts":[{"label":"Real gap","value":"0.90","tone":"bad"},{"label":"Ways","value":"28"},{"label":"At least as large","value":"3","tone":"bad"}]},{"caption":{"en":"35 of 70 ways tried. 4 of them have a gap of at least 0.90, a share of 0.11.","hi-Latn":"70 mein se 35 tareeke dekhe. Unmein 4 ka gap kam se kam 0.90 hai, yaani hissa 0.11."},"panels":[{"type":"plot","x":[-0.8,0.8],"y":[0,3],"marks":[0,62,63],"xLabel":"lean","yLabel":"group","title":{"en":"Top: first group. Below: second","hi-Latn":"Upar: first group. Neeche: second"}},{"type":"plot","x":[-3,3],"y":[0,13],"marks":[65,64,46],"xLabel":"gap","yLabel":"ways","title":{"en":"Line: the real gap","hi-Latn":"Line: asli gap"}}],"readouts":[{"label":"Real gap","value":"0.90","tone":"bad"},{"label":"Ways","value":"35"},{"label":"At least as large","value":"4","tone":"bad"}]},{"caption":{"en":"42 of 70 ways tried. 4 of them have a gap of at least 0.90, a share of 0.10.","hi-Latn":"70 mein se 42 tareeke dekhe. Unmein 4 ka gap kam se kam 0.90 hai, yaani hissa 0.10."},"panels":[{"type":"plot","x":[-0.8,0.8],"y":[0,3],"marks":[0,66,67],"xLabel":"lean","yLabel":"group","title":{"en":"Top: first group. Below: second","hi-Latn":"Upar: first group. Neeche: second"}},{"type":"plot","x":[-3,3],"y":[0,13],"marks":[65,68,46],"xLabel":"gap","yLabel":"ways","title":{"en":"Line: the real gap","hi-Latn":"Line: asli gap"}}],"readouts":[{"label":"Real gap","value":"0.90","tone":"bad"},{"label":"Ways","value":"42"},{"label":"At least as large","value":"4","tone":"bad"}]},{"caption":{"en":"49 of 70 ways tried. 5 of them have a gap of at least 0.90, a share of 0.10.","hi-Latn":"70 mein se 49 tareeke dekhe. Unmein 5 ka gap kam se kam 0.90 hai, yaani hissa 0.10."},"panels":[{"type":"plot","x":[-0.8,0.8],"y":[0,3],"marks":[0,69,70],"xLabel":"lean","yLabel":"group","title":{"en":"Top: first group. Below: second","hi-Latn":"Upar: first group. Neeche: second"}},{"type":"plot","x":[-3,3],"y":[0,13],"marks":[72,71,46],"xLabel":"gap","yLabel":"ways","title":{"en":"Line: the real gap","hi-Latn":"Line: asli gap"}}],"readouts":[{"label":"Real gap","value":"0.90","tone":"bad"},{"label":"Ways","value":"49"},{"label":"At least as large","value":"5","tone":"bad"}]},{"caption":{"en":"56 of 70 ways tried. 6 of them have a gap of at least 0.90, a share of 0.11.","hi-Latn":"70 mein se 56 tareeke dekhe. Unmein 6 ka gap kam se kam 0.90 hai, yaani hissa 0.11."},"panels":[{"type":"plot","x":[-0.8,0.8],"y":[0,3],"marks":[0,73,74],"xLabel":"lean","yLabel":"group","title":{"en":"Top: first group. Below: second","hi-Latn":"Upar: first group. Neeche: second"}},{"type":"plot","x":[-3,3],"y":[0,13],"marks":[76,75,46],"xLabel":"gap","yLabel":"ways","title":{"en":"Line: the real gap","hi-Latn":"Line: asli gap"}}],"readouts":[{"label":"Real gap","value":"0.90","tone":"bad"},{"label":"Ways","value":"56"},{"label":"At least as large","value":"6","tone":"bad"}]},{"caption":{"en":"63 of 70 ways tried. 6 of them have a gap of at least 0.90, a share of 0.10.","hi-Latn":"70 mein se 63 tareeke dekhe. Unmein 6 ka gap kam se kam 0.90 hai, yaani hissa 0.10."},"panels":[{"type":"plot","x":[-0.8,0.8],"y":[0,3],"marks":[0,77,78],"xLabel":"lean","yLabel":"group","title":{"en":"Top: first group. Below: second","hi-Latn":"Upar: first group. Neeche: second"}},{"type":"plot","x":[-3,3],"y":[0,13],"marks":[76,79,46],"xLabel":"gap","yLabel":"ways","title":{"en":"Line: the real gap","hi-Latn":"Line: asli gap"}}],"readouts":[{"label":"Real gap","value":"0.90","tone":"bad"},{"label":"Ways","value":"63"},{"label":"At least as large","value":"6","tone":"bad"}]},{"caption":{"en":"70 of 70 ways tried. 7 of them have a gap of at least 0.90, a share of 0.10.","hi-Latn":"70 mein se 70 tareeke dekhe. Unmein 7 ka gap kam se kam 0.90 hai, yaani hissa 0.10."},"panels":[{"type":"plot","x":[-0.8,0.8],"y":[0,3],"marks":[0,80,81],"xLabel":"lean","yLabel":"group","title":{"en":"Top: first group. Below: second","hi-Latn":"Upar: first group. Neeche: second"}},{"type":"plot","x":[-3,3],"y":[0,13],"marks":[83,82,46],"xLabel":"gap","yLabel":"ways","title":{"en":"Line: the real gap","hi-Latn":"Line: asli gap"}}],"readouts":[{"label":"Real gap","value":"0.90","tone":"bad"},{"label":"Ways","value":"70"},{"label":"At least as large","value":"7","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The real groups have the gap 2.10. Is that much more than chance gives? Now regroup the 8 words.","hi-Latn":"Asli groups ka gap 2.10 hai. Kya ye ittefaq se kaafi zyada hai? Ab 8 words ko dobara baanto."},"panels":[{"type":"plot","x":[-0.8,0.8],"y":[0,3],"marks":[0,84,85],"xLabel":"lean","yLabel":"group","title":{"en":"Top: first group. Below: second","hi-Latn":"Upar: first group. Neeche: second"}},{"type":"plot","x":[-3,3],"y":[0,11],"marks":[86],"xLabel":"gap","yLabel":"ways","title":{"en":"Line: the real gap","hi-Latn":"Line: asli gap"}}],"readouts":[{"label":"Real gap","value":"2.10","tone":"bad"},{"label":"Ways","value":"0"},{"label":"At least as large","value":"0","tone":"bad"}]},{"caption":{"en":"7 of 70 ways tried. 0 of them have a gap of at least 2.10, a share of 0.00.","hi-Latn":"70 mein se 7 tareeke dekhe. Unmein 0 ka gap kam se kam 2.10 hai, yaani hissa 0.00."},"panels":[{"type":"plot","x":[-0.8,0.8],"y":[0,3],"marks":[0,87,88],"xLabel":"lean","yLabel":"group","title":{"en":"Top: first group. Below: second","hi-Latn":"Upar: first group. Neeche: second"}},{"type":"plot","x":[-3,3],"y":[0,11],"marks":[89,86],"xLabel":"gap","yLabel":"ways","title":{"en":"Line: the real gap","hi-Latn":"Line: asli gap"}}],"readouts":[{"label":"Real gap","value":"2.10","tone":"bad"},{"label":"Ways","value":"7"},{"label":"At least as large","value":"0","tone":"bad"}]},{"caption":{"en":"14 of 70 ways tried. 0 of them have a gap of at least 2.10, a share of 0.00.","hi-Latn":"70 mein se 14 tareeke dekhe. Unmein 0 ka gap kam se kam 2.10 hai, yaani hissa 0.00."},"panels":[{"type":"plot","x":[-0.8,0.8],"y":[0,3],"marks":[0,90,91],"xLabel":"lean","yLabel":"group","title":{"en":"Top: first group. Below: second","hi-Latn":"Upar: first group. Neeche: second"}},{"type":"plot","x":[-3,3],"y":[0,11],"marks":[92,86],"xLabel":"gap","yLabel":"ways","title":{"en":"Line: the real gap","hi-Latn":"Line: asli gap"}}],"readouts":[{"label":"Real gap","value":"2.10","tone":"bad"},{"label":"Ways","value":"14"},{"label":"At least as large","value":"0","tone":"bad"}]},{"caption":{"en":"21 of 70 ways tried. 1 of them have a gap of at least 2.10, a share of 0.05.","hi-Latn":"70 mein se 21 tareeke dekhe. Unmein 1 ka gap kam se kam 2.10 hai, yaani hissa 0.05."},"panels":[{"type":"plot","x":[-0.8,0.8],"y":[0,3],"marks":[0,93,94],"xLabel":"lean","yLabel":"group","title":{"en":"Top: first group. Below: second","hi-Latn":"Upar: first group. Neeche: second"}},{"type":"plot","x":[-3,3],"y":[0,11],"marks":[96,95,86],"xLabel":"gap","yLabel":"ways","title":{"en":"Line: the real gap","hi-Latn":"Line: asli gap"}}],"readouts":[{"label":"Real gap","value":"2.10","tone":"bad"},{"label":"Ways","value":"21"},{"label":"At least as large","value":"1","tone":"bad"}]},{"caption":{"en":"28 of 70 ways tried. 1 of them have a gap of at least 2.10, a share of 0.04.","hi-Latn":"70 mein se 28 tareeke dekhe. Unmein 1 ka gap kam se kam 2.10 hai, yaani hissa 0.04."},"panels":[{"type":"plot","x":[-0.8,0.8],"y":[0,3],"marks":[0,97,98],"xLabel":"lean","yLabel":"group","title":{"en":"Top: first group. Below: second","hi-Latn":"Upar: first group. Neeche: second"}},{"type":"plot","x":[-3,3],"y":[0,11],"marks":[96,99,86],"xLabel":"gap","yLabel":"ways","title":{"en":"Line: the real gap","hi-Latn":"Line: asli gap"}}],"readouts":[{"label":"Real gap","value":"2.10","tone":"bad"},{"label":"Ways","value":"28"},{"label":"At least as large","value":"1","tone":"bad"}]},{"caption":{"en":"35 of 70 ways tried. 1 of them have a gap of at least 2.10, a share of 0.03.","hi-Latn":"70 mein se 35 tareeke dekhe. Unmein 1 ka gap kam se kam 2.10 hai, yaani hissa 0.03."},"panels":[{"type":"plot","x":[-0.8,0.8],"y":[0,3],"marks":[0,100,101],"xLabel":"lean","yLabel":"group","title":{"en":"Top: first group. Below: second","hi-Latn":"Upar: first group. Neeche: second"}},{"type":"plot","x":[-3,3],"y":[0,11],"marks":[96,102,86],"xLabel":"gap","yLabel":"ways","title":{"en":"Line: the real gap","hi-Latn":"Line: asli gap"}}],"readouts":[{"label":"Real gap","value":"2.10","tone":"bad"},{"label":"Ways","value":"35"},{"label":"At least as large","value":"1","tone":"bad"}]},{"caption":{"en":"42 of 70 ways tried. 1 of them have a gap of at least 2.10, a share of 0.02.","hi-Latn":"70 mein se 42 tareeke dekhe. Unmein 1 ka gap kam se kam 2.10 hai, yaani hissa 0.02."},"panels":[{"type":"plot","x":[-0.8,0.8],"y":[0,3],"marks":[0,103,104],"xLabel":"lean","yLabel":"group","title":{"en":"Top: first group. Below: second","hi-Latn":"Upar: first group. Neeche: second"}},{"type":"plot","x":[-3,3],"y":[0,11],"marks":[96,105,86],"xLabel":"gap","yLabel":"ways","title":{"en":"Line: the real gap","hi-Latn":"Line: asli gap"}}],"readouts":[{"label":"Real gap","value":"2.10","tone":"bad"},{"label":"Ways","value":"42"},{"label":"At least as large","value":"1","tone":"bad"}]},{"caption":{"en":"49 of 70 ways tried. 1 of them have a gap of at least 2.10, a share of 0.02.","hi-Latn":"70 mein se 49 tareeke dekhe. Unmein 1 ka gap kam se kam 2.10 hai, yaani hissa 0.02."},"panels":[{"type":"plot","x":[-0.8,0.8],"y":[0,3],"marks":[0,106,107],"xLabel":"lean","yLabel":"group","title":{"en":"Top: first group. Below: second","hi-Latn":"Upar: first group. Neeche: second"}},{"type":"plot","x":[-3,3],"y":[0,11],"marks":[96,108,86],"xLabel":"gap","yLabel":"ways","title":{"en":"Line: the real gap","hi-Latn":"Line: asli gap"}}],"readouts":[{"label":"Real gap","value":"2.10","tone":"bad"},{"label":"Ways","value":"49"},{"label":"At least as large","value":"1","tone":"bad"}]},{"caption":{"en":"56 of 70 ways tried. 1 of them have a gap of at least 2.10, a share of 0.02.","hi-Latn":"70 mein se 56 tareeke dekhe. Unmein 1 ka gap kam se kam 2.10 hai, yaani hissa 0.02."},"panels":[{"type":"plot","x":[-0.8,0.8],"y":[0,3],"marks":[0,109,110],"xLabel":"lean","yLabel":"group","title":{"en":"Top: first group. Below: second","hi-Latn":"Upar: first group. Neeche: second"}},{"type":"plot","x":[-3,3],"y":[0,11],"marks":[96,111,86],"xLabel":"gap","yLabel":"ways","title":{"en":"Line: the real gap","hi-Latn":"Line: asli gap"}}],"readouts":[{"label":"Real gap","value":"2.10","tone":"bad"},{"label":"Ways","value":"56"},{"label":"At least as large","value":"1","tone":"bad"}]},{"caption":{"en":"63 of 70 ways tried. 1 of them have a gap of at least 2.10, a share of 0.02.","hi-Latn":"70 mein se 63 tareeke dekhe. Unmein 1 ka gap kam se kam 2.10 hai, yaani hissa 0.02."},"panels":[{"type":"plot","x":[-0.8,0.8],"y":[0,3],"marks":[0,112,113],"xLabel":"lean","yLabel":"group","title":{"en":"Top: first group. Below: second","hi-Latn":"Upar: first group. Neeche: second"}},{"type":"plot","x":[-3,3],"y":[0,11],"marks":[96,114,86],"xLabel":"gap","yLabel":"ways","title":{"en":"Line: the real gap","hi-Latn":"Line: asli gap"}}],"readouts":[{"label":"Real gap","value":"2.10","tone":"bad"},{"label":"Ways","value":"63"},{"label":"At least as large","value":"1","tone":"bad"}]},{"caption":{"en":"70 of 70 ways tried. 1 of them have a gap of at least 2.10, a share of 0.01.","hi-Latn":"70 mein se 70 tareeke dekhe. Unmein 1 ka gap kam se kam 2.10 hai, yaani hissa 0.01."},"panels":[{"type":"plot","x":[-0.8,0.8],"y":[0,3],"marks":[0,115,116],"xLabel":"lean","yLabel":"group","title":{"en":"Top: first group. Below: second","hi-Latn":"Upar: first group. Neeche: second"}},{"type":"plot","x":[-3,3],"y":[0,11],"marks":[96,117,86],"xLabel":"gap","yLabel":"ways","title":{"en":"Line: the real gap","hi-Latn":"Line: asli gap"}}],"readouts":[{"label":"Real gap","value":"2.10","tone":"bad"},{"label":"Ways","value":"70"},{"label":"At least as large","value":"1","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you test whether two groups of words really lean to different sides, without a formula for the spread of chance?",
+    "back": "Give each word one lean number. Regroup the words in every equal way and count how often the gap is at least the real one, with the real grouping counted too."
+  },
+  "related": [
+    "ml-recipe-fourth-word",
+    "ml-review-average-of-words"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kya kaam ke words ek taraf jhukte hain?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line mein `n`, `a`, `b`, `d` hain, phir `first` ki `n` lines, `second` ki `n` lines, `left` ki `a` lines aur `right` ki `b` lines, har ek mein `d` numbers.",
+      "output_format": "Har case ke liye ek line: gap, effect aur chance, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 10`\n- `1 ≤ a, b ≤ 50`\n- `1 ≤ d ≤ 50`\n- tareekon ki ginti, saare cases ka sum, zyada se zyada `400000`\n- har value `-100` se `100` tak, zyada se zyada 2 decimals",
+      "statement_rules": {
+        "output_when_empty": "Koi group kabhi khaali nahi hota. Saare jhukaav barabar hon to gap aur effect 0 hain aur chance 1.",
+        "ties": "Jis naye grouping ka gap asli gap ke barabar ho, 0.000000001 tak, wo gina jaata hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Vectors ka kaam sirf ek baar hai. Uske baad har kaam ka word ek akela number hai, aur naya grouping bas in numbers ko idhar udhar karta hai.",
+        "Pehle har vector ki length 1 karo, zero vector ko waise hi chhod do. Phir left table ke saath ek product aur right table ke saath ek product mein saare cosine hain; sahi axis par mean lo.",
+        "Agar naye first group ke jhukaavon ka sum $q$ hai aur saare $2n$ jhukaav milkar $T$ hain, to uska gap $q - (T - q)$ hai. Isliye sirf har $n$ numbers ke chunaav ka sum chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har jhukaav loops se nikaalo, phir 2n bits ke saare masks par chalo, n ones wale rakho aur dono groups shuru se jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do matrix products se kaam ke words ko 2n jhukaavon mein badlo, n jagahon ke saare chunaav ek index table mein likho, aur row sums se har naya gap ek saath lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Jhukaav 1, -0.2 aur -1, 0.2 hain. Gap 0.8 - (-0.8) = 1.6 hai. Deviation √(2.08 / 3) = 0.832666 hai aur means mein 0.8 ka farq hai. 6 tareekon mein se 2 1.6 tak pahunchte hain: asli wala, aur 1 ke saath 0.2 (gap 2.4)."
+            },
+            {
+              "explanation": "Dono kaam ke words ka jhukaav ek jaisa hai, isliye gap 0, deviation 0 aur effect 0 hai. Grouping ke dono tareekon ka gap 0 hai, jo kam se kam 0 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aath kaam ke words ek line par jhukaav ki tarah, har group mein chaar. Unhe dobara baantne ke saare 70 tareeke thode thode karke aazmaye jaate hain, aur unke gap histogram mein jama hote hain; ek line asli gap dikhati hai aur us par ya uske aage ke bars rangeen hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Do groups ke words sach mein alag taraf jhukte hain, ye chance ke formula ke bina kaise jaanchte hain?",
+        "back": "Har word ko ek jhukaav number do. Words ko har barabar tareeke se dobara baanto aur gino ki gap kitni baar asli ke barabar ya zyada hai, asli grouping ko bhi gin kar."
+      }
+    }
+  }
+}

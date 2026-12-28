@@ -1,0 +1,417 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-shuffled-rows-last-for-test",
+  "version": 1,
+  "title": "Mix the meter list, keep the end aside",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 900,
+  "tags": {
+    "topics": [
+      "numpy",
+      "train-test-split"
+    ],
+    "patterns": [
+      "shuffle-split",
+      "integer-indexing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of a shuffled train and test split.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Splitting data right",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d percent`: the rows, the columns and the percent for the test pile. Then come `n` lines with `d` whole numbers each, and one line with the `n` numbers of `order`.",
+  "output_format": "For every case first a line with the number of train rows and the number of test rows. Then the train rows, one per line, and after them the test rows, one per line.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 20000`\n- `1 ≤ d ≤ 6`\n- `the sum of n over all cases ≤ 20000`\n- `1 ≤ percent ≤ 99, a whole number`\n- `-1000000 ≤ value ≤ 1000000, whole numbers`\n- `order holds each of 0, 1, ..., n - 1 once`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "percent",
+      "type": "int",
+      "min": 1,
+      "max": 99
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": -1000000,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Neither pile is ever empty.",
+    "ties": "An exact half in the size of the test pile goes up."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-test-pile-from-the-front.py"
+      },
+      "expect": "WA",
+      "why": "Takes the test pile from the front of the mixed list instead of the end."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reads-order-backwards.py"
+      },
+      "expect": "WA",
+      "why": "Sends row i to place order[i], but order[i] is the row that comes to place i."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-half-goes-to-even.py"
+      },
+      "expect": "WA",
+      "why": "Python's round sends an exact half to the even neighbour, so 2.5 becomes 2 and not 3."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 2 40\n10 1\n20 2\n30 3\n40 4\n50 5\n3 0 4 1 2\n",
+          "expected": "3 2\n40 4\n10 1\n50 5\n20 2\n30 3\n",
+          "explanation": "The mixed list is rows 3, 0, 4, 1, 2. 40 percent of 5 is 2, so the last two, rows 1 and 2, are the test pile."
+        },
+        {
+          "input": "2\n3 1 10\n7\n8\n9\n2 0 1\n2 1 99\n-5\n6\n0 1\n",
+          "expected": "2 1\n9\n7\n8\n1 1\n-5\n6\n",
+          "explanation": "In case 1, 10 percent of 3 is 0.3, which rounds to 0 and is raised to 1. In case 2, 99 percent of 2 rounds to 2 and is lowered to 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 1\n4\n5\n1 0\n",
+          "note": "two rows, smallest percent"
+        },
+        {
+          "input": "1\n2 2 25\n0 0\n1 1\n1 0\n",
+          "note": "two rows, an exact half in the size"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 99\n1000000 -1000000\n-1000000 1000000\n0 0\n1 2 0\n",
+          "note": "largest and smallest values, highest percent"
+        },
+        {
+          "input": "1\n2 6 50\n1 2 3 4 5 6\n7 8 9 10 11 12\n1 0\n",
+          "note": "six columns"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n10 1 25\n0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n9 0 8 1 7 2 6 3 5 4\n",
+          "note": "2.5 rows become 3"
+        },
+        {
+          "input": "1\n4 2 50\n1 2\n3 4\n5 6\n7 8\n0 1 2 3\n",
+          "note": "the order changes nothing"
+        },
+        {
+          "input": "1\n5 1 20\n11\n12\n13\n14\n15\n1 2 3 4 0\n",
+          "note": "a turn by one place: its opposite is another order"
+        },
+        {
+          "input": "1\n4 2 25\n3 3\n3 3\n3 3\n1 1\n3 1 0 2\n",
+          "note": "equal rows stay twice in the piles"
+        },
+        {
+          "input": "2\n3 3 34\n1 2 3\n4 5 6\n7 8 9\n2 0 1\n3 3 66\n1 2 3\n4 5 6\n7 8 9\n1 2 0\n",
+          "note": "as many rows as columns"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          12,
+          2,
+          "half"
+        ],
+        [
+          13,
+          40,
+          9,
+          4,
+          "ends"
+        ],
+        [
+          14,
+          30,
+          7,
+          3,
+          "turn"
+        ],
+        [
+          15,
+          30,
+          5,
+          2,
+          "same"
+        ],
+        [
+          16,
+          50,
+          30,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          6,
+          "full"
+        ],
+        [
+          22,
+          20,
+          1000,
+          5,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          300,
+          2,
+          "half"
+        ],
+        [
+          32,
+          60,
+          300,
+          3,
+          "turn"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do it in two steps on paper: first write the whole mixed list, then draw one cut in it.",
+    "NumPy can take rows by a list of row numbers in one go: an array of numbers inside the square brackets gives those rows in that order.",
+    "For the size, stay with whole numbers: add 50 to `n * percent` before you divide by 100 and drop the rest. Then keep the size between 1 and `n - 1` and cut at `n` minus the size."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · d)",
+      "space": "O(n · d)",
+      "summary": "Walk over the places of the mixed list one by one and copy each row into the train list or the test list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · d)",
+      "space": "O(n · d)",
+      "summary": "Take all rows in the mixed order with one indexing step, work out the size in whole numbers and cut the result once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Ten rows of three colonies stand in office order. Press Play: the rows go one after the other into a mixed list, and then the end of that list is cut off as the test pile. The control changes the percent.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"percent","kind":"choice","label":{"en":"Percent for test","hi-Latn":"Test ka percent"},"values":["20","30","40"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Cut without mixing: the last 2 rows are the test pile. Colonies in it: only C.","hi-Latn":"Bina milaye kaato: aakhri 2 rows test pile hain. Usme colonies: sirf C."},"panels":[{"type":"cells","rows":[["A1","A2","A3","A4","B1","B2","B3","C1","C2","C3"],[null,null,null,null,null,null,null,null,null,null]],"tones":[["second","second","second","second","second","second","second","second","bad","bad"],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["Office","Mixed"],"colNames":["0","1","2","3","4","5","6","7","8","9"]}],"readouts":[{"label":"Test rows","value":"2","tone":"bad"},{"label":"Colonies in test","value":"C","tone":"bad"}]},{"caption":{"en":"Places 0 and 1 of the mixed list get rows 5 and 0: B2 and A1.","hi-Latn":"Mili hui list ki jagah 0 aur 1 par rows 5 aur 0 aati hain: B2 aur A1."},"panels":[{"type":"cells","rows":[["A1","A2","A3","A4","B1","B2","B3","C1","C2","C3"],["B2","A1",null,null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,"main",null,null,null,null],["main","main",null,null,null,null,null,null,null,null]],"rowNames":["Office","Mixed"],"colNames":["0","1","2","3","4","5","6","7","8","9"]}],"readouts":[{"label":"Rows moved","value":"2 of 10","tone":"main"}]},{"caption":{"en":"Places 2 and 3 of the mixed list get rows 8 and 3: C2 and A4.","hi-Latn":"Mili hui list ki jagah 2 aur 3 par rows 8 aur 3 aati hain: C2 aur A4."},"panels":[{"type":"cells","rows":[["A1","A2","A3","A4","B1","B2","B3","C1","C2","C3"],["B2","A1","C2","A4",null,null,null,null,null,null]],"tones":[["mute",null,null,"main",null,"mute",null,null,"main",null],["mute","mute","main","main",null,null,null,null,null,null]],"rowNames":["Office","Mixed"],"colNames":["0","1","2","3","4","5","6","7","8","9"]}],"readouts":[{"label":"Rows moved","value":"4 of 10","tone":"main"}]},{"caption":{"en":"Places 4 and 5 of the mixed list get rows 6 and 9: B3 and C3.","hi-Latn":"Mili hui list ki jagah 4 aur 5 par rows 6 aur 9 aati hain: B3 aur C3."},"panels":[{"type":"cells","rows":[["A1","A2","A3","A4","B1","B2","B3","C1","C2","C3"],["B2","A1","C2","A4","B3","C3",null,null,null,null]],"tones":[["mute",null,null,"mute",null,"mute","main",null,"mute","main"],["mute","mute","mute","mute","main","main",null,null,null,null]],"rowNames":["Office","Mixed"],"colNames":["0","1","2","3","4","5","6","7","8","9"]}],"readouts":[{"label":"Rows moved","value":"6 of 10","tone":"main"}]},{"caption":{"en":"Places 6 and 7 of the mixed list get rows 2 and 4: A3 and B1.","hi-Latn":"Mili hui list ki jagah 6 aur 7 par rows 2 aur 4 aati hain: A3 aur B1."},"panels":[{"type":"cells","rows":[["A1","A2","A3","A4","B1","B2","B3","C1","C2","C3"],["B2","A1","C2","A4","B3","C3","A3","B1",null,null]],"tones":[["mute",null,"main","mute","main","mute","mute",null,"mute","mute"],["mute","mute","mute","mute","mute","mute","main","main",null,null]],"rowNames":["Office","Mixed"],"colNames":["0","1","2","3","4","5","6","7","8","9"]}],"readouts":[{"label":"Rows moved","value":"8 of 10","tone":"main"}]},{"caption":{"en":"Places 8 and 9 of the mixed list get rows 7 and 1: C1 and A2.","hi-Latn":"Mili hui list ki jagah 8 aur 9 par rows 7 aur 1 aati hain: C1 aur A2."},"panels":[{"type":"cells","rows":[["A1","A2","A3","A4","B1","B2","B3","C1","C2","C3"],["B2","A1","C2","A4","B3","C3","A3","B1","C1","A2"]],"tones":[["mute","main","mute","mute","mute","mute","mute","main","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","main","main"]],"rowNames":["Office","Mixed"],"colNames":["0","1","2","3","4","5","6","7","8","9"]}],"readouts":[{"label":"Rows moved","value":"10 of 10","tone":"main"}]},{"caption":{"en":"Cut after mixing: the last 2 rows are the test pile. Colonies in it: A, C.","hi-Latn":"Milane ke baad kaato: aakhri 2 rows test pile hain. Usme colonies: A, C."},"panels":[{"type":"cells","rows":[["A1","A2","A3","A4","B1","B2","B3","C1","C2","C3"],["B2","A1","C2","A4","B3","C3","A3","B1","C1","A2"]],"tones":[[null,null,null,null,null,null,null,null,null,null],["second","second","second","second","second","second","second","second","good","good"]],"rowNames":["Office","Mixed"],"colNames":["0","1","2","3","4","5","6","7","8","9"]}],"readouts":[{"label":"Train rows","value":"8","tone":"second"},{"label":"Test rows","value":"2","tone":"good"},{"label":"Colonies in test","value":"A, C","tone":"good"}]}]},{"frames":[{"caption":{"en":"Cut without mixing: the last 3 rows are the test pile. Colonies in it: only C.","hi-Latn":"Bina milaye kaato: aakhri 3 rows test pile hain. Usme colonies: sirf C."},"panels":[{"type":"cells","rows":[["A1","A2","A3","A4","B1","B2","B3","C1","C2","C3"],[null,null,null,null,null,null,null,null,null,null]],"tones":[["second","second","second","second","second","second","second","bad","bad","bad"],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["Office","Mixed"],"colNames":["0","1","2","3","4","5","6","7","8","9"]}],"readouts":[{"label":"Test rows","value":"3","tone":"bad"},{"label":"Colonies in test","value":"C","tone":"bad"}]},{"caption":{"en":"Places 0 and 1 of the mixed list get rows 5 and 0: B2 and A1.","hi-Latn":"Mili hui list ki jagah 0 aur 1 par rows 5 aur 0 aati hain: B2 aur A1."},"panels":[{"type":"cells","rows":[["A1","A2","A3","A4","B1","B2","B3","C1","C2","C3"],["B2","A1",null,null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,"main",null,null,null,null],["main","main",null,null,null,null,null,null,null,null]],"rowNames":["Office","Mixed"],"colNames":["0","1","2","3","4","5","6","7","8","9"]}],"readouts":[{"label":"Rows moved","value":"2 of 10","tone":"main"}]},{"caption":{"en":"Places 2 and 3 of the mixed list get rows 8 and 3: C2 and A4.","hi-Latn":"Mili hui list ki jagah 2 aur 3 par rows 8 aur 3 aati hain: C2 aur A4."},"panels":[{"type":"cells","rows":[["A1","A2","A3","A4","B1","B2","B3","C1","C2","C3"],["B2","A1","C2","A4",null,null,null,null,null,null]],"tones":[["mute",null,null,"main",null,"mute",null,null,"main",null],["mute","mute","main","main",null,null,null,null,null,null]],"rowNames":["Office","Mixed"],"colNames":["0","1","2","3","4","5","6","7","8","9"]}],"readouts":[{"label":"Rows moved","value":"4 of 10","tone":"main"}]},{"caption":{"en":"Places 4 and 5 of the mixed list get rows 6 and 9: B3 and C3.","hi-Latn":"Mili hui list ki jagah 4 aur 5 par rows 6 aur 9 aati hain: B3 aur C3."},"panels":[{"type":"cells","rows":[["A1","A2","A3","A4","B1","B2","B3","C1","C2","C3"],["B2","A1","C2","A4","B3","C3",null,null,null,null]],"tones":[["mute",null,null,"mute",null,"mute","main",null,"mute","main"],["mute","mute","mute","mute","main","main",null,null,null,null]],"rowNames":["Office","Mixed"],"colNames":["0","1","2","3","4","5","6","7","8","9"]}],"readouts":[{"label":"Rows moved","value":"6 of 10","tone":"main"}]},{"caption":{"en":"Places 6 and 7 of the mixed list get rows 2 and 4: A3 and B1.","hi-Latn":"Mili hui list ki jagah 6 aur 7 par rows 2 aur 4 aati hain: A3 aur B1."},"panels":[{"type":"cells","rows":[["A1","A2","A3","A4","B1","B2","B3","C1","C2","C3"],["B2","A1","C2","A4","B3","C3","A3","B1",null,null]],"tones":[["mute",null,"main","mute","main","mute","mute",null,"mute","mute"],["mute","mute","mute","mute","mute","mute","main","main",null,null]],"rowNames":["Office","Mixed"],"colNames":["0","1","2","3","4","5","6","7","8","9"]}],"readouts":[{"label":"Rows moved","value":"8 of 10","tone":"main"}]},{"caption":{"en":"Places 8 and 9 of the mixed list get rows 7 and 1: C1 and A2.","hi-Latn":"Mili hui list ki jagah 8 aur 9 par rows 7 aur 1 aati hain: C1 aur A2."},"panels":[{"type":"cells","rows":[["A1","A2","A3","A4","B1","B2","B3","C1","C2","C3"],["B2","A1","C2","A4","B3","C3","A3","B1","C1","A2"]],"tones":[["mute","main","mute","mute","mute","mute","mute","main","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","main","main"]],"rowNames":["Office","Mixed"],"colNames":["0","1","2","3","4","5","6","7","8","9"]}],"readouts":[{"label":"Rows moved","value":"10 of 10","tone":"main"}]},{"caption":{"en":"Cut after mixing: the last 3 rows are the test pile. Colonies in it: A, B, C.","hi-Latn":"Milane ke baad kaato: aakhri 3 rows test pile hain. Usme colonies: A, B, C."},"panels":[{"type":"cells","rows":[["A1","A2","A3","A4","B1","B2","B3","C1","C2","C3"],["B2","A1","C2","A4","B3","C3","A3","B1","C1","A2"]],"tones":[[null,null,null,null,null,null,null,null,null,null],["second","second","second","second","second","second","second","good","good","good"]],"rowNames":["Office","Mixed"],"colNames":["0","1","2","3","4","5","6","7","8","9"]}],"readouts":[{"label":"Train rows","value":"7","tone":"second"},{"label":"Test rows","value":"3","tone":"good"},{"label":"Colonies in test","value":"A, B, C","tone":"good"}]}]},{"frames":[{"caption":{"en":"Cut without mixing: the last 4 rows are the test pile. Colonies in it: only B, C.","hi-Latn":"Bina milaye kaato: aakhri 4 rows test pile hain. Usme colonies: sirf B, C."},"panels":[{"type":"cells","rows":[["A1","A2","A3","A4","B1","B2","B3","C1","C2","C3"],[null,null,null,null,null,null,null,null,null,null]],"tones":[["second","second","second","second","second","second","bad","bad","bad","bad"],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["Office","Mixed"],"colNames":["0","1","2","3","4","5","6","7","8","9"]}],"readouts":[{"label":"Test rows","value":"4","tone":"bad"},{"label":"Colonies in test","value":"B, C","tone":"bad"}]},{"caption":{"en":"Places 0 and 1 of the mixed list get rows 5 and 0: B2 and A1.","hi-Latn":"Mili hui list ki jagah 0 aur 1 par rows 5 aur 0 aati hain: B2 aur A1."},"panels":[{"type":"cells","rows":[["A1","A2","A3","A4","B1","B2","B3","C1","C2","C3"],["B2","A1",null,null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,"main",null,null,null,null],["main","main",null,null,null,null,null,null,null,null]],"rowNames":["Office","Mixed"],"colNames":["0","1","2","3","4","5","6","7","8","9"]}],"readouts":[{"label":"Rows moved","value":"2 of 10","tone":"main"}]},{"caption":{"en":"Places 2 and 3 of the mixed list get rows 8 and 3: C2 and A4.","hi-Latn":"Mili hui list ki jagah 2 aur 3 par rows 8 aur 3 aati hain: C2 aur A4."},"panels":[{"type":"cells","rows":[["A1","A2","A3","A4","B1","B2","B3","C1","C2","C3"],["B2","A1","C2","A4",null,null,null,null,null,null]],"tones":[["mute",null,null,"main",null,"mute",null,null,"main",null],["mute","mute","main","main",null,null,null,null,null,null]],"rowNames":["Office","Mixed"],"colNames":["0","1","2","3","4","5","6","7","8","9"]}],"readouts":[{"label":"Rows moved","value":"4 of 10","tone":"main"}]},{"caption":{"en":"Places 4 and 5 of the mixed list get rows 6 and 9: B3 and C3.","hi-Latn":"Mili hui list ki jagah 4 aur 5 par rows 6 aur 9 aati hain: B3 aur C3."},"panels":[{"type":"cells","rows":[["A1","A2","A3","A4","B1","B2","B3","C1","C2","C3"],["B2","A1","C2","A4","B3","C3",null,null,null,null]],"tones":[["mute",null,null,"mute",null,"mute","main",null,"mute","main"],["mute","mute","mute","mute","main","main",null,null,null,null]],"rowNames":["Office","Mixed"],"colNames":["0","1","2","3","4","5","6","7","8","9"]}],"readouts":[{"label":"Rows moved","value":"6 of 10","tone":"main"}]},{"caption":{"en":"Places 6 and 7 of the mixed list get rows 2 and 4: A3 and B1.","hi-Latn":"Mili hui list ki jagah 6 aur 7 par rows 2 aur 4 aati hain: A3 aur B1."},"panels":[{"type":"cells","rows":[["A1","A2","A3","A4","B1","B2","B3","C1","C2","C3"],["B2","A1","C2","A4","B3","C3","A3","B1",null,null]],"tones":[["mute",null,"main","mute","main","mute","mute",null,"mute","mute"],["mute","mute","mute","mute","mute","mute","main","main",null,null]],"rowNames":["Office","Mixed"],"colNames":["0","1","2","3","4","5","6","7","8","9"]}],"readouts":[{"label":"Rows moved","value":"8 of 10","tone":"main"}]},{"caption":{"en":"Places 8 and 9 of the mixed list get rows 7 and 1: C1 and A2.","hi-Latn":"Mili hui list ki jagah 8 aur 9 par rows 7 aur 1 aati hain: C1 aur A2."},"panels":[{"type":"cells","rows":[["A1","A2","A3","A4","B1","B2","B3","C1","C2","C3"],["B2","A1","C2","A4","B3","C3","A3","B1","C1","A2"]],"tones":[["mute","main","mute","mute","mute","mute","mute","main","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","main","main"]],"rowNames":["Office","Mixed"],"colNames":["0","1","2","3","4","5","6","7","8","9"]}],"readouts":[{"label":"Rows moved","value":"10 of 10","tone":"main"}]},{"caption":{"en":"Cut after mixing: the last 4 rows are the test pile. Colonies in it: A, B, C.","hi-Latn":"Milane ke baad kaato: aakhri 4 rows test pile hain. Usme colonies: A, B, C."},"panels":[{"type":"cells","rows":[["A1","A2","A3","A4","B1","B2","B3","C1","C2","C3"],["B2","A1","C2","A4","B3","C3","A3","B1","C1","A2"]],"tones":[[null,null,null,null,null,null,null,null,null,null],["second","second","second","second","second","second","good","good","good","good"]],"rowNames":["Office","Mixed"],"colNames":["0","1","2","3","4","5","6","7","8","9"]}],"readouts":[{"label":"Train rows","value":"6","tone":"second"},{"label":"Test rows","value":"4","tone":"good"},{"label":"Colonies in test","value":"A, B, C","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why mix the rows before cutting off a test pile?",
+    "back": "Rows often come sorted by place or date, so the end is not like the rest. Take the rows in a mixed order first, `rows[order]`, then cut once."
+  },
+  "related": [
+    "ml-same-share-in-both-piles",
+    "ml-each-row-tested-once-in-folds"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Meter list milao, aakhri hissa alag rakho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n d percent` wali line se shuru hota hai: rows, columns aur test pile ka percent. Phir `n` lines, har ek mein `d` poore numbers, aur phir ek line mein `order` ke `n` numbers.",
+      "output_format": "Har case ke liye pehle ek line mein train rows ki ginti aur test rows ki ginti. Phir train rows, har line mein ek, aur unke baad test rows, har line mein ek.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 20000`\n- `1 ≤ d ≤ 6`\n- `the sum of n over all cases ≤ 20000`\n- `1 ≤ percent ≤ 99, a whole number`\n- `-1000000 ≤ value ≤ 1000000, whole numbers`\n- `order holds each of 0, 1, ..., n - 1 once`",
+      "statement_rules": {
+        "output_when_empty": "Koi bhi pile kabhi khaali nahi hoti.",
+        "ties": "Test pile ke size mein theek aadha ho to upar jao."
+      },
+      "hints": [
+        "Kagaz par do steps mein karo: pehle poori mili hui list likho, phir usme ek cut lagao.",
+        "NumPy row numbers ki list se rows ek saath utha sakta hai: square brackets mein numbers ka array do, to wahi rows usi kram mein milti hain.",
+        "Size ke liye poore numbers mein raho: 100 se bhaag dene se pehle `n * percent` mein 50 jodo aur bacha hua chhod do. Phir size ko 1 aur `n - 1` ke beech rakho aur `n` minus size par kaato."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Mili hui list ki jagahon par ek ek karke chalo aur har row ko train list ya test list mein copy karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek hi indexing step mein saari rows mile hue kram mein lo, size poore numbers mein nikaalo aur result ko ek baar kaato."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Mili hui list rows 3, 0, 4, 1, 2 hai. 5 ka 40 percent 2 hai, isliye aakhri do, rows 1 aur 2, test pile hain."
+            },
+            {
+              "explanation": "Case 1 mein 3 ka 10 percent 0.3 hai, jo round hokar 0 hota hai aur 1 kar diya jaata hai. Case 2 mein 2 ka 99 percent round hokar 2 hota hai aur 1 kar diya jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen colonies ki das rows office ke kram mein hain. Play dabao: rows ek ke baad ek mili hui list mein jaati hain, aur phir us list ka aakhri hissa test pile ban jaata hai. Control se percent badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Test pile kaatne se pehle rows kyun milate hain?",
+        "back": "Rows aksar jagah ya tareekh ke hisaab se lagi hoti hain, isliye aakhri hissa baaki jaisa nahi hota. Pehle mile hue kram mein rows lo, `rows[order]`, phir ek baar kaato."
+      }
+    }
+  }
+}

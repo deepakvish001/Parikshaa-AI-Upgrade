@@ -1,0 +1,425 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-payment-mode-switches",
+  "version": 1,
+  "title": "One switch for each payment mode",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "numpy",
+      "encoding",
+      "categories"
+    ],
+    "patterns": [
+      "one-hot-encoding",
+      "ordinal-encoding"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic ideas of one-hot and ordinal encoding, learnt on the training rows.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Making features",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has five lines: `m`, `n` and `r`; then `m` old modes; then `n` new modes; then `r` sizes in order; then the `n` sizes of the new bills.",
+  "output_format": "For every case `n` lines, one for each new bill: the switches and then the place of the size, as whole numbers.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ m, n ≤ 6000`\n- `the sum of m + n over all cases ≤ 12000`\n- `1 ≤ r ≤ 12`\n- `1 ≤ different old modes ≤ 20`\n- `each word has 1 to 10 small letters a to z`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 6000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 6000,
+      "note": "the sum of m + n over all cases is at most 12000"
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one old bill, one new bill and one size.",
+    "no_answer": "An unknown mode gives switches that are all 0; an unknown size gives -1.",
+    "floating": "All numbers are whole."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-modes-of-the-new-bills.py"
+      },
+      "expect": "WA",
+      "why": "Makes the switch columns from the new bills, so their number and meaning change with every new list."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-unknown-size-is-smallest.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that the place of the first true value is also 0 when no value is true, so an unknown size looks like the smallest one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sizes-in-dictionary-order.py"
+      },
+      "expect": "WA",
+      "why": "Sorts the sizes as words, so large comes before small and the given order is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-unknown-mode-takes-a-neighbour.py"
+      },
+      "expect": "WA",
+      "why": "Looks up the place where the mode would stand in the sorted list and turns that switch on, even when the word there is another one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 4 3\nupi cash card upi cash\ncard wallet upi cash\nsmall medium large\nlarge small medium huge\n",
+          "expected": "1 0 0 2\n0 0 0 0\n0 0 1 1\n0 1 0 -1\n",
+          "explanation": "The old modes in dictionary order are card, cash, upi: three switches. `wallet` is new, so its switches stay 0, and its size small has the place 0. `huge` is not in the order, so it gets -1."
+        },
+        {
+          "input": "1\n1 3 2\ncash\ncash card cash\nlow high\nhigh high low\n",
+          "expected": "1 1\n0 1\n1 0\n",
+          "explanation": "Only `cash` was seen, so there is one switch. The last column is the place in low, high."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\nupi\nupi\nbag\nbag\n",
+          "note": "one of everything, both known"
+        },
+        {
+          "input": "1\n1 1 1\nupi\ncash\nbag\nbox\n",
+          "note": "one of everything, both unknown"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 2\na abcdefghij\nabcdefghij abcdefghi a\nz zzzzzzzzzz\nzzzzzzzzzz zzzzz z\n",
+          "note": "one letter and ten letters"
+        },
+        {
+          "input": "1\n1 12 12\ncash\ncash cash cash cash cash cash cash cash cash cash cash cash\nl k j i h g f e d c b a\na b c d e f g h i j k l\n",
+          "note": "the most sizes, in falling dictionary order"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3 2\nupi card upi\ncash cheque wallet\nhalf full\nfull half full\n",
+          "note": "no new bill has a known mode"
+        },
+        {
+          "input": "1\n2 2 1\ncard cash\nzebra cash\none\none two\n",
+          "note": "an unknown mode after every known one in dictionary order"
+        },
+        {
+          "input": "1\n4 4 2\ncard cards car cart\ncards car ca cart\nbig bigger\nbigger big bigg big\n",
+          "note": "modes that begin with each other"
+        },
+        {
+          "input": "1\n2 3 3\nsmall upi\nupi small large\nsmall upi large\nupi small cash\n",
+          "note": "the same word is a mode and a size"
+        },
+        {
+          "input": "1\n5 2 2\nwallet upi cash card coupon\ncash cash\nless more\nmore less\n",
+          "note": "old modes the new bills never use still have columns"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          25,
+          8,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          25,
+          8,
+          4,
+          "unseen"
+        ],
+        [
+          13,
+          25,
+          6,
+          3,
+          "known"
+        ],
+        [
+          14,
+          30,
+          12,
+          6,
+          "mix"
+        ],
+        [
+          15,
+          30,
+          3,
+          2,
+          "unseen"
+        ],
+        [
+          16,
+          20,
+          20,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          6000,
+          20,
+          "full"
+        ],
+        [
+          22,
+          4,
+          1500,
+          20,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          150,
+          10,
+          "unseen"
+        ],
+        [
+          32,
+          40,
+          150,
+          10,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "How many switch columns are there, and which of the four arrays alone decides that?",
+    "Find the different old modes in dictionary order once. A switch is only the answer to a yes-or-no question: is this bill's mode the mode of this column?",
+    "Ask that question for every bill and every column at once, and turn true and false into 1 and 0. Do the same with `order` for the sizes, but where a bill matches no size, put -1 yourself."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m · k + n · (k + r)) for k different modes",
+      "space": "O(n · k)",
+      "summary": "Collect the different old modes in a list, sort it, and for each new bill compare its two words with every mode and every size."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m log m + n · (k + r)) for k different modes",
+      "space": "O(n · (k + r))",
+      "summary": "Take the sorted different old modes once, compare all new modes with all of them in one table of true and false, and do the same for the sizes with -1 where nothing matches."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Left, five new bills with their two words. Right, the table of switches fills row by row, with one lit switch for a known mode and none for an unknown one. The choice changes how many old bills the shop has seen.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"seen","kind":"choice","label":{"en":"Old bills seen","hi-Latn":"Dekhe hue purane bill"},"values":["2","5","8"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"2 old bills hold 2 different modes, so the table has 2 switches and one size column.","hi-Latn":"2 purane bills mein 2 alag modes hain, isliye table mein 2 switches aur ek size column hai."},"panels":[{"type":"cells","rows":[["cash","medium"],["wallet","small"],["upi","large"],["coupon","medium"],["card","giant"]],"tones":[["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"rowNames":["bill 1","bill 2","bill 3","bill 4","bill 5"],"colNames":["mode","size"],"title":{"en":"New bills","hi-Latn":"Naye bill"}},{"type":"cells","rows":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["bill 1","bill 2","bill 3","bill 4","bill 5"],"colNames":["cash","upi","size"],"title":{"en":"What the model reads","hi-Latn":"Model kya padhta hai"}}],"readouts":[{"label":"Switch columns","value":"2","tone":"main"}]},{"caption":{"en":"Bill 1: cash turns on its own switch; medium has the place 1.","hi-Latn":"Bill 1: cash apna switch jalata hai; medium ki jagah 1 hai."},"panels":[{"type":"cells","rows":[["cash","medium"],["wallet","small"],["upi","large"],["coupon","medium"],["card","giant"]],"tones":[["main","second"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"rowNames":["bill 1","bill 2","bill 3","bill 4","bill 5"],"colNames":["mode","size"],"title":{"en":"New bills","hi-Latn":"Naye bill"}},{"type":"cells","rows":[[1,0,1],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[["main","mute","second"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["bill 1","bill 2","bill 3","bill 4","bill 5"],"colNames":["cash","upi","size"],"title":{"en":"What the model reads","hi-Latn":"Model kya padhta hai"}}],"readouts":[{"label":"Switch columns","value":"2","tone":"main"},{"label":"Switches on","value":"1","tone":"main"},{"label":"Place of the size","value":"1","tone":"second"}]},{"caption":{"en":"Bill 2: wallet was never seen, no switch goes on; small has the place 0.","hi-Latn":"Bill 2: wallet kabhi nahi dekha gaya, koi switch nahi jalta; small ki jagah 0 hai."},"panels":[{"type":"cells","rows":[["cash","medium"],["wallet","small"],["upi","large"],["coupon","medium"],["card","giant"]],"tones":[["mute","mute"],["bad","second"],["mute","mute"],["mute","mute"],["mute","mute"]],"rowNames":["bill 1","bill 2","bill 3","bill 4","bill 5"],"colNames":["mode","size"],"title":{"en":"New bills","hi-Latn":"Naye bill"}},{"type":"cells","rows":[[1,0,1],[0,0,0],[null,null,null],[null,null,null],[null,null,null]],"tones":[["main","mute","second"],["mute","mute","second"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["bill 1","bill 2","bill 3","bill 4","bill 5"],"colNames":["cash","upi","size"],"title":{"en":"What the model reads","hi-Latn":"Model kya padhta hai"}}],"readouts":[{"label":"Switch columns","value":"2","tone":"main"},{"label":"Switches on","value":"0","tone":"bad"},{"label":"Place of the size","value":"0","tone":"second"}]},{"caption":{"en":"Bill 3: upi turns on its own switch; large has the place 2.","hi-Latn":"Bill 3: upi apna switch jalata hai; large ki jagah 2 hai."},"panels":[{"type":"cells","rows":[["cash","medium"],["wallet","small"],["upi","large"],["coupon","medium"],["card","giant"]],"tones":[["mute","mute"],["mute","mute"],["main","second"],["mute","mute"],["mute","mute"]],"rowNames":["bill 1","bill 2","bill 3","bill 4","bill 5"],"colNames":["mode","size"],"title":{"en":"New bills","hi-Latn":"Naye bill"}},{"type":"cells","rows":[[1,0,1],[0,0,0],[0,1,2],[null,null,null],[null,null,null]],"tones":[["main","mute","second"],["mute","mute","second"],["mute","main","second"],[null,null,null],[null,null,null]],"rowNames":["bill 1","bill 2","bill 3","bill 4","bill 5"],"colNames":["cash","upi","size"],"title":{"en":"What the model reads","hi-Latn":"Model kya padhta hai"}}],"readouts":[{"label":"Switch columns","value":"2","tone":"main"},{"label":"Switches on","value":"1","tone":"main"},{"label":"Place of the size","value":"2","tone":"second"}]},{"caption":{"en":"Bill 4: coupon was never seen, no switch goes on; medium has the place 1.","hi-Latn":"Bill 4: coupon kabhi nahi dekha gaya, koi switch nahi jalta; medium ki jagah 1 hai."},"panels":[{"type":"cells","rows":[["cash","medium"],["wallet","small"],["upi","large"],["coupon","medium"],["card","giant"]],"tones":[["mute","mute"],["mute","mute"],["mute","mute"],["bad","second"],["mute","mute"]],"rowNames":["bill 1","bill 2","bill 3","bill 4","bill 5"],"colNames":["mode","size"],"title":{"en":"New bills","hi-Latn":"Naye bill"}},{"type":"cells","rows":[[1,0,1],[0,0,0],[0,1,2],[0,0,1],[null,null,null]],"tones":[["main","mute","second"],["mute","mute","second"],["mute","main","second"],["mute","mute","second"],[null,null,null]],"rowNames":["bill 1","bill 2","bill 3","bill 4","bill 5"],"colNames":["cash","upi","size"],"title":{"en":"What the model reads","hi-Latn":"Model kya padhta hai"}}],"readouts":[{"label":"Switch columns","value":"2","tone":"main"},{"label":"Switches on","value":"0","tone":"bad"},{"label":"Place of the size","value":"1","tone":"second"}]},{"caption":{"en":"Bill 5: card was never seen, no switch goes on; giant is in no place of the order, so -1.","hi-Latn":"Bill 5: card kabhi nahi dekha gaya, koi switch nahi jalta; giant kram mein kahin nahi hai, isliye -1."},"panels":[{"type":"cells","rows":[["cash","medium"],["wallet","small"],["upi","large"],["coupon","medium"],["card","giant"]],"tones":[["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["bad","bad"]],"rowNames":["bill 1","bill 2","bill 3","bill 4","bill 5"],"colNames":["mode","size"],"title":{"en":"New bills","hi-Latn":"Naye bill"}},{"type":"cells","rows":[[1,0,1],[0,0,0],[0,1,2],[0,0,1],[0,0,-1]],"tones":[["main","mute","second"],["mute","mute","second"],["mute","main","second"],["mute","mute","second"],["mute","mute","bad"]],"rowNames":["bill 1","bill 2","bill 3","bill 4","bill 5"],"colNames":["cash","upi","size"],"title":{"en":"What the model reads","hi-Latn":"Model kya padhta hai"}}],"readouts":[{"label":"Switch columns","value":"2","tone":"main"},{"label":"Switches on","value":"0","tone":"bad"},{"label":"Place of the size","value":"-1","tone":"bad"}]}]},{"frames":[{"caption":{"en":"5 old bills hold 3 different modes, so the table has 3 switches and one size column.","hi-Latn":"5 purane bills mein 3 alag modes hain, isliye table mein 3 switches aur ek size column hai."},"panels":[{"type":"cells","rows":[["cash","medium"],["wallet","small"],["upi","large"],["coupon","medium"],["card","giant"]],"tones":[["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"rowNames":["bill 1","bill 2","bill 3","bill 4","bill 5"],"colNames":["mode","size"],"title":{"en":"New bills","hi-Latn":"Naye bill"}},{"type":"cells","rows":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["bill 1","bill 2","bill 3","bill 4","bill 5"],"colNames":["card","cash","upi","size"],"title":{"en":"What the model reads","hi-Latn":"Model kya padhta hai"}}],"readouts":[{"label":"Switch columns","value":"3","tone":"main"}]},{"caption":{"en":"Bill 1: cash turns on its own switch; medium has the place 1.","hi-Latn":"Bill 1: cash apna switch jalata hai; medium ki jagah 1 hai."},"panels":[{"type":"cells","rows":[["cash","medium"],["wallet","small"],["upi","large"],["coupon","medium"],["card","giant"]],"tones":[["main","second"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"rowNames":["bill 1","bill 2","bill 3","bill 4","bill 5"],"colNames":["mode","size"],"title":{"en":"New bills","hi-Latn":"Naye bill"}},{"type":"cells","rows":[[0,1,0,1],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["mute","main","mute","second"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["bill 1","bill 2","bill 3","bill 4","bill 5"],"colNames":["card","cash","upi","size"],"title":{"en":"What the model reads","hi-Latn":"Model kya padhta hai"}}],"readouts":[{"label":"Switch columns","value":"3","tone":"main"},{"label":"Switches on","value":"1","tone":"main"},{"label":"Place of the size","value":"1","tone":"second"}]},{"caption":{"en":"Bill 2: wallet was never seen, no switch goes on; small has the place 0.","hi-Latn":"Bill 2: wallet kabhi nahi dekha gaya, koi switch nahi jalta; small ki jagah 0 hai."},"panels":[{"type":"cells","rows":[["cash","medium"],["wallet","small"],["upi","large"],["coupon","medium"],["card","giant"]],"tones":[["mute","mute"],["bad","second"],["mute","mute"],["mute","mute"],["mute","mute"]],"rowNames":["bill 1","bill 2","bill 3","bill 4","bill 5"],"colNames":["mode","size"],"title":{"en":"New bills","hi-Latn":"Naye bill"}},{"type":"cells","rows":[[0,1,0,1],[0,0,0,0],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["mute","main","mute","second"],["mute","mute","mute","second"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["bill 1","bill 2","bill 3","bill 4","bill 5"],"colNames":["card","cash","upi","size"],"title":{"en":"What the model reads","hi-Latn":"Model kya padhta hai"}}],"readouts":[{"label":"Switch columns","value":"3","tone":"main"},{"label":"Switches on","value":"0","tone":"bad"},{"label":"Place of the size","value":"0","tone":"second"}]},{"caption":{"en":"Bill 3: upi turns on its own switch; large has the place 2.","hi-Latn":"Bill 3: upi apna switch jalata hai; large ki jagah 2 hai."},"panels":[{"type":"cells","rows":[["cash","medium"],["wallet","small"],["upi","large"],["coupon","medium"],["card","giant"]],"tones":[["mute","mute"],["mute","mute"],["main","second"],["mute","mute"],["mute","mute"]],"rowNames":["bill 1","bill 2","bill 3","bill 4","bill 5"],"colNames":["mode","size"],"title":{"en":"New bills","hi-Latn":"Naye bill"}},{"type":"cells","rows":[[0,1,0,1],[0,0,0,0],[0,0,1,2],[null,null,null,null],[null,null,null,null]],"tones":[["mute","main","mute","second"],["mute","mute","mute","second"],["mute","mute","main","second"],[null,null,null,null],[null,null,null,null]],"rowNames":["bill 1","bill 2","bill 3","bill 4","bill 5"],"colNames":["card","cash","upi","size"],"title":{"en":"What the model reads","hi-Latn":"Model kya padhta hai"}}],"readouts":[{"label":"Switch columns","value":"3","tone":"main"},{"label":"Switches on","value":"1","tone":"main"},{"label":"Place of the size","value":"2","tone":"second"}]},{"caption":{"en":"Bill 4: coupon was never seen, no switch goes on; medium has the place 1.","hi-Latn":"Bill 4: coupon kabhi nahi dekha gaya, koi switch nahi jalta; medium ki jagah 1 hai."},"panels":[{"type":"cells","rows":[["cash","medium"],["wallet","small"],["upi","large"],["coupon","medium"],["card","giant"]],"tones":[["mute","mute"],["mute","mute"],["mute","mute"],["bad","second"],["mute","mute"]],"rowNames":["bill 1","bill 2","bill 3","bill 4","bill 5"],"colNames":["mode","size"],"title":{"en":"New bills","hi-Latn":"Naye bill"}},{"type":"cells","rows":[[0,1,0,1],[0,0,0,0],[0,0,1,2],[0,0,0,1],[null,null,null,null]],"tones":[["mute","main","mute","second"],["mute","mute","mute","second"],["mute","mute","main","second"],["mute","mute","mute","second"],[null,null,null,null]],"rowNames":["bill 1","bill 2","bill 3","bill 4","bill 5"],"colNames":["card","cash","upi","size"],"title":{"en":"What the model reads","hi-Latn":"Model kya padhta hai"}}],"readouts":[{"label":"Switch columns","value":"3","tone":"main"},{"label":"Switches on","value":"0","tone":"bad"},{"label":"Place of the size","value":"1","tone":"second"}]},{"caption":{"en":"Bill 5: card turns on its own switch; giant is in no place of the order, so -1.","hi-Latn":"Bill 5: card apna switch jalata hai; giant kram mein kahin nahi hai, isliye -1."},"panels":[{"type":"cells","rows":[["cash","medium"],["wallet","small"],["upi","large"],["coupon","medium"],["card","giant"]],"tones":[["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["main","bad"]],"rowNames":["bill 1","bill 2","bill 3","bill 4","bill 5"],"colNames":["mode","size"],"title":{"en":"New bills","hi-Latn":"Naye bill"}},{"type":"cells","rows":[[0,1,0,1],[0,0,0,0],[0,0,1,2],[0,0,0,1],[1,0,0,-1]],"tones":[["mute","main","mute","second"],["mute","mute","mute","second"],["mute","mute","main","second"],["mute","mute","mute","second"],["main","mute","mute","bad"]],"rowNames":["bill 1","bill 2","bill 3","bill 4","bill 5"],"colNames":["card","cash","upi","size"],"title":{"en":"What the model reads","hi-Latn":"Model kya padhta hai"}}],"readouts":[{"label":"Switch columns","value":"3","tone":"main"},{"label":"Switches on","value":"1","tone":"main"},{"label":"Place of the size","value":"-1","tone":"bad"}]}]},{"frames":[{"caption":{"en":"8 old bills hold 5 different modes, so the table has 5 switches and one size column.","hi-Latn":"8 purane bills mein 5 alag modes hain, isliye table mein 5 switches aur ek size column hai."},"panels":[{"type":"cells","rows":[["cash","medium"],["wallet","small"],["upi","large"],["coupon","medium"],["card","giant"]],"tones":[["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"rowNames":["bill 1","bill 2","bill 3","bill 4","bill 5"],"colNames":["mode","size"],"title":{"en":"New bills","hi-Latn":"Naye bill"}},{"type":"cells","rows":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["bill 1","bill 2","bill 3","bill 4","bill 5"],"colNames":["card","cash","coupon","upi","wallet","size"],"title":{"en":"What the model reads","hi-Latn":"Model kya padhta hai"}}],"readouts":[{"label":"Switch columns","value":"5","tone":"main"}]},{"caption":{"en":"Bill 1: cash turns on its own switch; medium has the place 1.","hi-Latn":"Bill 1: cash apna switch jalata hai; medium ki jagah 1 hai."},"panels":[{"type":"cells","rows":[["cash","medium"],["wallet","small"],["upi","large"],["coupon","medium"],["card","giant"]],"tones":[["main","second"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"rowNames":["bill 1","bill 2","bill 3","bill 4","bill 5"],"colNames":["mode","size"],"title":{"en":"New bills","hi-Latn":"Naye bill"}},{"type":"cells","rows":[[0,1,0,0,0,1],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[["mute","main","mute","mute","mute","second"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["bill 1","bill 2","bill 3","bill 4","bill 5"],"colNames":["card","cash","coupon","upi","wallet","size"],"title":{"en":"What the model reads","hi-Latn":"Model kya padhta hai"}}],"readouts":[{"label":"Switch columns","value":"5","tone":"main"},{"label":"Switches on","value":"1","tone":"main"},{"label":"Place of the size","value":"1","tone":"second"}]},{"caption":{"en":"Bill 2: wallet turns on its own switch; small has the place 0.","hi-Latn":"Bill 2: wallet apna switch jalata hai; small ki jagah 0 hai."},"panels":[{"type":"cells","rows":[["cash","medium"],["wallet","small"],["upi","large"],["coupon","medium"],["card","giant"]],"tones":[["mute","mute"],["main","second"],["mute","mute"],["mute","mute"],["mute","mute"]],"rowNames":["bill 1","bill 2","bill 3","bill 4","bill 5"],"colNames":["mode","size"],"title":{"en":"New bills","hi-Latn":"Naye bill"}},{"type":"cells","rows":[[0,1,0,0,0,1],[0,0,0,0,1,0],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[["mute","main","mute","mute","mute","second"],["mute","mute","mute","mute","main","second"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["bill 1","bill 2","bill 3","bill 4","bill 5"],"colNames":["card","cash","coupon","upi","wallet","size"],"title":{"en":"What the model reads","hi-Latn":"Model kya padhta hai"}}],"readouts":[{"label":"Switch columns","value":"5","tone":"main"},{"label":"Switches on","value":"1","tone":"main"},{"label":"Place of the size","value":"0","tone":"second"}]},{"caption":{"en":"Bill 3: upi turns on its own switch; large has the place 2.","hi-Latn":"Bill 3: upi apna switch jalata hai; large ki jagah 2 hai."},"panels":[{"type":"cells","rows":[["cash","medium"],["wallet","small"],["upi","large"],["coupon","medium"],["card","giant"]],"tones":[["mute","mute"],["mute","mute"],["main","second"],["mute","mute"],["mute","mute"]],"rowNames":["bill 1","bill 2","bill 3","bill 4","bill 5"],"colNames":["mode","size"],"title":{"en":"New bills","hi-Latn":"Naye bill"}},{"type":"cells","rows":[[0,1,0,0,0,1],[0,0,0,0,1,0],[0,0,0,1,0,2],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[["mute","main","mute","mute","mute","second"],["mute","mute","mute","mute","main","second"],["mute","mute","mute","main","mute","second"],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["bill 1","bill 2","bill 3","bill 4","bill 5"],"colNames":["card","cash","coupon","upi","wallet","size"],"title":{"en":"What the model reads","hi-Latn":"Model kya padhta hai"}}],"readouts":[{"label":"Switch columns","value":"5","tone":"main"},{"label":"Switches on","value":"1","tone":"main"},{"label":"Place of the size","value":"2","tone":"second"}]},{"caption":{"en":"Bill 4: coupon turns on its own switch; medium has the place 1.","hi-Latn":"Bill 4: coupon apna switch jalata hai; medium ki jagah 1 hai."},"panels":[{"type":"cells","rows":[["cash","medium"],["wallet","small"],["upi","large"],["coupon","medium"],["card","giant"]],"tones":[["mute","mute"],["mute","mute"],["mute","mute"],["main","second"],["mute","mute"]],"rowNames":["bill 1","bill 2","bill 3","bill 4","bill 5"],"colNames":["mode","size"],"title":{"en":"New bills","hi-Latn":"Naye bill"}},{"type":"cells","rows":[[0,1,0,0,0,1],[0,0,0,0,1,0],[0,0,0,1,0,2],[0,0,1,0,0,1],[null,null,null,null,null,null]],"tones":[["mute","main","mute","mute","mute","second"],["mute","mute","mute","mute","main","second"],["mute","mute","mute","main","mute","second"],["mute","mute","main","mute","mute","second"],[null,null,null,null,null,null]],"rowNames":["bill 1","bill 2","bill 3","bill 4","bill 5"],"colNames":["card","cash","coupon","upi","wallet","size"],"title":{"en":"What the model reads","hi-Latn":"Model kya padhta hai"}}],"readouts":[{"label":"Switch columns","value":"5","tone":"main"},{"label":"Switches on","value":"1","tone":"main"},{"label":"Place of the size","value":"1","tone":"second"}]},{"caption":{"en":"Bill 5: card turns on its own switch; giant is in no place of the order, so -1.","hi-Latn":"Bill 5: card apna switch jalata hai; giant kram mein kahin nahi hai, isliye -1."},"panels":[{"type":"cells","rows":[["cash","medium"],["wallet","small"],["upi","large"],["coupon","medium"],["card","giant"]],"tones":[["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["main","bad"]],"rowNames":["bill 1","bill 2","bill 3","bill 4","bill 5"],"colNames":["mode","size"],"title":{"en":"New bills","hi-Latn":"Naye bill"}},{"type":"cells","rows":[[0,1,0,0,0,1],[0,0,0,0,1,0],[0,0,0,1,0,2],[0,0,1,0,0,1],[1,0,0,0,0,-1]],"tones":[["mute","main","mute","mute","mute","second"],["mute","mute","mute","mute","main","second"],["mute","mute","mute","main","mute","second"],["mute","mute","main","mute","mute","second"],["main","mute","mute","mute","mute","bad"]],"rowNames":["bill 1","bill 2","bill 3","bill 4","bill 5"],"colNames":["card","cash","coupon","upi","wallet","size"],"title":{"en":"What the model reads","hi-Latn":"Model kya padhta hai"}}],"readouts":[{"label":"Switch columns","value":"5","tone":"main"},{"label":"Switches on","value":"1","tone":"main"},{"label":"Place of the size","value":"-1","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "When does a word become switches, and when one number?",
+    "back": "Words with no order get a 0/1 column each, taken from the training rows; an unseen word lights none. Words with an order become their place in it, and an unknown one gets a mark such as -1."
+  },
+  "related": [
+    "ml-item-names-in-few-boxes",
+    "ml-lane-average-pulled-to-town",
+    "ml-store-scaler-learnt-on-old-rows"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har payment mode ka apna switch",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein paanch lines hain: `m`, `n` aur `r`; phir `m` purane modes; phir `n` naye modes; phir `r` sizes kram mein; phir naye bills ke `n` sizes.",
+      "output_format": "Har case ke liye `n` lines, har naye bill ki ek: switches aur phir size ki jagah, whole numbers mein.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ m, n ≤ 6000`\n- `the sum of m + n over all cases ≤ 12000`\n- `1 ≤ r ≤ 12`\n- `1 ≤ different old modes ≤ 20`\n- `each word has 1 to 10 small letters a to z`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek purana bill, ek naya bill aur ek size hamesha hota hai.",
+        "no_answer": "Anjaan mode par saare switch 0 hain; anjaan size par -1.",
+        "floating": "Saare numbers whole hain."
+      },
+      "hints": [
+        "Kitne switch columns hain, aur chaaron arrays mein se kaunsa akela ye tay karta hai?",
+        "Alag alag purane modes ek baar dictionary order mein nikaalo. Switch bas ek haan-ya-na sawaal ka jawab hai: kya is bill ka mode is column ka mode hai?",
+        "Ye sawaal har bill aur har column ke liye ek saath poochho, aur true aur false ko 1 aur 0 bana do. Sizes ke liye `order` ke saath yahi karo, par jahan bill kisi size se nahi milta, wahan -1 khud rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Alag purane modes ek list mein jama karo, use sort karo, aur har naye bill ke do words ko har mode aur har size se compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Alag purane modes ek baar sorted lo, saare naye modes ko un sabse true aur false ki ek table mein compare karo, aur sizes ke liye bhi yahi karo, jahan kuch na mile wahan -1."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Purane modes dictionary order mein card, cash, upi hain: teen switches. `wallet` naya hai, isliye uske switches 0 rehte hain, aur uske size small ki jagah 0 hai. `huge` kram mein nahi hai, isliye use -1 milta hai."
+            },
+            {
+              "explanation": "Sirf `cash` dekha gaya tha, isliye ek hi switch hai. Aakhri column low, high mein jagah hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein paanch naye bill aur unke do words. Daayein switches ki table row by row bharti hai: jaane hue mode par ek switch jalta hai, anjaan par koi nahi. Choice badalti hai ki dukaan ne kitne purane bill dekhe hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Word kab switches banta hai, aur kab ek number?",
+        "back": "Bina kram wale words ko ek ek 0/1 column milta hai, training rows se; anjaan word koi nahi jalata. Kram wale words apni jagah ka number bante hain, aur anjaan ko -1 jaisa nishaan milta hai."
+      }
+    }
+  }
+}

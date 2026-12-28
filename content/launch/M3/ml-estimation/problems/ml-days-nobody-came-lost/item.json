@@ -1,0 +1,416 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-days-nobody-came-lost",
+  "version": 1,
+  "title": "The days nobody came are lost",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1910,
+  "tags": {
+    "topics": [
+      "numpy",
+      "estimation",
+      "likelihood"
+    ],
+    "patterns": [
+      "conditional-likelihood",
+      "root-finding"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of a Poisson model whose zeros are never recorded.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m3",
+      "module": "Estimating from data",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `n`; then the `n` counts.",
+  "output_format": "For every case one line with the three numbers, with 9 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 100000`\n- `the sum of n over all cases ≤ 100000`\n- `1 ≤ count ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "the sum over all cases is at most 100000"
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With every count equal to 1 the answer is 0, 0 and 1.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-average.py"
+      },
+      "expect": "WA",
+      "why": "Takes the average of the written days as the rate, as if no empty day had been lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fifty-rounds-of-substitution.py"
+      },
+      "expect": "WA",
+      "why": "Repeats rate = average · (1 - e^(-rate)) fifty times, which crawls when nearly all counts are 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-error-bar-of-a-full-register.py"
+      },
+      "expect": "WA",
+      "why": "Uses the standard error of an ordinary Poisson rate, the root of rate / n, though the lost days make the rate less certain."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rate-never-above-a-hundred.py"
+      },
+      "expect": "WA",
+      "why": "Searches only up to 100, which is enough for a small clinic and wrong for a large one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-e-to-a-large-power.py"
+      },
+      "expect": "FAIL",
+      "why": "Writes the bend with e to the power of plus the rate, which overflows when the counts are in the thousands."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3\n1 2 3\n4\n1 1 1 1\n",
+          "expected": "1.593624260 0.844412175 0.203187870\n0.000000000 0.000000000 1.000000000\n",
+          "explanation": "Case 1: at rate 1.5936 a day is empty with chance 0.2032, and 1.5936 / 0.7968 = 2, the average of the register. Case 2: all counts are 1."
+        },
+        {
+          "input": "1\n5\n4 1 1 2 1\n",
+          "expected": "1.318373940 0.610373648 0.267570033\n",
+          "explanation": "The average is 1.8, and 1.31837 / (1 - 0.26757) = 1.8. More than a quarter of all days were empty."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n1\n",
+          "note": "one day with one patient"
+        },
+        {
+          "input": "1\n1\n2\n",
+          "note": "one day with two patients"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\n1000000 1000000 1000000\n",
+          "note": "the largest counts"
+        },
+        {
+          "input": "1\n2\n1 1000000\n",
+          "note": "the largest and the smallest count together"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n6\n1 1 1 1 1 1\n2\n3 1\n",
+          "note": "all ones, a longer register, then a normal one"
+        },
+        {
+          "input": "1\n30\n1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 2\n",
+          "note": "one 2 among many ones"
+        },
+        {
+          "input": "1\n4\n101 99 108 112\n",
+          "note": "a rate just above a hundred"
+        },
+        {
+          "input": "1\n3\n709 710 800\n",
+          "note": "past the largest power of e that fits"
+        },
+        {
+          "input": "1\n5\n3 3 3 3 3\n",
+          "note": "equal counts"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          40,
+          "ones"
+        ],
+        [
+          13,
+          30,
+          6,
+          "wide"
+        ],
+        [
+          14,
+          30,
+          25,
+          "mix"
+        ],
+        [
+          15,
+          20,
+          60,
+          "ones"
+        ],
+        [
+          16,
+          30,
+          3,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          100000,
+          "full"
+        ],
+        [
+          22,
+          50,
+          2000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          100000,
+          "rare"
+        ],
+        [
+          32,
+          40,
+          2500,
+          "huge"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A written day cannot be empty. So each probability must be divided by the chance that a day is not empty; the chances of 1, 2, 3 and so on then add up to 1.",
+    "Take the slope of the log. Only the average of the counts is left, and it must equal the rate divided by the chance of a day that is not empty. No formula in school functions gives the rate.",
+    "That ratio always grows with the rate, and the rate lies between 0 and the average: halve the interval. Write the chance of a day that is not empty with a function made for small rates, and never raise e to a large positive power."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n + 300) with 60-digit numbers",
+      "space": "O(n)",
+      "summary": "Work out L straight from its definition with 60 digits, squeeze the interval around its top by comparing values, and get the bend from three nearby values."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "The best rate solves rate / (1 - e^(-rate)) = average; the left side always grows, so halving the interval from 0 to the average finds it, and the second derivative of L gives the standard error."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A register of twenty written days as dots, one height for each count, over bars for what a rate expects among written days; a hollow-toned bar at 0 shows the empty days that were lost. The slider moves the rate, and the right plot shows the log probability climbing to its top and falling.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"rate","kind":"slider","label":{"en":"Rate","hi-Latn":"Rate"},"values":["0.4","0.7","1","1.3","1.5","1.7","1.9","2.1","2.4","2.8","3.3","4"],"start":2}],"marks":[{"type":"rects","boxes":[[-0.4,0,0.4,18]],"tone":"mute"},{"type":"rects","boxes":[[0.6,0,1.4,16.27],[1.6,0,2.4,3.253],[2.6,0,3.4,0.4338],[3.6,0,4.4,0.04338],[4.6,0,5.4,0.00347],[5.6,0,6.4,0.0002313],[6.6,0,7.4,0.00001322]],"tone":"main"},{"type":"dots","points":[[1,8],[2,6],[3,4],[4,1],[5,1]],"tone":"second","big":true},{"type":"line","points":[[0.4,-42.67],[0.4633,-40.26],[0.5267,-38.25],[0.59,-36.56],[0.6533,-35.12],[0.7167,-33.88],[0.78,-32.81],[0.8433,-31.89],[0.9067,-31.1],[0.97,-30.41],[1.033,-29.82],[1.097,-29.31],[1.16,-28.88],[1.223,-28.52],[1.287,-28.23],[1.35,-27.99],[1.413,-27.8],[1.477,-27.66],[1.54,-27.56],[1.603,-27.51],[1.667,-27.49],[1.73,-27.52],[1.793,-27.57],[1.857,-27.66],[1.92,-27.78],[1.983,-27.92],[2.047,-28.09],[2.11,-28.29],[2.173,-28.52],[2.237,-28.76],[2.3,-29.03],[2.363,-29.32],[2.427,-29.63],[2.49,-29.96],[2.553,-30.3],[2.617,-30.67],[2.68,-31.05],[2.743,-31.45],[2.807,-31.87],[2.87,-32.3],[2.933,-32.74],[2.997,-33.2],[3.06,-33.68],[3.123,-34.16],[3.187,-34.66],[3.25,-35.18],[3.313,-35.7],[3.377,-36.24],[3.44,-36.79],[3.503,-37.34],[3.567,-37.91],[3.63,-38.5],[3.693,-39.09],[3.757,-39.69],[3.82,-40.3],[3.883,-40.92],[3.947,-41.55],[4.01,-42.19],[4.073,-42.83],[4.137,-43.49],[4.2,-44.15]],"tone":"mute"},{"type":"segments","pairs":[[0.4,-45,0.4,-42.67]],"tone":"main","dashed":true},{"type":"dots","points":[[0.4,-42.67]],"tone":"main","big":true},{"type":"rects","boxes":[[0.6,0,1.4,13.81],[1.6,0,2.4,4.834],[2.6,0,3.4,1.128],[3.6,0,4.4,0.1974],[4.6,0,5.4,0.02763],[5.6,0,6.4,0.003224],[6.6,0,7.4,0.0003224]],"tone":"main"},{"type":"segments","pairs":[[0.7,-45,0.7,-34.19]],"tone":"main","dashed":true},{"type":"dots","points":[[0.7,-34.19]],"tone":"main","big":true},{"type":"rects","boxes":[[-0.4,0,0.4,11.64]],"tone":"mute"},{"type":"rects","boxes":[[0.6,0,1.4,11.64],[1.6,0,2.4,5.82],[2.6,0,3.4,1.94],[3.6,0,4.4,0.485],[4.6,0,5.4,0.097],[5.6,0,6.4,0.01617],[6.6,0,7.4,0.002309]],"tone":"main"},{"type":"segments","pairs":[[1,-45,1,-30.12]],"tone":"main","dashed":true},{"type":"dots","points":[[1,-30.12]],"tone":"main","big":true},{"type":"rects","boxes":[[-0.4,0,0.4,7.493]],"tone":"mute"},{"type":"rects","boxes":[[0.6,0,1.4,9.74],[1.6,0,2.4,6.331],[2.6,0,3.4,2.744],[3.6,0,4.4,0.8917],[4.6,0,5.4,0.2318],[5.6,0,6.4,0.05023],[6.6,0,7.4,0.009328]],"tone":"main"},{"type":"segments","pairs":[[1.3,-45,1.3,-28.17]],"tone":"main","dashed":true},{"type":"dots","points":[[1.3,-28.17]],"tone":"main","big":true},{"type":"rects","boxes":[[-0.4,0,0.4,5.744]],"tone":"mute"},{"type":"rects","boxes":[[0.6,0,1.4,8.617],[1.6,0,2.4,6.462],[2.6,0,3.4,3.231],[3.6,0,4.4,1.212],[4.6,0,5.4,0.3635],[5.6,0,6.4,0.09088],[6.6,0,7.4,0.01947]],"tone":"main"},{"type":"segments","pairs":[[1.5,-45,1.5,-27.62]],"tone":"main","dashed":true},{"type":"dots","points":[[1.5,-27.62]],"tone":"main","big":true},{"type":"rects","boxes":[[-0.4,0,0.4,4.47]],"tone":"mute"},{"type":"rects","boxes":[[0.6,0,1.4,7.6],[1.6,0,2.4,6.46],[2.6,0,3.4,3.66],[3.6,0,4.4,1.556],[4.6,0,5.4,0.5289],[5.6,0,6.4,0.1499],[6.6,0,7.4,0.0364]],"tone":"main"},{"type":"segments","pairs":[[1.7,-45,1.7,-27.5]],"tone":"main","dashed":true},{"type":"dots","points":[[1.7,-27.5]],"tone":"good","big":true},{"type":"rects","boxes":[[-0.4,0,0.4,3.517]],"tone":"mute"},{"type":"rects","boxes":[[0.6,0,1.4,6.683],[1.6,0,2.4,6.349],[2.6,0,3.4,4.021],[3.6,0,4.4,1.91],[4.6,0,5.4,0.7258],[5.6,0,6.4,0.2298],[6.6,0,7.4,0.06238]],"tone":"main"},{"type":"segments","pairs":[[1.9,-45,1.9,-27.74]],"tone":"main","dashed":true},{"type":"dots","points":[[1.9,-27.74]],"tone":"main","big":true},{"type":"rects","boxes":[[-0.4,0,0.4,2.791]],"tone":"mute"},{"type":"rects","boxes":[[0.6,0,1.4,5.861],[1.6,0,2.4,6.154],[2.6,0,3.4,4.308],[3.6,0,4.4,2.262],[4.6,0,5.4,0.9499],[5.6,0,6.4,0.3324],[6.6,0,7.4,0.09973]],"tone":"main"},{"type":"segments","pairs":[[2.1,-45,2.1,-28.26]],"tone":"main","dashed":true},{"type":"dots","points":[[2.1,-28.26]],"tone":"main","big":true},{"type":"rects","boxes":[[-0.4,0,0.4,1.995]],"tone":"mute"},{"type":"rects","boxes":[[0.6,0,1.4,4.789],[1.6,0,2.4,5.747],[2.6,0,3.4,4.597],[3.6,0,4.4,2.758],[4.6,0,5.4,1.324],[5.6,0,6.4,0.5296],[6.6,0,7.4,0.1816]],"tone":"main"},{"type":"segments","pairs":[[2.4,-45,2.4,-29.5]],"tone":"main","dashed":true},{"type":"dots","points":[[2.4,-29.5]],"tone":"main","big":true},{"type":"rects","boxes":[[-0.4,0,0.4,1.295]],"tone":"mute"},{"type":"rects","boxes":[[0.6,0,1.4,3.626],[1.6,0,2.4,5.076],[2.6,0,3.4,4.738],[3.6,0,4.4,3.316],[4.6,0,5.4,1.857],[5.6,0,6.4,0.8667],[6.6,0,7.4,0.3467]],"tone":"main"},{"type":"segments","pairs":[[2.8,-45,2.8,-31.82]],"tone":"main","dashed":true},{"type":"dots","points":[[2.8,-31.82]],"tone":"main","big":true},{"type":"rects","boxes":[[-0.4,0,0.4,0.7659]],"tone":"mute"},{"type":"rects","boxes":[[0.6,0,1.4,2.528],[1.6,0,2.4,4.17],[2.6,0,3.4,4.587],[3.6,0,4.4,3.785],[4.6,0,5.4,2.498],[5.6,0,6.4,1.374],[6.6,0,7.4,0.6477]],"tone":"main"},{"type":"segments","pairs":[[3.3,-45,3.3,-35.59]],"tone":"main","dashed":true},{"type":"dots","points":[[3.3,-35.59]],"tone":"main","big":true},{"type":"rects","boxes":[[-0.4,0,0.4,0.3731]],"tone":"mute"},{"type":"rects","boxes":[[0.6,0,1.4,1.493],[1.6,0,2.4,2.985],[2.6,0,3.4,3.98],[3.6,0,4.4,3.98],[4.6,0,5.4,3.184],[5.6,0,6.4,2.123],[6.6,0,7.4,1.213]],"tone":"main"},{"type":"segments","pairs":[[4,-45,4,-42.08]],"tone":"main","dashed":true},{"type":"dots","points":[[4,-42.08]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Rate 0.4: 16.3 days with one patient are expected, the register has 8. About 40.7 empty days would be lost beside these 20.","hi-Latn":"Rate 0.4: ek patient wale 16.3 din ummeed hain, register mein 8 hain. In 20 ke saath lagbhag 40.7 khaali din gum hue honge."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[0,18],"marks":[0,1,2],"xLabel":"patients in a day","yLabel":"days","title":{"en":"Bars: expected. Dots: register","hi-Latn":"Bars: ummeed. Dots: register"}},{"type":"plot","x":[0,4.2],"y":[-45,-24],"marks":[3,4,5],"xLabel":"rate","yLabel":"log probability","title":{"en":"How well the rate explains the register","hi-Latn":"Rate register ko kitna samjhata hai"}}],"readouts":[{"label":"Rate","value":"0.4","tone":"main"},{"label":"Log probability","value":"-42.67","tone":"main"},{"label":"Lost days","value":"40.7","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Rate 0.7: 13.8 days with one patient are expected, the register has 8. About 19.7 empty days would be lost beside these 20.","hi-Latn":"Rate 0.7: ek patient wale 13.8 din ummeed hain, register mein 8 hain. In 20 ke saath lagbhag 19.7 khaali din gum hue honge."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[0,18],"marks":[0,6,2],"xLabel":"patients in a day","yLabel":"days","title":{"en":"Bars: expected. Dots: register","hi-Latn":"Bars: ummeed. Dots: register"}},{"type":"plot","x":[0,4.2],"y":[-45,-24],"marks":[3,7,8],"xLabel":"rate","yLabel":"log probability","title":{"en":"How well the rate explains the register","hi-Latn":"Rate register ko kitna samjhata hai"}}],"readouts":[{"label":"Rate","value":"0.7","tone":"main"},{"label":"Log probability","value":"-34.19","tone":"main"},{"label":"Lost days","value":"19.7","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Rate 1: 11.6 days with one patient are expected, the register has 8. About 11.6 empty days would be lost beside these 20.","hi-Latn":"Rate 1: ek patient wale 11.6 din ummeed hain, register mein 8 hain. In 20 ke saath lagbhag 11.6 khaali din gum hue honge."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[0,18],"marks":[9,10,2],"xLabel":"patients in a day","yLabel":"days","title":{"en":"Bars: expected. Dots: register","hi-Latn":"Bars: ummeed. Dots: register"}},{"type":"plot","x":[0,4.2],"y":[-45,-24],"marks":[3,11,12],"xLabel":"rate","yLabel":"log probability","title":{"en":"How well the rate explains the register","hi-Latn":"Rate register ko kitna samjhata hai"}}],"readouts":[{"label":"Rate","value":"1","tone":"main"},{"label":"Log probability","value":"-30.12","tone":"main"},{"label":"Lost days","value":"11.6","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Rate 1.3: 9.7 days with one patient are expected, the register has 8. About 7.5 empty days would be lost beside these 20.","hi-Latn":"Rate 1.3: ek patient wale 9.7 din ummeed hain, register mein 8 hain. In 20 ke saath lagbhag 7.5 khaali din gum hue honge."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[0,18],"marks":[13,14,2],"xLabel":"patients in a day","yLabel":"days","title":{"en":"Bars: expected. Dots: register","hi-Latn":"Bars: ummeed. Dots: register"}},{"type":"plot","x":[0,4.2],"y":[-45,-24],"marks":[3,15,16],"xLabel":"rate","yLabel":"log probability","title":{"en":"How well the rate explains the register","hi-Latn":"Rate register ko kitna samjhata hai"}}],"readouts":[{"label":"Rate","value":"1.3","tone":"main"},{"label":"Log probability","value":"-28.17","tone":"main"},{"label":"Lost days","value":"7.5","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Rate 1.5: 8.6 days with one patient are expected, the register has 8. About 5.7 empty days would be lost beside these 20.","hi-Latn":"Rate 1.5: ek patient wale 8.6 din ummeed hain, register mein 8 hain. In 20 ke saath lagbhag 5.7 khaali din gum hue honge."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[0,18],"marks":[17,18,2],"xLabel":"patients in a day","yLabel":"days","title":{"en":"Bars: expected. Dots: register","hi-Latn":"Bars: ummeed. Dots: register"}},{"type":"plot","x":[0,4.2],"y":[-45,-24],"marks":[3,19,20],"xLabel":"rate","yLabel":"log probability","title":{"en":"How well the rate explains the register","hi-Latn":"Rate register ko kitna samjhata hai"}}],"readouts":[{"label":"Rate","value":"1.5","tone":"main"},{"label":"Log probability","value":"-27.62","tone":"main"},{"label":"Lost days","value":"5.7","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Rate 1.7: 7.6 days with one patient are expected, the register has 8. About 4.5 empty days would be lost beside these 20. Best of the slider.","hi-Latn":"Rate 1.7: ek patient wale 7.6 din ummeed hain, register mein 8 hain. In 20 ke saath lagbhag 4.5 khaali din gum hue honge. Slider mein sabse achha."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[0,18],"marks":[21,22,2],"xLabel":"patients in a day","yLabel":"days","title":{"en":"Bars: expected. Dots: register","hi-Latn":"Bars: ummeed. Dots: register"}},{"type":"plot","x":[0,4.2],"y":[-45,-24],"marks":[3,23,24],"xLabel":"rate","yLabel":"log probability","title":{"en":"How well the rate explains the register","hi-Latn":"Rate register ko kitna samjhata hai"}}],"readouts":[{"label":"Rate","value":"1.7","tone":"main"},{"label":"Log probability","value":"-27.50","tone":"good"},{"label":"Lost days","value":"4.5","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Rate 1.9: 6.7 days with one patient are expected, the register has 8. About 3.5 empty days would be lost beside these 20.","hi-Latn":"Rate 1.9: ek patient wale 6.7 din ummeed hain, register mein 8 hain. In 20 ke saath lagbhag 3.5 khaali din gum hue honge."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[0,18],"marks":[25,26,2],"xLabel":"patients in a day","yLabel":"days","title":{"en":"Bars: expected. Dots: register","hi-Latn":"Bars: ummeed. Dots: register"}},{"type":"plot","x":[0,4.2],"y":[-45,-24],"marks":[3,27,28],"xLabel":"rate","yLabel":"log probability","title":{"en":"How well the rate explains the register","hi-Latn":"Rate register ko kitna samjhata hai"}}],"readouts":[{"label":"Rate","value":"1.9","tone":"main"},{"label":"Log probability","value":"-27.74","tone":"main"},{"label":"Lost days","value":"3.5","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Rate 2.1: 5.9 days with one patient are expected, the register has 8. About 2.8 empty days would be lost beside these 20.","hi-Latn":"Rate 2.1: ek patient wale 5.9 din ummeed hain, register mein 8 hain. In 20 ke saath lagbhag 2.8 khaali din gum hue honge."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[0,18],"marks":[29,30,2],"xLabel":"patients in a day","yLabel":"days","title":{"en":"Bars: expected. Dots: register","hi-Latn":"Bars: ummeed. Dots: register"}},{"type":"plot","x":[0,4.2],"y":[-45,-24],"marks":[3,31,32],"xLabel":"rate","yLabel":"log probability","title":{"en":"How well the rate explains the register","hi-Latn":"Rate register ko kitna samjhata hai"}}],"readouts":[{"label":"Rate","value":"2.1","tone":"main"},{"label":"Log probability","value":"-28.26","tone":"main"},{"label":"Lost days","value":"2.8","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Rate 2.4: 4.8 days with one patient are expected, the register has 8. About 2.0 empty days would be lost beside these 20.","hi-Latn":"Rate 2.4: ek patient wale 4.8 din ummeed hain, register mein 8 hain. In 20 ke saath lagbhag 2.0 khaali din gum hue honge."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[0,18],"marks":[33,34,2],"xLabel":"patients in a day","yLabel":"days","title":{"en":"Bars: expected. Dots: register","hi-Latn":"Bars: ummeed. Dots: register"}},{"type":"plot","x":[0,4.2],"y":[-45,-24],"marks":[3,35,36],"xLabel":"rate","yLabel":"log probability","title":{"en":"How well the rate explains the register","hi-Latn":"Rate register ko kitna samjhata hai"}}],"readouts":[{"label":"Rate","value":"2.4","tone":"main"},{"label":"Log probability","value":"-29.50","tone":"main"},{"label":"Lost days","value":"2.0","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Rate 2.8: 3.6 days with one patient are expected, the register has 8. About 1.3 empty days would be lost beside these 20.","hi-Latn":"Rate 2.8: ek patient wale 3.6 din ummeed hain, register mein 8 hain. In 20 ke saath lagbhag 1.3 khaali din gum hue honge."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[0,18],"marks":[37,38,2],"xLabel":"patients in a day","yLabel":"days","title":{"en":"Bars: expected. Dots: register","hi-Latn":"Bars: ummeed. Dots: register"}},{"type":"plot","x":[0,4.2],"y":[-45,-24],"marks":[3,39,40],"xLabel":"rate","yLabel":"log probability","title":{"en":"How well the rate explains the register","hi-Latn":"Rate register ko kitna samjhata hai"}}],"readouts":[{"label":"Rate","value":"2.8","tone":"main"},{"label":"Log probability","value":"-31.82","tone":"main"},{"label":"Lost days","value":"1.3","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Rate 3.3: 2.5 days with one patient are expected, the register has 8. About 0.8 empty days would be lost beside these 20.","hi-Latn":"Rate 3.3: ek patient wale 2.5 din ummeed hain, register mein 8 hain. In 20 ke saath lagbhag 0.8 khaali din gum hue honge."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[0,18],"marks":[41,42,2],"xLabel":"patients in a day","yLabel":"days","title":{"en":"Bars: expected. Dots: register","hi-Latn":"Bars: ummeed. Dots: register"}},{"type":"plot","x":[0,4.2],"y":[-45,-24],"marks":[3,43,44],"xLabel":"rate","yLabel":"log probability","title":{"en":"How well the rate explains the register","hi-Latn":"Rate register ko kitna samjhata hai"}}],"readouts":[{"label":"Rate","value":"3.3","tone":"main"},{"label":"Log probability","value":"-35.59","tone":"main"},{"label":"Lost days","value":"0.8","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Rate 4: 1.5 days with one patient are expected, the register has 8. About 0.4 empty days would be lost beside these 20.","hi-Latn":"Rate 4: ek patient wale 1.5 din ummeed hain, register mein 8 hain. In 20 ke saath lagbhag 0.4 khaali din gum hue honge."},"panels":[{"type":"plot","x":[-0.6,7.6],"y":[0,18],"marks":[45,46,2],"xLabel":"patients in a day","yLabel":"days","title":{"en":"Bars: expected. Dots: register","hi-Latn":"Bars: ummeed. Dots: register"}},{"type":"plot","x":[0,4.2],"y":[-45,-24],"marks":[3,47,48],"xLabel":"rate","yLabel":"log probability","title":{"en":"How well the rate explains the register","hi-Latn":"Rate register ko kitna samjhata hai"}}],"readouts":[{"label":"Rate","value":"4","tone":"main"},{"label":"Log probability","value":"-42.08","tone":"main"},{"label":"Lost days","value":"0.4","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you fit a Poisson rate when days with zero events were never recorded?",
+    "back": "Divide each probability by 1 - e^(-rate). The best rate then solves rate / (1 - e^(-rate)) = average of the recorded counts, by halving an interval; it is always below that average."
+  },
+  "related": [
+    "ml-most-likely-setting",
+    "ml-divisor-with-least-error",
+    "ml-average-fever-error-bar"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jis din koi nahi aaya wo din gum hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `n`; phir `n` counts.",
+      "output_format": "Har case ke liye ek line mein teeno numbers, 9 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 100000`\n- `the sum of n over all cases ≤ 100000`\n- `1 ≤ count ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Har count 1 ho to jawab 0, 0 aur 1 hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Likha hua din khaali nahi ho sakta. Isliye har probability ko din ke khaali na hone ke chance se divide karna hai; tab 1, 2, 3 aur aage ke chances ka jod 1 hota hai.",
+        "Log ka slope lo. Counts ka sirf average bachta hai, aur wo rate bata khaali na hone ke chance ke barabar hona chahiye. Rate ka koi school wala formula nahi milta.",
+        "Ye ratio rate ke saath hamesha badhta hai, aur rate 0 aur average ke beech hai: interval ko aadha karte jao. Khaali na hone ka chance chhote rates ke liye bane function se likho, aur e ki badi positive power kabhi mat lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "L ko 60 digits ke saath seedha definition se nikalo, values compare karke top ke aas paas interval dabate jao, aur mudaav teen paas ki values se lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sabse achha rate rate / (1 - e^(-rate)) = average ko solve karta hai; baayan side hamesha badhta hai, isliye 0 se average tak ke interval ko aadha karke wo mil jaata hai, aur L ka second derivative standard error deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: rate 1.5936 par din 0.2032 chance se khaali hai, aur 1.5936 / 0.7968 = 2, jo register ka average hai. Case 2: saare counts 1 hain."
+            },
+            {
+              "explanation": "Average 1.8 hai, aur 1.31837 / (1 - 0.26757) = 1.8. Ek chauthai se zyada din khaali the."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Bees likhe hue dinon ka register dots ki tarah, har count ki ek oonchai, un bars ke upar jo ek rate likhe hue dinon mein ummeed karta hai; 0 par phiki bar un khaali dinon ki hai jo gum gaye. Slider rate badalta hai, aur daayan plot dikhata hai ki log probability top tak chadhti hai aur phir girti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Zero events wale din kabhi likhe hi na gaye hon to Poisson rate kaise fit karte hain?",
+        "back": "Har probability ko 1 - e^(-rate) se divide karo. Tab sabse achha rate rate / (1 - e^(-rate)) = likhe hue counts ka average solve karta hai, interval aadha karke; wo hamesha us average se kam hota hai."
+      }
+    }
+  }
+}

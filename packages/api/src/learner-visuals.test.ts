@@ -132,6 +132,59 @@ afterEach(async () => {
 
 const doc = (slug: string, key: string, token: string | null = null, query = "", headers: Record<string, string> = {}) => get(`${L}/problems/${slug}/visuals/${key}${query}`, token, headers);
 
+/** A problem's scene: with the statement, not the editorial. */
+const scene = (): VisualInput => {
+  const v = visual("scene", "editorial", "the scene");
+  return { ...v, kind: "scene", source: "authored", lockedWith: "statement", doc: { schema: "parikshaa.visual/scene@1", controls: [], marks: [], scenes: [] } };
+};
+
+describe("a problem's scene, with its statement", () => {
+  const at = { slug: "which-is-fifo", version: 2 };
+
+  it("is listed and served to everyone while the editorial is shut, and beside its dry runs once it opens", async () => {
+    await visuals.replaceFor(sql, ORG, { kind: "problem", id: ids.queue! }, at, [scene(), visual("walk", "editorial")]);
+    const asha = await signUp("asha@example.com");
+    for (const token of [null, asha]) {
+      const view = await json(`${L}/problems/which-is-fifo?textLang=hi-Latn`, token);
+      expect(view).toMatchObject({ editorial: null, editorialLocked: true });
+      expect(view.visuals).toEqual([{ key: "scene", kind: "scene", source: "authored", alt: scene().alt, size: { w: 640, h: 360 }, frames: 1, hash: scene().hash, takenDown: false }]);
+      expect(view.visuals[0].alt["hi-Latn"]).toBe("the scene ka dry run.");
+      const served = await doc("which-is-fifo", "scene", token);
+      expect(served.statusCode, served.payload).toBe(200);
+      expect(served.json()).toEqual({ key: "scene", kind: "scene", source: "authored", hash: scene().hash, doc: scene().doc });
+      expect((await doc("which-is-fifo", "scene", token, "", { "if-none-match": `"${scene().hash}"` })).statusCode).toBe(304);
+      // The editorial's stays shut, and so does a key it does not have.
+      for (const key of ["walk", "nothing-here"]) expect((await doc("which-is-fifo", key, token)).statusCode, key).toBe(403);
+    }
+    await answer(asha, "which-is-fifo", "1");
+    expect((await json(`${L}/problems/which-is-fifo`, asha)).visuals.map((v: { key: string }) => v.key)).toEqual(["scene", "walk"]);
+    expect((await doc("which-is-fifo", "walk", asha)).statusCode).toBe(200);
+  });
+
+  it("is there while a contest runs, and only through its contest for a problem that is not published", async () => {
+    await visuals.replaceFor(sql, ORG, { kind: "problem", id: ids.hidden! }, { slug: "contest-only-fifo", version: 2 }, [scene(), visual("walk", "editorial")]);
+    expect((await doc("contest-only-fifo", "scene")).statusCode).toBe(404);
+    const running = await contest("Weekly running", -10, 60, [ids.hidden!]);
+    const view = await json(`${L}/problems/contest-only-fifo?contest=${running}`);
+    expect(view.visuals.map((v: { key: string }) => v.key)).toEqual(["scene"]);
+    expect((await doc("contest-only-fifo", "scene", null, `?contest=${running}`)).statusCode).toBe(200);
+    expect((await doc("contest-only-fifo", "walk", null, `?contest=${running}`)).statusCode).toBe(403);
+    const later = await contest("Weekly later", 30, 60, [ids.hidden!]);
+    expect((await doc("contest-only-fifo", "scene", null, `?contest=${later}`)).statusCode).toBe(403);
+  });
+
+  it("is listed as taken down, and answers 404, once staff hide it", async () => {
+    await visuals.replaceFor(sql, ORG, { kind: "problem", id: ids.queue! }, at, [scene()]);
+    expect((await doc("which-is-fifo", "scene")).statusCode).toBe(200);
+    const [row] = await visuals.listFor(ORG, { kind: "problem", id: ids.queue! });
+    await visuals.setHidden(ORG, row!.id, true, { id: "staff-1", name: "Asha" }, "A wrong number");
+    expect((await json(`${L}/problems/which-is-fifo`)).visuals).toMatchObject([{ key: "scene", takenDown: true }]);
+    const gone = await doc("which-is-fifo", "scene", null, "", { "if-none-match": `"${scene().hash}"` });
+    expect(gone.statusCode, gone.payload).toBe(404);
+    expect(gone.payload).not.toContain("scene@1");
+  });
+});
+
 describe("a problem's dry runs, behind its editorial's lock", () => {
   it("lists none and serves none until the editorial opens, then lists each and serves its doc", async () => {
     const asha = await signUp("asha@example.com");

@@ -1,0 +1,424 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-shared-openings-tree",
+  "version": 1,
+  "title": "Chats that open with the same words",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1950,
+  "tags": {
+    "topics": [
+      "numpy",
+      "kv-cache",
+      "trees"
+    ],
+    "patterns": [
+      "trie",
+      "lazy-heap"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own rules, numbers and tests; the classic idea is a prefix cache kept as a tree with least-recently-used eviction.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "The KV cache",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `q B C`, where `q` is the number of requests. Then come `q` lines: the length of the request, then its tokens.",
+  "output_format": "For every case two lines: the `q` hit counts, then the number of blocks in the tree at the end.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ q ≤ 20000`\n- `1 ≤ B ≤ 64`\n- `1 ≤ C ≤ 100000`\n- `1 ≤ length of a request ≤ 100000`\n- `the sum of all lengths over all cases ≤ 120000`\n- `0 ≤ token ≤ 50000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "B",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "length",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "the sum over all requests and cases is at most 120000"
+    },
+    {
+      "name": "token",
+      "type": "int",
+      "min": 0,
+      "max": 50000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A request shorter than B has no whole block: its hit count is 0 and it changes nothing.",
+    "ties": "Two leaves never have the same last use, so the block to remove is always clear."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-removes-inner-blocks.py"
+      },
+      "expect": "WA",
+      "why": "Removes the oldest block even when others hang below it, so stored blocks can no longer be reached."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-found-is-not-used.py"
+      },
+      "expect": "WA",
+      "why": "Does not renew the last use of the blocks it finds, so a popular opening is thrown out by its age."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-what-came-before.py"
+      },
+      "expect": "WA",
+      "why": "Looks blocks up by their own tokens only, so the same words after another opening count as a hit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-the-broken-last-block.py"
+      },
+      "expect": "WA",
+      "why": "Treats the few tokens left over at the end as a block of their own."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 2 3\n5 1 2 3 4 5\n4 1 2 7 8\n6 1 2 3 4 9 9\n4 1 2 7 8\n2 9 9\n",
+          "expected": "0 1 2 1 0\n3\n",
+          "explanation": "Request 3 finds two blocks. To store `9 9` it removes `7 8`, the only leaf outside its path. Request 4 therefore finds only `1 2`. In request 5 the block `9 9` stands at the start, not after `1 2 3 4`, so it is no hit."
+        },
+        {
+          "input": "1\n4 1 2\n3 5 6 7\n3 5 6 7\n1 8\n2 5 6\n",
+          "expected": "0 2 0 1\n2\n",
+          "explanation": "The tree has room for 5 and 6. For 7 every block lies on the request's own path, so it is not stored. Request 3 removes the leaf 6, not the inner block 5; request 4 then finds 5 and puts 6 in the place of 8."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n1 0\n",
+          "note": "one token, one block"
+        },
+        {
+          "input": "1\n2 64 5\n3 1 2 3\n3 1 2 3\n",
+          "note": "a request shorter than a block"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 1 1\n1 4\n2 4 4\n1 5\n1 5\n2 5 4\n1 4\n",
+          "note": "a tree of one block"
+        },
+        {
+          "input": "1\n4 2 4\n8 1 1 2 2 3 3 4 4\n8 1 1 2 2 3 3 4 4\n10 1 1 2 2 3 3 4 4 5 5\n2 50000 0\n",
+          "note": "exactly as many blocks as fit, then one more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1 9\n4 3 3 3 3\n2 3 3\n5 3 3 3 3 3\n3 4 3 3\n",
+          "note": "the same tokens at different depths"
+        },
+        {
+          "input": "1\n6 1 2\n1 1\n1 2\n1 1\n1 3\n1 1\n1 2\n",
+          "note": "an opening that is used again stays, a newer one goes"
+        },
+        {
+          "input": "1\n7 1 4\n3 1 2 3\n1 7\n1 8\n1 9\n1 7\n2 1 2\n1 1\n",
+          "note": "a parent becomes a leaf and keeps its old last use"
+        },
+        {
+          "input": "1\n4 3 6\n5 1 2 3 4 5\n4 1 2 3 9\n7 1 2 3 4 5 6 7\n8 1 2 3 4 5 6 8 8\n",
+          "note": "leftover tokens differ, the whole blocks are the same"
+        },
+        {
+          "input": "1\n5 1 3\n2 1 2\n2 1 3\n2 1 4\n2 1 2\n2 1 3\n",
+          "note": "the block to remove is the current path's own neighbour"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          14,
+          "tiny"
+        ],
+        [
+          13,
+          40,
+          16,
+          "roomy"
+        ],
+        [
+          14,
+          40,
+          12,
+          "single"
+        ],
+        [
+          15,
+          20,
+          40,
+          "mix"
+        ],
+        [
+          16,
+          20,
+          40,
+          "roomy"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "wide"
+        ],
+        [
+          22,
+          1,
+          40,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          30,
+          "tiny"
+        ],
+        [
+          32,
+          50,
+          30,
+          "single"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What must a block remember so that the same tokens after another opening are not mistaken for it?",
+    "Give every stored block its own number, and look up children by the pair (number of the parent, tokens of the block). Then a match costs one lookup a block.",
+    "To find the oldest leaf fast, keep pairs (last use, block) in a heap. Do not repair old pairs: when one comes out, check whether it is still a leaf with that last use, and throw it away if not. A parent that becomes a leaf goes in as well."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(blocks * C^2 * length)",
+      "space": "O(C * length)",
+      "summary": "Store each block as the whole opening up to its end, and look through all stored openings for the oldest leaf at every removal."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total length + blocks * log blocks)",
+      "space": "O(total blocks)",
+      "summary": "Find children through a table keyed by parent and tokens, and take the oldest leaf from a heap whose outdated entries are thrown away when they come out."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A tree of words grows from the root as five requests arrive. Blocks that are found again light up, new ones are added below, and when the tree is full the leaf that was not used for the longest time disappears.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"capacity","kind":"choice","label":{"en":"Blocks the tree can hold","hi-Latn":"Tree mein kitne blocks"},"values":["3","4","5"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Request 1 asks for 3. Blocks found in the tree: 0.","hi-Latn":"Request 1 ko apne 3 mein se 0 blocks tree mein milte hain."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.6,"y":0.92,"text":"root","tone":"mute"}],"edges":[],"title":{"en":"Request 1: Hello bus time","hi-Latn":"Request 1: Hello bus time"}}],"readouts":[{"label":"Hits","value":"0","tone":"good"},{"label":"Blocks","value":"0 of 3","tone":"main"}]},{"caption":{"en":"Stored now: Hello, bus, time. The tree holds 3 blocks.","hi-Latn":"Ab store hua: Hello, bus, time. Tree mein 3 blocks hain."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.6,"y":0.92,"text":"root","tone":"mute"},{"id":"Hello","x":0.4,"y":0.62,"text":"Hello","tone":"main"},{"id":"Hello_bus","x":0.24,"y":0.36,"text":"bus","tone":"main"},{"id":"Hello_bus_time","x":0.1,"y":0.08,"text":"time","tone":"main"}],"edges":[{"from":"root","to":"Hello"},{"from":"Hello","to":"Hello_bus"},{"from":"Hello_bus","to":"Hello_bus_time"}],"title":{"en":"Request 1: Hello bus time","hi-Latn":"Request 1: Hello bus time"}}],"readouts":[{"label":"Hits","value":"0","tone":"good"},{"label":"Blocks","value":"3 of 3","tone":"main"}]},{"caption":{"en":"Request 2 asks for 3. Blocks found in the tree: 2.","hi-Latn":"Request 2 ko apne 3 mein se 2 blocks tree mein milte hain."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.6,"y":0.92,"text":"root","tone":"mute"},{"id":"Hello","x":0.4,"y":0.62,"text":"Hello","tone":"good"},{"id":"Hello_bus","x":0.24,"y":0.36,"text":"bus","tone":"good"},{"id":"Hello_bus_time","x":0.1,"y":0.08,"text":"time","tone":"second"}],"edges":[{"from":"root","to":"Hello"},{"from":"Hello","to":"Hello_bus"},{"from":"Hello_bus","to":"Hello_bus_time"}],"title":{"en":"Request 2: Hello bus fare","hi-Latn":"Request 2: Hello bus fare"}}],"readouts":[{"label":"Hits","value":"2","tone":"good"},{"label":"Blocks","value":"3 of 3","tone":"main"}]},{"caption":{"en":"The tree is full. The oldest leaf, time, last used by request 1, must go.","hi-Latn":"Tree bhara hai. Sabse purani leaf time, jise request 1 ne aakhri baar use kiya, jaayegi."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.6,"y":0.92,"text":"root","tone":"mute"},{"id":"Hello","x":0.4,"y":0.62,"text":"Hello","tone":"good"},{"id":"Hello_bus","x":0.24,"y":0.36,"text":"bus","tone":"good"},{"id":"Hello_bus_time","x":0.1,"y":0.08,"text":"time","tone":"bad"}],"edges":[{"from":"root","to":"Hello"},{"from":"Hello","to":"Hello_bus"},{"from":"Hello_bus","to":"Hello_bus_time"}],"title":{"en":"Request 2: Hello bus fare","hi-Latn":"Request 2: Hello bus fare"}}],"readouts":[{"label":"Hits","value":"2","tone":"good"},{"label":"Blocks","value":"3 of 3","tone":"main"}]},{"caption":{"en":"Stored now: fare. The tree holds 3 blocks.","hi-Latn":"Ab store hua: fare. Tree mein 3 blocks hain."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.6,"y":0.92,"text":"root","tone":"mute"},{"id":"Hello","x":0.4,"y":0.62,"text":"Hello","tone":"good"},{"id":"Hello_bus","x":0.24,"y":0.36,"text":"bus","tone":"good"},{"id":"Hello_bus_fare","x":0.38,"y":0.08,"text":"fare","tone":"main"}],"edges":[{"from":"root","to":"Hello"},{"from":"Hello","to":"Hello_bus"},{"from":"Hello_bus","to":"Hello_bus_fare"}],"title":{"en":"Request 2: Hello bus fare","hi-Latn":"Request 2: Hello bus fare"}}],"readouts":[{"label":"Hits","value":"2","tone":"good"},{"label":"Blocks","value":"3 of 3","tone":"main"}]},{"caption":{"en":"Request 3 asks for 3. Blocks found in the tree: 2.","hi-Latn":"Request 3 ko apne 3 mein se 2 blocks tree mein milte hain."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.6,"y":0.92,"text":"root","tone":"mute"},{"id":"Hello","x":0.4,"y":0.62,"text":"Hello","tone":"good"},{"id":"Hello_bus","x":0.24,"y":0.36,"text":"bus","tone":"good"},{"id":"Hello_bus_fare","x":0.38,"y":0.08,"text":"fare","tone":"second"}],"edges":[{"from":"root","to":"Hello"},{"from":"Hello","to":"Hello_bus"},{"from":"Hello_bus","to":"Hello_bus_fare"}],"title":{"en":"Request 3: Hello bus time","hi-Latn":"Request 3: Hello bus time"}}],"readouts":[{"label":"Hits","value":"2","tone":"good"},{"label":"Blocks","value":"3 of 3","tone":"main"}]},{"caption":{"en":"The tree is full. The oldest leaf, fare, last used by request 2, must go.","hi-Latn":"Tree bhara hai. Sabse purani leaf fare, jise request 2 ne aakhri baar use kiya, jaayegi."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.6,"y":0.92,"text":"root","tone":"mute"},{"id":"Hello","x":0.4,"y":0.62,"text":"Hello","tone":"good"},{"id":"Hello_bus","x":0.24,"y":0.36,"text":"bus","tone":"good"},{"id":"Hello_bus_fare","x":0.38,"y":0.08,"text":"fare","tone":"bad"}],"edges":[{"from":"root","to":"Hello"},{"from":"Hello","to":"Hello_bus"},{"from":"Hello_bus","to":"Hello_bus_fare"}],"title":{"en":"Request 3: Hello bus time","hi-Latn":"Request 3: Hello bus time"}}],"readouts":[{"label":"Hits","value":"2","tone":"good"},{"label":"Blocks","value":"3 of 3","tone":"main"}]},{"caption":{"en":"Stored now: time. The tree holds 3 blocks.","hi-Latn":"Ab store hua: time. Tree mein 3 blocks hain."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.6,"y":0.92,"text":"root","tone":"mute"},{"id":"Hello","x":0.4,"y":0.62,"text":"Hello","tone":"good"},{"id":"Hello_bus","x":0.24,"y":0.36,"text":"bus","tone":"good"},{"id":"Hello_bus_time","x":0.1,"y":0.08,"text":"time","tone":"main"}],"edges":[{"from":"root","to":"Hello"},{"from":"Hello","to":"Hello_bus"},{"from":"Hello_bus","to":"Hello_bus_time"}],"title":{"en":"Request 3: Hello bus time","hi-Latn":"Request 3: Hello bus time"}}],"readouts":[{"label":"Hits","value":"2","tone":"good"},{"label":"Blocks","value":"3 of 3","tone":"main"}]},{"caption":{"en":"Request 4 asks for 2. Blocks found in the tree: 1.","hi-Latn":"Request 4 ko apne 2 mein se 1 blocks tree mein milte hain."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.6,"y":0.92,"text":"root","tone":"mute"},{"id":"Hello","x":0.4,"y":0.62,"text":"Hello","tone":"good"},{"id":"Hello_bus","x":0.24,"y":0.36,"text":"bus","tone":"second"},{"id":"Hello_bus_time","x":0.1,"y":0.08,"text":"time","tone":"second"}],"edges":[{"from":"root","to":"Hello"},{"from":"Hello","to":"Hello_bus"},{"from":"Hello_bus","to":"Hello_bus_time"}],"title":{"en":"Request 4: Hello train","hi-Latn":"Request 4: Hello train"}}],"readouts":[{"label":"Hits","value":"1","tone":"good"},{"label":"Blocks","value":"3 of 3","tone":"main"}]},{"caption":{"en":"The tree is full. The oldest leaf, time, last used by request 3, must go.","hi-Latn":"Tree bhara hai. Sabse purani leaf time, jise request 3 ne aakhri baar use kiya, jaayegi."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.6,"y":0.92,"text":"root","tone":"mute"},{"id":"Hello","x":0.4,"y":0.62,"text":"Hello","tone":"good"},{"id":"Hello_bus","x":0.24,"y":0.36,"text":"bus","tone":"second"},{"id":"Hello_bus_time","x":0.1,"y":0.08,"text":"time","tone":"bad"}],"edges":[{"from":"root","to":"Hello"},{"from":"Hello","to":"Hello_bus"},{"from":"Hello_bus","to":"Hello_bus_time"}],"title":{"en":"Request 4: Hello train","hi-Latn":"Request 4: Hello train"}}],"readouts":[{"label":"Hits","value":"1","tone":"good"},{"label":"Blocks","value":"3 of 3","tone":"main"}]},{"caption":{"en":"Stored now: train. The tree holds 3 blocks.","hi-Latn":"Ab store hua: train. Tree mein 3 blocks hain."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.6,"y":0.92,"text":"root","tone":"mute"},{"id":"Hello","x":0.4,"y":0.62,"text":"Hello","tone":"good"},{"id":"Hello_bus","x":0.24,"y":0.36,"text":"bus","tone":"second"},{"id":"Hello_train","x":0.64,"y":0.36,"text":"train","tone":"main"}],"edges":[{"from":"root","to":"Hello"},{"from":"Hello","to":"Hello_bus"},{"from":"Hello","to":"Hello_train"}],"title":{"en":"Request 4: Hello train","hi-Latn":"Request 4: Hello train"}}],"readouts":[{"label":"Hits","value":"1","tone":"good"},{"label":"Blocks","value":"3 of 3","tone":"main"}]},{"caption":{"en":"Request 5 asks for 1. Blocks found in the tree: 0.","hi-Latn":"Request 5 ko apne 1 mein se 0 blocks tree mein milte hain."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.6,"y":0.92,"text":"root","tone":"mute"},{"id":"Hello","x":0.4,"y":0.62,"text":"Hello","tone":"second"},{"id":"Hello_bus","x":0.24,"y":0.36,"text":"bus","tone":"second"},{"id":"Hello_train","x":0.64,"y":0.36,"text":"train","tone":"second"}],"edges":[{"from":"root","to":"Hello"},{"from":"Hello","to":"Hello_bus"},{"from":"Hello","to":"Hello_train"}],"title":{"en":"Request 5: Thanks","hi-Latn":"Request 5: Thanks"}}],"readouts":[{"label":"Hits","value":"0","tone":"good"},{"label":"Blocks","value":"3 of 3","tone":"main"}]},{"caption":{"en":"The tree is full. The oldest leaf, bus, last used by request 3, must go.","hi-Latn":"Tree bhara hai. Sabse purani leaf bus, jise request 3 ne aakhri baar use kiya, jaayegi."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.6,"y":0.92,"text":"root","tone":"mute"},{"id":"Hello","x":0.4,"y":0.62,"text":"Hello","tone":"second"},{"id":"Hello_bus","x":0.24,"y":0.36,"text":"bus","tone":"bad"},{"id":"Hello_train","x":0.64,"y":0.36,"text":"train","tone":"second"}],"edges":[{"from":"root","to":"Hello"},{"from":"Hello","to":"Hello_bus"},{"from":"Hello","to":"Hello_train"}],"title":{"en":"Request 5: Thanks","hi-Latn":"Request 5: Thanks"}}],"readouts":[{"label":"Hits","value":"0","tone":"good"},{"label":"Blocks","value":"3 of 3","tone":"main"}]},{"caption":{"en":"Stored now: Thanks. The tree holds 3 blocks.","hi-Latn":"Ab store hua: Thanks. Tree mein 3 blocks hain."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.6,"y":0.92,"text":"root","tone":"mute"},{"id":"Hello","x":0.4,"y":0.62,"text":"Hello","tone":"second"},{"id":"Thanks","x":0.88,"y":0.62,"text":"Thanks","tone":"main"},{"id":"Hello_train","x":0.64,"y":0.36,"text":"train","tone":"second"}],"edges":[{"from":"root","to":"Hello"},{"from":"root","to":"Thanks"},{"from":"Hello","to":"Hello_train"}],"title":{"en":"Request 5: Thanks","hi-Latn":"Request 5: Thanks"}}],"readouts":[{"label":"Hits","value":"0","tone":"good"},{"label":"Blocks","value":"3 of 3","tone":"main"}]}]},{"frames":[{"caption":{"en":"Request 1 asks for 3. Blocks found in the tree: 0.","hi-Latn":"Request 1 ko apne 3 mein se 0 blocks tree mein milte hain."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.6,"y":0.92,"text":"root","tone":"mute"}],"edges":[],"title":{"en":"Request 1: Hello bus time","hi-Latn":"Request 1: Hello bus time"}}],"readouts":[{"label":"Hits","value":"0","tone":"good"},{"label":"Blocks","value":"0 of 4","tone":"main"}]},{"caption":{"en":"Stored now: Hello, bus, time. The tree holds 3 blocks.","hi-Latn":"Ab store hua: Hello, bus, time. Tree mein 3 blocks hain."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.6,"y":0.92,"text":"root","tone":"mute"},{"id":"Hello","x":0.4,"y":0.62,"text":"Hello","tone":"main"},{"id":"Hello_bus","x":0.24,"y":0.36,"text":"bus","tone":"main"},{"id":"Hello_bus_time","x":0.1,"y":0.08,"text":"time","tone":"main"}],"edges":[{"from":"root","to":"Hello"},{"from":"Hello","to":"Hello_bus"},{"from":"Hello_bus","to":"Hello_bus_time"}],"title":{"en":"Request 1: Hello bus time","hi-Latn":"Request 1: Hello bus time"}}],"readouts":[{"label":"Hits","value":"0","tone":"good"},{"label":"Blocks","value":"3 of 4","tone":"main"}]},{"caption":{"en":"Request 2 asks for 3. Blocks found in the tree: 2.","hi-Latn":"Request 2 ko apne 3 mein se 2 blocks tree mein milte hain."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.6,"y":0.92,"text":"root","tone":"mute"},{"id":"Hello","x":0.4,"y":0.62,"text":"Hello","tone":"good"},{"id":"Hello_bus","x":0.24,"y":0.36,"text":"bus","tone":"good"},{"id":"Hello_bus_time","x":0.1,"y":0.08,"text":"time","tone":"second"}],"edges":[{"from":"root","to":"Hello"},{"from":"Hello","to":"Hello_bus"},{"from":"Hello_bus","to":"Hello_bus_time"}],"title":{"en":"Request 2: Hello bus fare","hi-Latn":"Request 2: Hello bus fare"}}],"readouts":[{"label":"Hits","value":"2","tone":"good"},{"label":"Blocks","value":"3 of 4","tone":"main"}]},{"caption":{"en":"Stored now: fare. The tree holds 4 blocks.","hi-Latn":"Ab store hua: fare. Tree mein 4 blocks hain."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.6,"y":0.92,"text":"root","tone":"mute"},{"id":"Hello","x":0.4,"y":0.62,"text":"Hello","tone":"good"},{"id":"Hello_bus","x":0.24,"y":0.36,"text":"bus","tone":"good"},{"id":"Hello_bus_time","x":0.1,"y":0.08,"text":"time","tone":"second"},{"id":"Hello_bus_fare","x":0.38,"y":0.08,"text":"fare","tone":"main"}],"edges":[{"from":"root","to":"Hello"},{"from":"Hello","to":"Hello_bus"},{"from":"Hello_bus","to":"Hello_bus_time"},{"from":"Hello_bus","to":"Hello_bus_fare"}],"title":{"en":"Request 2: Hello bus fare","hi-Latn":"Request 2: Hello bus fare"}}],"readouts":[{"label":"Hits","value":"2","tone":"good"},{"label":"Blocks","value":"4 of 4","tone":"main"}]},{"caption":{"en":"Request 3 asks for 3. Blocks found in the tree: 3.","hi-Latn":"Request 3 ko apne 3 mein se 3 blocks tree mein milte hain."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.6,"y":0.92,"text":"root","tone":"mute"},{"id":"Hello","x":0.4,"y":0.62,"text":"Hello","tone":"good"},{"id":"Hello_bus","x":0.24,"y":0.36,"text":"bus","tone":"good"},{"id":"Hello_bus_time","x":0.1,"y":0.08,"text":"time","tone":"good"},{"id":"Hello_bus_fare","x":0.38,"y":0.08,"text":"fare","tone":"second"}],"edges":[{"from":"root","to":"Hello"},{"from":"Hello","to":"Hello_bus"},{"from":"Hello_bus","to":"Hello_bus_time"},{"from":"Hello_bus","to":"Hello_bus_fare"}],"title":{"en":"Request 3: Hello bus time","hi-Latn":"Request 3: Hello bus time"}}],"readouts":[{"label":"Hits","value":"3","tone":"good"},{"label":"Blocks","value":"4 of 4","tone":"main"}]},{"caption":{"en":"Request 4 asks for 2. Blocks found in the tree: 1.","hi-Latn":"Request 4 ko apne 2 mein se 1 blocks tree mein milte hain."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.6,"y":0.92,"text":"root","tone":"mute"},{"id":"Hello","x":0.4,"y":0.62,"text":"Hello","tone":"good"},{"id":"Hello_bus","x":0.24,"y":0.36,"text":"bus","tone":"second"},{"id":"Hello_bus_time","x":0.1,"y":0.08,"text":"time","tone":"second"},{"id":"Hello_bus_fare","x":0.38,"y":0.08,"text":"fare","tone":"second"}],"edges":[{"from":"root","to":"Hello"},{"from":"Hello","to":"Hello_bus"},{"from":"Hello_bus","to":"Hello_bus_time"},{"from":"Hello_bus","to":"Hello_bus_fare"}],"title":{"en":"Request 4: Hello train","hi-Latn":"Request 4: Hello train"}}],"readouts":[{"label":"Hits","value":"1","tone":"good"},{"label":"Blocks","value":"4 of 4","tone":"main"}]},{"caption":{"en":"The tree is full. The oldest leaf, fare, last used by request 2, must go.","hi-Latn":"Tree bhara hai. Sabse purani leaf fare, jise request 2 ne aakhri baar use kiya, jaayegi."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.6,"y":0.92,"text":"root","tone":"mute"},{"id":"Hello","x":0.4,"y":0.62,"text":"Hello","tone":"good"},{"id":"Hello_bus","x":0.24,"y":0.36,"text":"bus","tone":"second"},{"id":"Hello_bus_time","x":0.1,"y":0.08,"text":"time","tone":"second"},{"id":"Hello_bus_fare","x":0.38,"y":0.08,"text":"fare","tone":"bad"}],"edges":[{"from":"root","to":"Hello"},{"from":"Hello","to":"Hello_bus"},{"from":"Hello_bus","to":"Hello_bus_time"},{"from":"Hello_bus","to":"Hello_bus_fare"}],"title":{"en":"Request 4: Hello train","hi-Latn":"Request 4: Hello train"}}],"readouts":[{"label":"Hits","value":"1","tone":"good"},{"label":"Blocks","value":"4 of 4","tone":"main"}]},{"caption":{"en":"Stored now: train. The tree holds 4 blocks.","hi-Latn":"Ab store hua: train. Tree mein 4 blocks hain."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.6,"y":0.92,"text":"root","tone":"mute"},{"id":"Hello","x":0.4,"y":0.62,"text":"Hello","tone":"good"},{"id":"Hello_bus","x":0.24,"y":0.36,"text":"bus","tone":"second"},{"id":"Hello_train","x":0.64,"y":0.36,"text":"train","tone":"main"},{"id":"Hello_bus_time","x":0.1,"y":0.08,"text":"time","tone":"second"}],"edges":[{"from":"root","to":"Hello"},{"from":"Hello","to":"Hello_bus"},{"from":"Hello","to":"Hello_train"},{"from":"Hello_bus","to":"Hello_bus_time"}],"title":{"en":"Request 4: Hello train","hi-Latn":"Request 4: Hello train"}}],"readouts":[{"label":"Hits","value":"1","tone":"good"},{"label":"Blocks","value":"4 of 4","tone":"main"}]},{"caption":{"en":"Request 5 asks for 1. Blocks found in the tree: 0.","hi-Latn":"Request 5 ko apne 1 mein se 0 blocks tree mein milte hain."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.6,"y":0.92,"text":"root","tone":"mute"},{"id":"Hello","x":0.4,"y":0.62,"text":"Hello","tone":"second"},{"id":"Hello_bus","x":0.24,"y":0.36,"text":"bus","tone":"second"},{"id":"Hello_train","x":0.64,"y":0.36,"text":"train","tone":"second"},{"id":"Hello_bus_time","x":0.1,"y":0.08,"text":"time","tone":"second"}],"edges":[{"from":"root","to":"Hello"},{"from":"Hello","to":"Hello_bus"},{"from":"Hello","to":"Hello_train"},{"from":"Hello_bus","to":"Hello_bus_time"}],"title":{"en":"Request 5: Thanks","hi-Latn":"Request 5: Thanks"}}],"readouts":[{"label":"Hits","value":"0","tone":"good"},{"label":"Blocks","value":"4 of 4","tone":"main"}]},{"caption":{"en":"The tree is full. The oldest leaf, time, last used by request 3, must go.","hi-Latn":"Tree bhara hai. Sabse purani leaf time, jise request 3 ne aakhri baar use kiya, jaayegi."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.6,"y":0.92,"text":"root","tone":"mute"},{"id":"Hello","x":0.4,"y":0.62,"text":"Hello","tone":"second"},{"id":"Hello_bus","x":0.24,"y":0.36,"text":"bus","tone":"second"},{"id":"Hello_train","x":0.64,"y":0.36,"text":"train","tone":"second"},{"id":"Hello_bus_time","x":0.1,"y":0.08,"text":"time","tone":"bad"}],"edges":[{"from":"root","to":"Hello"},{"from":"Hello","to":"Hello_bus"},{"from":"Hello","to":"Hello_train"},{"from":"Hello_bus","to":"Hello_bus_time"}],"title":{"en":"Request 5: Thanks","hi-Latn":"Request 5: Thanks"}}],"readouts":[{"label":"Hits","value":"0","tone":"good"},{"label":"Blocks","value":"4 of 4","tone":"main"}]},{"caption":{"en":"Stored now: Thanks. The tree holds 4 blocks.","hi-Latn":"Ab store hua: Thanks. Tree mein 4 blocks hain."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.6,"y":0.92,"text":"root","tone":"mute"},{"id":"Hello","x":0.4,"y":0.62,"text":"Hello","tone":"second"},{"id":"Thanks","x":0.88,"y":0.62,"text":"Thanks","tone":"main"},{"id":"Hello_bus","x":0.24,"y":0.36,"text":"bus","tone":"second"},{"id":"Hello_train","x":0.64,"y":0.36,"text":"train","tone":"second"}],"edges":[{"from":"root","to":"Hello"},{"from":"root","to":"Thanks"},{"from":"Hello","to":"Hello_bus"},{"from":"Hello","to":"Hello_train"}],"title":{"en":"Request 5: Thanks","hi-Latn":"Request 5: Thanks"}}],"readouts":[{"label":"Hits","value":"0","tone":"good"},{"label":"Blocks","value":"4 of 4","tone":"main"}]}]},{"frames":[{"caption":{"en":"Request 1 asks for 3. Blocks found in the tree: 0.","hi-Latn":"Request 1 ko apne 3 mein se 0 blocks tree mein milte hain."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.6,"y":0.92,"text":"root","tone":"mute"}],"edges":[],"title":{"en":"Request 1: Hello bus time","hi-Latn":"Request 1: Hello bus time"}}],"readouts":[{"label":"Hits","value":"0","tone":"good"},{"label":"Blocks","value":"0 of 5","tone":"main"}]},{"caption":{"en":"Stored now: Hello, bus, time. The tree holds 3 blocks.","hi-Latn":"Ab store hua: Hello, bus, time. Tree mein 3 blocks hain."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.6,"y":0.92,"text":"root","tone":"mute"},{"id":"Hello","x":0.4,"y":0.62,"text":"Hello","tone":"main"},{"id":"Hello_bus","x":0.24,"y":0.36,"text":"bus","tone":"main"},{"id":"Hello_bus_time","x":0.1,"y":0.08,"text":"time","tone":"main"}],"edges":[{"from":"root","to":"Hello"},{"from":"Hello","to":"Hello_bus"},{"from":"Hello_bus","to":"Hello_bus_time"}],"title":{"en":"Request 1: Hello bus time","hi-Latn":"Request 1: Hello bus time"}}],"readouts":[{"label":"Hits","value":"0","tone":"good"},{"label":"Blocks","value":"3 of 5","tone":"main"}]},{"caption":{"en":"Request 2 asks for 3. Blocks found in the tree: 2.","hi-Latn":"Request 2 ko apne 3 mein se 2 blocks tree mein milte hain."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.6,"y":0.92,"text":"root","tone":"mute"},{"id":"Hello","x":0.4,"y":0.62,"text":"Hello","tone":"good"},{"id":"Hello_bus","x":0.24,"y":0.36,"text":"bus","tone":"good"},{"id":"Hello_bus_time","x":0.1,"y":0.08,"text":"time","tone":"second"}],"edges":[{"from":"root","to":"Hello"},{"from":"Hello","to":"Hello_bus"},{"from":"Hello_bus","to":"Hello_bus_time"}],"title":{"en":"Request 2: Hello bus fare","hi-Latn":"Request 2: Hello bus fare"}}],"readouts":[{"label":"Hits","value":"2","tone":"good"},{"label":"Blocks","value":"3 of 5","tone":"main"}]},{"caption":{"en":"Stored now: fare. The tree holds 4 blocks.","hi-Latn":"Ab store hua: fare. Tree mein 4 blocks hain."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.6,"y":0.92,"text":"root","tone":"mute"},{"id":"Hello","x":0.4,"y":0.62,"text":"Hello","tone":"good"},{"id":"Hello_bus","x":0.24,"y":0.36,"text":"bus","tone":"good"},{"id":"Hello_bus_time","x":0.1,"y":0.08,"text":"time","tone":"second"},{"id":"Hello_bus_fare","x":0.38,"y":0.08,"text":"fare","tone":"main"}],"edges":[{"from":"root","to":"Hello"},{"from":"Hello","to":"Hello_bus"},{"from":"Hello_bus","to":"Hello_bus_time"},{"from":"Hello_bus","to":"Hello_bus_fare"}],"title":{"en":"Request 2: Hello bus fare","hi-Latn":"Request 2: Hello bus fare"}}],"readouts":[{"label":"Hits","value":"2","tone":"good"},{"label":"Blocks","value":"4 of 5","tone":"main"}]},{"caption":{"en":"Request 3 asks for 3. Blocks found in the tree: 3.","hi-Latn":"Request 3 ko apne 3 mein se 3 blocks tree mein milte hain."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.6,"y":0.92,"text":"root","tone":"mute"},{"id":"Hello","x":0.4,"y":0.62,"text":"Hello","tone":"good"},{"id":"Hello_bus","x":0.24,"y":0.36,"text":"bus","tone":"good"},{"id":"Hello_bus_time","x":0.1,"y":0.08,"text":"time","tone":"good"},{"id":"Hello_bus_fare","x":0.38,"y":0.08,"text":"fare","tone":"second"}],"edges":[{"from":"root","to":"Hello"},{"from":"Hello","to":"Hello_bus"},{"from":"Hello_bus","to":"Hello_bus_time"},{"from":"Hello_bus","to":"Hello_bus_fare"}],"title":{"en":"Request 3: Hello bus time","hi-Latn":"Request 3: Hello bus time"}}],"readouts":[{"label":"Hits","value":"3","tone":"good"},{"label":"Blocks","value":"4 of 5","tone":"main"}]},{"caption":{"en":"Request 4 asks for 2. Blocks found in the tree: 1.","hi-Latn":"Request 4 ko apne 2 mein se 1 blocks tree mein milte hain."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.6,"y":0.92,"text":"root","tone":"mute"},{"id":"Hello","x":0.4,"y":0.62,"text":"Hello","tone":"good"},{"id":"Hello_bus","x":0.24,"y":0.36,"text":"bus","tone":"second"},{"id":"Hello_bus_time","x":0.1,"y":0.08,"text":"time","tone":"second"},{"id":"Hello_bus_fare","x":0.38,"y":0.08,"text":"fare","tone":"second"}],"edges":[{"from":"root","to":"Hello"},{"from":"Hello","to":"Hello_bus"},{"from":"Hello_bus","to":"Hello_bus_time"},{"from":"Hello_bus","to":"Hello_bus_fare"}],"title":{"en":"Request 4: Hello train","hi-Latn":"Request 4: Hello train"}}],"readouts":[{"label":"Hits","value":"1","tone":"good"},{"label":"Blocks","value":"4 of 5","tone":"main"}]},{"caption":{"en":"Stored now: train. The tree holds 5 blocks.","hi-Latn":"Ab store hua: train. Tree mein 5 blocks hain."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.6,"y":0.92,"text":"root","tone":"mute"},{"id":"Hello","x":0.4,"y":0.62,"text":"Hello","tone":"good"},{"id":"Hello_bus","x":0.24,"y":0.36,"text":"bus","tone":"second"},{"id":"Hello_train","x":0.64,"y":0.36,"text":"train","tone":"main"},{"id":"Hello_bus_time","x":0.1,"y":0.08,"text":"time","tone":"second"},{"id":"Hello_bus_fare","x":0.38,"y":0.08,"text":"fare","tone":"second"}],"edges":[{"from":"root","to":"Hello"},{"from":"Hello","to":"Hello_bus"},{"from":"Hello","to":"Hello_train"},{"from":"Hello_bus","to":"Hello_bus_time"},{"from":"Hello_bus","to":"Hello_bus_fare"}],"title":{"en":"Request 4: Hello train","hi-Latn":"Request 4: Hello train"}}],"readouts":[{"label":"Hits","value":"1","tone":"good"},{"label":"Blocks","value":"5 of 5","tone":"main"}]},{"caption":{"en":"Request 5 asks for 1. Blocks found in the tree: 0.","hi-Latn":"Request 5 ko apne 1 mein se 0 blocks tree mein milte hain."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.6,"y":0.92,"text":"root","tone":"mute"},{"id":"Hello","x":0.4,"y":0.62,"text":"Hello","tone":"second"},{"id":"Hello_bus","x":0.24,"y":0.36,"text":"bus","tone":"second"},{"id":"Hello_train","x":0.64,"y":0.36,"text":"train","tone":"second"},{"id":"Hello_bus_time","x":0.1,"y":0.08,"text":"time","tone":"second"},{"id":"Hello_bus_fare","x":0.38,"y":0.08,"text":"fare","tone":"second"}],"edges":[{"from":"root","to":"Hello"},{"from":"Hello","to":"Hello_bus"},{"from":"Hello","to":"Hello_train"},{"from":"Hello_bus","to":"Hello_bus_time"},{"from":"Hello_bus","to":"Hello_bus_fare"}],"title":{"en":"Request 5: Thanks","hi-Latn":"Request 5: Thanks"}}],"readouts":[{"label":"Hits","value":"0","tone":"good"},{"label":"Blocks","value":"5 of 5","tone":"main"}]},{"caption":{"en":"The tree is full. The oldest leaf, fare, last used by request 2, must go.","hi-Latn":"Tree bhara hai. Sabse purani leaf fare, jise request 2 ne aakhri baar use kiya, jaayegi."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.6,"y":0.92,"text":"root","tone":"mute"},{"id":"Hello","x":0.4,"y":0.62,"text":"Hello","tone":"second"},{"id":"Hello_bus","x":0.24,"y":0.36,"text":"bus","tone":"second"},{"id":"Hello_train","x":0.64,"y":0.36,"text":"train","tone":"second"},{"id":"Hello_bus_time","x":0.1,"y":0.08,"text":"time","tone":"second"},{"id":"Hello_bus_fare","x":0.38,"y":0.08,"text":"fare","tone":"bad"}],"edges":[{"from":"root","to":"Hello"},{"from":"Hello","to":"Hello_bus"},{"from":"Hello","to":"Hello_train"},{"from":"Hello_bus","to":"Hello_bus_time"},{"from":"Hello_bus","to":"Hello_bus_fare"}],"title":{"en":"Request 5: Thanks","hi-Latn":"Request 5: Thanks"}}],"readouts":[{"label":"Hits","value":"0","tone":"good"},{"label":"Blocks","value":"5 of 5","tone":"main"}]},{"caption":{"en":"Stored now: Thanks. The tree holds 5 blocks.","hi-Latn":"Ab store hua: Thanks. Tree mein 5 blocks hain."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.6,"y":0.92,"text":"root","tone":"mute"},{"id":"Hello","x":0.4,"y":0.62,"text":"Hello","tone":"second"},{"id":"Thanks","x":0.88,"y":0.62,"text":"Thanks","tone":"main"},{"id":"Hello_bus","x":0.24,"y":0.36,"text":"bus","tone":"second"},{"id":"Hello_train","x":0.64,"y":0.36,"text":"train","tone":"second"},{"id":"Hello_bus_time","x":0.1,"y":0.08,"text":"time","tone":"second"}],"edges":[{"from":"root","to":"Hello"},{"from":"root","to":"Thanks"},{"from":"Hello","to":"Hello_bus"},{"from":"Hello","to":"Hello_train"},{"from":"Hello_bus","to":"Hello_bus_time"}],"title":{"en":"Request 5: Thanks","hi-Latn":"Request 5: Thanks"}}],"readouts":[{"label":"Hits","value":"0","tone":"good"},{"label":"Blocks","value":"5 of 5","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why may a prefix cache remove only leaves, and how does it find the oldest one fast?",
+    "back": "A block is useless without everything before it, so inner blocks must stay while something hangs below. Keep (last use, block) pairs in a heap and throw outdated pairs away when they come out."
+  },
+  "related": [
+    "ml-notes-in-fixed-pages",
+    "ml-keep-opening-and-latest",
+    "ml-reading-then-writing-work"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek jaise shabdon se shuru hone wali chats",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `q B C` hai, jahan `q` requests ki ginti hai. Phir `q` lines hain: request ki lambai, phir uske tokens.",
+      "output_format": "Har case ke liye do lines: `q` hit counts, phir ant mein tree ke blocks ki ginti.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ q ≤ 20000`\n- `1 ≤ B ≤ 64`\n- `1 ≤ C ≤ 100000`\n- `1 ≤ length of a request ≤ 100000`\n- `the sum of all lengths over all cases ≤ 120000`\n- `0 ≤ token ≤ 50000`",
+      "statement_rules": {
+        "output_when_empty": "B se chhoti request mein koi poora block nahi: uska hit count 0 hai aur wo kuch nahi badalti.",
+        "ties": "Do leaves ka last use kabhi barabar nahi hota, isliye hatane wala block hamesha saaf hai."
+      },
+      "hints": [
+        "Block ko kya yaad rakhna hoga taaki kisi aur shuruaat ke baad wahi tokens usse na uljhein?",
+        "Har stored block ko apna number do, aur children ko (parent ka number, block ke tokens) ke pair se dhoondho. Tab match mein har block par ek lookup lagta hai.",
+        "Sabse purani leaf jaldi paane ke liye (last use, block) ke pairs ek heap mein rakho. Purane pairs ko theek mat karo: jab koi nikle, dekho ki wo ab bhi usi last use wali leaf hai ya nahi, nahi to phenk do. Jo parent leaf ban jaaye use bhi daalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har block ko uske ant tak ki poori shuruaat ke roop mein store karo, aur har hatane par saari stored openings mein sabse purani leaf dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Children ko parent aur tokens ki key wali table se dhoondho, aur sabse purani leaf ek heap se lo jiske purane entries nikalte waqt phenk diye jaate hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Request 3 ko do blocks milte hain. `9 9` store karne ke liye wo `7 8` hatati hai, jo uske path ke bahar ki akeli leaf hai. Isliye request 4 ko sirf `1 2` milta hai. Request 5 mein block `9 9` shuru mein hai, `1 2 3 4` ke baad nahi, isliye wo hit nahi hai."
+            },
+            {
+              "explanation": "Tree mein 5 aur 6 ki jagah hai. 7 ke liye har block request ke apne path par hai, isliye wo store nahi hota. Request 3 leaf 6 ko hatati hai, andar wale block 5 ko nahi; phir request 4 ko 5 milta hai aur wo 8 ki jagah 6 daalti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Paanch requests aati hain aur root se shabdon ka ek tree badhta hai. Jo blocks phir se mil jaate hain wo chamakte hain, naye neeche judte hain, aur tree bhar jaaye to sabse lambe samay se na use hui leaf gayab hoti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Prefix cache sirf leaves hi kyun hata sakta hai, aur sabse purani leaf jaldi kaise milti hai?",
+        "back": "Block apne se pehle ke sab blocks ke bina bekaar hai, isliye jab tak neeche kuch hai andar wala block rehta hai. (last use, block) ke pairs heap mein rakho aur purane pairs nikalte waqt phenk do."
+      }
+    }
+  }
+}

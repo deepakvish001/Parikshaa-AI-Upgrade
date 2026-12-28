@@ -101,7 +101,7 @@ describe("unslop guardrail", () => {
   it("spaces letters only with --tracking-overline, and Learn's titles and name with --tracking-display", () => {
     const ok = /^(var\(--tracking-overline\)|0|normal|inherit)(\s*!important)?$/;
     // The approved mock v6 sets Jakarta's big titles closer (owner, 26 Dec 2026; DESIGN-SYSTEM §0): Learn's look alone.
-    const display = (h: Hit) => h.value === "var(--tracking-display)" && ["brand/src/learn-look.css", "web/src/learn/logo.css"].includes(h.file);
+    const display = (h: Hit) => h.value === "var(--tracking-display)" && ["brand/src/look.css", "brand/src/learn-look.css", "web/src/learn/logo.css"].includes(h.file);
     const hits = declarations(/^letter-spacing$/).filter((h) => !ok.test(h.value) && !display(h) && !FROZEN(h.file));
     expect(show(hits)).toEqual([]);
   });

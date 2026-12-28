@@ -1,0 +1,432 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-answers-read-back-from-averages",
+  "version": 1,
+  "title": "The averages that gave the spends away",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "numpy",
+      "data-leakage",
+      "categorical-encoding"
+    ],
+    "patterns": [
+      "closed-form",
+      "target-encoding",
+      "group-by",
+      "linear-equation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea that a leave-one-out target encoding still holds the target of its own row.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Finding leakage",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n` and `m`; then the `n` area numbers; then the `n` shown numbers, rounded to 12 decimals.",
+  "output_format": "For every case one line with `n` entries: the spend with 6 decimals, or the word `unknown` where your array holds `nan`. A difference up to `0.0001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 30000`\n- `the sum of n over all cases ≤ 30000`\n- `1 ≤ m ≤ 1000`\n- `1 ≤ area ≤ 1000000000`\n- `-1000 ≤ shown ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "the sum over all cases is at most 30000"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "area",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "shown",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least 1 customer.",
+    "no_answer": "A spend that the table does not fix is `nan` in the array and `unknown` in the output.",
+    "floating": "Spends are compared with a tolerance of 0.0001. The table always comes from real spends."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-average-of-the-shown-numbers.py"
+      },
+      "expect": "WA",
+      "why": "Takes the average of the shown numbers for the average spend; the two are equal only when all areas have the same size."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gives-up-on-every-lone-customer.py"
+      },
+      "expect": "WA",
+      "why": "Says that a customer alone in the area can never be known, although the overall total gives the spend when there is only one of them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shares-the-rest-among-lone-customers.py"
+      },
+      "expect": "WA",
+      "why": "Splits what is left of the total equally among several lone customers, which is a guess and not something the table fixes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-the-own-seat.py"
+      },
+      "expect": "WA",
+      "why": "Divides back by the full size of the area plus m, although the row itself was left out of the average."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 1\n3 3 4 4 4\n25 20 40 30 40\n",
+          "expected": "10.000000 20.000000 30.000000 60.000000 30.000000\n",
+          "explanation": "The average of all is A = 30. In area 3 the sum is 30: the first row shows (30 - y + 30) / 2 = 25, so y = 10. In area 4 the sum is 120: (120 - y + 30) / 3 = 40 gives y = 30, and 30 gives y = 60."
+        },
+        {
+          "input": "2\n3 1\n1 1 2\n8 11 12\n4 1\n1 2 3 3\n7 7 8.5 6.5\n",
+          "expected": "10.000000 4.000000 22.000000\nunknown unknown 6.000000 10.000000\n",
+          "explanation": "In case 1 the lone row shows A = 12, so the total is 36; area 1 has 14 of it and 22 is left. In case 2 the total is 28 and area 3 has 16: the two lone rows share 12, but 12 = 5 + 7 = 2 + 10 give the same table."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3\n7\n5\n",
+          "note": "one row: its own spend is the average of all"
+        },
+        {
+          "input": "1\n2 1\n4 4\n6 4\n",
+          "note": "two rows of one area"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1\n1000000000 1 1000000000 1\n781.34375 406.71875 281.34375 781.34375\n",
+          "note": "largest area names, spends at both ends"
+        },
+        {
+          "input": "1\n5 1000\n5 5 9 5 9\n294.870259481038 294.990518962076 294.90034965035 294.681137724551 295.854145854146\n",
+          "note": "the largest pull"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2\n1 2 3\n30 30 30\n",
+          "note": "every row alone in its area: nothing can be known"
+        },
+        {
+          "input": "1\n6 4\n9 2 2 5 5 5\n126 106.8 104.8 84.833333333333 84.666666666667 84.5\n",
+          "note": "exactly one row alone, and it is the first"
+        },
+        {
+          "input": "2\n4 1\n8 3 3 6\n50 30 45 50\n4 1\n8 3 3 6\n50 30 45 50\n",
+          "note": "two rows alone: only their sum is fixed"
+        },
+        {
+          "input": "1\n9 5\n1 1 2 2 2 2 2 2 2\n328.518518518519 345.185185185185 99.828282828283 99.737373737374 99.646464646465 99.555555555556 99.464646464646 99.373737373737 99.282828282828\n",
+          "note": "areas of very different sizes, no row alone"
+        },
+        {
+          "input": "1\n5 2\n3 3 4 4 4\n25 25 25 25 25\n",
+          "note": "all spends equal"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          7,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          4,
+          "nolone"
+        ],
+        [
+          13,
+          40,
+          8,
+          2,
+          "mix"
+        ],
+        [
+          14,
+          30,
+          9,
+          5,
+          "mix"
+        ],
+        [
+          15,
+          40,
+          8,
+          3,
+          "back"
+        ],
+        [
+          16,
+          40,
+          8,
+          4,
+          "pairs"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          30000,
+          4000,
+          "full"
+        ],
+        [
+          22,
+          15,
+          2000,
+          300,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          30000,
+          50,
+          "giant"
+        ],
+        [
+          32,
+          10,
+          3000,
+          700,
+          "onelone"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.0001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Suppose somebody tells you $A$ and the sum of one area. Which single step then gives a customer's spend from the shown number?",
+    "Add up the shown numbers of one area. Every spend is left out exactly once, so the total holds the area's sum $n_c - 1$ times. That gives $S_c$ in terms of $A$.",
+    "The sums of all areas together must be $n \\cdot A$: one equation for the one unknown $A$. An area with a single customer is different: its shown number is $A$ itself. What does the total $n \\cdot A$ tell you about such a customer? What if there are two?"
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^3)",
+      "space": "O(n^2)",
+      "summary": "Write one linear equation per row with all n spends unknown and solve the system with exact fractions; a spend is known when its row in the solved system holds no free unknown."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Sum the shown numbers by area, express each area's sum through the overall average, solve one equation for that average, and step back to every spend; the total gives a single lone customer, two or more stay unknown."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Nine customers of three areas. The table holds the shown number of each one, and the spends appear step by step. On the plot each customer is a point: shown number across, spend upwards. The choice changes m.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"m","kind":"choice","label":{"en":"Weight m","hi-Latn":"Vazan m"},"values":["1","5"],"start":0}],"marks":[{"type":"segments","pairs":[[583.3,0,583.3,40]],"tone":"main"},{"type":"segments","pairs":[[383.3,0,383.3,40]],"tone":"main"},{"type":"segments","pairs":[[572.2,0,572.2,40]],"tone":"second"},{"type":"segments","pairs":[[488.9,0,488.9,40]],"tone":"second"},{"type":"segments","pairs":[[372.2,0,372.2,40]],"tone":"second"},{"type":"segments","pairs":[[529.2,0,529.2,40]],"tone":"third"},{"type":"segments","pairs":[[491.7,0,491.7,40]],"tone":"third"},{"type":"segments","pairs":[[416.7,0,416.7,40]],"tone":"third"},{"type":"segments","pairs":[[341.7,0,341.7,40]],"tone":"third"},{"type":"dots","points":[[583.3,300]],"tone":"main","shape":"circle","big":true},{"type":"dots","points":[[583.3,300],[383.3,700]],"tone":"main","shape":"circle","big":true},{"type":"line","points":[[583.3,300],[383.3,700]],"tone":"main","dashed":true},{"type":"dots","points":[[572.2,200]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[572.2,200],[488.9,450]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[572.2,200],[488.9,450]],"tone":"second","dashed":true},{"type":"dots","points":[[572.2,200],[488.9,450],[372.2,800]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[572.2,200],[488.9,450],[372.2,800]],"tone":"second","dashed":true},{"type":"dots","points":[[529.2,100]],"tone":"third","shape":"cross","big":true},{"type":"dots","points":[[529.2,100],[491.7,250]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[529.2,100],[491.7,250]],"tone":"third","dashed":true},{"type":"dots","points":[[529.2,100],[491.7,250],[416.7,550]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[529.2,100],[491.7,250],[416.7,550]],"tone":"third","dashed":true},{"type":"dots","points":[[529.2,100],[491.7,250],[416.7,550],[341.7,850]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[529.2,100],[491.7,250],[416.7,550],[341.7,850]],"tone":"third","dashed":true},{"type":"segments","pairs":[[505.6,0,505.6,40]],"tone":"main"},{"type":"segments","pairs":[[438.9,0,438.9,40]],"tone":"main"},{"type":"segments","pairs":[[511.9,0,511.9,40]],"tone":"second"},{"type":"segments","pairs":[[476.2,0,476.2,40]],"tone":"second"},{"type":"segments","pairs":[[426.2,0,426.2,40]],"tone":"second"},{"type":"segments","pairs":[[497.9,0,497.9,40]],"tone":"third"},{"type":"segments","pairs":[[479.2,0,479.2,40]],"tone":"third"},{"type":"segments","pairs":[[441.7,0,441.7,40]],"tone":"third"},{"type":"segments","pairs":[[404.2,0,404.2,40]],"tone":"third"},{"type":"dots","points":[[505.6,300]],"tone":"main","shape":"circle","big":true},{"type":"dots","points":[[505.6,300],[438.9,700]],"tone":"main","shape":"circle","big":true},{"type":"line","points":[[505.6,300],[438.9,700]],"tone":"main","dashed":true},{"type":"dots","points":[[511.9,200]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[511.9,200],[476.2,450]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[511.9,200],[476.2,450]],"tone":"second","dashed":true},{"type":"dots","points":[[511.9,200],[476.2,450],[426.2,800]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[511.9,200],[476.2,450],[426.2,800]],"tone":"second","dashed":true},{"type":"dots","points":[[497.9,100]],"tone":"third","shape":"cross","big":true},{"type":"dots","points":[[497.9,100],[479.2,250]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[497.9,100],[479.2,250]],"tone":"third","dashed":true},{"type":"dots","points":[[497.9,100],[479.2,250],[441.7,550]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[497.9,100],[479.2,250],[441.7,550]],"tone":"third","dashed":true},{"type":"dots","points":[[497.9,100],[479.2,250],[441.7,550],[404.2,850]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[497.9,100],[479.2,250],[441.7,550],[404.2,850]],"tone":"third","dashed":true}],"scenes":[{"frames":[{"caption":{"en":"m = 1. Nine shown numbers from 341.7 to 583.3. They look like averages and hide the spends, or so it seems.","hi-Latn":"m = 1. Nau shown numbers, 341.7 se 583.3 tak. Ye average jaise dikhte hain aur kharch chhupate hain, aisa lagta hai."},"panels":[{"type":"cells","rows":[["A","583.3","?"],["A","383.3","?"],["B","572.2","?"],["B","488.9","?"],["B","372.2","?"],["C","529.2","?"],["C","491.7","?"],["C","416.7","?"],["C","341.7","?"]],"tones":[["main",null,"mute"],["main",null,"mute"],["second",null,"mute"],["second",null,"mute"],["second",null,"mute"],["third",null,"mute"],["third",null,"mute"],["third",null,"mute"],["third",null,"mute"]],"colNames":["area","shown","spend"],"title":{"en":"What the college gets, and more","hi-Latn":"College ko jo mila, aur zyada"}},{"type":"plot","x":[311.7,613.3],"y":[0,950],"marks":[0,1,2,3,4,5,6,7,8],"xLabel":"shown number","yLabel":"spend"}],"readouts":[{"label":"m","value":"1"},{"label":"Read back","value":"0 of 9","tone":"good"}]},{"caption":{"en":"Area A: the shown number 583.3 belongs to a spend of 300.","hi-Latn":"Area A: shown number 583.3 ke peeche 300 ka kharch hai."},"panels":[{"type":"cells","rows":[["A","583.3","300"],["A","383.3","?"],["B","572.2","?"],["B","488.9","?"],["B","372.2","?"],["C","529.2","?"],["C","491.7","?"],["C","416.7","?"],["C","341.7","?"]],"tones":[["main","main","good"],["main",null,"mute"],["second",null,"mute"],["second",null,"mute"],["second",null,"mute"],["third",null,"mute"],["third",null,"mute"],["third",null,"mute"],["third",null,"mute"]],"colNames":["area","shown","spend"],"title":{"en":"What the college gets, and more","hi-Latn":"College ko jo mila, aur zyada"}},{"type":"plot","x":[311.7,613.3],"y":[0,950],"marks":[0,1,2,3,4,5,6,7,8,9],"xLabel":"shown number","yLabel":"spend"}],"readouts":[{"label":"m","value":"1"},{"label":"Read back","value":"1 of 9","tone":"good"}]},{"caption":{"en":"Area A: the shown number 383.3 belongs to a spend of 700. It spent 400 more than the one before, and its shown number is 200.0 smaller.","hi-Latn":"Area A: shown number 383.3 ke peeche 700 ka kharch hai. Pichhle se 400 zyada kharch, aur shown number 200.0 chhota."},"panels":[{"type":"cells","rows":[["A","583.3","300"],["A","383.3","700"],["B","572.2","?"],["B","488.9","?"],["B","372.2","?"],["C","529.2","?"],["C","491.7","?"],["C","416.7","?"],["C","341.7","?"]],"tones":[["main",null,"good"],["main","main","good"],["second",null,"mute"],["second",null,"mute"],["second",null,"mute"],["third",null,"mute"],["third",null,"mute"],["third",null,"mute"],["third",null,"mute"]],"colNames":["area","shown","spend"],"title":{"en":"What the college gets, and more","hi-Latn":"College ko jo mila, aur zyada"}},{"type":"plot","x":[311.7,613.3],"y":[0,950],"marks":[0,1,2,3,4,5,6,7,8,10,11],"xLabel":"shown number","yLabel":"spend"}],"readouts":[{"label":"m","value":"1"},{"label":"Read back","value":"2 of 9","tone":"good"}]},{"caption":{"en":"Area B: the shown number 572.2 belongs to a spend of 200.","hi-Latn":"Area B: shown number 572.2 ke peeche 200 ka kharch hai."},"panels":[{"type":"cells","rows":[["A","583.3","300"],["A","383.3","700"],["B","572.2","200"],["B","488.9","?"],["B","372.2","?"],["C","529.2","?"],["C","491.7","?"],["C","416.7","?"],["C","341.7","?"]],"tones":[["main",null,"good"],["main",null,"good"],["second","main","good"],["second",null,"mute"],["second",null,"mute"],["third",null,"mute"],["third",null,"mute"],["third",null,"mute"],["third",null,"mute"]],"colNames":["area","shown","spend"],"title":{"en":"What the college gets, and more","hi-Latn":"College ko jo mila, aur zyada"}},{"type":"plot","x":[311.7,613.3],"y":[0,950],"marks":[0,1,2,3,4,5,6,7,8,10,11,12],"xLabel":"shown number","yLabel":"spend"}],"readouts":[{"label":"m","value":"1"},{"label":"Read back","value":"3 of 9","tone":"good"}]},{"caption":{"en":"Area B: the shown number 488.9 belongs to a spend of 450. It spent 250 more than the one before, and its shown number is 83.3 smaller.","hi-Latn":"Area B: shown number 488.9 ke peeche 450 ka kharch hai. Pichhle se 250 zyada kharch, aur shown number 83.3 chhota."},"panels":[{"type":"cells","rows":[["A","583.3","300"],["A","383.3","700"],["B","572.2","200"],["B","488.9","450"],["B","372.2","?"],["C","529.2","?"],["C","491.7","?"],["C","416.7","?"],["C","341.7","?"]],"tones":[["main",null,"good"],["main",null,"good"],["second",null,"good"],["second","main","good"],["second",null,"mute"],["third",null,"mute"],["third",null,"mute"],["third",null,"mute"],["third",null,"mute"]],"colNames":["area","shown","spend"],"title":{"en":"What the college gets, and more","hi-Latn":"College ko jo mila, aur zyada"}},{"type":"plot","x":[311.7,613.3],"y":[0,950],"marks":[0,1,2,3,4,5,6,7,8,10,11,13,14],"xLabel":"shown number","yLabel":"spend"}],"readouts":[{"label":"m","value":"1"},{"label":"Read back","value":"4 of 9","tone":"good"}]},{"caption":{"en":"Area B: the shown number 372.2 belongs to a spend of 800. It spent 350 more than the one before, and its shown number is 116.7 smaller.","hi-Latn":"Area B: shown number 372.2 ke peeche 800 ka kharch hai. Pichhle se 350 zyada kharch, aur shown number 116.7 chhota."},"panels":[{"type":"cells","rows":[["A","583.3","300"],["A","383.3","700"],["B","572.2","200"],["B","488.9","450"],["B","372.2","800"],["C","529.2","?"],["C","491.7","?"],["C","416.7","?"],["C","341.7","?"]],"tones":[["main",null,"good"],["main",null,"good"],["second",null,"good"],["second",null,"good"],["second","main","good"],["third",null,"mute"],["third",null,"mute"],["third",null,"mute"],["third",null,"mute"]],"colNames":["area","shown","spend"],"title":{"en":"What the college gets, and more","hi-Latn":"College ko jo mila, aur zyada"}},{"type":"plot","x":[311.7,613.3],"y":[0,950],"marks":[0,1,2,3,4,5,6,7,8,10,11,15,16],"xLabel":"shown number","yLabel":"spend"}],"readouts":[{"label":"m","value":"1"},{"label":"Read back","value":"5 of 9","tone":"good"}]},{"caption":{"en":"Area C: the shown number 529.2 belongs to a spend of 100.","hi-Latn":"Area C: shown number 529.2 ke peeche 100 ka kharch hai."},"panels":[{"type":"cells","rows":[["A","583.3","300"],["A","383.3","700"],["B","572.2","200"],["B","488.9","450"],["B","372.2","800"],["C","529.2","100"],["C","491.7","?"],["C","416.7","?"],["C","341.7","?"]],"tones":[["main",null,"good"],["main",null,"good"],["second",null,"good"],["second",null,"good"],["second",null,"good"],["third","main","good"],["third",null,"mute"],["third",null,"mute"],["third",null,"mute"]],"colNames":["area","shown","spend"],"title":{"en":"What the college gets, and more","hi-Latn":"College ko jo mila, aur zyada"}},{"type":"plot","x":[311.7,613.3],"y":[0,950],"marks":[0,1,2,3,4,5,6,7,8,10,11,15,16,17],"xLabel":"shown number","yLabel":"spend"}],"readouts":[{"label":"m","value":"1"},{"label":"Read back","value":"6 of 9","tone":"good"}]},{"caption":{"en":"Area C: the shown number 491.7 belongs to a spend of 250. It spent 150 more than the one before, and its shown number is 37.5 smaller.","hi-Latn":"Area C: shown number 491.7 ke peeche 250 ka kharch hai. Pichhle se 150 zyada kharch, aur shown number 37.5 chhota."},"panels":[{"type":"cells","rows":[["A","583.3","300"],["A","383.3","700"],["B","572.2","200"],["B","488.9","450"],["B","372.2","800"],["C","529.2","100"],["C","491.7","250"],["C","416.7","?"],["C","341.7","?"]],"tones":[["main",null,"good"],["main",null,"good"],["second",null,"good"],["second",null,"good"],["second",null,"good"],["third",null,"good"],["third","main","good"],["third",null,"mute"],["third",null,"mute"]],"colNames":["area","shown","spend"],"title":{"en":"What the college gets, and more","hi-Latn":"College ko jo mila, aur zyada"}},{"type":"plot","x":[311.7,613.3],"y":[0,950],"marks":[0,1,2,3,4,5,6,7,8,10,11,15,16,18,19],"xLabel":"shown number","yLabel":"spend"}],"readouts":[{"label":"m","value":"1"},{"label":"Read back","value":"7 of 9","tone":"good"}]},{"caption":{"en":"Area C: the shown number 416.7 belongs to a spend of 550. It spent 300 more than the one before, and its shown number is 75.0 smaller.","hi-Latn":"Area C: shown number 416.7 ke peeche 550 ka kharch hai. Pichhle se 300 zyada kharch, aur shown number 75.0 chhota."},"panels":[{"type":"cells","rows":[["A","583.3","300"],["A","383.3","700"],["B","572.2","200"],["B","488.9","450"],["B","372.2","800"],["C","529.2","100"],["C","491.7","250"],["C","416.7","550"],["C","341.7","?"]],"tones":[["main",null,"good"],["main",null,"good"],["second",null,"good"],["second",null,"good"],["second",null,"good"],["third",null,"good"],["third",null,"good"],["third","main","good"],["third",null,"mute"]],"colNames":["area","shown","spend"],"title":{"en":"What the college gets, and more","hi-Latn":"College ko jo mila, aur zyada"}},{"type":"plot","x":[311.7,613.3],"y":[0,950],"marks":[0,1,2,3,4,5,6,7,8,10,11,15,16,20,21],"xLabel":"shown number","yLabel":"spend"}],"readouts":[{"label":"m","value":"1"},{"label":"Read back","value":"8 of 9","tone":"good"}]},{"caption":{"en":"Area C: the shown number 341.7 belongs to a spend of 850. It spent 300 more than the one before, and its shown number is 75.0 smaller.","hi-Latn":"Area C: shown number 341.7 ke peeche 850 ka kharch hai. Pichhle se 300 zyada kharch, aur shown number 75.0 chhota."},"panels":[{"type":"cells","rows":[["A","583.3","300"],["A","383.3","700"],["B","572.2","200"],["B","488.9","450"],["B","372.2","800"],["C","529.2","100"],["C","491.7","250"],["C","416.7","550"],["C","341.7","850"]],"tones":[["main",null,"good"],["main",null,"good"],["second",null,"good"],["second",null,"good"],["second",null,"good"],["third",null,"good"],["third",null,"good"],["third",null,"good"],["third","main","good"]],"colNames":["area","shown","spend"],"title":{"en":"What the college gets, and more","hi-Latn":"College ko jo mila, aur zyada"}},{"type":"plot","x":[311.7,613.3],"y":[0,950],"marks":[0,1,2,3,4,5,6,7,8,10,11,15,16,22,23],"xLabel":"shown number","yLabel":"spend"}],"readouts":[{"label":"m","value":"1"},{"label":"Read back","value":"9 of 9","tone":"good"}]}]},{"frames":[{"caption":{"en":"m = 5. Nine shown numbers from 404.2 to 511.9. They look like averages and hide the spends, or so it seems.","hi-Latn":"m = 5. Nau shown numbers, 404.2 se 511.9 tak. Ye average jaise dikhte hain aur kharch chhupate hain, aisa lagta hai."},"panels":[{"type":"cells","rows":[["A","505.6","?"],["A","438.9","?"],["B","511.9","?"],["B","476.2","?"],["B","426.2","?"],["C","497.9","?"],["C","479.2","?"],["C","441.7","?"],["C","404.2","?"]],"tones":[["main",null,"mute"],["main",null,"mute"],["second",null,"mute"],["second",null,"mute"],["second",null,"mute"],["third",null,"mute"],["third",null,"mute"],["third",null,"mute"],["third",null,"mute"]],"colNames":["area","shown","spend"],"title":{"en":"What the college gets, and more","hi-Latn":"College ko jo mila, aur zyada"}},{"type":"plot","x":[374.2,541.9],"y":[0,950],"marks":[24,25,26,27,28,29,30,31,32],"xLabel":"shown number","yLabel":"spend"}],"readouts":[{"label":"m","value":"5"},{"label":"Read back","value":"0 of 9","tone":"good"}]},{"caption":{"en":"Area A: the shown number 505.6 belongs to a spend of 300.","hi-Latn":"Area A: shown number 505.6 ke peeche 300 ka kharch hai."},"panels":[{"type":"cells","rows":[["A","505.6","300"],["A","438.9","?"],["B","511.9","?"],["B","476.2","?"],["B","426.2","?"],["C","497.9","?"],["C","479.2","?"],["C","441.7","?"],["C","404.2","?"]],"tones":[["main","main","good"],["main",null,"mute"],["second",null,"mute"],["second",null,"mute"],["second",null,"mute"],["third",null,"mute"],["third",null,"mute"],["third",null,"mute"],["third",null,"mute"]],"colNames":["area","shown","spend"],"title":{"en":"What the college gets, and more","hi-Latn":"College ko jo mila, aur zyada"}},{"type":"plot","x":[374.2,541.9],"y":[0,950],"marks":[24,25,26,27,28,29,30,31,32,33],"xLabel":"shown number","yLabel":"spend"}],"readouts":[{"label":"m","value":"5"},{"label":"Read back","value":"1 of 9","tone":"good"}]},{"caption":{"en":"Area A: the shown number 438.9 belongs to a spend of 700. It spent 400 more than the one before, and its shown number is 66.7 smaller.","hi-Latn":"Area A: shown number 438.9 ke peeche 700 ka kharch hai. Pichhle se 400 zyada kharch, aur shown number 66.7 chhota."},"panels":[{"type":"cells","rows":[["A","505.6","300"],["A","438.9","700"],["B","511.9","?"],["B","476.2","?"],["B","426.2","?"],["C","497.9","?"],["C","479.2","?"],["C","441.7","?"],["C","404.2","?"]],"tones":[["main",null,"good"],["main","main","good"],["second",null,"mute"],["second",null,"mute"],["second",null,"mute"],["third",null,"mute"],["third",null,"mute"],["third",null,"mute"],["third",null,"mute"]],"colNames":["area","shown","spend"],"title":{"en":"What the college gets, and more","hi-Latn":"College ko jo mila, aur zyada"}},{"type":"plot","x":[374.2,541.9],"y":[0,950],"marks":[24,25,26,27,28,29,30,31,32,34,35],"xLabel":"shown number","yLabel":"spend"}],"readouts":[{"label":"m","value":"5"},{"label":"Read back","value":"2 of 9","tone":"good"}]},{"caption":{"en":"Area B: the shown number 511.9 belongs to a spend of 200.","hi-Latn":"Area B: shown number 511.9 ke peeche 200 ka kharch hai."},"panels":[{"type":"cells","rows":[["A","505.6","300"],["A","438.9","700"],["B","511.9","200"],["B","476.2","?"],["B","426.2","?"],["C","497.9","?"],["C","479.2","?"],["C","441.7","?"],["C","404.2","?"]],"tones":[["main",null,"good"],["main",null,"good"],["second","main","good"],["second",null,"mute"],["second",null,"mute"],["third",null,"mute"],["third",null,"mute"],["third",null,"mute"],["third",null,"mute"]],"colNames":["area","shown","spend"],"title":{"en":"What the college gets, and more","hi-Latn":"College ko jo mila, aur zyada"}},{"type":"plot","x":[374.2,541.9],"y":[0,950],"marks":[24,25,26,27,28,29,30,31,32,34,35,36],"xLabel":"shown number","yLabel":"spend"}],"readouts":[{"label":"m","value":"5"},{"label":"Read back","value":"3 of 9","tone":"good"}]},{"caption":{"en":"Area B: the shown number 476.2 belongs to a spend of 450. It spent 250 more than the one before, and its shown number is 35.7 smaller.","hi-Latn":"Area B: shown number 476.2 ke peeche 450 ka kharch hai. Pichhle se 250 zyada kharch, aur shown number 35.7 chhota."},"panels":[{"type":"cells","rows":[["A","505.6","300"],["A","438.9","700"],["B","511.9","200"],["B","476.2","450"],["B","426.2","?"],["C","497.9","?"],["C","479.2","?"],["C","441.7","?"],["C","404.2","?"]],"tones":[["main",null,"good"],["main",null,"good"],["second",null,"good"],["second","main","good"],["second",null,"mute"],["third",null,"mute"],["third",null,"mute"],["third",null,"mute"],["third",null,"mute"]],"colNames":["area","shown","spend"],"title":{"en":"What the college gets, and more","hi-Latn":"College ko jo mila, aur zyada"}},{"type":"plot","x":[374.2,541.9],"y":[0,950],"marks":[24,25,26,27,28,29,30,31,32,34,35,37,38],"xLabel":"shown number","yLabel":"spend"}],"readouts":[{"label":"m","value":"5"},{"label":"Read back","value":"4 of 9","tone":"good"}]},{"caption":{"en":"Area B: the shown number 426.2 belongs to a spend of 800. It spent 350 more than the one before, and its shown number is 50.0 smaller.","hi-Latn":"Area B: shown number 426.2 ke peeche 800 ka kharch hai. Pichhle se 350 zyada kharch, aur shown number 50.0 chhota."},"panels":[{"type":"cells","rows":[["A","505.6","300"],["A","438.9","700"],["B","511.9","200"],["B","476.2","450"],["B","426.2","800"],["C","497.9","?"],["C","479.2","?"],["C","441.7","?"],["C","404.2","?"]],"tones":[["main",null,"good"],["main",null,"good"],["second",null,"good"],["second",null,"good"],["second","main","good"],["third",null,"mute"],["third",null,"mute"],["third",null,"mute"],["third",null,"mute"]],"colNames":["area","shown","spend"],"title":{"en":"What the college gets, and more","hi-Latn":"College ko jo mila, aur zyada"}},{"type":"plot","x":[374.2,541.9],"y":[0,950],"marks":[24,25,26,27,28,29,30,31,32,34,35,39,40],"xLabel":"shown number","yLabel":"spend"}],"readouts":[{"label":"m","value":"5"},{"label":"Read back","value":"5 of 9","tone":"good"}]},{"caption":{"en":"Area C: the shown number 497.9 belongs to a spend of 100.","hi-Latn":"Area C: shown number 497.9 ke peeche 100 ka kharch hai."},"panels":[{"type":"cells","rows":[["A","505.6","300"],["A","438.9","700"],["B","511.9","200"],["B","476.2","450"],["B","426.2","800"],["C","497.9","100"],["C","479.2","?"],["C","441.7","?"],["C","404.2","?"]],"tones":[["main",null,"good"],["main",null,"good"],["second",null,"good"],["second",null,"good"],["second",null,"good"],["third","main","good"],["third",null,"mute"],["third",null,"mute"],["third",null,"mute"]],"colNames":["area","shown","spend"],"title":{"en":"What the college gets, and more","hi-Latn":"College ko jo mila, aur zyada"}},{"type":"plot","x":[374.2,541.9],"y":[0,950],"marks":[24,25,26,27,28,29,30,31,32,34,35,39,40,41],"xLabel":"shown number","yLabel":"spend"}],"readouts":[{"label":"m","value":"5"},{"label":"Read back","value":"6 of 9","tone":"good"}]},{"caption":{"en":"Area C: the shown number 479.2 belongs to a spend of 250. It spent 150 more than the one before, and its shown number is 18.8 smaller.","hi-Latn":"Area C: shown number 479.2 ke peeche 250 ka kharch hai. Pichhle se 150 zyada kharch, aur shown number 18.8 chhota."},"panels":[{"type":"cells","rows":[["A","505.6","300"],["A","438.9","700"],["B","511.9","200"],["B","476.2","450"],["B","426.2","800"],["C","497.9","100"],["C","479.2","250"],["C","441.7","?"],["C","404.2","?"]],"tones":[["main",null,"good"],["main",null,"good"],["second",null,"good"],["second",null,"good"],["second",null,"good"],["third",null,"good"],["third","main","good"],["third",null,"mute"],["third",null,"mute"]],"colNames":["area","shown","spend"],"title":{"en":"What the college gets, and more","hi-Latn":"College ko jo mila, aur zyada"}},{"type":"plot","x":[374.2,541.9],"y":[0,950],"marks":[24,25,26,27,28,29,30,31,32,34,35,39,40,42,43],"xLabel":"shown number","yLabel":"spend"}],"readouts":[{"label":"m","value":"5"},{"label":"Read back","value":"7 of 9","tone":"good"}]},{"caption":{"en":"Area C: the shown number 441.7 belongs to a spend of 550. It spent 300 more than the one before, and its shown number is 37.5 smaller.","hi-Latn":"Area C: shown number 441.7 ke peeche 550 ka kharch hai. Pichhle se 300 zyada kharch, aur shown number 37.5 chhota."},"panels":[{"type":"cells","rows":[["A","505.6","300"],["A","438.9","700"],["B","511.9","200"],["B","476.2","450"],["B","426.2","800"],["C","497.9","100"],["C","479.2","250"],["C","441.7","550"],["C","404.2","?"]],"tones":[["main",null,"good"],["main",null,"good"],["second",null,"good"],["second",null,"good"],["second",null,"good"],["third",null,"good"],["third",null,"good"],["third","main","good"],["third",null,"mute"]],"colNames":["area","shown","spend"],"title":{"en":"What the college gets, and more","hi-Latn":"College ko jo mila, aur zyada"}},{"type":"plot","x":[374.2,541.9],"y":[0,950],"marks":[24,25,26,27,28,29,30,31,32,34,35,39,40,44,45],"xLabel":"shown number","yLabel":"spend"}],"readouts":[{"label":"m","value":"5"},{"label":"Read back","value":"8 of 9","tone":"good"}]},{"caption":{"en":"Area C: the shown number 404.2 belongs to a spend of 850. It spent 300 more than the one before, and its shown number is 37.5 smaller.","hi-Latn":"Area C: shown number 404.2 ke peeche 850 ka kharch hai. Pichhle se 300 zyada kharch, aur shown number 37.5 chhota."},"panels":[{"type":"cells","rows":[["A","505.6","300"],["A","438.9","700"],["B","511.9","200"],["B","476.2","450"],["B","426.2","800"],["C","497.9","100"],["C","479.2","250"],["C","441.7","550"],["C","404.2","850"]],"tones":[["main",null,"good"],["main",null,"good"],["second",null,"good"],["second",null,"good"],["second",null,"good"],["third",null,"good"],["third",null,"good"],["third",null,"good"],["third","main","good"]],"colNames":["area","shown","spend"],"title":{"en":"What the college gets, and more","hi-Latn":"College ko jo mila, aur zyada"}},{"type":"plot","x":[374.2,541.9],"y":[0,950],"marks":[24,25,26,27,28,29,30,31,32,34,35,39,40,46,47],"xLabel":"shown number","yLabel":"spend"}],"readouts":[{"label":"m","value":"5"},{"label":"Read back","value":"9 of 9","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Is an average that leaves out the own row a safe feature for training?",
+    "back": "No. Inside one group it is a falling straight line in the row's own target, so the target can be read back. Use fold-wise encoding: rows of one fold share a value that does not depend on their own targets."
+  },
+  "related": [
+    "ml-shop-rate-without-own-fold",
+    "ml-lane-average-pulled-to-town"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Average ne sabka kharch bata diya",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n` aur `m`; phir `n` area numbers; phir `n` shown numbers, 12 decimals tak round kiye hue.",
+      "output_format": "Har case ke liye ek line mein `n` cheezein: kharch 6 decimals ke saath, ya jahan tumhare array mein `nan` hai wahan shabd `unknown`. `0.0001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 30000`\n- `the sum of n over all cases ≤ 30000`\n- `1 ≤ m ≤ 1000`\n- `1 ≤ area ≤ 1000000000`\n- `-1000 ≤ shown ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam 1 customer hamesha hota hai.",
+        "no_answer": "Jo kharch table se tay nahi hota, wo array mein `nan` aur output mein `unknown` hai.",
+        "floating": "Kharch 0.0001 ki chhoot ke saath dekhe jaate hain. Table hamesha asli kharch se bani hai."
+      },
+      "hints": [
+        "Maan lo koi tumhe $A$ aur ek area ka sum bata de. Phir shown number se customer ka kharch kis ek step mein milta hai?",
+        "Ek area ke shown numbers jodo. Har kharch theek ek baar chhoota hai, isliye total mein area ka sum $n_c - 1$ baar hai. Isse $S_c$, $A$ ke roop mein mil jaata hai.",
+        "Saare areas ke sum mil kar $n \\cdot A$ hone chahiye: ek anjaan $A$ ke liye ek equation. Ek hi customer wala area alag hai: uska shown number khud $A$ hai. Total $n \\cdot A$ aise customer ke baare mein kya batata hai? Do hon to?"
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har row ki ek linear equation likho jisme saare n kharch anjaan hain aur exact fractions se system hal karo; kharch tab pata hai jab hal ki hui row mein koi free anjaan na bache."
+        },
+        {
+          "name": "optimal",
+          "summary": "Shown numbers ko area se jodo, har area ka sum kul average ke roop mein likho, us average ki ek equation hal karo aur har kharch par wapas aao; total se ek akela customer mil jaata hai, do ya zyada anjaan rehte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sabka average A = 30 hai. Area 3 ka sum 30 hai: pehli row (30 - y + 30) / 2 = 25 dikhati hai, isliye y = 10. Area 4 ka sum 120 hai: (120 - y + 30) / 3 = 40 se y = 30, aur 30 se y = 60."
+            },
+            {
+              "explanation": "Case 1 mein akeli row A = 12 dikhati hai, isliye total 36 hai; usme area 1 ka 14 hai aur 22 bachta hai. Case 2 mein total 28 hai aur area 3 ka 16: do akeli rows ka sum 12 hai, par 12 = 5 + 7 = 2 + 10 dono se wahi table banti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen areas ke nau customers. Table mein har ek ka shown number hai, aur kharch ek ek karke dikhte hain. Plot par har customer ek point hai: shown number daayein, kharch upar. Choice se m badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Kya apni row ko chhod kar nikala average training ke liye safe feature hai?",
+        "back": "Nahi. Ek group ke andar wo row ke apne target ki girti seedhi line hai, isliye target wapas padha ja sakta hai. Fold wali encoding lo: ek fold ki rows ki value unke apne targets par nahi tikti."
+      }
+    }
+  }
+}

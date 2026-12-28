@@ -1,0 +1,431 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-frames-to-announcement",
+  "version": 1,
+  "title": "From tiny slices of sound to the announcement",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "decoding",
+      "sequences"
+    ],
+    "patterns": [
+      "run-length-grouping",
+      "stable-softmax"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, broken program, numbers and tests; the classic idea of greedy CTC decoding.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "Tagging and decoding",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case begins with a line `T K blank`; then `T` lines with `K` scores each.",
+  "output_format": "For every case first a line with the number of symbols kept, then one line per symbol: number, first frame, last frame, confidence with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ T ≤ 30000`\n- `2 ≤ K ≤ 40, 0 ≤ blank < K`\n- `the sum of T · K over all cases ≤ 100000`\n- `-5000 ≤ score ≤ 5000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "the sum of T * K over all cases is at most 100000"
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 2,
+      "max": 40
+    },
+    {
+      "name": "blank",
+      "type": "int",
+      "min": 0,
+      "max": 39
+    },
+    {
+      "name": "score",
+      "type": "float",
+      "min": -5000,
+      "max": 5000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If every frame is blank, print 0 and no other line for that case.",
+    "ties": "Equal largest scores in a frame go to the smallest symbol number.",
+    "floating": "Confidences are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-blanks-out-too-early.py"
+      },
+      "expect": "WA",
+      "why": "Repairs the overflow only; the blanks still leave before equal neighbours are merged, so a doubled letter comes out once."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-powers.py"
+      },
+      "expect": "WA",
+      "why": "Repairs the order only; the powers of large scores still pass the largest float and give nan."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-shift-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Shifts by the largest score of the whole recording, so a quiet frame has only zeros left and divides by zero."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-frame-speaks.py"
+      },
+      "expect": "WA",
+      "why": "Reports the confidence of the first frame of a run and not the mean over all its frames."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n6 3 0\n0.00 0.00 2.00\n0.00 0.00 3.00\n1.00 0.00 0.00\n0.00 0.00 2.00\n0.00 1.00 1.00\n4.00 0.00 0.00\n",
+          "expected": "3\n2 0 1 0.848215\n2 3 3 0.786986\n1 4 4 0.422319\n",
+          "explanation": "The winners are 2 2 0 2 1 0. The blank in frame 2 keeps the two runs of symbol 2 apart. Frame 4 is a tie, so the smaller number 1 wins."
+        },
+        {
+          "input": "2\n2 2 1\n1000.00 999.00\n-1000.00 -1002.00\n2 4 3\n0.00 0.00 0.00 5.00\n1.00 1.00 1.00 1.50\n",
+          "expected": "1\n0 0 1 0.805928\n0\n",
+          "explanation": "In case 1 symbol 0 wins both frames; only the distance to the other score matters, not its size. In case 2 every frame is blank, so nothing is kept."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 0\n0.00 1.00\n",
+          "note": "one frame, a letter"
+        },
+        {
+          "input": "1\n1 2 1\n0.00 1.00\n",
+          "note": "one frame, blank"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 1\n5000.00 -5000.00\n-5000.00 5000.00\n-5000.00 -5000.00\n",
+          "note": "largest and smallest scores"
+        },
+        {
+          "input": "1\n5 3 2\n0.50 0.00 0.00\n1.50 0.00 0.00\n2.50 0.00 0.00\n3.50 0.00 0.00\n4.50 0.00 0.00\n",
+          "note": "one long run"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 4 0\n1.00 1.00 1.00 1.00\n2.00 2.00 2.00 2.00\n700.00 700.00 700.00 700.00\n",
+          "note": "all scores equal in every frame, blank is 0"
+        },
+        {
+          "input": "1\n3 4 2\n1.00 1.00 1.00 1.00\n2.00 2.00 2.00 2.00\n-900.00 -900.00 -900.00 -900.00\n",
+          "note": "all scores equal, blank is not 0"
+        },
+        {
+          "input": "1\n5 3 1\n0.00 2.00 1.00\n2.00 0.00 1.00\n0.00 2.00 1.00\n2.00 1.50 1.00\n0.00 2.00 1.00\n",
+          "note": "blank first and last, one letter twice"
+        },
+        {
+          "input": "1\n4 3 0\n0.00 2.00 1.00\n0.00 2.00 1.80\n0.00 1.00 2.00\n0.00 2.00 1.00\n",
+          "note": "two letters touch with no blank between"
+        },
+        {
+          "input": "1\n3 3 0\n3000.00 3001.00 2999.00\n-3000.00 -2999.50 -3001.00\n0.00 0.50 0.20\n",
+          "note": "a quiet frame beside a loud one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          50,
+          7,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          50,
+          8,
+          3,
+          "tie"
+        ],
+        [
+          13,
+          50,
+          8,
+          5,
+          "loud"
+        ],
+        [
+          14,
+          50,
+          12,
+          3,
+          "mix"
+        ],
+        [
+          15,
+          60,
+          6,
+          2,
+          "tie"
+        ],
+        [
+          16,
+          40,
+          15,
+          6,
+          "loud"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          2500,
+          40,
+          "full"
+        ],
+        [
+          22,
+          1,
+          30000,
+          3,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          500,
+          3,
+          "loud"
+        ],
+        [
+          32,
+          60,
+          400,
+          4,
+          "tie"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Run the starter by hand on the frames `l`, blank, `l`. At which line does the gap disappear?",
+    "Find the runs while the blank frames are still there, and throw the blank runs away afterwards. For the second fault ask how large `exp(1000)` is.",
+    "Taking the same number away from all scores of a frame does not change its probabilities. Take away the largest one: every power is then at most 1."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(T · K)",
+      "space": "O(T)",
+      "summary": "Walk over the frames one by one, keep the open run in a list, and work out each probability from differences of scores."
+    },
+    {
+      "name": "optimal",
+      "time": "O(T · K)",
+      "space": "O(T · K)",
+      "summary": "Shift each frame by its largest score before the powers, find the runs on all frames with the blanks still in place, average inside each run, and only then drop the blank runs."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Twelve frames of the word Dilli. For each frame, bars show the probability of the gap sign and of three letters, and a table collects the winner of each frame and the text so far. A slider makes the gap sign weaker or stronger.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"gap","kind":"slider","label":{"en":"Extra score for the gap","hi-Latn":"Gap ko extra score"},"values":["-2","0","2"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Frame 0: D wins with 0.84 and a new run starts: the text is D.","hi-Latn":"Frame 0: D 0.84 se jeeta aur naya run shuru: text hai D."},"panels":[{"type":"bars","names":["gap","D","I","L"],"values":[0.005653,0.839,0.1135,0.04177],"range":[0,1],"tones":["mute","main","mute","mute"],"title":{"en":"Probability in frame 0","hi-Latn":"Frame 0 mein probability"}},{"type":"cells","rows":[["D",null,null,null,null,null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["best"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Winner of each frame","hi-Latn":"Har frame ka vijeta"}}],"readouts":[{"label":"Text","value":"D","tone":"good"},{"label":"Best","value":"0.84","tone":"main"}]},{"caption":{"en":"Frame 1: D wins again with 0.76. It is the same run, no new letter.","hi-Latn":"Frame 1: D phir 0.76 se jeeta. Wahi run hai, naya letter nahi."},"panels":[{"type":"bars","names":["gap","D","I","L"],"values":[0.01384,0.7556,0.1686,0.06202],"range":[0,1],"tones":["mute","main","mute","mute"],"title":{"en":"Probability in frame 1","hi-Latn":"Frame 1 mein probability"}},{"type":"cells","rows":[["D","D",null,null,null,null,null,null,null,null,null,null]],"tones":[["good","main",null,null,null,null,null,null,null,null,null,null]],"rowNames":["best"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Winner of each frame","hi-Latn":"Har frame ka vijeta"}}],"readouts":[{"label":"Text","value":"D","tone":"good"},{"label":"Best","value":"0.76","tone":"main"}]},{"caption":{"en":"Frame 2: I wins with 0.86 and a new run starts: the text is DI.","hi-Latn":"Frame 2: I 0.86 se jeeta aur naya run shuru: text hai DI."},"panels":[{"type":"bars","names":["gap","D","I","L"],"values":[0.01422,0.06375,0.8583,0.06375],"range":[0,1],"tones":["mute","mute","main","mute"],"title":{"en":"Probability in frame 2","hi-Latn":"Frame 2 mein probability"}},{"type":"cells","rows":[["D","D","I",null,null,null,null,null,null,null,null,null]],"tones":[["good","main","good",null,null,null,null,null,null,null,null,null]],"rowNames":["best"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Winner of each frame","hi-Latn":"Har frame ka vijeta"}}],"readouts":[{"label":"Text","value":"DI","tone":"good"},{"label":"Best","value":"0.86","tone":"main"}]},{"caption":{"en":"Frame 3: I wins again with 0.46. It is the same run, no new letter.","hi-Latn":"Frame 3: I phir 0.46 se jeeta. Wahi run hai, naya letter nahi."},"panels":[{"type":"bars","names":["gap","D","I","L"],"values":[0.14,0.14,0.4649,0.2551],"range":[0,1],"tones":["mute","mute","main","mute"],"title":{"en":"Probability in frame 3","hi-Latn":"Frame 3 mein probability"}},{"type":"cells","rows":[["D","D","I","I",null,null,null,null,null,null,null,null]],"tones":[["good","main","good","main",null,null,null,null,null,null,null,null]],"rowNames":["best"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Winner of each frame","hi-Latn":"Har frame ka vijeta"}}],"readouts":[{"label":"Text","value":"DI","tone":"good"},{"label":"Best","value":"0.46","tone":"main"}]},{"caption":{"en":"Frame 4: L wins with 0.88 and a new run starts: the text is DIL.","hi-Latn":"Frame 4: L 0.88 se jeeta aur naya run shuru: text hai DIL."},"panels":[{"type":"bars","names":["gap","D","I","L"],"values":[0.005959,0.04403,0.06568,0.8843],"range":[0,1],"tones":["mute","mute","mute","main"],"title":{"en":"Probability in frame 4","hi-Latn":"Frame 4 mein probability"}},{"type":"cells","rows":[["D","D","I","I","L",null,null,null,null,null,null,null]],"tones":[["good","main","good","main","good",null,null,null,null,null,null,null]],"rowNames":["best"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Winner of each frame","hi-Latn":"Har frame ka vijeta"}}],"readouts":[{"label":"Text","value":"DIL","tone":"good"},{"label":"Best","value":"0.88","tone":"main"}]},{"caption":{"en":"Frame 5: L wins again with 0.83. It is the same run, no new letter.","hi-Latn":"Frame 5: L phir 0.83 se jeeta. Wahi run hai, naya letter nahi."},"panels":[{"type":"bars","names":["gap","D","I","L"],"values":[0.01527,0.07561,0.07561,0.8335],"range":[0,1],"tones":["mute","mute","mute","main"],"title":{"en":"Probability in frame 5","hi-Latn":"Frame 5 mein probability"}},{"type":"cells","rows":[["D","D","I","I","L","L",null,null,null,null,null,null]],"tones":[["good","main","good","main","good","main",null,null,null,null,null,null]],"rowNames":["best"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Winner of each frame","hi-Latn":"Har frame ka vijeta"}}],"readouts":[{"label":"Text","value":"DIL","tone":"good"},{"label":"Best","value":"0.83","tone":"main"}]},{"caption":{"en":"Frame 6: L wins again with 0.56. It is the same run, no new letter.","hi-Latn":"Frame 6: L phir 0.56 se jeeta. Wahi run hai, naya letter nahi."},"panels":[{"type":"bars","names":["gap","D","I","L"],"values":[0.1679,0.1374,0.1374,0.5573],"range":[0,1],"tones":["mute","mute","mute","main"],"title":{"en":"Probability in frame 6","hi-Latn":"Frame 6 mein probability"}},{"type":"cells","rows":[["D","D","I","I","L","L","L",null,null,null,null,null]],"tones":[["good","main","good","main","good","main","main",null,null,null,null,null]],"rowNames":["best"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Winner of each frame","hi-Latn":"Har frame ka vijeta"}}],"readouts":[{"label":"Text","value":"DIL","tone":"good"},{"label":"Best","value":"0.56","tone":"main"}]},{"caption":{"en":"Frame 7: L wins again with 0.85. It is the same run, no new letter.","hi-Latn":"Frame 7: L phir 0.85 se jeeta. Wahi run hai, naya letter nahi."},"panels":[{"type":"bars","names":["gap","D","I","L"],"values":[0.006975,0.05154,0.09391,0.8476],"range":[0,1],"tones":["mute","mute","mute","main"],"title":{"en":"Probability in frame 7","hi-Latn":"Frame 7 mein probability"}},{"type":"cells","rows":[["D","D","I","I","L","L","L","L",null,null,null,null]],"tones":[["good","main","good","main","good","main","main","main",null,null,null,null]],"rowNames":["best"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Winner of each frame","hi-Latn":"Har frame ka vijeta"}}],"readouts":[{"label":"Text","value":"DIL","tone":"good"},{"label":"Best","value":"0.85","tone":"main"}]},{"caption":{"en":"Frame 8: I wins with 0.60 and a new run starts: the text is DILI.","hi-Latn":"Frame 8: I 0.60 se jeeta aur naya run shuru: text hai DILI."},"panels":[{"type":"bars","names":["gap","D","I","L"],"values":[0.0363,0.09866,0.5969,0.2682],"range":[0,1],"tones":["mute","mute","main","mute"],"title":{"en":"Probability in frame 8","hi-Latn":"Frame 8 mein probability"}},{"type":"cells","rows":[["D","D","I","I","L","L","L","L","I",null,null,null]],"tones":[["good","main","good","main","good","main","main","main","good",null,null,null]],"rowNames":["best"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Winner of each frame","hi-Latn":"Har frame ka vijeta"}}],"readouts":[{"label":"Text","value":"DILI","tone":"good"},{"label":"Best","value":"0.60","tone":"main"}]},{"caption":{"en":"Frame 9: I wins again with 0.88. It is the same run, no new letter.","hi-Latn":"Frame 9: I phir 0.88 se jeeta. Wahi run hai, naya letter nahi."},"panels":[{"type":"bars","names":["gap","D","I","L"],"values":[0.005959,0.04403,0.8843,0.06568],"range":[0,1],"tones":["mute","mute","main","mute"],"title":{"en":"Probability in frame 9","hi-Latn":"Frame 9 mein probability"}},{"type":"cells","rows":[["D","D","I","I","L","L","L","L","I","I",null,null]],"tones":[["good","main","good","main","good","main","main","main","good","main",null,null]],"rowNames":["best"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Winner of each frame","hi-Latn":"Har frame ka vijeta"}}],"readouts":[{"label":"Text","value":"DILI","tone":"good"},{"label":"Best","value":"0.88","tone":"main"}]},{"caption":{"en":"Frame 10: I wins again with 0.57. It is the same run, no new letter.","hi-Latn":"Frame 10: I phir 0.57 se jeeta. Wahi run hai, naya letter nahi."},"panels":[{"type":"bars","names":["gap","D","I","L"],"values":[0.1417,0.1417,0.5748,0.1417],"range":[0,1],"tones":["mute","mute","main","mute"],"title":{"en":"Probability in frame 10","hi-Latn":"Frame 10 mein probability"}},{"type":"cells","rows":[["D","D","I","I","L","L","L","L","I","I","I",null]],"tones":[["good","main","good","main","good","main","main","main","good","main","main",null]],"rowNames":["best"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Winner of each frame","hi-Latn":"Har frame ka vijeta"}}],"readouts":[{"label":"Text","value":"DILI","tone":"good"},{"label":"Best","value":"0.57","tone":"main"}]},{"caption":{"en":"Frame 11: the gap sign wins with 0.48. Nothing is written.","hi-Latn":"Frame 11: gap ka nishaan 0.48 se jeeta. Kuch nahi likha."},"panels":[{"type":"bars","names":["gap","D","I","L"],"values":[0.4754,0.1749,0.1749,0.1749],"range":[0,1],"tones":["main","mute","mute","mute"],"title":{"en":"Probability in frame 11","hi-Latn":"Frame 11 mein probability"}},{"type":"cells","rows":[["D","D","I","I","L","L","L","L","I","I","I","-"]],"tones":[["good","main","good","main","good","main","main","main","good","main","main","mute"]],"rowNames":["best"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Winner of each frame","hi-Latn":"Har frame ka vijeta"}}],"readouts":[{"label":"Text","value":"DILI","tone":"good"},{"label":"Best","value":"0.48","tone":"main"}]}]},{"frames":[{"caption":{"en":"Frame 0: D wins with 0.81 and a new run starts: the text is D.","hi-Latn":"Frame 0: D 0.81 se jeeta aur naya run shuru: text hai D."},"panels":[{"type":"bars","names":["gap","D","I","L"],"values":[0.04032,0.8098,0.1096,0.04032],"range":[0,1],"tones":["mute","main","mute","mute"],"title":{"en":"Probability in frame 0","hi-Latn":"Frame 0 mein probability"}},{"type":"cells","rows":[["D",null,null,null,null,null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["best"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Winner of each frame","hi-Latn":"Har frame ka vijeta"}}],"readouts":[{"label":"Text","value":"D","tone":"good"},{"label":"Best","value":"0.81","tone":"main"}]},{"caption":{"en":"Frame 1: D wins again with 0.69. It is the same run, no new letter.","hi-Latn":"Frame 1: D phir 0.69 se jeeta. Wahi run hai, naya letter nahi."},"panels":[{"type":"bars","names":["gap","D","I","L"],"values":[0.09395,0.6942,0.1549,0.05698],"range":[0,1],"tones":["mute","main","mute","mute"],"title":{"en":"Probability in frame 1","hi-Latn":"Frame 1 mein probability"}},{"type":"cells","rows":[["D","D",null,null,null,null,null,null,null,null,null,null]],"tones":[["good","main",null,null,null,null,null,null,null,null,null,null]],"rowNames":["best"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Winner of each frame","hi-Latn":"Har frame ka vijeta"}}],"readouts":[{"label":"Text","value":"D","tone":"good"},{"label":"Best","value":"0.69","tone":"main"}]},{"caption":{"en":"Frame 2: I wins with 0.79 and a new run starts: the text is DI.","hi-Latn":"Frame 2: I 0.79 se jeeta aur naya run shuru: text hai DI."},"panels":[{"type":"bars","names":["gap","D","I","L"],"values":[0.09635,0.05844,0.7868,0.05844],"range":[0,1],"tones":["mute","mute","main","mute"],"title":{"en":"Probability in frame 2","hi-Latn":"Frame 2 mein probability"}},{"type":"cells","rows":[["D","D","I",null,null,null,null,null,null,null,null,null]],"tones":[["good","main","good",null,null,null,null,null,null,null,null,null]],"rowNames":["best"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Winner of each frame","hi-Latn":"Har frame ka vijeta"}}],"readouts":[{"label":"Text","value":"DI","tone":"good"},{"label":"Best","value":"0.79","tone":"main"}]},{"caption":{"en":"Frame 3: the gap sign wins with 0.55. Nothing is written.","hi-Latn":"Frame 3: gap ka nishaan 0.55 se jeeta. Kuch nahi likha."},"panels":[{"type":"bars","names":["gap","D","I","L"],"values":[0.5461,0.0739,0.2454,0.1347],"range":[0,1],"tones":["main","mute","mute","mute"],"title":{"en":"Probability in frame 3","hi-Latn":"Frame 3 mein probability"}},{"type":"cells","rows":[["D","D","I","-",null,null,null,null,null,null,null,null]],"tones":[["good","main","good","mute",null,null,null,null,null,null,null,null]],"rowNames":["best"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Winner of each frame","hi-Latn":"Har frame ka vijeta"}}],"readouts":[{"label":"Text","value":"DI","tone":"good"},{"label":"Best","value":"0.55","tone":"main"}]},{"caption":{"en":"Frame 4: L wins with 0.85 and a new run starts: the text is DIL.","hi-Latn":"Frame 4: L 0.85 se jeeta aur naya run shuru: text hai DIL."},"panels":[{"type":"bars","names":["gap","D","I","L"],"values":[0.04241,0.04241,0.06327,0.8519],"range":[0,1],"tones":["mute","mute","mute","main"],"title":{"en":"Probability in frame 4","hi-Latn":"Frame 4 mein probability"}},{"type":"cells","rows":[["D","D","I","-","L",null,null,null,null,null,null,null]],"tones":[["good","main","good","mute","good",null,null,null,null,null,null,null]],"rowNames":["best"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Winner of each frame","hi-Latn":"Har frame ka vijeta"}}],"readouts":[{"label":"Text","value":"DIL","tone":"good"},{"label":"Best","value":"0.85","tone":"main"}]},{"caption":{"en":"Frame 5: L wins again with 0.76. It is the same run, no new letter.","hi-Latn":"Frame 5: L phir 0.76 se jeeta. Wahi run hai, naya letter nahi."},"panels":[{"type":"bars","names":["gap","D","I","L"],"values":[0.1028,0.06889,0.06889,0.7594],"range":[0,1],"tones":["mute","mute","mute","main"],"title":{"en":"Probability in frame 5","hi-Latn":"Frame 5 mein probability"}},{"type":"cells","rows":[["D","D","I","-","L","L",null,null,null,null,null,null]],"tones":[["good","main","good","mute","good","main",null,null,null,null,null,null]],"rowNames":["best"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Winner of each frame","hi-Latn":"Har frame ka vijeta"}}],"readouts":[{"label":"Text","value":"DIL","tone":"good"},{"label":"Best","value":"0.76","tone":"main"}]},{"caption":{"en":"Frame 6: the gap sign wins with 0.60. Nothing is written.","hi-Latn":"Frame 6: gap ka nishaan 0.60 se jeeta. Kuch nahi likha."},"panels":[{"type":"bars","names":["gap","D","I","L"],"values":[0.5985,0.06631,0.06631,0.2689],"range":[0,1],"tones":["main","mute","mute","mute"],"title":{"en":"Probability in frame 6","hi-Latn":"Frame 6 mein probability"}},{"type":"cells","rows":[["D","D","I","-","L","L","-",null,null,null,null,null]],"tones":[["good","main","good","mute","good","main","mute",null,null,null,null,null]],"rowNames":["best"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Winner of each frame","hi-Latn":"Har frame ka vijeta"}}],"readouts":[{"label":"Text","value":"DIL","tone":"good"},{"label":"Best","value":"0.60","tone":"main"}]},{"caption":{"en":"Frame 7: L wins with 0.81 and a new run starts: the text is DILL.","hi-Latn":"Frame 7: L 0.81 se jeeta aur naya run shuru: text hai DILL."},"panels":[{"type":"bars","names":["gap","D","I","L"],"values":[0.04934,0.04934,0.08991,0.8114],"range":[0,1],"tones":["mute","mute","mute","main"],"title":{"en":"Probability in frame 7","hi-Latn":"Frame 7 mein probability"}},{"type":"cells","rows":[["D","D","I","-","L","L","-","L",null,null,null,null]],"tones":[["good","main","good","mute","good","main","mute","good",null,null,null,null]],"rowNames":["best"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Winner of each frame","hi-Latn":"Har frame ka vijeta"}}],"readouts":[{"label":"Text","value":"DILL","tone":"good"},{"label":"Best","value":"0.81","tone":"main"}]},{"caption":{"en":"Frame 8: I wins with 0.48 and a new run starts: the text is DILLI.","hi-Latn":"Frame 8: I 0.48 se jeeta aur naya run shuru: text hai DILLI."},"panels":[{"type":"bars","names":["gap","D","I","L"],"values":[0.2177,0.08009,0.4845,0.2177],"range":[0,1],"tones":["mute","mute","main","mute"],"title":{"en":"Probability in frame 8","hi-Latn":"Frame 8 mein probability"}},{"type":"cells","rows":[["D","D","I","-","L","L","-","L","I",null,null,null]],"tones":[["good","main","good","mute","good","main","mute","good","good",null,null,null]],"rowNames":["best"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Winner of each frame","hi-Latn":"Har frame ka vijeta"}}],"readouts":[{"label":"Text","value":"DILLI","tone":"good"},{"label":"Best","value":"0.48","tone":"main"}]},{"caption":{"en":"Frame 9: I wins again with 0.85. It is the same run, no new letter.","hi-Latn":"Frame 9: I phir 0.85 se jeeta. Wahi run hai, naya letter nahi."},"panels":[{"type":"bars","names":["gap","D","I","L"],"values":[0.04241,0.04241,0.8519,0.06327],"range":[0,1],"tones":["mute","mute","main","mute"],"title":{"en":"Probability in frame 9","hi-Latn":"Frame 9 mein probability"}},{"type":"cells","rows":[["D","D","I","-","L","L","-","L","I","I",null,null]],"tones":[["good","main","good","mute","good","main","mute","good","good","main",null,null]],"rowNames":["best"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Winner of each frame","hi-Latn":"Har frame ka vijeta"}}],"readouts":[{"label":"Text","value":"DILLI","tone":"good"},{"label":"Best","value":"0.85","tone":"main"}]},{"caption":{"en":"Frame 10: the gap sign wins with 0.55. Nothing is written.","hi-Latn":"Frame 10: gap ka nishaan 0.55 se jeeta. Kuch nahi likha."},"panels":[{"type":"bars","names":["gap","D","I","L"],"values":[0.5496,0.07438,0.3016,0.07438],"range":[0,1],"tones":["main","mute","mute","mute"],"title":{"en":"Probability in frame 10","hi-Latn":"Frame 10 mein probability"}},{"type":"cells","rows":[["D","D","I","-","L","L","-","L","I","I","-",null]],"tones":[["good","main","good","mute","good","main","mute","good","good","main","mute",null]],"rowNames":["best"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Winner of each frame","hi-Latn":"Har frame ka vijeta"}}],"readouts":[{"label":"Text","value":"DILLI","tone":"good"},{"label":"Best","value":"0.55","tone":"main"}]},{"caption":{"en":"Frame 11: the gap sign wins with 0.87. Nothing is written.","hi-Latn":"Frame 11: gap ka nishaan 0.87 se jeeta. Kuch nahi likha."},"panels":[{"type":"bars","names":["gap","D","I","L"],"values":[0.87,0.04332,0.04332,0.04332],"range":[0,1],"tones":["main","mute","mute","mute"],"title":{"en":"Probability in frame 11","hi-Latn":"Frame 11 mein probability"}},{"type":"cells","rows":[["D","D","I","-","L","L","-","L","I","I","-","-"]],"tones":[["good","main","good","mute","good","main","mute","good","good","main","mute","mute"]],"rowNames":["best"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Winner of each frame","hi-Latn":"Har frame ka vijeta"}}],"readouts":[{"label":"Text","value":"DILLI","tone":"good"},{"label":"Best","value":"0.87","tone":"main"}]}]},{"frames":[{"caption":{"en":"Frame 0: D wins with 0.64 and a new run starts: the text is D.","hi-Latn":"Frame 0: D 0.64 se jeeta aur naya run shuru: text hai D."},"panels":[{"type":"bars","names":["gap","D","I","L"],"values":[0.2369,0.6439,0.08714,0.03206],"range":[0,1],"tones":["mute","main","mute","mute"],"title":{"en":"Probability in frame 0","hi-Latn":"Frame 0 mein probability"}},{"type":"cells","rows":[["D",null,null,null,null,null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["best"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Winner of each frame","hi-Latn":"Har frame ka vijeta"}}],"readouts":[{"label":"Text","value":"D","tone":"good"},{"label":"Best","value":"0.64","tone":"main"}]},{"caption":{"en":"Frame 1: the gap sign wins with 0.43. Nothing is written.","hi-Latn":"Frame 1: gap ka nishaan 0.43 se jeeta. Kuch nahi likha."},"panels":[{"type":"bars","names":["gap","D","I","L"],"values":[0.4338,0.4338,0.09679,0.03561],"range":[0,1],"tones":["main","mute","mute","mute"],"title":{"en":"Probability in frame 1","hi-Latn":"Frame 1 mein probability"}},{"type":"cells","rows":[["D","-",null,null,null,null,null,null,null,null,null,null]],"tones":[["good","mute",null,null,null,null,null,null,null,null,null,null]],"rowNames":["best"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Winner of each frame","hi-Latn":"Har frame ka vijeta"}}],"readouts":[{"label":"Text","value":"D","tone":"good"},{"label":"Best","value":"0.43","tone":"main"}]},{"caption":{"en":"Frame 2: I wins with 0.49 and a new run starts: the text is DI.","hi-Latn":"Frame 2: I 0.49 se jeeta aur naya run shuru: text hai DI."},"panels":[{"type":"bars","names":["gap","D","I","L"],"values":[0.4407,0.03617,0.487,0.03617],"range":[0,1],"tones":["mute","mute","main","mute"],"title":{"en":"Probability in frame 2","hi-Latn":"Frame 2 mein probability"}},{"type":"cells","rows":[["D","-","I",null,null,null,null,null,null,null,null,null]],"tones":[["good","mute","good",null,null,null,null,null,null,null,null,null]],"rowNames":["best"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Winner of each frame","hi-Latn":"Har frame ka vijeta"}}],"readouts":[{"label":"Text","value":"DI","tone":"good"},{"label":"Best","value":"0.49","tone":"main"}]},{"caption":{"en":"Frame 3: the gap sign wins with 0.90. Nothing is written.","hi-Latn":"Frame 3: gap ka nishaan 0.90 se jeeta. Kuch nahi likha."},"panels":[{"type":"bars","names":["gap","D","I","L"],"values":[0.8989,0.01646,0.05466,0.03],"range":[0,1],"tones":["main","mute","mute","mute"],"title":{"en":"Probability in frame 3","hi-Latn":"Frame 3 mein probability"}},{"type":"cells","rows":[["D","-","I","-",null,null,null,null,null,null,null,null]],"tones":[["good","mute","good","mute",null,null,null,null,null,null,null,null]],"rowNames":["best"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Winner of each frame","hi-Latn":"Har frame ka vijeta"}}],"readouts":[{"label":"Text","value":"DI","tone":"good"},{"label":"Best","value":"0.90","tone":"main"}]},{"caption":{"en":"Frame 4: L wins with 0.67 and a new run starts: the text is DIL.","hi-Latn":"Frame 4: L 0.67 se jeeta aur naya run shuru: text hai DIL."},"panels":[{"type":"bars","names":["gap","D","I","L"],"values":[0.2466,0.03337,0.04978,0.6703],"range":[0,1],"tones":["mute","mute","mute","main"],"title":{"en":"Probability in frame 4","hi-Latn":"Frame 4 mein probability"}},{"type":"cells","rows":[["D","-","I","-","L",null,null,null,null,null,null,null]],"tones":[["good","mute","good","mute","good",null,null,null,null,null,null,null]],"rowNames":["best"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Winner of each frame","hi-Latn":"Har frame ka vijeta"}}],"readouts":[{"label":"Text","value":"DIL","tone":"good"},{"label":"Best","value":"0.67","tone":"main"}]},{"caption":{"en":"Frame 5: the gap sign wins with 0.46. Nothing is written.","hi-Latn":"Frame 5: gap ka nishaan 0.46 se jeeta. Kuch nahi likha."},"panels":[{"type":"bars","names":["gap","D","I","L"],"values":[0.4584,0.04159,0.04159,0.4584],"range":[0,1],"tones":["main","mute","mute","mute"],"title":{"en":"Probability in frame 5","hi-Latn":"Frame 5 mein probability"}},{"type":"cells","rows":[["D","-","I","-","L","-",null,null,null,null,null,null]],"tones":[["good","mute","good","mute","good","mute",null,null,null,null,null,null]],"rowNames":["best"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Winner of each frame","hi-Latn":"Har frame ka vijeta"}}],"readouts":[{"label":"Text","value":"DIL","tone":"good"},{"label":"Best","value":"0.46","tone":"main"}]},{"caption":{"en":"Frame 6: the gap sign wins with 0.92. Nothing is written.","hi-Latn":"Frame 6: gap ka nishaan 0.92 se jeeta. Kuch nahi likha."},"panels":[{"type":"bars","names":["gap","D","I","L"],"values":[0.9168,0.01375,0.01375,0.05575],"range":[0,1],"tones":["main","mute","mute","mute"],"title":{"en":"Probability in frame 6","hi-Latn":"Frame 6 mein probability"}},{"type":"cells","rows":[["D","-","I","-","L","-","-",null,null,null,null,null]],"tones":[["good","mute","good","mute","good","mute","mute",null,null,null,null,null]],"rowNames":["best"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Winner of each frame","hi-Latn":"Har frame ka vijeta"}}],"readouts":[{"label":"Text","value":"DIL","tone":"good"},{"label":"Best","value":"0.92","tone":"main"}]},{"caption":{"en":"Frame 7: L wins with 0.62 and a new run starts: the text is DILL.","hi-Latn":"Frame 7: L 0.62 se jeeta aur naya run shuru: text hai DILL."},"panels":[{"type":"bars","names":["gap","D","I","L"],"values":[0.2772,0.03752,0.06836,0.6169],"range":[0,1],"tones":["mute","mute","mute","main"],"title":{"en":"Probability in frame 7","hi-Latn":"Frame 7 mein probability"}},{"type":"cells","rows":[["D","-","I","-","L","-","-","L",null,null,null,null]],"tones":[["good","mute","good","mute","good","mute","mute","good",null,null,null,null]],"rowNames":["best"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Winner of each frame","hi-Latn":"Har frame ka vijeta"}}],"readouts":[{"label":"Text","value":"DILL","tone":"good"},{"label":"Best","value":"0.62","tone":"main"}]},{"caption":{"en":"Frame 8: the gap sign wins with 0.67. Nothing is written.","hi-Latn":"Frame 8: gap ka nishaan 0.67 se jeeta. Kuch nahi likha."},"panels":[{"type":"bars","names":["gap","D","I","L"],"values":[0.6728,0.0335,0.2026,0.09105],"range":[0,1],"tones":["main","mute","mute","mute"],"title":{"en":"Probability in frame 8","hi-Latn":"Frame 8 mein probability"}},{"type":"cells","rows":[["D","-","I","-","L","-","-","L","-",null,null,null]],"tones":[["good","mute","good","mute","good","mute","mute","good","mute",null,null,null]],"rowNames":["best"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Winner of each frame","hi-Latn":"Har frame ka vijeta"}}],"readouts":[{"label":"Text","value":"DILL","tone":"good"},{"label":"Best","value":"0.67","tone":"main"}]},{"caption":{"en":"Frame 9: I wins with 0.67 and a new run starts: the text is DILLI.","hi-Latn":"Frame 9: I 0.67 se jeeta aur naya run shuru: text hai DILLI."},"panels":[{"type":"bars","names":["gap","D","I","L"],"values":[0.2466,0.03337,0.6703,0.04978],"range":[0,1],"tones":["mute","mute","main","mute"],"title":{"en":"Probability in frame 9","hi-Latn":"Frame 9 mein probability"}},{"type":"cells","rows":[["D","-","I","-","L","-","-","L","-","I",null,null]],"tones":[["good","mute","good","mute","good","mute","mute","good","mute","good",null,null]],"rowNames":["best"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Winner of each frame","hi-Latn":"Har frame ka vijeta"}}],"readouts":[{"label":"Text","value":"DILLI","tone":"good"},{"label":"Best","value":"0.67","tone":"main"}]},{"caption":{"en":"Frame 10: the gap sign wins with 0.90. Nothing is written.","hi-Latn":"Frame 10: gap ka nishaan 0.90 se jeeta. Kuch nahi likha."},"panels":[{"type":"bars","names":["gap","D","I","L"],"values":[0.9002,0.01649,0.06686,0.01649],"range":[0,1],"tones":["main","mute","mute","mute"],"title":{"en":"Probability in frame 10","hi-Latn":"Frame 10 mein probability"}},{"type":"cells","rows":[["D","-","I","-","L","-","-","L","-","I","-",null]],"tones":[["good","mute","good","mute","good","mute","mute","good","mute","good","mute",null]],"rowNames":["best"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Winner of each frame","hi-Latn":"Har frame ka vijeta"}}],"readouts":[{"label":"Text","value":"DILLI","tone":"good"},{"label":"Best","value":"0.90","tone":"main"}]},{"caption":{"en":"Frame 11: the gap sign wins with 0.98. Nothing is written.","hi-Latn":"Frame 11: gap ka nishaan 0.98 se jeeta. Kuch nahi likha."},"panels":[{"type":"bars","names":["gap","D","I","L"],"values":[0.9802,0.006604,0.006604,0.006604],"range":[0,1],"tones":["main","mute","mute","mute"],"title":{"en":"Probability in frame 11","hi-Latn":"Frame 11 mein probability"}},{"type":"cells","rows":[["D","-","I","-","L","-","-","L","-","I","-","-"]],"tones":[["good","mute","good","mute","good","mute","mute","good","mute","good","mute","mute"]],"rowNames":["best"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Winner of each frame","hi-Latn":"Har frame ka vijeta"}}],"readouts":[{"label":"Text","value":"DILLI","tone":"good"},{"label":"Best","value":"0.98","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In which order do you merge repeats and drop blanks, and why?",
+    "back": "Merge first, drop blanks after. The blank between two equal letters is the only thing that tells a doubled letter from a long one."
+  },
+  "related": [
+    "ml-all-readings-of-a-label",
+    "ml-hearing-with-a-word-list",
+    "ml-announcement-heard-wrong"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Awaaz ke chhote slices se announcement tak",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `T K blank` se shuru hota hai; phir `T` lines, har ek mein `K` scores.",
+      "output_format": "Har case ke liye pehle ek line mein rakhe gaye symbols ki ginti, phir har symbol ki ek line: number, pehla frame, aakhri frame, confidence 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ T ≤ 30000`\n- `2 ≤ K ≤ 40, 0 ≤ blank < K`\n- `the sum of T · K over all cases ≤ 100000`\n- `-5000 ≤ score ≤ 5000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Agar har frame blank ho to 0 print karo aur us case ke liye aur koi line nahi.",
+        "ties": "Frame mein sabse bade score barabar hon to sabse chhota symbol number.",
+        "floating": "Confidence 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Starter ko haath se frames `l`, blank, `l` par chalao. Kis line par gap gayab ho jaata hai?",
+        "Runs tab dhundo jab blank frames abhi maujood hon, aur blank runs ko baad mein phenko. Doosri galti ke liye socho ki `exp(1000)` kitna bada hai.",
+        "Frame ke saare scores se ek hi number ghatane par probabilities nahi badaltin. Sabse bada score ghatao: tab har power zyada se zyada 1 hogi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Frames par ek ek karke chalo, khule run ko list mein rakho, aur har probability scores ke farq se nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Powers se pehle har frame se uska sabse bada score ghatao, blanks ke rehte hue saare frames par runs dhundo, har run ke andar mean lo, aur tab hi blank runs hatao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Vijeta hain 2 2 0 2 1 0. Frame 2 ka blank symbol 2 ke dono runs ko alag rakhta hai. Frame 4 mein tie hai, isliye chhota number 1 jeetta hai."
+            },
+            {
+              "explanation": "Case 1 mein symbol 0 dono frames jeetta hai; sirf doosre score se doori maayne rakhti hai, size nahi. Case 2 mein har frame blank hai, isliye kuch nahi bachta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Dilli shabd ke baarah frames. Har frame ke liye bars gap ke nishaan aur teen letters ki probability dikhate hain, aur table mein har frame ka vijeta aur ab tak ka text judta hai. Slider gap ke nishaan ko kamzor ya mazboot karta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Repeats ko jodna aur blanks hatana, kaunsa pehle aur kyun?",
+        "back": "Pehle jodo, blanks baad mein hatao. Do barabar letters ke beech ka blank hi batata hai ki letter do baar hai ya bas lamba."
+      }
+    }
+  }
+}

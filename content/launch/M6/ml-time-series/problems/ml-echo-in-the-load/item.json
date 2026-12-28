@@ -1,0 +1,420 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-echo-in-the-load",
+  "version": 1,
+  "title": "The echo in the pump's load",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "numpy",
+      "autocorrelation",
+      "autoregression",
+      "forecasting"
+    ],
+    "patterns": [
+      "lagged-products",
+      "linear-system"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic sample autocorrelation and the autoregressive fit through the Yule-Walker equations.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "Time series",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `n`, `order` and `steps`; then the `n` loads.",
+  "output_format": "For every case three lines: the values of $r$, the weights, the forecasts. All numbers have 6 decimals; a difference up to `0.00001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 100000`\n- `the sum of n over all cases ≤ 100000`\n- `1 ≤ order ≤ 500`\n- `order < n`\n- `1 ≤ steps ≤ 200`\n- `0 ≤ load ≤ 1000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 100000,
+      "note": "the sum over all cases is at most 100000"
+    },
+    {
+      "name": "order",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "steps",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "load",
+      "type": "float",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There are always at least two loads. When all of them are equal, r and the weights are 0 and the forecasts repeat the load.",
+    "floating": "Every number is compared with a tolerance of 0.00001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mean-of-the-pairs.py"
+      },
+      "expect": "WA",
+      "why": "Divides the upper sum by its own n - k terms and the lower by n, so long shifts look stronger than they are."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-mean.py"
+      },
+      "expect": "WA",
+      "why": "Compares the raw loads, so every shift looks like a strong echo just because loads are positive."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-weights-in-the-wrong-order.py"
+      },
+      "expect": "WA",
+      "why": "Gives the first weight to the oldest hour and not to the nearest one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-echoes-as-weights.py"
+      },
+      "expect": "WA",
+      "why": "Uses the echoes themselves as weights, so the part that comes through the hours in between is counted twice."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 2 2\n1 2 3 4 5\n",
+          "expected": "0.400000 -0.100000\n0.523810 -0.309524\n3.738095 2.767574\n",
+          "explanation": "The distances from the mean 3 are -2, -1, 0, 1, 2, and their squares sum to 10. So r1 = 4 / 10 and r2 = -1 / 10. The first forecast is 3 + 0.523810 * 2 - 0.309524 * 1; the second uses that forecast."
+        },
+        {
+          "input": "2\n4 1 3\n10 30 10 30\n3 2 2\n6.5 6.5 6.5\n",
+          "expected": "-0.750000\n-0.750000\n12.500000 25.625000 15.781250\n0.000000 0.000000\n0.000000 0.000000\n6.500000 6.500000\n",
+          "explanation": "In case 1 the loads swing round 20 and r1 is -300 / 400. The forecasts swing too, but each step is smaller. In case 2 all loads are equal."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 1\n0 1\n",
+          "note": "two different loads"
+        },
+        {
+          "input": "1\n2 1 2\n0.1 0.1\n",
+          "note": "two equal loads"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 5 4\n3 9 1 7 4 4\n",
+          "note": "the order is one less than the number of loads"
+        },
+        {
+          "input": "1\n7 2 3\n0 1000 0 1000 0 1000 0\n",
+          "note": "the largest swing"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n10 2 2\n0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1\n7 3 2\n33.33 33.33 33.33 33.33 33.33 33.33 33.33\n",
+          "note": "equal loads whose mean is not exact in floating point"
+        },
+        {
+          "input": "1\n8 2 3\n5 5 5 5 5 5 5 9\n",
+          "note": "one load is different"
+        },
+        {
+          "input": "1\n8 1 3\n901 905 899 903 900 906 902 904\n",
+          "note": "far from zero: the mean must be taken away"
+        },
+        {
+          "input": "1\n12 3 6\n9 1 1 9 1 1 9 1 1 9 1 1\n",
+          "note": "an echo at shift 3 only"
+        },
+        {
+          "input": "1\n10 2 5\n100 200 300 400 500 600 700 800 900 1000\n",
+          "note": "a steep line falls back towards the mean"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          12,
+          "order"
+        ],
+        [
+          13,
+          30,
+          14,
+          "equal"
+        ],
+        [
+          14,
+          30,
+          14,
+          "swing"
+        ],
+        [
+          15,
+          40,
+          25,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          25,
+          "order"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          100000,
+          "full"
+        ],
+        [
+          22,
+          4,
+          25000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          100000,
+          "deep"
+        ],
+        [
+          32,
+          50,
+          1500,
+          "equal"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.00001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take the mean away once and work only with the distances from it. The upper sum for `k` is then a product of two pieces of one array.",
+    "Write the equations for an order of 3 on paper as a table. What stays the same along each slanting line of the table?",
+    "Keep the last `order` distances. Each forecast distance is a weighted sum of them; add it at the end before the next step, and add the mean only when you hand the answer back."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n p + p^3)",
+      "space": "O(n + p^2)",
+      "summary": "Add up the products for each shift, solve the equations by elimination with plain lists, then step ahead one hour at a time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n p + p^3)",
+      "space": "O(n + p^2)",
+      "summary": "One dot product of two slices for each shift, a matrix whose entry depends only on the distance between row and column, one linear solve, then a loop of dot products over the last p distances."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A series of 24 hours drawn over a copy of itself that slides to the right. For each shift a bar shows how well the two agree: high when peaks meet peaks, below zero when peaks meet valleys.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"which","kind":"choice","label":{"en":"Series","hi-Latn":"Series"},"values":["rhythm of 6","no rhythm"],"start":0}],"marks":[{"type":"segments","pairs":[[0,49.46,23,49.46]],"tone":"mute","dashed":true},{"type":"line","points":[[0,50],[1,69],[2,60],[3,54],[4,35],[5,35],[6,58],[7,64],[8,64],[9,53],[10,41],[11,36],[12,52],[13,60],[14,62],[15,48],[16,31],[17,30],[18,43],[19,63],[20,63],[21,49],[22,36],[23,31]],"tone":"second","dashed":true},{"type":"line","points":[[0,50],[1,69],[2,60],[3,54],[4,35],[5,35],[6,58],[7,64],[8,64],[9,53],[10,41],[11,36],[12,52],[13,60],[14,62],[15,48],[16,31],[17,30],[18,43],[19,63],[20,63],[21,49],[22,36],[23,31]],"tone":"main"},{"type":"dots","points":[[0,50],[1,69],[2,60],[3,54],[4,35],[5,35],[6,58],[7,64],[8,64],[9,53],[10,41],[11,36],[12,52],[13,60],[14,62],[15,48],[16,31],[17,30],[18,43],[19,63],[20,63],[21,49],[22,36],[23,31]],"tone":"good"},{"type":"line","points":[[1,50],[2,69],[3,60],[4,54],[5,35],[6,35],[7,58],[8,64],[9,64],[10,53],[11,41],[12,36],[13,52],[14,60],[15,62],[16,48],[17,31],[18,30],[19,43],[20,63],[21,63],[22,49],[23,36]],"tone":"second","dashed":true},{"type":"dots","points":[[1,69],[2,60],[3,54],[5,35],[7,64],[8,64],[9,53],[11,36],[13,60],[14,62],[16,31],[17,30],[18,43],[20,63],[22,36],[23,31]],"tone":"good"},{"type":"dots","points":[[4,35],[6,58],[10,41],[12,52],[15,48],[19,63],[21,49]],"tone":"bad","shape":"cross"},{"type":"line","points":[[2,50],[3,69],[4,60],[5,54],[6,35],[7,35],[8,58],[9,64],[10,64],[11,53],[12,41],[13,36],[14,52],[15,60],[16,62],[17,48],[18,31],[19,30],[20,43],[21,63],[22,63],[23,49]],"tone":"second","dashed":true},{"type":"dots","points":[[2,60],[3,54],[8,64],[9,53],[14,62],[17,30],[18,43],[23,31]],"tone":"good"},{"type":"dots","points":[[4,35],[5,35],[6,58],[7,64],[10,41],[11,36],[12,52],[13,60],[15,48],[16,31],[19,63],[20,63],[21,49],[22,36]],"tone":"bad","shape":"cross"},{"type":"line","points":[[3,50],[4,69],[5,60],[6,54],[7,35],[8,35],[9,58],[10,64],[11,64],[12,53],[13,41],[14,36],[15,52],[16,60],[17,62],[18,48],[19,31],[20,30],[21,43],[22,63],[23,63]],"tone":"second","dashed":true},{"type":"dots","points":[[3,54],[6,58],[9,53],[12,52],[18,43],[21,49]],"tone":"good"},{"type":"dots","points":[[4,35],[5,35],[7,64],[8,64],[10,41],[11,36],[13,60],[14,62],[15,48],[16,31],[17,30],[19,63],[20,63],[22,36],[23,31]],"tone":"bad","shape":"cross"},{"type":"line","points":[[4,50],[5,69],[6,60],[7,54],[8,35],[9,35],[10,58],[11,64],[12,64],[13,53],[14,41],[15,36],[16,52],[17,60],[18,62],[19,48],[20,31],[21,30],[22,43],[23,63]],"tone":"second","dashed":true},{"type":"dots","points":[[6,58],[7,64],[12,52],[13,60],[15,48],[21,49],[22,36]],"tone":"good"},{"type":"dots","points":[[4,35],[5,35],[8,64],[9,53],[10,41],[11,36],[14,62],[16,31],[17,30],[18,43],[19,63],[20,63],[23,31]],"tone":"bad","shape":"cross"},{"type":"line","points":[[5,50],[6,69],[7,60],[8,54],[9,35],[10,35],[11,58],[12,64],[13,64],[14,53],[15,41],[16,36],[17,52],[18,60],[19,62],[20,48],[21,31],[22,30],[23,43]],"tone":"second","dashed":true},{"type":"dots","points":[[6,58],[7,64],[8,64],[10,41],[12,52],[13,60],[14,62],[15,48],[16,31],[19,63],[21,49],[22,36],[23,31]],"tone":"good"},{"type":"dots","points":[[5,35],[9,53],[11,36],[17,30],[18,43],[20,63]],"tone":"bad","shape":"cross"},{"type":"line","points":[[6,50],[7,69],[8,60],[9,54],[10,35],[11,35],[12,58],[13,64],[14,64],[15,53],[16,41],[17,36],[18,52],[19,60],[20,62],[21,48],[22,31],[23,30]],"tone":"second","dashed":true},{"type":"dots","points":[[6,58],[7,64],[8,64],[9,53],[10,41],[11,36],[12,52],[13,60],[14,62],[16,31],[17,30],[19,63],[20,63],[21,49],[22,36],[23,31]],"tone":"good"},{"type":"dots","points":[[15,48],[18,43]],"tone":"bad","shape":"cross"},{"type":"line","points":[[7,50],[8,69],[9,60],[10,54],[11,35],[12,35],[13,58],[14,64],[15,64],[16,53],[17,41],[18,36],[19,52],[20,60],[21,62],[22,48],[23,31]],"tone":"second","dashed":true},{"type":"dots","points":[[7,64],[8,64],[9,53],[11,36],[13,60],[14,62],[17,30],[18,43],[19,63],[20,63],[22,36],[23,31]],"tone":"good"},{"type":"dots","points":[[10,41],[12,52],[15,48],[16,31],[21,49]],"tone":"bad","shape":"cross"},{"type":"line","points":[[8,50],[9,69],[10,60],[11,54],[12,35],[13,35],[14,58],[15,64],[16,64],[17,53],[18,41],[19,36],[20,52],[21,60],[22,62],[23,48]],"tone":"second","dashed":true},{"type":"dots","points":[[8,64],[9,53],[14,62],[18,43],[20,63],[23,31]],"tone":"good"},{"type":"dots","points":[[10,41],[11,36],[12,52],[13,60],[15,48],[16,31],[17,30],[19,63],[21,49],[22,36]],"tone":"bad","shape":"cross"},{"type":"line","points":[[9,50],[10,69],[11,60],[12,54],[13,35],[14,35],[15,58],[16,64],[17,64],[18,53],[19,41],[20,36],[21,52],[22,60],[23,62]],"tone":"second","dashed":true},{"type":"dots","points":[[9,53],[12,52]],"tone":"good"},{"type":"dots","points":[[10,41],[11,36],[13,60],[14,62],[15,48],[16,31],[17,30],[18,43],[19,63],[20,63],[21,49],[22,36],[23,31]],"tone":"bad","shape":"cross"},{"type":"line","points":[[10,50],[11,69],[12,60],[13,54],[14,35],[15,35],[16,58],[17,64],[18,64],[19,53],[20,41],[21,36],[22,52],[23,60]],"tone":"second","dashed":true},{"type":"dots","points":[[12,52],[13,60],[15,48],[19,63],[21,49]],"tone":"good"},{"type":"dots","points":[[10,41],[11,36],[14,62],[16,31],[17,30],[18,43],[20,63],[22,36],[23,31]],"tone":"bad","shape":"cross"},{"type":"line","points":[[11,50],[12,69],[13,60],[14,54],[15,35],[16,35],[17,58],[18,64],[19,64],[20,53],[21,41],[22,36],[23,52]],"tone":"second","dashed":true},{"type":"dots","points":[[12,52],[13,60],[14,62],[15,48],[16,31],[19,63],[20,63],[21,49],[22,36]],"tone":"good"},{"type":"dots","points":[[11,36],[17,30],[18,43],[23,31]],"tone":"bad","shape":"cross"},{"type":"line","points":[[12,50],[13,69],[14,60],[15,54],[16,35],[17,35],[18,58],[19,64],[20,64],[21,53],[22,41],[23,36]],"tone":"second","dashed":true},{"type":"dots","points":[[12,52],[13,60],[14,62],[16,31],[17,30],[19,63],[20,63],[22,36],[23,31]],"tone":"good"},{"type":"dots","points":[[15,48],[18,43],[21,49]],"tone":"bad","shape":"cross"},{"type":"segments","pairs":[[0,46.21,23,46.21]],"tone":"mute","dashed":true},{"type":"line","points":[[0,49],[1,53],[2,60],[3,39],[4,45],[5,24],[6,43],[7,21],[8,32],[9,64],[10,21],[11,60],[12,54],[13,46],[14,56],[15,57],[16,64],[17,47],[18,42],[19,42],[20,37],[21,49],[22,40],[23,64]],"tone":"second","dashed":true},{"type":"line","points":[[0,49],[1,53],[2,60],[3,39],[4,45],[5,24],[6,43],[7,21],[8,32],[9,64],[10,21],[11,60],[12,54],[13,46],[14,56],[15,57],[16,64],[17,47],[18,42],[19,42],[20,37],[21,49],[22,40],[23,64]],"tone":"main"},{"type":"dots","points":[[0,49],[1,53],[2,60],[3,39],[4,45],[5,24],[6,43],[7,21],[8,32],[9,64],[10,21],[11,60],[12,54],[13,46],[14,56],[15,57],[16,64],[17,47],[18,42],[19,42],[20,37],[21,49],[22,40],[23,64]],"tone":"good"},{"type":"line","points":[[1,49],[2,53],[3,60],[4,39],[5,45],[6,24],[7,43],[8,21],[9,32],[10,64],[11,21],[12,60],[13,54],[14,46],[15,56],[16,57],[17,64],[18,47],[19,42],[20,42],[21,37],[22,49],[23,40]],"tone":"second","dashed":true},{"type":"dots","points":[[1,53],[2,60],[4,45],[5,24],[6,43],[7,21],[8,32],[12,54],[15,57],[16,64],[17,47],[19,42],[20,37]],"tone":"good"},{"type":"dots","points":[[3,39],[9,64],[10,21],[11,60],[13,46],[14,56],[18,42],[21,49],[22,40],[23,64]],"tone":"bad","shape":"cross"},{"type":"line","points":[[2,49],[3,53],[4,60],[5,39],[6,45],[7,24],[8,43],[9,21],[10,32],[11,64],[12,21],[13,60],[14,54],[15,46],[16,56],[17,57],[18,64],[19,47],[20,42],[21,42],[22,37],[23,49]],"tone":"second","dashed":true},{"type":"dots","points":[[2,60],[5,24],[6,43],[7,21],[8,32],[10,21],[11,60],[14,56],[16,64],[17,47],[20,37],[22,40],[23,64]],"tone":"good"},{"type":"dots","points":[[3,39],[4,45],[9,64],[12,54],[13,46],[15,57],[18,42],[19,42],[21,49]],"tone":"bad","shape":"cross"},{"type":"line","points":[[3,49],[4,53],[5,60],[6,39],[7,45],[8,24],[9,43],[10,21],[11,32],[12,64],[13,21],[14,60],[15,54],[16,46],[17,56],[18,57],[19,64],[20,47],[21,42],[22,42],[23,37]],"tone":"second","dashed":true},{"type":"dots","points":[[6,43],[7,21],[8,32],[10,21],[12,54],[13,46],[14,56],[15,57],[17,47],[22,40]],"tone":"good"},{"type":"dots","points":[[3,39],[4,45],[5,24],[9,64],[11,60],[16,64],[18,42],[19,42],[20,37],[21,49],[23,64]],"tone":"bad","shape":"cross"},{"type":"line","points":[[4,49],[5,53],[6,60],[7,39],[8,45],[9,24],[10,43],[11,21],[12,32],[13,64],[14,21],[15,60],[16,54],[17,46],[18,56],[19,57],[20,64],[21,47],[22,42],[23,42]],"tone":"second","dashed":true},{"type":"dots","points":[[7,21],[8,32],[10,21],[15,57],[16,64],[21,49],[22,40]],"tone":"good"},{"type":"dots","points":[[4,45],[5,24],[6,43],[9,64],[11,60],[12,54],[13,46],[14,56],[17,47],[18,42],[19,42],[20,37],[23,64]],"tone":"bad","shape":"cross"},{"type":"line","points":[[5,49],[6,53],[7,60],[8,39],[9,45],[10,24],[11,43],[12,21],[13,32],[14,64],[15,21],[16,60],[17,54],[18,46],[19,56],[20,57],[21,64],[22,47],[23,42]],"tone":"second","dashed":true},{"type":"dots","points":[[8,32],[10,21],[13,46],[14,56],[16,64],[17,47],[18,42],[21,49]],"tone":"good"},{"type":"dots","points":[[5,24],[6,43],[7,21],[9,64],[11,60],[12,54],[15,57],[19,42],[20,37],[22,40],[23,64]],"tone":"bad","shape":"cross"},{"type":"line","points":[[6,49],[7,53],[8,60],[9,39],[10,45],[11,24],[12,43],[13,21],[14,32],[15,64],[16,21],[17,60],[18,54],[19,46],[20,56],[21,57],[22,64],[23,47]],"tone":"second","dashed":true},{"type":"dots","points":[[10,21],[13,46],[15,57],[17,47],[19,42],[21,49],[23,64]],"tone":"good"},{"type":"dots","points":[[6,43],[7,21],[8,32],[9,64],[11,60],[12,54],[14,56],[16,64],[18,42],[20,37],[22,40]],"tone":"bad","shape":"cross"},{"type":"line","points":[[7,49],[8,53],[9,60],[10,39],[11,45],[12,24],[13,43],[14,21],[15,32],[16,64],[17,21],[18,60],[19,54],[20,46],[21,56],[22,57],[23,64]],"tone":"second","dashed":true},{"type":"dots","points":[[9,64],[10,21],[13,46],[16,64],[20,37],[21,49],[23,64]],"tone":"good"},{"type":"dots","points":[[7,21],[8,32],[11,60],[12,54],[14,56],[15,57],[17,47],[18,42],[19,42],[22,40]],"tone":"bad","shape":"cross"},{"type":"line","points":[[8,49],[9,53],[10,60],[11,39],[12,45],[13,24],[14,43],[15,21],[16,32],[17,64],[18,21],[19,60],[20,54],[21,46],[22,56],[23,57]],"tone":"second","dashed":true},{"type":"dots","points":[[9,64],[13,46],[17,47],[18,42],[23,64]],"tone":"good"},{"type":"dots","points":[[8,32],[10,21],[11,60],[12,54],[14,56],[15,57],[16,64],[19,42],[20,37],[21,49],[22,40]],"tone":"bad","shape":"cross"},{"type":"line","points":[[9,49],[10,53],[11,60],[12,39],[13,45],[14,24],[15,43],[16,21],[17,32],[18,64],[19,21],[20,60],[21,54],[22,46],[23,56]],"tone":"second","dashed":true},{"type":"dots","points":[[9,64],[11,60],[13,46],[19,42],[21,49],[22,40],[23,64]],"tone":"good"},{"type":"dots","points":[[10,21],[12,54],[14,56],[15,57],[16,64],[17,47],[18,42],[20,37]],"tone":"bad","shape":"cross"},{"type":"line","points":[[10,49],[11,53],[12,60],[13,39],[14,45],[15,24],[16,43],[17,21],[18,32],[19,64],[20,21],[21,60],[22,54],[23,46]],"tone":"second","dashed":true},{"type":"dots","points":[[11,60],[12,54],[13,46],[18,42],[20,37],[21,49]],"tone":"good"},{"type":"dots","points":[[10,21],[14,56],[15,57],[16,64],[17,47],[19,42],[22,40],[23,64]],"tone":"bad","shape":"cross"},{"type":"line","points":[[11,49],[12,53],[13,60],[14,39],[15,45],[16,24],[17,43],[18,21],[19,32],[20,64],[21,21],[22,60],[23,54]],"tone":"second","dashed":true},{"type":"dots","points":[[11,60],[12,54],[18,42],[19,42],[23,64]],"tone":"good"},{"type":"dots","points":[[13,46],[14,56],[15,57],[16,64],[17,47],[20,37],[21,49],[22,40]],"tone":"bad","shape":"cross"},{"type":"line","points":[[12,49],[13,53],[14,60],[15,39],[16,45],[17,24],[18,43],[19,21],[20,32],[21,64],[22,21],[23,60]],"tone":"second","dashed":true},{"type":"dots","points":[[12,54],[14,56],[18,42],[19,42],[20,37],[21,49],[22,40],[23,64]],"tone":"good"},{"type":"dots","points":[[13,46],[15,57],[16,64],[17,47]],"tone":"bad","shape":"cross"}],"scenes":[{"frames":[{"caption":{"en":"Shift 0: in 24 of 24 pairs both hours lie on the same side of the mean. The echo is 1.00.","hi-Latn":"Khisak 0: 24 mein se 24 jodon mein dono ghante mean ke ek hi taraf hain. Goonj 1.00 hai."},"panels":[{"type":"plot","x":[0,23],"y":[15,85],"marks":[0,1,2,3],"xLabel":"hour","yLabel":"load"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,0,0,0,0,0,0,0,0,0,0,0,0],"range":[-1,1],"tones":["main","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Echo for each shift","hi-Latn":"Har khisak ki goonj"}}],"readouts":[{"label":"Shift","value":"0","tone":"second"},{"label":"Echo","value":"1.00","tone":"main"}]},{"caption":{"en":"Shift 1: in 16 of 23 pairs both hours lie on the same side of the mean. The echo is 0.47.","hi-Latn":"Khisak 1: 23 mein se 16 jodon mein dono ghante mean ke ek hi taraf hain. Goonj 0.47 hai."},"panels":[{"type":"plot","x":[0,23],"y":[15,85],"marks":[0,4,2,5,6],"xLabel":"hour","yLabel":"load"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,0.4746,0,0,0,0,0,0,0,0,0,0,0],"range":[-1,1],"tones":["second","main","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Echo for each shift","hi-Latn":"Har khisak ki goonj"}}],"readouts":[{"label":"Shift","value":"1","tone":"second"},{"label":"Echo","value":"0.47","tone":"main"}]},{"caption":{"en":"Shift 2: in 8 of 22 pairs both hours lie on the same side of the mean. The echo is -0.34.","hi-Latn":"Khisak 2: 22 mein se 8 jodon mein dono ghante mean ke ek hi taraf hain. Goonj -0.34 hai."},"panels":[{"type":"plot","x":[0,23],"y":[15,85],"marks":[0,7,2,8,9],"xLabel":"hour","yLabel":"load"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,0.4746,-0.3354,0,0,0,0,0,0,0,0,0,0],"range":[-1,1],"tones":["second","second","main","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Echo for each shift","hi-Latn":"Har khisak ki goonj"}}],"readouts":[{"label":"Shift","value":"2","tone":"second"},{"label":"Echo","value":"-0.34","tone":"main"}]},{"caption":{"en":"Shift 3: in 6 of 21 pairs both hours lie on the same side of the mean. The echo is -0.75.","hi-Latn":"Khisak 3: 21 mein se 6 jodon mein dono ghante mean ke ek hi taraf hain. Goonj -0.75 hai."},"panels":[{"type":"plot","x":[0,23],"y":[15,85],"marks":[0,10,2,11,12],"xLabel":"hour","yLabel":"load"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,0.4746,-0.3354,-0.7534,0,0,0,0,0,0,0,0,0],"range":[-1,1],"tones":["second","second","second","main","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Echo for each shift","hi-Latn":"Har khisak ki goonj"}}],"readouts":[{"label":"Shift","value":"3","tone":"second"},{"label":"Echo","value":"-0.75","tone":"main"}]},{"caption":{"en":"Shift 4: in 7 of 20 pairs both hours lie on the same side of the mean. The echo is -0.40.","hi-Latn":"Khisak 4: 20 mein se 7 jodon mein dono ghante mean ke ek hi taraf hain. Goonj -0.40 hai."},"panels":[{"type":"plot","x":[0,23],"y":[15,85],"marks":[0,13,2,14,15],"xLabel":"hour","yLabel":"load"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,0.4746,-0.3354,-0.7534,-0.3958,0,0,0,0,0,0,0,0],"range":[-1,1],"tones":["second","second","second","second","main","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Echo for each shift","hi-Latn":"Har khisak ki goonj"}}],"readouts":[{"label":"Shift","value":"4","tone":"second"},{"label":"Echo","value":"-0.40","tone":"main"}]},{"caption":{"en":"Shift 5: in 13 of 19 pairs both hours lie on the same side of the mean. The echo is 0.35.","hi-Latn":"Khisak 5: 19 mein se 13 jodon mein dono ghante mean ke ek hi taraf hain. Goonj 0.35 hai."},"panels":[{"type":"plot","x":[0,23],"y":[15,85],"marks":[0,16,2,17,18],"xLabel":"hour","yLabel":"load"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,0.4746,-0.3354,-0.7534,-0.3958,0.3459,0,0,0,0,0,0,0],"range":[-1,1],"tones":["second","second","second","second","second","main","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Echo for each shift","hi-Latn":"Har khisak ki goonj"}}],"readouts":[{"label":"Shift","value":"5","tone":"second"},{"label":"Echo","value":"0.35","tone":"main"}]},{"caption":{"en":"Shift 6: in 16 of 18 pairs both hours lie on the same side of the mean. The echo is 0.68.","hi-Latn":"Khisak 6: 18 mein se 16 jodon mein dono ghante mean ke ek hi taraf hain. Goonj 0.68 hai."},"panels":[{"type":"plot","x":[0,23],"y":[15,85],"marks":[0,19,2,20,21],"xLabel":"hour","yLabel":"load"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,0.4746,-0.3354,-0.7534,-0.3958,0.3459,0.6767,0,0,0,0,0,0],"range":[-1,1],"tones":["second","second","second","second","second","second","main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Echo for each shift","hi-Latn":"Har khisak ki goonj"}}],"readouts":[{"label":"Shift","value":"6","tone":"second"},{"label":"Echo","value":"0.68","tone":"main"}]},{"caption":{"en":"Shift 7: in 12 of 17 pairs both hours lie on the same side of the mean. The echo is 0.39.","hi-Latn":"Khisak 7: 17 mein se 12 jodon mein dono ghante mean ke ek hi taraf hain. Goonj 0.39 hai."},"panels":[{"type":"plot","x":[0,23],"y":[15,85],"marks":[0,22,2,23,24],"xLabel":"hour","yLabel":"load"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,0.4746,-0.3354,-0.7534,-0.3958,0.3459,0.6767,0.3917,0,0,0,0,0],"range":[-1,1],"tones":["second","second","second","second","second","second","second","main","mute","mute","mute","mute","mute"],"title":{"en":"Echo for each shift","hi-Latn":"Har khisak ki goonj"}}],"readouts":[{"label":"Shift","value":"7","tone":"second"},{"label":"Echo","value":"0.39","tone":"main"}]},{"caption":{"en":"Shift 8: in 6 of 16 pairs both hours lie on the same side of the mean. The echo is -0.21.","hi-Latn":"Khisak 8: 16 mein se 6 jodon mein dono ghante mean ke ek hi taraf hain. Goonj -0.21 hai."},"panels":[{"type":"plot","x":[0,23],"y":[15,85],"marks":[0,25,2,26,27],"xLabel":"hour","yLabel":"load"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,0.4746,-0.3354,-0.7534,-0.3958,0.3459,0.6767,0.3917,-0.2082,0,0,0,0],"range":[-1,1],"tones":["second","second","second","second","second","second","second","second","main","mute","mute","mute","mute"],"title":{"en":"Echo for each shift","hi-Latn":"Har khisak ki goonj"}}],"readouts":[{"label":"Shift","value":"8","tone":"second"},{"label":"Echo","value":"-0.21","tone":"main"}]},{"caption":{"en":"Shift 9: in 2 of 15 pairs both hours lie on the same side of the mean. The echo is -0.52.","hi-Latn":"Khisak 9: 15 mein se 2 jodon mein dono ghante mean ke ek hi taraf hain. Goonj -0.52 hai."},"panels":[{"type":"plot","x":[0,23],"y":[15,85],"marks":[0,28,2,29,30],"xLabel":"hour","yLabel":"load"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,0.4746,-0.3354,-0.7534,-0.3958,0.3459,0.6767,0.3917,-0.2082,-0.5209,0,0,0],"range":[-1,1],"tones":["second","second","second","second","second","second","second","second","second","main","mute","mute","mute"],"title":{"en":"Echo for each shift","hi-Latn":"Har khisak ki goonj"}}],"readouts":[{"label":"Shift","value":"9","tone":"second"},{"label":"Echo","value":"-0.52","tone":"main"}]},{"caption":{"en":"Shift 10: in 5 of 14 pairs both hours lie on the same side of the mean. The echo is -0.33.","hi-Latn":"Khisak 10: 14 mein se 5 jodon mein dono ghante mean ke ek hi taraf hain. Goonj -0.33 hai."},"panels":[{"type":"plot","x":[0,23],"y":[15,85],"marks":[0,31,2,32,33],"xLabel":"hour","yLabel":"load"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,0.4746,-0.3354,-0.7534,-0.3958,0.3459,0.6767,0.3917,-0.2082,-0.5209,-0.3251,0,0],"range":[-1,1],"tones":["second","second","second","second","second","second","second","second","second","second","main","mute","mute"],"title":{"en":"Echo for each shift","hi-Latn":"Har khisak ki goonj"}}],"readouts":[{"label":"Shift","value":"10","tone":"second"},{"label":"Echo","value":"-0.33","tone":"main"}]},{"caption":{"en":"Shift 11: in 9 of 13 pairs both hours lie on the same side of the mean. The echo is 0.17.","hi-Latn":"Khisak 11: 13 mein se 9 jodon mein dono ghante mean ke ek hi taraf hain. Goonj 0.17 hai."},"panels":[{"type":"plot","x":[0,23],"y":[15,85],"marks":[0,34,2,35,36],"xLabel":"hour","yLabel":"load"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,0.4746,-0.3354,-0.7534,-0.3958,0.3459,0.6767,0.3917,-0.2082,-0.5209,-0.3251,0.1716,0],"range":[-1,1],"tones":["second","second","second","second","second","second","second","second","second","second","second","main","mute"],"title":{"en":"Echo for each shift","hi-Latn":"Har khisak ki goonj"}}],"readouts":[{"label":"Shift","value":"11","tone":"second"},{"label":"Echo","value":"0.17","tone":"main"}]},{"caption":{"en":"Shift 12: in 9 of 12 pairs both hours lie on the same side of the mean. The echo is 0.44.","hi-Latn":"Khisak 12: 12 mein se 9 jodon mein dono ghante mean ke ek hi taraf hain. Goonj 0.44 hai."},"panels":[{"type":"plot","x":[0,23],"y":[15,85],"marks":[0,37,2,38,39],"xLabel":"hour","yLabel":"load"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,0.4746,-0.3354,-0.7534,-0.3958,0.3459,0.6767,0.3917,-0.2082,-0.5209,-0.3251,0.1716,0.4366],"range":[-1,1],"tones":["second","second","second","second","second","second","second","second","second","second","second","second","main"],"title":{"en":"Echo for each shift","hi-Latn":"Har khisak ki goonj"}}],"readouts":[{"label":"Shift","value":"12","tone":"second"},{"label":"Echo","value":"0.44","tone":"main"}]}]},{"frames":[{"caption":{"en":"Shift 0: in 24 of 24 pairs both hours lie on the same side of the mean. The echo is 1.00.","hi-Latn":"Khisak 0: 24 mein se 24 jodon mein dono ghante mean ke ek hi taraf hain. Goonj 1.00 hai."},"panels":[{"type":"plot","x":[0,23],"y":[15,85],"marks":[40,41,42,43],"xLabel":"hour","yLabel":"load"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,0,0,0,0,0,0,0,0,0,0,0,0],"range":[-1,1],"tones":["main","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Echo for each shift","hi-Latn":"Har khisak ki goonj"}}],"readouts":[{"label":"Shift","value":"0","tone":"second"},{"label":"Echo","value":"1.00","tone":"main"}]},{"caption":{"en":"Shift 1: in 13 of 23 pairs both hours lie on the same side of the mean. The echo is -0.05.","hi-Latn":"Khisak 1: 23 mein se 13 jodon mein dono ghante mean ke ek hi taraf hain. Goonj -0.05 hai."},"panels":[{"type":"plot","x":[0,23],"y":[15,85],"marks":[40,44,42,45,46],"xLabel":"hour","yLabel":"load"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,-0.04533,0,0,0,0,0,0,0,0,0,0,0],"range":[-1,1],"tones":["second","main","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Echo for each shift","hi-Latn":"Har khisak ki goonj"}}],"readouts":[{"label":"Shift","value":"1","tone":"second"},{"label":"Echo","value":"-0.05","tone":"main"}]},{"caption":{"en":"Shift 2: in 13 of 22 pairs both hours lie on the same side of the mean. The echo is 0.26.","hi-Latn":"Khisak 2: 22 mein se 13 jodon mein dono ghante mean ke ek hi taraf hain. Goonj 0.26 hai."},"panels":[{"type":"plot","x":[0,23],"y":[15,85],"marks":[40,47,42,48,49],"xLabel":"hour","yLabel":"load"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,-0.04533,0.2622,0,0,0,0,0,0,0,0,0,0],"range":[-1,1],"tones":["second","second","main","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Echo for each shift","hi-Latn":"Har khisak ki goonj"}}],"readouts":[{"label":"Shift","value":"2","tone":"second"},{"label":"Echo","value":"0.26","tone":"main"}]},{"caption":{"en":"Shift 3: in 10 of 21 pairs both hours lie on the same side of the mean. The echo is 0.13.","hi-Latn":"Khisak 3: 21 mein se 10 jodon mein dono ghante mean ke ek hi taraf hain. Goonj 0.13 hai."},"panels":[{"type":"plot","x":[0,23],"y":[15,85],"marks":[40,50,42,51,52],"xLabel":"hour","yLabel":"load"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,-0.04533,0.2622,0.1315,0,0,0,0,0,0,0,0,0],"range":[-1,1],"tones":["second","second","second","main","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Echo for each shift","hi-Latn":"Har khisak ki goonj"}}],"readouts":[{"label":"Shift","value":"3","tone":"second"},{"label":"Echo","value":"0.13","tone":"main"}]},{"caption":{"en":"Shift 4: in 7 of 20 pairs both hours lie on the same side of the mean. The echo is -0.27.","hi-Latn":"Khisak 4: 20 mein se 7 jodon mein dono ghante mean ke ek hi taraf hain. Goonj -0.27 hai."},"panels":[{"type":"plot","x":[0,23],"y":[15,85],"marks":[40,53,42,54,55],"xLabel":"hour","yLabel":"load"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,-0.04533,0.2622,0.1315,-0.2679,0,0,0,0,0,0,0,0],"range":[-1,1],"tones":["second","second","second","second","main","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Echo for each shift","hi-Latn":"Har khisak ki goonj"}}],"readouts":[{"label":"Shift","value":"4","tone":"second"},{"label":"Echo","value":"-0.27","tone":"main"}]},{"caption":{"en":"Shift 5: in 8 of 19 pairs both hours lie on the same side of the mean. The echo is -0.01.","hi-Latn":"Khisak 5: 19 mein se 8 jodon mein dono ghante mean ke ek hi taraf hain. Goonj -0.01 hai."},"panels":[{"type":"plot","x":[0,23],"y":[15,85],"marks":[40,56,42,57,58],"xLabel":"hour","yLabel":"load"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,-0.04533,0.2622,0.1315,-0.2679,-0.01155,0,0,0,0,0,0,0],"range":[-1,1],"tones":["second","second","second","second","second","main","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Echo for each shift","hi-Latn":"Har khisak ki goonj"}}],"readouts":[{"label":"Shift","value":"5","tone":"second"},{"label":"Echo","value":"-0.01","tone":"main"}]},{"caption":{"en":"Shift 6: in 7 of 18 pairs both hours lie on the same side of the mean. The echo is -0.36.","hi-Latn":"Khisak 6: 18 mein se 7 jodon mein dono ghante mean ke ek hi taraf hain. Goonj -0.36 hai."},"panels":[{"type":"plot","x":[0,23],"y":[15,85],"marks":[40,59,42,60,61],"xLabel":"hour","yLabel":"load"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,-0.04533,0.2622,0.1315,-0.2679,-0.01155,-0.3562,0,0,0,0,0,0],"range":[-1,1],"tones":["second","second","second","second","second","second","main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Echo for each shift","hi-Latn":"Har khisak ki goonj"}}],"readouts":[{"label":"Shift","value":"6","tone":"second"},{"label":"Echo","value":"-0.36","tone":"main"}]},{"caption":{"en":"Shift 7: in 7 of 17 pairs both hours lie on the same side of the mean. The echo is 0.04.","hi-Latn":"Khisak 7: 17 mein se 7 jodon mein dono ghante mean ke ek hi taraf hain. Goonj 0.04 hai."},"panels":[{"type":"plot","x":[0,23],"y":[15,85],"marks":[40,62,42,63,64],"xLabel":"hour","yLabel":"load"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,-0.04533,0.2622,0.1315,-0.2679,-0.01155,-0.3562,0.04037,0,0,0,0,0],"range":[-1,1],"tones":["second","second","second","second","second","second","second","main","mute","mute","mute","mute","mute"],"title":{"en":"Echo for each shift","hi-Latn":"Har khisak ki goonj"}}],"readouts":[{"label":"Shift","value":"7","tone":"second"},{"label":"Echo","value":"0.04","tone":"main"}]},{"caption":{"en":"Shift 8: in 5 of 16 pairs both hours lie on the same side of the mean. The echo is -0.21.","hi-Latn":"Khisak 8: 16 mein se 5 jodon mein dono ghante mean ke ek hi taraf hain. Goonj -0.21 hai."},"panels":[{"type":"plot","x":[0,23],"y":[15,85],"marks":[40,65,42,66,67],"xLabel":"hour","yLabel":"load"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,-0.04533,0.2622,0.1315,-0.2679,-0.01155,-0.3562,0.04037,-0.2091,0,0,0,0],"range":[-1,1],"tones":["second","second","second","second","second","second","second","second","main","mute","mute","mute","mute"],"title":{"en":"Echo for each shift","hi-Latn":"Har khisak ki goonj"}}],"readouts":[{"label":"Shift","value":"8","tone":"second"},{"label":"Echo","value":"-0.21","tone":"main"}]},{"caption":{"en":"Shift 9: in 7 of 15 pairs both hours lie on the same side of the mean. The echo is -0.16.","hi-Latn":"Khisak 9: 15 mein se 7 jodon mein dono ghante mean ke ek hi taraf hain. Goonj -0.16 hai."},"panels":[{"type":"plot","x":[0,23],"y":[15,85],"marks":[40,68,42,69,70],"xLabel":"hour","yLabel":"load"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,-0.04533,0.2622,0.1315,-0.2679,-0.01155,-0.3562,0.04037,-0.2091,-0.1551,0,0,0],"range":[-1,1],"tones":["second","second","second","second","second","second","second","second","second","main","mute","mute","mute"],"title":{"en":"Echo for each shift","hi-Latn":"Har khisak ki goonj"}}],"readouts":[{"label":"Shift","value":"9","tone":"second"},{"label":"Echo","value":"-0.16","tone":"main"}]},{"caption":{"en":"Shift 10: in 6 of 14 pairs both hours lie on the same side of the mean. The echo is 0.00.","hi-Latn":"Khisak 10: 14 mein se 6 jodon mein dono ghante mean ke ek hi taraf hain. Goonj 0.00 hai."},"panels":[{"type":"plot","x":[0,23],"y":[15,85],"marks":[40,71,42,72,73],"xLabel":"hour","yLabel":"load"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,-0.04533,0.2622,0.1315,-0.2679,-0.01155,-0.3562,0.04037,-0.2091,-0.1551,0.001866,0,0],"range":[-1,1],"tones":["second","second","second","second","second","second","second","second","second","second","main","mute","mute"],"title":{"en":"Echo for each shift","hi-Latn":"Har khisak ki goonj"}}],"readouts":[{"label":"Shift","value":"10","tone":"second"},{"label":"Echo","value":"0.00","tone":"main"}]},{"caption":{"en":"Shift 11: in 5 of 13 pairs both hours lie on the same side of the mean. The echo is -0.11.","hi-Latn":"Khisak 11: 13 mein se 5 jodon mein dono ghante mean ke ek hi taraf hain. Goonj -0.11 hai."},"panels":[{"type":"plot","x":[0,23],"y":[15,85],"marks":[40,74,42,75,76],"xLabel":"hour","yLabel":"load"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,-0.04533,0.2622,0.1315,-0.2679,-0.01155,-0.3562,0.04037,-0.2091,-0.1551,0.001866,-0.1059,0],"range":[-1,1],"tones":["second","second","second","second","second","second","second","second","second","second","second","main","mute"],"title":{"en":"Echo for each shift","hi-Latn":"Har khisak ki goonj"}}],"readouts":[{"label":"Shift","value":"11","tone":"second"},{"label":"Echo","value":"-0.11","tone":"main"}]},{"caption":{"en":"Shift 12: in 8 of 12 pairs both hours lie on the same side of the mean. The echo is 0.19.","hi-Latn":"Khisak 12: 12 mein se 8 jodon mein dono ghante mean ke ek hi taraf hain. Goonj 0.19 hai."},"panels":[{"type":"plot","x":[0,23],"y":[15,85],"marks":[40,77,42,78,79],"xLabel":"hour","yLabel":"load"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,-0.04533,0.2622,0.1315,-0.2679,-0.01155,-0.3562,0.04037,-0.2091,-0.1551,0.001866,-0.1059,0.1921],"range":[-1,1],"tones":["second","second","second","second","second","second","second","second","second","second","second","second","main"],"title":{"en":"Echo for each shift","hi-Latn":"Har khisak ki goonj"}}],"readouts":[{"label":"Shift","value":"12","tone":"second"},{"label":"Echo","value":"0.19","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you fit an autoregressive model from autocorrelations alone?",
+    "back": "Compute r_k with the mean and the sum of squares of the whole series. Solve the system whose entry (k, j) is r at |k - j| and whose right side is r_1..r_p. The solution holds the weights of the last p values, nearest first."
+  },
+  "related": [
+    "ml-tomorrow-power-from-past-days",
+    "ml-honest-test-in-time",
+    "ml-loans-change-then-undo"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pump ke load ki goonj",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `n`, `order` aur `steps`; phir `n` loads.",
+      "output_format": "Har case ke liye teen lines: $r$ ki values, wazan, forecasts. Saare numbers 6 decimals ke saath; `0.00001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 100000`\n- `the sum of n over all cases ≤ 100000`\n- `1 ≤ order ≤ 500`\n- `order < n`\n- `1 ≤ steps ≤ 200`\n- `0 ≤ load ≤ 1000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam do loads hamesha hote hain. Jab sab barabar hon, to r aur wazan 0 hain aur forecasts wahi load dohrate hain.",
+        "floating": "Har number 0.00001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Mean ek baar ghata do aur sirf usse doori ke saath kaam karo. Tab `k` ka upar wala sum ek hi array ke do tukdon ka product hai.",
+        "Order 3 ki equations kaagaz par table ki tarah likho. Table ki har tirchhi line par kya ek jaisa rehta hai?",
+        "Aakhri `order` dooriyan rakho. Har forecast ki doori unka wazan wala sum hai; agle step se pehle use ant mein jodo, aur mean sirf jawab dete samay jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har khisak ke liye products jodo, equations ko seedhi lists par elimination se hal karo, phir ek ek ghanta aage badho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har khisak ke liye do slices ka ek dot product, aisi matrix jiska har entry sirf row aur column ki doori par nirbhar hai, ek linear solve, phir aakhri p dooriyon par dot products ka loop."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Mean 3 se dooriyan -2, -1, 0, 1, 2 hain, aur unke squares ka sum 10 hai. Isliye r1 = 4 / 10 aur r2 = -1 / 10. Pehla forecast 3 + 0.523810 * 2 - 0.309524 * 1 hai; doosra is forecast ko use karta hai."
+            },
+            {
+              "explanation": "Case 1 mein loads 20 ke aas paas jhoolte hain aur r1 = -300 / 400 hai. Forecasts bhi jhoolte hain, par har kadam chhota hota jaata hai. Case 2 mein saare loads barabar hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "24 ghanton ki series, apni hi copy ke upar jo daayein khisakti hai. Har khisak par ek bar dikhata hai ki dono kitni milti hain: choti par choti aaye to upar, choti par ghaati aaye to zero se neeche."
+        }
+      ],
+      "revision_card": {
+        "front": "Sirf autocorrelation se autoregressive model kaise fit karte hain?",
+        "back": "r_k poori series ke mean aur sum of squares se nikalo. Wo system hal karo jiska entry (k, j) r ka |k - j| wala hai aur right side r_1..r_p hai. Hal mein aakhri p values ke wazan hain, sabse paas wali pehle."
+      }
+    }
+  }
+}

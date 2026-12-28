@@ -307,7 +307,7 @@ export interface ProblemView {
   /** Null until the learner has solved it, or tried enough times. */
   readonly editorial: string | null;
   readonly editorialLocked: boolean;
-  /** The editorial's dry runs and other visuals (plan P22): only while the editorial is open, else none. */
+  /** Its scene, which comes with the statement, always; and the editorial's dry runs and other visuals (plan P22) while the editorial is open. */
   readonly visuals: readonly VisualView[];
   /** Its pictures (plan P23), each behind the lock of the text it is in: the statement's always, the editorial's with it. */
   readonly media: readonly MediaView[];
@@ -909,9 +909,9 @@ export class PracticeService {
     const question = candidateQuestion(problem.question);
     const lang = localized?.served ?? problem.textLanguage ?? "en";
     // The editorial's dry runs and pictures open with it (F2-A1, F3 §3.5): none listed while it is shut. The
-    // statement's pictures come with the problem.
+    // statement's pictures and its scene come with the problem.
     const [visuals, media, similar, reactions, run] = await Promise.all([
-      editorialOpen ? this.#visuals.list(site.orgId, { kind: "problem", id: problem.id }) : [],
+      this.#visuals.list(site.orgId, { kind: "problem", id: problem.id }, editorialOpen ? undefined : ["statement"]),
       this.#pictures(site, problem, [...questionTexts(question), editorial], questionFigures(question), problemMediaAccess(problem, editorialOpen), learner, lang),
       closed ? [] : this.#similar(site, learner, problem, opened.extras, reading.textLang, config),
       this.#reactionsOf(site, learner, "problem", problem.id, config),
@@ -1214,15 +1214,22 @@ export class PracticeService {
   }
 
   /**
-   * One of a problem's editorial's visuals: its dry run's doc (plan P22). Behind the editorial's own lock, checked
-   * first (`locked` while it is shut); then the doc, or `unchanged` when `ifNoneMatch` names its hash. A contest-only
+   * One of a problem's visuals: its editorial's dry run's doc (plan P22), behind the editorial's own lock (`locked`
+   * while it is shut), or its statement's scene, for whoever may read the problem; the doc, or `unchanged` when `ifNoneMatch` names its hash. A contest-only
    * problem is found through its contest, as the problem is. Not found: no such problem, visual, or one staff hid.
    */
   async visual(site: PracticeSite, slug: string, key: string, learner: Learner | null, options: { readonly contest?: string; readonly ifNoneMatch?: string } = {}): Promise<VisualAnswer> {
     const { problem, contest } = await this.#find(site, slug, options.contest);
     const closed = this.#running(contest) || (await this.contestLocked(site.orgId, problem.id));
-    if (!this.#editorialOpen(problem, closed, await this.#mine(site, learner, problem))) return { kind: "locked" };
-    const answer = await this.#visuals.answer(site.orgId, { kind: "problem", id: problem.id }, key, options.ifNoneMatch);
+    return this.visualOf(site.orgId, problem.id, key, this.#editorialOpen(problem, closed, await this.#mine(site, learner, problem)), options.ifNoneMatch);
+  }
+
+  /**
+   * One of a problem's visuals for a caller that has checked the learner may read the problem, and says whether its
+   * editorial is open to them (a stage test's attempt, learn-stage-tests.ts): shut, only the statement's scene.
+   */
+  async visualOf(orgId: OrgId, problemId: string, key: string, editorialOpen: boolean, ifNoneMatch?: string): Promise<VisualAnswer> {
+    const answer = await this.#visuals.answer(orgId, { kind: "problem", id: problemId }, key, ifNoneMatch, editorialOpen);
     if (answer === null) throw new PracticeError("not_found", "No such visual");
     return answer;
   }
@@ -1233,7 +1240,7 @@ export class PracticeService {
    */
   async editorialEmbeds(site: PracticeSite, problem: PracticeProblem, text: string, learner: Learner | null, lang: TextLanguage): Promise<PageEmbeds> {
     const [visuals, media] = await Promise.all([
-      this.#visuals.list(site.orgId, { kind: "problem", id: problem.id }),
+      this.#visuals.list(site.orgId, { kind: "problem", id: problem.id }, ["editorial"]),
       this.#pictures(site, problem, [text], [], problemMediaAccess(problem, true), learner, lang),
     ]);
     return { visuals, media };
@@ -1241,9 +1248,7 @@ export class PracticeService {
 
   /** One of its dry runs, for the same caller after the same check. */
   async editorialVisual(orgId: OrgId, problemId: string, key: string, ifNoneMatch?: string): Promise<VisualAnswer> {
-    const answer = await this.#visuals.answer(orgId, { kind: "problem", id: problemId }, key, ifNoneMatch);
-    if (answer === null) throw new PracticeError("not_found", "No such visual");
-    return answer;
+    return this.visualOf(orgId, problemId, key, true, ifNoneMatch);
   }
 
   #code(problem: PracticeProblem, language: string): CodeQuestion {

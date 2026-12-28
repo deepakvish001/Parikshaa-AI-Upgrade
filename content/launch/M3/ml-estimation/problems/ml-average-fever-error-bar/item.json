@@ -1,0 +1,422 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-average-fever-error-bar",
+  "version": 1,
+  "title": "How sure is the average fever?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "numpy",
+      "estimation",
+      "confidence-interval"
+    ],
+    "patterns": [
+      "standard-error",
+      "column-statistics"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic standard error of a mean and the interval around it.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m3",
+      "module": "Estimating from data",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n`, `d` and `z`. Then come `n` lines with `d` values each.",
+  "output_format": "For every case `d` lines, one a clinic: the average, the error, the low end and the high end, each with 8 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000, 1 ≤ d ≤ 100`\n- `the sum of n · d over all cases ≤ 50000`\n- `0 ≤ z ≤ 5, at most 2 decimals`\n- `-1000 ≤ value ≤ 1000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 100,
+      "note": "the sum of n times d is at most 50000"
+    },
+    {
+      "name": "z",
+      "type": "float",
+      "min": 0,
+      "max": 5
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one patient and one clinic.",
+    "no_answer": "With one patient the error is written as -1 and both ends are the average.",
+    "floating": "All numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-spread-of-one-patient.py"
+      },
+      "expect": "WA",
+      "why": "Uses the spread of single patients as the error of the average, so the range never gets narrower with more patients."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-numpy-default-spread.py"
+      },
+      "expect": "WA",
+      "why": "Leaves NumPy's default, which divides by n and not by n - 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-range-from-minus-one.py"
+      },
+      "expect": "WA",
+      "why": "Puts the -1 of a single patient into the range formula, so the low end lands above the high end."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 2 2\n98.0 1.0\n100.0 1.0\n102.0 3.0\n100.0 3.0\n",
+          "expected": "100.00000000 0.81649658 98.36700684 101.63299316\n2.00000000 0.57735027 0.84529946 3.15470054\n",
+          "explanation": "In clinic 1 the squared distances add to 8, so the variance of a patient is 8/3 and of the average 8/12. The error is its root, 0.816497, and z = 2 takes two of them to each side."
+        },
+        {
+          "input": "2\n1 2 1.96\n99.5 3.0\n2 1 1\n10.0\n14.0\n",
+          "expected": "99.50000000 -1.00000000 99.50000000 99.50000000\n3.00000000 -1.00000000 3.00000000 3.00000000\n12.00000000 2.00000000 10.00000000 14.00000000\n",
+          "explanation": "One patient tells nothing about the error, so it is -1 and the range is the value itself. In case 2 the variance is 8, divided by 2 patients it is 4, so the error is 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 2.00\n37.50\n",
+          "note": "one patient, one clinic"
+        },
+        {
+          "input": "1\n2 1 1.96\n99.00\n101.00\n",
+          "note": "two patients, one clinic"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n3 2 0.00\n1.00 2.00\n2.00 4.00\n6.00 9.00\n3 2 5.00\n1.00 2.00\n2.00 4.00\n6.00 9.00\n",
+          "note": "z is 0 and z is 5"
+        },
+        {
+          "input": "1\n2 2 5.00\n-1000.00 1000.00\n1000.00 1000.00\n",
+          "note": "the largest values"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 1.96\n98.60 98.60\n98.60 99.60\n98.60 98.60\n98.60 97.60\n",
+          "note": "a clinic where every fever is equal"
+        },
+        {
+          "input": "1\n1 5 3.00\n98.10 99.20 100.30 101.40 -5.00\n",
+          "note": "one patient, many clinics"
+        },
+        {
+          "input": "1\n2 6 1.64\n98.00 99.00 100.00 101.00 102.00 103.00\n99.00 99.00 104.00 100.00 90.00 103.00\n",
+          "note": "more clinics than patients"
+        },
+        {
+          "input": "1\n3 1 2.00\n-3.00\n-5.00\n-10.00\n",
+          "note": "averages below 0"
+        },
+        {
+          "input": "1\n4 1 1.96\n999.97\n999.98\n999.99\n1000.00\n",
+          "note": "a tiny spread far from 0"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          12,
+          2,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          1,
+          6,
+          "one"
+        ],
+        [
+          14,
+          40,
+          2,
+          5,
+          "two"
+        ],
+        [
+          15,
+          30,
+          3,
+          9,
+          "mix"
+        ],
+        [
+          16,
+          20,
+          30,
+          3,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          1,
+          "full"
+        ],
+        [
+          22,
+          1,
+          500,
+          100,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          40,
+          20,
+          "mix"
+        ],
+        [
+          32,
+          60,
+          2,
+          100,
+          "two"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do one column by hand: its mean, its squared distances, their sum divided by $n - 1$. Which axis of `X` runs over the patients?",
+    "The variance of the average is $s^2 / n$. The error is its square root, so $s$ is divided by the square root of `n`.",
+    "Treat `n = 1` first, before anything divides by $n - 1$. For all other tables build the four numbers of all columns at once and put them side by side."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 d)",
+      "space": "O(n)",
+      "summary": "For each column get the spread from the squared gaps of all pairs of patients, with no mean at all, and then the error."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n d)",
+      "space": "O(n d)",
+      "summary": "Take the mean and the spread with n - 1 along the patients, divide the spread by the root of n, and place the range around the mean."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Patients of one clinic arrive one at a time. The upper plot shows their fevers, the running average and the range around it; the lower plot shows how the error of the average shrinks. A choice sets z.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"z","kind":"choice","label":{"en":"z","hi-Latn":"z"},"values":["1","2","3"],"start":1}],"marks":[{"type":"rects","boxes":[[0.3,98.9,2.4,101.2]],"tone":"second"},{"type":"line","points":[[0.3,100.1],[2.4,100.1]],"tone":"main"},{"type":"dots","points":[[1,101.2],[2,98.9]],"tone":"mute"},{"type":"dots","points":[[2,98.9]],"tone":"main","big":true},{"type":"dots","points":[[2,1.15]],"tone":"third"},{"type":"dots","points":[[2,1.15]],"tone":"third","big":true},{"type":"rects","boxes":[[0.3,99.49,3.4,100.8]],"tone":"second"},{"type":"line","points":[[0.3,100.2],[3.4,100.2]],"tone":"main"},{"type":"dots","points":[[1,101.2],[2,98.9],[3,100.4]],"tone":"mute"},{"type":"dots","points":[[3,100.4]],"tone":"main","big":true},{"type":"line","points":[[2,1.15],[3,0.6741]],"tone":"third"},{"type":"dots","points":[[3,0.6741]],"tone":"third","big":true},{"type":"rects","boxes":[[0.3,99.97,4.4,101.3]],"tone":"second"},{"type":"line","points":[[0.3,100.7],[4.4,100.7]],"tone":"main"},{"type":"dots","points":[[1,101.2],[2,98.9],[3,100.4],[4,102.1]],"tone":"mute"},{"type":"dots","points":[[4,102.1]],"tone":"main","big":true},{"type":"line","points":[[2,1.15],[3,0.6741],[4,0.6788]],"tone":"third"},{"type":"dots","points":[[4,0.6788]],"tone":"third","big":true},{"type":"rects","boxes":[[0.3,99.85,5.4,101]],"tone":"second"},{"type":"line","points":[[0.3,100.4],[5.4,100.4]],"tone":"main"},{"type":"dots","points":[[1,101.2],[2,98.9],[3,100.4],[4,102.1],[5,99.5]],"tone":"mute"},{"type":"dots","points":[[5,99.5]],"tone":"main","big":true},{"type":"line","points":[[2,1.15],[3,0.6741],[4,0.6788],[5,0.5739]],"tone":"third"},{"type":"dots","points":[[5,0.5739]],"tone":"third","big":true},{"type":"rects","boxes":[[0.3,100,6.4,101]],"tone":"second"},{"type":"line","points":[[0.3,100.5],[6.4,100.5]],"tone":"main"},{"type":"dots","points":[[1,101.2],[2,98.9],[3,100.4],[4,102.1],[5,99.5],[6,100.9]],"tone":"mute"},{"type":"dots","points":[[6,100.9]],"tone":"main","big":true},{"type":"line","points":[[2,1.15],[3,0.6741],[4,0.6788],[5,0.5739],[6,0.4754]],"tone":"third"},{"type":"dots","points":[[6,0.4754]],"tone":"third","big":true},{"type":"rects","boxes":[[0.3,100.2,7.4,101.1]],"tone":"second"},{"type":"line","points":[[0.3,100.7],[7.4,100.7]],"tone":"main"},{"type":"dots","points":[[1,101.2],[2,98.9],[3,100.4],[4,102.1],[5,99.5],[6,100.9],[7,101.6]],"tone":"mute"},{"type":"dots","points":[[7,101.6]],"tone":"main","big":true},{"type":"line","points":[[2,1.15],[3,0.6741],[4,0.6788],[5,0.5739],[6,0.4754],[7,0.4314]],"tone":"third"},{"type":"dots","points":[[7,0.4314]],"tone":"third","big":true},{"type":"rects","boxes":[[0.3,100.1,8.4,100.9]],"tone":"second"},{"type":"line","points":[[0.3,100.5],[8.4,100.5]],"tone":"main"},{"type":"dots","points":[[1,101.2],[2,98.9],[3,100.4],[4,102.1],[5,99.5],[6,100.9],[7,101.6],[8,99.2]],"tone":"mute"},{"type":"dots","points":[[8,99.2]],"tone":"main","big":true},{"type":"line","points":[[2,1.15],[3,0.6741],[4,0.6788],[5,0.5739],[6,0.4754],[7,0.4314],[8,0.4157]],"tone":"third"},{"type":"dots","points":[[8,0.4157]],"tone":"third","big":true},{"type":"rects","boxes":[[0.3,100.1,9.4,100.8]],"tone":"second"},{"type":"line","points":[[0.3,100.4],[9.4,100.4]],"tone":"main"},{"type":"dots","points":[[1,101.2],[2,98.9],[3,100.4],[4,102.1],[5,99.5],[6,100.9],[7,101.6],[8,99.2],[9,100.1]],"tone":"mute"},{"type":"dots","points":[[9,100.1]],"tone":"main","big":true},{"type":"line","points":[[2,1.15],[3,0.6741],[4,0.6788],[5,0.5739],[6,0.4754],[7,0.4314],[8,0.4157],[9,0.3689]],"tone":"third"},{"type":"dots","points":[[9,0.3689]],"tone":"third","big":true},{"type":"rects","boxes":[[0.3,100.2,10.4,100.9]],"tone":"second"},{"type":"line","points":[[0.3,100.6],[10.4,100.6]],"tone":"main"},{"type":"dots","points":[[1,101.2],[2,98.9],[3,100.4],[4,102.1],[5,99.5],[6,100.9],[7,101.6],[8,99.2],[9,100.1],[10,101.8]],"tone":"mute"},{"type":"dots","points":[[10,101.8]],"tone":"main","big":true},{"type":"line","points":[[2,1.15],[3,0.6741],[4,0.6788],[5,0.5739],[6,0.4754],[7,0.4314],[8,0.4157],[9,0.3689],[10,0.3572]],"tone":"third"},{"type":"dots","points":[[10,0.3572]],"tone":"third","big":true},{"type":"rects","boxes":[[0.3,100.2,11.4,100.9]],"tone":"second"},{"type":"line","points":[[0.3,100.6],[11.4,100.6]],"tone":"main"},{"type":"dots","points":[[1,101.2],[2,98.9],[3,100.4],[4,102.1],[5,99.5],[6,100.9],[7,101.6],[8,99.2],[9,100.1],[10,101.8],[11,100.6]],"tone":"mute"},{"type":"dots","points":[[11,100.6]],"tone":"main","big":true},{"type":"line","points":[[2,1.15],[3,0.6741],[4,0.6788],[5,0.5739],[6,0.4754],[7,0.4314],[8,0.4157],[9,0.3689],[10,0.3572],[11,0.3231]],"tone":"third"},{"type":"dots","points":[[11,0.3231]],"tone":"third","big":true},{"type":"rects","boxes":[[0.3,100.2,12.4,100.8]],"tone":"second"},{"type":"line","points":[[0.3,100.5],[12.4,100.5]],"tone":"main"},{"type":"dots","points":[[1,101.2],[2,98.9],[3,100.4],[4,102.1],[5,99.5],[6,100.9],[7,101.6],[8,99.2],[9,100.1],[10,101.8],[11,100.6],[12,99.9]],"tone":"mute"},{"type":"dots","points":[[12,99.9]],"tone":"main","big":true},{"type":"line","points":[[2,1.15],[3,0.6741],[4,0.6788],[5,0.5739],[6,0.4754],[7,0.4314],[8,0.4157],[9,0.3689],[10,0.3572],[11,0.3231],[12,0.3002]],"tone":"third"},{"type":"dots","points":[[12,0.3002]],"tone":"third","big":true},{"type":"rects","boxes":[[0.3,97.75,2.4,102.4]],"tone":"second"},{"type":"rects","boxes":[[0.3,98.82,3.4,101.5]],"tone":"second"},{"type":"rects","boxes":[[0.3,99.29,4.4,102]],"tone":"second"},{"type":"rects","boxes":[[0.3,99.27,5.4,101.6]],"tone":"second"},{"type":"rects","boxes":[[0.3,99.55,6.4,101.5]],"tone":"second"},{"type":"rects","boxes":[[0.3,99.79,7.4,101.5]],"tone":"second"},{"type":"rects","boxes":[[0.3,99.64,8.4,101.3]],"tone":"second"},{"type":"rects","boxes":[[0.3,99.7,9.4,101.2]],"tone":"second"},{"type":"rects","boxes":[[0.3,99.86,10.4,101.3]],"tone":"second"},{"type":"rects","boxes":[[0.3,99.93,11.4,101.2]],"tone":"second"},{"type":"rects","boxes":[[0.3,99.92,12.4,101.1]],"tone":"second"},{"type":"rects","boxes":[[0.3,96.6,2.4,103.5]],"tone":"second"},{"type":"rects","boxes":[[0.3,98.14,3.4,102.2]],"tone":"second"},{"type":"rects","boxes":[[0.3,98.61,4.4,102.7]],"tone":"second"},{"type":"rects","boxes":[[0.3,98.7,5.4,102.1]],"tone":"second"},{"type":"rects","boxes":[[0.3,99.07,6.4,101.9]],"tone":"second"},{"type":"rects","boxes":[[0.3,99.36,7.4,102]],"tone":"second"},{"type":"rects","boxes":[[0.3,99.23,8.4,101.7]],"tone":"second"},{"type":"rects","boxes":[[0.3,99.33,9.4,101.5]],"tone":"second"},{"type":"rects","boxes":[[0.3,99.5,10.4,101.6]],"tone":"second"},{"type":"rects","boxes":[[0.3,99.6,11.4,101.5]],"tone":"second"},{"type":"rects","boxes":[[0.3,99.62,12.4,101.4]],"tone":"second"}],"scenes":[{"frames":[{"caption":{"en":"Patient 2 has 98.9. The average is 100.05 with error 1.15: the range is 98.90 to 101.20.","hi-Latn":"Patient 2 ka fever 98.9 hai. Average 100.05, error 1.15: range 98.90 se 101.20 tak."},"panels":[{"type":"plot","x":[0,13],"y":[95,106],"marks":[0,1,2,3],"xLabel":"patient","yLabel":"fever (F)","title":{"en":"Line: average, box: the range","hi-Latn":"Line: average, box: range"}},{"type":"plot","x":[0,13],"y":[0,1.3],"marks":[4,5],"xLabel":"patients so far","yLabel":"error"}],"readouts":[{"label":"Average","value":"100.05","tone":"main"},{"label":"Error","value":"1.15","tone":"third"},{"label":"Width of the range","value":"2.30","tone":"second"}]},{"caption":{"en":"Patient 3 has 100.4. The average is 100.17 with error 0.67: the range is 99.49 to 100.84.","hi-Latn":"Patient 3 ka fever 100.4 hai. Average 100.17, error 0.67: range 99.49 se 100.84 tak."},"panels":[{"type":"plot","x":[0,13],"y":[95,106],"marks":[6,7,8,9],"xLabel":"patient","yLabel":"fever (F)","title":{"en":"Line: average, box: the range","hi-Latn":"Line: average, box: range"}},{"type":"plot","x":[0,13],"y":[0,1.3],"marks":[10,11],"xLabel":"patients so far","yLabel":"error"}],"readouts":[{"label":"Average","value":"100.17","tone":"main"},{"label":"Error","value":"0.67","tone":"third"},{"label":"Width of the range","value":"1.35","tone":"second"}]},{"caption":{"en":"Patient 4 has 102.1. The average is 100.65 with error 0.68: the range is 99.97 to 101.33.","hi-Latn":"Patient 4 ka fever 102.1 hai. Average 100.65, error 0.68: range 99.97 se 101.33 tak."},"panels":[{"type":"plot","x":[0,13],"y":[95,106],"marks":[12,13,14,15],"xLabel":"patient","yLabel":"fever (F)","title":{"en":"Line: average, box: the range","hi-Latn":"Line: average, box: range"}},{"type":"plot","x":[0,13],"y":[0,1.3],"marks":[16,17],"xLabel":"patients so far","yLabel":"error"}],"readouts":[{"label":"Average","value":"100.65","tone":"main"},{"label":"Error","value":"0.68","tone":"third"},{"label":"Width of the range","value":"1.36","tone":"second"}]},{"caption":{"en":"Patient 5 has 99.5. The average is 100.42 with error 0.57: the range is 99.85 to 100.99.","hi-Latn":"Patient 5 ka fever 99.5 hai. Average 100.42, error 0.57: range 99.85 se 100.99 tak."},"panels":[{"type":"plot","x":[0,13],"y":[95,106],"marks":[18,19,20,21],"xLabel":"patient","yLabel":"fever (F)","title":{"en":"Line: average, box: the range","hi-Latn":"Line: average, box: range"}},{"type":"plot","x":[0,13],"y":[0,1.3],"marks":[22,23],"xLabel":"patients so far","yLabel":"error"}],"readouts":[{"label":"Average","value":"100.42","tone":"main"},{"label":"Error","value":"0.57","tone":"third"},{"label":"Width of the range","value":"1.15","tone":"second"}]},{"caption":{"en":"Patient 6 has 100.9. The average is 100.50 with error 0.48: the range is 100.02 to 100.98.","hi-Latn":"Patient 6 ka fever 100.9 hai. Average 100.50, error 0.48: range 100.02 se 100.98 tak."},"panels":[{"type":"plot","x":[0,13],"y":[95,106],"marks":[24,25,26,27],"xLabel":"patient","yLabel":"fever (F)","title":{"en":"Line: average, box: the range","hi-Latn":"Line: average, box: range"}},{"type":"plot","x":[0,13],"y":[0,1.3],"marks":[28,29],"xLabel":"patients so far","yLabel":"error"}],"readouts":[{"label":"Average","value":"100.50","tone":"main"},{"label":"Error","value":"0.48","tone":"third"},{"label":"Width of the range","value":"0.95","tone":"second"}]},{"caption":{"en":"Patient 7 has 101.6. The average is 100.66 with error 0.43: the range is 100.23 to 101.09.","hi-Latn":"Patient 7 ka fever 101.6 hai. Average 100.66, error 0.43: range 100.23 se 101.09 tak."},"panels":[{"type":"plot","x":[0,13],"y":[95,106],"marks":[30,31,32,33],"xLabel":"patient","yLabel":"fever (F)","title":{"en":"Line: average, box: the range","hi-Latn":"Line: average, box: range"}},{"type":"plot","x":[0,13],"y":[0,1.3],"marks":[34,35],"xLabel":"patients so far","yLabel":"error"}],"readouts":[{"label":"Average","value":"100.66","tone":"main"},{"label":"Error","value":"0.43","tone":"third"},{"label":"Width of the range","value":"0.86","tone":"second"}]},{"caption":{"en":"Patient 8 has 99.2. The average is 100.47 with error 0.42: the range is 100.06 to 100.89.","hi-Latn":"Patient 8 ka fever 99.2 hai. Average 100.47, error 0.42: range 100.06 se 100.89 tak."},"panels":[{"type":"plot","x":[0,13],"y":[95,106],"marks":[36,37,38,39],"xLabel":"patient","yLabel":"fever (F)","title":{"en":"Line: average, box: the range","hi-Latn":"Line: average, box: range"}},{"type":"plot","x":[0,13],"y":[0,1.3],"marks":[40,41],"xLabel":"patients so far","yLabel":"error"}],"readouts":[{"label":"Average","value":"100.47","tone":"main"},{"label":"Error","value":"0.42","tone":"third"},{"label":"Width of the range","value":"0.83","tone":"second"}]},{"caption":{"en":"Patient 9 has 100.1. The average is 100.43 with error 0.37: the range is 100.06 to 100.80.","hi-Latn":"Patient 9 ka fever 100.1 hai. Average 100.43, error 0.37: range 100.06 se 100.80 tak."},"panels":[{"type":"plot","x":[0,13],"y":[95,106],"marks":[42,43,44,45],"xLabel":"patient","yLabel":"fever (F)","title":{"en":"Line: average, box: the range","hi-Latn":"Line: average, box: range"}},{"type":"plot","x":[0,13],"y":[0,1.3],"marks":[46,47],"xLabel":"patients so far","yLabel":"error"}],"readouts":[{"label":"Average","value":"100.43","tone":"main"},{"label":"Error","value":"0.37","tone":"third"},{"label":"Width of the range","value":"0.74","tone":"second"}]},{"caption":{"en":"Patient 10 has 101.8. The average is 100.57 with error 0.36: the range is 100.21 to 100.93.","hi-Latn":"Patient 10 ka fever 101.8 hai. Average 100.57, error 0.36: range 100.21 se 100.93 tak."},"panels":[{"type":"plot","x":[0,13],"y":[95,106],"marks":[48,49,50,51],"xLabel":"patient","yLabel":"fever (F)","title":{"en":"Line: average, box: the range","hi-Latn":"Line: average, box: range"}},{"type":"plot","x":[0,13],"y":[0,1.3],"marks":[52,53],"xLabel":"patients so far","yLabel":"error"}],"readouts":[{"label":"Average","value":"100.57","tone":"main"},{"label":"Error","value":"0.36","tone":"third"},{"label":"Width of the range","value":"0.71","tone":"second"}]},{"caption":{"en":"Patient 11 has 100.6. The average is 100.57 with error 0.32: the range is 100.25 to 100.90.","hi-Latn":"Patient 11 ka fever 100.6 hai. Average 100.57, error 0.32: range 100.25 se 100.90 tak."},"panels":[{"type":"plot","x":[0,13],"y":[95,106],"marks":[54,55,56,57],"xLabel":"patient","yLabel":"fever (F)","title":{"en":"Line: average, box: the range","hi-Latn":"Line: average, box: range"}},{"type":"plot","x":[0,13],"y":[0,1.3],"marks":[58,59],"xLabel":"patients so far","yLabel":"error"}],"readouts":[{"label":"Average","value":"100.57","tone":"main"},{"label":"Error","value":"0.32","tone":"third"},{"label":"Width of the range","value":"0.65","tone":"second"}]},{"caption":{"en":"Patient 12 has 99.9. The average is 100.52 with error 0.30: the range is 100.22 to 100.82.","hi-Latn":"Patient 12 ka fever 99.9 hai. Average 100.52, error 0.30: range 100.22 se 100.82 tak."},"panels":[{"type":"plot","x":[0,13],"y":[95,106],"marks":[60,61,62,63],"xLabel":"patient","yLabel":"fever (F)","title":{"en":"Line: average, box: the range","hi-Latn":"Line: average, box: range"}},{"type":"plot","x":[0,13],"y":[0,1.3],"marks":[64,65],"xLabel":"patients so far","yLabel":"error"}],"readouts":[{"label":"Average","value":"100.52","tone":"main"},{"label":"Error","value":"0.30","tone":"third"},{"label":"Width of the range","value":"0.60","tone":"second"}]}]},{"frames":[{"caption":{"en":"Patient 2 has 98.9. The average is 100.05 with error 1.15: the range is 97.75 to 102.35.","hi-Latn":"Patient 2 ka fever 98.9 hai. Average 100.05, error 1.15: range 97.75 se 102.35 tak."},"panels":[{"type":"plot","x":[0,13],"y":[95,106],"marks":[66,1,2,3],"xLabel":"patient","yLabel":"fever (F)","title":{"en":"Line: average, box: the range","hi-Latn":"Line: average, box: range"}},{"type":"plot","x":[0,13],"y":[0,1.3],"marks":[4,5],"xLabel":"patients so far","yLabel":"error"}],"readouts":[{"label":"Average","value":"100.05","tone":"main"},{"label":"Error","value":"1.15","tone":"third"},{"label":"Width of the range","value":"4.60","tone":"second"}]},{"caption":{"en":"Patient 3 has 100.4. The average is 100.17 with error 0.67: the range is 98.82 to 101.51.","hi-Latn":"Patient 3 ka fever 100.4 hai. Average 100.17, error 0.67: range 98.82 se 101.51 tak."},"panels":[{"type":"plot","x":[0,13],"y":[95,106],"marks":[67,7,8,9],"xLabel":"patient","yLabel":"fever (F)","title":{"en":"Line: average, box: the range","hi-Latn":"Line: average, box: range"}},{"type":"plot","x":[0,13],"y":[0,1.3],"marks":[10,11],"xLabel":"patients so far","yLabel":"error"}],"readouts":[{"label":"Average","value":"100.17","tone":"main"},{"label":"Error","value":"0.67","tone":"third"},{"label":"Width of the range","value":"2.70","tone":"second"}]},{"caption":{"en":"Patient 4 has 102.1. The average is 100.65 with error 0.68: the range is 99.29 to 102.01.","hi-Latn":"Patient 4 ka fever 102.1 hai. Average 100.65, error 0.68: range 99.29 se 102.01 tak."},"panels":[{"type":"plot","x":[0,13],"y":[95,106],"marks":[68,13,14,15],"xLabel":"patient","yLabel":"fever (F)","title":{"en":"Line: average, box: the range","hi-Latn":"Line: average, box: range"}},{"type":"plot","x":[0,13],"y":[0,1.3],"marks":[16,17],"xLabel":"patients so far","yLabel":"error"}],"readouts":[{"label":"Average","value":"100.65","tone":"main"},{"label":"Error","value":"0.68","tone":"third"},{"label":"Width of the range","value":"2.72","tone":"second"}]},{"caption":{"en":"Patient 5 has 99.5. The average is 100.42 with error 0.57: the range is 99.27 to 101.57.","hi-Latn":"Patient 5 ka fever 99.5 hai. Average 100.42, error 0.57: range 99.27 se 101.57 tak."},"panels":[{"type":"plot","x":[0,13],"y":[95,106],"marks":[69,19,20,21],"xLabel":"patient","yLabel":"fever (F)","title":{"en":"Line: average, box: the range","hi-Latn":"Line: average, box: range"}},{"type":"plot","x":[0,13],"y":[0,1.3],"marks":[22,23],"xLabel":"patients so far","yLabel":"error"}],"readouts":[{"label":"Average","value":"100.42","tone":"main"},{"label":"Error","value":"0.57","tone":"third"},{"label":"Width of the range","value":"2.30","tone":"second"}]},{"caption":{"en":"Patient 6 has 100.9. The average is 100.50 with error 0.48: the range is 99.55 to 101.45.","hi-Latn":"Patient 6 ka fever 100.9 hai. Average 100.50, error 0.48: range 99.55 se 101.45 tak."},"panels":[{"type":"plot","x":[0,13],"y":[95,106],"marks":[70,25,26,27],"xLabel":"patient","yLabel":"fever (F)","title":{"en":"Line: average, box: the range","hi-Latn":"Line: average, box: range"}},{"type":"plot","x":[0,13],"y":[0,1.3],"marks":[28,29],"xLabel":"patients so far","yLabel":"error"}],"readouts":[{"label":"Average","value":"100.50","tone":"main"},{"label":"Error","value":"0.48","tone":"third"},{"label":"Width of the range","value":"1.90","tone":"second"}]},{"caption":{"en":"Patient 7 has 101.6. The average is 100.66 with error 0.43: the range is 99.79 to 101.52.","hi-Latn":"Patient 7 ka fever 101.6 hai. Average 100.66, error 0.43: range 99.79 se 101.52 tak."},"panels":[{"type":"plot","x":[0,13],"y":[95,106],"marks":[71,31,32,33],"xLabel":"patient","yLabel":"fever (F)","title":{"en":"Line: average, box: the range","hi-Latn":"Line: average, box: range"}},{"type":"plot","x":[0,13],"y":[0,1.3],"marks":[34,35],"xLabel":"patients so far","yLabel":"error"}],"readouts":[{"label":"Average","value":"100.66","tone":"main"},{"label":"Error","value":"0.43","tone":"third"},{"label":"Width of the range","value":"1.73","tone":"second"}]},{"caption":{"en":"Patient 8 has 99.2. The average is 100.47 with error 0.42: the range is 99.64 to 101.31.","hi-Latn":"Patient 8 ka fever 99.2 hai. Average 100.47, error 0.42: range 99.64 se 101.31 tak."},"panels":[{"type":"plot","x":[0,13],"y":[95,106],"marks":[72,37,38,39],"xLabel":"patient","yLabel":"fever (F)","title":{"en":"Line: average, box: the range","hi-Latn":"Line: average, box: range"}},{"type":"plot","x":[0,13],"y":[0,1.3],"marks":[40,41],"xLabel":"patients so far","yLabel":"error"}],"readouts":[{"label":"Average","value":"100.47","tone":"main"},{"label":"Error","value":"0.42","tone":"third"},{"label":"Width of the range","value":"1.66","tone":"second"}]},{"caption":{"en":"Patient 9 has 100.1. The average is 100.43 with error 0.37: the range is 99.70 to 101.17.","hi-Latn":"Patient 9 ka fever 100.1 hai. Average 100.43, error 0.37: range 99.70 se 101.17 tak."},"panels":[{"type":"plot","x":[0,13],"y":[95,106],"marks":[73,43,44,45],"xLabel":"patient","yLabel":"fever (F)","title":{"en":"Line: average, box: the range","hi-Latn":"Line: average, box: range"}},{"type":"plot","x":[0,13],"y":[0,1.3],"marks":[46,47],"xLabel":"patients so far","yLabel":"error"}],"readouts":[{"label":"Average","value":"100.43","tone":"main"},{"label":"Error","value":"0.37","tone":"third"},{"label":"Width of the range","value":"1.48","tone":"second"}]},{"caption":{"en":"Patient 10 has 101.8. The average is 100.57 with error 0.36: the range is 99.86 to 101.28.","hi-Latn":"Patient 10 ka fever 101.8 hai. Average 100.57, error 0.36: range 99.86 se 101.28 tak."},"panels":[{"type":"plot","x":[0,13],"y":[95,106],"marks":[74,49,50,51],"xLabel":"patient","yLabel":"fever (F)","title":{"en":"Line: average, box: the range","hi-Latn":"Line: average, box: range"}},{"type":"plot","x":[0,13],"y":[0,1.3],"marks":[52,53],"xLabel":"patients so far","yLabel":"error"}],"readouts":[{"label":"Average","value":"100.57","tone":"main"},{"label":"Error","value":"0.36","tone":"third"},{"label":"Width of the range","value":"1.43","tone":"second"}]},{"caption":{"en":"Patient 11 has 100.6. The average is 100.57 with error 0.32: the range is 99.93 to 101.22.","hi-Latn":"Patient 11 ka fever 100.6 hai. Average 100.57, error 0.32: range 99.93 se 101.22 tak."},"panels":[{"type":"plot","x":[0,13],"y":[95,106],"marks":[75,55,56,57],"xLabel":"patient","yLabel":"fever (F)","title":{"en":"Line: average, box: the range","hi-Latn":"Line: average, box: range"}},{"type":"plot","x":[0,13],"y":[0,1.3],"marks":[58,59],"xLabel":"patients so far","yLabel":"error"}],"readouts":[{"label":"Average","value":"100.57","tone":"main"},{"label":"Error","value":"0.32","tone":"third"},{"label":"Width of the range","value":"1.29","tone":"second"}]},{"caption":{"en":"Patient 12 has 99.9. The average is 100.52 with error 0.30: the range is 99.92 to 101.12.","hi-Latn":"Patient 12 ka fever 99.9 hai. Average 100.52, error 0.30: range 99.92 se 101.12 tak."},"panels":[{"type":"plot","x":[0,13],"y":[95,106],"marks":[76,61,62,63],"xLabel":"patient","yLabel":"fever (F)","title":{"en":"Line: average, box: the range","hi-Latn":"Line: average, box: range"}},{"type":"plot","x":[0,13],"y":[0,1.3],"marks":[64,65],"xLabel":"patients so far","yLabel":"error"}],"readouts":[{"label":"Average","value":"100.52","tone":"main"},{"label":"Error","value":"0.30","tone":"third"},{"label":"Width of the range","value":"1.20","tone":"second"}]}]},{"frames":[{"caption":{"en":"Patient 2 has 98.9. The average is 100.05 with error 1.15: the range is 96.60 to 103.50.","hi-Latn":"Patient 2 ka fever 98.9 hai. Average 100.05, error 1.15: range 96.60 se 103.50 tak."},"panels":[{"type":"plot","x":[0,13],"y":[95,106],"marks":[77,1,2,3],"xLabel":"patient","yLabel":"fever (F)","title":{"en":"Line: average, box: the range","hi-Latn":"Line: average, box: range"}},{"type":"plot","x":[0,13],"y":[0,1.3],"marks":[4,5],"xLabel":"patients so far","yLabel":"error"}],"readouts":[{"label":"Average","value":"100.05","tone":"main"},{"label":"Error","value":"1.15","tone":"third"},{"label":"Width of the range","value":"6.90","tone":"second"}]},{"caption":{"en":"Patient 3 has 100.4. The average is 100.17 with error 0.67: the range is 98.14 to 102.19.","hi-Latn":"Patient 3 ka fever 100.4 hai. Average 100.17, error 0.67: range 98.14 se 102.19 tak."},"panels":[{"type":"plot","x":[0,13],"y":[95,106],"marks":[78,7,8,9],"xLabel":"patient","yLabel":"fever (F)","title":{"en":"Line: average, box: the range","hi-Latn":"Line: average, box: range"}},{"type":"plot","x":[0,13],"y":[0,1.3],"marks":[10,11],"xLabel":"patients so far","yLabel":"error"}],"readouts":[{"label":"Average","value":"100.17","tone":"main"},{"label":"Error","value":"0.67","tone":"third"},{"label":"Width of the range","value":"4.04","tone":"second"}]},{"caption":{"en":"Patient 4 has 102.1. The average is 100.65 with error 0.68: the range is 98.61 to 102.69.","hi-Latn":"Patient 4 ka fever 102.1 hai. Average 100.65, error 0.68: range 98.61 se 102.69 tak."},"panels":[{"type":"plot","x":[0,13],"y":[95,106],"marks":[79,13,14,15],"xLabel":"patient","yLabel":"fever (F)","title":{"en":"Line: average, box: the range","hi-Latn":"Line: average, box: range"}},{"type":"plot","x":[0,13],"y":[0,1.3],"marks":[16,17],"xLabel":"patients so far","yLabel":"error"}],"readouts":[{"label":"Average","value":"100.65","tone":"main"},{"label":"Error","value":"0.68","tone":"third"},{"label":"Width of the range","value":"4.07","tone":"second"}]},{"caption":{"en":"Patient 5 has 99.5. The average is 100.42 with error 0.57: the range is 98.70 to 102.14.","hi-Latn":"Patient 5 ka fever 99.5 hai. Average 100.42, error 0.57: range 98.70 se 102.14 tak."},"panels":[{"type":"plot","x":[0,13],"y":[95,106],"marks":[80,19,20,21],"xLabel":"patient","yLabel":"fever (F)","title":{"en":"Line: average, box: the range","hi-Latn":"Line: average, box: range"}},{"type":"plot","x":[0,13],"y":[0,1.3],"marks":[22,23],"xLabel":"patients so far","yLabel":"error"}],"readouts":[{"label":"Average","value":"100.42","tone":"main"},{"label":"Error","value":"0.57","tone":"third"},{"label":"Width of the range","value":"3.44","tone":"second"}]},{"caption":{"en":"Patient 6 has 100.9. The average is 100.50 with error 0.48: the range is 99.07 to 101.93.","hi-Latn":"Patient 6 ka fever 100.9 hai. Average 100.50, error 0.48: range 99.07 se 101.93 tak."},"panels":[{"type":"plot","x":[0,13],"y":[95,106],"marks":[81,25,26,27],"xLabel":"patient","yLabel":"fever (F)","title":{"en":"Line: average, box: the range","hi-Latn":"Line: average, box: range"}},{"type":"plot","x":[0,13],"y":[0,1.3],"marks":[28,29],"xLabel":"patients so far","yLabel":"error"}],"readouts":[{"label":"Average","value":"100.50","tone":"main"},{"label":"Error","value":"0.48","tone":"third"},{"label":"Width of the range","value":"2.85","tone":"second"}]},{"caption":{"en":"Patient 7 has 101.6. The average is 100.66 with error 0.43: the range is 99.36 to 101.95.","hi-Latn":"Patient 7 ka fever 101.6 hai. Average 100.66, error 0.43: range 99.36 se 101.95 tak."},"panels":[{"type":"plot","x":[0,13],"y":[95,106],"marks":[82,31,32,33],"xLabel":"patient","yLabel":"fever (F)","title":{"en":"Line: average, box: the range","hi-Latn":"Line: average, box: range"}},{"type":"plot","x":[0,13],"y":[0,1.3],"marks":[34,35],"xLabel":"patients so far","yLabel":"error"}],"readouts":[{"label":"Average","value":"100.66","tone":"main"},{"label":"Error","value":"0.43","tone":"third"},{"label":"Width of the range","value":"2.59","tone":"second"}]},{"caption":{"en":"Patient 8 has 99.2. The average is 100.47 with error 0.42: the range is 99.23 to 101.72.","hi-Latn":"Patient 8 ka fever 99.2 hai. Average 100.47, error 0.42: range 99.23 se 101.72 tak."},"panels":[{"type":"plot","x":[0,13],"y":[95,106],"marks":[83,37,38,39],"xLabel":"patient","yLabel":"fever (F)","title":{"en":"Line: average, box: the range","hi-Latn":"Line: average, box: range"}},{"type":"plot","x":[0,13],"y":[0,1.3],"marks":[40,41],"xLabel":"patients so far","yLabel":"error"}],"readouts":[{"label":"Average","value":"100.47","tone":"main"},{"label":"Error","value":"0.42","tone":"third"},{"label":"Width of the range","value":"2.49","tone":"second"}]},{"caption":{"en":"Patient 9 has 100.1. The average is 100.43 with error 0.37: the range is 99.33 to 101.54.","hi-Latn":"Patient 9 ka fever 100.1 hai. Average 100.43, error 0.37: range 99.33 se 101.54 tak."},"panels":[{"type":"plot","x":[0,13],"y":[95,106],"marks":[84,43,44,45],"xLabel":"patient","yLabel":"fever (F)","title":{"en":"Line: average, box: the range","hi-Latn":"Line: average, box: range"}},{"type":"plot","x":[0,13],"y":[0,1.3],"marks":[46,47],"xLabel":"patients so far","yLabel":"error"}],"readouts":[{"label":"Average","value":"100.43","tone":"main"},{"label":"Error","value":"0.37","tone":"third"},{"label":"Width of the range","value":"2.21","tone":"second"}]},{"caption":{"en":"Patient 10 has 101.8. The average is 100.57 with error 0.36: the range is 99.50 to 101.64.","hi-Latn":"Patient 10 ka fever 101.8 hai. Average 100.57, error 0.36: range 99.50 se 101.64 tak."},"panels":[{"type":"plot","x":[0,13],"y":[95,106],"marks":[85,49,50,51],"xLabel":"patient","yLabel":"fever (F)","title":{"en":"Line: average, box: the range","hi-Latn":"Line: average, box: range"}},{"type":"plot","x":[0,13],"y":[0,1.3],"marks":[52,53],"xLabel":"patients so far","yLabel":"error"}],"readouts":[{"label":"Average","value":"100.57","tone":"main"},{"label":"Error","value":"0.36","tone":"third"},{"label":"Width of the range","value":"2.14","tone":"second"}]},{"caption":{"en":"Patient 11 has 100.6. The average is 100.57 with error 0.32: the range is 99.60 to 101.54.","hi-Latn":"Patient 11 ka fever 100.6 hai. Average 100.57, error 0.32: range 99.60 se 101.54 tak."},"panels":[{"type":"plot","x":[0,13],"y":[95,106],"marks":[86,55,56,57],"xLabel":"patient","yLabel":"fever (F)","title":{"en":"Line: average, box: the range","hi-Latn":"Line: average, box: range"}},{"type":"plot","x":[0,13],"y":[0,1.3],"marks":[58,59],"xLabel":"patients so far","yLabel":"error"}],"readouts":[{"label":"Average","value":"100.57","tone":"main"},{"label":"Error","value":"0.32","tone":"third"},{"label":"Width of the range","value":"1.94","tone":"second"}]},{"caption":{"en":"Patient 12 has 99.9. The average is 100.52 with error 0.30: the range is 99.62 to 101.42.","hi-Latn":"Patient 12 ka fever 99.9 hai. Average 100.52, error 0.30: range 99.62 se 101.42 tak."},"panels":[{"type":"plot","x":[0,13],"y":[95,106],"marks":[87,61,62,63],"xLabel":"patient","yLabel":"fever (F)","title":{"en":"Line: average, box: the range","hi-Latn":"Line: average, box: range"}},{"type":"plot","x":[0,13],"y":[0,1.3],"marks":[64,65],"xLabel":"patients so far","yLabel":"error"}],"readouts":[{"label":"Average","value":"100.52","tone":"main"},{"label":"Error","value":"0.30","tone":"third"},{"label":"Width of the range","value":"1.80","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What is the standard error of a mean, and how does it change with n?",
+    "back": "The spread of one value, with n - 1, divided by the root of n. Four times as many values make it half as large. With one value it is unknown."
+  },
+  "related": [
+    "ml-divide-by-one-less",
+    "ml-honest-range-few-patients",
+    "ml-redraw-the-late-trains"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Average fever kitna pakka hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n`, `d` aur `z` ki line se shuru hota hai. Phir `n` lines aati hain, har ek mein `d` values.",
+      "output_format": "Har case ke liye `d` lines, har clinic ki ek: average, error, neeche wala sira aur upar wala sira, har ek 8 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000, 1 ≤ d ≤ 100`\n- `the sum of n · d over all cases ≤ 50000`\n- `0 ≤ z ≤ 5, at most 2 decimals`\n- `-1000 ≤ value ≤ 1000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek patient aur ek clinic hamesha hota hai.",
+        "no_answer": "Ek hi patient ho to error -1 likhi jaati hai aur dono sire average hote hain.",
+        "floating": "Saare numbers 0.000001 ki absolute ya relative chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek column haath se karo: uska mean, squared dooriyan, unka sum divided by $n - 1$. `X` ka kaunsa axis patients par chalta hai?",
+        "Average ka variance $s^2 / n$ hai. Error uska square root hai, isliye $s$ ko `n` ke square root se divide karte hain.",
+        "`n = 1` ko sabse pehle sambhalo, $n - 1$ se divide hone se pehle. Baaki tables mein saare columns ke chaaron numbers ek saath banao aur unhe side by side rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har column ka spread patients ke saare pairs ke squared farq se nikalo, bina mean ke, aur phir error."
+        },
+        {
+          "name": "optimal",
+          "summary": "Patients ke saath saath mean aur n - 1 wala spread lo, spread ko n ke root se divide karo, aur range ko mean ke dono taraf rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Clinic 1 mein squared dooriyon ka sum 8 hai, isliye ek patient ka variance 8/3 aur average ka 8/12 hai. Error uska root hai, 0.816497, aur z = 2 dono taraf do error jitna jaata hai."
+            },
+            {
+              "explanation": "Ek patient error ke baare mein kuch nahi batata, isliye wo -1 hai aur range value hi hai. Case 2 mein variance 8 hai, 2 patients se divide karke 4, isliye error 2 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek clinic ke patients ek ek karke aate hain. Upar wala plot unke fever, chalta hua average aur uske aas paas ki range dikhata hai; neeche wala plot dikhata hai ki average ki error kaise ghatti hai. Ek choice z tay karti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Mean ki standard error kya hai, aur n ke saath kaise badalti hai?",
+        "back": "Ek value ka spread, n - 1 wala, divided by n ka root. Chaar guna values par ye aadhi ho jaati hai. Ek hi value ho to pata nahi chalti."
+      }
+    }
+  }
+}

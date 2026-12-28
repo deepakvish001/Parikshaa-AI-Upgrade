@@ -14,8 +14,8 @@ Naya session yahin se uthaye.
 
 ## Design (sab lanes ka saanjha niyam)
 
-1. **Content**: folder `content/launch/ML/<chapter>/problems/<slug>`; source `content/incoming/compact/ML/<chapter>/NN-slug.txt`;
-   track `ML` `language-tracks.json` me (`library: numpy`, prefix `ml-`, 15 module = M0–M14, 111 chapter).
+1. **Content**: folder `content/launch/M0`…`M14`, `<chapter>/problems/<slug>`; source `/tmp/ck` (repo me nahi);
+   15 track `language-tracks.json` me (`family: ml`, `library: numpy`, prefix `ml-`, 111 chapter).
    Brief `docs/content/SESSION-BRIEF-ML.md`.
 2. **Visualization = data, code nahi.** Writer `=== viz` me Python likhta hai jo frames banata hai; build use chala kar JSON
    (`parikshaa.visual/scene@1`) item ke `visuals` me rakhta hai; web usi ek renderer se dikhata hai (Play, slider, chunaav, table view,
@@ -27,6 +27,59 @@ Naya session yahin se uthaye.
 
 ## Lanes
 
-| Lane | Kya | Session | Branch | Haal |
-|---|---|---|---|---|
-| (coordinator) | seam: track JSON, brief, scene@1 spec, namoona | ye | funny-planck | chal raha |
+| Lane | Session | Branch | Haal (28 Dec, 12:40 UTC) |
+|---|---|---|---|
+| V scene player + maths | `session_01MiRzQ5EjeJvsZsj235Z6Pn` | `claude/ml-lane-scene` | juda (migration 0121) |
+| P teen pages, family, import M0–M14 | `session_01MiRzQ6gQGLyvxzJ5rAkbXA` | `claude/ml-lane-pages` | chal raha |
+| S Code Studio part 1 + 10 web problems | `session_01MiRzQ4p8Z6jcDEUz95EJUi` | `claude/web-lane-studio` | chal raha |
+| M0 (35) | `session_01MiRzQ5VcbhYbgYo2WsTWVG` | `claude/ml-m0` | poora, juda |
+| M1 (56) | `session_01MiRzQ5HeXHm1VhhJR8fcmp` | `claude/ml-m1` | chal raha |
+| M2 (60) | `session_01MiRzQ7CEe5UPBBM92QZFwo` | `claude/ml-m2` | chal raha |
+| M3a (41) | `session_01MiRzQ7scz7vMnjPsXGi2Rj` | `claude/ml-m3a` | poora, juda |
+| M3b (29) | `session_01MiRzQ8eJKEzkrsvH5z8ZJ3` | `claude/ml-m3b` | poora, juda |
+| M4a (40) | `session_01MiRzQ7iaGfFMuLDf545ar4` | `claude/ml-m4a` | poora, juda |
+| M4b (29) | `session_01MiRzQ7ZeVJKRBvrziDeZ31` | `claude/ml-m4b` | poora, juda |
+| M5a (42) | `session_01MiRzQ578kKzQrs1dm7tHYg` | `claude/ml-m5a` | chal raha |
+| M5b (27) | `session_01MiRzQ5parkPd4CLUexuiyW` | `claude/ml-m5b` | poora, juda |
+| M6a (32) | `session_01MiRzQ9PKBrNFEYVbV2ZjfZ` | `claude/ml-m6a` | chal raha |
+| M6b (30) | `session_01MiRzQ8kricp7rW6oYpjUac` | `claude/ml-m6b` | poora, juda |
+| M6c (27) | `session_01MiRzQ84XpQZTwmmCcczMkP` | `claude/ml-m6c` | poora, juda |
+| M7a (29) | `session_01MiRzQ5UXcNqD5pAeP9mqMP` | `claude/ml-m7a` | poora, juda |
+| M7b (41) | `session_01MiRzQ92N7Tb8or74isgRbd` | `claude/ml-m7b` | chal raha |
+| M8a (40) | `session_01MiRzQ6ezgLQKY7kUwtHBx8` | `claude/ml-m8a` | chal raha |
+| M8b (43) | `session_01MiRzQ4kVmvYiT65Sj5whsL` | `claude/ml-m8b` | chal raha |
+| M9a (40) | `session_01MiRzQ7Dhwb7zA42JPi1ers` | `claude/ml-m9a` | chal raha |
+| M9b (37) | `session_01MiRzQ5W9buCz4re8SDrAQC` | `claude/ml-m9b` | chal raha |
+| M10a (36) | `session_01MiRzQ7rD9aGVjnx2bb2ecg` | `claude/ml-m10a` | poora, juda |
+| M10b (30) | `session_01MiRzQ9XaY22SJXZt6VUhb4` | `claude/ml-m10b` | poora, juda |
+| M11a (44) | `session_01MiRzQ4tkMuBYe961fAGfzN` | `claude/ml-m11a` | chal raha |
+| M11b (31) | `session_01MiRzQ97784ZhL3fobskwJv` | `claude/ml-m11b` | chal raha |
+| M11c (31) | `session_01MiRzQ8G7LAr38ujuhpzaA8` | `claude/ml-m11c` | poora, juda |
+| M12a (40) | `session_01MiRzQ6985aFk5wqqSKWPXe` | `claude/ml-m12a` | poora, juda |
+| M12b (53) | `session_01MiRzQ6jxb5rtffKkR83Ksy` | `claude/ml-m12b` | chal raha |
+| M13a (36) | `session_01MiRzQ8RNSR8YPKCaaLWbVZ` | `claude/ml-m13a` | chal raha |
+| M13b (48) | `session_01MiRzQ58Xb5PZUakcQ9mwe4` | `claude/ml-m13b` | chal raha |
+| M14a (69) | `session_01MiRzQ7Jrkt1Fk8n4g93wGy` | `claude/ml-m14a` | chal raha |
+| M14b (67) | `session_01MiRzQ6fLXWwPG5zJCf5EV5` | `claude/ml-m14b` | chal raha |
+
+Seam (commit `3e2006a15`): `language-tracks.json` me 15 track, `packages/core/src/scene.ts`, `docs/content/tools/scene_kit.py`, `=== viz`,
+`docs/content/SESSION-BRIEF-ML.md`, `docs/content/compact-example-ml.txt` (gate se PASS).
+
+## Jodte waqt ki jaanch (lanes ke messages se)
+
+- `node scripts/content-tolerance.mjs --write content/launch/M*` (6 decimal ke saath 0.000001 sahi jawab ko fail kar deta tha), phir poora gate dobara.
+- Purane live problems me bhi 7 aise hain (CLASSICS 2, MATHS 2, S9 2, S12 1): naya version aur import chahiye.
+- Pictures asli player me dekhni hain: M0 ke `ml-two-papers-tiny-boxes`, `ml-why-the-tables-refuse`, `ml-canteen-coins-three-sums`, `ml-tiny-daily-gain-kept`.
+- `patterns` hal se pehle na dikhe ("bug dhoondo" ka jawab khul jata hai, jaise `ml-error-that-grows-with-class`).
+- `ml-guess-unseen-film-stars`: `checker.py` aur `gen.py` learner tak na jaayein; asli judge par chalao. Teen M6c items ka `gen.py` NumPy maangta hai.
+- M5b ke 10 items 512 MB se 1 GB maangte hain: judge par ek saath kai submit dekho.
+
+**Migrations:** 0121 scene (juda), 0122 pages, 0123 Studio.
+**Do QA sessions** (pictures asli player me, dheema loop, statement): `session_01MiRzQ4nGgNFZo7kZEn1iGm` `claude/ml-qa-1` (M0, M3, M4) aur `session_01MiRzQ78qzGPBnpXk4ZGHDo` `claude/ml-qa-2` (M5, M6, M7, M10).
+
+## Coordinator ka agla kaam
+
+1. Lanes ke message aate hi branch jodna (`claude/ml-*` me sirf `content/launch/M*`); ruki hui 4 sessions ko jagah khulte hi message.
+2. Sab jude: `content-launch-dupes`, har stage ki ginti card se, kuch sawaal haath se dekhna, `--no-run` gate, `npm run check`, clients, budget, e2e.
+3. PR → CI hara → staging deploy → "Content import (VM)" `M0`…`M14` → live dekhna. Production alag faisla hai.
+4. Web ke baaki problems (kareeb 900) Studio part 1 ke chalne ke baad, alag lanes me.

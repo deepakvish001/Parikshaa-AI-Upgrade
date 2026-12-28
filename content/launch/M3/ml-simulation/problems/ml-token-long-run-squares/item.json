@@ -1,0 +1,402 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-token-long-run-squares",
+  "version": 1,
+  "title": "Where the token lives in the long run",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "simulation",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "markov-chain",
+      "linear-system"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic ideas are the stationary distribution and hitting times of a finite Markov chain.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m3",
+      "module": "Simulation",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case begins with a line `n goal`, then come `n` lines with the `n` numbers of each row of `counts`.",
+  "output_format": "For every case three lines: the shares, the steps, and `back`, all with 9 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 120`\n- The sum of `n · n` over all cases is at most `60000`\n- `0 ≤ goal < n`\n- `0 ≤ counts ≤ 1000`, whole numbers\n- Every square can be reached from every other square\n- Every average number of steps is at most `1000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 120
+    },
+    {
+      "name": "goal",
+      "type": "int",
+      "min": 0,
+      "max": 119
+    },
+    {
+      "name": "counts",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one square. With one square the share is 1, the steps are 0 and back is 1.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plays-a-thousand-moves.py"
+      },
+      "expect": "WA",
+      "why": "Moves the chances forward 1000 times from square 0. On a board where the token swaps between two groups of squares this never settles, and on a slow board it is not there yet."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-columns.py"
+      },
+      "expect": "WA",
+      "why": "Turns the counts into chances with the column sums, so the chances of leaving a square do not add to 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-first-move.py"
+      },
+      "expect": "WA",
+      "why": "Averages the steps after leaving the goal but does not count the move that left it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 0\n0 1 1\n1 0 0\n0 1 0\n",
+          "expected": "0.400000000 0.400000000 0.200000000\n0.000000000 1.000000000 2.000000000\n2.500000000\n",
+          "explanation": "Square 1 always goes to 0, so it needs 1 move; square 2 goes to 1 first, so 2 moves. From square 0 it goes to 1 or 2 with chance 1/2 each. So `back` is 1 + (1 + 2) / 2 = 2.5. For the shares: square 2 gets half of square 0's share, and square 1 gets the other half and all of square 2's."
+        },
+        {
+          "input": "2\n2 1\n0 3\n2 0\n2 0\n3 1\n1 1\n",
+          "expected": "0.500000000 0.500000000\n1.000000000 0.000000000\n2.000000000\n0.666666667 0.333333333\n0.000000000 2.000000000\n1.500000000\n",
+          "explanation": "In case 1 the token swaps squares at every move for ever, and still spends half its time on each. In case 2 it leaves square 0 with chance 1/4 and square 1 with chance 1/2, so square 0 gets twice the time."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0\n7\n",
+          "note": "one square"
+        },
+        {
+          "input": "1\n2 1\n9 1\n3 7\n",
+          "note": "two squares, the token often stays"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2\n0 1000 1\n1000 0 1\n1 1 1000\n",
+          "note": "the largest and the smallest counts"
+        },
+        {
+          "input": "1\n6 5\n0 1 0 0 0 0\n0 0 1 0 0 0\n0 0 0 1 0 0\n0 0 0 0 1 0\n0 0 0 0 0 1\n1 0 0 0 0 0\n",
+          "note": "a ring of six squares, one way only"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 0\n0 1 0 3\n2 0 1 0\n0 5 0 1\n1 0 1 0\n",
+          "note": "two groups of squares, always swapping"
+        },
+        {
+          "input": "1\n3 0\n1 1 0\n0 999 1\n1 0 0\n",
+          "note": "a square that is hard to leave"
+        },
+        {
+          "input": "1\n4 2\n1 2 3 4\n1 2 3 4\n1 2 3 4\n1 2 3 4\n",
+          "note": "every row the same: the token forgets at once"
+        },
+        {
+          "input": "1\n4 3\n5 5 0 0\n5 0 5 0\n5 4 0 1\n1 0 0 0\n",
+          "note": "the goal is seldom visited"
+        },
+        {
+          "input": "1\n3 1\n0 2 2\n500 0 500\n1 3 0\n",
+          "note": "the same ways with counts of very different size in each row"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          "swap"
+        ],
+        [
+          13,
+          30,
+          5,
+          "ring"
+        ],
+        [
+          14,
+          30,
+          6,
+          "path"
+        ],
+        [
+          15,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          6,
+          "swap"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          4,
+          120,
+          "full"
+        ],
+        [
+          22,
+          60,
+          30,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          4,
+          120,
+          "path"
+        ],
+        [
+          32,
+          60,
+          30,
+          "swap"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Playing on and on is not needed. Write the rule for the shares as `n` equations in `n` unknown numbers. Are they enough to fix the shares?",
+    "One of these equations follows from the others, so its place is free for the fact that the shares add to 1. For the steps, think of one move: you pay 1 and then stand on another square with its own average.",
+    "The goal has steps 0, so take its row and its column out and solve for the other squares. After that, `back` needs only the goal's row and the steps you have."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^4)",
+      "space": "O(n^2)",
+      "summary": "Take every square as the goal in turn, solve for the steps with exact fractions, and use that a square's share is one divided by its average return time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^3)",
+      "space": "O(n^2)",
+      "summary": "Solve two linear systems: the balance equations with one of them replaced by \"the shares add to 1\", and the one-move equations for the steps with the goal taken out."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Five squares joined by arrows with their chances, and a token that walks on them. Below, bars show the part of the time spent on each square; they settle on the same marks from any start.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"start","kind":"choice","label":{"en":"Start square","hi-Latn":"Shuruaat ka square"},"values":["A","C","D"],"start":1}],"marks":[{"type":"rects","boxes":[[0.15,0,0.85,1]],"tone":"second"},{"type":"segments","pairs":[[0.05,0.2532,0.95,0.2532],[1.05,0.1266,1.95,0.1266],[2.05,0.2152,2.95,0.2152],[3.05,0.2532,3.95,0.2532],[4.05,0.1519,4.95,0.1519]],"tone":"good"},{"type":"words","at":[0.5,0.93],"text":{"en":"A"},"tone":"mute"},{"type":"words","at":[1.5,0.93],"text":{"en":"B"},"tone":"mute"},{"type":"words","at":[2.5,0.93],"text":{"en":"C"},"tone":"mute"},{"type":"words","at":[3.5,0.93],"text":{"en":"D"},"tone":"mute"},{"type":"words","at":[4.5,0.93],"text":{"en":"E"},"tone":"mute"},{"type":"rects","boxes":[[0.15,0,0.85,0.5],[2.15,0,2.85,0.5]],"tone":"second"},{"type":"rects","boxes":[[0.15,0,0.85,0.3333],[2.15,0,2.85,0.3333],[3.15,0,3.85,0.3333]],"tone":"second"},{"type":"rects","boxes":[[0.15,0,0.85,0.25],[2.15,0,2.85,0.25],[3.15,0,3.85,0.25],[4.15,0,4.85,0.25]],"tone":"second"},{"type":"rects","boxes":[[0.15,0,0.85,0.4],[2.15,0,2.85,0.2],[3.15,0,3.85,0.2],[4.15,0,4.85,0.2]],"tone":"second"},{"type":"rects","boxes":[[0.15,0,0.85,0.3333],[1.15,0,1.85,0.1667],[2.15,0,2.85,0.1667],[3.15,0,3.85,0.1667],[4.15,0,4.85,0.1667]],"tone":"second"},{"type":"rects","boxes":[[0.15,0,0.85,0.2857],[1.15,0,1.85,0.1429],[2.15,0,2.85,0.2857],[3.15,0,3.85,0.1429],[4.15,0,4.85,0.1429]],"tone":"second"},{"type":"rects","boxes":[[0.15,0,0.85,0.3077],[1.15,0,1.85,0.1538],[2.15,0,2.85,0.1538],[3.15,0,3.85,0.2308],[4.15,0,4.85,0.1538]],"tone":"second"},{"type":"rects","boxes":[[0.15,0,0.85,0.2692],[1.15,0,1.85,0.1538],[2.15,0,2.85,0.1923],[3.15,0,3.85,0.2308],[4.15,0,4.85,0.1538]],"tone":"second"},{"type":"rects","boxes":[[0.15,0,0.85,0.2549],[1.15,0,1.85,0.1569],[2.15,0,2.85,0.1961],[3.15,0,3.85,0.2549],[4.15,0,4.85,0.1373]],"tone":"second"},{"type":"rects","boxes":[[0.15,0,0.85,0.2673],[1.15,0,1.85,0.1287],[2.15,0,2.85,0.198],[3.15,0,3.85,0.2574],[4.15,0,4.85,0.1485]],"tone":"second"},{"type":"rects","boxes":[[0.15,0,0.85,0.2558],[1.15,0,1.85,0.1429],[2.15,0,2.85,0.2027],[3.15,0,3.85,0.2558],[4.15,0,4.85,0.1429]],"tone":"second"},{"type":"rects","boxes":[[0.15,0,0.85,0.2537],[1.15,0,1.85,0.1329],[2.15,0,2.85,0.2148],[3.15,0,3.85,0.2537],[4.15,0,4.85,0.1449]],"tone":"second"},{"type":"rects","boxes":[[2.15,0,2.85,1]],"tone":"second"},{"type":"rects","boxes":[[2.15,0,2.85,0.5],[3.15,0,3.85,0.5]],"tone":"second"},{"type":"rects","boxes":[[2.15,0,2.85,0.3333],[3.15,0,3.85,0.3333],[4.15,0,4.85,0.3333]],"tone":"second"},{"type":"rects","boxes":[[0.15,0,0.85,0.2],[1.15,0,1.85,0.2],[2.15,0,2.85,0.2],[3.15,0,3.85,0.2],[4.15,0,4.85,0.2]],"tone":"second"},{"type":"rects","boxes":[[0.15,0,0.85,0.1667],[1.15,0,1.85,0.1667],[2.15,0,2.85,0.3333],[3.15,0,3.85,0.1667],[4.15,0,4.85,0.1667]],"tone":"second"},{"type":"rects","boxes":[[0.15,0,0.85,0.1429],[1.15,0,1.85,0.1429],[2.15,0,2.85,0.2857],[3.15,0,3.85,0.2857],[4.15,0,4.85,0.1429]],"tone":"second"},{"type":"rects","boxes":[[0.15,0,0.85,0.2308],[1.15,0,1.85,0.1538],[2.15,0,2.85,0.1538],[3.15,0,3.85,0.2308],[4.15,0,4.85,0.2308]],"tone":"second"},{"type":"rects","boxes":[[0.15,0,0.85,0.2308],[1.15,0,1.85,0.1538],[2.15,0,2.85,0.1923],[3.15,0,3.85,0.2308],[4.15,0,4.85,0.1923]],"tone":"second"},{"type":"rects","boxes":[[0.15,0,0.85,0.2353],[1.15,0,1.85,0.1569],[2.15,0,2.85,0.1961],[3.15,0,3.85,0.2549],[4.15,0,4.85,0.1569]],"tone":"second"},{"type":"rects","boxes":[[0.15,0,0.85,0.2574],[1.15,0,1.85,0.1287],[2.15,0,2.85,0.198],[3.15,0,3.85,0.2574],[4.15,0,4.85,0.1584]],"tone":"second"},{"type":"rects","boxes":[[0.15,0,0.85,0.2525],[1.15,0,1.85,0.1429],[2.15,0,2.85,0.2027],[3.15,0,3.85,0.2558],[4.15,0,4.85,0.1462]],"tone":"second"},{"type":"rects","boxes":[[0.15,0,0.85,0.2527],[1.15,0,1.85,0.1329],[2.15,0,2.85,0.2148],[3.15,0,3.85,0.2537],[4.15,0,4.85,0.1459]],"tone":"second"},{"type":"rects","boxes":[[3.15,0,3.85,1]],"tone":"second"},{"type":"rects","boxes":[[3.15,0,3.85,0.5],[4.15,0,4.85,0.5]],"tone":"second"},{"type":"rects","boxes":[[0.15,0,0.85,0.3333],[3.15,0,3.85,0.3333],[4.15,0,4.85,0.3333]],"tone":"second"},{"type":"rects","boxes":[[0.15,0,0.85,0.2],[2.15,0,2.85,0.2],[3.15,0,3.85,0.4],[4.15,0,4.85,0.2]],"tone":"second"},{"type":"rects","boxes":[[0.15,0,0.85,0.3333],[2.15,0,2.85,0.1667],[3.15,0,3.85,0.3333],[4.15,0,4.85,0.1667]],"tone":"second"},{"type":"rects","boxes":[[0.15,0,0.85,0.2857],[1.15,0,1.85,0.1429],[2.15,0,2.85,0.1429],[3.15,0,3.85,0.2857],[4.15,0,4.85,0.1429]],"tone":"second"},{"type":"rects","boxes":[[0.15,0,0.85,0.3077],[1.15,0,1.85,0.07692],[2.15,0,2.85,0.2308],[3.15,0,3.85,0.3077],[4.15,0,4.85,0.07692]],"tone":"second"},{"type":"rects","boxes":[[0.15,0,0.85,0.2692],[1.15,0,1.85,0.1154],[2.15,0,2.85,0.2308],[3.15,0,3.85,0.2692],[4.15,0,4.85,0.1154]],"tone":"second"},{"type":"rects","boxes":[[0.15,0,0.85,0.2549],[1.15,0,1.85,0.1373],[2.15,0,2.85,0.2157],[3.15,0,3.85,0.2745],[4.15,0,4.85,0.1176]],"tone":"second"},{"type":"rects","boxes":[[0.15,0,0.85,0.2673],[1.15,0,1.85,0.1188],[2.15,0,2.85,0.2079],[3.15,0,3.85,0.2673],[4.15,0,4.85,0.1386]],"tone":"second"},{"type":"rects","boxes":[[0.15,0,0.85,0.2558],[1.15,0,1.85,0.1395],[2.15,0,2.85,0.206],[3.15,0,3.85,0.2591],[4.15,0,4.85,0.1395]],"tone":"second"},{"type":"rects","boxes":[[0.15,0,0.85,0.2537],[1.15,0,1.85,0.1319],[2.15,0,2.85,0.2158],[3.15,0,3.85,0.2547],[4.15,0,4.85,0.1439]],"tone":"second"}],"scenes":[{"frames":[{"caption":{"en":"After 0 moves the token is on A. It has stood on A 1 times. In the long run A holds 0.253 of the time.","hi-Latn":"0 moves ke baad token A par hai. A par wo 1 baar khada hua. Lambe samay mein A ka hissa 0.253 hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.92,"text":"A","tone":"main"},{"id":"B","x":0.93,"y":0.6,"text":"B","tone":"mute"},{"id":"C","x":0.77,"y":0.1,"text":"C","tone":"mute"},{"id":"D","x":0.23,"y":0.1,"text":"D","tone":"mute"},{"id":"E","x":0.07,"y":0.6,"text":"E","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"0.5","tone":"mute"},{"from":"A","to":"C","text":"0.5","tone":"mute"},{"from":"B","to":"C","text":"0.7","tone":"mute"},{"from":"B","to":"D","text":"0.3","tone":"mute"},{"from":"C","to":"D","text":"1.0","tone":"mute"},{"from":"D","to":"E","text":"0.6","tone":"mute"},{"from":"D","to":"A","text":"0.4","tone":"mute"},{"from":"E","to":"A","text":"1.0","tone":"mute"}],"title":{"en":"Token on A, goal A","hi-Latn":"Token A par, goal A"}},{"type":"plot","x":[0,5],"y":[0,1],"marks":[0,1,2,3,4,5,6],"xLabel":"square","yLabel":"part of the time","title":{"en":"Time so far; lines: the long run","hi-Latn":"Ab tak ka samay; lines: lamba samay"}}],"readouts":[{"label":"Moves","value":"0","tone":"main"},{"label":"Time on A","value":"1.000","tone":"second"},{"label":"Moves from A to A","value":"-","tone":"good"}]},{"caption":{"en":"After 1 moves the token is on C. It has stood on A 1 times. In the long run A holds 0.253 of the time.","hi-Latn":"1 moves ke baad token C par hai. A par wo 1 baar khada hua. Lambe samay mein A ka hissa 0.253 hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.92,"text":"A","tone":"good"},{"id":"B","x":0.93,"y":0.6,"text":"B","tone":"mute"},{"id":"C","x":0.77,"y":0.1,"text":"C","tone":"main"},{"id":"D","x":0.23,"y":0.1,"text":"D","tone":"mute"},{"id":"E","x":0.07,"y":0.6,"text":"E","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"0.5","tone":"mute"},{"from":"A","to":"C","text":"0.5","tone":"main"},{"from":"B","to":"C","text":"0.7","tone":"mute"},{"from":"B","to":"D","text":"0.3","tone":"mute"},{"from":"C","to":"D","text":"1.0","tone":"mute"},{"from":"D","to":"E","text":"0.6","tone":"mute"},{"from":"D","to":"A","text":"0.4","tone":"mute"},{"from":"E","to":"A","text":"1.0","tone":"mute"}],"title":{"en":"Token on C, goal A","hi-Latn":"Token C par, goal A"}},{"type":"plot","x":[0,5],"y":[0,1],"marks":[7,1,2,3,4,5,6],"xLabel":"square","yLabel":"part of the time","title":{"en":"Time so far; lines: the long run","hi-Latn":"Ab tak ka samay; lines: lamba samay"}}],"readouts":[{"label":"Moves","value":"1","tone":"main"},{"label":"Time on A","value":"0.500","tone":"second"},{"label":"Moves from A to A","value":"-","tone":"good"}]},{"caption":{"en":"After 2 moves the token is on D. It has stood on A 1 times. In the long run A holds 0.253 of the time.","hi-Latn":"2 moves ke baad token D par hai. A par wo 1 baar khada hua. Lambe samay mein A ka hissa 0.253 hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.92,"text":"A","tone":"good"},{"id":"B","x":0.93,"y":0.6,"text":"B","tone":"mute"},{"id":"C","x":0.77,"y":0.1,"text":"C","tone":"mute"},{"id":"D","x":0.23,"y":0.1,"text":"D","tone":"main"},{"id":"E","x":0.07,"y":0.6,"text":"E","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"0.5","tone":"mute"},{"from":"A","to":"C","text":"0.5","tone":"mute"},{"from":"B","to":"C","text":"0.7","tone":"mute"},{"from":"B","to":"D","text":"0.3","tone":"mute"},{"from":"C","to":"D","text":"1.0","tone":"main"},{"from":"D","to":"E","text":"0.6","tone":"mute"},{"from":"D","to":"A","text":"0.4","tone":"mute"},{"from":"E","to":"A","text":"1.0","tone":"mute"}],"title":{"en":"Token on D, goal A","hi-Latn":"Token D par, goal A"}},{"type":"plot","x":[0,5],"y":[0,1],"marks":[8,1,2,3,4,5,6],"xLabel":"square","yLabel":"part of the time","title":{"en":"Time so far; lines: the long run","hi-Latn":"Ab tak ka samay; lines: lamba samay"}}],"readouts":[{"label":"Moves","value":"2","tone":"main"},{"label":"Time on A","value":"0.333","tone":"second"},{"label":"Moves from A to A","value":"-","tone":"good"}]},{"caption":{"en":"After 3 moves the token is on E. It has stood on A 1 times. In the long run A holds 0.253 of the time.","hi-Latn":"3 moves ke baad token E par hai. A par wo 1 baar khada hua. Lambe samay mein A ka hissa 0.253 hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.92,"text":"A","tone":"good"},{"id":"B","x":0.93,"y":0.6,"text":"B","tone":"mute"},{"id":"C","x":0.77,"y":0.1,"text":"C","tone":"mute"},{"id":"D","x":0.23,"y":0.1,"text":"D","tone":"mute"},{"id":"E","x":0.07,"y":0.6,"text":"E","tone":"main"}],"edges":[{"from":"A","to":"B","text":"0.5","tone":"mute"},{"from":"A","to":"C","text":"0.5","tone":"mute"},{"from":"B","to":"C","text":"0.7","tone":"mute"},{"from":"B","to":"D","text":"0.3","tone":"mute"},{"from":"C","to":"D","text":"1.0","tone":"mute"},{"from":"D","to":"E","text":"0.6","tone":"main"},{"from":"D","to":"A","text":"0.4","tone":"mute"},{"from":"E","to":"A","text":"1.0","tone":"mute"}],"title":{"en":"Token on E, goal A","hi-Latn":"Token E par, goal A"}},{"type":"plot","x":[0,5],"y":[0,1],"marks":[9,1,2,3,4,5,6],"xLabel":"square","yLabel":"part of the time","title":{"en":"Time so far; lines: the long run","hi-Latn":"Ab tak ka samay; lines: lamba samay"}}],"readouts":[{"label":"Moves","value":"3","tone":"main"},{"label":"Time on A","value":"0.250","tone":"second"},{"label":"Moves from A to A","value":"-","tone":"good"}]},{"caption":{"en":"After 4 moves the token is on A. It has stood on A 2 times. In the long run A holds 0.253 of the time.","hi-Latn":"4 moves ke baad token A par hai. A par wo 2 baar khada hua. Lambe samay mein A ka hissa 0.253 hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.92,"text":"A","tone":"main"},{"id":"B","x":0.93,"y":0.6,"text":"B","tone":"mute"},{"id":"C","x":0.77,"y":0.1,"text":"C","tone":"mute"},{"id":"D","x":0.23,"y":0.1,"text":"D","tone":"mute"},{"id":"E","x":0.07,"y":0.6,"text":"E","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"0.5","tone":"mute"},{"from":"A","to":"C","text":"0.5","tone":"mute"},{"from":"B","to":"C","text":"0.7","tone":"mute"},{"from":"B","to":"D","text":"0.3","tone":"mute"},{"from":"C","to":"D","text":"1.0","tone":"mute"},{"from":"D","to":"E","text":"0.6","tone":"mute"},{"from":"D","to":"A","text":"0.4","tone":"mute"},{"from":"E","to":"A","text":"1.0","tone":"main"}],"title":{"en":"Token on A, goal A","hi-Latn":"Token A par, goal A"}},{"type":"plot","x":[0,5],"y":[0,1],"marks":[10,1,2,3,4,5,6],"xLabel":"square","yLabel":"part of the time","title":{"en":"Time so far; lines: the long run","hi-Latn":"Ab tak ka samay; lines: lamba samay"}}],"readouts":[{"label":"Moves","value":"4","tone":"main"},{"label":"Time on A","value":"0.400","tone":"second"},{"label":"Moves from A to A","value":"4.00","tone":"good"}]},{"caption":{"en":"After 5 moves the token is on B. It has stood on A 2 times. In the long run A holds 0.253 of the time.","hi-Latn":"5 moves ke baad token B par hai. A par wo 2 baar khada hua. Lambe samay mein A ka hissa 0.253 hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.92,"text":"A","tone":"good"},{"id":"B","x":0.93,"y":0.6,"text":"B","tone":"main"},{"id":"C","x":0.77,"y":0.1,"text":"C","tone":"mute"},{"id":"D","x":0.23,"y":0.1,"text":"D","tone":"mute"},{"id":"E","x":0.07,"y":0.6,"text":"E","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"0.5","tone":"main"},{"from":"A","to":"C","text":"0.5","tone":"mute"},{"from":"B","to":"C","text":"0.7","tone":"mute"},{"from":"B","to":"D","text":"0.3","tone":"mute"},{"from":"C","to":"D","text":"1.0","tone":"mute"},{"from":"D","to":"E","text":"0.6","tone":"mute"},{"from":"D","to":"A","text":"0.4","tone":"mute"},{"from":"E","to":"A","text":"1.0","tone":"mute"}],"title":{"en":"Token on B, goal A","hi-Latn":"Token B par, goal A"}},{"type":"plot","x":[0,5],"y":[0,1],"marks":[11,1,2,3,4,5,6],"xLabel":"square","yLabel":"part of the time","title":{"en":"Time so far; lines: the long run","hi-Latn":"Ab tak ka samay; lines: lamba samay"}}],"readouts":[{"label":"Moves","value":"5","tone":"main"},{"label":"Time on A","value":"0.333","tone":"second"},{"label":"Moves from A to A","value":"4.00","tone":"good"}]},{"caption":{"en":"After 6 moves the token is on C. It has stood on A 2 times. In the long run A holds 0.253 of the time.","hi-Latn":"6 moves ke baad token C par hai. A par wo 2 baar khada hua. Lambe samay mein A ka hissa 0.253 hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.92,"text":"A","tone":"good"},{"id":"B","x":0.93,"y":0.6,"text":"B","tone":"mute"},{"id":"C","x":0.77,"y":0.1,"text":"C","tone":"main"},{"id":"D","x":0.23,"y":0.1,"text":"D","tone":"mute"},{"id":"E","x":0.07,"y":0.6,"text":"E","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"0.5","tone":"mute"},{"from":"A","to":"C","text":"0.5","tone":"mute"},{"from":"B","to":"C","text":"0.7","tone":"main"},{"from":"B","to":"D","text":"0.3","tone":"mute"},{"from":"C","to":"D","text":"1.0","tone":"mute"},{"from":"D","to":"E","text":"0.6","tone":"mute"},{"from":"D","to":"A","text":"0.4","tone":"mute"},{"from":"E","to":"A","text":"1.0","tone":"mute"}],"title":{"en":"Token on C, goal A","hi-Latn":"Token C par, goal A"}},{"type":"plot","x":[0,5],"y":[0,1],"marks":[12,1,2,3,4,5,6],"xLabel":"square","yLabel":"part of the time","title":{"en":"Time so far; lines: the long run","hi-Latn":"Ab tak ka samay; lines: lamba samay"}}],"readouts":[{"label":"Moves","value":"6","tone":"main"},{"label":"Time on A","value":"0.286","tone":"second"},{"label":"Moves from A to A","value":"4.00","tone":"good"}]},{"caption":{"en":"After 12 moves the token is on A. It has stood on A 4 times. In the long run A holds 0.253 of the time.","hi-Latn":"12 moves ke baad token A par hai. A par wo 4 baar khada hua. Lambe samay mein A ka hissa 0.253 hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.92,"text":"A","tone":"main"},{"id":"B","x":0.93,"y":0.6,"text":"B","tone":"mute"},{"id":"C","x":0.77,"y":0.1,"text":"C","tone":"mute"},{"id":"D","x":0.23,"y":0.1,"text":"D","tone":"mute"},{"id":"E","x":0.07,"y":0.6,"text":"E","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"0.5","tone":"mute"},{"from":"A","to":"C","text":"0.5","tone":"mute"},{"from":"B","to":"C","text":"0.7","tone":"mute"},{"from":"B","to":"D","text":"0.3","tone":"mute"},{"from":"C","to":"D","text":"1.0","tone":"mute"},{"from":"D","to":"E","text":"0.6","tone":"mute"},{"from":"D","to":"A","text":"0.4","tone":"mute"},{"from":"E","to":"A","text":"1.0","tone":"main"}],"title":{"en":"Token on A, goal A","hi-Latn":"Token A par, goal A"}},{"type":"plot","x":[0,5],"y":[0,1],"marks":[13,1,2,3,4,5,6],"xLabel":"square","yLabel":"part of the time","title":{"en":"Time so far; lines: the long run","hi-Latn":"Ab tak ka samay; lines: lamba samay"}}],"readouts":[{"label":"Moves","value":"12","tone":"main"},{"label":"Time on A","value":"0.308","tone":"second"},{"label":"Moves from A to A","value":"4.00","tone":"good"}]},{"caption":{"en":"After 25 moves the token is on C. It has stood on A 7 times. In the long run A holds 0.253 of the time.","hi-Latn":"25 moves ke baad token C par hai. A par wo 7 baar khada hua. Lambe samay mein A ka hissa 0.253 hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.92,"text":"A","tone":"good"},{"id":"B","x":0.93,"y":0.6,"text":"B","tone":"mute"},{"id":"C","x":0.77,"y":0.1,"text":"C","tone":"main"},{"id":"D","x":0.23,"y":0.1,"text":"D","tone":"mute"},{"id":"E","x":0.07,"y":0.6,"text":"E","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"0.5","tone":"mute"},{"from":"A","to":"C","text":"0.5","tone":"main"},{"from":"B","to":"C","text":"0.7","tone":"mute"},{"from":"B","to":"D","text":"0.3","tone":"mute"},{"from":"C","to":"D","text":"1.0","tone":"mute"},{"from":"D","to":"E","text":"0.6","tone":"mute"},{"from":"D","to":"A","text":"0.4","tone":"mute"},{"from":"E","to":"A","text":"1.0","tone":"mute"}],"title":{"en":"Token on C, goal A","hi-Latn":"Token C par, goal A"}},{"type":"plot","x":[0,5],"y":[0,1],"marks":[14,1,2,3,4,5,6],"xLabel":"square","yLabel":"part of the time","title":{"en":"Time so far; lines: the long run","hi-Latn":"Ab tak ka samay; lines: lamba samay"}}],"readouts":[{"label":"Moves","value":"25","tone":"main"},{"label":"Time on A","value":"0.269","tone":"second"},{"label":"Moves from A to A","value":"4.00","tone":"good"}]},{"caption":{"en":"After 50 moves the token is on D. It has stood on A 13 times. In the long run A holds 0.253 of the time.","hi-Latn":"50 moves ke baad token D par hai. A par wo 13 baar khada hua. Lambe samay mein A ka hissa 0.253 hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.92,"text":"A","tone":"good"},{"id":"B","x":0.93,"y":0.6,"text":"B","tone":"mute"},{"id":"C","x":0.77,"y":0.1,"text":"C","tone":"mute"},{"id":"D","x":0.23,"y":0.1,"text":"D","tone":"main"},{"id":"E","x":0.07,"y":0.6,"text":"E","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"0.5","tone":"mute"},{"from":"A","to":"C","text":"0.5","tone":"mute"},{"from":"B","to":"C","text":"0.7","tone":"mute"},{"from":"B","to":"D","text":"0.3","tone":"mute"},{"from":"C","to":"D","text":"1.0","tone":"main"},{"from":"D","to":"E","text":"0.6","tone":"mute"},{"from":"D","to":"A","text":"0.4","tone":"mute"},{"from":"E","to":"A","text":"1.0","tone":"mute"}],"title":{"en":"Token on D, goal A","hi-Latn":"Token D par, goal A"}},{"type":"plot","x":[0,5],"y":[0,1],"marks":[15,1,2,3,4,5,6],"xLabel":"square","yLabel":"part of the time","title":{"en":"Time so far; lines: the long run","hi-Latn":"Ab tak ka samay; lines: lamba samay"}}],"readouts":[{"label":"Moves","value":"50","tone":"main"},{"label":"Time on A","value":"0.255","tone":"second"},{"label":"Moves from A to A","value":"3.92","tone":"good"}]},{"caption":{"en":"After 100 moves the token is on A. It has stood on A 27 times. In the long run A holds 0.253 of the time.","hi-Latn":"100 moves ke baad token A par hai. A par wo 27 baar khada hua. Lambe samay mein A ka hissa 0.253 hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.92,"text":"A","tone":"main"},{"id":"B","x":0.93,"y":0.6,"text":"B","tone":"mute"},{"id":"C","x":0.77,"y":0.1,"text":"C","tone":"mute"},{"id":"D","x":0.23,"y":0.1,"text":"D","tone":"mute"},{"id":"E","x":0.07,"y":0.6,"text":"E","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"0.5","tone":"mute"},{"from":"A","to":"C","text":"0.5","tone":"mute"},{"from":"B","to":"C","text":"0.7","tone":"mute"},{"from":"B","to":"D","text":"0.3","tone":"mute"},{"from":"C","to":"D","text":"1.0","tone":"mute"},{"from":"D","to":"E","text":"0.6","tone":"mute"},{"from":"D","to":"A","text":"0.4","tone":"mute"},{"from":"E","to":"A","text":"1.0","tone":"main"}],"title":{"en":"Token on A, goal A","hi-Latn":"Token A par, goal A"}},{"type":"plot","x":[0,5],"y":[0,1],"marks":[16,1,2,3,4,5,6],"xLabel":"square","yLabel":"part of the time","title":{"en":"Time so far; lines: the long run","hi-Latn":"Ab tak ka samay; lines: lamba samay"}}],"readouts":[{"label":"Moves","value":"100","tone":"main"},{"label":"Time on A","value":"0.267","tone":"second"},{"label":"Moves from A to A","value":"3.85","tone":"good"}]},{"caption":{"en":"After 300 moves the token is on D. It has stood on A 77 times. In the long run A holds 0.253 of the time.","hi-Latn":"300 moves ke baad token D par hai. A par wo 77 baar khada hua. Lambe samay mein A ka hissa 0.253 hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.92,"text":"A","tone":"good"},{"id":"B","x":0.93,"y":0.6,"text":"B","tone":"mute"},{"id":"C","x":0.77,"y":0.1,"text":"C","tone":"mute"},{"id":"D","x":0.23,"y":0.1,"text":"D","tone":"main"},{"id":"E","x":0.07,"y":0.6,"text":"E","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"0.5","tone":"mute"},{"from":"A","to":"C","text":"0.5","tone":"mute"},{"from":"B","to":"C","text":"0.7","tone":"mute"},{"from":"B","to":"D","text":"0.3","tone":"mute"},{"from":"C","to":"D","text":"1.0","tone":"main"},{"from":"D","to":"E","text":"0.6","tone":"mute"},{"from":"D","to":"A","text":"0.4","tone":"mute"},{"from":"E","to":"A","text":"1.0","tone":"mute"}],"title":{"en":"Token on D, goal A","hi-Latn":"Token D par, goal A"}},{"type":"plot","x":[0,5],"y":[0,1],"marks":[17,1,2,3,4,5,6],"xLabel":"square","yLabel":"part of the time","title":{"en":"Time so far; lines: the long run","hi-Latn":"Ab tak ka samay; lines: lamba samay"}}],"readouts":[{"label":"Moves","value":"300","tone":"main"},{"label":"Time on A","value":"0.256","tone":"second"},{"label":"Moves from A to A","value":"3.92","tone":"good"}]},{"caption":{"en":"After 1000 moves the token is on E. It has stood on A 254 times. In the long run A holds 0.253 of the time.","hi-Latn":"1000 moves ke baad token E par hai. A par wo 254 baar khada hua. Lambe samay mein A ka hissa 0.253 hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.92,"text":"A","tone":"good"},{"id":"B","x":0.93,"y":0.6,"text":"B","tone":"mute"},{"id":"C","x":0.77,"y":0.1,"text":"C","tone":"mute"},{"id":"D","x":0.23,"y":0.1,"text":"D","tone":"mute"},{"id":"E","x":0.07,"y":0.6,"text":"E","tone":"main"}],"edges":[{"from":"A","to":"B","text":"0.5","tone":"mute"},{"from":"A","to":"C","text":"0.5","tone":"mute"},{"from":"B","to":"C","text":"0.7","tone":"mute"},{"from":"B","to":"D","text":"0.3","tone":"mute"},{"from":"C","to":"D","text":"1.0","tone":"mute"},{"from":"D","to":"E","text":"0.6","tone":"main"},{"from":"D","to":"A","text":"0.4","tone":"mute"},{"from":"E","to":"A","text":"1.0","tone":"mute"}],"title":{"en":"Token on E, goal A","hi-Latn":"Token E par, goal A"}},{"type":"plot","x":[0,5],"y":[0,1],"marks":[18,1,2,3,4,5,6],"xLabel":"square","yLabel":"part of the time","title":{"en":"Time so far; lines: the long run","hi-Latn":"Ab tak ka samay; lines: lamba samay"}}],"readouts":[{"label":"Moves","value":"1000","tone":"main"},{"label":"Time on A","value":"0.254","tone":"second"},{"label":"Moves from A to A","value":"3.94","tone":"good"}]}]},{"frames":[{"caption":{"en":"After 0 moves the token is on C. It has stood on A 0 times. In the long run A holds 0.253 of the time.","hi-Latn":"0 moves ke baad token C par hai. A par wo 0 baar khada hua. Lambe samay mein A ka hissa 0.253 hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.92,"text":"A","tone":"good"},{"id":"B","x":0.93,"y":0.6,"text":"B","tone":"mute"},{"id":"C","x":0.77,"y":0.1,"text":"C","tone":"main"},{"id":"D","x":0.23,"y":0.1,"text":"D","tone":"mute"},{"id":"E","x":0.07,"y":0.6,"text":"E","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"0.5","tone":"mute"},{"from":"A","to":"C","text":"0.5","tone":"mute"},{"from":"B","to":"C","text":"0.7","tone":"mute"},{"from":"B","to":"D","text":"0.3","tone":"mute"},{"from":"C","to":"D","text":"1.0","tone":"mute"},{"from":"D","to":"E","text":"0.6","tone":"mute"},{"from":"D","to":"A","text":"0.4","tone":"mute"},{"from":"E","to":"A","text":"1.0","tone":"mute"}],"title":{"en":"Token on C, goal A","hi-Latn":"Token C par, goal A"}},{"type":"plot","x":[0,5],"y":[0,1],"marks":[19,1,2,3,4,5,6],"xLabel":"square","yLabel":"part of the time","title":{"en":"Time so far; lines: the long run","hi-Latn":"Ab tak ka samay; lines: lamba samay"}}],"readouts":[{"label":"Moves","value":"0","tone":"main"},{"label":"Time on A","value":"0.000","tone":"second"},{"label":"Moves from A to A","value":"-","tone":"good"}]},{"caption":{"en":"After 1 moves the token is on D. It has stood on A 0 times. In the long run A holds 0.253 of the time.","hi-Latn":"1 moves ke baad token D par hai. A par wo 0 baar khada hua. Lambe samay mein A ka hissa 0.253 hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.92,"text":"A","tone":"good"},{"id":"B","x":0.93,"y":0.6,"text":"B","tone":"mute"},{"id":"C","x":0.77,"y":0.1,"text":"C","tone":"mute"},{"id":"D","x":0.23,"y":0.1,"text":"D","tone":"main"},{"id":"E","x":0.07,"y":0.6,"text":"E","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"0.5","tone":"mute"},{"from":"A","to":"C","text":"0.5","tone":"mute"},{"from":"B","to":"C","text":"0.7","tone":"mute"},{"from":"B","to":"D","text":"0.3","tone":"mute"},{"from":"C","to":"D","text":"1.0","tone":"main"},{"from":"D","to":"E","text":"0.6","tone":"mute"},{"from":"D","to":"A","text":"0.4","tone":"mute"},{"from":"E","to":"A","text":"1.0","tone":"mute"}],"title":{"en":"Token on D, goal A","hi-Latn":"Token D par, goal A"}},{"type":"plot","x":[0,5],"y":[0,1],"marks":[20,1,2,3,4,5,6],"xLabel":"square","yLabel":"part of the time","title":{"en":"Time so far; lines: the long run","hi-Latn":"Ab tak ka samay; lines: lamba samay"}}],"readouts":[{"label":"Moves","value":"1","tone":"main"},{"label":"Time on A","value":"0.000","tone":"second"},{"label":"Moves from A to A","value":"-","tone":"good"}]},{"caption":{"en":"After 2 moves the token is on E. It has stood on A 0 times. In the long run A holds 0.253 of the time.","hi-Latn":"2 moves ke baad token E par hai. A par wo 0 baar khada hua. Lambe samay mein A ka hissa 0.253 hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.92,"text":"A","tone":"good"},{"id":"B","x":0.93,"y":0.6,"text":"B","tone":"mute"},{"id":"C","x":0.77,"y":0.1,"text":"C","tone":"mute"},{"id":"D","x":0.23,"y":0.1,"text":"D","tone":"mute"},{"id":"E","x":0.07,"y":0.6,"text":"E","tone":"main"}],"edges":[{"from":"A","to":"B","text":"0.5","tone":"mute"},{"from":"A","to":"C","text":"0.5","tone":"mute"},{"from":"B","to":"C","text":"0.7","tone":"mute"},{"from":"B","to":"D","text":"0.3","tone":"mute"},{"from":"C","to":"D","text":"1.0","tone":"mute"},{"from":"D","to":"E","text":"0.6","tone":"main"},{"from":"D","to":"A","text":"0.4","tone":"mute"},{"from":"E","to":"A","text":"1.0","tone":"mute"}],"title":{"en":"Token on E, goal A","hi-Latn":"Token E par, goal A"}},{"type":"plot","x":[0,5],"y":[0,1],"marks":[21,1,2,3,4,5,6],"xLabel":"square","yLabel":"part of the time","title":{"en":"Time so far; lines: the long run","hi-Latn":"Ab tak ka samay; lines: lamba samay"}}],"readouts":[{"label":"Moves","value":"2","tone":"main"},{"label":"Time on A","value":"0.000","tone":"second"},{"label":"Moves from A to A","value":"-","tone":"good"}]},{"caption":{"en":"After 3 moves the token is on A. It has stood on A 1 times. In the long run A holds 0.253 of the time.","hi-Latn":"3 moves ke baad token A par hai. A par wo 1 baar khada hua. Lambe samay mein A ka hissa 0.253 hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.92,"text":"A","tone":"main"},{"id":"B","x":0.93,"y":0.6,"text":"B","tone":"mute"},{"id":"C","x":0.77,"y":0.1,"text":"C","tone":"mute"},{"id":"D","x":0.23,"y":0.1,"text":"D","tone":"mute"},{"id":"E","x":0.07,"y":0.6,"text":"E","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"0.5","tone":"mute"},{"from":"A","to":"C","text":"0.5","tone":"mute"},{"from":"B","to":"C","text":"0.7","tone":"mute"},{"from":"B","to":"D","text":"0.3","tone":"mute"},{"from":"C","to":"D","text":"1.0","tone":"mute"},{"from":"D","to":"E","text":"0.6","tone":"mute"},{"from":"D","to":"A","text":"0.4","tone":"mute"},{"from":"E","to":"A","text":"1.0","tone":"main"}],"title":{"en":"Token on A, goal A","hi-Latn":"Token A par, goal A"}},{"type":"plot","x":[0,5],"y":[0,1],"marks":[9,1,2,3,4,5,6],"xLabel":"square","yLabel":"part of the time","title":{"en":"Time so far; lines: the long run","hi-Latn":"Ab tak ka samay; lines: lamba samay"}}],"readouts":[{"label":"Moves","value":"3","tone":"main"},{"label":"Time on A","value":"0.250","tone":"second"},{"label":"Moves from A to A","value":"-","tone":"good"}]},{"caption":{"en":"After 4 moves the token is on B. It has stood on A 1 times. In the long run A holds 0.253 of the time.","hi-Latn":"4 moves ke baad token B par hai. A par wo 1 baar khada hua. Lambe samay mein A ka hissa 0.253 hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.92,"text":"A","tone":"good"},{"id":"B","x":0.93,"y":0.6,"text":"B","tone":"main"},{"id":"C","x":0.77,"y":0.1,"text":"C","tone":"mute"},{"id":"D","x":0.23,"y":0.1,"text":"D","tone":"mute"},{"id":"E","x":0.07,"y":0.6,"text":"E","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"0.5","tone":"main"},{"from":"A","to":"C","text":"0.5","tone":"mute"},{"from":"B","to":"C","text":"0.7","tone":"mute"},{"from":"B","to":"D","text":"0.3","tone":"mute"},{"from":"C","to":"D","text":"1.0","tone":"mute"},{"from":"D","to":"E","text":"0.6","tone":"mute"},{"from":"D","to":"A","text":"0.4","tone":"mute"},{"from":"E","to":"A","text":"1.0","tone":"mute"}],"title":{"en":"Token on B, goal A","hi-Latn":"Token B par, goal A"}},{"type":"plot","x":[0,5],"y":[0,1],"marks":[22,1,2,3,4,5,6],"xLabel":"square","yLabel":"part of the time","title":{"en":"Time so far; lines: the long run","hi-Latn":"Ab tak ka samay; lines: lamba samay"}}],"readouts":[{"label":"Moves","value":"4","tone":"main"},{"label":"Time on A","value":"0.200","tone":"second"},{"label":"Moves from A to A","value":"-","tone":"good"}]},{"caption":{"en":"After 5 moves the token is on C. It has stood on A 1 times. In the long run A holds 0.253 of the time.","hi-Latn":"5 moves ke baad token C par hai. A par wo 1 baar khada hua. Lambe samay mein A ka hissa 0.253 hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.92,"text":"A","tone":"good"},{"id":"B","x":0.93,"y":0.6,"text":"B","tone":"mute"},{"id":"C","x":0.77,"y":0.1,"text":"C","tone":"main"},{"id":"D","x":0.23,"y":0.1,"text":"D","tone":"mute"},{"id":"E","x":0.07,"y":0.6,"text":"E","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"0.5","tone":"mute"},{"from":"A","to":"C","text":"0.5","tone":"mute"},{"from":"B","to":"C","text":"0.7","tone":"main"},{"from":"B","to":"D","text":"0.3","tone":"mute"},{"from":"C","to":"D","text":"1.0","tone":"mute"},{"from":"D","to":"E","text":"0.6","tone":"mute"},{"from":"D","to":"A","text":"0.4","tone":"mute"},{"from":"E","to":"A","text":"1.0","tone":"mute"}],"title":{"en":"Token on C, goal A","hi-Latn":"Token C par, goal A"}},{"type":"plot","x":[0,5],"y":[0,1],"marks":[23,1,2,3,4,5,6],"xLabel":"square","yLabel":"part of the time","title":{"en":"Time so far; lines: the long run","hi-Latn":"Ab tak ka samay; lines: lamba samay"}}],"readouts":[{"label":"Moves","value":"5","tone":"main"},{"label":"Time on A","value":"0.167","tone":"second"},{"label":"Moves from A to A","value":"-","tone":"good"}]},{"caption":{"en":"After 6 moves the token is on D. It has stood on A 1 times. In the long run A holds 0.253 of the time.","hi-Latn":"6 moves ke baad token D par hai. A par wo 1 baar khada hua. Lambe samay mein A ka hissa 0.253 hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.92,"text":"A","tone":"good"},{"id":"B","x":0.93,"y":0.6,"text":"B","tone":"mute"},{"id":"C","x":0.77,"y":0.1,"text":"C","tone":"mute"},{"id":"D","x":0.23,"y":0.1,"text":"D","tone":"main"},{"id":"E","x":0.07,"y":0.6,"text":"E","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"0.5","tone":"mute"},{"from":"A","to":"C","text":"0.5","tone":"mute"},{"from":"B","to":"C","text":"0.7","tone":"mute"},{"from":"B","to":"D","text":"0.3","tone":"mute"},{"from":"C","to":"D","text":"1.0","tone":"main"},{"from":"D","to":"E","text":"0.6","tone":"mute"},{"from":"D","to":"A","text":"0.4","tone":"mute"},{"from":"E","to":"A","text":"1.0","tone":"mute"}],"title":{"en":"Token on D, goal A","hi-Latn":"Token D par, goal A"}},{"type":"plot","x":[0,5],"y":[0,1],"marks":[24,1,2,3,4,5,6],"xLabel":"square","yLabel":"part of the time","title":{"en":"Time so far; lines: the long run","hi-Latn":"Ab tak ka samay; lines: lamba samay"}}],"readouts":[{"label":"Moves","value":"6","tone":"main"},{"label":"Time on A","value":"0.143","tone":"second"},{"label":"Moves from A to A","value":"-","tone":"good"}]},{"caption":{"en":"After 12 moves the token is on A. It has stood on A 3 times. In the long run A holds 0.253 of the time.","hi-Latn":"12 moves ke baad token A par hai. A par wo 3 baar khada hua. Lambe samay mein A ka hissa 0.253 hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.92,"text":"A","tone":"main"},{"id":"B","x":0.93,"y":0.6,"text":"B","tone":"mute"},{"id":"C","x":0.77,"y":0.1,"text":"C","tone":"mute"},{"id":"D","x":0.23,"y":0.1,"text":"D","tone":"mute"},{"id":"E","x":0.07,"y":0.6,"text":"E","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"0.5","tone":"mute"},{"from":"A","to":"C","text":"0.5","tone":"mute"},{"from":"B","to":"C","text":"0.7","tone":"mute"},{"from":"B","to":"D","text":"0.3","tone":"mute"},{"from":"C","to":"D","text":"1.0","tone":"mute"},{"from":"D","to":"E","text":"0.6","tone":"mute"},{"from":"D","to":"A","text":"0.4","tone":"mute"},{"from":"E","to":"A","text":"1.0","tone":"main"}],"title":{"en":"Token on A, goal A","hi-Latn":"Token A par, goal A"}},{"type":"plot","x":[0,5],"y":[0,1],"marks":[25,1,2,3,4,5,6],"xLabel":"square","yLabel":"part of the time","title":{"en":"Time so far; lines: the long run","hi-Latn":"Ab tak ka samay; lines: lamba samay"}}],"readouts":[{"label":"Moves","value":"12","tone":"main"},{"label":"Time on A","value":"0.231","tone":"second"},{"label":"Moves from A to A","value":"4.50","tone":"good"}]},{"caption":{"en":"After 25 moves the token is on C. It has stood on A 6 times. In the long run A holds 0.253 of the time.","hi-Latn":"25 moves ke baad token C par hai. A par wo 6 baar khada hua. Lambe samay mein A ka hissa 0.253 hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.92,"text":"A","tone":"good"},{"id":"B","x":0.93,"y":0.6,"text":"B","tone":"mute"},{"id":"C","x":0.77,"y":0.1,"text":"C","tone":"main"},{"id":"D","x":0.23,"y":0.1,"text":"D","tone":"mute"},{"id":"E","x":0.07,"y":0.6,"text":"E","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"0.5","tone":"mute"},{"from":"A","to":"C","text":"0.5","tone":"main"},{"from":"B","to":"C","text":"0.7","tone":"mute"},{"from":"B","to":"D","text":"0.3","tone":"mute"},{"from":"C","to":"D","text":"1.0","tone":"mute"},{"from":"D","to":"E","text":"0.6","tone":"mute"},{"from":"D","to":"A","text":"0.4","tone":"mute"},{"from":"E","to":"A","text":"1.0","tone":"mute"}],"title":{"en":"Token on C, goal A","hi-Latn":"Token C par, goal A"}},{"type":"plot","x":[0,5],"y":[0,1],"marks":[26,1,2,3,4,5,6],"xLabel":"square","yLabel":"part of the time","title":{"en":"Time so far; lines: the long run","hi-Latn":"Ab tak ka samay; lines: lamba samay"}}],"readouts":[{"label":"Moves","value":"25","tone":"main"},{"label":"Time on A","value":"0.231","tone":"second"},{"label":"Moves from A to A","value":"4.20","tone":"good"}]},{"caption":{"en":"After 50 moves the token is on D. It has stood on A 12 times. In the long run A holds 0.253 of the time.","hi-Latn":"50 moves ke baad token D par hai. A par wo 12 baar khada hua. Lambe samay mein A ka hissa 0.253 hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.92,"text":"A","tone":"good"},{"id":"B","x":0.93,"y":0.6,"text":"B","tone":"mute"},{"id":"C","x":0.77,"y":0.1,"text":"C","tone":"mute"},{"id":"D","x":0.23,"y":0.1,"text":"D","tone":"main"},{"id":"E","x":0.07,"y":0.6,"text":"E","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"0.5","tone":"mute"},{"from":"A","to":"C","text":"0.5","tone":"mute"},{"from":"B","to":"C","text":"0.7","tone":"mute"},{"from":"B","to":"D","text":"0.3","tone":"mute"},{"from":"C","to":"D","text":"1.0","tone":"main"},{"from":"D","to":"E","text":"0.6","tone":"mute"},{"from":"D","to":"A","text":"0.4","tone":"mute"},{"from":"E","to":"A","text":"1.0","tone":"mute"}],"title":{"en":"Token on D, goal A","hi-Latn":"Token D par, goal A"}},{"type":"plot","x":[0,5],"y":[0,1],"marks":[27,1,2,3,4,5,6],"xLabel":"square","yLabel":"part of the time","title":{"en":"Time so far; lines: the long run","hi-Latn":"Ab tak ka samay; lines: lamba samay"}}],"readouts":[{"label":"Moves","value":"50","tone":"main"},{"label":"Time on A","value":"0.235","tone":"second"},{"label":"Moves from A to A","value":"4.00","tone":"good"}]},{"caption":{"en":"After 100 moves the token is on A. It has stood on A 26 times. In the long run A holds 0.253 of the time.","hi-Latn":"100 moves ke baad token A par hai. A par wo 26 baar khada hua. Lambe samay mein A ka hissa 0.253 hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.92,"text":"A","tone":"main"},{"id":"B","x":0.93,"y":0.6,"text":"B","tone":"mute"},{"id":"C","x":0.77,"y":0.1,"text":"C","tone":"mute"},{"id":"D","x":0.23,"y":0.1,"text":"D","tone":"mute"},{"id":"E","x":0.07,"y":0.6,"text":"E","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"0.5","tone":"mute"},{"from":"A","to":"C","text":"0.5","tone":"mute"},{"from":"B","to":"C","text":"0.7","tone":"mute"},{"from":"B","to":"D","text":"0.3","tone":"mute"},{"from":"C","to":"D","text":"1.0","tone":"mute"},{"from":"D","to":"E","text":"0.6","tone":"mute"},{"from":"D","to":"A","text":"0.4","tone":"mute"},{"from":"E","to":"A","text":"1.0","tone":"main"}],"title":{"en":"Token on A, goal A","hi-Latn":"Token A par, goal A"}},{"type":"plot","x":[0,5],"y":[0,1],"marks":[28,1,2,3,4,5,6],"xLabel":"square","yLabel":"part of the time","title":{"en":"Time so far; lines: the long run","hi-Latn":"Ab tak ka samay; lines: lamba samay"}}],"readouts":[{"label":"Moves","value":"100","tone":"main"},{"label":"Time on A","value":"0.257","tone":"second"},{"label":"Moves from A to A","value":"3.88","tone":"good"}]},{"caption":{"en":"After 300 moves the token is on D. It has stood on A 76 times. In the long run A holds 0.253 of the time.","hi-Latn":"300 moves ke baad token D par hai. A par wo 76 baar khada hua. Lambe samay mein A ka hissa 0.253 hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.92,"text":"A","tone":"good"},{"id":"B","x":0.93,"y":0.6,"text":"B","tone":"mute"},{"id":"C","x":0.77,"y":0.1,"text":"C","tone":"mute"},{"id":"D","x":0.23,"y":0.1,"text":"D","tone":"main"},{"id":"E","x":0.07,"y":0.6,"text":"E","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"0.5","tone":"mute"},{"from":"A","to":"C","text":"0.5","tone":"mute"},{"from":"B","to":"C","text":"0.7","tone":"mute"},{"from":"B","to":"D","text":"0.3","tone":"mute"},{"from":"C","to":"D","text":"1.0","tone":"main"},{"from":"D","to":"E","text":"0.6","tone":"mute"},{"from":"D","to":"A","text":"0.4","tone":"mute"},{"from":"E","to":"A","text":"1.0","tone":"mute"}],"title":{"en":"Token on D, goal A","hi-Latn":"Token D par, goal A"}},{"type":"plot","x":[0,5],"y":[0,1],"marks":[29,1,2,3,4,5,6],"xLabel":"square","yLabel":"part of the time","title":{"en":"Time so far; lines: the long run","hi-Latn":"Ab tak ka samay; lines: lamba samay"}}],"readouts":[{"label":"Moves","value":"300","tone":"main"},{"label":"Time on A","value":"0.252","tone":"second"},{"label":"Moves from A to A","value":"3.93","tone":"good"}]},{"caption":{"en":"After 1000 moves the token is on E. It has stood on A 253 times. In the long run A holds 0.253 of the time.","hi-Latn":"1000 moves ke baad token E par hai. A par wo 253 baar khada hua. Lambe samay mein A ka hissa 0.253 hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.92,"text":"A","tone":"good"},{"id":"B","x":0.93,"y":0.6,"text":"B","tone":"mute"},{"id":"C","x":0.77,"y":0.1,"text":"C","tone":"mute"},{"id":"D","x":0.23,"y":0.1,"text":"D","tone":"mute"},{"id":"E","x":0.07,"y":0.6,"text":"E","tone":"main"}],"edges":[{"from":"A","to":"B","text":"0.5","tone":"mute"},{"from":"A","to":"C","text":"0.5","tone":"mute"},{"from":"B","to":"C","text":"0.7","tone":"mute"},{"from":"B","to":"D","text":"0.3","tone":"mute"},{"from":"C","to":"D","text":"1.0","tone":"mute"},{"from":"D","to":"E","text":"0.6","tone":"main"},{"from":"D","to":"A","text":"0.4","tone":"mute"},{"from":"E","to":"A","text":"1.0","tone":"mute"}],"title":{"en":"Token on E, goal A","hi-Latn":"Token E par, goal A"}},{"type":"plot","x":[0,5],"y":[0,1],"marks":[30,1,2,3,4,5,6],"xLabel":"square","yLabel":"part of the time","title":{"en":"Time so far; lines: the long run","hi-Latn":"Ab tak ka samay; lines: lamba samay"}}],"readouts":[{"label":"Moves","value":"1000","tone":"main"},{"label":"Time on A","value":"0.253","tone":"second"},{"label":"Moves from A to A","value":"3.94","tone":"good"}]}]},{"frames":[{"caption":{"en":"After 0 moves the token is on D. It has stood on A 0 times. In the long run A holds 0.253 of the time.","hi-Latn":"0 moves ke baad token D par hai. A par wo 0 baar khada hua. Lambe samay mein A ka hissa 0.253 hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.92,"text":"A","tone":"good"},{"id":"B","x":0.93,"y":0.6,"text":"B","tone":"mute"},{"id":"C","x":0.77,"y":0.1,"text":"C","tone":"mute"},{"id":"D","x":0.23,"y":0.1,"text":"D","tone":"main"},{"id":"E","x":0.07,"y":0.6,"text":"E","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"0.5","tone":"mute"},{"from":"A","to":"C","text":"0.5","tone":"mute"},{"from":"B","to":"C","text":"0.7","tone":"mute"},{"from":"B","to":"D","text":"0.3","tone":"mute"},{"from":"C","to":"D","text":"1.0","tone":"mute"},{"from":"D","to":"E","text":"0.6","tone":"mute"},{"from":"D","to":"A","text":"0.4","tone":"mute"},{"from":"E","to":"A","text":"1.0","tone":"mute"}],"title":{"en":"Token on D, goal A","hi-Latn":"Token D par, goal A"}},{"type":"plot","x":[0,5],"y":[0,1],"marks":[31,1,2,3,4,5,6],"xLabel":"square","yLabel":"part of the time","title":{"en":"Time so far; lines: the long run","hi-Latn":"Ab tak ka samay; lines: lamba samay"}}],"readouts":[{"label":"Moves","value":"0","tone":"main"},{"label":"Time on A","value":"0.000","tone":"second"},{"label":"Moves from A to A","value":"-","tone":"good"}]},{"caption":{"en":"After 1 moves the token is on E. It has stood on A 0 times. In the long run A holds 0.253 of the time.","hi-Latn":"1 moves ke baad token E par hai. A par wo 0 baar khada hua. Lambe samay mein A ka hissa 0.253 hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.92,"text":"A","tone":"good"},{"id":"B","x":0.93,"y":0.6,"text":"B","tone":"mute"},{"id":"C","x":0.77,"y":0.1,"text":"C","tone":"mute"},{"id":"D","x":0.23,"y":0.1,"text":"D","tone":"mute"},{"id":"E","x":0.07,"y":0.6,"text":"E","tone":"main"}],"edges":[{"from":"A","to":"B","text":"0.5","tone":"mute"},{"from":"A","to":"C","text":"0.5","tone":"mute"},{"from":"B","to":"C","text":"0.7","tone":"mute"},{"from":"B","to":"D","text":"0.3","tone":"mute"},{"from":"C","to":"D","text":"1.0","tone":"mute"},{"from":"D","to":"E","text":"0.6","tone":"main"},{"from":"D","to":"A","text":"0.4","tone":"mute"},{"from":"E","to":"A","text":"1.0","tone":"mute"}],"title":{"en":"Token on E, goal A","hi-Latn":"Token E par, goal A"}},{"type":"plot","x":[0,5],"y":[0,1],"marks":[32,1,2,3,4,5,6],"xLabel":"square","yLabel":"part of the time","title":{"en":"Time so far; lines: the long run","hi-Latn":"Ab tak ka samay; lines: lamba samay"}}],"readouts":[{"label":"Moves","value":"1","tone":"main"},{"label":"Time on A","value":"0.000","tone":"second"},{"label":"Moves from A to A","value":"-","tone":"good"}]},{"caption":{"en":"After 2 moves the token is on A. It has stood on A 1 times. In the long run A holds 0.253 of the time.","hi-Latn":"2 moves ke baad token A par hai. A par wo 1 baar khada hua. Lambe samay mein A ka hissa 0.253 hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.92,"text":"A","tone":"main"},{"id":"B","x":0.93,"y":0.6,"text":"B","tone":"mute"},{"id":"C","x":0.77,"y":0.1,"text":"C","tone":"mute"},{"id":"D","x":0.23,"y":0.1,"text":"D","tone":"mute"},{"id":"E","x":0.07,"y":0.6,"text":"E","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"0.5","tone":"mute"},{"from":"A","to":"C","text":"0.5","tone":"mute"},{"from":"B","to":"C","text":"0.7","tone":"mute"},{"from":"B","to":"D","text":"0.3","tone":"mute"},{"from":"C","to":"D","text":"1.0","tone":"mute"},{"from":"D","to":"E","text":"0.6","tone":"mute"},{"from":"D","to":"A","text":"0.4","tone":"mute"},{"from":"E","to":"A","text":"1.0","tone":"main"}],"title":{"en":"Token on A, goal A","hi-Latn":"Token A par, goal A"}},{"type":"plot","x":[0,5],"y":[0,1],"marks":[33,1,2,3,4,5,6],"xLabel":"square","yLabel":"part of the time","title":{"en":"Time so far; lines: the long run","hi-Latn":"Ab tak ka samay; lines: lamba samay"}}],"readouts":[{"label":"Moves","value":"2","tone":"main"},{"label":"Time on A","value":"0.333","tone":"second"},{"label":"Moves from A to A","value":"-","tone":"good"}]},{"caption":{"en":"After 3 moves the token is on C. It has stood on A 1 times. In the long run A holds 0.253 of the time.","hi-Latn":"3 moves ke baad token C par hai. A par wo 1 baar khada hua. Lambe samay mein A ka hissa 0.253 hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.92,"text":"A","tone":"good"},{"id":"B","x":0.93,"y":0.6,"text":"B","tone":"mute"},{"id":"C","x":0.77,"y":0.1,"text":"C","tone":"main"},{"id":"D","x":0.23,"y":0.1,"text":"D","tone":"mute"},{"id":"E","x":0.07,"y":0.6,"text":"E","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"0.5","tone":"mute"},{"from":"A","to":"C","text":"0.5","tone":"main"},{"from":"B","to":"C","text":"0.7","tone":"mute"},{"from":"B","to":"D","text":"0.3","tone":"mute"},{"from":"C","to":"D","text":"1.0","tone":"mute"},{"from":"D","to":"E","text":"0.6","tone":"mute"},{"from":"D","to":"A","text":"0.4","tone":"mute"},{"from":"E","to":"A","text":"1.0","tone":"mute"}],"title":{"en":"Token on C, goal A","hi-Latn":"Token C par, goal A"}},{"type":"plot","x":[0,5],"y":[0,1],"marks":[9,1,2,3,4,5,6],"xLabel":"square","yLabel":"part of the time","title":{"en":"Time so far; lines: the long run","hi-Latn":"Ab tak ka samay; lines: lamba samay"}}],"readouts":[{"label":"Moves","value":"3","tone":"main"},{"label":"Time on A","value":"0.250","tone":"second"},{"label":"Moves from A to A","value":"-","tone":"good"}]},{"caption":{"en":"After 4 moves the token is on D. It has stood on A 1 times. In the long run A holds 0.253 of the time.","hi-Latn":"4 moves ke baad token D par hai. A par wo 1 baar khada hua. Lambe samay mein A ka hissa 0.253 hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.92,"text":"A","tone":"good"},{"id":"B","x":0.93,"y":0.6,"text":"B","tone":"mute"},{"id":"C","x":0.77,"y":0.1,"text":"C","tone":"mute"},{"id":"D","x":0.23,"y":0.1,"text":"D","tone":"main"},{"id":"E","x":0.07,"y":0.6,"text":"E","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"0.5","tone":"mute"},{"from":"A","to":"C","text":"0.5","tone":"mute"},{"from":"B","to":"C","text":"0.7","tone":"mute"},{"from":"B","to":"D","text":"0.3","tone":"mute"},{"from":"C","to":"D","text":"1.0","tone":"main"},{"from":"D","to":"E","text":"0.6","tone":"mute"},{"from":"D","to":"A","text":"0.4","tone":"mute"},{"from":"E","to":"A","text":"1.0","tone":"mute"}],"title":{"en":"Token on D, goal A","hi-Latn":"Token D par, goal A"}},{"type":"plot","x":[0,5],"y":[0,1],"marks":[34,1,2,3,4,5,6],"xLabel":"square","yLabel":"part of the time","title":{"en":"Time so far; lines: the long run","hi-Latn":"Ab tak ka samay; lines: lamba samay"}}],"readouts":[{"label":"Moves","value":"4","tone":"main"},{"label":"Time on A","value":"0.200","tone":"second"},{"label":"Moves from A to A","value":"-","tone":"good"}]},{"caption":{"en":"After 5 moves the token is on A. It has stood on A 2 times. In the long run A holds 0.253 of the time.","hi-Latn":"5 moves ke baad token A par hai. A par wo 2 baar khada hua. Lambe samay mein A ka hissa 0.253 hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.92,"text":"A","tone":"main"},{"id":"B","x":0.93,"y":0.6,"text":"B","tone":"mute"},{"id":"C","x":0.77,"y":0.1,"text":"C","tone":"mute"},{"id":"D","x":0.23,"y":0.1,"text":"D","tone":"mute"},{"id":"E","x":0.07,"y":0.6,"text":"E","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"0.5","tone":"mute"},{"from":"A","to":"C","text":"0.5","tone":"mute"},{"from":"B","to":"C","text":"0.7","tone":"mute"},{"from":"B","to":"D","text":"0.3","tone":"mute"},{"from":"C","to":"D","text":"1.0","tone":"mute"},{"from":"D","to":"E","text":"0.6","tone":"mute"},{"from":"D","to":"A","text":"0.4","tone":"main"},{"from":"E","to":"A","text":"1.0","tone":"mute"}],"title":{"en":"Token on A, goal A","hi-Latn":"Token A par, goal A"}},{"type":"plot","x":[0,5],"y":[0,1],"marks":[35,1,2,3,4,5,6],"xLabel":"square","yLabel":"part of the time","title":{"en":"Time so far; lines: the long run","hi-Latn":"Ab tak ka samay; lines: lamba samay"}}],"readouts":[{"label":"Moves","value":"5","tone":"main"},{"label":"Time on A","value":"0.333","tone":"second"},{"label":"Moves from A to A","value":"3.00","tone":"good"}]},{"caption":{"en":"After 6 moves the token is on B. It has stood on A 2 times. In the long run A holds 0.253 of the time.","hi-Latn":"6 moves ke baad token B par hai. A par wo 2 baar khada hua. Lambe samay mein A ka hissa 0.253 hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.92,"text":"A","tone":"good"},{"id":"B","x":0.93,"y":0.6,"text":"B","tone":"main"},{"id":"C","x":0.77,"y":0.1,"text":"C","tone":"mute"},{"id":"D","x":0.23,"y":0.1,"text":"D","tone":"mute"},{"id":"E","x":0.07,"y":0.6,"text":"E","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"0.5","tone":"main"},{"from":"A","to":"C","text":"0.5","tone":"mute"},{"from":"B","to":"C","text":"0.7","tone":"mute"},{"from":"B","to":"D","text":"0.3","tone":"mute"},{"from":"C","to":"D","text":"1.0","tone":"mute"},{"from":"D","to":"E","text":"0.6","tone":"mute"},{"from":"D","to":"A","text":"0.4","tone":"mute"},{"from":"E","to":"A","text":"1.0","tone":"mute"}],"title":{"en":"Token on B, goal A","hi-Latn":"Token B par, goal A"}},{"type":"plot","x":[0,5],"y":[0,1],"marks":[36,1,2,3,4,5,6],"xLabel":"square","yLabel":"part of the time","title":{"en":"Time so far; lines: the long run","hi-Latn":"Ab tak ka samay; lines: lamba samay"}}],"readouts":[{"label":"Moves","value":"6","tone":"main"},{"label":"Time on A","value":"0.286","tone":"second"},{"label":"Moves from A to A","value":"3.00","tone":"good"}]},{"caption":{"en":"After 12 moves the token is on A. It has stood on A 4 times. In the long run A holds 0.253 of the time.","hi-Latn":"12 moves ke baad token A par hai. A par wo 4 baar khada hua. Lambe samay mein A ka hissa 0.253 hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.92,"text":"A","tone":"main"},{"id":"B","x":0.93,"y":0.6,"text":"B","tone":"mute"},{"id":"C","x":0.77,"y":0.1,"text":"C","tone":"mute"},{"id":"D","x":0.23,"y":0.1,"text":"D","tone":"mute"},{"id":"E","x":0.07,"y":0.6,"text":"E","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"0.5","tone":"mute"},{"from":"A","to":"C","text":"0.5","tone":"mute"},{"from":"B","to":"C","text":"0.7","tone":"mute"},{"from":"B","to":"D","text":"0.3","tone":"mute"},{"from":"C","to":"D","text":"1.0","tone":"mute"},{"from":"D","to":"E","text":"0.6","tone":"mute"},{"from":"D","to":"A","text":"0.4","tone":"main"},{"from":"E","to":"A","text":"1.0","tone":"mute"}],"title":{"en":"Token on A, goal A","hi-Latn":"Token A par, goal A"}},{"type":"plot","x":[0,5],"y":[0,1],"marks":[37,1,2,3,4,5,6],"xLabel":"square","yLabel":"part of the time","title":{"en":"Time so far; lines: the long run","hi-Latn":"Ab tak ka samay; lines: lamba samay"}}],"readouts":[{"label":"Moves","value":"12","tone":"main"},{"label":"Time on A","value":"0.308","tone":"second"},{"label":"Moves from A to A","value":"3.33","tone":"good"}]},{"caption":{"en":"After 25 moves the token is on C. It has stood on A 7 times. In the long run A holds 0.253 of the time.","hi-Latn":"25 moves ke baad token C par hai. A par wo 7 baar khada hua. Lambe samay mein A ka hissa 0.253 hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.92,"text":"A","tone":"good"},{"id":"B","x":0.93,"y":0.6,"text":"B","tone":"mute"},{"id":"C","x":0.77,"y":0.1,"text":"C","tone":"main"},{"id":"D","x":0.23,"y":0.1,"text":"D","tone":"mute"},{"id":"E","x":0.07,"y":0.6,"text":"E","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"0.5","tone":"mute"},{"from":"A","to":"C","text":"0.5","tone":"main"},{"from":"B","to":"C","text":"0.7","tone":"mute"},{"from":"B","to":"D","text":"0.3","tone":"mute"},{"from":"C","to":"D","text":"1.0","tone":"mute"},{"from":"D","to":"E","text":"0.6","tone":"mute"},{"from":"D","to":"A","text":"0.4","tone":"mute"},{"from":"E","to":"A","text":"1.0","tone":"mute"}],"title":{"en":"Token on C, goal A","hi-Latn":"Token C par, goal A"}},{"type":"plot","x":[0,5],"y":[0,1],"marks":[38,1,2,3,4,5,6],"xLabel":"square","yLabel":"part of the time","title":{"en":"Time so far; lines: the long run","hi-Latn":"Ab tak ka samay; lines: lamba samay"}}],"readouts":[{"label":"Moves","value":"25","tone":"main"},{"label":"Time on A","value":"0.269","tone":"second"},{"label":"Moves from A to A","value":"3.67","tone":"good"}]},{"caption":{"en":"After 50 moves the token is on D. It has stood on A 13 times. In the long run A holds 0.253 of the time.","hi-Latn":"50 moves ke baad token D par hai. A par wo 13 baar khada hua. Lambe samay mein A ka hissa 0.253 hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.92,"text":"A","tone":"good"},{"id":"B","x":0.93,"y":0.6,"text":"B","tone":"mute"},{"id":"C","x":0.77,"y":0.1,"text":"C","tone":"mute"},{"id":"D","x":0.23,"y":0.1,"text":"D","tone":"main"},{"id":"E","x":0.07,"y":0.6,"text":"E","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"0.5","tone":"mute"},{"from":"A","to":"C","text":"0.5","tone":"mute"},{"from":"B","to":"C","text":"0.7","tone":"mute"},{"from":"B","to":"D","text":"0.3","tone":"mute"},{"from":"C","to":"D","text":"1.0","tone":"main"},{"from":"D","to":"E","text":"0.6","tone":"mute"},{"from":"D","to":"A","text":"0.4","tone":"mute"},{"from":"E","to":"A","text":"1.0","tone":"mute"}],"title":{"en":"Token on D, goal A","hi-Latn":"Token D par, goal A"}},{"type":"plot","x":[0,5],"y":[0,1],"marks":[39,1,2,3,4,5,6],"xLabel":"square","yLabel":"part of the time","title":{"en":"Time so far; lines: the long run","hi-Latn":"Ab tak ka samay; lines: lamba samay"}}],"readouts":[{"label":"Moves","value":"50","tone":"main"},{"label":"Time on A","value":"0.255","tone":"second"},{"label":"Moves from A to A","value":"3.75","tone":"good"}]},{"caption":{"en":"After 100 moves the token is on A. It has stood on A 27 times. In the long run A holds 0.253 of the time.","hi-Latn":"100 moves ke baad token A par hai. A par wo 27 baar khada hua. Lambe samay mein A ka hissa 0.253 hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.92,"text":"A","tone":"main"},{"id":"B","x":0.93,"y":0.6,"text":"B","tone":"mute"},{"id":"C","x":0.77,"y":0.1,"text":"C","tone":"mute"},{"id":"D","x":0.23,"y":0.1,"text":"D","tone":"mute"},{"id":"E","x":0.07,"y":0.6,"text":"E","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"0.5","tone":"mute"},{"from":"A","to":"C","text":"0.5","tone":"mute"},{"from":"B","to":"C","text":"0.7","tone":"mute"},{"from":"B","to":"D","text":"0.3","tone":"mute"},{"from":"C","to":"D","text":"1.0","tone":"mute"},{"from":"D","to":"E","text":"0.6","tone":"mute"},{"from":"D","to":"A","text":"0.4","tone":"mute"},{"from":"E","to":"A","text":"1.0","tone":"main"}],"title":{"en":"Token on A, goal A","hi-Latn":"Token A par, goal A"}},{"type":"plot","x":[0,5],"y":[0,1],"marks":[40,1,2,3,4,5,6],"xLabel":"square","yLabel":"part of the time","title":{"en":"Time so far; lines: the long run","hi-Latn":"Ab tak ka samay; lines: lamba samay"}}],"readouts":[{"label":"Moves","value":"100","tone":"main"},{"label":"Time on A","value":"0.267","tone":"second"},{"label":"Moves from A to A","value":"3.77","tone":"good"}]},{"caption":{"en":"After 300 moves the token is on D. It has stood on A 77 times. In the long run A holds 0.253 of the time.","hi-Latn":"300 moves ke baad token D par hai. A par wo 77 baar khada hua. Lambe samay mein A ka hissa 0.253 hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.92,"text":"A","tone":"good"},{"id":"B","x":0.93,"y":0.6,"text":"B","tone":"mute"},{"id":"C","x":0.77,"y":0.1,"text":"C","tone":"mute"},{"id":"D","x":0.23,"y":0.1,"text":"D","tone":"main"},{"id":"E","x":0.07,"y":0.6,"text":"E","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"0.5","tone":"mute"},{"from":"A","to":"C","text":"0.5","tone":"mute"},{"from":"B","to":"C","text":"0.7","tone":"mute"},{"from":"B","to":"D","text":"0.3","tone":"mute"},{"from":"C","to":"D","text":"1.0","tone":"main"},{"from":"D","to":"E","text":"0.6","tone":"mute"},{"from":"D","to":"A","text":"0.4","tone":"mute"},{"from":"E","to":"A","text":"1.0","tone":"mute"}],"title":{"en":"Token on D, goal A","hi-Latn":"Token D par, goal A"}},{"type":"plot","x":[0,5],"y":[0,1],"marks":[41,1,2,3,4,5,6],"xLabel":"square","yLabel":"part of the time","title":{"en":"Time so far; lines: the long run","hi-Latn":"Ab tak ka samay; lines: lamba samay"}}],"readouts":[{"label":"Moves","value":"300","tone":"main"},{"label":"Time on A","value":"0.256","tone":"second"},{"label":"Moves from A to A","value":"3.89","tone":"good"}]},{"caption":{"en":"After 1000 moves the token is on E. It has stood on A 254 times. In the long run A holds 0.253 of the time.","hi-Latn":"1000 moves ke baad token E par hai. A par wo 254 baar khada hua. Lambe samay mein A ka hissa 0.253 hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.92,"text":"A","tone":"good"},{"id":"B","x":0.93,"y":0.6,"text":"B","tone":"mute"},{"id":"C","x":0.77,"y":0.1,"text":"C","tone":"mute"},{"id":"D","x":0.23,"y":0.1,"text":"D","tone":"mute"},{"id":"E","x":0.07,"y":0.6,"text":"E","tone":"main"}],"edges":[{"from":"A","to":"B","text":"0.5","tone":"mute"},{"from":"A","to":"C","text":"0.5","tone":"mute"},{"from":"B","to":"C","text":"0.7","tone":"mute"},{"from":"B","to":"D","text":"0.3","tone":"mute"},{"from":"C","to":"D","text":"1.0","tone":"mute"},{"from":"D","to":"E","text":"0.6","tone":"main"},{"from":"D","to":"A","text":"0.4","tone":"mute"},{"from":"E","to":"A","text":"1.0","tone":"mute"}],"title":{"en":"Token on E, goal A","hi-Latn":"Token E par, goal A"}},{"type":"plot","x":[0,5],"y":[0,1],"marks":[42,1,2,3,4,5,6],"xLabel":"square","yLabel":"part of the time","title":{"en":"Time so far; lines: the long run","hi-Latn":"Ab tak ka samay; lines: lamba samay"}}],"readouts":[{"label":"Moves","value":"1000","tone":"main"},{"label":"Time on A","value":"0.254","tone":"second"},{"label":"Moves from A to A","value":"3.93","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A token moves by fixed chances. How do you find its long-run share of each square and the average time to reach a goal, without playing?",
+    "back": "Two linear systems. Shares: s = sP, with one equation replaced by sum s = 1. Steps: h = 1 + Ph for all squares but the goal, where h = 0. The return time of a square is 1 over its share."
+  },
+  "related": [
+    "ml-random-darts-area-error",
+    "ml-mirror-dice-steadier-mean"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Token lambe samay mein kahan rehta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case line `n goal` se shuru hota hai, phir `n` lines mein `counts` ki har row ke `n` numbers.",
+      "output_format": "Har case ke liye teen lines: shares, steps, aur `back`, sab 9 decimals ke saath. `0.000001` tak ka farq chalega, seedha ya relative.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 120`\n- Saare cases ka `n · n` milakar zyada se zyada `60000`\n- `0 ≤ goal < n`\n- `0 ≤ counts ≤ 1000`, whole numbers\n- Har square se har doosre square tak pahunch sakte hain\n- Har average steps zyada se zyada `1000000` hai",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek square hamesha hota hai. Ek hi square ho to share 1, steps 0 aur back 1 hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, seedhi ya relative."
+      },
+      "hints": [
+        "Khelte rehne ki zaroorat nahi. Shares ka rule `n` unknown numbers ki `n` equations ke roop mein likho. Kya wo shares tay karne ke liye kaafi hain?",
+        "Inmein se ek equation baaki se hi nikal aati hai, isliye uski jagah ye baat rakh sakte ho ki shares ka jod 1 hai. Steps ke liye ek move socho: 1 kharch hua, phir tum doosre square par ho jiska apna average hai.",
+        "Goal ke steps 0 hain, isliye uski row aur column hata do aur baaki squares ke liye solve karo. Uske baad `back` ko sirf goal ki row aur mile hue steps chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har square ko baari baari goal maano, steps exact fractions se solve karo, aur ye use karo ki square ka share uske average wapsi samay ka ulta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do linear systems solve karo: balance equations, jinmein ek ki jagah \"shares ka jod 1\" hai, aur steps ki ek-move wali equations, jinse goal hata diya gaya hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Square 1 hamesha 0 par jaata hai, isliye 1 move; square 2 pehle 1 par jaata hai, isliye 2 moves. Square 0 se wo 1 ya 2 par jaata hai, dono ka chance 1/2. Isliye `back` 1 + (1 + 2) / 2 = 2.5 hai. Shares: square 2 ko square 0 ke share ka aadha milta hai, aur square 1 ko doosra aadha aur square 2 ka poora."
+            },
+            {
+              "explanation": "Case 1 mein token har move par square badalta hai, hamesha, aur phir bhi har ek par aadha samay rehta hai. Case 2 mein wo square 0 ko 1/4 chance se aur square 1 ko 1/2 chance se chhodta hai, isliye square 0 ko dugna samay milta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Paanch squares, chances wale arrows se jude hue, aur un par chalta ek token. Neeche bars dikhate hain ki har square par kitna samay gaya; kisi bhi shuruaat se wo unhi nishaanon par ruk jaate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Token fixed chances se chalta hai. Bina khele har square ka lambe samay ka share aur goal tak ka average samay kaise milta hai?",
+        "back": "Do linear systems. Shares: s = sP, jisme ek equation ki jagah sum s = 1. Steps: h = 1 + Ph, goal ko chhod kar, jahan h = 0. Kisi square ki wapsi ka samay 1 divide uska share hai."
+      }
+    }
+  }
+}

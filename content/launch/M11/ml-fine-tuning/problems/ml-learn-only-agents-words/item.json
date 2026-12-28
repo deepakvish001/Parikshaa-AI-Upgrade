@@ -1,0 +1,444 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-learn-only-agents-words",
+  "version": 1,
+  "title": "Learn only what the agent said",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "numpy",
+      "loss-mask",
+      "fine-tuning"
+    ],
+    "patterns": [
+      "masked-mean",
+      "shifted-targets",
+      "find-the-bug"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, broken program and tests; the common idea of a next-token loss counted only on the answer's tokens.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Fine-tuning and preference",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `c`, the number of cases. A case begins with a line with `B`, `T` and `V`. Then come `B` lines with the `T` tokens of a talk, `B` lines with the `T` values of `by_agent`, and `B · T` lines with `V` scores each: all places of the first talk, then of the second, and so on.",
+  "output_format": "For every case one line: the loss with 9 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ c ≤ 60`\n- `1 ≤ B ≤ 64`\n- `1 ≤ T ≤ 512`\n- `2 ≤ V ≤ 1000`\n- `the sum of B · T · V over all cases ≤ 60000`\n- `0 ≤ token < V`\n- `-10000 ≤ score ≤ 10000, at most 3 decimals`",
+  "constraints_structured": [
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "B",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 512
+    },
+    {
+      "name": "V",
+      "type": "int",
+      "min": 2,
+      "max": 1000
+    },
+    {
+      "name": "token",
+      "type": "int",
+      "min": 0,
+      "max": 999
+    },
+    {
+      "name": "score",
+      "type": "float",
+      "min": -10000,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no agent word has a guess before it, the loss is 0.",
+    "floating": "The loss is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repairs-only-the-mean.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the number of agent words now, but still compares the scores with the word that was just read."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mask-stays-behind.py"
+      },
+      "expect": "WA",
+      "why": "Moves the words by one place but cuts the mask like the scores, so the customer's word after an agent's word counts and the agent's first word does not."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mean-of-talk-means.py"
+      },
+      "expect": "WA",
+      "why": "Takes the mean inside each talk first, so an agent word in a short answer weighs more than one in a long answer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-all-places.py"
+      },
+      "expect": "WA",
+      "why": "Shifts everything rightly but still divides by all places, so long customer messages make the loss small."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 3 3\n2 0 1\n0 1 1\n0.000 0.000 5.000\n5.000 0.000 0.000\n0.000 5.000 0.000\n",
+          "expected": "5.013385902\n",
+          "explanation": "This model repeats the word it has just read: that word has the score 5, the true next word has 0. So each of the two agent words costs 5 + ln(1 + 2/e^5) = 5.013386."
+        },
+        {
+          "input": "2\n1 3 4\n1 2 3\n0 1 1\n0.000 0.000 0.000 0.000\n0.000 0.000 0.000 0.000\n0.000 0.000 0.000 0.000\n1 6 4\n1 0 0 1 2 3\n0 0 0 0 1 1\n0.000 0.000 0.000 0.000\n0.000 0.000 0.000 0.000\n0.000 0.000 0.000 0.000\n0.000 0.000 0.000 0.000\n0.000 0.000 0.000 0.000\n0.000 0.000 0.000 0.000\n",
+          "expected": "1.386294361\n1.386294361\n",
+          "explanation": "Equal scores give every one of the 4 words the probability 1/4, so each agent word costs ln 4. The longer customer message in case 2 changes nothing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 2\n1\n1\n3.000 -3.000\n",
+          "note": "one word: nothing is guessed before it"
+        },
+        {
+          "input": "1\n1 2 2\n0 1\n0 1\n1.000 2.000\n9.000 -9.000\n",
+          "note": "two words, the second one the agent's"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3 2\n0 1 0\n0 1 1\n10000.000 -10000.000\n10000.000 -10000.000\n0.000 0.000\n",
+          "note": "the largest scores, far apart"
+        },
+        {
+          "input": "1\n1 4 3\n2 1 0 2\n1 1 1 1\n0.500 1.500 -0.500\n2.000 0.000 1.000\n0.000 0.250 3.000\n7.000 7.000 -7.000\n",
+          "note": "all words are the agent's: the first still does not count"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 2\n0 1 1\n1 0 1\n0 0 0\n0 0 0\n1.000 2.000\n3.000 1.000\n0.000 4.000\n2.000 2.000\n1.000 5.000\n6.000 1.000\n",
+          "note": "no agent word in the whole batch"
+        },
+        {
+          "input": "1\n2 2 3\n0 1\n2 2\n1 0\n1 0\n1.000 2.000 3.000\n3.000 2.000 1.000\n0.000 1.000 0.000\n4.000 4.000 4.000\n",
+          "note": "only the first word is the agent's"
+        },
+        {
+          "input": "1\n3 4 2\n0 1 1 0\n1 1 0 0\n0 0 1 1\n0 1 1 1\n0 0 0 1\n0 0 0 0\n0.000 1.000\n0.000 2.000\n3.000 0.000\n0.000 0.000\n0.000 5.000\n1.000 0.000\n0.000 6.000\n2.000 2.000\n4.000 0.000\n4.000 0.000\n4.000 0.000\n4.000 0.000\n",
+          "note": "talks with a different number of agent words, one with none"
+        },
+        {
+          "input": "1\n1 5 3\n0 1 2 0 1\n0 1 1 0 0\n0.000 2.000 0.000\n0.000 0.000 1.000\n-4.000 0.000 4.000\n0.000 -3.000 0.000\n1.000 1.000 1.000\n",
+          "note": "the customer speaks right after the agent"
+        },
+        {
+          "input": "1\n1 3 3\n1 2 0\n0 1 1\n9999.000 9998.000 9997.500\n-9999.000 -9998.000 -9997.000\n0.000 0.000 0.000\n",
+          "note": "scores that are all large and close together"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          3,
+          6,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          4,
+          5,
+          4,
+          "small"
+        ],
+        [
+          13,
+          30,
+          3,
+          5,
+          4,
+          "none"
+        ],
+        [
+          14,
+          30,
+          3,
+          6,
+          6,
+          "big"
+        ],
+        [
+          15,
+          20,
+          4,
+          7,
+          5,
+          "copy"
+        ],
+        [
+          16,
+          20,
+          4,
+          6,
+          5,
+          "uneven"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          8,
+          50,
+          150,
+          "full"
+        ],
+        [
+          22,
+          1,
+          64,
+          90,
+          10,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          40,
+          50,
+          30,
+          "uneven"
+        ],
+        [
+          32,
+          6,
+          4,
+          40,
+          60,
+          "copy"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take a talk of three words and write under each word which row of scores was made before it was read. Compare this with what the program reads.",
+    "A model that repeats its last word should be punished. For which word does the program ask the scores of place `t`?",
+    "Scores and words must be cut by one place at opposite ends, and `by_agent` belongs to the word, not to the scores. Then ask what the sum should be divided by."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(B T V)",
+      "space": "O(V)",
+      "summary": "Walk over every talk and every word after the first; for an agent's word work out the softmax of the place before and add its loss."
+    },
+    {
+      "name": "optimal",
+      "time": "O(B T V)",
+      "space": "O(B T V)",
+      "summary": "Take the log-softmax of all places at once, read the scores of places 0 to T-2 at the words 1 to T-1, and divide the masked sum by the number of agent words that were counted."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A talk of eight words with its speaker under each word. Step by step, bars show how probable the model finds five words as the next one, and the loss of the agent's words is written in the table. A slider makes the model better.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"skill","kind":"slider","label":{"en":"Learnt so far","hi-Latn":"Ab tak kitna seekha"},"values":["0","1","2","4"],"start":2}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"'fan' is read. The next word 'not' is the customer's, so its guess of 0.04 does not count.","hi-Latn":"'fan' padha gaya. Agla word 'not' customer ka hai, isliye uska andaaza 0.04 nahi gina jaata."},"panels":[{"type":"cells","rows":[["fan","not","ok","sorry","which","room","sir","nine"],["customer","customer","customer","agent","agent","agent","agent","customer"],[null,null,null,null,null,null,null,null]],"tones":[["mute","second",null,null,null,null,null,null],[null,"second",null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["word","speaker","loss"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"bars","names":["not","which","sorry","room","ok"],"values":[0.03779,0.346,0.1817,0.1374,0.09953],"range":[0,1],"tones":["second","mute","mute","mute","mute"],"title":{"en":"Guess for the next word","hi-Latn":"Agle word ka andaaza"}}],"readouts":[{"label":"Words counted","value":"0","tone":"main"},{"label":"Mean loss so far","value":"none yet","tone":"mute"}]},{"caption":{"en":"'not' is read. The next word 'ok' is the customer's, so its guess of 0.09 does not count.","hi-Latn":"'not' padha gaya. Agla word 'ok' customer ka hai, isliye uska andaaza 0.09 nahi gina jaata."},"panels":[{"type":"cells","rows":[["fan","not","ok","sorry","which","room","sir","nine"],["customer","customer","customer","agent","agent","agent","agent","customer"],[null,null,null,null,null,null,null,null]],"tones":[["mute","mute","second",null,null,null,null,null],[null,null,"second",null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["word","speaker","loss"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"bars","names":["ok","not","room","fan","sir"],"values":[0.09145,0.3116,0.302,0.1403,0.08587],"range":[0,1],"tones":["second","mute","mute","mute","mute"],"title":{"en":"Guess for the next word","hi-Latn":"Agle word ka andaaza"}}],"readouts":[{"label":"Words counted","value":"0","tone":"main"},{"label":"Mean loss so far","value":"none yet","tone":"mute"}]},{"caption":{"en":"'ok' is read. The next word is the agent's 'sorry', guessed with 0.10: its loss 2.26 counts.","hi-Latn":"'ok' padha gaya. Agla word agent ka 'sorry' hai, probability 0.10: iska loss 2.26 gina jaata hai."},"panels":[{"type":"cells","rows":[["fan","not","ok","sorry","which","room","sir","nine"],["customer","customer","customer","agent","agent","agent","agent","customer"],[null,null,null,"2.26",null,null,null,null]],"tones":[["mute","mute","mute","main",null,null,null,null],[null,null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null,null]],"rowNames":["word","speaker","loss"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"bars","names":["sorry","room","sir","fan","nine"],"values":[0.104,0.2656,0.1525,0.1497,0.09496],"range":[0,1],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Guess for the next word","hi-Latn":"Agle word ka andaaza"}}],"readouts":[{"label":"Words counted","value":"1","tone":"main"},{"label":"Mean loss so far","value":"2.263","tone":"good"}]},{"caption":{"en":"'sorry' is read. The next word is the agent's 'which', guessed with 0.06: its loss 2.85 counts.","hi-Latn":"'sorry' padha gaya. Agla word agent ka 'which' hai, probability 0.06: iska loss 2.85 gina jaata hai."},"panels":[{"type":"cells","rows":[["fan","not","ok","sorry","which","room","sir","nine"],["customer","customer","customer","agent","agent","agent","agent","customer"],[null,null,null,"2.26","2.85",null,null,null]],"tones":[["mute","mute","mute","mute","main",null,null,null],[null,null,null,null,"main",null,null,null],[null,null,null,"main","main",null,null,null]],"rowNames":["word","speaker","loss"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"bars","names":["which","not","fan","nine","room"],"values":[0.05762,0.294,0.2014,0.1419,0.1192],"range":[0,1],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Guess for the next word","hi-Latn":"Agle word ka andaaza"}}],"readouts":[{"label":"Words counted","value":"2","tone":"main"},{"label":"Mean loss so far","value":"2.558","tone":"good"}]},{"caption":{"en":"'which' is read. The next word is the agent's 'room', guessed with 0.06: its loss 2.84 counts.","hi-Latn":"'which' padha gaya. Agla word agent ka 'room' hai, probability 0.06: iska loss 2.84 gina jaata hai."},"panels":[{"type":"cells","rows":[["fan","not","ok","sorry","which","room","sir","nine"],["customer","customer","customer","agent","agent","agent","agent","customer"],[null,null,null,"2.26","2.85","2.84",null,null]],"tones":[["mute","mute","mute","mute","mute","main",null,null],[null,null,null,null,null,"main",null,null],[null,null,null,"main","main","main",null,null]],"rowNames":["word","speaker","loss"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"bars","names":["room","sir","fan","not","sorry"],"values":[0.05815,0.241,0.1903,0.1497,0.1378],"range":[0,1],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Guess for the next word","hi-Latn":"Agle word ka andaaza"}}],"readouts":[{"label":"Words counted","value":"3","tone":"main"},{"label":"Mean loss so far","value":"2.654","tone":"good"}]},{"caption":{"en":"'room' is read. The next word is the agent's 'sir', guessed with 0.12: its loss 2.14 counts.","hi-Latn":"'room' padha gaya. Agla word agent ka 'sir' hai, probability 0.12: iska loss 2.14 gina jaata hai."},"panels":[{"type":"cells","rows":[["fan","not","ok","sorry","which","room","sir","nine"],["customer","customer","customer","agent","agent","agent","agent","customer"],[null,null,null,"2.26","2.85","2.84","2.14",null]],"tones":[["mute","mute","mute","mute","mute","mute","main",null],[null,null,null,null,null,null,"main",null],[null,null,null,"main","main","main","main",null]],"rowNames":["word","speaker","loss"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"bars","names":["sir","fan","not","sorry","room"],"values":[0.1179,0.3249,0.216,0.1448,0.1167],"range":[0,1],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Guess for the next word","hi-Latn":"Agle word ka andaaza"}}],"readouts":[{"label":"Words counted","value":"4","tone":"main"},{"label":"Mean loss so far","value":"2.525","tone":"good"}]},{"caption":{"en":"'sir' is read. The next word 'nine' is the customer's, so its guess of 0.06 does not count.","hi-Latn":"'sir' padha gaya. Agla word 'nine' customer ka hai, isliye uska andaaza 0.06 nahi gina jaata."},"panels":[{"type":"cells","rows":[["fan","not","ok","sorry","which","room","sir","nine"],["customer","customer","customer","agent","agent","agent","agent","customer"],[null,null,null,"2.26","2.85","2.84","2.14",null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","second"],[null,null,null,null,null,null,null,"second"],[null,null,null,"main","main","main","main",null]],"rowNames":["word","speaker","loss"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"bars","names":["nine","ok","which","fan","not"],"values":[0.05976,0.3027,0.2474,0.1032,0.1011],"range":[0,1],"tones":["second","mute","mute","mute","mute"],"title":{"en":"Guess for the next word","hi-Latn":"Agle word ka andaaza"}}],"readouts":[{"label":"Words counted","value":"4","tone":"main"},{"label":"Mean loss so far","value":"2.525","tone":"good"}]}]},{"frames":[{"caption":{"en":"'fan' is read. The next word 'not' is the customer's, so its guess of 0.10 does not count.","hi-Latn":"'fan' padha gaya. Agla word 'not' customer ka hai, isliye uska andaaza 0.10 nahi gina jaata."},"panels":[{"type":"cells","rows":[["fan","not","ok","sorry","which","room","sir","nine"],["customer","customer","customer","agent","agent","agent","agent","customer"],[null,null,null,null,null,null,null,null]],"tones":[["mute","second",null,null,null,null,null,null],[null,"second",null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["word","speaker","loss"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"bars","names":["not","which","sorry","room","ok"],"values":[0.09646,0.3249,0.1706,0.129,0.09346],"range":[0,1],"tones":["second","mute","mute","mute","mute"],"title":{"en":"Guess for the next word","hi-Latn":"Agle word ka andaaza"}}],"readouts":[{"label":"Words counted","value":"0","tone":"main"},{"label":"Mean loss so far","value":"none yet","tone":"mute"}]},{"caption":{"en":"'not' is read. The next word 'ok' is the customer's, so its guess of 0.21 does not count.","hi-Latn":"'not' padha gaya. Agla word 'ok' customer ka hai, isliye uska andaaza 0.21 nahi gina jaata."},"panels":[{"type":"cells","rows":[["fan","not","ok","sorry","which","room","sir","nine"],["customer","customer","customer","agent","agent","agent","agent","customer"],[null,null,null,null,null,null,null,null]],"tones":[["mute","mute","second",null,null,null,null,null],[null,null,"second",null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["word","speaker","loss"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"bars","names":["ok","not","room","fan","sir"],"values":[0.2148,0.2692,0.261,0.1213,0.07421],"range":[0,1],"tones":["second","mute","mute","mute","mute"],"title":{"en":"Guess for the next word","hi-Latn":"Agle word ka andaaza"}}],"readouts":[{"label":"Words counted","value":"0","tone":"main"},{"label":"Mean loss so far","value":"none yet","tone":"mute"}]},{"caption":{"en":"'ok' is read. The next word is the agent's 'sorry', guessed with 0.24: its loss 1.43 counts.","hi-Latn":"'ok' padha gaya. Agla word agent ka 'sorry' hai, probability 0.24: iska loss 1.43 gina jaata hai."},"panels":[{"type":"cells","rows":[["fan","not","ok","sorry","which","room","sir","nine"],["customer","customer","customer","agent","agent","agent","agent","customer"],[null,null,null,"1.43",null,null,null,null]],"tones":[["mute","mute","mute","main",null,null,null,null],[null,null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null,null]],"rowNames":["word","speaker","loss"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"bars","names":["sorry","room","sir","fan","nine"],"values":[0.2399,0.2253,0.1294,0.127,0.08056],"range":[0,1],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Guess for the next word","hi-Latn":"Agle word ka andaaza"}}],"readouts":[{"label":"Words counted","value":"1","tone":"main"},{"label":"Mean loss so far","value":"1.427","tone":"good"}]},{"caption":{"en":"'sorry' is read. The next word is the agent's 'which', guessed with 0.14: its loss 1.95 counts.","hi-Latn":"'sorry' padha gaya. Agla word agent ka 'which' hai, probability 0.14: iska loss 1.95 gina jaata hai."},"panels":[{"type":"cells","rows":[["fan","not","ok","sorry","which","room","sir","nine"],["customer","customer","customer","agent","agent","agent","agent","customer"],[null,null,null,"1.43","1.95",null,null,null]],"tones":[["mute","mute","mute","mute","main",null,null,null],[null,null,null,null,"main",null,null,null],[null,null,null,"main","main",null,null,null]],"rowNames":["word","speaker","loss"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"bars","names":["which","not","fan","nine","room"],"values":[0.1425,0.2675,0.1832,0.1291,0.1085],"range":[0,1],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Guess for the next word","hi-Latn":"Agle word ka andaaza"}}],"readouts":[{"label":"Words counted","value":"2","tone":"main"},{"label":"Mean loss so far","value":"1.688","tone":"good"}]},{"caption":{"en":"'which' is read. The next word is the agent's 'room', guessed with 0.14: its loss 1.94 counts.","hi-Latn":"'which' padha gaya. Agla word agent ka 'room' hai, probability 0.14: iska loss 1.94 gina jaata hai."},"panels":[{"type":"cells","rows":[["fan","not","ok","sorry","which","room","sir","nine"],["customer","customer","customer","agent","agent","agent","agent","customer"],[null,null,null,"1.43","1.95","1.94",null,null]],"tones":[["mute","mute","mute","mute","mute","main",null,null],[null,null,null,null,null,"main",null,null],[null,null,null,"main","main","main",null,null]],"rowNames":["word","speaker","loss"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"bars","names":["room","sir","fan","not","sorry"],"values":[0.1437,0.2191,0.173,0.1361,0.1253],"range":[0,1],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Guess for the next word","hi-Latn":"Agle word ka andaaza"}}],"readouts":[{"label":"Words counted","value":"3","tone":"main"},{"label":"Mean loss so far","value":"1.772","tone":"good"}]},{"caption":{"en":"'room' is read. The next word is the agent's 'sir', guessed with 0.27: its loss 1.32 counts.","hi-Latn":"'room' padha gaya. Agla word agent ka 'sir' hai, probability 0.27: iska loss 1.32 gina jaata hai."},"panels":[{"type":"cells","rows":[["fan","not","ok","sorry","which","room","sir","nine"],["customer","customer","customer","agent","agent","agent","agent","customer"],[null,null,null,"1.43","1.95","1.94","1.32",null]],"tones":[["mute","mute","mute","mute","mute","mute","main",null],[null,null,null,null,null,null,"main",null],[null,null,null,"main","main","main","main",null]],"rowNames":["word","speaker","loss"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"bars","names":["sir","fan","not","sorry","room"],"values":[0.2664,0.2702,0.1796,0.1204,0.09708],"range":[0,1],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Guess for the next word","hi-Latn":"Agle word ka andaaza"}}],"readouts":[{"label":"Words counted","value":"4","tone":"main"},{"label":"Mean loss so far","value":"1.660","tone":"good"}]},{"caption":{"en":"'sir' is read. The next word 'nine' is the customer's, so its guess of 0.15 does not count.","hi-Latn":"'sir' padha gaya. Agla word 'nine' customer ka hai, isliye uska andaaza 0.15 nahi gina jaata."},"panels":[{"type":"cells","rows":[["fan","not","ok","sorry","which","room","sir","nine"],["customer","customer","customer","agent","agent","agent","agent","customer"],[null,null,null,"1.43","1.95","1.94","1.32",null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","second"],[null,null,null,null,null,null,null,"second"],[null,null,null,"main","main","main","main",null]],"rowNames":["word","speaker","loss"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"bars","names":["nine","ok","which","fan","not"],"values":[0.1473,0.2745,0.2244,0.09359,0.09173],"range":[0,1],"tones":["second","mute","mute","mute","mute"],"title":{"en":"Guess for the next word","hi-Latn":"Agle word ka andaaza"}}],"readouts":[{"label":"Words counted","value":"4","tone":"main"},{"label":"Mean loss so far","value":"1.660","tone":"good"}]}]},{"frames":[{"caption":{"en":"'fan' is read. The next word 'not' is the customer's, so its guess of 0.22 does not count.","hi-Latn":"'fan' padha gaya. Agla word 'not' customer ka hai, isliye uska andaaza 0.22 nahi gina jaata."},"panels":[{"type":"cells","rows":[["fan","not","ok","sorry","which","room","sir","nine"],["customer","customer","customer","agent","agent","agent","agent","customer"],[null,null,null,null,null,null,null,null]],"tones":[["mute","second",null,null,null,null,null,null],[null,"second",null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["word","speaker","loss"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"bars","names":["not","which","sorry","room","ok"],"values":[0.2249,0.2787,0.1464,0.1107,0.08017],"range":[0,1],"tones":["second","mute","mute","mute","mute"],"title":{"en":"Guess for the next word","hi-Latn":"Agle word ka andaaza"}}],"readouts":[{"label":"Words counted","value":"0","tone":"main"},{"label":"Mean loss so far","value":"none yet","tone":"mute"}]},{"caption":{"en":"'not' is read. The next word 'ok' is the customer's, so its guess of 0.43 does not count.","hi-Latn":"'not' padha gaya. Agla word 'ok' customer ka hai, isliye uska andaaza 0.43 nahi gina jaata."},"panels":[{"type":"cells","rows":[["fan","not","ok","sorry","which","room","sir","nine"],["customer","customer","customer","agent","agent","agent","agent","customer"],[null,null,null,null,null,null,null,null]],"tones":[["mute","mute","second",null,null,null,null,null],[null,null,"second",null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["word","speaker","loss"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"bars","names":["ok","not","room","fan","sir"],"values":[0.4265,0.1967,0.1906,0.08859,0.0542],"range":[0,1],"tones":["second","mute","mute","mute","mute"],"title":{"en":"Guess for the next word","hi-Latn":"Agle word ka andaaza"}}],"readouts":[{"label":"Words counted","value":"0","tone":"main"},{"label":"Mean loss so far","value":"none yet","tone":"mute"}]},{"caption":{"en":"'ok' is read. The next word is the agent's 'sorry', guessed with 0.46: its loss 0.77 counts.","hi-Latn":"'ok' padha gaya. Agla word agent ka 'sorry' hai, probability 0.46: iska loss 0.77 gina jaata hai."},"panels":[{"type":"cells","rows":[["fan","not","ok","sorry","which","room","sir","nine"],["customer","customer","customer","agent","agent","agent","agent","customer"],[null,null,null,"0.77",null,null,null,null]],"tones":[["mute","mute","mute","main",null,null,null,null],[null,null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null,null]],"rowNames":["word","speaker","loss"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"bars","names":["sorry","room","sir","fan","nine"],"values":[0.4618,0.1595,0.09161,0.08992,0.05704],"range":[0,1],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Guess for the next word","hi-Latn":"Agle word ka andaaza"}}],"readouts":[{"label":"Words counted","value":"1","tone":"main"},{"label":"Mean loss so far","value":"0.773","tone":"good"}]},{"caption":{"en":"'sorry' is read. The next word is the agent's 'which', guessed with 0.31: its loss 1.17 counts.","hi-Latn":"'sorry' padha gaya. Agla word agent ka 'which' hai, probability 0.31: iska loss 1.17 gina jaata hai."},"panels":[{"type":"cells","rows":[["fan","not","ok","sorry","which","room","sir","nine"],["customer","customer","customer","agent","agent","agent","agent","customer"],[null,null,null,"0.77","1.17",null,null,null]],"tones":[["mute","mute","mute","mute","main",null,null,null],[null,null,null,null,"main",null,null,null],[null,null,null,"main","main",null,null,null]],"rowNames":["word","speaker","loss"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"bars","names":["which","not","fan","nine","room"],"values":[0.3112,0.2149,0.1472,0.1037,0.08712],"range":[0,1],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Guess for the next word","hi-Latn":"Agle word ka andaaza"}}],"readouts":[{"label":"Words counted","value":"2","tone":"main"},{"label":"Mean loss so far","value":"0.970","tone":"good"}]},{"caption":{"en":"'which' is read. The next word is the agent's 'room', guessed with 0.31: its loss 1.16 counts.","hi-Latn":"'which' padha gaya. Agla word agent ka 'room' hai, probability 0.31: iska loss 1.16 gina jaata hai."},"panels":[{"type":"cells","rows":[["fan","not","ok","sorry","which","room","sir","nine"],["customer","customer","customer","agent","agent","agent","agent","customer"],[null,null,null,"0.77","1.17","1.16",null,null]],"tones":[["mute","mute","mute","mute","mute","main",null,null],[null,null,null,null,null,"main",null,null],[null,null,null,"main","main","main",null,null]],"rowNames":["word","speaker","loss"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"bars","names":["room","sir","fan","not","sorry"],"values":[0.3133,0.1758,0.1387,0.1092,0.1005],"range":[0,1],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Guess for the next word","hi-Latn":"Agle word ka andaaza"}}],"readouts":[{"label":"Words counted","value":"3","tone":"main"},{"label":"Mean loss so far","value":"1.034","tone":"good"}]},{"caption":{"en":"'room' is read. The next word is the agent's 'sir', guessed with 0.50: its loss 0.70 counts.","hi-Latn":"'room' padha gaya. Agla word agent ka 'sir' hai, probability 0.50: iska loss 0.70 gina jaata hai."},"panels":[{"type":"cells","rows":[["fan","not","ok","sorry","which","room","sir","nine"],["customer","customer","customer","agent","agent","agent","agent","customer"],[null,null,null,"0.77","1.17","1.16","0.70",null]],"tones":[["mute","mute","mute","mute","mute","mute","main",null],[null,null,null,null,null,null,"main",null],[null,null,null,"main","main","main","main",null]],"rowNames":["word","speaker","loss"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"bars","names":["sir","fan","not","sorry","room"],"values":[0.4968,0.1853,0.1232,0.08258,0.0666],"range":[0,1],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Guess for the next word","hi-Latn":"Agle word ka andaaza"}}],"readouts":[{"label":"Words counted","value":"4","tone":"main"},{"label":"Mean loss so far","value":"0.950","tone":"good"}]},{"caption":{"en":"'sir' is read. The next word 'nine' is the customer's, so its guess of 0.32 does not count.","hi-Latn":"'sir' padha gaya. Agla word 'nine' customer ka hai, isliye uska andaaza 0.32 nahi gina jaata."},"panels":[{"type":"cells","rows":[["fan","not","ok","sorry","which","room","sir","nine"],["customer","customer","customer","agent","agent","agent","agent","customer"],[null,null,null,"0.77","1.17","1.16","0.70",null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","second"],[null,null,null,null,null,null,null,"second"],[null,null,null,"main","main","main","main",null]],"rowNames":["word","speaker","loss"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"bars","names":["nine","ok","which","fan","not"],"values":[0.3196,0.219,0.179,0.07469,0.0732],"range":[0,1],"tones":["second","mute","mute","mute","mute"],"title":{"en":"Guess for the next word","hi-Latn":"Agle word ka andaaza"}}],"readouts":[{"label":"Words counted","value":"4","tone":"main"},{"label":"Mean loss so far","value":"0.950","tone":"good"}]}]},{"frames":[{"caption":{"en":"'fan' is read. The next word 'not' is the customer's, so its guess of 0.68 does not count.","hi-Latn":"'fan' padha gaya. Agla word 'not' customer ka hai, isliye uska andaaza 0.68 nahi gina jaata."},"panels":[{"type":"cells","rows":[["fan","not","ok","sorry","which","room","sir","nine"],["customer","customer","customer","agent","agent","agent","agent","customer"],[null,null,null,null,null,null,null,null]],"tones":[["mute","second",null,null,null,null,null,null],[null,"second",null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["word","speaker","loss"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"bars","names":["not","which","sorry","room","ok"],"values":[0.682,0.1144,0.06006,0.04541,0.0329],"range":[0,1],"tones":["second","mute","mute","mute","mute"],"title":{"en":"Guess for the next word","hi-Latn":"Agle word ka andaaza"}}],"readouts":[{"label":"Words counted","value":"0","tone":"main"},{"label":"Mean loss so far","value":"none yet","tone":"mute"}]},{"caption":{"en":"'not' is read. The next word 'ok' is the customer's, so its guess of 0.85 does not count.","hi-Latn":"'not' padha gaya. Agla word 'ok' customer ka hai, isliye uska andaaza 0.85 nahi gina jaata."},"panels":[{"type":"cells","rows":[["fan","not","ok","sorry","which","room","sir","nine"],["customer","customer","customer","agent","agent","agent","agent","customer"],[null,null,null,null,null,null,null,null]],"tones":[["mute","mute","second",null,null,null,null,null],[null,null,"second",null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["word","speaker","loss"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"bars","names":["ok","not","room","fan","sir"],"values":[0.846,0.05279,0.05117,0.02378,0.01455],"range":[0,1],"tones":["second","mute","mute","mute","mute"],"title":{"en":"Guess for the next word","hi-Latn":"Agle word ka andaaza"}}],"readouts":[{"label":"Words counted","value":"0","tone":"main"},{"label":"Mean loss so far","value":"none yet","tone":"mute"}]},{"caption":{"en":"'ok' is read. The next word is the agent's 'sorry', guessed with 0.86: its loss 0.15 counts.","hi-Latn":"'ok' padha gaya. Agla word agent ka 'sorry' hai, probability 0.86: iska loss 0.15 gina jaata hai."},"panels":[{"type":"cells","rows":[["fan","not","ok","sorry","which","room","sir","nine"],["customer","customer","customer","agent","agent","agent","agent","customer"],[null,null,null,"0.15",null,null,null,null]],"tones":[["mute","mute","mute","main",null,null,null,null],[null,null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null,null]],"rowNames":["word","speaker","loss"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"bars","names":["sorry","room","sir","fan","nine"],"values":[0.8638,0.04039,0.02319,0.02276,0.01444],"range":[0,1],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Guess for the next word","hi-Latn":"Agle word ka andaaza"}}],"readouts":[{"label":"Words counted","value":"1","tone":"main"},{"label":"Mean loss so far","value":"0.146","tone":"good"}]},{"caption":{"en":"'sorry' is read. The next word is the agent's 'which', guessed with 0.77: its loss 0.26 counts.","hi-Latn":"'sorry' padha gaya. Agla word agent ka 'which' hai, probability 0.77: iska loss 0.26 gina jaata hai."},"panels":[{"type":"cells","rows":[["fan","not","ok","sorry","which","room","sir","nine"],["customer","customer","customer","agent","agent","agent","agent","customer"],[null,null,null,"0.15","0.26",null,null,null]],"tones":[["mute","mute","mute","mute","main",null,null,null],[null,null,null,null,"main",null,null,null],[null,null,null,"main","main",null,null,null]],"rowNames":["word","speaker","loss"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"bars","names":["which","not","fan","nine","room"],"values":[0.7695,0.0719,0.04926,0.03471,0.02915],"range":[0,1],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Guess for the next word","hi-Latn":"Agle word ka andaaza"}}],"readouts":[{"label":"Words counted","value":"2","tone":"main"},{"label":"Mean loss so far","value":"0.204","tone":"good"}]},{"caption":{"en":"'which' is read. The next word is the agent's 'room', guessed with 0.77: its loss 0.26 counts.","hi-Latn":"'which' padha gaya. Agla word agent ka 'room' hai, probability 0.77: iska loss 0.26 gina jaata hai."},"panels":[{"type":"cells","rows":[["fan","not","ok","sorry","which","room","sir","nine"],["customer","customer","customer","agent","agent","agent","agent","customer"],[null,null,null,"0.15","0.26","0.26",null,null]],"tones":[["mute","mute","mute","mute","mute","main",null,null],[null,null,null,null,null,"main",null,null],[null,null,null,"main","main","main",null,null]],"rowNames":["word","speaker","loss"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"bars","names":["room","sir","fan","not","sorry"],"values":[0.7712,0.05855,0.04623,0.03637,0.03348],"range":[0,1],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Guess for the next word","hi-Latn":"Agle word ka andaaza"}}],"readouts":[{"label":"Words counted","value":"3","tone":"main"},{"label":"Mean loss so far","value":"0.223","tone":"good"}]},{"caption":{"en":"'room' is read. The next word is the agent's 'sir', guessed with 0.88: its loss 0.13 counts.","hi-Latn":"'room' padha gaya. Agla word agent ka 'sir' hai, probability 0.88: iska loss 0.13 gina jaata hai."},"panels":[{"type":"cells","rows":[["fan","not","ok","sorry","which","room","sir","nine"],["customer","customer","customer","agent","agent","agent","agent","customer"],[null,null,null,"0.15","0.26","0.26","0.13",null]],"tones":[["mute","mute","mute","mute","mute","mute","main",null],[null,null,null,null,null,null,"main",null],[null,null,null,"main","main","main","main",null]],"rowNames":["word","speaker","loss"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"bars","names":["sir","fan","not","sorry","room"],"values":[0.8794,0.0444,0.02952,0.01979,0.01595],"range":[0,1],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Guess for the next word","hi-Latn":"Agle word ka andaaza"}}],"readouts":[{"label":"Words counted","value":"4","tone":"main"},{"label":"Mean loss so far","value":"0.199","tone":"good"}]},{"caption":{"en":"'sir' is read. The next word 'nine' is the customer's, so its guess of 0.78 does not count.","hi-Latn":"'sir' padha gaya. Agla word 'nine' customer ka hai, isliye uska andaaza 0.78 nahi gina jaata."},"panels":[{"type":"cells","rows":[["fan","not","ok","sorry","which","room","sir","nine"],["customer","customer","customer","agent","agent","agent","agent","customer"],[null,null,null,"0.15","0.26","0.26","0.13",null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","second"],[null,null,null,null,null,null,null,"second"],[null,null,null,"main","main","main","main",null]],"rowNames":["word","speaker","loss"],"title":{"en":"The talk","hi-Latn":"Baat-cheet"}},{"type":"bars","names":["nine","ok","which","fan","not"],"values":[0.7763,0.07201,0.05886,0.02455,0.02406],"range":[0,1],"tones":["second","mute","mute","mute","mute"],"title":{"en":"Guess for the next word","hi-Latn":"Agle word ka andaaza"}}],"readouts":[{"label":"Words counted","value":"4","tone":"main"},{"label":"Mean loss so far","value":"0.199","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Which score row belongs to which word in a fine-tuning loss?",
+    "back": "The scores made after place t-1 belong to the word at place t. Cut the scores at the end, the words and the mask at the front, and divide by the number of words that counted."
+  },
+  "related": [
+    "ml-help-desk-talk-to-tokens",
+    "ml-narrow-door-in-each-layer"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sirf agent ki baat se seekho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `c` hai, cases ki ginti. Har case ki pehli line mein `B`, `T` aur `V` hain. Phir `B` lines mein har talk ke `T` tokens, `B` lines mein `by_agent` ki `T` values, aur `B · T` lines mein `V` scores: pehle talk ki saari jagah, phir doosre ki, aur aise hi aage.",
+      "output_format": "Har case ke liye ek line: loss 9 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ c ≤ 60`\n- `1 ≤ B ≤ 64`\n- `1 ≤ T ≤ 512`\n- `2 ≤ V ≤ 1000`\n- `the sum of B · T · V over all cases ≤ 60000`\n- `0 ≤ token < V`\n- `-10000 ≤ score ≤ 10000, at most 3 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Agar kisi agent word se pehle andaaza nahi hai, to loss 0 hai.",
+        "floating": "Loss 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Teen words ka talk lo aur har word ke neeche likho ki scores ki kaunsi row use padhne se pehle bani thi. Ise program jo padhta hai usse milao.",
+        "Jo model pichhla word dohraata hai use saza milni chahiye. Program jagah `t` ke scores se kis word ke baare mein poochhta hai?",
+        "Scores aur words ko ek ek jagah ulte siron se kaatna hai, aur `by_agent` word ka hai, scores ka nahi. Phir socho ki sum ko kisse divide karna chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har talk ke pehle ke baad wale har word par jao; agent ka word ho to pichhli jagah ka softmax nikaalo aur uska loss jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saari jagah ka log-softmax ek saath lo, jagah 0 se T-2 ke scores ko words 1 se T-1 par padho, aur mask wale sum ko gine gaye agent words ki ginti se divide karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ye model abhi padha hua word dohraata hai: us word ka score 5 hai, asli agle word ka 0. Isliye dono agent words mein har ek ka loss 5 + ln(1 + 2/e^5) = 5.013386 hai."
+            },
+            {
+              "explanation": "Barabar scores se charon words ko probability 1/4 milti hai, isliye har agent word ka loss ln 4 hai. Case 2 mein customer ka lamba message kuch nahi badalta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aath words ka talk, har word ke neeche bolne wala. Har step mein bars dikhate hain ki model paanch words ko agla word hone ki kitni probability deta hai, aur agent ke words ka loss table mein likha jaata hai. Slider model ko behtar banata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Fine-tuning ke loss mein scores ki kaunsi row kis word ki hoti hai?",
+        "back": "Jagah t-1 ke baad bane scores jagah t ke word ke hain. Scores ko ant se, words aur mask ko shuru se kaato, aur gine gaye words ki ginti se divide karo."
+      }
+    }
+  }
+}

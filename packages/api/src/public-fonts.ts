@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 
 /**
  * The outside pages' typefaces (DESIGN-SYSTEM §0): the woff2 files Learn itself is built with, read from the same
- * packages (brand fonts/, learn-look.css and fonts.css), never a copy kept here. The API serves them at `/site/-/fonts/<name>.<hash>.woff2`, which
+ * packages (brand fonts/, look.css and fonts.css), never a copy kept here. The API serves them at `/site/-/fonts/<name>.<hash>.woff2`, which
  * is one address for a site's own pages, for the pages at the root on Vercel (it hands every `/site/…` to the API) and
  * for a server without the clients; no site can be called `-`. The hash is of the file, so an address never changes
  * what it holds and may be kept for a year.

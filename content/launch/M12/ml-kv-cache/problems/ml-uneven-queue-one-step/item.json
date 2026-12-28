@@ -1,0 +1,440 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-uneven-queue-one-step",
+  "version": 1,
+  "title": "One step for an uneven queue",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2050,
+  "tags": {
+    "topics": [
+      "numpy",
+      "attention",
+      "kv-cache"
+    ],
+    "patterns": [
+      "batched-decoding",
+      "padding-mask",
+      "multi-head-attention"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own numbers and tests; the classic idea is batched decoding with one preallocated key-value cache.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "The KV cache",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `b d h m`. Then come the `m` rows of `E`, and the `d` rows each of `Wq`, `Wk`, `Wv` and `Wo`, all with `d` numbers. Then come `b` lines, one a chat: `p`, `g`, and `p + g` token numbers from 0 to `m - 1`, the prompt first.",
+  "output_format": "For every case `b` lines: the final `lens[r]`, then the `d` numbers of the summed outputs of row `r`, with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ b ≤ 200`\n- `1 ≤ d ≤ 16, h divides d`\n- `1 ≤ m ≤ 100`\n- `1 ≤ p ≤ 300`\n- `0 ≤ g ≤ 100`\n- `the sum of p + g over all chats and cases ≤ 40000`\n- `-10 ≤ every value ≤ 10, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 1,
+      "max": 16,
+      "note": "divides d"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A chat with g = 0 is never active: its length stays p and its sum is all zeros.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reads-the-junk.py"
+      },
+      "expect": "WA",
+      "why": "Forgets to hide the slots beyond a row's own length, so shorter rows attend to junk of older chats."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-writes-at-one-common-slot.py"
+      },
+      "expect": "WA",
+      "why": "Writes every new key at the length of the longest row, so shorter rows never see their own new token."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stopped-rows-go-on.py"
+      },
+      "expect": "WA",
+      "why": "Treats every row as active while there is room, so a chat that has ended keeps growing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scales-by-the-whole-width.py"
+      },
+      "expect": "WA",
+      "why": "Divides the scores by the root of d and not by the root of the width of one head."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-heads-the-wrong-way.py"
+      },
+      "expect": "WA",
+      "why": "Reshapes to (h, width) in the wrong order, so each head mixes numbers of different heads."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 1 1 3\n1\n2\n6\n0\n1\n1\n1\n1 2 0 1 2\n3 1 2 2 1 0\n",
+          "expected": "3 4.500000\n4 3.750000\n",
+          "explanation": "`Wq` is 0, so every real slot gets the same weight. Chat 1: the mean of 1, 2 is 1.5, then the mean of 1, 2, 6 is 3; the sum is 4.5. Chat 2 runs one step: the mean of 6, 6, 2, 1 is 3.75, then it stops."
+        },
+        {
+          "input": "1\n2 2 2 2\n1 0\n0 2\n1 0\n0 1\n1 0\n0 1\n1 0\n0 1\n1 0\n0 1\n1 1 0 1\n2 0 1 1\n",
+          "expected": "2 0.500000 1.964028\n2 0.000000 0.000000\n",
+          "explanation": "Two heads of width 1. In head 0 the query is 0: the mean of 1 and 0. In head 1 the query is 2 and the keys are 0 and 2, so the scores are 0 and 4 and the value 2 has weight 0.982014. Chat 2 has no new token."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n2\n1\n-1\n3\n0.5\n1 1 0 0\n",
+          "note": "one chat, one number, one step"
+        },
+        {
+          "input": "1\n1 1 1 1\n5\n1\n1\n1\n1\n1 0 0\n",
+          "note": "one chat that never runs"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 1 2\n10 10\n-10 10\n10 10\n10 10\n10 10\n10 10\n10 -10\n-10 10\n10 0\n0 10\n1 3 0 1 0 1\n3 1 0 0 1 0\n",
+          "note": "the largest values"
+        },
+        {
+          "input": "1\n2 4 4 2\n1 2 3 4\n-1 0.5 2 -2\n1 0 0 0\n0 1 0 0\n0 0 1 0\n0 0 0 1\n0 0 0 1\n0 0 1 0\n0 1 0 0\n1 0 0 0\n1 2 0 0\n0 1 2 0\n0 0 1 2\n2 0 0 1\n1 1 0 0\n0 1 1 0\n0 0 1 1\n1 0 0 1\n1 2 0 1 1\n4 1 1 0 1 0 0\n",
+          "note": "d heads of width 1"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 1 3\n1\n-2\n3\n1\n1\n2\n1\n2 2 0 1 2 0\n2 2 1 1 0 2\n2 2 2 0 1 1\n",
+          "note": "all prompts have the same length"
+        },
+        {
+          "input": "1\n2 1 1 3\n1\n-1\n2\n1\n1\n1\n2\n6 1 0 1 2 0 1 2 0\n1 4 2 1 0 2 1\n",
+          "note": "the longest chat stops first"
+        },
+        {
+          "input": "1\n3 2 1 3\n1 0\n0 1\n1 1\n1 0\n0 1\n0 1\n1 0\n2 0\n0 3\n1 1\n0 1\n1 3 0 1 2 0\n2 1 2 2 1\n3 3 1 0 0 2 1 1\n",
+          "note": "a stopped row between two running rows"
+        },
+        {
+          "input": "1\n2 2 2 1\n1 2\n1 0\n0 1\n1 0\n0 1\n1 0\n0 1\n1 0\n0 1\n1 0 0\n2 0 0 0\n",
+          "note": "nobody runs at all"
+        },
+        {
+          "input": "1\n2 4 2 2\n1 0 0 2\n0 3 1 0\n1 0 0 0\n0 1 0 0\n0 0 1 0\n0 0 0 1\n1 0 0 0\n0 1 0 0\n0 0 1 0\n0 0 0 1\n1 0 0 0\n0 2 0 0\n0 0 3 0\n0 0 0 4\n1 0 0 0\n0 1 0 0\n0 0 1 0\n0 0 0 1\n1 2 0 1 0\n2 1 1 0 1\n",
+          "note": "two heads of width two that must not mix"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          "same"
+        ],
+        [
+          13,
+          30,
+          6,
+          "stop"
+        ],
+        [
+          14,
+          30,
+          5,
+          "heads"
+        ],
+        [
+          15,
+          30,
+          5,
+          "big"
+        ],
+        [
+          16,
+          40,
+          1,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          "full"
+        ],
+        [
+          22,
+          1,
+          150,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          7,
+          "stop"
+        ],
+        [
+          32,
+          40,
+          7,
+          "heads"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Pick out the numbers of the active rows first. All later work happens on these rows only, and the outputs go back to their places at the end.",
+    "Two index arrays together, one of rows and one of slots, name one place in each row. Read the slot before you raise the length.",
+    "Compare `0, 1, 2, ...` with the lengths as a column: that gives a table that is true for real slots. Set the scores of the other slots to minus infinity for every head, before you take the largest score off."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total steps * T * d) in plain loops",
+      "space": "O(T * d)",
+      "summary": "Forget the batch and the cache: for each chat alone, build the keys and values of all its tokens so far as lists and add up head by head."
+    },
+    {
+      "name": "optimal",
+      "time": "O(active rows * T * d) a step, in array form",
+      "space": "O(active rows * T * d)",
+      "summary": "Write all new keys with one paired index, cut the cache at the longest active row, hide the slots beyond each row's length and do all rows and heads in one product."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A cache of four chats with ten slots each. In every step each running chat writes at the end of its own row, and the row shows how its newest token shares its attention. Slots beyond a row's length stay hidden, and one chat stops early.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"stop","kind":"choice","label":{"en":"Ravi stops after step","hi-Latn":"Ravi kis step tak hai"},"values":["1","3","5"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The prompts are in: lengths 2, 5, 1 and 4. The rest of each row is junk.","hi-Latn":"Prompts aa gaye: lambai 2, 5, 1 aur 4. Har row ka baaki hissa kachra hai."},"panels":[{"type":"cells","rows":[["0.27","0.73","x","x","x","x","x","x","x","x"],["0.05","0.24","0.49","0.13","0.09","x","x","x","x","x"],["1.00","x","x","x","x","x","x","x","x","x"],["0.34","0.06","0.05","0.55","x","x","x","x","x","x"]],"tones":[[null,null,"mute","mute","mute","mute","mute","mute","mute","mute"],[null,null,null,null,null,"mute","mute","mute","mute","mute"],[null,"mute","mute","mute","mute","mute","mute","mute","mute","mute"],[null,null,null,null,"mute","mute","mute","mute","mute","mute"]],"rowNames":["Asha","Ravi","Meena","Kabir"],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"Attention of the newest token; x is junk","hi-Latn":"Naye token ka attention; x kachra hai"}},{"type":"bars","names":["Asha","Ravi","Meena","Kabir"],"values":[2,5,1,4],"range":[0,10],"tones":["mute","mute","mute","mute"],"title":{"en":"Length of each row","hi-Latn":"Har row ki lambai"}}],"readouts":[{"label":"Step","value":"0"},{"label":"Chats running","value":"0","tone":"main"},{"label":"Hidden slots","value":"28","tone":"bad"}]},{"caption":{"en":"Step 1 writes at the slots: Asha 2, Ravi 5, Meena 1, Kabir 4.","hi-Latn":"Step 1 in slots mein likhta hai: Asha 2, Ravi 5, Meena 1, Kabir 4."},"panels":[{"type":"cells","rows":[["0.66","0.22","0.13","x","x","x","x","x","x","x"],["0.07","0.29","0.17","0.03","0.03","0.41","x","x","x","x"],["0.09","0.91","x","x","x","x","x","x","x","x"],["0.09","0.03","0.07","0.32","0.50","x","x","x","x","x"]],"tones":[["second","second","main","mute","mute","mute","mute","mute","mute","mute"],["second","second","second","second","second","main","mute","mute","mute","mute"],["second","main","mute","mute","mute","mute","mute","mute","mute","mute"],["second","second","second","second","main","mute","mute","mute","mute","mute"]],"rowNames":["Asha","Ravi","Meena","Kabir"],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"Attention of the newest token; x is junk","hi-Latn":"Naye token ka attention; x kachra hai"}},{"type":"bars","names":["Asha","Ravi","Meena","Kabir"],"values":[3,6,2,5],"range":[0,10],"tones":["main","main","main","main"],"title":{"en":"Length of each row","hi-Latn":"Har row ki lambai"}}],"readouts":[{"label":"Step","value":"1"},{"label":"Chats running","value":"4","tone":"main"},{"label":"Hidden slots","value":"24","tone":"bad"}]},{"caption":{"en":"Step 2 writes at the slots: Asha 3, Meena 2, Kabir 5. Ravi has stopped and his row stays.","hi-Latn":"Step 2 in slots mein likhta hai: Asha 3, Meena 2, Kabir 5. Ravi ruk chuka hai, uski row waisi hi hai."},"panels":[{"type":"cells","rows":[["0.35","0.07","0.05","0.54","x","x","x","x","x","x"],["0.07","0.29","0.17","0.03","0.03","0.41","x","x","x","x"],["0.06","0.29","0.66","x","x","x","x","x","x","x"],["0.05","0.05","0.26","0.45","0.10","0.09","x","x","x","x"]],"tones":[["second","second","second","main","mute","mute","mute","mute","mute","mute"],[null,null,null,null,null,null,"mute","mute","mute","mute"],["second","second","main","mute","mute","mute","mute","mute","mute","mute"],["second","second","second","second","second","main","mute","mute","mute","mute"]],"rowNames":["Asha","Ravi","Meena","Kabir"],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"Attention of the newest token; x is junk","hi-Latn":"Naye token ka attention; x kachra hai"}},{"type":"bars","names":["Asha","Ravi","Meena","Kabir"],"values":[4,6,3,6],"range":[0,10],"tones":["main","mute","main","main"],"title":{"en":"Length of each row","hi-Latn":"Har row ki lambai"}}],"readouts":[{"label":"Step","value":"2"},{"label":"Chats running","value":"3","tone":"main"},{"label":"Hidden slots","value":"21","tone":"bad"}]},{"caption":{"en":"Step 3 writes at the slots: Asha 4, Meena 3, Kabir 6. Ravi has stopped and his row stays.","hi-Latn":"Step 3 in slots mein likhta hai: Asha 4, Meena 3, Kabir 6. Ravi ruk chuka hai, uski row waisi hi hai."},"panels":[{"type":"cells","rows":[["0.09","0.03","0.07","0.31","0.51","x","x","x","x","x"],["0.07","0.29","0.17","0.03","0.03","0.41","x","x","x","x"],["0.22","0.53","0.15","0.10","x","x","x","x","x","x"],["0.02","0.07","0.28","0.13","0.03","0.03","0.43","x","x","x"]],"tones":[["second","second","second","second","main","mute","mute","mute","mute","mute"],[null,null,null,null,null,null,"mute","mute","mute","mute"],["second","second","second","main","mute","mute","mute","mute","mute","mute"],["second","second","second","second","second","second","main","mute","mute","mute"]],"rowNames":["Asha","Ravi","Meena","Kabir"],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"Attention of the newest token; x is junk","hi-Latn":"Naye token ka attention; x kachra hai"}},{"type":"bars","names":["Asha","Ravi","Meena","Kabir"],"values":[5,6,4,7],"range":[0,10],"tones":["main","mute","main","main"],"title":{"en":"Length of each row","hi-Latn":"Har row ki lambai"}}],"readouts":[{"label":"Step","value":"3"},{"label":"Chats running","value":"3","tone":"main"},{"label":"Hidden slots","value":"18","tone":"bad"}]},{"caption":{"en":"Step 4 writes at the slots: Asha 5, Meena 4, Kabir 7. Ravi has stopped and his row stays.","hi-Latn":"Step 4 in slots mein likhta hai: Asha 5, Meena 4, Kabir 7. Ravi ruk chuka hai, uski row waisi hi hai."},"panels":[{"type":"cells","rows":[["0.05","0.05","0.25","0.45","0.11","0.09","x","x","x","x"],["0.07","0.29","0.17","0.03","0.03","0.41","x","x","x","x"],["0.31","0.21","0.04","0.03","0.41","x","x","x","x","x"],["0.03","0.16","0.20","0.04","0.02","0.07","0.24","0.24","x","x"]],"tones":[["second","second","second","second","second","main","mute","mute","mute","mute"],[null,null,null,null,null,null,"mute","mute","mute","mute"],["second","second","second","second","main","mute","mute","mute","mute","mute"],["second","second","second","second","second","second","second","main","mute","mute"]],"rowNames":["Asha","Ravi","Meena","Kabir"],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"Attention of the newest token; x is junk","hi-Latn":"Naye token ka attention; x kachra hai"}},{"type":"bars","names":["Asha","Ravi","Meena","Kabir"],"values":[6,6,5,8],"range":[0,10],"tones":["main","mute","main","main"],"title":{"en":"Length of each row","hi-Latn":"Har row ki lambai"}}],"readouts":[{"label":"Step","value":"4"},{"label":"Chats running","value":"3","tone":"main"},{"label":"Hidden slots","value":"15","tone":"bad"}]},{"caption":{"en":"Step 5 writes at the slots: Asha 6, Meena 5, Kabir 8. Ravi has stopped and his row stays.","hi-Latn":"Step 5 in slots mein likhta hai: Asha 6, Meena 5, Kabir 8. Ravi ruk chuka hai, uski row waisi hi hai."},"panels":[{"type":"cells","rows":[["0.02","0.07","0.28","0.14","0.03","0.03","0.43","x","x","x"],["0.07","0.29","0.17","0.03","0.03","0.41","x","x","x","x"],["0.26","0.06","0.02","0.06","0.26","0.35","x","x","x","x"],["0.09","0.27","0.10","0.02","0.04","0.19","0.20","0.04","0.05","x"]],"tones":[["second","second","second","second","second","second","main","mute","mute","mute"],[null,null,null,null,null,null,"mute","mute","mute","mute"],["second","second","second","second","second","main","mute","mute","mute","mute"],["second","second","second","second","second","second","second","second","main","mute"]],"rowNames":["Asha","Ravi","Meena","Kabir"],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"Attention of the newest token; x is junk","hi-Latn":"Naye token ka attention; x kachra hai"}},{"type":"bars","names":["Asha","Ravi","Meena","Kabir"],"values":[7,6,6,9],"range":[0,10],"tones":["main","mute","main","main"],"title":{"en":"Length of each row","hi-Latn":"Har row ki lambai"}}],"readouts":[{"label":"Step","value":"5"},{"label":"Chats running","value":"3","tone":"main"},{"label":"Hidden slots","value":"12","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The prompts are in: lengths 2, 5, 1 and 4. The rest of each row is junk.","hi-Latn":"Prompts aa gaye: lambai 2, 5, 1 aur 4. Har row ka baaki hissa kachra hai."},"panels":[{"type":"cells","rows":[["0.27","0.73","x","x","x","x","x","x","x","x"],["0.05","0.24","0.49","0.13","0.09","x","x","x","x","x"],["1.00","x","x","x","x","x","x","x","x","x"],["0.34","0.06","0.05","0.55","x","x","x","x","x","x"]],"tones":[[null,null,"mute","mute","mute","mute","mute","mute","mute","mute"],[null,null,null,null,null,"mute","mute","mute","mute","mute"],[null,"mute","mute","mute","mute","mute","mute","mute","mute","mute"],[null,null,null,null,"mute","mute","mute","mute","mute","mute"]],"rowNames":["Asha","Ravi","Meena","Kabir"],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"Attention of the newest token; x is junk","hi-Latn":"Naye token ka attention; x kachra hai"}},{"type":"bars","names":["Asha","Ravi","Meena","Kabir"],"values":[2,5,1,4],"range":[0,10],"tones":["mute","mute","mute","mute"],"title":{"en":"Length of each row","hi-Latn":"Har row ki lambai"}}],"readouts":[{"label":"Step","value":"0"},{"label":"Chats running","value":"0","tone":"main"},{"label":"Hidden slots","value":"28","tone":"bad"}]},{"caption":{"en":"Step 1 writes at the slots: Asha 2, Ravi 5, Meena 1, Kabir 4.","hi-Latn":"Step 1 in slots mein likhta hai: Asha 2, Ravi 5, Meena 1, Kabir 4."},"panels":[{"type":"cells","rows":[["0.66","0.22","0.13","x","x","x","x","x","x","x"],["0.07","0.29","0.17","0.03","0.03","0.41","x","x","x","x"],["0.09","0.91","x","x","x","x","x","x","x","x"],["0.09","0.03","0.07","0.32","0.50","x","x","x","x","x"]],"tones":[["second","second","main","mute","mute","mute","mute","mute","mute","mute"],["second","second","second","second","second","main","mute","mute","mute","mute"],["second","main","mute","mute","mute","mute","mute","mute","mute","mute"],["second","second","second","second","main","mute","mute","mute","mute","mute"]],"rowNames":["Asha","Ravi","Meena","Kabir"],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"Attention of the newest token; x is junk","hi-Latn":"Naye token ka attention; x kachra hai"}},{"type":"bars","names":["Asha","Ravi","Meena","Kabir"],"values":[3,6,2,5],"range":[0,10],"tones":["main","main","main","main"],"title":{"en":"Length of each row","hi-Latn":"Har row ki lambai"}}],"readouts":[{"label":"Step","value":"1"},{"label":"Chats running","value":"4","tone":"main"},{"label":"Hidden slots","value":"24","tone":"bad"}]},{"caption":{"en":"Step 2 writes at the slots: Asha 3, Ravi 6, Meena 2, Kabir 5.","hi-Latn":"Step 2 in slots mein likhta hai: Asha 3, Ravi 6, Meena 2, Kabir 5."},"panels":[{"type":"cells","rows":[["0.35","0.07","0.05","0.54","x","x","x","x","x","x"],["0.14","0.22","0.05","0.02","0.06","0.24","0.28","x","x","x"],["0.06","0.29","0.66","x","x","x","x","x","x","x"],["0.05","0.05","0.26","0.45","0.10","0.09","x","x","x","x"]],"tones":[["second","second","second","main","mute","mute","mute","mute","mute","mute"],["second","second","second","second","second","second","main","mute","mute","mute"],["second","second","main","mute","mute","mute","mute","mute","mute","mute"],["second","second","second","second","second","main","mute","mute","mute","mute"]],"rowNames":["Asha","Ravi","Meena","Kabir"],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"Attention of the newest token; x is junk","hi-Latn":"Naye token ka attention; x kachra hai"}},{"type":"bars","names":["Asha","Ravi","Meena","Kabir"],"values":[4,7,3,6],"range":[0,10],"tones":["main","main","main","main"],"title":{"en":"Length of each row","hi-Latn":"Har row ki lambai"}}],"readouts":[{"label":"Step","value":"2"},{"label":"Chats running","value":"4","tone":"main"},{"label":"Hidden slots","value":"20","tone":"bad"}]},{"caption":{"en":"Step 3 writes at the slots: Asha 4, Ravi 7, Meena 3, Kabir 6.","hi-Latn":"Step 3 in slots mein likhta hai: Asha 4, Ravi 7, Meena 3, Kabir 6."},"panels":[{"type":"cells","rows":[["0.09","0.03","0.07","0.31","0.51","x","x","x","x","x"],["0.29","0.12","0.03","0.04","0.19","0.24","0.05","0.05","x","x"],["0.22","0.53","0.15","0.10","x","x","x","x","x","x"],["0.02","0.07","0.28","0.13","0.03","0.03","0.43","x","x","x"]],"tones":[["second","second","second","second","main","mute","mute","mute","mute","mute"],["second","second","second","second","second","second","second","main","mute","mute"],["second","second","second","main","mute","mute","mute","mute","mute","mute"],["second","second","second","second","second","second","main","mute","mute","mute"]],"rowNames":["Asha","Ravi","Meena","Kabir"],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"Attention of the newest token; x is junk","hi-Latn":"Naye token ka attention; x kachra hai"}},{"type":"bars","names":["Asha","Ravi","Meena","Kabir"],"values":[5,8,4,7],"range":[0,10],"tones":["main","main","main","main"],"title":{"en":"Length of each row","hi-Latn":"Har row ki lambai"}}],"readouts":[{"label":"Step","value":"3"},{"label":"Chats running","value":"4","tone":"main"},{"label":"Hidden slots","value":"16","tone":"bad"}]},{"caption":{"en":"Step 4 writes at the slots: Asha 5, Meena 4, Kabir 7. Ravi has stopped and his row stays.","hi-Latn":"Step 4 in slots mein likhta hai: Asha 5, Meena 4, Kabir 7. Ravi ruk chuka hai, uski row waisi hi hai."},"panels":[{"type":"cells","rows":[["0.05","0.05","0.25","0.45","0.11","0.09","x","x","x","x"],["0.29","0.12","0.03","0.04","0.19","0.24","0.05","0.05","x","x"],["0.31","0.21","0.04","0.03","0.41","x","x","x","x","x"],["0.03","0.16","0.20","0.04","0.02","0.07","0.24","0.24","x","x"]],"tones":[["second","second","second","second","second","main","mute","mute","mute","mute"],[null,null,null,null,null,null,null,null,"mute","mute"],["second","second","second","second","main","mute","mute","mute","mute","mute"],["second","second","second","second","second","second","second","main","mute","mute"]],"rowNames":["Asha","Ravi","Meena","Kabir"],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"Attention of the newest token; x is junk","hi-Latn":"Naye token ka attention; x kachra hai"}},{"type":"bars","names":["Asha","Ravi","Meena","Kabir"],"values":[6,8,5,8],"range":[0,10],"tones":["main","mute","main","main"],"title":{"en":"Length of each row","hi-Latn":"Har row ki lambai"}}],"readouts":[{"label":"Step","value":"4"},{"label":"Chats running","value":"3","tone":"main"},{"label":"Hidden slots","value":"13","tone":"bad"}]},{"caption":{"en":"Step 5 writes at the slots: Asha 6, Meena 5, Kabir 8. Ravi has stopped and his row stays.","hi-Latn":"Step 5 in slots mein likhta hai: Asha 6, Meena 5, Kabir 8. Ravi ruk chuka hai, uski row waisi hi hai."},"panels":[{"type":"cells","rows":[["0.02","0.07","0.28","0.14","0.03","0.03","0.43","x","x","x"],["0.29","0.12","0.03","0.04","0.19","0.24","0.05","0.05","x","x"],["0.26","0.06","0.02","0.06","0.26","0.35","x","x","x","x"],["0.09","0.27","0.10","0.02","0.04","0.19","0.20","0.04","0.05","x"]],"tones":[["second","second","second","second","second","second","main","mute","mute","mute"],[null,null,null,null,null,null,null,null,"mute","mute"],["second","second","second","second","second","main","mute","mute","mute","mute"],["second","second","second","second","second","second","second","second","main","mute"]],"rowNames":["Asha","Ravi","Meena","Kabir"],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"Attention of the newest token; x is junk","hi-Latn":"Naye token ka attention; x kachra hai"}},{"type":"bars","names":["Asha","Ravi","Meena","Kabir"],"values":[7,8,6,9],"range":[0,10],"tones":["main","mute","main","main"],"title":{"en":"Length of each row","hi-Latn":"Har row ki lambai"}}],"readouts":[{"label":"Step","value":"5"},{"label":"Chats running","value":"3","tone":"main"},{"label":"Hidden slots","value":"10","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The prompts are in: lengths 2, 5, 1 and 4. The rest of each row is junk.","hi-Latn":"Prompts aa gaye: lambai 2, 5, 1 aur 4. Har row ka baaki hissa kachra hai."},"panels":[{"type":"cells","rows":[["0.27","0.73","x","x","x","x","x","x","x","x"],["0.05","0.24","0.49","0.13","0.09","x","x","x","x","x"],["1.00","x","x","x","x","x","x","x","x","x"],["0.34","0.06","0.05","0.55","x","x","x","x","x","x"]],"tones":[[null,null,"mute","mute","mute","mute","mute","mute","mute","mute"],[null,null,null,null,null,"mute","mute","mute","mute","mute"],[null,"mute","mute","mute","mute","mute","mute","mute","mute","mute"],[null,null,null,null,"mute","mute","mute","mute","mute","mute"]],"rowNames":["Asha","Ravi","Meena","Kabir"],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"Attention of the newest token; x is junk","hi-Latn":"Naye token ka attention; x kachra hai"}},{"type":"bars","names":["Asha","Ravi","Meena","Kabir"],"values":[2,5,1,4],"range":[0,10],"tones":["mute","mute","mute","mute"],"title":{"en":"Length of each row","hi-Latn":"Har row ki lambai"}}],"readouts":[{"label":"Step","value":"0"},{"label":"Chats running","value":"0","tone":"main"},{"label":"Hidden slots","value":"28","tone":"bad"}]},{"caption":{"en":"Step 1 writes at the slots: Asha 2, Ravi 5, Meena 1, Kabir 4.","hi-Latn":"Step 1 in slots mein likhta hai: Asha 2, Ravi 5, Meena 1, Kabir 4."},"panels":[{"type":"cells","rows":[["0.66","0.22","0.13","x","x","x","x","x","x","x"],["0.07","0.29","0.17","0.03","0.03","0.41","x","x","x","x"],["0.09","0.91","x","x","x","x","x","x","x","x"],["0.09","0.03","0.07","0.32","0.50","x","x","x","x","x"]],"tones":[["second","second","main","mute","mute","mute","mute","mute","mute","mute"],["second","second","second","second","second","main","mute","mute","mute","mute"],["second","main","mute","mute","mute","mute","mute","mute","mute","mute"],["second","second","second","second","main","mute","mute","mute","mute","mute"]],"rowNames":["Asha","Ravi","Meena","Kabir"],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"Attention of the newest token; x is junk","hi-Latn":"Naye token ka attention; x kachra hai"}},{"type":"bars","names":["Asha","Ravi","Meena","Kabir"],"values":[3,6,2,5],"range":[0,10],"tones":["main","main","main","main"],"title":{"en":"Length of each row","hi-Latn":"Har row ki lambai"}}],"readouts":[{"label":"Step","value":"1"},{"label":"Chats running","value":"4","tone":"main"},{"label":"Hidden slots","value":"24","tone":"bad"}]},{"caption":{"en":"Step 2 writes at the slots: Asha 3, Ravi 6, Meena 2, Kabir 5.","hi-Latn":"Step 2 in slots mein likhta hai: Asha 3, Ravi 6, Meena 2, Kabir 5."},"panels":[{"type":"cells","rows":[["0.35","0.07","0.05","0.54","x","x","x","x","x","x"],["0.14","0.22","0.05","0.02","0.06","0.24","0.28","x","x","x"],["0.06","0.29","0.66","x","x","x","x","x","x","x"],["0.05","0.05","0.26","0.45","0.10","0.09","x","x","x","x"]],"tones":[["second","second","second","main","mute","mute","mute","mute","mute","mute"],["second","second","second","second","second","second","main","mute","mute","mute"],["second","second","main","mute","mute","mute","mute","mute","mute","mute"],["second","second","second","second","second","main","mute","mute","mute","mute"]],"rowNames":["Asha","Ravi","Meena","Kabir"],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"Attention of the newest token; x is junk","hi-Latn":"Naye token ka attention; x kachra hai"}},{"type":"bars","names":["Asha","Ravi","Meena","Kabir"],"values":[4,7,3,6],"range":[0,10],"tones":["main","main","main","main"],"title":{"en":"Length of each row","hi-Latn":"Har row ki lambai"}}],"readouts":[{"label":"Step","value":"2"},{"label":"Chats running","value":"4","tone":"main"},{"label":"Hidden slots","value":"20","tone":"bad"}]},{"caption":{"en":"Step 3 writes at the slots: Asha 4, Ravi 7, Meena 3, Kabir 6.","hi-Latn":"Step 3 in slots mein likhta hai: Asha 4, Ravi 7, Meena 3, Kabir 6."},"panels":[{"type":"cells","rows":[["0.09","0.03","0.07","0.31","0.51","x","x","x","x","x"],["0.29","0.12","0.03","0.04","0.19","0.24","0.05","0.05","x","x"],["0.22","0.53","0.15","0.10","x","x","x","x","x","x"],["0.02","0.07","0.28","0.13","0.03","0.03","0.43","x","x","x"]],"tones":[["second","second","second","second","main","mute","mute","mute","mute","mute"],["second","second","second","second","second","second","second","main","mute","mute"],["second","second","second","main","mute","mute","mute","mute","mute","mute"],["second","second","second","second","second","second","main","mute","mute","mute"]],"rowNames":["Asha","Ravi","Meena","Kabir"],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"Attention of the newest token; x is junk","hi-Latn":"Naye token ka attention; x kachra hai"}},{"type":"bars","names":["Asha","Ravi","Meena","Kabir"],"values":[5,8,4,7],"range":[0,10],"tones":["main","main","main","main"],"title":{"en":"Length of each row","hi-Latn":"Har row ki lambai"}}],"readouts":[{"label":"Step","value":"3"},{"label":"Chats running","value":"4","tone":"main"},{"label":"Hidden slots","value":"16","tone":"bad"}]},{"caption":{"en":"Step 4 writes at the slots: Asha 5, Ravi 8, Meena 4, Kabir 7.","hi-Latn":"Step 4 in slots mein likhta hai: Asha 5, Ravi 8, Meena 4, Kabir 7."},"panels":[{"type":"cells","rows":[["0.05","0.05","0.25","0.45","0.11","0.09","x","x","x","x"],["0.16","0.03","0.02","0.07","0.21","0.08","0.02","0.03","0.38","x"],["0.31","0.21","0.04","0.03","0.41","x","x","x","x","x"],["0.03","0.16","0.20","0.04","0.02","0.07","0.24","0.24","x","x"]],"tones":[["second","second","second","second","second","main","mute","mute","mute","mute"],["second","second","second","second","second","second","second","second","main","mute"],["second","second","second","second","main","mute","mute","mute","mute","mute"],["second","second","second","second","second","second","second","main","mute","mute"]],"rowNames":["Asha","Ravi","Meena","Kabir"],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"Attention of the newest token; x is junk","hi-Latn":"Naye token ka attention; x kachra hai"}},{"type":"bars","names":["Asha","Ravi","Meena","Kabir"],"values":[6,9,5,8],"range":[0,10],"tones":["main","main","main","main"],"title":{"en":"Length of each row","hi-Latn":"Har row ki lambai"}}],"readouts":[{"label":"Step","value":"4"},{"label":"Chats running","value":"4","tone":"main"},{"label":"Hidden slots","value":"12","tone":"bad"}]},{"caption":{"en":"Step 5 writes at the slots: Asha 6, Ravi 9, Meena 5, Kabir 8.","hi-Latn":"Step 5 in slots mein likhta hai: Asha 6, Ravi 9, Meena 5, Kabir 8."},"panels":[{"type":"cells","rows":[["0.02","0.07","0.28","0.14","0.03","0.03","0.43","x","x","x"],["0.07","0.02","0.03","0.18","0.16","0.03","0.02","0.09","0.23","0.17"],["0.26","0.06","0.02","0.06","0.26","0.35","x","x","x","x"],["0.09","0.27","0.10","0.02","0.04","0.19","0.20","0.04","0.05","x"]],"tones":[["second","second","second","second","second","second","main","mute","mute","mute"],["second","second","second","second","second","second","second","second","second","main"],["second","second","second","second","second","main","mute","mute","mute","mute"],["second","second","second","second","second","second","second","second","main","mute"]],"rowNames":["Asha","Ravi","Meena","Kabir"],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"Attention of the newest token; x is junk","hi-Latn":"Naye token ka attention; x kachra hai"}},{"type":"bars","names":["Asha","Ravi","Meena","Kabir"],"values":[7,10,6,9],"range":[0,10],"tones":["main","main","main","main"],"title":{"en":"Length of each row","hi-Latn":"Har row ki lambai"}}],"readouts":[{"label":"Step","value":"5"},{"label":"Chats running","value":"4","tone":"main"},{"label":"Hidden slots","value":"8","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do rows of different length share one decoding step in a common key-value cache?",
+    "back": "Each active row writes at its own length with a paired index (rows, lens). Then the slots at or beyond each row's length get score minus infinity, and all rows go through one softmax."
+  },
+  "related": [
+    "ml-speak-one-token-at-a-time",
+    "ml-second-answer-goes-wrong",
+    "ml-heads-that-share-notes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kam zyada lambi queue ka ek saath ek step",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `b d h m` hai. Phir `E` ki `m` rows, aur `Wq`, `Wk`, `Wv` aur `Wo`, har ek ki `d` rows, hain; sab mein `d` numbers. Phir `b` lines hain, har chat ki ek: `p`, `g`, aur 0 se `m - 1` tak ke `p + g` token numbers, prompt pehle.",
+      "output_format": "Har case ke liye `b` lines: ant ka `lens[r]`, phir row `r` ke jode hue outputs ke `d` numbers, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ b ≤ 200`\n- `1 ≤ d ≤ 16, h divides d`\n- `1 ≤ m ≤ 100`\n- `1 ≤ p ≤ 300`\n- `0 ≤ g ≤ 100`\n- `the sum of p + g over all chats and cases ≤ 40000`\n- `-10 ≤ every value ≤ 10, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "g = 0 wali chat kabhi active nahi hoti: uski lambai p rehti hai aur uska sum saara zero hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Pehle active rows ke numbers nikaalo. Baad ka saara kaam sirf in rows par hota hai, aur ant mein outputs apni jagah wapas jaate hain.",
+        "Do index arrays saath mein, ek rows ka aur ek slots ka, har row mein ek jagah batate hain. Lambai badhane se pehle slot padh lo.",
+        "`0, 1, 2, ...` ko column bani lambaiyon se compare karo: isse ek table milti hai jo asli slots par true hai. Baaki slots ke scores har head mein minus infinity kar do, sabse bada score ghatane se pehle."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Batch aur cache ko bhool jao: har chat ke liye akele, ab tak ke saare tokens ki keys aur values ki lists banao aur head by head jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saari nayi keys ek paired index se likho, cache ko sabse lambi active row par kaato, har row ki lambai ke aage ke slots chhupao aur saari rows aur heads ek product mein karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`Wq` 0 hai, isliye har asli slot ka weight barabar hai. Chat 1: 1, 2 ka mean 1.5, phir 1, 2, 6 ka mean 3; sum 4.5. Chat 2 ek step chalti hai: 6, 6, 2, 1 ka mean 3.75, phir wo ruk jaati hai."
+            },
+            {
+              "explanation": "Do heads, har ek ki chaudai 1. Head 0 mein query 0 hai: 1 aur 0 ka mean. Head 1 mein query 2 hai aur keys 0 aur 2, isliye scores 0 aur 4 hain aur value 2 ka weight 0.982014 hai. Chat 2 mein koi naya token nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar chats ka ek cache, har row mein das slots. Har step mein har chalti chat apni row ke ant mein likhti hai, aur row dikhati hai ki uska sabse naya token apna attention kaise baantta hai. Lambai ke aage ke slots chhupe rehte hain, aur ek chat pehle ruk jaati hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Alag lambai ki rows ek common key-value cache mein ek hi decoding step kaise share karti hain?",
+        "back": "Har active row paired index (rows, lens) se apni lambai par likhti hai. Phir har row ki lambai aur uske aage ke slots ko score minus infinity milta hai, aur saari rows ek softmax se guzarti hain."
+      }
+    }
+  }
+}

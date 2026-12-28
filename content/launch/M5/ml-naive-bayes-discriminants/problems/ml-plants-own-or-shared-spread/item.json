@@ -1,0 +1,463 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-plants-own-or-shared-spread",
+  "version": 1,
+  "title": "Own spread, shared spread, or a bit of both",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1650,
+  "tags": {
+    "topics": [
+      "numpy",
+      "discriminant-analysis",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "quadratic-discriminant",
+      "covariance-shrinkage",
+      "log-determinant"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is regularised discriminant analysis, which blends quadratic and linear discriminants (Friedman, 1989).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Naive Bayes and discriminants",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d K m blend`. Then come `n` lines with the `d` measurements of a plant, one line with the `n` species, and `m` lines with the `d` measurements of a new plant.",
+  "output_format": "For every new plant one line: its species and the score of that species with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d ≤ 40, 1 ≤ K ≤ 10, 1 ≤ m ≤ 20000`\n- `the sum of (n + m) · d over all cases ≤ 80000`\n- `0 ≤ blend ≤ 1`\n- `-1000000 ≤ measurement ≤ 1000000, at most 9 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 80000,
+      "note": "(n + m) times d is at most 80000 over all cases"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "blend",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "measurement",
+      "type": "float",
+      "min": -1000000,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every species has at least two plants and there is at least one new plant.",
+    "ties": "Scores within 1e-7 of the highest are equal; the smallest species number wins.",
+    "floating": "Scores are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-log-of-the-determinant.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies out the determinant before taking the log, so with many tiny or huge measurements it becomes 0 or infinity."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-size-of-the-spread.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the log determinant, as if all species had the same spread, so a species that varies a lot wins too often."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-blend-the-wrong-way-round.py"
+      },
+      "expect": "WA",
+      "why": "Gives the weight blend to the own matrix and the rest to the shared one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-mean-of-the-spreads.py"
+      },
+      "expect": "WA",
+      "why": "Takes the shared matrix as the plain mean of the species' matrices, so a species with three plants counts as much as one with three hundred."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n5 1 2 2 0\n4\n6\n1\n5\n9\n0 0 1 1 1\n5\n9\n5 1 2 1 1\n4\n6\n1\n5\n9\n0 0 1 1 1\n5\n",
+          "expected": "0 -1.262864\n1 -2.397120\n1 -1.724700\n",
+          "explanation": "Both species have the centre 5, with spreads 2 and 16. With blend 0 the narrow species 0 wins at 5 and the wide one at 9. With blend 1 both have spread 34/3, so only the share of plants decides: species 1."
+        },
+        {
+          "input": "1\n6 2 2 1 0.5\n0 0\n2 0\n0 2\n2 2\n4 0\n4 4\n0 0 0 0 1 1\n3 1\n",
+          "expected": "0 -2.583421\n",
+          "explanation": "The shared matrix has 1 and 3 on its diagonal. The blends are (7/6, 13/6) and (0.5, 5.5). Species 0 scores -2.58 and species 1 scores -2.70."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 1 2 0\n1\n3\n0 0\n2\n10\n",
+          "note": "one species, two plants"
+        },
+        {
+          "input": "1\n4 1 2 3 0.3\n0\n1\n5\n9\n0 0 1 1\n2\n3\n20\n",
+          "note": "two species with two plants each"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1 2 2 0.5\n-1000000\n-999000\n999000\n1000000\n0 0 1 1\n0\n500000\n",
+          "note": "the largest measurements"
+        },
+        {
+          "input": "1\n4 2 2 2 1\n0 0\n1 2\n5 5\n7 6\n0 0 1 1\n3 3\n4 4\n",
+          "note": "blend 1 with the fewest plants for the size"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 3 2 2 0.2\n0 0 0\n1 2 1\n2 1 5\n7 7 7\n8 9 7\n6 7 9\n0 0 0 1 1 1\n4 4 4\n0 5 9\n",
+          "note": "own matrices cannot be inverted alone, the blend saves them"
+        },
+        {
+          "input": "1\n8 1 2 5 0\n-1\n1\n-1\n1\n-6\n6\n-5\n5\n0 0 0 0 1 1 1 1\n0\n3\n-3\n40\n-40\n",
+          "note": "same centre, different spread: near is one species, far on both sides the other"
+        },
+        {
+          "input": "1\n6 1 2 2 0.4\n1\n2\n4\n1\n2\n4\n1 1 1 0 0 0\n2\n9\n",
+          "note": "identical species: every score is a tie"
+        },
+        {
+          "input": "1\n9 1 2 3 0.6\n0\n1\n2\n3\n4\n5\n6\n10\n30\n0 0 0 0 0 0 0 1 1\n8\n12\n-5\n",
+          "note": "very unequal sizes: the shared matrix must weigh the plants"
+        },
+        {
+          "input": "1\n9 2 3 3 0.5\n0 1\n9 8\n4 0\n1 0\n8 9\n5 2\n2 2\n9 9.5\n6 0\n0 2 1 0 2 1 0 2 1\n5 5\n1 1\n7 4\n",
+          "note": "labels in mixed order, three species, two measurements"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          3,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          3,
+          3,
+          4,
+          "own"
+        ],
+        [
+          13,
+          40,
+          6,
+          3,
+          3,
+          4,
+          "shared"
+        ],
+        [
+          14,
+          40,
+          6,
+          4,
+          4,
+          4,
+          "few"
+        ],
+        [
+          15,
+          6,
+          6,
+          6,
+          3,
+          3,
+          "tiny"
+        ],
+        [
+          16,
+          6,
+          6,
+          6,
+          3,
+          3,
+          "huge"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          25,
+          8,
+          1200,
+          "full"
+        ],
+        [
+          22,
+          1,
+          1500,
+          4,
+          6,
+          10000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          30,
+          40,
+          5,
+          600,
+          "tiny"
+        ],
+        [
+          32,
+          1,
+          30,
+          40,
+          5,
+          600,
+          "huge"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Find all matrices `C_k` first. Their sum divided by `n - K` is the shared spread, so each species needs only one mix after that.",
+    "A determinant multiplies `d` numbers. With 40 tiny ones the product becomes 0 and its log is lost. NumPy can give you the log of the determinant without the determinant.",
+    "For the middle term solve for all new plants at once, multiply entry by entry with the differences and add along the measurements. The full product has `m` times `m` numbers, and you need only its diagonal."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · d^2 + m · K · d^3)",
+      "space": "O(K · d^2)",
+      "summary": "Build each matrix entry by entry and, for each new plant and species, run one elimination that gives both the solved row and the sum of the logs of the pivots."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · d^2 + K · d^3 + m · K · d^2)",
+      "space": "O(K · d^2 + m · (K + d))",
+      "summary": "Keep the K sum matrices, mix each with the shared one, take the log determinant directly and solve for all new plants of a species in one call, adding up only the diagonal."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two species of plants as dots, each with an oval for its blended spread, and a shaded region where the first species wins. The slider moves the blend from own spread to shared spread: the ovals become alike and the curved border becomes straight.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"blend","kind":"slider","label":{"en":"Blend a","hi-Latn":"Blend a"},"values":["0","0.1","0.2","0.3","0.4","0.5","0.6","0.7","0.8","0.9","1"],"start":0}],"marks":[{"type":"rects","boxes":[[-1.2,-1.447,-0.4,-1.059],[-1.6,-1.059,0.2,-0.6706],[-1.8,-0.6706,0.2,-0.2824],[-1.8,-0.2824,0.4,0.1059],[-1.6,0.1059,0.2,0.4941],[-1.4,0.4941,0,0.8824]],"tone":"mute"},{"type":"dots","points":[[-0.5846,0.6799],[-0.04888,-0.2552],[-0.7341,-0.2637],[-0.3436,-0.02803],[-0.2639,-0.9237],[0.1049,-0.04822],[-0.2938,-0.06828],[-0.7706,0.2316],[-0.229,-0.1013],[-0.6688,0.3428],[-0.9917,-0.7572],[-0.4223,-0.3353],[-1.464,-0.407],[-0.8104,-0.5966]],"tone":"second"},{"type":"dots","points":[[-1.039,-0.2023],[2.546,0.6689],[0.08461,0.5902],[2.276,0.4986],[2.017,2.024],[0.8896,-0.5797],[1.721,0.9709],[2.848,-0.4921],[0.2076,-0.8366],[-1.401,-0.2153],[1.992,-0.1226],[3.278,2.179],[2.141,1.296],[2.634,-0.6205]],"tone":"third","shape":"square"},{"type":"line","points":[[-0.004402,-0.1063],[-0.01776,0.01477],[-0.05717,0.126],[-0.1206,0.2219],[-0.205,0.2975],[-0.306,0.3492],[-0.4186,0.3743],[-0.5372,0.3716],[-0.6558,0.3412],[-0.7684,0.2846],[-0.8694,0.2047],[-0.9538,0.1054],[-1.017,-0.00816],[-1.057,-0.1304],[-1.07,-0.2552],[-1.057,-0.3762],[-1.017,-0.4875],[-0.9538,-0.5833],[-0.8694,-0.659],[-0.7684,-0.7107],[-0.6558,-0.7358],[-0.5372,-0.7331],[-0.4186,-0.7026],[-0.306,-0.646],[-0.205,-0.5661],[-0.1206,-0.4669],[-0.05717,-0.3533],[-0.01776,-0.231],[-0.004402,-0.1063]],"tone":"second"},{"type":"line","points":[[3.343,0.8924],[3.296,1.136],[3.155,1.342],[2.929,1.498],[2.628,1.598],[2.267,1.636],[1.865,1.611],[1.443,1.524],[1.02,1.378],[0.6178,1.182],[0.2574,0.9448],[-0.04356,0.679],[-0.27,0.3975],[-0.4106,0.1146],[-0.4582,-0.1555],[-0.4106,-0.3994],[-0.27,-0.6048],[-0.04356,-0.7614],[0.2574,-0.8613],[0.6178,-0.8996],[1.02,-0.8743],[1.443,-0.7867],[1.865,-0.6411],[2.267,-0.4449],[2.628,-0.208],[2.929,0.0579],[3.155,0.3393],[3.296,0.6222],[3.343,0.8924]],"tone":"third","dashed":true},{"type":"rects","boxes":[[-1.8,-1.447,-0.2,-1.059],[-2,-1.059,0.2,-0.6706],[-2.2,-0.6706,0.4,-0.2824],[-2,-0.2824,0.4,0.1059],[-2,0.1059,0.4,0.4941],[-1.6,0.4941,0.2,0.8824]],"tone":"mute"},{"type":"line","points":[[0.1339,-0.05036],[0.117,0.07961],[0.06741,0.1965],[-0.01254,0.2945],[-0.1188,0.3687],[-0.246,0.4153],[-0.3879,0.432],[-0.5372,0.418],[-0.6865,0.374],[-0.8284,0.3022],[-0.9556,0.2061],[-1.062,0.09068],[-1.142,-0.03838],[-1.191,-0.1746],[-1.208,-0.3111],[-1.191,-0.4411],[-1.142,-0.558],[-1.062,-0.656],[-0.9556,-0.7301],[-0.8284,-0.7768],[-0.6865,-0.7935],[-0.5372,-0.7795],[-0.3879,-0.7355],[-0.246,-0.6636],[-0.1188,-0.5676],[-0.01254,-0.4521],[0.06741,-0.3231],[0.117,-0.1869],[0.1339,-0.05036]],"tone":"second"},{"type":"line","points":[[3.299,0.8792],[3.252,1.118],[3.115,1.32],[2.894,1.474],[2.6,1.572],[2.248,1.611],[1.856,1.586],[1.443,1.501],[1.029,1.359],[0.637,1.167],[0.285,0.9356],[-0.00892,0.6754],[-0.2301,0.3998],[-0.3674,0.1226],[-0.4139,-0.1423],[-0.3674,-0.3815],[-0.2301,-0.5832],[-0.00892,-0.7371],[0.285,-0.8356],[0.637,-0.8737],[1.029,-0.8495],[1.443,-0.7643],[1.856,-0.6222],[2.248,-0.4305],[2.6,-0.1987],[2.894,0.06149],[3.115,0.3371],[3.252,0.6143],[3.299,0.8792]],"tone":"third","dashed":true},{"type":"rects","boxes":[[-1.6,-1.835,-1,-1.447],[-2.4,-1.447,-0.2,-1.059],[-2.4,-1.059,0.2,-0.6706],[-2.6,-0.6706,0.4,-0.2824],[-2.4,-0.2824,0.6,0.1059],[-2.2,0.1059,0.6,0.4941],[-1.8,0.4941,0.4,0.8824],[-1.2,0.8824,-0.2,1.271]],"tone":"mute"},{"type":"line","points":[[0.2481,-0.008447],[0.2285,0.1298],[0.1704,0.2526],[0.07681,0.3536],[-0.04754,0.4278],[-0.1964,0.4715],[-0.3624,0.4824],[-0.5372,0.4602],[-0.712,0.4058],[-0.8779,0.322],[-1.027,0.2129],[-1.151,0.08418],[-1.245,-0.05786],[-1.303,-0.2061],[-1.323,-0.353],[-1.303,-0.4913],[-1.245,-0.614],[-1.151,-0.715],[-1.027,-0.7892],[-0.8779,-0.8329],[-0.712,-0.8439],[-0.5372,-0.8216],[-0.3624,-0.7672],[-0.1964,-0.6834],[-0.04754,-0.5744],[0.07681,-0.4456],[0.1704,-0.3036],[0.2285,-0.1554],[0.2481,-0.008447]],"tone":"second"},{"type":"line","points":[[3.254,0.8655],[3.208,1.1],[3.074,1.298],[2.858,1.449],[2.572,1.546],[2.228,1.584],[1.846,1.561],[1.443,1.478],[1.04,1.34],[0.6567,1.153],[0.3133,0.9262],[0.02656,0.6718],[-0.1892,0.4021],[-0.3231,0.1308],[-0.3686,-0.1287],[-0.3231,-0.3632],[-0.1892,-0.561],[0.02656,-0.7122],[0.3133,-0.8093],[0.6567,-0.8472],[1.04,-0.8242],[1.443,-0.7415],[1.846,-0.603],[2.228,-0.4158],[2.572,-0.1894],[2.858,0.06509],[3.074,0.3348],[3.208,0.6061],[3.254,0.8655]],"tone":"third","dashed":true},{"type":"rects","boxes":[[-2.6,-1.835,-0.6,-1.447],[-2.8,-1.447,0,-1.059],[-3,-1.059,0.2,-0.6706],[-3,-0.6706,0.4,-0.2824],[-2.8,-0.2824,0.6,0.1059],[-2.6,0.1059,0.6,0.4941],[-2.2,0.4941,0.4,0.8824],[-1.6,0.8824,0,1.271]],"tone":"mute"},{"type":"line","points":[[0.3478,0.02618],[0.3256,0.1723],[0.2602,0.3008],[0.1547,0.4051],[0.01459,0.48],[-0.1532,0.5218],[-0.3403,0.5284],[-0.5372,0.4994],[-0.7341,0.4363],[-0.9212,0.3422],[-1.089,0.222],[-1.229,0.08154],[-1.335,-0.07206],[-1.4,-0.2311],[-1.422,-0.3876],[-1.4,-0.5338],[-1.335,-0.6622],[-1.229,-0.7665],[-1.089,-0.8414],[-0.9212,-0.8832],[-0.7341,-0.8898],[-0.5372,-0.8608],[-0.3403,-0.7977],[-0.1532,-0.7037],[0.01459,-0.5834],[0.1547,-0.443],[0.2602,-0.2894],[0.3256,-0.1303],[0.3478,0.02618]],"tone":"second"},{"type":"line","points":[[3.207,0.8516],[3.163,1.081],[3.032,1.275],[2.822,1.424],[2.543,1.519],[2.208,1.557],[1.835,1.535],[1.443,1.455],[1.05,1.32],[0.6769,1.138],[0.3424,0.9167],[0.06296,0.6682],[-0.1473,0.4046],[-0.2778,0.1392],[-0.322,-0.1147],[-0.2778,-0.3444],[-0.1473,-0.5383],[0.06296,-0.6868],[0.3424,-0.7823],[0.6769,-0.8202],[1.05,-0.7984],[1.443,-0.7181],[1.835,-0.5834],[2.208,-0.4009],[2.543,-0.1799],[2.822,0.0687],[3.032,0.3323],[3.163,0.5977],[3.207,0.8516]],"tone":"third","dashed":true},{"type":"rects","boxes":[[-2.8,-2.224,-1.2,-1.835],[-3.2,-1.835,-0.4,-1.447],[-3.6,-1.447,0,-1.059],[-3.6,-1.059,0.4,-0.6706],[-3.6,-0.6706,0.6,-0.2824],[-3.4,-0.2824,0.6,0.1059],[-3.2,0.1059,0.6,0.4941],[-2.8,0.4941,0.4,0.8824],[-2.2,0.8824,0,1.271]],"tone":"mute"},{"type":"line","points":[[0.4373,0.05624],[0.4129,0.2098],[0.3408,0.3439],[0.2247,0.4516],[0.0704,0.5276],[-0.1144,0.5681],[-0.3203,0.571],[-0.5372,0.5363],[-0.754,0.4656],[-0.96,0.3625],[-1.145,0.2321],[-1.299,0.08106],[-1.415,-0.08312],[-1.487,-0.2522],[-1.512,-0.4177],[-1.487,-0.5713],[-1.415,-0.7053],[-1.299,-0.813],[-1.145,-0.889],[-0.96,-0.9295],[-0.754,-0.9325],[-0.5372,-0.8977],[-0.3203,-0.827],[-0.1144,-0.7239],[0.0704,-0.5936],[0.2247,-0.4425],[0.3408,-0.2783],[0.4129,-0.1092],[0.4373,0.05624]],"tone":"second"},{"type":"line","points":[[3.159,0.8372],[3.116,1.062],[2.989,1.252],[2.785,1.398],[2.513,1.492],[2.187,1.529],[1.825,1.509],[1.443,1.431],[1.061,1.3],[0.6977,1.123],[0.3722,0.9071],[0.1003,0.6646],[-0.1042,0.4072],[-0.2311,0.1479],[-0.2742,-0.1003],[-0.2311,-0.325],[-0.1042,-0.515],[0.1003,-0.6607],[0.3722,-0.7547],[0.6977,-0.7924],[1.061,-0.772],[1.443,-0.6943],[1.825,-0.5634],[2.187,-0.3857],[2.513,-0.1702],[2.785,0.0723],[2.989,0.3296],[3.116,0.5889],[3.159,0.8372]],"tone":"third","dashed":true},{"type":"rects","boxes":[[-3.4,-2.612,-1.6,-2.224],[-4,-2.224,-0.8,-1.835],[-4,-1.835,-0.2,-1.447],[-4,-1.447,0,-1.059],[-4,-1.059,0.4,-0.6706],[-4,-0.6706,0.6,-0.2824],[-4,-0.2824,0.6,0.1059],[-3.8,0.1059,0.6,0.4941],[-3.4,0.4941,0.4,0.8824],[-2.8,0.8824,0.2,1.271],[-2,1.271,-0.6,1.659]],"tone":"mute"},{"type":"line","points":[[0.5193,0.08312],[0.4928,0.2438],[0.4146,0.3833],[0.2888,0.4944],[0.1215,0.5717],[-0.07881,0.6113],[-0.3021,0.6112],[-0.5372,0.5713],[-0.7723,0.4937],[-0.9956,0.3824],[-1.196,0.2427],[-1.363,0.08188],[-1.489,-0.09214],[-1.567,-0.2706],[-1.594,-0.4446],[-1.567,-0.6053],[-1.489,-0.7447],[-1.363,-0.8559],[-1.196,-0.9332],[-0.9956,-0.9728],[-0.7723,-0.9726],[-0.5372,-0.9327],[-0.3021,-0.8552],[-0.07881,-0.7438],[0.1215,-0.6042],[0.2888,-0.4433],[0.4146,-0.2693],[0.4928,-0.09084],[0.5193,0.08312]],"tone":"second"},{"type":"line","points":[[3.11,0.8223],[3.068,1.042],[2.945,1.228],[2.746,1.371],[2.482,1.463],[2.166,1.501],[1.814,1.482],[1.443,1.407],[1.071,1.28],[0.719,1.107],[0.4028,0.8973],[0.1388,0.661],[-0.05987,0.41],[-0.1832,0.157],[-0.225,-0.08546],[-0.1832,-0.3051],[-0.05987,-0.491],[0.1388,-0.6338],[0.4028,-0.7264],[0.719,-0.764],[1.071,-0.7449],[1.443,-0.6699],[1.814,-0.5429],[2.166,-0.3702],[2.482,-0.1604],[2.746,0.07588],[2.945,0.3268],[3.068,0.5799],[3.11,0.8223]],"tone":"third","dashed":true},{"type":"rects","boxes":[[-4,-3,-1.8,-2.612],[-4,-2.612,-1,-2.224],[-4,-2.224,-0.6,-1.835],[-4,-1.835,-0.2,-1.447],[-4,-1.447,0.2,-1.059],[-4,-1.059,0.4,-0.6706],[-4,-0.6706,0.6,-0.2824],[-4,-0.2824,0.6,0.1059],[-4,0.1059,0.6,0.4941],[-4,0.4941,0.4,0.8824],[-4,0.8824,0.2,1.271],[-3.2,1.271,-0.2,1.659]],"tone":"mute"},{"type":"line","points":[[0.5953,0.1076],[0.5669,0.2752],[0.4832,0.4199],[0.3482,0.5344],[0.1689,0.6131],[-0.04582,0.652],[-0.2852,0.6492],[-0.5372,0.6047],[-0.7892,0.5209],[-1.029,0.4018],[-1.243,0.2536],[-1.423,0.08356],[-1.558,-0.09972],[-1.641,-0.2871],[-1.67,-0.4691],[-1.641,-0.6366],[-1.558,-0.7813],[-1.423,-0.8959],[-1.243,-0.9746],[-1.029,-1.013],[-0.7892,-1.011],[-0.5372,-0.9662],[-0.2852,-0.8823],[-0.04582,-0.7633],[0.1689,-0.615],[0.3482,-0.445],[0.4832,-0.2617],[0.5669,-0.07439],[0.5953,0.1076]],"tone":"second"},{"type":"line","points":[[3.059,0.807],[3.019,1.021],[2.899,1.203],[2.707,1.343],[2.451,1.434],[2.144,1.472],[1.802,1.454],[1.443,1.382],[1.083,1.259],[0.741,1.091],[0.4344,0.8873],[0.1784,0.6574],[-0.01421,0.413],[-0.1338,0.1664],[-0.1743,-0.07011],[-0.1338,-0.2846],[-0.01421,-0.4664],[0.1784,-0.6063],[0.4344,-0.6973],[0.741,-0.7349],[1.083,-0.7172],[1.443,-0.645],[1.802,-0.522],[2.144,-0.3543],[2.451,-0.1505],[2.707,0.07945],[2.899,0.3238],[3.019,0.5705],[3.059,0.807]],"tone":"third","dashed":true},{"type":"rects","boxes":[[-4,-3,-1,-2.612],[-4,-2.612,-0.6,-2.224],[-4,-2.224,-0.2,-1.835],[-4,-1.835,0,-1.447],[-4,-1.447,0.2,-1.059],[-4,-1.059,0.4,-0.6706],[-4,-0.6706,0.6,-0.2824],[-4,-0.2824,0.6,0.1059],[-4,0.1059,0.6,0.4941],[-4,0.4941,0.4,0.8824],[-4,0.8824,0.4,1.271],[-4,1.271,0,1.659],[-4,1.659,-0.4,2.047],[-3.2,2.047,-1.4,2.435]],"tone":"mute"},{"type":"line","points":[[0.6666,0.1303],[0.6364,0.3044],[0.5473,0.4542],[0.4039,0.5721],[0.2133,0.6523],[-0.01491,0.6907],[-0.2693,0.6855],[-0.5372,0.6367],[-0.8051,0.547],[-1.059,0.4209],[-1.288,0.2645],[-1.478,0.08581],[-1.622,-0.1062],[-1.711,-0.302],[-1.741,-0.4917],[-1.711,-0.6658],[-1.622,-0.8156],[-1.478,-0.9336],[-1.288,-1.014],[-1.059,-1.052],[-0.8051,-1.047],[-0.5372,-0.9982],[-0.2693,-0.9085],[-0.01491,-0.7823],[0.2133,-0.6259],[0.4039,-0.4473],[0.5473,-0.2552],[0.6364,-0.05943],[0.6666,0.1303]],"tone":"second"},{"type":"line","points":[[3.007,0.7911],[2.968,1],[2.852,1.178],[2.666,1.315],[2.418,1.404],[2.121,1.442],[1.791,1.426],[1.443,1.356],[1.094,1.237],[0.7637,1.075],[0.4671,0.8772],[0.2193,0.6539],[0.03293,0.4162],[-0.08278,0.1762],[-0.122,-0.05422],[-0.08278,-0.2634],[0.03293,-0.441],[0.2193,-0.5779],[0.4671,-0.6674],[0.7637,-0.7049],[1.094,-0.6887],[1.443,-0.6194],[1.791,-0.5006],[2.121,-0.3382],[2.418,-0.1404],[2.666,0.08298],[2.852,0.3206],[2.968,0.5607],[3.007,0.7911]],"tone":"third","dashed":true},{"type":"rects","boxes":[[-4,-3,-0.6,-2.612],[-4,-2.612,-0.2,-2.224],[-4,-2.224,0,-1.835],[-4,-1.835,0.2,-1.447],[-4,-1.447,0.4,-1.059],[-4,-1.059,0.4,-0.6706],[-4,-0.6706,0.6,-0.2824],[-4,-0.2824,0.6,0.1059],[-4,0.1059,0.6,0.4941],[-4,0.4941,0.4,0.8824],[-4,0.8824,0.4,1.271],[-4,1.271,0.2,1.659],[-4,1.659,0,2.047],[-4,2.047,-0.4,2.435],[-4,2.435,-1,2.824],[-4,2.824,-1.6,3.212]],"tone":"mute"},{"type":"line","points":[[0.7338,0.1514],[0.7019,0.3319],[0.6079,0.4866],[0.4565,0.6079],[0.2553,0.6896],[0.01427,0.7277],[-0.2544,0.7202],[-0.5372,0.6675],[-0.82,0.5724],[-1.089,0.4394],[-1.33,0.2754],[-1.531,0.08847],[-1.682,-0.1119],[-1.776,-0.3158],[-1.808,-0.5129],[-1.776,-0.6933],[-1.682,-0.848],[-1.531,-0.9693],[-1.33,-1.051],[-1.089,-1.089],[-0.82,-1.082],[-0.5372,-1.029],[-0.2544,-0.9338],[0.01427,-0.8009],[0.2553,-0.6368],[0.4565,-0.4499],[0.6079,-0.2495],[0.7019,-0.04565],[0.7338,0.1514]],"tone":"second"},{"type":"line","points":[[2.953,0.7746],[2.915,0.9784],[2.803,1.152],[2.623,1.285],[2.384,1.373],[2.098,1.411],[1.779,1.396],[1.443,1.33],[1.106,1.215],[0.7872,1.059],[0.5008,0.867],[0.2616,0.6504],[0.0817,0.4197],[-0.03001,0.1864],[-0.06787,-0.03771],[-0.03001,-0.2415],[0.0817,-0.4147],[0.2616,-0.5486],[0.5008,-0.6366],[0.7872,-0.6741],[1.106,-0.6594],[1.443,-0.5931],[1.779,-0.4786],[2.098,-0.3217],[2.384,-0.1301],[2.623,0.08646],[2.803,0.3172],[2.915,0.5504],[2.953,0.7746]],"tone":"third","dashed":true},{"type":"rects","boxes":[[-4,-3,0,-2.612],[-4,-2.612,0.2,-2.224],[-4,-2.224,0.2,-1.835],[-4,-1.835,0.4,-1.447],[-4,-1.447,0.4,-1.059],[-4,-1.059,0.4,-0.6706],[-4,-0.6706,0.4,-0.2824],[-4,-0.2824,0.4,0.1059],[-4,0.1059,0.4,0.4941],[-4,0.4941,0.4,0.8824],[-4,0.8824,0.4,1.271],[-4,1.271,0.4,1.659],[-4,1.659,0.2,2.047],[-4,2.047,0,2.435],[-4,2.435,-0.2,2.824],[-4,2.824,-0.4,3.212],[-4,3.212,-0.6,3.6]],"tone":"mute"},{"type":"line","points":[[0.7977,0.1714],[0.7642,0.3579],[0.6655,0.5174],[0.5065,0.6419],[0.2951,0.7252],[0.04199,0.7631],[-0.2402,0.7536],[-0.5372,0.6972],[-0.8342,0.5969],[-1.116,0.4575],[-1.369,0.2862],[-1.581,0.09141],[-1.74,-0.117],[-1.839,-0.3286],[-1.872,-0.5328],[-1.839,-0.7193],[-1.74,-0.8789],[-1.581,-1.003],[-1.369,-1.087],[-1.116,-1.125],[-0.8342,-1.115],[-0.5372,-1.059],[-0.2402,-0.9583],[0.04199,-0.819],[0.2951,-0.6476],[0.5065,-0.4529],[0.6655,-0.2444],[0.7642,-0.03283],[0.7977,0.1714]],"tone":"second"},{"type":"line","points":[[2.897,0.7574],[2.86,0.9556],[2.753,1.124],[2.579,1.255],[2.349,1.342],[2.073,1.379],[1.766,1.366],[1.443,1.303],[1.119,1.193],[0.8115,1.042],[0.5358,0.8566],[0.3055,0.647],[0.1323,0.4235],[0.02473,0.1972],[-0.01173,-0.02051],[0.02473,-0.2187],[0.1323,-0.3875],[0.3055,-0.5183],[0.5358,-0.6047],[0.8115,-0.6423],[1.119,-0.6292],[1.443,-0.5661],[1.766,-0.4561],[2.073,-0.3048],[2.349,-0.1197],[2.579,0.08986],[2.753,0.3134],[2.86,0.5397],[2.897,0.7574]],"tone":"third","dashed":true},{"type":"rects","boxes":[[-4,-3,0.6,-2.612],[-4,-2.612,0.6,-2.224],[-4,-2.224,0.6,-1.835],[-4,-1.835,0.6,-1.447],[-4,-1.447,0.4,-1.059],[-4,-1.059,0.4,-0.6706],[-4,-0.6706,0.4,-0.2824],[-4,-0.2824,0.4,0.1059],[-4,0.1059,0.4,0.4941],[-4,0.4941,0.4,0.8824],[-4,0.8824,0.4,1.271],[-4,1.271,0.4,1.659],[-4,1.659,0.4,2.047],[-4,2.047,0.4,2.435],[-4,2.435,0.4,2.824],[-4,2.824,0.4,3.212],[-4,3.212,0.4,3.6]],"tone":"mute"},{"type":"line","points":[[0.8586,0.1902],[0.8236,0.3827],[0.7204,0.5469],[0.5541,0.6746],[0.3331,0.7594],[0.06843,0.7971],[-0.2266,0.7858],[-0.5372,0.726],[-0.8478,0.6207],[-1.143,0.4752],[-1.407,0.2969],[-1.629,0.09456],[-1.795,-0.1216],[-1.898,-0.3406],[-1.933,-0.5517],[-1.898,-0.7441],[-1.795,-0.9083],[-1.629,-1.036],[-1.407,-1.121],[-1.143,-1.159],[-0.8478,-1.147],[-0.5372,-1.087],[-0.2266,-0.9821],[0.06843,-0.8367],[0.3331,-0.6583],[0.5541,-0.456],[0.7204,-0.2399],[0.8236,-0.02082],[0.8586,0.1902]],"tone":"second"},{"type":"line","points":[[2.838,0.7394],[2.803,0.9319],[2.7,1.096],[2.534,1.224],[2.313,1.309],[2.048,1.346],[1.753,1.335],[1.443,1.275],[1.132,1.17],[0.8369,1.024],[0.5722,0.846],[0.3512,0.6437],[0.1849,0.4276],[0.08167,0.2085],[0.04667,-0.002529],[0.08167,-0.195],[0.1849,-0.3592],[0.3512,-0.4869],[0.5722,-0.5717],[0.8369,-0.6094],[1.132,-0.5981],[1.443,-0.5383],[1.753,-0.433],[2.048,-0.2875],[2.313,-0.1092],[2.534,0.09315],[2.7,0.3093],[2.803,0.5283],[2.838,0.7394]],"tone":"third","dashed":true}],"scenes":[{"frames":[{"caption":{"en":"Blend 0.0: spread sizes 0.17 (circles) and 1.30 (squares). 25 of 28 plants get the right name.","hi-Latn":"Blend 0.0: spread ka size 0.17 (gole) aur 1.30 (chaukor). 28 mein se 25 paudhon ko sahi naam mila."},"panels":[{"type":"plot","x":[-4,5],"y":[-3,3.6],"marks":[0,1,2,3,4],"xLabel":"leaf length (scaled)","yLabel":"leaf width (scaled)","title":{"en":"Shaded: species 0 wins","hi-Latn":"Shaded: species 0 jeetti hai"}}],"readouts":[{"label":"Species 0 right","value":"14 of 14","tone":"second"},{"label":"Species 1 right","value":"11 of 14","tone":"third"}]}]},{"frames":[{"caption":{"en":"Blend 0.1: spread sizes 0.24 (circles) and 1.24 (squares). 25 of 28 plants get the right name.","hi-Latn":"Blend 0.1: spread ka size 0.24 (gole) aur 1.24 (chaukor). 28 mein se 25 paudhon ko sahi naam mila."},"panels":[{"type":"plot","x":[-4,5],"y":[-3,3.6],"marks":[5,1,2,6,7],"xLabel":"leaf length (scaled)","yLabel":"leaf width (scaled)","title":{"en":"Shaded: species 0 wins","hi-Latn":"Shaded: species 0 jeetti hai"}}],"readouts":[{"label":"Species 0 right","value":"14 of 14","tone":"second"},{"label":"Species 1 right","value":"11 of 14","tone":"third"}]}]},{"frames":[{"caption":{"en":"Blend 0.2: spread sizes 0.30 (circles) and 1.19 (squares). 24 of 28 plants get the right name.","hi-Latn":"Blend 0.2: spread ka size 0.30 (gole) aur 1.19 (chaukor). 28 mein se 24 paudhon ko sahi naam mila."},"panels":[{"type":"plot","x":[-4,5],"y":[-3,3.6],"marks":[8,1,2,9,10],"xLabel":"leaf length (scaled)","yLabel":"leaf width (scaled)","title":{"en":"Shaded: species 0 wins","hi-Latn":"Shaded: species 0 jeetti hai"}}],"readouts":[{"label":"Species 0 right","value":"14 of 14","tone":"second"},{"label":"Species 1 right","value":"10 of 14","tone":"third"}]}]},{"frames":[{"caption":{"en":"Blend 0.3: spread sizes 0.36 (circles) and 1.13 (squares). 24 of 28 plants get the right name.","hi-Latn":"Blend 0.3: spread ka size 0.36 (gole) aur 1.13 (chaukor). 28 mein se 24 paudhon ko sahi naam mila."},"panels":[{"type":"plot","x":[-4,5],"y":[-3,3.6],"marks":[11,1,2,12,13],"xLabel":"leaf length (scaled)","yLabel":"leaf width (scaled)","title":{"en":"Shaded: species 0 wins","hi-Latn":"Shaded: species 0 jeetti hai"}}],"readouts":[{"label":"Species 0 right","value":"14 of 14","tone":"second"},{"label":"Species 1 right","value":"10 of 14","tone":"third"}]}]},{"frames":[{"caption":{"en":"Blend 0.4: spread sizes 0.41 (circles) and 1.08 (squares). 24 of 28 plants get the right name.","hi-Latn":"Blend 0.4: spread ka size 0.41 (gole) aur 1.08 (chaukor). 28 mein se 24 paudhon ko sahi naam mila."},"panels":[{"type":"plot","x":[-4,5],"y":[-3,3.6],"marks":[14,1,2,15,16],"xLabel":"leaf length (scaled)","yLabel":"leaf width (scaled)","title":{"en":"Shaded: species 0 wins","hi-Latn":"Shaded: species 0 jeetti hai"}}],"readouts":[{"label":"Species 0 right","value":"14 of 14","tone":"second"},{"label":"Species 1 right","value":"10 of 14","tone":"third"}]}]},{"frames":[{"caption":{"en":"Blend 0.5: spread sizes 0.47 (circles) and 1.02 (squares). 24 of 28 plants get the right name.","hi-Latn":"Blend 0.5: spread ka size 0.47 (gole) aur 1.02 (chaukor). 28 mein se 24 paudhon ko sahi naam mila."},"panels":[{"type":"plot","x":[-4,5],"y":[-3,3.6],"marks":[17,1,2,18,19],"xLabel":"leaf length (scaled)","yLabel":"leaf width (scaled)","title":{"en":"Shaded: species 0 wins","hi-Latn":"Shaded: species 0 jeetti hai"}}],"readouts":[{"label":"Species 0 right","value":"14 of 14","tone":"second"},{"label":"Species 1 right","value":"10 of 14","tone":"third"}]}]},{"frames":[{"caption":{"en":"Blend 0.6: spread sizes 0.53 (circles) and 0.97 (squares). 24 of 28 plants get the right name.","hi-Latn":"Blend 0.6: spread ka size 0.53 (gole) aur 0.97 (chaukor). 28 mein se 24 paudhon ko sahi naam mila."},"panels":[{"type":"plot","x":[-4,5],"y":[-3,3.6],"marks":[20,1,2,21,22],"xLabel":"leaf length (scaled)","yLabel":"leaf width (scaled)","title":{"en":"Shaded: species 0 wins","hi-Latn":"Shaded: species 0 jeetti hai"}}],"readouts":[{"label":"Species 0 right","value":"14 of 14","tone":"second"},{"label":"Species 1 right","value":"10 of 14","tone":"third"}]}]},{"frames":[{"caption":{"en":"Blend 0.7: spread sizes 0.58 (circles) and 0.91 (squares). 24 of 28 plants get the right name.","hi-Latn":"Blend 0.7: spread ka size 0.58 (gole) aur 0.91 (chaukor). 28 mein se 24 paudhon ko sahi naam mila."},"panels":[{"type":"plot","x":[-4,5],"y":[-3,3.6],"marks":[23,1,2,24,25],"xLabel":"leaf length (scaled)","yLabel":"leaf width (scaled)","title":{"en":"Shaded: species 0 wins","hi-Latn":"Shaded: species 0 jeetti hai"}}],"readouts":[{"label":"Species 0 right","value":"14 of 14","tone":"second"},{"label":"Species 1 right","value":"10 of 14","tone":"third"}]}]},{"frames":[{"caption":{"en":"Blend 0.8: spread sizes 0.64 (circles) and 0.86 (squares). 24 of 28 plants get the right name.","hi-Latn":"Blend 0.8: spread ka size 0.64 (gole) aur 0.86 (chaukor). 28 mein se 24 paudhon ko sahi naam mila."},"panels":[{"type":"plot","x":[-4,5],"y":[-3,3.6],"marks":[26,1,2,27,28],"xLabel":"leaf length (scaled)","yLabel":"leaf width (scaled)","title":{"en":"Shaded: species 0 wins","hi-Latn":"Shaded: species 0 jeetti hai"}}],"readouts":[{"label":"Species 0 right","value":"14 of 14","tone":"second"},{"label":"Species 1 right","value":"10 of 14","tone":"third"}]}]},{"frames":[{"caption":{"en":"Blend 0.9: spread sizes 0.69 (circles) and 0.80 (squares). 24 of 28 plants get the right name.","hi-Latn":"Blend 0.9: spread ka size 0.69 (gole) aur 0.80 (chaukor). 28 mein se 24 paudhon ko sahi naam mila."},"panels":[{"type":"plot","x":[-4,5],"y":[-3,3.6],"marks":[29,1,2,30,31],"xLabel":"leaf length (scaled)","yLabel":"leaf width (scaled)","title":{"en":"Shaded: species 0 wins","hi-Latn":"Shaded: species 0 jeetti hai"}}],"readouts":[{"label":"Species 0 right","value":"14 of 14","tone":"second"},{"label":"Species 1 right","value":"10 of 14","tone":"third"}]}]},{"frames":[{"caption":{"en":"Blend 1.0: spread sizes 0.75 (circles) and 0.75 (squares). 24 of 28 plants get the right name.","hi-Latn":"Blend 1.0: spread ka size 0.75 (gole) aur 0.75 (chaukor). 28 mein se 24 paudhon ko sahi naam mila."},"panels":[{"type":"plot","x":[-4,5],"y":[-3,3.6],"marks":[32,1,2,33,34],"xLabel":"leaf length (scaled)","yLabel":"leaf width (scaled)","title":{"en":"Shaded: species 0 wins","hi-Latn":"Shaded: species 0 jeetti hai"}}],"readouts":[{"label":"Species 0 right","value":"14 of 14","tone":"second"},{"label":"Species 1 right","value":"10 of 14","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you compute the log of a covariance determinant safely, and why is it in the score?",
+    "back": "Use `slogdet` or the sum of logs of the Cholesky diagonal; the plain determinant underflows for many small features. The term charges a class for a wide spread, so wide classes do not win everywhere."
+  },
+  "related": [
+    "ml-kinds-of-day-shared-spread",
+    "ml-short-sms-wrong-box"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Apna spread, saajha spread, ya thoda dono",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `n d K m blend` se shuru hota hai. Phir `n` lines mein paudhe ke `d` naap, ek line mein `n` species, aur `m` lines mein naye paudhe ke `d` naap.",
+      "output_format": "Har naye paudhe ke liye ek line: uski species aur us species ka score 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d ≤ 40, 1 ≤ K ≤ 10, 1 ≤ m ≤ 20000`\n- `the sum of (n + m) · d over all cases ≤ 80000`\n- `0 ≤ blend ≤ 1`\n- `-1000000 ≤ measurement ≤ 1000000, at most 9 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Har species ke kam se kam do paudhe aur kam se kam ek naya paudha hamesha hota hai.",
+        "ties": "Sabse bade score se 1e-7 ke andar ke scores barabar hain; sabse chhota species number jeetta hai.",
+        "floating": "Scores 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Pehle saare matrices `C_k` nikalo. Unka jod `n - K` se divide karke saajha spread hai, isliye uske baad har species ko bas ek mix chahiye.",
+        "Determinant `d` numbers ka product hota hai. 40 bahut chhote numbers ka product 0 ban jaata hai aur uska log kho jaata hai. NumPy determinant ke bina uska log de sakta hai.",
+        "Beech wale term ke liye saare naye paudhon ko ek saath solve karo, differences se entry by entry multiply karo aur measurements par jodo. Poore product mein `m` guna `m` numbers hain, aur tumhe sirf diagonal chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har matrix entry by entry banao, aur har naye paudhe aur species ke liye ek elimination chalao jo solve ki hui row aur pivots ke logs ka jod dono deta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "K sum matrices rakho, har ek ko saajhe matrix ke saath milao, log determinant seedha lo aur ek species ke liye saare naye paudhe ek hi call mein solve karo, sirf diagonal jodte hue."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono species ka centre 5 hai, spreads 2 aur 16 hain. Blend 0 par 5 par patli species 0 jeetti hai aur 9 par chaudi wali. Blend 1 par dono ka spread 34/3 hai, isliye sirf paudhon ka hissa tay karta hai: species 1."
+            },
+            {
+              "explanation": "Saajhe matrix ke diagonal par 1 aur 3 hain. Blends (7/6, 13/6) aur (0.5, 5.5) hain. Species 0 ka score -2.58 aur species 1 ka -2.70 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do species ke paudhe dots hain, har ek ke blended spread ka ek oval hai, aur jahan pehli species jeetti hai wo hissa shaded hai. Slider blend ko apne spread se saajhe spread tak le jaata hai: ovals ek jaise ho jaate hain aur mudi hui border seedhi ho jaati hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Covariance ke determinant ka log surakshit tarike se kaise nikalte hain, aur wo score mein kyun hai?",
+        "back": "`slogdet` lo ya Cholesky diagonal ke logs ka jod; bahut saare chhote features par seedha determinant 0 ban jaata hai. Ye term chaude spread ki keemat leta hai, taaki chaudi classes har jagah na jeeten."
+      }
+    }
+  }
+}

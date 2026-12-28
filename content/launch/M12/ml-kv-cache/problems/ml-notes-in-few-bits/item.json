@@ -1,0 +1,428 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-notes-in-few-bits",
+  "version": 1,
+  "title": "Old notes written in few bits",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1620,
+  "tags": {
+    "topics": [
+      "numpy",
+      "attention",
+      "kv-cache",
+      "quantisation"
+    ],
+    "patterns": [
+      "per-row-quantisation",
+      "causal-mask"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own numbers and tests; the classic idea is a key-value cache stored in low precision with a range for each row.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "The KV cache",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d m b`. Then come `n` lines with the rows of `Q`, `n` lines with the rows of `K` and `n` lines with the rows of `V`.",
+  "output_format": "For every case `n` lines with the `m` numbers of each output, then one line with the largest difference. All with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000`\n- `the sum of n over all cases ≤ 2000`\n- `1 ≤ d, m ≤ 16`\n- `1 ≤ b ≤ 8`\n- `-100 ≤ every value ≤ 100, at most 2 decimals`\n- No number of `K` or `V` lies exactly halfway between two levels of its row",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "the sum over all cases is at most 2000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one token.",
+    "ties": "No number lies exactly halfway between two levels, so the rounding has no ties.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-ruler-for-all-rows.py"
+      },
+      "expect": "WA",
+      "why": "Takes one minimum and one step for the whole matrix, so a row of small numbers loses its detail."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-step-too-many.py"
+      },
+      "expect": "WA",
+      "why": "Divides the range by the number of levels and not by the number of steps between them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-instead-of-rounding.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the fraction off, so a number just below a level falls a whole step down."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-a-zero-step.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the row whose numbers are all equal: 0 divided by 0 is nan and spoils every later token."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 1 4 1\n0\n0\n5\n7\n0 1 9 10\n4 4 4 4\n",
+          "expected": "0.000000 0.000000 10.000000 10.000000\n2.000000 2.000000 7.000000 7.000000\n1.000000\n",
+          "explanation": "One bit leaves only the levels 0 and 10 for the first value row; the second row is constant and stays. Both queries are 0, so token 2 takes the plain mean of the rows. The exact outputs start with 0, 1, 9, 10, so the largest difference is 1."
+        },
+        {
+          "input": "2\n1 2 3 2\n1 2\n3 4\n0 2.5 6\n2 1 1 8\n2\n2\n0\n1\n10\n20\n",
+          "expected": "0.000000 2.000000 6.000000\n0.500000\n10.000000\n18.807971\n0.000000\n",
+          "explanation": "In case 1 the levels are 0, 2, 4, 6, so 2.5 becomes 2. In case 2 every row has one number, so nothing is lost: the weights of token 2 are 0.119203 and 0.880797."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n3\n-4\n12.5\n",
+          "note": "one token, one number"
+        },
+        {
+          "input": "1\n1 3 3 1\n1 0 -1\n0.5 -0.5 0.2\n3 1 -4\n",
+          "note": "one token, one bit"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 3 1\n100 100\n-100 100\n-100 -100\n100 -100\n-100 100\n100 99.99\n100 -100 -99\n-100 100 1\n50 -50 7\n",
+          "note": "largest scores and values"
+        },
+        {
+          "input": "1\n2 3 3 8\n0.1 0.2 0.3\n0.3 0.1 0.2\n-100 100 0.17\n0.01 0.02 0.04\n100 -100 33.33\n0.01 0.04 0.02\n",
+          "note": "eight bits, a wide row beside a narrow one"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 2 4\n1 2\n2 1\n0 1\n3 3\n-1 -1\n0 0\n5 5\n6 6\n-7 -7\n",
+          "note": "all rows constant"
+        },
+        {
+          "input": "1\n3 2 3 2\n1 -1\n1 1\n2 0\n0 1\n0 0\n1 0\n1 2 9\n0 0 0\n4 -4 1\n",
+          "note": "a constant row of zeros in the middle"
+        },
+        {
+          "input": "1\n2 2 4 2\n0 0\n0 0\n1 2\n2 1\n0.01 0.02 0.09 0.12\n0 100 20 90\n",
+          "note": "one ruler for all rows would crush the small row"
+        },
+        {
+          "input": "1\n1 1 4 2\n1\n1\n0 0.99 1.99 3\n",
+          "note": "numbers just below a level"
+        },
+        {
+          "input": "1\n3 1 3 1\n0\n9\n9\n0\n1\n2\n0 4 10\n0 0 1\n1 1 0\n",
+          "note": "the first token keeps the largest error"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          "flat"
+        ],
+        [
+          13,
+          40,
+          6,
+          "big"
+        ],
+        [
+          14,
+          40,
+          8,
+          "mix",
+          1
+        ],
+        [
+          15,
+          40,
+          8,
+          "flat",
+          2
+        ],
+        [
+          16,
+          20,
+          16,
+          "mix",
+          3
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          2000,
+          "full",
+          4
+        ],
+        [
+          22,
+          1,
+          2000,
+          "full",
+          2
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          12,
+          "flat",
+          1
+        ],
+        [
+          32,
+          60,
+          12,
+          "big",
+          8
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do one row by hand with 1 bit. Only two levels are left: the smallest and the largest number of the row.",
+    "Write one helper that stores and reads back a whole matrix, row by row, and one that gives the causal attention outputs. The second one is called twice.",
+    "Keep the row minimum and the step as columns, so they stretch along each row. Where the step is 0, divide by 1 instead: the code is 0 anyway."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 (d + m))",
+      "space": "O(n(d + m))",
+      "summary": "Store every row with a loop, then for each token loop over all earlier tokens, once with the stored rows and once with the exact ones."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2 (d + m))",
+      "space": "O(n^2)",
+      "summary": "Store all rows at once with a minimum and a step per row, then get all outputs from one masked score matrix, for the stored and for the exact rows."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Six numbers of one row as circles over thin lines, one line for each level the bits allow. One by one they snap to the nearest level, and bars show how far each one moved. More bits give closer lines.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"bits","kind":"slider","label":{"en":"Bits for one number","hi-Latn":"Ek number ke bits"},"values":["1","2","3","4"],"start":1}],"marks":[{"type":"segments","pairs":[[0.5,-1.2,6.5,-1.2],[0.5,2.3,6.5,2.3]],"tone":"mute"},{"type":"dots","points":[[1,0.31],[2,-1.2],[3,1.74],[4,0.92],[5,2.3],[6,-0.83]],"tone":"second"},{"type":"segments","pairs":[[1,0.31,1,-1.2]],"tone":"bad"},{"type":"dots","points":[[1,-1.2]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[1,0.31,1,-1.2],[2,-1.2,2,-1.2]],"tone":"bad"},{"type":"dots","points":[[1,-1.2],[2,-1.2]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[1,0.31,1,-1.2],[2,-1.2,2,-1.2],[3,1.74,3,2.3]],"tone":"bad"},{"type":"dots","points":[[1,-1.2],[2,-1.2],[3,2.3]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[1,0.31,1,-1.2],[2,-1.2,2,-1.2],[3,1.74,3,2.3],[4,0.92,4,2.3]],"tone":"bad"},{"type":"dots","points":[[1,-1.2],[2,-1.2],[3,2.3],[4,2.3]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[1,0.31,1,-1.2],[2,-1.2,2,-1.2],[3,1.74,3,2.3],[4,0.92,4,2.3],[5,2.3,5,2.3]],"tone":"bad"},{"type":"dots","points":[[1,-1.2],[2,-1.2],[3,2.3],[4,2.3],[5,2.3]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[1,0.31,1,-1.2],[2,-1.2,2,-1.2],[3,1.74,3,2.3],[4,0.92,4,2.3],[5,2.3,5,2.3],[6,-0.83,6,-1.2]],"tone":"bad"},{"type":"dots","points":[[1,-1.2],[2,-1.2],[3,2.3],[4,2.3],[5,2.3],[6,-1.2]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[0.5,-1.2,6.5,-1.2],[0.5,-0.03333,6.5,-0.03333],[0.5,1.133,6.5,1.133],[0.5,2.3,6.5,2.3]],"tone":"mute"},{"type":"segments","pairs":[[1,0.31,1,-0.03333]],"tone":"bad"},{"type":"dots","points":[[1,-0.03333]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[1,0.31,1,-0.03333],[2,-1.2,2,-1.2]],"tone":"bad"},{"type":"dots","points":[[1,-0.03333],[2,-1.2]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[1,0.31,1,-0.03333],[2,-1.2,2,-1.2],[3,1.74,3,2.3]],"tone":"bad"},{"type":"dots","points":[[1,-0.03333],[2,-1.2],[3,2.3]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[1,0.31,1,-0.03333],[2,-1.2,2,-1.2],[3,1.74,3,2.3],[4,0.92,4,1.133]],"tone":"bad"},{"type":"dots","points":[[1,-0.03333],[2,-1.2],[3,2.3],[4,1.133]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[1,0.31,1,-0.03333],[2,-1.2,2,-1.2],[3,1.74,3,2.3],[4,0.92,4,1.133],[5,2.3,5,2.3]],"tone":"bad"},{"type":"dots","points":[[1,-0.03333],[2,-1.2],[3,2.3],[4,1.133],[5,2.3]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[1,0.31,1,-0.03333],[2,-1.2,2,-1.2],[3,1.74,3,2.3],[4,0.92,4,1.133],[5,2.3,5,2.3],[6,-0.83,6,-1.2]],"tone":"bad"},{"type":"dots","points":[[1,-0.03333],[2,-1.2],[3,2.3],[4,1.133],[5,2.3],[6,-1.2]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[0.5,-1.2,6.5,-1.2],[0.5,-0.7,6.5,-0.7],[0.5,-0.2,6.5,-0.2],[0.5,0.3,6.5,0.3],[0.5,0.8,6.5,0.8],[0.5,1.3,6.5,1.3],[0.5,1.8,6.5,1.8],[0.5,2.3,6.5,2.3]],"tone":"mute"},{"type":"segments","pairs":[[1,0.31,1,0.3]],"tone":"bad"},{"type":"dots","points":[[1,0.3]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[1,0.31,1,0.3],[2,-1.2,2,-1.2]],"tone":"bad"},{"type":"dots","points":[[1,0.3],[2,-1.2]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[1,0.31,1,0.3],[2,-1.2,2,-1.2],[3,1.74,3,1.8]],"tone":"bad"},{"type":"dots","points":[[1,0.3],[2,-1.2],[3,1.8]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[1,0.31,1,0.3],[2,-1.2,2,-1.2],[3,1.74,3,1.8],[4,0.92,4,0.8]],"tone":"bad"},{"type":"dots","points":[[1,0.3],[2,-1.2],[3,1.8],[4,0.8]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[1,0.31,1,0.3],[2,-1.2,2,-1.2],[3,1.74,3,1.8],[4,0.92,4,0.8],[5,2.3,5,2.3]],"tone":"bad"},{"type":"dots","points":[[1,0.3],[2,-1.2],[3,1.8],[4,0.8],[5,2.3]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[1,0.31,1,0.3],[2,-1.2,2,-1.2],[3,1.74,3,1.8],[4,0.92,4,0.8],[5,2.3,5,2.3],[6,-0.83,6,-0.7]],"tone":"bad"},{"type":"dots","points":[[1,0.3],[2,-1.2],[3,1.8],[4,0.8],[5,2.3],[6,-0.7]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[0.5,-1.2,6.5,-1.2],[0.5,-0.9667,6.5,-0.9667],[0.5,-0.7333,6.5,-0.7333],[0.5,-0.5,6.5,-0.5],[0.5,-0.2667,6.5,-0.2667],[0.5,-0.03333,6.5,-0.03333],[0.5,0.2,6.5,0.2],[0.5,0.4333,6.5,0.4333],[0.5,0.6667,6.5,0.6667],[0.5,0.9,6.5,0.9],[0.5,1.133,6.5,1.133],[0.5,1.367,6.5,1.367],[0.5,1.6,6.5,1.6],[0.5,1.833,6.5,1.833],[0.5,2.067,6.5,2.067],[0.5,2.3,6.5,2.3]],"tone":"mute"},{"type":"segments","pairs":[[1,0.31,1,0.2]],"tone":"bad"},{"type":"dots","points":[[1,0.2]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[1,0.31,1,0.2],[2,-1.2,2,-1.2]],"tone":"bad"},{"type":"dots","points":[[1,0.2],[2,-1.2]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[1,0.31,1,0.2],[2,-1.2,2,-1.2],[3,1.74,3,1.833]],"tone":"bad"},{"type":"dots","points":[[1,0.2],[2,-1.2],[3,1.833]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[1,0.31,1,0.2],[2,-1.2,2,-1.2],[3,1.74,3,1.833],[4,0.92,4,0.9]],"tone":"bad"},{"type":"dots","points":[[1,0.2],[2,-1.2],[3,1.833],[4,0.9]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[1,0.31,1,0.2],[2,-1.2,2,-1.2],[3,1.74,3,1.833],[4,0.92,4,0.9],[5,2.3,5,2.3]],"tone":"bad"},{"type":"dots","points":[[1,0.2],[2,-1.2],[3,1.833],[4,0.9],[5,2.3]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[1,0.31,1,0.2],[2,-1.2,2,-1.2],[3,1.74,3,1.833],[4,0.92,4,0.9],[5,2.3,5,2.3],[6,-0.83,6,-0.7333]],"tone":"bad"},{"type":"dots","points":[[1,0.2],[2,-1.2],[3,1.833],[4,0.9],[5,2.3],[6,-0.7333]],"tone":"main","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"1 bit gives 2 levels from -1.20 to 2.30, one step is 3.500.","hi-Latn":"1 bit se -1.20 se 2.30 tak 2 levels milte hain, ek step 3.500 hai."},"panels":[{"type":"plot","x":[0.5,6.5],"y":[-1.6,2.7],"marks":[0,1],"xLabel":"place in the row","yLabel":"value","title":{"en":"Circle: exact. Square: read back","hi-Latn":"Gol: exact. Chaukor: wapas padha"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[0,0,0,0,0,0],"range":[0,1.8],"tones":["mute","mute","mute","mute","mute","mute"],"title":{"en":"How far each number moved","hi-Latn":"Har number kitna khiska"}}],"readouts":[{"label":"Levels","value":"2"},{"label":"Step","value":"3.500","tone":"main"},{"label":"Largest move","value":"0.000","tone":"bad"}]},{"caption":{"en":"Number 1: 0.31 goes to level 0 and is read back as -1.200. It moved by 1.510.","hi-Latn":"Number 1: 0.31 level 0 par jaata hai aur -1.200 padha jaata hai. Wo 1.510 khiska."},"panels":[{"type":"plot","x":[0.5,6.5],"y":[-1.6,2.7],"marks":[0,1,2,3],"xLabel":"place in the row","yLabel":"value","title":{"en":"Circle: exact. Square: read back","hi-Latn":"Gol: exact. Chaukor: wapas padha"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[1.51,0,0,0,0,0],"range":[0,1.8],"tones":["bad","mute","mute","mute","mute","mute"],"title":{"en":"How far each number moved","hi-Latn":"Har number kitna khiska"}}],"readouts":[{"label":"Levels","value":"2"},{"label":"Step","value":"3.500","tone":"main"},{"label":"Largest move","value":"1.510","tone":"bad"}]},{"caption":{"en":"Number 2: -1.20 goes to level 0 and is read back as -1.200. It moved by 0.000.","hi-Latn":"Number 2: -1.20 level 0 par jaata hai aur -1.200 padha jaata hai. Wo 0.000 khiska."},"panels":[{"type":"plot","x":[0.5,6.5],"y":[-1.6,2.7],"marks":[0,1,4,5],"xLabel":"place in the row","yLabel":"value","title":{"en":"Circle: exact. Square: read back","hi-Latn":"Gol: exact. Chaukor: wapas padha"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[1.51,0,0,0,0,0],"range":[0,1.8],"tones":["bad","bad","mute","mute","mute","mute"],"title":{"en":"How far each number moved","hi-Latn":"Har number kitna khiska"}}],"readouts":[{"label":"Levels","value":"2"},{"label":"Step","value":"3.500","tone":"main"},{"label":"Largest move","value":"1.510","tone":"bad"}]},{"caption":{"en":"Number 3: 1.74 goes to level 1 and is read back as 2.300. It moved by 0.560.","hi-Latn":"Number 3: 1.74 level 1 par jaata hai aur 2.300 padha jaata hai. Wo 0.560 khiska."},"panels":[{"type":"plot","x":[0.5,6.5],"y":[-1.6,2.7],"marks":[0,1,6,7],"xLabel":"place in the row","yLabel":"value","title":{"en":"Circle: exact. Square: read back","hi-Latn":"Gol: exact. Chaukor: wapas padha"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[1.51,0,0.56,0,0,0],"range":[0,1.8],"tones":["bad","bad","bad","mute","mute","mute"],"title":{"en":"How far each number moved","hi-Latn":"Har number kitna khiska"}}],"readouts":[{"label":"Levels","value":"2"},{"label":"Step","value":"3.500","tone":"main"},{"label":"Largest move","value":"1.510","tone":"bad"}]},{"caption":{"en":"Number 4: 0.92 goes to level 1 and is read back as 2.300. It moved by 1.380.","hi-Latn":"Number 4: 0.92 level 1 par jaata hai aur 2.300 padha jaata hai. Wo 1.380 khiska."},"panels":[{"type":"plot","x":[0.5,6.5],"y":[-1.6,2.7],"marks":[0,1,8,9],"xLabel":"place in the row","yLabel":"value","title":{"en":"Circle: exact. Square: read back","hi-Latn":"Gol: exact. Chaukor: wapas padha"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[1.51,0,0.56,1.38,0,0],"range":[0,1.8],"tones":["bad","bad","bad","bad","mute","mute"],"title":{"en":"How far each number moved","hi-Latn":"Har number kitna khiska"}}],"readouts":[{"label":"Levels","value":"2"},{"label":"Step","value":"3.500","tone":"main"},{"label":"Largest move","value":"1.510","tone":"bad"}]},{"caption":{"en":"Number 5: 2.30 goes to level 1 and is read back as 2.300. It moved by 0.000.","hi-Latn":"Number 5: 2.30 level 1 par jaata hai aur 2.300 padha jaata hai. Wo 0.000 khiska."},"panels":[{"type":"plot","x":[0.5,6.5],"y":[-1.6,2.7],"marks":[0,1,10,11],"xLabel":"place in the row","yLabel":"value","title":{"en":"Circle: exact. Square: read back","hi-Latn":"Gol: exact. Chaukor: wapas padha"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[1.51,0,0.56,1.38,0,0],"range":[0,1.8],"tones":["bad","bad","bad","bad","bad","mute"],"title":{"en":"How far each number moved","hi-Latn":"Har number kitna khiska"}}],"readouts":[{"label":"Levels","value":"2"},{"label":"Step","value":"3.500","tone":"main"},{"label":"Largest move","value":"1.510","tone":"bad"}]},{"caption":{"en":"Number 6: -0.83 goes to level 0 and is read back as -1.200. It moved by 0.370.","hi-Latn":"Number 6: -0.83 level 0 par jaata hai aur -1.200 padha jaata hai. Wo 0.370 khiska."},"panels":[{"type":"plot","x":[0.5,6.5],"y":[-1.6,2.7],"marks":[0,1,12,13],"xLabel":"place in the row","yLabel":"value","title":{"en":"Circle: exact. Square: read back","hi-Latn":"Gol: exact. Chaukor: wapas padha"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[1.51,0,0.56,1.38,0,0.37],"range":[0,1.8],"tones":["bad","bad","bad","bad","bad","bad"],"title":{"en":"How far each number moved","hi-Latn":"Har number kitna khiska"}}],"readouts":[{"label":"Levels","value":"2"},{"label":"Step","value":"3.500","tone":"main"},{"label":"Largest move","value":"1.510","tone":"bad"}]}]},{"frames":[{"caption":{"en":"2 bits give 4 levels from -1.20 to 2.30, one step is 1.167.","hi-Latn":"2 bits se -1.20 se 2.30 tak 4 levels milte hain, ek step 1.167 hai."},"panels":[{"type":"plot","x":[0.5,6.5],"y":[-1.6,2.7],"marks":[14,1],"xLabel":"place in the row","yLabel":"value","title":{"en":"Circle: exact. Square: read back","hi-Latn":"Gol: exact. Chaukor: wapas padha"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[0,0,0,0,0,0],"range":[0,1.8],"tones":["mute","mute","mute","mute","mute","mute"],"title":{"en":"How far each number moved","hi-Latn":"Har number kitna khiska"}}],"readouts":[{"label":"Levels","value":"4"},{"label":"Step","value":"1.167","tone":"main"},{"label":"Largest move","value":"0.000","tone":"bad"}]},{"caption":{"en":"Number 1: 0.31 goes to level 1 and is read back as -0.033. It moved by 0.343.","hi-Latn":"Number 1: 0.31 level 1 par jaata hai aur -0.033 padha jaata hai. Wo 0.343 khiska."},"panels":[{"type":"plot","x":[0.5,6.5],"y":[-1.6,2.7],"marks":[14,1,15,16],"xLabel":"place in the row","yLabel":"value","title":{"en":"Circle: exact. Square: read back","hi-Latn":"Gol: exact. Chaukor: wapas padha"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.3433,0,0,0,0,0],"range":[0,1.8],"tones":["bad","mute","mute","mute","mute","mute"],"title":{"en":"How far each number moved","hi-Latn":"Har number kitna khiska"}}],"readouts":[{"label":"Levels","value":"4"},{"label":"Step","value":"1.167","tone":"main"},{"label":"Largest move","value":"0.343","tone":"bad"}]},{"caption":{"en":"Number 2: -1.20 goes to level 0 and is read back as -1.200. It moved by 0.000.","hi-Latn":"Number 2: -1.20 level 0 par jaata hai aur -1.200 padha jaata hai. Wo 0.000 khiska."},"panels":[{"type":"plot","x":[0.5,6.5],"y":[-1.6,2.7],"marks":[14,1,17,18],"xLabel":"place in the row","yLabel":"value","title":{"en":"Circle: exact. Square: read back","hi-Latn":"Gol: exact. Chaukor: wapas padha"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.3433,0,0,0,0,0],"range":[0,1.8],"tones":["bad","bad","mute","mute","mute","mute"],"title":{"en":"How far each number moved","hi-Latn":"Har number kitna khiska"}}],"readouts":[{"label":"Levels","value":"4"},{"label":"Step","value":"1.167","tone":"main"},{"label":"Largest move","value":"0.343","tone":"bad"}]},{"caption":{"en":"Number 3: 1.74 goes to level 3 and is read back as 2.300. It moved by 0.560.","hi-Latn":"Number 3: 1.74 level 3 par jaata hai aur 2.300 padha jaata hai. Wo 0.560 khiska."},"panels":[{"type":"plot","x":[0.5,6.5],"y":[-1.6,2.7],"marks":[14,1,19,20],"xLabel":"place in the row","yLabel":"value","title":{"en":"Circle: exact. Square: read back","hi-Latn":"Gol: exact. Chaukor: wapas padha"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.3433,0,0.56,0,0,0],"range":[0,1.8],"tones":["bad","bad","bad","mute","mute","mute"],"title":{"en":"How far each number moved","hi-Latn":"Har number kitna khiska"}}],"readouts":[{"label":"Levels","value":"4"},{"label":"Step","value":"1.167","tone":"main"},{"label":"Largest move","value":"0.560","tone":"bad"}]},{"caption":{"en":"Number 4: 0.92 goes to level 2 and is read back as 1.133. It moved by 0.213.","hi-Latn":"Number 4: 0.92 level 2 par jaata hai aur 1.133 padha jaata hai. Wo 0.213 khiska."},"panels":[{"type":"plot","x":[0.5,6.5],"y":[-1.6,2.7],"marks":[14,1,21,22],"xLabel":"place in the row","yLabel":"value","title":{"en":"Circle: exact. Square: read back","hi-Latn":"Gol: exact. Chaukor: wapas padha"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.3433,0,0.56,0.2133,0,0],"range":[0,1.8],"tones":["bad","bad","bad","bad","mute","mute"],"title":{"en":"How far each number moved","hi-Latn":"Har number kitna khiska"}}],"readouts":[{"label":"Levels","value":"4"},{"label":"Step","value":"1.167","tone":"main"},{"label":"Largest move","value":"0.560","tone":"bad"}]},{"caption":{"en":"Number 5: 2.30 goes to level 3 and is read back as 2.300. It moved by 0.000.","hi-Latn":"Number 5: 2.30 level 3 par jaata hai aur 2.300 padha jaata hai. Wo 0.000 khiska."},"panels":[{"type":"plot","x":[0.5,6.5],"y":[-1.6,2.7],"marks":[14,1,23,24],"xLabel":"place in the row","yLabel":"value","title":{"en":"Circle: exact. Square: read back","hi-Latn":"Gol: exact. Chaukor: wapas padha"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.3433,0,0.56,0.2133,0,0],"range":[0,1.8],"tones":["bad","bad","bad","bad","bad","mute"],"title":{"en":"How far each number moved","hi-Latn":"Har number kitna khiska"}}],"readouts":[{"label":"Levels","value":"4"},{"label":"Step","value":"1.167","tone":"main"},{"label":"Largest move","value":"0.560","tone":"bad"}]},{"caption":{"en":"Number 6: -0.83 goes to level 0 and is read back as -1.200. It moved by 0.370.","hi-Latn":"Number 6: -0.83 level 0 par jaata hai aur -1.200 padha jaata hai. Wo 0.370 khiska."},"panels":[{"type":"plot","x":[0.5,6.5],"y":[-1.6,2.7],"marks":[14,1,25,26],"xLabel":"place in the row","yLabel":"value","title":{"en":"Circle: exact. Square: read back","hi-Latn":"Gol: exact. Chaukor: wapas padha"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.3433,0,0.56,0.2133,0,0.37],"range":[0,1.8],"tones":["bad","bad","bad","bad","bad","bad"],"title":{"en":"How far each number moved","hi-Latn":"Har number kitna khiska"}}],"readouts":[{"label":"Levels","value":"4"},{"label":"Step","value":"1.167","tone":"main"},{"label":"Largest move","value":"0.560","tone":"bad"}]}]},{"frames":[{"caption":{"en":"3 bits give 8 levels from -1.20 to 2.30, one step is 0.500.","hi-Latn":"3 bits se -1.20 se 2.30 tak 8 levels milte hain, ek step 0.500 hai."},"panels":[{"type":"plot","x":[0.5,6.5],"y":[-1.6,2.7],"marks":[27,1],"xLabel":"place in the row","yLabel":"value","title":{"en":"Circle: exact. Square: read back","hi-Latn":"Gol: exact. Chaukor: wapas padha"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[0,0,0,0,0,0],"range":[0,1.8],"tones":["mute","mute","mute","mute","mute","mute"],"title":{"en":"How far each number moved","hi-Latn":"Har number kitna khiska"}}],"readouts":[{"label":"Levels","value":"8"},{"label":"Step","value":"0.500","tone":"main"},{"label":"Largest move","value":"0.000","tone":"bad"}]},{"caption":{"en":"Number 1: 0.31 goes to level 3 and is read back as 0.300. It moved by 0.010.","hi-Latn":"Number 1: 0.31 level 3 par jaata hai aur 0.300 padha jaata hai. Wo 0.010 khiska."},"panels":[{"type":"plot","x":[0.5,6.5],"y":[-1.6,2.7],"marks":[27,1,28,29],"xLabel":"place in the row","yLabel":"value","title":{"en":"Circle: exact. Square: read back","hi-Latn":"Gol: exact. Chaukor: wapas padha"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.01,0,0,0,0,0],"range":[0,1.8],"tones":["bad","mute","mute","mute","mute","mute"],"title":{"en":"How far each number moved","hi-Latn":"Har number kitna khiska"}}],"readouts":[{"label":"Levels","value":"8"},{"label":"Step","value":"0.500","tone":"main"},{"label":"Largest move","value":"0.010","tone":"bad"}]},{"caption":{"en":"Number 2: -1.20 goes to level 0 and is read back as -1.200. It moved by 0.000.","hi-Latn":"Number 2: -1.20 level 0 par jaata hai aur -1.200 padha jaata hai. Wo 0.000 khiska."},"panels":[{"type":"plot","x":[0.5,6.5],"y":[-1.6,2.7],"marks":[27,1,30,31],"xLabel":"place in the row","yLabel":"value","title":{"en":"Circle: exact. Square: read back","hi-Latn":"Gol: exact. Chaukor: wapas padha"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.01,0,0,0,0,0],"range":[0,1.8],"tones":["bad","bad","mute","mute","mute","mute"],"title":{"en":"How far each number moved","hi-Latn":"Har number kitna khiska"}}],"readouts":[{"label":"Levels","value":"8"},{"label":"Step","value":"0.500","tone":"main"},{"label":"Largest move","value":"0.010","tone":"bad"}]},{"caption":{"en":"Number 3: 1.74 goes to level 6 and is read back as 1.800. It moved by 0.060.","hi-Latn":"Number 3: 1.74 level 6 par jaata hai aur 1.800 padha jaata hai. Wo 0.060 khiska."},"panels":[{"type":"plot","x":[0.5,6.5],"y":[-1.6,2.7],"marks":[27,1,32,33],"xLabel":"place in the row","yLabel":"value","title":{"en":"Circle: exact. Square: read back","hi-Latn":"Gol: exact. Chaukor: wapas padha"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.01,0,0.06,0,0,0],"range":[0,1.8],"tones":["bad","bad","bad","mute","mute","mute"],"title":{"en":"How far each number moved","hi-Latn":"Har number kitna khiska"}}],"readouts":[{"label":"Levels","value":"8"},{"label":"Step","value":"0.500","tone":"main"},{"label":"Largest move","value":"0.060","tone":"bad"}]},{"caption":{"en":"Number 4: 0.92 goes to level 4 and is read back as 0.800. It moved by 0.120.","hi-Latn":"Number 4: 0.92 level 4 par jaata hai aur 0.800 padha jaata hai. Wo 0.120 khiska."},"panels":[{"type":"plot","x":[0.5,6.5],"y":[-1.6,2.7],"marks":[27,1,34,35],"xLabel":"place in the row","yLabel":"value","title":{"en":"Circle: exact. Square: read back","hi-Latn":"Gol: exact. Chaukor: wapas padha"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.01,0,0.06,0.12,0,0],"range":[0,1.8],"tones":["bad","bad","bad","bad","mute","mute"],"title":{"en":"How far each number moved","hi-Latn":"Har number kitna khiska"}}],"readouts":[{"label":"Levels","value":"8"},{"label":"Step","value":"0.500","tone":"main"},{"label":"Largest move","value":"0.120","tone":"bad"}]},{"caption":{"en":"Number 5: 2.30 goes to level 7 and is read back as 2.300. It moved by 0.000.","hi-Latn":"Number 5: 2.30 level 7 par jaata hai aur 2.300 padha jaata hai. Wo 0.000 khiska."},"panels":[{"type":"plot","x":[0.5,6.5],"y":[-1.6,2.7],"marks":[27,1,36,37],"xLabel":"place in the row","yLabel":"value","title":{"en":"Circle: exact. Square: read back","hi-Latn":"Gol: exact. Chaukor: wapas padha"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.01,0,0.06,0.12,0,0],"range":[0,1.8],"tones":["bad","bad","bad","bad","bad","mute"],"title":{"en":"How far each number moved","hi-Latn":"Har number kitna khiska"}}],"readouts":[{"label":"Levels","value":"8"},{"label":"Step","value":"0.500","tone":"main"},{"label":"Largest move","value":"0.120","tone":"bad"}]},{"caption":{"en":"Number 6: -0.83 goes to level 1 and is read back as -0.700. It moved by 0.130.","hi-Latn":"Number 6: -0.83 level 1 par jaata hai aur -0.700 padha jaata hai. Wo 0.130 khiska."},"panels":[{"type":"plot","x":[0.5,6.5],"y":[-1.6,2.7],"marks":[27,1,38,39],"xLabel":"place in the row","yLabel":"value","title":{"en":"Circle: exact. Square: read back","hi-Latn":"Gol: exact. Chaukor: wapas padha"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.01,0,0.06,0.12,0,0.13],"range":[0,1.8],"tones":["bad","bad","bad","bad","bad","bad"],"title":{"en":"How far each number moved","hi-Latn":"Har number kitna khiska"}}],"readouts":[{"label":"Levels","value":"8"},{"label":"Step","value":"0.500","tone":"main"},{"label":"Largest move","value":"0.130","tone":"bad"}]}]},{"frames":[{"caption":{"en":"4 bits give 16 levels from -1.20 to 2.30, one step is 0.233.","hi-Latn":"4 bits se -1.20 se 2.30 tak 16 levels milte hain, ek step 0.233 hai."},"panels":[{"type":"plot","x":[0.5,6.5],"y":[-1.6,2.7],"marks":[40,1],"xLabel":"place in the row","yLabel":"value","title":{"en":"Circle: exact. Square: read back","hi-Latn":"Gol: exact. Chaukor: wapas padha"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[0,0,0,0,0,0],"range":[0,1.8],"tones":["mute","mute","mute","mute","mute","mute"],"title":{"en":"How far each number moved","hi-Latn":"Har number kitna khiska"}}],"readouts":[{"label":"Levels","value":"16"},{"label":"Step","value":"0.233","tone":"main"},{"label":"Largest move","value":"0.000","tone":"bad"}]},{"caption":{"en":"Number 1: 0.31 goes to level 6 and is read back as 0.200. It moved by 0.110.","hi-Latn":"Number 1: 0.31 level 6 par jaata hai aur 0.200 padha jaata hai. Wo 0.110 khiska."},"panels":[{"type":"plot","x":[0.5,6.5],"y":[-1.6,2.7],"marks":[40,1,41,42],"xLabel":"place in the row","yLabel":"value","title":{"en":"Circle: exact. Square: read back","hi-Latn":"Gol: exact. Chaukor: wapas padha"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.11,0,0,0,0,0],"range":[0,1.8],"tones":["bad","mute","mute","mute","mute","mute"],"title":{"en":"How far each number moved","hi-Latn":"Har number kitna khiska"}}],"readouts":[{"label":"Levels","value":"16"},{"label":"Step","value":"0.233","tone":"main"},{"label":"Largest move","value":"0.110","tone":"bad"}]},{"caption":{"en":"Number 2: -1.20 goes to level 0 and is read back as -1.200. It moved by 0.000.","hi-Latn":"Number 2: -1.20 level 0 par jaata hai aur -1.200 padha jaata hai. Wo 0.000 khiska."},"panels":[{"type":"plot","x":[0.5,6.5],"y":[-1.6,2.7],"marks":[40,1,43,44],"xLabel":"place in the row","yLabel":"value","title":{"en":"Circle: exact. Square: read back","hi-Latn":"Gol: exact. Chaukor: wapas padha"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.11,0,0,0,0,0],"range":[0,1.8],"tones":["bad","bad","mute","mute","mute","mute"],"title":{"en":"How far each number moved","hi-Latn":"Har number kitna khiska"}}],"readouts":[{"label":"Levels","value":"16"},{"label":"Step","value":"0.233","tone":"main"},{"label":"Largest move","value":"0.110","tone":"bad"}]},{"caption":{"en":"Number 3: 1.74 goes to level 13 and is read back as 1.833. It moved by 0.093.","hi-Latn":"Number 3: 1.74 level 13 par jaata hai aur 1.833 padha jaata hai. Wo 0.093 khiska."},"panels":[{"type":"plot","x":[0.5,6.5],"y":[-1.6,2.7],"marks":[40,1,45,46],"xLabel":"place in the row","yLabel":"value","title":{"en":"Circle: exact. Square: read back","hi-Latn":"Gol: exact. Chaukor: wapas padha"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.11,0,0.09333,0,0,0],"range":[0,1.8],"tones":["bad","bad","bad","mute","mute","mute"],"title":{"en":"How far each number moved","hi-Latn":"Har number kitna khiska"}}],"readouts":[{"label":"Levels","value":"16"},{"label":"Step","value":"0.233","tone":"main"},{"label":"Largest move","value":"0.110","tone":"bad"}]},{"caption":{"en":"Number 4: 0.92 goes to level 9 and is read back as 0.900. It moved by 0.020.","hi-Latn":"Number 4: 0.92 level 9 par jaata hai aur 0.900 padha jaata hai. Wo 0.020 khiska."},"panels":[{"type":"plot","x":[0.5,6.5],"y":[-1.6,2.7],"marks":[40,1,47,48],"xLabel":"place in the row","yLabel":"value","title":{"en":"Circle: exact. Square: read back","hi-Latn":"Gol: exact. Chaukor: wapas padha"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.11,0,0.09333,0.02,0,0],"range":[0,1.8],"tones":["bad","bad","bad","bad","mute","mute"],"title":{"en":"How far each number moved","hi-Latn":"Har number kitna khiska"}}],"readouts":[{"label":"Levels","value":"16"},{"label":"Step","value":"0.233","tone":"main"},{"label":"Largest move","value":"0.110","tone":"bad"}]},{"caption":{"en":"Number 5: 2.30 goes to level 15 and is read back as 2.300. It moved by 0.000.","hi-Latn":"Number 5: 2.30 level 15 par jaata hai aur 2.300 padha jaata hai. Wo 0.000 khiska."},"panels":[{"type":"plot","x":[0.5,6.5],"y":[-1.6,2.7],"marks":[40,1,49,50],"xLabel":"place in the row","yLabel":"value","title":{"en":"Circle: exact. Square: read back","hi-Latn":"Gol: exact. Chaukor: wapas padha"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.11,0,0.09333,0.02,0,0],"range":[0,1.8],"tones":["bad","bad","bad","bad","bad","mute"],"title":{"en":"How far each number moved","hi-Latn":"Har number kitna khiska"}}],"readouts":[{"label":"Levels","value":"16"},{"label":"Step","value":"0.233","tone":"main"},{"label":"Largest move","value":"0.110","tone":"bad"}]},{"caption":{"en":"Number 6: -0.83 goes to level 2 and is read back as -0.733. It moved by 0.097.","hi-Latn":"Number 6: -0.83 level 2 par jaata hai aur -0.733 padha jaata hai. Wo 0.097 khiska."},"panels":[{"type":"plot","x":[0.5,6.5],"y":[-1.6,2.7],"marks":[40,1,51,52],"xLabel":"place in the row","yLabel":"value","title":{"en":"Circle: exact. Square: read back","hi-Latn":"Gol: exact. Chaukor: wapas padha"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.11,0,0.09333,0.02,0,0.09667],"range":[0,1.8],"tones":["bad","bad","bad","bad","bad","bad"],"title":{"en":"How far each number moved","hi-Latn":"Har number kitna khiska"}}],"readouts":[{"label":"Levels","value":"16"},{"label":"Step","value":"0.233","tone":"main"},{"label":"Largest move","value":"0.110","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How is one row of a key-value cache stored with b bits?",
+    "back": "Keep the row's own minimum and step (max - min) / (2^b - 1), and for each number the code floor((x - min) / step + 0.5). A constant row has step 0 and needs care."
+  },
+  "related": [
+    "ml-cache-shelf-in-megabytes",
+    "ml-speak-one-token-at-a-time",
+    "ml-keep-opening-and-latest"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kam bits mein likhe purane notes",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `n d m b` hai. Phir `n` lines mein `Q` ki rows, `n` lines mein `K` ki rows aur `n` lines mein `V` ki rows hain.",
+      "output_format": "Har case ke liye `n` lines mein har output ke `m` numbers, phir ek line mein sabse bada farq. Sab 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000`\n- `the sum of n over all cases ≤ 2000`\n- `1 ≤ d, m ≤ 16`\n- `1 ≤ b ≤ 8`\n- `-100 ≤ every value ≤ 100, at most 2 decimals`\n- `K` ya `V` ka koi number apni row ke do levels ke theek beech mein nahi hota",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek token hamesha hota hai.",
+        "ties": "Koi number do levels ke theek beech mein nahi hota, isliye rounding mein tie nahi aata.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "1 bit ke saath ek row haath se karo. Sirf do levels bachte hain: row ka sabse chhota aur sabse bada number.",
+        "Ek helper likho jo poori matrix ko row by row store karke wapas padhe, aur ek jo causal attention ke outputs de. Doosra wala do baar call hota hai.",
+        "Row ka minimum aur step column ki shakal mein rakho, taaki wo har row par phail jaayein. Jahan step 0 hai wahan 1 se divide karo: code waise bhi 0 hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har row ko loop se store karo, phir har token ke liye pehle ke saare tokens par loop chalao, ek baar stored rows se aur ek baar exact rows se."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har row ke minimum aur step ke saath saari rows ek saath store karo, phir ek masked score matrix se saare outputs nikalo, stored rows ke liye bhi aur exact ke liye bhi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek bit se pehli value row ke liye sirf levels 0 aur 10 bachte hain; doosri row constant hai aur waisi hi rehti hai. Dono queries 0 hain, isliye token 2 rows ka seedha mean leta hai. Exact outputs 0, 1, 9, 10 se shuru hote hain, isliye sabse bada farq 1 hai."
+            },
+            {
+              "explanation": "Case 1 mein levels 0, 2, 4, 6 hain, isliye 2.5 ban jaata hai 2. Case 2 mein har row mein ek hi number hai, isliye kuch nahi khota: token 2 ke weights 0.119203 aur 0.880797 hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek row ke chhe numbers patli lines ke upar gol nishaan hain, bits jitne levels dete hain utni lines. Ek ek karke wo sabse paas wale level par jaate hain, aur bars dikhate hain kaun kitna khiska. Zyada bits se lines paas aati hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Key-value cache ki ek row b bits mein kaise store hoti hai?",
+        "back": "Row ka apna minimum aur step (max - min) / (2^b - 1) rakho, aur har number ka code floor((x - min) / step + 0.5). Constant row ka step 0 hota hai, uska dhyan rakho."
+      }
+    }
+  }
+}
