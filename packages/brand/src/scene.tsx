@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
-import { createPortal } from "react-dom";
 import { guardScene, type SceneControl, type SceneDoc, type SceneFrame, type SceneMark, type SceneTone } from "@parikshaa/core/scene";
 import { Seg, useMedia } from "./kit";
 import { between, drawn, langOfText, say, short, type DrawnPanel, type Lang } from "./scene-math";
@@ -77,8 +76,8 @@ export interface SceneProps {
   readonly alt: string;
   readonly lang?: Lang;
   readonly words?: SceneWords;
-  /** Where the controls go (the box's head); null while that is not there yet. Undefined: above the drawing. */
-  readonly controlsIn?: HTMLElement | null | undefined;
+  /** Puts the controls where the page wants them (Learn: a portal to the box's head). Without it: above the drawing. */
+  readonly place?: ((controls: ReactNode) => ReactNode) | undefined;
   readonly className?: string;
 }
 
@@ -97,10 +96,10 @@ const I = {
   picture: "M4 19V5M4 19h16M8 15l3.5-4 3 2.5L20 7",
 } as const;
 
-export function Scene({ doc, alt, lang = "en", words = SCENE_WORDS, controlsIn, className }: SceneProps) {
+export function Scene({ doc, alt, lang = "en", words = SCENE_WORDS, place, className }: SceneProps) {
   const checked = useMemo(() => guardScene(doc), [doc]);
   if (!checked.ok) return <p className="sc-alt" lang={lang === "hi-Latn" ? "en-IN" : "en"}>{alt}</p>;
-  return <Player doc={checked.doc} alt={alt} lang={lang} words={words} controlsIn={controlsIn} className={className} />;
+  return <Player doc={checked.doc} alt={alt} lang={lang} words={words} place={place} className={className} />;
 }
 
 /** The scene a control's picks name: the last control's values turn fastest (core's scene.ts). */
@@ -180,7 +179,7 @@ function Range({ id, label, count, at, onPick, says, disabled = false }: { reado
   );
 }
 
-function Player({ doc, alt, lang, words, controlsIn, className }: { readonly doc: SceneDoc; readonly alt: string; readonly lang: Lang; readonly words: SceneWords; readonly controlsIn: HTMLElement | null | undefined; readonly className: string | undefined }) {
+function Player({ doc, alt, lang, words, place, className }: { readonly doc: SceneDoc; readonly alt: string; readonly lang: Lang; readonly words: SceneWords; readonly place: SceneProps["place"]; readonly className: string | undefined }) {
   const first = useMemo(() => doc.controls.map((c) => c.start), [doc]);
   const [picks, setPicks] = useState(first);
   const [step, setStep] = useState(0);
@@ -326,7 +325,7 @@ function Player({ doc, alt, lang, words, controlsIn, className }: { readonly doc
       <p id={`${uid}-alt`} className="sc-sr" lang={lang === "hi-Latn" ? "en-IN" : "en"}>
         {alt}
       </p>
-      {bar === null || controlsIn === null ? null : controlsIn === undefined ? <div className="sc-bar-in">{bar}</div> : createPortal(bar, controlsIn)}
+      {bar === null ? null : place === undefined ? <div className="sc-bar-in">{bar}</div> : place(bar)}
       <div className="sc-body">
         <div className="sc-stage" ref={measure} data-content>
           {table ? (

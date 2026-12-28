@@ -329,9 +329,9 @@ const ProblemCenter = lazy(() => extrasChunk().then((m) => ({ default: m.Problem
 const Solutions = lazy(() => extrasChunk().then((m) => ({ default: m.Solutions })));
 const EditorialExtras = lazy(() => extrasChunk().then((m) => ({ default: m.EditorialExtras })));
 
-/** Sahayak's panel (K2-6), the shell's own chunk: loaded when its pane first opens. */
 /** The interactive picture under an ML problem's statement: a chunk of its own, for the problems that have one. */
 const ProblemScene = lazy(() => import("./problem-scene.tsx"));
+/** Sahayak's panel (K2-6), the shell's own chunk: loaded when its pane first opens. */
 const SahayakPanel = lazy(() => import("./LearnSahayak.tsx").then((m) => ({ default: m.SahayakPanel })));
 /** The editorial's short form, from the editorial page's chunk (LearnEditorial.tsx): fetched when the tab opens. */
 const EditorialBrief = lazy(() => import("./LearnEditorial.tsx").then((m) => ({ default: m.EditorialBrief })));

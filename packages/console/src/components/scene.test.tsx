@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
+import { createPortal } from "react-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { guardScene } from "@parikshaa/core/scene";
 import { markWords, Scene, sceneAt } from "@parikshaa/brand/scene";
@@ -160,9 +161,9 @@ describe("Scene", () => {
 
   it("puts its controls where the page says, and nowhere while that is not there", () => {
     const slot = document.createElement("div");
-    const { rerender } = render(<Scene doc={F.plot} alt="Alt" controlsIn={null} />);
+    const { rerender } = render(<Scene doc={F.plot} alt="Alt" place={() => null} />);
     expect(screen.queryByRole("radiogroup")).toBeNull();
-    rerender(<Scene doc={F.plot} alt="Alt" controlsIn={slot} />);
+    rerender(<Scene doc={F.plot} alt="Alt" place={(controls) => createPortal(controls, slot)} />);
     expect(slot.querySelector('[role="radiogroup"]')).not.toBeNull();
   });
 });

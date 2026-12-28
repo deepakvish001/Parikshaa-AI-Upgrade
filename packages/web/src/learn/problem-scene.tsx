@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ErrorState, Skeleton } from "@parikshaa/brand/kit";
 import { ApiError } from "../api.ts";
@@ -93,7 +94,7 @@ export default function ProblemScene({ problem }: { readonly problem: Problem })
       </div>
       <div id={`${id}-b`} className="lsc-body" hidden={!open}>
         {player.data !== undefined && doc.data !== undefined ? (
-          <player.data.Scene doc={doc.data.doc} alt={alt} lang={lang} controlsIn={slot} />
+          <player.data.Scene doc={doc.data.doc} alt={alt} lang={lang} place={(controls) => (slot === null ? null : createPortal(controls, slot))} />
         ) : (
           <div className="lsc-wait">
             <p lang={langOf(lang)} data-content>
