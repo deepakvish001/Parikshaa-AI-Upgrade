@@ -1,0 +1,727 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-catalogue-for-a-small-phone",
+  "version": 1,
+  "title": "A catalogue for a small phone",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "field-selection",
+      "link-header"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, data, checks and editorial; the common ideas of choosing fields and of a Link header for pages are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Lists: filter, sort, pages",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "What a buyer may see is a short list, and it is not the same as what a book has. The next address is the caller's own with one thing changed.",
+    "Express gives you the query already decoded, so a `+` or `&` in a search must be encoded again before it goes into an address. And ask `page` and `pages` whether there is more, not how full this page is.",
+    "Copy the whole query into a new object with another `page`, and let `URLSearchParams` write it. Collect `prev` and `next` in an object, and call `res.links` only if it holds something."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "books.js",
+        "content": {
+          "$file": "start/books.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "glued-by-hand",
+      "why": "Glues the query together by hand and encodes only the comma: the `+` signs of `C++` are read as spaces on the next page.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/glued-by-hand/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-full-page-means-more",
+      "why": "Takes a full page as a sign that more follows: when the last page is exactly full, `next` leads to nothing.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/a-full-page-means-more/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "anything-a-book-has",
+      "why": "Allows every field that a book has, so any buyer can read the seller's phone number.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/anything-a-book-has/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-the-names-it-knows",
+      "why": "Builds the new address only from the four names it knows, and drops what else the caller had sent.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/only-the-names-it-knows/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "two-fields-page-two",
+      "hidden": false,
+      "title": {
+        "en": "Two fields only, and the way back and on",
+        "hg": "Sirf do fields, aur peeche aur aage ka raasta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?fields=id,title&page=2&limit=2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "items": [
+              {
+                "id": 3,
+                "title": "Salt & Sugar"
+              },
+              {
+                "id": 4,
+                "title": "C++ Exam Papers"
+              }
+            ],
+            "page": 2,
+            "limit": 2,
+            "total": 8,
+            "pages": 4
+          }
+        },
+        {
+          "expect": "header",
+          "name": "link",
+          "is": "</books?fields=id%2Ctitle&page=1&limit=2>; rel=\"prev\", </books?fields=id%2Ctitle&page=3&limit=2>; rel=\"next\""
+        }
+      ]
+    },
+    {
+      "id": "no-fields-sent",
+      "hidden": false,
+      "title": {
+        "en": "No `fields`: the four that a buyer may see",
+        "hg": "`fields` nahi: wo chaar jo buyer dekh sakta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "items": [
+              {
+                "id": 1,
+                "title": "C++ in Plain Words",
+                "author": "Farida Contractor",
+                "price": 130
+              },
+              {
+                "id": 2,
+                "title": "The Clerk's Daughter",
+                "author": "Meera Naik",
+                "price": 45
+              },
+              {
+                "id": 3,
+                "title": "Salt & Sugar",
+                "author": "Kavita Rane",
+                "price": 60
+              },
+              {
+                "id": 4,
+                "title": "C++ Exam Papers",
+                "author": "Tejas Bhat",
+                "price": 90
+              },
+              {
+                "id": 5,
+                "title": "Rain over Dhule",
+                "author": "Imran Qazi",
+                "price": 35
+              }
+            ],
+            "page": 1,
+            "limit": 5,
+            "total": 8,
+            "pages": 2
+          }
+        },
+        {
+          "expect": "header",
+          "name": "link",
+          "is": "</books?page=2>; rel=\"next\""
+        }
+      ]
+    },
+    {
+      "id": "first-last-and-only",
+      "hidden": false,
+      "title": {
+        "en": "The last page, and a list of one page",
+        "hg": "Aakhri page, aur ek hi page ki list"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?page=2&fields=price"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items",
+          "is": [
+            {
+              "price": 75
+            },
+            {
+              "price": 50
+            },
+            {
+              "price": 55
+            }
+          ]
+        },
+        {
+          "expect": "header",
+          "name": "link",
+          "is": "</books?page=1&fields=price>; rel=\"prev\""
+        },
+        {
+          "do": "request",
+          "path": "/books?limit=20&fields=id"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items",
+          "count": 8
+        },
+        {
+          "expect": "header",
+          "name": "link",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "id": "no-such-field",
+      "hidden": false,
+      "title": {
+        "en": "A field that no book has",
+        "hg": "Aisa field jo kisi kitab me nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?fields=id,colour"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.allowed",
+          "is": [
+            "id",
+            "title",
+            "author",
+            "price"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/books?fields=author&limit=1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items",
+          "is": [
+            {
+              "author": "Farida Contractor"
+            }
+          ]
+        },
+        {
+          "expect": "header",
+          "name": "link",
+          "is": "</books?fields=author&limit=1&page=2>; rel=\"next\""
+        }
+      ]
+    },
+    {
+      "id": "the-sellers-phone",
+      "hidden": true,
+      "title": {
+        "en": "The seller's phone, and names that are no names",
+        "hg": "Seller ka phone, aur naam jo naam hi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?fields=sellerPhone"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.allowed",
+          "is": [
+            "id",
+            "title",
+            "author",
+            "price"
+          ],
+          "anyOrder": true
+        },
+        {
+          "expect": "body",
+          "lacks": "98200"
+        },
+        {
+          "do": "request",
+          "path": "/books?fields=id,sellerPhone,title"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.allowed",
+          "is": [
+            "id",
+            "title",
+            "author",
+            "price"
+          ],
+          "anyOrder": true
+        },
+        {
+          "expect": "body",
+          "lacks": "98200"
+        },
+        {
+          "do": "request",
+          "path": "/books?fields=constructor"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.allowed",
+          "is": [
+            "id",
+            "title",
+            "author",
+            "price"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/books?fields="
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.allowed",
+          "is": [
+            "id",
+            "title",
+            "author",
+            "price"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/books?fields=id,,title"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.allowed",
+          "is": [
+            "id",
+            "title",
+            "author",
+            "price"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/books?fields=id,%20title"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.allowed",
+          "is": [
+            "id",
+            "title",
+            "author",
+            "price"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/books?fields=price,id&limit=1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items",
+          "is": [
+            {
+              "price": 130,
+              "id": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "signs-in-the-search",
+      "hidden": true,
+      "title": {
+        "en": "Signs in the search are still there on the next page",
+        "hg": "Search ke nishaan agle page par bhi waise hi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?q=C%2B%2B&limit=1&fields=id"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items",
+          "is": [
+            {
+              "id": 1
+            }
+          ]
+        },
+        {
+          "expect": "header",
+          "name": "link",
+          "is": "</books?q=C%2B%2B&limit=1&fields=id&page=2>; rel=\"next\""
+        },
+        {
+          "do": "request",
+          "path": "/books?q=C%2B%2B&limit=1&fields=id&page=2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items",
+          "is": [
+            {
+              "id": 4
+            }
+          ]
+        },
+        {
+          "expect": "header",
+          "name": "link",
+          "is": "</books?q=C%2B%2B&limit=1&fields=id&page=1>; rel=\"prev\", </books?q=C%2B%2B&limit=1&fields=id&page=3>; rel=\"next\""
+        },
+        {
+          "do": "request",
+          "path": "/books?page=2&q=t%20%26%20s&limit=1&fields=id"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items",
+          "is": []
+        },
+        {
+          "expect": "header",
+          "name": "link",
+          "is": "</books?page=1&q=t+%26+s&limit=1&fields=id>; rel=\"prev\""
+        }
+      ]
+    },
+    {
+      "id": "full-to-the-last-book",
+      "hidden": true,
+      "title": {
+        "en": "The last page is exactly full, then one further",
+        "hg": "Aakhri page poora bhara, phir ek aage"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?limit=4&page=2&fields=id"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items",
+          "is": [
+            {
+              "id": 5
+            },
+            {
+              "id": 6
+            },
+            {
+              "id": 7
+            },
+            {
+              "id": 8
+            }
+          ]
+        },
+        {
+          "expect": "header",
+          "name": "link",
+          "is": "</books?limit=4&page=1&fields=id>; rel=\"prev\""
+        },
+        {
+          "do": "request",
+          "path": "/books?limit=4&page=4&fields=id"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items",
+          "is": []
+        },
+        {
+          "expect": "header",
+          "name": "link",
+          "is": "</books?limit=4&page=3&fields=id>; rel=\"prev\""
+        },
+        {
+          "do": "request",
+          "path": "/books?q=zebra"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "items": [],
+            "page": 1,
+            "limit": 5,
+            "total": 0,
+            "pages": 0
+          }
+        },
+        {
+          "expect": "header",
+          "name": "link",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "id": "names-nobody-knows",
+      "hidden": true,
+      "title": {
+        "en": "A name the server does not know stays in the address",
+        "hg": "Jo naam server nahi jaanta, wo address me rehta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?from=sunday%20market&page=1&limit=6"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items",
+          "count": 6
+        },
+        {
+          "expect": "header",
+          "name": "link",
+          "is": "</books?from=sunday+market&page=2&limit=6>; rel=\"next\""
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhote phone ke liye catalogue",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Buyer jo dekh sakta hai wo ek chhoti list hai, aur wo us sab ke barabar nahi jo kitab me hai. Agla address caller ka apna hai, bas ek cheez badli hui.",
+        "Express query ko decode karke deta hai, isliye search ka `+` ya `&` address me jaane se pehle phir encode hona chahiye. Aur aage kuch hai ya nahi, ye `page` aur `pages` se poocho, is se nahi ki ye page kitna bhara hai.",
+        "Poori query ko naye object me copy karo, doosre `page` ke saath, aur use `URLSearchParams` se likhwao. `prev` aur `next` ko ek object me jama karo, aur `res.links` tabhi call karo jab usme kuch ho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

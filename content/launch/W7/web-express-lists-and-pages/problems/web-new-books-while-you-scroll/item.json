@@ -1,0 +1,908 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-new-books-while-you-scroll",
+  "version": 1,
+  "title": "New books while you scroll",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "cursor",
+      "keyset-pagination"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, data, checks and editorial; the common idea of paging by a place in the order instead of a page number is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Lists: filter, sort, pages",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Take six books in pages of three, add one at the top after page 1, and write down page 2. What should the server have remembered instead of a number of books?",
+    "Remember the place where the buyer stopped: everything the order looks at, so the time and the id. Then nobody has to find that book again, and it may be sold.",
+    "Write one function that says which of two places comes first. Sort with it, and keep only the books that come after the place in the cursor. Encode the cursor as `base64url`, and check its form when it comes back."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "feed.js",
+        "content": {
+          "$file": "start/feed.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "shelf.js",
+        "content": {
+          "$file": "start/shelf.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "feed.js",
+      "content": {
+        "$file": "reference/feed.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "counts-from-the-top",
+      "why": "Hides the number of books already seen in the cursor: one more or one less at the top, and a book comes twice or never.",
+      "files": [
+        {
+          "path": "feed.js",
+          "content": {
+            "$file": "wrong/counts-from-the-top/feed.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "looks-for-the-last-book",
+      "why": "Looks for the last book by its id: when it has been sold it is not found, and the buyer starts at the top again.",
+      "files": [
+        {
+          "path": "feed.js",
+          "content": {
+            "$file": "wrong/looks-for-the-last-book/feed.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-the-time",
+      "why": "Compares only the time, so the other books of the same minute are left out at the edge of a page.",
+      "files": [
+        {
+          "path": "feed.js",
+          "content": {
+            "$file": "wrong/only-the-time/feed.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "believes-any-text",
+      "why": "Takes any text for a cursor: `abc` gets 200 and the first page again, an empty one gets an empty list, and the app never learns of its mistake.",
+      "files": [
+        {
+          "path": "feed.js",
+          "content": {
+            "$file": "wrong/believes-any-text/feed.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "newest-first",
+      "hidden": false,
+      "title": {
+        "en": "The newest first, page by page to the last book",
+        "hg": "Sabse nayi pehle, page dar page aakhri kitab tak"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?limit=2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items",
+          "is": [
+            {
+              "id": 3,
+              "title": "A Map of Old Nashik",
+              "price": 130,
+              "addedAt": "2026-10-18T09:20:00+05:30"
+            },
+            {
+              "id": 7,
+              "title": "Kite Season",
+              "price": 25,
+              "addedAt": "2026-10-18T07:45:00+05:30"
+            }
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.next",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/books",
+          "save": {
+            "next": "$.next"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            3,
+            7,
+            5
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.next",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/books?after={{next}}",
+          "save": {
+            "next": "$.next"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            1,
+            6,
+            2
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.next",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/books?after={{next}}"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            4
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.next",
+          "is": null
+        }
+      ]
+    },
+    {
+      "id": "one-is-added",
+      "hidden": false,
+      "title": {
+        "en": "A book is added while the buyer scrolls",
+        "hg": "Buyer scroll kar raha hai aur ek kitab judti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?limit=3",
+          "save": {
+            "next": "$.next"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            3,
+            7,
+            5
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.next",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/books",
+          "method": "POST",
+          "json": {
+            "title": "Hot off the Cart",
+            "price": 50,
+            "addedAt": "2026-10-18T10:05:00+05:30"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.id",
+          "is": 8
+        },
+        {
+          "do": "request",
+          "path": "/books?limit=3&after={{next}}",
+          "save": {
+            "next": "$.next"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            1,
+            6,
+            2
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.next",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/books?limit=3",
+          "save": {
+            "next": "$.next"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            8,
+            3,
+            7
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.next",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "one-is-sold",
+      "hidden": false,
+      "title": {
+        "en": "A book he has seen is sold",
+        "hg": "Uski dekhi hui ek kitab bik jaati hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?limit=3",
+          "save": {
+            "next": "$.next"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            3,
+            7,
+            5
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.next",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/books/3",
+          "method": "DELETE"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/books?limit=3&after={{next}}",
+          "save": {
+            "next": "$.next"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            1,
+            6,
+            2
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.next",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/books?limit=3&after={{next}}"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            4
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.next",
+          "is": null
+        }
+      ]
+    },
+    {
+      "id": "no-cursor-at-all",
+      "hidden": false,
+      "title": {
+        "en": "A made up cursor",
+        "hg": "Mann se banaya cursor"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?after=abc"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/books?limit=3",
+          "save": {
+            "next": "$.next"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            3,
+            7,
+            5
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.next",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/books?limit=3&after={{next}}",
+          "save": {
+            "next": "$.next"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            1,
+            6,
+            2
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.next",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "the-last-one-is-sold",
+      "hidden": true,
+      "title": {
+        "en": "The very book he stopped at is sold, then all the rest",
+        "hg": "Jis kitab par wo ruka wahi bik gayi, phir baaki sab"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?limit=3",
+          "save": {
+            "next": "$.next"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            3,
+            7,
+            5
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.next",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/books/5",
+          "method": "DELETE"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/books?limit=3&after={{next}}",
+          "save": {
+            "next": "$.next"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            1,
+            6,
+            2
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.next",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/books/2",
+          "method": "DELETE"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/books/4",
+          "method": "DELETE"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/books?limit=3&after={{next}}"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": []
+        },
+        {
+          "expect": "json",
+          "at": "$.next",
+          "is": null
+        }
+      ]
+    },
+    {
+      "id": "many-at-the-same-minute",
+      "hidden": true,
+      "title": {
+        "en": "Many books of the same minute, over several pages",
+        "hg": "Ek hi minute ki kai kitabein, kai pages par"
+      },
+      "files": {
+        "shelf.js": "// The books of the whole market, in no order at all. Each `addedAt` is written\n// in the same form and in the same zone, so the later text is the later time.\nlet books = [\n  { id: 14, title: \"Radio Repair\", price: 60, addedAt: \"2026-11-01T06:30:00+05:30\" },\n  { id: 11, title: \"Songs of the Ghats\", price: 45, addedAt: \"2026-11-01T06:30:00+05:30\" },\n  { id: 19, title: \"First Steps in Marathi\", price: 30, addedAt: \"2026-11-01T06:30:00+05:30\" },\n  { id: 8, title: \"Railway Quiz Book\", price: 55, addedAt: \"2026-11-01T06:30:00+05:30\" },\n  { id: 16, title: \"The Quiet Lighthouse\", price: 80, addedAt: \"2026-11-01T06:30:00+05:30\" },\n  { id: 21, title: \"Pickles and Papads\", price: 25, addedAt: \"2026-11-01T06:10:00+05:30\" },\n  { id: 9, title: \"Bank Tests, Volume Two\", price: 95, addedAt: \"2026-11-01T06:50:00+05:30\" },\n];\n\nlet lastId = Math.max(0, ...books.map((book) => book.id));\n\n// A new list each time; you may sort it.\nexport function allBooks() {\n  return [...books];\n}\n\nexport function addBook({ title, price, addedAt }) {\n  lastId += 1;\n  const book = { id: lastId, title, price, addedAt };\n  books.push(book);\n  return book;\n}\n\nexport function sellBook(id) {\n  books = books.filter((book) => book.id !== id);\n}\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?limit=2",
+          "save": {
+            "next": "$.next"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            9,
+            19
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.next",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/books?limit=2&after={{next}}",
+          "save": {
+            "next": "$.next"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            16,
+            14
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.next",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/books",
+          "method": "POST",
+          "json": {
+            "title": "Late in the Same Minute",
+            "price": 20,
+            "addedAt": "2026-11-01T06:30:00+05:30"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.id",
+          "is": 22
+        },
+        {
+          "do": "request",
+          "path": "/books?limit=2&after={{next}}",
+          "save": {
+            "next": "$.next"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            11,
+            8
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.next",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/books?limit=2&after={{next}}"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            21
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.next",
+          "is": null
+        }
+      ]
+    },
+    {
+      "id": "restart-and-odd-cursors",
+      "hidden": true,
+      "title": {
+        "en": "After a restart, exactly to the end, and texts that are no cursor",
+        "hg": "Restart ke baad, theek aakhri tak, aur text jo cursor nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/books?limit=4",
+          "save": {
+            "next": "$.next"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            3,
+            7,
+            5,
+            1
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.next",
+          "type": "string"
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "path": "/books?limit=3&after={{next}}"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            6,
+            2,
+            4
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.next",
+          "is": null
+        },
+        {
+          "do": "request",
+          "path": "/books?limit=7"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            3,
+            7,
+            5,
+            1,
+            6,
+            2,
+            4
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.next",
+          "is": null
+        },
+        {
+          "do": "request",
+          "path": "/books?after="
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/books?after=12345"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/books?after={{next}}&after={{next}}"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/books?limit=4&after={{next}}"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[*].id",
+          "is": [
+            6,
+            2,
+            4
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.next",
+          "is": null
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Scroll karte hue nayi kitabein",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Chhah kitabein teen-teen ke pages me lo, page 1 ke baad upar ek jod do, aur page 2 likho. Server ko kitabon ki ginti ki jagah kya yaad rakhna chahiye tha?",
+        "Wo jagah yaad rakho jahan buyer ruka: wo sab jo kram dekhta hai, yaani time aur id. Tab us kitab ko dobara dhoondhna nahi padta, aur wo bik bhi sakti hai.",
+        "Ek function likho jo bataye ki do jagahon me pehle kaun si hai. Usi se sort karo, aur sirf wo kitabein rakho jo cursor ki jagah ke baad hain. Cursor ko `base64url` me encode karo, aur wapas aane par uska roop jaancho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
