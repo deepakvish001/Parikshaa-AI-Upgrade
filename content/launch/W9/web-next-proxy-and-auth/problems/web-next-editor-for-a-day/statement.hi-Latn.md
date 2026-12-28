@@ -1,4 +1,4 @@
-Nadipur Today me reporters likhte hain aur editors publish karte hain. Meera reporter hai, par aaj wo editor hai, kyunki Lata ke paas log kam hain. Shaam ko office ye role wapas le leta hai. Meera din bhar signed in rehti hai.
+Nadipur Today me reporters likhte hain aur editors publish karte hain. Meera reporter hai, par aaj ke liye editor. Shaam ko office ye role wapas le leta hai, aur wo tab bhi signed in hai.
 
 Abhi `/desk` par har koi publish kar sakta hai, aur API ko call karne wala bhi. **Sirf editors publish kar sakein, desk par bhi aur API me bhi.** `lib/publishing.ts` se shuru karo; action, desk, uski list aur API ka route bhi khule hain.
 
@@ -19,7 +19,7 @@ Wahi role ginta hai jo **publish karne ke pal** us person ka hai. `lib/users.ts`
 | aisi story nahi | `404` | `{"error":"No such story"}` |
 | editor | `200` | `{"id":"school-bus","published":true}` |
 
-Try karne ke liye `/as/lata`, `/as/meera` ya `/as/irfan` (reporter) kholo. Office role ko `POST /api/office/roles` se badalta hai, jo taiyaar hai:
+Try karne ke liye `/as/lata`, `/as/meera` ya `/as/irfan` (reporter) kholo. Office role ko taiyaar `POST /api/office/roles` se badalta hai:
 
 `{"person":"meera","role":"reporter"}`
 
