@@ -1,0 +1,440 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-best-number-for-an-arrow",
+  "version": 1,
+  "title": "One number for a colour that shifts",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-algebra",
+      "eigenvalues"
+    ],
+    "patterns": [
+      "rayleigh-quotient",
+      "least-squares"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of the Rayleigh quotient as the number that leaves the smallest residual.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m1",
+      "module": "Eigenvalues",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line with `n` and `m`, then `n` lines with the rows of `A`, then `m` lines with the colours.",
+  "output_format": "For every case `m` lines: the best number and its gap for each colour, both with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 200`\n- `1 ≤ m ≤ 20000`\n- `the sum of n · (n + m) over all cases ≤ 100000`\n- `every number is whole, from -100 to 100`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "A",
+      "type": "int",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "V",
+      "type": "int",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one ink and one colour.",
+    "multiple_answers": "Only the colour of zeros has more than one best number; give 0 and 0 for it.",
+    "floating": "Every number is compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-copies-with-the-transpose.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies the rows by A and not by its transpose. The best number comes out right all the same, but the gap does not."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mean-of-the-ratios.py"
+      },
+      "expect": "WA",
+      "why": "Takes the mean of copy over colour in each place, which is not the number with the smallest gap."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gap-from-squares.py"
+      },
+      "expect": "WA",
+      "why": "Gets the gap as a difference of two large squares, which loses all digits when the gap is small."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-the-length.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the length of the colour and not by its square, which is right only for colours of length 1."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3\n2 1\n0 3\n1 1\n1 0\n1 -1\n",
+          "expected": "3.000000 0.000000\n2.000000 0.000000\n2.000000 1.414214\n",
+          "explanation": "The first two colours are copied to 3 and 2 times themselves, so the gap is 0. The third becomes (1, -3); with 2 the difference is (-1, -1), of length 1.414214."
+        },
+        {
+          "input": "2\n2 2\n0 -1\n1 0\n3 4\n0 0\n1 1\n-5\n2\n",
+          "expected": "0.000000 5.000000\n0.000000 0.000000\n-5.000000 0.000000\n",
+          "explanation": "A quarter turn sends (3, 4) to (-4, 3), at a right angle, so the best number is 0 and the whole length 5 stays as gap. The zero colour gives 0 and 0 by the rule."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n7\n-3\n",
+          "note": "one ink, one colour"
+        },
+        {
+          "input": "1\n1 1\n7\n0\n",
+          "note": "one ink, the zero colour"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2\n100 100 100\n100 100 100\n100 100 100\n100 100 100\n100 -100 100\n",
+          "note": "largest numbers"
+        },
+        {
+          "input": "1\n2 2\n-100 -99\n100 -100\n100 100\n-100 99\n",
+          "note": "negative best number at the largest size"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3\n0 9 0\n0 0 4\n1 0 0\n1 2 3\n1 0 0\n0 -1 5\n",
+          "note": "a table that is far from its transpose"
+        },
+        {
+          "input": "1\n2 3\n1 2\n3 4\n0 0\n5 -1\n0 0\n",
+          "note": "the zero colour between others"
+        },
+        {
+          "input": "1\n4 2\n1 0 2 0\n0 3 0 1\n5 0 1 0\n0 0 0 2\n0 1 0 0\n2 0 0 -3\n",
+          "note": "places with 0 inside a colour"
+        },
+        {
+          "input": "1\n2 3\n99 1\n0 99\n100 1\n100 0\n-100 1\n",
+          "note": "a tiny gap beside large numbers"
+        },
+        {
+          "input": "1\n5 1\n1 2 3 4 5\n0 1 0 1 0\n2 2 2 2 2\n1 0 0 0 1\n9 8 7 6 5\n1 -1 2 -2 3\n",
+          "note": "one colour only, given as one row"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          3,
+          5,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          4,
+          5,
+          3,
+          "zero"
+        ],
+        [
+          13,
+          40,
+          4,
+          4,
+          5,
+          "same"
+        ],
+        [
+          14,
+          30,
+          6,
+          4,
+          40,
+          "keep"
+        ],
+        [
+          15,
+          30,
+          5,
+          6,
+          100,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          8,
+          3,
+          45,
+          "keep"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          4,
+          20000,
+          100,
+          "full"
+        ],
+        [
+          22,
+          1,
+          200,
+          280,
+          100,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          100,
+          850,
+          49,
+          "near"
+        ],
+        [
+          32,
+          20,
+          40,
+          80,
+          49,
+          "near"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one colour and call the copy $w$. Multiply out the squared gap. It is a parabola in $\\mu$: where is its lowest point?",
+    "The lowest point is a dot product divided by another dot product. You have seen it as the shadow of one arrow on the line of another.",
+    "For all colours at once, make every copy with one matrix product, with care for which side is transposed. Then multiply place by place and add along each row. Take the gap from the real difference, not from a subtraction of squares."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m n^2)",
+      "space": "O(n)",
+      "summary": "For each colour work out the squared gap at -1, 0 and 1 with exact fractions; three points fix the parabola, and its lowest point is the answer."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m n^2)",
+      "space": "O(m n)",
+      "summary": "One product copies all colours; the best number is copy dot colour over colour dot colour, taken row by row, and the gap comes from the difference itself."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "On the left a copied colour is an arrow, and the label's guess is a second arrow that slides along the line of the colour. On the right the gap for each label draws a curve with one lowest point.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"colour","kind":"choice","label":{"en":"Colour","hi-Latn":"Rang"},"values":["(1, 1)","(1, 0)","(-1, 1)"],"start":0}],"marks":[{"type":"segments","pairs":[[-3,-3,3,3]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,2.4,0.8]],"tone":"second"},{"type":"segments","pairs":[[-0.5,-0.5,2.4,0.8]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,-0.5,-0.5]],"tone":"main"},{"type":"line","points":[[-0.5,3.178],[-0.375,3.014],[-0.25,2.85],[-0.125,2.689],[0,2.53],[0.125,2.373],[0.25,2.219],[0.375,2.069],[0.5,1.924],[0.625,1.784],[0.75,1.651],[0.875,1.527],[1,1.414],[1.125,1.316],[1.25,1.235],[1.375,1.175],[1.5,1.14],[1.625,1.132],[1.75,1.151],[1.875,1.196],[2,1.265],[2.125,1.353],[2.25,1.458],[2.375,1.575],[2.5,1.703]],"tone":"mute","dashed":true},{"type":"dots","points":[[-0.5,3.178]],"tone":"main","big":true},{"type":"segments","pairs":[[-0.2,-0.2,2.4,0.8]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,-0.2,-0.2]],"tone":"main"},{"type":"dots","points":[[-0.5,3.178]],"tone":"main"},{"type":"dots","points":[[-0.2,2.786]],"tone":"main","big":true},{"type":"segments","pairs":[[0.1,0.1,2.4,0.8]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,0.1,0.1]],"tone":"main"},{"type":"dots","points":[[-0.2,2.786]],"tone":"main"},{"type":"dots","points":[[0.1,2.404]],"tone":"main","big":true},{"type":"segments","pairs":[[0.4,0.4,2.4,0.8]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,0.4,0.4]],"tone":"main"},{"type":"dots","points":[[0.1,2.404]],"tone":"main"},{"type":"dots","points":[[0.4,2.04]],"tone":"main","big":true},{"type":"segments","pairs":[[0.7,0.7,2.4,0.8]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,0.7,0.7]],"tone":"main"},{"type":"dots","points":[[0.4,2.04]],"tone":"main"},{"type":"dots","points":[[0.7,1.703]],"tone":"main","big":true},{"type":"segments","pairs":[[1,1,2.4,0.8]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,1,1]],"tone":"main"},{"type":"dots","points":[[0.7,1.703]],"tone":"main"},{"type":"dots","points":[[1,1.414]],"tone":"main","big":true},{"type":"segments","pairs":[[1.3,1.3,2.4,0.8]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,1.3,1.3]],"tone":"main"},{"type":"dots","points":[[1,1.414]],"tone":"main"},{"type":"dots","points":[[1.3,1.208]],"tone":"main","big":true},{"type":"segments","pairs":[[1.6,1.6,2.4,0.8]],"tone":"good"},{"type":"arrows","pairs":[[0,0,1.6,1.6]],"tone":"main"},{"type":"dots","points":[[1.3,1.208]],"tone":"main"},{"type":"dots","points":[[1.6,1.131]],"tone":"good","big":true},{"type":"segments","pairs":[[1.9,1.9,2.4,0.8]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,1.9,1.9]],"tone":"main"},{"type":"dots","points":[[1.6,1.131]],"tone":"main"},{"type":"dots","points":[[1.9,1.208]],"tone":"main","big":true},{"type":"segments","pairs":[[2.2,2.2,2.4,0.8]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,2.2,2.2]],"tone":"main"},{"type":"dots","points":[[1.9,1.208]],"tone":"main"},{"type":"dots","points":[[2.2,1.414]],"tone":"main","big":true},{"type":"segments","pairs":[[2.5,2.5,2.4,0.8]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,2.5,2.5]],"tone":"main"},{"type":"dots","points":[[2.2,1.414]],"tone":"main"},{"type":"dots","points":[[2.5,1.703]],"tone":"main","big":true},{"type":"segments","pairs":[[-3,0,3,0]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,1.6,-0.4]],"tone":"second"},{"type":"segments","pairs":[[-0.5,0,1.6,-0.4]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,-0.5,0]],"tone":"main"},{"type":"line","points":[[-0.5,2.138],[-0.375,2.015],[-0.25,1.893],[-0.125,1.771],[0,1.649],[0.125,1.528],[0.25,1.408],[0.375,1.289],[0.5,1.17],[0.625,1.054],[0.75,0.9394],[0.875,0.828],[1,0.7211],[1.125,0.621],[1.25,0.5315],[1.375,0.4589],[1.5,0.4123],[1.625,0.4008],[1.75,0.4272],[1.875,0.4854],[2,0.5657],[2.125,0.66],[2.25,0.7632],[2.375,0.8721],[2.5,0.9849]],"tone":"mute","dashed":true},{"type":"dots","points":[[-0.5,2.138]],"tone":"main","big":true},{"type":"segments","pairs":[[-0.2,0,1.6,-0.4]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,-0.2,0]],"tone":"main"},{"type":"dots","points":[[-0.5,2.138]],"tone":"main"},{"type":"dots","points":[[-0.2,1.844]],"tone":"main","big":true},{"type":"segments","pairs":[[0.1,0,1.6,-0.4]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,0.1,0]],"tone":"main"},{"type":"dots","points":[[-0.2,1.844]],"tone":"main"},{"type":"dots","points":[[0.1,1.552]],"tone":"main","big":true},{"type":"segments","pairs":[[0.4,0,1.6,-0.4]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,0.4,0]],"tone":"main"},{"type":"dots","points":[[0.1,1.552]],"tone":"main"},{"type":"dots","points":[[0.4,1.265]],"tone":"main","big":true},{"type":"segments","pairs":[[0.7,0,1.6,-0.4]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,0.7,0]],"tone":"main"},{"type":"dots","points":[[0.4,1.265]],"tone":"main"},{"type":"dots","points":[[0.7,0.9849]],"tone":"main","big":true},{"type":"segments","pairs":[[1,0,1.6,-0.4]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,1,0]],"tone":"main"},{"type":"dots","points":[[0.7,0.9849]],"tone":"main"},{"type":"dots","points":[[1,0.7211]],"tone":"main","big":true},{"type":"segments","pairs":[[1.3,0,1.6,-0.4]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,1.3,0]],"tone":"main"},{"type":"dots","points":[[1,0.7211]],"tone":"main"},{"type":"dots","points":[[1.3,0.5]],"tone":"main","big":true},{"type":"segments","pairs":[[1.6,0,1.6,-0.4]],"tone":"good"},{"type":"arrows","pairs":[[0,0,1.6,0]],"tone":"main"},{"type":"dots","points":[[1.3,0.5]],"tone":"main"},{"type":"dots","points":[[1.6,0.4]],"tone":"good","big":true},{"type":"segments","pairs":[[1.9,0,1.6,-0.4]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,1.9,0]],"tone":"main"},{"type":"dots","points":[[1.6,0.4]],"tone":"main"},{"type":"dots","points":[[1.9,0.5]],"tone":"main","big":true},{"type":"segments","pairs":[[2.2,0,1.6,-0.4]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,2.2,0]],"tone":"main"},{"type":"dots","points":[[1.9,0.5]],"tone":"main"},{"type":"dots","points":[[2.2,0.7211]],"tone":"main","big":true},{"type":"segments","pairs":[[2.5,0,1.6,-0.4]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,2.5,0]],"tone":"main"},{"type":"dots","points":[[2.2,0.7211]],"tone":"main"},{"type":"dots","points":[[2.5,0.9849]],"tone":"main","big":true},{"type":"segments","pairs":[[3,-3,-3,3]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,-0.8,1.6]],"tone":"second"},{"type":"segments","pairs":[[0.5,-0.5,-0.8,1.6]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,0.5,-0.5]],"tone":"main"},{"type":"line","points":[[-0.5,2.47],[-0.375,2.298],[-0.25,2.127],[-0.125,1.957],[0,1.789],[0.125,1.622],[0.25,1.458],[0.375,1.297],[0.5,1.14],[0.625,0.9906],[0.75,0.8515],[0.875,0.7289],[1,0.6325],[1.125,0.5755],[1.25,0.5701],[1.375,0.6175],[1.5,0.7071],[1.625,0.8254],[1.75,0.9618],[1.875,1.11],[2,1.265],[2.125,1.425],[2.25,1.589],[2.375,1.755],[2.5,1.924]],"tone":"mute","dashed":true},{"type":"dots","points":[[-0.5,2.47]],"tone":"main","big":true},{"type":"segments","pairs":[[0.2,-0.2,-0.8,1.6]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,0.2,-0.2]],"tone":"main"},{"type":"dots","points":[[-0.5,2.47]],"tone":"main"},{"type":"dots","points":[[-0.2,2.059]],"tone":"main","big":true},{"type":"segments","pairs":[[-0.1,0.1,-0.8,1.6]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,-0.1,0.1]],"tone":"main"},{"type":"dots","points":[[-0.2,2.059]],"tone":"main"},{"type":"dots","points":[[0.1,1.655]],"tone":"main","big":true},{"type":"segments","pairs":[[-0.4,0.4,-0.8,1.6]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,-0.4,0.4]],"tone":"main"},{"type":"dots","points":[[0.1,1.655]],"tone":"main"},{"type":"segments","pairs":[[-0.7,0.7,-0.8,1.6]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,-0.7,0.7]],"tone":"main"},{"type":"dots","points":[[0.7,0.9055]],"tone":"main","big":true},{"type":"segments","pairs":[[-1,1,-0.8,1.6]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,-1,1]],"tone":"main"},{"type":"dots","points":[[0.7,0.9055]],"tone":"main"},{"type":"dots","points":[[1,0.6325]],"tone":"main","big":true},{"type":"segments","pairs":[[-1.2,1.2,-0.8,1.6]],"tone":"good"},{"type":"arrows","pairs":[[0,0,-1.2,1.2]],"tone":"main"},{"type":"dots","points":[[1,0.6325]],"tone":"main"},{"type":"dots","points":[[1.2,0.5657]],"tone":"good","big":true},{"type":"segments","pairs":[[-1.3,1.3,-0.8,1.6]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,-1.3,1.3]],"tone":"main"},{"type":"dots","points":[[1.2,0.5657]],"tone":"main"},{"type":"dots","points":[[1.3,0.5831]],"tone":"main","big":true},{"type":"segments","pairs":[[-1.6,1.6,-0.8,1.6]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,-1.6,1.6]],"tone":"main"},{"type":"dots","points":[[1.3,0.5831]],"tone":"main"},{"type":"dots","points":[[1.6,0.8]],"tone":"main","big":true},{"type":"segments","pairs":[[-1.9,1.9,-0.8,1.6]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,-1.9,1.9]],"tone":"main"},{"type":"dots","points":[[1.6,0.8]],"tone":"main"},{"type":"dots","points":[[1.9,1.14]],"tone":"main","big":true},{"type":"segments","pairs":[[-2.2,2.2,-0.8,1.6]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,-2.2,2.2]],"tone":"main"},{"type":"dots","points":[[1.9,1.14]],"tone":"main"},{"type":"dots","points":[[2.2,1.523]],"tone":"main","big":true},{"type":"segments","pairs":[[-2.5,2.5,-0.8,1.6]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,-2.5,2.5]],"tone":"main"},{"type":"dots","points":[[2.2,1.523]],"tone":"main"},{"type":"dots","points":[[2.5,1.924]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Label -0.50: the guess misses the copy by 3.178.","hi-Latn":"Label -0.50: andaaza copy se 3.178 door hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,3],"marks":[0,1,2,3],"xLabel":"ink 1","yLabel":"ink 2","equal":true,"title":{"en":"Copy, guess, and the gap","hi-Latn":"Copy, andaaza, aur gap"}},{"type":"plot","x":[-0.6,2.6],"y":[0,4],"marks":[4,5],"xLabel":"label","yLabel":"gap"}],"readouts":[{"label":"Copy","value":"(2.4, 0.8)","tone":"second"},{"label":"Label","value":"-0.50","tone":"main"},{"label":"Gap","value":"3.178","tone":"bad"}]},{"caption":{"en":"Label -0.20: the guess misses the copy by 2.786.","hi-Latn":"Label -0.20: andaaza copy se 2.786 door hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,3],"marks":[0,1,6,7],"xLabel":"ink 1","yLabel":"ink 2","equal":true,"title":{"en":"Copy, guess, and the gap","hi-Latn":"Copy, andaaza, aur gap"}},{"type":"plot","x":[-0.6,2.6],"y":[0,4],"marks":[4,8,9],"xLabel":"label","yLabel":"gap"}],"readouts":[{"label":"Copy","value":"(2.4, 0.8)","tone":"second"},{"label":"Label","value":"-0.20","tone":"main"},{"label":"Gap","value":"2.786","tone":"bad"}]},{"caption":{"en":"Label 0.10: the guess misses the copy by 2.404.","hi-Latn":"Label 0.10: andaaza copy se 2.404 door hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,3],"marks":[0,1,10,11],"xLabel":"ink 1","yLabel":"ink 2","equal":true,"title":{"en":"Copy, guess, and the gap","hi-Latn":"Copy, andaaza, aur gap"}},{"type":"plot","x":[-0.6,2.6],"y":[0,4],"marks":[4,8,12,13],"xLabel":"label","yLabel":"gap"}],"readouts":[{"label":"Copy","value":"(2.4, 0.8)","tone":"second"},{"label":"Label","value":"0.10","tone":"main"},{"label":"Gap","value":"2.404","tone":"bad"}]},{"caption":{"en":"Label 0.40: the guess misses the copy by 2.040.","hi-Latn":"Label 0.40: andaaza copy se 2.040 door hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,3],"marks":[0,1,14,15],"xLabel":"ink 1","yLabel":"ink 2","equal":true,"title":{"en":"Copy, guess, and the gap","hi-Latn":"Copy, andaaza, aur gap"}},{"type":"plot","x":[-0.6,2.6],"y":[0,4],"marks":[4,8,12,16,17],"xLabel":"label","yLabel":"gap"}],"readouts":[{"label":"Copy","value":"(2.4, 0.8)","tone":"second"},{"label":"Label","value":"0.40","tone":"main"},{"label":"Gap","value":"2.040","tone":"bad"}]},{"caption":{"en":"Label 0.70: the guess misses the copy by 1.703.","hi-Latn":"Label 0.70: andaaza copy se 1.703 door hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,3],"marks":[0,1,18,19],"xLabel":"ink 1","yLabel":"ink 2","equal":true,"title":{"en":"Copy, guess, and the gap","hi-Latn":"Copy, andaaza, aur gap"}},{"type":"plot","x":[-0.6,2.6],"y":[0,4],"marks":[4,8,12,16,20,21],"xLabel":"label","yLabel":"gap"}],"readouts":[{"label":"Copy","value":"(2.4, 0.8)","tone":"second"},{"label":"Label","value":"0.70","tone":"main"},{"label":"Gap","value":"1.703","tone":"bad"}]},{"caption":{"en":"Label 1.00: the guess misses the copy by 1.414.","hi-Latn":"Label 1.00: andaaza copy se 1.414 door hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,3],"marks":[0,1,22,23],"xLabel":"ink 1","yLabel":"ink 2","equal":true,"title":{"en":"Copy, guess, and the gap","hi-Latn":"Copy, andaaza, aur gap"}},{"type":"plot","x":[-0.6,2.6],"y":[0,4],"marks":[4,8,12,16,20,24,25],"xLabel":"label","yLabel":"gap"}],"readouts":[{"label":"Copy","value":"(2.4, 0.8)","tone":"second"},{"label":"Label","value":"1.00","tone":"main"},{"label":"Gap","value":"1.414","tone":"bad"}]},{"caption":{"en":"Label 1.30: the guess misses the copy by 1.208.","hi-Latn":"Label 1.30: andaaza copy se 1.208 door hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,3],"marks":[0,1,26,27],"xLabel":"ink 1","yLabel":"ink 2","equal":true,"title":{"en":"Copy, guess, and the gap","hi-Latn":"Copy, andaaza, aur gap"}},{"type":"plot","x":[-0.6,2.6],"y":[0,4],"marks":[4,8,12,16,20,24,28,29],"xLabel":"label","yLabel":"gap"}],"readouts":[{"label":"Copy","value":"(2.4, 0.8)","tone":"second"},{"label":"Label","value":"1.30","tone":"main"},{"label":"Gap","value":"1.208","tone":"bad"}]},{"caption":{"en":"Label 1.60: the gap 1.131 is the smallest of all.","hi-Latn":"Label 1.60: gap 1.131 sabse chhota hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,3],"marks":[0,1,30,31],"xLabel":"ink 1","yLabel":"ink 2","equal":true,"title":{"en":"Copy, guess, and the gap","hi-Latn":"Copy, andaaza, aur gap"}},{"type":"plot","x":[-0.6,2.6],"y":[0,4],"marks":[4,8,12,16,20,24,28,32,33],"xLabel":"label","yLabel":"gap"}],"readouts":[{"label":"Copy","value":"(2.4, 0.8)","tone":"second"},{"label":"Label","value":"1.60","tone":"main"},{"label":"Gap","value":"1.131","tone":"good"}]},{"caption":{"en":"Label 1.90: the guess misses the copy by 1.208.","hi-Latn":"Label 1.90: andaaza copy se 1.208 door hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,3],"marks":[0,1,34,35],"xLabel":"ink 1","yLabel":"ink 2","equal":true,"title":{"en":"Copy, guess, and the gap","hi-Latn":"Copy, andaaza, aur gap"}},{"type":"plot","x":[-0.6,2.6],"y":[0,4],"marks":[4,8,12,16,20,24,28,32,36,37],"xLabel":"label","yLabel":"gap"}],"readouts":[{"label":"Copy","value":"(2.4, 0.8)","tone":"second"},{"label":"Label","value":"1.90","tone":"main"},{"label":"Gap","value":"1.208","tone":"bad"}]},{"caption":{"en":"Label 2.20: the guess misses the copy by 1.414.","hi-Latn":"Label 2.20: andaaza copy se 1.414 door hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,3],"marks":[0,1,38,39],"xLabel":"ink 1","yLabel":"ink 2","equal":true,"title":{"en":"Copy, guess, and the gap","hi-Latn":"Copy, andaaza, aur gap"}},{"type":"plot","x":[-0.6,2.6],"y":[0,4],"marks":[4,8,12,16,20,24,28,32,36,40,41],"xLabel":"label","yLabel":"gap"}],"readouts":[{"label":"Copy","value":"(2.4, 0.8)","tone":"second"},{"label":"Label","value":"2.20","tone":"main"},{"label":"Gap","value":"1.414","tone":"bad"}]},{"caption":{"en":"Label 2.50: the guess misses the copy by 1.703.","hi-Latn":"Label 2.50: andaaza copy se 1.703 door hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,3],"marks":[0,1,42,43],"xLabel":"ink 1","yLabel":"ink 2","equal":true,"title":{"en":"Copy, guess, and the gap","hi-Latn":"Copy, andaaza, aur gap"}},{"type":"plot","x":[-0.6,2.6],"y":[0,4],"marks":[4,8,12,16,20,24,28,32,36,40,44,45],"xLabel":"label","yLabel":"gap"}],"readouts":[{"label":"Copy","value":"(2.4, 0.8)","tone":"second"},{"label":"Label","value":"2.50","tone":"main"},{"label":"Gap","value":"1.703","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Label -0.50: the guess misses the copy by 2.138.","hi-Latn":"Label -0.50: andaaza copy se 2.138 door hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,3],"marks":[46,47,48,49],"xLabel":"ink 1","yLabel":"ink 2","equal":true,"title":{"en":"Copy, guess, and the gap","hi-Latn":"Copy, andaaza, aur gap"}},{"type":"plot","x":[-0.6,2.6],"y":[0,4],"marks":[50,51],"xLabel":"label","yLabel":"gap"}],"readouts":[{"label":"Copy","value":"(1.6, -0.4)","tone":"second"},{"label":"Label","value":"-0.50","tone":"main"},{"label":"Gap","value":"2.138","tone":"bad"}]},{"caption":{"en":"Label -0.20: the guess misses the copy by 1.844.","hi-Latn":"Label -0.20: andaaza copy se 1.844 door hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,3],"marks":[46,47,52,53],"xLabel":"ink 1","yLabel":"ink 2","equal":true,"title":{"en":"Copy, guess, and the gap","hi-Latn":"Copy, andaaza, aur gap"}},{"type":"plot","x":[-0.6,2.6],"y":[0,4],"marks":[50,54,55],"xLabel":"label","yLabel":"gap"}],"readouts":[{"label":"Copy","value":"(1.6, -0.4)","tone":"second"},{"label":"Label","value":"-0.20","tone":"main"},{"label":"Gap","value":"1.844","tone":"bad"}]},{"caption":{"en":"Label 0.10: the guess misses the copy by 1.552.","hi-Latn":"Label 0.10: andaaza copy se 1.552 door hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,3],"marks":[46,47,56,57],"xLabel":"ink 1","yLabel":"ink 2","equal":true,"title":{"en":"Copy, guess, and the gap","hi-Latn":"Copy, andaaza, aur gap"}},{"type":"plot","x":[-0.6,2.6],"y":[0,4],"marks":[50,54,58,59],"xLabel":"label","yLabel":"gap"}],"readouts":[{"label":"Copy","value":"(1.6, -0.4)","tone":"second"},{"label":"Label","value":"0.10","tone":"main"},{"label":"Gap","value":"1.552","tone":"bad"}]},{"caption":{"en":"Label 0.40: the guess misses the copy by 1.265.","hi-Latn":"Label 0.40: andaaza copy se 1.265 door hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,3],"marks":[46,47,60,61],"xLabel":"ink 1","yLabel":"ink 2","equal":true,"title":{"en":"Copy, guess, and the gap","hi-Latn":"Copy, andaaza, aur gap"}},{"type":"plot","x":[-0.6,2.6],"y":[0,4],"marks":[50,54,58,62,63],"xLabel":"label","yLabel":"gap"}],"readouts":[{"label":"Copy","value":"(1.6, -0.4)","tone":"second"},{"label":"Label","value":"0.40","tone":"main"},{"label":"Gap","value":"1.265","tone":"bad"}]},{"caption":{"en":"Label 0.70: the guess misses the copy by 0.985.","hi-Latn":"Label 0.70: andaaza copy se 0.985 door hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,3],"marks":[46,47,64,65],"xLabel":"ink 1","yLabel":"ink 2","equal":true,"title":{"en":"Copy, guess, and the gap","hi-Latn":"Copy, andaaza, aur gap"}},{"type":"plot","x":[-0.6,2.6],"y":[0,4],"marks":[50,54,58,62,66,67],"xLabel":"label","yLabel":"gap"}],"readouts":[{"label":"Copy","value":"(1.6, -0.4)","tone":"second"},{"label":"Label","value":"0.70","tone":"main"},{"label":"Gap","value":"0.985","tone":"bad"}]},{"caption":{"en":"Label 1.00: the guess misses the copy by 0.721.","hi-Latn":"Label 1.00: andaaza copy se 0.721 door hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,3],"marks":[46,47,68,69],"xLabel":"ink 1","yLabel":"ink 2","equal":true,"title":{"en":"Copy, guess, and the gap","hi-Latn":"Copy, andaaza, aur gap"}},{"type":"plot","x":[-0.6,2.6],"y":[0,4],"marks":[50,54,58,62,66,70,71],"xLabel":"label","yLabel":"gap"}],"readouts":[{"label":"Copy","value":"(1.6, -0.4)","tone":"second"},{"label":"Label","value":"1.00","tone":"main"},{"label":"Gap","value":"0.721","tone":"bad"}]},{"caption":{"en":"Label 1.30: the guess misses the copy by 0.500.","hi-Latn":"Label 1.30: andaaza copy se 0.500 door hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,3],"marks":[46,47,72,73],"xLabel":"ink 1","yLabel":"ink 2","equal":true,"title":{"en":"Copy, guess, and the gap","hi-Latn":"Copy, andaaza, aur gap"}},{"type":"plot","x":[-0.6,2.6],"y":[0,4],"marks":[50,54,58,62,66,70,74,75],"xLabel":"label","yLabel":"gap"}],"readouts":[{"label":"Copy","value":"(1.6, -0.4)","tone":"second"},{"label":"Label","value":"1.30","tone":"main"},{"label":"Gap","value":"0.500","tone":"bad"}]},{"caption":{"en":"Label 1.60: the gap 0.400 is the smallest of all.","hi-Latn":"Label 1.60: gap 0.400 sabse chhota hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,3],"marks":[46,47,76,77],"xLabel":"ink 1","yLabel":"ink 2","equal":true,"title":{"en":"Copy, guess, and the gap","hi-Latn":"Copy, andaaza, aur gap"}},{"type":"plot","x":[-0.6,2.6],"y":[0,4],"marks":[50,54,58,62,66,70,74,78,79],"xLabel":"label","yLabel":"gap"}],"readouts":[{"label":"Copy","value":"(1.6, -0.4)","tone":"second"},{"label":"Label","value":"1.60","tone":"main"},{"label":"Gap","value":"0.400","tone":"good"}]},{"caption":{"en":"Label 1.90: the guess misses the copy by 0.500.","hi-Latn":"Label 1.90: andaaza copy se 0.500 door hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,3],"marks":[46,47,80,81],"xLabel":"ink 1","yLabel":"ink 2","equal":true,"title":{"en":"Copy, guess, and the gap","hi-Latn":"Copy, andaaza, aur gap"}},{"type":"plot","x":[-0.6,2.6],"y":[0,4],"marks":[50,54,58,62,66,70,74,78,82,83],"xLabel":"label","yLabel":"gap"}],"readouts":[{"label":"Copy","value":"(1.6, -0.4)","tone":"second"},{"label":"Label","value":"1.90","tone":"main"},{"label":"Gap","value":"0.500","tone":"bad"}]},{"caption":{"en":"Label 2.20: the guess misses the copy by 0.721.","hi-Latn":"Label 2.20: andaaza copy se 0.721 door hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,3],"marks":[46,47,84,85],"xLabel":"ink 1","yLabel":"ink 2","equal":true,"title":{"en":"Copy, guess, and the gap","hi-Latn":"Copy, andaaza, aur gap"}},{"type":"plot","x":[-0.6,2.6],"y":[0,4],"marks":[50,54,58,62,66,70,74,78,82,86,87],"xLabel":"label","yLabel":"gap"}],"readouts":[{"label":"Copy","value":"(1.6, -0.4)","tone":"second"},{"label":"Label","value":"2.20","tone":"main"},{"label":"Gap","value":"0.721","tone":"bad"}]},{"caption":{"en":"Label 2.50: the guess misses the copy by 0.985.","hi-Latn":"Label 2.50: andaaza copy se 0.985 door hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,3],"marks":[46,47,88,89],"xLabel":"ink 1","yLabel":"ink 2","equal":true,"title":{"en":"Copy, guess, and the gap","hi-Latn":"Copy, andaaza, aur gap"}},{"type":"plot","x":[-0.6,2.6],"y":[0,4],"marks":[50,54,58,62,66,70,74,78,82,86,90,91],"xLabel":"label","yLabel":"gap"}],"readouts":[{"label":"Copy","value":"(1.6, -0.4)","tone":"second"},{"label":"Label","value":"2.50","tone":"main"},{"label":"Gap","value":"0.985","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Label -0.50: the guess misses the copy by 2.470.","hi-Latn":"Label -0.50: andaaza copy se 2.470 door hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,3],"marks":[92,93,94,95],"xLabel":"ink 1","yLabel":"ink 2","equal":true,"title":{"en":"Copy, guess, and the gap","hi-Latn":"Copy, andaaza, aur gap"}},{"type":"plot","x":[-0.6,2.6],"y":[0,4],"marks":[96,97],"xLabel":"label","yLabel":"gap"}],"readouts":[{"label":"Copy","value":"(-0.8, 1.6)","tone":"second"},{"label":"Label","value":"-0.50","tone":"main"},{"label":"Gap","value":"2.470","tone":"bad"}]},{"caption":{"en":"Label -0.20: the guess misses the copy by 2.059.","hi-Latn":"Label -0.20: andaaza copy se 2.059 door hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,3],"marks":[92,93,98,99],"xLabel":"ink 1","yLabel":"ink 2","equal":true,"title":{"en":"Copy, guess, and the gap","hi-Latn":"Copy, andaaza, aur gap"}},{"type":"plot","x":[-0.6,2.6],"y":[0,4],"marks":[96,100,101],"xLabel":"label","yLabel":"gap"}],"readouts":[{"label":"Copy","value":"(-0.8, 1.6)","tone":"second"},{"label":"Label","value":"-0.20","tone":"main"},{"label":"Gap","value":"2.059","tone":"bad"}]},{"caption":{"en":"Label 0.10: the guess misses the copy by 1.655.","hi-Latn":"Label 0.10: andaaza copy se 1.655 door hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,3],"marks":[92,93,102,103],"xLabel":"ink 1","yLabel":"ink 2","equal":true,"title":{"en":"Copy, guess, and the gap","hi-Latn":"Copy, andaaza, aur gap"}},{"type":"plot","x":[-0.6,2.6],"y":[0,4],"marks":[96,100,104,105],"xLabel":"label","yLabel":"gap"}],"readouts":[{"label":"Copy","value":"(-0.8, 1.6)","tone":"second"},{"label":"Label","value":"0.10","tone":"main"},{"label":"Gap","value":"1.655","tone":"bad"}]},{"caption":{"en":"Label 0.40: the guess misses the copy by 1.265.","hi-Latn":"Label 0.40: andaaza copy se 1.265 door hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,3],"marks":[92,93,106,107],"xLabel":"ink 1","yLabel":"ink 2","equal":true,"title":{"en":"Copy, guess, and the gap","hi-Latn":"Copy, andaaza, aur gap"}},{"type":"plot","x":[-0.6,2.6],"y":[0,4],"marks":[96,100,104,108,63],"xLabel":"label","yLabel":"gap"}],"readouts":[{"label":"Copy","value":"(-0.8, 1.6)","tone":"second"},{"label":"Label","value":"0.40","tone":"main"},{"label":"Gap","value":"1.265","tone":"bad"}]},{"caption":{"en":"Label 0.70: the guess misses the copy by 0.906.","hi-Latn":"Label 0.70: andaaza copy se 0.906 door hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,3],"marks":[92,93,109,110],"xLabel":"ink 1","yLabel":"ink 2","equal":true,"title":{"en":"Copy, guess, and the gap","hi-Latn":"Copy, andaaza, aur gap"}},{"type":"plot","x":[-0.6,2.6],"y":[0,4],"marks":[96,100,104,108,66,111],"xLabel":"label","yLabel":"gap"}],"readouts":[{"label":"Copy","value":"(-0.8, 1.6)","tone":"second"},{"label":"Label","value":"0.70","tone":"main"},{"label":"Gap","value":"0.906","tone":"bad"}]},{"caption":{"en":"Label 1.00: the guess misses the copy by 0.632.","hi-Latn":"Label 1.00: andaaza copy se 0.632 door hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,3],"marks":[92,93,112,113],"xLabel":"ink 1","yLabel":"ink 2","equal":true,"title":{"en":"Copy, guess, and the gap","hi-Latn":"Copy, andaaza, aur gap"}},{"type":"plot","x":[-0.6,2.6],"y":[0,4],"marks":[96,100,104,108,66,114,115],"xLabel":"label","yLabel":"gap"}],"readouts":[{"label":"Copy","value":"(-0.8, 1.6)","tone":"second"},{"label":"Label","value":"1.00","tone":"main"},{"label":"Gap","value":"0.632","tone":"bad"}]},{"caption":{"en":"Label 1.20: the gap 0.566 is the smallest of all.","hi-Latn":"Label 1.20: gap 0.566 sabse chhota hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,3],"marks":[92,93,116,117],"xLabel":"ink 1","yLabel":"ink 2","equal":true,"title":{"en":"Copy, guess, and the gap","hi-Latn":"Copy, andaaza, aur gap"}},{"type":"plot","x":[-0.6,2.6],"y":[0,4],"marks":[96,100,104,108,66,114,118,119],"xLabel":"label","yLabel":"gap"}],"readouts":[{"label":"Copy","value":"(-0.8, 1.6)","tone":"second"},{"label":"Label","value":"1.20","tone":"main"},{"label":"Gap","value":"0.566","tone":"good"}]},{"caption":{"en":"Label 1.30: the guess misses the copy by 0.583.","hi-Latn":"Label 1.30: andaaza copy se 0.583 door hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,3],"marks":[92,93,120,121],"xLabel":"ink 1","yLabel":"ink 2","equal":true,"title":{"en":"Copy, guess, and the gap","hi-Latn":"Copy, andaaza, aur gap"}},{"type":"plot","x":[-0.6,2.6],"y":[0,4],"marks":[96,100,104,108,66,114,118,122,123],"xLabel":"label","yLabel":"gap"}],"readouts":[{"label":"Copy","value":"(-0.8, 1.6)","tone":"second"},{"label":"Label","value":"1.30","tone":"main"},{"label":"Gap","value":"0.583","tone":"bad"}]},{"caption":{"en":"Label 1.60: the guess misses the copy by 0.800.","hi-Latn":"Label 1.60: andaaza copy se 0.800 door hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,3],"marks":[92,93,124,125],"xLabel":"ink 1","yLabel":"ink 2","equal":true,"title":{"en":"Copy, guess, and the gap","hi-Latn":"Copy, andaaza, aur gap"}},{"type":"plot","x":[-0.6,2.6],"y":[0,4],"marks":[96,100,104,108,66,114,118,122,126,127],"xLabel":"label","yLabel":"gap"}],"readouts":[{"label":"Copy","value":"(-0.8, 1.6)","tone":"second"},{"label":"Label","value":"1.60","tone":"main"},{"label":"Gap","value":"0.800","tone":"bad"}]},{"caption":{"en":"Label 1.90: the guess misses the copy by 1.140.","hi-Latn":"Label 1.90: andaaza copy se 1.140 door hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,3],"marks":[92,93,128,129],"xLabel":"ink 1","yLabel":"ink 2","equal":true,"title":{"en":"Copy, guess, and the gap","hi-Latn":"Copy, andaaza, aur gap"}},{"type":"plot","x":[-0.6,2.6],"y":[0,4],"marks":[96,100,104,108,66,114,118,122,126,130,131],"xLabel":"label","yLabel":"gap"}],"readouts":[{"label":"Copy","value":"(-0.8, 1.6)","tone":"second"},{"label":"Label","value":"1.90","tone":"main"},{"label":"Gap","value":"1.140","tone":"bad"}]},{"caption":{"en":"Label 2.20: the guess misses the copy by 1.523.","hi-Latn":"Label 2.20: andaaza copy se 1.523 door hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,3],"marks":[92,93,132,133],"xLabel":"ink 1","yLabel":"ink 2","equal":true,"title":{"en":"Copy, guess, and the gap","hi-Latn":"Copy, andaaza, aur gap"}},{"type":"plot","x":[-0.6,2.6],"y":[0,4],"marks":[96,100,104,108,66,114,118,122,126,130,134,135],"xLabel":"label","yLabel":"gap"}],"readouts":[{"label":"Copy","value":"(-0.8, 1.6)","tone":"second"},{"label":"Label","value":"2.20","tone":"main"},{"label":"Gap","value":"1.523","tone":"bad"}]},{"caption":{"en":"Label 2.50: the guess misses the copy by 1.924.","hi-Latn":"Label 2.50: andaaza copy se 1.924 door hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2,3],"marks":[92,93,136,137],"xLabel":"ink 1","yLabel":"ink 2","equal":true,"title":{"en":"Copy, guess, and the gap","hi-Latn":"Copy, andaaza, aur gap"}},{"type":"plot","x":[-0.6,2.6],"y":[0,4],"marks":[96,100,104,108,66,114,118,122,126,130,134,138,139],"xLabel":"label","yLabel":"gap"}],"readouts":[{"label":"Copy","value":"(-0.8, 1.6)","tone":"second"},{"label":"Label","value":"2.50","tone":"main"},{"label":"Gap","value":"1.924","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Which number mu makes the length of Av - mu v the smallest?",
+    "back": "The Rayleigh quotient: Av dot v, divided by v dot v. It is the shadow of Av on the line of v. For an eigenvector it is the eigenvalue and the gap is 0."
+  },
+  "related": [
+    "ml-does-the-arrow-keep-its-line",
+    "ml-plank-shadow-on-a-line",
+    "ml-push-the-arrow-again"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Badalte rang ke liye ek number",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line mein `n` aur `m`, phir `n` lines mein `A` ki rows, phir `m` lines mein rang.",
+      "output_format": "Har case ke liye `m` lines: har rang ka sabse achha number aur uska gap, dono 6 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 200`\n- `1 ≤ m ≤ 20000`\n- `the sum of n · (n + m) over all cases ≤ 100000`\n- `every number is whole, from -100 to 100`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek ink aur ek rang hamesha hota hai.",
+        "multiple_answers": "Sirf zeros wale rang ke ek se zyada sabse achhe numbers hain; uske liye 0 aur 0 do.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai, absolute ya relative."
+      },
+      "hints": [
+        "Ek rang lo aur uski copy ko $w$ kaho. Gap ke square ko khol kar likho. Wo $\\mu$ ka parabola hai: uska sabse neecha point kahan hai?",
+        "Sabse neecha point ek dot product bhaag doosra dot product hai. Tumne ise ek teer ki doosre ki line par parchhai ke roop mein dekha hai.",
+        "Saare rang ek saath karne ke liye saari copies ek matrix product se banao, dhyan se ki kis taraf transpose lagega. Phir jagah jagah guna karke har row mein jodo. Gap asli farq se nikalo, squares ghata kar nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har rang ke liye gap ka square -1, 0 aur 1 par exact fractions mein nikalo; teen points parabola ko tay kar dete hain, aur uska sabse neecha point jawab hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek product saare rangon ki copy bana deta hai; sabse achha number copy dot rang bhaag rang dot rang hai, har row ke liye, aur gap seedha farq se aata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle do rang apne 3 aur 2 guna ban kar nikalte hain, isliye gap 0 hai. Teesra (1, -3) banta hai; 2 ke saath farq (-1, -1) hai, length 1.414214."
+            },
+            {
+              "explanation": "Quarter turn (3, 4) ko (-4, 3) banata hai, jo right angle par hai, isliye sabse achha number 0 hai aur poori length 5 gap rehti hai. Zero rang rule se 0 aur 0 deta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Left mein copy kiya rang ek teer hai, aur label ka andaaza doosra teer hai jo rang ki line par khisakta hai. Right mein har label ka gap ek curve banata hai jiska ek hi sabse neecha point hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Kaunsa number mu, Av - mu v ki length sabse chhoti karta hai?",
+        "back": "Rayleigh quotient: Av dot v, bhaag v dot v. Ye v ki line par Av ki parchhai hai. Eigenvector ke liye ye eigenvalue hai aur gap 0 hai."
+      }
+    }
+  }
+}

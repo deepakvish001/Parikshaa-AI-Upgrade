@@ -1,0 +1,408 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-bowl-saddle-or-ridge",
+  "version": 1,
+  "title": "Will the wooden frame stand firm?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-algebra",
+      "quadratic-forms"
+    ],
+    "patterns": [
+      "positive-definite",
+      "symmetric-part"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of telling definite, semidefinite and indefinite matrices apart.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m1",
+      "module": "Eigenvalues",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line with `n`, then `n` lines with the rows of `M`.",
+  "output_format": "For every case one line with one of the words `bowl`, `valley`, `flat`, `ridge`, `peak`, `saddle`.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 200`\n- `the sum of n · n over all cases ≤ 40000`\n- `every number is whole, from -1000 to 1000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "M",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one joint.",
+    "case": "The words are in small letters.",
+    "floating": "A value of size at most 0.000001 counts as 0; the tests have no value other than 0 below 0.001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reads-half-the-table.py"
+      },
+      "expect": "WA",
+      "why": "Gives the table as it is to a function for symmetric tables, which looks only at the part below the diagonal."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-tolerance.py"
+      },
+      "expect": "WA",
+      "why": "Compares with an exact 0, so rounding turns a valley into a bowl or a saddle."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-at-the-diagonal.py"
+      },
+      "expect": "WA",
+      "why": "Trusts the diagonal, which only tells the work of pushing one joint alone."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-product-of-all.py"
+      },
+      "expect": "WA",
+      "why": "Uses the sign of the determinant, where two negative directions cancel and look like none."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n2\n2 1\n1 2\n2\n1 3\n1 4\n2\n1 4\n2 1\n",
+          "expected": "bowl\nvalley\nsaddle\n",
+          "explanation": "Case 1: low is 1 and high is 3. Case 2: 3 and 1 share to 2 and 2; the push (2, -1) then needs 4 - 8 + 4 = 0, and no push needs less. Case 3: they share to 3 and 3; the push (1, -1) needs 2 - 6 = -4, the push (1, 1) needs 8."
+        },
+        {
+          "input": "3\n2\n0 5\n-5 0\n2\n-3 0\n0 0\n2\n-3 1\n1 -3\n",
+          "expected": "flat\nridge\npeak\n",
+          "explanation": "In case 1 the two numbers 5 and -5 cancel, so no push needs any work. In case 2 only joint 0 matters, and it gives way. In case 3 low is -4 and high is -2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1\n4\n1\n0\n1\n-1\n",
+          "note": "one joint, three signs"
+        },
+        {
+          "input": "2\n1\n1000\n1\n-1000\n",
+          "note": "one joint at the ends of the range"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n3\n1000 1000 1000\n1000 1000 1000\n1000 1000 1000\n3\n-1000 -1000 -1000\n-1000 -1000 -1000\n-1000 -1000 -1000\n",
+          "note": "largest numbers, one direction without work"
+        },
+        {
+          "input": "3\n2\n1000 1000\n1000 1000\n2\n1000 999\n1000 1000\n2\n1000 1000\n1000 999\n",
+          "note": "one step on each side of the valley"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2\n1 5\n5 1\n3\n2 -2 -2\n-2 2 -2\n-2 -2 2\n",
+          "note": "a positive diagonal and still a saddle"
+        },
+        {
+          "input": "2\n2\n-1 0\n0 -2\n4\n-1 0 0 0\n0 -1 0 0\n0 0 3 0\n0 0 0 4\n",
+          "note": "two negative directions: the determinant is positive"
+        },
+        {
+          "input": "2\n2\n1 8\n0 1\n2\n1 0\n8 1\n",
+          "note": "only the part above the diagonal is large"
+        },
+        {
+          "input": "2\n3\n1 9 -7\n-9 1 4\n7 -4 1\n3\n0 9 -7\n-9 0 4\n7 -4 0\n",
+          "note": "the two halves cancel: still a bowl, still flat"
+        },
+        {
+          "input": "4\n3\n1 2 3\n2 4 6\n3 6 9\n3\n2 -1 -1\n-1 2 -1\n-1 -1 2\n4\n1 1 1 1\n1 2 3 4\n1 3 5 7\n1 4 7 10\n3\n-14 -32 -50\n-32 -77 -122\n-50 -122 -194\n",
+          "note": "valleys that rounding spoils"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          4,
+          "mix"
+        ],
+        [
+          13,
+          60,
+          5,
+          "mix"
+        ],
+        [
+          14,
+          60,
+          4,
+          "part"
+        ],
+        [
+          15,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          16,
+          60,
+          5,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          "full"
+        ],
+        [
+          22,
+          10,
+          60,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          200,
+          "thin"
+        ],
+        [
+          32,
+          44,
+          30,
+          "thin"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "In the sum, $x_0 x_1$ appears twice: once with $M_{01}$ and once with $M_{10}$. What happens to the work when you share the two equally?",
+    "With the shared table, the pushes that keep their line are at right angles to each other, and the work of such a push of length 1 is its own number.",
+    "So `high` and `low` are the largest and the smallest eigenvalue of the shared table. A function made for symmetric tables gives them in order. Compare both with the small tolerance, not with 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n n^3)",
+      "space": "O(n^2)",
+      "summary": "Take every group of joints, keep only its rows and columns and work out the exact determinant; the signs of all of them tell whether work can ever be negative."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^3)",
+      "space": "O(n^2)",
+      "summary": "Take the mean of the table and its transpose, which needs the same work, and read the signs of its smallest and largest eigenvalue with a tolerance."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A map of numbers shows the work for pushes of two joints, with the unmoved frame in the middle. The number that ties the joints together changes step by step, and the map goes from a bowl to a valley to a saddle. Two bars show the lowest and highest work.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"frame","kind":"choice","label":{"en":"Frame","hi-Latn":"Frame"},"values":["both stiff","both weak","one of each"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Tie -1.0: low is 1.00 and high is 3.00, so the shape is a bowl.","hi-Latn":"Jod -1.0: low 1.00 hai aur high 3.00, isliye shape bowl hai."},"panels":[{"type":"cells","rows":[[24,18.5,14,10.5,8,6.5,6,6.5,8],[18.5,13.5,9.5,6.5,4.5,3.5,3.5,4.5,6.5],[14,9.5,6,3.5,2,1.5,2,3.5,6],[10.5,6.5,3.5,1.5,0.5,0.5,1.5,3.5,6.5],[8,4.5,2,0.5,0,0.5,2,4.5,8],[6.5,3.5,1.5,0.5,0.5,1.5,3.5,6.5,10.5],[6,3.5,2,1.5,2,3.5,6,9.5,14],[6.5,4.5,3.5,3.5,4.5,6.5,9.5,13.5,18.5],[8,6.5,6,6.5,8,10.5,14,18.5,24]],"heat":[-24,24],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Work; across: joint 0, down: joint 1","hi-Latn":"Work; across: joint 0, down: joint 1"}},{"type":"bars","names":["low","high"],"values":[1,3],"range":[-6,6],"tones":["good","good"],"title":{"en":"Work of pushes of length 1","hi-Latn":"Length 1 ke dhakkon ka work"}}],"readouts":[{"label":"Tie","value":"-1.0","tone":"main"},{"label":"Low","value":"1.00"},{"label":"High","value":"3.00"},{"label":"Shape","value":"bowl","tone":"main"}]},{"caption":{"en":"Tie -0.5: low is 1.50 and high is 2.50, so the shape is a bowl.","hi-Latn":"Jod -0.5: low 1.50 hai aur high 2.50, isliye shape bowl hai."},"panels":[{"type":"cells","rows":[[20,15.5,12,9.5,8,7.5,8,9.5,12],[15.5,11.2,8,5.8,4.5,4.2,5,6.8,9.5],[12,8,5,3,2,2,3,5,8],[9.5,5.8,3,1.2,0.5,0.8,2,4.2,7.5],[8,4.5,2,0.5,0,0.5,2,4.5,8],[7.5,4.2,2,0.8,0.5,1.2,3,5.8,9.5],[8,5,3,2,2,3,5,8,12],[9.5,6.8,5,4.2,4.5,5.8,8,11.2,15.5],[12,9.5,8,7.5,8,9.5,12,15.5,20]],"heat":[-24,24],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Work; across: joint 0, down: joint 1","hi-Latn":"Work; across: joint 0, down: joint 1"}},{"type":"bars","names":["low","high"],"values":[1.5,2.5],"range":[-6,6],"tones":["good","good"],"title":{"en":"Work of pushes of length 1","hi-Latn":"Length 1 ke dhakkon ka work"}}],"readouts":[{"label":"Tie","value":"-0.5","tone":"main"},{"label":"Low","value":"1.50"},{"label":"High","value":"2.50"},{"label":"Shape","value":"bowl","tone":"main"}]},{"caption":{"en":"Tie 0.0: low is 2.00 and high is 2.00, so the shape is a bowl.","hi-Latn":"Jod 0.0: low 2.00 hai aur high 2.00, isliye shape bowl hai."},"panels":[{"type":"cells","rows":[[16,12.5,10,8.5,8,8.5,10,12.5,16],[12.5,9,6.5,5,4.5,5,6.5,9,12.5],[10,6.5,4,2.5,2,2.5,4,6.5,10],[8.5,5,2.5,1,0.5,1,2.5,5,8.5],[8,4.5,2,0.5,0,0.5,2,4.5,8],[8.5,5,2.5,1,0.5,1,2.5,5,8.5],[10,6.5,4,2.5,2,2.5,4,6.5,10],[12.5,9,6.5,5,4.5,5,6.5,9,12.5],[16,12.5,10,8.5,8,8.5,10,12.5,16]],"heat":[-24,24],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Work; across: joint 0, down: joint 1","hi-Latn":"Work; across: joint 0, down: joint 1"}},{"type":"bars","names":["low","high"],"values":[2,2],"range":[-6,6],"tones":["good","good"],"title":{"en":"Work of pushes of length 1","hi-Latn":"Length 1 ke dhakkon ka work"}}],"readouts":[{"label":"Tie","value":"0.0","tone":"main"},{"label":"Low","value":"2.00"},{"label":"High","value":"2.00"},{"label":"Shape","value":"bowl","tone":"main"}]},{"caption":{"en":"Tie 0.5: low is 1.50 and high is 2.50, so the shape is a bowl.","hi-Latn":"Jod 0.5: low 1.50 hai aur high 2.50, isliye shape bowl hai."},"panels":[{"type":"cells","rows":[[12,9.5,8,7.5,8,9.5,12,15.5,20],[9.5,6.8,5,4.2,4.5,5.8,8,11.2,15.5],[8,5,3,2,2,3,5,8,12],[7.5,4.2,2,0.8,0.5,1.2,3,5.8,9.5],[8,4.5,2,0.5,0,0.5,2,4.5,8],[9.5,5.8,3,1.2,0.5,0.8,2,4.2,7.5],[12,8,5,3,2,2,3,5,8],[15.5,11.2,8,5.8,4.5,4.2,5,6.8,9.5],[20,15.5,12,9.5,8,7.5,8,9.5,12]],"heat":[-24,24],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Work; across: joint 0, down: joint 1","hi-Latn":"Work; across: joint 0, down: joint 1"}},{"type":"bars","names":["low","high"],"values":[1.5,2.5],"range":[-6,6],"tones":["good","good"],"title":{"en":"Work of pushes of length 1","hi-Latn":"Length 1 ke dhakkon ka work"}}],"readouts":[{"label":"Tie","value":"0.5","tone":"main"},{"label":"Low","value":"1.50"},{"label":"High","value":"2.50"},{"label":"Shape","value":"bowl","tone":"main"}]},{"caption":{"en":"Tie 1.0: low is 1.00 and high is 3.00, so the shape is a bowl.","hi-Latn":"Jod 1.0: low 1.00 hai aur high 3.00, isliye shape bowl hai."},"panels":[{"type":"cells","rows":[[8,6.5,6,6.5,8,10.5,14,18.5,24],[6.5,4.5,3.5,3.5,4.5,6.5,9.5,13.5,18.5],[6,3.5,2,1.5,2,3.5,6,9.5,14],[6.5,3.5,1.5,0.5,0.5,1.5,3.5,6.5,10.5],[8,4.5,2,0.5,0,0.5,2,4.5,8],[10.5,6.5,3.5,1.5,0.5,0.5,1.5,3.5,6.5],[14,9.5,6,3.5,2,1.5,2,3.5,6],[18.5,13.5,9.5,6.5,4.5,3.5,3.5,4.5,6.5],[24,18.5,14,10.5,8,6.5,6,6.5,8]],"heat":[-24,24],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Work; across: joint 0, down: joint 1","hi-Latn":"Work; across: joint 0, down: joint 1"}},{"type":"bars","names":["low","high"],"values":[1,3],"range":[-6,6],"tones":["good","good"],"title":{"en":"Work of pushes of length 1","hi-Latn":"Length 1 ke dhakkon ka work"}}],"readouts":[{"label":"Tie","value":"1.0","tone":"main"},{"label":"Low","value":"1.00"},{"label":"High","value":"3.00"},{"label":"Shape","value":"bowl","tone":"main"}]},{"caption":{"en":"Tie 1.5: low is 0.50 and high is 3.50, so the shape is a bowl.","hi-Latn":"Jod 1.5: low 0.50 hai aur high 3.50, isliye shape bowl hai."},"panels":[{"type":"cells","rows":[[4,3.5,4,5.5,8,11.5,16,21.5,28],[3.5,2.2,2,2.8,4.5,7.2,11,15.8,21.5],[4,2,1,1,2,4,7,11,16],[5.5,2.8,1,0.2,0.5,1.8,4,7.2,11.5],[8,4.5,2,0.5,0,0.5,2,4.5,8],[11.5,7.2,4,1.8,0.5,0.2,1,2.8,5.5],[16,11,7,4,2,1,1,2,4],[21.5,15.8,11,7.2,4.5,2.8,2,2.2,3.5],[28,21.5,16,11.5,8,5.5,4,3.5,4]],"heat":[-24,24],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Work; across: joint 0, down: joint 1","hi-Latn":"Work; across: joint 0, down: joint 1"}},{"type":"bars","names":["low","high"],"values":[0.5,3.5],"range":[-6,6],"tones":["good","good"],"title":{"en":"Work of pushes of length 1","hi-Latn":"Length 1 ke dhakkon ka work"}}],"readouts":[{"label":"Tie","value":"1.5","tone":"main"},{"label":"Low","value":"0.50"},{"label":"High","value":"3.50"},{"label":"Shape","value":"bowl","tone":"main"}]},{"caption":{"en":"Tie 2.0: low is 0.00 and high is 4.00, so the shape is a valley.","hi-Latn":"Jod 2.0: low 0.00 hai aur high 4.00, isliye shape valley hai."},"panels":[{"type":"cells","rows":[[0,0.5,2,4.5,8,12.5,18,24.5,32],[0.5,0,0.5,2,4.5,8,12.5,18,24.5],[2,0.5,0,0.5,2,4.5,8,12.5,18],[4.5,2,0.5,0,0.5,2,4.5,8,12.5],[8,4.5,2,0.5,0,0.5,2,4.5,8],[12.5,8,4.5,2,0.5,0,0.5,2,4.5],[18,12.5,8,4.5,2,0.5,0,0.5,2],[24.5,18,12.5,8,4.5,2,0.5,0,0.5],[32,24.5,18,12.5,8,4.5,2,0.5,0]],"heat":[-24,24],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Work; across: joint 0, down: joint 1","hi-Latn":"Work; across: joint 0, down: joint 1"}},{"type":"bars","names":["low","high"],"values":[0,4],"range":[-6,6],"tones":["mute","good"],"title":{"en":"Work of pushes of length 1","hi-Latn":"Length 1 ke dhakkon ka work"}}],"readouts":[{"label":"Tie","value":"2.0","tone":"main"},{"label":"Low","value":"0.00"},{"label":"High","value":"4.00"},{"label":"Shape","value":"valley","tone":"main"}]},{"caption":{"en":"Tie 2.5: low is -0.50 and high is 4.50, so the shape is a saddle.","hi-Latn":"Jod 2.5: low -0.50 hai aur high 4.50, isliye shape saddle hai."},"panels":[{"type":"cells","rows":[[-4,-2.5,0,3.5,8,13.5,20,27.5,36],[-2.5,-2.2,-1,1.2,4.5,8.8,14,20.2,27.5],[0,-1,-1,0,2,5,9,14,20],[3.5,1.2,0,-0.2,0.5,2.2,5,8.8,13.5],[8,4.5,2,0.5,0,0.5,2,4.5,8],[13.5,8.8,5,2.2,0.5,-0.2,0,1.2,3.5],[20,14,9,5,2,0,-1,-1,0],[27.5,20.2,14,8.8,4.5,1.2,-1,-2.2,-2.5],[36,27.5,20,13.5,8,3.5,0,-2.5,-4]],"heat":[-24,24],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Work; across: joint 0, down: joint 1","hi-Latn":"Work; across: joint 0, down: joint 1"}},{"type":"bars","names":["low","high"],"values":[-0.5,4.5],"range":[-6,6],"tones":["bad","good"],"title":{"en":"Work of pushes of length 1","hi-Latn":"Length 1 ke dhakkon ka work"}}],"readouts":[{"label":"Tie","value":"2.5","tone":"main"},{"label":"Low","value":"-0.50"},{"label":"High","value":"4.50"},{"label":"Shape","value":"saddle","tone":"main"}]},{"caption":{"en":"Tie 3.0: low is -1.00 and high is 5.00, so the shape is a saddle.","hi-Latn":"Jod 3.0: low -1.00 hai aur high 5.00, isliye shape saddle hai."},"panels":[{"type":"cells","rows":[[-8,-5.5,-2,2.5,8,14.5,22,30.5,40],[-5.5,-4.5,-2.5,0.5,4.5,9.5,15.5,22.5,30.5],[-2,-2.5,-2,-0.5,2,5.5,10,15.5,22],[2.5,0.5,-0.5,-0.5,0.5,2.5,5.5,9.5,14.5],[8,4.5,2,0.5,0,0.5,2,4.5,8],[14.5,9.5,5.5,2.5,0.5,-0.5,-0.5,0.5,2.5],[22,15.5,10,5.5,2,-0.5,-2,-2.5,-2],[30.5,22.5,15.5,9.5,4.5,0.5,-2.5,-4.5,-5.5],[40,30.5,22,14.5,8,2.5,-2,-5.5,-8]],"heat":[-24,24],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Work; across: joint 0, down: joint 1","hi-Latn":"Work; across: joint 0, down: joint 1"}},{"type":"bars","names":["low","high"],"values":[-1,5],"range":[-6,6],"tones":["bad","good"],"title":{"en":"Work of pushes of length 1","hi-Latn":"Length 1 ke dhakkon ka work"}}],"readouts":[{"label":"Tie","value":"3.0","tone":"main"},{"label":"Low","value":"-1.00"},{"label":"High","value":"5.00"},{"label":"Shape","value":"saddle","tone":"main"}]}]},{"frames":[{"caption":{"en":"Tie -1.0: low is -3.00 and high is -1.00, so the shape is a peak.","hi-Latn":"Jod -1.0: low -3.00 hai aur high -1.00, isliye shape peak hai."},"panels":[{"type":"cells","rows":[[-8,-6.5,-6,-6.5,-8,-10.5,-14,-18.5,-24],[-6.5,-4.5,-3.5,-3.5,-4.5,-6.5,-9.5,-13.5,-18.5],[-6,-3.5,-2,-1.5,-2,-3.5,-6,-9.5,-14],[-6.5,-3.5,-1.5,-0.5,-0.5,-1.5,-3.5,-6.5,-10.5],[-8,-4.5,-2,-0.5,0,-0.5,-2,-4.5,-8],[-10.5,-6.5,-3.5,-1.5,-0.5,-0.5,-1.5,-3.5,-6.5],[-14,-9.5,-6,-3.5,-2,-1.5,-2,-3.5,-6],[-18.5,-13.5,-9.5,-6.5,-4.5,-3.5,-3.5,-4.5,-6.5],[-24,-18.5,-14,-10.5,-8,-6.5,-6,-6.5,-8]],"heat":[-24,24],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Work; across: joint 0, down: joint 1","hi-Latn":"Work; across: joint 0, down: joint 1"}},{"type":"bars","names":["low","high"],"values":[-3,-1],"range":[-6,6],"tones":["bad","bad"],"title":{"en":"Work of pushes of length 1","hi-Latn":"Length 1 ke dhakkon ka work"}}],"readouts":[{"label":"Tie","value":"-1.0","tone":"main"},{"label":"Low","value":"-3.00"},{"label":"High","value":"-1.00"},{"label":"Shape","value":"peak","tone":"main"}]},{"caption":{"en":"Tie -0.5: low is -2.50 and high is -1.50, so the shape is a peak.","hi-Latn":"Jod -0.5: low -2.50 hai aur high -1.50, isliye shape peak hai."},"panels":[{"type":"cells","rows":[[-12,-9.5,-8,-7.5,-8,-9.5,-12,-15.5,-20],[-9.5,-6.8,-5,-4.2,-4.5,-5.8,-8,-11.2,-15.5],[-8,-5,-3,-2,-2,-3,-5,-8,-12],[-7.5,-4.2,-2,-0.8,-0.5,-1.2,-3,-5.8,-9.5],[-8,-4.5,-2,-0.5,0,-0.5,-2,-4.5,-8],[-9.5,-5.8,-3,-1.2,-0.5,-0.8,-2,-4.2,-7.5],[-12,-8,-5,-3,-2,-2,-3,-5,-8],[-15.5,-11.2,-8,-5.8,-4.5,-4.2,-5,-6.8,-9.5],[-20,-15.5,-12,-9.5,-8,-7.5,-8,-9.5,-12]],"heat":[-24,24],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Work; across: joint 0, down: joint 1","hi-Latn":"Work; across: joint 0, down: joint 1"}},{"type":"bars","names":["low","high"],"values":[-2.5,-1.5],"range":[-6,6],"tones":["bad","bad"],"title":{"en":"Work of pushes of length 1","hi-Latn":"Length 1 ke dhakkon ka work"}}],"readouts":[{"label":"Tie","value":"-0.5","tone":"main"},{"label":"Low","value":"-2.50"},{"label":"High","value":"-1.50"},{"label":"Shape","value":"peak","tone":"main"}]},{"caption":{"en":"Tie 0.0: low is -2.00 and high is -2.00, so the shape is a peak.","hi-Latn":"Jod 0.0: low -2.00 hai aur high -2.00, isliye shape peak hai."},"panels":[{"type":"cells","rows":[[-16,-12.5,-10,-8.5,-8,-8.5,-10,-12.5,-16],[-12.5,-9,-6.5,-5,-4.5,-5,-6.5,-9,-12.5],[-10,-6.5,-4,-2.5,-2,-2.5,-4,-6.5,-10],[-8.5,-5,-2.5,-1,-0.5,-1,-2.5,-5,-8.5],[-8,-4.5,-2,-0.5,0,-0.5,-2,-4.5,-8],[-8.5,-5,-2.5,-1,-0.5,-1,-2.5,-5,-8.5],[-10,-6.5,-4,-2.5,-2,-2.5,-4,-6.5,-10],[-12.5,-9,-6.5,-5,-4.5,-5,-6.5,-9,-12.5],[-16,-12.5,-10,-8.5,-8,-8.5,-10,-12.5,-16]],"heat":[-24,24],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Work; across: joint 0, down: joint 1","hi-Latn":"Work; across: joint 0, down: joint 1"}},{"type":"bars","names":["low","high"],"values":[-2,-2],"range":[-6,6],"tones":["bad","bad"],"title":{"en":"Work of pushes of length 1","hi-Latn":"Length 1 ke dhakkon ka work"}}],"readouts":[{"label":"Tie","value":"0.0","tone":"main"},{"label":"Low","value":"-2.00"},{"label":"High","value":"-2.00"},{"label":"Shape","value":"peak","tone":"main"}]},{"caption":{"en":"Tie 0.5: low is -2.50 and high is -1.50, so the shape is a peak.","hi-Latn":"Jod 0.5: low -2.50 hai aur high -1.50, isliye shape peak hai."},"panels":[{"type":"cells","rows":[[-20,-15.5,-12,-9.5,-8,-7.5,-8,-9.5,-12],[-15.5,-11.2,-8,-5.8,-4.5,-4.2,-5,-6.8,-9.5],[-12,-8,-5,-3,-2,-2,-3,-5,-8],[-9.5,-5.8,-3,-1.2,-0.5,-0.8,-2,-4.2,-7.5],[-8,-4.5,-2,-0.5,0,-0.5,-2,-4.5,-8],[-7.5,-4.2,-2,-0.8,-0.5,-1.2,-3,-5.8,-9.5],[-8,-5,-3,-2,-2,-3,-5,-8,-12],[-9.5,-6.8,-5,-4.2,-4.5,-5.8,-8,-11.2,-15.5],[-12,-9.5,-8,-7.5,-8,-9.5,-12,-15.5,-20]],"heat":[-24,24],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Work; across: joint 0, down: joint 1","hi-Latn":"Work; across: joint 0, down: joint 1"}},{"type":"bars","names":["low","high"],"values":[-2.5,-1.5],"range":[-6,6],"tones":["bad","bad"],"title":{"en":"Work of pushes of length 1","hi-Latn":"Length 1 ke dhakkon ka work"}}],"readouts":[{"label":"Tie","value":"0.5","tone":"main"},{"label":"Low","value":"-2.50"},{"label":"High","value":"-1.50"},{"label":"Shape","value":"peak","tone":"main"}]},{"caption":{"en":"Tie 1.0: low is -3.00 and high is -1.00, so the shape is a peak.","hi-Latn":"Jod 1.0: low -3.00 hai aur high -1.00, isliye shape peak hai."},"panels":[{"type":"cells","rows":[[-24,-18.5,-14,-10.5,-8,-6.5,-6,-6.5,-8],[-18.5,-13.5,-9.5,-6.5,-4.5,-3.5,-3.5,-4.5,-6.5],[-14,-9.5,-6,-3.5,-2,-1.5,-2,-3.5,-6],[-10.5,-6.5,-3.5,-1.5,-0.5,-0.5,-1.5,-3.5,-6.5],[-8,-4.5,-2,-0.5,0,-0.5,-2,-4.5,-8],[-6.5,-3.5,-1.5,-0.5,-0.5,-1.5,-3.5,-6.5,-10.5],[-6,-3.5,-2,-1.5,-2,-3.5,-6,-9.5,-14],[-6.5,-4.5,-3.5,-3.5,-4.5,-6.5,-9.5,-13.5,-18.5],[-8,-6.5,-6,-6.5,-8,-10.5,-14,-18.5,-24]],"heat":[-24,24],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Work; across: joint 0, down: joint 1","hi-Latn":"Work; across: joint 0, down: joint 1"}},{"type":"bars","names":["low","high"],"values":[-3,-1],"range":[-6,6],"tones":["bad","bad"],"title":{"en":"Work of pushes of length 1","hi-Latn":"Length 1 ke dhakkon ka work"}}],"readouts":[{"label":"Tie","value":"1.0","tone":"main"},{"label":"Low","value":"-3.00"},{"label":"High","value":"-1.00"},{"label":"Shape","value":"peak","tone":"main"}]},{"caption":{"en":"Tie 1.5: low is -3.50 and high is -0.50, so the shape is a peak.","hi-Latn":"Jod 1.5: low -3.50 hai aur high -0.50, isliye shape peak hai."},"panels":[{"type":"cells","rows":[[-28,-21.5,-16,-11.5,-8,-5.5,-4,-3.5,-4],[-21.5,-15.8,-11,-7.2,-4.5,-2.8,-2,-2.2,-3.5],[-16,-11,-7,-4,-2,-1,-1,-2,-4],[-11.5,-7.2,-4,-1.8,-0.5,-0.2,-1,-2.8,-5.5],[-8,-4.5,-2,-0.5,0,-0.5,-2,-4.5,-8],[-5.5,-2.8,-1,-0.2,-0.5,-1.8,-4,-7.2,-11.5],[-4,-2,-1,-1,-2,-4,-7,-11,-16],[-3.5,-2.2,-2,-2.8,-4.5,-7.2,-11,-15.8,-21.5],[-4,-3.5,-4,-5.5,-8,-11.5,-16,-21.5,-28]],"heat":[-24,24],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Work; across: joint 0, down: joint 1","hi-Latn":"Work; across: joint 0, down: joint 1"}},{"type":"bars","names":["low","high"],"values":[-3.5,-0.5],"range":[-6,6],"tones":["bad","bad"],"title":{"en":"Work of pushes of length 1","hi-Latn":"Length 1 ke dhakkon ka work"}}],"readouts":[{"label":"Tie","value":"1.5","tone":"main"},{"label":"Low","value":"-3.50"},{"label":"High","value":"-0.50"},{"label":"Shape","value":"peak","tone":"main"}]},{"caption":{"en":"Tie 2.0: low is -4.00 and high is 0.00, so the shape is a ridge.","hi-Latn":"Jod 2.0: low -4.00 hai aur high 0.00, isliye shape ridge hai."},"panels":[{"type":"cells","rows":[[-32,-24.5,-18,-12.5,-8,-4.5,-2,-0.5,0],[-24.5,-18,-12.5,-8,-4.5,-2,-0.5,0,-0.5],[-18,-12.5,-8,-4.5,-2,-0.5,0,-0.5,-2],[-12.5,-8,-4.5,-2,-0.5,0,-0.5,-2,-4.5],[-8,-4.5,-2,-0.5,0,-0.5,-2,-4.5,-8],[-4.5,-2,-0.5,0,-0.5,-2,-4.5,-8,-12.5],[-2,-0.5,0,-0.5,-2,-4.5,-8,-12.5,-18],[-0.5,0,-0.5,-2,-4.5,-8,-12.5,-18,-24.5],[0,-0.5,-2,-4.5,-8,-12.5,-18,-24.5,-32]],"heat":[-24,24],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Work; across: joint 0, down: joint 1","hi-Latn":"Work; across: joint 0, down: joint 1"}},{"type":"bars","names":["low","high"],"values":[-4,0],"range":[-6,6],"tones":["bad","mute"],"title":{"en":"Work of pushes of length 1","hi-Latn":"Length 1 ke dhakkon ka work"}}],"readouts":[{"label":"Tie","value":"2.0","tone":"main"},{"label":"Low","value":"-4.00"},{"label":"High","value":"0.00"},{"label":"Shape","value":"ridge","tone":"main"}]},{"caption":{"en":"Tie 2.5: low is -4.50 and high is 0.50, so the shape is a saddle.","hi-Latn":"Jod 2.5: low -4.50 hai aur high 0.50, isliye shape saddle hai."},"panels":[{"type":"cells","rows":[[-36,-27.5,-20,-13.5,-8,-3.5,0,2.5,4],[-27.5,-20.2,-14,-8.8,-4.5,-1.2,1,2.2,2.5],[-20,-14,-9,-5,-2,0,1,1,0],[-13.5,-8.8,-5,-2.2,-0.5,0.2,0,-1.2,-3.5],[-8,-4.5,-2,-0.5,0,-0.5,-2,-4.5,-8],[-3.5,-1.2,0,0.2,-0.5,-2.2,-5,-8.8,-13.5],[0,1,1,0,-2,-5,-9,-14,-20],[2.5,2.2,1,-1.2,-4.5,-8.8,-14,-20.2,-27.5],[4,2.5,0,-3.5,-8,-13.5,-20,-27.5,-36]],"heat":[-24,24],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Work; across: joint 0, down: joint 1","hi-Latn":"Work; across: joint 0, down: joint 1"}},{"type":"bars","names":["low","high"],"values":[-4.5,0.5],"range":[-6,6],"tones":["bad","good"],"title":{"en":"Work of pushes of length 1","hi-Latn":"Length 1 ke dhakkon ka work"}}],"readouts":[{"label":"Tie","value":"2.5","tone":"main"},{"label":"Low","value":"-4.50"},{"label":"High","value":"0.50"},{"label":"Shape","value":"saddle","tone":"main"}]},{"caption":{"en":"Tie 3.0: low is -5.00 and high is 1.00, so the shape is a saddle.","hi-Latn":"Jod 3.0: low -5.00 hai aur high 1.00, isliye shape saddle hai."},"panels":[{"type":"cells","rows":[[-40,-30.5,-22,-14.5,-8,-2.5,2,5.5,8],[-30.5,-22.5,-15.5,-9.5,-4.5,-0.5,2.5,4.5,5.5],[-22,-15.5,-10,-5.5,-2,0.5,2,2.5,2],[-14.5,-9.5,-5.5,-2.5,-0.5,0.5,0.5,-0.5,-2.5],[-8,-4.5,-2,-0.5,0,-0.5,-2,-4.5,-8],[-2.5,-0.5,0.5,0.5,-0.5,-2.5,-5.5,-9.5,-14.5],[2,2.5,2,0.5,-2,-5.5,-10,-15.5,-22],[5.5,4.5,2.5,-0.5,-4.5,-9.5,-15.5,-22.5,-30.5],[8,5.5,2,-2.5,-8,-14.5,-22,-30.5,-40]],"heat":[-24,24],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Work; across: joint 0, down: joint 1","hi-Latn":"Work; across: joint 0, down: joint 1"}},{"type":"bars","names":["low","high"],"values":[-5,1],"range":[-6,6],"tones":["bad","good"],"title":{"en":"Work of pushes of length 1","hi-Latn":"Length 1 ke dhakkon ka work"}}],"readouts":[{"label":"Tie","value":"3.0","tone":"main"},{"label":"Low","value":"-5.00"},{"label":"High","value":"1.00"},{"label":"Shape","value":"saddle","tone":"main"}]}]},{"frames":[{"caption":{"en":"Tie -1.0: low is -1.30 and high is 2.30, so the shape is a saddle.","hi-Latn":"Jod -1.0: low -1.30 hai aur high 2.30, isliye shape saddle hai."},"panels":[{"type":"cells","rows":[[12,6.5,2,-1.5,-4,-5.5,-6,-5.5,-4],[11.8,6.8,2.8,-0.2,-2.2,-3.2,-3.2,-2.2,-0.2],[11,6.5,3,0.5,-1,-1.5,-1,0.5,3],[9.8,5.8,2.8,0.8,-0.2,-0.2,0.8,2.8,5.8],[8,4.5,2,0.5,0,0.5,2,4.5,8],[5.8,2.8,0.8,-0.2,-0.2,0.8,2.8,5.8,9.8],[3,0.5,-1,-1.5,-1,0.5,3,6.5,11],[-0.2,-2.2,-3.2,-3.2,-2.2,-0.2,2.8,6.8,11.8],[-4,-5.5,-6,-5.5,-4,-1.5,2,6.5,12]],"heat":[-24,24],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Work; across: joint 0, down: joint 1","hi-Latn":"Work; across: joint 0, down: joint 1"}},{"type":"bars","names":["low","high"],"values":[-1.303,2.303],"range":[-6,6],"tones":["bad","good"],"title":{"en":"Work of pushes of length 1","hi-Latn":"Length 1 ke dhakkon ka work"}}],"readouts":[{"label":"Tie","value":"-1.0","tone":"main"},{"label":"Low","value":"-1.30"},{"label":"High","value":"2.30"},{"label":"Shape","value":"saddle","tone":"main"}]},{"caption":{"en":"Tie -0.5: low is -1.08 and high is 2.08, so the shape is a saddle.","hi-Latn":"Jod -0.5: low -1.08 hai aur high 2.08, isliye shape saddle hai."},"panels":[{"type":"cells","rows":[[8,3.5,0,-2.5,-4,-4.5,-4,-2.5,0],[8.8,4.5,1.2,-1,-2.2,-2.5,-1.8,0,2.8],[9,5,2,0,-1,-1,0,2,5],[8.8,5,2.2,0.5,-0.2,0,1.2,3.5,6.8],[8,4.5,2,0.5,0,0.5,2,4.5,8],[6.8,3.5,1.2,0,-0.2,0.5,2.2,5,8.8],[5,2,0,-1,-1,0,2,5,9],[2.8,0,-1.8,-2.5,-2.2,-1,1.2,4.5,8.8],[0,-2.5,-4,-4.5,-4,-2.5,0,3.5,8]],"heat":[-24,24],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Work; across: joint 0, down: joint 1","hi-Latn":"Work; across: joint 0, down: joint 1"}},{"type":"bars","names":["low","high"],"values":[-1.081,2.081],"range":[-6,6],"tones":["bad","good"],"title":{"en":"Work of pushes of length 1","hi-Latn":"Length 1 ke dhakkon ka work"}}],"readouts":[{"label":"Tie","value":"-0.5","tone":"main"},{"label":"Low","value":"-1.08"},{"label":"High","value":"2.08"},{"label":"Shape","value":"saddle","tone":"main"}]},{"caption":{"en":"Tie 0.0: low is -1.00 and high is 2.00, so the shape is a saddle.","hi-Latn":"Jod 0.0: low -1.00 hai aur high 2.00, isliye shape saddle hai."},"panels":[{"type":"cells","rows":[[4,0.5,-2,-3.5,-4,-3.5,-2,0.5,4],[5.8,2.2,-0.2,-1.8,-2.2,-1.8,-0.2,2.2,5.8],[7,3.5,1,-0.5,-1,-0.5,1,3.5,7],[7.8,4.2,1.8,0.2,-0.2,0.2,1.8,4.2,7.8],[8,4.5,2,0.5,0,0.5,2,4.5,8],[7.8,4.2,1.8,0.2,-0.2,0.2,1.8,4.2,7.8],[7,3.5,1,-0.5,-1,-0.5,1,3.5,7],[5.8,2.2,-0.2,-1.8,-2.2,-1.8,-0.2,2.2,5.8],[4,0.5,-2,-3.5,-4,-3.5,-2,0.5,4]],"heat":[-24,24],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Work; across: joint 0, down: joint 1","hi-Latn":"Work; across: joint 0, down: joint 1"}},{"type":"bars","names":["low","high"],"values":[-1,2],"range":[-6,6],"tones":["bad","good"],"title":{"en":"Work of pushes of length 1","hi-Latn":"Length 1 ke dhakkon ka work"}}],"readouts":[{"label":"Tie","value":"0.0","tone":"main"},{"label":"Low","value":"-1.00"},{"label":"High","value":"2.00"},{"label":"Shape","value":"saddle","tone":"main"}]},{"caption":{"en":"Tie 0.5: low is -1.08 and high is 2.08, so the shape is a saddle.","hi-Latn":"Jod 0.5: low -1.08 hai aur high 2.08, isliye shape saddle hai."},"panels":[{"type":"cells","rows":[[0,-2.5,-4,-4.5,-4,-2.5,0,3.5,8],[2.8,0,-1.8,-2.5,-2.2,-1,1.2,4.5,8.8],[5,2,0,-1,-1,0,2,5,9],[6.8,3.5,1.2,0,-0.2,0.5,2.2,5,8.8],[8,4.5,2,0.5,0,0.5,2,4.5,8],[8.8,5,2.2,0.5,-0.2,0,1.2,3.5,6.8],[9,5,2,0,-1,-1,0,2,5],[8.8,4.5,1.2,-1,-2.2,-2.5,-1.8,0,2.8],[8,3.5,0,-2.5,-4,-4.5,-4,-2.5,0]],"heat":[-24,24],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Work; across: joint 0, down: joint 1","hi-Latn":"Work; across: joint 0, down: joint 1"}},{"type":"bars","names":["low","high"],"values":[-1.081,2.081],"range":[-6,6],"tones":["bad","good"],"title":{"en":"Work of pushes of length 1","hi-Latn":"Length 1 ke dhakkon ka work"}}],"readouts":[{"label":"Tie","value":"0.5","tone":"main"},{"label":"Low","value":"-1.08"},{"label":"High","value":"2.08"},{"label":"Shape","value":"saddle","tone":"main"}]},{"caption":{"en":"Tie 1.0: low is -1.30 and high is 2.30, so the shape is a saddle.","hi-Latn":"Jod 1.0: low -1.30 hai aur high 2.30, isliye shape saddle hai."},"panels":[{"type":"cells","rows":[[-4,-5.5,-6,-5.5,-4,-1.5,2,6.5,12],[-0.2,-2.2,-3.2,-3.2,-2.2,-0.2,2.8,6.8,11.8],[3,0.5,-1,-1.5,-1,0.5,3,6.5,11],[5.8,2.8,0.8,-0.2,-0.2,0.8,2.8,5.8,9.8],[8,4.5,2,0.5,0,0.5,2,4.5,8],[9.8,5.8,2.8,0.8,-0.2,-0.2,0.8,2.8,5.8],[11,6.5,3,0.5,-1,-1.5,-1,0.5,3],[11.8,6.8,2.8,-0.2,-2.2,-3.2,-3.2,-2.2,-0.2],[12,6.5,2,-1.5,-4,-5.5,-6,-5.5,-4]],"heat":[-24,24],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Work; across: joint 0, down: joint 1","hi-Latn":"Work; across: joint 0, down: joint 1"}},{"type":"bars","names":["low","high"],"values":[-1.303,2.303],"range":[-6,6],"tones":["bad","good"],"title":{"en":"Work of pushes of length 1","hi-Latn":"Length 1 ke dhakkon ka work"}}],"readouts":[{"label":"Tie","value":"1.0","tone":"main"},{"label":"Low","value":"-1.30"},{"label":"High","value":"2.30"},{"label":"Shape","value":"saddle","tone":"main"}]},{"caption":{"en":"Tie 1.5: low is -1.62 and high is 2.62, so the shape is a saddle.","hi-Latn":"Jod 1.5: low -1.62 hai aur high 2.62, isliye shape saddle hai."},"panels":[{"type":"cells","rows":[[-8,-8.5,-8,-6.5,-4,-0.5,4,9.5,16],[-3.2,-4.5,-4.8,-4,-2.2,0.5,4.2,9,14.8],[1,-1,-2,-2,-1,1,4,8,13],[4.8,2,0.2,-0.5,-0.2,1,3.2,6.5,10.8],[8,4.5,2,0.5,0,0.5,2,4.5,8],[10.8,6.5,3.2,1,-0.2,-0.5,0.2,2,4.8],[13,8,4,1,-1,-2,-2,-1,1],[14.8,9,4.2,0.5,-2.2,-4,-4.8,-4.5,-3.2],[16,9.5,4,-0.5,-4,-6.5,-8,-8.5,-8]],"heat":[-24,24],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Work; across: joint 0, down: joint 1","hi-Latn":"Work; across: joint 0, down: joint 1"}},{"type":"bars","names":["low","high"],"values":[-1.621,2.621],"range":[-6,6],"tones":["bad","good"],"title":{"en":"Work of pushes of length 1","hi-Latn":"Length 1 ke dhakkon ka work"}}],"readouts":[{"label":"Tie","value":"1.5","tone":"main"},{"label":"Low","value":"-1.62"},{"label":"High","value":"2.62"},{"label":"Shape","value":"saddle","tone":"main"}]},{"caption":{"en":"Tie 2.0: low is -2.00 and high is 3.00, so the shape is a saddle.","hi-Latn":"Jod 2.0: low -2.00 hai aur high 3.00, isliye shape saddle hai."},"panels":[{"type":"cells","rows":[[-12,-11.5,-10,-7.5,-4,0.5,6,12.5,20],[-6.2,-6.8,-6.2,-4.8,-2.2,1.2,5.8,11.2,17.8],[-1,-2.5,-3,-2.5,-1,1.5,5,9.5,15],[3.8,1.2,-0.2,-0.8,-0.2,1.2,3.8,7.2,11.8],[8,4.5,2,0.5,0,0.5,2,4.5,8],[11.8,7.2,3.8,1.2,-0.2,-0.8,-0.2,1.2,3.8],[15,9.5,5,1.5,-1,-2.5,-3,-2.5,-1],[17.8,11.2,5.8,1.2,-2.2,-4.8,-6.2,-6.8,-6.2],[20,12.5,6,0.5,-4,-7.5,-10,-11.5,-12]],"heat":[-24,24],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Work; across: joint 0, down: joint 1","hi-Latn":"Work; across: joint 0, down: joint 1"}},{"type":"bars","names":["low","high"],"values":[-2,3],"range":[-6,6],"tones":["bad","good"],"title":{"en":"Work of pushes of length 1","hi-Latn":"Length 1 ke dhakkon ka work"}}],"readouts":[{"label":"Tie","value":"2.0","tone":"main"},{"label":"Low","value":"-2.00"},{"label":"High","value":"3.00"},{"label":"Shape","value":"saddle","tone":"main"}]},{"caption":{"en":"Tie 2.5: low is -2.42 and high is 3.42, so the shape is a saddle.","hi-Latn":"Jod 2.5: low -2.42 hai aur high 3.42, isliye shape saddle hai."},"panels":[{"type":"cells","rows":[[-16,-14.5,-12,-8.5,-4,1.5,8,15.5,24],[-9.2,-9,-7.8,-5.5,-2.2,2,7.2,13.5,20.8],[-3,-4,-4,-3,-1,2,6,11,17],[2.8,0.5,-0.8,-1,-0.2,1.5,4.2,8,12.8],[8,4.5,2,0.5,0,0.5,2,4.5,8],[12.8,8,4.2,1.5,-0.2,-1,-0.8,0.5,2.8],[17,11,6,2,-1,-3,-4,-4,-3],[20.8,13.5,7.2,2,-2.2,-5.5,-7.8,-9,-9.2],[24,15.5,8,1.5,-4,-8.5,-12,-14.5,-16]],"heat":[-24,24],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Work; across: joint 0, down: joint 1","hi-Latn":"Work; across: joint 0, down: joint 1"}},{"type":"bars","names":["low","high"],"values":[-2.415,3.415],"range":[-6,6],"tones":["bad","good"],"title":{"en":"Work of pushes of length 1","hi-Latn":"Length 1 ke dhakkon ka work"}}],"readouts":[{"label":"Tie","value":"2.5","tone":"main"},{"label":"Low","value":"-2.42"},{"label":"High","value":"3.42"},{"label":"Shape","value":"saddle","tone":"main"}]},{"caption":{"en":"Tie 3.0: low is -2.85 and high is 3.85, so the shape is a saddle.","hi-Latn":"Jod 3.0: low -2.85 hai aur high 3.85, isliye shape saddle hai."},"panels":[{"type":"cells","rows":[[-20,-17.5,-14,-9.5,-4,2.5,10,18.5,28],[-12.2,-11.2,-9.2,-6.2,-2.2,2.8,8.8,15.8,23.8],[-5,-5.5,-5,-3.5,-1,2.5,7,12.5,19],[1.8,-0.2,-1.2,-1.2,-0.2,1.8,4.8,8.8,13.8],[8,4.5,2,0.5,0,0.5,2,4.5,8],[13.8,8.8,4.8,1.8,-0.2,-1.2,-1.2,-0.2,1.8],[19,12.5,7,2.5,-1,-3.5,-5,-5.5,-5],[23.8,15.8,8.8,2.8,-2.2,-6.2,-9.2,-11.2,-12.2],[28,18.5,10,2.5,-4,-9.5,-14,-17.5,-20]],"heat":[-24,24],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Work; across: joint 0, down: joint 1","hi-Latn":"Work; across: joint 0, down: joint 1"}},{"type":"bars","names":["low","high"],"values":[-2.854,3.854],"range":[-6,6],"tones":["bad","good"],"title":{"en":"Work of pushes of length 1","hi-Latn":"Length 1 ke dhakkon ka work"}}],"readouts":[{"label":"Tie","value":"3.0","tone":"main"},{"label":"Low","value":"-2.85"},{"label":"High","value":"3.85"},{"label":"Shape","value":"saddle","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you tell whether xᵀMx is always positive, when M is not symmetric?",
+    "back": "Only the symmetric part (M + Mᵀ)/2 counts. All its eigenvalues above 0: positive definite, a bowl. Smallest equal to 0: semidefinite. Signs on both sides: a saddle. Compare with a small tolerance."
+  },
+  "related": [
+    "ml-hill-around-a-circle",
+    "ml-order-book-turned-over",
+    "ml-square-root-of-a-table"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kya lakdi ka frame tika rahega?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line mein `n`, phir `n` lines mein `M` ki rows.",
+      "output_format": "Har case ke liye ek line, jisme `bowl`, `valley`, `flat`, `ridge`, `peak`, `saddle` mein se ek word ho.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 200`\n- `the sum of n · n over all cases ≤ 40000`\n- `every number is whole, from -1000 to 1000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek joint hamesha hota hai.",
+        "case": "Words chhote letters mein hain.",
+        "floating": "Size mein 0.000001 tak ki value 0 maani jaati hai; tests mein 0 ke alawa 0.001 se chhoti koi value nahi."
+      },
+      "hints": [
+        "Sum mein $x_0 x_1$ do baar aata hai: ek baar $M_{01}$ ke saath aur ek baar $M_{10}$ ke saath. Dono ko barabar baant do to work ka kya hota hai?",
+        "Barabar baanti hui table mein jo dhakke apni line par rehte hain wo ek doosre se right angle par hote hain, aur length 1 ke aise dhakke ka work uska apna number hai.",
+        "Isliye `high` aur `low` us table ke sabse bade aur sabse chhote eigenvalue hain. Symmetric tables ke liye bana function inhe kram mein deta hai. Dono ko chhoti tolerance se milao, 0 se nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Joints ka har group lo, sirf uski rows aur columns rakho aur exact determinant nikalo; in sabke signs batate hain ki work kabhi negative ho sakta hai ya nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Table aur uske transpose ka mean lo, jiska work wahi rehta hai, aur uske sabse chhote aur sabse bade eigenvalue ke signs tolerance ke saath padho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: low 1 aur high 3 hai. Case 2: 3 aur 1 baant kar 2 aur 2 bante hain; tab dhakka (2, -1) ko 4 - 8 + 4 = 0 chahiye, aur isse kam kisi ko nahi. Case 3: baant kar 3 aur 3; dhakka (1, -1) ko 2 - 6 = -4 chahiye, dhakka (1, 1) ko 8."
+            },
+            {
+              "explanation": "Case 1 mein 5 aur -5 ek doosre ko kaat dete hain, isliye kisi dhakke ko work nahi chahiye. Case 2 mein sirf joint 0 ka asar hai, aur wo jhuk jaata hai. Case 3 mein low -4 aur high -2 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Numbers ka ek map do joints ke dhakkon ka work dikhata hai, beech mein bina hila frame. Joints ko jodne wala number har step mein badalta hai, aur map bowl se valley aur phir saddle ban jaata hai. Do bars sabse kam aur sabse zyada work dikhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Kaise pata karte hain ki xᵀMx hamesha positive hai, jab M symmetric nahi?",
+        "back": "Sirf symmetric hissa (M + Mᵀ)/2 ginti mein hai. Uske saare eigenvalues 0 se upar: positive definite, yaani bowl. Sabse chhota 0: semidefinite. Dono taraf ke signs: saddle. Chhoti tolerance se milao."
+      }
+    }
+  }
+}
