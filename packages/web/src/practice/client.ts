@@ -324,6 +324,12 @@ export interface Verdict {
   readonly reward?: Reward;
 }
 
+export interface WebDraft {
+  /** `encodeWebFiles`'s text (`@parikshaa/core/web`). */
+  readonly source: string | null;
+  readonly updatedAt: string | null;
+}
+
 export interface Submission {
   readonly id: string;
   readonly language: string | null;
@@ -630,6 +636,17 @@ export class PracticeClient {
       keepQueued(this.slug, [...queuedAnswers(this.slug), { slug, answer, ...(language === undefined ? {} : { language }), owner: ownerOf(this.#token), at: Date.now() }]);
       throw queuedOffline();
     }
+  }
+
+  /** A web problem's files as last saved to my account (Code Studio), from any device; nulls when never. */
+  webDraft(slug: string): Promise<WebDraft> {
+    return this.#request(`/problems/${encodeURIComponent(slug)}/draft`);
+  }
+
+  /** Save them. `leaving`: the page is going away, and the browser finishes the call without it (64 KB at most, so a larger one is an ordinary call). */
+  saveWebDraft(slug: string, source: string, leaving = false): Promise<{ readonly updatedAt: string }> {
+    const body = JSON.stringify({ source });
+    return this.#request(`/problems/${encodeURIComponent(slug)}/draft`, { method: "PUT", body, ...(leaving && body.length < 60_000 ? { keepalive: true } : {}) });
   }
 
   /** Submit what was kept while offline, this session's only; how many went. */

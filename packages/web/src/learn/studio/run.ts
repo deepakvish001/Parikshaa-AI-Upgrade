@@ -17,7 +17,7 @@ const STUCK: WebWords = {
 export async function runChecks(checks: readonly WebCheck[], files: WebFiles, entry: string, told: (index: number, result: CheckResult) => void, stopped: () => boolean = () => false): Promise<void> {
   const before = document.activeElement;
   const box = document.createElement("div");
-  box.className = "ws-offstage";
+  box.className = "sto-offstage";
   box.setAttribute("aria-hidden", "true");
   document.body.append(box);
   try {
@@ -27,7 +27,7 @@ export async function runChecks(checks: readonly WebCheck[], files: WebFiles, en
         told(i, { state: "judge" });
         continue;
       }
-      const frame = openFrame({ into: box, files, entry, title: "Check", width: check.width ?? WEB_SCREEN.width, height: check.height ?? WEB_SCREEN.height });
+      const frame = openFrame({ into: box, files, entry, title: "Check", focus: true, width: check.width ?? WEB_SCREEN.width, height: check.height ?? WEB_SCREEN.height });
       const el = box.lastElementChild as HTMLIFrameElement;
       el.tabIndex = -1;
       try {

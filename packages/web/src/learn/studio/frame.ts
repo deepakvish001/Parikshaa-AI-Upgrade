@@ -77,6 +77,8 @@ export function openFrame(options: {
   readonly title: string;
   readonly width?: number;
   readonly height?: number;
+  /** A check's frame: its script may move the focus. In the live preview it may not until the learner is in it, or an `autofocus` would take them out of the editor. */
+  readonly focus?: boolean;
   readonly hear?: (message: FromFrame) => void;
   /** The frame has been taken away: it stopped answering. */
   readonly stuck?: () => void;
@@ -86,6 +88,7 @@ export function openFrame(options: {
   const frame = document.createElement("iframe");
   frame.setAttribute("sandbox", "allow-scripts");
   frame.setAttribute("referrerpolicy", "no-referrer");
+  if (options.focus === true) frame.allow = "focus-without-user-activation *";
   frame.title = options.title;
   if (options.width !== undefined) frame.style.width = `${options.width}px`;
   if (options.height !== undefined) frame.style.height = `${options.height}px`;

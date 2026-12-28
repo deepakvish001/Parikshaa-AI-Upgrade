@@ -21,8 +21,6 @@ export interface ShimSetup {
   readonly paths: readonly string[];
   readonly entry: string;
   readonly guard: string;
-  /** Lines this script itself puts above the learner's page. */
-  readonly shift: number;
 }
 
 /**
@@ -79,15 +77,28 @@ export function previewShim(setup: ShimSetup, probe: (op: WebProbeOp) => WebProb
       own(...args);
     };
   }
-  const place = (file: string): string => pathOf.get(file) ?? (setup.paths.includes(file) ? file : setup.entry);
+  /** Where a script of the project is, by the name the browser gives it. One inside the page is named `index.html@7` (build.ts): the line it starts on. */
+  const place = (named: string, line: number): { file: string; line: number } | null => {
+    const [name = "", start] = named.split("@");
+    const file = pathOf.get(named) ?? (setup.paths.includes(name) ? name : null);
+    return file === null ? null : { file, line: line + (start === undefined ? 0 : Number(start) - 1) };
+  };
+  /** The learner's own line nearest to where an error was thrown: the guard throws from this script. */
+  const fromStack = (error: unknown): { file: string; line: number } | null => {
+    for (const row of (error instanceof Error ? (error.stack ?? "") : "").split("\n")) {
+      const at = /((?:blob:)?[^\s()]+?):(\d+):\d+\)?$/.exec(row);
+      const found = at === null ? null : (place(at[1]!, Number(at[2])) ?? place(at[1]!.replace(/^.*?@/, ""), Number(at[2])));
+      if (found !== null) return found;
+    }
+    return null;
+  };
   window.addEventListener("error", (event) => {
     if (!(event instanceof ErrorEvent)) return;
-    const file = place(event.filename);
-    tell({ kind: "crash", text: readable(event.message).slice(0, 1000), file, line: Math.max(0, event.lineno - (file === setup.entry ? setup.shift : 0)) });
+    tell({ kind: "crash", text: readable(event.message).slice(0, 1000), ...(place(event.filename, event.lineno) ?? fromStack(event.error) ?? { file: "", line: 0 }) });
   });
-  window.addEventListener("unhandledrejection", (event) => tell({ kind: "crash", text: `Uncaught (in promise) ${words([event.reason]).split("\n")[0] ?? ""}`.slice(0, 1000), file: "", line: 0 }));
+  window.addEventListener("unhandledrejection", (event) => tell({ kind: "crash", text: `Uncaught (in promise) ${words([event.reason]).split("\n")[0] ?? ""}`.slice(0, 1000), ...(fromStack(event.reason) ?? { file: "", line: 0 }) }));
 
-  // A loop's guard: the time one task has spent going round, started afresh when the browser gets to run anything else.
+  // The guard (guard.ts): the time one task has spent going round, started afresh when the browser gets to run anything else.
   const fresh = new MessageChannel();
   let since = 0;
   let turns = 0;
@@ -103,7 +114,7 @@ export function previewShim(setup: ShimSetup, probe: (op: WebProbeOp) => WebProb
       if (since === 0) {
         since = now();
         fresh.port2.postMessage(0);
-      } else if (now() - since > 1500) throw new RangeError("This loop did not end, so it was stopped");
+      } else if (now() - since > 1500) throw new RangeError("This code ran for too long without a break, so it was stopped. Look for a loop that never ends.");
     },
   });
 

@@ -53,3 +53,37 @@ its sandbox and judges one page at start, and does not serve if either fails.
 
 **Not verified here:** building the image (this session cannot reach Debian's mirror; CI's `docker` job builds it), and the whole container under Docker with `runsc`.
 The judge itself, with every sandbox layer but the container's own seccomp profile, was run under `runsc do`.
+
+## Preview
+
+Learner ka page ek iframe me chalta hai: `sandbox="allow-scripts"`, aur kuch nahi (`allow-same-origin` kabhi nahi). Uska origin kisi ka
+nahi hota (`null`).
+
+| Kya rokna hai | Kisse rukta hai |
+|---|---|
+| Hamari cookie, storage, page padhna | Sandbox: frame ka origin alag hai, har koshish `SecurityError` |
+| Hamari API, ya bahar koi bhi network | Preview page ki apni policy: `connect-src 'none'`, picture sirf `data:`/`blob:`, `form-action`, `frame-src`, `worker-src` sab `'none'` |
+| `/studio-preview.html` ko seedha kholkar kuch chalana | Header me bhi `sandbox allow-scripts`; frame ke bina wo page kuch leta hi nahi |
+| Koi aur site use frame kare | `frame-ancestors 'self'` |
+| Jhoothe message | Studio sirf us frame ki window se, us load ki random id ke saath, jaane-pehchaane roop me message leta hai (`frame.ts` `readMessage`) |
+| Kabhi na rukne wala code | `guard.ts`: har loop aur har function ke shuru me ek call; ek hi kaam 1.5 s se zyada ghoome to error, line number ke saath. Isse bach jaye (jaise bahut bhaari regex) to browser page ko rokne tak Studio bhi ruk sakta hai, kyunki browser frame ko usi thread par chalate hain; alag domain par preview apne process me chalega |
+| Page kahin aur chala gaya ya jawab nahi deta | 3 s jawab nahi to frame hata diya jaata hai, "Start again" |
+
+Browser ka Run sirf learner ke liye hai. Ginti sirf Submit ki hai, jo server par judge hota hai.
+
+**Sandbox jo cheez chheen leta hai, `shim.ts` wapas deta hai:** `localStorage` (sirf us load tak), form ka `submit` event (browser sandbox me
+use bheejne se pehle hi rok deta hai), `alert`/`confirm`/`prompt` (console me likhe jaate hain), console aur error Studio tak. Page ki apni
+files (`style.css`, `app.js`, `pic.svg`, `./module.js`) blob banti hain (`build.ts`); project ke doosre `.html` ka link preview me hi khulta hai.
+
+**Farak jo rahega:** `:hover` script se nahi banta, isliye hover wala check sirf Submit par. `fetch("data.json")` preview me nahi chalta
+(network band hai). `img[src="a.svg"]` jaisa CSS selector preview me nahi milta, kyunki wahan src blob hai; judge par milta hai.
+
+### Alag domain (abhi nahi; owner ka DNS chahiye)
+
+Naya domain isi web build ko serve kare (bas `/studio-preview.html` chahiye). Phir teen setting:
+
+1. `STUDIO_PREVIEW_ORIGIN=https://preview.<domain>`: site wali API aur Vercel build par (`page-headers.ts`; practice page ka `frame-src`).
+2. `VITE_STUDIO_PREVIEW_ORIGIN`: wahi, web build ke waqt (iframe ka address).
+3. `STUDIO_SITE_ORIGIN=https://<site>`: preview wale domain ke headers par (`frame-ancestors`).
+
+Khaali chhodne par sab isi site par chalta hai. Galat value (origin nahi) par server ka page aur build error dete hain, chup nahi rehte.

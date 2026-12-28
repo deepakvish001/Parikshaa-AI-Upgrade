@@ -311,6 +311,20 @@ const SqlSchema = lazy(() => sqlChunk().then((m) => ({ default: m.SqlSchema })))
 const SqlSetup = lazy(() => sqlChunk().then((m) => ({ default: m.SqlSetup })));
 const SqlRows = lazy(() => sqlChunk().then((m) => ({ default: m.SqlRows })));
 const SqlCompare = lazy(() => sqlChunk().then((m) => ({ default: m.SqlCompare })));
+/** Code Studio, for a web problem: loaded when one opens. */
+const Studio = lazy(() => import("./studio/Studio.tsx"));
+/** A web problem: a code problem in the language `web` (core web-project.ts, which only Studio's chunk loads). */
+const isWeb = (question: CandidateQuestion): boolean => question.kind === "code" && question.language === "web";
+/** A web submission as its files, one after another; the text as it is when it is not one. */
+function webFilesText(answer: string): string {
+  try {
+    return Object.entries((JSON.parse(answer) as { files: Record<string, string> }).files)
+      .map(([path, text]) => `/* ---- ${path} ---- */\n${text.trimEnd()}`)
+      .join("\n\n");
+  } catch {
+    return answer;
+  }
+}
 /** An SQL problem: a code problem in the language `sql`. */
 export const isSql = (question: CandidateQuestion): boolean => question.kind === "code" && question.language === "sql";
 
@@ -426,7 +440,48 @@ export function Workspace({ slug, more, back, ai, setAi }: WorkspaceProps) {
       </div>
     );
   }
+  if (isWeb(problem.data.question)) return <WebLoaded problem={problem.data} refetch={problem.refetch} bar={bar} />;
   return <Loaded problem={problem.data} refetch={problem.refetch} bar={bar} ai={ai} setAi={setAi} />;
+}
+
+/** A web problem: the statement's pane as every problem has it, in Code Studio (studio/Studio.tsx), a chunk of its own. */
+function WebLoaded({ problem, refetch, bar }: { readonly problem: Problem; readonly refetch: () => unknown; readonly bar: (title: string, sub?: string, right?: ReactNode, center?: ReactNode, after?: ReactNode) => ReactNode }) {
+  const test = useTestWork();
+  const { config } = useLearnConfig();
+  const noLevel = useDifficultyHidden();
+  const [side, setSide] = useState<Side>(() => (toDiscussion() && test === null ? "discussion" : "statement"));
+  const sources = useMemo(() => sourcesOf({ kind: "problem", slug: problem.slug, ...(test === null ? {} : { read: (client, key) => test.calls(client).visual(problem.slug, key) }) }, problem, { codeLang: null, refetch: () => void refetch() }), [problem, refetch, test]);
+  const sub = [...(noLevel ? [] : [config.levelNames[problem.difficulty]]), ...problem.tags.slice(0, 2)].join(" · ");
+  const head = (toggles?: ReactNode) =>
+    bar(
+      problem.title,
+      sub,
+      toggles,
+      test === null ? (
+        <Suspense fallback={null}>
+          <ProblemCenter slug={problem.slug} />
+        </Suspense>
+      ) : undefined,
+      test === null ? (
+        <Suspense fallback={null}>
+          <ProblemOrder slug={problem.slug} />
+        </Suspense>
+      ) : undefined,
+    );
+  return (
+    <RichSourcesProvider value={sources}>
+      <Suspense
+        fallback={
+          <div className="lw">
+            {head()}
+            <Loading shape="workspace" />
+          </div>
+        }
+      >
+        <Studio problem={problem} bar={head} statement={(onLoad) => <ProblemPane problem={problem} side={side} setSide={setSide} onLoad={(value) => onLoad(readCodeAnswer(value, problem.question as CandidateCodeQuestion, null).source)} />} onEditorial={() => setSide("editorial")} />
+      </Suspense>
+    </RichSourcesProvider>
+  );
 }
 
 function Loaded({
@@ -758,6 +813,8 @@ function Statement({ problem, langSwitch = false }: { readonly problem: Problem;
 function CodeSections({ question }: { readonly question: CandidateCodeQuestion }) {
   const { t } = useLearn();
   const sql = isSql(question);
+  // A web problem's examples are its checks, which Studio's Tests panel shows.
+  const samples = isWeb(question) ? [] : question.samples;
   const parts: readonly [Tri, string | null][] = [
     [LW.inputFormat, question.inputFormat],
     [LW.outputFormat, question.outputFormat],
@@ -784,7 +841,7 @@ function CodeSections({ question }: { readonly question: CandidateCodeQuestion }
           </Suspense>
         </section>
       ) : null}
-      {question.samples.map((sample, i) => (
+      {samples.map((sample, i) => (
         <section key={i} className="lw-part">
           <h3 className="lw-part-h">{fill(t(LW.example), { n: i + 1 })}</h3>
           <dl className={sql ? "lw-ex lw-ex-sql" : "lw-ex"}>
@@ -1030,7 +1087,7 @@ function Submissions({ problem, onLoad }: { readonly problem: Problem; readonly 
             {open === s.id ? (
               <div className="lw-sub-code">
                 <pre tabIndex={0} aria-label={fill(t(LW.subN), { n })} data-content>
-                  {s.answer}
+                  {s.language === "web" ? webFilesText(s.answer) : s.answer}
                 </pre>
                 <button
                   type="button"

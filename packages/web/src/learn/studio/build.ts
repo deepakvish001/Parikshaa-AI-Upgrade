@@ -63,7 +63,7 @@ export function buildPage(files: WebFiles, setup: Pick<ShimSetup, "id" | "to" | 
 
   const page = files[setup.entry] ?? "";
   // Scripts in the page first: what stands in them is code, and a tag in a string is no tag.
-  const html = page.replace(/<!--[\s\S]*?-->|(<script\b[^>]*>)([\s\S]*?)(<\/script\s*>|$)|<(?:link|img|source|input|video|audio|image|use)\b[^>]*>|(<style\b[^>]*>)([\s\S]*?)(<\/style\s*>|$)/gi, (all, open?: string, code?: string, close?: string, style?: string, sheet?: string, end?: string) => {
+  const html = page.replace(/<!--[\s\S]*?-->|(<script\b[^>]*>)([\s\S]*?)(<\/script\s*>|$)|<(?:link|img|source|input|video|audio|image|use)\b[^>]*>|(<style\b[^>]*>)([\s\S]*?)(<\/style\s*>|$)/gi, (all, open?: string, code?: string, close?: string, style?: string, sheet?: string, end?: string, at?: number) => {
     if (all.startsWith("<!--")) return all;
     if (open !== undefined) {
       const src = attribute(open, "src");
@@ -72,7 +72,10 @@ export function buildPage(files: WebFiles, setup: Pick<ShimSetup, "id" | "to" | 
         return `${to === null ? open : withAttribute(open, "src", token(to))}${close ?? ""}`;
       }
       const kind = (attribute(open, "type") ?? "").toLowerCase();
-      return `${open}${["", "module", "text/javascript", "application/javascript"].includes(kind) ? script(setup.entry, code ?? "") : (code ?? "")}${close ?? ""}`;
+      if (!["", "module", "text/javascript", "application/javascript"].includes(kind) || (code ?? "").trim() === "") return all;
+      // Its errors count lines from the script's own start: the name says which line of the page that is.
+      const line = page.slice(0, at! + open.length).split("\n").length;
+      return `${open}${script(setup.entry, code!)}\n//# sourceURL=${setup.entry}@${line}\n${close ?? ""}`;
     }
     if (style !== undefined) return `${style}${css(setup.entry, sheet ?? "")}${end ?? ""}`;
     const name = /^<(link|image|use)/i.test(all) ? "href" : "src";
@@ -84,11 +87,8 @@ export function buildPage(files: WebFiles, setup: Pick<ShimSetup, "id" | "to" | 
   const blobs = Object.fromEntries(paths.filter((p) => webFileKind(p) !== "html").map((p) => [p, token(p)]));
   const json = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c");
   // Both take themselves out, so a check that counts the page's scripts counts the learner's.
-  const write = (shift: number) => {
-    const shim: ShimSetup = { id: setup.id, to: setup.to, entry: setup.entry, paths, guard: GUARD, shift };
-    return `<script type="importmap">${json({ imports })}</script><script>${shimSource()}(${json(shim)},${webProbeSource()},${json(blobs)});document.currentScript.previousElementSibling.remove();document.currentScript.remove();</script>`;
-  };
-  const first = write(write(0).split("\n").length - 1);
+  const shim: ShimSetup = { id: setup.id, to: setup.to, entry: setup.entry, paths, guard: GUARD };
+  const first = `<script type="importmap">${json({ imports })}</script><script>${shimSource()}(${json(shim)},${webProbeSource()},${json(blobs)});document.currentScript.previousElementSibling.remove();document.currentScript.remove();</script>`;
   const head = /<head\b[^>]*>/i.exec(html) ?? /<html\b[^>]*>/i.exec(html) ?? /<!doctype[^>]*>/i.exec(html);
   const at = head === null ? 0 : head.index + head[0].length;
   // A sheet after the sheets it imports: its blob holds their addresses. What only the page itself needs is left out.
