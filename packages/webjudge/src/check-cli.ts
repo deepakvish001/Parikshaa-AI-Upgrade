@@ -52,6 +52,8 @@ const spoken = (stdout: string): string => {
 };
 
 const AT_ONCE = 4;
+/** A uid for each of those that run beside each other: a browser's end sweeps away all its uid has, another's browser too. */
+const slotOf = (n: number) => (slot === null ? null : { uid: slot.uid + n * 10_000, gid: slot.gid + n * 10_000 });
 let failed = false;
 const bad = (text: string) => {
   failed = true;
@@ -89,9 +91,9 @@ for (const folder of folders) {
   if (next) installNext();
   const run = async (name: string, project: WebFiles, mustPass: boolean, why = "") => {
     const began = Date.now();
-    const some = (part: typeof tests) => judge({ language: "web", source: encodeProject(project, server), tests: part, stop: { wallMs: 90_000, timeLimits: 99 } }, { workRoot, slot });
+    const some = (part: typeof tests, n = 0) => judge({ language: "web", source: encodeProject(project, server), tests: part, stop: { wallMs: 90_000, timeLimits: 99 } }, { workRoot, slot: slotOf(n) });
     // A server's checks share nothing, so here (the judge does one at a time) some run beside each other.
-    const parts = await Promise.all(next ? [checkNext(project, nextSettingsOf(setup), tests, { chromium: chromiumPath(), workRoot, slot: sandbox ? slot : null, twice: mustPass, bad })] : server === null || sandbox ? [some(tests)] : Array.from({ length: AT_ONCE }, (_, n) => some(tests.filter((_t, i) => i % AT_ONCE === n))));
+    const parts = await Promise.all(next ? [checkNext(project, nextSettingsOf(setup), tests, { chromium: chromiumPath(), workRoot, slot: sandbox ? slot : null, twice: mustPass, bad })] : server === null || sandbox ? [some(tests)] : Array.from({ length: AT_ONCE }, (_, n) => some(tests.filter((_t, i) => i % AT_ONCE === n), n)));
     const result = parts.reduce((all, one) => (all.compiled && one.compiled ? { ...all, tests: [...all.tests, ...one.tests] } : all));
     if (!result.compiled) {
       // A wrong answer (or a starter) with a type error is caught by the build.
