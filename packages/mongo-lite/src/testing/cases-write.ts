@@ -24,6 +24,8 @@ export function writes(c: Cases): void {
   );
   c.updateDoc({ list: [{ a: [1, 2] }, { a: [3] }], big: 2147483647 }, { $push: { "list.$[].a": 9 } }, { $inc: { big: 1 } }, { $set: { "list.0.a.1": 7 } }, { $pull: { "list.$[].a": { $lt: 3 } } }, { $pull: { list: { a: 3 } } });
 
+  c.updateDoc({ n: 5, price: 7 }, { $set: { price: { $min: [5, 9] } } }, { $set: { old: "$price" } }, [{ $set: { old: "$price" } }]);
+
   // ---- Updates that find what to change
   c.updateWith("people", { "scores.s": "math" }, { $set: { "scores.$.v": 1 } }, {}, true);
   c.updateWith("people", { scores: { $elemMatch: { s: "sci", v: { $gt: 60 } } } }, { $inc: { "scores.$.v": 1 } }, {}, true);
@@ -78,6 +80,21 @@ export function writes(c: Cases): void {
   replace({ _id: 81, x: 1 }, { name: "N" }, up);
   replace({ _id: 82 }, { _id: 83 }, up);
   replace({ _id: 84 }, { name: "N" });
+  c.steps("a replacement that changes nothing", async (db) => {
+    const p = db.collection<Any>("p");
+    const out: Any[] = [];
+    for (const [d, r] of [[{ _id: 1, a: 1 }, { a: 1 }], [{ _id: 1, a: 1 }, { _id: 1, a: 1 }], [{ _id: 1, a: 1 }, { a: 1, _id: 1 }], [{ _id: 1 }, {}], [{ _id: 1, a: 1 }, {}], [{ _id: 1, a: 1, b: 2 }, { _id: 1, b: 2, a: 1 }]] as Any[]) {
+      for (const by of [r, [{ $replaceWith: Array.isArray(r) ? r : { $literal: r } }]]) {
+        await p.deleteMany({});
+        await p.insertOne({ ...d });
+        out.push(await outcome((Array.isArray(by) ? p.updateOne({ _id: 1 }, by) : p.replaceOne({ _id: 1 }, by)).then((x: Any) => x.modifiedCount)), await p.find().toArray());
+      }
+    }
+    await p.deleteMany({});
+    await p.insertOne({ _id: 1, a: 1 });
+    out.push((await p.updateOne({ _id: 1 }, [{ $project: { _id: 0, a: 1 } }])).modifiedCount, (await p.updateOne({ _id: 1 }, [{ $unset: "zz" }])).modifiedCount);
+    return out;
+  });
   c.steps("replace keeps the id first, and no $ at the top", async (db) => [
     await outcome(db.command({ update: "people", updates: [{ q: { _id: 1 }, u: { a: 1, $b: 2 } }] })), await outcome(db.command({ update: "people", updates: [{ q: {}, u: { a: 1 }, multi: true }] })), await outcome(db.command({ update: "people", updates: [{ q: { _id: 1 }, u: 5 }] })), await outcome(db.command({ update: "people", updates: [] })), await outcome(db.command({ update: "people", updates: [{ q: { _id: 1 }, u: { a: 1 }, foo: 1 }] })),
   ].map((r) => ({ n: r.n, nModified: r.nModified, e: r.failed, w: r.writeErrors })));
