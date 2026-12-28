@@ -32,13 +32,19 @@ def ints(count=None, lo=None, hi=None):
     return out
 
 
+def three(v):
+    """A plain number with at most 3 decimals."""
+    whole, _, part = v.removeprefix("-").partition(".")
+    return whole.isdigit() and (part.isdigit() and len(part) <= 3 or v.removeprefix("-") == whole)
+
+
 t = ints(1, 1, 60)[0]
 total = 0
 
 
 def floats(size, lo, hi):
     row = line().split()
-    need(len(row) == size and all(lo <= float(v) <= hi for v in row), "a row of numbers in range")
+    need(len(row) == size and all(three(v) and lo <= float(v) <= hi for v in row), "a row of numbers in range, at most 3 decimals")
 
 
 for _ in range(t):
@@ -46,6 +52,7 @@ for _ in range(t):
     need(len(head) == 5, "five numbers in the first line")
     n, d, k = int(head[0]), int(head[1]), int(head[2])
     need(1 <= n <= 2000 and 1 <= d <= 64 and 1 <= k <= 32, "the sizes")
+    need(three(head[3]) and three(head[4]), "at most 3 decimals")
     need(-5 <= float(head[3]) <= 5 and 0 <= float(head[4]) <= 1, "fill and w")
     total += n * d
     for _ in range(n):

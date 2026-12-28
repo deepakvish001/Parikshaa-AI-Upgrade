@@ -8,7 +8,7 @@ $$\text{rec} = -\sum_{j=1}^{d} \left( x_j \log p_j + (1 - x_j) \log(1 - p_j) \ri
 
 $$\text{kl} = \frac{1}{2} \sum_{i=1}^{k} \left( \mu_i^2 + e^{v_i} - v_i - 1 \right)$$
 
-Weight $\beta \ge 0$ ke liye run ka **loss** `n` photos par $\text{rec} + \beta \cdot \text{kl}$ ka mean hai. Run ka **ELBO** photos par $-(\text{rec} + \text{kl})$ ka mean hai, $\beta$ chahe kuch bhi ho.
+Weight $\beta \ge 0$ ke liye run ka **loss** `n` photos par $\text{rec} + \beta \cdot \text{kl}$ ka mean hai. Run ka **ELBO** (evidence lower bound) photos par $-(\text{rec} + \text{kl})$ ka mean hai, $\beta$ chahe kuch bhi ho.
 
 **`weigh_runs(x, logits, mu, logvar, betas)` likho.** Shapes hain `x`: `(n, d)`, `logits`: `(R, n, d)`, `mu` aur `logvar`: `(R, n, k)`, `betas`: `(b,)`. Teen arrays return karo:
 

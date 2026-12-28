@@ -35,7 +35,7 @@ Codes 0, 1 and 5, stamps 2 and 4. Codes 0 and 1 choose stamp 2, code 5 chooses s
 
 ### Brute force
 
-Compare all pairs in a loop. With 5,000 codes and 1,000 stamps of 4 numbers that is 20 million differences, too slow in plain Python.
+Compare all pairs in a loop. With 5,000 codes and 1,000 stamps of 4 numbers that is 20 million differences, a lot of slow steps in plain Python.
 
 ### Optimal
 

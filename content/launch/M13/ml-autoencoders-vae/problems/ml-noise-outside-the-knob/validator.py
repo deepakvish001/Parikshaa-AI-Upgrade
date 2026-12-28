@@ -32,6 +32,12 @@ def ints(count=None, lo=None, hi=None):
     return out
 
 
+def three(v):
+    """A plain number with at most 3 decimals."""
+    whole, _, part = v.removeprefix("-").partition(".")
+    return whole.isdigit() and (part.isdigit() and len(part) <= 3 or v.removeprefix("-") == whole)
+
+
 t = ints(1, 1, 60)[0]
 codes = pixels = 0
 for _ in range(t):
@@ -42,7 +48,7 @@ for _ in range(t):
     for count, size, lo, hi in ((n, k, -5, 5), (n, k, -40, 4), (S * n, k, -5, 5), (k, d, -5, 5), (n, d, -5, 5)):
         for _ in range(count):
             row = line().split()
-            need(len(row) == size and all(lo <= float(v) <= hi for v in row), "a row of numbers in range")
+            need(len(row) == size and all(three(v) and lo <= float(v) <= hi for v in row), "a row of numbers in range, at most 3 decimals")
 need(codes <= 20000 and pixels <= 20000, "the sums of the sizes")
 
 need(AT == len(DATA), "extra lines at the end")

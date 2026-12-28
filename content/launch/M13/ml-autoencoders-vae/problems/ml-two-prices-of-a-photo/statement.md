@@ -8,7 +8,7 @@ $$\text{rec} = -\sum_{j=1}^{d} \left( x_j \log p_j + (1 - x_j) \log(1 - p_j) \ri
 
 $$\text{kl} = \frac{1}{2} \sum_{i=1}^{k} \left( \mu_i^2 + e^{v_i} - v_i - 1 \right)$$
 
-For a weight $\beta \ge 0$, the **loss** of a run is the mean over the `n` photos of $\text{rec} + \beta \cdot \text{kl}$. The **ELBO** of a run is the mean over the photos of $-(\text{rec} + \text{kl})$, whatever $\beta$ is.
+For a weight $\beta \ge 0$, the **loss** of a run is the mean over the `n` photos of $\text{rec} + \beta \cdot \text{kl}$. The **ELBO** (evidence lower bound) of a run is the mean over the photos of $-(\text{rec} + \text{kl})$, whatever $\beta$ is.
 
 **Write `weigh_runs(x, logits, mu, logvar, betas)`.** The shapes are `x`: `(n, d)`, `logits`: `(R, n, d)`, `mu` and `logvar`: `(R, n, k)`, `betas`: `(b,)`. Return three arrays:
 

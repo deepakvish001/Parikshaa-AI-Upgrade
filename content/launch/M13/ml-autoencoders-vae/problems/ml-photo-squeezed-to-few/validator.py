@@ -32,6 +32,12 @@ def ints(count=None, lo=None, hi=None):
     return out
 
 
+def three(v):
+    """A plain number with at most 3 decimals."""
+    whole, _, part = v.removeprefix("-").partition(".")
+    return whole.isdigit() and (part.isdigit() and len(part) <= 3 or v.removeprefix("-") == whole)
+
+
 t = ints(1, 1, 60)[0]
 total = 0
 for _ in range(t):
@@ -40,7 +46,7 @@ for _ in range(t):
     total += n * d
     for size in [d] * (n + 1) + [k] * d + [d] * k:
         row = line().split()
-        need(len(row) == size and all(-10 <= float(v) <= 10 for v in row), "a row of numbers from -10 to 10")
+        need(len(row) == size and all(three(v) and -10 <= float(v) <= 10 for v in row), "a row of numbers from -10 to 10, at most 3 decimals")
 need(total <= 40000, "the sum of n * d is at most 40000")
 
 need(AT == len(DATA), "extra lines at the end")

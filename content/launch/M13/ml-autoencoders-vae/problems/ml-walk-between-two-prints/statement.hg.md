@@ -2,11 +2,11 @@ Ek block-printing workshop har print ko `k` numbers ke chhote **code** ki tarah 
 
 Codes ka ek pair $a$ aur $b$ lo, aur time $s$, jo 0 se 1 tak barabar doori ki `m` values leta hai, dono sire shaamil. Do tarah ki sair hai.
 
-**Seedhi sair:** $z(s) = (1 - s)\,a + s\,b$
+**Seedhi sair:** $z(s) = (1 - s)a + sb$
 
 **Arc wali sair**, jahan $\theta$ codes $a$ aur $b$ ke beech ka angle hai, radians mein, 0 se $\pi$ tak:
 
-$$z(s) = \frac{\sin((1 - s)\,\theta)}{\sin\theta}\,a + \frac{\sin(s\,\theta)}{\sin\theta}\,b$$
+$$z(s) = \frac{\sin((1 - s)\theta)}{\sin\theta}a + \frac{\sin(s\theta)}{\sin\theta}b$$
 
 Is formula mein codes apni asli lambai rakhte hain. Kuch pairs mein arc kaam nahi aata: jab $a$ ya $b$ poora zero ho, ya jab $|\cos\theta| > 0.9995$ ho (disha lagbhag wahi ya lagbhag ulti). Aise pair ki arc wali sair seedhi sair jaisi hi hai.
 

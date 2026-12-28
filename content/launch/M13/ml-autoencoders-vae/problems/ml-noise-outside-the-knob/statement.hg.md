@@ -4,7 +4,7 @@ Yahan paasa pehle hi phenka ja chuka hai. `eps` mein mean 0 aur variance 1 wale 
 
 $$z_{sij} = \mu_{ij} + \sigma_{ij} \cdot \epsilon_{sij}$$
 
-jahan $\sigma$ standard deviation hai, variance ka square root.
+jahan $\sigma$ standard deviation hai, variance ka square root. Picture aur examples mein ise **spread** kaha gaya hai.
 
 Photo `i` ka loss **`S` draws par mean** hai is cheez ka
 

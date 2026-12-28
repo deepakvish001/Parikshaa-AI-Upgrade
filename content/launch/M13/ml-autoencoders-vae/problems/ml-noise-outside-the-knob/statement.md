@@ -4,7 +4,7 @@ Here the dice are thrown in advance. `eps` holds draws from the bell curve with 
 
 $$z_{sij} = \mu_{ij} + \sigma_{ij} \cdot \epsilon_{sij}$$
 
-where $\sigma$ is the standard deviation, the square root of the variance.
+where $\sigma$ is the standard deviation, the square root of the variance. The picture and the examples call it the **spread**.
 
 The loss of photo `i` is the **mean over the `S` draws** of
 

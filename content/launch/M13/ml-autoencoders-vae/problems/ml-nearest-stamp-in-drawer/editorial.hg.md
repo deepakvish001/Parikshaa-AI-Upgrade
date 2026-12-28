@@ -35,7 +35,7 @@ Codes 0, 1 aur 5, mohar 2 aur 4. Codes 0 aur 1 mohar 2 chunte hain, code 5 mohar
 
 ### Brute force
 
-Saare pairs loop mein milao. 5,000 codes aur 4 numbers wali 1,000 mohar par ye 20 million farq hain, plain Python mein bahut dheema.
+Saare pairs loop mein milao. 5,000 codes aur 4 numbers wali 1,000 mohar par ye 20 million farq hain, plain Python mein bahut saare dheeme steps.
 
 ### Optimal
 
