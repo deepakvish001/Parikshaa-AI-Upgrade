@@ -1,0 +1,483 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-robot-rehearses-at-night",
+  "version": 1,
+  "title": "One real step, many remembered ones",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "numpy",
+      "reinforcement-learning",
+      "planning"
+    ],
+    "patterns": [
+      "learned-model",
+      "temporal-difference"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own colony robot, numbers and tests; the classic idea is Dyna-Q with an exploration bonus for pairs not tried lately.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Planning and self-play",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `S A n K alpha gamma kappa`. Then come `n` lines `s a r z`, and then `n` lines with `K` numbers each: the picks. When `K` is 0 there are no lines of picks.",
+  "output_format": "For every case `S` lines with `A` numbers each: the table $Q$ with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ S ≤ 400, 1 ≤ A ≤ 6`\n- `1 ≤ n ≤ 2000, 0 ≤ K ≤ 60`\n- `n · (K + 1) ≤ 60000 over all cases`\n- `-100 ≤ r ≤ 100, whole numbers`\n- `0 < alpha ≤ 1, 0 ≤ gamma ≤ 1, 0 ≤ kappa ≤ 5`\n- `0 ≤ u < 1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "S",
+      "type": "int",
+      "min": 1,
+      "max": 400
+    },
+    {
+      "name": "A",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 0,
+      "max": 60
+    },
+    {
+      "name": "alpha",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "gamma",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "kappa",
+      "type": "float",
+      "min": 0,
+      "max": 5
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "z",
+      "type": "int",
+      "min": -1,
+      "max": 399
+    },
+    {
+      "name": "u",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one real step; places never visited keep zeros.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-remembers-the-first-result.py"
+      },
+      "expect": "WA",
+      "why": "Writes a pair into the memory only the first time, so a gate that has closed since then stays open in the rehearsals."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lists-a-pair-twice.py"
+      },
+      "expect": "WA",
+      "why": "Adds the pair to the list after every real step, so a pair tried often is picked more often and the indexes shift."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reads-row-minus-one.py"
+      },
+      "expect": "WA",
+      "why": "Does not check for the end of the trip, and the row -1 of the table is quietly the last place."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rehearsal-counts-as-a-try.py"
+      },
+      "expect": "WA",
+      "why": "Sets the step number of a pair back when it is only rehearsed, so the extra reward for old pairs vanishes."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2 2 1 0.5 0.5 0\n0 1 0 1\n1 0 8 -1\n0.9000\n0.2000\n",
+          "expected": "0.000000 1.000000\n4.000000 0.000000\n0.000000 0.000000\n",
+          "explanation": "Step 1 gives nothing, and so does its rehearsal. Step 2 delivers: `Q[1, 0]` becomes 4. Now two pairs are known and `int(0.2 * 2)` is 0, the pair (0, 1): its target is 0 + 0.5 · 4 = 2, so its score becomes 1. The first place has learned without going there again."
+        },
+        {
+          "input": "1\n3 2 2 1 0.5 0.5 2\n0 0 4 -1\n1 1 2 0\n0.5000\n0.0000\n",
+          "expected": "4.500000 0.000000\n0.000000 1.750000\n0.000000 0.000000\n",
+          "explanation": "Step 1 moves `Q[0, 0]` to 2 and its rehearsal to 3. Step 2 has the target 2 + 0.5 · 3 = 3.5, so `Q[1, 1]` is 1.75. Then the pair (0, 0) is rehearsed: it was tried one step ago, so its reward is 4 + 2 · 1 = 6 and the score goes from 3 to 4.5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 0 0.5 0.9 1\n0 0 7 -1\n",
+          "note": "one place, one button, no rehearsal"
+        },
+        {
+          "input": "1\n1 1 1 1 1 0.5 1\n0 0 3 0\n0.0000\n",
+          "note": "one place that leads to itself, one rehearsal"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 3 2 1 1 5\n0 0 100 1\n1 1 -100 0\n0 1 100 -1\n0.9999 0.0000\n0.9999 0.0000\n0.9999 0.4999\n",
+          "note": "largest values and a pick just under 1"
+        },
+        {
+          "input": "1\n2 1 3 2 0.01 0 0\n0 0 50 1\n1 0 -50 0\n0 0 25 -1\n0.5000 0.5000\n0.5000 0.4999\n0.9999 0.0001\n",
+          "note": "gamma 0 and a small alpha"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 4 3 0.5 0.9 0\n0 0 0 1\n1 0 50 -1\n0 0 -5 0\n0 0 -5 2\n0.1000 0.2000 0.3000\n0.0000 0.6000 0.1000\n0.0000 0.0000 0.7000\n0.0000 0.6000 0.0000\n",
+          "note": "the gate closes: the same button now leads nowhere good"
+        },
+        {
+          "input": "1\n2 1 3 2 0.5 1 0\n1 0 40 -1\n0 0 10 -1\n1 0 40 -1\n0.0000 0.0000\n0.6000 0.6000\n0.6000 0.1000\n",
+          "note": "the last place has a score when a trip ends"
+        },
+        {
+          "input": "1\n4 1 4 3 0.5 0.5 3\n0 0 1 1\n1 0 1 2\n2 0 1 3\n3 0 1 -1\n0.0000 0.0000 0.0000\n0.0000 0.0000 0.0000\n0.0000 0.0000 0.0000\n0.0000 0.0000 0.0000\n",
+          "note": "one old pair rehearsed again and again"
+        },
+        {
+          "input": "1\n2 2 6 2 0.25 0.8 1\n0 0 5 0\n0 0 6 0\n0 0 7 0\n0 0 8 0\n0 1 20 1\n0 0 9 -1\n0.9000 0.1000\n0.9000 0.1000\n0.9000 0.1000\n0.9000 0.1000\n0.9000 0.4000\n0.6000 0.3000\n",
+          "note": "one pair tried five times beside a second one"
+        },
+        {
+          "input": "1\n3 2 4 2 0.5 0.9 0.5\n0 0 -10 1\n1 0 -10 2\n2 1 -10 -1\n0 1 -90 -1\n0.0000 0.9000\n0.0000 0.9000\n0.4000 0.0000\n0.8000 0.5000\n",
+          "note": "all rewards are losses"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          3,
+          12,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          3,
+          2,
+          15,
+          3,
+          "gate"
+        ],
+        [
+          13,
+          30,
+          5,
+          2,
+          15,
+          4,
+          "age"
+        ],
+        [
+          14,
+          40,
+          2,
+          2,
+          10,
+          5,
+          "gate"
+        ],
+        [
+          15,
+          30,
+          6,
+          3,
+          20,
+          3,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          4,
+          1,
+          14,
+          4,
+          "age"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          400,
+          6,
+          1000,
+          59,
+          "full"
+        ],
+        [
+          22,
+          10,
+          60,
+          4,
+          300,
+          19,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          300,
+          2,
+          2000,
+          29,
+          "long"
+        ],
+        [
+          32,
+          40,
+          5,
+          3,
+          60,
+          20,
+          "gate"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A real step and a rehearsal use the same rule. What differs is only where the reward and the next place come from, and the extra term.",
+    "Keep a list of the pairs in the order of their first try, and beside it a dictionary from a pair to its newest reward, next place and step number. A pair tried again changes the dictionary, not the list.",
+    "For the extra term you need the step number kept at the last real try. Do not touch it while rehearsing, and check for `-1` before you read a row of the table: Python reads row `-1` as the last one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 K)",
+      "space": "O(n + S A)",
+      "summary": "Keep no memory at all: before each rehearsal read the whole log of real steps again to list the pairs and find the newest result of the picked one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n (K + 1) A)",
+      "space": "O(S A)",
+      "summary": "A list holds the pairs in the order of their first try and a dictionary holds the newest result and step number of each, so a rehearsal finds its pair at once and costs the same as a real step."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A map of a small colony. The robot walks the same way twice; each place shows how much it promises. With no rehearsals only the last places learn, with many the good news runs back to the first place during the second trip.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"k","kind":"choice","label":{"en":"Rehearsals per step","hi-Latn":"Har kadam par dohraana"},"values":["0","10","40"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Trip 1, real step 1, then 0 from memory. 0 of 12 places promise something.","hi-Latn":"Trip 1, asli kadam 1, phir 0 memory se. 12 mein se 0 jagah kuch vaada karti hain."},"panels":[{"type":"cells","rows":[["0.0","0.0","0.0","gift"],["0.0","wall","0.0","0.0"],["robot","wall","0.0","0.0"],["0.0","wall","0.0","0.0"]],"tones":[[null,null,null,"good"],[null,"mute",null,null],["main","mute",null,null],[null,"mute",null,null]],"title":{"en":"What each place promises","hi-Latn":"Har jagah kitna vaada karti hai"}}],"readouts":[{"label":"Real steps","value":"1","tone":"main"},{"label":"Rehearsed","value":"0","tone":"second"},{"label":"First place","value":"0.00","tone":"mute"}]},{"caption":{"en":"Trip 1, real step 3, then 0 from memory. 0 of 12 places promise something.","hi-Latn":"Trip 1, asli kadam 3, phir 0 memory se. 12 mein se 0 jagah kuch vaada karti hain."},"panels":[{"type":"cells","rows":[["robot","0.0","0.0","gift"],["0.0","wall","0.0","0.0"],["0.0","wall","0.0","0.0"],["0.0","wall","0.0","0.0"]],"tones":[["main",null,null,"good"],[null,"mute",null,null],[null,"mute",null,null],[null,"mute",null,null]],"title":{"en":"What each place promises","hi-Latn":"Har jagah kitna vaada karti hai"}}],"readouts":[{"label":"Real steps","value":"3","tone":"main"},{"label":"Rehearsed","value":"0","tone":"second"},{"label":"First place","value":"0.00","tone":"mute"}]},{"caption":{"en":"Trip 1, real step 5, then 0 from memory. 0 of 12 places promise something.","hi-Latn":"Trip 1, asli kadam 5, phir 0 memory se. 12 mein se 0 jagah kuch vaada karti hain."},"panels":[{"type":"cells","rows":[["0.0","0.0","robot","gift"],["0.0","wall","0.0","0.0"],["0.0","wall","0.0","0.0"],["0.0","wall","0.0","0.0"]],"tones":[[null,null,"main","good"],[null,"mute",null,null],[null,"mute",null,null],[null,"mute",null,null]],"title":{"en":"What each place promises","hi-Latn":"Har jagah kitna vaada karti hai"}}],"readouts":[{"label":"Real steps","value":"5","tone":"main"},{"label":"Rehearsed","value":"0","tone":"second"},{"label":"First place","value":"0.00","tone":"mute"}]},{"caption":{"en":"Trip 1, real step 7, then 0 from memory. 0 of 12 places promise something.","hi-Latn":"Trip 1, asli kadam 7, phir 0 memory se. 12 mein se 0 jagah kuch vaada karti hain."},"panels":[{"type":"cells","rows":[["0.0","0.0","0.0","gift"],["0.0","wall","0.0","0.0"],["0.0","wall","robot","0.0"],["0.0","wall","0.0","0.0"]],"tones":[[null,null,null,"good"],[null,"mute",null,null],[null,"mute","main",null],[null,"mute",null,null]],"title":{"en":"What each place promises","hi-Latn":"Har jagah kitna vaada karti hai"}}],"readouts":[{"label":"Real steps","value":"7","tone":"main"},{"label":"Rehearsed","value":"0","tone":"second"},{"label":"First place","value":"0.00","tone":"mute"}]},{"caption":{"en":"Trip 1, real step 9, then 0 from memory. 0 of 12 places promise something.","hi-Latn":"Trip 1, asli kadam 9, phir 0 memory se. 12 mein se 0 jagah kuch vaada karti hain."},"panels":[{"type":"cells","rows":[["0.0","0.0","0.0","gift"],["0.0","wall","0.0","0.0"],["0.0","wall","0.0","0.0"],["0.0","wall","0.0","robot"]],"tones":[[null,null,null,"good"],[null,"mute",null,null],[null,"mute",null,null],[null,"mute",null,"main"]],"title":{"en":"What each place promises","hi-Latn":"Har jagah kitna vaada karti hai"}}],"readouts":[{"label":"Real steps","value":"9","tone":"main"},{"label":"Rehearsed","value":"0","tone":"second"},{"label":"First place","value":"0.00","tone":"mute"}]},{"caption":{"en":"Trip 1, real step 11, then 0 from memory. 0 of 12 places promise something.","hi-Latn":"Trip 1, asli kadam 11, phir 0 memory se. 12 mein se 0 jagah kuch vaada karti hain."},"panels":[{"type":"cells","rows":[["0.0","0.0","0.0","gift"],["0.0","wall","0.0","robot"],["0.0","wall","0.0","0.0"],["0.0","wall","0.0","0.0"]],"tones":[[null,null,null,"good"],[null,"mute",null,"main"],[null,"mute",null,null],[null,"mute",null,null]],"title":{"en":"What each place promises","hi-Latn":"Har jagah kitna vaada karti hai"}}],"readouts":[{"label":"Real steps","value":"11","tone":"main"},{"label":"Rehearsed","value":"0","tone":"second"},{"label":"First place","value":"0.00","tone":"mute"}]},{"caption":{"en":"Trip 1 ends, the parcel gives 10. After 12 real steps 1 of 12 places promise something.","hi-Latn":"Trip 1 khatam, parcel 10 deta hai. 12 asli kadam ke baad 12 mein se 1 jagah kuch vaada karti hain."},"panels":[{"type":"cells","rows":[["0.0","0.0","0.0","robot"],["0.0","wall","0.0","5.0"],["0.0","wall","0.0","0.0"],["0.0","wall","0.0","0.0"]],"tones":[[null,null,null,"main"],[null,"mute",null,"second"],[null,"mute",null,null],[null,"mute",null,null]],"title":{"en":"What each place promises","hi-Latn":"Har jagah kitna vaada karti hai"}}],"readouts":[{"label":"Real steps","value":"12","tone":"main"},{"label":"Rehearsed","value":"0","tone":"second"},{"label":"First place","value":"0.00","tone":"mute"}]},{"caption":{"en":"Trip 2, real step 14, then 0 from memory. 1 of 12 places promise something.","hi-Latn":"Trip 2, asli kadam 14, phir 0 memory se. 12 mein se 1 jagah kuch vaada karti hain."},"panels":[{"type":"cells","rows":[["0.0","0.0","0.0","gift"],["robot","wall","0.0","5.0"],["0.0","wall","0.0","0.0"],["0.0","wall","0.0","0.0"]],"tones":[[null,null,null,"good"],["main","mute",null,"second"],[null,"mute",null,null],[null,"mute",null,null]],"title":{"en":"What each place promises","hi-Latn":"Har jagah kitna vaada karti hai"}}],"readouts":[{"label":"Real steps","value":"14","tone":"main"},{"label":"Rehearsed","value":"0","tone":"second"},{"label":"First place","value":"0.00","tone":"mute"}]},{"caption":{"en":"Trip 2, real step 16, then 0 from memory. 1 of 12 places promise something.","hi-Latn":"Trip 2, asli kadam 16, phir 0 memory se. 12 mein se 1 jagah kuch vaada karti hain."},"panels":[{"type":"cells","rows":[["0.0","robot","0.0","gift"],["0.0","wall","0.0","5.0"],["0.0","wall","0.0","0.0"],["0.0","wall","0.0","0.0"]],"tones":[[null,"main",null,"good"],[null,"mute",null,"second"],[null,"mute",null,null],[null,"mute",null,null]],"title":{"en":"What each place promises","hi-Latn":"Har jagah kitna vaada karti hai"}}],"readouts":[{"label":"Real steps","value":"16","tone":"main"},{"label":"Rehearsed","value":"0","tone":"second"},{"label":"First place","value":"0.00","tone":"mute"}]},{"caption":{"en":"Trip 2, real step 18, then 0 from memory. 1 of 12 places promise something.","hi-Latn":"Trip 2, asli kadam 18, phir 0 memory se. 12 mein se 1 jagah kuch vaada karti hain."},"panels":[{"type":"cells","rows":[["0.0","0.0","0.0","gift"],["0.0","wall","robot","5.0"],["0.0","wall","0.0","0.0"],["0.0","wall","0.0","0.0"]],"tones":[[null,null,null,"good"],[null,"mute","main","second"],[null,"mute",null,null],[null,"mute",null,null]],"title":{"en":"What each place promises","hi-Latn":"Har jagah kitna vaada karti hai"}}],"readouts":[{"label":"Real steps","value":"18","tone":"main"},{"label":"Rehearsed","value":"0","tone":"second"},{"label":"First place","value":"0.00","tone":"mute"}]},{"caption":{"en":"Trip 2, real step 20, then 0 from memory. 1 of 12 places promise something.","hi-Latn":"Trip 2, asli kadam 20, phir 0 memory se. 12 mein se 1 jagah kuch vaada karti hain."},"panels":[{"type":"cells","rows":[["0.0","0.0","0.0","gift"],["0.0","wall","0.0","5.0"],["0.0","wall","0.0","0.0"],["0.0","wall","robot","0.0"]],"tones":[[null,null,null,"good"],[null,"mute",null,"second"],[null,"mute",null,null],[null,"mute","main",null]],"title":{"en":"What each place promises","hi-Latn":"Har jagah kitna vaada karti hai"}}],"readouts":[{"label":"Real steps","value":"20","tone":"main"},{"label":"Rehearsed","value":"0","tone":"second"},{"label":"First place","value":"0.00","tone":"mute"}]},{"caption":{"en":"Trip 2, real step 22, then 0 from memory. 1 of 12 places promise something.","hi-Latn":"Trip 2, asli kadam 22, phir 0 memory se. 12 mein se 1 jagah kuch vaada karti hain."},"panels":[{"type":"cells","rows":[["0.0","0.0","0.0","gift"],["0.0","wall","0.0","5.0"],["0.0","wall","0.0","robot"],["0.0","wall","0.0","0.0"]],"tones":[[null,null,null,"good"],[null,"mute",null,"second"],[null,"mute",null,"main"],[null,"mute",null,null]],"title":{"en":"What each place promises","hi-Latn":"Har jagah kitna vaada karti hai"}}],"readouts":[{"label":"Real steps","value":"22","tone":"main"},{"label":"Rehearsed","value":"0","tone":"second"},{"label":"First place","value":"0.00","tone":"mute"}]},{"caption":{"en":"Trip 2 ends, the parcel gives 10. After 24 real steps 2 of 12 places promise something.","hi-Latn":"Trip 2 khatam, parcel 10 deta hai. 24 asli kadam ke baad 12 mein se 2 jagah kuch vaada karti hain."},"panels":[{"type":"cells","rows":[["0.0","0.0","0.0","robot"],["0.0","wall","0.0","7.5"],["0.0","wall","0.0","2.2"],["0.0","wall","0.0","0.0"]],"tones":[[null,null,null,"main"],[null,"mute",null,"second"],[null,"mute",null,"second"],[null,"mute",null,null]],"title":{"en":"What each place promises","hi-Latn":"Har jagah kitna vaada karti hai"}}],"readouts":[{"label":"Real steps","value":"24","tone":"main"},{"label":"Rehearsed","value":"0","tone":"second"},{"label":"First place","value":"0.00","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Trip 1, real step 1, then 10 from memory. 0 of 12 places promise something.","hi-Latn":"Trip 1, asli kadam 1, phir 10 memory se. 12 mein se 0 jagah kuch vaada karti hain."},"panels":[{"type":"cells","rows":[["0.0","0.0","0.0","gift"],["0.0","wall","0.0","0.0"],["robot","wall","0.0","0.0"],["0.0","wall","0.0","0.0"]],"tones":[[null,null,null,"good"],[null,"mute",null,null],["main","mute",null,null],[null,"mute",null,null]],"title":{"en":"What each place promises","hi-Latn":"Har jagah kitna vaada karti hai"}}],"readouts":[{"label":"Real steps","value":"1","tone":"main"},{"label":"Rehearsed","value":"10","tone":"second"},{"label":"First place","value":"0.00","tone":"mute"}]},{"caption":{"en":"Trip 1, real step 3, then 10 from memory. 0 of 12 places promise something.","hi-Latn":"Trip 1, asli kadam 3, phir 10 memory se. 12 mein se 0 jagah kuch vaada karti hain."},"panels":[{"type":"cells","rows":[["robot","0.0","0.0","gift"],["0.0","wall","0.0","0.0"],["0.0","wall","0.0","0.0"],["0.0","wall","0.0","0.0"]],"tones":[["main",null,null,"good"],[null,"mute",null,null],[null,"mute",null,null],[null,"mute",null,null]],"title":{"en":"What each place promises","hi-Latn":"Har jagah kitna vaada karti hai"}}],"readouts":[{"label":"Real steps","value":"3","tone":"main"},{"label":"Rehearsed","value":"30","tone":"second"},{"label":"First place","value":"0.00","tone":"mute"}]},{"caption":{"en":"Trip 1, real step 5, then 10 from memory. 0 of 12 places promise something.","hi-Latn":"Trip 1, asli kadam 5, phir 10 memory se. 12 mein se 0 jagah kuch vaada karti hain."},"panels":[{"type":"cells","rows":[["0.0","0.0","robot","gift"],["0.0","wall","0.0","0.0"],["0.0","wall","0.0","0.0"],["0.0","wall","0.0","0.0"]],"tones":[[null,null,"main","good"],[null,"mute",null,null],[null,"mute",null,null],[null,"mute",null,null]],"title":{"en":"What each place promises","hi-Latn":"Har jagah kitna vaada karti hai"}}],"readouts":[{"label":"Real steps","value":"5","tone":"main"},{"label":"Rehearsed","value":"50","tone":"second"},{"label":"First place","value":"0.00","tone":"mute"}]},{"caption":{"en":"Trip 1, real step 7, then 10 from memory. 0 of 12 places promise something.","hi-Latn":"Trip 1, asli kadam 7, phir 10 memory se. 12 mein se 0 jagah kuch vaada karti hain."},"panels":[{"type":"cells","rows":[["0.0","0.0","0.0","gift"],["0.0","wall","0.0","0.0"],["0.0","wall","robot","0.0"],["0.0","wall","0.0","0.0"]],"tones":[[null,null,null,"good"],[null,"mute",null,null],[null,"mute","main",null],[null,"mute",null,null]],"title":{"en":"What each place promises","hi-Latn":"Har jagah kitna vaada karti hai"}}],"readouts":[{"label":"Real steps","value":"7","tone":"main"},{"label":"Rehearsed","value":"70","tone":"second"},{"label":"First place","value":"0.00","tone":"mute"}]},{"caption":{"en":"Trip 1, real step 9, then 10 from memory. 0 of 12 places promise something.","hi-Latn":"Trip 1, asli kadam 9, phir 10 memory se. 12 mein se 0 jagah kuch vaada karti hain."},"panels":[{"type":"cells","rows":[["0.0","0.0","0.0","gift"],["0.0","wall","0.0","0.0"],["0.0","wall","0.0","0.0"],["0.0","wall","0.0","robot"]],"tones":[[null,null,null,"good"],[null,"mute",null,null],[null,"mute",null,null],[null,"mute",null,"main"]],"title":{"en":"What each place promises","hi-Latn":"Har jagah kitna vaada karti hai"}}],"readouts":[{"label":"Real steps","value":"9","tone":"main"},{"label":"Rehearsed","value":"90","tone":"second"},{"label":"First place","value":"0.00","tone":"mute"}]},{"caption":{"en":"Trip 1, real step 11, then 10 from memory. 0 of 12 places promise something.","hi-Latn":"Trip 1, asli kadam 11, phir 10 memory se. 12 mein se 0 jagah kuch vaada karti hain."},"panels":[{"type":"cells","rows":[["0.0","0.0","0.0","gift"],["0.0","wall","0.0","robot"],["0.0","wall","0.0","0.0"],["0.0","wall","0.0","0.0"]],"tones":[[null,null,null,"good"],[null,"mute",null,"main"],[null,"mute",null,null],[null,"mute",null,null]],"title":{"en":"What each place promises","hi-Latn":"Har jagah kitna vaada karti hai"}}],"readouts":[{"label":"Real steps","value":"11","tone":"main"},{"label":"Rehearsed","value":"110","tone":"second"},{"label":"First place","value":"0.00","tone":"mute"}]},{"caption":{"en":"Trip 1 ends, the parcel gives 10. After 12 real steps 2 of 12 places promise something.","hi-Latn":"Trip 1 khatam, parcel 10 deta hai. 12 asli kadam ke baad 12 mein se 2 jagah kuch vaada karti hain."},"panels":[{"type":"cells","rows":[["0.0","0.0","0.0","robot"],["0.0","wall","0.0","7.5"],["0.0","wall","0.0","3.4"],["0.0","wall","0.0","0.0"]],"tones":[[null,null,null,"main"],[null,"mute",null,"second"],[null,"mute",null,"second"],[null,"mute",null,null]],"title":{"en":"What each place promises","hi-Latn":"Har jagah kitna vaada karti hai"}}],"readouts":[{"label":"Real steps","value":"12","tone":"main"},{"label":"Rehearsed","value":"120","tone":"second"},{"label":"First place","value":"0.00","tone":"mute"}]},{"caption":{"en":"Trip 2, real step 14, then 10 from memory. 5 of 12 places promise something.","hi-Latn":"Trip 2, asli kadam 14, phir 10 memory se. 12 mein se 5 jagah kuch vaada karti hain."},"panels":[{"type":"cells","rows":[["0.0","0.0","0.0","gift"],["robot","wall","0.0","7.5"],["0.0","wall","0.8","5.9"],["0.0","wall","1.8","2.3"]],"tones":[[null,null,null,"good"],["main","mute",null,"second"],[null,"mute","second","second"],[null,"mute","second","second"]],"title":{"en":"What each place promises","hi-Latn":"Har jagah kitna vaada karti hai"}}],"readouts":[{"label":"Real steps","value":"14","tone":"main"},{"label":"Rehearsed","value":"140","tone":"second"},{"label":"First place","value":"0.00","tone":"mute"}]},{"caption":{"en":"Trip 2, real step 16, then 10 from memory. 7 of 12 places promise something.","hi-Latn":"Trip 2, asli kadam 16, phir 10 memory se. 12 mein se 7 jagah kuch vaada karti hain."},"panels":[{"type":"cells","rows":[["0.0","robot","0.4","gift"],["0.0","wall","0.6","8.8"],["0.0","wall","0.8","6.9"],["0.0","wall","3.4","5.4"]],"tones":[[null,"main","second","good"],[null,"mute","second","second"],[null,"mute","second","second"],[null,"mute","second","second"]],"title":{"en":"What each place promises","hi-Latn":"Har jagah kitna vaada karti hai"}}],"readouts":[{"label":"Real steps","value":"16","tone":"main"},{"label":"Rehearsed","value":"160","tone":"second"},{"label":"First place","value":"0.00","tone":"mute"}]},{"caption":{"en":"Trip 2, real step 18, then 10 from memory. 9 of 12 places promise something.","hi-Latn":"Trip 2, asli kadam 18, phir 10 memory se. 12 mein se 9 jagah kuch vaada karti hain."},"panels":[{"type":"cells","rows":[["0.1","0.2","1.5","gift"],["0.0","wall","robot","9.7"],["0.0","wall","2.8","6.9"],["0.0","wall","4.7","5.4"]],"tones":[["second","second","second","good"],[null,"mute","main","second"],[null,"mute","second","second"],[null,"mute","second","second"]],"title":{"en":"What each place promises","hi-Latn":"Har jagah kitna vaada karti hai"}}],"readouts":[{"label":"Real steps","value":"18","tone":"main"},{"label":"Rehearsed","value":"180","tone":"second"},{"label":"First place","value":"0.00","tone":"mute"}]},{"caption":{"en":"Trip 2, real step 20, then 10 from memory. 10 of 12 places promise something.","hi-Latn":"Trip 2, asli kadam 20, phir 10 memory se. 12 mein se 10 jagah kuch vaada karti hain."},"panels":[{"type":"cells","rows":[["0.2","0.2","2.3","gift"],["0.1","wall","2.8","9.8"],["0.0","wall","3.6","7.8"],["0.0","wall","robot","5.4"]],"tones":[["second","second","second","good"],["second","mute","second","second"],[null,"mute","second","second"],[null,"mute","main","second"]],"title":{"en":"What each place promises","hi-Latn":"Har jagah kitna vaada karti hai"}}],"readouts":[{"label":"Real steps","value":"20","tone":"main"},{"label":"Rehearsed","value":"200","tone":"second"},{"label":"First place","value":"0.01","tone":"mute"}]},{"caption":{"en":"Trip 2, real step 22, then 10 from memory. 11 of 12 places promise something.","hi-Latn":"Trip 2, asli kadam 22, phir 10 memory se. 12 mein se 11 jagah kuch vaada karti hain."},"panels":[{"type":"cells","rows":[["0.8","1.6","2.4","gift"],["0.1","wall","2.8","10.0"],["0.1","wall","4.2","robot"],["0.0","wall","4.8","7.0"]],"tones":[["second","second","second","good"],["second","mute","second","second"],["second","mute","second","main"],[null,"mute","second","second"]],"title":{"en":"What each place promises","hi-Latn":"Har jagah kitna vaada karti hai"}}],"readouts":[{"label":"Real steps","value":"22","tone":"main"},{"label":"Rehearsed","value":"220","tone":"second"},{"label":"First place","value":"0.05","tone":"mute"}]},{"caption":{"en":"Trip 2 ends, the parcel gives 10. After 24 real steps 12 of 12 places promise something.","hi-Latn":"Trip 2 khatam, parcel 10 deta hai. 24 asli kadam ke baad 12 mein se 12 jagah kuch vaada karti hain."},"panels":[{"type":"cells","rows":[["1.5","2.5","3.0","robot"],["0.8","wall","3.6","10.0"],["0.4","wall","4.2","8.9"],["0.1","wall","4.8","7.7"]],"tones":[["second","second","second","main"],["second","mute","second","second"],["second","mute","second","second"],["second","mute","second","second"]],"title":{"en":"What each place promises","hi-Latn":"Har jagah kitna vaada karti hai"}}],"readouts":[{"label":"Real steps","value":"24","tone":"main"},{"label":"Rehearsed","value":"240","tone":"second"},{"label":"First place","value":"0.10","tone":"good"}]}]},{"frames":[{"caption":{"en":"Trip 1, real step 1, then 40 from memory. 0 of 12 places promise something.","hi-Latn":"Trip 1, asli kadam 1, phir 40 memory se. 12 mein se 0 jagah kuch vaada karti hain."},"panels":[{"type":"cells","rows":[["0.0","0.0","0.0","gift"],["0.0","wall","0.0","0.0"],["robot","wall","0.0","0.0"],["0.0","wall","0.0","0.0"]],"tones":[[null,null,null,"good"],[null,"mute",null,null],["main","mute",null,null],[null,"mute",null,null]],"title":{"en":"What each place promises","hi-Latn":"Har jagah kitna vaada karti hai"}}],"readouts":[{"label":"Real steps","value":"1","tone":"main"},{"label":"Rehearsed","value":"40","tone":"second"},{"label":"First place","value":"0.00","tone":"mute"}]},{"caption":{"en":"Trip 1, real step 3, then 40 from memory. 0 of 12 places promise something.","hi-Latn":"Trip 1, asli kadam 3, phir 40 memory se. 12 mein se 0 jagah kuch vaada karti hain."},"panels":[{"type":"cells","rows":[["robot","0.0","0.0","gift"],["0.0","wall","0.0","0.0"],["0.0","wall","0.0","0.0"],["0.0","wall","0.0","0.0"]],"tones":[["main",null,null,"good"],[null,"mute",null,null],[null,"mute",null,null],[null,"mute",null,null]],"title":{"en":"What each place promises","hi-Latn":"Har jagah kitna vaada karti hai"}}],"readouts":[{"label":"Real steps","value":"3","tone":"main"},{"label":"Rehearsed","value":"120","tone":"second"},{"label":"First place","value":"0.00","tone":"mute"}]},{"caption":{"en":"Trip 1, real step 5, then 40 from memory. 0 of 12 places promise something.","hi-Latn":"Trip 1, asli kadam 5, phir 40 memory se. 12 mein se 0 jagah kuch vaada karti hain."},"panels":[{"type":"cells","rows":[["0.0","0.0","robot","gift"],["0.0","wall","0.0","0.0"],["0.0","wall","0.0","0.0"],["0.0","wall","0.0","0.0"]],"tones":[[null,null,"main","good"],[null,"mute",null,null],[null,"mute",null,null],[null,"mute",null,null]],"title":{"en":"What each place promises","hi-Latn":"Har jagah kitna vaada karti hai"}}],"readouts":[{"label":"Real steps","value":"5","tone":"main"},{"label":"Rehearsed","value":"200","tone":"second"},{"label":"First place","value":"0.00","tone":"mute"}]},{"caption":{"en":"Trip 1, real step 7, then 40 from memory. 0 of 12 places promise something.","hi-Latn":"Trip 1, asli kadam 7, phir 40 memory se. 12 mein se 0 jagah kuch vaada karti hain."},"panels":[{"type":"cells","rows":[["0.0","0.0","0.0","gift"],["0.0","wall","0.0","0.0"],["0.0","wall","robot","0.0"],["0.0","wall","0.0","0.0"]],"tones":[[null,null,null,"good"],[null,"mute",null,null],[null,"mute","main",null],[null,"mute",null,null]],"title":{"en":"What each place promises","hi-Latn":"Har jagah kitna vaada karti hai"}}],"readouts":[{"label":"Real steps","value":"7","tone":"main"},{"label":"Rehearsed","value":"280","tone":"second"},{"label":"First place","value":"0.00","tone":"mute"}]},{"caption":{"en":"Trip 1, real step 9, then 40 from memory. 0 of 12 places promise something.","hi-Latn":"Trip 1, asli kadam 9, phir 40 memory se. 12 mein se 0 jagah kuch vaada karti hain."},"panels":[{"type":"cells","rows":[["0.0","0.0","0.0","gift"],["0.0","wall","0.0","0.0"],["0.0","wall","0.0","0.0"],["0.0","wall","0.0","robot"]],"tones":[[null,null,null,"good"],[null,"mute",null,null],[null,"mute",null,null],[null,"mute",null,"main"]],"title":{"en":"What each place promises","hi-Latn":"Har jagah kitna vaada karti hai"}}],"readouts":[{"label":"Real steps","value":"9","tone":"main"},{"label":"Rehearsed","value":"360","tone":"second"},{"label":"First place","value":"0.00","tone":"mute"}]},{"caption":{"en":"Trip 1, real step 11, then 40 from memory. 0 of 12 places promise something.","hi-Latn":"Trip 1, asli kadam 11, phir 40 memory se. 12 mein se 0 jagah kuch vaada karti hain."},"panels":[{"type":"cells","rows":[["0.0","0.0","0.0","gift"],["0.0","wall","0.0","robot"],["0.0","wall","0.0","0.0"],["0.0","wall","0.0","0.0"]],"tones":[[null,null,null,"good"],[null,"mute",null,"main"],[null,"mute",null,null],[null,"mute",null,null]],"title":{"en":"What each place promises","hi-Latn":"Har jagah kitna vaada karti hai"}}],"readouts":[{"label":"Real steps","value":"11","tone":"main"},{"label":"Rehearsed","value":"440","tone":"second"},{"label":"First place","value":"0.00","tone":"mute"}]},{"caption":{"en":"Trip 1 ends, the parcel gives 10. After 12 real steps 7 of 12 places promise something.","hi-Latn":"Trip 1 khatam, parcel 10 deta hai. 12 asli kadam ke baad 12 mein se 7 jagah kuch vaada karti hain."},"panels":[{"type":"cells","rows":[["0.0","0.0","0.1","robot"],["0.0","wall","0.2","9.7"],["0.0","wall","0.5","7.9"],["0.0","wall","1.8","3.3"]],"tones":[[null,null,"second","main"],[null,"mute","second","second"],[null,"mute","second","second"],[null,"mute","second","second"]],"title":{"en":"What each place promises","hi-Latn":"Har jagah kitna vaada karti hai"}}],"readouts":[{"label":"Real steps","value":"12","tone":"main"},{"label":"Rehearsed","value":"480","tone":"second"},{"label":"First place","value":"0.00","tone":"mute"}]},{"caption":{"en":"Trip 2, real step 14, then 40 from memory. 12 of 12 places promise something.","hi-Latn":"Trip 2, asli kadam 14, phir 40 memory se. 12 mein se 12 jagah kuch vaada karti hain."},"panels":[{"type":"cells","rows":[["0.2","0.3","0.4","gift"],["robot","wall","2.0","10.0"],["0.1","wall","2.8","8.8"],["0.1","wall","6.8","7.9"]],"tones":[["second","second","second","good"],["main","mute","second","second"],["second","mute","second","second"],["second","mute","second","second"]],"title":{"en":"What each place promises","hi-Latn":"Har jagah kitna vaada karti hai"}}],"readouts":[{"label":"Real steps","value":"14","tone":"main"},{"label":"Rehearsed","value":"560","tone":"second"},{"label":"First place","value":"0.06","tone":"good"}]},{"caption":{"en":"Trip 2, real step 16, then 40 from memory. 12 of 12 places promise something.","hi-Latn":"Trip 2, asli kadam 16, phir 40 memory se. 12 mein se 12 jagah kuch vaada karti hain."},"panels":[{"type":"cells","rows":[["2.4","robot","4.1","gift"],["1.4","wall","5.6","10.0"],["0.5","wall","6.3","9.0"],["0.3","wall","7.1","8.1"]],"tones":[["second","main","second","good"],["second","mute","second","second"],["second","mute","second","second"],["second","mute","second","second"]],"title":{"en":"What each place promises","hi-Latn":"Har jagah kitna vaada karti hai"}}],"readouts":[{"label":"Real steps","value":"16","tone":"main"},{"label":"Rehearsed","value":"640","tone":"second"},{"label":"First place","value":"0.31","tone":"good"}]},{"caption":{"en":"Trip 2, real step 18, then 40 from memory. 12 of 12 places promise something.","hi-Latn":"Trip 2, asli kadam 18, phir 40 memory se. 12 mein se 12 jagah kuch vaada karti hain."},"panels":[{"type":"cells","rows":[["4.0","4.5","5.3","gift"],["3.1","wall","robot","10.0"],["2.6","wall","6.5","9.0"],["2.2","wall","7.3","8.1"]],"tones":[["second","second","second","good"],["second","mute","main","second"],["second","mute","second","second"],["second","mute","second","second"]],"title":{"en":"What each place promises","hi-Latn":"Har jagah kitna vaada karti hai"}}],"readouts":[{"label":"Real steps","value":"18","tone":"main"},{"label":"Rehearsed","value":"720","tone":"second"},{"label":"First place","value":"2.16","tone":"good"}]},{"caption":{"en":"Trip 2, real step 20, then 40 from memory. 12 of 12 places promise something.","hi-Latn":"Trip 2, asli kadam 20, phir 40 memory se. 12 mein se 12 jagah kuch vaada karti hain."},"panels":[{"type":"cells","rows":[["4.3","4.8","5.3","gift"],["3.6","wall","5.9","10.0"],["3.2","wall","6.6","9.0"],["2.6","wall","robot","8.1"]],"tones":[["second","second","second","good"],["second","mute","second","second"],["second","mute","second","second"],["second","mute","main","second"]],"title":{"en":"What each place promises","hi-Latn":"Har jagah kitna vaada karti hai"}}],"readouts":[{"label":"Real steps","value":"20","tone":"main"},{"label":"Rehearsed","value":"800","tone":"second"},{"label":"First place","value":"2.59","tone":"good"}]},{"caption":{"en":"Trip 2, real step 22, then 40 from memory. 12 of 12 places promise something.","hi-Latn":"Trip 2, asli kadam 22, phir 40 memory se. 12 mein se 12 jagah kuch vaada karti hain."},"panels":[{"type":"cells","rows":[["4.3","4.8","5.3","gift"],["3.9","wall","5.9","10.0"],["3.5","wall","6.6","robot"],["3.1","wall","7.3","8.1"]],"tones":[["second","second","second","good"],["second","mute","second","second"],["second","mute","second","main"],["second","mute","second","second"]],"title":{"en":"What each place promises","hi-Latn":"Har jagah kitna vaada karti hai"}}],"readouts":[{"label":"Real steps","value":"22","tone":"main"},{"label":"Rehearsed","value":"880","tone":"second"},{"label":"First place","value":"3.09","tone":"good"}]},{"caption":{"en":"Trip 2 ends, the parcel gives 10. After 24 real steps 12 of 12 places promise something.","hi-Latn":"Trip 2 khatam, parcel 10 deta hai. 24 asli kadam ke baad 12 mein se 12 jagah kuch vaada karti hain."},"panels":[{"type":"cells","rows":[["4.3","4.8","5.3","robot"],["3.9","wall","5.9","10.0"],["3.5","wall","6.6","9.0"],["3.1","wall","7.3","8.1"]],"tones":[["second","second","second","main"],["second","mute","second","second"],["second","mute","second","second"],["second","mute","second","second"]],"title":{"en":"What each place promises","hi-Latn":"Har jagah kitna vaada karti hai"}}],"readouts":[{"label":"Real steps","value":"24","tone":"main"},{"label":"Rehearsed","value":"960","tone":"second"},{"label":"First place","value":"3.13","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does an agent learn more from the same number of real steps?",
+    "back": "It remembers the newest result of each (place, action) pair and learns from remembered pairs between real steps, by the same rule. A small bonus for pairs not tried lately sends it back to check what may have changed."
+  },
+  "related": [
+    "ml-plan-ten-act-once",
+    "ml-tree-search-forgets-turns"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek asli kadam, kai yaad kiye hue",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `S A n K alpha gamma kappa` hai. Phir `n` lines `s a r z`, aur phir `n` lines jinme `K` numbers hain: picks. `K` 0 ho to picks ki koi line nahi hoti.",
+      "output_format": "Har case ke liye `S` lines, har ek mein `A` numbers: table $Q$, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ S ≤ 400, 1 ≤ A ≤ 6`\n- `1 ≤ n ≤ 2000, 0 ≤ K ≤ 60`\n- `n · (K + 1) ≤ 60000 over all cases`\n- `-100 ≤ r ≤ 100, whole numbers`\n- `0 < alpha ≤ 1, 0 ≤ gamma ≤ 1, 0 ≤ kappa ≤ 5`\n- `0 ≤ u < 1`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek asli kadam hamesha hota hai; jahan robot nahi gaya wahan zeros rehte hain.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Asli kadam aur dohraana ek hi rule chalate hain. Farq sirf itna hai ki reward aur agli jagah kahan se aati hai, aur ek extra hissa judta hai.",
+        "Pairs ki ek list pehli try ke kram mein rakho, aur saath mein ek dictionary jo pair se uska sabse naya reward, agli jagah aur kadam ka number de. Dobara dabaya pair dictionary badalta hai, list nahi.",
+        "Extra hisse ke liye pichhli asli try ka number chahiye. Dohraate waqt use mat chhedo, aur table ki row padhne se pehle `-1` dekho: Python row `-1` ko aakhri row maanta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Koi memory mat rakho: har dohraane se pehle asli kadamon ka poora log phir padho, pairs ki list banao aur chune hue pair ka sabse naya result dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek list pairs ko pehli try ke kram mein rakhti hai aur ek dictionary har pair ka sabse naya result aur kadam number, isliye dohraana apna pair turant paata hai aur asli kadam jitna hi kharch karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Kadam 1 kuch nahi deta, uska dohraana bhi nahi. Kadam 2 par delivery: `Q[1, 0]` 4 ho jaata hai. Ab do pairs pata hain aur `int(0.2 * 2)` 0 hai, yaani pair (0, 1): uska target 0 + 0.5 · 4 = 2 hai, isliye score 1 ho jaata hai. Pehli jagah ne dobara gaye bina seekh liya."
+            },
+            {
+              "explanation": "Kadam 1 `Q[0, 0]` ko 2 karta hai aur uska dohraana 3. Kadam 2 ka target 2 + 0.5 · 3 = 3.5 hai, isliye `Q[1, 1]` 1.75 hai. Phir pair (0, 0) dohraya jaata hai: wo ek kadam pehle dabaya tha, isliye reward 4 + 2 · 1 = 6 hai aur score 3 se 4.5 ho jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek chhoti colony ka naksha. Robot ek hi raasta do baar chalta hai; har jagah dikhata hai ki wo kitna vaada karti hai. Bina dohraaye sirf aakhri jagah seekhti hain, zyada dohraane par achhi khabar doosri trip mein hi pehli jagah tak pahunch jaati hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Utne hi asli kadamon se agent zyada kaise seekhta hai?",
+        "back": "Wo har (jagah, action) pair ka sabse naya result yaad rakhta hai aur asli kadamon ke beech yaad kiye pairs se usi rule se seekhta hai. Jo pairs kaafi der se nahi aazmaye, unka chhota bonus use dobara jaanchne bhejta hai."
+      }
+    }
+  }
+}

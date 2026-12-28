@@ -1,0 +1,464 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-many-hands-one-tree",
+  "version": 1,
+  "title": "Many friends, one notebook of moves",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2250,
+  "tags": {
+    "topics": [
+      "numpy",
+      "tree-search",
+      "planning"
+    ],
+    "patterns": [
+      "virtual-loss",
+      "batched-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own quiz team, board game, numbers and tests; the classic idea is virtual loss in batched PUCT tree search.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Planning and self-play",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n rounds K L c`, where `n` is the number of positions. Then three lines with `n` numbers each: `kids`, `prior` and `value`. The positions are numbered so that the moves of position 0 come first, then those of position 1, and so on; the program works out `first` from that. `prior[0]` is not used.",
+  "output_format": "For every case three lines: the visits of the moves of position 0, their mean results with 6 decimals, and the number of walks in vain. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 50`\n- `2 ≤ n ≤ 20000 over all cases, kids[0] ≥ 1`\n- `no position is more than 12 moves away from position 0`\n- `1 ≤ rounds, 1 ≤ K ≤ 64, rounds · K ≤ 6000 over all cases`\n- `0 ≤ L ≤ 5, 0.1 ≤ c ≤ 5`\n- `0 ≤ prior ≤ 1, -1 ≤ value ≤ 1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "rounds",
+      "type": "int",
+      "min": 1,
+      "max": 6000
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 0,
+      "max": 5
+    },
+    {
+      "name": "c",
+      "type": "float",
+      "min": 0,
+      "max": 5
+    },
+    {
+      "name": "kids",
+      "type": "int",
+      "min": 0,
+      "max": 19999
+    },
+    {
+      "name": "prior",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -1,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Position 0 always has at least one move.",
+    "ties": "Scores within 1e-9 of the best are equal and the first of these moves is taken.",
+    "floating": "Mean results are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mark-changes-sides.py"
+      },
+      "expect": "WA",
+      "why": "Turns the sign of a mark from move to move like a real result, so at every second depth the marks invite the next friend to the same move."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mark-is-only-a-visit.py"
+      },
+      "expect": "WA",
+      "why": "Lets a mark raise the number of visits but not the losses, so a move with good results stays the favourite of all friends."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-marks-never-rubbed-out.py"
+      },
+      "expect": "WA",
+      "why": "Forgets to clear the marks at the end of a round, so old walks go on counting as lost games."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-vain-walk-takes-marks-back.py"
+      },
+      "expect": "WA",
+      "why": "Removes the marks of a walk in vain at once, so the next friend sees the same notebook and goes in vain to the same place."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 1 3 1 1\n2 0 0\n1 0.7 0.3\n0.4 1 -0.8\n",
+          "expected": "1 1\n-1.000000 0.800000\n1\n",
+          "explanation": "Friend 1 sees 0.7 and 0.3 and takes the first move. For friend 2 its score is -1 + 0.7 · √2 / 2 = -0.505, so he takes the second (0.424). For friend 3 both have a mark, -0.394 and -0.740: he ends where friend 1 stopped, in vain. The values 1 and -0.8 are good and bad for the other side, so they come home as -1 and 0.8."
+        },
+        {
+          "input": "1\n4 2 2 1 1\n2 1 0 0\n1 0.6 0.4 1\n0 0.2 0.6 0.4\n",
+          "expected": "2 1\n0.100000 -0.600000\n1\n",
+          "explanation": "Round 1 judges positions 1 and 2: results -0.2 and -0.6. In round 2 friend 1 takes the first move and then its reply, position 3. For friend 2 both scores are -0.2, an equal pair, so he follows and walks in vain. The value 0.4 of position 3 is -0.4 for the one who replied and 0.4 for us: the mean is (-0.2 + 0.4) / 2 = 0.1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 1 1 1\n1 0\n1 1\n0 0.5\n",
+          "note": "one move, one friend"
+        },
+        {
+          "input": "1\n2 1 2 1 1\n1 0\n1 1\n0 -0.5\n",
+          "note": "one move, two friends: one walks in vain"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 5 0 1\n3 0 0 0\n1 0.5 0.3 0.2\n0 0.1 0.2 0.3\n",
+          "note": "marks that count for nothing: all friends go to the same place"
+        },
+        {
+          "input": "1\n4 3 3 5 5\n3 0 0 0\n1 1 0 1\n1 -1 1 1\n",
+          "note": "largest values"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 5 1 1 1\n1 1 1 1 1 0\n1 1 1 1 1 1\n0 0.1 0.2 0.3 0.4 0.5\n",
+          "note": "a line of replies: the sign changes at every depth"
+        },
+        {
+          "input": "1\n6 3 4 2 1\n1 4 0 0 0 0\n1 1 0.25 0.25 0.25 0.25\n0 0.3 0.1 -0.2 0.4 -0.6\n",
+          "note": "the friends must spread among the replies, not only among the first moves"
+        },
+        {
+          "input": "1\n5 6 2 1 0.5\n2 0 2 0 0\n1 0.5 0.5 0.6 0.4\n0 -1 0.9 0.5 0.5\n",
+          "note": "a game that is over is visited in every round"
+        },
+        {
+          "input": "1\n5 3 6 1 2\n2 2 0 0 0\n1 0.8 0.2 0.5 0.5\n0 -0.4 0.7 0.3 -0.3\n",
+          "note": "several walks in vain in one round"
+        },
+        {
+          "input": "1\n9 4 3 1 1\n2 2 2 2 0 0 0 0 0\n1 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5\n0 0 0 0 0 0 0 0 0\n",
+          "note": "equal guesses and equal values: always the first"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          14,
+          6,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          14,
+          6,
+          5,
+          "ties"
+        ],
+        [
+          13,
+          40,
+          20,
+          8,
+          4,
+          "ends"
+        ],
+        [
+          14,
+          40,
+          24,
+          6,
+          6,
+          "narrow"
+        ],
+        [
+          15,
+          40,
+          30,
+          7,
+          8,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          12,
+          9,
+          3,
+          "ties"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          100,
+          60,
+          "full"
+        ],
+        [
+          22,
+          4,
+          5000,
+          60,
+          25,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          20000,
+          94,
+          63,
+          "deep"
+        ],
+        [
+          32,
+          50,
+          100,
+          10,
+          12,
+          "narrow"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two books help: one for real visits and real results, one only for the marks of this round. The score reads both, the end of a round changes only the first and clears the second.",
+    "A real result changes its sign from move to move on the way home, because the players take turns. Ask the same question about a mark: for whom is it a loss? Read that sentence of the statement again.",
+    "With `m` marks a move has `N + L·m` visits and the sum `W - L·m`, at every depth, and the root of the score uses these larger counts too. Keep a set of the positions where this round's friends stopped."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O((rounds K)^2 depth^2) times the moves of a position",
+      "space": "O(rounds K depth)",
+      "summary": "Keep only two lists, the walks finished in earlier rounds and the walks of this round, and count visits, results and lost games again from these lists for every single score."
+    },
+    {
+      "name": "optimal",
+      "time": "O(rounds K depth) times the moves of a position",
+      "space": "O(n)",
+      "summary": "Arrays N, W and marks have one entry a position. A walk reads N + L·marks and W - L·marks of the moves in one slice; the end of the round clears the marks and carries each value up with a changing sign."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eight friends enter one tree in the same round. Bars show how good each first move looks to the next friend, and a table shows where every friend stopped. The control sets how many lost games a mark counts for.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"lost","kind":"choice","label":{"en":"A mark counts as","hi-Latn":"Ek nishaan barabar"},"values":["0","1","3"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Every first move was judged once. Now eight friends go in, and nobody hears a result before all are back.","hi-Latn":"Har pehli chaal ek baar jaanchi gayi. Ab aath dost jaate hain, aur sab ke lautne se pehle kisi ko result nahi milta."},"panels":[{"type":"bars","names":["Move A","Move B","Move C","Move D","Move E"],"values":[0.8144,0.2674,0.09394,0.2764,-0.2824],"range":[-1,1],"tones":["mute","mute","mute","mute","mute"],"title":{"en":"Score of each first move now","hi-Latn":"Har pehli chaal ka score abhi"}},{"type":"cells","rows":[["-","-","-"],["-","-","-"],["-","-","-"],["-","-","-"],["-","-","-"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["Move A","Move B","Move C","Move D","Move E"],"colNames":["Reply 1","Reply 2","Reply 3"],"title":{"en":"Which friend stopped where","hi-Latn":"Kaun sa dost kahan ruka"}}],"readouts":[{"label":"Friends","value":"0","tone":"main"},{"label":"In vain","value":"0","tone":"good"}]},{"caption":{"en":"Move A looks best (0.81). Friend 1 goes on to reply 1, a new position for the teacher.","hi-Latn":"Chaal A sabse achhi dikhti hai (0.81). Dost 1 jawab 1 tak jaata hai, teacher ke liye nayi position."},"panels":[{"type":"bars","names":["Move A","Move B","Move C","Move D","Move E"],"values":[0.8144,0.2674,0.09394,0.2764,-0.2824],"range":[-1,1],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Score of each first move now","hi-Latn":"Har pehli chaal ka score abhi"}},{"type":"cells","rows":[["1","-","-"],["-","-","-"],["-","-","-"],["-","-","-"],["-","-","-"]],"tones":[["main",null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["Move A","Move B","Move C","Move D","Move E"],"colNames":["Reply 1","Reply 2","Reply 3"],"title":{"en":"Which friend stopped where","hi-Latn":"Kaun sa dost kahan ruka"}}],"readouts":[{"label":"Friends","value":"1","tone":"main"},{"label":"In vain","value":"0","tone":"good"}]},{"caption":{"en":"Friend 2 takes move A, reply 1. Another friend is already there: this walk is in vain.","hi-Latn":"Dost 2 chaal A, jawab 1 leta hai. Wahan ek dost pehle se hai: ye walk bekaar gayi."},"panels":[{"type":"bars","names":["Move A","Move B","Move C","Move D","Move E"],"values":[0.8144,0.2674,0.09394,0.2764,-0.2824],"range":[-1,1],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Score of each first move now","hi-Latn":"Har pehli chaal ka score abhi"}},{"type":"cells","rows":[["1 +1","-","-"],["-","-","-"],["-","-","-"],["-","-","-"],["-","-","-"]],"tones":[["main",null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["Move A","Move B","Move C","Move D","Move E"],"colNames":["Reply 1","Reply 2","Reply 3"],"title":{"en":"Which friend stopped where","hi-Latn":"Kaun sa dost kahan ruka"}}],"readouts":[{"label":"Friends","value":"2","tone":"main"},{"label":"In vain","value":"1","tone":"bad"}]},{"caption":{"en":"Friend 3 takes move A, reply 1. Another friend is already there: this walk is in vain.","hi-Latn":"Dost 3 chaal A, jawab 1 leta hai. Wahan ek dost pehle se hai: ye walk bekaar gayi."},"panels":[{"type":"bars","names":["Move A","Move B","Move C","Move D","Move E"],"values":[0.8144,0.2674,0.09394,0.2764,-0.2824],"range":[-1,1],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Score of each first move now","hi-Latn":"Har pehli chaal ka score abhi"}},{"type":"cells","rows":[["1 +2","-","-"],["-","-","-"],["-","-","-"],["-","-","-"],["-","-","-"]],"tones":[["main",null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["Move A","Move B","Move C","Move D","Move E"],"colNames":["Reply 1","Reply 2","Reply 3"],"title":{"en":"Which friend stopped where","hi-Latn":"Kaun sa dost kahan ruka"}}],"readouts":[{"label":"Friends","value":"3","tone":"main"},{"label":"In vain","value":"2","tone":"bad"}]},{"caption":{"en":"Friend 4 takes move A, reply 1. Another friend is already there: this walk is in vain.","hi-Latn":"Dost 4 chaal A, jawab 1 leta hai. Wahan ek dost pehle se hai: ye walk bekaar gayi."},"panels":[{"type":"bars","names":["Move A","Move B","Move C","Move D","Move E"],"values":[0.8144,0.2674,0.09394,0.2764,-0.2824],"range":[-1,1],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Score of each first move now","hi-Latn":"Har pehli chaal ka score abhi"}},{"type":"cells","rows":[["1 +3","-","-"],["-","-","-"],["-","-","-"],["-","-","-"],["-","-","-"]],"tones":[["main",null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["Move A","Move B","Move C","Move D","Move E"],"colNames":["Reply 1","Reply 2","Reply 3"],"title":{"en":"Which friend stopped where","hi-Latn":"Kaun sa dost kahan ruka"}}],"readouts":[{"label":"Friends","value":"4","tone":"main"},{"label":"In vain","value":"3","tone":"bad"}]},{"caption":{"en":"Friend 5 takes move A, reply 1. Another friend is already there: this walk is in vain.","hi-Latn":"Dost 5 chaal A, jawab 1 leta hai. Wahan ek dost pehle se hai: ye walk bekaar gayi."},"panels":[{"type":"bars","names":["Move A","Move B","Move C","Move D","Move E"],"values":[0.8144,0.2674,0.09394,0.2764,-0.2824],"range":[-1,1],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Score of each first move now","hi-Latn":"Har pehli chaal ka score abhi"}},{"type":"cells","rows":[["1 +4","-","-"],["-","-","-"],["-","-","-"],["-","-","-"],["-","-","-"]],"tones":[["main",null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["Move A","Move B","Move C","Move D","Move E"],"colNames":["Reply 1","Reply 2","Reply 3"],"title":{"en":"Which friend stopped where","hi-Latn":"Kaun sa dost kahan ruka"}}],"readouts":[{"label":"Friends","value":"5","tone":"main"},{"label":"In vain","value":"4","tone":"bad"}]},{"caption":{"en":"Friend 6 takes move A, reply 1. Another friend is already there: this walk is in vain.","hi-Latn":"Dost 6 chaal A, jawab 1 leta hai. Wahan ek dost pehle se hai: ye walk bekaar gayi."},"panels":[{"type":"bars","names":["Move A","Move B","Move C","Move D","Move E"],"values":[0.8144,0.2674,0.09394,0.2764,-0.2824],"range":[-1,1],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Score of each first move now","hi-Latn":"Har pehli chaal ka score abhi"}},{"type":"cells","rows":[["1 +5","-","-"],["-","-","-"],["-","-","-"],["-","-","-"],["-","-","-"]],"tones":[["main",null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["Move A","Move B","Move C","Move D","Move E"],"colNames":["Reply 1","Reply 2","Reply 3"],"title":{"en":"Which friend stopped where","hi-Latn":"Kaun sa dost kahan ruka"}}],"readouts":[{"label":"Friends","value":"6","tone":"main"},{"label":"In vain","value":"5","tone":"bad"}]},{"caption":{"en":"Friend 7 takes move A, reply 1. Another friend is already there: this walk is in vain.","hi-Latn":"Dost 7 chaal A, jawab 1 leta hai. Wahan ek dost pehle se hai: ye walk bekaar gayi."},"panels":[{"type":"bars","names":["Move A","Move B","Move C","Move D","Move E"],"values":[0.8144,0.2674,0.09394,0.2764,-0.2824],"range":[-1,1],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Score of each first move now","hi-Latn":"Har pehli chaal ka score abhi"}},{"type":"cells","rows":[["1 +6","-","-"],["-","-","-"],["-","-","-"],["-","-","-"],["-","-","-"]],"tones":[["main",null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["Move A","Move B","Move C","Move D","Move E"],"colNames":["Reply 1","Reply 2","Reply 3"],"title":{"en":"Which friend stopped where","hi-Latn":"Kaun sa dost kahan ruka"}}],"readouts":[{"label":"Friends","value":"7","tone":"main"},{"label":"In vain","value":"6","tone":"bad"}]},{"caption":{"en":"Friend 8 takes move A, reply 1. Another friend is already there: this walk is in vain.","hi-Latn":"Dost 8 chaal A, jawab 1 leta hai. Wahan ek dost pehle se hai: ye walk bekaar gayi."},"panels":[{"type":"bars","names":["Move A","Move B","Move C","Move D","Move E"],"values":[0.8144,0.2674,0.09394,0.2764,-0.2824],"range":[-1,1],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Score of each first move now","hi-Latn":"Har pehli chaal ka score abhi"}},{"type":"cells","rows":[["1 +7","-","-"],["-","-","-"],["-","-","-"],["-","-","-"],["-","-","-"]],"tones":[["main",null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["Move A","Move B","Move C","Move D","Move E"],"colNames":["Reply 1","Reply 2","Reply 3"],"title":{"en":"Which friend stopped where","hi-Latn":"Kaun sa dost kahan ruka"}}],"readouts":[{"label":"Friends","value":"8","tone":"main"},{"label":"In vain","value":"7","tone":"bad"}]},{"caption":{"en":"The round ends and the marks go. The teacher judges 1 new positions at once, and the scores rest on real results again.","hi-Latn":"Round khatam, nishaan mit gaye. Teacher 1 nayi positions ek saath jaanchti hain, aur scores phir asli results par hain."},"panels":[{"type":"bars","names":["Move A","Move B","Move C","Move D","Move E"],"values":[0.6204,0.2969,0.1175,0.2905,-0.273],"range":[-1,1],"tones":["mute","mute","mute","mute","mute"],"title":{"en":"Score of each first move now","hi-Latn":"Har pehli chaal ka score abhi"}},{"type":"cells","rows":[["1 +7","-","-"],["-","-","-"],["-","-","-"],["-","-","-"],["-","-","-"]],"tones":[["second",null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["Move A","Move B","Move C","Move D","Move E"],"colNames":["Reply 1","Reply 2","Reply 3"],"title":{"en":"Which friend stopped where","hi-Latn":"Kaun sa dost kahan ruka"}}],"readouts":[{"label":"Judged at once","value":"1","tone":"good"},{"label":"In vain","value":"7","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Every first move was judged once. Now eight friends go in, and nobody hears a result before all are back.","hi-Latn":"Har pehli chaal ek baar jaanchi gayi. Ab aath dost jaate hain, aur sab ke lautne se pehle kisi ko result nahi milta."},"panels":[{"type":"bars","names":["Move A","Move B","Move C","Move D","Move E"],"values":[0.8144,0.2674,0.09394,0.2764,-0.2824],"range":[-1,1],"tones":["mute","mute","mute","mute","mute"],"title":{"en":"Score of each first move now","hi-Latn":"Har pehli chaal ka score abhi"}},{"type":"cells","rows":[["-","-","-"],["-","-","-"],["-","-","-"],["-","-","-"],["-","-","-"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["Move A","Move B","Move C","Move D","Move E"],"colNames":["Reply 1","Reply 2","Reply 3"],"title":{"en":"Which friend stopped where","hi-Latn":"Kaun sa dost kahan ruka"}}],"readouts":[{"label":"Friends","value":"0","tone":"main"},{"label":"In vain","value":"0","tone":"good"}]},{"caption":{"en":"Move A looks best (0.81). Friend 1 goes on to reply 1, a new position for the teacher.","hi-Latn":"Chaal A sabse achhi dikhti hai (0.81). Dost 1 jawab 1 tak jaata hai, teacher ke liye nayi position."},"panels":[{"type":"bars","names":["Move A","Move B","Move C","Move D","Move E"],"values":[0.8144,0.2674,0.09394,0.2764,-0.2824],"range":[-1,1],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Score of each first move now","hi-Latn":"Har pehli chaal ka score abhi"}},{"type":"cells","rows":[["1","-","-"],["-","-","-"],["-","-","-"],["-","-","-"],["-","-","-"]],"tones":[["main",null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["Move A","Move B","Move C","Move D","Move E"],"colNames":["Reply 1","Reply 2","Reply 3"],"title":{"en":"Which friend stopped where","hi-Latn":"Kaun sa dost kahan ruka"}}],"readouts":[{"label":"Friends","value":"1","tone":"main"},{"label":"In vain","value":"0","tone":"good"}]},{"caption":{"en":"Move B looks best (0.30). Friend 2 goes on to reply 1, a new position for the teacher.","hi-Latn":"Chaal B sabse achhi dikhti hai (0.30). Dost 2 jawab 1 tak jaata hai, teacher ke liye nayi position."},"panels":[{"type":"bars","names":["Move A","Move B","Move C","Move D","Move E"],"values":[0.02041,0.2969,0.1175,0.2905,-0.273],"range":[-1,1],"tones":["mute","main","mute","mute","mute"],"title":{"en":"Score of each first move now","hi-Latn":"Har pehli chaal ka score abhi"}},{"type":"cells","rows":[["1","-","-"],["2","-","-"],["-","-","-"],["-","-","-"],["-","-","-"]],"tones":[["second",null,null],["main",null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["Move A","Move B","Move C","Move D","Move E"],"colNames":["Reply 1","Reply 2","Reply 3"],"title":{"en":"Which friend stopped where","hi-Latn":"Kaun sa dost kahan ruka"}}],"readouts":[{"label":"Friends","value":"2","tone":"main"},{"label":"In vain","value":"0","tone":"good"}]},{"caption":{"en":"Move D looks best (0.30). Friend 3 goes on to reply 1, a new position for the teacher.","hi-Latn":"Chaal D sabse achhi dikhti hai (0.30). Dost 3 jawab 1 tak jaata hai, teacher ke liye nayi position."},"panels":[{"type":"bars","names":["Move A","Move B","Move C","Move D","Move E"],"values":[0.04598,-0.2672,0.1394,0.3036,-0.2642],"range":[-1,1],"tones":["mute","mute","mute","main","mute"],"title":{"en":"Score of each first move now","hi-Latn":"Har pehli chaal ka score abhi"}},{"type":"cells","rows":[["1","-","-"],["2","-","-"],["-","-","-"],["3","-","-"],["-","-","-"]],"tones":[["second",null,null],["second",null,null],[null,null,null],["main",null,null],[null,null,null]],"rowNames":["Move A","Move B","Move C","Move D","Move E"],"colNames":["Reply 1","Reply 2","Reply 3"],"title":{"en":"Which friend stopped where","hi-Latn":"Kaun sa dost kahan ruka"}}],"readouts":[{"label":"Friends","value":"3","tone":"main"},{"label":"In vain","value":"0","tone":"good"}]},{"caption":{"en":"Move C looks best (0.16). Friend 4 goes on to reply 1, a new position for the teacher.","hi-Latn":"Chaal C sabse achhi dikhti hai (0.16). Dost 4 jawab 1 tak jaata hai, teacher ke liye nayi position."},"panels":[{"type":"bars","names":["Move A","Move B","Move C","Move D","Move E"],"values":[0.07,-0.25,0.16,-0.306,-0.256],"range":[-1,1],"tones":["mute","mute","main","mute","mute"],"title":{"en":"Score of each first move now","hi-Latn":"Har pehli chaal ka score abhi"}},{"type":"cells","rows":[["1","-","-"],["2","-","-"],["4","-","-"],["3","-","-"],["-","-","-"]],"tones":[["second",null,null],["second",null,null],["main",null,null],["second",null,null],[null,null,null]],"rowNames":["Move A","Move B","Move C","Move D","Move E"],"colNames":["Reply 1","Reply 2","Reply 3"],"title":{"en":"Which friend stopped where","hi-Latn":"Kaun sa dost kahan ruka"}}],"readouts":[{"label":"Friends","value":"4","tone":"main"},{"label":"In vain","value":"0","tone":"good"}]},{"caption":{"en":"Move A looks best (0.09). Friend 5 goes on to reply 2, a new position for the teacher.","hi-Latn":"Chaal A sabse achhi dikhti hai (0.09). Dost 5 jawab 2 tak jaata hai, teacher ke liye nayi position."},"panels":[{"type":"bars","names":["Move A","Move B","Move C","Move D","Move E"],"values":[0.09272,-0.2338,-0.347,-0.2982,-0.2482],"range":[-1,1],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Score of each first move now","hi-Latn":"Har pehli chaal ka score abhi"}},{"type":"cells","rows":[["1","5","-"],["2","-","-"],["4","-","-"],["3","-","-"],["-","-","-"]],"tones":[["second","main",null],["second",null,null],["second",null,null],["second",null,null],[null,null,null]],"rowNames":["Move A","Move B","Move C","Move D","Move E"],"colNames":["Reply 1","Reply 2","Reply 3"],"title":{"en":"Which friend stopped where","hi-Latn":"Kaun sa dost kahan ruka"}}],"readouts":[{"label":"Friends","value":"5","tone":"main"},{"label":"In vain","value":"0","tone":"good"}]},{"caption":{"en":"Move B looks best (-0.22). Friend 6 goes on to reply 2, a new position for the teacher.","hi-Latn":"Chaal B sabse achhi dikhti hai (-0.22). Dost 6 jawab 2 tak jaata hai, teacher ke liye nayi position."},"panels":[{"type":"bars","names":["Move A","Move B","Move C","Move D","Move E"],"values":[-0.2184,-0.2183,-0.3347,-0.2908,-0.2408],"range":[-1,1],"tones":["mute","main","mute","mute","mute"],"title":{"en":"Score of each first move now","hi-Latn":"Har pehli chaal ka score abhi"}},{"type":"cells","rows":[["1","5","-"],["2","6","-"],["4","-","-"],["3","-","-"],["-","-","-"]],"tones":[["second","second",null],["second","main",null],["second",null,null],["second",null,null],[null,null,null]],"rowNames":["Move A","Move B","Move C","Move D","Move E"],"colNames":["Reply 1","Reply 2","Reply 3"],"title":{"en":"Which friend stopped where","hi-Latn":"Kaun sa dost kahan ruka"}}],"readouts":[{"label":"Friends","value":"6","tone":"main"},{"label":"In vain","value":"0","tone":"good"}]},{"caption":{"en":"Move A looks best (-0.20). Friend 7 goes on to reply 3, a new position for the teacher.","hi-Latn":"Chaal A sabse achhi dikhti hai (-0.20). Dost 7 jawab 3 tak jaata hai, teacher ke liye nayi position."},"panels":[{"type":"bars","names":["Move A","Move B","Move C","Move D","Move E"],"values":[-0.2029,-0.4402,-0.3229,-0.2837,-0.2337],"range":[-1,1],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Score of each first move now","hi-Latn":"Har pehli chaal ka score abhi"}},{"type":"cells","rows":[["1","5","7"],["2","6","-"],["4","-","-"],["3","-","-"],["-","-","-"]],"tones":[["second","second","main"],["second","second",null],["second",null,null],["second",null,null],[null,null,null]],"rowNames":["Move A","Move B","Move C","Move D","Move E"],"colNames":["Reply 1","Reply 2","Reply 3"],"title":{"en":"Which friend stopped where","hi-Latn":"Kaun sa dost kahan ruka"}}],"readouts":[{"label":"Friends","value":"7","tone":"main"},{"label":"In vain","value":"0","tone":"good"}]},{"caption":{"en":"Move E looks best (-0.23). Friend 8 goes on to reply 1, a new position for the teacher.","hi-Latn":"Chaal E sabse achhi dikhti hai (-0.23). Dost 8 jawab 1 tak jaata hai, teacher ke liye nayi position."},"panels":[{"type":"bars","names":["Move A","Move B","Move C","Move D","Move E"],"values":[-0.3721,-0.4296,-0.3116,-0.2769,-0.2269],"range":[-1,1],"tones":["mute","mute","mute","mute","main"],"title":{"en":"Score of each first move now","hi-Latn":"Har pehli chaal ka score abhi"}},{"type":"cells","rows":[["1","5","7"],["2","6","-"],["4","-","-"],["3","-","-"],["8","-","-"]],"tones":[["second","second","second"],["second","second",null],["second",null,null],["second",null,null],["main",null,null]],"rowNames":["Move A","Move B","Move C","Move D","Move E"],"colNames":["Reply 1","Reply 2","Reply 3"],"title":{"en":"Which friend stopped where","hi-Latn":"Kaun sa dost kahan ruka"}}],"readouts":[{"label":"Friends","value":"8","tone":"main"},{"label":"In vain","value":"0","tone":"good"}]},{"caption":{"en":"The round ends and the marks go. The teacher judges 8 new positions at once, and the scores rest on real results again.","hi-Latn":"Round khatam, nishaan mit gaye. Teacher 8 nayi positions ek saath jaanchti hain, aur scores phir asli results par hain."},"panels":[{"type":"bars","names":["Move A","Move B","Move C","Move D","Move E"],"values":[0.3643,0.2806,0.2493,0.3796,0.01973],"range":[-1,1],"tones":["mute","mute","mute","mute","mute"],"title":{"en":"Score of each first move now","hi-Latn":"Har pehli chaal ka score abhi"}},{"type":"cells","rows":[["1","5","7"],["2","6","-"],["4","-","-"],["3","-","-"],["8","-","-"]],"tones":[["second","second","second"],["second","second",null],["second",null,null],["second",null,null],["second",null,null]],"rowNames":["Move A","Move B","Move C","Move D","Move E"],"colNames":["Reply 1","Reply 2","Reply 3"],"title":{"en":"Which friend stopped where","hi-Latn":"Kaun sa dost kahan ruka"}}],"readouts":[{"label":"Judged at once","value":"8","tone":"good"},{"label":"In vain","value":"0","tone":"good"}]}]},{"frames":[{"caption":{"en":"Every first move was judged once. Now eight friends go in, and nobody hears a result before all are back.","hi-Latn":"Har pehli chaal ek baar jaanchi gayi. Ab aath dost jaate hain, aur sab ke lautne se pehle kisi ko result nahi milta."},"panels":[{"type":"bars","names":["Move A","Move B","Move C","Move D","Move E"],"values":[0.8144,0.2674,0.09394,0.2764,-0.2824],"range":[-1,1],"tones":["mute","mute","mute","mute","mute"],"title":{"en":"Score of each first move now","hi-Latn":"Har pehli chaal ka score abhi"}},{"type":"cells","rows":[["-","-","-"],["-","-","-"],["-","-","-"],["-","-","-"],["-","-","-"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["Move A","Move B","Move C","Move D","Move E"],"colNames":["Reply 1","Reply 2","Reply 3"],"title":{"en":"Which friend stopped where","hi-Latn":"Kaun sa dost kahan ruka"}}],"readouts":[{"label":"Friends","value":"0","tone":"main"},{"label":"In vain","value":"0","tone":"good"}]},{"caption":{"en":"Move A looks best (0.81). Friend 1 goes on to reply 1, a new position for the teacher.","hi-Latn":"Chaal A sabse achhi dikhti hai (0.81). Dost 1 jawab 1 tak jaata hai, teacher ke liye nayi position."},"panels":[{"type":"bars","names":["Move A","Move B","Move C","Move D","Move E"],"values":[0.8144,0.2674,0.09394,0.2764,-0.2824],"range":[-1,1],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Score of each first move now","hi-Latn":"Har pehli chaal ka score abhi"}},{"type":"cells","rows":[["1","-","-"],["-","-","-"],["-","-","-"],["-","-","-"],["-","-","-"]],"tones":[["main",null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["Move A","Move B","Move C","Move D","Move E"],"colNames":["Reply 1","Reply 2","Reply 3"],"title":{"en":"Which friend stopped where","hi-Latn":"Kaun sa dost kahan ruka"}}],"readouts":[{"label":"Friends","value":"1","tone":"main"},{"label":"In vain","value":"0","tone":"good"}]},{"caption":{"en":"Move B looks best (0.35). Friend 2 goes on to reply 1, a new position for the teacher.","hi-Latn":"Chaal B sabse achhi dikhti hai (0.35). Dost 2 jawab 1 tak jaata hai, teacher ke liye nayi position."},"panels":[{"type":"bars","names":["Move A","Move B","Move C","Move D","Move E"],"values":[-0.423,0.35,0.16,0.316,-0.256],"range":[-1,1],"tones":["mute","main","mute","mute","mute"],"title":{"en":"Score of each first move now","hi-Latn":"Har pehli chaal ka score abhi"}},{"type":"cells","rows":[["1","-","-"],["2","-","-"],["-","-","-"],["-","-","-"],["-","-","-"]],"tones":[["second",null,null],["main",null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["Move A","Move B","Move C","Move D","Move E"],"colNames":["Reply 1","Reply 2","Reply 3"],"title":{"en":"Which friend stopped where","hi-Latn":"Kaun sa dost kahan ruka"}}],"readouts":[{"label":"Friends","value":"2","tone":"main"},{"label":"In vain","value":"0","tone":"good"}]},{"caption":{"en":"Move D looks best (0.35). Friend 3 goes on to reply 1, a new position for the teacher.","hi-Latn":"Chaal D sabse achhi dikhti hai (0.35). Dost 3 jawab 1 tak jaata hai, teacher ke liye nayi position."},"panels":[{"type":"bars","names":["Move A","Move B","Move C","Move D","Move E"],"values":[-0.384,-0.5672,0.2157,0.3494,-0.2337],"range":[-1,1],"tones":["mute","mute","mute","main","mute"],"title":{"en":"Score of each first move now","hi-Latn":"Har pehli chaal ka score abhi"}},{"type":"cells","rows":[["1","-","-"],["2","-","-"],["-","-","-"],["3","-","-"],["-","-","-"]],"tones":[["second",null,null],["second",null,null],[null,null,null],["main",null,null],[null,null,null]],"rowNames":["Move A","Move B","Move C","Move D","Move E"],"colNames":["Reply 1","Reply 2","Reply 3"],"title":{"en":"Which friend stopped where","hi-Latn":"Kaun sa dost kahan ruka"}}],"readouts":[{"label":"Friends","value":"3","tone":"main"},{"label":"In vain","value":"0","tone":"good"}]},{"caption":{"en":"Move C looks best (0.26). Friend 4 goes on to reply 1, a new position for the teacher.","hi-Latn":"Chaal C sabse achhi dikhti hai (0.26). Dost 4 jawab 1 tak jaata hai, teacher ke liye nayi position."},"panels":[{"type":"bars","names":["Move A","Move B","Move C","Move D","Move E"],"values":[-0.3497,-0.5426,0.2648,-0.6135,-0.2141],"range":[-1,1],"tones":["mute","mute","main","mute","mute"],"title":{"en":"Score of each first move now","hi-Latn":"Har pehli chaal ka score abhi"}},{"type":"cells","rows":[["1","-","-"],["2","-","-"],["4","-","-"],["3","-","-"],["-","-","-"]],"tones":[["second",null,null],["second",null,null],["main",null,null],["second",null,null],[null,null,null]],"rowNames":["Move A","Move B","Move C","Move D","Move E"],"colNames":["Reply 1","Reply 2","Reply 3"],"title":{"en":"Which friend stopped where","hi-Latn":"Kaun sa dost kahan ruka"}}],"readouts":[{"label":"Friends","value":"4","tone":"main"},{"label":"In vain","value":"0","tone":"good"}]},{"caption":{"en":"Move E looks best (-0.20). Friend 5 goes on to reply 1, a new position for the teacher.","hi-Latn":"Chaal E sabse achhi dikhti hai (-0.20). Dost 5 jawab 1 tak jaata hai, teacher ke liye nayi position."},"panels":[{"type":"bars","names":["Move A","Move B","Move C","Move D","Move E"],"values":[-0.3186,-0.5204,-0.5964,-0.6028,-0.1964],"range":[-1,1],"tones":["mute","mute","mute","mute","main"],"title":{"en":"Score of each first move now","hi-Latn":"Har pehli chaal ka score abhi"}},{"type":"cells","rows":[["1","-","-"],["2","-","-"],["4","-","-"],["3","-","-"],["5","-","-"]],"tones":[["second",null,null],["second",null,null],["second",null,null],["second",null,null],["main",null,null]],"rowNames":["Move A","Move B","Move C","Move D","Move E"],"colNames":["Reply 1","Reply 2","Reply 3"],"title":{"en":"Which friend stopped where","hi-Latn":"Kaun sa dost kahan ruka"}}],"readouts":[{"label":"Friends","value":"5","tone":"main"},{"label":"In vain","value":"0","tone":"good"}]},{"caption":{"en":"Move A looks best (-0.29). Friend 6 goes on to reply 2, a new position for the teacher.","hi-Latn":"Chaal A sabse achhi dikhti hai (-0.29). Dost 6 jawab 2 tak jaata hai, teacher ke liye nayi position."},"panels":[{"type":"bars","names":["Move A","Move B","Move C","Move D","Move E"],"values":[-0.2901,-0.5,-0.58,-0.593,-0.762],"range":[-1,1],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Score of each first move now","hi-Latn":"Har pehli chaal ka score abhi"}},{"type":"cells","rows":[["1","6","-"],["2","-","-"],["4","-","-"],["3","-","-"],["5","-","-"]],"tones":[["second","main",null],["second",null,null],["second",null,null],["second",null,null],["second",null,null]],"rowNames":["Move A","Move B","Move C","Move D","Move E"],"colNames":["Reply 1","Reply 2","Reply 3"],"title":{"en":"Which friend stopped where","hi-Latn":"Kaun sa dost kahan ruka"}}],"readouts":[{"label":"Friends","value":"6","tone":"main"},{"label":"In vain","value":"0","tone":"good"}]},{"caption":{"en":"Move B looks best (-0.48). Friend 7 goes on to reply 2, a new position for the teacher.","hi-Latn":"Chaal B sabse achhi dikhti hai (-0.48). Dost 7 jawab 2 tak jaata hai, teacher ke liye nayi position."},"panels":[{"type":"bars","names":["Move A","Move B","Move C","Move D","Move E"],"values":[-0.5571,-0.4811,-0.5648,-0.5839,-0.7559],"range":[-1,1],"tones":["mute","main","mute","mute","mute"],"title":{"en":"Score of each first move now","hi-Latn":"Har pehli chaal ka score abhi"}},{"type":"cells","rows":[["1","6","-"],["2","7","-"],["4","-","-"],["3","-","-"],["5","-","-"]],"tones":[["second","second",null],["second","main",null],["second",null,null],["second",null,null],["second",null,null]],"rowNames":["Move A","Move B","Move C","Move D","Move E"],"colNames":["Reply 1","Reply 2","Reply 3"],"title":{"en":"Which friend stopped where","hi-Latn":"Kaun sa dost kahan ruka"}}],"readouts":[{"label":"Friends","value":"7","tone":"main"},{"label":"In vain","value":"0","tone":"good"}]},{"caption":{"en":"Move A looks best (-0.54). Friend 8 goes on to reply 3, a new position for the teacher.","hi-Latn":"Chaal A sabse achhi dikhti hai (-0.54). Dost 8 jawab 3 tak jaata hai, teacher ke liye nayi position."},"panels":[{"type":"bars","names":["Move A","Move B","Move C","Move D","Move E"],"values":[-0.5415,-0.6766,-0.5506,-0.5754,-0.7502],"range":[-1,1],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Score of each first move now","hi-Latn":"Har pehli chaal ka score abhi"}},{"type":"cells","rows":[["1","6","8"],["2","7","-"],["4","-","-"],["3","-","-"],["5","-","-"]],"tones":[["second","second","main"],["second","second",null],["second",null,null],["second",null,null],["second",null,null]],"rowNames":["Move A","Move B","Move C","Move D","Move E"],"colNames":["Reply 1","Reply 2","Reply 3"],"title":{"en":"Which friend stopped where","hi-Latn":"Kaun sa dost kahan ruka"}}],"readouts":[{"label":"Friends","value":"8","tone":"main"},{"label":"In vain","value":"0","tone":"good"}]},{"caption":{"en":"The round ends and the marks go. The teacher judges 8 new positions at once, and the scores rest on real results again.","hi-Latn":"Round khatam, nishaan mit gaye. Teacher 8 nayi positions ek saath jaanchti hain, aur scores phir asli results par hain."},"panels":[{"type":"bars","names":["Move A","Move B","Move C","Move D","Move E"],"values":[0.3643,0.2806,0.2493,0.3796,0.01973],"range":[-1,1],"tones":["mute","mute","mute","mute","mute"],"title":{"en":"Score of each first move now","hi-Latn":"Har pehli chaal ka score abhi"}},{"type":"cells","rows":[["1","6","8"],["2","7","-"],["4","-","-"],["3","-","-"],["5","-","-"]],"tones":[["second","second","second"],["second","second",null],["second",null,null],["second",null,null],["second",null,null]],"rowNames":["Move A","Move B","Move C","Move D","Move E"],"colNames":["Reply 1","Reply 2","Reply 3"],"title":{"en":"Which friend stopped where","hi-Latn":"Kaun sa dost kahan ruka"}}],"readouts":[{"label":"Judged at once","value":"8","tone":"good"},{"label":"In vain","value":"0","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What is virtual loss, and why does its sign not change on the way up the tree?",
+    "back": "It is a mark that counts as lost games on every move a waiting search took, so that the next search goes elsewhere. It must put off whoever chooses there, and both players choose for themselves, so it is a loss at every depth. It is removed when the real value comes."
+  },
+  "related": [
+    "ml-tree-search-forgets-turns",
+    "ml-visits-to-moves"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kai dost, chaalon ki ek notebook",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `n rounds K L c` hai, jahan `n` positions ki ginti hai. Phir `n` numbers wali teen lines: `kids`, `prior` aur `value`. Positions ke number aise hain ki pehle position 0 ki chaalein aati hain, phir position 1 ki, aur aise hi aage; program isi se `first` nikaalta hai. `prior[0]` kaam nahi aata.",
+      "output_format": "Har case ke liye teen lines: position 0 ki chaalon ki visits, unke mean results 6 decimals ke saath, aur bekaar gayi walks ki ginti. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 50`\n- `2 ≤ n ≤ 20000 over all cases, kids[0] ≥ 1`\n- `no position is more than 12 moves away from position 0`\n- `1 ≤ rounds, 1 ≤ K ≤ 64, rounds · K ≤ 6000 over all cases`\n- `0 ≤ L ≤ 5, 0.1 ≤ c ≤ 5`\n- `0 ≤ prior ≤ 1, -1 ≤ value ≤ 1`",
+      "statement_rules": {
+        "output_when_empty": "Position 0 ki kam se kam ek chaal hamesha hoti hai.",
+        "ties": "Best se 1e-9 ke andar ke scores barabar hain aur unmein se pehli chaal li jaati hai.",
+        "floating": "Mean results 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Do hisaab rakho: ek asli visits aur asli results ka, ek sirf is round ke nishaanon ka. Score dono padhta hai, round ka ant sirf pehle ko badalta hai aur doosre ko saaf karta hai.",
+        "Ghar aate waqt asli result ka sign har chaal par badalta hai, kyunki players baari baari chalte hain. Nishaan ke baare mein bhi yahi poochho: wo kiske liye haar hai? Statement ki wo line phir padho.",
+        "`m` nishaanon ke saath chaal ki visits `N + L·m` hain aur sum `W - L·m`, har gehraai par, aur score ka root bhi yahi badi ginti leta hai. Un positions ka ek set rakho jahan is round ke dost ruke."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sirf do lists rakho, pichhle rounds ki poori walks aur is round ki walks, aur har ek score ke liye visits, results aur haari hui games inhi lists se phir gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Arrays N, W aur marks mein har position ki ek entry hai. Walk chaalon ke ek slice se N + L·marks aur W - L·marks padhti hai; round ka ant marks saaf karta hai aur har value ko badalte sign ke saath upar le jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dost 1 ko 0.7 aur 0.3 dikhte hain aur wo pehli chaal leta hai. Dost 2 ke liye uska score -1 + 0.7 · √2 / 2 = -0.505 hai, isliye wo doosri leta hai (0.424). Dost 3 ke liye dono par nishaan hai, -0.394 aur -0.740: wo wahin pahunchta hai jahan dost 1 ruka tha, bekaar. Values 1 aur -0.8 saamne wale ke liye achhi aur buri hain, isliye ghar par -1 aur 0.8 aati hain."
+            },
+            {
+              "explanation": "Round 1 positions 1 aur 2 jaanchta hai: results -0.2 aur -0.6. Round 2 mein dost 1 pehli chaal aur phir uska jawab leta hai, position 3. Dost 2 ke liye dono scores -0.2 hain, barabar, isliye wo peeche jaata hai aur bekaar chalta hai. Position 3 ki value 0.4 jawab dene wale ke liye -0.4 aur hamare liye 0.4 hai: mean (-0.2 + 0.4) / 2 = 0.1."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aath dost ek hi round mein ek tree mein jaate hain. Bars dikhate hain ki agle dost ko har pehli chaal kaisi lagti hai, aur table dikhati hai ki kaun kahan ruka. Control batata hai ki ek nishaan kitni haari hui games jaisa hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Virtual loss kya hai, aur tree mein upar jaate hue uska sign kyun nahi badalta?",
+        "back": "Ye ek nishaan hai jo ruki hui search ki li hui har chaal par haari hui games jaisa ginta hai, taaki agli search kahin aur jaaye. Use wahan chunne wale ko rokna hai, aur dono players apne liye chunte hain, isliye har gehraai par wo haar hai. Asli value aane par wo hat jaata hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,503 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-plan-ten-act-once",
+  "version": 1,
+  "title": "Plan the whole lap, push once, plan again",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1950,
+  "tags": {
+    "topics": [
+      "numpy",
+      "planning",
+      "control"
+    ],
+    "patterns": [
+      "receding-horizon",
+      "cross-entropy-method"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own camera cart, numbers and tests; the classic idea is model predictive control with cross-entropy planning.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Planning and self-play",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `T H I N E` and a line `grip lam sd0 p v`. Then a line with `T` numbers, `track`, and a line with `T` numbers, `gust`. Then `I * N` lines of `H` draws: round by round, plan by plan.",
+  "output_format": "For every case two lines of `T` numbers with 6 decimals: the pushes, then the places. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 30`\n- `1 ≤ T ≤ 200, 1 ≤ H ≤ 20, 1 ≤ I ≤ 5`\n- `1 ≤ E ≤ N ≤ 1000`\n- `I · N · H ≤ 40000 over all cases`\n- `0 ≤ grip ≤ 1, 0 ≤ lam ≤ 10, 0 < sd0 ≤ 2`\n- `-100 ≤ p, track ≤ 100, -2 ≤ v, gust ≤ 2`\n- `-5 ≤ draw ≤ 5`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "I",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "E",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "grip",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "lam",
+      "type": "float",
+      "min": 0,
+      "max": 10
+    },
+    {
+      "name": "sd0",
+      "type": "float",
+      "min": 0,
+      "max": 2
+    },
+    {
+      "name": "p",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "v",
+      "type": "float",
+      "min": -2,
+      "max": 2
+    },
+    {
+      "name": "track",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "gust",
+      "type": "float",
+      "min": -2,
+      "max": 2
+    },
+    {
+      "name": "draw",
+      "type": "float",
+      "min": -5,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one second and one plan.",
+    "ties": "Of two plans with the same cost the one with the lower number is cheaper.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pushes-too-hard.py"
+      },
+      "expect": "WA",
+      "why": "Does not cut the pushes to the range from -1 to 1, so it plans with pushes the cart cannot give."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-its-own-dream.py"
+      },
+      "expect": "WA",
+      "why": "Plans the next second from the imagined place without the gust, so it never notices the wind."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-spread-of-a-sample.py"
+      },
+      "expect": "WA",
+      "why": "Divides by E - 1 in the standard deviation, so the plans of the next round are spread too wide."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-spread-never-wakes-up.py"
+      },
+      "expect": "WA",
+      "why": "Carries the shrunken spread over to the next second, so after a while all plans are the same and the cart stops searching."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 1 3 1\n0.5 0.5 1 0 0\n1 1\n0 0.1\n0.8 -0.2\n0 0.5\n-0.5 -0.5\n",
+          "expected": "0.800000 -0.200000\n0.800000 1.100000\n",
+          "explanation": "In second 0 the first plan costs 0.04 + 0 + 0.5 · 0.68 = 0.38 and wins against 1.375 and more, so the push is 0.8. `mean` becomes (-0.2, 0). In second 1 the plans are (0.6, -0.2), (-0.2, 0.5) and (-0.7, -0.5) with costs 2.05, 0.505 and 1.9425. The push is -0.2; with the gust the speed is 0.4 - 0.2 + 0.1 = 0.3 and the place 1.1."
+        },
+        {
+          "input": "1\n1 1 1 3 2\n1 0 0.8 2 -1\n2\n0.3\n0.5\n1\n-1\n",
+          "expected": "0.600000\n1.900000\n",
+          "explanation": "The plans are 0.4, 0.8 and -0.8. They lead to 1.4, 1.8 and 0.2, so the first two are the cheapest and their mean is 0.6. The real speed is -1 + 0.6 + 0.3 = -0.1 and the place is 1.9."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1\n0.5 1 1 0 0\n1\n0\n0.25\n",
+          "note": "one plan, one second"
+        },
+        {
+          "input": "1\n2 1 1 1 1\n1 0 1 5 1\n0 0\n0 0\n0\n",
+          "note": "one plan that does nothing, two seconds"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 2 3 1\n1 0 2 -100 2\n100 100 100\n2 -2 2\n5 5\n-5 -5\n1 1\n5 5\n-5 -5\n0 0\n",
+          "note": "far away: every push is at its limit"
+        },
+        {
+          "input": "1\n2 3 2 3 3\n0 10 2 0 -2\n-1 1\n0 0\n1 2 3\n-1 0 1\n0.5 -0.5 2\n1 1 1\n-1 -1 0\n0 2 0\n",
+          "note": "all plans are kept"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 1 2 1\n1 0.5 0.5 0 0\n0 0\n0 0\n-1\n1\n",
+          "note": "two mirror plans cost the same: the lower number wins"
+        },
+        {
+          "input": "1\n4 2 1 4 1\n1 0 1 0 0\n0 0 0 0\n1 0 0 0\n0 0\n-0.5 0\n0.5 0\n-1 0.5\n",
+          "note": "the wind pushes the cart off, the plan has to answer"
+        },
+        {
+          "input": "1\n2 5 1 2 1\n0.9 0.1 1 0 0\n1 3\n0 0\n0.5 0.5 0.5 0 0\n1 1 0 -0.5 -0.9\n",
+          "note": "more seconds ahead than the race has left"
+        },
+        {
+          "input": "1\n1 1 2 4 3\n1 0.1 1 0 0\n0.5\n0\n0.2\n0.6\n0.9\n-1\n1\n-1\n0.5\n2\n",
+          "note": "the spread matters in the second round"
+        },
+        {
+          "input": "1\n3 3 2 3 2\n0.8 0 1.5 0 0\n2 4 6\n0 0 0\n2 0 1\n1 1 -1\n-1 0.5 0.3\n0.5 2 1\n-2 1 0\n0 0 0.7\n",
+          "note": "a mean beyond the limit is cut, one push of the rest is not"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          12,
+          6,
+          4,
+          3,
+          10,
+          "mix"
+        ],
+        [
+          12,
+          12,
+          8,
+          3,
+          2,
+          12,
+          "calm"
+        ],
+        [
+          13,
+          12,
+          5,
+          4,
+          3,
+          8,
+          "spread"
+        ],
+        [
+          14,
+          14,
+          8,
+          5,
+          2,
+          9,
+          "wind"
+        ],
+        [
+          15,
+          20,
+          4,
+          3,
+          3,
+          12,
+          "spread"
+        ],
+        [
+          16,
+          12,
+          10,
+          6,
+          2,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          20,
+          4,
+          500,
+          "full"
+        ],
+        [
+          22,
+          4,
+          100,
+          10,
+          2,
+          500,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          200,
+          20,
+          5,
+          400,
+          "wind"
+        ],
+        [
+          32,
+          20,
+          30,
+          5,
+          4,
+          60,
+          "spread"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep two worlds apart: the imagined one, where all plans start from the same real `p` and `v`, and the real one, which moves by one push and one gust.",
+    "Give every plan its own imagined place and speed: arrays of length `N`. One loop over the `H` pushes then moves all plans together.",
+    "A stable sort of the costs gives the `E` rows to keep; take their mean and standard deviation down the columns. At the end of the second drop the first entry of `mean`, add a 0, and forget the imagined places: the next plan starts from the real ones."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(T I N H)",
+      "space": "O(N H)",
+      "summary": "Follow the text word by word: walk every plan alone through the model, second by second, and sort the pairs of cost and plan number."
+    },
+    {
+      "name": "optimal",
+      "time": "O(T I N H)",
+      "space": "O(N H)",
+      "summary": "The same steps, but place, speed and cost are arrays with one entry a plan, so one loop over the H pushes moves all plans at once in NumPy."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Place against time. A fan of planned paths leaves the cart, the cheapest are marked, and only one second is really driven before a new fan opens. The control sets how many seconds the cart plans ahead.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"ahead","kind":"choice","label":{"en":"Seconds planned ahead","hi-Latn":"Kitne second aage"},"values":["1","3","6"],"start":2}],"marks":[{"type":"line","points":[[1,1],[2,2.8],[3,5.2],[4,8],[5,8],[6,8],[7,8],[8,8],[9,8],[10,8],[11,8]],"tone":"second","dashed":true},{"type":"line","points":[[0,0],[1,0.6]],"tone":"mute"},{"type":"line","points":[[0,0],[1,-0.1]],"tone":"mute"},{"type":"line","points":[[0,0],[1,1]],"tone":"good"},{"type":"line","points":[[0,0],[1,0.95]],"tone":"main"},{"type":"dots","points":[[1,0.95]],"tone":"main","big":true},{"type":"line","points":[[1,1],[2,2.4]],"tone":"mute"},{"type":"line","points":[[1,1],[2,1.7]],"tone":"mute"},{"type":"line","points":[[1,1],[2,2.8]],"tone":"good"},{"type":"line","points":[[1,1],[2,2.7]],"tone":"good"},{"type":"line","points":[[0,0],[1,0.95],[2,2.76]],"tone":"main"},{"type":"dots","points":[[2,2.76]],"tone":"main","big":true},{"type":"line","points":[[2,2.8],[3,4.9]],"tone":"mute"},{"type":"line","points":[[2,2.8],[3,4.3]],"tone":"mute"},{"type":"line","points":[[2,2.8],[3,5.2]],"tone":"good"},{"type":"line","points":[[0,0],[1,0.95],[2,2.76],[3,5.17]],"tone":"main"},{"type":"dots","points":[[3,5.17]],"tone":"main","big":true},{"type":"line","points":[[3,5.2],[4,8.2]],"tone":"mute"},{"type":"line","points":[[3,5.2],[4,7.3]],"tone":"mute"},{"type":"line","points":[[3,5.2],[4,8]],"tone":"good"},{"type":"line","points":[[0,0],[1,0.95],[2,2.76],[3,5.17],[4,7.97]],"tone":"main"},{"type":"dots","points":[[4,7.97]],"tone":"main","big":true},{"type":"line","points":[[4,8],[5,10.1]],"tone":"mute"},{"type":"line","points":[[4,8],[5,10.8]],"tone":"mute"},{"type":"line","points":[[4,8],[5,9.6]],"tone":"good"},{"type":"line","points":[[0,0],[1,0.95],[2,2.76],[3,5.17],[4,7.97],[5,9.64]],"tone":"main"},{"type":"dots","points":[[5,9.64]],"tone":"main","big":true},{"type":"line","points":[[5,9.6],[6,10.7]],"tone":"mute"},{"type":"line","points":[[5,9.6],[6,11.4]],"tone":"mute"},{"type":"line","points":[[5,9.6],[6,10.2]],"tone":"good"},{"type":"line","points":[[0,0],[1,0.95],[2,2.76],[3,5.17],[4,7.97],[5,9.64],[6,10.23]],"tone":"main"},{"type":"dots","points":[[6,10.23]],"tone":"main","big":true},{"type":"line","points":[[6,10.2],[7,10.2]],"tone":"mute"},{"type":"line","points":[[6,10.2],[7,10.9]],"tone":"mute"},{"type":"line","points":[[6,10.2],[7,9.8]],"tone":"good"},{"type":"line","points":[[0,0],[1,0.95],[2,2.76],[3,5.17],[4,7.97],[5,9.64],[6,10.23],[7,9.78]],"tone":"main"},{"type":"dots","points":[[7,9.78]],"tone":"main","big":true},{"type":"line","points":[[7,9.8],[8,8.8]],"tone":"mute"},{"type":"line","points":[[7,9.8],[8,9.5]],"tone":"mute"},{"type":"line","points":[[7,9.8],[8,8.4]],"tone":"good"},{"type":"line","points":[[0,0],[1,0.95],[2,2.76],[3,5.17],[4,7.97],[5,9.64],[6,10.23],[7,9.78],[8,8.36]],"tone":"main"},{"type":"dots","points":[[8,8.36]],"tone":"main","big":true},{"type":"line","points":[[8,8.4],[9,7.6]],"tone":"mute"},{"type":"line","points":[[8,8.4],[9,6.9]],"tone":"mute"},{"type":"line","points":[[8,8.4],[9,8]],"tone":"good"},{"type":"line","points":[[0,0],[1,0.95],[2,2.76],[3,5.17],[4,7.97],[5,9.64],[6,10.23],[7,9.78],[8,8.36],[9,7.55]],"tone":"main"},{"type":"dots","points":[[9,7.55]],"tone":"main","big":true},{"type":"line","points":[[9,7.6],[10,7.4]],"tone":"mute"},{"type":"line","points":[[9,7.6],[10,6.6]],"tone":"mute"},{"type":"line","points":[[9,7.6],[10,7.8]],"tone":"good"},{"type":"line","points":[[0,0],[1,0.95],[2,2.76],[3,5.17],[4,7.97],[5,9.64],[6,10.23],[7,9.78],[8,8.36],[9,7.55],[10,7.78]],"tone":"main"},{"type":"dots","points":[[10,7.78]],"tone":"main","big":true},{"type":"line","points":[[10,7.8],[11,8.1]],"tone":"mute"},{"type":"line","points":[[10,7.8],[11,7.4]],"tone":"mute"},{"type":"line","points":[[10,7.8],[11,8]],"tone":"good"},{"type":"line","points":[[0,0],[1,0.95],[2,2.76],[3,5.17],[4,7.97],[5,9.64],[6,10.23],[7,9.78],[8,8.36],[9,7.55],[10,7.78],[11,8]],"tone":"main"},{"type":"dots","points":[[11,8]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0.2],[2,0.8],[3,2.3]],"tone":"mute"},{"type":"line","points":[[0,0],[1,-0.1],[2,-0.8],[3,-0.5]],"tone":"mute"},{"type":"line","points":[[0,0],[1,1],[2,2.9],[3,5.2]],"tone":"good"},{"type":"line","points":[[0,0],[1,1],[2,2.7],[3,5.1]],"tone":"good"},{"type":"line","points":[[0,0],[1,1]],"tone":"main"},{"type":"dots","points":[[1,1]],"tone":"main","big":true},{"type":"line","points":[[1,1],[2,2.9],[3,5.8],[4,8.2]],"tone":"mute"},{"type":"line","points":[[1,1],[2,2.9],[3,4.6],[4,6.4]],"tone":"mute"},{"type":"line","points":[[1,1],[2,2.8],[3,5.1],[4,8]],"tone":"good"},{"type":"line","points":[[1,1],[2,2.9],[3,5.3],[4,7.9]],"tone":"good"},{"type":"line","points":[[0,0],[1,1],[2,2.81]],"tone":"main"},{"type":"dots","points":[[2,2.81]],"tone":"main","big":true},{"type":"line","points":[[2,2.8],[3,5.5],[4,7.6],[5,9.8]],"tone":"mute"},{"type":"line","points":[[2,2.8],[3,5.1],[4,8.3],[5,11.1]],"tone":"mute"},{"type":"line","points":[[2,2.8],[3,5.3],[4,7.3],[5,8.2]],"tone":"good"},{"type":"line","points":[[2,2.8],[3,5.3],[4,7.4],[5,8.5]],"tone":"good"},{"type":"line","points":[[0,0],[1,1],[2,2.81],[3,5.41]],"tone":"main"},{"type":"dots","points":[[3,5.41]],"tone":"main","big":true},{"type":"line","points":[[3,5.4],[4,6.9],[5,7.4],[6,8.2]],"tone":"mute"},{"type":"line","points":[[3,5.4],[4,7.3],[5,8.7],[6,10.3]],"tone":"mute"},{"type":"line","points":[[3,5.4],[4,7.4],[5,8.3],[6,8.1]],"tone":"good"},{"type":"line","points":[[3,5.4],[4,7.3],[5,8.2],[6,8]],"tone":"good"},{"type":"line","points":[[0,0],[1,1],[2,2.81],[3,5.41],[4,7.37]],"tone":"main"},{"type":"dots","points":[[4,7.37]],"tone":"main","big":true},{"type":"line","points":[[4,7.4],[5,8.2],[6,8.1],[7,7.4]],"tone":"mute"},{"type":"line","points":[[4,7.4],[5,8.4],[6,8.9],[7,9.3]],"tone":"mute"},{"type":"line","points":[[4,7.4],[5,8.2],[6,8.1],[7,8]],"tone":"good"},{"type":"line","points":[[0,0],[1,1],[2,2.81],[3,5.41],[4,7.37],[5,8.24]],"tone":"main"},{"type":"dots","points":[[5,8.24]],"tone":"main","big":true},{"type":"line","points":[[5,8.2],[6,8.1],[7,8],[8,7.3]],"tone":"mute"},{"type":"line","points":[[5,8.2],[6,8.1],[7,7.6],[8,6.2]],"tone":"mute"},{"type":"line","points":[[5,8.2],[6,8.1],[7,8.1],[8,8]],"tone":"good"},{"type":"line","points":[[5,8.2],[6,8.1],[7,8.1],[8,7.9]],"tone":"good"},{"type":"line","points":[[0,0],[1,1],[2,2.81],[3,5.41],[4,7.37],[5,8.24],[6,8.07]],"tone":"main"},{"type":"dots","points":[[6,8.07]],"tone":"main","big":true},{"type":"line","points":[[6,8.1],[7,7.4],[8,7.3],[9,7.6]],"tone":"mute"},{"type":"line","points":[[6,8.1],[7,7.2],[8,7.1],[9,5.9]],"tone":"mute"},{"type":"line","points":[[6,8.1],[7,8.2],[8,8.1],[9,8.1]],"tone":"good"},{"type":"line","points":[[6,8.1],[7,8.1],[8,8.1],[9,8.2]],"tone":"good"},{"type":"line","points":[[0,0],[1,1],[2,2.81],[3,5.41],[4,7.37],[5,8.24],[6,8.07],[7,7.98]],"tone":"main"},{"type":"dots","points":[[7,7.98]],"tone":"main","big":true},{"type":"line","points":[[7,8],[8,7.5],[9,7.9],[10,7.3]],"tone":"mute"},{"type":"line","points":[[7,8],[8,8.3],[9,9.3],[10,10]],"tone":"mute"},{"type":"line","points":[[7,8],[8,8.2],[9,8.1],[10,8.1]],"tone":"good"},{"type":"line","points":[[7,8],[8,8.2],[9,8.1],[10,8.2]],"tone":"good"},{"type":"line","points":[[0,0],[1,1],[2,2.81],[3,5.41],[4,7.37],[5,8.24],[6,8.07],[7,7.98],[8,7.98]],"tone":"main"},{"type":"dots","points":[[8,7.98]],"tone":"main","big":true},{"type":"line","points":[[8,8],[9,8.6],[10,8.6],[11,8.3]],"tone":"mute"},{"type":"line","points":[[8,8],[9,8.5],[10,8.8],[11,10.2]],"tone":"mute"},{"type":"line","points":[[8,8],[9,8.2],[10,8.1],[11,8.1]],"tone":"good"},{"type":"line","points":[[8,8],[9,8.2],[10,8.1],[11,8.2]],"tone":"good"},{"type":"line","points":[[0,0],[1,1],[2,2.81],[3,5.41],[4,7.37],[5,8.24],[6,8.07],[7,7.98],[8,7.98],[9,7.58]],"tone":"main"},{"type":"dots","points":[[9,7.58]],"tone":"main","big":true},{"type":"line","points":[[9,7.6],[10,7.1],[11,7.2]],"tone":"mute"},{"type":"line","points":[[9,7.6],[10,7],[11,6.2]],"tone":"mute"},{"type":"line","points":[[9,7.6],[10,7.9],[11,8]],"tone":"good"},{"type":"line","points":[[9,7.6],[10,7.9],[11,7.9]],"tone":"good"},{"type":"line","points":[[0,0],[1,1],[2,2.81],[3,5.41],[4,7.37],[5,8.24],[6,8.07],[7,7.98],[8,7.98],[9,7.58],[10,7.94]],"tone":"main"},{"type":"dots","points":[[10,7.94]],"tone":"main","big":true},{"type":"line","points":[[10,7.9],[11,7.4]],"tone":"mute"},{"type":"line","points":[[10,7.9],[11,8]],"tone":"mute"},{"type":"line","points":[[10,7.9],[11,8.2]],"tone":"good"},{"type":"line","points":[[0,0],[1,1],[2,2.81],[3,5.41],[4,7.37],[5,8.24],[6,8.07],[7,7.98],[8,7.98],[9,7.58],[10,7.94],[11,7.98]],"tone":"main"},{"type":"dots","points":[[11,7.98]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0.1],[2,0.8],[3,1.8],[4,3],[5,3.8],[6,4.8]],"tone":"mute"},{"type":"line","points":[[0,0],[1,0.3],[2,0.2],[3,-0.6],[4,-1.1],[5,-0.5],[6,-0.1]],"tone":"mute"},{"type":"line","points":[[0,0],[1,1],[2,2.3],[3,4.6],[4,6.8],[5,8],[6,10]],"tone":"good"},{"type":"line","points":[[0,0],[1,1],[2,2.3],[3,3.9],[4,5.8],[5,7],[6,8.3]],"tone":"good"},{"type":"line","points":[[1,1],[2,2.3],[3,4],[4,6.2],[5,7.2],[6,7.2],[7,7.5]],"tone":"mute"},{"type":"line","points":[[1,1],[2,2.7],[3,5.4],[4,8.2],[5,10.1],[6,11.1],[7,12.3]],"tone":"mute"},{"type":"line","points":[[1,1],[2,2.9],[3,5.7],[4,7.4],[5,8],[6,7.8],[7,7.9]],"tone":"good"},{"type":"line","points":[[1,1],[2,2.9],[3,5.7],[4,7.3],[5,7.9],[6,8.1],[7,7.9]],"tone":"good"},{"type":"line","points":[[0,0],[1,0.95],[2,2.81]],"tone":"main"},{"type":"line","points":[[2,2.8],[3,5.6],[4,7.2],[5,7.7],[6,7.8],[7,8.8],[8,9.6]],"tone":"mute"},{"type":"line","points":[[2,2.8],[3,5.6],[4,8.3],[5,9.9],[6,10.4],[7,10.8],[8,10.6]],"tone":"mute"},{"type":"line","points":[[2,2.8],[3,5.6],[4,7.5],[5,8.3],[6,8.1],[7,8],[8,7.9]],"tone":"good"},{"type":"line","points":[[2,2.8],[3,5.6],[4,7.5],[5,8.2],[6,8],[7,8.3],[8,8.4]],"tone":"good"},{"type":"line","points":[[0,0],[1,0.95],[2,2.81],[3,5.56]],"tone":"main"},{"type":"dots","points":[[3,5.56]],"tone":"main","big":true},{"type":"line","points":[[3,5.6],[4,7.2],[5,7.7],[6,7.4],[7,8],[8,9],[9,9.9]],"tone":"mute"},{"type":"line","points":[[3,5.6],[4,7.2],[5,9],[6,9.7],[7,10.1],[8,11.5],[9,12.7]],"tone":"mute"},{"type":"line","points":[[3,5.6],[4,7.6],[5,8.6],[6,8.5],[7,8],[8,8.1],[9,7.7]],"tone":"good"},{"type":"line","points":[[3,5.6],[4,7.3],[5,8],[6,7.6],[7,8.1],[8,8.2],[9,7.7]],"tone":"good"},{"type":"line","points":[[0,0],[1,0.95],[2,2.81],[3,5.56],[4,7.36]],"tone":"main"},{"type":"dots","points":[[4,7.36]],"tone":"main","big":true},{"type":"line","points":[[4,7.4],[5,8.1],[6,7.8],[7,6.9],[8,7.1],[9,7.1],[10,6.2]],"tone":"mute"},{"type":"line","points":[[4,7.4],[5,8.1],[6,8.4],[7,9.3],[8,10.1],[9,11.6],[10,12.3]],"tone":"mute"},{"type":"line","points":[[4,7.4],[5,8.3],[6,8.1],[7,7.7],[8,7.9],[9,8.1],[10,7.5]],"tone":"good"},{"type":"line","points":[[4,7.4],[5,8.1],[6,8.6],[7,8.1],[8,7.8],[9,7.8],[10,7.8]],"tone":"good"},{"type":"line","points":[[0,0],[1,0.95],[2,2.81],[3,5.56],[4,7.36],[5,8.18]],"tone":"main"},{"type":"dots","points":[[5,8.18]],"tone":"main","big":true},{"type":"line","points":[[5,8.2],[6,8],[7,7.9],[8,8.5],[9,8.5],[10,9.1],[11,10]],"tone":"mute"},{"type":"line","points":[[5,8.2],[6,8],[7,7.7],[8,6.9],[9,5.1],[10,4.5],[11,3.7]],"tone":"mute"},{"type":"line","points":[[5,8.2],[6,8.1],[7,8.4],[8,7.7],[9,8],[10,7.9],[11,8.1]],"tone":"good"},{"type":"line","points":[[5,8.2],[6,8],[7,8.1],[8,8.5],[9,8.2],[10,8.4],[11,7.8]],"tone":"good"},{"type":"line","points":[[0,0],[1,0.95],[2,2.81],[3,5.56],[4,7.36],[5,8.18],[6,8.07]],"tone":"main"},{"type":"line","points":[[6,8.1],[7,8.3],[8,9.3],[9,9.3],[10,8.8],[11,9]],"tone":"mute"},{"type":"line","points":[[6,8.1],[7,8.5],[8,9.9],[9,11.2],[10,11.4],[11,11]],"tone":"mute"},{"type":"line","points":[[6,8.1],[7,7.7],[8,8.3],[9,8],[10,8],[11,8]],"tone":"good"},{"type":"line","points":[[6,8.1],[7,8.3],[8,8.2],[9,8.3],[10,7.7],[11,8.1]],"tone":"good"},{"type":"line","points":[[0,0],[1,0.95],[2,2.81],[3,5.56],[4,7.36],[5,8.18],[6,8.07],[7,7.96]],"tone":"main"},{"type":"dots","points":[[7,7.96]],"tone":"main","big":true},{"type":"line","points":[[7,8],[8,7.7],[9,7.5],[10,6.4],[11,6.3]],"tone":"mute"},{"type":"line","points":[[7,8],[8,7.7],[9,7.3],[10,8],[11,9.7]],"tone":"mute"},{"type":"line","points":[[7,8],[8,7.9],[9,8.2],[10,7.9],[11,7.9]],"tone":"good"},{"type":"line","points":[[7,8],[8,8.2],[9,8.5],[10,7.8],[11,8.1]],"tone":"good"},{"type":"line","points":[[0,0],[1,0.95],[2,2.81],[3,5.56],[4,7.36],[5,8.18],[6,8.07],[7,7.96],[8,8.15]],"tone":"main"},{"type":"dots","points":[[8,8.15]],"tone":"main","big":true},{"type":"line","points":[[8,8.1],[9,8.6],[10,8.5],[11,8.6]],"tone":"mute"},{"type":"line","points":[[8,8.1],[9,8.2],[10,8.8],[11,9.2]],"tone":"mute"},{"type":"line","points":[[8,8.1],[9,7.9],[10,8.1],[11,7.9]],"tone":"good"},{"type":"line","points":[[8,8.1],[9,8.1],[10,8.4],[11,7.6]],"tone":"good"},{"type":"line","points":[[0,0],[1,0.95],[2,2.81],[3,5.56],[4,7.36],[5,8.18],[6,8.07],[7,7.96],[8,8.15],[9,7.66]],"tone":"main"},{"type":"dots","points":[[9,7.66]],"tone":"main","big":true},{"type":"line","points":[[9,7.7],[10,7.6],[11,7.7]],"tone":"mute"},{"type":"line","points":[[9,7.7],[10,6.3],[11,5.2]],"tone":"mute"},{"type":"line","points":[[9,7.7],[10,8.2],[11,8]],"tone":"good"},{"type":"line","points":[[9,7.7],[10,7.8],[11,7.8]],"tone":"good"},{"type":"line","points":[[0,0],[1,0.95],[2,2.81],[3,5.56],[4,7.36],[5,8.18],[6,8.07],[7,7.96],[8,8.15],[9,7.66],[10,7.9]],"tone":"main"},{"type":"dots","points":[[10,7.9]],"tone":"main","big":true},{"type":"line","points":[[10,7.9],[11,7.9]],"tone":"mute"},{"type":"line","points":[[10,7.9],[11,8.2]],"tone":"mute"},{"type":"line","points":[[10,7.9],[11,7.8]],"tone":"good"},{"type":"line","points":[[10,7.9],[11,8]],"tone":"good"},{"type":"line","points":[[0,0],[1,0.95],[2,2.81],[3,5.56],[4,7.36],[5,8.18],[6,8.07],[7,7.96],[8,8.15],[9,7.66],[10,7.9],[11,7.99]],"tone":"main"},{"type":"dots","points":[[11,7.99]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Second 1, looking 1 ahead: only the first push is done, +0.95. No wind. The cart is 0.05 from the runner.","hi-Latn":"Second 1, 1 aage tak dekha: sirf pehla dhakka diya, +0.95. Hawa nahi. Cart runner se 0.05 door hai."},"panels":[{"type":"plot","x":[0,11],"y":[-3,13],"marks":[0,1,2,3,3,4,5],"xLabel":"second","yLabel":"place","title":{"en":"Dashed: runner. Green: best two plans","hi-Latn":"Dashed: runner. Hara: do achhe plan"}}],"readouts":[{"label":"Push","value":"+0.95","tone":"main"},{"label":"Off by","value":"0.05","tone":"good"},{"label":"Mean miss","value":"0.05","tone":"second"}]},{"caption":{"en":"Second 2, looking 1 ahead: only the first push is done, +0.90. No wind. The cart is 0.04 from the runner.","hi-Latn":"Second 2, 1 aage tak dekha: sirf pehla dhakka diya, +0.90. Hawa nahi. Cart runner se 0.04 door hai."},"panels":[{"type":"plot","x":[0,11],"y":[-3,13],"marks":[0,6,7,8,9,10,11],"xLabel":"second","yLabel":"place","title":{"en":"Dashed: runner. Green: best two plans","hi-Latn":"Dashed: runner. Hara: do achhe plan"}}],"readouts":[{"label":"Push","value":"+0.90","tone":"main"},{"label":"Off by","value":"0.04","tone":"good"},{"label":"Mean miss","value":"0.05","tone":"second"}]},{"caption":{"en":"Second 3, looking 1 ahead: only the first push is done, +0.70. No wind. The cart is 0.03 from the runner.","hi-Latn":"Second 3, 1 aage tak dekha: sirf pehla dhakka diya, +0.70. Hawa nahi. Cart runner se 0.03 door hai."},"panels":[{"type":"plot","x":[0,11],"y":[-3,13],"marks":[0,12,13,14,14,15,16],"xLabel":"second","yLabel":"place","title":{"en":"Dashed: runner. Green: best two plans","hi-Latn":"Dashed: runner. Hara: do achhe plan"}}],"readouts":[{"label":"Push","value":"+0.70","tone":"main"},{"label":"Off by","value":"0.03","tone":"good"},{"label":"Mean miss","value":"0.04","tone":"second"}]},{"caption":{"en":"Second 4, looking 1 ahead: only the first push is done, +0.52. No wind. The cart is 0.03 from the runner.","hi-Latn":"Second 4, 1 aage tak dekha: sirf pehla dhakka diya, +0.52. Hawa nahi. Cart runner se 0.03 door hai."},"panels":[{"type":"plot","x":[0,11],"y":[-3,13],"marks":[0,17,18,19,19,20,21],"xLabel":"second","yLabel":"place","title":{"en":"Dashed: runner. Green: best two plans","hi-Latn":"Dashed: runner. Hara: do achhe plan"}}],"readouts":[{"label":"Push","value":"+0.52","tone":"main"},{"label":"Off by","value":"0.03","tone":"good"},{"label":"Mean miss","value":"0.04","tone":"second"}]},{"caption":{"en":"Second 5, looking 1 ahead: only the first push is done, -1.00. No wind. The cart is 1.64 from the runner.","hi-Latn":"Second 5, 1 aage tak dekha: sirf pehla dhakka diya, -1.00. Hawa nahi. Cart runner se 1.64 door hai."},"panels":[{"type":"plot","x":[0,11],"y":[-3,13],"marks":[0,22,23,24,24,25,26],"xLabel":"second","yLabel":"place","title":{"en":"Dashed: runner. Green: best two plans","hi-Latn":"Dashed: runner. Hara: do achhe plan"}}],"readouts":[{"label":"Push","value":"-1.00","tone":"main"},{"label":"Off by","value":"1.64","tone":"bad"},{"label":"Mean miss","value":"0.36","tone":"second"}]},{"caption":{"en":"Second 6, looking 1 ahead: only the first push is done, -1.00. No wind. The cart is 2.23 from the runner.","hi-Latn":"Second 6, 1 aage tak dekha: sirf pehla dhakka diya, -1.00. Hawa nahi. Cart runner se 2.23 door hai."},"panels":[{"type":"plot","x":[0,11],"y":[-3,13],"marks":[0,27,28,29,29,30,31],"xLabel":"second","yLabel":"place","title":{"en":"Dashed: runner. Green: best two plans","hi-Latn":"Dashed: runner. Hara: do achhe plan"}}],"readouts":[{"label":"Push","value":"-1.00","tone":"main"},{"label":"Off by","value":"2.23","tone":"bad"},{"label":"Mean miss","value":"0.67","tone":"second"}]},{"caption":{"en":"Second 7, looking 1 ahead: only the first push is done, -1.00. No wind. The cart is 1.78 from the runner.","hi-Latn":"Second 7, 1 aage tak dekha: sirf pehla dhakka diya, -1.00. Hawa nahi. Cart runner se 1.78 door hai."},"panels":[{"type":"plot","x":[0,11],"y":[-3,13],"marks":[0,32,33,34,34,35,36],"xLabel":"second","yLabel":"place","title":{"en":"Dashed: runner. Green: best two plans","hi-Latn":"Dashed: runner. Hara: do achhe plan"}}],"readouts":[{"label":"Push","value":"-1.00","tone":"main"},{"label":"Off by","value":"1.78","tone":"bad"},{"label":"Mean miss","value":"0.83","tone":"second"}]},{"caption":{"en":"Second 8, looking 1 ahead: only the first push is done, -1.00. No wind. The cart is 0.36 from the runner.","hi-Latn":"Second 8, 1 aage tak dekha: sirf pehla dhakka diya, -1.00. Hawa nahi. Cart runner se 0.36 door hai."},"panels":[{"type":"plot","x":[0,11],"y":[-3,13],"marks":[0,37,38,39,39,40,41],"xLabel":"second","yLabel":"place","title":{"en":"Dashed: runner. Green: best two plans","hi-Latn":"Dashed: runner. Hara: do achhe plan"}}],"readouts":[{"label":"Push","value":"-1.00","tone":"main"},{"label":"Off by","value":"0.36","tone":"good"},{"label":"Mean miss","value":"0.77","tone":"second"}]},{"caption":{"en":"Second 9, looking 1 ahead: only the first push is done, +0.94. Wind -0.4. The cart is 0.45 from the runner.","hi-Latn":"Second 9, 1 aage tak dekha: sirf pehla dhakka diya, +0.94. Hawa -0.4. Cart runner se 0.45 door hai."},"panels":[{"type":"plot","x":[0,11],"y":[-3,13],"marks":[0,42,43,44,44,45,46],"xLabel":"second","yLabel":"place","title":{"en":"Dashed: runner. Green: best two plans","hi-Latn":"Dashed: runner. Hara: do achhe plan"}}],"readouts":[{"label":"Push","value":"+0.94","tone":"main"},{"label":"Off by","value":"0.45","tone":"good"},{"label":"Mean miss","value":"0.74","tone":"second"}]},{"caption":{"en":"Second 10, looking 1 ahead: only the first push is done, +1.00. No wind. The cart is 0.22 from the runner.","hi-Latn":"Second 10, 1 aage tak dekha: sirf pehla dhakka diya, +1.00. Hawa nahi. Cart runner se 0.22 door hai."},"panels":[{"type":"plot","x":[0,11],"y":[-3,13],"marks":[0,47,48,49,49,50,51],"xLabel":"second","yLabel":"place","title":{"en":"Dashed: runner. Green: best two plans","hi-Latn":"Dashed: runner. Hara: do achhe plan"}}],"readouts":[{"label":"Push","value":"+1.00","tone":"main"},{"label":"Off by","value":"0.22","tone":"good"},{"label":"Mean miss","value":"0.68","tone":"second"}]},{"caption":{"en":"Second 11, looking 1 ahead: only the first push is done, -0.01. No wind. The cart is 0.00 from the runner.","hi-Latn":"Second 11, 1 aage tak dekha: sirf pehla dhakka diya, -0.01. Hawa nahi. Cart runner se 0.00 door hai."},"panels":[{"type":"plot","x":[0,11],"y":[-3,13],"marks":[0,52,53,54,54,55,56],"xLabel":"second","yLabel":"place","title":{"en":"Dashed: runner. Green: best two plans","hi-Latn":"Dashed: runner. Hara: do achhe plan"}}],"readouts":[{"label":"Push","value":"-0.01","tone":"main"},{"label":"Off by","value":"0.00","tone":"good"},{"label":"Mean miss","value":"0.62","tone":"second"}]}]},{"frames":[{"caption":{"en":"Second 1, looking 3 ahead: only the first push is done, +1.00. No wind. The cart is 0.00 from the runner.","hi-Latn":"Second 1, 3 aage tak dekha: sirf pehla dhakka diya, +1.00. Hawa nahi. Cart runner se 0.00 door hai."},"panels":[{"type":"plot","x":[0,11],"y":[-3,13],"marks":[0,57,58,59,60,61,62],"xLabel":"second","yLabel":"place","title":{"en":"Dashed: runner. Green: best two plans","hi-Latn":"Dashed: runner. Hara: do achhe plan"}}],"readouts":[{"label":"Push","value":"+1.00","tone":"main"},{"label":"Off by","value":"0.00","tone":"good"},{"label":"Mean miss","value":"0.00","tone":"second"}]},{"caption":{"en":"Second 2, looking 3 ahead: only the first push is done, +0.87. No wind. The cart is 0.01 from the runner.","hi-Latn":"Second 2, 3 aage tak dekha: sirf pehla dhakka diya, +0.87. Hawa nahi. Cart runner se 0.01 door hai."},"panels":[{"type":"plot","x":[0,11],"y":[-3,13],"marks":[0,63,64,65,66,67,68],"xLabel":"second","yLabel":"place","title":{"en":"Dashed: runner. Green: best two plans","hi-Latn":"Dashed: runner. Hara: do achhe plan"}}],"readouts":[{"label":"Push","value":"+0.87","tone":"main"},{"label":"Off by","value":"0.01","tone":"good"},{"label":"Mean miss","value":"0.01","tone":"second"}]},{"caption":{"en":"Second 3, looking 3 ahead: only the first push is done, +0.88. No wind. The cart is 0.21 from the runner.","hi-Latn":"Second 3, 3 aage tak dekha: sirf pehla dhakka diya, +0.88. Hawa nahi. Cart runner se 0.21 door hai."},"panels":[{"type":"plot","x":[0,11],"y":[-3,13],"marks":[0,69,70,71,72,73,74],"xLabel":"second","yLabel":"place","title":{"en":"Dashed: runner. Green: best two plans","hi-Latn":"Dashed: runner. Hara: do achhe plan"}}],"readouts":[{"label":"Push","value":"+0.88","tone":"main"},{"label":"Off by","value":"0.21","tone":"good"},{"label":"Mean miss","value":"0.07","tone":"second"}]},{"caption":{"en":"Second 4, looking 3 ahead: only the first push is done, -0.50. No wind. The cart is 0.63 from the runner.","hi-Latn":"Second 4, 3 aage tak dekha: sirf pehla dhakka diya, -0.50. Hawa nahi. Cart runner se 0.63 door hai."},"panels":[{"type":"plot","x":[0,11],"y":[-3,13],"marks":[0,75,76,77,78,79,80],"xLabel":"second","yLabel":"place","title":{"en":"Dashed: runner. Green: best two plans","hi-Latn":"Dashed: runner. Hara: do achhe plan"}}],"readouts":[{"label":"Push","value":"-0.50","tone":"main"},{"label":"Off by","value":"0.63","tone":"bad"},{"label":"Mean miss","value":"0.21","tone":"second"}]},{"caption":{"en":"Second 5, looking 3 ahead: only the first push is done, -1.00. No wind. The cart is 0.24 from the runner.","hi-Latn":"Second 5, 3 aage tak dekha: sirf pehla dhakka diya, -1.00. Hawa nahi. Cart runner se 0.24 door hai."},"panels":[{"type":"plot","x":[0,11],"y":[-3,13],"marks":[0,81,82,83,83,84,85],"xLabel":"second","yLabel":"place","title":{"en":"Dashed: runner. Green: best two plans","hi-Latn":"Dashed: runner. Hara: do achhe plan"}}],"readouts":[{"label":"Push","value":"-1.00","tone":"main"},{"label":"Off by","value":"0.24","tone":"good"},{"label":"Mean miss","value":"0.22","tone":"second"}]},{"caption":{"en":"Second 6, looking 3 ahead: only the first push is done, -0.99. No wind. The cart is 0.07 from the runner.","hi-Latn":"Second 6, 3 aage tak dekha: sirf pehla dhakka diya, -0.99. Hawa nahi. Cart runner se 0.07 door hai."},"panels":[{"type":"plot","x":[0,11],"y":[-3,13],"marks":[0,86,87,88,89,90,91],"xLabel":"second","yLabel":"place","title":{"en":"Dashed: runner. Green: best two plans","hi-Latn":"Dashed: runner. Hara: do achhe plan"}}],"readouts":[{"label":"Push","value":"-0.99","tone":"main"},{"label":"Off by","value":"0.07","tone":"good"},{"label":"Mean miss","value":"0.19","tone":"second"}]},{"caption":{"en":"Second 7, looking 3 ahead: only the first push is done, +0.07. No wind. The cart is 0.02 from the runner.","hi-Latn":"Second 7, 3 aage tak dekha: sirf pehla dhakka diya, +0.07. Hawa nahi. Cart runner se 0.02 door hai."},"panels":[{"type":"plot","x":[0,11],"y":[-3,13],"marks":[0,92,93,94,95,96,97],"xLabel":"second","yLabel":"place","title":{"en":"Dashed: runner. Green: best two plans","hi-Latn":"Dashed: runner. Hara: do achhe plan"}}],"readouts":[{"label":"Push","value":"+0.07","tone":"main"},{"label":"Off by","value":"0.02","tone":"good"},{"label":"Mean miss","value":"0.17","tone":"second"}]},{"caption":{"en":"Second 8, looking 3 ahead: only the first push is done, +0.09. No wind. The cart is 0.02 from the runner.","hi-Latn":"Second 8, 3 aage tak dekha: sirf pehla dhakka diya, +0.09. Hawa nahi. Cart runner se 0.02 door hai."},"panels":[{"type":"plot","x":[0,11],"y":[-3,13],"marks":[0,98,99,100,101,102,103],"xLabel":"second","yLabel":"place","title":{"en":"Dashed: runner. Green: best two plans","hi-Latn":"Dashed: runner. Hara: do achhe plan"}}],"readouts":[{"label":"Push","value":"+0.09","tone":"main"},{"label":"Off by","value":"0.02","tone":"good"},{"label":"Mean miss","value":"0.15","tone":"second"}]},{"caption":{"en":"Second 9, looking 3 ahead: only the first push is done, +0.00. Wind -0.4. The cart is 0.42 from the runner.","hi-Latn":"Second 9, 3 aage tak dekha: sirf pehla dhakka diya, +0.00. Hawa -0.4. Cart runner se 0.42 door hai."},"panels":[{"type":"plot","x":[0,11],"y":[-3,13],"marks":[0,104,105,106,107,108,109],"xLabel":"second","yLabel":"place","title":{"en":"Dashed: runner. Green: best two plans","hi-Latn":"Dashed: runner. Hara: do achhe plan"}}],"readouts":[{"label":"Push","value":"+0.00","tone":"main"},{"label":"Off by","value":"0.42","tone":"good"},{"label":"Mean miss","value":"0.18","tone":"second"}]},{"caption":{"en":"Second 10, looking 3 ahead: only the first push is done, +0.73. No wind. The cart is 0.06 from the runner.","hi-Latn":"Second 10, 3 aage tak dekha: sirf pehla dhakka diya, +0.73. Hawa nahi. Cart runner se 0.06 door hai."},"panels":[{"type":"plot","x":[0,11],"y":[-3,13],"marks":[0,110,111,112,113,114,115],"xLabel":"second","yLabel":"place","title":{"en":"Dashed: runner. Green: best two plans","hi-Latn":"Dashed: runner. Hara: do achhe plan"}}],"readouts":[{"label":"Push","value":"+0.73","tone":"main"},{"label":"Off by","value":"0.06","tone":"good"},{"label":"Mean miss","value":"0.17","tone":"second"}]},{"caption":{"en":"Second 11, looking 3 ahead: only the first push is done, -0.29. No wind. The cart is 0.02 from the runner.","hi-Latn":"Second 11, 3 aage tak dekha: sirf pehla dhakka diya, -0.29. Hawa nahi. Cart runner se 0.02 door hai."},"panels":[{"type":"plot","x":[0,11],"y":[-3,13],"marks":[0,116,117,118,118,119,120],"xLabel":"second","yLabel":"place","title":{"en":"Dashed: runner. Green: best two plans","hi-Latn":"Dashed: runner. Hara: do achhe plan"}}],"readouts":[{"label":"Push","value":"-0.29","tone":"main"},{"label":"Off by","value":"0.02","tone":"good"},{"label":"Mean miss","value":"0.15","tone":"second"}]}]},{"frames":[{"caption":{"en":"Second 1, looking 6 ahead: only the first push is done, +0.95. No wind. The cart is 0.05 from the runner.","hi-Latn":"Second 1, 6 aage tak dekha: sirf pehla dhakka diya, +0.95. Hawa nahi. Cart runner se 0.05 door hai."},"panels":[{"type":"plot","x":[0,11],"y":[-3,13],"marks":[0,121,122,123,124,4,5],"xLabel":"second","yLabel":"place","title":{"en":"Dashed: runner. Green: best two plans","hi-Latn":"Dashed: runner. Hara: do achhe plan"}}],"readouts":[{"label":"Push","value":"+0.95","tone":"main"},{"label":"Off by","value":"0.05","tone":"good"},{"label":"Mean miss","value":"0.05","tone":"second"}]},{"caption":{"en":"Second 2, looking 6 ahead: only the first push is done, +0.95. No wind. The cart is 0.01 from the runner.","hi-Latn":"Second 2, 6 aage tak dekha: sirf pehla dhakka diya, +0.95. Hawa nahi. Cart runner se 0.01 door hai."},"panels":[{"type":"plot","x":[0,11],"y":[-3,13],"marks":[0,125,126,127,128,129,68],"xLabel":"second","yLabel":"place","title":{"en":"Dashed: runner. Green: best two plans","hi-Latn":"Dashed: runner. Hara: do achhe plan"}}],"readouts":[{"label":"Push","value":"+0.95","tone":"main"},{"label":"Off by","value":"0.01","tone":"good"},{"label":"Mean miss","value":"0.03","tone":"second"}]},{"caption":{"en":"Second 3, looking 6 ahead: only the first push is done, +0.98. No wind. The cart is 0.36 from the runner.","hi-Latn":"Second 3, 6 aage tak dekha: sirf pehla dhakka diya, +0.98. Hawa nahi. Cart runner se 0.36 door hai."},"panels":[{"type":"plot","x":[0,11],"y":[-3,13],"marks":[0,130,131,132,133,134,135],"xLabel":"second","yLabel":"place","title":{"en":"Dashed: runner. Green: best two plans","hi-Latn":"Dashed: runner. Hara: do achhe plan"}}],"readouts":[{"label":"Push","value":"+0.98","tone":"main"},{"label":"Off by","value":"0.36","tone":"good"},{"label":"Mean miss","value":"0.14","tone":"second"}]},{"caption":{"en":"Second 4, looking 6 ahead: only the first push is done, -0.80. No wind. The cart is 0.64 from the runner.","hi-Latn":"Second 4, 6 aage tak dekha: sirf pehla dhakka diya, -0.80. Hawa nahi. Cart runner se 0.64 door hai."},"panels":[{"type":"plot","x":[0,11],"y":[-3,13],"marks":[0,136,137,138,139,140,141],"xLabel":"second","yLabel":"place","title":{"en":"Dashed: runner. Green: best two plans","hi-Latn":"Dashed: runner. Hara: do achhe plan"}}],"readouts":[{"label":"Push","value":"-0.80","tone":"main"},{"label":"Off by","value":"0.64","tone":"bad"},{"label":"Mean miss","value":"0.26","tone":"second"}]},{"caption":{"en":"Second 5, looking 6 ahead: only the first push is done, -0.90. No wind. The cart is 0.18 from the runner.","hi-Latn":"Second 5, 6 aage tak dekha: sirf pehla dhakka diya, -0.90. Hawa nahi. Cart runner se 0.18 door hai."},"panels":[{"type":"plot","x":[0,11],"y":[-3,13],"marks":[0,142,143,144,145,146,147],"xLabel":"second","yLabel":"place","title":{"en":"Dashed: runner. Green: best two plans","hi-Latn":"Dashed: runner. Hara: do achhe plan"}}],"readouts":[{"label":"Push","value":"-0.90","tone":"main"},{"label":"Off by","value":"0.18","tone":"good"},{"label":"Mean miss","value":"0.25","tone":"second"}]},{"caption":{"en":"Second 6, looking 6 ahead: only the first push is done, -0.88. No wind. The cart is 0.07 from the runner.","hi-Latn":"Second 6, 6 aage tak dekha: sirf pehla dhakka diya, -0.88. Hawa nahi. Cart runner se 0.07 door hai."},"panels":[{"type":"plot","x":[0,11],"y":[-3,13],"marks":[0,148,149,150,151,152,91],"xLabel":"second","yLabel":"place","title":{"en":"Dashed: runner. Green: best two plans","hi-Latn":"Dashed: runner. Hara: do achhe plan"}}],"readouts":[{"label":"Push","value":"-0.88","tone":"main"},{"label":"Off by","value":"0.07","tone":"good"},{"label":"Mean miss","value":"0.22","tone":"second"}]},{"caption":{"en":"Second 7, looking 6 ahead: only the first push is done, -0.01. No wind. The cart is 0.04 from the runner.","hi-Latn":"Second 7, 6 aage tak dekha: sirf pehla dhakka diya, -0.01. Hawa nahi. Cart runner se 0.04 door hai."},"panels":[{"type":"plot","x":[0,11],"y":[-3,13],"marks":[0,153,154,155,156,157,158],"xLabel":"second","yLabel":"place","title":{"en":"Dashed: runner. Green: best two plans","hi-Latn":"Dashed: runner. Hara: do achhe plan"}}],"readouts":[{"label":"Push","value":"-0.01","tone":"main"},{"label":"Off by","value":"0.04","tone":"good"},{"label":"Mean miss","value":"0.19","tone":"second"}]},{"caption":{"en":"Second 8, looking 6 ahead: only the first push is done, +0.28. No wind. The cart is 0.15 from the runner.","hi-Latn":"Second 8, 6 aage tak dekha: sirf pehla dhakka diya, +0.28. Hawa nahi. Cart runner se 0.15 door hai."},"panels":[{"type":"plot","x":[0,11],"y":[-3,13],"marks":[0,159,160,161,162,163,164],"xLabel":"second","yLabel":"place","title":{"en":"Dashed: runner. Green: best two plans","hi-Latn":"Dashed: runner. Hara: do achhe plan"}}],"readouts":[{"label":"Push","value":"+0.28","tone":"main"},{"label":"Off by","value":"0.15","tone":"good"},{"label":"Mean miss","value":"0.19","tone":"second"}]},{"caption":{"en":"Second 9, looking 6 ahead: only the first push is done, -0.26. Wind -0.4. The cart is 0.34 from the runner.","hi-Latn":"Second 9, 6 aage tak dekha: sirf pehla dhakka diya, -0.26. Hawa -0.4. Cart runner se 0.34 door hai."},"panels":[{"type":"plot","x":[0,11],"y":[-3,13],"marks":[0,165,166,167,168,169,170],"xLabel":"second","yLabel":"place","title":{"en":"Dashed: runner. Green: best two plans","hi-Latn":"Dashed: runner. Hara: do achhe plan"}}],"readouts":[{"label":"Push","value":"-0.26","tone":"main"},{"label":"Off by","value":"0.34","tone":"good"},{"label":"Mean miss","value":"0.20","tone":"second"}]},{"caption":{"en":"Second 10, looking 6 ahead: only the first push is done, +0.70. No wind. The cart is 0.10 from the runner.","hi-Latn":"Second 10, 6 aage tak dekha: sirf pehla dhakka diya, +0.70. Hawa nahi. Cart runner se 0.10 door hai."},"panels":[{"type":"plot","x":[0,11],"y":[-3,13],"marks":[0,171,172,173,174,175,176],"xLabel":"second","yLabel":"place","title":{"en":"Dashed: runner. Green: best two plans","hi-Latn":"Dashed: runner. Hara: do achhe plan"}}],"readouts":[{"label":"Push","value":"+0.70","tone":"main"},{"label":"Off by","value":"0.10","tone":"good"},{"label":"Mean miss","value":"0.19","tone":"second"}]},{"caption":{"en":"Second 11, looking 6 ahead: only the first push is done, -0.14. No wind. The cart is 0.01 from the runner.","hi-Latn":"Second 11, 6 aage tak dekha: sirf pehla dhakka diya, -0.14. Hawa nahi. Cart runner se 0.01 door hai."},"panels":[{"type":"plot","x":[0,11],"y":[-3,13],"marks":[0,177,178,179,180,181,182],"xLabel":"second","yLabel":"place","title":{"en":"Dashed: runner. Green: best two plans","hi-Latn":"Dashed: runner. Hara: do achhe plan"}}],"readouts":[{"label":"Push","value":"-0.14","tone":"main"},{"label":"Off by","value":"0.01","tone":"good"},{"label":"Mean miss","value":"0.18","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does a planner make a plan of many steps and use only the first?",
+    "back": "The far steps show where the first one leads, but the model misses things like wind. So do one step, look at the real state and plan again from there, starting the search from the old plan moved by one."
+  },
+  "related": [
+    "ml-robot-rehearses-at-night",
+    "ml-many-hands-one-tree"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Poora plan banao, ek dhakka do, phir plan banao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `T H I N E` hai aur doosri `grip lam sd0 p v`. Phir `T` numbers ki line `track`, aur `T` numbers ki line `gust`. Phir `H` draws wali `I * N` lines: round ke baad round, plan ke baad plan.",
+      "output_format": "Har case ke liye `T` numbers ki do lines, 6 decimals ke saath: dhakke, phir jagah. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 30`\n- `1 ≤ T ≤ 200, 1 ≤ H ≤ 20, 1 ≤ I ≤ 5`\n- `1 ≤ E ≤ N ≤ 1000`\n- `I · N · H ≤ 40000 over all cases`\n- `0 ≤ grip ≤ 1, 0 ≤ lam ≤ 10, 0 < sd0 ≤ 2`\n- `-100 ≤ p, track ≤ 100, -2 ≤ v, gust ≤ 2`\n- `-5 ≤ draw ≤ 5`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek second aur ek plan hamesha hota hai.",
+        "ties": "Barabar cost wale do plans mein chhote number wala sasta maana jaata hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Do duniya alag rakho: sochi hui, jahan saare plans ek hi asli `p` aur `v` se shuru hote hain, aur asli, jo ek dhakke aur ek gust se chalti hai.",
+        "Har plan ko apni sochi hui jagah aur speed do: `N` lambai ke arrays. Phir `H` dhakkon par ek loop saare plans ko ek saath chalata hai.",
+        "Cost ka stable sort rakhne wali `E` rows deta hai; unka mean aur standard deviation columns ke neeche ki taraf lo. Second ke ant mein `mean` ka pehla number hatao, 0 jodo, aur sochi hui jagah bhool jao: agla plan asli jagah se shuru hota hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Text ko shabd dar shabd follow karo: har plan ko akele model mein second dar second chalao, aur cost aur plan number ke pairs ko sort karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Wahi steps, par jagah, speed aur cost aise arrays hain jinme har plan ki ek entry hai, isliye H dhakkon ka ek loop NumPy mein saare plans ek saath chalata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Second 0 mein pehle plan ki cost 0.04 + 0 + 0.5 · 0.68 = 0.38 hai aur wo 1.375 aur usse zyada walon se jeetta hai, isliye dhakka 0.8 hai. `mean` (-0.2, 0) ban jaata hai. Second 1 mein plans (0.6, -0.2), (-0.2, 0.5) aur (-0.7, -0.5) hain, cost 2.05, 0.505 aur 1.9425. Dhakka -0.2 hai; gust ke saath speed 0.4 - 0.2 + 0.1 = 0.3 aur jagah 1.1."
+            },
+            {
+              "explanation": "Plans 0.4, 0.8 aur -0.8 hain. Wo 1.4, 1.8 aur 0.2 par pahunchate hain, isliye pehle do sabse saste hain aur unka mean 0.6 hai. Asli speed -1 + 0.6 + 0.3 = -0.1 hai aur jagah 1.9."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Samay ke saath jagah. Cart se planned raaston ka pankha nikalta hai, sabse saste alag dikhte hain, aur sirf ek second sach mein chalta hai, phir naya pankha khulta hai. Control batata hai ki cart kitne second aage tak plan karti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Planner kai kadam ka plan kyun banata hai aur sirf pehla kyun chalata hai?",
+        "back": "Door ke kadam batate hain ki pehla kadam kahan le jaata hai, par model hawa jaisi cheezein nahi jaanta. Isliye ek kadam chalo, asli haalat dekho aur wahin se phir plan banao, purane plan ko ek jagah khiska kar shuruaat karo."
+      }
+    }
+  }
+}

@@ -1,0 +1,440 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-mirror-games-for-training",
+  "version": 1,
+  "title": "The loss that no training can beat",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2350,
+  "tags": {
+    "topics": [
+      "numpy",
+      "self-play",
+      "reinforcement-learning"
+    ],
+    "patterns": [
+      "board-symmetry",
+      "group-and-average"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hostel board game, numbers and tests; the classic idea is self-play training data with the eight board symmetries, and the loss floor is worked out from it.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Planning and self-play",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `M n`. Then each record has two lines: `mover`, `winner` and the `n * n` numbers of the board, row by row; then the `n * n + 1` visits.",
+  "output_format": "For every case one line: the number of different boards, the value part and the policy part, both with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ n ≤ 6`\n- `1 ≤ M ≤ 4000 over all cases`\n- `0 ≤ visits ≤ 1000, at least one visit in each record`\n- `a cell with a stone has 0 visits`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "M",
+      "type": "int",
+      "min": 1,
+      "max": 4000,
+      "note": "the sum over all cases is at most 4000"
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "board",
+      "type": "int",
+      "min": -1,
+      "max": 1
+    },
+    {
+      "name": "mover",
+      "type": "int",
+      "min": -1,
+      "max": 1
+    },
+    {
+      "name": "winner",
+      "type": "int",
+      "min": -1,
+      "max": 1
+    },
+    {
+      "name": "visits",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one record, and every record has at least one visit.",
+    "floating": "Both parts are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-moves-turn-the-other-way.py"
+      },
+      "expect": "WA",
+      "why": "Turns the moves by the opposite quarter turn, which looks right for mirrors and half turns and is wrong for 90 and 270 degrees."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-up-the-visits.py"
+      },
+      "expect": "WA",
+      "why": "Pools the raw visits of equal boards, so a record with a longer search counts more than its one row in the loss."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-value-of-player-one.py"
+      },
+      "expect": "WA",
+      "why": "Uses the winner as player 1 sees it although the board is turned to the side of the mover."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-row-for-each-record.py"
+      },
+      "expect": "WA",
+      "why": "Keeps one row a record in a standard position and forgets that a board which looks like itself after a turn gets several different policy targets."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2\n1 1 1 0 0 0\n0 2 2 0 0\n-1 0 -1 0 0 0\n0 0 0 4 0\n",
+          "expected": "4 0.250000 1.039721\n",
+          "explanation": "Seen by the mover both boards are the same: one own stone in a corner. Its 8 rows show only 4 different boards. The values are 1 and 0, so 0.5 is the best answer and leaves 0.25. The mean policy is 1/4, 1/4 and 1/2, and its entropy is 1.5 · log 2 = 1.039721."
+        },
+        {
+          "input": "1\n2 2\n1 -1 1 -1 0 0\n0 0 3 0 1\n-1 0 0 0 0 0\n0 0 0 0 5\n",
+          "expected": "9 0.000000 0.281168\n",
+          "explanation": "The first board gives 8 different boards, the empty one always the same: 9. No board has two targets, so the value part is 0. The policy (3/4, 1/4) has the entropy 0.562335, the other one 0, and the mean is 0.281168."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n1 1 0\n1 0\n",
+          "note": "one cell, one record"
+        },
+        {
+          "input": "1\n1 2\n1 -1 0 0 0 0\n1 0 0 0 0\n",
+          "note": "the empty board of two, one move"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1\n1 1 0\n1000 0\n-1 1 0\n0 1000\n1 0 0\n1 1\n",
+          "note": "one cell: win and loss for the same board"
+        },
+        {
+          "input": "1\n2 6\n-1 1 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n1000 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7\n1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1 0\n0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 9\n",
+          "note": "the largest board, almost empty"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3\n1 1 0 0 0 0 1 0 0 0 0\n0 4 0 0 0 0 0 0 0 0\n",
+          "note": "a centre stone: all eight copies are one board, the move is not"
+        },
+        {
+          "input": "1\n2 3\n1 1 1 -1 0 0 0 0 0 0 0\n0 0 5 0 0 0 0 0 0 0\n1 1 0 0 1 0 0 -1 0 0 0\n0 0 0 0 0 0 0 0 6 0\n",
+          "note": "the same board turned by a quarter, the same move"
+        },
+        {
+          "input": "1\n2 2\n1 1 1 -1 0 0\n0 0 1 0 0\n1 1 1 -1 0 0\n0 0 0 999 0\n",
+          "note": "a short search and a long one on one board"
+        },
+        {
+          "input": "1\n2 3\n1 1 1 -1 0 0 1 0 0 0 0\n0 0 2 0 0 1 0 0 0 1\n-1 1 -1 1 0 0 -1 0 0 0 0\n0 0 2 0 0 1 0 0 0 1\n",
+          "note": "colours swapped: one board for the mover, player 1 wins both games"
+        },
+        {
+          "input": "1\n2 2\n1 1 1 1 -1 -1\n0 0 0 0 3\n-1 1 1 1 -1 -1\n0 0 0 0 8\n",
+          "note": "only pass was tried"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          8,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          10,
+          3,
+          "alike"
+        ],
+        [
+          13,
+          20,
+          12,
+          4,
+          "mix"
+        ],
+        [
+          14,
+          20,
+          12,
+          4,
+          "alike"
+        ],
+        [
+          15,
+          30,
+          9,
+          2,
+          "mix"
+        ],
+        [
+          16,
+          12,
+          20,
+          3,
+          "alike"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          4000,
+          6,
+          "full"
+        ],
+        [
+          22,
+          4,
+          1000,
+          5,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          4000,
+          6,
+          "family"
+        ],
+        [
+          32,
+          40,
+          100,
+          5,
+          "alike"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "When do two rows force the net into a compromise? Look for rows with the same board but different targets, also among the 8 rows of one record.",
+    "Collect all rows of one board. Which single $v$ makes the sum of $(z - v)^2$ smallest? And which chances $p$ are best against several different $\\pi$ at once? Each row counts the same.",
+    "The best answer is the mean of the targets, for both parts. What is left is the spread of $z$ around its mean and the entropy of the mean policy, each weighted by the number of rows. For the turns, turn a table of cell numbers and use it as an index for the board and for the visits."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(M^2 n^2)",
+      "space": "O(M n^2)",
+      "summary": "Write out all 8M rows with a turn and a mirror of plain lists, and for every row walk through all rows again to find those with the same board and average their targets."
+    },
+    {
+      "name": "optimal",
+      "time": "O(M n^2 log M)",
+      "space": "O(M n^2)",
+      "summary": "Turn an index table 8 ways to build all rows at once, group equal boards by sorting, and take the mean targets of each group; the spread of z and the entropy of the mean policy are the two parts."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "One recorded position and its eight copies. The stones are on the left, the shares of the moves on the right, and both turn together. A counter shows how many different boards there are so far. The control picks another position.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"game","kind":"choice","label":{"en":"Position","hi-Latn":"Position"},"values":["loose","diagonal","four corners"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"As recorded: the favourite move is in row 2, column 4. ","hi-Latn":"Jaisa record hua: pasandida chaal row 2, column 4 mein hai. "},"panels":[{"type":"cells","rows":[[".","me",".","."],[".",".","other","."],[".",".",".","."],["me",".",".","."]],"tones":[[null,"main",null,null],[null,null,"third",null],[null,null,null,null],["main",null,null,null]],"title":{"en":"Stones, seen by the mover","hi-Latn":"Stones, chalne wale ki nazar se"}},{"type":"cells","rows":[[".",".","5","10"],["10",".",".","45"],[".","20",".","5"],[".",".","5","."]],"tones":[[null,null,"second","second"],["second",null,null,"good"],[null,"second",null,"second"],[null,null,"second",null]],"title":{"en":"Share of the visits, percent","hi-Latn":"Visits ka hissa, percent"}}],"readouts":[{"label":"Rows","value":"1","tone":"main"},{"label":"Different boards","value":"1","tone":"good"}]},{"caption":{"en":"Turned by 90 degrees: the favourite move is in row 1, column 2. These stones are new.","hi-Latn":"90 degree ghuma hua: pasandida chaal row 1, column 2 mein hai. Ye stones naye hain."},"panels":[{"type":"cells","rows":[[".",".",".","."],[".","other",".","."],["me",".",".","."],[".",".",".","me"]],"tones":[[null,null,null,null],[null,"third",null,null],["main",null,null,null],[null,null,null,"main"]],"title":{"en":"Stones, seen by the mover","hi-Latn":"Stones, chalne wale ki nazar se"}},{"type":"cells","rows":[["10","45","5","."],["5",".",".","5"],[".",".","20","."],[".","10",".","."]],"tones":[["second","good","second",null],["second",null,null,"second"],[null,null,"second",null],[null,"second",null,null]],"title":{"en":"Share of the visits, percent","hi-Latn":"Visits ka hissa, percent"}}],"readouts":[{"label":"Rows","value":"2","tone":"main"},{"label":"Different boards","value":"2","tone":"good"}]},{"caption":{"en":"Turned by 180 degrees: the favourite move is in row 3, column 1. These stones are new.","hi-Latn":"180 degree ghuma hua: pasandida chaal row 3, column 1 mein hai. Ye stones naye hain."},"panels":[{"type":"cells","rows":[[".",".",".","me"],[".",".",".","."],[".","other",".","."],[".",".","me","."]],"tones":[[null,null,null,"main"],[null,null,null,null],[null,"third",null,null],[null,null,"main",null]],"title":{"en":"Stones, seen by the mover","hi-Latn":"Stones, chalne wale ki nazar se"}},{"type":"cells","rows":[[".","5",".","."],["5",".","20","."],["45",".",".","10"],["10","5",".","."]],"tones":[[null,"second",null,null],["second",null,"second",null],["good",null,null,"second"],["second","second",null,null]],"title":{"en":"Share of the visits, percent","hi-Latn":"Visits ka hissa, percent"}}],"readouts":[{"label":"Rows","value":"3","tone":"main"},{"label":"Different boards","value":"3","tone":"good"}]},{"caption":{"en":"Turned by 270 degrees: the favourite move is in row 4, column 3. These stones are new.","hi-Latn":"270 degree ghuma hua: pasandida chaal row 4, column 3 mein hai. Ye stones naye hain."},"panels":[{"type":"cells","rows":[["me",".",".","."],[".",".",".","me"],[".",".","other","."],[".",".",".","."]],"tones":[["main",null,null,null],[null,null,null,"main"],[null,null,"third",null],[null,null,null,null]],"title":{"en":"Stones, seen by the mover","hi-Latn":"Stones, chalne wale ki nazar se"}},{"type":"cells","rows":[[".",".","10","."],[".","20",".","."],["5",".",".","5"],[".","5","45","10"]],"tones":[[null,null,"second",null],[null,"second",null,null],["second",null,null,"second"],[null,"second","good","second"]],"title":{"en":"Share of the visits, percent","hi-Latn":"Visits ka hissa, percent"}}],"readouts":[{"label":"Rows","value":"4","tone":"main"},{"label":"Different boards","value":"4","tone":"good"}]},{"caption":{"en":"Mirror image: the favourite move is in row 2, column 1. These stones are new.","hi-Latn":"Mirror image: pasandida chaal row 2, column 1 mein hai. Ye stones naye hain."},"panels":[{"type":"cells","rows":[[".",".","me","."],[".","other",".","."],[".",".",".","."],[".",".",".","me"]],"tones":[[null,null,"main",null],[null,"third",null,null],[null,null,null,null],[null,null,null,"main"]],"title":{"en":"Stones, seen by the mover","hi-Latn":"Stones, chalne wale ki nazar se"}},{"type":"cells","rows":[["10","5",".","."],["45",".",".","10"],["5",".","20","."],[".","5",".","."]],"tones":[["second","second",null,null],["good",null,null,"second"],["second",null,"second",null],[null,"second",null,null]],"title":{"en":"Share of the visits, percent","hi-Latn":"Visits ka hissa, percent"}}],"readouts":[{"label":"Rows","value":"5","tone":"main"},{"label":"Different boards","value":"5","tone":"good"}]},{"caption":{"en":"Mirror image, turned by 90 degrees: the favourite move is in row 4, column 2. These stones are new.","hi-Latn":"Mirror image, 90 degree ghumi hui: pasandida chaal row 4, column 2 mein hai. Ye stones naye hain."},"panels":[{"type":"cells","rows":[[".",".",".","me"],["me",".",".","."],[".","other",".","."],[".",".",".","."]],"tones":[[null,null,null,"main"],["main",null,null,null],[null,"third",null,null],[null,null,null,null]],"title":{"en":"Stones, seen by the mover","hi-Latn":"Stones, chalne wale ki nazar se"}},{"type":"cells","rows":[[".","10",".","."],[".",".","20","."],["5",".",".","5"],["10","45","5","."]],"tones":[[null,"second",null,null],[null,null,"second",null],["second",null,null,"second"],["second","good","second",null]],"title":{"en":"Share of the visits, percent","hi-Latn":"Visits ka hissa, percent"}}],"readouts":[{"label":"Rows","value":"6","tone":"main"},{"label":"Different boards","value":"6","tone":"good"}]},{"caption":{"en":"Mirror image, turned by 180 degrees: the favourite move is in row 3, column 4. These stones are new.","hi-Latn":"Mirror image, 180 degree ghumi hui: pasandida chaal row 3, column 4 mein hai. Ye stones naye hain."},"panels":[{"type":"cells","rows":[["me",".",".","."],[".",".",".","."],[".",".","other","."],[".","me",".","."]],"tones":[["main",null,null,null],[null,null,null,null],[null,null,"third",null],[null,"main",null,null]],"title":{"en":"Stones, seen by the mover","hi-Latn":"Stones, chalne wale ki nazar se"}},{"type":"cells","rows":[[".",".","5","."],[".","20",".","5"],["10",".",".","45"],[".",".","5","10"]],"tones":[[null,null,"second",null],[null,"second",null,"second"],["second",null,null,"good"],[null,null,"second","second"]],"title":{"en":"Share of the visits, percent","hi-Latn":"Visits ka hissa, percent"}}],"readouts":[{"label":"Rows","value":"7","tone":"main"},{"label":"Different boards","value":"7","tone":"good"}]},{"caption":{"en":"Mirror image, turned by 270 degrees: the favourite move is in row 1, column 3. These stones are new.","hi-Latn":"Mirror image, 270 degree ghumi hui: pasandida chaal row 1, column 3 mein hai. Ye stones naye hain."},"panels":[{"type":"cells","rows":[[".",".",".","."],[".",".","other","."],[".",".",".","me"],["me",".",".","."]],"tones":[[null,null,null,null],[null,null,"third",null],[null,null,null,"main"],["main",null,null,null]],"title":{"en":"Stones, seen by the mover","hi-Latn":"Stones, chalne wale ki nazar se"}},{"type":"cells","rows":[[".","5","45","10"],["5",".",".","5"],[".","20",".","."],[".",".","10","."]],"tones":[[null,"second","good","second"],["second",null,null,"second"],[null,"second",null,null],[null,null,"second",null]],"title":{"en":"Share of the visits, percent","hi-Latn":"Visits ka hissa, percent"}}],"readouts":[{"label":"Rows","value":"8","tone":"main"},{"label":"Different boards","value":"8","tone":"good"}]}]},{"frames":[{"caption":{"en":"As recorded: the favourite move is in row 2, column 3. ","hi-Latn":"Jaisa record hua: pasandida chaal row 2, column 3 mein hai. "},"panels":[{"type":"cells","rows":[["me",".",".","."],[".","other",".","."],[".",".",".","."],[".",".",".","me"]],"tones":[["main",null,null,null],[null,"third",null,null],[null,null,null,null],[null,null,null,"main"]],"title":{"en":"Stones, seen by the mover","hi-Latn":"Stones, chalne wale ki nazar se"}},{"type":"cells","rows":[[".","5",".","."],["15",".","50","."],[".","10","5","."],[".",".","15","."]],"tones":[[null,"second",null,null],["second",null,"good",null],[null,"second","second",null],[null,null,"second",null]],"title":{"en":"Share of the visits, percent","hi-Latn":"Visits ka hissa, percent"}}],"readouts":[{"label":"Rows","value":"1","tone":"main"},{"label":"Different boards","value":"1","tone":"good"}]},{"caption":{"en":"Turned by 90 degrees: the favourite move is in row 2, column 2. These stones are new.","hi-Latn":"90 degree ghuma hua: pasandida chaal row 2, column 2 mein hai. Ye stones naye hain."},"panels":[{"type":"cells","rows":[[".",".",".","me"],[".",".",".","."],[".","other",".","."],["me",".",".","."]],"tones":[[null,null,null,"main"],[null,null,null,null],[null,"third",null,null],["main",null,null,null]],"title":{"en":"Stones, seen by the mover","hi-Latn":"Stones, chalne wale ki nazar se"}},{"type":"cells","rows":[[".",".",".","."],[".","50","5","15"],["5",".","10","."],[".","15",".","."]],"tones":[[null,null,null,null],[null,"good","second","second"],["second",null,"second",null],[null,"second",null,null]],"title":{"en":"Share of the visits, percent","hi-Latn":"Visits ka hissa, percent"}}],"readouts":[{"label":"Rows","value":"2","tone":"main"},{"label":"Different boards","value":"2","tone":"good"}]},{"caption":{"en":"Turned by 180 degrees: the favourite move is in row 3, column 2. These stones are new.","hi-Latn":"180 degree ghuma hua: pasandida chaal row 3, column 2 mein hai. Ye stones naye hain."},"panels":[{"type":"cells","rows":[["me",".",".","."],[".",".",".","."],[".",".","other","."],[".",".",".","me"]],"tones":[["main",null,null,null],[null,null,null,null],[null,null,"third",null],[null,null,null,"main"]],"title":{"en":"Stones, seen by the mover","hi-Latn":"Stones, chalne wale ki nazar se"}},{"type":"cells","rows":[[".","15",".","."],[".","5","10","."],[".","50",".","15"],[".",".","5","."]],"tones":[[null,"second",null,null],[null,"second","second",null],[null,"good",null,"second"],[null,null,"second",null]],"title":{"en":"Share of the visits, percent","hi-Latn":"Visits ka hissa, percent"}}],"readouts":[{"label":"Rows","value":"3","tone":"main"},{"label":"Different boards","value":"3","tone":"good"}]},{"caption":{"en":"Turned by 270 degrees: the favourite move is in row 3, column 3. These stones are new.","hi-Latn":"270 degree ghuma hua: pasandida chaal row 3, column 3 mein hai. Ye stones naye hain."},"panels":[{"type":"cells","rows":[[".",".",".","me"],[".",".","other","."],[".",".",".","."],["me",".",".","."]],"tones":[[null,null,null,"main"],[null,null,"third",null],[null,null,null,null],["main",null,null,null]],"title":{"en":"Stones, seen by the mover","hi-Latn":"Stones, chalne wale ki nazar se"}},{"type":"cells","rows":[[".",".","15","."],[".","10",".","5"],["15","5","50","."],[".",".",".","."]],"tones":[[null,null,"second",null],[null,"second",null,"second"],["second","second","good",null],[null,null,null,null]],"title":{"en":"Share of the visits, percent","hi-Latn":"Visits ka hissa, percent"}}],"readouts":[{"label":"Rows","value":"4","tone":"main"},{"label":"Different boards","value":"4","tone":"good"}]},{"caption":{"en":"Mirror image: the favourite move is in row 2, column 2. These stones were there before, compare the moves.","hi-Latn":"Mirror image: pasandida chaal row 2, column 2 mein hai. Ye stones pehle bhi aaye the, chaalein milao."},"panels":[{"type":"cells","rows":[[".",".",".","me"],[".",".","other","."],[".",".",".","."],["me",".",".","."]],"tones":[[null,null,null,"main"],[null,null,"third",null],[null,null,null,null],["main",null,null,null]],"title":{"en":"Stones, seen by the mover","hi-Latn":"Stones, chalne wale ki nazar se"}},{"type":"cells","rows":[[".",".","5","."],[".","50",".","15"],[".","5","10","."],[".","15",".","."]],"tones":[[null,null,"second",null],[null,"good",null,"second"],[null,"second","second",null],[null,"second",null,null]],"title":{"en":"Share of the visits, percent","hi-Latn":"Visits ka hissa, percent"}}],"readouts":[{"label":"Rows","value":"5","tone":"main"},{"label":"Different boards","value":"4","tone":"second"}]},{"caption":{"en":"Mirror image, turned by 90 degrees: the favourite move is in row 3, column 2. These stones were there before, compare the moves.","hi-Latn":"Mirror image, 90 degree ghumi hui: pasandida chaal row 3, column 2 mein hai. Ye stones pehle bhi aaye the, chaalein milao."},"panels":[{"type":"cells","rows":[["me",".",".","."],[".","other",".","."],[".",".",".","."],[".",".",".","me"]],"tones":[["main",null,null,null],[null,"third",null,null],[null,null,null,null],[null,null,null,"main"]],"title":{"en":"Stones, seen by the mover","hi-Latn":"Stones, chalne wale ki nazar se"}},{"type":"cells","rows":[[".","15",".","."],["5",".","10","."],[".","50","5","15"],[".",".",".","."]],"tones":[[null,"second",null,null],["second",null,"second",null],[null,"good","second","second"],[null,null,null,null]],"title":{"en":"Share of the visits, percent","hi-Latn":"Visits ka hissa, percent"}}],"readouts":[{"label":"Rows","value":"6","tone":"main"},{"label":"Different boards","value":"4","tone":"second"}]},{"caption":{"en":"Mirror image, turned by 180 degrees: the favourite move is in row 3, column 3. These stones were there before, compare the moves.","hi-Latn":"Mirror image, 180 degree ghumi hui: pasandida chaal row 3, column 3 mein hai. Ye stones pehle bhi aaye the, chaalein milao."},"panels":[{"type":"cells","rows":[[".",".",".","me"],[".",".",".","."],[".","other",".","."],["me",".",".","."]],"tones":[[null,null,null,"main"],[null,null,null,null],[null,"third",null,null],["main",null,null,null]],"title":{"en":"Stones, seen by the mover","hi-Latn":"Stones, chalne wale ki nazar se"}},{"type":"cells","rows":[[".",".","15","."],[".","10","5","."],["15",".","50","."],[".","5",".","."]],"tones":[[null,null,"second",null],[null,"second","second",null],["second",null,"good",null],[null,"second",null,null]],"title":{"en":"Share of the visits, percent","hi-Latn":"Visits ka hissa, percent"}}],"readouts":[{"label":"Rows","value":"7","tone":"main"},{"label":"Different boards","value":"4","tone":"second"}]},{"caption":{"en":"Mirror image, turned by 270 degrees: the favourite move is in row 2, column 3. These stones were there before, compare the moves.","hi-Latn":"Mirror image, 270 degree ghumi hui: pasandida chaal row 2, column 3 mein hai. Ye stones pehle bhi aaye the, chaalein milao."},"panels":[{"type":"cells","rows":[["me",".",".","."],[".",".",".","."],[".",".","other","."],[".",".",".","me"]],"tones":[["main",null,null,null],[null,null,null,null],[null,null,"third",null],[null,null,null,"main"]],"title":{"en":"Stones, seen by the mover","hi-Latn":"Stones, chalne wale ki nazar se"}},{"type":"cells","rows":[[".",".",".","."],["15","5","50","."],[".","10",".","5"],[".",".","15","."]],"tones":[[null,null,null,null],["second","second","good",null],[null,"second",null,"second"],[null,null,"second",null]],"title":{"en":"Share of the visits, percent","hi-Latn":"Visits ka hissa, percent"}}],"readouts":[{"label":"Rows","value":"8","tone":"main"},{"label":"Different boards","value":"4","tone":"second"}]}]},{"frames":[{"caption":{"en":"As recorded: the favourite move is in row 2, column 2. ","hi-Latn":"Jaisa record hua: pasandida chaal row 2, column 2 mein hai. "},"panels":[{"type":"cells","rows":[["me",".",".","me"],[".",".",".","."],[".",".",".","."],["me",".",".","me"]],"tones":[["main",null,null,"main"],[null,null,null,null],[null,null,null,null],["main",null,null,"main"]],"title":{"en":"Stones, seen by the mover","hi-Latn":"Stones, chalne wale ki nazar se"}},{"type":"cells","rows":[[".","10",".","."],[".","60","5","."],[".","15","5","."],[".",".","5","."]],"tones":[[null,"second",null,null],[null,"good","second",null],[null,"second","second",null],[null,null,"second",null]],"title":{"en":"Share of the visits, percent","hi-Latn":"Visits ka hissa, percent"}}],"readouts":[{"label":"Rows","value":"1","tone":"main"},{"label":"Different boards","value":"1","tone":"good"}]},{"caption":{"en":"Turned by 90 degrees: the favourite move is in row 3, column 2. These stones were there before, compare the moves.","hi-Latn":"90 degree ghuma hua: pasandida chaal row 3, column 2 mein hai. Ye stones pehle bhi aaye the, chaalein milao."},"panels":[{"type":"cells","rows":[["me",".",".","me"],[".",".",".","."],[".",".",".","."],["me",".",".","me"]],"tones":[["main",null,null,"main"],[null,null,null,null],[null,null,null,null],["main",null,null,"main"]],"title":{"en":"Stones, seen by the mover","hi-Latn":"Stones, chalne wale ki nazar se"}},{"type":"cells","rows":[[".",".",".","."],[".","5","5","5"],["10","60","15","."],[".",".",".","."]],"tones":[[null,null,null,null],[null,"second","second","second"],["second","good","second",null],[null,null,null,null]],"title":{"en":"Share of the visits, percent","hi-Latn":"Visits ka hissa, percent"}}],"readouts":[{"label":"Rows","value":"2","tone":"main"},{"label":"Different boards","value":"1","tone":"second"}]},{"caption":{"en":"Turned by 180 degrees: the favourite move is in row 3, column 3. These stones were there before, compare the moves.","hi-Latn":"180 degree ghuma hua: pasandida chaal row 3, column 3 mein hai. Ye stones pehle bhi aaye the, chaalein milao."},"panels":[{"type":"cells","rows":[["me",".",".","me"],[".",".",".","."],[".",".",".","."],["me",".",".","me"]],"tones":[["main",null,null,"main"],[null,null,null,null],[null,null,null,null],["main",null,null,"main"]],"title":{"en":"Stones, seen by the mover","hi-Latn":"Stones, chalne wale ki nazar se"}},{"type":"cells","rows":[[".","5",".","."],[".","5","15","."],[".","5","60","."],[".",".","10","."]],"tones":[[null,"second",null,null],[null,"second","second",null],[null,"second","good",null],[null,null,"second",null]],"title":{"en":"Share of the visits, percent","hi-Latn":"Visits ka hissa, percent"}}],"readouts":[{"label":"Rows","value":"3","tone":"main"},{"label":"Different boards","value":"1","tone":"second"}]},{"caption":{"en":"Turned by 270 degrees: the favourite move is in row 2, column 3. These stones were there before, compare the moves.","hi-Latn":"270 degree ghuma hua: pasandida chaal row 2, column 3 mein hai. Ye stones pehle bhi aaye the, chaalein milao."},"panels":[{"type":"cells","rows":[["me",".",".","me"],[".",".",".","."],[".",".",".","."],["me",".",".","me"]],"tones":[["main",null,null,"main"],[null,null,null,null],[null,null,null,null],["main",null,null,"main"]],"title":{"en":"Stones, seen by the mover","hi-Latn":"Stones, chalne wale ki nazar se"}},{"type":"cells","rows":[[".",".",".","."],[".","15","60","10"],["5","5","5","."],[".",".",".","."]],"tones":[[null,null,null,null],[null,"second","good","second"],["second","second","second",null],[null,null,null,null]],"title":{"en":"Share of the visits, percent","hi-Latn":"Visits ka hissa, percent"}}],"readouts":[{"label":"Rows","value":"4","tone":"main"},{"label":"Different boards","value":"1","tone":"second"}]},{"caption":{"en":"Mirror image: the favourite move is in row 2, column 3. These stones were there before, compare the moves.","hi-Latn":"Mirror image: pasandida chaal row 2, column 3 mein hai. Ye stones pehle bhi aaye the, chaalein milao."},"panels":[{"type":"cells","rows":[["me",".",".","me"],[".",".",".","."],[".",".",".","."],["me",".",".","me"]],"tones":[["main",null,null,"main"],[null,null,null,null],[null,null,null,null],["main",null,null,"main"]],"title":{"en":"Stones, seen by the mover","hi-Latn":"Stones, chalne wale ki nazar se"}},{"type":"cells","rows":[[".",".","10","."],[".","5","60","."],[".","5","15","."],[".","5",".","."]],"tones":[[null,null,"second",null],[null,"second","good",null],[null,"second","second",null],[null,"second",null,null]],"title":{"en":"Share of the visits, percent","hi-Latn":"Visits ka hissa, percent"}}],"readouts":[{"label":"Rows","value":"5","tone":"main"},{"label":"Different boards","value":"1","tone":"second"}]},{"caption":{"en":"Mirror image, turned by 90 degrees: the favourite move is in row 2, column 2. These stones were there before, compare the moves.","hi-Latn":"Mirror image, 90 degree ghumi hui: pasandida chaal row 2, column 2 mein hai. Ye stones pehle bhi aaye the, chaalein milao."},"panels":[{"type":"cells","rows":[["me",".",".","me"],[".",".",".","."],[".",".",".","."],["me",".",".","me"]],"tones":[["main",null,null,"main"],[null,null,null,null],[null,null,null,null],["main",null,null,"main"]],"title":{"en":"Stones, seen by the mover","hi-Latn":"Stones, chalne wale ki nazar se"}},{"type":"cells","rows":[[".",".",".","."],["10","60","15","."],[".","5","5","5"],[".",".",".","."]],"tones":[[null,null,null,null],["second","good","second",null],[null,"second","second","second"],[null,null,null,null]],"title":{"en":"Share of the visits, percent","hi-Latn":"Visits ka hissa, percent"}}],"readouts":[{"label":"Rows","value":"6","tone":"main"},{"label":"Different boards","value":"1","tone":"second"}]},{"caption":{"en":"Mirror image, turned by 180 degrees: the favourite move is in row 3, column 2. These stones were there before, compare the moves.","hi-Latn":"Mirror image, 180 degree ghumi hui: pasandida chaal row 3, column 2 mein hai. Ye stones pehle bhi aaye the, chaalein milao."},"panels":[{"type":"cells","rows":[["me",".",".","me"],[".",".",".","."],[".",".",".","."],["me",".",".","me"]],"tones":[["main",null,null,"main"],[null,null,null,null],[null,null,null,null],["main",null,null,"main"]],"title":{"en":"Stones, seen by the mover","hi-Latn":"Stones, chalne wale ki nazar se"}},{"type":"cells","rows":[[".",".","5","."],[".","15","5","."],[".","60","5","."],[".","10",".","."]],"tones":[[null,null,"second",null],[null,"second","second",null],[null,"good","second",null],[null,"second",null,null]],"title":{"en":"Share of the visits, percent","hi-Latn":"Visits ka hissa, percent"}}],"readouts":[{"label":"Rows","value":"7","tone":"main"},{"label":"Different boards","value":"1","tone":"second"}]},{"caption":{"en":"Mirror image, turned by 270 degrees: the favourite move is in row 3, column 3. These stones were there before, compare the moves.","hi-Latn":"Mirror image, 270 degree ghumi hui: pasandida chaal row 3, column 3 mein hai. Ye stones pehle bhi aaye the, chaalein milao."},"panels":[{"type":"cells","rows":[["me",".",".","me"],[".",".",".","."],[".",".",".","."],["me",".",".","me"]],"tones":[["main",null,null,"main"],[null,null,null,null],[null,null,null,null],["main",null,null,"main"]],"title":{"en":"Stones, seen by the mover","hi-Latn":"Stones, chalne wale ki nazar se"}},{"type":"cells","rows":[[".",".",".","."],["5","5","5","."],[".","15","60","10"],[".",".",".","."]],"tones":[[null,null,null,null],["second","second","second",null],[null,"second","good","second"],[null,null,null,null]],"title":{"en":"Share of the visits, percent","hi-Latn":"Visits ka hissa, percent"}}],"readouts":[{"label":"Rows","value":"8","tone":"main"},{"label":"Different boards","value":"1","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why can a net trained on self-play not reach a loss of 0, and where is its floor?",
+    "back": "The same board comes with different results and different visit shares. The best single answer is the mean of the targets. The spread of the results and the entropy of the mean policy remain, whatever the net."
+  },
+  "related": [
+    "ml-many-hands-one-tree",
+    "ml-visits-to-moves"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wo loss jise koi training nahi hara sakti",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `M n` hai. Phir har record ki do lines hain: `mover`, `winner` aur board ke `n * n` numbers, row by row; phir `n * n + 1` visits.",
+      "output_format": "Har case ke liye ek line: alag boards ki ginti, value wala hissa aur policy wala hissa, dono 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ n ≤ 6`\n- `1 ≤ M ≤ 4000 over all cases`\n- `0 ≤ visits ≤ 1000, at least one visit in each record`\n- `a cell with a stone has 0 visits`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek record hamesha hota hai, aur har record mein kam se kam ek visit.",
+        "floating": "Dono hisse 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Do rows net ko samjhauta karne par kab majboor karti hain? Aisi rows dhoondho jinka board ek ho par targets alag, ek hi record ki 8 rows mein bhi.",
+        "Ek board ki saari rows ikatthi karo. Kaun sa ek $v$ $(z - v)^2$ ka sum sabse chhota karta hai? Aur kai alag $\\pi$ ke saamne ek saath kaun se chances $p$ sabse achhe hain? Har row barabar ginti hai.",
+        "Sabse achha jawab targets ka mean hai, dono hisson ke liye. Jo bachta hai wo hai $z$ ka apne mean ke aas paas phailaav aur mean policy ki entropy, dono rows ki ginti ke weight se. Ghumane ke liye cell numbers ki table ghumao aur use board aur visits dono ke liye index banao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Plain lists ko ghuma kar aur mirror karke saari 8M rows likho, aur har row ke liye saari rows phir dekho, usi board wali dhoondho aur unke targets ka mean lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Index table ko 8 tarah ghuma kar saari rows ek saath banao, sorting se barabar boards ke group banao aur har group ke targets ka mean lo; z ka phailaav aur mean policy ki entropy hi do hisse hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chalne wale ki nazar se dono boards ek hi hain: kone mein ek apna stone. 8 rows mein sirf 4 alag boards hain. Values 1 aur 0 hain, isliye 0.5 sabse achha jawab hai aur 0.25 bachta hai. Mean policy 1/4, 1/4 aur 1/2 hai, aur uski entropy 1.5 · log 2 = 1.039721 hai."
+            },
+            {
+              "explanation": "Pehla board 8 alag boards deta hai, khaali board hamesha ek hi: 9. Kisi board ke do targets nahi hain, isliye value wala hissa 0 hai. Policy (3/4, 1/4) ki entropy 0.562335 hai, doosri ki 0, aur mean 0.281168 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek recorded position aur uski aath copies. Baayein stones hain, daayein chaalon ke hisse, aur dono saath ghoomte hain. Counter dikhata hai ki ab tak kitne alag boards mile. Control doosri position chunta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Self-play par trained net ka loss 0 kyun nahi ho sakta, aur uska floor kahan hai?",
+        "back": "Ek hi board alag results aur alag visits ke hisson ke saath aata hai. Sabse achha ek jawab targets ka mean hai. Results ka phailaav aur mean policy ki entropy bachi rehti hai, net koi bhi ho."
+      }
+    }
+  }
+}

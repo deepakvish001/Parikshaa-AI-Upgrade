@@ -1,0 +1,442 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-skip-hopeless-branches",
+  "version": 1,
+  "title": "The replies nobody has to look at",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "numpy",
+      "game-trees",
+      "tree-search"
+    ],
+    "patterns": [
+      "alpha-beta",
+      "move-ordering"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own courtyard game with one marble, our own numbers and tests; the classic idea of cutting branches in a two-player search.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Planning and self-play",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `R`, `C`, `m`, `greedy`, and the row and column of the start. Then come `R` lines with `C` whole numbers each.",
+  "output_format": "For every case one line: the lead and the number of finished games looked at, both whole numbers.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ R, C ≤ 6`\n- `1 ≤ m ≤ 11, and the sum of m over all cases ≤ 250`\n- `-50 ≤ cell ≤ 50`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "R",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 11
+    },
+    {
+      "name": "greedy",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "cell",
+      "type": "int",
+      "min": -50,
+      "max": 50
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the marble cannot move at all, the lead is 0 and one finished game was looked at.",
+    "ties": "Equal cells are tried in the order up, right, down, left. When low equals high, the rest is skipped."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-goes-on-when-equal.py"
+      },
+      "expect": "WA",
+      "why": "Skips only when low is above high, though equal numbers already mean that the rest cannot change the result."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-far-promises.py"
+      },
+      "expect": "WA",
+      "why": "Gives a child only the limit its parent has just changed, so a promise made two turns earlier never stops the search."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-turns-equal-cells-around.py"
+      },
+      "expect": "WA",
+      "why": "Sorts the cells upwards and reverses the list, which also reverses the order of equal cells."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-only-full-games.py"
+      },
+      "expect": "WA",
+      "why": "Does not count a game that ends early because the marble is stuck."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3 3 2 0 1 1\n4 1 7\n2 5 3\n8 6 9\n3 3 2 1 1 1\n4 1 7\n2 5 3\n8 6 9\n",
+          "expected": "-3 8\n-3 5\n",
+          "explanation": "The best start is down to 6: Neha answers with 9, lead -3. In the plain order this move comes third, and all 8 games are looked at. In the greedy order it comes first, so each other move is dropped after one reply that gives -6: 2 + 3 = 5 games."
+        },
+        {
+          "input": "1\n1 4 3 0 0 0\n9 2 7 -4\n",
+          "expected": "-9 1\n",
+          "explanation": "There is only one way: Kabir gets 2, Neha gets 7, Kabir pays 4. The lead is 2 - 7 - 4 = -9. The 9 at the start belongs to nobody."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 5 0 0 0\n7\n",
+          "note": "a single cell: nobody can move"
+        },
+        {
+          "input": "1\n1 2 1 1 0 1\n-3 8\n",
+          "note": "one move only"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 3 6 0 0 0\n0 50 -50\n-50 50 50\n2 3 6 1 0 0\n0 50 -50\n-50 50 50\n",
+          "note": "largest numbers, both signs"
+        },
+        {
+          "input": "1\n1 6 11 1 0 2\n5 -5 5 -5 5 -5\n",
+          "note": "as many moves as allowed on a narrow board"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n3 3 5 0 1 1\n2 2 2\n2 2 2\n2 2 2\n3 3 5 1 1 1\n2 2 2\n2 2 2\n2 2 2\n",
+          "note": "all cells equal, both orders"
+        },
+        {
+          "input": "1\n4 3 6 1 0 0\n0 0 0\n0 0 0\n0 0 0\n0 0 0\n",
+          "note": "all zeros"
+        },
+        {
+          "input": "1\n3 3 8 0 0 1\n1 0 9\n-2 3 4\n5 -6 7\n",
+          "note": "the marble walks into a dead end"
+        },
+        {
+          "input": "2\n3 4 5 0 2 1\n-1 -7 -3 -9\n-2 -8 -4 -5\n-6 -1 -2 -3\n3 4 5 1 2 1\n-1 -7 -3 -9\n-2 -8 -4 -5\n-6 -1 -2 -3\n",
+          "note": "every cell costs toffees"
+        },
+        {
+          "input": "2\n4 4 6 0 1 1\n3 1 4 1\n5 9 2 6\n5 3 5 8\n9 7 9 3\n4 4 6 1 1 1\n3 1 4 1\n5 9 2 6\n5 3 5 8\n9 7 9 3\n",
+          "note": "deep enough for promises from far above"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          3,
+          3,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          3,
+          4,
+          5,
+          "tie"
+        ],
+        [
+          13,
+          30,
+          4,
+          4,
+          5,
+          "two"
+        ],
+        [
+          14,
+          24,
+          4,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          15,
+          24,
+          4,
+          4,
+          6,
+          "best"
+        ],
+        [
+          16,
+          30,
+          5,
+          5,
+          5,
+          "tie"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          6,
+          6,
+          6,
+          11,
+          "full"
+        ],
+        [
+          22,
+          6,
+          6,
+          6,
+          11,
+          "fulltie"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20,
+          5,
+          5,
+          9,
+          "fulltie"
+        ],
+        [
+          32,
+          20,
+          6,
+          6,
+          9,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First write the plain search without skipping: a function of the marble's place, the moves left and the lead so far. Which player wants what at each depth?",
+    "Add `low` and `high` as two more arguments. A child gets both of them, not only the one its parent has just changed: a promise from far above can also end the search here.",
+    "The numbers `low` and `high` are leads of whole games. So carry the lead collected so far down with you and compare finished leads only. Take the marble back after each try."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(3^m * m)",
+      "space": "O(m)",
+      "summary": "Work out the true lead of every position without skipping. Then a finished game is looked at exactly when, all the way down to it, the best earlier choices of Kabir stay below the best earlier choices of Neha."
+    },
+    {
+      "name": "optimal",
+      "time": "O(3^m) at worst, about its square root with a good order",
+      "space": "O(R * C + m)",
+      "summary": "One recursive search carries the lead so far and both limits down, and leaves a position as soon as the limits meet."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table with four moves of ours as rows and the rival's four replies as columns. Replies are uncovered one at a time. Below, a number line shows the lead we can already get and the best the rival can do in this row; when they meet, the rest of the row stays covered.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"order","kind":"choice","label":{"en":"Order of our moves","hi-Latn":"Chaalon ka kram"},"values":["as drawn","best first","worst first"],"start":0}],"marks":[{"type":"segments","pairs":[[0,0,11,0]],"tone":"mute"},{"type":"dots","points":[[5,0]],"tone":"main","big":true},{"type":"words","at":[5,0.42],"text":{"en":"this row: at most 5","hi-Latn":"ye row: zyada se zyada 5"},"tone":"main"},{"type":"dots","points":[[4,0]],"tone":"main","big":true},{"type":"words","at":[4,0.42],"text":{"en":"this row: at most 4","hi-Latn":"ye row: zyada se zyada 4"},"tone":"main"},{"type":"dots","points":[[6,0]],"tone":"main","big":true},{"type":"words","at":[6,0.42],"text":{"en":"this row: at most 6","hi-Latn":"ye row: zyada se zyada 6"},"tone":"main"},{"type":"rects","boxes":[[0,-0.12,4,0.12]],"tone":"good"},{"type":"dots","points":[[4,0]],"tone":"good","shape":"square","big":true},{"type":"words","at":[4,-0.5],"text":{"en":"already sure: 4","hi-Latn":"pehle se pakka: 4"},"tone":"good"},{"type":"dots","points":[[3,0]],"tone":"bad","big":true},{"type":"words","at":[3,0.42],"text":{"en":"this row: at most 3","hi-Latn":"ye row: zyada se zyada 3"},"tone":"bad"},{"type":"dots","points":[[7,0]],"tone":"main","big":true},{"type":"words","at":[7,0.42],"text":{"en":"this row: at most 7","hi-Latn":"ye row: zyada se zyada 7"},"tone":"main"},{"type":"dots","points":[[8,0]],"tone":"main","big":true},{"type":"words","at":[8,0.42],"text":{"en":"this row: at most 8","hi-Latn":"ye row: zyada se zyada 8"},"tone":"main"},{"type":"rects","boxes":[[0,-0.12,6,0.12]],"tone":"good"},{"type":"dots","points":[[6,0]],"tone":"good","shape":"square","big":true},{"type":"words","at":[6,-0.5],"text":{"en":"already sure: 6","hi-Latn":"pehle se pakka: 6"},"tone":"good"},{"type":"dots","points":[[5,0]],"tone":"bad","big":true},{"type":"words","at":[5,0.42],"text":{"en":"this row: at most 5","hi-Latn":"ye row: zyada se zyada 5"},"tone":"bad"},{"type":"dots","points":[[6,0]],"tone":"bad","big":true},{"type":"words","at":[6,0.42],"text":{"en":"this row: at most 6","hi-Latn":"ye row: zyada se zyada 6"},"tone":"bad"},{"type":"dots","points":[[3,0]],"tone":"main","big":true},{"type":"words","at":[3,0.42],"text":{"en":"this row: at most 3","hi-Latn":"ye row: zyada se zyada 3"},"tone":"main"},{"type":"dots","points":[[2,0]],"tone":"main","big":true},{"type":"words","at":[2,0.42],"text":{"en":"this row: at most 2","hi-Latn":"ye row: zyada se zyada 2"},"tone":"main"},{"type":"rects","boxes":[[0,-0.12,2,0.12]],"tone":"good"},{"type":"dots","points":[[2,0]],"tone":"good","shape":"square","big":true},{"type":"words","at":[2.5,-0.5],"text":{"en":"already sure: 2","hi-Latn":"pehle se pakka: 2"},"tone":"good"},{"type":"rects","boxes":[[0,-0.12,3,0.12]],"tone":"good"},{"type":"dots","points":[[3,0]],"tone":"good","shape":"square","big":true},{"type":"words","at":[3,-0.5],"text":{"en":"already sure: 3","hi-Latn":"pehle se pakka: 3"},"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"Move A: reply 1 gives 5. The rival can keep this row down to 5 so far; go on looking.","hi-Latn":"Move A: jawab 1 se 5. Rival is row ko ab tak 5 par rok sakta hai; aage dekho."},"panels":[{"type":"cells","rows":[[5,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["main",null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["move A","move B","move C","move D"],"colNames":["reply 1","reply 2","reply 3","reply 4"],"title":{"en":"Lead after each reply","hi-Latn":"Har jawab ke baad lead"}},{"type":"plot","x":[0,11],"y":[-1,1],"marks":[0,1,2],"xLabel":"lead"}],"readouts":[{"label":"Looked at","value":"1","tone":"main"},{"label":"Skipped","value":"0","tone":"bad"},{"label":"Already sure","value":"-","tone":"good"}]},{"caption":{"en":"Move A: reply 2 gives 8. The rival can keep this row down to 5 so far; go on looking.","hi-Latn":"Move A: jawab 2 se 8. Rival is row ko ab tak 5 par rok sakta hai; aage dekho."},"panels":[{"type":"cells","rows":[[5,8,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["second","main",null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["move A","move B","move C","move D"],"colNames":["reply 1","reply 2","reply 3","reply 4"],"title":{"en":"Lead after each reply","hi-Latn":"Har jawab ke baad lead"}},{"type":"plot","x":[0,11],"y":[-1,1],"marks":[0,1,2],"xLabel":"lead"}],"readouts":[{"label":"Looked at","value":"2","tone":"main"},{"label":"Skipped","value":"0","tone":"bad"},{"label":"Already sure","value":"-","tone":"good"}]},{"caption":{"en":"Move A: reply 3 gives 4. The rival can keep this row down to 4 so far; go on looking.","hi-Latn":"Move A: jawab 3 se 4. Rival is row ko ab tak 4 par rok sakta hai; aage dekho."},"panels":[{"type":"cells","rows":[[5,8,4,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["second","second","main",null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["move A","move B","move C","move D"],"colNames":["reply 1","reply 2","reply 3","reply 4"],"title":{"en":"Lead after each reply","hi-Latn":"Har jawab ke baad lead"}},{"type":"plot","x":[0,11],"y":[-1,1],"marks":[0,3,4],"xLabel":"lead"}],"readouts":[{"label":"Looked at","value":"3","tone":"main"},{"label":"Skipped","value":"0","tone":"bad"},{"label":"Already sure","value":"-","tone":"good"}]},{"caption":{"en":"Move A is fully seen: it is worth 4. That is our best so far.","hi-Latn":"Move A poora dekh liya: keemat 4. Ye ab tak ki sabse achhi hai."},"panels":[{"type":"cells","rows":[[5,8,4,9],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["second","second","second","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["move A","move B","move C","move D"],"colNames":["reply 1","reply 2","reply 3","reply 4"],"title":{"en":"Lead after each reply","hi-Latn":"Har jawab ke baad lead"}},{"type":"plot","x":[0,11],"y":[-1,1],"marks":[0,3,4],"xLabel":"lead"}],"readouts":[{"label":"Looked at","value":"4","tone":"main"},{"label":"Skipped","value":"0","tone":"bad"},{"label":"Already sure","value":"-","tone":"good"}]},{"caption":{"en":"Move B: reply 1 gives 6. The rival can keep this row down to 6 so far; go on looking.","hi-Latn":"Move B: jawab 1 se 6. Rival is row ko ab tak 6 par rok sakta hai; aage dekho."},"panels":[{"type":"cells","rows":[[5,8,4,9],[6,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["second","second","second","second"],["main",null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["move A","move B","move C","move D"],"colNames":["reply 1","reply 2","reply 3","reply 4"],"title":{"en":"Lead after each reply","hi-Latn":"Har jawab ke baad lead"}},{"type":"plot","x":[0,11],"y":[-1,1],"marks":[0,5,6,7,8,9],"xLabel":"lead"}],"readouts":[{"label":"Looked at","value":"5","tone":"main"},{"label":"Skipped","value":"0","tone":"bad"},{"label":"Already sure","value":"4","tone":"good"}]},{"caption":{"en":"Move B: reply 2 gives 3. We already have 4 with move A, so 2 more replies are skipped.","hi-Latn":"Move B: jawab 2 se 3. Move A se 4 pehle hi pakka hai, isliye baaki 2 jawab chhod diye."},"panels":[{"type":"cells","rows":[[5,8,4,9],[6,3,"skip","skip"],[null,null,null,null],[null,null,null,null]],"tones":[["second","second","second","second"],["second","main","bad","bad"],[null,null,null,null],[null,null,null,null]],"rowNames":["move A","move B","move C","move D"],"colNames":["reply 1","reply 2","reply 3","reply 4"],"title":{"en":"Lead after each reply","hi-Latn":"Har jawab ke baad lead"}},{"type":"plot","x":[0,11],"y":[-1,1],"marks":[0,10,11,7,8,9],"xLabel":"lead"}],"readouts":[{"label":"Looked at","value":"6","tone":"main"},{"label":"Skipped","value":"2","tone":"bad"},{"label":"Already sure","value":"4","tone":"good"}]},{"caption":{"en":"Move C: reply 1 gives 7. The rival can keep this row down to 7 so far; go on looking.","hi-Latn":"Move C: jawab 1 se 7. Rival is row ko ab tak 7 par rok sakta hai; aage dekho."},"panels":[{"type":"cells","rows":[[5,8,4,9],[6,3,"skip","skip"],[7,null,null,null],[null,null,null,null]],"tones":[["second","second","second","second"],["second","second","bad","bad"],["main",null,null,null],[null,null,null,null]],"rowNames":["move A","move B","move C","move D"],"colNames":["reply 1","reply 2","reply 3","reply 4"],"title":{"en":"Lead after each reply","hi-Latn":"Har jawab ke baad lead"}},{"type":"plot","x":[0,11],"y":[-1,1],"marks":[0,12,13,7,8,9],"xLabel":"lead"}],"readouts":[{"label":"Looked at","value":"7","tone":"main"},{"label":"Skipped","value":"2","tone":"bad"},{"label":"Already sure","value":"4","tone":"good"}]},{"caption":{"en":"Move C: reply 2 gives 6. The rival can keep this row down to 6 so far; go on looking.","hi-Latn":"Move C: jawab 2 se 6. Rival is row ko ab tak 6 par rok sakta hai; aage dekho."},"panels":[{"type":"cells","rows":[[5,8,4,9],[6,3,"skip","skip"],[7,6,null,null],[null,null,null,null]],"tones":[["second","second","second","second"],["second","second","bad","bad"],["second","main",null,null],[null,null,null,null]],"rowNames":["move A","move B","move C","move D"],"colNames":["reply 1","reply 2","reply 3","reply 4"],"title":{"en":"Lead after each reply","hi-Latn":"Har jawab ke baad lead"}},{"type":"plot","x":[0,11],"y":[-1,1],"marks":[0,5,6,7,8,9],"xLabel":"lead"}],"readouts":[{"label":"Looked at","value":"8","tone":"main"},{"label":"Skipped","value":"2","tone":"bad"},{"label":"Already sure","value":"4","tone":"good"}]},{"caption":{"en":"Move C: reply 3 gives 9. The rival can keep this row down to 6 so far; go on looking.","hi-Latn":"Move C: jawab 3 se 9. Rival is row ko ab tak 6 par rok sakta hai; aage dekho."},"panels":[{"type":"cells","rows":[[5,8,4,9],[6,3,"skip","skip"],[7,6,9,null],[null,null,null,null]],"tones":[["second","second","second","second"],["second","second","bad","bad"],["second","second","main",null],[null,null,null,null]],"rowNames":["move A","move B","move C","move D"],"colNames":["reply 1","reply 2","reply 3","reply 4"],"title":{"en":"Lead after each reply","hi-Latn":"Har jawab ke baad lead"}},{"type":"plot","x":[0,11],"y":[-1,1],"marks":[0,5,6,7,8,9],"xLabel":"lead"}],"readouts":[{"label":"Looked at","value":"9","tone":"main"},{"label":"Skipped","value":"2","tone":"bad"},{"label":"Already sure","value":"4","tone":"good"}]},{"caption":{"en":"Move C is fully seen: it is worth 6. That is our best so far.","hi-Latn":"Move C poora dekh liya: keemat 6. Ye ab tak ki sabse achhi hai."},"panels":[{"type":"cells","rows":[[5,8,4,9],[6,3,"skip","skip"],[7,6,9,8],[null,null,null,null]],"tones":[["second","second","second","second"],["second","second","bad","bad"],["second","second","second","main"],[null,null,null,null]],"rowNames":["move A","move B","move C","move D"],"colNames":["reply 1","reply 2","reply 3","reply 4"],"title":{"en":"Lead after each reply","hi-Latn":"Har jawab ke baad lead"}},{"type":"plot","x":[0,11],"y":[-1,1],"marks":[0,5,6,7,8,9],"xLabel":"lead"}],"readouts":[{"label":"Looked at","value":"10","tone":"main"},{"label":"Skipped","value":"2","tone":"bad"},{"label":"Already sure","value":"4","tone":"good"}]},{"caption":{"en":"Move D: reply 1 gives 8. The rival can keep this row down to 8 so far; go on looking.","hi-Latn":"Move D: jawab 1 se 8. Rival is row ko ab tak 8 par rok sakta hai; aage dekho."},"panels":[{"type":"cells","rows":[[5,8,4,9],[6,3,"skip","skip"],[7,6,9,8],[8,null,null,null]],"tones":[["second","second","second","second"],["second","second","bad","bad"],["second","second","second","second"],["main",null,null,null]],"rowNames":["move A","move B","move C","move D"],"colNames":["reply 1","reply 2","reply 3","reply 4"],"title":{"en":"Lead after each reply","hi-Latn":"Har jawab ke baad lead"}},{"type":"plot","x":[0,11],"y":[-1,1],"marks":[0,14,15,16,17,18],"xLabel":"lead"}],"readouts":[{"label":"Looked at","value":"11","tone":"main"},{"label":"Skipped","value":"2","tone":"bad"},{"label":"Already sure","value":"6","tone":"good"}]},{"caption":{"en":"Move D: reply 2 gives 5. We already have 6 with move C, so 2 more replies are skipped.","hi-Latn":"Move D: jawab 2 se 5. Move C se 6 pehle hi pakka hai, isliye baaki 2 jawab chhod diye."},"panels":[{"type":"cells","rows":[[5,8,4,9],[6,3,"skip","skip"],[7,6,9,8],[8,5,"skip","skip"]],"tones":[["second","second","second","second"],["second","second","bad","bad"],["second","second","second","second"],["second","main","bad","bad"]],"rowNames":["move A","move B","move C","move D"],"colNames":["reply 1","reply 2","reply 3","reply 4"],"title":{"en":"Lead after each reply","hi-Latn":"Har jawab ke baad lead"}},{"type":"plot","x":[0,11],"y":[-1,1],"marks":[0,19,20,16,17,18],"xLabel":"lead"}],"readouts":[{"label":"Looked at","value":"12","tone":"main"},{"label":"Skipped","value":"4","tone":"bad"},{"label":"Already sure","value":"6","tone":"good"}]}]},{"frames":[{"caption":{"en":"Move C: reply 1 gives 7. The rival can keep this row down to 7 so far; go on looking.","hi-Latn":"Move C: jawab 1 se 7. Rival is row ko ab tak 7 par rok sakta hai; aage dekho."},"panels":[{"type":"cells","rows":[[7,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["main",null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["move C","move A","move D","move B"],"colNames":["reply 1","reply 2","reply 3","reply 4"],"title":{"en":"Lead after each reply","hi-Latn":"Har jawab ke baad lead"}},{"type":"plot","x":[0,11],"y":[-1,1],"marks":[0,12,13],"xLabel":"lead"}],"readouts":[{"label":"Looked at","value":"1","tone":"main"},{"label":"Skipped","value":"0","tone":"bad"},{"label":"Already sure","value":"-","tone":"good"}]},{"caption":{"en":"Move C: reply 2 gives 6. The rival can keep this row down to 6 so far; go on looking.","hi-Latn":"Move C: jawab 2 se 6. Rival is row ko ab tak 6 par rok sakta hai; aage dekho."},"panels":[{"type":"cells","rows":[[7,6,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["second","main",null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["move C","move A","move D","move B"],"colNames":["reply 1","reply 2","reply 3","reply 4"],"title":{"en":"Lead after each reply","hi-Latn":"Har jawab ke baad lead"}},{"type":"plot","x":[0,11],"y":[-1,1],"marks":[0,5,6],"xLabel":"lead"}],"readouts":[{"label":"Looked at","value":"2","tone":"main"},{"label":"Skipped","value":"0","tone":"bad"},{"label":"Already sure","value":"-","tone":"good"}]},{"caption":{"en":"Move C: reply 3 gives 9. The rival can keep this row down to 6 so far; go on looking.","hi-Latn":"Move C: jawab 3 se 9. Rival is row ko ab tak 6 par rok sakta hai; aage dekho."},"panels":[{"type":"cells","rows":[[7,6,9,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["second","second","main",null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["move C","move A","move D","move B"],"colNames":["reply 1","reply 2","reply 3","reply 4"],"title":{"en":"Lead after each reply","hi-Latn":"Har jawab ke baad lead"}},{"type":"plot","x":[0,11],"y":[-1,1],"marks":[0,5,6],"xLabel":"lead"}],"readouts":[{"label":"Looked at","value":"3","tone":"main"},{"label":"Skipped","value":"0","tone":"bad"},{"label":"Already sure","value":"-","tone":"good"}]},{"caption":{"en":"Move C is fully seen: it is worth 6. That is our best so far.","hi-Latn":"Move C poora dekh liya: keemat 6. Ye ab tak ki sabse achhi hai."},"panels":[{"type":"cells","rows":[[7,6,9,8],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["second","second","second","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["move C","move A","move D","move B"],"colNames":["reply 1","reply 2","reply 3","reply 4"],"title":{"en":"Lead after each reply","hi-Latn":"Har jawab ke baad lead"}},{"type":"plot","x":[0,11],"y":[-1,1],"marks":[0,5,6],"xLabel":"lead"}],"readouts":[{"label":"Looked at","value":"4","tone":"main"},{"label":"Skipped","value":"0","tone":"bad"},{"label":"Already sure","value":"-","tone":"good"}]},{"caption":{"en":"Move A: reply 1 gives 5. We already have 6 with move C, so 3 more replies are skipped.","hi-Latn":"Move A: jawab 1 se 5. Move C se 6 pehle hi pakka hai, isliye baaki 3 jawab chhod diye."},"panels":[{"type":"cells","rows":[[7,6,9,8],[5,"skip","skip","skip"],[null,null,null,null],[null,null,null,null]],"tones":[["second","second","second","second"],["main","bad","bad","bad"],[null,null,null,null],[null,null,null,null]],"rowNames":["move C","move A","move D","move B"],"colNames":["reply 1","reply 2","reply 3","reply 4"],"title":{"en":"Lead after each reply","hi-Latn":"Har jawab ke baad lead"}},{"type":"plot","x":[0,11],"y":[-1,1],"marks":[0,19,20,16,17,18],"xLabel":"lead"}],"readouts":[{"label":"Looked at","value":"5","tone":"main"},{"label":"Skipped","value":"3","tone":"bad"},{"label":"Already sure","value":"6","tone":"good"}]},{"caption":{"en":"Move D: reply 1 gives 8. The rival can keep this row down to 8 so far; go on looking.","hi-Latn":"Move D: jawab 1 se 8. Rival is row ko ab tak 8 par rok sakta hai; aage dekho."},"panels":[{"type":"cells","rows":[[7,6,9,8],[5,"skip","skip","skip"],[8,null,null,null],[null,null,null,null]],"tones":[["second","second","second","second"],["second","bad","bad","bad"],["main",null,null,null],[null,null,null,null]],"rowNames":["move C","move A","move D","move B"],"colNames":["reply 1","reply 2","reply 3","reply 4"],"title":{"en":"Lead after each reply","hi-Latn":"Har jawab ke baad lead"}},{"type":"plot","x":[0,11],"y":[-1,1],"marks":[0,14,15,16,17,18],"xLabel":"lead"}],"readouts":[{"label":"Looked at","value":"6","tone":"main"},{"label":"Skipped","value":"3","tone":"bad"},{"label":"Already sure","value":"6","tone":"good"}]},{"caption":{"en":"Move D: reply 2 gives 5. We already have 6 with move C, so 2 more replies are skipped.","hi-Latn":"Move D: jawab 2 se 5. Move C se 6 pehle hi pakka hai, isliye baaki 2 jawab chhod diye."},"panels":[{"type":"cells","rows":[[7,6,9,8],[5,"skip","skip","skip"],[8,5,"skip","skip"],[null,null,null,null]],"tones":[["second","second","second","second"],["second","bad","bad","bad"],["second","main","bad","bad"],[null,null,null,null]],"rowNames":["move C","move A","move D","move B"],"colNames":["reply 1","reply 2","reply 3","reply 4"],"title":{"en":"Lead after each reply","hi-Latn":"Har jawab ke baad lead"}},{"type":"plot","x":[0,11],"y":[-1,1],"marks":[0,19,20,16,17,18],"xLabel":"lead"}],"readouts":[{"label":"Looked at","value":"7","tone":"main"},{"label":"Skipped","value":"5","tone":"bad"},{"label":"Already sure","value":"6","tone":"good"}]},{"caption":{"en":"Move B: reply 1 gives 6. We already have 6 with move C, so 3 more replies are skipped.","hi-Latn":"Move B: jawab 1 se 6. Move C se 6 pehle hi pakka hai, isliye baaki 3 jawab chhod diye."},"panels":[{"type":"cells","rows":[[7,6,9,8],[5,"skip","skip","skip"],[8,5,"skip","skip"],[6,"skip","skip","skip"]],"tones":[["second","second","second","second"],["second","bad","bad","bad"],["second","second","bad","bad"],["main","bad","bad","bad"]],"rowNames":["move C","move A","move D","move B"],"colNames":["reply 1","reply 2","reply 3","reply 4"],"title":{"en":"Lead after each reply","hi-Latn":"Har jawab ke baad lead"}},{"type":"plot","x":[0,11],"y":[-1,1],"marks":[0,21,22,16,17,18],"xLabel":"lead"}],"readouts":[{"label":"Looked at","value":"8","tone":"main"},{"label":"Skipped","value":"8","tone":"bad"},{"label":"Already sure","value":"6","tone":"good"}]}]},{"frames":[{"caption":{"en":"Move B: reply 1 gives 6. The rival can keep this row down to 6 so far; go on looking.","hi-Latn":"Move B: jawab 1 se 6. Rival is row ko ab tak 6 par rok sakta hai; aage dekho."},"panels":[{"type":"cells","rows":[[6,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["main",null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["move B","move D","move A","move C"],"colNames":["reply 1","reply 2","reply 3","reply 4"],"title":{"en":"Lead after each reply","hi-Latn":"Har jawab ke baad lead"}},{"type":"plot","x":[0,11],"y":[-1,1],"marks":[0,5,6],"xLabel":"lead"}],"readouts":[{"label":"Looked at","value":"1","tone":"main"},{"label":"Skipped","value":"0","tone":"bad"},{"label":"Already sure","value":"-","tone":"good"}]},{"caption":{"en":"Move B: reply 2 gives 3. The rival can keep this row down to 3 so far; go on looking.","hi-Latn":"Move B: jawab 2 se 3. Rival is row ko ab tak 3 par rok sakta hai; aage dekho."},"panels":[{"type":"cells","rows":[[6,3,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["second","main",null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["move B","move D","move A","move C"],"colNames":["reply 1","reply 2","reply 3","reply 4"],"title":{"en":"Lead after each reply","hi-Latn":"Har jawab ke baad lead"}},{"type":"plot","x":[0,11],"y":[-1,1],"marks":[0,23,24],"xLabel":"lead"}],"readouts":[{"label":"Looked at","value":"2","tone":"main"},{"label":"Skipped","value":"0","tone":"bad"},{"label":"Already sure","value":"-","tone":"good"}]},{"caption":{"en":"Move B: reply 3 gives 2. The rival can keep this row down to 2 so far; go on looking.","hi-Latn":"Move B: jawab 3 se 2. Rival is row ko ab tak 2 par rok sakta hai; aage dekho."},"panels":[{"type":"cells","rows":[[6,3,2,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["second","second","main",null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["move B","move D","move A","move C"],"colNames":["reply 1","reply 2","reply 3","reply 4"],"title":{"en":"Lead after each reply","hi-Latn":"Har jawab ke baad lead"}},{"type":"plot","x":[0,11],"y":[-1,1],"marks":[0,25,26],"xLabel":"lead"}],"readouts":[{"label":"Looked at","value":"3","tone":"main"},{"label":"Skipped","value":"0","tone":"bad"},{"label":"Already sure","value":"-","tone":"good"}]},{"caption":{"en":"Move B is fully seen: it is worth 2. That is our best so far.","hi-Latn":"Move B poora dekh liya: keemat 2. Ye ab tak ki sabse achhi hai."},"panels":[{"type":"cells","rows":[[6,3,2,7],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["second","second","second","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["move B","move D","move A","move C"],"colNames":["reply 1","reply 2","reply 3","reply 4"],"title":{"en":"Lead after each reply","hi-Latn":"Har jawab ke baad lead"}},{"type":"plot","x":[0,11],"y":[-1,1],"marks":[0,25,26],"xLabel":"lead"}],"readouts":[{"label":"Looked at","value":"4","tone":"main"},{"label":"Skipped","value":"0","tone":"bad"},{"label":"Already sure","value":"-","tone":"good"}]},{"caption":{"en":"Move D: reply 1 gives 8. The rival can keep this row down to 8 so far; go on looking.","hi-Latn":"Move D: jawab 1 se 8. Rival is row ko ab tak 8 par rok sakta hai; aage dekho."},"panels":[{"type":"cells","rows":[[6,3,2,7],[8,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["second","second","second","second"],["main",null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["move B","move D","move A","move C"],"colNames":["reply 1","reply 2","reply 3","reply 4"],"title":{"en":"Lead after each reply","hi-Latn":"Har jawab ke baad lead"}},{"type":"plot","x":[0,11],"y":[-1,1],"marks":[0,14,15,27,28,29],"xLabel":"lead"}],"readouts":[{"label":"Looked at","value":"5","tone":"main"},{"label":"Skipped","value":"0","tone":"bad"},{"label":"Already sure","value":"2","tone":"good"}]},{"caption":{"en":"Move D: reply 2 gives 5. The rival can keep this row down to 5 so far; go on looking.","hi-Latn":"Move D: jawab 2 se 5. Rival is row ko ab tak 5 par rok sakta hai; aage dekho."},"panels":[{"type":"cells","rows":[[6,3,2,7],[8,5,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["second","second","second","second"],["second","main",null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["move B","move D","move A","move C"],"colNames":["reply 1","reply 2","reply 3","reply 4"],"title":{"en":"Lead after each reply","hi-Latn":"Har jawab ke baad lead"}},{"type":"plot","x":[0,11],"y":[-1,1],"marks":[0,1,2,27,28,29],"xLabel":"lead"}],"readouts":[{"label":"Looked at","value":"6","tone":"main"},{"label":"Skipped","value":"0","tone":"bad"},{"label":"Already sure","value":"2","tone":"good"}]},{"caption":{"en":"Move D: reply 3 gives 3. The rival can keep this row down to 3 so far; go on looking.","hi-Latn":"Move D: jawab 3 se 3. Rival is row ko ab tak 3 par rok sakta hai; aage dekho."},"panels":[{"type":"cells","rows":[[6,3,2,7],[8,5,3,null],[null,null,null,null],[null,null,null,null]],"tones":[["second","second","second","second"],["second","second","main",null],[null,null,null,null],[null,null,null,null]],"rowNames":["move B","move D","move A","move C"],"colNames":["reply 1","reply 2","reply 3","reply 4"],"title":{"en":"Lead after each reply","hi-Latn":"Har jawab ke baad lead"}},{"type":"plot","x":[0,11],"y":[-1,1],"marks":[0,23,24,27,28,29],"xLabel":"lead"}],"readouts":[{"label":"Looked at","value":"7","tone":"main"},{"label":"Skipped","value":"0","tone":"bad"},{"label":"Already sure","value":"2","tone":"good"}]},{"caption":{"en":"Move D is fully seen: it is worth 3. That is our best so far.","hi-Latn":"Move D poora dekh liya: keemat 3. Ye ab tak ki sabse achhi hai."},"panels":[{"type":"cells","rows":[[6,3,2,7],[8,5,3,10],[null,null,null,null],[null,null,null,null]],"tones":[["second","second","second","second"],["second","second","second","main"],[null,null,null,null],[null,null,null,null]],"rowNames":["move B","move D","move A","move C"],"colNames":["reply 1","reply 2","reply 3","reply 4"],"title":{"en":"Lead after each reply","hi-Latn":"Har jawab ke baad lead"}},{"type":"plot","x":[0,11],"y":[-1,1],"marks":[0,23,24,27,28,29],"xLabel":"lead"}],"readouts":[{"label":"Looked at","value":"8","tone":"main"},{"label":"Skipped","value":"0","tone":"bad"},{"label":"Already sure","value":"2","tone":"good"}]},{"caption":{"en":"Move A: reply 1 gives 5. The rival can keep this row down to 5 so far; go on looking.","hi-Latn":"Move A: jawab 1 se 5. Rival is row ko ab tak 5 par rok sakta hai; aage dekho."},"panels":[{"type":"cells","rows":[[6,3,2,7],[8,5,3,10],[5,null,null,null],[null,null,null,null]],"tones":[["second","second","second","second"],["second","second","second","second"],["main",null,null,null],[null,null,null,null]],"rowNames":["move B","move D","move A","move C"],"colNames":["reply 1","reply 2","reply 3","reply 4"],"title":{"en":"Lead after each reply","hi-Latn":"Har jawab ke baad lead"}},{"type":"plot","x":[0,11],"y":[-1,1],"marks":[0,1,2,30,31,32],"xLabel":"lead"}],"readouts":[{"label":"Looked at","value":"9","tone":"main"},{"label":"Skipped","value":"0","tone":"bad"},{"label":"Already sure","value":"3","tone":"good"}]},{"caption":{"en":"Move A: reply 2 gives 8. The rival can keep this row down to 5 so far; go on looking.","hi-Latn":"Move A: jawab 2 se 8. Rival is row ko ab tak 5 par rok sakta hai; aage dekho."},"panels":[{"type":"cells","rows":[[6,3,2,7],[8,5,3,10],[5,8,null,null],[null,null,null,null]],"tones":[["second","second","second","second"],["second","second","second","second"],["second","main",null,null],[null,null,null,null]],"rowNames":["move B","move D","move A","move C"],"colNames":["reply 1","reply 2","reply 3","reply 4"],"title":{"en":"Lead after each reply","hi-Latn":"Har jawab ke baad lead"}},{"type":"plot","x":[0,11],"y":[-1,1],"marks":[0,1,2,30,31,32],"xLabel":"lead"}],"readouts":[{"label":"Looked at","value":"10","tone":"main"},{"label":"Skipped","value":"0","tone":"bad"},{"label":"Already sure","value":"3","tone":"good"}]},{"caption":{"en":"Move A: reply 3 gives 4. The rival can keep this row down to 4 so far; go on looking.","hi-Latn":"Move A: jawab 3 se 4. Rival is row ko ab tak 4 par rok sakta hai; aage dekho."},"panels":[{"type":"cells","rows":[[6,3,2,7],[8,5,3,10],[5,8,4,null],[null,null,null,null]],"tones":[["second","second","second","second"],["second","second","second","second"],["second","second","main",null],[null,null,null,null]],"rowNames":["move B","move D","move A","move C"],"colNames":["reply 1","reply 2","reply 3","reply 4"],"title":{"en":"Lead after each reply","hi-Latn":"Har jawab ke baad lead"}},{"type":"plot","x":[0,11],"y":[-1,1],"marks":[0,3,4,30,31,32],"xLabel":"lead"}],"readouts":[{"label":"Looked at","value":"11","tone":"main"},{"label":"Skipped","value":"0","tone":"bad"},{"label":"Already sure","value":"3","tone":"good"}]},{"caption":{"en":"Move A is fully seen: it is worth 4. That is our best so far.","hi-Latn":"Move A poora dekh liya: keemat 4. Ye ab tak ki sabse achhi hai."},"panels":[{"type":"cells","rows":[[6,3,2,7],[8,5,3,10],[5,8,4,9],[null,null,null,null]],"tones":[["second","second","second","second"],["second","second","second","second"],["second","second","second","main"],[null,null,null,null]],"rowNames":["move B","move D","move A","move C"],"colNames":["reply 1","reply 2","reply 3","reply 4"],"title":{"en":"Lead after each reply","hi-Latn":"Har jawab ke baad lead"}},{"type":"plot","x":[0,11],"y":[-1,1],"marks":[0,3,4,30,31,32],"xLabel":"lead"}],"readouts":[{"label":"Looked at","value":"12","tone":"main"},{"label":"Skipped","value":"0","tone":"bad"},{"label":"Already sure","value":"3","tone":"good"}]},{"caption":{"en":"Move C: reply 1 gives 7. The rival can keep this row down to 7 so far; go on looking.","hi-Latn":"Move C: jawab 1 se 7. Rival is row ko ab tak 7 par rok sakta hai; aage dekho."},"panels":[{"type":"cells","rows":[[6,3,2,7],[8,5,3,10],[5,8,4,9],[7,null,null,null]],"tones":[["second","second","second","second"],["second","second","second","second"],["second","second","second","second"],["main",null,null,null]],"rowNames":["move B","move D","move A","move C"],"colNames":["reply 1","reply 2","reply 3","reply 4"],"title":{"en":"Lead after each reply","hi-Latn":"Har jawab ke baad lead"}},{"type":"plot","x":[0,11],"y":[-1,1],"marks":[0,12,13,7,8,9],"xLabel":"lead"}],"readouts":[{"label":"Looked at","value":"13","tone":"main"},{"label":"Skipped","value":"0","tone":"bad"},{"label":"Already sure","value":"4","tone":"good"}]},{"caption":{"en":"Move C: reply 2 gives 6. The rival can keep this row down to 6 so far; go on looking.","hi-Latn":"Move C: jawab 2 se 6. Rival is row ko ab tak 6 par rok sakta hai; aage dekho."},"panels":[{"type":"cells","rows":[[6,3,2,7],[8,5,3,10],[5,8,4,9],[7,6,null,null]],"tones":[["second","second","second","second"],["second","second","second","second"],["second","second","second","second"],["second","main",null,null]],"rowNames":["move B","move D","move A","move C"],"colNames":["reply 1","reply 2","reply 3","reply 4"],"title":{"en":"Lead after each reply","hi-Latn":"Har jawab ke baad lead"}},{"type":"plot","x":[0,11],"y":[-1,1],"marks":[0,5,6,7,8,9],"xLabel":"lead"}],"readouts":[{"label":"Looked at","value":"14","tone":"main"},{"label":"Skipped","value":"0","tone":"bad"},{"label":"Already sure","value":"4","tone":"good"}]},{"caption":{"en":"Move C: reply 3 gives 9. The rival can keep this row down to 6 so far; go on looking.","hi-Latn":"Move C: jawab 3 se 9. Rival is row ko ab tak 6 par rok sakta hai; aage dekho."},"panels":[{"type":"cells","rows":[[6,3,2,7],[8,5,3,10],[5,8,4,9],[7,6,9,null]],"tones":[["second","second","second","second"],["second","second","second","second"],["second","second","second","second"],["second","second","main",null]],"rowNames":["move B","move D","move A","move C"],"colNames":["reply 1","reply 2","reply 3","reply 4"],"title":{"en":"Lead after each reply","hi-Latn":"Har jawab ke baad lead"}},{"type":"plot","x":[0,11],"y":[-1,1],"marks":[0,5,6,7,8,9],"xLabel":"lead"}],"readouts":[{"label":"Looked at","value":"15","tone":"main"},{"label":"Skipped","value":"0","tone":"bad"},{"label":"Already sure","value":"4","tone":"good"}]},{"caption":{"en":"Move C is fully seen: it is worth 6. That is our best so far.","hi-Latn":"Move C poora dekh liya: keemat 6. Ye ab tak ki sabse achhi hai."},"panels":[{"type":"cells","rows":[[6,3,2,7],[8,5,3,10],[5,8,4,9],[7,6,9,8]],"tones":[["second","second","second","second"],["second","second","second","second"],["second","second","second","second"],["second","second","second","main"]],"rowNames":["move B","move D","move A","move C"],"colNames":["reply 1","reply 2","reply 3","reply 4"],"title":{"en":"Lead after each reply","hi-Latn":"Har jawab ke baad lead"}},{"type":"plot","x":[0,11],"y":[-1,1],"marks":[0,5,6,7,8,9],"xLabel":"lead"}],"readouts":[{"label":"Looked at","value":"16","tone":"main"},{"label":"Skipped","value":"0","tone":"bad"},{"label":"Already sure","value":"4","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "When may a two-player search skip the rest of a position's moves?",
+    "back": "When low, the result one side can already force elsewhere, is at least high, the result the other side can already hold it to. Pass both limits down; good moves first skip more."
+  },
+  "related": [
+    "ml-dice-and-choice-tree",
+    "ml-tree-search-forgets-turns"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jo jawab dekhne ki zaroorat hi nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `R`, `C`, `m`, `greedy`, aur start ki row aur column wali line se shuru hota hai. Phir `R` lines aati hain, har ek mein `C` poore numbers.",
+      "output_format": "Har case ke liye ek line: lead aur dekhe gaye khatam games ki ginti, dono poore numbers.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ R, C ≤ 6`\n- `1 ≤ m ≤ 11, and the sum of m over all cases ≤ 250`\n- `-50 ≤ cell ≤ 50`",
+      "statement_rules": {
+        "output_when_empty": "Agar kancha bilkul nahi chal sakta, to lead 0 hai aur ek khatam game dekha gaya.",
+        "ties": "Barabar cells upar, daayein, neeche, baayein ke kram mein aazmayi jaati hain. low aur high barabar hon to baaki chhod diya jaata hai."
+      },
+      "hints": [
+        "Pehle bina kuch chhode seedhi search likho: kanche ki jagah, bachi chaalein aur ab tak ki lead ka function. Har gehrai par kaunsa player kya chahta hai?",
+        "`low` aur `high` ko do aur arguments banao. Bachche ko dono milte hain, sirf wo nahi jo parent ne abhi badla: bahut upar ka vaada bhi yahan search rok sakta hai.",
+        "`low` aur `high` poore games ki lead hain. Isliye ab tak ki lead saath neeche le jao aur sirf khatam games ki leads compare karo. Har koshish ke baad kancha wapas lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bina kuch chhode har position ki asli lead nikalo. Phir ek khatam game tabhi dekha jaata hai jab us tak ke poore raaste mein Kabir ke sabse achhe pehle ke chunaav Neha ke sabse achhe pehle ke chunaavon se neeche rahein."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek recursive search ab tak ki lead aur dono limits neeche le jaati hai, aur limits milte hi position chhod deti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sabse achhi shuruaat neeche 6 par hai: Neha 9 se jawab deti hai, lead -3. Seedhe kram mein ye chaal teesri aati hai aur saare 8 games dekhe jaate hain. Greedy kram mein ye pehli hai, isliye baaki har chaal ek jawab ke baad chhoot jaati hai jo -6 deta hai: 2 + 3 = 5 games."
+            },
+            {
+              "explanation": "Raasta ek hi hai: Kabir ko 2 milte hain, Neha ko 7, phir Kabir 4 deta hai. Lead 2 - 7 - 4 = -9 hai. Start wale 9 kisi ke nahi hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek table jisme hamari chaar chaalein rows hain aur rival ke chaar jawab columns. Jawab ek ek karke khulte hain. Neeche number line dikhati hai ki hume pehle se kitni lead mil sakti hai aur is row mein rival kahan tak rok sakta hai; dono milte hi baaki row band rehti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Do players ki search ek position ki baaki chaalein kab chhod sakti hai?",
+        "back": "Jab low, jo ek taraf kahin aur pehle hi pakka kar sakti hai, high se kam na ho, jis tak doosri taraf use rok sakti hai. Dono limits neeche bhejo; achhi chaal pehle ho to zyada chhoot jaata hai."
+      }
+    }
+  }
+}

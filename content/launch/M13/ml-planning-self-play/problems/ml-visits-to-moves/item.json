@@ -1,0 +1,445 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-visits-to-moves",
+  "version": 1,
+  "title": "From a hundred looks to one move",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "planning",
+      "tree-search"
+    ],
+    "patterns": [
+      "temperature-softmax",
+      "masking"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own board game, numbers and tests; the classic idea of root noise and visit-count policies in guided tree search.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Planning and self-play",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `B`, `A` and `eps`, and a line with the `B` temperatures. Then come four tables of `B` lines with `A` numbers each: `prior`, `noise`, `legal`, `visits`.",
+  "output_format": "For every case first the `B` rows of `M`, then the `B` rows of $\\pi$, with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ B, 1 ≤ A ≤ 400`\n- `the sum of B * A over all cases ≤ 30000`\n- `0 ≤ prior, noise ≤ 1, at most 4 decimals; they need not add up to 1`\n- `0 ≤ visits ≤ 1000000, and 0 at illegal moves`\n- `0 ≤ eps ≤ 1`\n- `tau is 0 or from 0.0001 to 5`\n- `every board has at least one legal move`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "B",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "the sum of B * A over all cases is at most 30000"
+    },
+    {
+      "name": "A",
+      "type": "int",
+      "min": 1,
+      "max": 400
+    },
+    {
+      "name": "eps",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "tau",
+      "type": "float",
+      "min": 0,
+      "max": 5
+    },
+    {
+      "name": "prior",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "noise",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "legal",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "visits",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every board has a legal move. A board without any looks gets its row of M as the chances.",
+    "ties": "At temperature 0 all moves with the most looks share the chance equally.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-power-of-the-raw-count.py"
+      },
+      "expect": "WA",
+      "why": "Raises the counts themselves to the power 1 / tau, which overflows to infinity when the temperature is small."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mixes-before-dividing.py"
+      },
+      "expect": "WA",
+      "why": "Mixes the raw tables and divides once at the end, so the noise no longer has the share eps when the two tables lose different parts."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-of-the-best.py"
+      },
+      "expect": "WA",
+      "why": "At temperature 0 gives everything to the first of the most visited moves, though equal moves must share."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 4 0.25\n1 0.5\n0.5 0.1 0.2 0.2\n0.4 0.3 0.2 0.1\n0.3 0.4 0.2 0.1\n0.1 0.2 0.3 0.4\n1 1 0 1\n1 1 1 1\n30 10 0 20\n9 3 0 6\n",
+          "expected": "0.562500 0.218750 0.000000 0.218750\n0.325000 0.275000 0.225000 0.175000\n0.500000 0.166667 0.000000 0.333333\n0.642857 0.071429 0.000000 0.285714\n",
+          "explanation": "On board 1 the third move is illegal, so both rows are divided by 0.8: move 1 gets 0.75 * 0.625 + 0.25 * 0.375 = 0.5625. On board 2 the temperature 0.5 squares the looks: 81, 9, 0 and 36, divided by 126."
+        },
+        {
+          "input": "1\n2 2 0\n0 2\n0.7 0.3\n0.5 0.5\n0.5 0.5\n0.9 0.1\n1 1\n1 1\n7 12\n16 4\n",
+          "expected": "0.700000 0.300000\n0.500000 0.500000\n0.000000 1.000000\n0.666667 0.333333\n",
+          "explanation": "Temperature 0 gives all to the move with 12 looks. Temperature 2 takes square roots: 16 and 4 become 4 and 2. With eps 0 the noise changes nothing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0.3\n0\n0.4\n0.2\n1\n5\n",
+          "note": "one board, one move"
+        },
+        {
+          "input": "1\n1 1 1\n0.5\n0\n0.6\n1\n0\n",
+          "note": "one move and no look at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 4 0.5\n0.0001\n0.2 0.3 0.1 0.4\n0.1 0.1 0.1 0.7\n1 1 1 1\n1000000 999999 999900 0\n",
+          "note": "smallest temperature, counts of a million that differ by a little"
+        },
+        {
+          "input": "1\n1 3 1\n5\n0.2 0.3 0.5\n0.6 0.3 0.1\n1 1 1\n1000000 1 0\n",
+          "note": "largest temperature"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 5 0.25\n0 0\n0.2 0.2 0.2 0.2 0.2\n0.1 0.3 0.1 0.4 0.1\n0.9 0.02 0.02 0.03 0.03\n0.2 0.2 0.2 0.2 0.2\n1 1 1 1 1\n1 0 1 1 1\n4 9 9 1 9\n3 0 8 8 2\n",
+          "note": "equal leaders at temperature 0"
+        },
+        {
+          "input": "1\n1 4 0.2\n1\n0.6 0 0.4 0\n0.5 0.1 0.1 0.3\n0 1 0 1\n0 3 0 1\n",
+          "note": "the guess gives all its weight to illegal moves"
+        },
+        {
+          "input": "1\n3 3 0.4\n0 1 0.01\n0.5 0.3 0.2\n0.1 0.1 0.8\n0.3 0.3 0.4\n0.2 0.7 0.1\n0.4 0.4 0.2\n0 0 0.9\n1 1 1\n1 0 1\n1 1 0\n0 0 0\n0 0 0\n0 0 0\n",
+          "note": "boards without a look, at temperature 0 and above"
+        },
+        {
+          "input": "1\n1 4 0.5\n1\n0.05 0.05 0.8 0.1\n0.4 0.3 0.1 0.2\n1 1 0 1\n2 1 0 1\n",
+          "note": "the two tables lose very different parts"
+        },
+        {
+          "input": "1\n3 3 0.1\n2 0.2 0\n0.1 0.2 0.7\n0.3 0.3 0.4\n0.8 0.1 0.1\n0.3 0.3 0.4\n0.5 0.4 0.1\n0.2 0.2 0.6\n1 1 1\n1 1 1\n1 1 1\n9 4 1\n9 4 1\n9 4 1\n",
+          "note": "as many boards as moves, each with its own temperature"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          5,
+          5,
+          "tie"
+        ],
+        [
+          13,
+          40,
+          4,
+          7,
+          "cold"
+        ],
+        [
+          14,
+          40,
+          5,
+          6,
+          "idle"
+        ],
+        [
+          15,
+          30,
+          8,
+          10,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          8,
+          10,
+          "cold"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          75,
+          400,
+          "full"
+        ],
+        [
+          22,
+          1,
+          6000,
+          5,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          10,
+          60,
+          "cold"
+        ],
+        [
+          32,
+          40,
+          10,
+          60,
+          "tie"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Clean each of the two tables on its own first, row by row. Is mixing first and dividing once at the end the same thing?",
+    "What is `1000000 ** (1 / 0.0001)` in a computer? The chances only depend on how the counts compare with each other.",
+    "Divide by the largest count of the row before the power, or work with logs: `(log N - log max N) / tau` is never above 0, so `exp` of it stays between 0 and 1."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(B * A)",
+      "space": "O(B * A)",
+      "summary": "Go board by board and move by move, and take the power of the count divided by the largest count."
+    },
+    {
+      "name": "optimal",
+      "time": "O(B * A)",
+      "space": "O(B * A)",
+      "summary": "Masks and row sums clean both tables; the powers are taken as exponentials of log differences to the row's largest count."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Bars for six moves of one board. First noise is mixed into the guess and small bars rise. Then the counts of the search appear and the temperature falls: the chances go from almost flat to one single tall bar, or to two equal ones.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"run","kind":"choice","label":{"en":"Search result","hi-Latn":"Search ka result"},"values":["one leader","close race","exact tie"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"No noise yet. The guess gives move 5 only 0.03, so the search would hardly look at it.","hi-Latn":"Abhi noise nahi hai. Andaaza move 5 ko sirf 0.03 deta hai, isliye search use shayad hi dekhe."},"panels":[{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.05,0.05,0.1,0.2,0.55,0.05],"range":[0,0.7],"tones":["third","third","third","third","third","third"],"title":{"en":"Noise","hi-Latn":"Noise"}},{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.55,0.25,0.12,0.05,0.03,0],"range":[0,0.7],"tones":["main","main","main","main","main","main"],"title":{"en":"Guess with noise mixed in","hi-Latn":"Noise mila hua andaaza"}}],"readouts":[{"label":"Noise share","value":"0","tone":"third"},{"label":"Move 1","value":"0.55"},{"label":"Move 5","value":"0.03","tone":"main"}]},{"caption":{"en":"With a noise share of 0.1, move 5 rises from 0.03 to 0.08 and move 1 falls to 0.50.","hi-Latn":"Noise ka hissa 0.1 hai: move 5 0.03 se 0.08 par chadhta hai aur move 1 0.50 par girta hai."},"panels":[{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.05,0.05,0.1,0.2,0.55,0.05],"range":[0,0.7],"tones":["third","third","third","third","third","third"],"title":{"en":"Noise","hi-Latn":"Noise"}},{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.5,0.23,0.118,0.065,0.082,0.005],"range":[0,0.7],"tones":["main","main","main","main","main","main"],"title":{"en":"Guess with noise mixed in","hi-Latn":"Noise mila hua andaaza"}}],"readouts":[{"label":"Noise share","value":"0.1","tone":"third"},{"label":"Move 1","value":"0.50"},{"label":"Move 5","value":"0.08","tone":"main"}]},{"caption":{"en":"With a noise share of 0.25, move 5 rises from 0.03 to 0.16 and move 1 falls to 0.43.","hi-Latn":"Noise ka hissa 0.25 hai: move 5 0.03 se 0.16 par chadhta hai aur move 1 0.43 par girta hai."},"panels":[{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.05,0.05,0.1,0.2,0.55,0.05],"range":[0,0.7],"tones":["third","third","third","third","third","third"],"title":{"en":"Noise","hi-Latn":"Noise"}},{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.425,0.2,0.115,0.0875,0.16,0.0125],"range":[0,0.7],"tones":["main","main","main","main","main","main"],"title":{"en":"Guess with noise mixed in","hi-Latn":"Noise mila hua andaaza"}}],"readouts":[{"label":"Noise share","value":"0.25","tone":"third"},{"label":"Move 1","value":"0.43"},{"label":"Move 5","value":"0.16","tone":"main"}]},{"caption":{"en":"With a noise share of 0.4, move 5 rises from 0.03 to 0.24 and move 1 falls to 0.35.","hi-Latn":"Noise ka hissa 0.4 hai: move 5 0.03 se 0.24 par chadhta hai aur move 1 0.35 par girta hai."},"panels":[{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.05,0.05,0.1,0.2,0.55,0.05],"range":[0,0.7],"tones":["third","third","third","third","third","third"],"title":{"en":"Noise","hi-Latn":"Noise"}},{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.35,0.17,0.112,0.11,0.238,0.02],"range":[0,0.7],"tones":["main","main","main","main","main","main"],"title":{"en":"Guess with noise mixed in","hi-Latn":"Noise mila hua andaaza"}}],"readouts":[{"label":"Noise share","value":"0.4","tone":"third"},{"label":"Move 1","value":"0.35"},{"label":"Move 5","value":"0.24","tone":"main"}]},{"caption":{"en":"Temperature 3: 60 looks give move 1 a chance of 0.246, 38 looks give move 2 0.211.","hi-Latn":"Temperature 3: 60 baar dekhne par move 1 ko 0.246 chance, 38 baar par move 2 ko 0.211."},"panels":[{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[60,38,20,6,30,1],"range":[0,70],"tones":["second","second","second","second","second","second"],"title":{"en":"Looks into each move","hi-Latn":"Har chaal kitni baar dekhi"}},{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.246,0.211,0.171,0.114,0.195,0.063],"range":[0,1.1],"tones":["good","main","main","main","main","main"],"title":{"en":"Chance to play it","hi-Latn":"Khelne ka chance"}}],"readouts":[{"label":"Temperature","value":"3"},{"label":"Move 1","value":"0.246","tone":"good"},{"label":"Move 2","value":"0.211","tone":"main"}]},{"caption":{"en":"Temperature 2: 60 looks give move 1 a chance of 0.284, 38 looks give move 2 0.226.","hi-Latn":"Temperature 2: 60 baar dekhne par move 1 ko 0.284 chance, 38 baar par move 2 ko 0.226."},"panels":[{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[60,38,20,6,30,1],"range":[0,70],"tones":["second","second","second","second","second","second"],"title":{"en":"Looks into each move","hi-Latn":"Har chaal kitni baar dekhi"}},{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.284,0.226,0.164,0.09,0.201,0.037],"range":[0,1.1],"tones":["good","main","main","main","main","main"],"title":{"en":"Chance to play it","hi-Latn":"Khelne ka chance"}}],"readouts":[{"label":"Temperature","value":"2"},{"label":"Move 1","value":"0.284","tone":"good"},{"label":"Move 2","value":"0.226","tone":"main"}]},{"caption":{"en":"Temperature 1: 60 looks give move 1 a chance of 0.387, 38 looks give move 2 0.245.","hi-Latn":"Temperature 1: 60 baar dekhne par move 1 ko 0.387 chance, 38 baar par move 2 ko 0.245."},"panels":[{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[60,38,20,6,30,1],"range":[0,70],"tones":["second","second","second","second","second","second"],"title":{"en":"Looks into each move","hi-Latn":"Har chaal kitni baar dekhi"}},{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.387,0.245,0.129,0.039,0.194,0.006],"range":[0,1.1],"tones":["good","main","main","main","main","main"],"title":{"en":"Chance to play it","hi-Latn":"Khelne ka chance"}}],"readouts":[{"label":"Temperature","value":"1"},{"label":"Move 1","value":"0.387","tone":"good"},{"label":"Move 2","value":"0.245","tone":"main"}]},{"caption":{"en":"Temperature 0.5: 60 looks give move 1 a chance of 0.564, 38 looks give move 2 0.226.","hi-Latn":"Temperature 0.5: 60 baar dekhne par move 1 ko 0.564 chance, 38 baar par move 2 ko 0.226."},"panels":[{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[60,38,20,6,30,1],"range":[0,70],"tones":["second","second","second","second","second","second"],"title":{"en":"Looks into each move","hi-Latn":"Har chaal kitni baar dekhi"}},{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.564,0.226,0.063,0.006,0.141,0],"range":[0,1.1],"tones":["good","main","main","main","main","main"],"title":{"en":"Chance to play it","hi-Latn":"Khelne ka chance"}}],"readouts":[{"label":"Temperature","value":"0.5"},{"label":"Move 1","value":"0.564","tone":"good"},{"label":"Move 2","value":"0.226","tone":"main"}]},{"caption":{"en":"Temperature 0.3: 60 looks give move 1 a chance of 0.744, 38 looks give move 2 0.162.","hi-Latn":"Temperature 0.3: 60 baar dekhne par move 1 ko 0.744 chance, 38 baar par move 2 ko 0.162."},"panels":[{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[60,38,20,6,30,1],"range":[0,70],"tones":["second","second","second","second","second","second"],"title":{"en":"Looks into each move","hi-Latn":"Har chaal kitni baar dekhi"}},{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.744,0.162,0.019,0,0.074,0],"range":[0,1.1],"tones":["good","main","main","main","main","main"],"title":{"en":"Chance to play it","hi-Latn":"Khelne ka chance"}}],"readouts":[{"label":"Temperature","value":"0.3"},{"label":"Move 1","value":"0.744","tone":"good"},{"label":"Move 2","value":"0.162","tone":"main"}]},{"caption":{"en":"Temperature 0.1: 60 looks give move 1 a chance of 0.989, 38 looks give move 2 0.010.","hi-Latn":"Temperature 0.1: 60 baar dekhne par move 1 ko 0.989 chance, 38 baar par move 2 ko 0.010."},"panels":[{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[60,38,20,6,30,1],"range":[0,70],"tones":["second","second","second","second","second","second"],"title":{"en":"Looks into each move","hi-Latn":"Har chaal kitni baar dekhi"}},{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.989,0.01,0,0,0.001,0],"range":[0,1.1],"tones":["good","main","main","main","main","main"],"title":{"en":"Chance to play it","hi-Latn":"Khelne ka chance"}}],"readouts":[{"label":"Temperature","value":"0.1"},{"label":"Move 1","value":"0.989","tone":"good"},{"label":"Move 2","value":"0.010","tone":"main"}]},{"caption":{"en":"Temperature 0.05: 60 looks give move 1 a chance of 1.000, 38 looks give move 2 0.000.","hi-Latn":"Temperature 0.05: 60 baar dekhne par move 1 ko 1.000 chance, 38 baar par move 2 ko 0.000."},"panels":[{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[60,38,20,6,30,1],"range":[0,70],"tones":["second","second","second","second","second","second"],"title":{"en":"Looks into each move","hi-Latn":"Har chaal kitni baar dekhi"}},{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[1,0,0,0,0,0],"range":[0,1.1],"tones":["good","main","main","main","main","main"],"title":{"en":"Chance to play it","hi-Latn":"Khelne ka chance"}}],"readouts":[{"label":"Temperature","value":"0.05"},{"label":"Move 1","value":"1.000","tone":"good"},{"label":"Move 2","value":"0.000","tone":"main"}]},{"caption":{"en":"Temperature 0: only the most looked-at move is left, with chance 1.","hi-Latn":"Temperature 0: sirf sabse zyada dekhi gayi chaal bachi, chance 1 ke saath."},"panels":[{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[60,38,20,6,30,1],"range":[0,70],"tones":["second","second","second","second","second","second"],"title":{"en":"Looks into each move","hi-Latn":"Har chaal kitni baar dekhi"}},{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[1,0,0,0,0,0],"range":[0,1.1],"tones":["good","main","main","main","main","main"],"title":{"en":"Chance to play it","hi-Latn":"Khelne ka chance"}}],"readouts":[{"label":"Temperature","value":"0"},{"label":"Move 1","value":"1.000","tone":"good"},{"label":"Move 2","value":"0.000","tone":"main"}]}]},{"frames":[{"caption":{"en":"No noise yet. The guess gives move 5 only 0.03, so the search would hardly look at it.","hi-Latn":"Abhi noise nahi hai. Andaaza move 5 ko sirf 0.03 deta hai, isliye search use shayad hi dekhe."},"panels":[{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.05,0.05,0.1,0.2,0.55,0.05],"range":[0,0.7],"tones":["third","third","third","third","third","third"],"title":{"en":"Noise","hi-Latn":"Noise"}},{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.55,0.25,0.12,0.05,0.03,0],"range":[0,0.7],"tones":["main","main","main","main","main","main"],"title":{"en":"Guess with noise mixed in","hi-Latn":"Noise mila hua andaaza"}}],"readouts":[{"label":"Noise share","value":"0","tone":"third"},{"label":"Move 1","value":"0.55"},{"label":"Move 5","value":"0.03","tone":"main"}]},{"caption":{"en":"With a noise share of 0.1, move 5 rises from 0.03 to 0.08 and move 1 falls to 0.50.","hi-Latn":"Noise ka hissa 0.1 hai: move 5 0.03 se 0.08 par chadhta hai aur move 1 0.50 par girta hai."},"panels":[{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.05,0.05,0.1,0.2,0.55,0.05],"range":[0,0.7],"tones":["third","third","third","third","third","third"],"title":{"en":"Noise","hi-Latn":"Noise"}},{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.5,0.23,0.118,0.065,0.082,0.005],"range":[0,0.7],"tones":["main","main","main","main","main","main"],"title":{"en":"Guess with noise mixed in","hi-Latn":"Noise mila hua andaaza"}}],"readouts":[{"label":"Noise share","value":"0.1","tone":"third"},{"label":"Move 1","value":"0.50"},{"label":"Move 5","value":"0.08","tone":"main"}]},{"caption":{"en":"With a noise share of 0.25, move 5 rises from 0.03 to 0.16 and move 1 falls to 0.43.","hi-Latn":"Noise ka hissa 0.25 hai: move 5 0.03 se 0.16 par chadhta hai aur move 1 0.43 par girta hai."},"panels":[{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.05,0.05,0.1,0.2,0.55,0.05],"range":[0,0.7],"tones":["third","third","third","third","third","third"],"title":{"en":"Noise","hi-Latn":"Noise"}},{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.425,0.2,0.115,0.0875,0.16,0.0125],"range":[0,0.7],"tones":["main","main","main","main","main","main"],"title":{"en":"Guess with noise mixed in","hi-Latn":"Noise mila hua andaaza"}}],"readouts":[{"label":"Noise share","value":"0.25","tone":"third"},{"label":"Move 1","value":"0.43"},{"label":"Move 5","value":"0.16","tone":"main"}]},{"caption":{"en":"With a noise share of 0.4, move 5 rises from 0.03 to 0.24 and move 1 falls to 0.35.","hi-Latn":"Noise ka hissa 0.4 hai: move 5 0.03 se 0.24 par chadhta hai aur move 1 0.35 par girta hai."},"panels":[{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.05,0.05,0.1,0.2,0.55,0.05],"range":[0,0.7],"tones":["third","third","third","third","third","third"],"title":{"en":"Noise","hi-Latn":"Noise"}},{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.35,0.17,0.112,0.11,0.238,0.02],"range":[0,0.7],"tones":["main","main","main","main","main","main"],"title":{"en":"Guess with noise mixed in","hi-Latn":"Noise mila hua andaaza"}}],"readouts":[{"label":"Noise share","value":"0.4","tone":"third"},{"label":"Move 1","value":"0.35"},{"label":"Move 5","value":"0.24","tone":"main"}]},{"caption":{"en":"Temperature 3: 46 looks give move 1 a chance of 0.227, 44 looks give move 2 0.224.","hi-Latn":"Temperature 3: 46 baar dekhne par move 1 ko 0.227 chance, 44 baar par move 2 ko 0.224."},"panels":[{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[46,44,20,6,30,1],"range":[0,70],"tones":["second","second","second","second","second","second"],"title":{"en":"Looks into each move","hi-Latn":"Har chaal kitni baar dekhi"}},{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.227,0.224,0.172,0.115,0.197,0.063],"range":[0,1.1],"tones":["good","main","main","main","main","main"],"title":{"en":"Chance to play it","hi-Latn":"Khelne ka chance"}}],"readouts":[{"label":"Temperature","value":"3"},{"label":"Move 1","value":"0.227","tone":"good"},{"label":"Move 2","value":"0.224","tone":"main"}]},{"caption":{"en":"Temperature 2: 46 looks give move 1 a chance of 0.253, 44 looks give move 2 0.247.","hi-Latn":"Temperature 2: 46 baar dekhne par move 1 ko 0.253 chance, 44 baar par move 2 ko 0.247."},"panels":[{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[46,44,20,6,30,1],"range":[0,70],"tones":["second","second","second","second","second","second"],"title":{"en":"Looks into each move","hi-Latn":"Har chaal kitni baar dekhi"}},{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.253,0.247,0.167,0.091,0.204,0.037],"range":[0,1.1],"tones":["good","main","main","main","main","main"],"title":{"en":"Chance to play it","hi-Latn":"Khelne ka chance"}}],"readouts":[{"label":"Temperature","value":"2"},{"label":"Move 1","value":"0.253","tone":"good"},{"label":"Move 2","value":"0.247","tone":"main"}]},{"caption":{"en":"Temperature 1: 46 looks give move 1 a chance of 0.313, 44 looks give move 2 0.299.","hi-Latn":"Temperature 1: 46 baar dekhne par move 1 ko 0.313 chance, 44 baar par move 2 ko 0.299."},"panels":[{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[46,44,20,6,30,1],"range":[0,70],"tones":["second","second","second","second","second","second"],"title":{"en":"Looks into each move","hi-Latn":"Har chaal kitni baar dekhi"}},{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.313,0.299,0.136,0.041,0.204,0.007],"range":[0,1.1],"tones":["good","main","main","main","main","main"],"title":{"en":"Chance to play it","hi-Latn":"Khelne ka chance"}}],"readouts":[{"label":"Temperature","value":"1"},{"label":"Move 1","value":"0.313","tone":"good"},{"label":"Move 2","value":"0.299","tone":"main"}]},{"caption":{"en":"Temperature 0.5: 46 looks give move 1 a chance of 0.393, 44 looks give move 2 0.359.","hi-Latn":"Temperature 0.5: 46 baar dekhne par move 1 ko 0.393 chance, 44 baar par move 2 ko 0.359."},"panels":[{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[46,44,20,6,30,1],"range":[0,70],"tones":["second","second","second","second","second","second"],"title":{"en":"Looks into each move","hi-Latn":"Har chaal kitni baar dekhi"}},{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.393,0.359,0.074,0.007,0.167,0],"range":[0,1.1],"tones":["good","main","main","main","main","main"],"title":{"en":"Chance to play it","hi-Latn":"Khelne ka chance"}}],"readouts":[{"label":"Temperature","value":"0.5"},{"label":"Move 1","value":"0.393","tone":"good"},{"label":"Move 2","value":"0.359","tone":"main"}]},{"caption":{"en":"Temperature 0.3: 46 looks give move 1 a chance of 0.462, 44 looks give move 2 0.398.","hi-Latn":"Temperature 0.3: 46 baar dekhne par move 1 ko 0.462 chance, 44 baar par move 2 ko 0.398."},"panels":[{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[46,44,20,6,30,1],"range":[0,70],"tones":["second","second","second","second","second","second"],"title":{"en":"Looks into each move","hi-Latn":"Har chaal kitni baar dekhi"}},{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.462,0.398,0.029,0.001,0.111,0],"range":[0,1.1],"tones":["good","main","main","main","main","main"],"title":{"en":"Chance to play it","hi-Latn":"Khelne ka chance"}}],"readouts":[{"label":"Temperature","value":"0.3"},{"label":"Move 1","value":"0.462","tone":"good"},{"label":"Move 2","value":"0.398","tone":"main"}]},{"caption":{"en":"Temperature 0.1: 46 looks give move 1 a chance of 0.604, 44 looks give move 2 0.387.","hi-Latn":"Temperature 0.1: 46 baar dekhne par move 1 ko 0.604 chance, 44 baar par move 2 ko 0.387."},"panels":[{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[46,44,20,6,30,1],"range":[0,70],"tones":["second","second","second","second","second","second"],"title":{"en":"Looks into each move","hi-Latn":"Har chaal kitni baar dekhi"}},{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.604,0.387,0,0,0.008,0],"range":[0,1.1],"tones":["good","main","main","main","main","main"],"title":{"en":"Chance to play it","hi-Latn":"Khelne ka chance"}}],"readouts":[{"label":"Temperature","value":"0.1"},{"label":"Move 1","value":"0.604","tone":"good"},{"label":"Move 2","value":"0.387","tone":"main"}]},{"caption":{"en":"Temperature 0.05: 46 looks give move 1 a chance of 0.709, 44 looks give move 2 0.291.","hi-Latn":"Temperature 0.05: 46 baar dekhne par move 1 ko 0.709 chance, 44 baar par move 2 ko 0.291."},"panels":[{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[46,44,20,6,30,1],"range":[0,70],"tones":["second","second","second","second","second","second"],"title":{"en":"Looks into each move","hi-Latn":"Har chaal kitni baar dekhi"}},{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.709,0.291,0,0,0,0],"range":[0,1.1],"tones":["good","main","main","main","main","main"],"title":{"en":"Chance to play it","hi-Latn":"Khelne ka chance"}}],"readouts":[{"label":"Temperature","value":"0.05"},{"label":"Move 1","value":"0.709","tone":"good"},{"label":"Move 2","value":"0.291","tone":"main"}]},{"caption":{"en":"Temperature 0: only the most looked-at move is left, with chance 1.","hi-Latn":"Temperature 0: sirf sabse zyada dekhi gayi chaal bachi, chance 1 ke saath."},"panels":[{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[46,44,20,6,30,1],"range":[0,70],"tones":["second","second","second","second","second","second"],"title":{"en":"Looks into each move","hi-Latn":"Har chaal kitni baar dekhi"}},{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[1,0,0,0,0,0],"range":[0,1.1],"tones":["good","main","main","main","main","main"],"title":{"en":"Chance to play it","hi-Latn":"Khelne ka chance"}}],"readouts":[{"label":"Temperature","value":"0"},{"label":"Move 1","value":"1.000","tone":"good"},{"label":"Move 2","value":"0.000","tone":"main"}]}]},{"frames":[{"caption":{"en":"No noise yet. The guess gives move 5 only 0.03, so the search would hardly look at it.","hi-Latn":"Abhi noise nahi hai. Andaaza move 5 ko sirf 0.03 deta hai, isliye search use shayad hi dekhe."},"panels":[{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.05,0.05,0.1,0.2,0.55,0.05],"range":[0,0.7],"tones":["third","third","third","third","third","third"],"title":{"en":"Noise","hi-Latn":"Noise"}},{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.55,0.25,0.12,0.05,0.03,0],"range":[0,0.7],"tones":["main","main","main","main","main","main"],"title":{"en":"Guess with noise mixed in","hi-Latn":"Noise mila hua andaaza"}}],"readouts":[{"label":"Noise share","value":"0","tone":"third"},{"label":"Move 1","value":"0.55"},{"label":"Move 5","value":"0.03","tone":"main"}]},{"caption":{"en":"With a noise share of 0.1, move 5 rises from 0.03 to 0.08 and move 1 falls to 0.50.","hi-Latn":"Noise ka hissa 0.1 hai: move 5 0.03 se 0.08 par chadhta hai aur move 1 0.50 par girta hai."},"panels":[{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.05,0.05,0.1,0.2,0.55,0.05],"range":[0,0.7],"tones":["third","third","third","third","third","third"],"title":{"en":"Noise","hi-Latn":"Noise"}},{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.5,0.23,0.118,0.065,0.082,0.005],"range":[0,0.7],"tones":["main","main","main","main","main","main"],"title":{"en":"Guess with noise mixed in","hi-Latn":"Noise mila hua andaaza"}}],"readouts":[{"label":"Noise share","value":"0.1","tone":"third"},{"label":"Move 1","value":"0.50"},{"label":"Move 5","value":"0.08","tone":"main"}]},{"caption":{"en":"With a noise share of 0.25, move 5 rises from 0.03 to 0.16 and move 1 falls to 0.43.","hi-Latn":"Noise ka hissa 0.25 hai: move 5 0.03 se 0.16 par chadhta hai aur move 1 0.43 par girta hai."},"panels":[{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.05,0.05,0.1,0.2,0.55,0.05],"range":[0,0.7],"tones":["third","third","third","third","third","third"],"title":{"en":"Noise","hi-Latn":"Noise"}},{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.425,0.2,0.115,0.0875,0.16,0.0125],"range":[0,0.7],"tones":["main","main","main","main","main","main"],"title":{"en":"Guess with noise mixed in","hi-Latn":"Noise mila hua andaaza"}}],"readouts":[{"label":"Noise share","value":"0.25","tone":"third"},{"label":"Move 1","value":"0.43"},{"label":"Move 5","value":"0.16","tone":"main"}]},{"caption":{"en":"With a noise share of 0.4, move 5 rises from 0.03 to 0.24 and move 1 falls to 0.35.","hi-Latn":"Noise ka hissa 0.4 hai: move 5 0.03 se 0.24 par chadhta hai aur move 1 0.35 par girta hai."},"panels":[{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.05,0.05,0.1,0.2,0.55,0.05],"range":[0,0.7],"tones":["third","third","third","third","third","third"],"title":{"en":"Noise","hi-Latn":"Noise"}},{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.35,0.17,0.112,0.11,0.238,0.02],"range":[0,0.7],"tones":["main","main","main","main","main","main"],"title":{"en":"Guess with noise mixed in","hi-Latn":"Noise mila hua andaaza"}}],"readouts":[{"label":"Noise share","value":"0.4","tone":"third"},{"label":"Move 1","value":"0.35"},{"label":"Move 5","value":"0.24","tone":"main"}]},{"caption":{"en":"Temperature 3: 45 looks give move 1 a chance of 0.226, 45 looks give move 2 0.226.","hi-Latn":"Temperature 3: 45 baar dekhne par move 1 ko 0.226 chance, 45 baar par move 2 ko 0.226."},"panels":[{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[45,45,20,6,30,1],"range":[0,70],"tones":["second","second","second","second","second","second"],"title":{"en":"Looks into each move","hi-Latn":"Har chaal kitni baar dekhi"}},{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.226,0.226,0.172,0.115,0.197,0.063],"range":[0,1.1],"tones":["good","good","main","main","main","main"],"title":{"en":"Chance to play it","hi-Latn":"Khelne ka chance"}}],"readouts":[{"label":"Temperature","value":"3"},{"label":"Move 1","value":"0.226","tone":"good"},{"label":"Move 2","value":"0.226","tone":"main"}]},{"caption":{"en":"Temperature 2: 45 looks give move 1 a chance of 0.250, 45 looks give move 2 0.250.","hi-Latn":"Temperature 2: 45 baar dekhne par move 1 ko 0.250 chance, 45 baar par move 2 ko 0.250."},"panels":[{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[45,45,20,6,30,1],"range":[0,70],"tones":["second","second","second","second","second","second"],"title":{"en":"Looks into each move","hi-Latn":"Har chaal kitni baar dekhi"}},{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.25,0.25,0.167,0.091,0.204,0.037],"range":[0,1.1],"tones":["good","good","main","main","main","main"],"title":{"en":"Chance to play it","hi-Latn":"Khelne ka chance"}}],"readouts":[{"label":"Temperature","value":"2"},{"label":"Move 1","value":"0.250","tone":"good"},{"label":"Move 2","value":"0.250","tone":"main"}]},{"caption":{"en":"Temperature 1: 45 looks give move 1 a chance of 0.306, 45 looks give move 2 0.306.","hi-Latn":"Temperature 1: 45 baar dekhne par move 1 ko 0.306 chance, 45 baar par move 2 ko 0.306."},"panels":[{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[45,45,20,6,30,1],"range":[0,70],"tones":["second","second","second","second","second","second"],"title":{"en":"Looks into each move","hi-Latn":"Har chaal kitni baar dekhi"}},{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.306,0.306,0.136,0.041,0.204,0.007],"range":[0,1.1],"tones":["good","good","main","main","main","main"],"title":{"en":"Chance to play it","hi-Latn":"Khelne ka chance"}}],"readouts":[{"label":"Temperature","value":"1"},{"label":"Move 1","value":"0.306","tone":"good"},{"label":"Move 2","value":"0.306","tone":"main"}]},{"caption":{"en":"Temperature 0.5: 45 looks give move 1 a chance of 0.376, 45 looks give move 2 0.376.","hi-Latn":"Temperature 0.5: 45 baar dekhne par move 1 ko 0.376 chance, 45 baar par move 2 ko 0.376."},"panels":[{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[45,45,20,6,30,1],"range":[0,70],"tones":["second","second","second","second","second","second"],"title":{"en":"Looks into each move","hi-Latn":"Har chaal kitni baar dekhi"}},{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.376,0.376,0.074,0.007,0.167,0],"range":[0,1.1],"tones":["good","good","main","main","main","main"],"title":{"en":"Chance to play it","hi-Latn":"Khelne ka chance"}}],"readouts":[{"label":"Temperature","value":"0.5"},{"label":"Move 1","value":"0.376","tone":"good"},{"label":"Move 2","value":"0.376","tone":"main"}]},{"caption":{"en":"Temperature 0.3: 45 looks give move 1 a chance of 0.430, 45 looks give move 2 0.430.","hi-Latn":"Temperature 0.3: 45 baar dekhne par move 1 ko 0.430 chance, 45 baar par move 2 ko 0.430."},"panels":[{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[45,45,20,6,30,1],"range":[0,70],"tones":["second","second","second","second","second","second"],"title":{"en":"Looks into each move","hi-Latn":"Har chaal kitni baar dekhi"}},{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.43,0.43,0.029,0.001,0.111,0],"range":[0,1.1],"tones":["good","good","main","main","main","main"],"title":{"en":"Chance to play it","hi-Latn":"Khelne ka chance"}}],"readouts":[{"label":"Temperature","value":"0.3"},{"label":"Move 1","value":"0.430","tone":"good"},{"label":"Move 2","value":"0.430","tone":"main"}]},{"caption":{"en":"Temperature 0.1: 45 looks give move 1 a chance of 0.496, 45 looks give move 2 0.496.","hi-Latn":"Temperature 0.1: 45 baar dekhne par move 1 ko 0.496 chance, 45 baar par move 2 ko 0.496."},"panels":[{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[45,45,20,6,30,1],"range":[0,70],"tones":["second","second","second","second","second","second"],"title":{"en":"Looks into each move","hi-Latn":"Har chaal kitni baar dekhi"}},{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.496,0.496,0,0,0.009,0],"range":[0,1.1],"tones":["good","good","main","main","main","main"],"title":{"en":"Chance to play it","hi-Latn":"Khelne ka chance"}}],"readouts":[{"label":"Temperature","value":"0.1"},{"label":"Move 1","value":"0.496","tone":"good"},{"label":"Move 2","value":"0.496","tone":"main"}]},{"caption":{"en":"Temperature 0.05: 45 looks give move 1 a chance of 0.500, 45 looks give move 2 0.500.","hi-Latn":"Temperature 0.05: 45 baar dekhne par move 1 ko 0.500 chance, 45 baar par move 2 ko 0.500."},"panels":[{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[45,45,20,6,30,1],"range":[0,70],"tones":["second","second","second","second","second","second"],"title":{"en":"Looks into each move","hi-Latn":"Har chaal kitni baar dekhi"}},{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.5,0.5,0,0,0,0],"range":[0,1.1],"tones":["good","good","main","main","main","main"],"title":{"en":"Chance to play it","hi-Latn":"Khelne ka chance"}}],"readouts":[{"label":"Temperature","value":"0.05"},{"label":"Move 1","value":"0.500","tone":"good"},{"label":"Move 2","value":"0.500","tone":"main"}]},{"caption":{"en":"Temperature 0: the 2 most looked-at moves share the chance, 0.50 each.","hi-Latn":"Temperature 0: sabse zyada dekhi gayi 2 chaalein chance baantti hain, har ek ko 0.50."},"panels":[{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[45,45,20,6,30,1],"range":[0,70],"tones":["second","second","second","second","second","second"],"title":{"en":"Looks into each move","hi-Latn":"Har chaal kitni baar dekhi"}},{"type":"bars","names":["move 1","move 2","move 3","move 4","move 5","move 6"],"values":[0.5,0.5,0,0,0,0],"range":[0,1.1],"tones":["good","good","main","main","main","main"],"title":{"en":"Chance to play it","hi-Latn":"Khelne ka chance"}}],"readouts":[{"label":"Temperature","value":"0"},{"label":"Move 1","value":"0.500","tone":"good"},{"label":"Move 2","value":"0.500","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you turn visit counts into move chances with a very small temperature?",
+    "back": "Never raise the raw counts. Divide by the largest count first, or use exp((log N - log max) / tau). At temperature 0 the most visited moves share equally."
+  },
+  "related": [
+    "ml-tree-search-forgets-turns",
+    "ml-which-version-is-stronger"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sau baar dekhne se ek chaal tak",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `B`, `A` aur `eps` ki line se shuru hota hai, phir ek line mein `B` temperatures. Phir chaar tables aati hain, har ek mein `B` lines aur har line mein `A` numbers: `prior`, `noise`, `legal`, `visits`.",
+      "output_format": "Har case ke liye pehle `M` ki `B` rows, phir $\\pi$ ki `B` rows, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ B, 1 ≤ A ≤ 400`\n- `the sum of B * A over all cases ≤ 30000`\n- `0 ≤ prior, noise ≤ 1, at most 4 decimals; they need not add up to 1`\n- `0 ≤ visits ≤ 1000000, and 0 at illegal moves`\n- `0 ≤ eps ≤ 1`\n- `tau is 0 or from 0.0001 to 5`\n- `every board has at least one legal move`",
+      "statement_rules": {
+        "output_when_empty": "Har board ki ek legal chaal hoti hai. Jis board par kuch nahi dekha gaya, use chance ki jagah M ki row milti hai.",
+        "ties": "Temperature 0 par sabse zyada dekhi gayi saari chaalein chance barabar baantti hain.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Pehle dono tables ko alag alag saaf karo, row dar row. Kya pehle milana aur ant mein ek baar baantna wahi baat hai?",
+        "Computer mein `1000000 ** (1 / 0.0001)` kya hota hai? Chance sirf is par tika hai ki ginti ek doosre ke saamne kitni hai.",
+        "Power se pehle row ki sabse badi ginti se baanto, ya log mein kaam karo: `(log N - log max N) / tau` kabhi 0 se upar nahi jaata, isliye uska `exp` 0 aur 1 ke beech rehta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Board dar board aur chaal dar chaal chalo, aur ginti ko sabse badi ginti se baantkar uski power lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Masks aur row sums dono tables saaf karte hain; power ko row ki sabse badi ginti se log ke farq ke exponential ki tarah lete hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Board 1 par teesri chaal illegal hai, isliye dono rows 0.8 se baanti jaati hain: chaal 1 ko 0.75 * 0.625 + 0.25 * 0.375 = 0.5625 milta hai. Board 2 par temperature 0.5 ginti ka square leta hai: 81, 9, 0 aur 36, jo 126 se baante jaate hain."
+            },
+            {
+              "explanation": "Temperature 0 sab kuch 12 baar dekhi gayi chaal ko deta hai. Temperature 2 square root leta hai: 16 aur 4, 4 aur 2 ban jaate hain. eps 0 ho to noise kuch nahi badalta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek board ki chhe chaalon ke bars. Pehle andaaze mein noise milta hai aur chhote bars upar aate hain. Phir search ki ginti aati hai aur temperature girta hai: chance lagbhag barabar se ek akele oonche bar tak jaate hain, ya do barabar bars tak."
+        }
+      ],
+      "revision_card": {
+        "front": "Bahut chhote temperature par visit counts ko chaal ke chance mein kaise badalte hain?",
+        "back": "Asli ginti ki power kabhi mat lo. Pehle sabse badi ginti se baanto, ya exp((log N - log max) / tau) lo. Temperature 0 par sabse zyada dekhi gayi chaalein barabar baantti hain."
+      }
+    }
+  }
+}

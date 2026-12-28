@@ -1,0 +1,437 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-tree-search-forgets-turns",
+  "version": 1,
+  "title": "The program that hopes for a kind rival",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "numpy",
+      "tree-search",
+      "planning"
+    ],
+    "patterns": [
+      "monte-carlo-tree-search",
+      "uct"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own board game, tree, numbers and tests; a bug hunt in the classic four steps of tree search with playouts.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Planning and self-play",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has four lines: `n`, `plays` and `c`; then the `n` values of `parent` (`-1` for place `0`); then `who`; then `result`.",
+  "output_format": "For every case two lines: the visits of the places directly below `0`; then the recommended place and the average with 6 decimals. A difference up to `0.000001` in the average is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 20000, and the sum of n over all cases ≤ 20000`\n- `1 ≤ plays ≤ 20000, and the sum of plays over all cases ≤ 20000`\n- `0 ≤ parent[i] < i for i ≥ 1`\n- `at most 30 places directly below one place, and at most 60 steps from place 0 to any other`\n- `0 ≤ c ≤ 3, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "plays",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "c",
+      "type": "float",
+      "min": 0,
+      "max": 3
+    },
+    {
+      "name": "who",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "result",
+      "type": "int",
+      "min": -1,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one place below 0 and at least one play.",
+    "ties": "Values within 1e-9 and equal visits go to the smallest place number.",
+    "floating": "The average is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-turns-the-sign-every-step.py"
+      },
+      "expect": "WA",
+      "why": "Turns the sign at every step down instead of asking who moves, so it is wrong after a capture gives another turn."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-turns-curiosity-too.py"
+      },
+      "expect": "WA",
+      "why": "Lets Divya take the smallest value, but the curiosity part is still added, so she runs to places that were already seen often."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-average-always-for-arjun.py"
+      },
+      "expect": "WA",
+      "why": "Repairs the walk but reports the average from Arjun's side even when Divya is the one to move."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-recommends-the-best-mean.py"
+      },
+      "expect": "WA",
+      "why": "Recommends the place with the best average instead of the most visits, and a place seen once by luck can win."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n6 9 0.5\n-1 0 0 1 1 2\n0 1 1 0 0 0\n0 1 1 1 -1 0\n",
+          "expected": "4 5\n2 0.111111\n",
+          "explanation": "Below place 1 Divya can win at place 4, so the four plays through place 1 give 1, 1, -1 and -1. The five plays through place 2 give 1, 0, 0, 0 and 0. Place 2 has more visits, and the average is 1 / 9."
+        },
+        {
+          "input": "1\n3 4 0\n-1 0 0\n0 1 1\n0 0 1\n",
+          "expected": "1 3\n2 0.750000\n",
+          "explanation": "Each place is opened once: a draw and a win for Arjun. With c = 0 only the mean counts, so the last 2 plays go to place 2. Three wins in 4 plays give 0.75."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 1\n-1 0\n0 1\n0 -1\n",
+          "note": "one move, one play"
+        },
+        {
+          "input": "1\n2 3 1\n-1 0\n1 0\n0 -1\n",
+          "note": "Divya moves, one finished game below"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 3 3\n-1 0 0 0 0 0\n1 0 0 0 0 0\n0 0 -1 1 -1 -1\n",
+          "note": "fewer plays than moves"
+        },
+        {
+          "input": "1\n7 30 0\n-1 0 0 1 1 2 2\n0 1 1 0 0 0 0\n0 1 1 1 -1 0 0\n",
+          "note": "no curiosity at all"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 12 1\n-1 0 0 0\n1 0 0 0\n0 1 -1 0\n",
+          "note": "Divya moves first and one move wins for her"
+        },
+        {
+          "input": "1\n7 20 1\n-1 0 0 1 1 2 2\n0 0 1 1 1 0 0\n0 -1 1 1 -1 1 -1\n",
+          "note": "a capture gives Arjun a second turn"
+        },
+        {
+          "input": "1\n8 25 1.41\n-1 0 0 0 1 1 2 3\n0 1 0 1 0 0 1 0\n1 1 1 1 1 1 1 1\n",
+          "note": "all results equal: only curiosity decides"
+        },
+        {
+          "input": "1\n8 40 0.5\n-1 0 0 1 1 1 2 2\n0 1 1 0 0 0 0 0\n0 1 0 1 1 -1 0 1\n",
+          "note": "a trap: the move wins only if the rival errs"
+        },
+        {
+          "input": "1\n9 9 2\n-1 0 0 0 1 1 2 2 3\n0 1 1 1 0 0 0 0 0\n0 0 1 1 1 0 0 1 1\n",
+          "note": "a lucky place with few visits has the best average"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          9,
+          14,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          10,
+          16,
+          "divya"
+        ],
+        [
+          13,
+          40,
+          10,
+          16,
+          "turns"
+        ],
+        [
+          14,
+          30,
+          12,
+          20,
+          "sharp"
+        ],
+        [
+          15,
+          30,
+          14,
+          25,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          14,
+          30,
+          "sharp"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          6000,
+          8000,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          20000,
+          20000,
+          "zero"
+        ],
+        [
+          32,
+          40,
+          400,
+          500,
+          "sharp"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take a tree with one move for Arjun and two answers for Divya, one that wins for him and one that wins for her. Follow by hand which answer the walk prefers after both were visited.",
+    "The stored sums speak for one player only. At whose place does the walk choose, and what is a good mean for that player?",
+    "Keep all sums from Arjun's side and turn the sign of the mean, not of the whole value, when the player at the present place is Divya. Use `who`, not the depth: a capture gives another turn. The final average needs the same care."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(plays^2 * depth)",
+      "space": "O(plays * depth)",
+      "summary": "Write down the whole walk and the result of every play, and count everything again from this list whenever a number is needed."
+    },
+    {
+      "name": "optimal",
+      "time": "O(plays * depth * width)",
+      "space": "O(n)",
+      "summary": "Keep the count and Arjun's sum for each place; when the walk chooses at one of Divya's places, the mean enters with a minus sign, while the curiosity part stays as it is."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A small game tree grows play by play. The path of the present play lights up, its last place gives a win, a draw or a loss, and the counts on the path change. Bars show how the visits of the three moves drift apart.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"c","kind":"choice","label":{"en":"Curiosity c","hi-Latn":"Jigyasa c"},"values":["0.3","1"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Play 1 walks 0 - 1 and opens 1: Arjun wins. Every place on the way counts one more visit.","hi-Latn":"Play 1 ka raasta 0 - 1, 1 pehli baar khuli: Arjun jeeta. Raaste ki har jagah ek visit aur ginti hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.06,"text":"0: 1x","tone":"main"},{"id":"1","x":0.17,"y":0.36,"text":"1: 1x","tone":"good"}],"edges":[{"from":"0","to":"1","tone":"main"}],"title":{"en":"Place: how often it was visited","hi-Latn":"Jagah: kitni baar dekhi gayi"}},{"type":"bars","names":["move 1","move 2","move 3"],"values":[1,0,0],"range":[0,14],"tones":["good","second","second"],"title":{"en":"Visits of Arjun's moves","hi-Latn":"Arjun ki chaalon ke visits"}}],"readouts":[{"label":"Play","value":"1"},{"label":"Most visited","value":"move 1","tone":"good"},{"label":"Average","value":"1.00","tone":"main"}]},{"caption":{"en":"Play 2 walks 0 - 2 and opens 2: a draw. Every place on the way counts one more visit.","hi-Latn":"Play 2 ka raasta 0 - 2, 2 pehli baar khuli: draw. Raaste ki har jagah ek visit aur ginti hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.06,"text":"0: 2x","tone":"main"},{"id":"1","x":0.17,"y":0.36,"text":"1: 1x","tone":"mute"},{"id":"2","x":0.5,"y":0.36,"text":"2: 1x","tone":"second"}],"edges":[{"from":"0","to":"1"},{"from":"0","to":"2","tone":"main"}],"title":{"en":"Place: how often it was visited","hi-Latn":"Jagah: kitni baar dekhi gayi"}},{"type":"bars","names":["move 1","move 2","move 3"],"values":[1,1,0],"range":[0,14],"tones":["good","second","second"],"title":{"en":"Visits of Arjun's moves","hi-Latn":"Arjun ki chaalon ke visits"}}],"readouts":[{"label":"Play","value":"2"},{"label":"Most visited","value":"move 1","tone":"good"},{"label":"Average","value":"0.50","tone":"main"}]},{"caption":{"en":"Play 3 walks 0 - 3 and opens 3: a draw. Every place on the way counts one more visit.","hi-Latn":"Play 3 ka raasta 0 - 3, 3 pehli baar khuli: draw. Raaste ki har jagah ek visit aur ginti hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.06,"text":"0: 3x","tone":"main"},{"id":"1","x":0.17,"y":0.36,"text":"1: 1x","tone":"mute"},{"id":"2","x":0.5,"y":0.36,"text":"2: 1x","tone":"mute"},{"id":"3","x":0.83,"y":0.36,"text":"3: 1x","tone":"second"}],"edges":[{"from":"0","to":"1"},{"from":"0","to":"2"},{"from":"0","to":"3","tone":"main"}],"title":{"en":"Place: how often it was visited","hi-Latn":"Jagah: kitni baar dekhi gayi"}},{"type":"bars","names":["move 1","move 2","move 3"],"values":[1,1,1],"range":[0,14],"tones":["good","second","second"],"title":{"en":"Visits of Arjun's moves","hi-Latn":"Arjun ki chaalon ke visits"}}],"readouts":[{"label":"Play","value":"3"},{"label":"Most visited","value":"move 1","tone":"good"},{"label":"Average","value":"0.33","tone":"main"}]},{"caption":{"en":"Play 4 walks 0 - 1 - 4 and opens 4: Arjun wins. Every place on the way counts one more visit.","hi-Latn":"Play 4 ka raasta 0 - 1 - 4, 4 pehli baar khuli: Arjun jeeta. Raaste ki har jagah ek visit aur ginti hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.06,"text":"0: 4x","tone":"main"},{"id":"1","x":0.17,"y":0.36,"text":"1: 2x","tone":"main"},{"id":"2","x":0.5,"y":0.36,"text":"2: 1x","tone":"mute"},{"id":"3","x":0.83,"y":0.36,"text":"3: 1x","tone":"mute"},{"id":"4","x":0.07,"y":0.68,"text":"4: 1x","tone":"good"}],"edges":[{"from":"0","to":"1","tone":"main"},{"from":"0","to":"2"},{"from":"0","to":"3"},{"from":"1","to":"4","tone":"main"}],"title":{"en":"Place: how often it was visited","hi-Latn":"Jagah: kitni baar dekhi gayi"}},{"type":"bars","names":["move 1","move 2","move 3"],"values":[2,1,1],"range":[0,14],"tones":["good","second","second"],"title":{"en":"Visits of Arjun's moves","hi-Latn":"Arjun ki chaalon ke visits"}}],"readouts":[{"label":"Play","value":"4"},{"label":"Most visited","value":"move 1","tone":"good"},{"label":"Average","value":"0.50","tone":"main"}]},{"caption":{"en":"Play 5 walks 0 - 1 - 5 and opens 5: Divya wins. Every place on the way counts one more visit.","hi-Latn":"Play 5 ka raasta 0 - 1 - 5, 5 pehli baar khuli: Divya jeeti. Raaste ki har jagah ek visit aur ginti hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.06,"text":"0: 5x","tone":"main"},{"id":"1","x":0.17,"y":0.36,"text":"1: 3x","tone":"main"},{"id":"2","x":0.5,"y":0.36,"text":"2: 1x","tone":"mute"},{"id":"3","x":0.83,"y":0.36,"text":"3: 1x","tone":"mute"},{"id":"4","x":0.07,"y":0.68,"text":"4: 1x","tone":"mute"},{"id":"5","x":0.27,"y":0.68,"text":"5: 1x","tone":"bad"}],"edges":[{"from":"0","to":"1","tone":"main"},{"from":"0","to":"2"},{"from":"0","to":"3"},{"from":"1","to":"4"},{"from":"1","to":"5","tone":"main"}],"title":{"en":"Place: how often it was visited","hi-Latn":"Jagah: kitni baar dekhi gayi"}},{"type":"bars","names":["move 1","move 2","move 3"],"values":[3,1,1],"range":[0,14],"tones":["good","second","second"],"title":{"en":"Visits of Arjun's moves","hi-Latn":"Arjun ki chaalon ke visits"}}],"readouts":[{"label":"Play","value":"5"},{"label":"Most visited","value":"move 1","tone":"good"},{"label":"Average","value":"0.20","tone":"main"}]},{"caption":{"en":"Play 6 walks 0 - 1 - 5: Divya wins. Every place on the way counts one more visit.","hi-Latn":"Play 6 ka raasta 0 - 1 - 5: Divya jeeti. Raaste ki har jagah ek visit aur ginti hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.06,"text":"0: 6x","tone":"main"},{"id":"1","x":0.17,"y":0.36,"text":"1: 4x","tone":"main"},{"id":"2","x":0.5,"y":0.36,"text":"2: 1x","tone":"mute"},{"id":"3","x":0.83,"y":0.36,"text":"3: 1x","tone":"mute"},{"id":"4","x":0.07,"y":0.68,"text":"4: 1x","tone":"mute"},{"id":"5","x":0.27,"y":0.68,"text":"5: 2x","tone":"bad"}],"edges":[{"from":"0","to":"1","tone":"main"},{"from":"0","to":"2"},{"from":"0","to":"3"},{"from":"1","to":"4"},{"from":"1","to":"5","tone":"main"}],"title":{"en":"Place: how often it was visited","hi-Latn":"Jagah: kitni baar dekhi gayi"}},{"type":"bars","names":["move 1","move 2","move 3"],"values":[4,1,1],"range":[0,14],"tones":["good","second","second"],"title":{"en":"Visits of Arjun's moves","hi-Latn":"Arjun ki chaalon ke visits"}}],"readouts":[{"label":"Play","value":"6"},{"label":"Most visited","value":"move 1","tone":"good"},{"label":"Average","value":"0.00","tone":"main"}]},{"caption":{"en":"Play 7 walks 0 - 2 - 6 and opens 6: Arjun wins. Every place on the way counts one more visit.","hi-Latn":"Play 7 ka raasta 0 - 2 - 6, 6 pehli baar khuli: Arjun jeeta. Raaste ki har jagah ek visit aur ginti hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.06,"text":"0: 7x","tone":"main"},{"id":"1","x":0.17,"y":0.36,"text":"1: 4x","tone":"mute"},{"id":"2","x":0.5,"y":0.36,"text":"2: 2x","tone":"main"},{"id":"3","x":0.83,"y":0.36,"text":"3: 1x","tone":"mute"},{"id":"4","x":0.07,"y":0.68,"text":"4: 1x","tone":"mute"},{"id":"5","x":0.27,"y":0.68,"text":"5: 2x","tone":"mute"},{"id":"6","x":0.41,"y":0.68,"text":"6: 1x","tone":"good"}],"edges":[{"from":"0","to":"1"},{"from":"0","to":"2","tone":"main"},{"from":"0","to":"3"},{"from":"1","to":"4"},{"from":"1","to":"5"},{"from":"2","to":"6","tone":"main"}],"title":{"en":"Place: how often it was visited","hi-Latn":"Jagah: kitni baar dekhi gayi"}},{"type":"bars","names":["move 1","move 2","move 3"],"values":[4,2,1],"range":[0,14],"tones":["good","second","second"],"title":{"en":"Visits of Arjun's moves","hi-Latn":"Arjun ki chaalon ke visits"}}],"readouts":[{"label":"Play","value":"7"},{"label":"Most visited","value":"move 1","tone":"good"},{"label":"Average","value":"0.14","tone":"main"}]},{"caption":{"en":"Play 8 walks 0 - 2 - 7 and opens 7: a draw. Every place on the way counts one more visit.","hi-Latn":"Play 8 ka raasta 0 - 2 - 7, 7 pehli baar khuli: draw. Raaste ki har jagah ek visit aur ginti hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.06,"text":"0: 8x","tone":"main"},{"id":"1","x":0.17,"y":0.36,"text":"1: 4x","tone":"mute"},{"id":"2","x":0.5,"y":0.36,"text":"2: 3x","tone":"main"},{"id":"3","x":0.83,"y":0.36,"text":"3: 1x","tone":"mute"},{"id":"4","x":0.07,"y":0.68,"text":"4: 1x","tone":"mute"},{"id":"5","x":0.27,"y":0.68,"text":"5: 2x","tone":"mute"},{"id":"6","x":0.41,"y":0.68,"text":"6: 1x","tone":"mute"},{"id":"7","x":0.6,"y":0.68,"text":"7: 1x","tone":"second"}],"edges":[{"from":"0","to":"1"},{"from":"0","to":"2","tone":"main"},{"from":"0","to":"3"},{"from":"1","to":"4"},{"from":"1","to":"5"},{"from":"2","to":"6"},{"from":"2","to":"7","tone":"main"}],"title":{"en":"Place: how often it was visited","hi-Latn":"Jagah: kitni baar dekhi gayi"}},{"type":"bars","names":["move 1","move 2","move 3"],"values":[4,3,1],"range":[0,14],"tones":["good","second","second"],"title":{"en":"Visits of Arjun's moves","hi-Latn":"Arjun ki chaalon ke visits"}}],"readouts":[{"label":"Play","value":"8"},{"label":"Most visited","value":"move 1","tone":"good"},{"label":"Average","value":"0.12","tone":"main"}]},{"caption":{"en":"Play 9 walks 0 - 2 - 7 - 10 and opens 10: Arjun wins. Every place on the way counts one more visit.","hi-Latn":"Play 9 ka raasta 0 - 2 - 7 - 10, 10 pehli baar khuli: Arjun jeeta. Raaste ki har jagah ek visit aur ginti hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.06,"text":"0: 9x","tone":"main"},{"id":"1","x":0.17,"y":0.36,"text":"1: 4x","tone":"mute"},{"id":"2","x":0.5,"y":0.36,"text":"2: 4x","tone":"main"},{"id":"3","x":0.83,"y":0.36,"text":"3: 1x","tone":"mute"},{"id":"4","x":0.07,"y":0.68,"text":"4: 1x","tone":"mute"},{"id":"5","x":0.27,"y":0.68,"text":"5: 2x","tone":"mute"},{"id":"6","x":0.41,"y":0.68,"text":"6: 1x","tone":"mute"},{"id":"7","x":0.6,"y":0.68,"text":"7: 2x","tone":"main"},{"id":"10","x":0.5,"y":0.96,"text":"10: 1x","tone":"good"}],"edges":[{"from":"0","to":"1"},{"from":"0","to":"2","tone":"main"},{"from":"0","to":"3"},{"from":"1","to":"4"},{"from":"1","to":"5"},{"from":"2","to":"6"},{"from":"2","to":"7","tone":"main"},{"from":"7","to":"10","tone":"main"}],"title":{"en":"Place: how often it was visited","hi-Latn":"Jagah: kitni baar dekhi gayi"}},{"type":"bars","names":["move 1","move 2","move 3"],"values":[4,4,1],"range":[0,14],"tones":["good","second","second"],"title":{"en":"Visits of Arjun's moves","hi-Latn":"Arjun ki chaalon ke visits"}}],"readouts":[{"label":"Play","value":"9"},{"label":"Most visited","value":"move 1","tone":"good"},{"label":"Average","value":"0.22","tone":"main"}]},{"caption":{"en":"Play 10 walks 0 - 2 - 7 - 11 and opens 11: a draw. Every place on the way counts one more visit.","hi-Latn":"Play 10 ka raasta 0 - 2 - 7 - 11, 11 pehli baar khuli: draw. Raaste ki har jagah ek visit aur ginti hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.06,"text":"0: 10x","tone":"main"},{"id":"1","x":0.17,"y":0.36,"text":"1: 4x","tone":"mute"},{"id":"2","x":0.5,"y":0.36,"text":"2: 5x","tone":"main"},{"id":"3","x":0.83,"y":0.36,"text":"3: 1x","tone":"mute"},{"id":"4","x":0.07,"y":0.68,"text":"4: 1x","tone":"mute"},{"id":"5","x":0.27,"y":0.68,"text":"5: 2x","tone":"mute"},{"id":"6","x":0.41,"y":0.68,"text":"6: 1x","tone":"mute"},{"id":"7","x":0.6,"y":0.68,"text":"7: 3x","tone":"main"},{"id":"10","x":0.5,"y":0.96,"text":"10: 1x","tone":"mute"},{"id":"11","x":0.7,"y":0.96,"text":"11: 1x","tone":"second"}],"edges":[{"from":"0","to":"1"},{"from":"0","to":"2","tone":"main"},{"from":"0","to":"3"},{"from":"1","to":"4"},{"from":"1","to":"5"},{"from":"2","to":"6"},{"from":"2","to":"7","tone":"main"},{"from":"7","to":"10"},{"from":"7","to":"11","tone":"main"}],"title":{"en":"Place: how often it was visited","hi-Latn":"Jagah: kitni baar dekhi gayi"}},{"type":"bars","names":["move 1","move 2","move 3"],"values":[4,5,1],"range":[0,14],"tones":["second","good","second"],"title":{"en":"Visits of Arjun's moves","hi-Latn":"Arjun ki chaalon ke visits"}}],"readouts":[{"label":"Play","value":"10"},{"label":"Most visited","value":"move 2","tone":"good"},{"label":"Average","value":"0.20","tone":"main"}]},{"caption":{"en":"Play 11 walks 0 - 2 - 7 - 10: Arjun wins. Every place on the way counts one more visit.","hi-Latn":"Play 11 ka raasta 0 - 2 - 7 - 10: Arjun jeeta. Raaste ki har jagah ek visit aur ginti hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.06,"text":"0: 11x","tone":"main"},{"id":"1","x":0.17,"y":0.36,"text":"1: 4x","tone":"mute"},{"id":"2","x":0.5,"y":0.36,"text":"2: 6x","tone":"main"},{"id":"3","x":0.83,"y":0.36,"text":"3: 1x","tone":"mute"},{"id":"4","x":0.07,"y":0.68,"text":"4: 1x","tone":"mute"},{"id":"5","x":0.27,"y":0.68,"text":"5: 2x","tone":"mute"},{"id":"6","x":0.41,"y":0.68,"text":"6: 1x","tone":"mute"},{"id":"7","x":0.6,"y":0.68,"text":"7: 4x","tone":"main"},{"id":"10","x":0.5,"y":0.96,"text":"10: 2x","tone":"good"},{"id":"11","x":0.7,"y":0.96,"text":"11: 1x","tone":"mute"}],"edges":[{"from":"0","to":"1"},{"from":"0","to":"2","tone":"main"},{"from":"0","to":"3"},{"from":"1","to":"4"},{"from":"1","to":"5"},{"from":"2","to":"6"},{"from":"2","to":"7","tone":"main"},{"from":"7","to":"10","tone":"main"},{"from":"7","to":"11"}],"title":{"en":"Place: how often it was visited","hi-Latn":"Jagah: kitni baar dekhi gayi"}},{"type":"bars","names":["move 1","move 2","move 3"],"values":[4,6,1],"range":[0,14],"tones":["second","good","second"],"title":{"en":"Visits of Arjun's moves","hi-Latn":"Arjun ki chaalon ke visits"}}],"readouts":[{"label":"Play","value":"11"},{"label":"Most visited","value":"move 2","tone":"good"},{"label":"Average","value":"0.27","tone":"main"}]},{"caption":{"en":"Play 12 walks 0 - 2 - 7 - 10: Arjun wins. Every place on the way counts one more visit.","hi-Latn":"Play 12 ka raasta 0 - 2 - 7 - 10: Arjun jeeta. Raaste ki har jagah ek visit aur ginti hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.06,"text":"0: 12x","tone":"main"},{"id":"1","x":0.17,"y":0.36,"text":"1: 4x","tone":"mute"},{"id":"2","x":0.5,"y":0.36,"text":"2: 7x","tone":"main"},{"id":"3","x":0.83,"y":0.36,"text":"3: 1x","tone":"mute"},{"id":"4","x":0.07,"y":0.68,"text":"4: 1x","tone":"mute"},{"id":"5","x":0.27,"y":0.68,"text":"5: 2x","tone":"mute"},{"id":"6","x":0.41,"y":0.68,"text":"6: 1x","tone":"mute"},{"id":"7","x":0.6,"y":0.68,"text":"7: 5x","tone":"main"},{"id":"10","x":0.5,"y":0.96,"text":"10: 3x","tone":"good"},{"id":"11","x":0.7,"y":0.96,"text":"11: 1x","tone":"mute"}],"edges":[{"from":"0","to":"1"},{"from":"0","to":"2","tone":"main"},{"from":"0","to":"3"},{"from":"1","to":"4"},{"from":"1","to":"5"},{"from":"2","to":"6"},{"from":"2","to":"7","tone":"main"},{"from":"7","to":"10","tone":"main"},{"from":"7","to":"11"}],"title":{"en":"Place: how often it was visited","hi-Latn":"Jagah: kitni baar dekhi gayi"}},{"type":"bars","names":["move 1","move 2","move 3"],"values":[4,7,1],"range":[0,14],"tones":["second","good","second"],"title":{"en":"Visits of Arjun's moves","hi-Latn":"Arjun ki chaalon ke visits"}}],"readouts":[{"label":"Play","value":"12"},{"label":"Most visited","value":"move 2","tone":"good"},{"label":"Average","value":"0.33","tone":"main"}]},{"caption":{"en":"Play 13 walks 0 - 2 - 7 - 10: Arjun wins. Every place on the way counts one more visit.","hi-Latn":"Play 13 ka raasta 0 - 2 - 7 - 10: Arjun jeeta. Raaste ki har jagah ek visit aur ginti hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.06,"text":"0: 13x","tone":"main"},{"id":"1","x":0.17,"y":0.36,"text":"1: 4x","tone":"mute"},{"id":"2","x":0.5,"y":0.36,"text":"2: 8x","tone":"main"},{"id":"3","x":0.83,"y":0.36,"text":"3: 1x","tone":"mute"},{"id":"4","x":0.07,"y":0.68,"text":"4: 1x","tone":"mute"},{"id":"5","x":0.27,"y":0.68,"text":"5: 2x","tone":"mute"},{"id":"6","x":0.41,"y":0.68,"text":"6: 1x","tone":"mute"},{"id":"7","x":0.6,"y":0.68,"text":"7: 6x","tone":"main"},{"id":"10","x":0.5,"y":0.96,"text":"10: 4x","tone":"good"},{"id":"11","x":0.7,"y":0.96,"text":"11: 1x","tone":"mute"}],"edges":[{"from":"0","to":"1"},{"from":"0","to":"2","tone":"main"},{"from":"0","to":"3"},{"from":"1","to":"4"},{"from":"1","to":"5"},{"from":"2","to":"6"},{"from":"2","to":"7","tone":"main"},{"from":"7","to":"10","tone":"main"},{"from":"7","to":"11"}],"title":{"en":"Place: how often it was visited","hi-Latn":"Jagah: kitni baar dekhi gayi"}},{"type":"bars","names":["move 1","move 2","move 3"],"values":[4,8,1],"range":[0,14],"tones":["second","good","second"],"title":{"en":"Visits of Arjun's moves","hi-Latn":"Arjun ki chaalon ke visits"}}],"readouts":[{"label":"Play","value":"13"},{"label":"Most visited","value":"move 2","tone":"good"},{"label":"Average","value":"0.38","tone":"main"}]}]},{"frames":[{"caption":{"en":"Play 1 walks 0 - 1 and opens 1: Arjun wins. Every place on the way counts one more visit.","hi-Latn":"Play 1 ka raasta 0 - 1, 1 pehli baar khuli: Arjun jeeta. Raaste ki har jagah ek visit aur ginti hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.06,"text":"0: 1x","tone":"main"},{"id":"1","x":0.17,"y":0.36,"text":"1: 1x","tone":"good"}],"edges":[{"from":"0","to":"1","tone":"main"}],"title":{"en":"Place: how often it was visited","hi-Latn":"Jagah: kitni baar dekhi gayi"}},{"type":"bars","names":["move 1","move 2","move 3"],"values":[1,0,0],"range":[0,14],"tones":["good","second","second"],"title":{"en":"Visits of Arjun's moves","hi-Latn":"Arjun ki chaalon ke visits"}}],"readouts":[{"label":"Play","value":"1"},{"label":"Most visited","value":"move 1","tone":"good"},{"label":"Average","value":"1.00","tone":"main"}]},{"caption":{"en":"Play 2 walks 0 - 2 and opens 2: a draw. Every place on the way counts one more visit.","hi-Latn":"Play 2 ka raasta 0 - 2, 2 pehli baar khuli: draw. Raaste ki har jagah ek visit aur ginti hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.06,"text":"0: 2x","tone":"main"},{"id":"1","x":0.17,"y":0.36,"text":"1: 1x","tone":"mute"},{"id":"2","x":0.5,"y":0.36,"text":"2: 1x","tone":"second"}],"edges":[{"from":"0","to":"1"},{"from":"0","to":"2","tone":"main"}],"title":{"en":"Place: how often it was visited","hi-Latn":"Jagah: kitni baar dekhi gayi"}},{"type":"bars","names":["move 1","move 2","move 3"],"values":[1,1,0],"range":[0,14],"tones":["good","second","second"],"title":{"en":"Visits of Arjun's moves","hi-Latn":"Arjun ki chaalon ke visits"}}],"readouts":[{"label":"Play","value":"2"},{"label":"Most visited","value":"move 1","tone":"good"},{"label":"Average","value":"0.50","tone":"main"}]},{"caption":{"en":"Play 3 walks 0 - 3 and opens 3: a draw. Every place on the way counts one more visit.","hi-Latn":"Play 3 ka raasta 0 - 3, 3 pehli baar khuli: draw. Raaste ki har jagah ek visit aur ginti hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.06,"text":"0: 3x","tone":"main"},{"id":"1","x":0.17,"y":0.36,"text":"1: 1x","tone":"mute"},{"id":"2","x":0.5,"y":0.36,"text":"2: 1x","tone":"mute"},{"id":"3","x":0.83,"y":0.36,"text":"3: 1x","tone":"second"}],"edges":[{"from":"0","to":"1"},{"from":"0","to":"2"},{"from":"0","to":"3","tone":"main"}],"title":{"en":"Place: how often it was visited","hi-Latn":"Jagah: kitni baar dekhi gayi"}},{"type":"bars","names":["move 1","move 2","move 3"],"values":[1,1,1],"range":[0,14],"tones":["good","second","second"],"title":{"en":"Visits of Arjun's moves","hi-Latn":"Arjun ki chaalon ke visits"}}],"readouts":[{"label":"Play","value":"3"},{"label":"Most visited","value":"move 1","tone":"good"},{"label":"Average","value":"0.33","tone":"main"}]},{"caption":{"en":"Play 4 walks 0 - 1 - 4 and opens 4: Arjun wins. Every place on the way counts one more visit.","hi-Latn":"Play 4 ka raasta 0 - 1 - 4, 4 pehli baar khuli: Arjun jeeta. Raaste ki har jagah ek visit aur ginti hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.06,"text":"0: 4x","tone":"main"},{"id":"1","x":0.17,"y":0.36,"text":"1: 2x","tone":"main"},{"id":"2","x":0.5,"y":0.36,"text":"2: 1x","tone":"mute"},{"id":"3","x":0.83,"y":0.36,"text":"3: 1x","tone":"mute"},{"id":"4","x":0.07,"y":0.68,"text":"4: 1x","tone":"good"}],"edges":[{"from":"0","to":"1","tone":"main"},{"from":"0","to":"2"},{"from":"0","to":"3"},{"from":"1","to":"4","tone":"main"}],"title":{"en":"Place: how often it was visited","hi-Latn":"Jagah: kitni baar dekhi gayi"}},{"type":"bars","names":["move 1","move 2","move 3"],"values":[2,1,1],"range":[0,14],"tones":["good","second","second"],"title":{"en":"Visits of Arjun's moves","hi-Latn":"Arjun ki chaalon ke visits"}}],"readouts":[{"label":"Play","value":"4"},{"label":"Most visited","value":"move 1","tone":"good"},{"label":"Average","value":"0.50","tone":"main"}]},{"caption":{"en":"Play 5 walks 0 - 1 - 5 and opens 5: Divya wins. Every place on the way counts one more visit.","hi-Latn":"Play 5 ka raasta 0 - 1 - 5, 5 pehli baar khuli: Divya jeeti. Raaste ki har jagah ek visit aur ginti hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.06,"text":"0: 5x","tone":"main"},{"id":"1","x":0.17,"y":0.36,"text":"1: 3x","tone":"main"},{"id":"2","x":0.5,"y":0.36,"text":"2: 1x","tone":"mute"},{"id":"3","x":0.83,"y":0.36,"text":"3: 1x","tone":"mute"},{"id":"4","x":0.07,"y":0.68,"text":"4: 1x","tone":"mute"},{"id":"5","x":0.27,"y":0.68,"text":"5: 1x","tone":"bad"}],"edges":[{"from":"0","to":"1","tone":"main"},{"from":"0","to":"2"},{"from":"0","to":"3"},{"from":"1","to":"4"},{"from":"1","to":"5","tone":"main"}],"title":{"en":"Place: how often it was visited","hi-Latn":"Jagah: kitni baar dekhi gayi"}},{"type":"bars","names":["move 1","move 2","move 3"],"values":[3,1,1],"range":[0,14],"tones":["good","second","second"],"title":{"en":"Visits of Arjun's moves","hi-Latn":"Arjun ki chaalon ke visits"}}],"readouts":[{"label":"Play","value":"5"},{"label":"Most visited","value":"move 1","tone":"good"},{"label":"Average","value":"0.20","tone":"main"}]},{"caption":{"en":"Play 6 walks 0 - 2 - 6 and opens 6: Arjun wins. Every place on the way counts one more visit.","hi-Latn":"Play 6 ka raasta 0 - 2 - 6, 6 pehli baar khuli: Arjun jeeta. Raaste ki har jagah ek visit aur ginti hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.06,"text":"0: 6x","tone":"main"},{"id":"1","x":0.17,"y":0.36,"text":"1: 3x","tone":"mute"},{"id":"2","x":0.5,"y":0.36,"text":"2: 2x","tone":"main"},{"id":"3","x":0.83,"y":0.36,"text":"3: 1x","tone":"mute"},{"id":"4","x":0.07,"y":0.68,"text":"4: 1x","tone":"mute"},{"id":"5","x":0.27,"y":0.68,"text":"5: 1x","tone":"mute"},{"id":"6","x":0.41,"y":0.68,"text":"6: 1x","tone":"good"}],"edges":[{"from":"0","to":"1"},{"from":"0","to":"2","tone":"main"},{"from":"0","to":"3"},{"from":"1","to":"4"},{"from":"1","to":"5"},{"from":"2","to":"6","tone":"main"}],"title":{"en":"Place: how often it was visited","hi-Latn":"Jagah: kitni baar dekhi gayi"}},{"type":"bars","names":["move 1","move 2","move 3"],"values":[3,2,1],"range":[0,14],"tones":["good","second","second"],"title":{"en":"Visits of Arjun's moves","hi-Latn":"Arjun ki chaalon ke visits"}}],"readouts":[{"label":"Play","value":"6"},{"label":"Most visited","value":"move 1","tone":"good"},{"label":"Average","value":"0.33","tone":"main"}]},{"caption":{"en":"Play 7 walks 0 - 2 - 7 and opens 7: a draw. Every place on the way counts one more visit.","hi-Latn":"Play 7 ka raasta 0 - 2 - 7, 7 pehli baar khuli: draw. Raaste ki har jagah ek visit aur ginti hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.06,"text":"0: 7x","tone":"main"},{"id":"1","x":0.17,"y":0.36,"text":"1: 3x","tone":"mute"},{"id":"2","x":0.5,"y":0.36,"text":"2: 3x","tone":"main"},{"id":"3","x":0.83,"y":0.36,"text":"3: 1x","tone":"mute"},{"id":"4","x":0.07,"y":0.68,"text":"4: 1x","tone":"mute"},{"id":"5","x":0.27,"y":0.68,"text":"5: 1x","tone":"mute"},{"id":"6","x":0.41,"y":0.68,"text":"6: 1x","tone":"mute"},{"id":"7","x":0.6,"y":0.68,"text":"7: 1x","tone":"second"}],"edges":[{"from":"0","to":"1"},{"from":"0","to":"2","tone":"main"},{"from":"0","to":"3"},{"from":"1","to":"4"},{"from":"1","to":"5"},{"from":"2","to":"6"},{"from":"2","to":"7","tone":"main"}],"title":{"en":"Place: how often it was visited","hi-Latn":"Jagah: kitni baar dekhi gayi"}},{"type":"bars","names":["move 1","move 2","move 3"],"values":[3,3,1],"range":[0,14],"tones":["good","second","second"],"title":{"en":"Visits of Arjun's moves","hi-Latn":"Arjun ki chaalon ke visits"}}],"readouts":[{"label":"Play","value":"7"},{"label":"Most visited","value":"move 1","tone":"good"},{"label":"Average","value":"0.29","tone":"main"}]},{"caption":{"en":"Play 8 walks 0 - 3 - 8 and opens 8: Divya wins. Every place on the way counts one more visit.","hi-Latn":"Play 8 ka raasta 0 - 3 - 8, 8 pehli baar khuli: Divya jeeti. Raaste ki har jagah ek visit aur ginti hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.06,"text":"0: 8x","tone":"main"},{"id":"1","x":0.17,"y":0.36,"text":"1: 3x","tone":"mute"},{"id":"2","x":0.5,"y":0.36,"text":"2: 3x","tone":"mute"},{"id":"3","x":0.83,"y":0.36,"text":"3: 2x","tone":"main"},{"id":"4","x":0.07,"y":0.68,"text":"4: 1x","tone":"mute"},{"id":"5","x":0.27,"y":0.68,"text":"5: 1x","tone":"mute"},{"id":"6","x":0.41,"y":0.68,"text":"6: 1x","tone":"mute"},{"id":"7","x":0.6,"y":0.68,"text":"7: 1x","tone":"mute"},{"id":"8","x":0.76,"y":0.68,"text":"8: 1x","tone":"bad"}],"edges":[{"from":"0","to":"1"},{"from":"0","to":"2"},{"from":"0","to":"3","tone":"main"},{"from":"1","to":"4"},{"from":"1","to":"5"},{"from":"2","to":"6"},{"from":"2","to":"7"},{"from":"3","to":"8","tone":"main"}],"title":{"en":"Place: how often it was visited","hi-Latn":"Jagah: kitni baar dekhi gayi"}},{"type":"bars","names":["move 1","move 2","move 3"],"values":[3,3,2],"range":[0,14],"tones":["good","second","second"],"title":{"en":"Visits of Arjun's moves","hi-Latn":"Arjun ki chaalon ke visits"}}],"readouts":[{"label":"Play","value":"8"},{"label":"Most visited","value":"move 1","tone":"good"},{"label":"Average","value":"0.12","tone":"main"}]},{"caption":{"en":"Play 9 walks 0 - 1 - 5: Divya wins. Every place on the way counts one more visit.","hi-Latn":"Play 9 ka raasta 0 - 1 - 5: Divya jeeti. Raaste ki har jagah ek visit aur ginti hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.06,"text":"0: 9x","tone":"main"},{"id":"1","x":0.17,"y":0.36,"text":"1: 4x","tone":"main"},{"id":"2","x":0.5,"y":0.36,"text":"2: 3x","tone":"mute"},{"id":"3","x":0.83,"y":0.36,"text":"3: 2x","tone":"mute"},{"id":"4","x":0.07,"y":0.68,"text":"4: 1x","tone":"mute"},{"id":"5","x":0.27,"y":0.68,"text":"5: 2x","tone":"bad"},{"id":"6","x":0.41,"y":0.68,"text":"6: 1x","tone":"mute"},{"id":"7","x":0.6,"y":0.68,"text":"7: 1x","tone":"mute"},{"id":"8","x":0.76,"y":0.68,"text":"8: 1x","tone":"mute"}],"edges":[{"from":"0","to":"1","tone":"main"},{"from":"0","to":"2"},{"from":"0","to":"3"},{"from":"1","to":"4"},{"from":"1","to":"5","tone":"main"},{"from":"2","to":"6"},{"from":"2","to":"7"},{"from":"3","to":"8"}],"title":{"en":"Place: how often it was visited","hi-Latn":"Jagah: kitni baar dekhi gayi"}},{"type":"bars","names":["move 1","move 2","move 3"],"values":[4,3,2],"range":[0,14],"tones":["good","second","second"],"title":{"en":"Visits of Arjun's moves","hi-Latn":"Arjun ki chaalon ke visits"}}],"readouts":[{"label":"Play","value":"9"},{"label":"Most visited","value":"move 1","tone":"good"},{"label":"Average","value":"0.00","tone":"main"}]},{"caption":{"en":"Play 10 walks 0 - 2 - 7 - 10 and opens 10: Arjun wins. Every place on the way counts one more visit.","hi-Latn":"Play 10 ka raasta 0 - 2 - 7 - 10, 10 pehli baar khuli: Arjun jeeta. Raaste ki har jagah ek visit aur ginti hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.06,"text":"0: 10x","tone":"main"},{"id":"1","x":0.17,"y":0.36,"text":"1: 4x","tone":"mute"},{"id":"2","x":0.5,"y":0.36,"text":"2: 4x","tone":"main"},{"id":"3","x":0.83,"y":0.36,"text":"3: 2x","tone":"mute"},{"id":"4","x":0.07,"y":0.68,"text":"4: 1x","tone":"mute"},{"id":"5","x":0.27,"y":0.68,"text":"5: 2x","tone":"mute"},{"id":"6","x":0.41,"y":0.68,"text":"6: 1x","tone":"mute"},{"id":"7","x":0.6,"y":0.68,"text":"7: 2x","tone":"main"},{"id":"8","x":0.76,"y":0.68,"text":"8: 1x","tone":"mute"},{"id":"10","x":0.5,"y":0.96,"text":"10: 1x","tone":"good"}],"edges":[{"from":"0","to":"1"},{"from":"0","to":"2","tone":"main"},{"from":"0","to":"3"},{"from":"1","to":"4"},{"from":"1","to":"5"},{"from":"2","to":"6"},{"from":"2","to":"7","tone":"main"},{"from":"3","to":"8"},{"from":"7","to":"10","tone":"main"}],"title":{"en":"Place: how often it was visited","hi-Latn":"Jagah: kitni baar dekhi gayi"}},{"type":"bars","names":["move 1","move 2","move 3"],"values":[4,4,2],"range":[0,14],"tones":["good","second","second"],"title":{"en":"Visits of Arjun's moves","hi-Latn":"Arjun ki chaalon ke visits"}}],"readouts":[{"label":"Play","value":"10"},{"label":"Most visited","value":"move 1","tone":"good"},{"label":"Average","value":"0.10","tone":"main"}]},{"caption":{"en":"Play 11 walks 0 - 2 - 7 - 11 and opens 11: a draw. Every place on the way counts one more visit.","hi-Latn":"Play 11 ka raasta 0 - 2 - 7 - 11, 11 pehli baar khuli: draw. Raaste ki har jagah ek visit aur ginti hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.06,"text":"0: 11x","tone":"main"},{"id":"1","x":0.17,"y":0.36,"text":"1: 4x","tone":"mute"},{"id":"2","x":0.5,"y":0.36,"text":"2: 5x","tone":"main"},{"id":"3","x":0.83,"y":0.36,"text":"3: 2x","tone":"mute"},{"id":"4","x":0.07,"y":0.68,"text":"4: 1x","tone":"mute"},{"id":"5","x":0.27,"y":0.68,"text":"5: 2x","tone":"mute"},{"id":"6","x":0.41,"y":0.68,"text":"6: 1x","tone":"mute"},{"id":"7","x":0.6,"y":0.68,"text":"7: 3x","tone":"main"},{"id":"8","x":0.76,"y":0.68,"text":"8: 1x","tone":"mute"},{"id":"10","x":0.5,"y":0.96,"text":"10: 1x","tone":"mute"},{"id":"11","x":0.7,"y":0.96,"text":"11: 1x","tone":"second"}],"edges":[{"from":"0","to":"1"},{"from":"0","to":"2","tone":"main"},{"from":"0","to":"3"},{"from":"1","to":"4"},{"from":"1","to":"5"},{"from":"2","to":"6"},{"from":"2","to":"7","tone":"main"},{"from":"3","to":"8"},{"from":"7","to":"10"},{"from":"7","to":"11","tone":"main"}],"title":{"en":"Place: how often it was visited","hi-Latn":"Jagah: kitni baar dekhi gayi"}},{"type":"bars","names":["move 1","move 2","move 3"],"values":[4,5,2],"range":[0,14],"tones":["second","good","second"],"title":{"en":"Visits of Arjun's moves","hi-Latn":"Arjun ki chaalon ke visits"}}],"readouts":[{"label":"Play","value":"11"},{"label":"Most visited","value":"move 2","tone":"good"},{"label":"Average","value":"0.09","tone":"main"}]},{"caption":{"en":"Play 12 walks 0 - 2 - 7 - 10: Arjun wins. Every place on the way counts one more visit.","hi-Latn":"Play 12 ka raasta 0 - 2 - 7 - 10: Arjun jeeta. Raaste ki har jagah ek visit aur ginti hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.06,"text":"0: 12x","tone":"main"},{"id":"1","x":0.17,"y":0.36,"text":"1: 4x","tone":"mute"},{"id":"2","x":0.5,"y":0.36,"text":"2: 6x","tone":"main"},{"id":"3","x":0.83,"y":0.36,"text":"3: 2x","tone":"mute"},{"id":"4","x":0.07,"y":0.68,"text":"4: 1x","tone":"mute"},{"id":"5","x":0.27,"y":0.68,"text":"5: 2x","tone":"mute"},{"id":"6","x":0.41,"y":0.68,"text":"6: 1x","tone":"mute"},{"id":"7","x":0.6,"y":0.68,"text":"7: 4x","tone":"main"},{"id":"8","x":0.76,"y":0.68,"text":"8: 1x","tone":"mute"},{"id":"10","x":0.5,"y":0.96,"text":"10: 2x","tone":"good"},{"id":"11","x":0.7,"y":0.96,"text":"11: 1x","tone":"mute"}],"edges":[{"from":"0","to":"1"},{"from":"0","to":"2","tone":"main"},{"from":"0","to":"3"},{"from":"1","to":"4"},{"from":"1","to":"5"},{"from":"2","to":"6"},{"from":"2","to":"7","tone":"main"},{"from":"3","to":"8"},{"from":"7","to":"10","tone":"main"},{"from":"7","to":"11"}],"title":{"en":"Place: how often it was visited","hi-Latn":"Jagah: kitni baar dekhi gayi"}},{"type":"bars","names":["move 1","move 2","move 3"],"values":[4,6,2],"range":[0,14],"tones":["second","good","second"],"title":{"en":"Visits of Arjun's moves","hi-Latn":"Arjun ki chaalon ke visits"}}],"readouts":[{"label":"Play","value":"12"},{"label":"Most visited","value":"move 2","tone":"good"},{"label":"Average","value":"0.17","tone":"main"}]},{"caption":{"en":"Play 13 walks 0 - 2 - 6: Arjun wins. Every place on the way counts one more visit.","hi-Latn":"Play 13 ka raasta 0 - 2 - 6: Arjun jeeta. Raaste ki har jagah ek visit aur ginti hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.06,"text":"0: 13x","tone":"main"},{"id":"1","x":0.17,"y":0.36,"text":"1: 4x","tone":"mute"},{"id":"2","x":0.5,"y":0.36,"text":"2: 7x","tone":"main"},{"id":"3","x":0.83,"y":0.36,"text":"3: 2x","tone":"mute"},{"id":"4","x":0.07,"y":0.68,"text":"4: 1x","tone":"mute"},{"id":"5","x":0.27,"y":0.68,"text":"5: 2x","tone":"mute"},{"id":"6","x":0.41,"y":0.68,"text":"6: 2x","tone":"good"},{"id":"7","x":0.6,"y":0.68,"text":"7: 4x","tone":"mute"},{"id":"8","x":0.76,"y":0.68,"text":"8: 1x","tone":"mute"},{"id":"10","x":0.5,"y":0.96,"text":"10: 2x","tone":"mute"},{"id":"11","x":0.7,"y":0.96,"text":"11: 1x","tone":"mute"}],"edges":[{"from":"0","to":"1"},{"from":"0","to":"2","tone":"main"},{"from":"0","to":"3"},{"from":"1","to":"4"},{"from":"1","to":"5"},{"from":"2","to":"6","tone":"main"},{"from":"2","to":"7"},{"from":"3","to":"8"},{"from":"7","to":"10"},{"from":"7","to":"11"}],"title":{"en":"Place: how often it was visited","hi-Latn":"Jagah: kitni baar dekhi gayi"}},{"type":"bars","names":["move 1","move 2","move 3"],"values":[4,7,2],"range":[0,14],"tones":["second","good","second"],"title":{"en":"Visits of Arjun's moves","hi-Latn":"Arjun ki chaalon ke visits"}}],"readouts":[{"label":"Play","value":"13"},{"label":"Most visited","value":"move 2","tone":"good"},{"label":"Average","value":"0.23","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In tree search for two players, from whose side do you read the stored mean when the walk chooses a child?",
+    "back": "From the side of the player who moves at the present place. Keep all sums from one fixed side and flip the sign of the mean only, never of the curiosity part, and never by depth."
+  },
+  "related": [
+    "ml-visits-to-moves",
+    "ml-skip-hopeless-branches"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Program jo rival se meherbani ki ummeed rakhta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein chaar lines hain: `n`, `plays` aur `c`; phir `parent` ki `n` values (jagah `0` ke liye `-1`); phir `who`; phir `result`.",
+      "output_format": "Har case ke liye do lines: `0` ke theek neeche ki jagahon ke visits; phir batayi gayi jagah aur average 6 decimals ke saath. Average mein `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 20000, and the sum of n over all cases ≤ 20000`\n- `1 ≤ plays ≤ 20000, and the sum of plays over all cases ≤ 20000`\n- `0 ≤ parent[i] < i for i ≥ 1`\n- `at most 30 places directly below one place, and at most 60 steps from place 0 to any other`\n- `0 ≤ c ≤ 3, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Jagah 0 ke neeche kam se kam ek jagah aur kam se kam ek play hamesha hota hai.",
+        "ties": "1e-9 ke andar ki values aur barabar visits mein sabse chhota number jeetta hai.",
+        "floating": "Average 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Ek tree lo jisme Arjun ki ek chaal aur Divya ke do jawab hon, ek se Arjun jeete aur ek se Divya. Haath se dekho ki dono dekhe jaane ke baad walk kis jawab ko pasand karti hai.",
+        "Jo sums rakhe hain wo sirf ek player ki taraf se bolte hain. Walk kiski jagah par chun rahi hai, aur us player ke liye achha mean kya hai?",
+        "Saare sums Arjun ki taraf se rakho, aur jab abhi wali jagah par Divya ho to mean ka sign palto, poori value ka nahi. `who` dekho, gehrai nahi: token pakadne par ek aur baari milti hai. Aakhri average ko bhi yahi dhyaan chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har play ka poora raasta aur result likh lo, aur jab bhi koi number chahiye, is list se sab kuch dobara gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har jagah ki ginti aur Arjun ka sum rakho; jab walk Divya ki jagah par chunti hai, to mean minus ke saath aata hai, aur curiosity wala hissa waisa hi rehta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Jagah 1 ke neeche Divya jagah 4 par jeet sakti hai, isliye jagah 1 se guzre chaar plays 1, 1, -1 aur -1 dete hain. Jagah 2 se guzre paanch plays 1, 0, 0, 0 aur 0 dete hain. Jagah 2 ke visits zyada hain, aur average 1 / 9 hai."
+            },
+            {
+              "explanation": "Har jagah ek baar khulti hai: ek draw aur Arjun ki ek jeet. c = 0 par sirf mean ginta hai, isliye aakhri 2 plays jagah 2 par jaate hain. 4 plays mein teen jeet se 0.75 milta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek chhota game tree har play ke saath badhta hai. Abhi wale play ka raasta chamakta hai, uski aakhri jagah jeet, draw ya haar deti hai, aur raaste ki ginti badalti hai. Bars dikhate hain ki teen chaalon ke visits kaise alag hote jaate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Do players ki tree search mein walk jab bachcha chunti hai, to rakha hua mean kiski taraf se padhte hain?",
+        "back": "Us player ki taraf se jo abhi wali jagah par chalta hai. Saare sums ek hi taraf se rakho aur sirf mean ka sign palto, curiosity wale hisse ka nahi, aur gehrai dekhkar bhi nahi."
+      }
+    }
+  }
+}
