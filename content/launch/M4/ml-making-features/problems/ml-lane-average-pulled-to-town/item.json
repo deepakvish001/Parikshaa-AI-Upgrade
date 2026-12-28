@@ -1,0 +1,441 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-lane-average-pulled-to-town",
+  "version": 1,
+  "title": "A lane with two homes should not shout",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "numpy",
+      "categorical-encoding",
+      "averages"
+    ],
+    "patterns": [
+      "target-encoding",
+      "smoothing",
+      "group-by",
+      "fit-on-train"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of replacing a category by its smoothed average of the target.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Making features",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has four lines: `n q m`; the `n` lanes of the old orders; the `n` amounts in rupees; the `q` lanes of the new orders.",
+  "output_format": "For every case one line with `q` numbers, with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 30000`\n- `1 ≤ q ≤ 20000`\n- `the sum of n over all cases ≤ 30000`\n- `the sum of q over all cases ≤ 20000`\n- `0 ≤ m ≤ 1000`\n- `1 ≤ lane ≤ 10^9`\n- `0 ≤ rupees ≤ 100000, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "the sum over all cases"
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "lane",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "rupees",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one old order and one new order.",
+    "no_answer": "A lane without old orders gets the average of all old orders, also when m is 0.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-town-is-the-average-of-lanes.py"
+      },
+      "expect": "WA",
+      "why": "Takes the average of the lane averages as the town's average, so a lane with one order weighs as much as a lane with a hundred."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-the-next-lane.py"
+      },
+      "expect": "WA",
+      "why": "Trusts the sorted search without checking, so a lane never seen gets the number of the next lane."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pull-only-below-the-line.py"
+      },
+      "expect": "WA",
+      "why": "Adds the pull to the count but not the town's average to the sum, so small lanes are pulled to zero."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 3 2\n12 12 7\n100 200 600\n7 12 99\n",
+          "expected": "400.000000 225.000000 300.000000\n",
+          "explanation": "The town's average is 900 / 3 = 300. Lane 7 has one order: (600 + 600) / 3 = 400. Lane 12 has two: (300 + 600) / 4 = 225. Lane 99 is new and gets 300."
+        },
+        {
+          "input": "1\n3 4 0\n5 5 8\n10 30 50\n5 6 8 9\n",
+          "expected": "20.000000 30.000000 50.000000 30.000000\n",
+          "explanation": "With no pull lanes 5 and 8 keep their own averages 20 and 50. Lanes 6 and 9 have no old order, so they get the town's 30."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0\n1\n0\n1\n",
+          "note": "one old order, asked again"
+        },
+        {
+          "input": "1\n1 1 5\n3\n70\n4\n",
+          "note": "one old order, another lane asked"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 4 1000\n1000000000 999999999 1000000000\n100000 0 100000\n1000000000 999999999 999999998 1\n",
+          "note": "the largest lane numbers and amounts"
+        },
+        {
+          "input": "2\n4 2 1000\n1 1 2 2\n0 100000 50 60\n1 2\n4 2 0\n1 1 2 2\n0 100000 50 60\n1 2\n",
+          "note": "the largest pull against no pull"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7 3 2\n4 4 4 4 4 4 9\n10 10 10 10 10 10 1000\n9 4 5\n",
+          "note": "one lane holds nearly all orders"
+        },
+        {
+          "input": "1\n5 5 1\n50 40 30 20 10\n1 2 3 4 5\n10 20 30 40 50\n",
+          "note": "every old order in its own lane"
+        },
+        {
+          "input": "1\n2 3 3\n100 200\n40 80\n1 150 201\n",
+          "note": "only lanes never seen: below, between and above"
+        },
+        {
+          "input": "1\n3 2 4\n1 2 3\n0 0 0\n2 7\n",
+          "note": "nobody spent anything"
+        },
+        {
+          "input": "1\n4 6 3\n8 6 8 6\n100 300 500 700\n8 8 6 6 8 6\n",
+          "note": "the same new lane many times"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          7,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          9,
+          8,
+          5,
+          "zero"
+        ],
+        [
+          13,
+          40,
+          7,
+          7,
+          3,
+          "big"
+        ],
+        [
+          14,
+          30,
+          12,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          15,
+          30,
+          3,
+          9,
+          6,
+          "big"
+        ],
+        [
+          16,
+          30,
+          15,
+          9,
+          2,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          30000,
+          20000,
+          9000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          30000,
+          20000,
+          50,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          30000,
+          20000,
+          15000,
+          "skew"
+        ],
+        [
+          32,
+          50,
+          600,
+          400,
+          200,
+          "skew"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Read the formula as `m` extra orders in every lane, each of exactly the town's average. What do you need to know about a lane then?",
+    "You need a count and a sum per lane. Give the lanes that occur small numbers 0, 1, 2, … first, and add up by those.",
+    "`np.unique` with `return_inverse` gives the small numbers and `np.bincount` with `weights` the sums. For the new orders use `np.searchsorted`, then check that the lane it points to is really the same one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · q)",
+      "space": "O(1)",
+      "summary": "For every new order go through all old orders, count and add the ones of the same lane, and use the formula."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) log n)",
+      "space": "O(n + q)",
+      "summary": "Number the lanes that occur, get count and sum of each lane in one pass, apply the formula to all lanes at once and look the new lanes up by a sorted search."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Five lanes with 1, 2, 4, 10 and 25 orders. A circle shows each lane's own average, a square its number after the pull. The slider raises the pull and the squares move to the town's line, small lanes first.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"m","kind":"slider","label":{"en":"Pull m","hi-Latn":"Kheench m"},"values":["0","1","2","3","5","8","12","20","40","100"],"start":0}],"marks":[{"type":"segments","pairs":[[-0.6,440.5,4.6,440.5]],"tone":"good","dashed":true},{"type":"words","at":[4.2,485.5],"text":{"en":"town","hi-Latn":"sheher"},"tone":"good"},{"type":"dots","points":[[0,900],[1,150],[2,700],[3,250],[4,480]],"tone":"mute","big":true},{"type":"dots","points":[[0,900],[1,150],[2,700],[3,250],[4,480]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[0,670.2],[1,246.8],[2,648.1],[3,267.3],[4,478.5]],"tone":"main","shape":"square","big":true},{"type":"arrows","pairs":[[0,900,0,670.2],[1,150,1,246.8],[2,700,2,648.1]],"tone":"main"},{"type":"dots","points":[[0,593.7],[1,295.2],[2,613.5],[3,281.7],[4,477.1]],"tone":"main","shape":"square","big":true},{"type":"arrows","pairs":[[0,900,0,593.7],[1,150,1,295.2],[2,700,2,613.5],[3,250,3,281.7]],"tone":"main"},{"type":"dots","points":[[0,555.4],[1,324.3],[2,588.8],[3,294],[4,475.8]],"tone":"main","shape":"square","big":true},{"type":"arrows","pairs":[[0,900,0,555.4],[1,150,1,324.3],[2,700,2,588.8],[3,250,3,294]],"tone":"main"},{"type":"dots","points":[[0,517.1],[1,357.5],[2,555.8],[3,313.5],[4,473.4]],"tone":"main","shape":"square","big":true},{"type":"arrows","pairs":[[0,900,0,517.1],[1,150,1,357.5],[2,700,2,555.8],[3,250,3,313.5]],"tone":"main"},{"type":"dots","points":[[0,491.5],[1,382.4],[2,527],[3,334.7],[4,470.4]],"tone":"main","shape":"square","big":true},{"type":"arrows","pairs":[[0,900,0,491.5],[1,150,1,382.4],[2,700,2,527],[3,250,3,334.7]],"tone":"main"},{"type":"dots","points":[[0,475.8],[1,399],[2,505.4],[3,353.9],[4,467.2]],"tone":"main","shape":"square","big":true},{"type":"arrows","pairs":[[0,900,0,475.8],[1,150,1,399],[2,700,2,505.4],[3,250,3,353.9]],"tone":"main"},{"type":"dots","points":[[0,462.4],[1,414.1],[2,483.7],[3,377],[4,462.4]],"tone":"main","shape":"square","big":true},{"type":"arrows","pairs":[[0,900,0,462.4],[1,150,1,414.1],[2,700,2,483.7],[3,250,3,377]],"tone":"main"},{"type":"dots","points":[[0,451.7],[1,426.6],[2,464.1],[3,402.4],[4,455.7]],"tone":"main","shape":"square","big":true},{"type":"arrows","pairs":[[0,900,0,451.7],[1,150,1,426.6],[2,700,2,464.1],[3,250,3,402.4]],"tone":"main"},{"type":"dots","points":[[0,445],[1,434.8],[2,450.5],[3,423.2],[4,448.4]],"tone":"main","shape":"square","big":true},{"type":"arrows","pairs":[[0,900,0,445],[1,150,1,434.8],[2,700,2,450.5],[3,250,3,423.2],[4,480,4,448.4]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"No pull: every lane shows its own average. Lane 0 has one order and stands at 900.","hi-Latn":"Koi kheench nahi: har gali apna average dikhati hai. Gali 0 mein ek order hai aur wo 900 par hai."},"panels":[{"type":"plot","x":[-0.6,4.6],"y":[0,1000],"marks":[0,1,2,3],"xLabel":"lane 0 to 4","yLabel":"rupees"},{"type":"bars","names":["1 order","2 orders","4 orders","10 orders","25 orders"],"values":[100,100,100,100,100],"range":[0,100],"tones":["second","second","second","second","second"],"title":{"en":"Distance to town, % of the start","hi-Latn":"Sheher se doori, shuru ka %"}}],"readouts":[{"label":"Pull m","value":"0"},{"label":"Lane 0","value":"900","tone":"main"},{"label":"Lane 4","value":"480","tone":"main"},{"label":"Town","value":"440","tone":"good"}]}]},{"frames":[{"caption":{"en":"Pull 1: lane 0 with one order falls to 670. Lane 4 with 25 orders stands at 478. The town is at 440.","hi-Latn":"Kheench 1: ek order wali gali 0 gir kar 670 par aati hai. 25 orders wali gali 4 478 par hai. Sheher 440 par."},"panels":[{"type":"plot","x":[-0.6,4.6],"y":[0,1000],"marks":[0,1,2,4,5],"xLabel":"lane 0 to 4","yLabel":"rupees"},{"type":"bars","names":["1 order","2 orders","4 orders","10 orders","25 orders"],"values":[50,66.67,80,90.91,96.15],"range":[0,100],"tones":["second","second","second","second","second"],"title":{"en":"Distance to town, % of the start","hi-Latn":"Sheher se doori, shuru ka %"}}],"readouts":[{"label":"Pull m","value":"1"},{"label":"Lane 0","value":"670","tone":"main"},{"label":"Lane 4","value":"478","tone":"main"},{"label":"Town","value":"440","tone":"good"}]}]},{"frames":[{"caption":{"en":"Pull 2: lane 0 with one order falls to 594. Lane 4 with 25 orders stands at 477. The town is at 440.","hi-Latn":"Kheench 2: ek order wali gali 0 gir kar 594 par aati hai. 25 orders wali gali 4 477 par hai. Sheher 440 par."},"panels":[{"type":"plot","x":[-0.6,4.6],"y":[0,1000],"marks":[0,1,2,6,7],"xLabel":"lane 0 to 4","yLabel":"rupees"},{"type":"bars","names":["1 order","2 orders","4 orders","10 orders","25 orders"],"values":[33.33,50,66.67,83.33,92.59],"range":[0,100],"tones":["second","second","second","second","second"],"title":{"en":"Distance to town, % of the start","hi-Latn":"Sheher se doori, shuru ka %"}}],"readouts":[{"label":"Pull m","value":"2"},{"label":"Lane 0","value":"594","tone":"main"},{"label":"Lane 4","value":"477","tone":"main"},{"label":"Town","value":"440","tone":"good"}]}]},{"frames":[{"caption":{"en":"Pull 3: lane 0 with one order falls to 555. Lane 4 with 25 orders stands at 476. The town is at 440.","hi-Latn":"Kheench 3: ek order wali gali 0 gir kar 555 par aati hai. 25 orders wali gali 4 476 par hai. Sheher 440 par."},"panels":[{"type":"plot","x":[-0.6,4.6],"y":[0,1000],"marks":[0,1,2,8,9],"xLabel":"lane 0 to 4","yLabel":"rupees"},{"type":"bars","names":["1 order","2 orders","4 orders","10 orders","25 orders"],"values":[25,40,57.14,76.92,89.29],"range":[0,100],"tones":["second","second","second","second","second"],"title":{"en":"Distance to town, % of the start","hi-Latn":"Sheher se doori, shuru ka %"}}],"readouts":[{"label":"Pull m","value":"3"},{"label":"Lane 0","value":"555","tone":"main"},{"label":"Lane 4","value":"476","tone":"main"},{"label":"Town","value":"440","tone":"good"}]}]},{"frames":[{"caption":{"en":"Pull 5: lane 0 with one order falls to 517. Lane 4 with 25 orders stands at 473. The town is at 440.","hi-Latn":"Kheench 5: ek order wali gali 0 gir kar 517 par aati hai. 25 orders wali gali 4 473 par hai. Sheher 440 par."},"panels":[{"type":"plot","x":[-0.6,4.6],"y":[0,1000],"marks":[0,1,2,10,11],"xLabel":"lane 0 to 4","yLabel":"rupees"},{"type":"bars","names":["1 order","2 orders","4 orders","10 orders","25 orders"],"values":[16.67,28.57,44.44,66.67,83.33],"range":[0,100],"tones":["second","second","second","second","second"],"title":{"en":"Distance to town, % of the start","hi-Latn":"Sheher se doori, shuru ka %"}}],"readouts":[{"label":"Pull m","value":"5"},{"label":"Lane 0","value":"517","tone":"main"},{"label":"Lane 4","value":"473","tone":"main"},{"label":"Town","value":"440","tone":"good"}]}]},{"frames":[{"caption":{"en":"Pull 8: lane 0 with one order falls to 492. Lane 4 with 25 orders stands at 470. The town is at 440.","hi-Latn":"Kheench 8: ek order wali gali 0 gir kar 492 par aati hai. 25 orders wali gali 4 470 par hai. Sheher 440 par."},"panels":[{"type":"plot","x":[-0.6,4.6],"y":[0,1000],"marks":[0,1,2,12,13],"xLabel":"lane 0 to 4","yLabel":"rupees"},{"type":"bars","names":["1 order","2 orders","4 orders","10 orders","25 orders"],"values":[11.11,20,33.33,55.56,75.76],"range":[0,100],"tones":["second","second","second","second","second"],"title":{"en":"Distance to town, % of the start","hi-Latn":"Sheher se doori, shuru ka %"}}],"readouts":[{"label":"Pull m","value":"8"},{"label":"Lane 0","value":"492","tone":"main"},{"label":"Lane 4","value":"470","tone":"main"},{"label":"Town","value":"440","tone":"good"}]}]},{"frames":[{"caption":{"en":"Pull 12: lane 0 with one order falls to 476. Lane 4 with 25 orders stands at 467. The town is at 440.","hi-Latn":"Kheench 12: ek order wali gali 0 gir kar 476 par aati hai. 25 orders wali gali 4 467 par hai. Sheher 440 par."},"panels":[{"type":"plot","x":[-0.6,4.6],"y":[0,1000],"marks":[0,1,2,14,15],"xLabel":"lane 0 to 4","yLabel":"rupees"},{"type":"bars","names":["1 order","2 orders","4 orders","10 orders","25 orders"],"values":[7.692,14.29,25,45.45,67.57],"range":[0,100],"tones":["second","second","second","second","second"],"title":{"en":"Distance to town, % of the start","hi-Latn":"Sheher se doori, shuru ka %"}}],"readouts":[{"label":"Pull m","value":"12"},{"label":"Lane 0","value":"476","tone":"main"},{"label":"Lane 4","value":"467","tone":"main"},{"label":"Town","value":"440","tone":"good"}]}]},{"frames":[{"caption":{"en":"Pull 20: lane 0 with one order falls to 462. Lane 4 with 25 orders stands at 462. The town is at 440.","hi-Latn":"Kheench 20: ek order wali gali 0 gir kar 462 par aati hai. 25 orders wali gali 4 462 par hai. Sheher 440 par."},"panels":[{"type":"plot","x":[-0.6,4.6],"y":[0,1000],"marks":[0,1,2,16,17],"xLabel":"lane 0 to 4","yLabel":"rupees"},{"type":"bars","names":["1 order","2 orders","4 orders","10 orders","25 orders"],"values":[4.762,9.091,16.67,33.33,55.56],"range":[0,100],"tones":["second","second","second","second","second"],"title":{"en":"Distance to town, % of the start","hi-Latn":"Sheher se doori, shuru ka %"}}],"readouts":[{"label":"Pull m","value":"20"},{"label":"Lane 0","value":"462","tone":"main"},{"label":"Lane 4","value":"462","tone":"main"},{"label":"Town","value":"440","tone":"good"}]}]},{"frames":[{"caption":{"en":"Pull 40: lane 0 with one order falls to 452. Lane 4 with 25 orders stands at 456. The town is at 440.","hi-Latn":"Kheench 40: ek order wali gali 0 gir kar 452 par aati hai. 25 orders wali gali 4 456 par hai. Sheher 440 par."},"panels":[{"type":"plot","x":[-0.6,4.6],"y":[0,1000],"marks":[0,1,2,18,19],"xLabel":"lane 0 to 4","yLabel":"rupees"},{"type":"bars","names":["1 order","2 orders","4 orders","10 orders","25 orders"],"values":[2.439,4.762,9.091,20,38.46],"range":[0,100],"tones":["second","second","second","second","second"],"title":{"en":"Distance to town, % of the start","hi-Latn":"Sheher se doori, shuru ka %"}}],"readouts":[{"label":"Pull m","value":"40"},{"label":"Lane 0","value":"452","tone":"main"},{"label":"Lane 4","value":"456","tone":"main"},{"label":"Town","value":"440","tone":"good"}]}]},{"frames":[{"caption":{"en":"Pull 100: lane 0 with one order falls to 445. Lane 4 with 25 orders stands at 448. The town is at 440.","hi-Latn":"Kheench 100: ek order wali gali 0 gir kar 445 par aati hai. 25 orders wali gali 4 448 par hai. Sheher 440 par."},"panels":[{"type":"plot","x":[-0.6,4.6],"y":[0,1000],"marks":[0,1,2,20,21],"xLabel":"lane 0 to 4","yLabel":"rupees"},{"type":"bars","names":["1 order","2 orders","4 orders","10 orders","25 orders"],"values":[0.9901,1.961,3.846,9.091,20],"range":[0,100],"tones":["second","second","second","second","second"],"title":{"en":"Distance to town, % of the start","hi-Latn":"Sheher se doori, shuru ka %"}}],"readouts":[{"label":"Pull m","value":"100"},{"label":"Lane 0","value":"445","tone":"main"},{"label":"Lane 4","value":"448","tone":"main"},{"label":"Town","value":"440","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you turn a category into the average of the target without trusting tiny groups?",
+    "back": "Use (sum + m · overall mean) / (count + m), as if each group had m more average rows. A category never seen gets the overall mean. Learn all of it from the training rows only."
+  },
+  "related": [
+    "ml-item-names-in-few-boxes",
+    "ml-payment-mode-switches",
+    "ml-store-scaler-learnt-on-old-rows"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do gharon wali gali zyada shor na kare",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein chaar lines hain: `n q m`; purane orders ki `n` lanes; rupayon ke `n` amounts; naye orders ki `q` lanes.",
+      "output_format": "Har case ke liye ek line jismein `q` numbers hon, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 30000`\n- `1 ≤ q ≤ 20000`\n- `the sum of n over all cases ≤ 30000`\n- `the sum of q over all cases ≤ 20000`\n- `0 ≤ m ≤ 1000`\n- `1 ≤ lane ≤ 10^9`\n- `0 ≤ rupees ≤ 100000, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek purana aur ek naya order hamesha hota hai.",
+        "no_answer": "Jis gali ka koi purana order nahi use saare purane orders ka average milta hai, m 0 ho tab bhi.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Formula ko aise padho: har gali mein `m` extra orders, har ek theek sheher ke average ka. Tab gali ke baare mein kya kya pata hona chahiye?",
+        "Har gali ki ek count aur ek sum chahiye. Jo lanes aati hain unhe pehle chhote numbers 0, 1, 2, … do, aur unse jodo.",
+        "`np.unique` `return_inverse` ke saath chhote numbers deta hai aur `np.bincount` `weights` ke saath sums. Naye orders ke liye `np.searchsorted` lo, phir jaancho ki jis lane par wo pahunchta hai wo sach mein wahi hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har naye order ke liye saare purane orders dekho, usi gali walon ko gino aur jodo, aur formula lagao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Jo lanes aati hain unhe number do, har gali ki count aur sum ek hi baar mein nikalo, formula saari lanes par ek saath lagao aur nayi lanes ko sorted search se dhoondho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sheher ka average 900 / 3 = 300 hai. Gali 7 mein ek order hai: (600 + 600) / 3 = 400. Gali 12 mein do: (300 + 600) / 4 = 225. Gali 99 nayi hai aur use 300 milta hai."
+            },
+            {
+              "explanation": "Bina kheench ke gali 5 aur 8 apna average 20 aur 50 rakhti hain. Gali 6 aur 9 ka koi purana order nahi, isliye unhe sheher ka 30 milta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Paanch galiyan jinme 1, 2, 4, 10 aur 25 orders hain. Gol nishaan gali ka apna average hai, square kheenchne ke baad ka number. Slider kheench badhata hai aur square sheher ki line ki taraf jaate hain, chhoti galiyan pehle."
+        }
+      ],
+      "revision_card": {
+        "front": "Category ko target ke average mein kaise badlein, chhote groups par zyada bharosa kiye bina?",
+        "back": "(sum + m · overall mean) / (count + m) lo, jaise har group mein m aur average rows hon. Jo category kabhi nahi dikhi use overall mean milta hai. Ye sab sirf training rows se seekho."
+      }
+    }
+  }
+}

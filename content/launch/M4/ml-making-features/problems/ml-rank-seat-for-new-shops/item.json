@@ -1,0 +1,418 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-rank-seat-for-new-shops",
+  "version": 1,
+  "title": "A seat for every new shop",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "ranks",
+      "feature-scaling"
+    ],
+    "patterns": [
+      "rank-transform",
+      "sorting",
+      "interpolation",
+      "fit-on-train"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers, end rules and tests; the classic idea of replacing values by their ranks.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Making features",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n` and `m`; then the sales of the `n` old shops; then the sales of the `m` new shops.",
+  "output_format": "For every case two lines: the old seats, then the new seats, all with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, m ≤ 40000`\n- `the sum of n + m over all cases ≤ 80000`\n- `0 ≤ sales ≤ 10^6, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "the sum of n + m is at most 80000"
+    },
+    {
+      "name": "sales",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one old shop and one new shop.",
+    "ties": "Old shops with equal sales share the average of their places.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-equal-shops-take-the-first-place.py"
+      },
+      "expect": "WA",
+      "why": "Gives equal shops the lowest of their places and not the average."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ends-stay-on-the-last-shop.py"
+      },
+      "expect": "WA",
+      "why": "Gives a new shop outside the old range the seat of the nearest old shop, which is not 0 or 1 when the end is shared."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-counts-the-smaller.py"
+      },
+      "expect": "WA",
+      "why": "Seats a new shop by the share of smaller old shops, so it jumps in steps and ignores how near its neighbours are."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 4\n40 10 20 20 60\n30 20 5 90\n",
+          "expected": "0.750000 0.000000 0.375000 0.375000 1.000000\n0.562500 0.375000 0.000000 1.000000\n",
+          "explanation": "The two shops with 20 share places 1 and 2, so their place is 1.5 and their seat 1.5 / 4. Sales 30 are halfway between 20 and 40, so the seat is halfway between 0.375 and 0.75."
+        },
+        {
+          "input": "2\n1 3\n7\n7 3 8\n4 4\n5 9 5 9\n5 4 7 10\n",
+          "expected": "0.500000\n0.500000 0.000000 1.000000\n0.166667 0.833333 0.166667 0.833333\n0.166667 0.000000 0.500000 1.000000\n",
+          "explanation": "One old shop sits at 0.5. In case 2 the places are 0.5 and 2.5 of 3. Sales 4 are below all old shops, so the seat is 0 and not 0.166667."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n0\n0\n",
+          "note": "one old, one new, equal at zero"
+        },
+        {
+          "input": "1\n1 1\n0\n1\n",
+          "note": "one old, one new, above"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 4\n0 1000000 500000\n0 1000000 1 999999\n",
+          "note": "the smallest and the largest sales"
+        },
+        {
+          "input": "1\n4 5\n1 2 3 4\n0 1 3 4 5\n",
+          "note": "neighbours with no room between them"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 3\n8 8 8 8 8 8\n8 7 9\n",
+          "note": "all old shops equal"
+        },
+        {
+          "input": "1\n7 6\n3 3 3 10 20 20 20\n2 3 6 15 20 21\n",
+          "note": "the lowest and the highest sales are shared"
+        },
+        {
+          "input": "1\n5 5\n50 40 30 20 10\n45 35 25 15 5\n",
+          "note": "falling order in the input"
+        },
+        {
+          "input": "1\n5 4\n1 2 3 4 1000000\n5 500002 999999 4\n",
+          "note": "one far away shop"
+        },
+        {
+          "input": "1\n4 5\n10 30 20 40\n25 25 25 25 25\n",
+          "note": "every new shop has the same sales"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          9,
+          8,
+          "tie"
+        ],
+        [
+          13,
+          40,
+          7,
+          8,
+          "ends"
+        ],
+        [
+          14,
+          30,
+          2,
+          6,
+          "mix"
+        ],
+        [
+          15,
+          30,
+          6,
+          5,
+          "same"
+        ],
+        [
+          16,
+          30,
+          12,
+          10,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          40000,
+          40000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          40000,
+          40000,
+          "steps"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          700,
+          600,
+          "ends"
+        ],
+        [
+          32,
+          60,
+          700,
+          600,
+          "tie"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Equal shops always share one seat. So how many different seats do you really have to work out?",
+    "For each different sales value, count how many shops are smaller and how many are equal. Those two numbers give the average place.",
+    "`np.unique` can return the counts and the way back to every old shop. For the new shops, `np.interp` draws the straight lines; look at its `left` and `right` arguments."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 + n · m)",
+      "space": "O(n)",
+      "summary": "For each shop walk over all old shops, count the smaller and the equal ones, and for a new shop also search for the nearest old sales on both sides."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n + m log n)",
+      "space": "O(n + m)",
+      "summary": "Sort the different old values with their counts; a running sum of the counts gives every average place, and one interpolation over these points seats all new shops."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A ladder of old shops: sales to the right, seat upwards. A new shop comes in at the sales picked by the slider and its seat is read off the ladder. A choice makes three old shops equal.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"old","kind":"choice","label":{"en":"Old shops","hi-Latn":"Purani dukaanein"},"values":["all different","three equal","two at each end"],"start":0},{"id":"new","kind":"slider","label":{"en":"Sales of the new shop","hi-Latn":"Nayi dukaan ki sales"},"values":["5","16","20","25","31","38","48","61","80"],"start":3}],"marks":[{"type":"line","points":[[12,0],[20,0.2],[31,0.4],[45,0.6],[52,0.8],[70,1]],"tone":"mute","dashed":true},{"type":"dots","points":[[12,0],[20,0.2],[31,0.4],[45,0.6],[52,0.8],[70,1]],"tone":"mute","shape":"square"},{"type":"dots","points":[[12,0],[20,0.2],[31,0.4],[45,0.6],[52,0.8],[70,1]],"tone":"second","big":true},{"type":"segments","pairs":[[5,-0.08,5,0],[0,0,5,0]],"tone":"main"},{"type":"dots","points":[[5,0]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[16,-0.08,16,0.1],[0,0.1,16,0.1]],"tone":"main"},{"type":"dots","points":[[16,0.1]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[20,-0.08,20,0.2],[0,0.2,20,0.2]],"tone":"main"},{"type":"dots","points":[[20,0.2]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[25,-0.08,25,0.2909],[0,0.2909,25,0.2909]],"tone":"main"},{"type":"dots","points":[[25,0.2909]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[31,-0.08,31,0.4],[0,0.4,31,0.4]],"tone":"main"},{"type":"dots","points":[[31,0.4]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[38,-0.08,38,0.5],[0,0.5,38,0.5]],"tone":"main"},{"type":"dots","points":[[38,0.5]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[48,-0.08,48,0.6857],[0,0.6857,48,0.6857]],"tone":"main"},{"type":"dots","points":[[48,0.6857]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[61,-0.08,61,0.9],[0,0.9,61,0.9]],"tone":"main"},{"type":"dots","points":[[61,0.9]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[80,-0.08,80,1],[0,1,80,1]],"tone":"main"},{"type":"dots","points":[[80,1]],"tone":"main","shape":"cross","big":true},{"type":"line","points":[[12,0],[31,0.4],[52,0.8],[70,1]],"tone":"mute","dashed":true},{"type":"dots","points":[[12,0],[31,0.2],[31,0.4],[31,0.6],[52,0.8],[70,1]],"tone":"mute","shape":"square"},{"type":"dots","points":[[12,0],[31,0.4],[52,0.8],[70,1]],"tone":"second","big":true},{"type":"segments","pairs":[[16,-0.08,16,0.08421],[0,0.08421,16,0.08421]],"tone":"main"},{"type":"dots","points":[[16,0.08421]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[20,-0.08,20,0.1684],[0,0.1684,20,0.1684]],"tone":"main"},{"type":"dots","points":[[20,0.1684]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[25,-0.08,25,0.2737],[0,0.2737,25,0.2737]],"tone":"main"},{"type":"dots","points":[[25,0.2737]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[38,-0.08,38,0.5333],[0,0.5333,38,0.5333]],"tone":"main"},{"type":"dots","points":[[38,0.5333]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[48,-0.08,48,0.7238],[0,0.7238,48,0.7238]],"tone":"main"},{"type":"dots","points":[[48,0.7238]],"tone":"main","shape":"cross","big":true},{"type":"line","points":[[20,0.1],[31,0.4],[45,0.6],[70,0.9]],"tone":"mute","dashed":true},{"type":"dots","points":[[20,0],[20,0.2],[31,0.4],[45,0.6],[70,0.8],[70,1]],"tone":"mute","shape":"square"},{"type":"dots","points":[[20,0.1],[31,0.4],[45,0.6],[70,0.9]],"tone":"second","big":true},{"type":"segments","pairs":[[16,-0.08,16,0],[0,0,16,0]],"tone":"main"},{"type":"dots","points":[[16,0]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[20,-0.08,20,0.1],[0,0.1,20,0.1]],"tone":"main"},{"type":"dots","points":[[20,0.1]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[25,-0.08,25,0.2364],[0,0.2364,25,0.2364]],"tone":"main"},{"type":"dots","points":[[25,0.2364]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[48,-0.08,48,0.636],[0,0.636,48,0.636]],"tone":"main"},{"type":"dots","points":[[48,0.636]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[61,-0.08,61,0.792],[0,0.792,61,0.792]],"tone":"main"},{"type":"dots","points":[[61,0.792]],"tone":"main","shape":"cross","big":true}],"scenes":[{"frames":[{"caption":{"en":"New shop with sales 5: below every old shop, so it gets the bottom. Its seat is 0.00.","hi-Latn":"Nayi dukaan, sales 5: har purani dukaan se kam hai, isliye sabse neeche. Uski seat 0.00."},"panels":[{"type":"plot","x":[0,85],"y":[-0.08,1.08],"marks":[0,1,2,3,4],"xLabel":"sales (thousand Rs)","yLabel":"seat"},{"type":"cells","rows":[["12","20","31","45","52","70"],["0.00","0.20","0.40","0.60","0.80","1.00"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["sales","seat"],"title":{"en":"Old shops","hi-Latn":"Purani dukaanein"}}],"readouts":[{"label":"New sales","value":"5","tone":"main"},{"label":"New seat","value":"0.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"New shop with sales 16: between 12 (seat 0.00) and 20 (seat 0.20). Its seat is 0.10.","hi-Latn":"Nayi dukaan, sales 16: 12 (seat 0.00) aur 20 (seat 0.20) ke beech hai. Uski seat 0.10."},"panels":[{"type":"plot","x":[0,85],"y":[-0.08,1.08],"marks":[0,1,2,5,6],"xLabel":"sales (thousand Rs)","yLabel":"seat"},{"type":"cells","rows":[["12","20","31","45","52","70"],["0.00","0.20","0.40","0.60","0.80","1.00"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["sales","seat"],"title":{"en":"Old shops","hi-Latn":"Purani dukaanein"}}],"readouts":[{"label":"New sales","value":"16","tone":"main"},{"label":"New seat","value":"0.10","tone":"main"}]}]},{"frames":[{"caption":{"en":"New shop with sales 20: equal to 1 old shop and shares that seat. Its seat is 0.20.","hi-Latn":"Nayi dukaan, sales 20: 1 purani dukaan ke barabar hai aur wahi seat leti hai. Uski seat 0.20."},"panels":[{"type":"plot","x":[0,85],"y":[-0.08,1.08],"marks":[0,1,2,7,8],"xLabel":"sales (thousand Rs)","yLabel":"seat"},{"type":"cells","rows":[["12","20","31","45","52","70"],["0.00","0.20","0.40","0.60","0.80","1.00"]],"tones":[[null,"main",null,null,null,null],[null,"main",null,null,null,null]],"rowNames":["sales","seat"],"title":{"en":"Old shops","hi-Latn":"Purani dukaanein"}}],"readouts":[{"label":"New sales","value":"20","tone":"main"},{"label":"New seat","value":"0.20","tone":"main"}]}]},{"frames":[{"caption":{"en":"New shop with sales 25: between 20 (seat 0.20) and 31 (seat 0.40). Its seat is 0.29.","hi-Latn":"Nayi dukaan, sales 25: 20 (seat 0.20) aur 31 (seat 0.40) ke beech hai. Uski seat 0.29."},"panels":[{"type":"plot","x":[0,85],"y":[-0.08,1.08],"marks":[0,1,2,9,10],"xLabel":"sales (thousand Rs)","yLabel":"seat"},{"type":"cells","rows":[["12","20","31","45","52","70"],["0.00","0.20","0.40","0.60","0.80","1.00"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["sales","seat"],"title":{"en":"Old shops","hi-Latn":"Purani dukaanein"}}],"readouts":[{"label":"New sales","value":"25","tone":"main"},{"label":"New seat","value":"0.29","tone":"main"}]}]},{"frames":[{"caption":{"en":"New shop with sales 31: equal to 1 old shop and shares that seat. Its seat is 0.40.","hi-Latn":"Nayi dukaan, sales 31: 1 purani dukaan ke barabar hai aur wahi seat leti hai. Uski seat 0.40."},"panels":[{"type":"plot","x":[0,85],"y":[-0.08,1.08],"marks":[0,1,2,11,12],"xLabel":"sales (thousand Rs)","yLabel":"seat"},{"type":"cells","rows":[["12","20","31","45","52","70"],["0.00","0.20","0.40","0.60","0.80","1.00"]],"tones":[[null,null,"main",null,null,null],[null,null,"main",null,null,null]],"rowNames":["sales","seat"],"title":{"en":"Old shops","hi-Latn":"Purani dukaanein"}}],"readouts":[{"label":"New sales","value":"31","tone":"main"},{"label":"New seat","value":"0.40","tone":"main"}]}]},{"frames":[{"caption":{"en":"New shop with sales 38: between 31 (seat 0.40) and 45 (seat 0.60). Its seat is 0.50.","hi-Latn":"Nayi dukaan, sales 38: 31 (seat 0.40) aur 45 (seat 0.60) ke beech hai. Uski seat 0.50."},"panels":[{"type":"plot","x":[0,85],"y":[-0.08,1.08],"marks":[0,1,2,13,14],"xLabel":"sales (thousand Rs)","yLabel":"seat"},{"type":"cells","rows":[["12","20","31","45","52","70"],["0.00","0.20","0.40","0.60","0.80","1.00"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["sales","seat"],"title":{"en":"Old shops","hi-Latn":"Purani dukaanein"}}],"readouts":[{"label":"New sales","value":"38","tone":"main"},{"label":"New seat","value":"0.50","tone":"main"}]}]},{"frames":[{"caption":{"en":"New shop with sales 48: between 45 (seat 0.60) and 52 (seat 0.80). Its seat is 0.69.","hi-Latn":"Nayi dukaan, sales 48: 45 (seat 0.60) aur 52 (seat 0.80) ke beech hai. Uski seat 0.69."},"panels":[{"type":"plot","x":[0,85],"y":[-0.08,1.08],"marks":[0,1,2,15,16],"xLabel":"sales (thousand Rs)","yLabel":"seat"},{"type":"cells","rows":[["12","20","31","45","52","70"],["0.00","0.20","0.40","0.60","0.80","1.00"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["sales","seat"],"title":{"en":"Old shops","hi-Latn":"Purani dukaanein"}}],"readouts":[{"label":"New sales","value":"48","tone":"main"},{"label":"New seat","value":"0.69","tone":"main"}]}]},{"frames":[{"caption":{"en":"New shop with sales 61: between 52 (seat 0.80) and 70 (seat 1.00). Its seat is 0.90.","hi-Latn":"Nayi dukaan, sales 61: 52 (seat 0.80) aur 70 (seat 1.00) ke beech hai. Uski seat 0.90."},"panels":[{"type":"plot","x":[0,85],"y":[-0.08,1.08],"marks":[0,1,2,17,18],"xLabel":"sales (thousand Rs)","yLabel":"seat"},{"type":"cells","rows":[["12","20","31","45","52","70"],["0.00","0.20","0.40","0.60","0.80","1.00"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["sales","seat"],"title":{"en":"Old shops","hi-Latn":"Purani dukaanein"}}],"readouts":[{"label":"New sales","value":"61","tone":"main"},{"label":"New seat","value":"0.90","tone":"main"}]}]},{"frames":[{"caption":{"en":"New shop with sales 80: above every old shop, so it gets the top. Its seat is 1.00.","hi-Latn":"Nayi dukaan, sales 80: har purani dukaan se zyada hai, isliye sabse upar. Uski seat 1.00."},"panels":[{"type":"plot","x":[0,85],"y":[-0.08,1.08],"marks":[0,1,2,19,20],"xLabel":"sales (thousand Rs)","yLabel":"seat"},{"type":"cells","rows":[["12","20","31","45","52","70"],["0.00","0.20","0.40","0.60","0.80","1.00"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["sales","seat"],"title":{"en":"Old shops","hi-Latn":"Purani dukaanein"}}],"readouts":[{"label":"New sales","value":"80","tone":"main"},{"label":"New seat","value":"1.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"New shop with sales 5: below every old shop, so it gets the bottom. Its seat is 0.00.","hi-Latn":"Nayi dukaan, sales 5: har purani dukaan se kam hai, isliye sabse neeche. Uski seat 0.00."},"panels":[{"type":"plot","x":[0,85],"y":[-0.08,1.08],"marks":[21,22,23,3,4],"xLabel":"sales (thousand Rs)","yLabel":"seat"},{"type":"cells","rows":[["12","31","31","31","52","70"],["0.00","0.40","0.40","0.40","0.80","1.00"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["sales","seat"],"title":{"en":"Old shops","hi-Latn":"Purani dukaanein"}}],"readouts":[{"label":"New sales","value":"5","tone":"main"},{"label":"New seat","value":"0.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"New shop with sales 16: between 12 (seat 0.00) and 31 (seat 0.40). Its seat is 0.08.","hi-Latn":"Nayi dukaan, sales 16: 12 (seat 0.00) aur 31 (seat 0.40) ke beech hai. Uski seat 0.08."},"panels":[{"type":"plot","x":[0,85],"y":[-0.08,1.08],"marks":[21,22,23,24,25],"xLabel":"sales (thousand Rs)","yLabel":"seat"},{"type":"cells","rows":[["12","31","31","31","52","70"],["0.00","0.40","0.40","0.40","0.80","1.00"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["sales","seat"],"title":{"en":"Old shops","hi-Latn":"Purani dukaanein"}}],"readouts":[{"label":"New sales","value":"16","tone":"main"},{"label":"New seat","value":"0.08","tone":"main"}]}]},{"frames":[{"caption":{"en":"New shop with sales 20: between 12 (seat 0.00) and 31 (seat 0.40). Its seat is 0.17.","hi-Latn":"Nayi dukaan, sales 20: 12 (seat 0.00) aur 31 (seat 0.40) ke beech hai. Uski seat 0.17."},"panels":[{"type":"plot","x":[0,85],"y":[-0.08,1.08],"marks":[21,22,23,26,27],"xLabel":"sales (thousand Rs)","yLabel":"seat"},{"type":"cells","rows":[["12","31","31","31","52","70"],["0.00","0.40","0.40","0.40","0.80","1.00"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["sales","seat"],"title":{"en":"Old shops","hi-Latn":"Purani dukaanein"}}],"readouts":[{"label":"New sales","value":"20","tone":"main"},{"label":"New seat","value":"0.17","tone":"main"}]}]},{"frames":[{"caption":{"en":"New shop with sales 25: between 12 (seat 0.00) and 31 (seat 0.40). Its seat is 0.27.","hi-Latn":"Nayi dukaan, sales 25: 12 (seat 0.00) aur 31 (seat 0.40) ke beech hai. Uski seat 0.27."},"panels":[{"type":"plot","x":[0,85],"y":[-0.08,1.08],"marks":[21,22,23,28,29],"xLabel":"sales (thousand Rs)","yLabel":"seat"},{"type":"cells","rows":[["12","31","31","31","52","70"],["0.00","0.40","0.40","0.40","0.80","1.00"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["sales","seat"],"title":{"en":"Old shops","hi-Latn":"Purani dukaanein"}}],"readouts":[{"label":"New sales","value":"25","tone":"main"},{"label":"New seat","value":"0.27","tone":"main"}]}]},{"frames":[{"caption":{"en":"New shop with sales 31: equal to 3 old shops and shares that seat. Its seat is 0.40.","hi-Latn":"Nayi dukaan, sales 31: 3 purani dukaanon ke barabar hai aur wahi seat leti hai. Uski seat 0.40."},"panels":[{"type":"plot","x":[0,85],"y":[-0.08,1.08],"marks":[21,22,23,11,12],"xLabel":"sales (thousand Rs)","yLabel":"seat"},{"type":"cells","rows":[["12","31","31","31","52","70"],["0.00","0.40","0.40","0.40","0.80","1.00"]],"tones":[[null,"main","main","main",null,null],[null,"main","main","main",null,null]],"rowNames":["sales","seat"],"title":{"en":"Old shops","hi-Latn":"Purani dukaanein"}}],"readouts":[{"label":"New sales","value":"31","tone":"main"},{"label":"New seat","value":"0.40","tone":"main"}]}]},{"frames":[{"caption":{"en":"New shop with sales 38: between 31 (seat 0.40) and 52 (seat 0.80). Its seat is 0.53.","hi-Latn":"Nayi dukaan, sales 38: 31 (seat 0.40) aur 52 (seat 0.80) ke beech hai. Uski seat 0.53."},"panels":[{"type":"plot","x":[0,85],"y":[-0.08,1.08],"marks":[21,22,23,30,31],"xLabel":"sales (thousand Rs)","yLabel":"seat"},{"type":"cells","rows":[["12","31","31","31","52","70"],["0.00","0.40","0.40","0.40","0.80","1.00"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["sales","seat"],"title":{"en":"Old shops","hi-Latn":"Purani dukaanein"}}],"readouts":[{"label":"New sales","value":"38","tone":"main"},{"label":"New seat","value":"0.53","tone":"main"}]}]},{"frames":[{"caption":{"en":"New shop with sales 48: between 31 (seat 0.40) and 52 (seat 0.80). Its seat is 0.72.","hi-Latn":"Nayi dukaan, sales 48: 31 (seat 0.40) aur 52 (seat 0.80) ke beech hai. Uski seat 0.72."},"panels":[{"type":"plot","x":[0,85],"y":[-0.08,1.08],"marks":[21,22,23,32,33],"xLabel":"sales (thousand Rs)","yLabel":"seat"},{"type":"cells","rows":[["12","31","31","31","52","70"],["0.00","0.40","0.40","0.40","0.80","1.00"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["sales","seat"],"title":{"en":"Old shops","hi-Latn":"Purani dukaanein"}}],"readouts":[{"label":"New sales","value":"48","tone":"main"},{"label":"New seat","value":"0.72","tone":"main"}]}]},{"frames":[{"caption":{"en":"New shop with sales 61: between 52 (seat 0.80) and 70 (seat 1.00). Its seat is 0.90.","hi-Latn":"Nayi dukaan, sales 61: 52 (seat 0.80) aur 70 (seat 1.00) ke beech hai. Uski seat 0.90."},"panels":[{"type":"plot","x":[0,85],"y":[-0.08,1.08],"marks":[21,22,23,17,18],"xLabel":"sales (thousand Rs)","yLabel":"seat"},{"type":"cells","rows":[["12","31","31","31","52","70"],["0.00","0.40","0.40","0.40","0.80","1.00"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["sales","seat"],"title":{"en":"Old shops","hi-Latn":"Purani dukaanein"}}],"readouts":[{"label":"New sales","value":"61","tone":"main"},{"label":"New seat","value":"0.90","tone":"main"}]}]},{"frames":[{"caption":{"en":"New shop with sales 80: above every old shop, so it gets the top. Its seat is 1.00.","hi-Latn":"Nayi dukaan, sales 80: har purani dukaan se zyada hai, isliye sabse upar. Uski seat 1.00."},"panels":[{"type":"plot","x":[0,85],"y":[-0.08,1.08],"marks":[21,22,23,19,20],"xLabel":"sales (thousand Rs)","yLabel":"seat"},{"type":"cells","rows":[["12","31","31","31","52","70"],["0.00","0.40","0.40","0.40","0.80","1.00"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["sales","seat"],"title":{"en":"Old shops","hi-Latn":"Purani dukaanein"}}],"readouts":[{"label":"New sales","value":"80","tone":"main"},{"label":"New seat","value":"1.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"New shop with sales 5: below every old shop, so it gets the bottom. Its seat is 0.00.","hi-Latn":"Nayi dukaan, sales 5: har purani dukaan se kam hai, isliye sabse neeche. Uski seat 0.00."},"panels":[{"type":"plot","x":[0,85],"y":[-0.08,1.08],"marks":[34,35,36,3,4],"xLabel":"sales (thousand Rs)","yLabel":"seat"},{"type":"cells","rows":[["20","20","31","45","70","70"],["0.10","0.10","0.40","0.60","0.90","0.90"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["sales","seat"],"title":{"en":"Old shops","hi-Latn":"Purani dukaanein"}}],"readouts":[{"label":"New sales","value":"5","tone":"main"},{"label":"New seat","value":"0.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"New shop with sales 16: below every old shop, so it gets the bottom. Its seat is 0.00.","hi-Latn":"Nayi dukaan, sales 16: har purani dukaan se kam hai, isliye sabse neeche. Uski seat 0.00."},"panels":[{"type":"plot","x":[0,85],"y":[-0.08,1.08],"marks":[34,35,36,37,38],"xLabel":"sales (thousand Rs)","yLabel":"seat"},{"type":"cells","rows":[["20","20","31","45","70","70"],["0.10","0.10","0.40","0.60","0.90","0.90"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["sales","seat"],"title":{"en":"Old shops","hi-Latn":"Purani dukaanein"}}],"readouts":[{"label":"New sales","value":"16","tone":"main"},{"label":"New seat","value":"0.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"New shop with sales 20: equal to 2 old shops and shares that seat. Its seat is 0.10.","hi-Latn":"Nayi dukaan, sales 20: 2 purani dukaanon ke barabar hai aur wahi seat leti hai. Uski seat 0.10."},"panels":[{"type":"plot","x":[0,85],"y":[-0.08,1.08],"marks":[34,35,36,39,40],"xLabel":"sales (thousand Rs)","yLabel":"seat"},{"type":"cells","rows":[["20","20","31","45","70","70"],["0.10","0.10","0.40","0.60","0.90","0.90"]],"tones":[["main","main",null,null,null,null],["main","main",null,null,null,null]],"rowNames":["sales","seat"],"title":{"en":"Old shops","hi-Latn":"Purani dukaanein"}}],"readouts":[{"label":"New sales","value":"20","tone":"main"},{"label":"New seat","value":"0.10","tone":"main"}]}]},{"frames":[{"caption":{"en":"New shop with sales 25: between 20 (seat 0.10) and 31 (seat 0.40). Its seat is 0.24.","hi-Latn":"Nayi dukaan, sales 25: 20 (seat 0.10) aur 31 (seat 0.40) ke beech hai. Uski seat 0.24."},"panels":[{"type":"plot","x":[0,85],"y":[-0.08,1.08],"marks":[34,35,36,41,42],"xLabel":"sales (thousand Rs)","yLabel":"seat"},{"type":"cells","rows":[["20","20","31","45","70","70"],["0.10","0.10","0.40","0.60","0.90","0.90"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["sales","seat"],"title":{"en":"Old shops","hi-Latn":"Purani dukaanein"}}],"readouts":[{"label":"New sales","value":"25","tone":"main"},{"label":"New seat","value":"0.24","tone":"main"}]}]},{"frames":[{"caption":{"en":"New shop with sales 31: equal to 1 old shop and shares that seat. Its seat is 0.40.","hi-Latn":"Nayi dukaan, sales 31: 1 purani dukaan ke barabar hai aur wahi seat leti hai. Uski seat 0.40."},"panels":[{"type":"plot","x":[0,85],"y":[-0.08,1.08],"marks":[34,35,36,11,12],"xLabel":"sales (thousand Rs)","yLabel":"seat"},{"type":"cells","rows":[["20","20","31","45","70","70"],["0.10","0.10","0.40","0.60","0.90","0.90"]],"tones":[[null,null,"main",null,null,null],[null,null,"main",null,null,null]],"rowNames":["sales","seat"],"title":{"en":"Old shops","hi-Latn":"Purani dukaanein"}}],"readouts":[{"label":"New sales","value":"31","tone":"main"},{"label":"New seat","value":"0.40","tone":"main"}]}]},{"frames":[{"caption":{"en":"New shop with sales 38: between 31 (seat 0.40) and 45 (seat 0.60). Its seat is 0.50.","hi-Latn":"Nayi dukaan, sales 38: 31 (seat 0.40) aur 45 (seat 0.60) ke beech hai. Uski seat 0.50."},"panels":[{"type":"plot","x":[0,85],"y":[-0.08,1.08],"marks":[34,35,36,13,14],"xLabel":"sales (thousand Rs)","yLabel":"seat"},{"type":"cells","rows":[["20","20","31","45","70","70"],["0.10","0.10","0.40","0.60","0.90","0.90"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["sales","seat"],"title":{"en":"Old shops","hi-Latn":"Purani dukaanein"}}],"readouts":[{"label":"New sales","value":"38","tone":"main"},{"label":"New seat","value":"0.50","tone":"main"}]}]},{"frames":[{"caption":{"en":"New shop with sales 48: between 45 (seat 0.60) and 70 (seat 0.90). Its seat is 0.64.","hi-Latn":"Nayi dukaan, sales 48: 45 (seat 0.60) aur 70 (seat 0.90) ke beech hai. Uski seat 0.64."},"panels":[{"type":"plot","x":[0,85],"y":[-0.08,1.08],"marks":[34,35,36,43,44],"xLabel":"sales (thousand Rs)","yLabel":"seat"},{"type":"cells","rows":[["20","20","31","45","70","70"],["0.10","0.10","0.40","0.60","0.90","0.90"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["sales","seat"],"title":{"en":"Old shops","hi-Latn":"Purani dukaanein"}}],"readouts":[{"label":"New sales","value":"48","tone":"main"},{"label":"New seat","value":"0.64","tone":"main"}]}]},{"frames":[{"caption":{"en":"New shop with sales 61: between 45 (seat 0.60) and 70 (seat 0.90). Its seat is 0.79.","hi-Latn":"Nayi dukaan, sales 61: 45 (seat 0.60) aur 70 (seat 0.90) ke beech hai. Uski seat 0.79."},"panels":[{"type":"plot","x":[0,85],"y":[-0.08,1.08],"marks":[34,35,36,45,46],"xLabel":"sales (thousand Rs)","yLabel":"seat"},{"type":"cells","rows":[["20","20","31","45","70","70"],["0.10","0.10","0.40","0.60","0.90","0.90"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["sales","seat"],"title":{"en":"Old shops","hi-Latn":"Purani dukaanein"}}],"readouts":[{"label":"New sales","value":"61","tone":"main"},{"label":"New seat","value":"0.79","tone":"main"}]}]},{"frames":[{"caption":{"en":"New shop with sales 80: above every old shop, so it gets the top. Its seat is 1.00.","hi-Latn":"Nayi dukaan, sales 80: har purani dukaan se zyada hai, isliye sabse upar. Uski seat 1.00."},"panels":[{"type":"plot","x":[0,85],"y":[-0.08,1.08],"marks":[34,35,36,19,20],"xLabel":"sales (thousand Rs)","yLabel":"seat"},{"type":"cells","rows":[["20","20","31","45","70","70"],["0.10","0.10","0.40","0.60","0.90","0.90"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["sales","seat"],"title":{"en":"Old shops","hi-Latn":"Purani dukaanein"}}],"readouts":[{"label":"New sales","value":"80","tone":"main"},{"label":"New seat","value":"1.00","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does rank scaling treat equal values, and a value never seen in training?",
+    "back": "Equal values share their average place. Keep the sorted distinct training values with their seats; read a new value off the straight line between its two neighbours."
+  },
+  "related": [
+    "ml-bulk-orders-log-then-middle",
+    "ml-meter-use-in-bins",
+    "ml-shelf-prices-zero-to-one"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har nayi dukaan ki ek seat",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n` aur `m`; phir `n` purani dukaanon ki sales; phir `m` nayi dukaanon ki sales.",
+      "output_format": "Har case ke liye do lines: purani seats, phir nayi seats, sab 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, m ≤ 40000`\n- `the sum of n + m over all cases ≤ 80000`\n- `0 ≤ sales ≤ 10^6, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek purani aur ek nayi dukaan hamesha hoti hai.",
+        "ties": "Barabar sales wali purani dukaanein apni jagahon ka average baantti hain.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Barabar dukaanein hamesha ek hi seat baantti hain. To asal mein kitni alag seats nikalni hain?",
+        "Har alag sales value ke liye gino ki kitni dukaanein usse chhoti hain aur kitni barabar. Inhi do numbers se average jagah milti hai.",
+        "`np.unique` counts bhi de sakta hai aur har purani dukaan tak wapas ka raasta bhi. Nayi dukaanon ke liye `np.interp` seedhi lines banata hai; uske `left` aur `right` arguments dekho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har dukaan ke liye saari purani dukaanon par chalo, chhoti aur barabar gino, aur nayi dukaan ke liye dono taraf ki sabse paas ki purani sales bhi dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Alag alag purani values ko unki counts ke saath sort karo; counts ke running sum se har average jagah milti hai, aur in points par ek interpolation saari nayi dukaanon ko seat de deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "20 wali do dukaanein jagah 1 aur 2 baantti hain, isliye unki jagah 1.5 aur seat 1.5 / 4 hai. Sales 30, 20 aur 40 ke theek beech hai, isliye seat bhi 0.375 aur 0.75 ke beech mein hai."
+            },
+            {
+              "explanation": "Akeli purani dukaan 0.5 par baithti hai. Case 2 mein jagah 3 mein se 0.5 aur 2.5 hain. Sales 4 saari purani dukaanon se kam hai, isliye seat 0 hai, 0.166667 nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Purani dukaanon ki seedhi: daayein sales, upar seat. Slider se chuni hui sales par nayi dukaan aati hai aur uski seat seedhi se padhi jaati hai. Ek choice teen purani dukaanon ko barabar karti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Rank scaling mein barabar values ka kya hota hai, aur us value ka jo training mein thi hi nahi?",
+        "back": "Barabar values apni average jagah baantti hain. Training ki alag alag values ko seats ke saath sort karke rakho; nayi value ko do padosiyon ke beech ki seedhi line se padho."
+      }
+    }
+  }
+}
