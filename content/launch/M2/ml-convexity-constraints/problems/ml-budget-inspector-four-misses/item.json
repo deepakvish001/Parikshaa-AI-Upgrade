@@ -1,0 +1,468 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-budget-inspector-four-misses",
+  "version": 1,
+  "title": "The inspector who trusts wrong answers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1910,
+  "tags": {
+    "topics": [
+      "numpy",
+      "constraints",
+      "multipliers"
+    ],
+    "patterns": [
+      "kkt-conditions",
+      "residual-check"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is checking the optimality conditions of a quadratic program.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m2",
+      "module": "Convexity and constraints",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `d`, `m`, `p` and `K`. Then come `d` lines with the rows of `Q` and one line with `q`. Then `m` lines, each with a row of `A` and its number from `b`. Then `p` lines, each with a row of `E` and its number from `f`. At last `K` lines, each with the `d` numbers of `x`, the `m` of `u` and the `p` of `v`.",
+  "output_format": "For every proposal one line: the four misses with 9 decimals and one word, the name of the first miss that fails (`rules`, `sign`, `slack`, `slope`) or `best`. A difference up to `0.000001` is accepted in the numbers.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d ≤ 40`\n- `0 ≤ m, p ≤ 40`\n- `1 ≤ K ≤ 3000`\n- `the sum of K · (d + m + p) over all cases ≤ 60000`\n- `every number of Q, A, E, x, u, v is at most 1000 in size, of q, b, f at most 1000000`\n- `every number has at most 2 decimals, so a miss is 0 or at least 0.000001`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 40
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 40
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 3000,
+      "note": "the sum of K times (d + m + p) is at most 60000"
+    },
+    {
+      "name": "Q",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "b",
+      "type": "float",
+      "min": -1000000,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no limits, sign and slack are 0. With no limits and no exact rules, the rules miss is 0 too.",
+    "ties": "When several misses fail, the first in the order rules, sign, slack, slope is named.",
+    "floating": "Misses are compared with a tolerance of 0.000001; a miss fails above 0.0000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-side-of-q.py"
+      },
+      "expect": "WA",
+      "why": "Repairs everything else but uses Q times x for the slope, which is right only when Q is symmetric."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-exact-rule-from-above-only.py"
+      },
+      "expect": "WA",
+      "why": "Notices an exact rule only when x goes above it, not when it stays below."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-price-positive.py"
+      },
+      "expect": "WA",
+      "why": "Asks the prices of the exact rules to be positive too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-the-slack-up.py"
+      },
+      "expect": "WA",
+      "why": "Adds the slack misses of all limits before taking the size, so they pile up or cancel."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 1 1 4\n2.00 1.00\n-1.00 2.00\n-7.00 -4.00\n1.00 0.00 2.00\n0.00 1.00 3.00\n2.00 3.00 3.00 -2.00\n2.00 2.00 3.00 0.00\n1.00 3.00 5.00 -2.00\n2.00 3.00 0.00 -2.00\n",
+          "expected": "0.000000000 0.000000000 0.000000000 0.000000000 best\n1.000000000 0.000000000 0.000000000 0.000000000 rules\n0.000000000 0.000000000 5.000000000 0.000000000 slack\n0.000000000 0.000000000 0.000000000 3.000000000 slope\n",
+          "explanation": "The cost is really x1² + x2² - 7 x1 - 4 x2, because the 1 and the -1 cancel. Proposal 1 passes all checks. Proposal 2 spends 2 where exactly 3 is asked. Proposal 3 pays 5 for a limit with 1 unit of room. In proposal 4 nothing pushes back: the slope of x1 is 4 - 7 = -3."
+        },
+        {
+          "input": "2\n1 0 0 2\n4.00\n-8.00\n2.00\n1.50\n1 2 0 2\n1.00\n0.00\n1.00 1.00\n-1.00 2.00\n0.00 -1.00 0.50\n0.50 2.00 2.00\n",
+          "expected": "0.000000000 0.000000000 0.000000000 0.000000000 best\n0.000000000 0.000000000 0.000000000 2.000000000 slope\n0.000000000 1.000000000 1.000000000 1.500000000 sign\n0.000000000 0.000000000 5.000000000 0.500000000 slack\n",
+          "explanation": "Case 1 has no limits, so only the slope 4x - 8 counts. In case 2 the first proposal has a price of -1. The second has slack misses 2 · 0.5 = 1 and 2 · 2.5 = 5, and the larger one counts."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0 1\n2.00\n-10.00\n1.00 3.00\n3.00 4.00\n",
+          "note": "one number, one limit, a best answer on the limit"
+        },
+        {
+          "input": "1\n1 0 1 2\n2.00\n0.00\n1.00 3.00\n3.00 -6.00\n2.00 -4.00\n",
+          "note": "one number, one exact rule"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 1 2\n1000.00 -1000.00\n1000.00 1000.00\n1000000.00 -1000000.00\n1.00 1.00 1000000.00\n1.00 -1.00 -1000000.00\n1000.00 -1000.00 0.00 1000.00\n-1000.00 1000.00 1000.00 -1000.00\n",
+          "note": "the largest numbers"
+        },
+        {
+          "input": "1\n1 1 0 4\n0.00\n-0.01\n0.01 0.01\n1.00 1.00\n1.01 1.00\n0.99 1.00\n1.00 -0.01\n",
+          "note": "the smallest misses still fail"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 0 3\n0.00 0.00\n0.00 0.00\n0.00 0.00\n1.00 1.00 5.00\n1.00 2.00 0.00\n5.00 0.00 0.00\n9.00 9.00 0.00\n",
+          "note": "a flat cost: many best answers"
+        },
+        {
+          "input": "1\n3 0 0 2\n2.00 6.00 0.00\n-6.00 2.00 4.00\n0.00 -4.00 2.00\n-2.00 -4.00 -6.00\n1.00 2.00 3.00\n0.00 1.00 0.00\n",
+          "note": "Q far from symmetric, no limits"
+        },
+        {
+          "input": "1\n2 0 2 3\n2.00 0.00\n0.00 2.00\n0.00 0.00\n1.00 1.00 4.00\n1.00 -1.00 0.00\n2.00 2.00 -4.00 0.00\n1.00 1.00 -2.00 0.00\n3.00 3.00 -6.00 0.00\n",
+          "note": "exact rules missed from below and from above"
+        },
+        {
+          "input": "1\n2 3 0 3\n2.00 0.00\n0.00 2.00\n0.00 0.00\n1.00 0.00 2.00\n0.00 1.00 3.00\n1.00 1.00 9.00\n0.00 0.00 1.00 1.00 0.00\n0.00 0.00 0.00 0.00 0.00\n0.00 0.00 1.00 1.00 1.00\n",
+          "note": "several limits with room and prices at once"
+        },
+        {
+          "input": "1\n2 1 1 3\n1.00 0.00\n0.00 1.00\n0.00 0.00\n1.00 1.00 1.00\n1.00 0.00 1.00\n2.00 2.00 -1.00 1.00\n1.00 -1.00 -1.00 1.00\n1.00 -1.00 1.00 1.00\n",
+          "note": "several misses fail at once: the first name wins"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          3,
+          3,
+          2,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          4,
+          3,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          4,
+          2,
+          2,
+          6,
+          "even"
+        ],
+        [
+          14,
+          30,
+          4,
+          0,
+          0,
+          6,
+          "loose"
+        ],
+        [
+          15,
+          25,
+          2,
+          5,
+          0,
+          8,
+          "mix"
+        ],
+        [
+          16,
+          25,
+          3,
+          0,
+          3,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20,
+          15,
+          10,
+          1300,
+          "full"
+        ],
+        [
+          22,
+          40,
+          8,
+          6,
+          4,
+          80,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          40,
+          40,
+          40,
+          480,
+          "full"
+        ],
+        [
+          32,
+          1,
+          6,
+          2,
+          2,
+          3000,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Go through the list of complaints one at a time, and for each find the line of the program that computes that miss. Make a tiny case with `d = 2` and work it out by hand.",
+    "Write out $x^\\top Q x$ for `d = 2` with four different numbers in `Q` and take the slope for the first entry of `x`. Both off-diagonal numbers show up in it.",
+    "The slope of the quadratic part is half of (`Q` plus its transpose) times `x`. For the empty cases, start each largest value from 0. For `first`, think about what `argmax` says when nothing fails."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(K · d · (d^2 + (m + p) · d))",
+      "space": "O(d · (d + m + p))",
+      "summary": "Check one proposal at a time with plain loops, and measure each slope by moving one entry of x by 1 up and down in the full expression."
+    },
+    {
+      "name": "optimal",
+      "time": "O(K · d · (d + m + p))",
+      "space": "O(K · (d + m + p))",
+      "summary": "Compute all limits, exact rules and slopes with matrix products over the K rows. Each miss is a largest value that starts from 0, and the slope uses half of Q plus its transpose."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A budget of two numbers walks from the free side of one limit, onto it and across it. An arrow shows where the cost pulls, another shows the push of the limit's price, and four bars show the four misses. Only at one place and with one price do all bars vanish.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"price","kind":"choice","label":{"en":"Price of the limit","hi-Latn":"Limit ki price"},"values":["-1","0","1","2"],"start":2}],"marks":[{"type":"line","points":[[0,3],[3,0]],"tone":"second"},{"type":"words","at":[0.75,0.3],"text":{"en":"allowed","hi-Latn":"allowed"},"tone":"mute"},{"type":"dots","points":[[3,2]],"tone":"third","shape":"square","big":true},{"type":"arrows","pairs":[[1,0,1.9,0.9]],"tone":"main"},{"type":"arrows","pairs":[[1,0,1.45,0.45]],"tone":"bad","dashed":true},{"type":"dots","points":[[1,0]],"tone":"bad","big":true},{"type":"arrows","pairs":[[1.25,0.25,2.038,1.038]],"tone":"main"},{"type":"arrows","pairs":[[1.25,0.25,1.7,0.7]],"tone":"bad","dashed":true},{"type":"dots","points":[[1.25,0.25]],"tone":"bad","big":true},{"type":"arrows","pairs":[[1.5,0.5,2.175,1.175]],"tone":"main"},{"type":"arrows","pairs":[[1.5,0.5,1.95,0.95]],"tone":"bad","dashed":true},{"type":"dots","points":[[1.5,0.5]],"tone":"bad","big":true},{"type":"arrows","pairs":[[1.75,0.75,2.312,1.312]],"tone":"main"},{"type":"arrows","pairs":[[1.75,0.75,2.2,1.2]],"tone":"bad","dashed":true},{"type":"dots","points":[[1.75,0.75]],"tone":"bad","big":true},{"type":"arrows","pairs":[[2,1,2.45,1.45]],"tone":"main"},{"type":"arrows","pairs":[[2,1,2.45,1.45]],"tone":"bad","dashed":true},{"type":"dots","points":[[2,1]],"tone":"bad","big":true},{"type":"arrows","pairs":[[2.25,1.25,2.587,1.587]],"tone":"main"},{"type":"arrows","pairs":[[2.25,1.25,2.7,1.7]],"tone":"bad","dashed":true},{"type":"dots","points":[[2.25,1.25]],"tone":"bad","big":true},{"type":"arrows","pairs":[[2.5,1.5,2.725,1.725]],"tone":"main"},{"type":"arrows","pairs":[[2.5,1.5,2.95,1.95]],"tone":"bad","dashed":true},{"type":"dots","points":[[2.5,1.5]],"tone":"bad","big":true},{"type":"arrows","pairs":[[2.75,1.75,2.862,1.863]],"tone":"main"},{"type":"arrows","pairs":[[2.75,1.75,3.2,2.2]],"tone":"bad","dashed":true},{"type":"dots","points":[[2.75,1.75]],"tone":"bad","big":true},{"type":"arrows","pairs":[[3,2,3.45,2.45]],"tone":"bad","dashed":true},{"type":"dots","points":[[3,2]],"tone":"bad","big":true},{"type":"arrows","pairs":[[1,0,0.55,-0.45]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[1.25,0.25,0.8,-0.2]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[1.5,0.5,1.05,0.05]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[1.75,0.75,1.3,0.3]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[2,1,1.55,0.55]],"tone":"bad","dashed":true},{"type":"dots","points":[[2,1]],"tone":"good","big":true},{"type":"arrows","pairs":[[2.25,1.25,1.8,0.8]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[2.5,1.5,2.05,1.05]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[2.75,1.75,2.3,1.3]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[3,2,2.55,1.55]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[1,0,0.1,-0.9]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[1.25,0.25,0.35,-0.65]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[1.5,0.5,0.6,-0.4]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[1.75,0.75,0.85,-0.15]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[2,1,1.1,0.1]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[2.25,1.25,1.35,0.35]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[2.5,1.5,1.6,0.6]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[2.75,1.75,1.85,0.85]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[3,2,2.1,1.1]],"tone":"bad","dashed":true}],"scenes":[{"frames":[{"caption":{"en":"Budget (1.00, 0.00), price -1: first miss that fails: sign.","hi-Latn":"Budget (1.00, 0.00), price -1: pehla fail hone wala miss: sign."},"panels":[{"type":"plot","x":[-0.5,4],"y":[-1.5,3.5],"marks":[0,1,2,3,4,5],"xLabel":"x1","yLabel":"x2","title":{"en":"Line: the limit. Square: lowest cost","hi-Latn":"Line: limit. Square: sabse kam cost"}},{"type":"bars","names":["rules","sign","slack","slope"],"values":[0,1,2,3],"range":[0,4],"tones":["good","bad","bad","bad"]}],"readouts":[{"label":"Over the limit","value":"-2.00","tone":"good"},{"label":"Slope miss","value":"3.00","tone":"bad"}]},{"caption":{"en":"Budget (1.25, 0.25), price -1: first miss that fails: sign.","hi-Latn":"Budget (1.25, 0.25), price -1: pehla fail hone wala miss: sign."},"panels":[{"type":"plot","x":[-0.5,4],"y":[-1.5,3.5],"marks":[0,1,2,6,7,8],"xLabel":"x1","yLabel":"x2","title":{"en":"Line: the limit. Square: lowest cost","hi-Latn":"Line: limit. Square: sabse kam cost"}},{"type":"bars","names":["rules","sign","slack","slope"],"values":[0,1,1.5,2.75],"range":[0,4],"tones":["good","bad","bad","bad"]}],"readouts":[{"label":"Over the limit","value":"-1.50","tone":"good"},{"label":"Slope miss","value":"2.75","tone":"bad"}]},{"caption":{"en":"Budget (1.50, 0.50), price -1: first miss that fails: sign.","hi-Latn":"Budget (1.50, 0.50), price -1: pehla fail hone wala miss: sign."},"panels":[{"type":"plot","x":[-0.5,4],"y":[-1.5,3.5],"marks":[0,1,2,9,10,11],"xLabel":"x1","yLabel":"x2","title":{"en":"Line: the limit. Square: lowest cost","hi-Latn":"Line: limit. Square: sabse kam cost"}},{"type":"bars","names":["rules","sign","slack","slope"],"values":[0,1,1,2.5],"range":[0,4],"tones":["good","bad","bad","bad"]}],"readouts":[{"label":"Over the limit","value":"-1.00","tone":"good"},{"label":"Slope miss","value":"2.50","tone":"bad"}]},{"caption":{"en":"Budget (1.75, 0.75), price -1: first miss that fails: sign.","hi-Latn":"Budget (1.75, 0.75), price -1: pehla fail hone wala miss: sign."},"panels":[{"type":"plot","x":[-0.5,4],"y":[-1.5,3.5],"marks":[0,1,2,12,13,14],"xLabel":"x1","yLabel":"x2","title":{"en":"Line: the limit. Square: lowest cost","hi-Latn":"Line: limit. Square: sabse kam cost"}},{"type":"bars","names":["rules","sign","slack","slope"],"values":[0,1,0.5,2.25],"range":[0,4],"tones":["good","bad","bad","bad"]}],"readouts":[{"label":"Over the limit","value":"-0.50","tone":"good"},{"label":"Slope miss","value":"2.25","tone":"bad"}]},{"caption":{"en":"Budget (2.00, 1.00), price -1: first miss that fails: sign.","hi-Latn":"Budget (2.00, 1.00), price -1: pehla fail hone wala miss: sign."},"panels":[{"type":"plot","x":[-0.5,4],"y":[-1.5,3.5],"marks":[0,1,2,15,16,17],"xLabel":"x1","yLabel":"x2","title":{"en":"Line: the limit. Square: lowest cost","hi-Latn":"Line: limit. Square: sabse kam cost"}},{"type":"bars","names":["rules","sign","slack","slope"],"values":[0,1,0,2],"range":[0,4],"tones":["good","bad","good","bad"]}],"readouts":[{"label":"Over the limit","value":"0.00","tone":"good"},{"label":"Slope miss","value":"2.00","tone":"bad"}]},{"caption":{"en":"Budget (2.25, 1.25), price -1: first miss that fails: rules.","hi-Latn":"Budget (2.25, 1.25), price -1: pehla fail hone wala miss: rules."},"panels":[{"type":"plot","x":[-0.5,4],"y":[-1.5,3.5],"marks":[0,1,2,18,19,20],"xLabel":"x1","yLabel":"x2","title":{"en":"Line: the limit. Square: lowest cost","hi-Latn":"Line: limit. Square: sabse kam cost"}},{"type":"bars","names":["rules","sign","slack","slope"],"values":[0.5,1,0.5,1.75],"range":[0,4],"tones":["bad","bad","bad","bad"]}],"readouts":[{"label":"Over the limit","value":"0.50","tone":"bad"},{"label":"Slope miss","value":"1.75","tone":"bad"}]},{"caption":{"en":"Budget (2.50, 1.50), price -1: first miss that fails: rules.","hi-Latn":"Budget (2.50, 1.50), price -1: pehla fail hone wala miss: rules."},"panels":[{"type":"plot","x":[-0.5,4],"y":[-1.5,3.5],"marks":[0,1,2,21,22,23],"xLabel":"x1","yLabel":"x2","title":{"en":"Line: the limit. Square: lowest cost","hi-Latn":"Line: limit. Square: sabse kam cost"}},{"type":"bars","names":["rules","sign","slack","slope"],"values":[1,1,1,1.5],"range":[0,4],"tones":["bad","bad","bad","bad"]}],"readouts":[{"label":"Over the limit","value":"1.00","tone":"bad"},{"label":"Slope miss","value":"1.50","tone":"bad"}]},{"caption":{"en":"Budget (2.75, 1.75), price -1: first miss that fails: rules.","hi-Latn":"Budget (2.75, 1.75), price -1: pehla fail hone wala miss: rules."},"panels":[{"type":"plot","x":[-0.5,4],"y":[-1.5,3.5],"marks":[0,1,2,24,25,26],"xLabel":"x1","yLabel":"x2","title":{"en":"Line: the limit. Square: lowest cost","hi-Latn":"Line: limit. Square: sabse kam cost"}},{"type":"bars","names":["rules","sign","slack","slope"],"values":[1.5,1,1.5,1.25],"range":[0,4],"tones":["bad","bad","bad","bad"]}],"readouts":[{"label":"Over the limit","value":"1.50","tone":"bad"},{"label":"Slope miss","value":"1.25","tone":"bad"}]},{"caption":{"en":"Budget (3.00, 2.00), price -1: first miss that fails: rules.","hi-Latn":"Budget (3.00, 2.00), price -1: pehla fail hone wala miss: rules."},"panels":[{"type":"plot","x":[-0.5,4],"y":[-1.5,3.5],"marks":[0,1,2,27,28],"xLabel":"x1","yLabel":"x2","title":{"en":"Line: the limit. Square: lowest cost","hi-Latn":"Line: limit. Square: sabse kam cost"}},{"type":"bars","names":["rules","sign","slack","slope"],"values":[2,1,2,1],"range":[0,4],"tones":["bad","bad","bad","bad"]}],"readouts":[{"label":"Over the limit","value":"2.00","tone":"bad"},{"label":"Slope miss","value":"1.00","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Budget (1.00, 0.00), price 0: first miss that fails: slope.","hi-Latn":"Budget (1.00, 0.00), price 0: pehla fail hone wala miss: slope."},"panels":[{"type":"plot","x":[-0.5,4],"y":[-1.5,3.5],"marks":[0,1,2,3,5],"xLabel":"x1","yLabel":"x2","title":{"en":"Line: the limit. Square: lowest cost","hi-Latn":"Line: limit. Square: sabse kam cost"}},{"type":"bars","names":["rules","sign","slack","slope"],"values":[0,0,0,2],"range":[0,4],"tones":["good","good","good","bad"]}],"readouts":[{"label":"Over the limit","value":"-2.00","tone":"good"},{"label":"Slope miss","value":"2.00","tone":"bad"}]},{"caption":{"en":"Budget (1.25, 0.25), price 0: first miss that fails: slope.","hi-Latn":"Budget (1.25, 0.25), price 0: pehla fail hone wala miss: slope."},"panels":[{"type":"plot","x":[-0.5,4],"y":[-1.5,3.5],"marks":[0,1,2,6,8],"xLabel":"x1","yLabel":"x2","title":{"en":"Line: the limit. Square: lowest cost","hi-Latn":"Line: limit. Square: sabse kam cost"}},{"type":"bars","names":["rules","sign","slack","slope"],"values":[0,0,0,1.75],"range":[0,4],"tones":["good","good","good","bad"]}],"readouts":[{"label":"Over the limit","value":"-1.50","tone":"good"},{"label":"Slope miss","value":"1.75","tone":"bad"}]},{"caption":{"en":"Budget (1.50, 0.50), price 0: first miss that fails: slope.","hi-Latn":"Budget (1.50, 0.50), price 0: pehla fail hone wala miss: slope."},"panels":[{"type":"plot","x":[-0.5,4],"y":[-1.5,3.5],"marks":[0,1,2,9,11],"xLabel":"x1","yLabel":"x2","title":{"en":"Line: the limit. Square: lowest cost","hi-Latn":"Line: limit. Square: sabse kam cost"}},{"type":"bars","names":["rules","sign","slack","slope"],"values":[0,0,0,1.5],"range":[0,4],"tones":["good","good","good","bad"]}],"readouts":[{"label":"Over the limit","value":"-1.00","tone":"good"},{"label":"Slope miss","value":"1.50","tone":"bad"}]},{"caption":{"en":"Budget (1.75, 0.75), price 0: first miss that fails: slope.","hi-Latn":"Budget (1.75, 0.75), price 0: pehla fail hone wala miss: slope."},"panels":[{"type":"plot","x":[-0.5,4],"y":[-1.5,3.5],"marks":[0,1,2,12,14],"xLabel":"x1","yLabel":"x2","title":{"en":"Line: the limit. Square: lowest cost","hi-Latn":"Line: limit. Square: sabse kam cost"}},{"type":"bars","names":["rules","sign","slack","slope"],"values":[0,0,0,1.25],"range":[0,4],"tones":["good","good","good","bad"]}],"readouts":[{"label":"Over the limit","value":"-0.50","tone":"good"},{"label":"Slope miss","value":"1.25","tone":"bad"}]},{"caption":{"en":"Budget (2.00, 1.00), price 0: first miss that fails: slope.","hi-Latn":"Budget (2.00, 1.00), price 0: pehla fail hone wala miss: slope."},"panels":[{"type":"plot","x":[-0.5,4],"y":[-1.5,3.5],"marks":[0,1,2,15,17],"xLabel":"x1","yLabel":"x2","title":{"en":"Line: the limit. Square: lowest cost","hi-Latn":"Line: limit. Square: sabse kam cost"}},{"type":"bars","names":["rules","sign","slack","slope"],"values":[0,0,0,1],"range":[0,4],"tones":["good","good","good","bad"]}],"readouts":[{"label":"Over the limit","value":"0.00","tone":"good"},{"label":"Slope miss","value":"1.00","tone":"bad"}]},{"caption":{"en":"Budget (2.25, 1.25), price 0: first miss that fails: rules.","hi-Latn":"Budget (2.25, 1.25), price 0: pehla fail hone wala miss: rules."},"panels":[{"type":"plot","x":[-0.5,4],"y":[-1.5,3.5],"marks":[0,1,2,18,20],"xLabel":"x1","yLabel":"x2","title":{"en":"Line: the limit. Square: lowest cost","hi-Latn":"Line: limit. Square: sabse kam cost"}},{"type":"bars","names":["rules","sign","slack","slope"],"values":[0.5,0,0,0.75],"range":[0,4],"tones":["bad","good","good","bad"]}],"readouts":[{"label":"Over the limit","value":"0.50","tone":"bad"},{"label":"Slope miss","value":"0.75","tone":"bad"}]},{"caption":{"en":"Budget (2.50, 1.50), price 0: first miss that fails: rules.","hi-Latn":"Budget (2.50, 1.50), price 0: pehla fail hone wala miss: rules."},"panels":[{"type":"plot","x":[-0.5,4],"y":[-1.5,3.5],"marks":[0,1,2,21,23],"xLabel":"x1","yLabel":"x2","title":{"en":"Line: the limit. Square: lowest cost","hi-Latn":"Line: limit. Square: sabse kam cost"}},{"type":"bars","names":["rules","sign","slack","slope"],"values":[1,0,0,0.5],"range":[0,4],"tones":["bad","good","good","bad"]}],"readouts":[{"label":"Over the limit","value":"1.00","tone":"bad"},{"label":"Slope miss","value":"0.50","tone":"bad"}]},{"caption":{"en":"Budget (2.75, 1.75), price 0: first miss that fails: rules.","hi-Latn":"Budget (2.75, 1.75), price 0: pehla fail hone wala miss: rules."},"panels":[{"type":"plot","x":[-0.5,4],"y":[-1.5,3.5],"marks":[0,1,2,24,26],"xLabel":"x1","yLabel":"x2","title":{"en":"Line: the limit. Square: lowest cost","hi-Latn":"Line: limit. Square: sabse kam cost"}},{"type":"bars","names":["rules","sign","slack","slope"],"values":[1.5,0,0,0.25],"range":[0,4],"tones":["bad","good","good","bad"]}],"readouts":[{"label":"Over the limit","value":"1.50","tone":"bad"},{"label":"Slope miss","value":"0.25","tone":"bad"}]},{"caption":{"en":"Budget (3.00, 2.00), price 0: first miss that fails: rules.","hi-Latn":"Budget (3.00, 2.00), price 0: pehla fail hone wala miss: rules."},"panels":[{"type":"plot","x":[-0.5,4],"y":[-1.5,3.5],"marks":[0,1,2,28],"xLabel":"x1","yLabel":"x2","title":{"en":"Line: the limit. Square: lowest cost","hi-Latn":"Line: limit. Square: sabse kam cost"}},{"type":"bars","names":["rules","sign","slack","slope"],"values":[2,0,0,0],"range":[0,4],"tones":["bad","good","good","good"]}],"readouts":[{"label":"Over the limit","value":"2.00","tone":"bad"},{"label":"Slope miss","value":"0.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"Budget (1.00, 0.00), price 1: first miss that fails: slack.","hi-Latn":"Budget (1.00, 0.00), price 1: pehla fail hone wala miss: slack."},"panels":[{"type":"plot","x":[-0.5,4],"y":[-1.5,3.5],"marks":[0,1,2,3,29,5],"xLabel":"x1","yLabel":"x2","title":{"en":"Line: the limit. Square: lowest cost","hi-Latn":"Line: limit. Square: sabse kam cost"}},{"type":"bars","names":["rules","sign","slack","slope"],"values":[0,0,2,1],"range":[0,4],"tones":["good","good","bad","bad"]}],"readouts":[{"label":"Over the limit","value":"-2.00","tone":"good"},{"label":"Slope miss","value":"1.00","tone":"bad"}]},{"caption":{"en":"Budget (1.25, 0.25), price 1: first miss that fails: slack.","hi-Latn":"Budget (1.25, 0.25), price 1: pehla fail hone wala miss: slack."},"panels":[{"type":"plot","x":[-0.5,4],"y":[-1.5,3.5],"marks":[0,1,2,6,30,8],"xLabel":"x1","yLabel":"x2","title":{"en":"Line: the limit. Square: lowest cost","hi-Latn":"Line: limit. Square: sabse kam cost"}},{"type":"bars","names":["rules","sign","slack","slope"],"values":[0,0,1.5,0.75],"range":[0,4],"tones":["good","good","bad","bad"]}],"readouts":[{"label":"Over the limit","value":"-1.50","tone":"good"},{"label":"Slope miss","value":"0.75","tone":"bad"}]},{"caption":{"en":"Budget (1.50, 0.50), price 1: first miss that fails: slack.","hi-Latn":"Budget (1.50, 0.50), price 1: pehla fail hone wala miss: slack."},"panels":[{"type":"plot","x":[-0.5,4],"y":[-1.5,3.5],"marks":[0,1,2,9,31,11],"xLabel":"x1","yLabel":"x2","title":{"en":"Line: the limit. Square: lowest cost","hi-Latn":"Line: limit. Square: sabse kam cost"}},{"type":"bars","names":["rules","sign","slack","slope"],"values":[0,0,1,0.5],"range":[0,4],"tones":["good","good","bad","bad"]}],"readouts":[{"label":"Over the limit","value":"-1.00","tone":"good"},{"label":"Slope miss","value":"0.50","tone":"bad"}]},{"caption":{"en":"Budget (1.75, 0.75), price 1: first miss that fails: slack.","hi-Latn":"Budget (1.75, 0.75), price 1: pehla fail hone wala miss: slack."},"panels":[{"type":"plot","x":[-0.5,4],"y":[-1.5,3.5],"marks":[0,1,2,12,32,14],"xLabel":"x1","yLabel":"x2","title":{"en":"Line: the limit. Square: lowest cost","hi-Latn":"Line: limit. Square: sabse kam cost"}},{"type":"bars","names":["rules","sign","slack","slope"],"values":[0,0,0.5,0.25],"range":[0,4],"tones":["good","good","bad","bad"]}],"readouts":[{"label":"Over the limit","value":"-0.50","tone":"good"},{"label":"Slope miss","value":"0.25","tone":"bad"}]},{"caption":{"en":"Budget (2.00, 1.00), price 1: pull and push cancel, all misses are 0. Best.","hi-Latn":"Budget (2.00, 1.00), price 1: kheench aur dhakka barabar hain, sab miss 0. Best."},"panels":[{"type":"plot","x":[-0.5,4],"y":[-1.5,3.5],"marks":[0,1,2,15,33,34],"xLabel":"x1","yLabel":"x2","title":{"en":"Line: the limit. Square: lowest cost","hi-Latn":"Line: limit. Square: sabse kam cost"}},{"type":"bars","names":["rules","sign","slack","slope"],"values":[0,0,0,0],"range":[0,4],"tones":["good","good","good","good"]}],"readouts":[{"label":"Over the limit","value":"0.00","tone":"good"},{"label":"Slope miss","value":"0.00","tone":"good"}]},{"caption":{"en":"Budget (2.25, 1.25), price 1: first miss that fails: rules.","hi-Latn":"Budget (2.25, 1.25), price 1: pehla fail hone wala miss: rules."},"panels":[{"type":"plot","x":[-0.5,4],"y":[-1.5,3.5],"marks":[0,1,2,18,35,20],"xLabel":"x1","yLabel":"x2","title":{"en":"Line: the limit. Square: lowest cost","hi-Latn":"Line: limit. Square: sabse kam cost"}},{"type":"bars","names":["rules","sign","slack","slope"],"values":[0.5,0,0.5,0.25],"range":[0,4],"tones":["bad","good","bad","bad"]}],"readouts":[{"label":"Over the limit","value":"0.50","tone":"bad"},{"label":"Slope miss","value":"0.25","tone":"bad"}]},{"caption":{"en":"Budget (2.50, 1.50), price 1: first miss that fails: rules.","hi-Latn":"Budget (2.50, 1.50), price 1: pehla fail hone wala miss: rules."},"panels":[{"type":"plot","x":[-0.5,4],"y":[-1.5,3.5],"marks":[0,1,2,21,36,23],"xLabel":"x1","yLabel":"x2","title":{"en":"Line: the limit. Square: lowest cost","hi-Latn":"Line: limit. Square: sabse kam cost"}},{"type":"bars","names":["rules","sign","slack","slope"],"values":[1,0,1,0.5],"range":[0,4],"tones":["bad","good","bad","bad"]}],"readouts":[{"label":"Over the limit","value":"1.00","tone":"bad"},{"label":"Slope miss","value":"0.50","tone":"bad"}]},{"caption":{"en":"Budget (2.75, 1.75), price 1: first miss that fails: rules.","hi-Latn":"Budget (2.75, 1.75), price 1: pehla fail hone wala miss: rules."},"panels":[{"type":"plot","x":[-0.5,4],"y":[-1.5,3.5],"marks":[0,1,2,24,37,26],"xLabel":"x1","yLabel":"x2","title":{"en":"Line: the limit. Square: lowest cost","hi-Latn":"Line: limit. Square: sabse kam cost"}},{"type":"bars","names":["rules","sign","slack","slope"],"values":[1.5,0,1.5,0.75],"range":[0,4],"tones":["bad","good","bad","bad"]}],"readouts":[{"label":"Over the limit","value":"1.50","tone":"bad"},{"label":"Slope miss","value":"0.75","tone":"bad"}]},{"caption":{"en":"Budget (3.00, 2.00), price 1: first miss that fails: rules.","hi-Latn":"Budget (3.00, 2.00), price 1: pehla fail hone wala miss: rules."},"panels":[{"type":"plot","x":[-0.5,4],"y":[-1.5,3.5],"marks":[0,1,2,38,28],"xLabel":"x1","yLabel":"x2","title":{"en":"Line: the limit. Square: lowest cost","hi-Latn":"Line: limit. Square: sabse kam cost"}},{"type":"bars","names":["rules","sign","slack","slope"],"values":[2,0,2,1],"range":[0,4],"tones":["bad","good","bad","bad"]}],"readouts":[{"label":"Over the limit","value":"2.00","tone":"bad"},{"label":"Slope miss","value":"1.00","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Budget (1.00, 0.00), price 2: first miss that fails: slack.","hi-Latn":"Budget (1.00, 0.00), price 2: pehla fail hone wala miss: slack."},"panels":[{"type":"plot","x":[-0.5,4],"y":[-1.5,3.5],"marks":[0,1,2,3,39,5],"xLabel":"x1","yLabel":"x2","title":{"en":"Line: the limit. Square: lowest cost","hi-Latn":"Line: limit. Square: sabse kam cost"}},{"type":"bars","names":["rules","sign","slack","slope"],"values":[0,0,4,0],"range":[0,4],"tones":["good","good","bad","good"]}],"readouts":[{"label":"Over the limit","value":"-2.00","tone":"good"},{"label":"Slope miss","value":"0.00","tone":"good"}]},{"caption":{"en":"Budget (1.25, 0.25), price 2: first miss that fails: slack.","hi-Latn":"Budget (1.25, 0.25), price 2: pehla fail hone wala miss: slack."},"panels":[{"type":"plot","x":[-0.5,4],"y":[-1.5,3.5],"marks":[0,1,2,6,40,8],"xLabel":"x1","yLabel":"x2","title":{"en":"Line: the limit. Square: lowest cost","hi-Latn":"Line: limit. Square: sabse kam cost"}},{"type":"bars","names":["rules","sign","slack","slope"],"values":[0,0,3,0.25],"range":[0,4],"tones":["good","good","bad","bad"]}],"readouts":[{"label":"Over the limit","value":"-1.50","tone":"good"},{"label":"Slope miss","value":"0.25","tone":"bad"}]},{"caption":{"en":"Budget (1.50, 0.50), price 2: first miss that fails: slack.","hi-Latn":"Budget (1.50, 0.50), price 2: pehla fail hone wala miss: slack."},"panels":[{"type":"plot","x":[-0.5,4],"y":[-1.5,3.5],"marks":[0,1,2,9,41,11],"xLabel":"x1","yLabel":"x2","title":{"en":"Line: the limit. Square: lowest cost","hi-Latn":"Line: limit. Square: sabse kam cost"}},{"type":"bars","names":["rules","sign","slack","slope"],"values":[0,0,2,0.5],"range":[0,4],"tones":["good","good","bad","bad"]}],"readouts":[{"label":"Over the limit","value":"-1.00","tone":"good"},{"label":"Slope miss","value":"0.50","tone":"bad"}]},{"caption":{"en":"Budget (1.75, 0.75), price 2: first miss that fails: slack.","hi-Latn":"Budget (1.75, 0.75), price 2: pehla fail hone wala miss: slack."},"panels":[{"type":"plot","x":[-0.5,4],"y":[-1.5,3.5],"marks":[0,1,2,12,42,14],"xLabel":"x1","yLabel":"x2","title":{"en":"Line: the limit. Square: lowest cost","hi-Latn":"Line: limit. Square: sabse kam cost"}},{"type":"bars","names":["rules","sign","slack","slope"],"values":[0,0,1,0.75],"range":[0,4],"tones":["good","good","bad","bad"]}],"readouts":[{"label":"Over the limit","value":"-0.50","tone":"good"},{"label":"Slope miss","value":"0.75","tone":"bad"}]},{"caption":{"en":"Budget (2.00, 1.00), price 2: first miss that fails: slope.","hi-Latn":"Budget (2.00, 1.00), price 2: pehla fail hone wala miss: slope."},"panels":[{"type":"plot","x":[-0.5,4],"y":[-1.5,3.5],"marks":[0,1,2,15,43,17],"xLabel":"x1","yLabel":"x2","title":{"en":"Line: the limit. Square: lowest cost","hi-Latn":"Line: limit. Square: sabse kam cost"}},{"type":"bars","names":["rules","sign","slack","slope"],"values":[0,0,0,1],"range":[0,4],"tones":["good","good","good","bad"]}],"readouts":[{"label":"Over the limit","value":"0.00","tone":"good"},{"label":"Slope miss","value":"1.00","tone":"bad"}]},{"caption":{"en":"Budget (2.25, 1.25), price 2: first miss that fails: rules.","hi-Latn":"Budget (2.25, 1.25), price 2: pehla fail hone wala miss: rules."},"panels":[{"type":"plot","x":[-0.5,4],"y":[-1.5,3.5],"marks":[0,1,2,18,44,20],"xLabel":"x1","yLabel":"x2","title":{"en":"Line: the limit. Square: lowest cost","hi-Latn":"Line: limit. Square: sabse kam cost"}},{"type":"bars","names":["rules","sign","slack","slope"],"values":[0.5,0,1,1.25],"range":[0,4],"tones":["bad","good","bad","bad"]}],"readouts":[{"label":"Over the limit","value":"0.50","tone":"bad"},{"label":"Slope miss","value":"1.25","tone":"bad"}]},{"caption":{"en":"Budget (2.50, 1.50), price 2: first miss that fails: rules.","hi-Latn":"Budget (2.50, 1.50), price 2: pehla fail hone wala miss: rules."},"panels":[{"type":"plot","x":[-0.5,4],"y":[-1.5,3.5],"marks":[0,1,2,21,45,23],"xLabel":"x1","yLabel":"x2","title":{"en":"Line: the limit. Square: lowest cost","hi-Latn":"Line: limit. Square: sabse kam cost"}},{"type":"bars","names":["rules","sign","slack","slope"],"values":[1,0,2,1.5],"range":[0,4],"tones":["bad","good","bad","bad"]}],"readouts":[{"label":"Over the limit","value":"1.00","tone":"bad"},{"label":"Slope miss","value":"1.50","tone":"bad"}]},{"caption":{"en":"Budget (2.75, 1.75), price 2: first miss that fails: rules.","hi-Latn":"Budget (2.75, 1.75), price 2: pehla fail hone wala miss: rules."},"panels":[{"type":"plot","x":[-0.5,4],"y":[-1.5,3.5],"marks":[0,1,2,24,46,26],"xLabel":"x1","yLabel":"x2","title":{"en":"Line: the limit. Square: lowest cost","hi-Latn":"Line: limit. Square: sabse kam cost"}},{"type":"bars","names":["rules","sign","slack","slope"],"values":[1.5,0,3,1.75],"range":[0,4],"tones":["bad","good","bad","bad"]}],"readouts":[{"label":"Over the limit","value":"1.50","tone":"bad"},{"label":"Slope miss","value":"1.75","tone":"bad"}]},{"caption":{"en":"Budget (3.00, 2.00), price 2: first miss that fails: rules.","hi-Latn":"Budget (3.00, 2.00), price 2: pehla fail hone wala miss: rules."},"panels":[{"type":"plot","x":[-0.5,4],"y":[-1.5,3.5],"marks":[0,1,2,47,28],"xLabel":"x1","yLabel":"x2","title":{"en":"Line: the limit. Square: lowest cost","hi-Latn":"Line: limit. Square: sabse kam cost"}},{"type":"bars","names":["rules","sign","slack","slope"],"values":[2,0,4,2],"range":[0,4],"tones":["bad","good","bad","bad"]}],"readouts":[{"label":"Over the limit","value":"2.00","tone":"bad"},{"label":"Slope miss","value":"2.00","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Which four things prove that x is a best answer of a convex problem with limits?",
+    "back": "No rule is broken, no limit has a negative price, a limit with room has price 0, and the slope of cost plus prices times rules is 0. For x·Qx/2 the slope is (Q + Q transpose)x / 2."
+  },
+  "related": [
+    "ml-tank-share-closest-plan",
+    "ml-how-far-from-best-log"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Inspector jo galat jawab maan leta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `d`, `m`, `p` aur `K` hain. Phir `d` lines mein `Q` ki rows aur ek line mein `q`. Phir `m` lines, har ek mein `A` ki ek row aur `b` se uska number. Phir `p` lines, har ek mein `E` ki ek row aur `f` se uska number. Ant mein `K` lines, har ek mein `x` ke `d`, `u` ke `m` aur `v` ke `p` numbers.",
+      "output_format": "Har proposal ke liye ek line: chaar miss 9 decimals ke saath aur ek shabd, pehle fail hone wale miss ka naam (`rules`, `sign`, `slack`, `slope`) ya `best`. Numbers mein `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d ≤ 40`\n- `0 ≤ m, p ≤ 40`\n- `1 ≤ K ≤ 3000`\n- `the sum of K · (d + m + p) over all cases ≤ 60000`\n- `every number of Q, A, E, x, u, v is at most 1000 in size, of q, b, f at most 1000000`\n- `every number has at most 2 decimals, so a miss is 0 or at least 0.000001`",
+      "statement_rules": {
+        "output_when_empty": "Koi limit na ho to sign aur slack 0 hain. Limits aur exact rules dono na hon to rules miss bhi 0 hai.",
+        "ties": "Kai miss fail hon to rules, sign, slack, slope ke kram mein pehle wale ka naam aata hai.",
+        "floating": "Miss 0.000001 ki chhoot ke saath dekhe jaate hain; miss 0.0000001 se upar ho to fail hai."
+      },
+      "hints": [
+        "Shikayaton ki list ek ek karke dekho, aur har ek ke liye program ki wo line dhoondho jo us miss ko nikalti hai. `d = 2` ka chhota case banao aur haath se hal karo.",
+        "`d = 2` ke liye $x^\\top Q x$ poora likho, `Q` mein chaar alag numbers ke saath, aur `x` ki pehli entry ka slope lo. Diagonal ke bahar ke dono numbers usme aate hain.",
+        "Quadratic hisse ka slope (`Q` plus uska transpose) ka aadha, guna `x` hai. Khaali cases ke liye har sabse badi value ko 0 se shuru karo. `first` ke liye socho ki kuch fail na ho to `argmax` kya kehta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek baar mein ek proposal ko seedhe loops se jaancho, aur har slope poore expression mein x ki ek entry ko 1 upar aur 1 neeche karke naapo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sab limits, exact rules aur slopes K rows par matrix products se nikalo. Har miss ek sabse badi value hai jo 0 se shuru hoti hai, aur slope mein Q plus uske transpose ka aadha lagta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Cost asal mein x1² + x2² - 7 x1 - 4 x2 hai, kyunki 1 aur -1 kat jaate hain. Proposal 1 har jaanch paar karta hai. Proposal 2 wahan 2 kharch karta hai jahan theek 3 chahiye. Proposal 3 us limit ke 5 deta hai jisme 1 unit jagah bachi hai. Proposal 4 mein koi wapas nahi dhakelta: x1 ka slope 4 - 7 = -3 hai."
+            },
+            {
+              "explanation": "Case 1 mein limits nahi hain, isliye sirf slope 4x - 8 dekha jaata hai. Case 2 mein pehle proposal ki ek price -1 hai. Doosre ke slack miss 2 · 0.5 = 1 aur 2 · 2.5 = 5 hain, aur bada wala gina jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do numbers ka budget ek limit ke khule hisse se chalkar us par aata hai aur use paar karta hai. Ek arrow dikhata hai ki cost kahan kheenchti hai, doosra limit ki price ka dhakka, aur chaar bars chaaron miss dikhate hain. Sirf ek jagah aur ek price par sab bars gayab hote hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Limits wale convex problem mein kaunsi chaar baatein saabit karti hain ki x sabse achha jawab hai?",
+        "back": "Koi rule nahi toota, kisi limit ki price negative nahi, jis limit mein jagah hai uski price 0 hai, aur cost plus prices guna rules ka slope 0 hai. x·Qx/2 ka slope (Q + Q transpose)x / 2 hai."
+      }
+    }
+  }
+}

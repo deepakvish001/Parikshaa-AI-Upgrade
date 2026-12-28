@@ -1,0 +1,430 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-tank-share-closest-plan",
+  "version": 1,
+  "title": "Empty the tank, stay close to the plan",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1720,
+  "tags": {
+    "topics": [
+      "numpy",
+      "constraints",
+      "projection"
+    ],
+    "patterns": [
+      "simplex-projection",
+      "sort-and-cumulative-sum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the closest point of a simplex, for many rows at once.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m2",
+      "module": "Convexity and constraints",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `m` and `d`. The next line holds the `m` values of `B`. Then come `m` lines with `d` numbers each, the rows of `V`.",
+  "output_format": "For every case `m` lines with `d` numbers each, the rows of `W`, with 9 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, d ≤ 50000`\n- `the sum of m · d over all cases ≤ 50000`\n- `0 ≤ B[i] ≤ 100000, at most 2 decimals`\n- `-1000 ≤ V[i][j] ≤ 1000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum of m times d is at most 50000"
+    },
+    {
+      "name": "B",
+      "type": "float",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "V",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one day and one field.",
+    "no_answer": "A budget of 0 is allowed; then every share of the day is 0.",
+    "floating": "Every share is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-clips-then-scales.py"
+      },
+      "expect": "WA",
+      "why": "Sets negative plans to 0 and multiplies the rest until the sum fits; the sum is right but the row is not the closest one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shifts-only-once.py"
+      },
+      "expect": "WA",
+      "why": "Takes the same amount from all fields and cuts the negative ones to 0, so the day's shares add up to more than the tank holds."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-level-for-all-days.py"
+      },
+      "expect": "WA",
+      "why": "Uses one level for the whole table and not one for each day."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sorts-the-plan-itself.py"
+      },
+      "expect": "WA",
+      "why": "Sorts the rows of the plan in place, so the shares come out in sorted order and go to the wrong fields."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3\n6.00 2.00\n5.00 1.00 3.00\n4.00 -1.00 3.00\n",
+          "expected": "4.000000000 0.000000000 2.000000000\n1.500000000 0.000000000 0.500000000\n",
+          "explanation": "On day 1 the plan adds up to 9, three too many. Taking 1 from every field gives 4, 0 and 2, which adds up to 6. On day 2 fields 1 and 3 each lose 2.5, and field 2 gets nothing."
+        },
+        {
+          "input": "2\n1 2\n10.00\n1.00 4.00\n1 4\n1.00\n-5.00 -5.00 -6.00 -5.00\n",
+          "expected": "3.500000000 6.500000000\n0.333333333 0.333333333 0.000000000 0.333333333\n",
+          "explanation": "In case 1 there is 5 litres more than planned, so each field gets 2.5 extra. In case 2 every plan is negative, but the litre must still go out: the three highest plans share it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n7.25\n-3.00\n",
+          "note": "one day, one field: it gets the whole tank"
+        },
+        {
+          "input": "1\n1 2\n1.00\n2.00 2.00\n",
+          "note": "two equal plans"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3\n100000.00 0.01\n1000.00 -1000.00 1000.00\n-1000.00 1000.00 1000.00\n",
+          "note": "the largest numbers"
+        },
+        {
+          "input": "1\n5 1\n0.00 1.00 2.50 100000.00 0.01\n5.00\n-5.00\n0.00\n1000.00\n-1000.00\n",
+          "note": "many days with one field"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n3 2\n0.00 4.00 0.00\n3.00 1.00\n3.00 1.00\n-2.00 -7.00\n1 3\n0.00\n0.00 0.00 0.00\n",
+          "note": "an empty tank on some days"
+        },
+        {
+          "input": "1\n2 4\n10.00 1.00\n1.00 2.00 3.00 4.00\n0.00 1.00 0.00 0.00\n",
+          "note": "the plan already follows both rules"
+        },
+        {
+          "input": "1\n4 3\n1.00 5000.00 0.50 30.00\n900.00 899.50 -10.00\n0.10 0.20 0.30\n-900.00 -899.80 -900.10\n10.00 10.00 10.00\n",
+          "note": "days of very different size in one table"
+        },
+        {
+          "input": "1\n2 4\n3.00 6.00\n5.00 4.00 3.00 1.00\n2.00 8.00 5.00 5.00\n",
+          "note": "the level lands exactly on one plan"
+        },
+        {
+          "input": "1\n3 3\n4.00 9.00 2.00\n1.00 6.00 -2.00\n7.00 7.00 0.00\n3.00 -8.00 2.50\n",
+          "note": "a square table, rows and columns must not be mixed up"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          5,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          4,
+          "same"
+        ],
+        [
+          13,
+          40,
+          4,
+          6,
+          "below"
+        ],
+        [
+          14,
+          40,
+          5,
+          5,
+          "zero"
+        ],
+        [
+          15,
+          30,
+          3,
+          12,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          8,
+          3,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          5000,
+          10,
+          "full"
+        ],
+        [
+          22,
+          10,
+          50,
+          100,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          1,
+          50000,
+          "deep"
+        ],
+        [
+          32,
+          1,
+          25000,
+          2,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take two fields that both get some water. If you move one litre from one to the other, the total stays the same. When does no such move bring you closer to the plan?",
+    "All fields that get water differ from their plan by the same amount: `share = plan - level`. A field whose plan is at or below that level gets 0. So one number per day decides everything.",
+    "Suppose the `k` largest plans get water. Then the level is (their sum minus the budget) divided by `k`. Sort each row in falling order, use a running sum to get this value for every `k`, and think about which of the values is the real level."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m · d · 200)",
+      "space": "O(d)",
+      "summary": "Guess the level of each day, add up what stands above it, and halve the range of guesses again and again until the sum is the budget."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m · d · log d)",
+      "space": "O(m · d)",
+      "summary": "Sort every row in falling order; with running sums compute (sum of the k largest minus budget) / k for every k. The largest of these values is the day's level, and each share is the plan minus the level, never below 0."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two fields share a tank. A cross marks the plan and walks on a circle; a dot marks the closest pair of shares on the line where the tank is emptied. When the plan is far to one side, the dot sticks to the end of the line and one field gets nothing.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"tank","kind":"choice","label":{"en":"Water in the tank","hi-Latn":"Tank mein paani"},"values":["2","4","6"],"start":1}],"marks":[{"type":"line","points":[[7,3],[6.923,3.78],[6.696,4.531],[6.326,5.222],[5.828,5.828],[5.222,6.326],[4.531,6.696],[3.78,6.923],[3,7],[2.22,6.923],[1.469,6.696],[0.7777,6.326],[0.1716,5.828],[-0.3259,5.222],[-0.6955,4.531],[-0.9231,3.78],[-1,3],[-0.9231,2.22],[-0.6955,1.469],[-0.3259,0.7777],[0.1716,0.1716],[0.7777,-0.3259],[1.469,-0.6955],[2.22,-0.9231],[3,-1],[3.78,-0.9231],[4.531,-0.6955],[5.222,-0.3259],[5.828,0.1716],[6.326,0.7777],[6.696,1.469],[6.923,2.22],[7,3]],"tone":"mute","dashed":true},{"type":"line","points":[[0,2],[2,0]],"tone":"second"},{"type":"segments","pairs":[[7,3,2,0]],"tone":"bad","dashed":true},{"type":"dots","points":[[7,3]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[2,0]],"tone":"good","big":true},{"type":"segments","pairs":[[6.464,5,1.732,0.2679]],"tone":"bad","dashed":true},{"type":"dots","points":[[6.464,5]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[1.732,0.2679]],"tone":"good","big":true},{"type":"segments","pairs":[[5,6.464,0.2679,1.732]],"tone":"bad","dashed":true},{"type":"dots","points":[[5,6.464]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0.2679,1.732]],"tone":"good","big":true},{"type":"segments","pairs":[[3,7,0,2]],"tone":"bad","dashed":true},{"type":"dots","points":[[3,7]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0,2]],"tone":"good","big":true},{"type":"segments","pairs":[[1,6.464,0,2]],"tone":"bad","dashed":true},{"type":"dots","points":[[1,6.464]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[-0.4641,5,0,2]],"tone":"bad","dashed":true},{"type":"dots","points":[[-0.4641,5]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[-1,3,0,2]],"tone":"bad","dashed":true},{"type":"dots","points":[[-1,3]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[-0.4641,1,0.2679,1.732]],"tone":"bad","dashed":true},{"type":"dots","points":[[-0.4641,1]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[1,-0.4641,1.732,0.2679]],"tone":"bad","dashed":true},{"type":"dots","points":[[1,-0.4641]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[3,-1,2,0]],"tone":"bad","dashed":true},{"type":"dots","points":[[3,-1]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[5,-0.4641,2,0]],"tone":"bad","dashed":true},{"type":"dots","points":[[5,-0.4641]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[6.464,1,2,0]],"tone":"bad","dashed":true},{"type":"dots","points":[[6.464,1]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,4],[4,0]],"tone":"second"},{"type":"segments","pairs":[[7,3,4,0]],"tone":"bad","dashed":true},{"type":"dots","points":[[4,0]],"tone":"good","big":true},{"type":"segments","pairs":[[6.464,5,2.732,1.268]],"tone":"bad","dashed":true},{"type":"dots","points":[[2.732,1.268]],"tone":"good","big":true},{"type":"segments","pairs":[[5,6.464,1.268,2.732]],"tone":"bad","dashed":true},{"type":"dots","points":[[1.268,2.732]],"tone":"good","big":true},{"type":"segments","pairs":[[3,7,4.441e-16,4]],"tone":"bad","dashed":true},{"type":"dots","points":[[4.441e-16,4]],"tone":"good","big":true},{"type":"segments","pairs":[[1,6.464,0,4]],"tone":"bad","dashed":true},{"type":"dots","points":[[0,4]],"tone":"good","big":true},{"type":"segments","pairs":[[-0.4641,5,0,4]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[-1,3,0,4]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[-0.4641,1,1.268,2.732]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[1,-0.4641,2.732,1.268]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[3,-1,4,4.441e-16]],"tone":"bad","dashed":true},{"type":"dots","points":[[4,4.441e-16]],"tone":"good","big":true},{"type":"segments","pairs":[[5,-0.4641,4,0]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[6.464,1,4,0]],"tone":"bad","dashed":true},{"type":"line","points":[[0,6],[6,0]],"tone":"second"},{"type":"segments","pairs":[[7,3,5,1]],"tone":"bad","dashed":true},{"type":"dots","points":[[5,1]],"tone":"good","big":true},{"type":"segments","pairs":[[6.464,5,3.732,2.268]],"tone":"bad","dashed":true},{"type":"dots","points":[[3.732,2.268]],"tone":"good","big":true},{"type":"segments","pairs":[[5,6.464,2.268,3.732]],"tone":"bad","dashed":true},{"type":"dots","points":[[2.268,3.732]],"tone":"good","big":true},{"type":"segments","pairs":[[3,7,1,5]],"tone":"bad","dashed":true},{"type":"dots","points":[[1,5]],"tone":"good","big":true},{"type":"segments","pairs":[[1,6.464,0.2679,5.732]],"tone":"bad","dashed":true},{"type":"dots","points":[[0.2679,5.732]],"tone":"good","big":true},{"type":"segments","pairs":[[-0.4641,5,0.2679,5.732]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[-1,3,1,5]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[-0.4641,1,2.268,3.732]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[1,-0.4641,3.732,2.268]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[3,-1,5,1]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[5,-0.4641,5.732,0.2679]],"tone":"bad","dashed":true},{"type":"dots","points":[[5.732,0.2679]],"tone":"good","big":true},{"type":"segments","pairs":[[6.464,1,5.732,0.2679]],"tone":"bad","dashed":true}],"scenes":[{"frames":[{"caption":{"en":"Plan (7.0, 3.0), shares (2.0, 0.0): the dot is stuck at the end, one field gets 0.","hi-Latn":"Plan (7.0, 3.0), hisse (2.0, 0.0): dot sire par atka hai, ek khet ko 0 milta hai."},"panels":[{"type":"plot","x":[-2,8],"y":[-2,8],"marks":[0,1,2,3,4],"xLabel":"field 1","yLabel":"field 2","equal":true},{"type":"bars","names":["plan 1","share 1","plan 2","share 2"],"values":[7,2,3,0],"range":[-2,8],"tones":["bad","good","bad","good"]}],"readouts":[{"label":"Tank","value":"2","tone":"second"},{"label":"Sum of shares","value":"2.0","tone":"good"},{"label":"Distance","value":"5.83","tone":"bad"}]},{"caption":{"en":"Plan (6.5, 5.0), shares (1.7, 0.3): both fields get water.","hi-Latn":"Plan (6.5, 5.0), hisse (1.7, 0.3): dono kheton ko paani milta hai."},"panels":[{"type":"plot","x":[-2,8],"y":[-2,8],"marks":[0,1,5,6,7],"xLabel":"field 1","yLabel":"field 2","equal":true},{"type":"bars","names":["plan 1","share 1","plan 2","share 2"],"values":[6.464,1.732,5,0.2679],"range":[-2,8],"tones":["bad","good","bad","good"]}],"readouts":[{"label":"Tank","value":"2","tone":"second"},{"label":"Sum of shares","value":"2.0","tone":"good"},{"label":"Distance","value":"6.69","tone":"bad"}]},{"caption":{"en":"Plan (5.0, 6.5), shares (0.3, 1.7): both fields get water.","hi-Latn":"Plan (5.0, 6.5), hisse (0.3, 1.7): dono kheton ko paani milta hai."},"panels":[{"type":"plot","x":[-2,8],"y":[-2,8],"marks":[0,1,8,9,10],"xLabel":"field 1","yLabel":"field 2","equal":true},{"type":"bars","names":["plan 1","share 1","plan 2","share 2"],"values":[5,0.2679,6.464,1.732],"range":[-2,8],"tones":["bad","good","bad","good"]}],"readouts":[{"label":"Tank","value":"2","tone":"second"},{"label":"Sum of shares","value":"2.0","tone":"good"},{"label":"Distance","value":"6.69","tone":"bad"}]},{"caption":{"en":"Plan (3.0, 7.0), shares (0.0, 2.0): the dot is stuck at the end, one field gets 0.","hi-Latn":"Plan (3.0, 7.0), hisse (0.0, 2.0): dot sire par atka hai, ek khet ko 0 milta hai."},"panels":[{"type":"plot","x":[-2,8],"y":[-2,8],"marks":[0,1,11,12,13],"xLabel":"field 1","yLabel":"field 2","equal":true},{"type":"bars","names":["plan 1","share 1","plan 2","share 2"],"values":[3,0,7,2],"range":[-2,8],"tones":["bad","good","bad","good"]}],"readouts":[{"label":"Tank","value":"2","tone":"second"},{"label":"Sum of shares","value":"2.0","tone":"good"},{"label":"Distance","value":"5.83","tone":"bad"}]},{"caption":{"en":"Plan (1.0, 6.5), shares (0.0, 2.0): the dot is stuck at the end, one field gets 0.","hi-Latn":"Plan (1.0, 6.5), hisse (0.0, 2.0): dot sire par atka hai, ek khet ko 0 milta hai."},"panels":[{"type":"plot","x":[-2,8],"y":[-2,8],"marks":[0,1,14,15,13],"xLabel":"field 1","yLabel":"field 2","equal":true},{"type":"bars","names":["plan 1","share 1","plan 2","share 2"],"values":[1,0,6.464,2],"range":[-2,8],"tones":["bad","good","bad","good"]}],"readouts":[{"label":"Tank","value":"2","tone":"second"},{"label":"Sum of shares","value":"2.0","tone":"good"},{"label":"Distance","value":"4.57","tone":"bad"}]},{"caption":{"en":"Plan (-0.5, 5.0), shares (0.0, 2.0): the dot is stuck at the end, one field gets 0.","hi-Latn":"Plan (-0.5, 5.0), hisse (0.0, 2.0): dot sire par atka hai, ek khet ko 0 milta hai."},"panels":[{"type":"plot","x":[-2,8],"y":[-2,8],"marks":[0,1,16,17,13],"xLabel":"field 1","yLabel":"field 2","equal":true},{"type":"bars","names":["plan 1","share 1","plan 2","share 2"],"values":[-0.4641,0,5,2],"range":[-2,8],"tones":["bad","good","bad","good"]}],"readouts":[{"label":"Tank","value":"2","tone":"second"},{"label":"Sum of shares","value":"2.0","tone":"good"},{"label":"Distance","value":"3.04","tone":"bad"}]},{"caption":{"en":"Plan (-1.0, 3.0), shares (0.0, 2.0): the dot is stuck at the end, one field gets 0.","hi-Latn":"Plan (-1.0, 3.0), hisse (0.0, 2.0): dot sire par atka hai, ek khet ko 0 milta hai."},"panels":[{"type":"plot","x":[-2,8],"y":[-2,8],"marks":[0,1,18,19,13],"xLabel":"field 1","yLabel":"field 2","equal":true},{"type":"bars","names":["plan 1","share 1","plan 2","share 2"],"values":[-1,0,3,2],"range":[-2,8],"tones":["bad","good","bad","good"]}],"readouts":[{"label":"Tank","value":"2","tone":"second"},{"label":"Sum of shares","value":"2.0","tone":"good"},{"label":"Distance","value":"1.41","tone":"bad"}]},{"caption":{"en":"Plan (-0.5, 1.0), shares (0.3, 1.7): both fields get water.","hi-Latn":"Plan (-0.5, 1.0), hisse (0.3, 1.7): dono kheton ko paani milta hai."},"panels":[{"type":"plot","x":[-2,8],"y":[-2,8],"marks":[0,1,20,21,10],"xLabel":"field 1","yLabel":"field 2","equal":true},{"type":"bars","names":["plan 1","share 1","plan 2","share 2"],"values":[-0.4641,0.2679,1,1.732],"range":[-2,8],"tones":["bad","good","bad","good"]}],"readouts":[{"label":"Tank","value":"2","tone":"second"},{"label":"Sum of shares","value":"2.0","tone":"good"},{"label":"Distance","value":"1.04","tone":"bad"}]},{"caption":{"en":"Plan (1.0, -0.5), shares (1.7, 0.3): both fields get water.","hi-Latn":"Plan (1.0, -0.5), hisse (1.7, 0.3): dono kheton ko paani milta hai."},"panels":[{"type":"plot","x":[-2,8],"y":[-2,8],"marks":[0,1,22,23,7],"xLabel":"field 1","yLabel":"field 2","equal":true},{"type":"bars","names":["plan 1","share 1","plan 2","share 2"],"values":[1,1.732,-0.4641,0.2679],"range":[-2,8],"tones":["bad","good","bad","good"]}],"readouts":[{"label":"Tank","value":"2","tone":"second"},{"label":"Sum of shares","value":"2.0","tone":"good"},{"label":"Distance","value":"1.04","tone":"bad"}]},{"caption":{"en":"Plan (3.0, -1.0), shares (2.0, 0.0): the dot is stuck at the end, one field gets 0.","hi-Latn":"Plan (3.0, -1.0), hisse (2.0, 0.0): dot sire par atka hai, ek khet ko 0 milta hai."},"panels":[{"type":"plot","x":[-2,8],"y":[-2,8],"marks":[0,1,24,25,4],"xLabel":"field 1","yLabel":"field 2","equal":true},{"type":"bars","names":["plan 1","share 1","plan 2","share 2"],"values":[3,2,-1,0],"range":[-2,8],"tones":["bad","good","bad","good"]}],"readouts":[{"label":"Tank","value":"2","tone":"second"},{"label":"Sum of shares","value":"2.0","tone":"good"},{"label":"Distance","value":"1.41","tone":"bad"}]},{"caption":{"en":"Plan (5.0, -0.5), shares (2.0, 0.0): the dot is stuck at the end, one field gets 0.","hi-Latn":"Plan (5.0, -0.5), hisse (2.0, 0.0): dot sire par atka hai, ek khet ko 0 milta hai."},"panels":[{"type":"plot","x":[-2,8],"y":[-2,8],"marks":[0,1,26,27,4],"xLabel":"field 1","yLabel":"field 2","equal":true},{"type":"bars","names":["plan 1","share 1","plan 2","share 2"],"values":[5,2,-0.4641,0],"range":[-2,8],"tones":["bad","good","bad","good"]}],"readouts":[{"label":"Tank","value":"2","tone":"second"},{"label":"Sum of shares","value":"2.0","tone":"good"},{"label":"Distance","value":"3.04","tone":"bad"}]},{"caption":{"en":"Plan (6.5, 1.0), shares (2.0, 0.0): the dot is stuck at the end, one field gets 0.","hi-Latn":"Plan (6.5, 1.0), hisse (2.0, 0.0): dot sire par atka hai, ek khet ko 0 milta hai."},"panels":[{"type":"plot","x":[-2,8],"y":[-2,8],"marks":[0,1,28,29,4],"xLabel":"field 1","yLabel":"field 2","equal":true},{"type":"bars","names":["plan 1","share 1","plan 2","share 2"],"values":[6.464,2,1,0],"range":[-2,8],"tones":["bad","good","bad","good"]}],"readouts":[{"label":"Tank","value":"2","tone":"second"},{"label":"Sum of shares","value":"2.0","tone":"good"},{"label":"Distance","value":"4.57","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Plan (7.0, 3.0), shares (4.0, 0.0): the dot is stuck at the end, one field gets 0.","hi-Latn":"Plan (7.0, 3.0), hisse (4.0, 0.0): dot sire par atka hai, ek khet ko 0 milta hai."},"panels":[{"type":"plot","x":[-2,8],"y":[-2,8],"marks":[0,30,31,3,32],"xLabel":"field 1","yLabel":"field 2","equal":true},{"type":"bars","names":["plan 1","share 1","plan 2","share 2"],"values":[7,4,3,0],"range":[-2,8],"tones":["bad","good","bad","good"]}],"readouts":[{"label":"Tank","value":"4","tone":"second"},{"label":"Sum of shares","value":"4.0","tone":"good"},{"label":"Distance","value":"4.24","tone":"bad"}]},{"caption":{"en":"Plan (6.5, 5.0), shares (2.7, 1.3): both fields get water.","hi-Latn":"Plan (6.5, 5.0), hisse (2.7, 1.3): dono kheton ko paani milta hai."},"panels":[{"type":"plot","x":[-2,8],"y":[-2,8],"marks":[0,30,33,6,34],"xLabel":"field 1","yLabel":"field 2","equal":true},{"type":"bars","names":["plan 1","share 1","plan 2","share 2"],"values":[6.464,2.732,5,1.268],"range":[-2,8],"tones":["bad","good","bad","good"]}],"readouts":[{"label":"Tank","value":"4","tone":"second"},{"label":"Sum of shares","value":"4.0","tone":"good"},{"label":"Distance","value":"5.28","tone":"bad"}]},{"caption":{"en":"Plan (5.0, 6.5), shares (1.3, 2.7): both fields get water.","hi-Latn":"Plan (5.0, 6.5), hisse (1.3, 2.7): dono kheton ko paani milta hai."},"panels":[{"type":"plot","x":[-2,8],"y":[-2,8],"marks":[0,30,35,9,36],"xLabel":"field 1","yLabel":"field 2","equal":true},{"type":"bars","names":["plan 1","share 1","plan 2","share 2"],"values":[5,1.268,6.464,2.732],"range":[-2,8],"tones":["bad","good","bad","good"]}],"readouts":[{"label":"Tank","value":"4","tone":"second"},{"label":"Sum of shares","value":"4.0","tone":"good"},{"label":"Distance","value":"5.28","tone":"bad"}]},{"caption":{"en":"Plan (3.0, 7.0), shares (0.0, 4.0): the dot is stuck at the end, one field gets 0.","hi-Latn":"Plan (3.0, 7.0), hisse (0.0, 4.0): dot sire par atka hai, ek khet ko 0 milta hai."},"panels":[{"type":"plot","x":[-2,8],"y":[-2,8],"marks":[0,30,37,12,38],"xLabel":"field 1","yLabel":"field 2","equal":true},{"type":"bars","names":["plan 1","share 1","plan 2","share 2"],"values":[3,4.441e-16,7,4],"range":[-2,8],"tones":["bad","good","bad","good"]}],"readouts":[{"label":"Tank","value":"4","tone":"second"},{"label":"Sum of shares","value":"4.0","tone":"good"},{"label":"Distance","value":"4.24","tone":"bad"}]},{"caption":{"en":"Plan (1.0, 6.5), shares (0.0, 4.0): the dot is stuck at the end, one field gets 0.","hi-Latn":"Plan (1.0, 6.5), hisse (0.0, 4.0): dot sire par atka hai, ek khet ko 0 milta hai."},"panels":[{"type":"plot","x":[-2,8],"y":[-2,8],"marks":[0,30,39,15,40],"xLabel":"field 1","yLabel":"field 2","equal":true},{"type":"bars","names":["plan 1","share 1","plan 2","share 2"],"values":[1,0,6.464,4],"range":[-2,8],"tones":["bad","good","bad","good"]}],"readouts":[{"label":"Tank","value":"4","tone":"second"},{"label":"Sum of shares","value":"4.0","tone":"good"},{"label":"Distance","value":"2.66","tone":"bad"}]},{"caption":{"en":"Plan (-0.5, 5.0), shares (0.0, 4.0): the dot is stuck at the end, one field gets 0.","hi-Latn":"Plan (-0.5, 5.0), hisse (0.0, 4.0): dot sire par atka hai, ek khet ko 0 milta hai."},"panels":[{"type":"plot","x":[-2,8],"y":[-2,8],"marks":[0,30,41,17,40],"xLabel":"field 1","yLabel":"field 2","equal":true},{"type":"bars","names":["plan 1","share 1","plan 2","share 2"],"values":[-0.4641,0,5,4],"range":[-2,8],"tones":["bad","good","bad","good"]}],"readouts":[{"label":"Tank","value":"4","tone":"second"},{"label":"Sum of shares","value":"4.0","tone":"good"},{"label":"Distance","value":"1.10","tone":"bad"}]},{"caption":{"en":"Plan (-1.0, 3.0), shares (0.0, 4.0): the dot is stuck at the end, one field gets 0.","hi-Latn":"Plan (-1.0, 3.0), hisse (0.0, 4.0): dot sire par atka hai, ek khet ko 0 milta hai."},"panels":[{"type":"plot","x":[-2,8],"y":[-2,8],"marks":[0,30,42,19,40],"xLabel":"field 1","yLabel":"field 2","equal":true},{"type":"bars","names":["plan 1","share 1","plan 2","share 2"],"values":[-1,0,3,4],"range":[-2,8],"tones":["bad","good","bad","good"]}],"readouts":[{"label":"Tank","value":"4","tone":"second"},{"label":"Sum of shares","value":"4.0","tone":"good"},{"label":"Distance","value":"1.41","tone":"bad"}]},{"caption":{"en":"Plan (-0.5, 1.0), shares (1.3, 2.7): both fields get water.","hi-Latn":"Plan (-0.5, 1.0), hisse (1.3, 2.7): dono kheton ko paani milta hai."},"panels":[{"type":"plot","x":[-2,8],"y":[-2,8],"marks":[0,30,43,21,36],"xLabel":"field 1","yLabel":"field 2","equal":true},{"type":"bars","names":["plan 1","share 1","plan 2","share 2"],"values":[-0.4641,1.268,1,2.732],"range":[-2,8],"tones":["bad","good","bad","good"]}],"readouts":[{"label":"Tank","value":"4","tone":"second"},{"label":"Sum of shares","value":"4.0","tone":"good"},{"label":"Distance","value":"2.45","tone":"bad"}]},{"caption":{"en":"Plan (1.0, -0.5), shares (2.7, 1.3): both fields get water.","hi-Latn":"Plan (1.0, -0.5), hisse (2.7, 1.3): dono kheton ko paani milta hai."},"panels":[{"type":"plot","x":[-2,8],"y":[-2,8],"marks":[0,30,44,23,34],"xLabel":"field 1","yLabel":"field 2","equal":true},{"type":"bars","names":["plan 1","share 1","plan 2","share 2"],"values":[1,2.732,-0.4641,1.268],"range":[-2,8],"tones":["bad","good","bad","good"]}],"readouts":[{"label":"Tank","value":"4","tone":"second"},{"label":"Sum of shares","value":"4.0","tone":"good"},{"label":"Distance","value":"2.45","tone":"bad"}]},{"caption":{"en":"Plan (3.0, -1.0), shares (4.0, 0.0): the dot is stuck at the end, one field gets 0.","hi-Latn":"Plan (3.0, -1.0), hisse (4.0, 0.0): dot sire par atka hai, ek khet ko 0 milta hai."},"panels":[{"type":"plot","x":[-2,8],"y":[-2,8],"marks":[0,30,45,25,46],"xLabel":"field 1","yLabel":"field 2","equal":true},{"type":"bars","names":["plan 1","share 1","plan 2","share 2"],"values":[3,4,-1,4.441e-16],"range":[-2,8],"tones":["bad","good","bad","good"]}],"readouts":[{"label":"Tank","value":"4","tone":"second"},{"label":"Sum of shares","value":"4.0","tone":"good"},{"label":"Distance","value":"1.41","tone":"bad"}]},{"caption":{"en":"Plan (5.0, -0.5), shares (4.0, 0.0): the dot is stuck at the end, one field gets 0.","hi-Latn":"Plan (5.0, -0.5), hisse (4.0, 0.0): dot sire par atka hai, ek khet ko 0 milta hai."},"panels":[{"type":"plot","x":[-2,8],"y":[-2,8],"marks":[0,30,47,27,32],"xLabel":"field 1","yLabel":"field 2","equal":true},{"type":"bars","names":["plan 1","share 1","plan 2","share 2"],"values":[5,4,-0.4641,0],"range":[-2,8],"tones":["bad","good","bad","good"]}],"readouts":[{"label":"Tank","value":"4","tone":"second"},{"label":"Sum of shares","value":"4.0","tone":"good"},{"label":"Distance","value":"1.10","tone":"bad"}]},{"caption":{"en":"Plan (6.5, 1.0), shares (4.0, 0.0): the dot is stuck at the end, one field gets 0.","hi-Latn":"Plan (6.5, 1.0), hisse (4.0, 0.0): dot sire par atka hai, ek khet ko 0 milta hai."},"panels":[{"type":"plot","x":[-2,8],"y":[-2,8],"marks":[0,30,48,29,32],"xLabel":"field 1","yLabel":"field 2","equal":true},{"type":"bars","names":["plan 1","share 1","plan 2","share 2"],"values":[6.464,4,1,0],"range":[-2,8],"tones":["bad","good","bad","good"]}],"readouts":[{"label":"Tank","value":"4","tone":"second"},{"label":"Sum of shares","value":"4.0","tone":"good"},{"label":"Distance","value":"2.66","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Plan (7.0, 3.0), shares (5.0, 1.0): both fields get water.","hi-Latn":"Plan (7.0, 3.0), hisse (5.0, 1.0): dono kheton ko paani milta hai."},"panels":[{"type":"plot","x":[-2,8],"y":[-2,8],"marks":[0,49,50,3,51],"xLabel":"field 1","yLabel":"field 2","equal":true},{"type":"bars","names":["plan 1","share 1","plan 2","share 2"],"values":[7,5,3,1],"range":[-2,8],"tones":["bad","good","bad","good"]}],"readouts":[{"label":"Tank","value":"6","tone":"second"},{"label":"Sum of shares","value":"6.0","tone":"good"},{"label":"Distance","value":"2.83","tone":"bad"}]},{"caption":{"en":"Plan (6.5, 5.0), shares (3.7, 2.3): both fields get water.","hi-Latn":"Plan (6.5, 5.0), hisse (3.7, 2.3): dono kheton ko paani milta hai."},"panels":[{"type":"plot","x":[-2,8],"y":[-2,8],"marks":[0,49,52,6,53],"xLabel":"field 1","yLabel":"field 2","equal":true},{"type":"bars","names":["plan 1","share 1","plan 2","share 2"],"values":[6.464,3.732,5,2.268],"range":[-2,8],"tones":["bad","good","bad","good"]}],"readouts":[{"label":"Tank","value":"6","tone":"second"},{"label":"Sum of shares","value":"6.0","tone":"good"},{"label":"Distance","value":"3.86","tone":"bad"}]},{"caption":{"en":"Plan (5.0, 6.5), shares (2.3, 3.7): both fields get water.","hi-Latn":"Plan (5.0, 6.5), hisse (2.3, 3.7): dono kheton ko paani milta hai."},"panels":[{"type":"plot","x":[-2,8],"y":[-2,8],"marks":[0,49,54,9,55],"xLabel":"field 1","yLabel":"field 2","equal":true},{"type":"bars","names":["plan 1","share 1","plan 2","share 2"],"values":[5,2.268,6.464,3.732],"range":[-2,8],"tones":["bad","good","bad","good"]}],"readouts":[{"label":"Tank","value":"6","tone":"second"},{"label":"Sum of shares","value":"6.0","tone":"good"},{"label":"Distance","value":"3.86","tone":"bad"}]},{"caption":{"en":"Plan (3.0, 7.0), shares (1.0, 5.0): both fields get water.","hi-Latn":"Plan (3.0, 7.0), hisse (1.0, 5.0): dono kheton ko paani milta hai."},"panels":[{"type":"plot","x":[-2,8],"y":[-2,8],"marks":[0,49,56,12,57],"xLabel":"field 1","yLabel":"field 2","equal":true},{"type":"bars","names":["plan 1","share 1","plan 2","share 2"],"values":[3,1,7,5],"range":[-2,8],"tones":["bad","good","bad","good"]}],"readouts":[{"label":"Tank","value":"6","tone":"second"},{"label":"Sum of shares","value":"6.0","tone":"good"},{"label":"Distance","value":"2.83","tone":"bad"}]},{"caption":{"en":"Plan (1.0, 6.5), shares (0.3, 5.7): both fields get water.","hi-Latn":"Plan (1.0, 6.5), hisse (0.3, 5.7): dono kheton ko paani milta hai."},"panels":[{"type":"plot","x":[-2,8],"y":[-2,8],"marks":[0,49,58,15,59],"xLabel":"field 1","yLabel":"field 2","equal":true},{"type":"bars","names":["plan 1","share 1","plan 2","share 2"],"values":[1,0.2679,6.464,5.732],"range":[-2,8],"tones":["bad","good","bad","good"]}],"readouts":[{"label":"Tank","value":"6","tone":"second"},{"label":"Sum of shares","value":"6.0","tone":"good"},{"label":"Distance","value":"1.04","tone":"bad"}]},{"caption":{"en":"Plan (-0.5, 5.0), shares (0.3, 5.7): both fields get water.","hi-Latn":"Plan (-0.5, 5.0), hisse (0.3, 5.7): dono kheton ko paani milta hai."},"panels":[{"type":"plot","x":[-2,8],"y":[-2,8],"marks":[0,49,60,17,59],"xLabel":"field 1","yLabel":"field 2","equal":true},{"type":"bars","names":["plan 1","share 1","plan 2","share 2"],"values":[-0.4641,0.2679,5,5.732],"range":[-2,8],"tones":["bad","good","bad","good"]}],"readouts":[{"label":"Tank","value":"6","tone":"second"},{"label":"Sum of shares","value":"6.0","tone":"good"},{"label":"Distance","value":"1.04","tone":"bad"}]},{"caption":{"en":"Plan (-1.0, 3.0), shares (1.0, 5.0): both fields get water.","hi-Latn":"Plan (-1.0, 3.0), hisse (1.0, 5.0): dono kheton ko paani milta hai."},"panels":[{"type":"plot","x":[-2,8],"y":[-2,8],"marks":[0,49,61,19,57],"xLabel":"field 1","yLabel":"field 2","equal":true},{"type":"bars","names":["plan 1","share 1","plan 2","share 2"],"values":[-1,1,3,5],"range":[-2,8],"tones":["bad","good","bad","good"]}],"readouts":[{"label":"Tank","value":"6","tone":"second"},{"label":"Sum of shares","value":"6.0","tone":"good"},{"label":"Distance","value":"2.83","tone":"bad"}]},{"caption":{"en":"Plan (-0.5, 1.0), shares (2.3, 3.7): both fields get water.","hi-Latn":"Plan (-0.5, 1.0), hisse (2.3, 3.7): dono kheton ko paani milta hai."},"panels":[{"type":"plot","x":[-2,8],"y":[-2,8],"marks":[0,49,62,21,55],"xLabel":"field 1","yLabel":"field 2","equal":true},{"type":"bars","names":["plan 1","share 1","plan 2","share 2"],"values":[-0.4641,2.268,1,3.732],"range":[-2,8],"tones":["bad","good","bad","good"]}],"readouts":[{"label":"Tank","value":"6","tone":"second"},{"label":"Sum of shares","value":"6.0","tone":"good"},{"label":"Distance","value":"3.86","tone":"bad"}]},{"caption":{"en":"Plan (1.0, -0.5), shares (3.7, 2.3): both fields get water.","hi-Latn":"Plan (1.0, -0.5), hisse (3.7, 2.3): dono kheton ko paani milta hai."},"panels":[{"type":"plot","x":[-2,8],"y":[-2,8],"marks":[0,49,63,23,53],"xLabel":"field 1","yLabel":"field 2","equal":true},{"type":"bars","names":["plan 1","share 1","plan 2","share 2"],"values":[1,3.732,-0.4641,2.268],"range":[-2,8],"tones":["bad","good","bad","good"]}],"readouts":[{"label":"Tank","value":"6","tone":"second"},{"label":"Sum of shares","value":"6.0","tone":"good"},{"label":"Distance","value":"3.86","tone":"bad"}]},{"caption":{"en":"Plan (3.0, -1.0), shares (5.0, 1.0): both fields get water.","hi-Latn":"Plan (3.0, -1.0), hisse (5.0, 1.0): dono kheton ko paani milta hai."},"panels":[{"type":"plot","x":[-2,8],"y":[-2,8],"marks":[0,49,64,25,51],"xLabel":"field 1","yLabel":"field 2","equal":true},{"type":"bars","names":["plan 1","share 1","plan 2","share 2"],"values":[3,5,-1,1],"range":[-2,8],"tones":["bad","good","bad","good"]}],"readouts":[{"label":"Tank","value":"6","tone":"second"},{"label":"Sum of shares","value":"6.0","tone":"good"},{"label":"Distance","value":"2.83","tone":"bad"}]},{"caption":{"en":"Plan (5.0, -0.5), shares (5.7, 0.3): both fields get water.","hi-Latn":"Plan (5.0, -0.5), hisse (5.7, 0.3): dono kheton ko paani milta hai."},"panels":[{"type":"plot","x":[-2,8],"y":[-2,8],"marks":[0,49,65,27,66],"xLabel":"field 1","yLabel":"field 2","equal":true},{"type":"bars","names":["plan 1","share 1","plan 2","share 2"],"values":[5,5.732,-0.4641,0.2679],"range":[-2,8],"tones":["bad","good","bad","good"]}],"readouts":[{"label":"Tank","value":"6","tone":"second"},{"label":"Sum of shares","value":"6.0","tone":"good"},{"label":"Distance","value":"1.04","tone":"bad"}]},{"caption":{"en":"Plan (6.5, 1.0), shares (5.7, 0.3): both fields get water.","hi-Latn":"Plan (6.5, 1.0), hisse (5.7, 0.3): dono kheton ko paani milta hai."},"panels":[{"type":"plot","x":[-2,8],"y":[-2,8],"marks":[0,49,67,29,66],"xLabel":"field 1","yLabel":"field 2","equal":true},{"type":"bars","names":["plan 1","share 1","plan 2","share 2"],"values":[6.464,5.732,1,0.2679],"range":[-2,8],"tones":["bad","good","bad","good"]}],"readouts":[{"label":"Tank","value":"6","tone":"second"},{"label":"Sum of shares","value":"6.0","tone":"good"},{"label":"Distance","value":"1.04","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does the closest row with a fixed sum and no negative entry look like?",
+    "back": "Every entry is `plan - level`, cut at 0, with one level for the row. The level is the largest of (sum of the k largest plans minus budget) / k over all k."
+  },
+  "related": [
+    "ml-budget-inspector-four-misses",
+    "ml-steady-climb-with-proof"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tank khaali karo, plan ke paas raho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `m` aur `d` hain. Agli line mein `B` ki `m` values hain. Phir `m` lines hain, har ek mein `d` numbers, yaani `V` ki rows.",
+      "output_format": "Har case ke liye `m` lines, har ek mein `d` numbers, yaani `W` ki rows, 9 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, d ≤ 50000`\n- `the sum of m · d over all cases ≤ 50000`\n- `0 ≤ B[i] ≤ 100000, at most 2 decimals`\n- `-1000 ≤ V[i][j] ≤ 1000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek din aur ek khet hamesha hota hai.",
+        "no_answer": "0 litre ka din bhi ho sakta hai; tab us din ka har hissa 0 hai.",
+        "floating": "Har hissa 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Do aise khet lo jinhe kuch paani milta hai. Ek se doosre ko ek litre do to kul jod wahi rehta hai. Aisa koi badlaav plan ke aur paas kab nahi laata?",
+        "Jin kheton ko paani milta hai, wo sab apne plan se ek hi maatra se alag hote hain: `share = plan - level`. Jis khet ka plan us level par ya neeche hai, use 0 milta hai. Yaani har din ka faisla ek hi number karta hai.",
+        "Maano sabse bade `k` plans ko paani milta hai. Tab level hai (unka jod minus budget) divided by `k`. Har row ko ghatte kram mein lagao, running sum se har `k` ke liye ye value nikalo, aur socho ki inmein se asli level kaunsa hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har din ke level ka andaza lagao, uske upar jo hai use jodo, aur andaze ki range ko baar baar aadha karo jab tak jod budget ke barabar na ho jaaye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har row ko ghatte kram mein lagao; running sum se har k ke liye (sabse bade k ka jod minus budget) / k nikalo. Inmein sabse badi value us din ka level hai, aur har hissa plan minus level hai, 0 se kam kabhi nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Din 1 par plan ka jod 9 hai, teen zyada. Har khet se 1 ghatane par 4, 0 aur 2 milte hain, jinka jod 6 hai. Din 2 par khet 1 aur 3 dono se 2.5 ghatta hai, aur khet 2 ko kuch nahi milta."
+            },
+            {
+              "explanation": "Case 1 mein plan se 5 litre zyada paani hai, isliye har khet ko 2.5 extra milta hai. Case 2 mein har plan negative hai, phir bhi ek litre baantna hai: teen sabse upar wale plan use baant lete hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do khet ek tank baant rahe hain. Cross plan hai aur ek gol raaste par chalta hai; dot us line par sabse paas wale hisse dikhata hai jahan tank khaali hota hai. Plan ek taraf door ho to dot line ke sire par chipak jaata hai aur ek khet ko kuch nahi milta."
+        }
+      ],
+      "revision_card": {
+        "front": "Tay jod wali aur bina negative entry ki sabse paas wali row kaisi dikhti hai?",
+        "back": "Har entry `plan - level` hai, 0 par kati hui, aur poori row ka ek hi level hai. Level sab k par (sabse bade k plans ka jod minus budget) / k ki sabse badi value hai."
+      }
+    }
+  }
+}

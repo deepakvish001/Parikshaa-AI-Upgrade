@@ -1,0 +1,407 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-bridge-rope-first-pull",
+  "version": 1,
+  "title": "Where something pulls the rope up",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "numpy",
+      "convexity",
+      "slopes"
+    ],
+    "patterns": [
+      "divided-differences",
+      "slopes-in-order"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic fact that a curve is convex when its slopes never fall.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m2",
+      "module": "Convexity and constraints",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n`; then the `n` distances `x`; then the `n` heights `y`.",
+  "output_format": "For every case one line: the index, then the drop with 9 decimals. A relative or absolute difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`, and the sum of `n` over all cases is at most `50000`.\n- `-1000000 ≤ x, y ≤ 1000000`, whole numbers; a height below 0 is below the bridge.\n- The gap between two neighbouring places is from `1` to `1000`.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum over all cases is at most 50000"
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -1000000,
+      "max": 1000000
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": -1000000,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With one or two places there is no place with a slope on both sides: the answer is -1 and 0.",
+    "no_answer": "When no place is pulled, the answer is -1 and 0.",
+    "ties": "The first pulled place, even when a later one drops more.",
+    "floating": "The drop is compared with a relative or absolute tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-gaps.py"
+      },
+      "expect": "WA",
+      "why": "Compares the rises and not the slopes, which is right only when all gaps are 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-straight-is-pulled.py"
+      },
+      "expect": "WA",
+      "why": "Wants every slope to be larger than the last one, so a straight piece of rope is reported."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-largest-drop.py"
+      },
+      "expect": "WA",
+      "why": "Reports the place with the largest drop and not the first pulled place."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n4\n0 2 3 7\n9 5 4 2\n4\n0 1 5 6\n0 3 11 15\n",
+          "expected": "-1 0.000000000\n1 1.000000000\n",
+          "explanation": "Case 1 has the slopes -2, -1 and -0.5: they only rise. Case 2 has the slopes 3, 2 and 4: at place 1 the slope falls from 3 to 2, a drop of 1."
+        },
+        {
+          "input": "2\n3\n0 1 4\n1 2 5\n5\n0 1 2 3 4\n0 4 5 9 3\n",
+          "expected": "-1 0.000000000\n1 3.000000000\n",
+          "explanation": "Case 1 is a straight rope with the slope 1 twice, which is allowed. Case 2 has the slopes 4, 1, 4 and -6. Place 3 drops more, but place 1 comes first."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n5\n7\n",
+          "note": "one place"
+        },
+        {
+          "input": "1\n2\n0 3\n9 1\n",
+          "note": "two places, falling"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\n-1000 -999 -998\n-1000000 1000000 -1000000\n",
+          "note": "far ends and the largest heights"
+        },
+        {
+          "input": "1\n3\n999000 999001 1000000\n0 1 999\n",
+          "note": "gaps of 1000 with a drop of one part in a thousand"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\n0 5 6 7\n0 5 8 12\n",
+          "note": "the rises fall but the slopes rise"
+        },
+        {
+          "input": "1\n4\n0 1 11 12\n0 2 7 15\n",
+          "note": "the rises climb but the slope falls"
+        },
+        {
+          "input": "2\n3\n0 3 10\n0 1 3\n3\n0 3 9\n0 1 3\n",
+          "note": "a slope of one third on both sides: rounding must not matter"
+        },
+        {
+          "input": "1\n5\n0 1 2 4 5\n0 0 1 5 6\n",
+          "note": "only the last middle place is pulled"
+        },
+        {
+          "input": "1\n5\n-4 -1 0 2 6\n-16 -1 0 -4 -36\n",
+          "note": "the rope is an upside-down bowl: the first middle place counts"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          7,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          7,
+          "noise"
+        ],
+        [
+          13,
+          30,
+          8,
+          "straight"
+        ],
+        [
+          14,
+          30,
+          6,
+          "wide"
+        ],
+        [
+          15,
+          40,
+          9,
+          "bowl"
+        ],
+        [
+          16,
+          40,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          50000,
+          "late"
+        ],
+        [
+          32,
+          60,
+          800,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Draw the points and join neighbours with straight pieces. What do these pieces do at a place that is pulled up?",
+    "Make the row of slopes first: each rise divided by its own gap. There is one slope less than there are places.",
+    "Compare each slope with the one before it. If slope number `k` is the first that is less than slope `k - 1`, think about which place lies between the two."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "Walk over the middle places with exact whole numbers and compare the two slopes by cross multiplication, with no division until the answer."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Divide every rise by its own gap to get the slopes, subtract neighbours, and take the first place where the slope falls."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A hanging rope measured at nine places with uneven gaps. The checked place moves from left to right; the pieces before and after it are drawn thick. Below, the slope of every piece makes stairs that must never go down. Choose a free rope or one with a bird's nest string pulling it up.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"rope","kind":"choice","label":{"en":"Rope","hi-Latn":"Rassi"},"values":["free","pulled"],"start":1}],"marks":[{"type":"line","points":[[0,18],[1,13],[3,6],[4,4],[7,1],[9,1],[10,2],[13,8],[15,15]],"tone":"mute"},{"type":"line","points":[[0,18],[1,13]],"tone":"second"},{"type":"line","points":[[1,13],[3,6]],"tone":"main"},{"type":"dots","points":[[0,18],[1,13],[3,6],[4,4],[7,1],[9,1],[10,2],[13,8],[15,15]],"tone":"mute"},{"type":"dots","points":[[1,13]],"tone":"good","big":true},{"type":"segments","pairs":[[0,-5,1,-5],[1,-3.5,3,-3.5],[3,-2,4,-2],[4,-1,7,-1],[7,0,9,0],[9,1,10,1],[10,2,13,2],[13,3.5,15,3.5]],"tone":"mute"},{"type":"segments","pairs":[[0,-5,1,-5]],"tone":"second"},{"type":"segments","pairs":[[1,-3.5,3,-3.5]],"tone":"main"},{"type":"arrows","pairs":[[1,-5,1,-3.5]],"tone":"good"},{"type":"line","points":[[1,13],[3,6]],"tone":"second"},{"type":"line","points":[[3,6],[4,4]],"tone":"main"},{"type":"dots","points":[[3,6]],"tone":"good","big":true},{"type":"segments","pairs":[[1,-3.5,3,-3.5]],"tone":"second"},{"type":"segments","pairs":[[3,-2,4,-2]],"tone":"main"},{"type":"arrows","pairs":[[3,-3.5,3,-2]],"tone":"good"},{"type":"line","points":[[3,6],[4,4]],"tone":"second"},{"type":"line","points":[[4,4],[7,1]],"tone":"main"},{"type":"dots","points":[[4,4]],"tone":"good","big":true},{"type":"segments","pairs":[[3,-2,4,-2]],"tone":"second"},{"type":"segments","pairs":[[4,-1,7,-1]],"tone":"main"},{"type":"arrows","pairs":[[4,-2,4,-1]],"tone":"good"},{"type":"line","points":[[4,4],[7,1]],"tone":"second"},{"type":"line","points":[[7,1],[9,1]],"tone":"main"},{"type":"dots","points":[[7,1]],"tone":"good","big":true},{"type":"segments","pairs":[[4,-1,7,-1]],"tone":"second"},{"type":"segments","pairs":[[7,0,9,0]],"tone":"main"},{"type":"arrows","pairs":[[7,-1,7,0]],"tone":"good"},{"type":"line","points":[[7,1],[9,1]],"tone":"second"},{"type":"line","points":[[9,1],[10,2]],"tone":"main"},{"type":"dots","points":[[9,1]],"tone":"good","big":true},{"type":"segments","pairs":[[7,0,9,0]],"tone":"second"},{"type":"segments","pairs":[[9,1,10,1]],"tone":"main"},{"type":"arrows","pairs":[[9,0,9,1]],"tone":"good"},{"type":"line","points":[[9,1],[10,2]],"tone":"second"},{"type":"line","points":[[10,2],[13,8]],"tone":"main"},{"type":"dots","points":[[10,2]],"tone":"good","big":true},{"type":"segments","pairs":[[9,1,10,1]],"tone":"second"},{"type":"segments","pairs":[[10,2,13,2]],"tone":"main"},{"type":"arrows","pairs":[[10,1,10,2]],"tone":"good"},{"type":"line","points":[[10,2],[13,8]],"tone":"second"},{"type":"line","points":[[13,8],[15,15]],"tone":"main"},{"type":"dots","points":[[13,8]],"tone":"good","big":true},{"type":"segments","pairs":[[10,2,13,2]],"tone":"second"},{"type":"segments","pairs":[[13,3.5,15,3.5]],"tone":"main"},{"type":"arrows","pairs":[[13,2,13,3.5]],"tone":"good"},{"type":"line","points":[[0,18],[1,13],[3,6],[4,4],[7,5],[9,1],[10,2],[13,8],[15,15]],"tone":"mute"},{"type":"dots","points":[[0,18],[1,13],[3,6],[4,4],[7,5],[9,1],[10,2],[13,8],[15,15]],"tone":"mute"},{"type":"segments","pairs":[[0,-5,1,-5],[1,-3.5,3,-3.5],[3,-2,4,-2],[4,0.3333,7,0.3333],[7,-2,9,-2],[9,1,10,1],[10,2,13,2],[13,3.5,15,3.5]],"tone":"mute"},{"type":"line","points":[[4,4],[7,5]],"tone":"main"},{"type":"segments","pairs":[[4,0.3333,7,0.3333]],"tone":"main"},{"type":"arrows","pairs":[[4,-2,4,0.3333]],"tone":"good"},{"type":"line","points":[[4,4],[7,5]],"tone":"second"},{"type":"line","points":[[7,5],[9,1]],"tone":"main"},{"type":"dots","points":[[7,5]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[4,0.3333,7,0.3333]],"tone":"second"},{"type":"segments","pairs":[[7,-2,9,-2]],"tone":"main"},{"type":"arrows","pairs":[[7,0.3333,7,-2]],"tone":"bad"},{"type":"line","points":[[7,5],[9,1]],"tone":"second"},{"type":"segments","pairs":[[7,-2,9,-2]],"tone":"second"},{"type":"arrows","pairs":[[9,-2,9,1]],"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"Place 1: slope -5.00 before, -3.50 after. The slope does not fall here, so this place is fine.","hi-Latn":"Jagah 1: pehle slope -5.00, baad mein -3.50. Yahan slope nahi gira, isliye ye jagah theek hai."},"panels":[{"type":"plot","x":[-1,16],"y":[-1,20],"marks":[0,1,2,3,4],"xLabel":"x","yLabel":"height","title":{"en":"The rope","hi-Latn":"Rassi"}},{"type":"plot","x":[-1,16],"y":[-6,5],"marks":[5,6,7,8],"xLabel":"x","yLabel":"slope","title":{"en":"The slope of each piece","hi-Latn":"Har tukde ka slope"}}],"readouts":[{"label":"Slope before","value":"-5.00","tone":"second"},{"label":"Slope after","value":"-3.50","tone":"main"},{"label":"First pulled place","value":"none yet","tone":"good"}]},{"caption":{"en":"Place 2: slope -3.50 before, -2.00 after. The slope does not fall here, so this place is fine.","hi-Latn":"Jagah 2: pehle slope -3.50, baad mein -2.00. Yahan slope nahi gira, isliye ye jagah theek hai."},"panels":[{"type":"plot","x":[-1,16],"y":[-1,20],"marks":[0,9,10,3,11],"xLabel":"x","yLabel":"height","title":{"en":"The rope","hi-Latn":"Rassi"}},{"type":"plot","x":[-1,16],"y":[-6,5],"marks":[5,12,13,14],"xLabel":"x","yLabel":"slope","title":{"en":"The slope of each piece","hi-Latn":"Har tukde ka slope"}}],"readouts":[{"label":"Slope before","value":"-3.50","tone":"second"},{"label":"Slope after","value":"-2.00","tone":"main"},{"label":"First pulled place","value":"none yet","tone":"good"}]},{"caption":{"en":"Place 3: slope -2.00 before, -1.00 after. The slope does not fall here, so this place is fine.","hi-Latn":"Jagah 3: pehle slope -2.00, baad mein -1.00. Yahan slope nahi gira, isliye ye jagah theek hai."},"panels":[{"type":"plot","x":[-1,16],"y":[-1,20],"marks":[0,15,16,3,17],"xLabel":"x","yLabel":"height","title":{"en":"The rope","hi-Latn":"Rassi"}},{"type":"plot","x":[-1,16],"y":[-6,5],"marks":[5,18,19,20],"xLabel":"x","yLabel":"slope","title":{"en":"The slope of each piece","hi-Latn":"Har tukde ka slope"}}],"readouts":[{"label":"Slope before","value":"-2.00","tone":"second"},{"label":"Slope after","value":"-1.00","tone":"main"},{"label":"First pulled place","value":"none yet","tone":"good"}]},{"caption":{"en":"Place 4: slope -1.00 before, 0.00 after. The slope does not fall here, so this place is fine.","hi-Latn":"Jagah 4: pehle slope -1.00, baad mein 0.00. Yahan slope nahi gira, isliye ye jagah theek hai."},"panels":[{"type":"plot","x":[-1,16],"y":[-1,20],"marks":[0,21,22,3,23],"xLabel":"x","yLabel":"height","title":{"en":"The rope","hi-Latn":"Rassi"}},{"type":"plot","x":[-1,16],"y":[-6,5],"marks":[5,24,25,26],"xLabel":"x","yLabel":"slope","title":{"en":"The slope of each piece","hi-Latn":"Har tukde ka slope"}}],"readouts":[{"label":"Slope before","value":"-1.00","tone":"second"},{"label":"Slope after","value":"0.00","tone":"main"},{"label":"First pulled place","value":"none yet","tone":"good"}]},{"caption":{"en":"Place 5: slope 0.00 before, 1.00 after. The slope does not fall here, so this place is fine.","hi-Latn":"Jagah 5: pehle slope 0.00, baad mein 1.00. Yahan slope nahi gira, isliye ye jagah theek hai."},"panels":[{"type":"plot","x":[-1,16],"y":[-1,20],"marks":[0,27,28,3,29],"xLabel":"x","yLabel":"height","title":{"en":"The rope","hi-Latn":"Rassi"}},{"type":"plot","x":[-1,16],"y":[-6,5],"marks":[5,30,31,32],"xLabel":"x","yLabel":"slope","title":{"en":"The slope of each piece","hi-Latn":"Har tukde ka slope"}}],"readouts":[{"label":"Slope before","value":"0.00","tone":"second"},{"label":"Slope after","value":"1.00","tone":"main"},{"label":"First pulled place","value":"none yet","tone":"good"}]},{"caption":{"en":"Place 6: slope 1.00 before, 2.00 after. The slope does not fall here, so this place is fine.","hi-Latn":"Jagah 6: pehle slope 1.00, baad mein 2.00. Yahan slope nahi gira, isliye ye jagah theek hai."},"panels":[{"type":"plot","x":[-1,16],"y":[-1,20],"marks":[0,33,34,3,35],"xLabel":"x","yLabel":"height","title":{"en":"The rope","hi-Latn":"Rassi"}},{"type":"plot","x":[-1,16],"y":[-6,5],"marks":[5,36,37,38],"xLabel":"x","yLabel":"slope","title":{"en":"The slope of each piece","hi-Latn":"Har tukde ka slope"}}],"readouts":[{"label":"Slope before","value":"1.00","tone":"second"},{"label":"Slope after","value":"2.00","tone":"main"},{"label":"First pulled place","value":"none yet","tone":"good"}]},{"caption":{"en":"Place 7: slope 2.00 before, 3.50 after. The slope does not fall here, so this place is fine.","hi-Latn":"Jagah 7: pehle slope 2.00, baad mein 3.50. Yahan slope nahi gira, isliye ye jagah theek hai."},"panels":[{"type":"plot","x":[-1,16],"y":[-1,20],"marks":[0,39,40,3,41],"xLabel":"x","yLabel":"height","title":{"en":"The rope","hi-Latn":"Rassi"}},{"type":"plot","x":[-1,16],"y":[-6,5],"marks":[5,42,43,44],"xLabel":"x","yLabel":"slope","title":{"en":"The slope of each piece","hi-Latn":"Har tukde ka slope"}}],"readouts":[{"label":"Slope before","value":"2.00","tone":"second"},{"label":"Slope after","value":"3.50","tone":"main"},{"label":"First pulled place","value":"none yet","tone":"good"}]}]},{"frames":[{"caption":{"en":"Place 1: slope -5.00 before, -3.50 after. The slope does not fall here, so this place is fine.","hi-Latn":"Jagah 1: pehle slope -5.00, baad mein -3.50. Yahan slope nahi gira, isliye ye jagah theek hai."},"panels":[{"type":"plot","x":[-1,16],"y":[-1,20],"marks":[45,1,2,46,4],"xLabel":"x","yLabel":"height","title":{"en":"The rope","hi-Latn":"Rassi"}},{"type":"plot","x":[-1,16],"y":[-6,5],"marks":[47,6,7,8],"xLabel":"x","yLabel":"slope","title":{"en":"The slope of each piece","hi-Latn":"Har tukde ka slope"}}],"readouts":[{"label":"Slope before","value":"-5.00","tone":"second"},{"label":"Slope after","value":"-3.50","tone":"main"},{"label":"First pulled place","value":"none yet","tone":"good"}]},{"caption":{"en":"Place 2: slope -3.50 before, -2.00 after. The slope does not fall here, so this place is fine.","hi-Latn":"Jagah 2: pehle slope -3.50, baad mein -2.00. Yahan slope nahi gira, isliye ye jagah theek hai."},"panels":[{"type":"plot","x":[-1,16],"y":[-1,20],"marks":[45,9,10,46,11],"xLabel":"x","yLabel":"height","title":{"en":"The rope","hi-Latn":"Rassi"}},{"type":"plot","x":[-1,16],"y":[-6,5],"marks":[47,12,13,14],"xLabel":"x","yLabel":"slope","title":{"en":"The slope of each piece","hi-Latn":"Har tukde ka slope"}}],"readouts":[{"label":"Slope before","value":"-3.50","tone":"second"},{"label":"Slope after","value":"-2.00","tone":"main"},{"label":"First pulled place","value":"none yet","tone":"good"}]},{"caption":{"en":"Place 3: slope -2.00 before, 0.33 after. The slope does not fall here, so this place is fine.","hi-Latn":"Jagah 3: pehle slope -2.00, baad mein 0.33. Yahan slope nahi gira, isliye ye jagah theek hai."},"panels":[{"type":"plot","x":[-1,16],"y":[-1,20],"marks":[45,15,48,46,17],"xLabel":"x","yLabel":"height","title":{"en":"The rope","hi-Latn":"Rassi"}},{"type":"plot","x":[-1,16],"y":[-6,5],"marks":[47,18,49,50],"xLabel":"x","yLabel":"slope","title":{"en":"The slope of each piece","hi-Latn":"Har tukde ka slope"}}],"readouts":[{"label":"Slope before","value":"-2.00","tone":"second"},{"label":"Slope after","value":"0.33","tone":"main"},{"label":"First pulled place","value":"none yet","tone":"good"}]},{"caption":{"en":"Place 4: slope 0.33 before, -2.00 after. The slope falls by 2.33, so the stairs go down: pulled.","hi-Latn":"Jagah 4: pehle slope 0.33, baad mein -2.00. Slope 2.33 gira, seedhi neeche gayi: kheenchi hui."},"panels":[{"type":"plot","x":[-1,16],"y":[-1,20],"marks":[45,51,52,46,53],"xLabel":"x","yLabel":"height","title":{"en":"The rope","hi-Latn":"Rassi"}},{"type":"plot","x":[-1,16],"y":[-6,5],"marks":[47,54,55,56],"xLabel":"x","yLabel":"slope","title":{"en":"The slope of each piece","hi-Latn":"Har tukde ka slope"}}],"readouts":[{"label":"Slope before","value":"0.33","tone":"second"},{"label":"Slope after","value":"-2.00","tone":"main"},{"label":"First pulled place","value":"4","tone":"bad"}]},{"caption":{"en":"Place 5: slope -2.00 before, 1.00 after. The slope does not fall here, so this place is fine.","hi-Latn":"Jagah 5: pehle slope -2.00, baad mein 1.00. Yahan slope nahi gira, isliye ye jagah theek hai."},"panels":[{"type":"plot","x":[-1,16],"y":[-1,20],"marks":[45,57,28,46,29],"xLabel":"x","yLabel":"height","title":{"en":"The rope","hi-Latn":"Rassi"}},{"type":"plot","x":[-1,16],"y":[-6,5],"marks":[47,58,31,59],"xLabel":"x","yLabel":"slope","title":{"en":"The slope of each piece","hi-Latn":"Har tukde ka slope"}}],"readouts":[{"label":"Slope before","value":"-2.00","tone":"second"},{"label":"Slope after","value":"1.00","tone":"main"},{"label":"First pulled place","value":"4","tone":"bad"}]},{"caption":{"en":"Place 6: slope 1.00 before, 2.00 after. The slope does not fall here, so this place is fine.","hi-Latn":"Jagah 6: pehle slope 1.00, baad mein 2.00. Yahan slope nahi gira, isliye ye jagah theek hai."},"panels":[{"type":"plot","x":[-1,16],"y":[-1,20],"marks":[45,33,34,46,35],"xLabel":"x","yLabel":"height","title":{"en":"The rope","hi-Latn":"Rassi"}},{"type":"plot","x":[-1,16],"y":[-6,5],"marks":[47,36,37,38],"xLabel":"x","yLabel":"slope","title":{"en":"The slope of each piece","hi-Latn":"Har tukde ka slope"}}],"readouts":[{"label":"Slope before","value":"1.00","tone":"second"},{"label":"Slope after","value":"2.00","tone":"main"},{"label":"First pulled place","value":"4","tone":"bad"}]},{"caption":{"en":"Place 7: slope 2.00 before, 3.50 after. The slope does not fall here, so this place is fine.","hi-Latn":"Jagah 7: pehle slope 2.00, baad mein 3.50. Yahan slope nahi gira, isliye ye jagah theek hai."},"panels":[{"type":"plot","x":[-1,16],"y":[-1,20],"marks":[45,39,40,46,41],"xLabel":"x","yLabel":"height","title":{"en":"The rope","hi-Latn":"Rassi"}},{"type":"plot","x":[-1,16],"y":[-6,5],"marks":[47,42,43,44],"xLabel":"x","yLabel":"slope","title":{"en":"The slope of each piece","hi-Latn":"Har tukde ka slope"}}],"readouts":[{"label":"Slope before","value":"2.00","tone":"second"},{"label":"Slope after","value":"3.50","tone":"main"},{"label":"First pulled place","value":"4","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you test from uneven readings whether a curve is convex?",
+    "back": "Divide each rise by its own gap. The curve bends only upward when these slopes never fall from one stretch to the next. Allow equal slopes, with a tiny margin for rounding."
+  },
+  "related": [
+    "ml-worst-village-canal-gate",
+    "ml-tank-level-each-stretch"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Rassi ko kahan koi upar kheench raha hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n`; phir `n` distances `x`; phir `n` heights `y`.",
+      "output_format": "Har case ke liye ek line: index, phir drop 9 decimals ke saath. `0.000001` tak ka relative ya absolute farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`, aur sab cases mein `n` ka sum zyada se zyada `50000` hai.\n- `-1000000 ≤ x, y ≤ 1000000`, poore numbers; 0 se kam height matlab pul se neeche.\n- Do paas ki jagahon ke beech ka gap `1` se `1000` tak hai.",
+      "statement_rules": {
+        "output_when_empty": "Ek ya do jagah hon to kisi jagah ke dono taraf slope nahi hai: jawab -1 aur 0 hai.",
+        "no_answer": "Jab koi jagah kheenchi hui nahi hai, jawab -1 aur 0 hai.",
+        "ties": "Pehli kheenchi hui jagah, chahe baad wali par slope zyada gire.",
+        "floating": "Drop 0.000001 ki relative ya absolute chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Points banao aur paas walon ko seedhe tukdon se jodo. Jo jagah upar kheenchi gayi hai, wahan ye tukde kya karte hain?",
+        "Pehle slopes ki row banao: har rise ko uske apne gap se divide karo. Slopes jagahon se ek kam hote hain.",
+        "Har slope ko usse pehle wale se compare karo. Agar slope number `k` pehla hai jo slope `k - 1` se kam hai, to socho in dono ke beech kaunsi jagah hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Beech ki jagahon par poore numbers ke saath chalo aur dono slopes ko cross multiplication se compare karo, division sirf jawab ke liye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har rise ko uske gap se divide karke slopes lo, paas walon ka farq nikalo, aur pehli jagah lo jahan slope girta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 ke slopes -2, -1 aur -0.5 hain: wo sirf badhte hain. Case 2 ke slopes 3, 2 aur 4 hain: jagah 1 par slope 3 se 2 ho jaata hai, drop 1."
+            },
+            {
+              "explanation": "Case 1 seedhi rassi hai, slope do baar 1, aur ye chalta hai. Case 2 ke slopes 4, 1, 4 aur -6 hain. Jagah 3 par drop zyada hai, par jagah 1 pehle aati hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek latki rassi, nau jagah naapi gayi, gap barabar nahi. Jaanchi jaane wali jagah baayein se daayein chalti hai; uske pehle aur baad ka tukda gehra dikhta hai. Neeche har tukde ka slope seedhiyan banata hai jo kabhi neeche nahi jaani chahiye. Khuli rassi chuno ya wo jise ek dhaaga upar kheenchta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Alag alag gap wali readings se kaise jaancho ki curve convex hai?",
+        "back": "Har rise ko uske apne gap se divide karo. Curve sirf upar mudta hai jab ye slopes ek tukde se agle tak kabhi na girein. Barabar slopes chalte hain, rounding ke liye thodi si chhoot rakho."
+      }
+    }
+  }
+}

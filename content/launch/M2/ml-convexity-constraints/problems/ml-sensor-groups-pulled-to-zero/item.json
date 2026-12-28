@@ -1,0 +1,471 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-sensor-groups-pulled-to-zero",
+  "version": 1,
+  "title": "Weights that are pulled to exactly zero",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1840,
+  "tags": {
+    "topics": [
+      "numpy",
+      "proximal-step",
+      "regularisation"
+    ],
+    "patterns": [
+      "proximal-gradient",
+      "soft-threshold",
+      "group-shrinkage"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is proximal gradient descent for a sparse group penalty with ridge.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m2",
+      "module": "Convexity and constraints",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n`, `d`, `rounds`, `step`, `a`, `b` and `c`. The next line holds the `d` values of `group`, and the next one the `n` values of `y`. Then come `n` lines with `d` numbers each, the rows of `X`.",
+  "output_format": "For every case two lines: the `d` weights, then the cost $F(w)$, all with 9 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, d ≤ 300`\n- `the sum of n · d over all cases ≤ 60000`\n- `1 ≤ rounds ≤ 1500`\n- `0 < step ≤ 10`, small enough that the miss never grows in move 1\n- `0 ≤ a, b, c ≤ 100`\n- `0 ≤ group[j] ≤ d - 1`\n- `|X[i][j]| ≤ 10, |y[i]| ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 300,
+      "note": "the sum of n times d is at most 60000"
+    },
+    {
+      "name": "rounds",
+      "type": "int",
+      "min": 1,
+      "max": 1500
+    },
+    {
+      "name": "step",
+      "type": "float",
+      "min": 0,
+      "max": 10
+    },
+    {
+      "name": "a",
+      "type": "float",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "b",
+      "type": "float",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "c",
+      "type": "float",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "X",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one row, one reading and one round.",
+    "no_answer": "A sensor whose weights all become 0 stays in the output as zeros.",
+    "floating": "Weights and cost are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shortens-the-sensor-first.py"
+      },
+      "expect": "WA",
+      "why": "Shortens the whole sensor before cutting its entries; the two cuts do not give the same answer in the other order."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walks-down-the-corner.py"
+      },
+      "expect": "WA",
+      "why": "Treats the part with a as a normal slope and steps along its sign, so weights jump over 0 and never rest on it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-step.py"
+      },
+      "expect": "WA",
+      "why": "Cuts by a and c themselves and not by step times a and step times c."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-a-zero-length.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the length of a sensor that is already all 0, and with c = 0 this gives nan."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3 1 1.0 1.0 1.0 1.0\n0 0 1\n10.0 2.0\n1.0 1.0 0.0\n0.0 -2.0 1.0\n",
+          "expected": "1.552786405 0.776393202 0.000000000\n23.438157781\n",
+          "explanation": "The first move gives v = (5, 3, 1). Cutting by 1 leaves (4, 2, 0). Sensor 0 has length 4.4721 and loses 1 of it, then all is divided by 2. Sensor 1 stays at 0."
+        },
+        {
+          "input": "1\n1 1 3 0.5 0.0 0.0 0.0\n0\n4.0\n1.0\n",
+          "expected": "3.500000000\n0.125000000\n",
+          "explanation": "With no penalty each round goes half the way to 4: the weight is 2, then 3, then 3.5. The cost is 0.5 squared, divided by 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1.0 5.0 0.0 0.0\n0\n3.0\n1.0\n",
+          "note": "one weight that stays at zero"
+        },
+        {
+          "input": "1\n1 1 2 0.5 1.0 2.0 1.0\n0\n-9.0\n1.0\n",
+          "note": "one weight with all three parts"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 5 0.8 0.0 0.0 0.0\n1 1\n1.0 2.0 3.0\n0.0 1.0\n0.0 1.0\n0.0 1.0\n",
+          "note": "a column of zeros and no penalty by sensor"
+        },
+        {
+          "input": "1\n2 3 10 0.01 100.0 100.0 100.0\n2 0 2\n100.0 -100.0\n1.0 2.0 3.0\n-1.0 2.0 0.5\n",
+          "note": "the largest penalties leave nothing"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 4 6 0.1 0.0 0.0 1.0\n3 3 3 3\n4.0 -6.0\n1.0 2.0 0.0 1.0\n2.0 -1.0 1.0 0.0\n",
+          "note": "one sensor for all readings, not side by side with the other numbers empty"
+        },
+        {
+          "input": "1\n3 4 8 0.2 0.3 0.1 0.6\n0 2 0 2\n5.0 1.0 -4.0\n1.0 0.5 -1.0 0.0\n0.0 1.0 1.0 0.5\n-1.0 0.0 1.5 -0.5\n",
+          "note": "mixed sensors: 0, 2, 0, 2"
+        },
+        {
+          "input": "1\n2 2 4 0.4 0.0 3.0 0.0\n0 1\n3.0 5.0\n1.0 0.0\n0.0 1.0\n",
+          "note": "only squares: weights get small but never 0"
+        },
+        {
+          "input": "1\n2 2 3 1.0 1.0 0.0 0.5\n0 0\n8.0 1.5\n1.0 0.0\n0.0 1.0\n",
+          "note": "an entry is cut to zero while its sensor lives on"
+        },
+        {
+          "input": "1\n2 2 7 0.5 0.2 0.2 0.0\n1 0\n0.0 0.0\n1.0 1.0\n1.0 -1.0\n",
+          "note": "whole zero target"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          5,
+          6,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          4,
+          6,
+          12,
+          "nogroup"
+        ],
+        [
+          13,
+          20,
+          5,
+          5,
+          12,
+          "onlygroup"
+        ],
+        [
+          14,
+          20,
+          6,
+          3,
+          12,
+          "strong"
+        ],
+        [
+          15,
+          20,
+          3,
+          6,
+          10,
+          "free"
+        ],
+        [
+          16,
+          15,
+          6,
+          7,
+          15,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          300,
+          200,
+          1000,
+          "full"
+        ],
+        [
+          22,
+          30,
+          40,
+          30,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          300,
+          200,
+          1500,
+          "wide"
+        ],
+        [
+          32,
+          40,
+          20,
+          25,
+          300,
+          "nogroup"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Begin with one number and only the part `a`. For `z > 0` set the slope to 0; do the same for `z < 0`. For which `v` does neither side give an answer?",
+    "Now one sensor with `a = 0` and `b = 0`. The best `z` points in the same direction as `v`, so only its length must be found. The length falls by a fixed amount and stops at 0.",
+    "With all three parts, write the slope of the whole thing for the entries of one sensor that are not 0. First cut each entry by `step * a`, then shorten what is left of the sensor by `step * c`, and at the end divide by `1 + step * b`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(rounds · (n · d + 100 · d))",
+      "space": "O(n + d)",
+      "summary": "Follow the rounds with plain loops. For each sensor guess the length of the new weights, work out each weight for that guess, and halve the range of guesses until the length fits."
+    },
+    {
+      "name": "optimal",
+      "time": "O(rounds · n · d)",
+      "space": "O(n + d)",
+      "summary": "The second move has a closed form: cut every entry towards 0 by step · a, shorten each sensor's remaining part by step · c with a floor at 0, then divide by 1 + step · b. The lengths of all sensors come from one grouped sum."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A heat map of the second move for one sensor with two weights: each cell is a pair of weights and its number is the value to make small. As one of the three penalty parts gets stronger, the lowest cell walks towards zero, along a different path for each part.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"part","kind":"choice","label":{"en":"Penalty part","hi-Latn":"Penalty ka hissa"},"values":["a: sizes","b: squares","c: sensor"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Part a has strength 0.00. The lowest cell is at (2.25, 1.00), v is at (2.25, 1.00).","hi-Latn":"Hisse a ki taakat 0.00 hai. Sabse chhoti cell (2.25, 1.00) par hai, v (2.25, 1.00) par."},"panels":[{"type":"cells","rows":[[2.5,2,1.5,1.1,0.8,0.5,0.3,0.1,0,0,0],[2.6,2,1.6,1.2,0.8,0.5,0.3,0.2,0.1,0,0.1],[2.7,2.1,1.7,1.2,0.9,0.6,0.4,0.2,0.2,0.1,0.2],[2.8,2.3,1.8,1.4,1.1,0.8,0.6,0.4,0.3,0.3,0.3],[3,2.5,2,1.6,1.3,1,0.8,0.6,0.5,0.5,0.5],[3.3,2.8,2.3,1.9,1.6,1.3,1.1,0.9,0.8,0.8,0.8]],"tones":[[null,null,null,null,null,null,null,null,null,"good",null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"heat":[0,8],"rowNames":["1.00","0.75","0.50","0.25","0.00","-0.25"],"colNames":["0.00","0.25","0.50","0.75","1.00","1.25","1.50","1.75","2.00","2.25","2.50"],"title":{"en":"Across: weight 1, down: weight 2","hi-Latn":"Aage: weight 1, neeche: weight 2"}},{"type":"bars","names":["v 1","new 1","v 2","new 2"],"values":[2.25,2.25,1,1],"range":[-0.5,2.5],"tones":["second","good","second","good"]}],"readouts":[{"label":"Strength","value":"0.00","tone":"main"},{"label":"Lowest value","value":"0.00","tone":"good"}]},{"caption":{"en":"Part a has strength 0.35. The lowest cell is at (2.00, 0.75), v is at (2.25, 1.00).","hi-Latn":"Hisse a ki taakat 0.35 hai. Sabse chhoti cell (2.00, 0.75) par hai, v (2.25, 1.00) par."},"panels":[{"type":"cells","rows":[[2.9,2.4,2.1,1.7,1.5,1.3,1.2,1.1,1.1,1.1,1.3],[2.8,2.4,2,1.7,1.4,1.2,1.1,1,1,1.1,1.2],[2.8,2.4,2,1.7,1.4,1.2,1.1,1,1,1.1,1.2],[2.9,2.5,2.1,1.8,1.5,1.3,1.2,1.1,1.1,1.2,1.3],[3,2.6,2.2,1.9,1.6,1.4,1.3,1.2,1.2,1.3,1.4],[3.4,3,2.6,2.3,2,1.8,1.7,1.6,1.6,1.7,1.8]],"tones":[[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,"good",null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"heat":[0,8],"rowNames":["1.00","0.75","0.50","0.25","0.00","-0.25"],"colNames":["0.00","0.25","0.50","0.75","1.00","1.25","1.50","1.75","2.00","2.25","2.50"],"title":{"en":"Across: weight 1, down: weight 2","hi-Latn":"Aage: weight 1, neeche: weight 2"}},{"type":"bars","names":["v 1","new 1","v 2","new 2"],"values":[2.25,2,1,0.75],"range":[-0.5,2.5],"tones":["second","good","second","good"]}],"readouts":[{"label":"Strength","value":"0.35","tone":"main"},{"label":"Lowest value","value":"1.02","tone":"good"}]},{"caption":{"en":"Part a has strength 0.70. The lowest cell is at (1.50, 0.25), v is at (2.25, 1.00).","hi-Latn":"Hisse a ki taakat 0.70 hai. Sabse chhoti cell (1.50, 0.25) par hai, v (2.25, 1.00) par."},"panels":[{"type":"cells","rows":[[3.2,2.9,2.6,2.3,2.2,2.1,2,2,2.1,2.3,2.5],[3.1,2.7,2.4,2.2,2,1.9,1.9,1.9,2,2.1,2.3],[3,2.6,2.4,2.1,2,1.8,1.8,1.8,1.9,2,2.3],[3,2.6,2.3,2.1,1.9,1.8,1.8,1.8,1.9,2,2.2],[3,2.7,2.4,2.1,2,1.9,1.8,1.8,1.9,2.1,2.3],[3.5,3.1,2.8,2.6,2.4,2.3,2.3,2.3,2.4,2.5,2.7]],"tones":[[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,"good",null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"heat":[0,8],"rowNames":["1.00","0.75","0.50","0.25","0.00","-0.25"],"colNames":["0.00","0.25","0.50","0.75","1.00","1.25","1.50","1.75","2.00","2.25","2.50"],"title":{"en":"Across: weight 1, down: weight 2","hi-Latn":"Aage: weight 1, neeche: weight 2"}},{"type":"bars","names":["v 1","new 1","v 2","new 2"],"values":[2.25,1.5,1,0.25],"range":[-0.5,2.5],"tones":["second","good","second","good"]}],"readouts":[{"label":"Strength","value":"0.70","tone":"main"},{"label":"Lowest value","value":"1.79","tone":"good"}]},{"caption":{"en":"Part a has strength 1.05. The lowest cell is at (1.25, 0.00), v is at (2.25, 1.00).","hi-Latn":"Hisse a ki taakat 1.05 hai. Sabse chhoti cell (1.25, 0.00) par hai, v (2.25, 1.00) par."},"panels":[{"type":"cells","rows":[[3.6,3.3,3.1,3,2.9,2.9,2.9,3,3.2,3.4,3.7],[3.3,3.1,2.9,2.7,2.6,2.6,2.7,2.8,2.9,3.2,3.5],[3.2,2.9,2.7,2.6,2.5,2.5,2.5,2.6,2.8,3,3.3],[3.1,2.8,2.6,2.5,2.4,2.4,2.4,2.5,2.7,2.9,3.2],[3,2.8,2.6,2.4,2.3,2.3,2.4,2.5,2.6,2.9,3.2],[3.6,3.3,3.1,3,2.9,2.9,2.9,3,3.2,3.4,3.7]],"tones":[[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,"good",null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"heat":[0,8],"rowNames":["1.00","0.75","0.50","0.25","0.00","-0.25"],"colNames":["0.00","0.25","0.50","0.75","1.00","1.25","1.50","1.75","2.00","2.25","2.50"],"title":{"en":"Across: weight 1, down: weight 2","hi-Latn":"Aage: weight 1, neeche: weight 2"}},{"type":"bars","names":["v 1","new 1","v 2","new 2"],"values":[2.25,1.25,1,0],"range":[-0.5,2.5],"tones":["second","good","second","good"]}],"readouts":[{"label":"Strength","value":"1.05","tone":"main"},{"label":"Lowest value","value":"2.31","tone":"good"}]},{"caption":{"en":"Part a has strength 1.40. The lowest cell is at (0.75, 0.00), v is at (2.25, 1.00).","hi-Latn":"Hisse a ki taakat 1.40 hai. Sabse chhoti cell (0.75, 0.00) par hai, v (2.25, 1.00) par."},"panels":[{"type":"cells","rows":[[3.9,3.8,3.6,3.6,3.6,3.6,3.8,4,4.2,4.5,4.9],[3.6,3.4,3.3,3.3,3.3,3.3,3.5,3.7,3.9,4.2,4.6],[3.4,3.2,3.1,3,3,3.1,3.2,3.4,3.7,4,4.4],[3.2,3,2.9,2.8,2.8,2.9,3,3.2,3.5,3.8,4.2],[3,2.9,2.7,2.7,2.7,2.8,2.9,3.1,3.3,3.6,4],[3.7,3.5,3.4,3.3,3.3,3.4,3.5,3.7,4,4.3,4.7]],"tones":[[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,"good",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"heat":[0,8],"rowNames":["1.00","0.75","0.50","0.25","0.00","-0.25"],"colNames":["0.00","0.25","0.50","0.75","1.00","1.25","1.50","1.75","2.00","2.25","2.50"],"title":{"en":"Across: weight 1, down: weight 2","hi-Latn":"Aage: weight 1, neeche: weight 2"}},{"type":"bars","names":["v 1","new 1","v 2","new 2"],"values":[2.25,0.75,1,0],"range":[-0.5,2.5],"tones":["second","good","second","good"]}],"readouts":[{"label":"Strength","value":"1.40","tone":"main"},{"label":"Lowest value","value":"2.67","tone":"good"}]},{"caption":{"en":"Part a has strength 1.75. The lowest cell is at (0.50, 0.00), v is at (2.25, 1.00).","hi-Latn":"Hisse a ki taakat 1.75 hai. Sabse chhoti cell (0.50, 0.00) par hai, v (2.25, 1.00) par."},"panels":[{"type":"cells","rows":[[4.3,4.2,4.2,4.2,4.3,4.4,4.7,4.9,5.3,5.7,6.2],[3.9,3.8,3.8,3.8,3.9,4,4.2,4.5,4.9,5.3,5.8],[3.5,3.4,3.4,3.4,3.5,3.7,3.9,4.2,4.5,4.9,5.4],[3.2,3.2,3.1,3.2,3.2,3.4,3.6,3.9,4.2,4.7,5.1],[3,2.9,2.9,2.9,3,3.2,3.4,3.7,4,4.4,4.9],[3.8,3.7,3.6,3.7,3.8,3.9,4.1,4.4,4.8,5.2,5.6]],"tones":[[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,"good",null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"heat":[0,8],"rowNames":["1.00","0.75","0.50","0.25","0.00","-0.25"],"colNames":["0.00","0.25","0.50","0.75","1.00","1.25","1.50","1.75","2.00","2.25","2.50"],"title":{"en":"Across: weight 1, down: weight 2","hi-Latn":"Aage: weight 1, neeche: weight 2"}},{"type":"bars","names":["v 1","new 1","v 2","new 2"],"values":[2.25,0.5,1,0],"range":[-0.5,2.5],"tones":["second","good","second","good"]}],"readouts":[{"label":"Strength","value":"1.75","tone":"main"},{"label":"Lowest value","value":"2.91","tone":"good"}]},{"caption":{"en":"Part a has strength 2.10. The lowest cell is at (0.25, 0.00), v is at (2.25, 1.00).","hi-Latn":"Hisse a ki taakat 2.10 hai. Sabse chhoti cell (0.25, 0.00) par hai, v (2.25, 1.00) par."},"panels":[{"type":"cells","rows":[[4.6,4.6,4.7,4.8,5,5.2,5.5,5.9,6.3,6.8,7.4],[4.1,4.1,4.2,4.3,4.5,4.7,5,5.4,5.8,6.3,6.9],[3.7,3.7,3.8,3.9,4.1,4.3,4.6,5,5.4,5.9,6.5],[3.3,3.3,3.4,3.5,3.7,3.9,4.2,4.6,5,5.5,6.1],[3,3,3.1,3.2,3.4,3.6,3.9,4.3,4.7,5.2,5.8],[3.8,3.8,3.9,4,4.2,4.4,4.7,5.1,5.5,6,6.6]],"tones":[[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,"good",null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"heat":[0,8],"rowNames":["1.00","0.75","0.50","0.25","0.00","-0.25"],"colNames":["0.00","0.25","0.50","0.75","1.00","1.25","1.50","1.75","2.00","2.25","2.50"],"title":{"en":"Across: weight 1, down: weight 2","hi-Latn":"Aage: weight 1, neeche: weight 2"}},{"type":"bars","names":["v 1","new 1","v 2","new 2"],"values":[2.25,0.25,1,0],"range":[-0.5,2.5],"tones":["second","good","second","good"]}],"readouts":[{"label":"Strength","value":"2.10","tone":"main"},{"label":"Lowest value","value":"3.02","tone":"good"}]},{"caption":{"en":"Part a has strength 2.45. The lowest cell is at (0.00, 0.00), v is at (2.25, 1.00).","hi-Latn":"Hisse a ki taakat 2.45 hai. Sabse chhoti cell (0.00, 0.00) par hai, v (2.25, 1.00) par."},"panels":[{"type":"cells","rows":[[5,5.1,5.2,5.4,5.7,6,6.4,6.9,7.4,8,8.6],[4.4,4.5,4.6,4.8,5.1,5.4,5.8,6.3,6.8,7.4,8],[3.9,4,4.1,4.3,4.6,4.9,5.3,5.8,6.3,6.9,7.5],[3.4,3.5,3.6,3.9,4.1,4.5,4.8,5.3,5.8,6.4,7],[3,3.1,3.3,3.5,3.7,4.1,4.5,4.9,5.4,6,6.7],[3.9,4,4.2,4.4,4.6,5,5.3,5.8,6.3,6.9,7.5]],"tones":[[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],["good",null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"heat":[0,8],"rowNames":["1.00","0.75","0.50","0.25","0.00","-0.25"],"colNames":["0.00","0.25","0.50","0.75","1.00","1.25","1.50","1.75","2.00","2.25","2.50"],"title":{"en":"Across: weight 1, down: weight 2","hi-Latn":"Aage: weight 1, neeche: weight 2"}},{"type":"bars","names":["v 1","new 1","v 2","new 2"],"values":[2.25,0,1,0],"range":[-0.5,2.5],"tones":["second","good","second","good"]}],"readouts":[{"label":"Strength","value":"2.45","tone":"main"},{"label":"Lowest value","value":"3.03","tone":"good"}]}]},{"frames":[{"caption":{"en":"Part b has strength 0.00. The lowest cell is at (2.25, 1.00), v is at (2.25, 1.00).","hi-Latn":"Hisse b ki taakat 0.00 hai. Sabse chhoti cell (2.25, 1.00) par hai, v (2.25, 1.00) par."},"panels":[{"type":"cells","rows":[[2.5,2,1.5,1.1,0.8,0.5,0.3,0.1,0,0,0],[2.6,2,1.6,1.2,0.8,0.5,0.3,0.2,0.1,0,0.1],[2.7,2.1,1.7,1.2,0.9,0.6,0.4,0.2,0.2,0.1,0.2],[2.8,2.3,1.8,1.4,1.1,0.8,0.6,0.4,0.3,0.3,0.3],[3,2.5,2,1.6,1.3,1,0.8,0.6,0.5,0.5,0.5],[3.3,2.8,2.3,1.9,1.6,1.3,1.1,0.9,0.8,0.8,0.8]],"tones":[[null,null,null,null,null,null,null,null,null,"good",null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"heat":[0,8],"rowNames":["1.00","0.75","0.50","0.25","0.00","-0.25"],"colNames":["0.00","0.25","0.50","0.75","1.00","1.25","1.50","1.75","2.00","2.25","2.50"],"title":{"en":"Across: weight 1, down: weight 2","hi-Latn":"Aage: weight 1, neeche: weight 2"}},{"type":"bars","names":["v 1","new 1","v 2","new 2"],"values":[2.25,2.25,1,1],"range":[-0.5,2.5],"tones":["second","good","second","good"]}],"readouts":[{"label":"Strength","value":"0.00","tone":"main"},{"label":"Lowest value","value":"0.00","tone":"good"}]},{"caption":{"en":"Part b has strength 0.35. The lowest cell is at (1.75, 0.75), v is at (2.25, 1.00).","hi-Latn":"Hisse b ki taakat 0.35 hai. Sabse chhoti cell (1.75, 0.75) par hai, v (2.25, 1.00) par."},"panels":[{"type":"cells","rows":[[2.7,2.2,1.8,1.4,1.1,0.9,0.8,0.8,0.9,1.1,1.3],[2.7,2.1,1.7,1.4,1.1,0.9,0.8,0.8,0.9,1,1.3],[2.7,2.2,1.7,1.4,1.1,0.9,0.8,0.8,0.9,1.1,1.3],[2.8,2.3,1.9,1.5,1.2,1.1,1,1,1,1.2,1.4],[3,2.5,2.1,1.7,1.5,1.3,1.2,1.2,1.2,1.4,1.6],[3.3,2.8,2.4,2,1.7,1.6,1.5,1.5,1.5,1.7,1.9]],"tones":[[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,"good",null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"heat":[0,8],"rowNames":["1.00","0.75","0.50","0.25","0.00","-0.25"],"colNames":["0.00","0.25","0.50","0.75","1.00","1.25","1.50","1.75","2.00","2.25","2.50"],"title":{"en":"Across: weight 1, down: weight 2","hi-Latn":"Aage: weight 1, neeche: weight 2"}},{"type":"bars","names":["v 1","new 1","v 2","new 2"],"values":[2.25,1.75,1,0.75],"range":[-0.5,2.5],"tones":["second","good","second","good"]}],"readouts":[{"label":"Strength","value":"0.35","tone":"main"},{"label":"Lowest value","value":"0.79","tone":"good"}]},{"caption":{"en":"Part b has strength 0.70. The lowest cell is at (1.25, 0.50), v is at (2.25, 1.00).","hi-Latn":"Hisse b ki taakat 0.70 hai. Sabse chhoti cell (1.25, 0.50) par hai, v (2.25, 1.00) par."},"panels":[{"type":"cells","rows":[[2.9,2.4,2,1.7,1.5,1.4,1.4,1.5,1.8,2.1,2.6],[2.8,2.2,1.8,1.6,1.4,1.3,1.3,1.4,1.7,2,2.4],[2.7,2.2,1.8,1.5,1.3,1.3,1.3,1.4,1.6,2,2.4],[2.8,2.3,1.9,1.6,1.4,1.4,1.4,1.5,1.7,2.1,2.5],[3,2.5,2.1,1.8,1.6,1.5,1.6,1.7,1.9,2.3,2.7],[3.3,2.8,2.4,2.1,1.9,1.9,1.9,2,2.2,2.6,3]],"tones":[[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,"good",null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"heat":[0,8],"rowNames":["1.00","0.75","0.50","0.25","0.00","-0.25"],"colNames":["0.00","0.25","0.50","0.75","1.00","1.25","1.50","1.75","2.00","2.25","2.50"],"title":{"en":"Across: weight 1, down: weight 2","hi-Latn":"Aage: weight 1, neeche: weight 2"}},{"type":"bars","names":["v 1","new 1","v 2","new 2"],"values":[2.25,1.25,1,0.5],"range":[-0.5,2.5],"tones":["second","good","second","good"]}],"readouts":[{"label":"Strength","value":"0.70","tone":"main"},{"label":"Lowest value","value":"1.26","tone":"good"}]},{"caption":{"en":"Part b has strength 1.05. The lowest cell is at (1.00, 0.50), v is at (2.25, 1.00).","hi-Latn":"Hisse b ki taakat 1.05 hai. Sabse chhoti cell (1.00, 0.50) par hai, v (2.25, 1.00) par."},"panels":[{"type":"cells","rows":[[3.1,2.6,2.2,1.9,1.8,1.8,2,2.3,2.7,3.2,3.8],[2.9,2.4,2,1.7,1.6,1.6,1.8,2.1,2.5,3,3.6],[2.8,2.3,1.9,1.7,1.6,1.6,1.7,2,2.4,2.9,3.6],[2.8,2.3,2,1.7,1.6,1.6,1.8,2,2.4,3,3.6],[3,2.5,2.2,1.9,1.8,1.8,2,2.2,2.6,3.2,3.8],[3.3,2.8,2.5,2.2,2.1,2.1,2.3,2.5,2.9,3.5,4.1]],"tones":[[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,"good",null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"heat":[0,8],"rowNames":["1.00","0.75","0.50","0.25","0.00","-0.25"],"colNames":["0.00","0.25","0.50","0.75","1.00","1.25","1.50","1.75","2.00","2.25","2.50"],"title":{"en":"Across: weight 1, down: weight 2","hi-Latn":"Aage: weight 1, neeche: weight 2"}},{"type":"bars","names":["v 1","new 1","v 2","new 2"],"values":[2.25,1,1,0.5],"range":[-0.5,2.5],"tones":["second","good","second","good"]}],"readouts":[{"label":"Strength","value":"1.05","tone":"main"},{"label":"Lowest value","value":"1.56","tone":"good"}]},{"caption":{"en":"Part b has strength 1.40. The lowest cell is at (1.00, 0.50), v is at (2.25, 1.00).","hi-Latn":"Hisse b ki taakat 1.40 hai. Sabse chhoti cell (1.00, 0.50) par hai, v (2.25, 1.00) par."},"panels":[{"type":"cells","rows":[[3.2,2.7,2.4,2.2,2.2,2.3,2.6,3,3.5,4.2,5.1],[3,2.5,2.1,1.9,1.9,2,2.3,2.7,3.3,4,4.8],[2.8,2.3,2,1.8,1.8,1.9,2.2,2.6,3.1,3.8,4.7],[2.9,2.4,2,1.8,1.8,1.9,2.2,2.6,3.2,3.9,4.7],[3,2.5,2.2,2,2,2.1,2.4,2.8,3.3,4,4.9],[3.4,2.9,2.5,2.3,2.3,2.4,2.7,3.1,3.7,4.4,5.2]],"tones":[[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,"good",null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"heat":[0,8],"rowNames":["1.00","0.75","0.50","0.25","0.00","-0.25"],"colNames":["0.00","0.25","0.50","0.75","1.00","1.25","1.50","1.75","2.00","2.25","2.50"],"title":{"en":"Across: weight 1, down: weight 2","hi-Latn":"Aage: weight 1, neeche: weight 2"}},{"type":"bars","names":["v 1","new 1","v 2","new 2"],"values":[2.25,1,1,0.5],"range":[-0.5,2.5],"tones":["second","good","second","good"]}],"readouts":[{"label":"Strength","value":"1.40","tone":"main"},{"label":"Lowest value","value":"1.78","tone":"good"}]},{"caption":{"en":"Part b has strength 1.75. The lowest cell is at (0.75, 0.25), v is at (2.25, 1.00).","hi-Latn":"Hisse b ki taakat 1.75 hai. Sabse chhoti cell (0.75, 0.25) par hai, v (2.25, 1.00) par."},"panels":[{"type":"cells","rows":[[3.4,2.9,2.6,2.5,2.5,2.7,3.1,3.7,4.4,5.3,6.4],[3.1,2.6,2.3,2.1,2.2,2.4,2.8,3.3,4.1,5,6],[2.9,2.4,2.1,2,2,2.2,2.6,3.1,3.9,4.8,5.8],[2.9,2.4,2.1,2,2,2.2,2.6,3.1,3.9,4.8,5.8],[3,2.6,2.2,2.1,2.2,2.4,2.8,3.3,4,4.9,6],[3.4,2.9,2.6,2.5,2.5,2.7,3.1,3.6,4.4,5.3,6.3]],"tones":[[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,"good",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"heat":[0,8],"rowNames":["1.00","0.75","0.50","0.25","0.00","-0.25"],"colNames":["0.00","0.25","0.50","0.75","1.00","1.25","1.50","1.75","2.00","2.25","2.50"],"title":{"en":"Across: weight 1, down: weight 2","hi-Latn":"Aage: weight 1, neeche: weight 2"}},{"type":"bars","names":["v 1","new 1","v 2","new 2"],"values":[2.25,0.75,1,0.25],"range":[-0.5,2.5],"tones":["second","good","second","good"]}],"readouts":[{"label":"Strength","value":"1.75","tone":"main"},{"label":"Lowest value","value":"1.95","tone":"good"}]},{"caption":{"en":"Part b has strength 2.10. The lowest cell is at (0.75, 0.25), v is at (2.25, 1.00).","hi-Latn":"Hisse b ki taakat 2.10 hai. Sabse chhoti cell (0.75, 0.25) par hai, v (2.25, 1.00) par."},"panels":[{"type":"cells","rows":[[3.6,3.1,2.8,2.8,2.9,3.2,3.7,4.4,5.3,6.4,7.6],[3.2,2.7,2.4,2.3,2.5,2.8,3.3,4,4.9,5.9,7.2],[2.9,2.5,2.2,2.1,2.2,2.5,3,3.7,4.6,5.7,7],[2.9,2.4,2.1,2.1,2.2,2.5,3,3.7,4.6,5.7,6.9],[3,2.6,2.3,2.2,2.3,2.6,3.1,3.8,4.7,5.8,7.1],[3.4,2.9,2.6,2.6,2.7,3,3.5,4.2,5.1,6.2,7.4]],"tones":[[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,"good",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"heat":[0,8],"rowNames":["1.00","0.75","0.50","0.25","0.00","-0.25"],"colNames":["0.00","0.25","0.50","0.75","1.00","1.25","1.50","1.75","2.00","2.25","2.50"],"title":{"en":"Across: weight 1, down: weight 2","hi-Latn":"Aage: weight 1, neeche: weight 2"}},{"type":"bars","names":["v 1","new 1","v 2","new 2"],"values":[2.25,0.75,1,0.25],"range":[-0.5,2.5],"tones":["second","good","second","good"]}],"readouts":[{"label":"Strength","value":"2.10","tone":"main"},{"label":"Lowest value","value":"2.06","tone":"good"}]},{"caption":{"en":"Part b has strength 2.45. The lowest cell is at (0.75, 0.25), v is at (2.25, 1.00).","hi-Latn":"Hisse b ki taakat 2.45 hai. Sabse chhoti cell (0.75, 0.25) par hai, v (2.25, 1.00) par."},"panels":[{"type":"cells","rows":[[3.8,3.3,3.1,3,3.2,3.6,4.3,5.1,6.2,7.4,8.9],[3.3,2.8,2.6,2.5,2.7,3.1,3.8,4.6,5.7,6.9,8.4],[3,2.5,2.3,2.2,2.4,2.8,3.5,4.3,5.4,6.6,8.1],[2.9,2.4,2.2,2.2,2.4,2.8,3.4,4.2,5.3,6.6,8],[3,2.6,2.3,2.3,2.5,2.9,3.5,4.4,5.4,6.7,8.2],[3.4,2.9,2.7,2.7,2.9,3.3,3.9,4.7,5.8,7.1,8.5]],"tones":[[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,"good",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"heat":[0,8],"rowNames":["1.00","0.75","0.50","0.25","0.00","-0.25"],"colNames":["0.00","0.25","0.50","0.75","1.00","1.25","1.50","1.75","2.00","2.25","2.50"],"title":{"en":"Across: weight 1, down: weight 2","hi-Latn":"Aage: weight 1, neeche: weight 2"}},{"type":"bars","names":["v 1","new 1","v 2","new 2"],"values":[2.25,0.75,1,0.25],"range":[-0.5,2.5],"tones":["second","good","second","good"]}],"readouts":[{"label":"Strength","value":"2.45","tone":"main"},{"label":"Lowest value","value":"2.17","tone":"good"}]}]},{"frames":[{"caption":{"en":"Part c has strength 0.00. The lowest cell is at (2.25, 1.00), v is at (2.25, 1.00).","hi-Latn":"Hisse c ki taakat 0.00 hai. Sabse chhoti cell (2.25, 1.00) par hai, v (2.25, 1.00) par."},"panels":[{"type":"cells","rows":[[2.5,2,1.5,1.1,0.8,0.5,0.3,0.1,0,0,0],[2.6,2,1.6,1.2,0.8,0.5,0.3,0.2,0.1,0,0.1],[2.7,2.1,1.7,1.2,0.9,0.6,0.4,0.2,0.2,0.1,0.2],[2.8,2.3,1.8,1.4,1.1,0.8,0.6,0.4,0.3,0.3,0.3],[3,2.5,2,1.6,1.3,1,0.8,0.6,0.5,0.5,0.5],[3.3,2.8,2.3,1.9,1.6,1.3,1.1,0.9,0.8,0.8,0.8]],"tones":[[null,null,null,null,null,null,null,null,null,"good",null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"heat":[0,8],"rowNames":["1.00","0.75","0.50","0.25","0.00","-0.25"],"colNames":["0.00","0.25","0.50","0.75","1.00","1.25","1.50","1.75","2.00","2.25","2.50"],"title":{"en":"Across: weight 1, down: weight 2","hi-Latn":"Aage: weight 1, neeche: weight 2"}},{"type":"bars","names":["v 1","new 1","v 2","new 2"],"values":[2.25,2.25,1,1],"range":[-0.5,2.5],"tones":["second","good","second","good"]}],"readouts":[{"label":"Strength","value":"0.00","tone":"main"},{"label":"Lowest value","value":"0.00","tone":"good"}]},{"caption":{"en":"Part c has strength 0.35. The lowest cell is at (2.00, 0.75), v is at (2.25, 1.00).","hi-Latn":"Hisse c ki taakat 0.35 hai. Sabse chhoti cell (2.00, 0.75) par hai, v (2.25, 1.00) par."},"panels":[{"type":"cells","rows":[[2.9,2.4,1.9,1.6,1.3,1.1,0.9,0.8,0.8,0.9,1],[2.8,2.3,1.9,1.5,1.2,1,0.9,0.8,0.8,0.9,1],[2.8,2.3,1.9,1.6,1.3,1.1,1,0.9,0.9,0.9,1],[2.9,2.4,2,1.7,1.4,1.2,1.1,1,1,1.1,1.2],[3,2.6,2.2,1.9,1.6,1.4,1.3,1.2,1.2,1.3,1.4],[3.4,2.9,2.5,2.2,1.9,1.7,1.6,1.5,1.5,1.6,1.7]],"tones":[[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,"good",null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"heat":[0,8],"rowNames":["1.00","0.75","0.50","0.25","0.00","-0.25"],"colNames":["0.00","0.25","0.50","0.75","1.00","1.25","1.50","1.75","2.00","2.25","2.50"],"title":{"en":"Across: weight 1, down: weight 2","hi-Latn":"Aage: weight 1, neeche: weight 2"}},{"type":"bars","names":["v 1","new 1","v 2","new 2"],"values":[2.25,2,1,0.75],"range":[-0.5,2.5],"tones":["second","good","second","good"]}],"readouts":[{"label":"Strength","value":"0.35","tone":"main"},{"label":"Lowest value","value":"0.81","tone":"good"}]},{"caption":{"en":"Part c has strength 0.70. The lowest cell is at (1.50, 0.75), v is at (2.25, 1.00).","hi-Latn":"Hisse c ki taakat 0.70 hai. Sabse chhoti cell (1.50, 0.75) par hai, v (2.25, 1.00) par."},"panels":[{"type":"cells","rows":[[3.2,2.7,2.3,2,1.8,1.6,1.5,1.5,1.6,1.7,1.9],[3.1,2.6,2.2,1.9,1.7,1.6,1.5,1.5,1.6,1.7,1.9],[3,2.5,2.2,1.9,1.7,1.6,1.5,1.5,1.6,1.7,1.9],[3,2.5,2.2,2,1.8,1.7,1.6,1.6,1.7,1.9,2.1],[3,2.7,2.4,2.1,2,1.9,1.8,1.8,1.9,2.1,2.3],[3.5,3,2.7,2.5,2.3,2.2,2.1,2.1,2.2,2.4,2.6]],"tones":[[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,"good",null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"heat":[0,8],"rowNames":["1.00","0.75","0.50","0.25","0.00","-0.25"],"colNames":["0.00","0.25","0.50","0.75","1.00","1.25","1.50","1.75","2.00","2.25","2.50"],"title":{"en":"Across: weight 1, down: weight 2","hi-Latn":"Aage: weight 1, neeche: weight 2"}},{"type":"bars","names":["v 1","new 1","v 2","new 2"],"values":[2.25,1.5,1,0.75],"range":[-0.5,2.5],"tones":["second","good","second","good"]}],"readouts":[{"label":"Strength","value":"0.70","tone":"main"},{"label":"Lowest value","value":"1.49","tone":"good"}]},{"caption":{"en":"Part c has strength 1.05. The lowest cell is at (1.25, 0.50), v is at (2.25, 1.00).","hi-Latn":"Hisse c ki taakat 1.05 hai. Sabse chhoti cell (1.25, 0.50) par hai, v (2.25, 1.00) par."},"panels":[{"type":"cells","rows":[[3.6,3.1,2.7,2.4,2.3,2.2,2.2,2.2,2.4,2.6,2.9],[3.3,2.9,2.5,2.3,2.1,2.1,2.1,2.2,2.3,2.5,2.8],[3.2,2.7,2.4,2.2,2.1,2,2.1,2.2,2.3,2.5,2.8],[3.1,2.7,2.4,2.2,2.1,2.1,2.2,2.3,2.4,2.7,3],[3,2.8,2.6,2.4,2.3,2.3,2.4,2.5,2.6,2.9,3.2],[3.6,3.2,2.9,2.7,2.6,2.6,2.7,2.8,2.9,3.2,3.5]],"tones":[[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,"good",null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"heat":[0,8],"rowNames":["1.00","0.75","0.50","0.25","0.00","-0.25"],"colNames":["0.00","0.25","0.50","0.75","1.00","1.25","1.50","1.75","2.00","2.25","2.50"],"title":{"en":"Across: weight 1, down: weight 2","hi-Latn":"Aage: weight 1, neeche: weight 2"}},{"type":"bars","names":["v 1","new 1","v 2","new 2"],"values":[2.25,1.25,1,0.5],"range":[-0.5,2.5],"tones":["second","good","second","good"]}],"readouts":[{"label":"Strength","value":"1.05","tone":"main"},{"label":"Lowest value","value":"2.04","tone":"good"}]},{"caption":{"en":"Part c has strength 1.40. The lowest cell is at (1.00, 0.50), v is at (2.25, 1.00).","hi-Latn":"Hisse c ki taakat 1.40 hai. Sabse chhoti cell (1.00, 0.50) par hai, v (2.25, 1.00) par."},"panels":[{"type":"cells","rows":[[3.9,3.4,3.1,2.9,2.8,2.7,2.8,2.9,3.2,3.4,3.8],[3.6,3.1,2.8,2.6,2.6,2.6,2.7,2.8,3.1,3.4,3.7],[3.4,2.9,2.6,2.5,2.5,2.5,2.6,2.8,3,3.4,3.7],[3.2,2.8,2.6,2.5,2.5,2.6,2.7,2.9,3.1,3.5,3.8],[3,2.9,2.7,2.7,2.7,2.8,2.9,3.1,3.3,3.6,4],[3.7,3.3,3.1,3,3,3.1,3.2,3.4,3.6,4,4.3]],"tones":[[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,"good",null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"heat":[0,8],"rowNames":["1.00","0.75","0.50","0.25","0.00","-0.25"],"colNames":["0.00","0.25","0.50","0.75","1.00","1.25","1.50","1.75","2.00","2.25","2.50"],"title":{"en":"Across: weight 1, down: weight 2","hi-Latn":"Aage: weight 1, neeche: weight 2"}},{"type":"bars","names":["v 1","new 1","v 2","new 2"],"values":[2.25,1,1,0.5],"range":[-0.5,2.5],"tones":["second","good","second","good"]}],"readouts":[{"label":"Strength","value":"1.40","tone":"main"},{"label":"Lowest value","value":"2.47","tone":"good"}]},{"caption":{"en":"Part c has strength 1.75. The lowest cell is at (0.75, 0.25), v is at (2.25, 1.00).","hi-Latn":"Hisse c ki taakat 1.75 hai. Sabse chhoti cell (0.75, 0.25) par hai, v (2.25, 1.00) par."},"panels":[{"type":"cells","rows":[[4.3,3.8,3.5,3.3,3.3,3.3,3.4,3.7,3.9,4.3,4.7],[3.9,3.4,3.1,3,3,3.1,3.2,3.5,3.8,4.2,4.6],[3.5,3.1,2.9,2.8,2.9,3,3.2,3.4,3.8,4.2,4.6],[3.2,2.9,2.8,2.8,2.9,3,3.2,3.5,3.8,4.2,4.7],[3,2.9,2.9,2.9,3,3.2,3.4,3.7,4,4.4,4.9],[3.8,3.4,3.3,3.3,3.4,3.5,3.7,4,4.3,4.7,5.2]],"tones":[[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,"good",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"heat":[0,8],"rowNames":["1.00","0.75","0.50","0.25","0.00","-0.25"],"colNames":["0.00","0.25","0.50","0.75","1.00","1.25","1.50","1.75","2.00","2.25","2.50"],"title":{"en":"Across: weight 1, down: weight 2","hi-Latn":"Aage: weight 1, neeche: weight 2"}},{"type":"bars","names":["v 1","new 1","v 2","new 2"],"values":[2.25,0.75,1,0.25],"range":[-0.5,2.5],"tones":["second","good","second","good"]}],"readouts":[{"label":"Strength","value":"1.75","tone":"main"},{"label":"Lowest value","value":"2.79","tone":"good"}]},{"caption":{"en":"Part c has strength 2.10. The lowest cell is at (0.50, 0.25), v is at (2.25, 1.00).","hi-Latn":"Hisse c ki taakat 2.10 hai. Sabse chhoti cell (0.50, 0.25) par hai, v (2.25, 1.00) par."},"panels":[{"type":"cells","rows":[[4.6,4.2,3.9,3.7,3.8,3.9,4.1,4.4,4.7,5.2,5.7],[4.1,3.7,3.5,3.4,3.4,3.6,3.8,4.2,4.5,5,5.5],[3.7,3.3,3.1,3.1,3.3,3.5,3.7,4.1,4.5,5,5.5],[3.3,3,3,3.1,3.2,3.5,3.8,4.1,4.5,5,5.6],[3,3,3.1,3.2,3.4,3.6,3.9,4.3,4.7,5.2,5.8],[3.8,3.5,3.5,3.6,3.7,4,4.3,4.6,5,5.5,6.1]],"tones":[[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,"good",null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"heat":[0,8],"rowNames":["1.00","0.75","0.50","0.25","0.00","-0.25"],"colNames":["0.00","0.25","0.50","0.75","1.00","1.25","1.50","1.75","2.00","2.25","2.50"],"title":{"en":"Across: weight 1, down: weight 2","hi-Latn":"Aage: weight 1, neeche: weight 2"}},{"type":"bars","names":["v 1","new 1","v 2","new 2"],"values":[2.25,0.5,1,0.25],"range":[-0.5,2.5],"tones":["second","good","second","good"]}],"readouts":[{"label":"Strength","value":"2.10","tone":"main"},{"label":"Lowest value","value":"2.99","tone":"good"}]},{"caption":{"en":"Part c has strength 2.45. The lowest cell is at (0.00, 0.00), v is at (2.25, 1.00).","hi-Latn":"Hisse c ki taakat 2.45 hai. Sabse chhoti cell (0.00, 0.00) par hai, v (2.25, 1.00) par."},"panels":[{"type":"cells","rows":[[5,4.5,4.3,4.2,4.2,4.4,4.7,5.1,5.5,6,6.6],[4.4,4,3.8,3.8,3.9,4.1,4.4,4.8,5.3,5.8,6.5],[3.9,3.5,3.4,3.5,3.6,3.9,4.3,4.7,5.2,5.8,6.4],[3.4,3.1,3.2,3.3,3.6,3.9,4.3,4.7,5.3,5.8,6.5],[3,3.1,3.3,3.5,3.7,4.1,4.5,4.9,5.4,6,6.7],[3.9,3.6,3.7,3.8,4.1,4.4,4.8,5.2,5.8,6.3,7]],"tones":[[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],["good",null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"heat":[0,8],"rowNames":["1.00","0.75","0.50","0.25","0.00","-0.25"],"colNames":["0.00","0.25","0.50","0.75","1.00","1.25","1.50","1.75","2.00","2.25","2.50"],"title":{"en":"Across: weight 1, down: weight 2","hi-Latn":"Aage: weight 1, neeche: weight 2"}},{"type":"bars","names":["v 1","new 1","v 2","new 2"],"values":[2.25,0,1,0],"range":[-0.5,2.5],"tones":["second","good","second","good"]}],"readouts":[{"label":"Strength","value":"2.45","tone":"main"},{"label":"Lowest value","value":"3.03","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does a proximal step make weights exactly zero?",
+    "back": "After the step on the smooth part, cut each entry towards 0 by step · a, shorten each group by step · c, and divide by 1 + step · b. What would cross 0 stops there."
+  },
+  "related": [
+    "ml-tank-share-closest-plan",
+    "ml-how-far-from-best-log"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Weights jo theek zero tak khinchte hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `n`, `d`, `rounds`, `step`, `a`, `b` aur `c` hain. Agli line mein `group` ki `d` values hain, aur uske baad wali mein `y` ki `n` values. Phir `n` lines hain, har ek mein `d` numbers, yaani `X` ki rows.",
+      "output_format": "Har case ke liye do lines: `d` weights, phir cost $F(w)$, sab 9 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, d ≤ 300`\n- `the sum of n · d over all cases ≤ 60000`\n- `1 ≤ rounds ≤ 1500`\n- `0 < step ≤ 10`, itna chhota ki kadam 1 mein miss kabhi na badhe\n- `0 ≤ a, b, c ≤ 100`\n- `0 ≤ group[j] ≤ d - 1`\n- `|X[i][j]| ≤ 10, |y[i]| ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek row, ek reading aur ek round hamesha hota hai.",
+        "no_answer": "Jis sensor ke sab weights 0 ho jaayein, wo output mein zeros ki tarah rehta hai.",
+        "floating": "Weights aur cost 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek number aur sirf hissa `a` se shuru karo. `z > 0` ke liye slope ko 0 rakho; `z < 0` ke liye bhi. Kis `v` par dono taraf se koi jawab nahi milta?",
+        "Ab ek sensor lo, `a = 0` aur `b = 0`. Sabse achha `z` usi disha mein hota hai jisme `v` hai, isliye sirf uski length nikalni hai. Length ek tay maatra se ghatti hai aur 0 par ruk jaati hai.",
+        "Teeno hisson ke saath, ek sensor ki un entries ke liye poora slope likho jo 0 nahi hain. Pehle har entry ko `step * a` se kaato, phir sensor ka jo bacha use `step * c` se chhota karo, aur ant mein `1 + step * b` se divide karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Rounds ko seedhe loops se chalao. Har sensor ke liye naye weights ki length ka andaza lagao, us andaze par har weight nikalo, aur range ko aadha karte jao jab tak length mel na khaaye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Doosre kadam ka closed form hai: har entry ko 0 ki taraf step · a se kaato, har sensor ke bache hisse ko step · c se chhota karo jo 0 par ruke, phir 1 + step · b se divide karo. Sab sensors ki length ek grouped sum se milti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla kadam v = (5, 3, 1) deta hai. 1 kaatne par (4, 2, 0) bachta hai. Sensor 0 ki length 4.4721 hai aur usme se 1 ghatta hai, phir sab 2 se divide hota hai. Sensor 1 0 par rehta hai."
+            },
+            {
+              "explanation": "Bina penalty ke har round 4 ki taraf aadha raasta jaata hai: weight 2, phir 3, phir 3.5. Cost 0.5 ka square, divided by 2 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do weights wale ek sensor ke doosre kadam ka heat map: har cell weights ka ek pair hai aur uska number wo value hai jise chhota karna hai. Penalty ke teen hisson mein se ek jaise jaise tez hota hai, sabse chhoti cell zero ki taraf chalti hai, har hisse ke liye alag raaste se."
+        }
+      ],
+      "revision_card": {
+        "front": "Proximal step weights ko theek zero kaise banata hai?",
+        "back": "Smooth hisse par step ke baad har entry ko 0 ki taraf step · a se kaato, har group ko step · c se chhota karo, aur 1 + step · b se divide karo. Jo 0 paar karta, wahi ruk jaata hai."
+      }
+    }
+  }
+}

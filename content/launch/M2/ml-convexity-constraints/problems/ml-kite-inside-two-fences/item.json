@@ -1,0 +1,462 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-kite-inside-two-fences",
+  "version": 1,
+  "title": "Bring the kite back inside",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "numpy",
+      "projection",
+      "constraints"
+    ],
+    "patterns": [
+      "projection-on-a-box",
+      "projection-on-a-ball"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic projections on a box and on a ball.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m2",
+      "module": "Convexity and constraints",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has: a line with `n0`, `d`, `copies` and `r`; the lines `lo`, `hi`, `c` and `step`, each with `d` numbers; then `n0` lines, the first rows of `P`.\n\nTo make a large `P`, the program puts `copies` blocks of these `n0` rows below each other: block `k` (from 0) has `k · step` added to every row. So `n = n0 · copies`, and with `copies = 1` the `step` does nothing.",
+  "output_format": "For each of the first `n0` rows of a case two lines: the point in the box and how far the row moved; then the point in the ball and how far the row moved. After them one line for the case: the sum of the box moves and the sum of the ball moves over all `n` rows. All numbers have 9 decimals. A relative or absolute difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`, `1 ≤ d ≤ 1000`, `1 ≤ n0, copies`\n- The sum of `n0 · d` over all cases is at most `20000`, the sum of `n · d` at most `6000000`.\n- `0 ≤ r ≤ 10000` and `lo ≤ hi` in every coordinate.\n- `-1000 ≤ P, lo, hi, c ≤ 1000` in the input and `-1 ≤ step ≤ 1`, all with at most 4 decimals.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n0",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum of n0 d over all cases is at most 20000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "copies",
+      "type": "int",
+      "min": 1,
+      "max": 6000000,
+      "note": "the sum of n0 copies d is at most 6000000"
+    },
+    {
+      "name": "r",
+      "type": "float",
+      "min": 0,
+      "max": 10000
+    },
+    {
+      "name": "P",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "lo",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "hi",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "c",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "step",
+      "type": "float",
+      "min": -1,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one row and one coordinate. With r = 0 the ball is the single point c, and with lo = hi a coordinate has one allowed value.",
+    "ties": "The nearest point is always unique. A row on the edge of a region is allowed and stays.",
+    "floating": "Every number is compared with a relative or absolute tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ball-around-zero.py"
+      },
+      "expect": "WA",
+      "why": "Shortens the position itself, as if the flyer stood at the point 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-to-the-edge.py"
+      },
+      "expect": "WA",
+      "why": "Puts every row on the edge of the ball, so kites that were allowed are pushed outwards."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-over-zero.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the distance in every row; a row exactly at the hand with r = 0 gives 0/0, which is nan."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2 1 5.00\n0.00 0.00\n4.00 2.00\n1.00 0.00\n0.00 0.00\n7.00 8.00\n3.00 1.00\n1.00 -6.00\n",
+          "expected": "4.000000000 2.000000000 6.708203932\n4.000000000 4.000000000 5.000000000\n3.000000000 1.000000000 0.000000000\n3.000000000 1.000000000 0.000000000\n1.000000000 0.000000000 6.000000000\n1.000000000 -5.000000000 1.000000000\n12.708203932 6.000000000\n",
+          "explanation": "The first kite is 6 right of the hand and 8 above it, so 10 away. The string is 5: half the way, the point (4, 4). The box cuts 7 to 4 and 8 to 2. The second kite is allowed by both rules."
+        },
+        {
+          "input": "1\n1 1 3 2.00\n-1.00\n1.00\n0.00\n1.00\n1.50\n",
+          "expected": "1.000000000 0.500000000\n1.500000000 0.000000000\n4.500000000 2.000000000\n",
+          "explanation": "The three rows are 1.5, 2.5 and 3.5. The box moves them by 0.5, 1.5 and 2.5; the ball by 0, 0.5 and 1.5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1.00\n0.00\n0.00\n5.00\n0.00\n5.00\n",
+          "note": "one kite exactly at the hand"
+        },
+        {
+          "input": "1\n1 2 1 0.00\n0.00 0.00\n1.00 1.00\n2.00 2.00\n0.00 0.00\n2.00 2.00\n",
+          "note": "a string of length 0 and a kite at the hand"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 1 0.01\n-1000.00 -1000.00 -1000.00\n-1000.00 1000.00 -999.00\n1000.00 1000.00 1000.00\n0.00 0.00 0.00\n-1000.00 -1000.00 -1000.00\n1000.00 1000.00 1000.00\n",
+          "note": "the far corners"
+        },
+        {
+          "input": "1\n2 2 2 10000.00\n-1000.00 -1000.00\n1000.00 1000.00\n-1000.00 -1000.00\n-1.00 1.00\n1000.00 -1000.00\n0.00 0.00\n",
+          "note": "a string so long that nothing moves"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 1 5.00\n-3.00 -4.00\n3.00 4.00\n0.00 0.00\n0.00 0.00\n3.00 4.00\n-3.00 -4.00\n",
+          "note": "exactly on both edges"
+        },
+        {
+          "input": "1\n2 3 1 3.00\n-3.00 -3.00 -3.00\n3.00 3.00 3.00\n0.00 0.00 0.00\n0.00 0.00 0.00\n2.50 2.50 2.50\n0.00 2.50 0.00\n",
+          "note": "inside by coordinates, outside by the straight distance"
+        },
+        {
+          "input": "1\n3 2 1 0.00\n-1.00 0.00\n1.00 0.00\n1.00 1.00\n0.00 0.00\n1.00 1.00\n4.00 5.00\n1.00 1.00\n",
+          "note": "length 0 with some rows at the hand and some not"
+        },
+        {
+          "input": "1\n2 2 1 1.00\n0.00 10.00\n1.00 20.00\n0.00 10.00\n0.00 0.00\n5.00 15.00\n0.30 9.60\n",
+          "note": "a square batch: rows against columns"
+        },
+        {
+          "input": "1\n1 2 9 2.00\n-1.00 -1.00\n1.00 1.00\n0.50 0.00\n1.00 -0.50\n-4.00 2.00\n",
+          "note": "rows that drift through both fences"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          4,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          4,
+          3,
+          3,
+          "zero"
+        ],
+        [
+          13,
+          20,
+          4,
+          4,
+          2,
+          "thin"
+        ],
+        [
+          14,
+          20,
+          5,
+          2,
+          5,
+          "mix"
+        ],
+        [
+          15,
+          20,
+          3,
+          6,
+          1,
+          "mix"
+        ],
+        [
+          16,
+          20,
+          6,
+          1,
+          4,
+          "thin"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          100,
+          4,
+          15000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          20,
+          1000,
+          300,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          1000,
+          2,
+          3000,
+          "full"
+        ],
+        [
+          32,
+          60,
+          30,
+          10,
+          200,
+          "zero"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "In the box, does the best value of one coordinate depend on the others? Look at one coordinate alone: what is the nearest allowed number?",
+    "For the ball, think of the straight line from the hand to the kite. Where on it does the nearest allowed point lie when the kite is too far?",
+    "Write every row as `c` plus an offset and shorten the offset by one factor a row, never above 1. Take care of a row that is exactly at `c`: its offset has the length 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n d) steps, times 200 halvings for the ball",
+      "space": "O(d)",
+      "summary": "Row by row: take the middle one of lo, p and hi in each coordinate, and find the last allowed point on the way from the hand to the kite by halving."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n d)",
+      "space": "O(n d)",
+      "summary": "Clip every coordinate to its own two limits for the box; for the ball, shorten the offset from the centre by the factor r divided by its length, only in the rows that are too far."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A map with seven planned kite positions and one fence, a box or a ball around the flyer's hand. The fence grows step by step. Arrows take every position outside to its nearest allowed point; positions inside stay where they are.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"fence","kind":"choice","label":{"en":"Fence","hi-Latn":"Fence"},"values":["box","ball"],"start":1}],"marks":[{"type":"rects","boxes":[[0.5,0.2,1.5,0.8]],"tone":"second"},{"type":"dots","points":[[1,0.5]],"tone":"mute","shape":"square"},{"type":"dots","points":[[-4.5,3.5],[-3,-2.5],[0.5,4.5],[1.5,1.8],[4.5,3],[3.5,-3.5],[0.2,-1]],"tone":"bad","shape":"cross"},{"type":"arrows","pairs":[[-4.5,3.5,0.5,0.8],[-3,-2.5,0.5,0.2],[0.5,4.5,0.5,0.8],[1.5,1.8,1.5,0.8],[4.5,3,1.5,0.8],[3.5,-3.5,1.5,0.2],[0.2,-1,0.5,0.2]],"tone":"main"},{"type":"dots","points":[[0.5,0.8],[0.5,0.2],[0.5,0.8],[1.5,0.8],[1.5,0.8],[1.5,0.2],[0.5,0.2]],"tone":"main"},{"type":"rects","boxes":[[0,-0.1,2,1.1]],"tone":"second"},{"type":"arrows","pairs":[[-4.5,3.5,0,1.1],[-3,-2.5,0,-0.1],[0.5,4.5,0.5,1.1],[1.5,1.8,1.5,1.1],[4.5,3,2,1.1],[3.5,-3.5,2,-0.1],[0.2,-1,0.2,-0.1]],"tone":"main"},{"type":"dots","points":[[0,1.1],[0,-0.1],[0.5,1.1],[1.5,1.1],[2,1.1],[2,-0.1],[0.2,-0.1]],"tone":"main"},{"type":"rects","boxes":[[-0.5,-0.4,2.5,1.4]],"tone":"second"},{"type":"arrows","pairs":[[-4.5,3.5,-0.5,1.4],[-3,-2.5,-0.5,-0.4],[0.5,4.5,0.5,1.4],[1.5,1.8,1.5,1.4],[4.5,3,2.5,1.4],[3.5,-3.5,2.5,-0.4],[0.2,-1,0.2,-0.4]],"tone":"main"},{"type":"dots","points":[[-0.5,1.4],[-0.5,-0.4],[0.5,1.4],[1.5,1.4],[2.5,1.4],[2.5,-0.4],[0.2,-0.4]],"tone":"main"},{"type":"rects","boxes":[[-1,-0.7,3,1.7]],"tone":"second"},{"type":"arrows","pairs":[[-4.5,3.5,-1,1.7],[-3,-2.5,-1,-0.7],[0.5,4.5,0.5,1.7],[1.5,1.8,1.5,1.7],[4.5,3,3,1.7],[3.5,-3.5,3,-0.7],[0.2,-1,0.2,-0.7]],"tone":"main"},{"type":"dots","points":[[-1,1.7],[-1,-0.7],[0.5,1.7],[1.5,1.7],[3,1.7],[3,-0.7],[0.2,-0.7]],"tone":"main"},{"type":"rects","boxes":[[-1.5,-1,3.5,2]],"tone":"second"},{"type":"dots","points":[[-4.5,3.5],[-3,-2.5],[0.5,4.5],[4.5,3],[3.5,-3.5]],"tone":"bad","shape":"cross"},{"type":"arrows","pairs":[[-4.5,3.5,-1.5,2],[-3,-2.5,-1.5,-1],[0.5,4.5,0.5,2],[4.5,3,3.5,2],[3.5,-3.5,3.5,-1]],"tone":"main"},{"type":"dots","points":[[-1.5,2],[-1.5,-1],[0.5,2],[3.5,2],[3.5,-1]],"tone":"main"},{"type":"dots","points":[[1.5,1.8],[0.2,-1]],"tone":"good","big":true},{"type":"rects","boxes":[[-2,-1.3,4,2.3]],"tone":"second"},{"type":"arrows","pairs":[[-4.5,3.5,-2,2.3],[-3,-2.5,-2,-1.3],[0.5,4.5,0.5,2.3],[4.5,3,4,2.3],[3.5,-3.5,3.5,-1.3]],"tone":"main"},{"type":"dots","points":[[-2,2.3],[-2,-1.3],[0.5,2.3],[4,2.3],[3.5,-1.3]],"tone":"main"},{"type":"rects","boxes":[[-2.5,-1.6,4.5,2.6]],"tone":"second"},{"type":"arrows","pairs":[[-4.5,3.5,-2.5,2.6],[-3,-2.5,-2.5,-1.6],[0.5,4.5,0.5,2.6],[4.5,3,4.5,2.6],[3.5,-3.5,3.5,-1.6]],"tone":"main"},{"type":"dots","points":[[-2.5,2.6],[-2.5,-1.6],[0.5,2.6],[4.5,2.6],[3.5,-1.6]],"tone":"main"},{"type":"rects","boxes":[[-3,-1.9,5,2.9]],"tone":"second"},{"type":"arrows","pairs":[[-4.5,3.5,-3,2.9],[-3,-2.5,-3,-1.9],[0.5,4.5,0.5,2.9],[4.5,3,4.5,2.9],[3.5,-3.5,3.5,-1.9]],"tone":"main"},{"type":"dots","points":[[-3,2.9],[-3,-1.9],[0.5,2.9],[4.5,2.9],[3.5,-1.9]],"tone":"main"},{"type":"rects","boxes":[[-3.5,-2.2,5.5,3.2]],"tone":"second"},{"type":"dots","points":[[-4.5,3.5],[-3,-2.5],[0.5,4.5],[3.5,-3.5]],"tone":"bad","shape":"cross"},{"type":"arrows","pairs":[[-4.5,3.5,-3.5,3.2],[-3,-2.5,-3,-2.2],[0.5,4.5,0.5,3.2],[3.5,-3.5,3.5,-2.2]],"tone":"main"},{"type":"dots","points":[[-3.5,3.2],[-3,-2.2],[0.5,3.2],[3.5,-2.2]],"tone":"main"},{"type":"dots","points":[[1.5,1.8],[4.5,3],[0.2,-1]],"tone":"good","big":true},{"type":"rects","boxes":[[-4,-2.5,6,3.5]],"tone":"second"},{"type":"dots","points":[[-4.5,3.5],[0.5,4.5],[3.5,-3.5]],"tone":"bad","shape":"cross"},{"type":"arrows","pairs":[[-4.5,3.5,-4,3.5],[0.5,4.5,0.5,3.5],[3.5,-3.5,3.5,-2.5]],"tone":"main"},{"type":"dots","points":[[-4,3.5],[0.5,3.5],[3.5,-2.5]],"tone":"main"},{"type":"dots","points":[[-3,-2.5],[1.5,1.8],[4.5,3],[0.2,-1]],"tone":"good","big":true},{"type":"line","points":[[1.5,0.5],[1.494,0.5782],[1.476,0.6545],[1.446,0.727],[1.405,0.7939],[1.354,0.8536],[1.294,0.9045],[1.227,0.9455],[1.155,0.9755],[1.078,0.9938],[1,1],[0.9218,0.9938],[0.8455,0.9755],[0.773,0.9455],[0.7061,0.9045],[0.6464,0.8536],[0.5955,0.7939],[0.5545,0.727],[0.5245,0.6545],[0.5062,0.5782],[0.5,0.5],[0.5062,0.4218],[0.5245,0.3455],[0.5545,0.273],[0.5955,0.2061],[0.6464,0.1464],[0.7061,0.09549],[0.773,0.0545],[0.8455,0.02447],[0.9218,0.006156],[1,0],[1.078,0.006156],[1.155,0.02447],[1.227,0.0545],[1.294,0.09549],[1.354,0.1464],[1.405,0.2061],[1.446,0.273],[1.476,0.3455],[1.494,0.4218],[1.5,0.5]],"tone":"second"},{"type":"arrows","pairs":[[-4.5,3.5,0.5611,0.7394],[-3,-2.5,0.6,0.2],[0.5,4.5,0.938,0.9961],[1.5,1.8,1.179,0.9667],[4.5,3,1.407,0.7906],[3.5,-3.5,1.265,0.076],[0.2,-1,0.7647,0.05882]],"tone":"main"},{"type":"dots","points":[[0.5611,0.7394],[0.6,0.2],[0.938,0.9961],[1.179,0.9667],[1.407,0.7906],[1.265,0.076],[0.7647,0.05882]],"tone":"main"},{"type":"line","points":[[2,0.5],[1.988,0.6564],[1.951,0.809],[1.891,0.954],[1.809,1.088],[1.707,1.207],[1.588,1.309],[1.454,1.391],[1.309,1.451],[1.156,1.488],[1,1.5],[0.8436,1.488],[0.691,1.451],[0.546,1.391],[0.4122,1.309],[0.2929,1.207],[0.191,1.088],[0.109,0.954],[0.04894,0.809],[0.01231,0.6564],[0,0.5],[0.01231,0.3436],[0.04894,0.191],[0.109,0.04601],[0.191,-0.08779],[0.2929,-0.2071],[0.4122,-0.309],[0.546,-0.391],[0.691,-0.4511],[0.8436,-0.4877],[1,-0.5],[1.156,-0.4877],[1.309,-0.4511],[1.454,-0.391],[1.588,-0.309],[1.707,-0.2071],[1.809,-0.08779],[1.891,0.04601],[1.951,0.191],[1.988,0.3436],[2,0.5]],"tone":"second"},{"type":"arrows","pairs":[[-4.5,3.5,0.1221,0.9789],[-3,-2.5,0.2,-0.1],[0.5,4.5,0.876,1.492],[1.5,1.8,1.359,1.433],[4.5,3,1.814,1.081],[3.5,-3.5,1.53,-0.348],[0.2,-1,0.5294,-0.3824]],"tone":"main"},{"type":"dots","points":[[0.1221,0.9789],[0.2,-0.1],[0.876,1.492],[1.359,1.433],[1.814,1.081],[1.53,-0.348],[0.5294,-0.3824]],"tone":"main"},{"type":"line","points":[[2.5,0.5],[2.482,0.7347],[2.427,0.9635],[2.337,1.181],[2.214,1.382],[2.061,1.561],[1.882,1.714],[1.681,1.837],[1.464,1.927],[1.235,1.982],[1,2],[0.7653,1.982],[0.5365,1.927],[0.319,1.837],[0.1183,1.714],[-0.06066,1.561],[-0.2135,1.382],[-0.3365,1.181],[-0.4266,0.9635],[-0.4815,0.7347],[-0.5,0.5],[-0.4815,0.2653],[-0.4266,0.03647],[-0.3365,-0.181],[-0.2135,-0.3817],[-0.06066,-0.5607],[0.1183,-0.7135],[0.319,-0.8365],[0.5365,-0.9266],[0.7653,-0.9815],[1,-1],[1.235,-0.9815],[1.464,-0.9266],[1.681,-0.8365],[1.882,-0.7135],[2.061,-0.5607],[2.214,-0.3817],[2.337,-0.181],[2.427,0.03647],[2.482,0.2653],[2.5,0.5]],"tone":"second"},{"type":"dots","points":[[-4.5,3.5],[-3,-2.5],[0.5,4.5],[4.5,3],[3.5,-3.5],[0.2,-1]],"tone":"bad","shape":"cross"},{"type":"arrows","pairs":[[-4.5,3.5,-0.3168,1.218],[-3,-2.5,-0.2,-0.4],[0.5,4.5,0.8139,1.988],[4.5,3,2.221,1.372],[3.5,-3.5,1.795,-0.772],[0.2,-1,0.2941,-0.8235]],"tone":"main"},{"type":"dots","points":[[-0.3168,1.218],[-0.2,-0.4],[0.8139,1.988],[2.221,1.372],[1.795,-0.772],[0.2941,-0.8235]],"tone":"main"},{"type":"dots","points":[[1.5,1.8]],"tone":"good","big":true},{"type":"line","points":[[3,0.5],[2.975,0.8129],[2.902,1.118],[2.782,1.408],[2.618,1.676],[2.414,1.914],[2.176,2.118],[1.908,2.282],[1.618,2.402],[1.313,2.475],[1,2.5],[0.6871,2.475],[0.382,2.402],[0.09202,2.282],[-0.1756,2.118],[-0.4142,1.914],[-0.618,1.676],[-0.782,1.408],[-0.9021,1.118],[-0.9754,0.8129],[-1,0.5],[-0.9754,0.1871],[-0.9021,-0.118],[-0.782,-0.408],[-0.618,-0.6756],[-0.4142,-0.9142],[-0.1756,-1.118],[0.09202,-1.282],[0.382,-1.402],[0.6871,-1.475],[1,-1.5],[1.313,-1.475],[1.618,-1.402],[1.908,-1.282],[2.176,-1.118],[2.414,-0.9142],[2.618,-0.6756],[2.782,-0.408],[2.902,-0.118],[2.975,0.1871],[3,0.5]],"tone":"second"},{"type":"arrows","pairs":[[-4.5,3.5,-0.7558,1.458],[-3,-2.5,-0.6,-0.7],[0.5,4.5,0.7519,2.485],[4.5,3,2.627,1.662],[3.5,-3.5,2.06,-1.196]],"tone":"main"},{"type":"dots","points":[[-0.7558,1.458],[-0.6,-0.7],[0.7519,2.485],[2.627,1.662],[2.06,-1.196]],"tone":"main"},{"type":"line","points":[[3.5,0.5],[3.469,0.8911],[3.378,1.273],[3.228,1.635],[3.023,1.969],[2.768,2.268],[2.469,2.523],[2.135,2.728],[1.773,2.878],[1.391,2.969],[1,3],[0.6089,2.969],[0.2275,2.878],[-0.135,2.728],[-0.4695,2.523],[-0.7678,2.268],[-1.023,1.969],[-1.228,1.635],[-1.378,1.273],[-1.469,0.8911],[-1.5,0.5],[-1.469,0.1089],[-1.378,-0.2725],[-1.228,-0.635],[-1.023,-0.9695],[-0.7678,-1.268],[-0.4695,-1.523],[-0.135,-1.728],[0.2275,-1.878],[0.6089,-1.969],[1,-2],[1.391,-1.969],[1.773,-1.878],[2.135,-1.728],[2.469,-1.523],[2.768,-1.268],[3.023,-0.9695],[3.228,-0.635],[3.378,-0.2725],[3.469,0.1089],[3.5,0.5]],"tone":"second"},{"type":"arrows","pairs":[[-4.5,3.5,-1.195,1.697],[-3,-2.5,-1,-1],[0.5,4.5,0.6899,2.981],[4.5,3,3.034,1.953],[3.5,-3.5,2.325,-1.62]],"tone":"main"},{"type":"dots","points":[[-1.195,1.697],[-1,-1],[0.6899,2.981],[3.034,1.953],[2.325,-1.62]],"tone":"main"},{"type":"line","points":[[4,0.5],[3.963,0.9693],[3.853,1.427],[3.673,1.862],[3.427,2.263],[3.121,2.621],[2.763,2.927],[2.362,3.173],[1.927,3.353],[1.469,3.463],[1,3.5],[0.5307,3.463],[0.07295,3.353],[-0.362,3.173],[-0.7634,2.927],[-1.121,2.621],[-1.427,2.263],[-1.673,1.862],[-1.853,1.427],[-1.963,0.9693],[-2,0.5],[-1.963,0.0307],[-1.853,-0.4271],[-1.673,-0.862],[-1.427,-1.263],[-1.121,-1.621],[-0.7634,-1.927],[-0.362,-2.173],[0.07295,-2.353],[0.5307,-2.463],[1,-2.5],[1.469,-2.463],[1.927,-2.353],[2.362,-2.173],[2.763,-1.927],[3.121,-1.621],[3.427,-1.263],[3.673,-0.862],[3.853,-0.4271],[3.963,0.0307],[4,0.5]],"tone":"second"},{"type":"arrows","pairs":[[-4.5,3.5,-1.634,1.937],[-3,-2.5,-1.4,-1.3],[0.5,4.5,0.6279,3.477],[4.5,3,3.441,2.244],[3.5,-3.5,2.59,-2.044]],"tone":"main"},{"type":"dots","points":[[-1.634,1.937],[-1.4,-1.3],[0.6279,3.477],[3.441,2.244],[2.59,-2.044]],"tone":"main"},{"type":"line","points":[[4.5,0.5],[4.457,1.048],[4.329,1.582],[4.119,2.089],[3.832,2.557],[3.475,2.975],[3.057,3.332],[2.589,3.619],[2.082,3.829],[1.548,3.957],[1,4],[0.4525,3.957],[-0.08156,3.829],[-0.589,3.619],[-1.057,3.332],[-1.475,2.975],[-1.832,2.557],[-2.119,2.089],[-2.329,1.582],[-2.457,1.048],[-2.5,0.5],[-2.457,-0.04752],[-2.329,-0.5816],[-2.119,-1.089],[-1.832,-1.557],[-1.475,-1.975],[-1.057,-2.332],[-0.589,-2.619],[-0.08156,-2.829],[0.4525,-2.957],[1,-3],[1.548,-2.957],[2.082,-2.829],[2.589,-2.619],[3.057,-2.332],[3.475,-1.975],[3.832,-1.557],[4.119,-1.089],[4.329,-0.5816],[4.457,-0.04752],[4.5,0.5]],"tone":"second"},{"type":"arrows","pairs":[[-4.5,3.5,-2.073,2.176],[-3,-2.5,-1.8,-1.6],[0.5,4.5,0.5659,3.973],[4.5,3,3.848,2.534],[3.5,-3.5,2.855,-2.468]],"tone":"main"},{"type":"dots","points":[[-2.073,2.176],[-1.8,-1.6],[0.5659,3.973],[3.848,2.534],[2.855,-2.468]],"tone":"main"},{"type":"line","points":[[5,0.5],[4.951,1.126],[4.804,1.736],[4.564,2.316],[4.236,2.851],[3.828,3.328],[3.351,3.736],[2.816,4.064],[2.236,4.304],[1.626,4.451],[1,4.5],[0.3743,4.451],[-0.2361,4.304],[-0.816,4.064],[-1.351,3.736],[-1.828,3.328],[-2.236,2.851],[-2.564,2.316],[-2.804,1.736],[-2.951,1.126],[-3,0.5],[-2.951,-0.1257],[-2.804,-0.7361],[-2.564,-1.316],[-2.236,-1.851],[-1.828,-2.328],[-1.351,-2.736],[-0.816,-3.064],[-0.2361,-3.304],[0.3743,-3.451],[1,-3.5],[1.626,-3.451],[2.236,-3.304],[2.816,-3.064],[3.351,-2.736],[3.828,-2.328],[4.236,-1.851],[4.564,-1.316],[4.804,-0.7361],[4.951,-0.1257],[5,0.5]],"tone":"second"},{"type":"arrows","pairs":[[-4.5,3.5,-2.512,2.415],[-3,-2.5,-2.2,-1.9],[0.5,4.5,0.5039,4.469],[4.5,3,4.255,2.825],[3.5,-3.5,3.12,-2.892]],"tone":"main"},{"type":"dots","points":[[-2.512,2.415],[-2.2,-1.9],[0.5039,4.469],[4.255,2.825],[3.12,-2.892]],"tone":"main"},{"type":"line","points":[[5.5,0.5],[5.445,1.204],[5.28,1.891],[5.01,2.543],[4.641,3.145],[4.182,3.682],[3.645,4.141],[3.043,4.51],[2.391,4.78],[1.704,4.945],[1,5],[0.296,4.945],[-0.3906,4.78],[-1.043,4.51],[-1.645,4.141],[-2.182,3.682],[-2.641,3.145],[-3.01,2.543],[-3.28,1.891],[-3.445,1.204],[-3.5,0.5],[-3.445,-0.204],[-3.28,-0.8906],[-3.01,-1.543],[-2.641,-2.145],[-2.182,-2.682],[-1.645,-3.141],[-1.043,-3.51],[-0.3906,-3.78],[0.296,-3.945],[1,-4],[1.704,-3.945],[2.391,-3.78],[3.043,-3.51],[3.645,-3.141],[4.182,-2.682],[4.641,-2.145],[5.01,-1.543],[5.28,-0.8906],[5.445,-0.204],[5.5,0.5]],"tone":"second"},{"type":"dots","points":[[-4.5,3.5],[-3,-2.5],[3.5,-3.5]],"tone":"bad","shape":"cross"},{"type":"arrows","pairs":[[-4.5,3.5,-2.951,2.655],[-3,-2.5,-2.6,-2.2],[3.5,-3.5,3.385,-3.316]],"tone":"main"},{"type":"dots","points":[[-2.951,2.655],[-2.6,-2.2],[3.385,-3.316]],"tone":"main"},{"type":"dots","points":[[0.5,4.5],[1.5,1.8],[4.5,3],[0.2,-1]],"tone":"good","big":true},{"type":"line","points":[[6,0.5],[5.938,1.282],[5.755,2.045],[5.455,2.77],[5.045,3.439],[4.536,4.036],[3.939,4.545],[3.27,4.955],[2.545,5.255],[1.782,5.438],[1,5.5],[0.2178,5.438],[-0.5451,5.255],[-1.27,4.955],[-1.939,4.545],[-2.536,4.036],[-3.045,3.439],[-3.455,2.77],[-3.755,2.045],[-3.938,1.282],[-4,0.5],[-3.938,-0.2822],[-3.755,-1.045],[-3.455,-1.77],[-3.045,-2.439],[-2.536,-3.036],[-1.939,-3.545],[-1.27,-3.955],[-0.5451,-4.255],[0.2178,-4.438],[1,-4.5],[1.782,-4.438],[2.545,-4.255],[3.27,-3.955],[3.939,-3.545],[4.536,-3.036],[5.045,-2.439],[5.455,-1.77],[5.755,-1.045],[5.938,-0.2822],[6,0.5]],"tone":"second"},{"type":"dots","points":[[-4.5,3.5]],"tone":"bad","shape":"cross"},{"type":"arrows","pairs":[[-4.5,3.5,-3.389,2.894]],"tone":"main"},{"type":"dots","points":[[-3.389,2.894]],"tone":"main"},{"type":"dots","points":[[-3,-2.5],[0.5,4.5],[1.5,1.8],[4.5,3],[3.5,-3.5],[0.2,-1]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"Half width 0.5: 0 of 7 positions are inside and stay. The farthest move is 5.68, from (-4.5, 3.5).","hi-Latn":"Aadhi width 0.5: 7 mein se 0 positions andar hain aur wahin rehti hain. Sabse lamba move 5.68 hai, (-4.5, 3.5) se."},"panels":[{"type":"plot","x":[-6,7],"y":[-6,6],"marks":[0,1,2,3,4],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Inside","value":"0","tone":"good"},{"label":"Moved","value":"7","tone":"bad"},{"label":"Sum of the moves","value":"23.97","tone":"main"}]},{"caption":{"en":"Half width 1.0: 0 of 7 positions are inside and stay. The farthest move is 5.10, from (-4.5, 3.5).","hi-Latn":"Aadhi width 1.0: 7 mein se 0 positions andar hain aur wahin rehti hain. Sabse lamba move 5.10 hai, (-4.5, 3.5) se."},"panels":[{"type":"plot","x":[-6,7],"y":[-6,6],"marks":[5,1,2,6,7],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Inside","value":"0","tone":"good"},{"label":"Moved","value":"7","tone":"bad"},{"label":"Sum of the moves","value":"20.80","tone":"main"}]},{"caption":{"en":"Half width 1.5: 0 of 7 positions are inside and stay. The farthest move is 4.52, from (-4.5, 3.5).","hi-Latn":"Aadhi width 1.5: 7 mein se 0 positions andar hain aur wahin rehti hain. Sabse lamba move 4.52 hai, (-4.5, 3.5) se."},"panels":[{"type":"plot","x":[-6,7],"y":[-6,6],"marks":[8,1,2,9,10],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Inside","value":"0","tone":"good"},{"label":"Moved","value":"7","tone":"bad"},{"label":"Sum of the moves","value":"17.70","tone":"main"}]},{"caption":{"en":"Half width 2.0: 0 of 7 positions are inside and stay. The farthest move is 3.94, from (-4.5, 3.5).","hi-Latn":"Aadhi width 2.0: 7 mein se 0 positions andar hain aur wahin rehti hain. Sabse lamba move 3.94 hai, (-4.5, 3.5) se."},"panels":[{"type":"plot","x":[-6,7],"y":[-6,6],"marks":[11,1,2,12,13],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Inside","value":"0","tone":"good"},{"label":"Moved","value":"7","tone":"bad"},{"label":"Sum of the moves","value":"14.66","tone":"main"}]},{"caption":{"en":"Half width 2.5: 2 of 7 positions are inside and stay. The farthest move is 3.35, from (-4.5, 3.5).","hi-Latn":"Aadhi width 2.5: 7 mein se 2 positions andar hain aur wahin rehti hain. Sabse lamba move 3.35 hai, (-4.5, 3.5) se."},"panels":[{"type":"plot","x":[-6,7],"y":[-6,6],"marks":[14,1,15,16,17,18],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Inside","value":"2","tone":"good"},{"label":"Moved","value":"5","tone":"bad"},{"label":"Sum of the moves","value":"11.89","tone":"main"}]},{"caption":{"en":"Half width 3.0: 2 of 7 positions are inside and stay. The farthest move is 2.77, from (-4.5, 3.5).","hi-Latn":"Aadhi width 3.0: 7 mein se 2 positions andar hain aur wahin rehti hain. Sabse lamba move 2.77 hai, (-4.5, 3.5) se."},"panels":[{"type":"plot","x":[-6,7],"y":[-6,6],"marks":[19,1,15,20,21,18],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Inside","value":"2","tone":"good"},{"label":"Moved","value":"5","tone":"bad"},{"label":"Sum of the moves","value":"9.60","tone":"main"}]},{"caption":{"en":"Half width 3.5: 2 of 7 positions are inside and stay. The farthest move is 2.19, from (-4.5, 3.5).","hi-Latn":"Aadhi width 3.5: 7 mein se 2 positions andar hain aur wahin rehti hain. Sabse lamba move 2.19 hai, (-4.5, 3.5) se."},"panels":[{"type":"plot","x":[-6,7],"y":[-6,6],"marks":[22,1,15,23,24,18],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Inside","value":"2","tone":"good"},{"label":"Moved","value":"5","tone":"bad"},{"label":"Sum of the moves","value":"7.42","tone":"main"}]},{"caption":{"en":"Half width 4.0: 2 of 7 positions are inside and stay. The farthest move is 1.62, from (-4.5, 3.5).","hi-Latn":"Aadhi width 4.0: 7 mein se 2 positions andar hain aur wahin rehti hain. Sabse lamba move 1.62 hai, (-4.5, 3.5) se."},"panels":[{"type":"plot","x":[-6,7],"y":[-6,6],"marks":[25,1,15,26,27,18],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Inside","value":"2","tone":"good"},{"label":"Moved","value":"5","tone":"bad"},{"label":"Sum of the moves","value":"5.52","tone":"main"}]},{"caption":{"en":"Half width 4.5: 3 of 7 positions are inside and stay. The farthest move is 1.30, from (0.5, 4.5).","hi-Latn":"Aadhi width 4.5: 7 mein se 3 positions andar hain aur wahin rehti hain. Sabse lamba move 1.30 hai, (0.5, 4.5) se."},"panels":[{"type":"plot","x":[-6,7],"y":[-6,6],"marks":[28,1,29,30,31,32],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Inside","value":"3","tone":"good"},{"label":"Moved","value":"4","tone":"bad"},{"label":"Sum of the moves","value":"3.94","tone":"main"}]},{"caption":{"en":"Half width 5.0: 4 of 7 positions are inside and stay. The farthest move is 1.00, from (0.5, 4.5).","hi-Latn":"Aadhi width 5.0: 7 mein se 4 positions andar hain aur wahin rehti hain. Sabse lamba move 1.00 hai, (0.5, 4.5) se."},"panels":[{"type":"plot","x":[-6,7],"y":[-6,6],"marks":[33,1,34,35,36,37],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Inside","value":"4","tone":"good"},{"label":"Moved","value":"3","tone":"bad"},{"label":"Sum of the moves","value":"2.50","tone":"main"}]}]},{"frames":[{"caption":{"en":"String 0.5: 0 of 7 positions are inside and stay. The farthest move is 5.76, from (-4.5, 3.5).","hi-Latn":"Dor 0.5: 7 mein se 0 positions andar hain aur wahin rehti hain. Sabse lamba move 5.76 hai, (-4.5, 3.5) se."},"panels":[{"type":"plot","x":[-6,7],"y":[-6,6],"marks":[38,1,2,39,40],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Inside","value":"0","tone":"good"},{"label":"Moved","value":"7","tone":"bad"},{"label":"Sum of the moves","value":"23.91","tone":"main"}]},{"caption":{"en":"String 1.0: 0 of 7 positions are inside and stay. The farthest move is 5.26, from (-4.5, 3.5).","hi-Latn":"Dor 1.0: 7 mein se 0 positions andar hain aur wahin rehti hain. Sabse lamba move 5.26 hai, (-4.5, 3.5) se."},"panels":[{"type":"plot","x":[-6,7],"y":[-6,6],"marks":[41,1,2,42,43],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Inside","value":"0","tone":"good"},{"label":"Moved","value":"7","tone":"bad"},{"label":"Sum of the moves","value":"20.41","tone":"main"}]},{"caption":{"en":"String 1.5: 1 of 7 positions are inside and stay. The farthest move is 4.76, from (-4.5, 3.5).","hi-Latn":"Dor 1.5: 7 mein se 1 positions andar hain aur wahin rehti hain. Sabse lamba move 4.76 hai, (-4.5, 3.5) se."},"panels":[{"type":"plot","x":[-6,7],"y":[-6,6],"marks":[44,1,45,46,47,48],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Inside","value":"1","tone":"good"},{"label":"Moved","value":"6","tone":"bad"},{"label":"Sum of the moves","value":"17.01","tone":"main"}]},{"caption":{"en":"String 2.0: 2 of 7 positions are inside and stay. The farthest move is 4.26, from (-4.5, 3.5).","hi-Latn":"Dor 2.0: 7 mein se 2 positions andar hain aur wahin rehti hain. Sabse lamba move 4.26 hai, (-4.5, 3.5) se."},"panels":[{"type":"plot","x":[-6,7],"y":[-6,6],"marks":[49,1,15,50,51,18],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Inside","value":"2","tone":"good"},{"label":"Moved","value":"5","tone":"bad"},{"label":"Sum of the moves","value":"14.31","tone":"main"}]},{"caption":{"en":"String 2.5: 2 of 7 positions are inside and stay. The farthest move is 3.76, from (-4.5, 3.5).","hi-Latn":"Dor 2.5: 7 mein se 2 positions andar hain aur wahin rehti hain. Sabse lamba move 3.76 hai, (-4.5, 3.5) se."},"panels":[{"type":"plot","x":[-6,7],"y":[-6,6],"marks":[52,1,15,53,54,18],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Inside","value":"2","tone":"good"},{"label":"Moved","value":"5","tone":"bad"},{"label":"Sum of the moves","value":"11.81","tone":"main"}]},{"caption":{"en":"String 3.0: 2 of 7 positions are inside and stay. The farthest move is 3.26, from (-4.5, 3.5).","hi-Latn":"Dor 3.0: 7 mein se 2 positions andar hain aur wahin rehti hain. Sabse lamba move 3.26 hai, (-4.5, 3.5) se."},"panels":[{"type":"plot","x":[-6,7],"y":[-6,6],"marks":[55,1,15,56,57,18],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Inside","value":"2","tone":"good"},{"label":"Moved","value":"5","tone":"bad"},{"label":"Sum of the moves","value":"9.31","tone":"main"}]},{"caption":{"en":"String 3.5: 2 of 7 positions are inside and stay. The farthest move is 2.76, from (-4.5, 3.5).","hi-Latn":"Dor 3.5: 7 mein se 2 positions andar hain aur wahin rehti hain. Sabse lamba move 2.76 hai, (-4.5, 3.5) se."},"panels":[{"type":"plot","x":[-6,7],"y":[-6,6],"marks":[58,1,15,59,60,18],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Inside","value":"2","tone":"good"},{"label":"Moved","value":"5","tone":"bad"},{"label":"Sum of the moves","value":"6.81","tone":"main"}]},{"caption":{"en":"String 4.0: 2 of 7 positions are inside and stay. The farthest move is 2.26, from (-4.5, 3.5).","hi-Latn":"Dor 4.0: 7 mein se 2 positions andar hain aur wahin rehti hain. Sabse lamba move 2.26 hai, (-4.5, 3.5) se."},"panels":[{"type":"plot","x":[-6,7],"y":[-6,6],"marks":[61,1,15,62,63,18],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Inside","value":"2","tone":"good"},{"label":"Moved","value":"5","tone":"bad"},{"label":"Sum of the moves","value":"4.31","tone":"main"}]},{"caption":{"en":"String 4.5: 4 of 7 positions are inside and stay. The farthest move is 1.76, from (-4.5, 3.5).","hi-Latn":"Dor 4.5: 7 mein se 4 positions andar hain aur wahin rehti hain. Sabse lamba move 1.76 hai, (-4.5, 3.5) se."},"panels":[{"type":"plot","x":[-6,7],"y":[-6,6],"marks":[64,1,65,66,67,68],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Inside","value":"4","tone":"good"},{"label":"Moved","value":"3","tone":"bad"},{"label":"Sum of the moves","value":"2.48","tone":"main"}]},{"caption":{"en":"String 5.0: 6 of 7 positions are inside and stay. The farthest move is 1.26, from (-4.5, 3.5).","hi-Latn":"Dor 5.0: 7 mein se 6 positions andar hain aur wahin rehti hain. Sabse lamba move 1.26 hai, (-4.5, 3.5) se."},"panels":[{"type":"plot","x":[-6,7],"y":[-6,6],"marks":[69,1,70,71,72,73],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Inside","value":"6","tone":"good"},{"label":"Moved","value":"1","tone":"bad"},{"label":"Sum of the moves","value":"1.26","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What is the nearest point of a box, and of a ball with the centre c and the radius r?",
+    "back": "Box: clip each coordinate to its own limits. Ball: keep a point inside; otherwise go to c + r (p - c) / ||p - c||, straight toward the centre. The move is ||p - c|| - r."
+  },
+  "related": [
+    "ml-worst-village-canal-gate",
+    "ml-mess-budget-price-of-a-rupee"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Patang ko andar wapas lao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein: ek line mein `n0`, `d`, `copies` aur `r`; phir lines `lo`, `hi`, `c` aur `step`, har ek mein `d` numbers; phir `n0` lines, `P` ki pehli rows.\n\nBada `P` banane ke liye program in `n0` rows ke `copies` blocks ek ke neeche ek rakhta hai: block `k` (0 se) ki har row mein `k · step` juda hota hai. Isliye `n = n0 · copies`, aur `copies = 1` ho to `step` kuch nahi karta.",
+      "output_format": "Case ki pehli `n0` rows mein se har ek ke liye do lines: box ka point aur row kitni hili; phir ball ka point aur row kitni hili. Unke baad case ki ek line: saari `n` rows par box wale moves ka sum aur ball wale moves ka sum. Sab numbers 9 decimals ke saath. `0.000001` tak ka relative ya absolute farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`, `1 ≤ d ≤ 1000`, `1 ≤ n0, copies`\n- Sab cases mein `n0 · d` ka sum zyada se zyada `20000` hai, aur `n · d` ka sum zyada se zyada `6000000`.\n- `0 ≤ r ≤ 10000` aur har coordinate mein `lo ≤ hi`.\n- Input mein `-1000 ≤ P, lo, hi, c ≤ 1000` aur `-1 ≤ step ≤ 1`, sab 4 decimals tak.",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek row aur ek coordinate hamesha hota hai. r = 0 ho to ball sirf ek point c hai, aur lo = hi ho to us coordinate ki ek hi allowed value hai.",
+        "ties": "Sabse paas wala point hamesha ek hi hota hai. Jo row kinare par hai wo allowed hai aur nahi hilti.",
+        "floating": "Har number 0.000001 ki relative ya absolute chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Box mein kya ek coordinate ki best value baaki coordinates par depend karti hai? Ek coordinate ko akela dekho: sabse paas ka allowed number kaunsa hai?",
+        "Ball ke liye haath se patang tak ki seedhi line socho. Patang zyada door ho to sabse paas ka allowed point us line par kahan hai?",
+        "Har row ko `c` plus ek offset ki tarah likho aur offset ko har row ke ek factor se chhota karo, jo kabhi 1 se upar na ho. Jo row theek `c` par hai uska dhyan rakho: uske offset ki length 0 hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Row ke baad row: har coordinate mein lo, p aur hi mein se beech wala lo, aur haath se patang ke raaste par aakhri allowed point aadha-aadha karke dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Box ke liye har coordinate ko uski do limits mein clip karo; ball ke liye centre se offset ko r divided by uski length ke factor se chhota karo, sirf un rows mein jo zyada door hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli patang haath se 6 daayein aur 8 upar hai, yaani 10 door. Dor 5 hai: aadha raasta, point (4, 4). Box 7 ko 4 aur 8 ko 2 karta hai. Doosri patang dono rules mein allowed hai."
+            },
+            {
+              "explanation": "Teen rows 1.5, 2.5 aur 3.5 hain. Box unhe 0.5, 1.5 aur 2.5 hilata hai; ball 0, 0.5 aur 1.5."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek naksha jisme saat planned patang positions aur ek fence hai, box ya haath ke chaaron taraf ball. Fence har step mein badhti hai. Arrows bahar ki har position ko uske sabse paas ke allowed point tak le jaate hain; andar wali apni jagah rehti hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Box ka sabse paas wala point kya hai, aur centre c aur radius r wali ball ka?",
+        "back": "Box: har coordinate ko uski apni limits mein clip karo. Ball: andar ka point rehne do; warna c + r (p - c) / ||p - c|| par jao, seedha centre ki taraf. Move ||p - c|| - r hai."
+      }
+    }
+  }
+}
