@@ -1,0 +1,1058 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-milk-festival-ghee",
+  "version": 1,
+  "title": "Ghee for Diwali",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "concurrency",
+      "data-modeling"
+    ],
+    "patterns": [
+      "one-document-one-write"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, data, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Two at once, and transactions",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Look at the starter: what is in the database if the power goes between its two writes? How many writes does one claim need at least?",
+    "The shape of the data is yours. If a drive and its claims stand in one document, one write can change both, and MongoDB does it whole or not at all.",
+    "Put both conditions into the filter of that one update: this member has no claim yet, and the sum of the claims plus these tins is not over the total. If nothing was written, read the drive to learn why."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "drives": [
+        {
+          "_id": "diwali",
+          "tins": 10
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "drives.js",
+        "content": {
+          "$file": "start/drives.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "db.js",
+        "content": {
+          "$file": "start/db.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "drives.js",
+      "content": {
+        "$file": "reference/drives.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "two-writes",
+      "why": "Careful at every step, but the claim and the tins are two writes. A power cut between them leaves a claim that took nothing.",
+      "files": [
+        {
+          "path": "drives.js",
+          "content": {
+            "$file": "wrong/two-writes/drives.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "looks-first",
+      "why": "Reads the drive, decides, then writes. Requests at the same moment all read the same old drive.",
+      "files": [
+        {
+          "path": "drives.js",
+          "content": {
+            "$file": "wrong/looks-first/drives.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "add-to-set",
+      "why": "Trusts `$addToSet`, which refuses only an equal claim. With another number of tins the member gets a second one.",
+      "files": [
+        {
+          "path": "drives.js",
+          "content": {
+            "$file": "wrong/add-to-set/drives.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "full-comes-first",
+      "why": "Looks at the tins left before it looks for the member's own claim, so asking again gets 409 once the ghee is gone.",
+      "files": [
+        {
+          "path": "drives.js",
+          "content": {
+            "$file": "wrong/full-comes-first/drives.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "first-claims",
+      "hidden": false,
+      "title": {
+        "en": "Two claims, as in the example",
+        "hg": "Do claims, jaise example me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/drives/diwali"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "total": 10,
+            "left": 10,
+            "claims": []
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/drives/diwali/claims",
+          "json": {
+            "member": 14,
+            "tins": 3
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "member": 14,
+            "tins": 3
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/drives/diwali/claims",
+          "json": {
+            "member": 9,
+            "tins": 2
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "member": 9,
+            "tins": 2
+          }
+        },
+        {
+          "do": "request",
+          "path": "/drives/diwali"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "total": 10,
+            "left": 5,
+            "claims": [
+              {
+                "member": 14,
+                "tins": 3
+              },
+              {
+                "member": 9,
+                "tins": 2
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/drives/diwali/claims",
+          "json": {
+            "member": 21,
+            "tins": 4
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/drives/holi/claims",
+          "json": {
+            "member": 21,
+            "tins": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "no such drive"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/drives/holi"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "no such drive"
+          }
+        }
+      ]
+    },
+    {
+      "id": "asks-again",
+      "hidden": false,
+      "title": {
+        "en": "The same member asks again",
+        "hg": "Wahi member phir maangta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/drives/diwali/claims",
+          "json": {
+            "member": 14,
+            "tins": 3
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/drives/diwali/claims",
+          "json": {
+            "member": 14,
+            "tins": 3
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "member": 14,
+            "tins": 3
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/drives/diwali/claims",
+          "json": {
+            "member": 14,
+            "tins": 2
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "already claimed"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/drives/diwali"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "total": 10,
+            "left": 7,
+            "claims": [
+              {
+                "member": 14,
+                "tins": 3
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ten-members",
+      "hidden": false,
+      "title": {
+        "en": "Ten members at the same moment, tins for five",
+        "hg": "Ek hi pal me das members, tins paanch ke liye"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/drives/diwali/claims",
+              "json": {
+                "member": 30,
+                "tins": 2
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/drives/diwali/claims",
+              "json": {
+                "member": 31,
+                "tins": 2
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/drives/diwali/claims",
+              "json": {
+                "member": 32,
+                "tins": 2
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/drives/diwali/claims",
+              "json": {
+                "member": 33,
+                "tins": 2
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/drives/diwali/claims",
+              "json": {
+                "member": 34,
+                "tins": 2
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/drives/diwali/claims",
+              "json": {
+                "member": 35,
+                "tins": 2
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/drives/diwali/claims",
+              "json": {
+                "member": 36,
+                "tins": 2
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/drives/diwali/claims",
+              "json": {
+                "member": 37,
+                "tins": 2
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/drives/diwali/claims",
+              "json": {
+                "member": 38,
+                "tins": 2
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/drives/diwali/claims",
+              "json": {
+                "member": 39,
+                "tins": 2
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "times": 5
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "times": 5
+        },
+        {
+          "do": "request",
+          "path": "/drives/diwali"
+        },
+        {
+          "expect": "json",
+          "at": "$.left",
+          "is": 0
+        },
+        {
+          "expect": "json",
+          "at": "$.claims",
+          "count": 5
+        },
+        {
+          "expect": "json",
+          "at": "$.claims[*].tins",
+          "is": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "six-taps",
+      "hidden": false,
+      "title": {
+        "en": "One member taps six times at the same moment",
+        "hg": "Ek member ek hi pal me chhe baar dabaata hai"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/drives/diwali/claims",
+              "json": {
+                "member": 14,
+                "tins": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/drives/diwali/claims",
+              "json": {
+                "member": 14,
+                "tins": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/drives/diwali/claims",
+              "json": {
+                "member": 14,
+                "tins": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/drives/diwali/claims",
+              "json": {
+                "member": 14,
+                "tins": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/drives/diwali/claims",
+              "json": {
+                "member": 14,
+                "tins": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/drives/diwali/claims",
+              "json": {
+                "member": 14,
+                "tins": 1
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "times": 1
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "times": 5
+        },
+        {
+          "expect": "json",
+          "is": {
+            "member": 14,
+            "tins": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/drives/diwali"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "total": 10,
+            "left": 9,
+            "claims": [
+              {
+                "member": 14,
+                "tins": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "power-cut",
+      "hidden": false,
+      "title": {
+        "en": "The power goes at the second write, then both members ask again",
+        "hg": "Doosri write par bijli jaati hai, phir dono members dobara maangte hain"
+      },
+      "env": {
+        "CUT_AT": "2"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/drives/diwali/claims",
+          "json": {
+            "member": 14,
+            "tins": 3
+          }
+        },
+        {
+          "expect": "status",
+          "oneOf": [
+            201,
+            500
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/drives/diwali/claims",
+          "json": {
+            "member": 9,
+            "tins": 2
+          }
+        },
+        {
+          "expect": "status",
+          "oneOf": [
+            201,
+            500
+          ]
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/drives/diwali/claims",
+          "json": {
+            "member": 14,
+            "tins": 3
+          }
+        },
+        {
+          "expect": "status",
+          "oneOf": [
+            200,
+            201
+          ]
+        },
+        {
+          "expect": "json",
+          "is": {
+            "member": 14,
+            "tins": 3
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/drives/diwali/claims",
+          "json": {
+            "member": 9,
+            "tins": 2
+          }
+        },
+        {
+          "expect": "status",
+          "oneOf": [
+            200,
+            201
+          ]
+        },
+        {
+          "expect": "json",
+          "is": {
+            "member": 9,
+            "tins": 2
+          }
+        },
+        {
+          "do": "request",
+          "path": "/drives/diwali"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "total": 10,
+            "left": 5,
+            "claims": [
+              {
+                "member": 14,
+                "tins": 3
+              },
+              {
+                "member": 9,
+                "tins": 2
+              }
+            ]
+          },
+          "say": {
+            "en": "After the power cut both members asked again: 3 and 2 tins of 10 are claimed, so 5 must be left",
+            "hg": "Bijli jaane ke baad dono members ne dobara maanga: 10 me se 3 aur 2 tins claim hue, isliye 5 bachne chahiye"
+          }
+        }
+      ]
+    },
+    {
+      "id": "all-gone",
+      "hidden": true,
+      "title": {
+        "en": "The last tins are gone, and members ask again",
+        "hg": "Aakhri tins gaye, aur members phir maangte hain"
+      },
+      "seed": {
+        "drives": [
+          {
+            "_id": "onam",
+            "tins": 7
+          },
+          {
+            "_id": "pongal",
+            "tins": 4
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/drives/pongal/claims",
+          "json": {
+            "member": 5,
+            "tins": 3
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/drives/pongal/claims",
+          "json": {
+            "member": 6,
+            "tins": 2
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "not enough left"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/drives/pongal/claims",
+          "json": {
+            "member": 6,
+            "tins": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "member": 6,
+            "tins": 1
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/drives/pongal/claims",
+          "json": {
+            "member": 5,
+            "tins": 3
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "member": 5,
+            "tins": 3
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/drives/pongal/claims",
+          "json": {
+            "member": 5,
+            "tins": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "already claimed"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/drives/pongal/claims",
+          "json": {
+            "member": 7,
+            "tins": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "not enough left"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/drives/pongal/claims",
+          "json": {
+            "member": 6,
+            "tins": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/drives/pongal"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "total": 4,
+            "left": 0,
+            "claims": [
+              {
+                "member": 5,
+                "tins": 3
+              },
+              {
+                "member": 6,
+                "tins": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-drives",
+      "hidden": true,
+      "title": {
+        "en": "Two drives at the same moment, large claims beside small ones",
+        "hg": "Ek hi pal me do drives, bade claims chhoton ke saath"
+      },
+      "seed": {
+        "drives": [
+          {
+            "_id": "pongal",
+            "tins": 6
+          },
+          {
+            "_id": "onam",
+            "tins": 2
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/drives/onam/claims",
+              "json": {
+                "member": 1,
+                "tins": 3
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/drives/onam/claims",
+              "json": {
+                "member": 2,
+                "tins": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/drives/onam/claims",
+              "json": {
+                "member": 3,
+                "tins": 3
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/drives/onam/claims",
+              "json": {
+                "member": 4,
+                "tins": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/drives/pongal/claims",
+              "json": {
+                "member": 1,
+                "tins": 3
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/drives/pongal/claims",
+              "json": {
+                "member": 1,
+                "tins": 2
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "of": 0
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "of": 1
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "of": 2
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "of": 3
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "times": 3
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "times": 3
+        },
+        {
+          "do": "request",
+          "path": "/drives/onam"
+        },
+        {
+          "expect": "json",
+          "at": "$.left",
+          "is": 0
+        },
+        {
+          "expect": "json",
+          "at": "$.claims",
+          "is": [
+            {
+              "member": 2,
+              "tins": 1
+            },
+            {
+              "member": 4,
+              "tins": 1
+            }
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/drives/pongal"
+        },
+        {
+          "expect": "json",
+          "at": "$.claims",
+          "count": 1
+        },
+        {
+          "expect": "json",
+          "at": "$.claims[0].member",
+          "is": 1
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "When can you do without a transaction in MongoDB?",
+    "back": "When everything that must change together stands in one document. One update of one document happens whole or not at all, with its conditions in the filter."
+  },
+  "related": [
+    "web-milk-settlement-day",
+    "web-milk-chilling-tank"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Diwali ka ghee",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Starter ko dekho: uski do writes ke beech bijli chali jaaye to database me kya hoga? Ek claim ko kam se kam kitni writes chahiye?",
+        "Data ki shape aapki marzi hai. Drive aur uske claims ek hi document me hon to ek write dono ko badal sakti hai, aur MongoDB use poora karta hai ya bilkul nahi.",
+        "Dono shartein usi ek update ke filter me daalo: is member ka abhi koi claim nahi, aur claims ka jod in tins ke saath total se zyada nahi. Kuch na likha gaya ho to drive padh kar pata karo kyun."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "MongoDB me transaction ke bina kaam kab chal jaata hai?",
+        "back": "Jab saath badalne wali har cheez ek hi document me ho. Ek document ka ek update poora hota hai ya bilkul nahi, aur uski shartein filter me hoti hain."
+      }
+    }
+  }
+}

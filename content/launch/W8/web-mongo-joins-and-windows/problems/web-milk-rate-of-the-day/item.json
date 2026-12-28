@@ -1,0 +1,676 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-milk-rate-of-the-day",
+  "version": 1,
+  "title": "The rate on that day",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "aggregation"
+    ],
+    "patterns": [
+      "lookup-with-pipeline"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, data, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Joins and longer reports",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Say the rate you want in one sentence, as a clerk with the rate book would look for it: whose rate, from when, and which one if several fit.",
+    "That sentence is a small pipeline: filter, sort, take one. A lookup can run such a pipeline in the other collection for every pour.",
+    "Pass the pour's animal and day into the lookup with `let` and compare them inside `$expr`. An empty result has to become `null`."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "rates": [
+        {
+          "animal": "cow",
+          "from": "2026-11-30",
+          "paise": 4400
+        },
+        {
+          "animal": "buffalo",
+          "from": "2026-11-10",
+          "paise": 6200
+        },
+        {
+          "animal": "cow",
+          "from": "2026-11-15",
+          "paise": 4200
+        },
+        {
+          "animal": "cow",
+          "from": "2026-12-20",
+          "paise": 4600
+        },
+        {
+          "animal": "buffalo",
+          "from": "2026-12-05",
+          "paise": 6400
+        }
+      ],
+      "pours": [
+        {
+          "member": 14,
+          "day": "2026-12-01",
+          "session": "evening",
+          "animal": "cow",
+          "litres": 5
+        },
+        {
+          "member": 14,
+          "day": "2026-12-01",
+          "session": "morning",
+          "animal": "cow",
+          "litres": 6.5
+        },
+        {
+          "member": 21,
+          "day": "2026-12-01",
+          "session": "morning",
+          "animal": "cow",
+          "litres": 9
+        },
+        {
+          "member": 14,
+          "day": "2026-12-02",
+          "session": "morning",
+          "animal": "buffalo",
+          "litres": 3
+        },
+        {
+          "member": 14,
+          "day": "2026-11-29",
+          "session": "morning",
+          "animal": "cow",
+          "litres": 6
+        },
+        {
+          "member": 14,
+          "day": "2026-11-28",
+          "session": "evening",
+          "animal": "cow",
+          "litres": 4
+        },
+        {
+          "member": 21,
+          "day": "2026-11-16",
+          "session": "morning",
+          "animal": "cow",
+          "litres": 3.5
+        },
+        {
+          "member": 21,
+          "day": "2026-11-14",
+          "session": "morning",
+          "animal": "cow",
+          "litres": 3
+        },
+        {
+          "member": 14,
+          "day": "2026-12-22",
+          "session": "evening",
+          "animal": "cow",
+          "litres": 2.5
+        },
+        {
+          "member": 14,
+          "day": "2026-12-21",
+          "session": "morning",
+          "animal": "cow",
+          "litres": 5
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "reports.js",
+        "content": {
+          "$file": "start/reports.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "reports.js",
+      "content": {
+        "$file": "reference/reports.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "newest-rate",
+      "why": "Takes the newest rate of the animal, even one that began after the pour.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/newest-rate/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "oldest-rate",
+      "why": "Sorts the valid rates the wrong way round and takes the oldest.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/oldest-rate/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "any-animal",
+      "why": "Forgets the animal: buffalo milk is paid at the cow's rate when that one is newer.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/any-animal/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "day-after",
+      "why": "Compares with `$lt`, so on the very day a rate begins the old one is still used.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/day-after/reports.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "two-days",
+      "hidden": false,
+      "title": {
+        "en": "1 and 2 December, as in the example",
+        "hg": "1 aur 2 December, jaise example me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/members/14/bill?from=2026-12-01&to=2026-12-02"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "day": "2026-12-01",
+              "session": "morning",
+              "animal": "cow",
+              "litres": 6.5,
+              "rate": 4400,
+              "paise": 28600
+            },
+            {
+              "day": "2026-12-01",
+              "session": "evening",
+              "animal": "cow",
+              "litres": 5,
+              "rate": 4400,
+              "paise": 22000
+            },
+            {
+              "day": "2026-12-02",
+              "session": "morning",
+              "animal": "buffalo",
+              "litres": 3,
+              "rate": 6200,
+              "paise": 18600
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "over-a-change",
+      "hidden": false,
+      "title": {
+        "en": "A bill with days before and after a new rate",
+        "hg": "Aisa bill jisme naye rate se pehle aur baad ke din hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/members/14/bill?from=2026-11-28&to=2026-12-01"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "day": "2026-11-28",
+              "session": "evening",
+              "animal": "cow",
+              "litres": 4,
+              "rate": 4200,
+              "paise": 16800
+            },
+            {
+              "day": "2026-11-29",
+              "session": "morning",
+              "animal": "cow",
+              "litres": 6,
+              "rate": 4200,
+              "paise": 25200
+            },
+            {
+              "day": "2026-12-01",
+              "session": "morning",
+              "animal": "cow",
+              "litres": 6.5,
+              "rate": 4400,
+              "paise": 28600
+            },
+            {
+              "day": "2026-12-01",
+              "session": "evening",
+              "animal": "cow",
+              "litres": 5,
+              "rate": 4400,
+              "paise": 22000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "late-december",
+      "hidden": false,
+      "title": {
+        "en": "Late December, after the last change",
+        "hg": "December ke aakhir me, aakhri badlaav ke baad"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/members/14/bill?from=2026-12-21&to=2026-12-31"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "day": "2026-12-21",
+              "session": "morning",
+              "animal": "cow",
+              "litres": 5,
+              "rate": 4600,
+              "paise": 23000
+            },
+            {
+              "day": "2026-12-22",
+              "session": "evening",
+              "animal": "cow",
+              "litres": 2.5,
+              "rate": 4600,
+              "paise": 11500
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "no-rate-yet",
+      "hidden": false,
+      "title": {
+        "en": "A pour from before the first rate",
+        "hg": "Pehle rate se bhi pehle ka pour"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/members/21/bill?from=2026-11-14&to=2026-11-16"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "day": "2026-11-14",
+              "session": "morning",
+              "animal": "cow",
+              "litres": 3,
+              "rate": null,
+              "paise": null
+            },
+            {
+              "day": "2026-11-16",
+              "session": "morning",
+              "animal": "cow",
+              "litres": 3.5,
+              "rate": 4200,
+              "paise": 14700
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "no-pours",
+      "hidden": false,
+      "title": {
+        "en": "A member without pours in those days",
+        "hg": "Un dino me member ka koi pour nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/members/21/bill?from=2026-12-02&to=2026-12-31"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "first-day",
+      "hidden": true,
+      "title": {
+        "en": "The day on which a rate begins",
+        "hg": "Jis din rate shuru hota hai"
+      },
+      "seed": {
+        "rates": [
+          {
+            "animal": "buffalo",
+            "from": "2027-01-10",
+            "paise": 5600
+          },
+          {
+            "animal": "cow",
+            "from": "2027-01-11",
+            "paise": 4000
+          },
+          {
+            "animal": "cow",
+            "from": "2027-01-01",
+            "paise": 3800
+          },
+          {
+            "animal": "cow",
+            "from": "2027-01-10",
+            "paise": 3950
+          }
+        ],
+        "pours": [
+          {
+            "member": 5,
+            "day": "2027-01-10",
+            "session": "evening",
+            "animal": "buffalo",
+            "litres": 2
+          },
+          {
+            "member": 5,
+            "day": "2027-01-11",
+            "session": "morning",
+            "animal": "cow",
+            "litres": 7.5
+          },
+          {
+            "member": 5,
+            "day": "2027-01-10",
+            "session": "morning",
+            "animal": "cow",
+            "litres": 8
+          },
+          {
+            "member": 5,
+            "day": "2027-01-09",
+            "session": "evening",
+            "animal": "cow",
+            "litres": 10
+          },
+          {
+            "member": 5,
+            "day": "2027-01-12",
+            "session": "morning",
+            "animal": "cow",
+            "litres": 1
+          },
+          {
+            "member": 5,
+            "day": "2027-01-08",
+            "session": "morning",
+            "animal": "cow",
+            "litres": 1
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/members/5/bill?from=2027-01-09&to=2027-01-11"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "day": "2027-01-09",
+              "session": "evening",
+              "animal": "cow",
+              "litres": 10,
+              "rate": 3800,
+              "paise": 38000
+            },
+            {
+              "day": "2027-01-10",
+              "session": "morning",
+              "animal": "cow",
+              "litres": 8,
+              "rate": 3950,
+              "paise": 31600
+            },
+            {
+              "day": "2027-01-10",
+              "session": "evening",
+              "animal": "buffalo",
+              "litres": 2,
+              "rate": 5600,
+              "paise": 11200
+            },
+            {
+              "day": "2027-01-11",
+              "session": "morning",
+              "animal": "cow",
+              "litres": 7.5,
+              "rate": 4000,
+              "paise": 30000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "other-animal",
+      "hidden": true,
+      "title": {
+        "en": "An animal that has no rate at all",
+        "hg": "Aisa animal jiska koi rate hi nahi"
+      },
+      "seed": {
+        "rates": [
+          {
+            "animal": "cow",
+            "from": "2026-07-01",
+            "paise": 3700
+          },
+          {
+            "animal": "cow",
+            "from": "2026-05-01",
+            "paise": 3600
+          }
+        ],
+        "pours": [
+          {
+            "member": 60,
+            "day": "2026-06-20",
+            "session": "evening",
+            "animal": "cow",
+            "litres": 3
+          },
+          {
+            "member": 60,
+            "day": "2026-06-02",
+            "session": "evening",
+            "animal": "cow",
+            "litres": 4
+          },
+          {
+            "member": 60,
+            "day": "2026-06-02",
+            "session": "morning",
+            "animal": "buffalo",
+            "litres": 4
+          },
+          {
+            "member": 61,
+            "day": "2026-06-02",
+            "session": "morning",
+            "animal": "cow",
+            "litres": 40
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/members/60/bill?from=2026-06-01&to=2026-06-30"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "day": "2026-06-02",
+              "session": "morning",
+              "animal": "buffalo",
+              "litres": 4,
+              "rate": null,
+              "paise": null
+            },
+            {
+              "day": "2026-06-02",
+              "session": "evening",
+              "animal": "cow",
+              "litres": 4,
+              "rate": 3600,
+              "paise": 14400
+            },
+            {
+              "day": "2026-06-20",
+              "session": "evening",
+              "animal": "cow",
+              "litres": 3,
+              "rate": 3600,
+              "paise": 10800
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "In a `$lookup` with a pipeline, how do you use a field of the outer document?",
+    "back": "Give it a name in `let`, then read it with two dollars inside `$expr`: `$$day`."
+  },
+  "related": [
+    "web-milk-pours-with-names",
+    "web-milk-member-balance"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Us din ka rate",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Jo rate chahiye use ek vaakya me bolo, jaise rate book liye clerk dhoondhega: kiska rate, kab se, aur kai sahi baithen to kaunsa.",
+        "Wo vaakya ek chhoti pipeline hai: filter, sort, ek lo. Lookup aisi pipeline har pour ke liye doosre collection me chala sakta hai.",
+        "Pour ka animal aur din `let` se lookup ke andar bhejo aur unhe `$expr` ke andar compare karo. Khaali result ko `null` banna hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Pipeline wale `$lookup` me bahar ke document ki field kaise use karte hain?",
+        "back": "`let` me use ek naam do, phir `$expr` ke andar do dollar se padho: `$$day`."
+      }
+    }
+  }
+}

@@ -1,0 +1,1033 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-milk-year-ledger",
+  "version": 1,
+  "title": "The year's ledger",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "aggregation"
+    ],
+    "patterns": [
+      "running-total",
+      "report-into-collection"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, data, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Joins and longer reports",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Do it in three steps and look at each: the litres of every month, the growing total, and only then the writing.",
+    "A month without milk never comes out of a group. Bring the twelve months with 0 litres yourself and let them meet the real ones.",
+    "A window from the first document to the current one gives the total. For the writing compare `$out` and `$merge`: what happens to a page that is there already, and to its other fields?"
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "pours": [
+        {
+          "litres": 6.5,
+          "at": {
+            "$date": "2026-05-04T00:40:00Z"
+          }
+        },
+        {
+          "litres": 4,
+          "at": {
+            "$date": "2026-08-17T12:50:00Z"
+          }
+        },
+        {
+          "litres": 10,
+          "at": {
+            "$date": "2026-05-20T13:15:00Z"
+          }
+        },
+        {
+          "litres": 8,
+          "at": {
+            "$date": "2027-01-26T01:00:00Z"
+          }
+        },
+        {
+          "litres": 3.5,
+          "at": {
+            "$date": "2026-08-02T00:35:00Z"
+          }
+        },
+        {
+          "litres": 50,
+          "at": {
+            "$date": "2025-11-11T01:00:00Z"
+          }
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "reports.js",
+        "content": {
+          "$file": "start/reports.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "reports.js",
+      "content": {
+        "$file": "reference/reports.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "new-book",
+      "why": "Writes with `$out`, which puts a new collection in place of the ledger: other years and signatures are gone.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/new-book/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gaps",
+      "why": "Writes only the months that had milk.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/gaps/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fresh-page",
+      "why": "Replaces a page whole when it is there already, so the signature is lost.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/fresh-page/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "server-clock",
+      "why": "Takes the month from the server's clock: milk of 1 April, 05:15, makes a page for March.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/server-clock/reports.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "first-close",
+      "hidden": false,
+      "title": {
+        "en": "The year is closed for the first time",
+        "hg": "Saal pehli baar band hota hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/ledger/2026"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": "2026-04",
+              "litres": 0,
+              "total": 0
+            },
+            {
+              "_id": "2026-05",
+              "litres": 16.5,
+              "total": 16.5
+            },
+            {
+              "_id": "2026-06",
+              "litres": 0,
+              "total": 16.5
+            },
+            {
+              "_id": "2026-07",
+              "litres": 0,
+              "total": 16.5
+            },
+            {
+              "_id": "2026-08",
+              "litres": 7.5,
+              "total": 24
+            },
+            {
+              "_id": "2026-09",
+              "litres": 0,
+              "total": 24
+            },
+            {
+              "_id": "2026-10",
+              "litres": 0,
+              "total": 24
+            },
+            {
+              "_id": "2026-11",
+              "litres": 0,
+              "total": 24
+            },
+            {
+              "_id": "2026-12",
+              "litres": 0,
+              "total": 24
+            },
+            {
+              "_id": "2027-01",
+              "litres": 8,
+              "total": 32
+            },
+            {
+              "_id": "2027-02",
+              "litres": 0,
+              "total": 32
+            },
+            {
+              "_id": "2027-03",
+              "litres": 0,
+              "total": 32
+            }
+          ]
+        },
+        {
+          "expect": "db",
+          "in": "ledger",
+          "find": {},
+          "count": 12
+        }
+      ]
+    },
+    {
+      "id": "forgotten-pour",
+      "hidden": false,
+      "title": {
+        "en": "A forgotten pour, and the year is closed again",
+        "hg": "Ek bhoola hua pour, aur saal dobara band"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/ledger/2026"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/pours",
+          "json": {
+            "litres": 5,
+            "at": "2026-06-09T18:15:00+05:30"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/ledger/2026"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": "2026-04",
+              "litres": 0,
+              "total": 0
+            },
+            {
+              "_id": "2026-05",
+              "litres": 16.5,
+              "total": 16.5
+            },
+            {
+              "_id": "2026-06",
+              "litres": 5,
+              "total": 21.5
+            },
+            {
+              "_id": "2026-07",
+              "litres": 0,
+              "total": 21.5
+            },
+            {
+              "_id": "2026-08",
+              "litres": 7.5,
+              "total": 29
+            },
+            {
+              "_id": "2026-09",
+              "litres": 0,
+              "total": 29
+            },
+            {
+              "_id": "2026-10",
+              "litres": 0,
+              "total": 29
+            },
+            {
+              "_id": "2026-11",
+              "litres": 0,
+              "total": 29
+            },
+            {
+              "_id": "2026-12",
+              "litres": 0,
+              "total": 29
+            },
+            {
+              "_id": "2027-01",
+              "litres": 8,
+              "total": 37
+            },
+            {
+              "_id": "2027-02",
+              "litres": 0,
+              "total": 37
+            },
+            {
+              "_id": "2027-03",
+              "litres": 0,
+              "total": 37
+            }
+          ]
+        },
+        {
+          "expect": "db",
+          "in": "ledger",
+          "find": {},
+          "count": 12
+        }
+      ]
+    },
+    {
+      "id": "signature",
+      "hidden": false,
+      "title": {
+        "en": "A signed page stays signed",
+        "hg": "Sign kiya page signed hi rehta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/ledger/2026"
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/ledger/2026-05/signature",
+          "json": {
+            "name": "Lata Chougule"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/pours",
+          "json": {
+            "litres": 1.5,
+            "at": "2026-05-31T18:15:00+05:30"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/ledger/2026"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[1]",
+          "is": {
+            "_id": "2026-05",
+            "litres": 18,
+            "total": 18,
+            "signedBy": "Lata Chougule"
+          },
+          "say": {
+            "en": "The page of May should have the new litres and still the signature.",
+            "hg": "May ke page me naye litres hone chahiye aur signature bhi bana rehna chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "year-before",
+      "hidden": false,
+      "title": {
+        "en": "The year before stays in the ledger",
+        "hg": "Pichla saal ledger me rehta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/ledger/2025"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": "2025-04",
+              "litres": 0,
+              "total": 0
+            },
+            {
+              "_id": "2025-05",
+              "litres": 0,
+              "total": 0
+            },
+            {
+              "_id": "2025-06",
+              "litres": 0,
+              "total": 0
+            },
+            {
+              "_id": "2025-07",
+              "litres": 0,
+              "total": 0
+            },
+            {
+              "_id": "2025-08",
+              "litres": 0,
+              "total": 0
+            },
+            {
+              "_id": "2025-09",
+              "litres": 0,
+              "total": 0
+            },
+            {
+              "_id": "2025-10",
+              "litres": 0,
+              "total": 0
+            },
+            {
+              "_id": "2025-11",
+              "litres": 50,
+              "total": 50
+            },
+            {
+              "_id": "2025-12",
+              "litres": 0,
+              "total": 50
+            },
+            {
+              "_id": "2026-01",
+              "litres": 0,
+              "total": 50
+            },
+            {
+              "_id": "2026-02",
+              "litres": 0,
+              "total": 50
+            },
+            {
+              "_id": "2026-03",
+              "litres": 0,
+              "total": 50
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/ledger/2026"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": "2026-04",
+              "litres": 0,
+              "total": 0
+            },
+            {
+              "_id": "2026-05",
+              "litres": 16.5,
+              "total": 16.5
+            },
+            {
+              "_id": "2026-06",
+              "litres": 0,
+              "total": 16.5
+            },
+            {
+              "_id": "2026-07",
+              "litres": 0,
+              "total": 16.5
+            },
+            {
+              "_id": "2026-08",
+              "litres": 7.5,
+              "total": 24
+            },
+            {
+              "_id": "2026-09",
+              "litres": 0,
+              "total": 24
+            },
+            {
+              "_id": "2026-10",
+              "litres": 0,
+              "total": 24
+            },
+            {
+              "_id": "2026-11",
+              "litres": 0,
+              "total": 24
+            },
+            {
+              "_id": "2026-12",
+              "litres": 0,
+              "total": 24
+            },
+            {
+              "_id": "2027-01",
+              "litres": 8,
+              "total": 32
+            },
+            {
+              "_id": "2027-02",
+              "litres": 0,
+              "total": 32
+            },
+            {
+              "_id": "2027-03",
+              "litres": 0,
+              "total": 32
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/ledger/2025"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": "2025-04",
+              "litres": 0,
+              "total": 0
+            },
+            {
+              "_id": "2025-05",
+              "litres": 0,
+              "total": 0
+            },
+            {
+              "_id": "2025-06",
+              "litres": 0,
+              "total": 0
+            },
+            {
+              "_id": "2025-07",
+              "litres": 0,
+              "total": 0
+            },
+            {
+              "_id": "2025-08",
+              "litres": 0,
+              "total": 0
+            },
+            {
+              "_id": "2025-09",
+              "litres": 0,
+              "total": 0
+            },
+            {
+              "_id": "2025-10",
+              "litres": 0,
+              "total": 0
+            },
+            {
+              "_id": "2025-11",
+              "litres": 50,
+              "total": 50
+            },
+            {
+              "_id": "2025-12",
+              "litres": 0,
+              "total": 50
+            },
+            {
+              "_id": "2026-01",
+              "litres": 0,
+              "total": 50
+            },
+            {
+              "_id": "2026-02",
+              "litres": 0,
+              "total": 50
+            },
+            {
+              "_id": "2026-03",
+              "litres": 0,
+              "total": 50
+            }
+          ]
+        },
+        {
+          "expect": "db",
+          "in": "ledger",
+          "find": {},
+          "count": 24
+        }
+      ]
+    },
+    {
+      "id": "ends-of-months",
+      "hidden": true,
+      "title": {
+        "en": "Milk early on the first of a month and late on the last",
+        "hg": "Mahine ki pehli subah aur aakhri raat ka doodh"
+      },
+      "seed": {
+        "pours": [
+          {
+            "litres": 9,
+            "at": {
+              "$date": "2027-03-31T18:20:00Z"
+            }
+          },
+          {
+            "litres": 7,
+            "at": {
+              "$date": "2027-03-31T23:45:00Z"
+            }
+          },
+          {
+            "litres": 2.5,
+            "at": {
+              "$date": "2027-12-31T18:15:00Z"
+            }
+          },
+          {
+            "litres": 4,
+            "at": {
+              "$date": "2027-12-31T18:40:00Z"
+            }
+          },
+          {
+            "litres": 1,
+            "at": {
+              "$date": "2028-02-29T13:30:00Z"
+            }
+          },
+          {
+            "litres": 6,
+            "at": {
+              "$date": "2028-03-31T18:29:00Z"
+            }
+          },
+          {
+            "litres": 30,
+            "at": {
+              "$date": "2028-03-31T23:10:00Z"
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/ledger/2027"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": "2027-04",
+              "litres": 7,
+              "total": 7
+            },
+            {
+              "_id": "2027-05",
+              "litres": 0,
+              "total": 7
+            },
+            {
+              "_id": "2027-06",
+              "litres": 0,
+              "total": 7
+            },
+            {
+              "_id": "2027-07",
+              "litres": 0,
+              "total": 7
+            },
+            {
+              "_id": "2027-08",
+              "litres": 0,
+              "total": 7
+            },
+            {
+              "_id": "2027-09",
+              "litres": 0,
+              "total": 7
+            },
+            {
+              "_id": "2027-10",
+              "litres": 0,
+              "total": 7
+            },
+            {
+              "_id": "2027-11",
+              "litres": 0,
+              "total": 7
+            },
+            {
+              "_id": "2027-12",
+              "litres": 2.5,
+              "total": 9.5
+            },
+            {
+              "_id": "2028-01",
+              "litres": 4,
+              "total": 13.5
+            },
+            {
+              "_id": "2028-02",
+              "litres": 1,
+              "total": 14.5
+            },
+            {
+              "_id": "2028-03",
+              "litres": 6,
+              "total": 20.5
+            }
+          ]
+        },
+        {
+          "expect": "db",
+          "in": "ledger",
+          "find": {},
+          "count": 12
+        }
+      ]
+    },
+    {
+      "id": "struck-out",
+      "hidden": true,
+      "title": {
+        "en": "A page whose only pour was struck out",
+        "hg": "Aisa page jiska iklauta pour kaat diya gaya"
+      },
+      "seed": {
+        "pours": [
+          {
+            "litres": 12,
+            "at": {
+              "$date": "2026-10-12T01:30:00Z"
+            }
+          }
+        ],
+        "ledger": [
+          {
+            "_id": "2026-07",
+            "litres": 40,
+            "total": 40,
+            "signedBy": "Imran Shaikh"
+          },
+          {
+            "_id": "2026-10",
+            "litres": 1,
+            "total": 41
+          },
+          {
+            "_id": "2026-03",
+            "litres": 77,
+            "total": 900
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/ledger/2026"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": "2026-04",
+              "litres": 0,
+              "total": 0
+            },
+            {
+              "_id": "2026-05",
+              "litres": 0,
+              "total": 0
+            },
+            {
+              "_id": "2026-06",
+              "litres": 0,
+              "total": 0
+            },
+            {
+              "_id": "2026-07",
+              "litres": 0,
+              "total": 0,
+              "signedBy": "Imran Shaikh"
+            },
+            {
+              "_id": "2026-08",
+              "litres": 0,
+              "total": 0
+            },
+            {
+              "_id": "2026-09",
+              "litres": 0,
+              "total": 0
+            },
+            {
+              "_id": "2026-10",
+              "litres": 12,
+              "total": 12
+            },
+            {
+              "_id": "2026-11",
+              "litres": 0,
+              "total": 12
+            },
+            {
+              "_id": "2026-12",
+              "litres": 0,
+              "total": 12
+            },
+            {
+              "_id": "2027-01",
+              "litres": 0,
+              "total": 12
+            },
+            {
+              "_id": "2027-02",
+              "litres": 0,
+              "total": 12
+            },
+            {
+              "_id": "2027-03",
+              "litres": 0,
+              "total": 12
+            }
+          ]
+        },
+        {
+          "expect": "db",
+          "in": "ledger",
+          "find": {
+            "_id": "2026-03"
+          },
+          "count": 1,
+          "has": {
+            "litres": 77,
+            "total": 900
+          }
+        },
+        {
+          "expect": "db",
+          "in": "ledger",
+          "find": {},
+          "count": 13
+        }
+      ]
+    },
+    {
+      "id": "no-milk",
+      "hidden": true,
+      "title": {
+        "en": "A year without any milk",
+        "hg": "Aisa saal jisme doodh aaya hi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/ledger/2030"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": "2030-04",
+              "litres": 0,
+              "total": 0
+            },
+            {
+              "_id": "2030-05",
+              "litres": 0,
+              "total": 0
+            },
+            {
+              "_id": "2030-06",
+              "litres": 0,
+              "total": 0
+            },
+            {
+              "_id": "2030-07",
+              "litres": 0,
+              "total": 0
+            },
+            {
+              "_id": "2030-08",
+              "litres": 0,
+              "total": 0
+            },
+            {
+              "_id": "2030-09",
+              "litres": 0,
+              "total": 0
+            },
+            {
+              "_id": "2030-10",
+              "litres": 0,
+              "total": 0
+            },
+            {
+              "_id": "2030-11",
+              "litres": 0,
+              "total": 0
+            },
+            {
+              "_id": "2030-12",
+              "litres": 0,
+              "total": 0
+            },
+            {
+              "_id": "2031-01",
+              "litres": 0,
+              "total": 0
+            },
+            {
+              "_id": "2031-02",
+              "litres": 0,
+              "total": 0
+            },
+            {
+              "_id": "2031-03",
+              "litres": 0,
+              "total": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "A pipeline writes its report into a collection that has older reports too. `$out` or `$merge`?",
+    "back": "`$merge`: it changes or adds only the documents it brings. `$out` replaces the whole collection."
+  },
+  "related": [
+    "web-milk-month-in-days",
+    "web-milk-best-three"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Saal ka ledger",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Teen kadam me karo aur har ek ko dekho: har mahine ke litres, badhta hua jod, aur tab jaakar likhna.",
+        "Bina doodh wala mahina group se kabhi nahi nikalta. Baarah mahine 0 litres ke saath khud lao aur unhe asli walon se milne do.",
+        "Pehle document se is document tak ki window jod deti hai. Likhne ke liye `$out` aur `$merge` ko compare karo: jo page pehle se hai uska kya hota hai, aur uski baaki fields ka?"
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Pipeline apni report aisi collection me likhti hai jisme purani reports bhi hain. `$out` ya `$merge`?",
+        "back": "`$merge`: wo sirf apne laaye documents badalta ya jodta hai. `$out` poori collection badal deta hai."
+      }
+    }
+  }
+}

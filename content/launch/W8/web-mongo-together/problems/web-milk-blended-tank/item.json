@@ -1,0 +1,692 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-milk-blended-tank",
+  "version": 1,
+  "title": "The fat of the blend",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "concurrency"
+    ],
+    "patterns": [
+      "version-and-retry"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, data, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Two at once, and transactions",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Your result was made from the tank as it was when you read it. Is it still that tank when you write?",
+    "The version you read belongs to the reading. Let the update happen only if the tank still has it.",
+    "Look at how many documents the update found. If none, another pour was faster: read, blend and write again, until it works."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "tanks": [
+        {
+          "_id": "T1",
+          "litres": 100,
+          "fat": 4,
+          "version": 7
+        },
+        {
+          "_id": "T2",
+          "litres": 60,
+          "fat": 6.5,
+          "version": 2
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "tanks.js",
+        "content": {
+          "$file": "start/tanks.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "blend.js",
+        "content": {
+          "$file": "start/blend.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "db.js",
+        "content": {
+          "$file": "start/db.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "tanks.js",
+      "content": {
+        "$file": "reference/tanks.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "version-not-asked",
+      "why": "Raises the version but does not ask for it in the filter, so a pour made from an old reading writes over another.",
+      "files": [
+        {
+          "path": "tanks.js",
+          "content": {
+            "$file": "wrong/version-not-asked/tanks.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gives-up",
+      "why": "Sees that the tank was changed, and answers with an error in place of a second try.",
+      "files": [
+        {
+          "path": "tanks.js",
+          "content": {
+            "$file": "wrong/gives-up/tanks.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "old-reading",
+      "why": "Tries again with the new version but the old blend, and so writes over the pour that came between.",
+      "files": [
+        {
+          "path": "tanks.js",
+          "content": {
+            "$file": "wrong/old-reading/tanks.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "three-tries",
+      "why": "Stops after three tries: enough for three pours at once, not for many.",
+      "files": [
+        {
+          "path": "tanks.js",
+          "content": {
+            "$file": "wrong/three-tries/tanks.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-pour",
+      "hidden": false,
+      "title": {
+        "en": "One pour, as in the example",
+        "hg": "Ek pour, jaise example me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/tanks/T1/pours",
+          "json": {
+            "litres": 100,
+            "fat": 6
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "T1",
+            "litres": 200,
+            "fat": 5,
+            "version": 8
+          }
+        },
+        {
+          "do": "request",
+          "path": "/tanks/T1"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "T1",
+            "litres": 200,
+            "fat": 5,
+            "version": 8
+          }
+        },
+        {
+          "do": "request",
+          "path": "/tanks/T2"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "T2",
+            "litres": 60,
+            "fat": 6.5,
+            "version": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-by-one",
+      "hidden": false,
+      "title": {
+        "en": "Two pours one after the other, and a tank that is not there",
+        "hg": "Ek ke baad ek do pours, aur ek tank jo hai hi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/tanks/T2/pours",
+          "json": {
+            "litres": 20,
+            "fat": 4.5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "T2",
+            "litres": 80,
+            "fat": 6,
+            "version": 3
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/tanks/T9/pours",
+          "json": {
+            "litres": 10,
+            "fat": 4
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "is": "no such tank"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/tanks/T2/pours",
+          "json": {
+            "litres": 80,
+            "fat": 4
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "T2",
+            "litres": 160,
+            "fat": 5,
+            "version": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "three-at-once",
+      "hidden": false,
+      "title": {
+        "en": "Three pours at the same moment",
+        "hg": "Ek hi pal me teen pours"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/tanks/T1/pours",
+              "json": {
+                "litres": 50,
+                "fat": 7
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/T1/pours",
+              "json": {
+                "litres": 20,
+                "fat": 3.5
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/T1/pours",
+              "json": {
+                "litres": 30,
+                "fat": 6
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/tanks/T1"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "T1",
+            "litres": 200,
+            "fat": 5,
+            "version": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "many-at-once",
+      "hidden": true,
+      "title": {
+        "en": "Twenty pours at the same moment",
+        "hg": "Ek hi pal me bees pours"
+      },
+      "seed": {
+        "tanks": [
+          {
+            "_id": "Old",
+            "litres": 100,
+            "fat": 4.3,
+            "version": 100
+          },
+          {
+            "_id": "New",
+            "litres": 0,
+            "fat": 0,
+            "version": 0
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/tanks/Old/pours",
+              "json": {
+                "litres": 40,
+                "fat": 3
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/Old/pours",
+              "json": {
+                "litres": 20,
+                "fat": 4.5
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/Old/pours",
+              "json": {
+                "litres": 20,
+                "fat": 6
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/Old/pours",
+              "json": {
+                "litres": 20,
+                "fat": 5
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/Old/pours",
+              "json": {
+                "litres": 40,
+                "fat": 3
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/Old/pours",
+              "json": {
+                "litres": 20,
+                "fat": 4.5
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/Old/pours",
+              "json": {
+                "litres": 20,
+                "fat": 6
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/Old/pours",
+              "json": {
+                "litres": 20,
+                "fat": 5
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/Old/pours",
+              "json": {
+                "litres": 40,
+                "fat": 3
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/Old/pours",
+              "json": {
+                "litres": 20,
+                "fat": 4.5
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/Old/pours",
+              "json": {
+                "litres": 20,
+                "fat": 6
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/Old/pours",
+              "json": {
+                "litres": 20,
+                "fat": 5
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/Old/pours",
+              "json": {
+                "litres": 40,
+                "fat": 3
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/Old/pours",
+              "json": {
+                "litres": 20,
+                "fat": 4.5
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/Old/pours",
+              "json": {
+                "litres": 20,
+                "fat": 6
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/Old/pours",
+              "json": {
+                "litres": 20,
+                "fat": 5
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/Old/pours",
+              "json": {
+                "litres": 40,
+                "fat": 3
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/Old/pours",
+              "json": {
+                "litres": 20,
+                "fat": 4.5
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/Old/pours",
+              "json": {
+                "litres": 20,
+                "fat": 6
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/Old/pours",
+              "json": {
+                "litres": 20,
+                "fat": 5
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/tanks/Old"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "Old",
+            "litres": 600,
+            "fat": 4.3,
+            "version": 120
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-tank",
+      "hidden": true,
+      "title": {
+        "en": "The first pours of an empty tank, all at once, beside another tank",
+        "hg": "Khaali tank ke pehle pours, sab ek saath, aur saath me doosra tank"
+      },
+      "seed": {
+        "tanks": [
+          {
+            "_id": "A",
+            "litres": 0,
+            "fat": 0,
+            "version": 0
+          },
+          {
+            "_id": "B",
+            "litres": 7.5,
+            "fat": 6,
+            "version": 12
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/tanks/A/pours",
+              "json": {
+                "litres": 10,
+                "fat": 3
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/A/pours",
+              "json": {
+                "litres": 30,
+                "fat": 5
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/B/pours",
+              "json": {
+                "litres": 7.5,
+                "fat": 4
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/tanks/C/pours",
+              "json": {
+                "litres": 5,
+                "fat": 4
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "of": 0
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "of": 1
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "of": 2
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "of": 3
+        },
+        {
+          "do": "request",
+          "path": "/tanks/A"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "A",
+            "litres": 40,
+            "fat": 4.5,
+            "version": 2
+          }
+        },
+        {
+          "do": "request",
+          "path": "/tanks/B"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "B",
+            "litres": 15,
+            "fat": 5,
+            "version": 13
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "An update with `version: 7` in its filter has `matchedCount` 0. What happened, and what now?",
+    "back": "Somebody changed the document after you read it, and nothing of yours was written. Read it again, work out the new values again, and try once more."
+  },
+  "related": [
+    "web-milk-chilling-tank",
+    "web-milk-feed-credit"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mile hue doodh ka fat",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Aapka result us tank se bana hai jo padhte waqt tha. Likhte waqt kya tank wahi hai?",
+        "Jo version aapne padha wo us padhne ka hai. Update tabhi ho jab tank me abhi bhi wahi version ho.",
+        "Dekho ki update ko kitne documents mile. Ek bhi nahi, to doosra pour pehle pahunch gaya: phir padho, phir blend karo, phir likho, jab tak ho na jaaye."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Ek update ke filter me `version: 7` hai aur `matchedCount` 0 aaya. Kya hua, aur ab kya?",
+        "back": "Aapke padhne ke baad kisi ne document badal diya, aur aapka kuch nahi likha gaya. Dobara padho, naye values dobara nikaalo, aur phir koshish karo."
+      }
+    }
+  }
+}

@@ -1,0 +1,539 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-milk-tanker-trips",
+  "version": 1,
+  "title": "What each tanker carried",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "aggregation",
+      "arrays"
+    ],
+    "patterns": [
+      "unwind-and-empty-lists"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, data, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Reports, stage by stage",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Take the centres first. The cans sit inside lists; the stage that adds up wants one document for each can.",
+    "`$unwind` takes a list apart. Look at what is left of trip `T-103` after it, and at the option that keeps such documents.",
+    "If you keep the empty trip, it is still one document. Count 1 only when there is a can in it, else 0."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "trips": [
+        {
+          "_id": "T-103",
+          "tanker": "MH-09-2210",
+          "cans": []
+        },
+        {
+          "_id": "T-102",
+          "tanker": "MH-09-1204",
+          "cans": [
+            {
+              "centre": "Kagal",
+              "litres": 20
+            },
+            {
+              "centre": "Bidri",
+              "litres": 40
+            },
+            {
+              "centre": "Kagal",
+              "litres": 40
+            }
+          ]
+        },
+        {
+          "_id": "T-101",
+          "tanker": "MH-09-1204",
+          "cans": [
+            {
+              "centre": "Kagal",
+              "litres": 40
+            },
+            {
+              "centre": "Murgud",
+              "litres": 35.5
+            }
+          ]
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "reports.js",
+        "content": {
+          "$file": "start/reports.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "reports.js",
+      "content": {
+        "$file": "reference/reports.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "empty-trip-lost",
+      "why": "Takes the lists apart the plain way: a trip without cans is no longer in the report.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/empty-trip-lost/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-trip-counts-one",
+      "why": "Keeps the empty trip, but counts it as one can.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/empty-trip-counts-one/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "line-for-nothing",
+      "why": "Keeps the empty trips for the centres too, so there is a line whose centre is `null`.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/line-for-nothing/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-list-no-report",
+      "why": "Counts the list directly: one old trip without the field `cans` and the whole report is an error.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/no-list-no-report/reports.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "trips",
+      "hidden": false,
+      "title": {
+        "en": "Every trip, the empty one too",
+        "hg": "Har trip, khaali wali bhi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/trips"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "trip": "T-101",
+              "cans": 2,
+              "litres": 75.5
+            },
+            {
+              "trip": "T-102",
+              "cans": 3,
+              "litres": 100
+            },
+            {
+              "trip": "T-103",
+              "cans": 0,
+              "litres": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "centres",
+      "hidden": false,
+      "title": {
+        "en": "Every centre, over all trips",
+        "hg": "Har centre, saari trips milakar"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/centres"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "centre": "Bidri",
+              "cans": 1,
+              "litres": 40
+            },
+            {
+              "centre": "Kagal",
+              "cans": 3,
+              "litres": 100
+            },
+            {
+              "centre": "Murgud",
+              "cans": 1,
+              "litres": 35.5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "full-trips",
+      "hidden": false,
+      "title": {
+        "en": "A day when no tanker came back empty",
+        "hg": "Jis din koi tanker khaali nahi lauta"
+      },
+      "seed": {
+        "trips": [
+          {
+            "_id": "T-202",
+            "tanker": "MH-09-2210",
+            "cans": [
+              {
+                "centre": "Kini",
+                "litres": 40
+              },
+              {
+                "centre": "Hupari",
+                "litres": 20.5
+              }
+            ]
+          },
+          {
+            "_id": "T-201",
+            "tanker": "MH-09-1204",
+            "cans": [
+              {
+                "centre": "Kini",
+                "litres": 40
+              }
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/trips"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "trip": "T-201",
+              "cans": 1,
+              "litres": 40
+            },
+            {
+              "trip": "T-202",
+              "cans": 2,
+              "litres": 60.5
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/reports/centres"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "centre": "Hupari",
+              "cans": 1,
+              "litres": 20.5
+            },
+            {
+              "centre": "Kini",
+              "cans": 2,
+              "litres": 80
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "old-trips",
+      "hidden": true,
+      "title": {
+        "en": "Old trips that have no field cans",
+        "hg": "Purani trips jinme cans field nahi"
+      },
+      "seed": {
+        "trips": [
+          {
+            "_id": "T-9",
+            "tanker": "KA-11-0302"
+          },
+          {
+            "_id": "T-8",
+            "tanker": "KA-11-0302",
+            "cans": [
+              {
+                "centre": "Mandya",
+                "litres": 25
+              },
+              {
+                "centre": "Mandya",
+                "litres": 25
+              }
+            ]
+          },
+          {
+            "_id": "T-7",
+            "tanker": "KA-11-0417"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/trips"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "trip": "T-7",
+              "cans": 0,
+              "litres": 0
+            },
+            {
+              "trip": "T-8",
+              "cans": 2,
+              "litres": 50
+            },
+            {
+              "trip": "T-9",
+              "cans": 0,
+              "litres": 0
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/reports/centres"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "centre": "Mandya",
+              "cans": 2,
+              "litres": 50
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nothing-at-all",
+      "hidden": true,
+      "title": {
+        "en": "All trips empty",
+        "hg": "Saari trips khaali"
+      },
+      "seed": {
+        "trips": [
+          {
+            "_id": "T-302",
+            "tanker": "MH-09-1204",
+            "cans": []
+          },
+          {
+            "_id": "T-301",
+            "tanker": "MH-09-2210",
+            "cans": []
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/trips"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "trip": "T-301",
+              "cans": 0,
+              "litres": 0
+            },
+            {
+              "trip": "T-302",
+              "cans": 0,
+              "litres": 0
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/reports/centres"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "no-trips",
+      "hidden": true,
+      "title": {
+        "en": "No trip in the books",
+        "hg": "Khaate me ek bhi trip nahi"
+      },
+      "seed": {
+        "trips": []
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/trips"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/reports/centres"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "What does `$unwind` do with a document whose list is empty or missing?",
+    "back": "It drops the document. With `preserveNullAndEmptyArrays: true` it stays, without that field, and `$sum: 1` counts it as one."
+  },
+  "related": [
+    "web-milk-centre-litres",
+    "web-milk-top-pourers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har tanker kya laaya",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pehle centres lo. Cans lists ke andar hain; jodne wala stage har can ka ek document chahta hai.",
+        "`$unwind` list ko khol deta hai. Dekho uske baad trip `T-103` ka kya bachta hai, aur wo option dekho jo aise documents ko rakhta hai.",
+        "Khaali trip rakho to wo phir bhi ek document hai. 1 tabhi gino jab usme can ho, warna 0."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Jis document ki list khaali ho ya ho hi nahi, uska `$unwind` kya karta hai?",
+        "back": "Use hata deta hai. `preserveNullAndEmptyArrays: true` ke saath wo rehta hai, us field ke bina, aur `$sum: 1` use ek gin leta hai."
+      }
+    }
+  }
+}

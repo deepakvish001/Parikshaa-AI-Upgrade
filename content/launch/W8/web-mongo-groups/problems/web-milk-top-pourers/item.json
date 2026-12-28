@@ -1,0 +1,631 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-milk-top-pourers",
+  "version": 1,
+  "title": "The best pourers of the month",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "aggregation"
+    ],
+    "patterns": [
+      "match-after-group",
+      "sort-then-limit"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, data, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Reports, stage by stage",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Say the report as one sentence, beginning with the pours and ending with the board. Each verb is a stage.",
+    "The board asks for a member's total. In which stage does that total first exist? Only after it can you ask whether it is enough.",
+    "The stages are: filter, group, filter again, sort by two fields, limit, and last the right names."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "pours": [
+        {
+          "member": 27,
+          "day": "2026-11-30",
+          "session": "evening",
+          "litres": 30
+        },
+        {
+          "member": 14,
+          "day": "2026-12-01",
+          "session": "morning",
+          "litres": 6.5
+        },
+        {
+          "member": 21,
+          "day": "2026-12-01",
+          "session": "morning",
+          "litres": 9
+        },
+        {
+          "member": 14,
+          "day": "2026-12-02",
+          "session": "morning",
+          "litres": 7
+        },
+        {
+          "member": 33,
+          "day": "2026-12-03",
+          "session": "evening",
+          "litres": 10
+        },
+        {
+          "member": 33,
+          "day": "2026-12-04",
+          "session": "morning",
+          "litres": 10
+        },
+        {
+          "member": 40,
+          "day": "2026-12-05",
+          "session": "morning",
+          "litres": 19.5
+        },
+        {
+          "member": 21,
+          "day": "2026-12-10",
+          "session": "evening",
+          "litres": 9.5
+        },
+        {
+          "member": 14,
+          "day": "2026-12-15",
+          "session": "evening",
+          "litres": 8
+        },
+        {
+          "member": 27,
+          "day": "2026-12-20",
+          "session": "morning",
+          "litres": 5
+        },
+        {
+          "member": 21,
+          "day": "2026-12-31",
+          "session": "evening",
+          "litres": 4
+        },
+        {
+          "member": 27,
+          "day": "2027-01-01",
+          "session": "morning",
+          "litres": 12
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "reports.js",
+        "content": {
+          "$file": "start/reports.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "reports.js",
+      "content": {
+        "$file": "reference/reports.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "at-least-each-pour",
+      "why": "Asks for `atLeast` litres in one pour, not in all pours of the member together.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/at-least-each-pour/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "more-than",
+      "why": "Leaves out a member who has exactly `atLeast` litres.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/more-than/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "limit-before-sort",
+      "why": "Cuts the list first and puts what is left in order.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/limit-before-sort/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-tie-rule",
+      "why": "Does not say who comes first when two members have the same litres.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/no-tie-rule/reports.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "december",
+      "hidden": false,
+      "title": {
+        "en": "December, as in the example",
+        "hg": "December, jaise example me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/best?from=2026-12-01&to=2026-12-31&atLeast=20&top=3"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "member": 21,
+              "litres": 22.5
+            },
+            {
+              "member": 14,
+              "litres": 21.5
+            },
+            {
+              "member": 33,
+              "litres": 20
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "only-one",
+      "hidden": false,
+      "title": {
+        "en": "Room for one member only",
+        "hg": "Sirf ek member ki jagah"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/best?from=2026-12-01&to=2026-12-31&atLeast=20&top=1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "member": 21,
+              "litres": 22.5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "few-days",
+      "hidden": false,
+      "title": {
+        "en": "Four days, and room for ten",
+        "hg": "Chaar din, aur das ki jagah"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/best?from=2026-12-01&to=2026-12-04&atLeast=6&top=10"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "member": 33,
+              "litres": 20
+            },
+            {
+              "member": 14,
+              "litres": 13.5
+            },
+            {
+              "member": 21,
+              "litres": 9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nobody",
+      "hidden": false,
+      "title": {
+        "en": "Nobody has enough",
+        "hg": "Kisi ke bhi litres kaafi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/best?from=2026-12-01&to=2026-12-31&atLeast=23&top=5"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/reports/best?from=2026-12-31&to=2027-01-01&atLeast=1&top=5"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "member": 27,
+              "litres": 12
+            },
+            {
+              "member": 21,
+              "litres": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "equal-litres",
+      "hidden": true,
+      "title": {
+        "en": "Eight members with the same litres: room for two of them, then for all",
+        "hg": "Aath members ke litres barabar: pehle do ki jagah, phir sab ki"
+      },
+      "seed": {
+        "pours": [
+          {
+            "member": 1130,
+            "day": "2027-02-01",
+            "session": "morning",
+            "litres": 12
+          },
+          {
+            "member": 452,
+            "day": "2027-02-01",
+            "session": "morning",
+            "litres": 5
+          },
+          {
+            "member": 1201,
+            "day": "2027-02-03",
+            "session": "morning",
+            "litres": 4.5
+          },
+          {
+            "member": 688,
+            "day": "2027-02-03",
+            "session": "morning",
+            "litres": 4.5
+          },
+          {
+            "member": 845,
+            "day": "2027-02-03",
+            "session": "morning",
+            "litres": 4.5
+          },
+          {
+            "member": 1076,
+            "day": "2027-02-03",
+            "session": "morning",
+            "litres": 4.5
+          },
+          {
+            "member": 309,
+            "day": "2027-02-02",
+            "session": "morning",
+            "litres": 6
+          },
+          {
+            "member": 61,
+            "day": "2027-02-02",
+            "session": "evening",
+            "litres": 15
+          },
+          {
+            "member": 452,
+            "day": "2027-02-28",
+            "session": "evening",
+            "litres": 7
+          },
+          {
+            "member": 517,
+            "day": "2027-02-05",
+            "session": "evening",
+            "litres": 12
+          },
+          {
+            "member": 688,
+            "day": "2027-02-20",
+            "session": "evening",
+            "litres": 7.5
+          },
+          {
+            "member": 1076,
+            "day": "2027-02-20",
+            "session": "evening",
+            "litres": 7.5
+          },
+          {
+            "member": 1201,
+            "day": "2027-02-20",
+            "session": "evening",
+            "litres": 7.5
+          },
+          {
+            "member": 845,
+            "day": "2027-02-20",
+            "session": "evening",
+            "litres": 7.5
+          },
+          {
+            "member": 309,
+            "day": "2027-02-28",
+            "session": "evening",
+            "litres": 6
+          },
+          {
+            "member": 7,
+            "day": "2027-02-10",
+            "session": "evening",
+            "litres": 9.5
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/best?from=2027-02-01&to=2027-02-28&atLeast=10&top=3"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "member": 61,
+              "litres": 15
+            },
+            {
+              "member": 309,
+              "litres": 12
+            },
+            {
+              "member": 452,
+              "litres": 12
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/reports/best?from=2027-02-01&to=2027-02-28&atLeast=10&top=20"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "member": 61,
+              "litres": 15
+            },
+            {
+              "member": 309,
+              "litres": 12
+            },
+            {
+              "member": 452,
+              "litres": 12
+            },
+            {
+              "member": 517,
+              "litres": 12
+            },
+            {
+              "member": 688,
+              "litres": 12
+            },
+            {
+              "member": 845,
+              "litres": 12
+            },
+            {
+              "member": 1076,
+              "litres": 12
+            },
+            {
+              "member": 1130,
+              "litres": 12
+            },
+            {
+              "member": 1201,
+              "litres": 12
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "one-day",
+      "hidden": true,
+      "title": {
+        "en": "One single day of another cooperative",
+        "hg": "Doosri cooperative ka ek hi din"
+      },
+      "seed": {
+        "pours": [
+          {
+            "member": 1,
+            "day": "2026-10-02",
+            "session": "morning",
+            "litres": 4.5
+          },
+          {
+            "member": 2,
+            "day": "2026-10-02",
+            "session": "evening",
+            "litres": 3.5
+          },
+          {
+            "member": 3,
+            "day": "2026-10-02",
+            "session": "morning",
+            "litres": 4
+          },
+          {
+            "member": 3,
+            "day": "2026-10-02",
+            "session": "evening",
+            "litres": 4
+          },
+          {
+            "member": 2,
+            "day": "2026-10-01",
+            "session": "evening",
+            "litres": 25
+          },
+          {
+            "member": 1,
+            "day": "2026-10-03",
+            "session": "morning",
+            "litres": 25
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/best?from=2026-10-02&to=2026-10-02&atLeast=4&top=2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "member": 3,
+              "litres": 8
+            },
+            {
+              "member": 1,
+              "litres": 4.5
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "What does a `$match` after `$group` see that one before it does not?",
+    "back": "The totals of the groups. Before the group it filters single documents, after it whole groups, like `HAVING` in SQL."
+  },
+  "related": [
+    "web-milk-centre-litres",
+    "web-milk-day-summary"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mahine ke sabse aage wale members",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Report ko ek vaakya me bolo, pours se shuru karke board tak. Har kaam ek stage hai.",
+        "Board member ka kul jod maangta hai. Wo jod pehli baar kis stage me banta hai? Uske baad hi pooch sakte ho ki wo kaafi hai ya nahi.",
+        "Stages ye hain: filter, group, phir se filter, do fields se sort, limit, aur aakhir me sahi naam."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "`$group` ke baad wale `$match` ko kya dikhta hai jo pehle wale ko nahi dikhta?",
+        "back": "Groups ke jod. Group se pehle wo akele documents filter karta hai, baad me poore groups, jaise SQL me `HAVING`."
+      }
+    }
+  }
+}
