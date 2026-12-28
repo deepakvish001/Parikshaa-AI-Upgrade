@@ -494,7 +494,7 @@ export function serverItem(over: Record<string, unknown> = {}) {
 /** The web judge for `webItem`'s checks: core's own reading of them, with no page behind it. */
 export const webJudge = async (request: RunRequest): Promise<RunResult> => {
   if (request.language !== "web") throw new Error(`the web judge was given ${request.language}`);
-  const files = decodeWebFiles(request.source);
+  const files = decodeWebFiles(request.source, decodeRun(request.source)?.runs);
   if (files === null) return { compiled: false, compileOutput: "not files" };
   const host: WebHost = { probe: () => Promise.reject(new Error("no page here")), act: () => Promise.resolve(null), resize: () => Promise.resolve(), errors: () => [], left: () => null, sleep: () => Promise.resolve() };
   const run = decodeRun(request.source);

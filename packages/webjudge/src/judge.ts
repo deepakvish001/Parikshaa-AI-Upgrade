@@ -1,6 +1,6 @@
 import { chmod, chown, mkdtemp, rm } from "node:fs/promises";
 import { join } from "node:path";
-import { decodeRun, decodeWebFiles, readWebCheck, runWebCheck, WEB_SCREEN, webFileKind, type WebFiles } from "@parikshaa/core";
+import { decodeRun, decodeWebFiles, readWebCheck, runWebCheck, WEB_SCREEN, webFileKind, type ServerRuns, type WebFiles } from "@parikshaa/core";
 import { StopTracker, sweep, type RunRequest, type RunResult, type SandboxOptions, type TestResult } from "@parikshaa/runner";
 import { startBrowser, type Browser } from "./browser.js";
 import { buildProject } from "./build.js";
@@ -29,6 +29,15 @@ const HUNG = {
   hg: "Page ne jawab dena band kar diya: aisa loop dekho jo kabhi khatam nahi hota.",
 };
 
+/** What a project says it runs: a page's says nothing, and nor does what cannot be read. */
+const runsOf = (source: string): ServerRuns | undefined => {
+  try {
+    return decodeRun(source)?.runs;
+  } catch {
+    return undefined;
+  }
+};
+
 /** Asked for a server's checks where they are not switched on: the asker is told the judge is not there, not that it failed. */
 export class ServersOff extends Error {
   readonly statusCode = 503;
@@ -41,11 +50,11 @@ export class ServersOff extends Error {
 /** `server`: where a project with a server side runs (docs/content/SERVER-PROBLEM.md); without it such a project is refused. */
 export function webJudge(chromium: () => string, server?: (options: SandboxOptions) => Promise<Stage>): (request: RunRequest, options: SandboxOptions) => Promise<RunResult> {
   return async (request, options) => {
-    const files = decodeWebFiles(request.source);
+    const files = decodeWebFiles(request.source, runsOf(request.source));
     const run = files === null ? null : decodeRun(request.source);
     if (files !== null && run !== null) {
       if (server === undefined) throw new ServersOff();
-      return judgeServer(files, run, request, options, server);
+      return judgeServer(files, run, request, options, server, chromium);
     }
     const entry = files === null ? undefined : entryOf(files);
     if (files === null || entry === undefined) return { compiled: false, compileOutput: "The project could not be read: it needs an index.html, and only html, css, js, jsx, ts, tsx, json, svg and txt files." };
