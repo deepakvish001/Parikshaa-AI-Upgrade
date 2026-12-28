@@ -21,19 +21,28 @@ describe("an SQL problem's topics", () => {
     expect(SQL_TOPICS.length).toBeLessThanOrEqual(20);
     expect(sqlTopicOf("aggregation")).toBe(sqlTopicOf("aggregates"));
     expect(sqlTopicOf("grouping")).toBe(sqlTopicOf("group-by"));
+    expect(sqlTopicOf("subquery")).toBe(sqlTopicOf("subqueries"));
     expect(sqlTopicOf("fraud")).toBeUndefined();
+    expect(SQL_TOPICS.filter((name) => name.length > 19)).toEqual([]);
   });
 
   it("come in the tags' order, each once; a NULL to mind is a topic only near the front", () => {
-    expect(sqlTopicsOf(["sql", "joins", "left-join", "anti-join", "null-handling"])).toEqual(["Joins", "EXISTS and missing rows"]);
+    expect(sqlTopicsOf(["sql", "joins", "left-join", "anti-join", "null-handling"])).toEqual(["Joins", "Missing rows"]);
     expect(sqlTopicsOf(["null-handling", "coalesce-default"])).toEqual(["NULLs"]);
     expect(sqlTopicsOf(["sql"])).toEqual([]);
   });
 
   it("are what every page reads for an SQL problem, whose tags of its own stand in when none is known", () => {
-    expect(topicsToRead({ tags: ["sql", "sorting", "group-by"], languages: ["sql"] }, ["Sorting"])).toEqual(["Sorting and limits", "Group by and aggregates"]);
+    expect(topicsToRead({ tags: ["sql", "sorting", "group-by"], languages: ["sql"] }, ["Sorting"])).toEqual(["Sorting and limits", "Group by"]);
     expect(topicsToRead({ tags: ["sql", "my-topic"], languages: ["sql"] }, [])).toEqual(["my-topic"]);
     expect(topicsToRead({ tags: ["arrays"], languages: ["python"] }, [])).toEqual(["Arrays"]);
+  });
+
+  it("name every SQL problem of the starter course", () => {
+    const starter = readFileSync(fileURLToPath(new URL("../../api/src/content/sql-starter.ts", import.meta.url)), "utf8");
+    const tags = [...starter.matchAll(/"tags": \[([^\]]*)\]/g)].map((m) => [...m[1]!.matchAll(/"([^"]+)"/g)].map((t) => t[1]!));
+    expect(tags.length).toBeGreaterThan(4);
+    expect(tags.filter((t) => sqlTopicsOf(t).length === 0)).toEqual([]);
   });
 
   it("name every SQL problem of content/launch, and every topic has some", () => {

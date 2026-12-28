@@ -225,7 +225,7 @@ describe("topicsToRead", () => {
   });
 
   it("gives an SQL problem the topics of its own, each once, and its tags where they belong to none", () => {
-    expect(topicsToRead({ tags: ["sql", "s2", "joins", "group-by"] }, [])).toEqual(["Joins", "Group by and aggregates"]);
+    expect(topicsToRead({ tags: ["sql", "s2", "joins", "group-by"] }, [])).toEqual(["Joins", "Group by"]);
     expect(topicsToRead({ tags: ["sql", "s2", "my-topic"] }, [])).toEqual(["my-topic"]);
     expect(topicsToRead({ tags: ["joins", "sorting"], languages: ["sql"] }, ["Sorting"])).toEqual(["Joins", "Sorting and limits"]);
     expect(topicsToRead({ tags: ["joins"], languages: ["cpp"] }, [])).toEqual([]);
