@@ -6,7 +6,7 @@ At the end of each month the Panchganga milk cooperative puts up a board at ever
 
 **Finish `topPourers({ from, to, atLeast, top })` in `reports.js`.** It gives back a pipeline. `server.js` runs it on `pours` and sends what comes out; you cannot change that file.
 
-| | |
+| Name | Meaning |
 |---|---|
 | `from`, `to` | the first and the last day, as text; the pours of both days count |
 | `atLeast` | a number of litres. A member is on the board only if all their litres in that time together are this much or more |
