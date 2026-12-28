@@ -38,6 +38,8 @@ const NAMES: Record<number, string> = {
   256: "TransactionCommitted",
   263: "OperationNotSupportedInTransaction",
   11000: "DuplicateKey",
+  40414: "IDLFailedToParse",
+  40415: "IDLUnknownField",
 };
 
 /** An error as the real server would send it: its code, its name and its words. */

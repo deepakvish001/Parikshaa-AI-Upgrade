@@ -33,7 +33,7 @@ function told(e: any): any {
 
 /** What no two runs share: ids made on the way, UUIDs, addresses. */
 const mask = (s: string): string =>
-  s.replace(/"\$oid":"(?!0{16})[0-9a-f]{24}"/g, '"$oid":"made"').replace(/ObjectId\('(?!0{16})[0-9a-f]{24}'\)/g, "ObjectId('made')").replace(/UUID\([^)]*\)/g, "UUID(…)").replace(/"\$timestamp":\{"t":\d{9,},"i":\d+\}/g, '"$timestamp":"now"').replace(/\bcmp\d\b/g, "cmp").replace(/127\.0\.0\.1:\d+/g, "HOST");
+  s.replace(/"\$oid":"(?!0{16})[0-9a-f]{24}"/g, '"$oid":"made"').replace(/ObjectId\('(?!0{16})[0-9a-f]{24}'\)/g, "ObjectId('made')").replace(/UUID\([^)]*\)/g, "UUID(…)").replace(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/g, "uuid").replace(/"\$timestamp":\{"t":\d{9,},"i":\d+\}/g, '"$timestamp":"now"').replace(/\bcmp\d\b/g, "cmp").replace(/127\.0\.0\.1:\d+/g, "HOST");
 
 const sortDeep = (v: any): any => (Array.isArray(v) ? v.map(sortDeep).sort((a, b) => (text(a) < text(b) ? -1 : 1)) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, sortDeep(x)])) : v);
 
