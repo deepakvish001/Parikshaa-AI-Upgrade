@@ -1,0 +1,432 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-price-per-leaf-prunes-the-tree",
+  "version": 1,
+  "title": "A price on every leaf",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1950,
+  "tags": {
+    "topics": [
+      "numpy",
+      "decision-trees",
+      "pruning"
+    ],
+    "patterns": [
+      "weakest-link",
+      "tree-walk"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is cost-complexity pruning (Breiman, Friedman, Olshen and Stone, 1984).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "Decision trees",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with `nodes` and `q`. Then `nodes` lines, one a node: left, right, cost. Then one line with the `q` asked prices.",
+  "output_format": "For every case: a line with the length `c` of `prices`; then `c` lines with a price (6 decimals) and its number of leaves; then one line with the `q` answers. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ nodes ≤ 3999, odd; the sum over all cases ≤ 6000`\n- `1 ≤ q; the sum of q over all cases ≤ 20000`\n- `0 ≤ cost ≤ 1000000, whole numbers`\n- `cost of a node ≥ the sum of its children's costs`\n- `0 ≤ asked price ≤ 1000000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "nodes",
+      "type": "int",
+      "min": 1,
+      "max": 3999,
+      "note": "odd; the sum over all cases is at most 6000"
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "cost",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "asked",
+      "type": "float",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A tree of one node has the single entry 0 with 1 leaf.",
+    "ties": "At equal bills the tree with the fewest leaves is kept, also at price 0.",
+    "floating": "Prices are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rise-not-per-leaf.py"
+      },
+      "expect": "WA",
+      "why": "Compares the whole rise of the error and forgets that a big branch also saves the price of many leaves."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-all-leaves.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the leaves of the branch and not by one less, though the pruned node stays as a leaf that costs the price too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-looks-up-again.py"
+      },
+      "expect": "WA",
+      "why": "Works out all balance prices once at the start and does not update the nodes above a pruned branch."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-entry-a-branch.py"
+      },
+      "expect": "WA",
+      "why": "Writes a new entry for every pruned branch, also when several go at one price or at price 0."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n7 4\n1 2 100\n3 4 40\n5 6 30\n-1 -1 10\n-1 -1 18\n-1 -1 12\n-1 -1 10\n0 8 11.99 30\n",
+          "expected": "4\n0.000000 4\n8.000000 3\n12.000000 2\n30.000000 1\n4 3 3 1\n",
+          "explanation": "Pruning node 2 adds 8 to the error and saves one leaf, so it goes at price 8. Node 1 goes at 12. Then the root has two leaves with cost 70 and goes at 30."
+        },
+        {
+          "input": "2\n1 2\n-1 -1 5\n0 100\n5 3\n1 2 20\n3 4 8\n-1 -1 2\n-1 -1 4\n-1 -1 4\n0 8.99 9\n",
+          "expected": "1\n0.000000 1\n1 1\n2\n0.000000 2\n10.000000 1\n2 2 2\n",
+          "explanation": "The first tree is a leaf already. In the second, node 1 costs 8 and its leaves cost 4 + 4, so the question under it saves nothing and goes already at price 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n-1 -1 0\n0\n",
+          "note": "one node with cost 0"
+        },
+        {
+          "input": "1\n3 3\n2 1 7\n-1 -1 1\n-1 -1 2\n3.99 4 4.01\n",
+          "note": "one question"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2\n1 2 1000000\n-1 -1 0\n-1 -1 0\n1000000 999999.99\n",
+          "note": "the largest cost and the largest price"
+        },
+        {
+          "input": "1\n5 2\n3 4 0\n-1 -1 0\n-1 -1 0\n1 2 0\n-1 -1 0\n0 5\n",
+          "note": "all costs 0: only the root stays"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7 3\n1 2 60\n3 4 15\n5 6 14\n-1 -1 5\n-1 -1 5\n-1 -1 4\n-1 -1 5\n4.99 5 5.01\n",
+          "note": "two branches go at the same price: one entry"
+        },
+        {
+          "input": "1\n7 3\n1 2 30\n3 4 14\n5 6 14\n-1 -1 2\n-1 -1 2\n-1 -1 2\n-1 -1 2\n7 7.33 7.34\n",
+          "note": "the root goes at once, together with everything under it"
+        },
+        {
+          "input": "1\n9 4\n1 2 100\n3 4 40\n-1 -1 10\n5 6 18\n7 8 17\n-1 -1 7\n-1 -1 6\n-1 -1 6\n-1 -1 6\n4 5 7 60\n",
+          "note": "a big rise shared by many leaves goes before a small rise of one leaf"
+        },
+        {
+          "input": "1\n5 3\n1 2 30\n3 4 15\n-1 -1 5\n-1 -1 2\n-1 -1 3\n9.99 10 10.01\n",
+          "note": "a child and its parent have the same price"
+        },
+        {
+          "input": "1\n9 3\n1 2 50\n3 4 20\n-1 -1 11\n5 6 12\n7 8 8\n-1 -1 5\n-1 -1 5\n-1 -1 4\n-1 -1 2\n2 3.67 19\n",
+          "note": "a price that is no short decimal"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          10,
+          8,
+          "level"
+        ],
+        [
+          13,
+          40,
+          9,
+          6,
+          "vine"
+        ],
+        [
+          14,
+          60,
+          4,
+          5,
+          "mix"
+        ],
+        [
+          15,
+          20,
+          16,
+          12,
+          "level"
+        ],
+        [
+          16,
+          20,
+          16,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1999,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          6,
+          499,
+          3000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          1999,
+          5000,
+          "chain"
+        ],
+        [
+          32,
+          1,
+          1999,
+          5000,
+          "even"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one node with a branch under it. Pruning there raises the error by some amount and saves the price of some leaves. At which price do the two balance?",
+    "That balance price is (cost of the node minus the cost of the leaves under it) divided by (leaves under it minus 1). The node with the smallest one gives way first.",
+    "After a branch goes, the nodes above it have fewer leaves and a higher leaf cost, so their balance prices change. Update only the way up to the root, take the smallest again, and join entries with the same price."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(nodes^2 + leaves^2)",
+      "space": "O(nodes · leaves)",
+      "summary": "For every possible number of leaves find the cheapest pruned tree with exactly that many, then compare the bills of all sizes directly with exact fractions."
+    },
+    {
+      "name": "optimal",
+      "time": "O(nodes^2) in simple array steps, plus O(q log nodes)",
+      "space": "O(nodes)",
+      "summary": "Keep for every node the cost and the number of the leaves under it; prune the node with the smallest balance price again and again, updating only the nodes above it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A tree of thirteen nodes with the cost written in each. As the slider raises the price of a leaf, branches disappear, and a staircase below shows how many leaves are kept at each price.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"price","kind":"slider","label":{"en":"Price of a leaf","hi-Latn":"Ek leaf ka daam"},"values":["0","2","3","4","6","8","10","11","12","15","20","24","30","36"],"start":0}],"marks":[{"type":"line","points":[[0,7],[3,7],[3,6],[6,6],[6,5],[10.5,5],[10.5,3],[11,3],[11,2],[24,2],[24,1],[40,1]],"tone":"second"},{"type":"segments","pairs":[[0,0,0,8]],"tone":"mute","dashed":true},{"type":"dots","points":[[0,7]],"tone":"good","big":true},{"type":"segments","pairs":[[2,0,2,8]],"tone":"mute","dashed":true},{"type":"dots","points":[[2,7]],"tone":"good","big":true},{"type":"segments","pairs":[[3,0,3,8]],"tone":"mute","dashed":true},{"type":"dots","points":[[3,6]],"tone":"good","big":true},{"type":"segments","pairs":[[4,0,4,8]],"tone":"mute","dashed":true},{"type":"dots","points":[[4,6]],"tone":"good","big":true},{"type":"segments","pairs":[[6,0,6,8]],"tone":"mute","dashed":true},{"type":"dots","points":[[6,5]],"tone":"good","big":true},{"type":"segments","pairs":[[8,0,8,8]],"tone":"mute","dashed":true},{"type":"dots","points":[[8,5]],"tone":"good","big":true},{"type":"segments","pairs":[[10,0,10,8]],"tone":"mute","dashed":true},{"type":"dots","points":[[10,5]],"tone":"good","big":true},{"type":"segments","pairs":[[11,0,11,8]],"tone":"mute","dashed":true},{"type":"dots","points":[[11,2]],"tone":"good","big":true},{"type":"segments","pairs":[[12,0,12,8]],"tone":"mute","dashed":true},{"type":"dots","points":[[12,2]],"tone":"good","big":true},{"type":"segments","pairs":[[15,0,15,8]],"tone":"mute","dashed":true},{"type":"dots","points":[[15,2]],"tone":"good","big":true},{"type":"segments","pairs":[[20,0,20,8]],"tone":"mute","dashed":true},{"type":"dots","points":[[20,2]],"tone":"good","big":true},{"type":"segments","pairs":[[24,0,24,8]],"tone":"mute","dashed":true},{"type":"dots","points":[[24,1]],"tone":"good","big":true},{"type":"segments","pairs":[[30,0,30,8]],"tone":"mute","dashed":true},{"type":"dots","points":[[30,1]],"tone":"good","big":true},{"type":"segments","pairs":[[36,0,36,8]],"tone":"mute","dashed":true},{"type":"dots","points":[[36,1]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"Price 0: 7 leaves, error 55, bill 55 + 7 x 0 = 55. Nothing is pruned yet.","hi-Latn":"Daam 0: 7 leaves, error 55, bill 55 + 7 x 0 = 55. Abhi kuch nahi kata."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.08,"text":"120","tone":"main"},{"id":"1","x":0.24,"y":0.3,"text":"44","tone":"main"},{"id":"2","x":0.74,"y":0.3,"text":"52","tone":"main"},{"id":"3","x":0.12,"y":0.52,"text":"20","tone":"main"},{"id":"4","x":0.36,"y":0.52,"text":"13","tone":"good"},{"id":"5","x":0.6,"y":0.52,"text":"9","tone":"good"},{"id":"6","x":0.86,"y":0.52,"text":"33","tone":"main"},{"id":"7","x":0.05,"y":0.74,"text":"8","tone":"good"},{"id":"8","x":0.2,"y":0.74,"text":"6","tone":"good"},{"id":"9","x":0.76,"y":0.74,"text":"12","tone":"main"},{"id":"10","x":0.95,"y":0.74,"text":"10","tone":"good"},{"id":"11","x":0.66,"y":0.94,"text":"5","tone":"good"},{"id":"12","x":0.86,"y":0.94,"text":"4","tone":"good"}],"edges":[{"from":"0","to":"1"},{"from":"0","to":"2"},{"from":"1","to":"3"},{"from":"1","to":"4"},{"from":"2","to":"5"},{"from":"2","to":"6"},{"from":"3","to":"7"},{"from":"3","to":"8"},{"from":"6","to":"9"},{"from":"6","to":"10"},{"from":"9","to":"11"},{"from":"9","to":"12"}],"title":{"en":"Cost in each node, leaves in green","hi-Latn":"Har node ki cost, leaves hari"}},{"type":"plot","x":[0,40],"y":[0,8],"marks":[0,1,2],"xLabel":"price of a leaf","yLabel":"leaves kept"}],"readouts":[{"label":"Leaves","value":"7","tone":"good"},{"label":"Error","value":"55","tone":"bad"},{"label":"Bill","value":"55","tone":"main"}]}]},{"frames":[{"caption":{"en":"Price 2: 7 leaves, error 55, bill 55 + 7 x 2 = 69. Nothing is pruned yet.","hi-Latn":"Daam 2: 7 leaves, error 55, bill 55 + 7 x 2 = 69. Abhi kuch nahi kata."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.08,"text":"120","tone":"main"},{"id":"1","x":0.24,"y":0.3,"text":"44","tone":"main"},{"id":"2","x":0.74,"y":0.3,"text":"52","tone":"main"},{"id":"3","x":0.12,"y":0.52,"text":"20","tone":"main"},{"id":"4","x":0.36,"y":0.52,"text":"13","tone":"good"},{"id":"5","x":0.6,"y":0.52,"text":"9","tone":"good"},{"id":"6","x":0.86,"y":0.52,"text":"33","tone":"main"},{"id":"7","x":0.05,"y":0.74,"text":"8","tone":"good"},{"id":"8","x":0.2,"y":0.74,"text":"6","tone":"good"},{"id":"9","x":0.76,"y":0.74,"text":"12","tone":"main"},{"id":"10","x":0.95,"y":0.74,"text":"10","tone":"good"},{"id":"11","x":0.66,"y":0.94,"text":"5","tone":"good"},{"id":"12","x":0.86,"y":0.94,"text":"4","tone":"good"}],"edges":[{"from":"0","to":"1"},{"from":"0","to":"2"},{"from":"1","to":"3"},{"from":"1","to":"4"},{"from":"2","to":"5"},{"from":"2","to":"6"},{"from":"3","to":"7"},{"from":"3","to":"8"},{"from":"6","to":"9"},{"from":"6","to":"10"},{"from":"9","to":"11"},{"from":"9","to":"12"}],"title":{"en":"Cost in each node, leaves in green","hi-Latn":"Har node ki cost, leaves hari"}},{"type":"plot","x":[0,40],"y":[0,8],"marks":[0,3,4],"xLabel":"price of a leaf","yLabel":"leaves kept"}],"readouts":[{"label":"Leaves","value":"7","tone":"good"},{"label":"Error","value":"55","tone":"bad"},{"label":"Bill","value":"69","tone":"main"}]}]},{"frames":[{"caption":{"en":"Price 3: 6 leaves, error 58, bill 58 + 6 x 3 = 76. The whole tree would cost 76.","hi-Latn":"Daam 3: 6 leaves, error 58, bill 58 + 6 x 3 = 76. Poori tree ka bill 76 hota."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.08,"text":"120","tone":"main"},{"id":"1","x":0.24,"y":0.3,"text":"44","tone":"main"},{"id":"2","x":0.74,"y":0.3,"text":"52","tone":"main"},{"id":"3","x":0.12,"y":0.52,"text":"20","tone":"main"},{"id":"4","x":0.36,"y":0.52,"text":"13","tone":"good"},{"id":"5","x":0.6,"y":0.52,"text":"9","tone":"good"},{"id":"6","x":0.86,"y":0.52,"text":"33","tone":"main"},{"id":"7","x":0.05,"y":0.74,"text":"8","tone":"good"},{"id":"8","x":0.2,"y":0.74,"text":"6","tone":"good"},{"id":"9","x":0.76,"y":0.74,"text":"12","tone":"good"},{"id":"10","x":0.95,"y":0.74,"text":"10","tone":"good"}],"edges":[{"from":"0","to":"1"},{"from":"0","to":"2"},{"from":"1","to":"3"},{"from":"1","to":"4"},{"from":"2","to":"5"},{"from":"2","to":"6"},{"from":"3","to":"7"},{"from":"3","to":"8"},{"from":"6","to":"9"},{"from":"6","to":"10"}],"title":{"en":"Cost in each node, leaves in green","hi-Latn":"Har node ki cost, leaves hari"}},{"type":"plot","x":[0,40],"y":[0,8],"marks":[0,5,6],"xLabel":"price of a leaf","yLabel":"leaves kept"}],"readouts":[{"label":"Leaves","value":"6","tone":"good"},{"label":"Error","value":"58","tone":"bad"},{"label":"Bill","value":"76","tone":"main"}]}]},{"frames":[{"caption":{"en":"Price 4: 6 leaves, error 58, bill 58 + 6 x 4 = 82. The whole tree would cost 83.","hi-Latn":"Daam 4: 6 leaves, error 58, bill 58 + 6 x 4 = 82. Poori tree ka bill 83 hota."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.08,"text":"120","tone":"main"},{"id":"1","x":0.24,"y":0.3,"text":"44","tone":"main"},{"id":"2","x":0.74,"y":0.3,"text":"52","tone":"main"},{"id":"3","x":0.12,"y":0.52,"text":"20","tone":"main"},{"id":"4","x":0.36,"y":0.52,"text":"13","tone":"good"},{"id":"5","x":0.6,"y":0.52,"text":"9","tone":"good"},{"id":"6","x":0.86,"y":0.52,"text":"33","tone":"main"},{"id":"7","x":0.05,"y":0.74,"text":"8","tone":"good"},{"id":"8","x":0.2,"y":0.74,"text":"6","tone":"good"},{"id":"9","x":0.76,"y":0.74,"text":"12","tone":"good"},{"id":"10","x":0.95,"y":0.74,"text":"10","tone":"good"}],"edges":[{"from":"0","to":"1"},{"from":"0","to":"2"},{"from":"1","to":"3"},{"from":"1","to":"4"},{"from":"2","to":"5"},{"from":"2","to":"6"},{"from":"3","to":"7"},{"from":"3","to":"8"},{"from":"6","to":"9"},{"from":"6","to":"10"}],"title":{"en":"Cost in each node, leaves in green","hi-Latn":"Har node ki cost, leaves hari"}},{"type":"plot","x":[0,40],"y":[0,8],"marks":[0,7,8],"xLabel":"price of a leaf","yLabel":"leaves kept"}],"readouts":[{"label":"Leaves","value":"6","tone":"good"},{"label":"Error","value":"58","tone":"bad"},{"label":"Bill","value":"82","tone":"main"}]}]},{"frames":[{"caption":{"en":"Price 6: 5 leaves, error 64, bill 64 + 5 x 6 = 94. The whole tree would cost 97.","hi-Latn":"Daam 6: 5 leaves, error 64, bill 64 + 5 x 6 = 94. Poori tree ka bill 97 hota."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.08,"text":"120","tone":"main"},{"id":"1","x":0.24,"y":0.3,"text":"44","tone":"main"},{"id":"2","x":0.74,"y":0.3,"text":"52","tone":"main"},{"id":"3","x":0.12,"y":0.52,"text":"20","tone":"good"},{"id":"4","x":0.36,"y":0.52,"text":"13","tone":"good"},{"id":"5","x":0.6,"y":0.52,"text":"9","tone":"good"},{"id":"6","x":0.86,"y":0.52,"text":"33","tone":"main"},{"id":"9","x":0.76,"y":0.74,"text":"12","tone":"good"},{"id":"10","x":0.95,"y":0.74,"text":"10","tone":"good"}],"edges":[{"from":"0","to":"1"},{"from":"0","to":"2"},{"from":"1","to":"3"},{"from":"1","to":"4"},{"from":"2","to":"5"},{"from":"2","to":"6"},{"from":"6","to":"9"},{"from":"6","to":"10"}],"title":{"en":"Cost in each node, leaves in green","hi-Latn":"Har node ki cost, leaves hari"}},{"type":"plot","x":[0,40],"y":[0,8],"marks":[0,9,10],"xLabel":"price of a leaf","yLabel":"leaves kept"}],"readouts":[{"label":"Leaves","value":"5","tone":"good"},{"label":"Error","value":"64","tone":"bad"},{"label":"Bill","value":"94","tone":"main"}]}]},{"frames":[{"caption":{"en":"Price 8: 5 leaves, error 64, bill 64 + 5 x 8 = 104. The whole tree would cost 111.","hi-Latn":"Daam 8: 5 leaves, error 64, bill 64 + 5 x 8 = 104. Poori tree ka bill 111 hota."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.08,"text":"120","tone":"main"},{"id":"1","x":0.24,"y":0.3,"text":"44","tone":"main"},{"id":"2","x":0.74,"y":0.3,"text":"52","tone":"main"},{"id":"3","x":0.12,"y":0.52,"text":"20","tone":"good"},{"id":"4","x":0.36,"y":0.52,"text":"13","tone":"good"},{"id":"5","x":0.6,"y":0.52,"text":"9","tone":"good"},{"id":"6","x":0.86,"y":0.52,"text":"33","tone":"main"},{"id":"9","x":0.76,"y":0.74,"text":"12","tone":"good"},{"id":"10","x":0.95,"y":0.74,"text":"10","tone":"good"}],"edges":[{"from":"0","to":"1"},{"from":"0","to":"2"},{"from":"1","to":"3"},{"from":"1","to":"4"},{"from":"2","to":"5"},{"from":"2","to":"6"},{"from":"6","to":"9"},{"from":"6","to":"10"}],"title":{"en":"Cost in each node, leaves in green","hi-Latn":"Har node ki cost, leaves hari"}},{"type":"plot","x":[0,40],"y":[0,8],"marks":[0,11,12],"xLabel":"price of a leaf","yLabel":"leaves kept"}],"readouts":[{"label":"Leaves","value":"5","tone":"good"},{"label":"Error","value":"64","tone":"bad"},{"label":"Bill","value":"104","tone":"main"}]}]},{"frames":[{"caption":{"en":"Price 10: 5 leaves, error 64, bill 64 + 5 x 10 = 114. The whole tree would cost 125.","hi-Latn":"Daam 10: 5 leaves, error 64, bill 64 + 5 x 10 = 114. Poori tree ka bill 125 hota."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.08,"text":"120","tone":"main"},{"id":"1","x":0.24,"y":0.3,"text":"44","tone":"main"},{"id":"2","x":0.74,"y":0.3,"text":"52","tone":"main"},{"id":"3","x":0.12,"y":0.52,"text":"20","tone":"good"},{"id":"4","x":0.36,"y":0.52,"text":"13","tone":"good"},{"id":"5","x":0.6,"y":0.52,"text":"9","tone":"good"},{"id":"6","x":0.86,"y":0.52,"text":"33","tone":"main"},{"id":"9","x":0.76,"y":0.74,"text":"12","tone":"good"},{"id":"10","x":0.95,"y":0.74,"text":"10","tone":"good"}],"edges":[{"from":"0","to":"1"},{"from":"0","to":"2"},{"from":"1","to":"3"},{"from":"1","to":"4"},{"from":"2","to":"5"},{"from":"2","to":"6"},{"from":"6","to":"9"},{"from":"6","to":"10"}],"title":{"en":"Cost in each node, leaves in green","hi-Latn":"Har node ki cost, leaves hari"}},{"type":"plot","x":[0,40],"y":[0,8],"marks":[0,13,14],"xLabel":"price of a leaf","yLabel":"leaves kept"}],"readouts":[{"label":"Leaves","value":"5","tone":"good"},{"label":"Error","value":"64","tone":"bad"},{"label":"Bill","value":"114","tone":"main"}]}]},{"frames":[{"caption":{"en":"Price 11: 2 leaves, error 96, bill 96 + 2 x 11 = 118. The whole tree would cost 132.","hi-Latn":"Daam 11: 2 leaves, error 96, bill 96 + 2 x 11 = 118. Poori tree ka bill 132 hota."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.08,"text":"120","tone":"main"},{"id":"1","x":0.24,"y":0.3,"text":"44","tone":"good"},{"id":"2","x":0.74,"y":0.3,"text":"52","tone":"good"}],"edges":[{"from":"0","to":"1"},{"from":"0","to":"2"}],"title":{"en":"Cost in each node, leaves in green","hi-Latn":"Har node ki cost, leaves hari"}},{"type":"plot","x":[0,40],"y":[0,8],"marks":[0,15,16],"xLabel":"price of a leaf","yLabel":"leaves kept"}],"readouts":[{"label":"Leaves","value":"2","tone":"good"},{"label":"Error","value":"96","tone":"bad"},{"label":"Bill","value":"118","tone":"main"}]}]},{"frames":[{"caption":{"en":"Price 12: 2 leaves, error 96, bill 96 + 2 x 12 = 120. The whole tree would cost 139.","hi-Latn":"Daam 12: 2 leaves, error 96, bill 96 + 2 x 12 = 120. Poori tree ka bill 139 hota."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.08,"text":"120","tone":"main"},{"id":"1","x":0.24,"y":0.3,"text":"44","tone":"good"},{"id":"2","x":0.74,"y":0.3,"text":"52","tone":"good"}],"edges":[{"from":"0","to":"1"},{"from":"0","to":"2"}],"title":{"en":"Cost in each node, leaves in green","hi-Latn":"Har node ki cost, leaves hari"}},{"type":"plot","x":[0,40],"y":[0,8],"marks":[0,17,18],"xLabel":"price of a leaf","yLabel":"leaves kept"}],"readouts":[{"label":"Leaves","value":"2","tone":"good"},{"label":"Error","value":"96","tone":"bad"},{"label":"Bill","value":"120","tone":"main"}]}]},{"frames":[{"caption":{"en":"Price 15: 2 leaves, error 96, bill 96 + 2 x 15 = 126. The whole tree would cost 160.","hi-Latn":"Daam 15: 2 leaves, error 96, bill 96 + 2 x 15 = 126. Poori tree ka bill 160 hota."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.08,"text":"120","tone":"main"},{"id":"1","x":0.24,"y":0.3,"text":"44","tone":"good"},{"id":"2","x":0.74,"y":0.3,"text":"52","tone":"good"}],"edges":[{"from":"0","to":"1"},{"from":"0","to":"2"}],"title":{"en":"Cost in each node, leaves in green","hi-Latn":"Har node ki cost, leaves hari"}},{"type":"plot","x":[0,40],"y":[0,8],"marks":[0,19,20],"xLabel":"price of a leaf","yLabel":"leaves kept"}],"readouts":[{"label":"Leaves","value":"2","tone":"good"},{"label":"Error","value":"96","tone":"bad"},{"label":"Bill","value":"126","tone":"main"}]}]},{"frames":[{"caption":{"en":"Price 20: 2 leaves, error 96, bill 96 + 2 x 20 = 136. The whole tree would cost 195.","hi-Latn":"Daam 20: 2 leaves, error 96, bill 96 + 2 x 20 = 136. Poori tree ka bill 195 hota."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.08,"text":"120","tone":"main"},{"id":"1","x":0.24,"y":0.3,"text":"44","tone":"good"},{"id":"2","x":0.74,"y":0.3,"text":"52","tone":"good"}],"edges":[{"from":"0","to":"1"},{"from":"0","to":"2"}],"title":{"en":"Cost in each node, leaves in green","hi-Latn":"Har node ki cost, leaves hari"}},{"type":"plot","x":[0,40],"y":[0,8],"marks":[0,21,22],"xLabel":"price of a leaf","yLabel":"leaves kept"}],"readouts":[{"label":"Leaves","value":"2","tone":"good"},{"label":"Error","value":"96","tone":"bad"},{"label":"Bill","value":"136","tone":"main"}]}]},{"frames":[{"caption":{"en":"Price 24: 1 leaf, error 120, bill 120 + 1 x 24 = 144. The whole tree would cost 223.","hi-Latn":"Daam 24: 1 leaf, error 120, bill 120 + 1 x 24 = 144. Poori tree ka bill 223 hota."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.08,"text":"120","tone":"good"}],"edges":[],"title":{"en":"Cost in each node, leaves in green","hi-Latn":"Har node ki cost, leaves hari"}},{"type":"plot","x":[0,40],"y":[0,8],"marks":[0,23,24],"xLabel":"price of a leaf","yLabel":"leaves kept"}],"readouts":[{"label":"Leaves","value":"1","tone":"good"},{"label":"Error","value":"120","tone":"bad"},{"label":"Bill","value":"144","tone":"main"}]}]},{"frames":[{"caption":{"en":"Price 30: 1 leaf, error 120, bill 120 + 1 x 30 = 150. The whole tree would cost 265.","hi-Latn":"Daam 30: 1 leaf, error 120, bill 120 + 1 x 30 = 150. Poori tree ka bill 265 hota."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.08,"text":"120","tone":"good"}],"edges":[],"title":{"en":"Cost in each node, leaves in green","hi-Latn":"Har node ki cost, leaves hari"}},{"type":"plot","x":[0,40],"y":[0,8],"marks":[0,25,26],"xLabel":"price of a leaf","yLabel":"leaves kept"}],"readouts":[{"label":"Leaves","value":"1","tone":"good"},{"label":"Error","value":"120","tone":"bad"},{"label":"Bill","value":"150","tone":"main"}]}]},{"frames":[{"caption":{"en":"Price 36: 1 leaf, error 120, bill 120 + 1 x 36 = 156. The whole tree would cost 307.","hi-Latn":"Daam 36: 1 leaf, error 120, bill 120 + 1 x 36 = 156. Poori tree ka bill 307 hota."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.08,"text":"120","tone":"good"}],"edges":[],"title":{"en":"Cost in each node, leaves in green","hi-Latn":"Har node ki cost, leaves hari"}},{"type":"plot","x":[0,40],"y":[0,8],"marks":[0,27,28],"xLabel":"price of a leaf","yLabel":"leaves kept"}],"readouts":[{"label":"Leaves","value":"1","tone":"good"},{"label":"Error","value":"120","tone":"bad"},{"label":"Bill","value":"156","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In cost-complexity pruning, at which price per leaf does a branch go?",
+    "back": "At (cost of the node as a leaf minus cost of the leaves under it) / (leaves under it minus 1). Prune the smallest first, then update the nodes above it."
+  },
+  "related": [
+    "ml-depth-where-the-yield-tree-overfits",
+    "ml-when-to-stop-asking-questions",
+    "ml-walk-loans-down-the-tree"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har leaf ka ek daam",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Case `nodes` aur `q` se shuru hota hai. Phir `nodes` lines, har node ki ek: left, right, cost. Phir ek line mein `q` pooche gaye daam.",
+      "output_format": "Har case ke liye: ek line mein `prices` ki length `c`; phir `c` lines, har ek mein daam (6 decimals) aur uski leaves ki ginti; phir ek line mein `q` answers. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ nodes ≤ 3999, odd; the sum over all cases ≤ 6000`\n- `1 ≤ q; the sum of q over all cases ≤ 20000`\n- `0 ≤ cost ≤ 1000000, whole numbers`\n- `cost of a node ≥ the sum of its children's costs`\n- `0 ≤ asked price ≤ 1000000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Ek node wali tree ki ek hi entry hai: 0 par 1 leaf.",
+        "ties": "Bill barabar ho to sabse kam leaves wali tree rakhi jaati hai, daam 0 par bhi.",
+        "floating": "Daam 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek node lo jiske neeche branch hai. Wahan prune karne se error kuch badhta hai aur kuch leaves ka daam bachta hai. Kis daam par dono barabar hote hain?",
+        "Wo barabari ka daam hai (node ki cost minus uske neeche ki leaves ki cost) bhaag (neeche ki leaves minus 1). Jiska ye sabse chhota hai, wo node sabse pehle jhukta hai.",
+        "Branch jaane ke baad uske upar wale nodes mein leaves kam aur leaf cost zyada ho jaati hai, isliye unke daam badalte hain. Sirf root tak ka raasta update karo, phir se sabse chhota lo, aur ek hi daam wali entries jod do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Leaves ki har mumkin ginti ke liye utni leaves wali sabse sasti kati tree nikalo, phir saare sizes ke bills ko exact fractions se seedha compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har node ke liye uske neeche ki leaves ki cost aur ginti rakho; baar baar sabse chhote barabari ke daam wale node ko prune karo aur sirf uske upar ke nodes update karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Node 2 par prune karne se error 8 badhta hai aur ek leaf bachti hai, isliye wo daam 8 par jaata hai. Node 1 daam 12 par. Phir root ke neeche do leaves hain, cost 70, aur wo 30 par jaata hai."
+            },
+            {
+              "explanation": "Pehli tree pehle se leaf hai. Doosri mein node 1 ki cost 8 hai aur uski leaves ki 4 + 4, isliye uske neeche ka sawaal kuch nahi bachata aur daam 0 par hi chala jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Terah nodes ki ek tree, har node mein uski cost likhi hai. Slider se leaf ka daam badhta hai to branches gayab hoti hain, aur neeche ki seedhi dikhati hai ki har daam par kitni leaves bachti hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Cost-complexity pruning mein branch leaf ke kis daam par jaati hai?",
+        "back": "(Node ki leaf wali cost minus neeche ki leaves ki cost) / (neeche ki leaves minus 1) par. Sabse chhota pehle prune karo, phir upar ke nodes update karo."
+      }
+    }
+  }
+}
