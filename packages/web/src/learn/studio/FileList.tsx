@@ -17,7 +17,7 @@ export function nameProblem(name: string, files: WebFiles, was?: string): Tri | 
 /** What may be renamed or deleted: never the page that opens, nor a file of the problem's own that is read only. */
 export const mayChange = (setup: WebSetup, path: string): boolean => setup.allowNew && path !== setup.entry && setup.files.find((f) => f.path === path)?.readOnly !== true;
 
-const MARK = { html: "<>", css: "#", js: "JS", json: "{}", svg: "◇", txt: "¶" } as const;
+const MARK = { html: "<>", css: "#", js: "JS", jsx: "JSX", ts: "TS", tsx: "TSX", json: "{}", svg: "◇", txt: "¶" } as const;
 export function KindMark({ path }: { readonly path: string }) {
   const kind = webFileKind(path);
   return (

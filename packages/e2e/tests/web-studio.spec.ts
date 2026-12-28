@@ -1,5 +1,10 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { encodeWebFiles } from "@parikshaa/core";
+import { chromiumPath, webJudge } from "@parikshaa/webjudge";
 import { itemsOf, seedWebSite, type WebSite } from "./web-studio-seed.js";
 
 /**
@@ -10,6 +15,10 @@ import { itemsOf, seedWebSite, type WebSite } from "./web-studio-seed.js";
 test.skip(({ browserName }) => browserName !== "chromium", "The judge is the server's, alike for every browser; once is enough.");
 test.describe.configure({ mode: "serial" });
 
+/** TypeScript and React: built on the page's own worker for the preview and Run, and in the judge's sandbox for Submit. */
+const REACT = itemsOf("W5").find((i) => (i["setup"].files as { path: string }[]).some((f) => f.path.endsWith(".tsx")))!;
+/** One whose page itself is the learner's to write. */
+const FORM = "web-mess-feedback-form";
 const SLUG = "web-tea-bill-split";
 const ITEM = itemsOf("W2").find((i) => i["slug"] === SLUG)!;
 const SCRIPT = (ITEM["reference"] as { path: string; content: string }[]).find((f) => f.path.endsWith(".js"))!;
@@ -18,14 +27,14 @@ let web: WebSite;
 
 test.beforeAll(async ({ request }) => {
   test.setTimeout(180_000);
-  web = await seedWebSite(request, ["W2"], [SLUG]);
+  web = await seedWebSite(request, ["W0", "W2", "W5"], [FORM, SLUG, REACT["slug"] as string]);
 });
 
 const open = async (page: Page) => {
   await page.addInitScript(([key, value]) => localStorage.setItem(key!, value!), [`parikshaa.practice.${web.site}.session`, web.token]);
   await page.goto(`/practice/${web.site}/problems/${SLUG}?learn_v2=1&learn_full=1`);
 };
-const editor = (page: Page) => page.getByRole("textbox", { name: /your code/ });
+const editor = (page: Page) => page.getByRole("textbox", { name: /your code/ }).filter({ visible: true });
 async function write(page: Page, text: string) {
   await editor(page).click();
   await page.keyboard.press("ControlOrMeta+a");
@@ -81,7 +90,7 @@ test("open, edit, preview, run, submit wrong, submit right", async ({ page, cont
 
 test("Web Problems lists it, DSA Problems does not, and it opens in Studio", async ({ page, request }) => {
   const list = async (family: string) => ((await (await request.get(`/api/practice/${web.site}/problems?family=${family}`, { headers: web.learner })).json()).problems as { slug: string }[]).map((p) => p.slug);
-  expect(await list("web")).toEqual([SLUG]);
+  expect(await list("web")).toEqual([FORM, SLUG, REACT["slug"]]);
   expect(await list("dsa")).toEqual([]);
   await page.addInitScript(([key, value]) => localStorage.setItem(key!, value!), [`parikshaa.practice.${web.site}.session`, web.token]);
   await page.goto(`/practice/${web.site}/web?learn_v2=1&learn_full=1`);
@@ -116,6 +125,144 @@ while (true) {}`,
   // Studio still answers.
   await write(page, SCRIPT.content);
   await expect(editor(page)).not.toContainText("while (true)");
+});
+
+test("the preview marks a used field for :user-invalid as the judge does, and hears a form once", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.addInitScript(([key, value]) => localStorage.setItem(key!, value!), [`parikshaa.practice.${web.site}.session`, web.token]);
+  await page.goto(`/practice/${web.site}/problems/${FORM}?learn_v2=1&learn_full=1`);
+  await page.getByRole("tab", { name: "index.html", exact: false }).first().click();
+  await write(
+    page,
+    `<!doctype html><html lang="en"><head><title>x</title><style>input { color: rgb(1, 1, 1) } input:user-invalid { color: rgb(200, 0, 0) } input:user-valid { color: rgb(0, 120, 0) }</style></head>
+<body><form><input id="a" required><input id="b" required value="ok"><button>Send</button><button type="reset">Clear</button></form><p id="n">0</p>
+<input id="slide" type="range" min="0" max="10" value="5" tabindex="-1"><p id="said"></p><select id="pick" tabindex="-1"><option>a</option><option disabled>b</option><option>c</option></select>
+<input id="word" maxlength="5" tabindex="-1"><input id="num" type="number" value="7" tabindex="-1"><form id="f"><input id="code" minlength="4" tabindex="-1"></form><button form="f" tabindex="-1">Go</button><p id="sent"></p>
+<form><input id="one" tabindex="-1"><input tabindex="-1"></form>
+<script>slide.addEventListener("input", () => { said.textContent = "slide:" + slide.value; }); f.addEventListener("submit", (e) => { e.preventDefault(); sent.textContent = code.value; });
+document.querySelector("form").addEventListener("submit", (e) => { e.preventDefault(); n.textContent = Number(n.textContent) + 1; });</script></body></html>`,
+  );
+  const inside = page.frameLocator("iframe[sandbox]").first();
+  const [a, b] = [inside.locator("#a"), inside.locator("#b")];
+  await expect(a).toHaveCSS("color", "rgb(1, 1, 1)");
+  await inside.getByRole("button", { name: "Send" }).click();
+  await expect(a).toHaveCSS("color", "rgb(200, 0, 0)");
+  await expect(b).toHaveCSS("color", "rgb(0, 120, 0)");
+  await a.fill("x");
+  await inside.getByRole("button", { name: "Send" }).click();
+  await expect(a).toHaveCSS("color", "rgb(0, 120, 0)");
+  // Heard once: the frame still has no allow-forms.
+  await expect(inside.locator("#n")).toHaveText("1");
+  await inside.getByRole("button", { name: "Clear" }).click();
+  await expect(b).toHaveCSS("color", "rgb(1, 1, 1)");
+});
+
+for (const [name, width, height] of [["a laptop", 1440, 900], ["a phone", 360, 740]] as const) {
+  test(`Run's own frame is painted, on ${name}: animation frames, and a media query that changes`, async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.setViewportSize({ width, height });
+    // The problem as it is, with one shown check of this test's own.
+    const check = {
+      title: { en: "Follows the width", hg: "Chaudai ke saath" },
+      width: 1100,
+      height: 700,
+      steps: [{ expect: "text", on: { css: "#w" }, is: "wide" }, { do: "resize", width: 400 }, { expect: "text", on: { css: "#w" }, is: "narrow" }, { do: "resize", width: 1000 }, { expect: "text", on: { css: "#w" }, is: "wide" }, { expect: "text", on: { css: "#f" }, is: "30 frames" }],
+    };
+    await page.route((url) => url.pathname === `/api/practice/${web.site}/problems/${FORM}`, async (route) => {
+      const response = await route.fetch();
+      const body = (await response.json()) as { question: { samples: unknown[] } };
+      body.question.samples = [{ input: JSON.stringify(check), output: "", explanation: null }];
+      await route.fulfill({ response, json: body });
+    });
+    await page.addInitScript(([key, value]) => localStorage.setItem(key!, value!), [`parikshaa.practice.${web.site}.session`, web.token]);
+    await page.goto(`/practice/${web.site}/problems/${FORM}?learn_v2=1&learn_full=1`);
+    if (width < 700) await page.getByRole("tablist", { name: /panes/i }).getByRole("tab", { name: "Code" }).click();
+    await write(
+      page,
+      `<!doctype html><html lang="en"><head><title>x</title></head><body><p id="w"></p><p id="f"></p><script>
+const q = matchMedia("(max-width: 600px)"); const say = () => { w.textContent = q.matches ? "narrow" : "wide"; }; say(); q.addEventListener("change", say);
+let n = 0; const tick = () => { n++; f.textContent = n + " frames"; if (n < 30) requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+</script></body></html>`,
+    );
+    await page.getByRole("button", { name: "Run", exact: true }).click();
+    await expect(page.locator(".sto-sum")).toContainText(/checks pass|Every check/, { timeout: 30_000 });
+    await expect(page.getByText("Every check here passes. Submit to have it judged.")).toBeVisible();
+    // It leaves nothing behind, and the page did not grow by it.
+    await expect(page.locator(".sto-offstage")).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  });
+}
+
+test("Run does as the judge where a script's hand is not a real one: double click, Tab, links, the focus ring", async ({ page }) => {
+  const step = (title: string, ...steps: unknown[]) => ({ title: { en: title, hg: title }, steps });
+  const text = (css: string, is: string) => ({ expect: "text", on: { css }, is });
+  const checks = [
+    step("one sending for a double click", { do: "dblclick", on: { role: "button", name: "Order" } }, text("#n", "1")),
+    step("Tab by number, then one radio of a group", { do: "press", key: "Tab" }, { expect: "focused", on: { css: "#second" } }, { do: "press", key: "Tab" }, { expect: "focused", on: { css: "#order" } }, { do: "press", key: "Tab" }, { expect: "focused", on: { css: "#r2" } }, { do: "press", key: "Tab" }, { expect: "focused", on: { css: "#kept" } }),
+    step("a link stopped by returning false", { do: "click", on: { css: "#kept" } }, { expect: "stays" }, text("#n", "0")),
+    step("a link to a page of the project", { do: "click", on: { css: "#two" } }, text("h1", "Two"), { expect: "count", on: { css: "form" }, is: 0 }),
+    step("a link out leaves the page", { do: "click", on: { css: "#out" } }, { do: "wait", ms: 400 }, { expect: "count", on: { css: "form" }, is: 0 }),
+    step(
+      "keys do in a control what they do by themselves",
+      { do: "press", key: "ArrowRight", on: { css: "#slide" } }, { expect: "value", on: { css: "#slide" }, is: "6" }, text("#said", "slide:6"),
+      { do: "press", key: "ArrowDown", on: { css: "#r2" } }, { expect: "checked", on: { css: "#r1" } }, { expect: "focused", on: { css: "#r1" } },
+      { do: "press", key: "ArrowDown", on: { css: "#pick" } }, { expect: "value", on: { css: "#pick" }, is: "c" },
+      { do: "type", on: { css: "#word" }, text: "abcdefg" }, { expect: "value", on: { css: "#word" }, is: "abcde" }, { do: "press", key: "Backspace" }, { expect: "value", on: { css: "#word" }, is: "abcd" },
+      { do: "type", on: { css: "#num" }, text: "2.5", clear: true }, { expect: "value", on: { css: "#num" }, is: "2.5" }, { do: "press", key: "ArrowUp" }, { expect: "value", on: { css: "#num" }, is: "3" },
+    ),
+    step("minlength holds what is typed; Enter finds a button outside its form", { do: "type", on: { css: "#code" }, text: "ab" }, { do: "press", key: "Enter" }, text("#sent", ""), { do: "type", on: { css: "#code" }, text: "cd" }, { do: "press", key: "Enter" }, text("#sent", "abcd")),
+    step("Enter in a form of two fields and no button sends nothing", { do: "type", on: { css: "#one" }, text: "x" }, { do: "press", key: "Enter" }, { expect: "stays" }),
+    step("no ring for a pointer", { do: "click", on: { css: "#order" } }, { expect: "style", on: { css: "#order" }, prop: "outline-style", is: "none" }),
+  ];
+  const files = {
+    "index.html": `<!doctype html><html lang="en"><head><title>x</title><style>button { outline: none } button:focus-visible { outline: 3px solid }</style></head><body>
+<form><button id="order">Order</button></form><p id="n">0</p><input type="radio" name="r" id="r1"><input type="radio" name="r" id="r2" checked>
+<a id="kept" href="gone.html" onclick="return false">Kept</a><button id="second" tabindex="2">Second</button><a id="two" href="two.html">Two</a><a id="out" href="https://x.example/">Out</a>
+<script>document.querySelector("form").addEventListener("submit", (e) => { e.preventDefault(); order.disabled = n.textContent = Number(n.textContent) + 1; setTimeout(() => (order.disabled = false), 50); });</script></body></html>`,
+    "two.html": `<!doctype html><html lang="en"><head><title>2</title></head><body><h1>Two</h1></body></html>`,
+  };
+  const path = `/api/practice/${web.site}/problems/${FORM}`;
+  await page.route((url) => url.pathname === path, async (route) => {
+    const response = await route.fetch();
+    const body = (await response.json()) as { question: { samples: unknown[]; starters: Record<string, string> } };
+    body.question.samples = checks.map((c) => ({ input: JSON.stringify(c), output: "", explanation: null }));
+    body.question.starters["web"] = JSON.stringify({ entry: "index.html", allowNew: true, files: Object.entries(files).map(([name, content]) => ({ path: name, content })) });
+    await route.fulfill({ response, json: body });
+  });
+  await page.route((url) => url.pathname === `${path}/draft`, (route) => route.fulfill({ json: { source: null, updatedAt: null } }));
+  await page.addInitScript(([key, value]) => localStorage.setItem(key!, value!), [`parikshaa.practice.${web.site}.session`, web.token]);
+  await page.goto(`/practice/${web.site}/problems/${FORM}?learn_v2=1&learn_full=1`);
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(page.locator(".sto-sum")).toContainText(/checks pass|Every check/, { timeout: 60_000 });
+  expect(await page.locator(".sto-checks .sto-failed").allInnerTexts()).toEqual([]);
+  // And the judge itself says the same of the same page.
+  const judged = await webJudge(chromiumPath)({ language: "web", source: encodeWebFiles(files), tests: checks.map((c, i) => ({ id: String(i), input: JSON.stringify(c), expected: "" })) }, { workRoot: await mkdtemp(join(tmpdir(), "web-same-")), slot: null });
+  expect(judged.compiled && judged.tests.map((t) => t.stdout)).toEqual(checks.map(() => ""));
+});
+
+test("a React problem in TypeScript: the starter runs, a type error is named, the reference is accepted", async ({ page, context }) => {
+  test.setTimeout(120_000);
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.addInitScript(([key, value]) => localStorage.setItem(key!, value!), [`parikshaa.practice.${web.site}.session`, web.token]);
+  await page.goto(`/practice/${web.site}/problems/${REACT["slug"]}?learn_v2=1&learn_full=1`);
+  await expect(page.frameLocator("iframe[sandbox]").first().locator("body")).toContainText(/\w/, { timeout: 30_000 });
+  const files = REACT["reference"] as { path: string; content: string }[];
+  const put = async (extra: string) => {
+    for (const f of files) {
+      await page.getByRole("tab", { name: f.path, exact: false }).first().click();
+      await write(page, f.content + (f === files[0] ? extra : ""));
+    }
+  };
+  await put("\nconst wrong: number = 'x';\n");
+  await page.getByRole("button", { name: "Submit", exact: true }).click();
+  await expect(page.getByText(/is not assignable to type 'number'/).first()).toBeVisible({ timeout: 60_000 });
+  if (process.env["SHOTS"] !== undefined) await page.screenshot({ path: `${process.env["SHOTS"]}/react-type-error.png` });
+  await put("");
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(page.getByText("Every check here passes. Submit to have it judged.")).toBeVisible({ timeout: 60_000 });
+  await page.getByRole("button", { name: "Submit", exact: true }).click();
+  await expect(page.getByText("Accepted", { exact: true })).toBeVisible({ timeout: 60_000 });
+  if (process.env["SHOTS"] !== undefined) await page.screenshot({ path: `${process.env["SHOTS"]}/react-ok.png` });
 });
 
 for (const [name, width, height, dark] of [["laptop, light", 1440, 900, false], ["laptop, dark", 1440, 900, true], ["phone, light", 360, 740, false], ["phone, dark", 360, 740, true]] as const) {

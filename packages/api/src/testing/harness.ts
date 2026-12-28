@@ -415,7 +415,7 @@ export async function wire(
   // The author's hint on a problem's page obeys the tutor switch, as tutor/hint does.
   practice.useHintsOn(async (site) => (await prepPlus.settings(site.orgId)).tutorEnabled);
   const learnSettings = new LearnSettings({ store: new LearnSettingsStore(sql) });
-  const prepService = new PrepService({
+  const prepService: PrepService = new PrepService({
     practice: new PracticeStore(sql),
     store: new PrepStore(sql),
     plus: prepPlus,
@@ -429,7 +429,7 @@ export async function wire(
   prepService.usePeople((orgId, ids) => prepCommunity.people(orgId, ids));
   practice.usePotd((site) => prepService.potdToday(site));
   const starterPacks = new StarterPacks({ practice: new PracticeStore(sql), prep: new PrepStore(sql), service: prepService, pending: options.pendingPacks === true });
-  const prepEngage = new PrepEngage({
+  const prepEngage: PrepEngage = new PrepEngage({
     store: new PrepEngageStore(sql),
     practiceStore: new PracticeStore(sql),
     practice,

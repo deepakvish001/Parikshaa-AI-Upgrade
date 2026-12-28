@@ -1,4 +1,4 @@
-import type { StoredTests, TextLanguage, WebStep, WebWords } from "@parikshaa/core";
+import type { NextStep, ServerPackage, ServerSeed, ServerStep, StoredTests, TextLanguage, WebRuns, WebStep, WebWords } from "@parikshaa/core";
 
 /**
  * The content format's items as TypeScript reads them (docs/content/schema,
@@ -208,7 +208,15 @@ export interface WebItemCheck {
   readonly title: WebWords;
   readonly width?: number;
   readonly height?: number;
-  readonly steps: readonly WebStep[];
+  /** Of a problem with a server side alone (core server-checks.ts), whose steps are its own. */
+  readonly cookies?: boolean;
+  readonly env?: Readonly<Record<string, string>>;
+  readonly files?: Readonly<Record<string, string>>;
+  readonly seed?: ServerSeed;
+  /** Of a Next.js problem alone (core next-checks.ts). */
+  readonly path?: string;
+  readonly fresh?: boolean;
+  readonly steps: readonly WebStep[] | readonly ServerStep[] | readonly NextStep[];
 }
 
 /** A web problem (docs/content/WEB-PROBLEM.md): a site of a few files, and checks that are data (core web-checks.ts). */
@@ -216,7 +224,19 @@ export interface WebItem extends Common {
   readonly difficulty: Difficulty;
   readonly level: Level;
   readonly statement: string;
-  readonly setup: { readonly entry: string; readonly allow_new: boolean; readonly files: readonly (WebItemFile & { readonly read_only?: boolean })[] };
+  readonly setup: {
+    readonly entry: string;
+    readonly allow_new: boolean;
+    readonly files: readonly (WebItemFile & { readonly read_only?: boolean })[];
+    /** A server side (docs/content/SERVER-PROBLEM.md): with `runs`, `start` and `packages` are there too. */
+    readonly runs?: WebRuns;
+    /** Of a Next.js site alone. */
+    readonly cache_components?: boolean;
+    readonly start?: string;
+    readonly packages?: readonly ServerPackage[];
+    readonly env?: Readonly<Record<string, string>>;
+    readonly seed?: ServerSeed;
+  };
   /** Laid over the setup's files: a right answer. */
   readonly reference: readonly WebItemFile[];
   /** Each laid over the reference: a mistake a check catches. */

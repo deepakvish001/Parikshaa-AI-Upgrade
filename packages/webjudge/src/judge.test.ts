@@ -33,7 +33,7 @@ afterAll(() => rm(workRoot, { recursive: true, force: true }));
 const words = (en: string) => ({ en, hg: en });
 const check = (...steps: WebStep[]): WebCheck => ({ title: words("a check"), steps });
 const judge = async (files: WebFiles, checks: readonly (WebCheck | string)[], stop?: RunRequest["stop"]): Promise<readonly TestResult[]> => {
-  const result = await webJudge(chromium!)(
+  const result = await webJudge(() => chromium!)(
     { language: "web", source: encodeWebFiles(files), tests: checks.map((c, i) => ({ id: `c${i + 1}`, input: typeof c === "string" ? c : JSON.stringify(c), expected: "" })), ...(stop === undefined ? {} : { stop }) },
     { workRoot, slot },
   );
@@ -104,13 +104,63 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.q
     expect(message(got[3])).toBe("No `#d` on the page.");
   });
 
+  it("names a field by its label's own words, not by what is in the field", async () => {
+    const files = { "index.html": page(`<label>Meal <select><option>Poha</option></select></label><label>Note <textarea>old words</textarea></label>`) };
+    expect(statuses(await judge(files, [check({ expect: "value", on: { label: "Meal" }, is: "Poha" }, { expect: "value", on: { label: "Note" }, is: "old words" })]))).toEqual(["passed"]);
+  });
+
+  it("knows a page that stays from one that sends a form, follows a link, goes by script or opens a window", async () => {
+    const files = {
+      "index.html": page(
+        `<form id="a"><input name="q"><button>Plain</button></form><form id="b" onsubmit="event.preventDefault(); n.textContent = 'kept'"><button>Kept</button></form>
+         <form method="post" action="https://x.example/in"><button>Post</button></form><form method="post" onsubmit="setTimeout(() => this.submit(), 50); return false"><button>Late</button></form>
+         <a href="#n">Down</a> <a href="two.html">Two</a> <a href="https://x.example/">Out</a> <a href="two.html" target="_blank">Tab</a><button onclick="location.href='two.html'">Go</button><button onclick="history.pushState({}, '', '?x=1')">State</button><p id="n">here</p>`,
+      ),
+      "two.html": page("<h1>Two</h1>"),
+    };
+    const press = (name: string, role = "button", ...then: WebStep[]) => check({ do: "click", on: { role, name } }, ...then, { expect: "stays" });
+    const got = await judge(files, [press("Kept", "button", { expect: "text", on: { css: "#n" }, is: "kept" }), press("Down", "link"), press("State"), press("Plain"), press("Post"), press("Late"), press("Two", "link"), press("Out", "link"), press("Tab", "link"), press("Go")]);
+    expect(statuses(got)).toEqual(["passed", "passed", "passed", ...Array<string>(7).fill("wrong_answer")]);
+    expect(got.slice(3).map((t) => /form was sent|followed a link|script went|another window/.exec(message(t))?.[0])).toEqual(["form was sent", "form was sent", "form was sent", "followed a link", "followed a link", "another window", "script went"]);
+    // What was sent changes nothing on the page: the steps after it still see it as it stood. A link to a page of the project goes there.
+    const after = await judge(files, [check({ do: "type", on: { css: "input" }, text: "x" }, { do: "click", on: { role: "button", name: "Plain" } }, { do: "wait", ms: 300 }, { expect: "value", on: { css: "input" }, is: "x" }), check({ do: "click", on: { role: "link", name: "Two" } }, { expect: "visible", on: { role: "heading", name: "Two" } })]);
+    expect(after.map((t) => t.stdout)).toEqual(["", ""]);
+  });
+
+  it("holds the pointer down, moves it and lets go: pointer events with capture, and a browser's own drag", async () => {
+    const files = {
+      "index.html": page(
+        `<ul id="l">${["A", "B", "C"].map((x) => `<li>${x}</li>`).join("")}</ul><p id="n"></p><p id="moves"></p><b id="card" draggable="true">Card</b><div id="box">Box</div><p id="log"></p>`,
+        `<style>*{margin:0} li{height:40px;touch-action:none} #card{display:block;height:30px;width:80px} #box{height:80px}</style><script src="a.js" defer></script>`,
+      ),
+      "a.js": `const l = document.querySelector("#l"); let item = null; let moves = 0;
+l.addEventListener("pointerdown", (e) => { item = e.target.closest("li"); item.setPointerCapture(e.pointerId); item.classList.add("held"); });
+l.addEventListener("pointermove", (e) => { if (!item) return; moves++; document.querySelector("#moves").textContent = moves > 5 && e.buttons === 1 && e.isTrusted ? "moved" : ""; const y = e.clientY; for (const o of l.children) { if (o === item) continue; const r = o.getBoundingClientRect(); if (y > r.top && y < r.bottom) { y < r.top + r.height / 2 ? o.before(item) : o.after(item); break; } } });
+l.addEventListener("pointerup", () => { item.classList.remove("held"); item = null; document.querySelector("#n").textContent = [...l.children].map((x) => x.textContent).join(""); });
+const log = document.querySelector("#log"); const box = document.querySelector("#box");
+document.querySelector("#card").addEventListener("dragstart", (e) => { e.dataTransfer.setData("text/plain", "card"); log.textContent += "start "; });
+box.addEventListener("dragover", (e) => e.preventDefault());
+box.addEventListener("drop", (e) => { e.preventDefault(); log.textContent += "drop:" + e.dataTransfer.getData("text/plain"); });`,
+    };
+    const li = (text: string) => ({ css: "li", text });
+    const got = await judge(files, [
+      check({ do: "pointerDown", on: li("A") }, { expect: "count", on: { css: "li.held" }, is: 1 }, { do: "pointerMove", to: li("C"), at: "bottom" }, { expect: "text", on: { css: "#moves" }, is: "moved" }, { expect: "count", on: { css: "li.held" }, is: 1 }, { do: "pointerUp" }, { expect: "text", on: { css: "#n" }, is: "BCA" }, { expect: "count", on: { css: "li.held" }, is: 0 }, { expect: "noErrors" }),
+      check({ do: "pointerDown", on: li("C") }, { do: "pointerMove", to: li("A"), x: 5, y: 5, steps: 12 }, { do: "pointerUp" }, { expect: "text", on: { css: "#n" }, is: "CAB" }),
+      check({ do: "pointerDown", on: { css: "#card" } }, { do: "pointerMove", to: { css: "#box" } }, { do: "pointerUp" }, { expect: "text", on: { css: "#log" }, is: "start drop:card" }),
+      check({ do: "pointerDown", on: li("A") }, { do: "pointerMove", to: { css: "#gone" } }, { do: "pointerUp" }, { expect: "fits" }),
+      // The press before was left where it stood: the next page knows nothing of it.
+      check({ do: "click", on: li("B") }, { expect: "text", on: { css: "#n" }, is: "ABC" }),
+    ]);
+    expect(got.map((t) => t.stdout)).toEqual(["", "", "", expect.stringContaining("No `#gone`") as string, ""]);
+  });
+
   it("says which script error stopped the page, with its file and line", async () => {
     const got = await judge({ "index.html": page("<p>x</p>", `<script src="app.js"></script>`), "app.js": "\nnope();" }, [check({ expect: "noErrors" })]);
     expect(message(got[0])).toContain("nope is not defined (app.js:2)");
   });
 
   it("refuses a project without a page and a check it cannot read", async () => {
-    expect((await webJudge(chromium!)({ language: "web", source: "{}", tests: [] }, { workRoot, slot })).compiled).toBe(false);
+    expect((await webJudge(() => chromium!)({ language: "web", source: "{}", tests: [] }, { workRoot, slot })).compiled).toBe(false);
     expect(statuses(await judge({ "index.html": page("") }, ["{}"]))).toEqual(["checker_error"]);
   });
 

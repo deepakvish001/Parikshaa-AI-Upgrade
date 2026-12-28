@@ -9,10 +9,15 @@ export type FromFrame =
   | { readonly kind: "crash"; readonly text: string; readonly file: string; readonly line: number }
   | { readonly kind: "answer"; readonly n: number; readonly answer: WebProbeAnswer }
   /** A link to another page of the project. */
-  | { readonly kind: "open"; readonly path: string };
+  | { readonly kind: "open"; readonly path: string }
+  /** The page would have gone somewhere: for the check `stays`. */
+  | { readonly kind: "left"; readonly how: "form" | "link" | "script" | "window"; readonly to: string };
 
 /** What Studio asks of the preview. */
 export type ToFrame = { readonly kind: "ping"; readonly n: number } | { readonly kind: "ask"; readonly n: number; readonly op: WebProbeOp };
+
+/** Set on a field where a browser would match `:user-invalid` or `:user-valid`; build.ts lets the page's sheets see it. */
+export const USED = "data-parikshaa-used";
 
 export interface ShimSetup {
   readonly id: string;
@@ -21,6 +26,12 @@ export interface ShimSetup {
   readonly paths: readonly string[];
   readonly entry: string;
   readonly guard: string;
+  /** A check's page, not the live preview. */
+  readonly check: boolean;
+  /** The mark of a field its user has been through (`USED`). */
+  readonly used: string;
+  /** Our own modules' addresses (React): never named to the learner as a file. */
+  readonly kit: readonly string[];
 }
 
 /**
@@ -36,7 +47,7 @@ export function previewShim(setup: ShimSetup, probe: (op: WebProbeOp) => WebProb
   const later = window.setTimeout.bind(window);
   const tell = (message: object): void => post({ ...message, p: setup.id }, setup.to);
   const pathOf = new Map(Object.entries(blobs).map(([path, url]) => [url, path]));
-  const readable = (text: string): string => text.replace(/blob:[^\s"')]+?(?=:\d|[\s"')]|$)/g, (url) => pathOf.get(url) ?? url);
+  const readable = (text: string): string => text.replace(/blob:[^\s"')]+?(?=:\d|[\s"')]|$)/g, (url) => pathOf.get(url) ?? (setup.kit.includes(url) ? "react" : url));
 
   let logs = 0;
   const log = (level: string, text: string): void => {
@@ -151,22 +162,37 @@ export function previewShim(setup: ShimSetup, probe: (op: WebProbeOp) => WebProb
     return () => stopped || event.defaultPrevented;
   };
   // The sandbox refuses a form before its submit event is made, so the page would never hear it: made here instead.
+  const mark = (field: Element) => field.setAttribute(setup.used, "");
+  // A check's typing says `change` as a field is left; a hand's marks the field by itself.
+  window.addEventListener("change", (event) => !event.isTrusted && event.target instanceof Element && event.target.matches("input, select, textarea") && mark(event.target), true);
+  window.addEventListener("reset", (event) => event.target instanceof HTMLFormElement && later(() => event.defaultPrevented || [...(event.target as HTMLFormElement).elements].forEach((field) => field.removeAttribute(setup.used)), 0), true);
   const heard = new WeakMap<HTMLFormElement, number>();
+  const sent = (form: HTMLFormElement, by: HTMLElement | null) => tell({ kind: "left", how: "form", to: by?.getAttribute("formaction") ?? form.getAttribute("action") ?? "" });
   const submit = (form: HTMLFormElement, by: HTMLElement | null, asked: number): void => {
     if ((heard.get(form) ?? -1) >= asked) return;
+    // A browser calls every field used once its form is asked to go, checked or not.
+    for (const field of [...form.elements]) mark(field);
     const free = form.noValidate || (by as HTMLButtonElement | null)?.formNoValidate === true;
-    if (!free && !form.reportValidity()) return;
+    if (!free) {
+      // `minlength` speaks only of what a hand has typed, and a check's typing is a script's: held here in its place.
+      const short = ([...form.elements] as HTMLInputElement[]).filter((el) => el.minLength > 0 && el.type !== "number" && el.value !== "" && el.value.length < el.minLength && el.validity.valid && el.willValidate);
+      for (const el of short) el.setCustomValidity(`Please use at least ${el.minLength} characters.`);
+      const fine = form.reportValidity();
+      for (const el of short) el.setCustomValidity("");
+      if (!fine) return;
+    }
     const event = new SubmitEvent("submit", { bubbles: true, cancelable: true, submitter: by });
     if (!form.dispatchEvent(event)) return;
     const method = (by?.getAttribute("formmethod") ?? form.getAttribute("method") ?? "get").toLowerCase();
     if (method === "dialog") form.closest("dialog")?.close((by as HTMLButtonElement | null)?.value);
-    else log("info", `The form would be sent now (${method.toUpperCase()} ${by?.getAttribute("formaction") ?? form.getAttribute("action") ?? "this page"}). The preview sends nothing.`);
+    else sent(form, by), log("info", `The form would be sent now (${method.toUpperCase()} ${by?.getAttribute("formaction") ?? form.getAttribute("action") ?? "this page"}). The preview sends nothing.`);
   };
   window.addEventListener("submit", (event) => event.isTrusted && event.target instanceof HTMLFormElement && heard.set(event.target, now()), true);
   HTMLFormElement.prototype.requestSubmit = function (by) {
     submit(this, by ?? null, now());
   };
   HTMLFormElement.prototype.submit = function () {
+    sent(this, null);
     log("info", `The form would be sent now (${(this.getAttribute("method") ?? "get").toUpperCase()} ${this.getAttribute("action") ?? "this page"}). The preview sends nothing.`);
   };
   window.addEventListener(
@@ -178,7 +204,8 @@ export function previewShim(setup: ShimSetup, probe: (op: WebProbeOp) => WebProb
       if (button !== null && /^(submit|image)$/.test(button.type) && button.form !== null && !button.disabled) {
         const stopped = watched(event);
         const form = button.form;
-        later(() => stopped() || submit(form, button, asked), 0);
+        // As a browser: a button the page has disabled meanwhile sends nothing, so a double click does not send twice.
+        later(() => stopped() || button.disabled || submit(form, button, asked), 0);
         return;
       }
       const link = at?.closest<HTMLAnchorElement>("a[href]") ?? null;
@@ -186,12 +213,30 @@ export function previewShim(setup: ShimSetup, probe: (op: WebProbeOp) => WebProb
       const href = (link.getAttribute("href") ?? "").trim();
       if (href.startsWith("#") || /^javascript:/i.test(href)) return;
       Event.prototype.preventDefault.call(event);
+      // Whether the page stopped it itself: by the method, or by an `onclick` that returns false.
       let own = false;
       Object.defineProperty(event, "preventDefault", { value: () => (own = true), configurable: true });
+      Object.defineProperty(event, "defaultPrevented", { get: () => own, configurable: true });
+      const handlers: (() => void)[] = [];
+      for (const node of event.composedPath() as HTMLElement[]) {
+        const was = node.onclick;
+        if (typeof was !== "function") continue;
+        const now = function (this: HTMLElement, e: PointerEvent): unknown {
+          const said: unknown = was.call(this, e);
+          if (said === false) own = true;
+          return said;
+        } as typeof was;
+        node.onclick = now;
+        handlers.push(() => node.onclick === now && (node.onclick = was));
+      }
       later(() => {
+        for (const back of handlers) back();
         if (own) return;
+        tell({ kind: "left", how: link.target === "_blank" ? "window" : "link", to: href });
         const path = href.replace(/^\.?\//, "").replace(/[?#].*$/, "");
         if (setup.paths.includes(path) && path.endsWith(".html")) tell({ kind: "open", path });
+        // In a check the page is left for good, as it is on the judge; the live preview only says so.
+        else if (setup.check && link.target !== "_blank") document.documentElement.replaceChildren();
         else log("info", `The link would open ${href}. The preview stays on this page.`);
       }, 0);
     },
@@ -205,6 +250,8 @@ export function previewShim(setup: ShimSetup, probe: (op: WebProbeOp) => WebProb
       const form = field.form;
       // With a submit button the browser clicks it itself.
       if ([...form.elements].some((el) => /^(submit|image)$/.test((el as HTMLButtonElement).type))) return;
+      // Without one, Enter sends a form of a single field alone.
+      if ([...form.elements].filter((el) => el instanceof HTMLInputElement && /^(text|search|tel|url|email|password|date|month|week|time|datetime-local|number)$/.test(el.type)).length > 1) return;
       const stopped = watched(event);
       const asked = now();
       later(() => stopped() || submit(form, null, asked), 0);

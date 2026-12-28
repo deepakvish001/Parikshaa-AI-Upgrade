@@ -711,7 +711,7 @@ function web(item: WebItem, built: Built, format: TextFormat): ProblemProjection
   };
 }
 
-const WEB_FENCE: Readonly<Record<ReturnType<typeof webFileKind>, string>> = { html: "html", css: "css", js: "javascript", json: "json", svg: "html", txt: "text" };
+const WEB_FENCE: Readonly<Record<ReturnType<typeof webFileKind>, string>> = { html: "html", css: "css", js: "javascript", jsx: "jsx", ts: "typescript", tsx: "tsx", json: "json", svg: "html", txt: "text" };
 
 /**
  * The extras' text in one language, as its overlay keeps it (`ProblemTextOverlay.extras`): the same lists in the same
