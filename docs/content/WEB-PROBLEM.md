@@ -49,7 +49,7 @@ layout, W2 DOM and events, W3 Small components.
 |---|---|
 | `level`, `difficulty` | L0 and L1 are `easy`, L2 `medium`, L3 and L4 `hard` |
 | `placement` | `module` is the module's **title** ("HTML pages", "CSS layout", "DOM and events", "Small components"); `position` is chapter × 100 + n, never twice in a module |
-| `setup.files` | At most 12 files, 60 KB each, 180 KB together. Names: lowercase, one folder at most, ending `.html .css .js .json .svg .txt`. The entry is an `.html` file. No address outside the project works: no CDN, font or picture from the net |
+| `setup.files` | At most 12 files, 60 KB each, 180 KB together. Names: lowercase, one folder at most, ending `.html .css .js .json .svg .txt`. The entry is `index.html`. No address outside the project works: no CDN, font or picture from the net |
 | `read_only` | The learner sees it and cannot change it; the judge puts it back. Not in `reference` or `wrong` |
 | `reference` | Only the files that differ; laid over `setup.files`. Passes every check |
 | `wrong` | 2 or more, each laid over the **reference**. Real mistakes. Each fails a check, and at least one is caught by a **hidden** check |

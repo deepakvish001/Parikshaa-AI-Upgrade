@@ -1,3 +1,4 @@
+import { decodeWebFiles, readWebCheck, runWebCheck, type WebHost } from "@parikshaa/core";
 import type { RunRequest, RunResult, TestResult } from "@parikshaa/runner";
 
 /**
@@ -415,3 +416,60 @@ export const MANIFEST = {
 export function bundleJson(items: readonly unknown[], manifest: Record<string, unknown> = MANIFEST): string {
   return JSON.stringify({ schema: "parikshaa.content/bundle@1", manifest, items });
 }
+
+/** A web problem whose checks read the files alone, so a test judges them without a browser (`webJudge`). */
+export function webItem(over: Record<string, unknown> = {}) {
+  const page = (body: string) => `<!doctype html>\n<html lang="en"><head><title>Menu</title><link rel="stylesheet" href="style.css"></head><body><main>${body}</main></body></html>\n`;
+  const check = (id: string, hidden: boolean, file: string, has: string) => ({ id, hidden, title: { en: `Has ${has}`, hg: `${has} hai` }, steps: [{ expect: "source", file, has }] });
+  const text = "## The idea\n\n" + "Put the day in the heading and each dish in the list, so the page reads in order. ".repeat(5) + "\n\n## The files\n\n[[code-tabs]]\n\n" + "The heading names the page, and the list holds the dishes one by one. ".repeat(6);
+  return {
+    schema: "parikshaa.content/web-problem@1",
+    slug: "mess-menu-card",
+    version: 1,
+    title: "The mess menu card",
+    tier: "public",
+    text_language: "en",
+    difficulty: "easy",
+    level: "L1",
+    tags: { topics: ["html"], patterns: ["semantic-html"] },
+    authoring: AUTHORING,
+    placement: [{ track: "web", module: "HTML pages", position: 1 }],
+    statement: "The hostel mess prints a menu every morning. **Build the page** for Monday: a heading that says `Monday`, a list of the two dishes, and the colour `teal` for the heading.",
+    setup: {
+      entry: "index.html",
+      allow_new: false,
+      files: [
+        { path: "index.html", content: page("") },
+        { path: "style.css", content: "h1 { }\n" },
+        { path: "dishes.json", content: '["Poha", "Idli"]\n', read_only: true },
+      ],
+    },
+    reference: [
+      { path: "index.html", content: page("<h1>Monday</h1><ul><li>Poha</li><li>Idli</li></ul>") },
+      { path: "style.css", content: "h1 { color: teal; }\n" },
+    ],
+    wrong: [
+      { id: "one-dish", why: "stops after the first dish", files: [{ path: "index.html", content: page("<h1>Monday</h1><ul><li>Poha</li></ul>") }] },
+      { id: "no-colour", why: "forgets the colour", files: [{ path: "style.css", content: "h1 { }\n" }] },
+    ],
+    checks: [check("heading", false, "index.html", "<h1>Monday"), check("list", false, "index.html", "<ul>"), check("colour", false, "style.css", "teal"), check("second-dish", true, "index.html", "Idli"), check("main", true, "index.html", "<main>")],
+    hints: ["A heading and a list are enough.", "Every dish is one item of the list.", "The colour goes in style.css, on the heading."],
+    editorial: text,
+    ...over,
+  };
+}
+
+/** The web judge for `webItem`'s checks: core's own reading of them, with no page behind it. */
+export const webJudge = async (request: RunRequest): Promise<RunResult> => {
+  if (request.language !== "web") throw new Error(`the web judge was given ${request.language}`);
+  const files = decodeWebFiles(request.source);
+  if (files === null) return { compiled: false, compileOutput: "not files" };
+  const host: WebHost = { probe: () => Promise.reject(new Error("no page here")), act: () => Promise.resolve(null), resize: () => Promise.resolve(), errors: () => [], sleep: () => Promise.resolve() };
+  const tests = await Promise.all(
+    request.tests.map(async (t) => {
+      const out = await runWebCheck(readWebCheck(t.input)!, host, files);
+      return { id: t.id, status: out.ok ? ("passed" as const) : ("wrong_answer" as const), timeMs: 5, memoryKb: null, stdout: JSON.stringify({ step: out.step, message: out.message }), stderr: "" };
+    }),
+  );
+  return { compiled: true, tests };
+};

@@ -405,21 +405,18 @@ async function web(item: WebItem, runner: Runner, out: GateOutcome, mode: GateMo
   (out as { built: Built }).built = { tests: built };
   if (mode === "produce") return;
   const tests = built.map((t) => ({ id: t.id, input: t.input, expected: t.expected }));
-  const judge = async (files: WebFiles) => {
-    const r = await runner.all({ language: WEB_LANGUAGE, source: encodeWebFiles(files), tests, limits: { timeMs: WEB_CHECK_MS, memoryMb: 1024 } });
-    // The judge gives every check an answer; without this a judge that ran none would read as "all passed".
-    if (r.compiled && r.tests.length !== tests.length) throw new Error(`the web judge answered ${r.tests.length} of ${tests.length} checks`);
-    return r;
-  };
+  const judge = (files: WebFiles) => runner.all({ language: WEB_LANGUAGE, source: encodeWebFiles(files), tests, limits: { timeMs: WEB_CHECK_MS, memoryMb: 1024 } });
+  // The judge leaves checks undone when a page hangs or its time runs out: that is no pass.
+  const passes = (r: RunResult) => allPassed(r) && r.compiled && r.tests.length === tests.length;
   const files = webVersions(item);
   const reference = await judge(files.reference);
-  if (!allPassed(reference)) problem("reference", `the reference does not pass: ${webWhy(reference)}`);
-  if (allPassed(await judge(files.starter))) problem("starter", "the starter already passes every check");
+  if (!passes(reference)) problem("reference", `the reference does not pass: ${webWhy(reference) || "the judge's time ran out before every check was done"}`);
+  if (passes(await judge(files.starter))) problem("starter", "the starter already passes every check");
   const hidden = new Set(built.filter((t) => t.hidden).map((t) => t.id));
   let caughtHidden = false;
   for (const w of files.wrong) {
     const r = await judge(w.files);
-    if (allPassed(r)) problem("wrong", `the wrong answer ${w.id} (${w.why}) passes every check: add a check that catches it`);
+    if (passes(r)) problem("wrong", `the wrong answer ${w.id} (${w.why}) passes every check: add a check that catches it`);
     else if (r.compiled && r.tests.some((t) => hidden.has(t.id) && t.status !== "passed")) caughtHidden = true;
   }
   if (!caughtHidden) out.warnings.push("wrong: no wrong answer fails a hidden check: hidden checks should catch what the shown ones let through");

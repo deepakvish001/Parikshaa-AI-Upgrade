@@ -424,6 +424,8 @@ const WEB_HIDDEN_CHECKS = 2;
 
 function web(item: WebItem, r: RuleReport) {
   for (const m of webSetupProblems(webSetup(item))) r.errors.push(`setup.${m}`);
+  // The web judge opens index.html.
+  if (item.setup.entry !== "index.html") r.errors.push("setup.entry: index.html");
   const start = new Map(item.setup.files.map((f) => [f.path, f]));
   const files = webVersions(item);
   const layer = (at: string, list: WebItem["reference"], whole: WebFiles) => {
