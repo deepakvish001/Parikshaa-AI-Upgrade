@@ -1,0 +1,443 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-announcement-state-diary",
+  "version": 1,
+  "title": "A diary of the memory after every word",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "numpy",
+      "rnn",
+      "sequences"
+    ],
+    "patterns": [
+      "unrolled-pass",
+      "recurrent-cell"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the unrolled forward pass of a plain recurrent network.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "RNN, GRU and LSTM",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line with `n`, `T`, `d` and `k`; then `n * T` lines with the words, all of announcement 1 in time order, then all of announcement 2, and so on; `n` lines with the rows of `h0`; `d` lines with the rows of `W`; `k` lines with the rows of `U`; and one line with `b`.",
+  "output_format": "For every case `n * T` lines, in the same order as the words: the state after that word, `k` numbers with 6 decimals. A difference up to `0.00001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 200`\n- `1 ≤ T ≤ 300`\n- `1 ≤ d, k ≤ 20`\n- `-10 ≤ every number ≤ 10, at most 4 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one announcement with at least one word.",
+    "floating": "Numbers are compared with a tolerance of 0.00001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-start-every-time.py"
+      },
+      "expect": "WA",
+      "why": "Uses the starting state at every time, so nothing is remembered from one word to the next."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-diary-one-page-late.py"
+      },
+      "expect": "WA",
+      "why": "Writes the state before the word, so the diary begins with the starting state and misses the last one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-time-before-announcement.py"
+      },
+      "expect": "WA",
+      "why": "Returns the states with time as the first axis, so the pages of different announcements are mixed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 3 1 1\n1.0\n0.0\n0.0\n0.0\n1.0\n0.5\n0.0\n",
+          "expected": "0.761594\n0.363399\n0.179726\n",
+          "explanation": "Only the first word speaks: tanh(1) = 0.761594. After that each state is tanh of half the one before, so the memory of the first word fades: 0.363399, then 0.179726."
+        },
+        {
+          "input": "1\n2 2 1 2\n1.0\n0.0\n0.0\n1.0\n0.0 0.0\n1.0 -1.0\n1.0 0.0\n0.0 1.0\n0.5 0.0\n0.0 0.0\n",
+          "expected": "0.761594 0.000000\n0.000000 0.642015\n-0.462117 0.761594\n0.881130 -0.431808\n",
+          "explanation": "In the first announcement the word fills place 1, and the next step moves it to place 2. The second one starts from its own state (1, -1): its first line is tanh(-0.5) and tanh(1)."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n0\n0\n0\n0\n0\n",
+          "note": "one word, all zero"
+        },
+        {
+          "input": "1\n1 1 1 1\n0.4\n0.6\n1\n-1\n0.1\n",
+          "note": "one word, one number"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3 1 2\n10\n-10\n10\n1 -1\n10 -10\n10 0\n0 10\n10 -10\n",
+          "note": "largest numbers: states sit at 1 and -1"
+        },
+        {
+          "input": "1\n1 4 1 3\n0\n0\n0\n0\n0.9 0 0\n1 1 1\n0 1 0\n0 0 1\n1 0 0\n0 0 0\n",
+          "note": "no words speak, only the starting state goes round"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 1 1\n0.5\n0.5\n0.5\n0.5\n1\n-1\n1\n1\n0\n",
+          "note": "two announcements with different starting states and the same words"
+        },
+        {
+          "input": "1\n2 2 2 1\n1 0\n0 1\n-1 0\n0 -1\n0\n0\n0.8\n0.3\n0.6\n0.1\n",
+          "note": "as many announcements as words: a mixed axis keeps its shape"
+        },
+        {
+          "input": "1\n1 2 1 2\n1\n1\n0.5 -0.5\n0.3 -0.2\n0.1 0.9\n-0.7 0.2\n0 0\n",
+          "note": "the state matrix is not symmetric"
+        },
+        {
+          "input": "1\n1 5 1 1\n0\n0\n0\n0\n0\n0\n1\n0.9\n0.2\n",
+          "note": "only the bias builds up"
+        },
+        {
+          "input": "1\n1 4 1 1\n0\n0\n0\n0\n0.8\n1\n-1.5\n0\n",
+          "note": "a sign that turns at every step"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          3,
+          5,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          4,
+          4,
+          4,
+          3,
+          "pair"
+        ],
+        [
+          13,
+          30,
+          4,
+          6,
+          3,
+          3,
+          "short"
+        ],
+        [
+          14,
+          20,
+          3,
+          8,
+          2,
+          4,
+          "pulse"
+        ],
+        [
+          15,
+          20,
+          1,
+          9,
+          4,
+          5,
+          "one"
+        ],
+        [
+          16,
+          20,
+          3,
+          5,
+          3,
+          4,
+          "loud"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          40,
+          12,
+          8,
+          "full"
+        ],
+        [
+          22,
+          1,
+          10,
+          300,
+          20,
+          20,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          5,
+          6,
+          3,
+          5,
+          "pair"
+        ],
+        [
+          32,
+          8,
+          7,
+          30,
+          5,
+          9,
+          "pulse"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.00001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Can the state after word 5 be found before the state after word 4? What does that say about the loop?",
+    "Loop over time only. At each time take the words of all announcements together; their shape is `(n, d)`.",
+    "Keep one variable for the current state, starting with `h0`. Update it at each time and write it into the diary at that time's place, on the middle axis."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n T k (d + k))",
+      "space": "O(n T k)",
+      "summary": "Read one announcement at a time, word after word, and build each number of the next state with plain loops."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n T k (d + k))",
+      "space": "O(n T k)",
+      "summary": "Loop over time only, update the states of all announcements with two matrix products, and store each new state at its time."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A chain of states over six words, with a word entering each one. One link lights up at a time and one column of the diary is filled. The slider changes how strongly the old state is carried on.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"carry","kind":"slider","label":{"en":"Old state strength","hi-Latn":"Purani state ka zor"},"values":["0","0.6","1.2"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Before the first word the state h0 is all zero and the diary is empty.","hi-Latn":"Pehle word se pehle state h0 poori zero hai aur diary khaali hai."},"panels":[{"type":"net","nodes":[{"id":"h0","x":0.06,"y":0.25,"text":"h0","tone":"main"},{"id":"h1","x":0.207,"y":0.25,"text":"h1","tone":"mute"},{"id":"x1","x":0.207,"y":0.8,"text":"bus","tone":"mute"},{"id":"h2","x":0.354,"y":0.25,"text":"h2","tone":"mute"},{"id":"x2","x":0.354,"y":0.8,"text":"nine","tone":"mute"},{"id":"h3","x":0.501,"y":0.25,"text":"h3","tone":"mute"},{"id":"x3","x":0.501,"y":0.8,"text":"is","tone":"mute"},{"id":"h4","x":0.648,"y":0.25,"text":"h4","tone":"mute"},{"id":"x4","x":0.648,"y":0.8,"text":"late","tone":"mute"},{"id":"h5","x":0.795,"y":0.25,"text":"h5","tone":"mute"},{"id":"x5","x":0.795,"y":0.8,"text":"by","tone":"mute"},{"id":"h6","x":0.942,"y":0.25,"text":"h6","tone":"mute"},{"id":"x6","x":0.942,"y":0.8,"text":"ten","tone":"mute"}],"edges":[{"from":"h0","to":"h1","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"h1","to":"h2","tone":"mute"},{"from":"x2","to":"h2","tone":"mute"},{"from":"h2","to":"h3","tone":"mute"},{"from":"x3","to":"h3","tone":"mute"},{"from":"h3","to":"h4","tone":"mute"},{"from":"x4","to":"h4","tone":"mute"},{"from":"h4","to":"h5","tone":"mute"},{"from":"x5","to":"h5","tone":"mute"},{"from":"h5","to":"h6","tone":"mute"},{"from":"x6","to":"h6","tone":"mute"}],"title":{"en":"The same weights at every link","hi-Latn":"Har link par wahi weights"}},{"type":"cells","rows":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["1","2","3"],"colNames":["bus","nine","is","late","by","ten"],"title":{"en":"The diary: one column a word","hi-Latn":"Diary: har word ka ek column"}}],"readouts":[{"label":"Words read","value":"0"},{"label":"Length of the state","value":"0.00","tone":"main"}]},{"caption":{"en":"\"bus\" and h0 together make h1 = (0.72, -0.29, 0.38).","hi-Latn":"\"bus\" aur h0 milkar h1 = (0.72, -0.29, 0.38) banate hain."},"panels":[{"type":"net","nodes":[{"id":"h0","x":0.06,"y":0.25,"text":"h0","tone":"second"},{"id":"h1","x":0.207,"y":0.25,"text":"h1","tone":"main"},{"id":"x1","x":0.207,"y":0.8,"text":"bus","tone":"third"},{"id":"h2","x":0.354,"y":0.25,"text":"h2","tone":"mute"},{"id":"x2","x":0.354,"y":0.8,"text":"nine","tone":"mute"},{"id":"h3","x":0.501,"y":0.25,"text":"h3","tone":"mute"},{"id":"x3","x":0.501,"y":0.8,"text":"is","tone":"mute"},{"id":"h4","x":0.648,"y":0.25,"text":"h4","tone":"mute"},{"id":"x4","x":0.648,"y":0.8,"text":"late","tone":"mute"},{"id":"h5","x":0.795,"y":0.25,"text":"h5","tone":"mute"},{"id":"x5","x":0.795,"y":0.8,"text":"by","tone":"mute"},{"id":"h6","x":0.942,"y":0.25,"text":"h6","tone":"mute"},{"id":"x6","x":0.942,"y":0.8,"text":"ten","tone":"mute"}],"edges":[{"from":"h0","to":"h1","tone":"main"},{"from":"x1","to":"h1","tone":"main"},{"from":"h1","to":"h2","tone":"mute"},{"from":"x2","to":"h2","tone":"mute"},{"from":"h2","to":"h3","tone":"mute"},{"from":"x3","to":"h3","tone":"mute"},{"from":"h3","to":"h4","tone":"mute"},{"from":"x4","to":"h4","tone":"mute"},{"from":"h4","to":"h5","tone":"mute"},{"from":"x5","to":"h5","tone":"mute"},{"from":"h5","to":"h6","tone":"mute"},{"from":"x6","to":"h6","tone":"mute"}],"title":{"en":"The same weights at every link","hi-Latn":"Har link par wahi weights"}},{"type":"cells","rows":[["0.72",null,null,null,null,null],["-0.29",null,null,null,null,null],["0.38",null,null,null,null,null]],"tones":[["main",null,null,null,null,null],["main",null,null,null,null,null],["main",null,null,null,null,null]],"rowNames":["1","2","3"],"colNames":["bus","nine","is","late","by","ten"],"title":{"en":"The diary: one column a word","hi-Latn":"Diary: har word ka ek column"}}],"readouts":[{"label":"Words read","value":"1"},{"label":"Length of the state","value":"0.86","tone":"main"}]},{"caption":{"en":"\"nine\" and h1 together make h2 = (0.24, 0.83, -0.62).","hi-Latn":"\"nine\" aur h1 milkar h2 = (0.24, 0.83, -0.62) banate hain."},"panels":[{"type":"net","nodes":[{"id":"h0","x":0.06,"y":0.25,"text":"h0","tone":"second"},{"id":"h1","x":0.207,"y":0.25,"text":"h1","tone":"second"},{"id":"x1","x":0.207,"y":0.8,"text":"bus","tone":"mute"},{"id":"h2","x":0.354,"y":0.25,"text":"h2","tone":"main"},{"id":"x2","x":0.354,"y":0.8,"text":"nine","tone":"third"},{"id":"h3","x":0.501,"y":0.25,"text":"h3","tone":"mute"},{"id":"x3","x":0.501,"y":0.8,"text":"is","tone":"mute"},{"id":"h4","x":0.648,"y":0.25,"text":"h4","tone":"mute"},{"id":"x4","x":0.648,"y":0.8,"text":"late","tone":"mute"},{"id":"h5","x":0.795,"y":0.25,"text":"h5","tone":"mute"},{"id":"x5","x":0.795,"y":0.8,"text":"by","tone":"mute"},{"id":"h6","x":0.942,"y":0.25,"text":"h6","tone":"mute"},{"id":"x6","x":0.942,"y":0.8,"text":"ten","tone":"mute"}],"edges":[{"from":"h0","to":"h1","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"h1","to":"h2","tone":"main"},{"from":"x2","to":"h2","tone":"main"},{"from":"h2","to":"h3","tone":"mute"},{"from":"x3","to":"h3","tone":"mute"},{"from":"h3","to":"h4","tone":"mute"},{"from":"x4","to":"h4","tone":"mute"},{"from":"h4","to":"h5","tone":"mute"},{"from":"x5","to":"h5","tone":"mute"},{"from":"h5","to":"h6","tone":"mute"},{"from":"x6","to":"h6","tone":"mute"}],"title":{"en":"The same weights at every link","hi-Latn":"Har link par wahi weights"}},{"type":"cells","rows":[["0.72","0.24",null,null,null,null],["-0.29","0.83",null,null,null,null],["0.38","-0.62",null,null,null,null]],"tones":[["second","main",null,null,null,null],["second","main",null,null,null,null],["second","main",null,null,null,null]],"rowNames":["1","2","3"],"colNames":["bus","nine","is","late","by","ten"],"title":{"en":"The diary: one column a word","hi-Latn":"Diary: har word ka ek column"}}],"readouts":[{"label":"Words read","value":"2"},{"label":"Length of the state","value":"1.06","tone":"main"}]},{"caption":{"en":"\"is\" and h2 together make h3 = (0.09, -0.03, 0.04).","hi-Latn":"\"is\" aur h2 milkar h3 = (0.09, -0.03, 0.04) banate hain."},"panels":[{"type":"net","nodes":[{"id":"h0","x":0.06,"y":0.25,"text":"h0","tone":"second"},{"id":"h1","x":0.207,"y":0.25,"text":"h1","tone":"second"},{"id":"x1","x":0.207,"y":0.8,"text":"bus","tone":"mute"},{"id":"h2","x":0.354,"y":0.25,"text":"h2","tone":"second"},{"id":"x2","x":0.354,"y":0.8,"text":"nine","tone":"mute"},{"id":"h3","x":0.501,"y":0.25,"text":"h3","tone":"main"},{"id":"x3","x":0.501,"y":0.8,"text":"is","tone":"third"},{"id":"h4","x":0.648,"y":0.25,"text":"h4","tone":"mute"},{"id":"x4","x":0.648,"y":0.8,"text":"late","tone":"mute"},{"id":"h5","x":0.795,"y":0.25,"text":"h5","tone":"mute"},{"id":"x5","x":0.795,"y":0.8,"text":"by","tone":"mute"},{"id":"h6","x":0.942,"y":0.25,"text":"h6","tone":"mute"},{"id":"x6","x":0.942,"y":0.8,"text":"ten","tone":"mute"}],"edges":[{"from":"h0","to":"h1","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"h1","to":"h2","tone":"mute"},{"from":"x2","to":"h2","tone":"mute"},{"from":"h2","to":"h3","tone":"main"},{"from":"x3","to":"h3","tone":"main"},{"from":"h3","to":"h4","tone":"mute"},{"from":"x4","to":"h4","tone":"mute"},{"from":"h4","to":"h5","tone":"mute"},{"from":"x5","to":"h5","tone":"mute"},{"from":"h5","to":"h6","tone":"mute"},{"from":"x6","to":"h6","tone":"mute"}],"title":{"en":"The same weights at every link","hi-Latn":"Har link par wahi weights"}},{"type":"cells","rows":[["0.72","0.24","0.09",null,null,null],["-0.29","0.83","-0.03",null,null,null],["0.38","-0.62","0.04",null,null,null]],"tones":[["second","second","main",null,null,null],["second","second","main",null,null,null],["second","second","main",null,null,null]],"rowNames":["1","2","3"],"colNames":["bus","nine","is","late","by","ten"],"title":{"en":"The diary: one column a word","hi-Latn":"Diary: har word ka ek column"}}],"readouts":[{"label":"Words read","value":"3"},{"label":"Length of the state","value":"0.10","tone":"main"}]},{"caption":{"en":"\"late\" and h3 together make h4 = (-0.85, 0.69, -0.69).","hi-Latn":"\"late\" aur h3 milkar h4 = (-0.85, 0.69, -0.69) banate hain."},"panels":[{"type":"net","nodes":[{"id":"h0","x":0.06,"y":0.25,"text":"h0","tone":"second"},{"id":"h1","x":0.207,"y":0.25,"text":"h1","tone":"second"},{"id":"x1","x":0.207,"y":0.8,"text":"bus","tone":"mute"},{"id":"h2","x":0.354,"y":0.25,"text":"h2","tone":"second"},{"id":"x2","x":0.354,"y":0.8,"text":"nine","tone":"mute"},{"id":"h3","x":0.501,"y":0.25,"text":"h3","tone":"second"},{"id":"x3","x":0.501,"y":0.8,"text":"is","tone":"mute"},{"id":"h4","x":0.648,"y":0.25,"text":"h4","tone":"main"},{"id":"x4","x":0.648,"y":0.8,"text":"late","tone":"third"},{"id":"h5","x":0.795,"y":0.25,"text":"h5","tone":"mute"},{"id":"x5","x":0.795,"y":0.8,"text":"by","tone":"mute"},{"id":"h6","x":0.942,"y":0.25,"text":"h6","tone":"mute"},{"id":"x6","x":0.942,"y":0.8,"text":"ten","tone":"mute"}],"edges":[{"from":"h0","to":"h1","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"h1","to":"h2","tone":"mute"},{"from":"x2","to":"h2","tone":"mute"},{"from":"h2","to":"h3","tone":"mute"},{"from":"x3","to":"h3","tone":"mute"},{"from":"h3","to":"h4","tone":"main"},{"from":"x4","to":"h4","tone":"main"},{"from":"h4","to":"h5","tone":"mute"},{"from":"x5","to":"h5","tone":"mute"},{"from":"h5","to":"h6","tone":"mute"},{"from":"x6","to":"h6","tone":"mute"}],"title":{"en":"The same weights at every link","hi-Latn":"Har link par wahi weights"}},{"type":"cells","rows":[["0.72","0.24","0.09","-0.85",null,null],["-0.29","0.83","-0.03","0.69",null,null],["0.38","-0.62","0.04","-0.69",null,null]],"tones":[["second","second","second","main",null,null],["second","second","second","main",null,null],["second","second","second","main",null,null]],"rowNames":["1","2","3"],"colNames":["bus","nine","is","late","by","ten"],"title":{"en":"The diary: one column a word","hi-Latn":"Diary: har word ka ek column"}}],"readouts":[{"label":"Words read","value":"4"},{"label":"Length of the state","value":"1.29","tone":"main"}]},{"caption":{"en":"\"by\" and h4 together make h5 = (0.02, 0.10, -0.06).","hi-Latn":"\"by\" aur h4 milkar h5 = (0.02, 0.10, -0.06) banate hain."},"panels":[{"type":"net","nodes":[{"id":"h0","x":0.06,"y":0.25,"text":"h0","tone":"second"},{"id":"h1","x":0.207,"y":0.25,"text":"h1","tone":"second"},{"id":"x1","x":0.207,"y":0.8,"text":"bus","tone":"mute"},{"id":"h2","x":0.354,"y":0.25,"text":"h2","tone":"second"},{"id":"x2","x":0.354,"y":0.8,"text":"nine","tone":"mute"},{"id":"h3","x":0.501,"y":0.25,"text":"h3","tone":"second"},{"id":"x3","x":0.501,"y":0.8,"text":"is","tone":"mute"},{"id":"h4","x":0.648,"y":0.25,"text":"h4","tone":"second"},{"id":"x4","x":0.648,"y":0.8,"text":"late","tone":"mute"},{"id":"h5","x":0.795,"y":0.25,"text":"h5","tone":"main"},{"id":"x5","x":0.795,"y":0.8,"text":"by","tone":"third"},{"id":"h6","x":0.942,"y":0.25,"text":"h6","tone":"mute"},{"id":"x6","x":0.942,"y":0.8,"text":"ten","tone":"mute"}],"edges":[{"from":"h0","to":"h1","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"h1","to":"h2","tone":"mute"},{"from":"x2","to":"h2","tone":"mute"},{"from":"h2","to":"h3","tone":"mute"},{"from":"x3","to":"h3","tone":"mute"},{"from":"h3","to":"h4","tone":"mute"},{"from":"x4","to":"h4","tone":"mute"},{"from":"h4","to":"h5","tone":"main"},{"from":"x5","to":"h5","tone":"main"},{"from":"h5","to":"h6","tone":"mute"},{"from":"x6","to":"h6","tone":"mute"}],"title":{"en":"The same weights at every link","hi-Latn":"Har link par wahi weights"}},{"type":"cells","rows":[["0.72","0.24","0.09","-0.85","0.02",null],["-0.29","0.83","-0.03","0.69","0.10",null],["0.38","-0.62","0.04","-0.69","-0.06",null]],"tones":[["second","second","second","second","main",null],["second","second","second","second","main",null],["second","second","second","second","main",null]],"rowNames":["1","2","3"],"colNames":["bus","nine","is","late","by","ten"],"title":{"en":"The diary: one column a word","hi-Latn":"Diary: har word ka ek column"}}],"readouts":[{"label":"Words read","value":"5"},{"label":"Length of the state","value":"0.12","tone":"main"}]},{"caption":{"en":"\"ten\" and h5 together make h6 = (0.00, -0.74, 0.55).","hi-Latn":"\"ten\" aur h5 milkar h6 = (0.00, -0.74, 0.55) banate hain."},"panels":[{"type":"net","nodes":[{"id":"h0","x":0.06,"y":0.25,"text":"h0","tone":"second"},{"id":"h1","x":0.207,"y":0.25,"text":"h1","tone":"second"},{"id":"x1","x":0.207,"y":0.8,"text":"bus","tone":"mute"},{"id":"h2","x":0.354,"y":0.25,"text":"h2","tone":"second"},{"id":"x2","x":0.354,"y":0.8,"text":"nine","tone":"mute"},{"id":"h3","x":0.501,"y":0.25,"text":"h3","tone":"second"},{"id":"x3","x":0.501,"y":0.8,"text":"is","tone":"mute"},{"id":"h4","x":0.648,"y":0.25,"text":"h4","tone":"second"},{"id":"x4","x":0.648,"y":0.8,"text":"late","tone":"mute"},{"id":"h5","x":0.795,"y":0.25,"text":"h5","tone":"second"},{"id":"x5","x":0.795,"y":0.8,"text":"by","tone":"mute"},{"id":"h6","x":0.942,"y":0.25,"text":"h6","tone":"main"},{"id":"x6","x":0.942,"y":0.8,"text":"ten","tone":"third"}],"edges":[{"from":"h0","to":"h1","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"h1","to":"h2","tone":"mute"},{"from":"x2","to":"h2","tone":"mute"},{"from":"h2","to":"h3","tone":"mute"},{"from":"x3","to":"h3","tone":"mute"},{"from":"h3","to":"h4","tone":"mute"},{"from":"x4","to":"h4","tone":"mute"},{"from":"h4","to":"h5","tone":"mute"},{"from":"x5","to":"h5","tone":"mute"},{"from":"h5","to":"h6","tone":"main"},{"from":"x6","to":"h6","tone":"main"}],"title":{"en":"The same weights at every link","hi-Latn":"Har link par wahi weights"}},{"type":"cells","rows":[["0.72","0.24","0.09","-0.85","0.02","0.00"],["-0.29","0.83","-0.03","0.69","0.10","-0.74"],["0.38","-0.62","0.04","-0.69","-0.06","0.55"]],"tones":[["second","second","second","second","second","main"],["second","second","second","second","second","main"],["second","second","second","second","second","main"]],"rowNames":["1","2","3"],"colNames":["bus","nine","is","late","by","ten"],"title":{"en":"The diary: one column a word","hi-Latn":"Diary: har word ka ek column"}}],"readouts":[{"label":"Words read","value":"6"},{"label":"Length of the state","value":"0.93","tone":"main"}]}]},{"frames":[{"caption":{"en":"Before the first word the state h0 is all zero and the diary is empty.","hi-Latn":"Pehle word se pehle state h0 poori zero hai aur diary khaali hai."},"panels":[{"type":"net","nodes":[{"id":"h0","x":0.06,"y":0.25,"text":"h0","tone":"main"},{"id":"h1","x":0.207,"y":0.25,"text":"h1","tone":"mute"},{"id":"x1","x":0.207,"y":0.8,"text":"bus","tone":"mute"},{"id":"h2","x":0.354,"y":0.25,"text":"h2","tone":"mute"},{"id":"x2","x":0.354,"y":0.8,"text":"nine","tone":"mute"},{"id":"h3","x":0.501,"y":0.25,"text":"h3","tone":"mute"},{"id":"x3","x":0.501,"y":0.8,"text":"is","tone":"mute"},{"id":"h4","x":0.648,"y":0.25,"text":"h4","tone":"mute"},{"id":"x4","x":0.648,"y":0.8,"text":"late","tone":"mute"},{"id":"h5","x":0.795,"y":0.25,"text":"h5","tone":"mute"},{"id":"x5","x":0.795,"y":0.8,"text":"by","tone":"mute"},{"id":"h6","x":0.942,"y":0.25,"text":"h6","tone":"mute"},{"id":"x6","x":0.942,"y":0.8,"text":"ten","tone":"mute"}],"edges":[{"from":"h0","to":"h1","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"h1","to":"h2","tone":"mute"},{"from":"x2","to":"h2","tone":"mute"},{"from":"h2","to":"h3","tone":"mute"},{"from":"x3","to":"h3","tone":"mute"},{"from":"h3","to":"h4","tone":"mute"},{"from":"x4","to":"h4","tone":"mute"},{"from":"h4","to":"h5","tone":"mute"},{"from":"x5","to":"h5","tone":"mute"},{"from":"h5","to":"h6","tone":"mute"},{"from":"x6","to":"h6","tone":"mute"}],"title":{"en":"The same weights at every link","hi-Latn":"Har link par wahi weights"}},{"type":"cells","rows":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["1","2","3"],"colNames":["bus","nine","is","late","by","ten"],"title":{"en":"The diary: one column a word","hi-Latn":"Diary: har word ka ek column"}}],"readouts":[{"label":"Words read","value":"0"},{"label":"Length of the state","value":"0.00","tone":"main"}]},{"caption":{"en":"\"bus\" and h0 together make h1 = (0.72, -0.29, 0.38).","hi-Latn":"\"bus\" aur h0 milkar h1 = (0.72, -0.29, 0.38) banate hain."},"panels":[{"type":"net","nodes":[{"id":"h0","x":0.06,"y":0.25,"text":"h0","tone":"second"},{"id":"h1","x":0.207,"y":0.25,"text":"h1","tone":"main"},{"id":"x1","x":0.207,"y":0.8,"text":"bus","tone":"third"},{"id":"h2","x":0.354,"y":0.25,"text":"h2","tone":"mute"},{"id":"x2","x":0.354,"y":0.8,"text":"nine","tone":"mute"},{"id":"h3","x":0.501,"y":0.25,"text":"h3","tone":"mute"},{"id":"x3","x":0.501,"y":0.8,"text":"is","tone":"mute"},{"id":"h4","x":0.648,"y":0.25,"text":"h4","tone":"mute"},{"id":"x4","x":0.648,"y":0.8,"text":"late","tone":"mute"},{"id":"h5","x":0.795,"y":0.25,"text":"h5","tone":"mute"},{"id":"x5","x":0.795,"y":0.8,"text":"by","tone":"mute"},{"id":"h6","x":0.942,"y":0.25,"text":"h6","tone":"mute"},{"id":"x6","x":0.942,"y":0.8,"text":"ten","tone":"mute"}],"edges":[{"from":"h0","to":"h1","tone":"main"},{"from":"x1","to":"h1","tone":"main"},{"from":"h1","to":"h2","tone":"mute"},{"from":"x2","to":"h2","tone":"mute"},{"from":"h2","to":"h3","tone":"mute"},{"from":"x3","to":"h3","tone":"mute"},{"from":"h3","to":"h4","tone":"mute"},{"from":"x4","to":"h4","tone":"mute"},{"from":"h4","to":"h5","tone":"mute"},{"from":"x5","to":"h5","tone":"mute"},{"from":"h5","to":"h6","tone":"mute"},{"from":"x6","to":"h6","tone":"mute"}],"title":{"en":"The same weights at every link","hi-Latn":"Har link par wahi weights"}},{"type":"cells","rows":[["0.72",null,null,null,null,null],["-0.29",null,null,null,null,null],["0.38",null,null,null,null,null]],"tones":[["main",null,null,null,null,null],["main",null,null,null,null,null],["main",null,null,null,null,null]],"rowNames":["1","2","3"],"colNames":["bus","nine","is","late","by","ten"],"title":{"en":"The diary: one column a word","hi-Latn":"Diary: har word ka ek column"}}],"readouts":[{"label":"Words read","value":"1"},{"label":"Length of the state","value":"0.86","tone":"main"}]},{"caption":{"en":"\"nine\" and h1 together make h2 = (0.61, 0.82, -0.56).","hi-Latn":"\"nine\" aur h1 milkar h2 = (0.61, 0.82, -0.56) banate hain."},"panels":[{"type":"net","nodes":[{"id":"h0","x":0.06,"y":0.25,"text":"h0","tone":"second"},{"id":"h1","x":0.207,"y":0.25,"text":"h1","tone":"second"},{"id":"x1","x":0.207,"y":0.8,"text":"bus","tone":"mute"},{"id":"h2","x":0.354,"y":0.25,"text":"h2","tone":"main"},{"id":"x2","x":0.354,"y":0.8,"text":"nine","tone":"third"},{"id":"h3","x":0.501,"y":0.25,"text":"h3","tone":"mute"},{"id":"x3","x":0.501,"y":0.8,"text":"is","tone":"mute"},{"id":"h4","x":0.648,"y":0.25,"text":"h4","tone":"mute"},{"id":"x4","x":0.648,"y":0.8,"text":"late","tone":"mute"},{"id":"h5","x":0.795,"y":0.25,"text":"h5","tone":"mute"},{"id":"x5","x":0.795,"y":0.8,"text":"by","tone":"mute"},{"id":"h6","x":0.942,"y":0.25,"text":"h6","tone":"mute"},{"id":"x6","x":0.942,"y":0.8,"text":"ten","tone":"mute"}],"edges":[{"from":"h0","to":"h1","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"h1","to":"h2","tone":"main"},{"from":"x2","to":"h2","tone":"main"},{"from":"h2","to":"h3","tone":"mute"},{"from":"x3","to":"h3","tone":"mute"},{"from":"h3","to":"h4","tone":"mute"},{"from":"x4","to":"h4","tone":"mute"},{"from":"h4","to":"h5","tone":"mute"},{"from":"x5","to":"h5","tone":"mute"},{"from":"h5","to":"h6","tone":"mute"},{"from":"x6","to":"h6","tone":"mute"}],"title":{"en":"The same weights at every link","hi-Latn":"Har link par wahi weights"}},{"type":"cells","rows":[["0.72","0.61",null,null,null,null],["-0.29","0.82",null,null,null,null],["0.38","-0.56",null,null,null,null]],"tones":[["second","main",null,null,null,null],["second","main",null,null,null,null],["second","main",null,null,null,null]],"rowNames":["1","2","3"],"colNames":["bus","nine","is","late","by","ten"],"title":{"en":"The diary: one column a word","hi-Latn":"Diary: har word ka ek column"}}],"readouts":[{"label":"Words read","value":"2"},{"label":"Length of the state","value":"1.16","tone":"main"}]},{"caption":{"en":"\"is\" and h2 together make h3 = (0.26, 0.41, 0.00).","hi-Latn":"\"is\" aur h2 milkar h3 = (0.26, 0.41, 0.00) banate hain."},"panels":[{"type":"net","nodes":[{"id":"h0","x":0.06,"y":0.25,"text":"h0","tone":"second"},{"id":"h1","x":0.207,"y":0.25,"text":"h1","tone":"second"},{"id":"x1","x":0.207,"y":0.8,"text":"bus","tone":"mute"},{"id":"h2","x":0.354,"y":0.25,"text":"h2","tone":"second"},{"id":"x2","x":0.354,"y":0.8,"text":"nine","tone":"mute"},{"id":"h3","x":0.501,"y":0.25,"text":"h3","tone":"main"},{"id":"x3","x":0.501,"y":0.8,"text":"is","tone":"third"},{"id":"h4","x":0.648,"y":0.25,"text":"h4","tone":"mute"},{"id":"x4","x":0.648,"y":0.8,"text":"late","tone":"mute"},{"id":"h5","x":0.795,"y":0.25,"text":"h5","tone":"mute"},{"id":"x5","x":0.795,"y":0.8,"text":"by","tone":"mute"},{"id":"h6","x":0.942,"y":0.25,"text":"h6","tone":"mute"},{"id":"x6","x":0.942,"y":0.8,"text":"ten","tone":"mute"}],"edges":[{"from":"h0","to":"h1","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"h1","to":"h2","tone":"mute"},{"from":"x2","to":"h2","tone":"mute"},{"from":"h2","to":"h3","tone":"main"},{"from":"x3","to":"h3","tone":"main"},{"from":"h3","to":"h4","tone":"mute"},{"from":"x4","to":"h4","tone":"mute"},{"from":"h4","to":"h5","tone":"mute"},{"from":"x5","to":"h5","tone":"mute"},{"from":"h5","to":"h6","tone":"mute"},{"from":"x6","to":"h6","tone":"mute"}],"title":{"en":"The same weights at every link","hi-Latn":"Har link par wahi weights"}},{"type":"cells","rows":[["0.72","0.61","0.26",null,null,null],["-0.29","0.82","0.41",null,null,null],["0.38","-0.56","0.00",null,null,null]],"tones":[["second","second","main",null,null,null],["second","second","main",null,null,null],["second","second","main",null,null,null]],"rowNames":["1","2","3"],"colNames":["bus","nine","is","late","by","ten"],"title":{"en":"The diary: one column a word","hi-Latn":"Diary: har word ka ek column"}}],"readouts":[{"label":"Words read","value":"3"},{"label":"Length of the state","value":"0.49","tone":"main"}]},{"caption":{"en":"\"late\" and h3 together make h4 = (-0.82, 0.79, -0.63).","hi-Latn":"\"late\" aur h3 milkar h4 = (-0.82, 0.79, -0.63) banate hain."},"panels":[{"type":"net","nodes":[{"id":"h0","x":0.06,"y":0.25,"text":"h0","tone":"second"},{"id":"h1","x":0.207,"y":0.25,"text":"h1","tone":"second"},{"id":"x1","x":0.207,"y":0.8,"text":"bus","tone":"mute"},{"id":"h2","x":0.354,"y":0.25,"text":"h2","tone":"second"},{"id":"x2","x":0.354,"y":0.8,"text":"nine","tone":"mute"},{"id":"h3","x":0.501,"y":0.25,"text":"h3","tone":"second"},{"id":"x3","x":0.501,"y":0.8,"text":"is","tone":"mute"},{"id":"h4","x":0.648,"y":0.25,"text":"h4","tone":"main"},{"id":"x4","x":0.648,"y":0.8,"text":"late","tone":"third"},{"id":"h5","x":0.795,"y":0.25,"text":"h5","tone":"mute"},{"id":"x5","x":0.795,"y":0.8,"text":"by","tone":"mute"},{"id":"h6","x":0.942,"y":0.25,"text":"h6","tone":"mute"},{"id":"x6","x":0.942,"y":0.8,"text":"ten","tone":"mute"}],"edges":[{"from":"h0","to":"h1","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"h1","to":"h2","tone":"mute"},{"from":"x2","to":"h2","tone":"mute"},{"from":"h2","to":"h3","tone":"mute"},{"from":"x3","to":"h3","tone":"mute"},{"from":"h3","to":"h4","tone":"main"},{"from":"x4","to":"h4","tone":"main"},{"from":"h4","to":"h5","tone":"mute"},{"from":"x5","to":"h5","tone":"mute"},{"from":"h5","to":"h6","tone":"mute"},{"from":"x6","to":"h6","tone":"mute"}],"title":{"en":"The same weights at every link","hi-Latn":"Har link par wahi weights"}},{"type":"cells","rows":[["0.72","0.61","0.26","-0.82",null,null],["-0.29","0.82","0.41","0.79",null,null],["0.38","-0.56","0.00","-0.63",null,null]],"tones":[["second","second","second","main",null,null],["second","second","second","main",null,null],["second","second","second","main",null,null]],"rowNames":["1","2","3"],"colNames":["bus","nine","is","late","by","ten"],"title":{"en":"The diary: one column a word","hi-Latn":"Diary: har word ka ek column"}}],"readouts":[{"label":"Words read","value":"4"},{"label":"Length of the state","value":"1.30","tone":"main"}]},{"caption":{"en":"\"by\" and h4 together make h5 = (-0.52, 0.36, -0.13).","hi-Latn":"\"by\" aur h4 milkar h5 = (-0.52, 0.36, -0.13) banate hain."},"panels":[{"type":"net","nodes":[{"id":"h0","x":0.06,"y":0.25,"text":"h0","tone":"second"},{"id":"h1","x":0.207,"y":0.25,"text":"h1","tone":"second"},{"id":"x1","x":0.207,"y":0.8,"text":"bus","tone":"mute"},{"id":"h2","x":0.354,"y":0.25,"text":"h2","tone":"second"},{"id":"x2","x":0.354,"y":0.8,"text":"nine","tone":"mute"},{"id":"h3","x":0.501,"y":0.25,"text":"h3","tone":"second"},{"id":"x3","x":0.501,"y":0.8,"text":"is","tone":"mute"},{"id":"h4","x":0.648,"y":0.25,"text":"h4","tone":"second"},{"id":"x4","x":0.648,"y":0.8,"text":"late","tone":"mute"},{"id":"h5","x":0.795,"y":0.25,"text":"h5","tone":"main"},{"id":"x5","x":0.795,"y":0.8,"text":"by","tone":"third"},{"id":"h6","x":0.942,"y":0.25,"text":"h6","tone":"mute"},{"id":"x6","x":0.942,"y":0.8,"text":"ten","tone":"mute"}],"edges":[{"from":"h0","to":"h1","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"h1","to":"h2","tone":"mute"},{"from":"x2","to":"h2","tone":"mute"},{"from":"h2","to":"h3","tone":"mute"},{"from":"x3","to":"h3","tone":"mute"},{"from":"h3","to":"h4","tone":"mute"},{"from":"x4","to":"h4","tone":"mute"},{"from":"h4","to":"h5","tone":"main"},{"from":"x5","to":"h5","tone":"main"},{"from":"h5","to":"h6","tone":"mute"},{"from":"x6","to":"h6","tone":"mute"}],"title":{"en":"The same weights at every link","hi-Latn":"Har link par wahi weights"}},{"type":"cells","rows":[["0.72","0.61","0.26","-0.82","-0.52",null],["-0.29","0.82","0.41","0.79","0.36",null],["0.38","-0.56","0.00","-0.63","-0.13",null]],"tones":[["second","second","second","second","main",null],["second","second","second","second","main",null],["second","second","second","second","main",null]],"rowNames":["1","2","3"],"colNames":["bus","nine","is","late","by","ten"],"title":{"en":"The diary: one column a word","hi-Latn":"Diary: har word ka ek column"}}],"readouts":[{"label":"Words read","value":"5"},{"label":"Length of the state","value":"0.65","tone":"main"}]},{"caption":{"en":"\"ten\" and h5 together make h6 = (-0.32, -0.69, 0.57).","hi-Latn":"\"ten\" aur h5 milkar h6 = (-0.32, -0.69, 0.57) banate hain."},"panels":[{"type":"net","nodes":[{"id":"h0","x":0.06,"y":0.25,"text":"h0","tone":"second"},{"id":"h1","x":0.207,"y":0.25,"text":"h1","tone":"second"},{"id":"x1","x":0.207,"y":0.8,"text":"bus","tone":"mute"},{"id":"h2","x":0.354,"y":0.25,"text":"h2","tone":"second"},{"id":"x2","x":0.354,"y":0.8,"text":"nine","tone":"mute"},{"id":"h3","x":0.501,"y":0.25,"text":"h3","tone":"second"},{"id":"x3","x":0.501,"y":0.8,"text":"is","tone":"mute"},{"id":"h4","x":0.648,"y":0.25,"text":"h4","tone":"second"},{"id":"x4","x":0.648,"y":0.8,"text":"late","tone":"mute"},{"id":"h5","x":0.795,"y":0.25,"text":"h5","tone":"second"},{"id":"x5","x":0.795,"y":0.8,"text":"by","tone":"mute"},{"id":"h6","x":0.942,"y":0.25,"text":"h6","tone":"main"},{"id":"x6","x":0.942,"y":0.8,"text":"ten","tone":"third"}],"edges":[{"from":"h0","to":"h1","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"h1","to":"h2","tone":"mute"},{"from":"x2","to":"h2","tone":"mute"},{"from":"h2","to":"h3","tone":"mute"},{"from":"x3","to":"h3","tone":"mute"},{"from":"h3","to":"h4","tone":"mute"},{"from":"x4","to":"h4","tone":"mute"},{"from":"h4","to":"h5","tone":"mute"},{"from":"x5","to":"h5","tone":"mute"},{"from":"h5","to":"h6","tone":"main"},{"from":"x6","to":"h6","tone":"main"}],"title":{"en":"The same weights at every link","hi-Latn":"Har link par wahi weights"}},{"type":"cells","rows":[["0.72","0.61","0.26","-0.82","-0.52","-0.32"],["-0.29","0.82","0.41","0.79","0.36","-0.69"],["0.38","-0.56","0.00","-0.63","-0.13","0.57"]],"tones":[["second","second","second","second","second","main"],["second","second","second","second","second","main"],["second","second","second","second","second","main"]],"rowNames":["1","2","3"],"colNames":["bus","nine","is","late","by","ten"],"title":{"en":"The diary: one column a word","hi-Latn":"Diary: har word ka ek column"}}],"readouts":[{"label":"Words read","value":"6"},{"label":"Length of the state","value":"0.95","tone":"main"}]}]},{"frames":[{"caption":{"en":"Before the first word the state h0 is all zero and the diary is empty.","hi-Latn":"Pehle word se pehle state h0 poori zero hai aur diary khaali hai."},"panels":[{"type":"net","nodes":[{"id":"h0","x":0.06,"y":0.25,"text":"h0","tone":"main"},{"id":"h1","x":0.207,"y":0.25,"text":"h1","tone":"mute"},{"id":"x1","x":0.207,"y":0.8,"text":"bus","tone":"mute"},{"id":"h2","x":0.354,"y":0.25,"text":"h2","tone":"mute"},{"id":"x2","x":0.354,"y":0.8,"text":"nine","tone":"mute"},{"id":"h3","x":0.501,"y":0.25,"text":"h3","tone":"mute"},{"id":"x3","x":0.501,"y":0.8,"text":"is","tone":"mute"},{"id":"h4","x":0.648,"y":0.25,"text":"h4","tone":"mute"},{"id":"x4","x":0.648,"y":0.8,"text":"late","tone":"mute"},{"id":"h5","x":0.795,"y":0.25,"text":"h5","tone":"mute"},{"id":"x5","x":0.795,"y":0.8,"text":"by","tone":"mute"},{"id":"h6","x":0.942,"y":0.25,"text":"h6","tone":"mute"},{"id":"x6","x":0.942,"y":0.8,"text":"ten","tone":"mute"}],"edges":[{"from":"h0","to":"h1","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"h1","to":"h2","tone":"mute"},{"from":"x2","to":"h2","tone":"mute"},{"from":"h2","to":"h3","tone":"mute"},{"from":"x3","to":"h3","tone":"mute"},{"from":"h3","to":"h4","tone":"mute"},{"from":"x4","to":"h4","tone":"mute"},{"from":"h4","to":"h5","tone":"mute"},{"from":"x5","to":"h5","tone":"mute"},{"from":"h5","to":"h6","tone":"mute"},{"from":"x6","to":"h6","tone":"mute"}],"title":{"en":"The same weights at every link","hi-Latn":"Har link par wahi weights"}},{"type":"cells","rows":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["1","2","3"],"colNames":["bus","nine","is","late","by","ten"],"title":{"en":"The diary: one column a word","hi-Latn":"Diary: har word ka ek column"}}],"readouts":[{"label":"Words read","value":"0"},{"label":"Length of the state","value":"0.00","tone":"main"}]},{"caption":{"en":"\"bus\" and h0 together make h1 = (0.72, -0.29, 0.38).","hi-Latn":"\"bus\" aur h0 milkar h1 = (0.72, -0.29, 0.38) banate hain."},"panels":[{"type":"net","nodes":[{"id":"h0","x":0.06,"y":0.25,"text":"h0","tone":"second"},{"id":"h1","x":0.207,"y":0.25,"text":"h1","tone":"main"},{"id":"x1","x":0.207,"y":0.8,"text":"bus","tone":"third"},{"id":"h2","x":0.354,"y":0.25,"text":"h2","tone":"mute"},{"id":"x2","x":0.354,"y":0.8,"text":"nine","tone":"mute"},{"id":"h3","x":0.501,"y":0.25,"text":"h3","tone":"mute"},{"id":"x3","x":0.501,"y":0.8,"text":"is","tone":"mute"},{"id":"h4","x":0.648,"y":0.25,"text":"h4","tone":"mute"},{"id":"x4","x":0.648,"y":0.8,"text":"late","tone":"mute"},{"id":"h5","x":0.795,"y":0.25,"text":"h5","tone":"mute"},{"id":"x5","x":0.795,"y":0.8,"text":"by","tone":"mute"},{"id":"h6","x":0.942,"y":0.25,"text":"h6","tone":"mute"},{"id":"x6","x":0.942,"y":0.8,"text":"ten","tone":"mute"}],"edges":[{"from":"h0","to":"h1","tone":"main"},{"from":"x1","to":"h1","tone":"main"},{"from":"h1","to":"h2","tone":"mute"},{"from":"x2","to":"h2","tone":"mute"},{"from":"h2","to":"h3","tone":"mute"},{"from":"x3","to":"h3","tone":"mute"},{"from":"h3","to":"h4","tone":"mute"},{"from":"x4","to":"h4","tone":"mute"},{"from":"h4","to":"h5","tone":"mute"},{"from":"x5","to":"h5","tone":"mute"},{"from":"h5","to":"h6","tone":"mute"},{"from":"x6","to":"h6","tone":"mute"}],"title":{"en":"The same weights at every link","hi-Latn":"Har link par wahi weights"}},{"type":"cells","rows":[["0.72",null,null,null,null,null],["-0.29",null,null,null,null,null],["0.38",null,null,null,null,null]],"tones":[["main",null,null,null,null,null],["main",null,null,null,null,null],["main",null,null,null,null,null]],"rowNames":["1","2","3"],"colNames":["bus","nine","is","late","by","ten"],"title":{"en":"The diary: one column a word","hi-Latn":"Diary: har word ka ek column"}}],"readouts":[{"label":"Words read","value":"1"},{"label":"Length of the state","value":"0.86","tone":"main"}]},{"caption":{"en":"\"nine\" and h1 together make h2 = (0.83, 0.80, -0.49).","hi-Latn":"\"nine\" aur h1 milkar h2 = (0.83, 0.80, -0.49) banate hain."},"panels":[{"type":"net","nodes":[{"id":"h0","x":0.06,"y":0.25,"text":"h0","tone":"second"},{"id":"h1","x":0.207,"y":0.25,"text":"h1","tone":"second"},{"id":"x1","x":0.207,"y":0.8,"text":"bus","tone":"mute"},{"id":"h2","x":0.354,"y":0.25,"text":"h2","tone":"main"},{"id":"x2","x":0.354,"y":0.8,"text":"nine","tone":"third"},{"id":"h3","x":0.501,"y":0.25,"text":"h3","tone":"mute"},{"id":"x3","x":0.501,"y":0.8,"text":"is","tone":"mute"},{"id":"h4","x":0.648,"y":0.25,"text":"h4","tone":"mute"},{"id":"x4","x":0.648,"y":0.8,"text":"late","tone":"mute"},{"id":"h5","x":0.795,"y":0.25,"text":"h5","tone":"mute"},{"id":"x5","x":0.795,"y":0.8,"text":"by","tone":"mute"},{"id":"h6","x":0.942,"y":0.25,"text":"h6","tone":"mute"},{"id":"x6","x":0.942,"y":0.8,"text":"ten","tone":"mute"}],"edges":[{"from":"h0","to":"h1","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"h1","to":"h2","tone":"main"},{"from":"x2","to":"h2","tone":"main"},{"from":"h2","to":"h3","tone":"mute"},{"from":"x3","to":"h3","tone":"mute"},{"from":"h3","to":"h4","tone":"mute"},{"from":"x4","to":"h4","tone":"mute"},{"from":"h4","to":"h5","tone":"mute"},{"from":"x5","to":"h5","tone":"mute"},{"from":"h5","to":"h6","tone":"mute"},{"from":"x6","to":"h6","tone":"mute"}],"title":{"en":"The same weights at every link","hi-Latn":"Har link par wahi weights"}},{"type":"cells","rows":[["0.72","0.83",null,null,null,null],["-0.29","0.80",null,null,null,null],["0.38","-0.49",null,null,null,null]],"tones":[["second","main",null,null,null,null],["second","main",null,null,null,null],["second","main",null,null,null,null]],"rowNames":["1","2","3"],"colNames":["bus","nine","is","late","by","ten"],"title":{"en":"The diary: one column a word","hi-Latn":"Diary: har word ka ek column"}}],"readouts":[{"label":"Words read","value":"2"},{"label":"Length of the state","value":"1.25","tone":"main"}]},{"caption":{"en":"\"is\" and h2 together make h3 = (0.61, 0.73, 0.01).","hi-Latn":"\"is\" aur h2 milkar h3 = (0.61, 0.73, 0.01) banate hain."},"panels":[{"type":"net","nodes":[{"id":"h0","x":0.06,"y":0.25,"text":"h0","tone":"second"},{"id":"h1","x":0.207,"y":0.25,"text":"h1","tone":"second"},{"id":"x1","x":0.207,"y":0.8,"text":"bus","tone":"mute"},{"id":"h2","x":0.354,"y":0.25,"text":"h2","tone":"second"},{"id":"x2","x":0.354,"y":0.8,"text":"nine","tone":"mute"},{"id":"h3","x":0.501,"y":0.25,"text":"h3","tone":"main"},{"id":"x3","x":0.501,"y":0.8,"text":"is","tone":"third"},{"id":"h4","x":0.648,"y":0.25,"text":"h4","tone":"mute"},{"id":"x4","x":0.648,"y":0.8,"text":"late","tone":"mute"},{"id":"h5","x":0.795,"y":0.25,"text":"h5","tone":"mute"},{"id":"x5","x":0.795,"y":0.8,"text":"by","tone":"mute"},{"id":"h6","x":0.942,"y":0.25,"text":"h6","tone":"mute"},{"id":"x6","x":0.942,"y":0.8,"text":"ten","tone":"mute"}],"edges":[{"from":"h0","to":"h1","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"h1","to":"h2","tone":"mute"},{"from":"x2","to":"h2","tone":"mute"},{"from":"h2","to":"h3","tone":"main"},{"from":"x3","to":"h3","tone":"main"},{"from":"h3","to":"h4","tone":"mute"},{"from":"x4","to":"h4","tone":"mute"},{"from":"h4","to":"h5","tone":"mute"},{"from":"x5","to":"h5","tone":"mute"},{"from":"h5","to":"h6","tone":"mute"},{"from":"x6","to":"h6","tone":"mute"}],"title":{"en":"The same weights at every link","hi-Latn":"Har link par wahi weights"}},{"type":"cells","rows":[["0.72","0.83","0.61",null,null,null],["-0.29","0.80","0.73",null,null,null],["0.38","-0.49","0.01",null,null,null]],"tones":[["second","second","main",null,null,null],["second","second","main",null,null,null],["second","second","main",null,null,null]],"rowNames":["1","2","3"],"colNames":["bus","nine","is","late","by","ten"],"title":{"en":"The diary: one column a word","hi-Latn":"Diary: har word ka ek column"}}],"readouts":[{"label":"Words read","value":"3"},{"label":"Length of the state","value":"0.95","tone":"main"}]},{"caption":{"en":"\"late\" and h3 together make h4 = (-0.60, 0.94, -0.45).","hi-Latn":"\"late\" aur h3 milkar h4 = (-0.60, 0.94, -0.45) banate hain."},"panels":[{"type":"net","nodes":[{"id":"h0","x":0.06,"y":0.25,"text":"h0","tone":"second"},{"id":"h1","x":0.207,"y":0.25,"text":"h1","tone":"second"},{"id":"x1","x":0.207,"y":0.8,"text":"bus","tone":"mute"},{"id":"h2","x":0.354,"y":0.25,"text":"h2","tone":"second"},{"id":"x2","x":0.354,"y":0.8,"text":"nine","tone":"mute"},{"id":"h3","x":0.501,"y":0.25,"text":"h3","tone":"second"},{"id":"x3","x":0.501,"y":0.8,"text":"is","tone":"mute"},{"id":"h4","x":0.648,"y":0.25,"text":"h4","tone":"main"},{"id":"x4","x":0.648,"y":0.8,"text":"late","tone":"third"},{"id":"h5","x":0.795,"y":0.25,"text":"h5","tone":"mute"},{"id":"x5","x":0.795,"y":0.8,"text":"by","tone":"mute"},{"id":"h6","x":0.942,"y":0.25,"text":"h6","tone":"mute"},{"id":"x6","x":0.942,"y":0.8,"text":"ten","tone":"mute"}],"edges":[{"from":"h0","to":"h1","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"h1","to":"h2","tone":"mute"},{"from":"x2","to":"h2","tone":"mute"},{"from":"h2","to":"h3","tone":"mute"},{"from":"x3","to":"h3","tone":"mute"},{"from":"h3","to":"h4","tone":"main"},{"from":"x4","to":"h4","tone":"main"},{"from":"h4","to":"h5","tone":"mute"},{"from":"x5","to":"h5","tone":"mute"},{"from":"h5","to":"h6","tone":"mute"},{"from":"x6","to":"h6","tone":"mute"}],"title":{"en":"The same weights at every link","hi-Latn":"Har link par wahi weights"}},{"type":"cells","rows":[["0.72","0.83","0.61","-0.60",null,null],["-0.29","0.80","0.73","0.94",null,null],["0.38","-0.49","0.01","-0.45",null,null]],"tones":[["second","second","second","main",null,null],["second","second","second","main",null,null],["second","second","second","main",null,null]],"rowNames":["1","2","3"],"colNames":["bus","nine","is","late","by","ten"],"title":{"en":"The diary: one column a word","hi-Latn":"Diary: har word ka ek column"}}],"readouts":[{"label":"Words read","value":"4"},{"label":"Length of the state","value":"1.20","tone":"main"}]},{"caption":{"en":"\"by\" and h4 together make h5 = (-0.72, 0.69, 0.01).","hi-Latn":"\"by\" aur h4 milkar h5 = (-0.72, 0.69, 0.01) banate hain."},"panels":[{"type":"net","nodes":[{"id":"h0","x":0.06,"y":0.25,"text":"h0","tone":"second"},{"id":"h1","x":0.207,"y":0.25,"text":"h1","tone":"second"},{"id":"x1","x":0.207,"y":0.8,"text":"bus","tone":"mute"},{"id":"h2","x":0.354,"y":0.25,"text":"h2","tone":"second"},{"id":"x2","x":0.354,"y":0.8,"text":"nine","tone":"mute"},{"id":"h3","x":0.501,"y":0.25,"text":"h3","tone":"second"},{"id":"x3","x":0.501,"y":0.8,"text":"is","tone":"mute"},{"id":"h4","x":0.648,"y":0.25,"text":"h4","tone":"second"},{"id":"x4","x":0.648,"y":0.8,"text":"late","tone":"mute"},{"id":"h5","x":0.795,"y":0.25,"text":"h5","tone":"main"},{"id":"x5","x":0.795,"y":0.8,"text":"by","tone":"third"},{"id":"h6","x":0.942,"y":0.25,"text":"h6","tone":"mute"},{"id":"x6","x":0.942,"y":0.8,"text":"ten","tone":"mute"}],"edges":[{"from":"h0","to":"h1","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"h1","to":"h2","tone":"mute"},{"from":"x2","to":"h2","tone":"mute"},{"from":"h2","to":"h3","tone":"mute"},{"from":"x3","to":"h3","tone":"mute"},{"from":"h3","to":"h4","tone":"mute"},{"from":"x4","to":"h4","tone":"mute"},{"from":"h4","to":"h5","tone":"main"},{"from":"x5","to":"h5","tone":"main"},{"from":"h5","to":"h6","tone":"mute"},{"from":"x6","to":"h6","tone":"mute"}],"title":{"en":"The same weights at every link","hi-Latn":"Har link par wahi weights"}},{"type":"cells","rows":[["0.72","0.83","0.61","-0.60","-0.72",null],["-0.29","0.80","0.73","0.94","0.69",null],["0.38","-0.49","0.01","-0.45","0.01",null]],"tones":[["second","second","second","second","main",null],["second","second","second","second","main",null],["second","second","second","second","main",null]],"rowNames":["1","2","3"],"colNames":["bus","nine","is","late","by","ten"],"title":{"en":"The diary: one column a word","hi-Latn":"Diary: har word ka ek column"}}],"readouts":[{"label":"Words read","value":"5"},{"label":"Length of the state","value":"1.00","tone":"main"}]},{"caption":{"en":"\"ten\" and h5 together make h6 = (-0.69, -0.44, 0.75).","hi-Latn":"\"ten\" aur h5 milkar h6 = (-0.69, -0.44, 0.75) banate hain."},"panels":[{"type":"net","nodes":[{"id":"h0","x":0.06,"y":0.25,"text":"h0","tone":"second"},{"id":"h1","x":0.207,"y":0.25,"text":"h1","tone":"second"},{"id":"x1","x":0.207,"y":0.8,"text":"bus","tone":"mute"},{"id":"h2","x":0.354,"y":0.25,"text":"h2","tone":"second"},{"id":"x2","x":0.354,"y":0.8,"text":"nine","tone":"mute"},{"id":"h3","x":0.501,"y":0.25,"text":"h3","tone":"second"},{"id":"x3","x":0.501,"y":0.8,"text":"is","tone":"mute"},{"id":"h4","x":0.648,"y":0.25,"text":"h4","tone":"second"},{"id":"x4","x":0.648,"y":0.8,"text":"late","tone":"mute"},{"id":"h5","x":0.795,"y":0.25,"text":"h5","tone":"second"},{"id":"x5","x":0.795,"y":0.8,"text":"by","tone":"mute"},{"id":"h6","x":0.942,"y":0.25,"text":"h6","tone":"main"},{"id":"x6","x":0.942,"y":0.8,"text":"ten","tone":"third"}],"edges":[{"from":"h0","to":"h1","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"h1","to":"h2","tone":"mute"},{"from":"x2","to":"h2","tone":"mute"},{"from":"h2","to":"h3","tone":"mute"},{"from":"x3","to":"h3","tone":"mute"},{"from":"h3","to":"h4","tone":"mute"},{"from":"x4","to":"h4","tone":"mute"},{"from":"h4","to":"h5","tone":"mute"},{"from":"x5","to":"h5","tone":"mute"},{"from":"h5","to":"h6","tone":"main"},{"from":"x6","to":"h6","tone":"main"}],"title":{"en":"The same weights at every link","hi-Latn":"Har link par wahi weights"}},{"type":"cells","rows":[["0.72","0.83","0.61","-0.60","-0.72","-0.69"],["-0.29","0.80","0.73","0.94","0.69","-0.44"],["0.38","-0.49","0.01","-0.45","0.01","0.75"]],"tones":[["second","second","second","second","second","main"],["second","second","second","second","second","main"],["second","second","second","second","second","main"]],"rowNames":["1","2","3"],"colNames":["bus","nine","is","late","by","ten"],"title":{"en":"The diary: one column a word","hi-Latn":"Diary: har word ka ek column"}}],"readouts":[{"label":"Words read","value":"6"},{"label":"Length of the state","value":"1.11","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Which loop does a recurrent network need, and which can go?",
+    "back": "Time needs a loop, because each state is made from the one before. The batch does not: all rows of one time step go through one matrix product."
+  },
+  "related": [
+    "ml-memory-one-step",
+    "ml-padding-must-not-speak",
+    "ml-how-far-memory-reaches"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har word ke baad memory ki diary",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line `n`, `T`, `d` aur `k` ki hai; phir `n * T` lines mein words, pehle announcement 1 ke saare time ke kram mein, phir announcement 2 ke, aur aage bhi aise hi; `n` lines mein `h0` ki rows; `d` lines mein `W` ki rows; `k` lines mein `U` ki rows; aur ek line mein `b`.",
+      "output_format": "Har case ke liye `n * T` lines, words wale kram mein hi: us word ke baad ki state, `k` numbers 6 decimals ke saath. `0.00001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 200`\n- `1 ≤ T ≤ 300`\n- `1 ≤ d, k ≤ 20`\n- `-10 ≤ every number ≤ 10, at most 4 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek announcement hamesha hoti hai, aur usme kam se kam ek word.",
+        "floating": "Numbers 0.00001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Kya word 5 ke baad ki state word 4 ke baad wali state se pehle mil sakti hai? Isse loop ke baare mein kya pata chalta hai?",
+        "Loop sirf time par chalao. Har time par saari announcements ke words ek saath lo; unki shape `(n, d)` hai.",
+        "Abhi ki state ke liye ek variable rakho, jo `h0` se shuru ho. Har time par use badlo aur diary mein us time ki jagah par likho, beech wale axis par."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek baar mein ek announcement padho, word ke baad word, aur agli state ka har number seedhe loops se banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Loop sirf time par chalao, do matrix products se sab announcements ki states badlo, aur har nayi state uske time par rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sirf pehla word bolta hai: tanh(1) = 0.761594. Uske baad har state pichhli ke aadhe ka tanh hai, isliye pehle word ki yaad halki hoti jaati hai: 0.363399, phir 0.179726."
+            },
+            {
+              "explanation": "Pehli announcement mein word jagah 1 bharta hai, aur agla step use jagah 2 par le jaata hai. Doosri apni state (1, -1) se shuru hoti hai: uski pehli line tanh(-0.5) aur tanh(1) hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chhe words par states ki ek chain, har state mein ek word aata hai. Ek baar mein ek link chamakta hai aur diary ka ek column bharta hai. Slider badalta hai ki purani state kitni zor se aage jaati hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Recurrent network ko kaunsa loop chahiye, aur kaunsa hat sakta hai?",
+        "back": "Time par loop chahiye, kyunki har state pichhli state se banti hai. Batch par nahi: ek time step ki sab rows ek matrix product se guzar jaati hain."
+      }
+    }
+  }
+}

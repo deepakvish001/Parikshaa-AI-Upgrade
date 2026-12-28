@@ -1,0 +1,428 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-plant-checked-alone",
+  "version": 1,
+  "title": "The plant that changes its name in a crowd",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "numpy",
+      "nearest-neighbours",
+      "feature-scaling"
+    ],
+    "patterns": [
+      "k-nearest-neighbours",
+      "standardise",
+      "find-the-bug"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own nursery story, program and tests; the classic care needed when features of different size share one distance.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Nearest neighbours",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d m`. Then come `n` lines, each with the `d` measurements of a record and its name (a number). Then come `m` lines, each with the `d` measurements of a plant.",
+  "output_format": "For every plant one line: its name and the distance with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `1 ≤ m ≤ 2000`\n- `the sum of n · m over all cases ≤ 1000000`\n- `1 ≤ d ≤ 4`\n- `0 ≤ measurement ≤ 10000, whole numbers`\n- `0 ≤ name ≤ 99`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "the sum of n * m over all cases is at most 1000000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "measurement",
+      "type": "int",
+      "min": 0,
+      "max": 10000
+    },
+    {
+      "name": "name",
+      "type": "int",
+      "min": 0,
+      "max": 99
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one record and one plant.",
+    "ties": "Distances within 1e-9 of the smallest are equal; the smallest record index wins.",
+    "floating": "Distances are compared with a tolerance of 0.000001. The standard deviation divides by n."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plants-scale-themselves.py"
+      },
+      "expect": "WA",
+      "why": "Scales the plants by their own mean and spread, so one plant alone always becomes a row of zeros."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scales-all-together.py"
+      },
+      "expect": "WA",
+      "why": "Takes mean and spread from records and plants together, so the other plants still change the answer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-scaling-at-all.py"
+      },
+      "expect": "WA",
+      "why": "Compares raw numbers, so the measurement with the largest unit decides alone."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n4 2 1\n100 2 0\n300 2 1\n100 6 2\n300 6 3\n290 3\n4 2 2\n100 2 0\n300 2 1\n100 6 2\n300 6 3\n160 6\n220 2\n",
+          "expected": "1 0.509902\n2 0.600000\n1 0.800000\n",
+          "explanation": "In the records the height has mean 200 and spread 100, the second measurement mean 4 and spread 2. For the plant (290, 3) and record 1 the differences are 10/100 = 0.1 and 1/2 = 0.5, so r = √0.26. The plant (160, 6) is 60/100 from record 2, and (220, 2) is 80/100 from record 1."
+        },
+        {
+          "input": "1\n3 2 1\n10 5 4\n20 5 7\n30 5 1\n24 9\n",
+          "expected": "7 0.489898\n",
+          "explanation": "The second measurement is 5 in every record, so it is left out. The first has the spread √(200/3) = 8.164966, and 4 divided by it is 0.489898."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 1\n5 6 42\n9 9\n",
+          "note": "one record: every spread is 0"
+        },
+        {
+          "input": "1\n2 1 1\n0 3\n10 8\n6\n",
+          "note": "two records, one measurement"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 2\n0 0 11\n10000 1 22\n10000 0 33\n0 1\n9999 1\n",
+          "note": "the largest numbers beside the smallest"
+        },
+        {
+          "input": "1\n3 3 3\n7 7 7 5\n7 7 7 6\n7 7 7 9\n0 0 0\n7 7 7\n10000 0 7\n",
+          "note": "all records equal, several plants"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 1\n30 4\n10 2\n20\n",
+          "note": "equal distances on both sides: the smaller index"
+        },
+        {
+          "input": "1\n4 2 3\n100 1 1\n500 9 2\n900 2 3\n500 5 4\n700 3\n700 3\n700 3\n",
+          "note": "the same plant three times"
+        },
+        {
+          "input": "1\n4 2 2\n1000 1 1\n1040 9 2\n1100 1 3\n1140 9 4\n1030 2\n1110 8\n",
+          "note": "the small unit decides"
+        },
+        {
+          "input": "1\n3 2 2\n10 10 1\n12 11 2\n11 14 3\n10000 10000\n0 9000\n",
+          "note": "plants far outside the records"
+        },
+        {
+          "input": "1\n4 3 3\n1 50 3 1\n2 50 9 2\n3 50 4 3\n4 50 1 4\n2 0 4\n2 100 4\n4 7000 2\n",
+          "note": "one flat measurement in the records, not in the plants"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          4,
+          "small"
+        ],
+        [
+          13,
+          40,
+          7,
+          6,
+          "flat"
+        ],
+        [
+          14,
+          60,
+          10,
+          1,
+          "alone"
+        ],
+        [
+          15,
+          40,
+          12,
+          6,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          5,
+          5,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          2000,
+          500,
+          "full"
+        ],
+        [
+          22,
+          1,
+          500,
+          2000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          300,
+          1,
+          "alone"
+        ],
+        [
+          32,
+          60,
+          100,
+          3,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Run the program in your head for a single plant. What do its measurements turn into after the first few lines?",
+    "The answer for one plant may depend on the records and on that plant only. Which numbers in the program depend on the other plants?",
+    "Records and plants must be measured with one and the same ruler. Work out the mean and the spread once, from the records, and use them on both tables."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m n d)",
+      "space": "O(n)",
+      "summary": "Compute the spread of each measurement over the records by hand, then compare each plant with each record."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m n d)",
+      "space": "O(m n)",
+      "summary": "Take the spread from the records alone, divide both tables by it, and find the nearest record of every plant in one table of distances."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The same six records drawn twice: on the left in raw units, where they lie almost on one flat line, and on the right in standard deviations. One plant grows more leaves, and a line joins it to its nearest record in each picture.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"height","kind":"choice","label":{"en":"Plant height (mm)","hi-Latn":"Paudhe ki height (mm)"},"values":["165","220","290"],"start":1}],"marks":[{"type":"segments","pairs":[[165,3,150,14]],"tone":"bad"},{"type":"dots","points":[[120,4],[150,14],[190,6],[240,15],[280,5],[310,12]],"tone":"second","big":true},{"type":"dots","points":[[165,3]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[-0.7352,-1.42,-1.397,-1.196]],"tone":"good"},{"type":"dots","points":[[-1.397,-1.196],[-0.9558,1.046],[-0.3676,-0.7474],[0.3676,1.271],[0.9558,-0.9717],[1.397,0.5979]],"tone":"second","big":true},{"type":"dots","points":[[-0.7352,-1.42]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[165,5,150,14]],"tone":"bad"},{"type":"dots","points":[[165,5]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[-0.7352,-0.9717,-0.3676,-0.7474]],"tone":"good"},{"type":"dots","points":[[-0.7352,-0.9717]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[165,7,150,14]],"tone":"bad"},{"type":"dots","points":[[165,7]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[-0.7352,-0.5232,-0.3676,-0.7474]],"tone":"good"},{"type":"dots","points":[[-0.7352,-0.5232]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[165,9,150,14]],"tone":"bad"},{"type":"dots","points":[[165,9]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[-0.7352,-0.07474,-0.3676,-0.7474]],"tone":"good"},{"type":"dots","points":[[-0.7352,-0.07474]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[165,10,150,14]],"tone":"main"},{"type":"dots","points":[[165,10]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[-0.7352,0.1495,-0.9558,1.046]],"tone":"good"},{"type":"dots","points":[[-0.7352,0.1495]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[165,11,150,14]],"tone":"main"},{"type":"dots","points":[[165,11]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[-0.7352,0.3737,-0.9558,1.046]],"tone":"good"},{"type":"dots","points":[[-0.7352,0.3737]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[165,13,150,14]],"tone":"main"},{"type":"dots","points":[[165,13]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[-0.7352,0.8222,-0.9558,1.046]],"tone":"good"},{"type":"dots","points":[[-0.7352,0.8222]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[165,15,150,14]],"tone":"main"},{"type":"dots","points":[[165,15]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[-0.7352,1.271,-0.9558,1.046]],"tone":"good"},{"type":"dots","points":[[-0.7352,1.271]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[220,3,240,15]],"tone":"bad"},{"type":"dots","points":[[220,3]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[0.07352,-1.42,-0.3676,-0.7474]],"tone":"good"},{"type":"dots","points":[[0.07352,-1.42]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[220,5,240,15]],"tone":"bad"},{"type":"dots","points":[[220,5]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[0.07352,-0.9717,-0.3676,-0.7474]],"tone":"good"},{"type":"dots","points":[[0.07352,-0.9717]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[220,7,240,15]],"tone":"bad"},{"type":"dots","points":[[220,7]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[0.07352,-0.5232,-0.3676,-0.7474]],"tone":"good"},{"type":"dots","points":[[0.07352,-0.5232]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[220,9,240,15]],"tone":"bad"},{"type":"dots","points":[[220,9]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[0.07352,-0.07474,-0.3676,-0.7474]],"tone":"good"},{"type":"dots","points":[[0.07352,-0.07474]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[220,10,240,15]],"tone":"bad"},{"type":"dots","points":[[220,10]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[0.07352,0.1495,-0.3676,-0.7474]],"tone":"good"},{"type":"dots","points":[[0.07352,0.1495]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[220,11,240,15]],"tone":"main"},{"type":"dots","points":[[220,11]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[0.07352,0.3737,0.3676,1.271]],"tone":"good"},{"type":"dots","points":[[0.07352,0.3737]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[220,13,240,15]],"tone":"main"},{"type":"dots","points":[[220,13]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[0.07352,0.8222,0.3676,1.271]],"tone":"good"},{"type":"dots","points":[[0.07352,0.8222]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[220,15,240,15]],"tone":"main"},{"type":"dots","points":[[220,15]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[0.07352,1.271,0.3676,1.271]],"tone":"good"},{"type":"dots","points":[[0.07352,1.271]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[290,3,280,5]],"tone":"main"},{"type":"dots","points":[[290,3]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[1.103,-1.42,0.9558,-0.9717]],"tone":"good"},{"type":"dots","points":[[1.103,-1.42]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[290,5,280,5]],"tone":"main"},{"type":"dots","points":[[290,5]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[1.103,-0.9717,0.9558,-0.9717]],"tone":"good"},{"type":"dots","points":[[1.103,-0.9717]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[290,7,280,5]],"tone":"main"},{"type":"dots","points":[[290,7]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[1.103,-0.5232,0.9558,-0.9717]],"tone":"good"},{"type":"dots","points":[[1.103,-0.5232]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[290,9,280,5]],"tone":"bad"},{"type":"dots","points":[[290,9]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[1.103,-0.07474,1.397,0.5979]],"tone":"good"},{"type":"dots","points":[[1.103,-0.07474]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[290,10,280,5]],"tone":"bad"},{"type":"dots","points":[[290,10]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[1.103,0.1495,1.397,0.5979]],"tone":"good"},{"type":"dots","points":[[1.103,0.1495]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[290,11,280,5]],"tone":"bad"},{"type":"dots","points":[[290,11]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[1.103,0.3737,1.397,0.5979]],"tone":"good"},{"type":"dots","points":[[1.103,0.3737]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[290,13,280,5]],"tone":"bad"},{"type":"dots","points":[[290,13]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[1.103,0.8222,1.397,0.5979]],"tone":"good"},{"type":"dots","points":[[1.103,0.8222]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[290,15,280,5]],"tone":"bad"},{"type":"dots","points":[[290,15]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[1.103,1.271,1.397,0.5979]],"tone":"good"},{"type":"dots","points":[[1.103,1.271]],"tone":"main","shape":"cross","big":true}],"scenes":[{"frames":[{"caption":{"en":"Plant: 165 mm, 3 leaves. Raw picks the record 150 mm, 14 leaves; scaled picks 120 mm, 4 leaves.","hi-Latn":"Paudha: 165 mm, 3 patte. Raw ne 150 mm, 14 patte wala record chuna; scaled ne 120 mm, 4 patte."},"panels":[{"type":"plot","x":[100,330],"y":[0,230],"marks":[0,1,2],"xLabel":"height (mm)","yLabel":"leaves","title":{"en":"Raw units","hi-Latn":"Raw units"}},{"type":"plot","x":[-2,2],"y":[-2,2],"marks":[3,4,5],"xLabel":"height (std)","yLabel":"leaves (std)","title":{"en":"In standard deviations","hi-Latn":"Standard deviation mein"}}],"readouts":[{"label":"Scaled distance","value":"0.70","tone":"good"},{"label":"Same record?","value":"no","tone":"bad"}]},{"caption":{"en":"Plant: 165 mm, 5 leaves. Raw picks the record 150 mm, 14 leaves; scaled picks 190 mm, 6 leaves.","hi-Latn":"Paudha: 165 mm, 5 patte. Raw ne 150 mm, 14 patte wala record chuna; scaled ne 190 mm, 6 patte."},"panels":[{"type":"plot","x":[100,330],"y":[0,230],"marks":[6,1,7],"xLabel":"height (mm)","yLabel":"leaves","title":{"en":"Raw units","hi-Latn":"Raw units"}},{"type":"plot","x":[-2,2],"y":[-2,2],"marks":[8,4,9],"xLabel":"height (std)","yLabel":"leaves (std)","title":{"en":"In standard deviations","hi-Latn":"Standard deviation mein"}}],"readouts":[{"label":"Scaled distance","value":"0.43","tone":"good"},{"label":"Same record?","value":"no","tone":"bad"}]},{"caption":{"en":"Plant: 165 mm, 7 leaves. Raw picks the record 150 mm, 14 leaves; scaled picks 190 mm, 6 leaves.","hi-Latn":"Paudha: 165 mm, 7 patte. Raw ne 150 mm, 14 patte wala record chuna; scaled ne 190 mm, 6 patte."},"panels":[{"type":"plot","x":[100,330],"y":[0,230],"marks":[10,1,11],"xLabel":"height (mm)","yLabel":"leaves","title":{"en":"Raw units","hi-Latn":"Raw units"}},{"type":"plot","x":[-2,2],"y":[-2,2],"marks":[12,4,13],"xLabel":"height (std)","yLabel":"leaves (std)","title":{"en":"In standard deviations","hi-Latn":"Standard deviation mein"}}],"readouts":[{"label":"Scaled distance","value":"0.43","tone":"good"},{"label":"Same record?","value":"no","tone":"bad"}]},{"caption":{"en":"Plant: 165 mm, 9 leaves. Raw picks the record 150 mm, 14 leaves; scaled picks 190 mm, 6 leaves.","hi-Latn":"Paudha: 165 mm, 9 patte. Raw ne 150 mm, 14 patte wala record chuna; scaled ne 190 mm, 6 patte."},"panels":[{"type":"plot","x":[100,330],"y":[0,230],"marks":[14,1,15],"xLabel":"height (mm)","yLabel":"leaves","title":{"en":"Raw units","hi-Latn":"Raw units"}},{"type":"plot","x":[-2,2],"y":[-2,2],"marks":[16,4,17],"xLabel":"height (std)","yLabel":"leaves (std)","title":{"en":"In standard deviations","hi-Latn":"Standard deviation mein"}}],"readouts":[{"label":"Scaled distance","value":"0.77","tone":"good"},{"label":"Same record?","value":"no","tone":"bad"}]},{"caption":{"en":"Plant: 165 mm, 10 leaves. Raw picks the record 150 mm, 14 leaves; scaled picks 150 mm, 14 leaves.","hi-Latn":"Paudha: 165 mm, 10 patte. Raw ne 150 mm, 14 patte wala record chuna; scaled ne 150 mm, 14 patte."},"panels":[{"type":"plot","x":[100,330],"y":[0,230],"marks":[18,1,19],"xLabel":"height (mm)","yLabel":"leaves","title":{"en":"Raw units","hi-Latn":"Raw units"}},{"type":"plot","x":[-2,2],"y":[-2,2],"marks":[20,4,21],"xLabel":"height (std)","yLabel":"leaves (std)","title":{"en":"In standard deviations","hi-Latn":"Standard deviation mein"}}],"readouts":[{"label":"Scaled distance","value":"0.92","tone":"good"},{"label":"Same record?","value":"yes","tone":"good"}]},{"caption":{"en":"Plant: 165 mm, 11 leaves. Raw picks the record 150 mm, 14 leaves; scaled picks 150 mm, 14 leaves.","hi-Latn":"Paudha: 165 mm, 11 patte. Raw ne 150 mm, 14 patte wala record chuna; scaled ne 150 mm, 14 patte."},"panels":[{"type":"plot","x":[100,330],"y":[0,230],"marks":[22,1,23],"xLabel":"height (mm)","yLabel":"leaves","title":{"en":"Raw units","hi-Latn":"Raw units"}},{"type":"plot","x":[-2,2],"y":[-2,2],"marks":[24,4,25],"xLabel":"height (std)","yLabel":"leaves (std)","title":{"en":"In standard deviations","hi-Latn":"Standard deviation mein"}}],"readouts":[{"label":"Scaled distance","value":"0.71","tone":"good"},{"label":"Same record?","value":"yes","tone":"good"}]},{"caption":{"en":"Plant: 165 mm, 13 leaves. Raw picks the record 150 mm, 14 leaves; scaled picks 150 mm, 14 leaves.","hi-Latn":"Paudha: 165 mm, 13 patte. Raw ne 150 mm, 14 patte wala record chuna; scaled ne 150 mm, 14 patte."},"panels":[{"type":"plot","x":[100,330],"y":[0,230],"marks":[26,1,27],"xLabel":"height (mm)","yLabel":"leaves","title":{"en":"Raw units","hi-Latn":"Raw units"}},{"type":"plot","x":[-2,2],"y":[-2,2],"marks":[28,4,29],"xLabel":"height (std)","yLabel":"leaves (std)","title":{"en":"In standard deviations","hi-Latn":"Standard deviation mein"}}],"readouts":[{"label":"Scaled distance","value":"0.31","tone":"good"},{"label":"Same record?","value":"yes","tone":"good"}]},{"caption":{"en":"Plant: 165 mm, 15 leaves. Raw picks the record 150 mm, 14 leaves; scaled picks 150 mm, 14 leaves.","hi-Latn":"Paudha: 165 mm, 15 patte. Raw ne 150 mm, 14 patte wala record chuna; scaled ne 150 mm, 14 patte."},"panels":[{"type":"plot","x":[100,330],"y":[0,230],"marks":[30,1,31],"xLabel":"height (mm)","yLabel":"leaves","title":{"en":"Raw units","hi-Latn":"Raw units"}},{"type":"plot","x":[-2,2],"y":[-2,2],"marks":[32,4,33],"xLabel":"height (std)","yLabel":"leaves (std)","title":{"en":"In standard deviations","hi-Latn":"Standard deviation mein"}}],"readouts":[{"label":"Scaled distance","value":"0.31","tone":"good"},{"label":"Same record?","value":"yes","tone":"good"}]}]},{"frames":[{"caption":{"en":"Plant: 220 mm, 3 leaves. Raw picks the record 240 mm, 15 leaves; scaled picks 190 mm, 6 leaves.","hi-Latn":"Paudha: 220 mm, 3 patte. Raw ne 240 mm, 15 patte wala record chuna; scaled ne 190 mm, 6 patte."},"panels":[{"type":"plot","x":[100,330],"y":[0,230],"marks":[34,1,35],"xLabel":"height (mm)","yLabel":"leaves","title":{"en":"Raw units","hi-Latn":"Raw units"}},{"type":"plot","x":[-2,2],"y":[-2,2],"marks":[36,4,37],"xLabel":"height (std)","yLabel":"leaves (std)","title":{"en":"In standard deviations","hi-Latn":"Standard deviation mein"}}],"readouts":[{"label":"Scaled distance","value":"0.80","tone":"good"},{"label":"Same record?","value":"no","tone":"bad"}]},{"caption":{"en":"Plant: 220 mm, 5 leaves. Raw picks the record 240 mm, 15 leaves; scaled picks 190 mm, 6 leaves.","hi-Latn":"Paudha: 220 mm, 5 patte. Raw ne 240 mm, 15 patte wala record chuna; scaled ne 190 mm, 6 patte."},"panels":[{"type":"plot","x":[100,330],"y":[0,230],"marks":[38,1,39],"xLabel":"height (mm)","yLabel":"leaves","title":{"en":"Raw units","hi-Latn":"Raw units"}},{"type":"plot","x":[-2,2],"y":[-2,2],"marks":[40,4,41],"xLabel":"height (std)","yLabel":"leaves (std)","title":{"en":"In standard deviations","hi-Latn":"Standard deviation mein"}}],"readouts":[{"label":"Scaled distance","value":"0.49","tone":"good"},{"label":"Same record?","value":"no","tone":"bad"}]},{"caption":{"en":"Plant: 220 mm, 7 leaves. Raw picks the record 240 mm, 15 leaves; scaled picks 190 mm, 6 leaves.","hi-Latn":"Paudha: 220 mm, 7 patte. Raw ne 240 mm, 15 patte wala record chuna; scaled ne 190 mm, 6 patte."},"panels":[{"type":"plot","x":[100,330],"y":[0,230],"marks":[42,1,43],"xLabel":"height (mm)","yLabel":"leaves","title":{"en":"Raw units","hi-Latn":"Raw units"}},{"type":"plot","x":[-2,2],"y":[-2,2],"marks":[44,4,45],"xLabel":"height (std)","yLabel":"leaves (std)","title":{"en":"In standard deviations","hi-Latn":"Standard deviation mein"}}],"readouts":[{"label":"Scaled distance","value":"0.49","tone":"good"},{"label":"Same record?","value":"no","tone":"bad"}]},{"caption":{"en":"Plant: 220 mm, 9 leaves. Raw picks the record 240 mm, 15 leaves; scaled picks 190 mm, 6 leaves.","hi-Latn":"Paudha: 220 mm, 9 patte. Raw ne 240 mm, 15 patte wala record chuna; scaled ne 190 mm, 6 patte."},"panels":[{"type":"plot","x":[100,330],"y":[0,230],"marks":[46,1,47],"xLabel":"height (mm)","yLabel":"leaves","title":{"en":"Raw units","hi-Latn":"Raw units"}},{"type":"plot","x":[-2,2],"y":[-2,2],"marks":[48,4,49],"xLabel":"height (std)","yLabel":"leaves (std)","title":{"en":"In standard deviations","hi-Latn":"Standard deviation mein"}}],"readouts":[{"label":"Scaled distance","value":"0.80","tone":"good"},{"label":"Same record?","value":"no","tone":"bad"}]},{"caption":{"en":"Plant: 220 mm, 10 leaves. Raw picks the record 240 mm, 15 leaves; scaled picks 190 mm, 6 leaves.","hi-Latn":"Paudha: 220 mm, 10 patte. Raw ne 240 mm, 15 patte wala record chuna; scaled ne 190 mm, 6 patte."},"panels":[{"type":"plot","x":[100,330],"y":[0,230],"marks":[50,1,51],"xLabel":"height (mm)","yLabel":"leaves","title":{"en":"Raw units","hi-Latn":"Raw units"}},{"type":"plot","x":[-2,2],"y":[-2,2],"marks":[52,4,53],"xLabel":"height (std)","yLabel":"leaves (std)","title":{"en":"In standard deviations","hi-Latn":"Standard deviation mein"}}],"readouts":[{"label":"Scaled distance","value":"1.00","tone":"good"},{"label":"Same record?","value":"no","tone":"bad"}]},{"caption":{"en":"Plant: 220 mm, 11 leaves. Raw picks the record 240 mm, 15 leaves; scaled picks 240 mm, 15 leaves.","hi-Latn":"Paudha: 220 mm, 11 patte. Raw ne 240 mm, 15 patte wala record chuna; scaled ne 240 mm, 15 patte."},"panels":[{"type":"plot","x":[100,330],"y":[0,230],"marks":[54,1,55],"xLabel":"height (mm)","yLabel":"leaves","title":{"en":"Raw units","hi-Latn":"Raw units"}},{"type":"plot","x":[-2,2],"y":[-2,2],"marks":[56,4,57],"xLabel":"height (std)","yLabel":"leaves (std)","title":{"en":"In standard deviations","hi-Latn":"Standard deviation mein"}}],"readouts":[{"label":"Scaled distance","value":"0.94","tone":"good"},{"label":"Same record?","value":"yes","tone":"good"}]},{"caption":{"en":"Plant: 220 mm, 13 leaves. Raw picks the record 240 mm, 15 leaves; scaled picks 240 mm, 15 leaves.","hi-Latn":"Paudha: 220 mm, 13 patte. Raw ne 240 mm, 15 patte wala record chuna; scaled ne 240 mm, 15 patte."},"panels":[{"type":"plot","x":[100,330],"y":[0,230],"marks":[58,1,59],"xLabel":"height (mm)","yLabel":"leaves","title":{"en":"Raw units","hi-Latn":"Raw units"}},{"type":"plot","x":[-2,2],"y":[-2,2],"marks":[60,4,61],"xLabel":"height (std)","yLabel":"leaves (std)","title":{"en":"In standard deviations","hi-Latn":"Standard deviation mein"}}],"readouts":[{"label":"Scaled distance","value":"0.54","tone":"good"},{"label":"Same record?","value":"yes","tone":"good"}]},{"caption":{"en":"Plant: 220 mm, 15 leaves. Raw picks the record 240 mm, 15 leaves; scaled picks 240 mm, 15 leaves.","hi-Latn":"Paudha: 220 mm, 15 patte. Raw ne 240 mm, 15 patte wala record chuna; scaled ne 240 mm, 15 patte."},"panels":[{"type":"plot","x":[100,330],"y":[0,230],"marks":[62,1,63],"xLabel":"height (mm)","yLabel":"leaves","title":{"en":"Raw units","hi-Latn":"Raw units"}},{"type":"plot","x":[-2,2],"y":[-2,2],"marks":[64,4,65],"xLabel":"height (std)","yLabel":"leaves (std)","title":{"en":"In standard deviations","hi-Latn":"Standard deviation mein"}}],"readouts":[{"label":"Scaled distance","value":"0.29","tone":"good"},{"label":"Same record?","value":"yes","tone":"good"}]}]},{"frames":[{"caption":{"en":"Plant: 290 mm, 3 leaves. Raw picks the record 280 mm, 5 leaves; scaled picks 280 mm, 5 leaves.","hi-Latn":"Paudha: 290 mm, 3 patte. Raw ne 280 mm, 5 patte wala record chuna; scaled ne 280 mm, 5 patte."},"panels":[{"type":"plot","x":[100,330],"y":[0,230],"marks":[66,1,67],"xLabel":"height (mm)","yLabel":"leaves","title":{"en":"Raw units","hi-Latn":"Raw units"}},{"type":"plot","x":[-2,2],"y":[-2,2],"marks":[68,4,69],"xLabel":"height (std)","yLabel":"leaves (std)","title":{"en":"In standard deviations","hi-Latn":"Standard deviation mein"}}],"readouts":[{"label":"Scaled distance","value":"0.47","tone":"good"},{"label":"Same record?","value":"yes","tone":"good"}]},{"caption":{"en":"Plant: 290 mm, 5 leaves. Raw picks the record 280 mm, 5 leaves; scaled picks 280 mm, 5 leaves.","hi-Latn":"Paudha: 290 mm, 5 patte. Raw ne 280 mm, 5 patte wala record chuna; scaled ne 280 mm, 5 patte."},"panels":[{"type":"plot","x":[100,330],"y":[0,230],"marks":[70,1,71],"xLabel":"height (mm)","yLabel":"leaves","title":{"en":"Raw units","hi-Latn":"Raw units"}},{"type":"plot","x":[-2,2],"y":[-2,2],"marks":[72,4,73],"xLabel":"height (std)","yLabel":"leaves (std)","title":{"en":"In standard deviations","hi-Latn":"Standard deviation mein"}}],"readouts":[{"label":"Scaled distance","value":"0.15","tone":"good"},{"label":"Same record?","value":"yes","tone":"good"}]},{"caption":{"en":"Plant: 290 mm, 7 leaves. Raw picks the record 280 mm, 5 leaves; scaled picks 280 mm, 5 leaves.","hi-Latn":"Paudha: 290 mm, 7 patte. Raw ne 280 mm, 5 patte wala record chuna; scaled ne 280 mm, 5 patte."},"panels":[{"type":"plot","x":[100,330],"y":[0,230],"marks":[74,1,75],"xLabel":"height (mm)","yLabel":"leaves","title":{"en":"Raw units","hi-Latn":"Raw units"}},{"type":"plot","x":[-2,2],"y":[-2,2],"marks":[76,4,77],"xLabel":"height (std)","yLabel":"leaves (std)","title":{"en":"In standard deviations","hi-Latn":"Standard deviation mein"}}],"readouts":[{"label":"Scaled distance","value":"0.47","tone":"good"},{"label":"Same record?","value":"yes","tone":"good"}]},{"caption":{"en":"Plant: 290 mm, 9 leaves. Raw picks the record 280 mm, 5 leaves; scaled picks 310 mm, 12 leaves.","hi-Latn":"Paudha: 290 mm, 9 patte. Raw ne 280 mm, 5 patte wala record chuna; scaled ne 310 mm, 12 patte."},"panels":[{"type":"plot","x":[100,330],"y":[0,230],"marks":[78,1,79],"xLabel":"height (mm)","yLabel":"leaves","title":{"en":"Raw units","hi-Latn":"Raw units"}},{"type":"plot","x":[-2,2],"y":[-2,2],"marks":[80,4,81],"xLabel":"height (std)","yLabel":"leaves (std)","title":{"en":"In standard deviations","hi-Latn":"Standard deviation mein"}}],"readouts":[{"label":"Scaled distance","value":"0.73","tone":"good"},{"label":"Same record?","value":"no","tone":"bad"}]},{"caption":{"en":"Plant: 290 mm, 10 leaves. Raw picks the record 280 mm, 5 leaves; scaled picks 310 mm, 12 leaves.","hi-Latn":"Paudha: 290 mm, 10 patte. Raw ne 280 mm, 5 patte wala record chuna; scaled ne 310 mm, 12 patte."},"panels":[{"type":"plot","x":[100,330],"y":[0,230],"marks":[82,1,83],"xLabel":"height (mm)","yLabel":"leaves","title":{"en":"Raw units","hi-Latn":"Raw units"}},{"type":"plot","x":[-2,2],"y":[-2,2],"marks":[84,4,85],"xLabel":"height (std)","yLabel":"leaves (std)","title":{"en":"In standard deviations","hi-Latn":"Standard deviation mein"}}],"readouts":[{"label":"Scaled distance","value":"0.54","tone":"good"},{"label":"Same record?","value":"no","tone":"bad"}]},{"caption":{"en":"Plant: 290 mm, 11 leaves. Raw picks the record 280 mm, 5 leaves; scaled picks 310 mm, 12 leaves.","hi-Latn":"Paudha: 290 mm, 11 patte. Raw ne 280 mm, 5 patte wala record chuna; scaled ne 310 mm, 12 patte."},"panels":[{"type":"plot","x":[100,330],"y":[0,230],"marks":[86,1,87],"xLabel":"height (mm)","yLabel":"leaves","title":{"en":"Raw units","hi-Latn":"Raw units"}},{"type":"plot","x":[-2,2],"y":[-2,2],"marks":[88,4,89],"xLabel":"height (std)","yLabel":"leaves (std)","title":{"en":"In standard deviations","hi-Latn":"Standard deviation mein"}}],"readouts":[{"label":"Scaled distance","value":"0.37","tone":"good"},{"label":"Same record?","value":"no","tone":"bad"}]},{"caption":{"en":"Plant: 290 mm, 13 leaves. Raw picks the record 280 mm, 5 leaves; scaled picks 310 mm, 12 leaves.","hi-Latn":"Paudha: 290 mm, 13 patte. Raw ne 280 mm, 5 patte wala record chuna; scaled ne 310 mm, 12 patte."},"panels":[{"type":"plot","x":[100,330],"y":[0,230],"marks":[90,1,91],"xLabel":"height (mm)","yLabel":"leaves","title":{"en":"Raw units","hi-Latn":"Raw units"}},{"type":"plot","x":[-2,2],"y":[-2,2],"marks":[92,4,93],"xLabel":"height (std)","yLabel":"leaves (std)","title":{"en":"In standard deviations","hi-Latn":"Standard deviation mein"}}],"readouts":[{"label":"Scaled distance","value":"0.37","tone":"good"},{"label":"Same record?","value":"no","tone":"bad"}]},{"caption":{"en":"Plant: 290 mm, 15 leaves. Raw picks the record 280 mm, 5 leaves; scaled picks 310 mm, 12 leaves.","hi-Latn":"Paudha: 290 mm, 15 patte. Raw ne 280 mm, 5 patte wala record chuna; scaled ne 310 mm, 12 patte."},"panels":[{"type":"plot","x":[100,330],"y":[0,230],"marks":[94,1,95],"xLabel":"height (mm)","yLabel":"leaves","title":{"en":"Raw units","hi-Latn":"Raw units"}},{"type":"plot","x":[-2,2],"y":[-2,2],"marks":[96,4,97],"xLabel":"height (std)","yLabel":"leaves (std)","title":{"en":"In standard deviations","hi-Latn":"Standard deviation mein"}}],"readouts":[{"label":"Scaled distance","value":"0.73","tone":"good"},{"label":"Same record?","value":"no","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "From which rows do you take the mean and the spread when you scale the queries of a nearest-neighbour model?",
+    "back": "From the training rows only. If the queries are scaled by themselves, the answer depends on the batch, and a single query becomes all zeros."
+  },
+  "related": [
+    "ml-seedling-tray-by-lookalikes",
+    "ml-village-rain-from-stations"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Paudha jo bheed mein naam badalta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n d m` wali line se shuru hota hai. Phir `n` lines aati hain, har ek mein record ke `d` naap aur uska naam (ek number). Phir `m` lines, har ek mein ek paudhe ke `d` naap.",
+      "output_format": "Har paudhe ke liye ek line: uska naam aur distance 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `1 ≤ m ≤ 2000`\n- `the sum of n · m over all cases ≤ 1000000`\n- `1 ≤ d ≤ 4`\n- `0 ≤ measurement ≤ 10000, whole numbers`\n- `0 ≤ name ≤ 99`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek record aur ek paudha hamesha hota hai.",
+        "ties": "Sabse chhoti distance se 1e-9 ke andar ki distances barabar hain; sabse chhota record index jeetta hai.",
+        "floating": "Distances 0.000001 ki chhoot ke saath dekhi jaati hain. Standard deviation mein n se divide hota hai."
+      },
+      "hints": [
+        "Ek akele paudhe ke liye program ko mann mein chalao. Pehli kuch lines ke baad uske naap kya ban jaate hain?",
+        "Ek paudhe ka jawab sirf records par aur usi paudhe par tik sakta hai. Program ke kaunse numbers doosre paudhon par tike hain?",
+        "Records aur paudhon ko ek hi scale se naapna hai. Mean aur spread ek baar records se nikaalo, aur dono tables par wahi lagao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har naap ka spread records par khud nikaalo, phir har paudhe ko har record se milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Spread sirf records se lo, dono tables ko usi se divide karo, aur distances ki ek table mein har paudhe ka sabse paas ka record dhoondho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Records mein height ka mean 200 aur spread 100 hai, doosre naap ka mean 4 aur spread 2. Paudhe (290, 3) aur record 1 ke farq 10/100 = 0.1 aur 1/2 = 0.5 hain, isliye r = √0.26. Paudha (160, 6) record 2 se 60/100 door hai, aur (220, 2) record 1 se 80/100."
+            },
+            {
+              "explanation": "Doosra naap har record mein 5 hai, isliye wo chhoot jaata hai. Pehle ka spread √(200/3) = 8.164966 hai, aur 4 ko usse divide karne par 0.489898 milta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Wahi chhe records do baar bane hain: baayein raw units mein, jahan wo lagbhag ek seedhi line par hain, aur daayein standard deviations mein. Ek paudhe ke patte badhte hain, aur dono mein ek line use sabse paas ke record se jodti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Nearest-neighbour model ke queries ko scale karte waqt mean aur spread kin rows se lete hain?",
+        "back": "Sirf training rows se. Queries ko unhi se scale karo to jawab batch par tik jaata hai, aur akela query poora zero ban jaata hai."
+      }
+    }
+  }
+}

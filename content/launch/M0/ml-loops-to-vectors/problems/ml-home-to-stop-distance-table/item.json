@@ -1,0 +1,419 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-home-to-stop-distance-table",
+  "version": 1,
+  "title": "How far is every home from every bus stop",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1180,
+  "tags": {
+    "topics": [
+      "numpy",
+      "pairwise-tables",
+      "broadcasting"
+    ],
+    "patterns": [
+      "broadcasting",
+      "pairwise-table"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own school-bus story, numbers and tests; the classic idea of a pairwise distance table made by broadcasting.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m0",
+      "module": "From loops to vectors",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n` and `m`. Then come `n` lines with `x y` of the homes, and `m` lines with `x y` of the stops, in km.",
+  "output_format": "For every case, first a line with the shape of your table (rows, then columns), then its rows, one a line, with 2 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, m ≤ 400`\n- `the sum of n · m over all cases ≤ 60000`\n- `-100 ≤ x, y ≤ 100, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 400,
+      "note": "the sum of n times m is at most 60000"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 400
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one home and one stop.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-straight-line-distance.py"
+      },
+      "expect": "WA",
+      "why": "Uses the straight line between the two points, as if you could walk through the houses."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-before-dropping-minus.py"
+      },
+      "expect": "WA",
+      "why": "Adds the two gaps first and drops the minus sign after, so a gap to the left cancels a gap upwards."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-as-rows.py"
+      },
+      "expect": "WA",
+      "why": "Puts the new axis on the wrong list, so the stops become the rows and the homes the columns."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3\n0 0\n3 -1\n1 2\n3 3\n-2 0\n",
+          "expected": "2 3\n3.00 6.00 2.00\n5.00 4.00 6.00\n",
+          "explanation": "Home 0 is at (0, 0): the stops are 1 + 2 = 3, 3 + 3 = 6 and 2 + 0 = 2 km away. Home 1 is at (3, -1): 2 + 3 = 5, 0 + 4 = 4 and 5 + 1 = 6."
+        },
+        {
+          "input": "2\n3 1\n0.5 1\n2 2\n2 3.25\n2 2\n1 2\n0 0\n1 -1\n-1 1\n",
+          "expected": "3 1\n2.50\n0.00\n1.25\n1 2\n2.00 2.00\n",
+          "explanation": "In case 1 there is one stop, so the table has one column. The second home stands at the stop: 0 km. In case 2 there is one home, so the table has one row."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n0 0\n0 0\n",
+          "note": "one home, one stop, same place"
+        },
+        {
+          "input": "1\n1 1\n-3 -4\n1 2\n",
+          "note": "one home, one stop, both gaps to the other side"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2\n-100 -100\n100 100\n100 -100\n-100 100\n",
+          "note": "the four far corners"
+        },
+        {
+          "input": "1\n1 2\n0.01 -0.01\n0.02 -0.01\n-0.01 0.01\n",
+          "note": "two decimals, one step apart"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3\n0 0\n5 5\n3 -3\n-4 4\n6 4\n",
+          "note": "gaps that cancel when added too early"
+        },
+        {
+          "input": "1\n3 3\n0 0\n1 0\n5 2\n0 1\n4 4\n-2 3\n",
+          "note": "three homes and three stops: a turned table looks right in shape"
+        },
+        {
+          "input": "1\n4 1\n1 1\n2 2\n-1 -1\n0 7\n0 1\n",
+          "note": "one stop only"
+        },
+        {
+          "input": "1\n1 4\n1 1\n2 2\n-1 -1\n0 7\n0 1\n",
+          "note": "one home only"
+        },
+        {
+          "input": "1\n2 3\n2 3\n2 3\n-1 0\n-1 0\n2 3\n",
+          "note": "two homes at the same place, two stops at the same place"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          5,
+          "tiny"
+        ],
+        [
+          12,
+          30,
+          5,
+          5,
+          "real"
+        ],
+        [
+          13,
+          30,
+          6,
+          6,
+          "square"
+        ],
+        [
+          14,
+          30,
+          5,
+          7,
+          "slant"
+        ],
+        [
+          15,
+          40,
+          1,
+          6,
+          "real"
+        ],
+        [
+          16,
+          40,
+          6,
+          1,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          300,
+          200,
+          "full"
+        ],
+        [
+          22,
+          6,
+          20,
+          400,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          240,
+          240,
+          "square"
+        ],
+        [
+          32,
+          10,
+          60,
+          90,
+          "slant"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First think only about `x`. You have `n` numbers for homes and `m` numbers for stops. Which shapes would make NumPy subtract every stop from every home?",
+    "A column of shape `(n, 1)` minus a row of shape `(m,)` gives a table of shape `(n, m)`: the column is repeated sideways, the row is repeated downwards.",
+    "Make the home numbers a column by adding a new axis of size 1. Do it for `x` and for `y`, drop the minus signs of each table, and only then add the two tables."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * m)",
+      "space": "O(n * m)",
+      "summary": "Two loops: for every home go over every stop, work out the two gaps and add them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * m)",
+      "space": "O(n * m)",
+      "summary": "Give the homes an extra axis of size 1, so one subtraction makes the gaps of all pairs; then take absolute values and add over the last axis."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A small town map with four homes and three bus stops, next to a table with four rows and three columns. Each step draws the walk from a home to a stop on the map and fills its box in the table.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"way","kind":"choice","label":{"en":"Fill the table by","hi-Latn":"Table kaise bhare"},"values":["one pair","one home"],"start":0}],"marks":[{"type":"segments","pairs":[[1,1,4,1],[4,1,4,3]],"tone":"main"},{"type":"dots","points":[[1,1],[2,5],[6,2],[7,6]],"tone":"second","shape":"square","big":true,"labels":["H0","H1","H2","H3"]},{"type":"dots","points":[[4,3],[8.5,1],[3,7.5]],"tone":"third","big":true,"labels":["S0","S1","S2"]},{"type":"segments","pairs":[[1,1,8.5,1],[8.5,1,8.5,1]],"tone":"main"},{"type":"segments","pairs":[[1,1,3,1],[3,1,3,7.5]],"tone":"main"},{"type":"segments","pairs":[[2,5,4,5],[4,5,4,3]],"tone":"main"},{"type":"segments","pairs":[[2,5,8.5,5],[8.5,5,8.5,1]],"tone":"main"},{"type":"segments","pairs":[[2,5,3,5],[3,5,3,7.5]],"tone":"main"},{"type":"segments","pairs":[[6,2,4,2],[4,2,4,3]],"tone":"main"},{"type":"segments","pairs":[[6,2,8.5,2],[8.5,2,8.5,1]],"tone":"main"},{"type":"segments","pairs":[[6,2,3,2],[3,2,3,7.5]],"tone":"main"},{"type":"segments","pairs":[[7,6,4,6],[4,6,4,3]],"tone":"main"},{"type":"segments","pairs":[[7,6,8.5,6],[8.5,6,8.5,1]],"tone":"main"},{"type":"segments","pairs":[[7,6,3,6],[3,6,3,7.5]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"H0 to S0: 3 km across and 2 km up or down, so 5 goes in row H0, column S0.","hi-Latn":"H0 se S0: 3 km sideways aur 2 km up ya down, isliye 5 row H0, column S0 mein jaata hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,9],"marks":[0,1,2],"xLabel":"x (km)","yLabel":"y (km)","title":{"en":"Town map","hi-Latn":"Town ka map"}},{"type":"cells","rows":[["5",null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[["main",null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["H0","H1","H2","H3"],"colNames":["S0","S1","S2"],"title":{"en":"Walk in km","hi-Latn":"Walk km mein"}}],"readouts":[{"label":"x gap","value":"3"},{"label":"y gap","value":"2"},{"label":"Walk","value":"5 km","tone":"main"}]},{"caption":{"en":"H0 to S1: 7.5 km across and 0 km up or down, so 7.5 goes in row H0, column S1.","hi-Latn":"H0 se S1: 7.5 km sideways aur 0 km up ya down, isliye 7.5 row H0, column S1 mein jaata hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,9],"marks":[3,1,2],"xLabel":"x (km)","yLabel":"y (km)","title":{"en":"Town map","hi-Latn":"Town ka map"}},{"type":"cells","rows":[["5","7.5",null],[null,null,null],[null,null,null],[null,null,null]],"tones":[[null,"main",null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["H0","H1","H2","H3"],"colNames":["S0","S1","S2"],"title":{"en":"Walk in km","hi-Latn":"Walk km mein"}}],"readouts":[{"label":"x gap","value":"7.5"},{"label":"y gap","value":"0"},{"label":"Walk","value":"7.5 km","tone":"main"}]},{"caption":{"en":"H0 to S2: 2 km across and 6.5 km up or down, so 8.5 goes in row H0, column S2.","hi-Latn":"H0 se S2: 2 km sideways aur 6.5 km up ya down, isliye 8.5 row H0, column S2 mein jaata hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,9],"marks":[4,1,2],"xLabel":"x (km)","yLabel":"y (km)","title":{"en":"Town map","hi-Latn":"Town ka map"}},{"type":"cells","rows":[["5","7.5","8.5"],[null,null,null],[null,null,null],[null,null,null]],"tones":[[null,null,"main"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["H0","H1","H2","H3"],"colNames":["S0","S1","S2"],"title":{"en":"Walk in km","hi-Latn":"Walk km mein"}}],"readouts":[{"label":"x gap","value":"2"},{"label":"y gap","value":"6.5"},{"label":"Walk","value":"8.5 km","tone":"main"}]},{"caption":{"en":"H1 to S0: 2 km across and 2 km up or down, so 4 goes in row H1, column S0.","hi-Latn":"H1 se S0: 2 km sideways aur 2 km up ya down, isliye 4 row H1, column S0 mein jaata hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,9],"marks":[5,1,2],"xLabel":"x (km)","yLabel":"y (km)","title":{"en":"Town map","hi-Latn":"Town ka map"}},{"type":"cells","rows":[["5","7.5","8.5"],["4",null,null],[null,null,null],[null,null,null]],"tones":[[null,null,null],["main",null,null],[null,null,null],[null,null,null]],"rowNames":["H0","H1","H2","H3"],"colNames":["S0","S1","S2"],"title":{"en":"Walk in km","hi-Latn":"Walk km mein"}}],"readouts":[{"label":"x gap","value":"2"},{"label":"y gap","value":"2"},{"label":"Walk","value":"4 km","tone":"main"}]},{"caption":{"en":"H1 to S1: 6.5 km across and 4 km up or down, so 10.5 goes in row H1, column S1.","hi-Latn":"H1 se S1: 6.5 km sideways aur 4 km up ya down, isliye 10.5 row H1, column S1 mein jaata hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,9],"marks":[6,1,2],"xLabel":"x (km)","yLabel":"y (km)","title":{"en":"Town map","hi-Latn":"Town ka map"}},{"type":"cells","rows":[["5","7.5","8.5"],["4","10.5",null],[null,null,null],[null,null,null]],"tones":[[null,null,null],[null,"main",null],[null,null,null],[null,null,null]],"rowNames":["H0","H1","H2","H3"],"colNames":["S0","S1","S2"],"title":{"en":"Walk in km","hi-Latn":"Walk km mein"}}],"readouts":[{"label":"x gap","value":"6.5"},{"label":"y gap","value":"4"},{"label":"Walk","value":"10.5 km","tone":"main"}]},{"caption":{"en":"H1 to S2: 1 km across and 2.5 km up or down, so 3.5 goes in row H1, column S2.","hi-Latn":"H1 se S2: 1 km sideways aur 2.5 km up ya down, isliye 3.5 row H1, column S2 mein jaata hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,9],"marks":[7,1,2],"xLabel":"x (km)","yLabel":"y (km)","title":{"en":"Town map","hi-Latn":"Town ka map"}},{"type":"cells","rows":[["5","7.5","8.5"],["4","10.5","3.5"],[null,null,null],[null,null,null]],"tones":[[null,null,null],[null,null,"main"],[null,null,null],[null,null,null]],"rowNames":["H0","H1","H2","H3"],"colNames":["S0","S1","S2"],"title":{"en":"Walk in km","hi-Latn":"Walk km mein"}}],"readouts":[{"label":"x gap","value":"1"},{"label":"y gap","value":"2.5"},{"label":"Walk","value":"3.5 km","tone":"main"}]},{"caption":{"en":"H2 to S0: 2 km across and 1 km up or down, so 3 goes in row H2, column S0.","hi-Latn":"H2 se S0: 2 km sideways aur 1 km up ya down, isliye 3 row H2, column S0 mein jaata hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,9],"marks":[8,1,2],"xLabel":"x (km)","yLabel":"y (km)","title":{"en":"Town map","hi-Latn":"Town ka map"}},{"type":"cells","rows":[["5","7.5","8.5"],["4","10.5","3.5"],["3",null,null],[null,null,null]],"tones":[[null,null,null],[null,null,null],["main",null,null],[null,null,null]],"rowNames":["H0","H1","H2","H3"],"colNames":["S0","S1","S2"],"title":{"en":"Walk in km","hi-Latn":"Walk km mein"}}],"readouts":[{"label":"x gap","value":"2"},{"label":"y gap","value":"1"},{"label":"Walk","value":"3 km","tone":"main"}]},{"caption":{"en":"H2 to S1: 2.5 km across and 1 km up or down, so 3.5 goes in row H2, column S1.","hi-Latn":"H2 se S1: 2.5 km sideways aur 1 km up ya down, isliye 3.5 row H2, column S1 mein jaata hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,9],"marks":[9,1,2],"xLabel":"x (km)","yLabel":"y (km)","title":{"en":"Town map","hi-Latn":"Town ka map"}},{"type":"cells","rows":[["5","7.5","8.5"],["4","10.5","3.5"],["3","3.5",null],[null,null,null]],"tones":[[null,null,null],[null,null,null],[null,"main",null],[null,null,null]],"rowNames":["H0","H1","H2","H3"],"colNames":["S0","S1","S2"],"title":{"en":"Walk in km","hi-Latn":"Walk km mein"}}],"readouts":[{"label":"x gap","value":"2.5"},{"label":"y gap","value":"1"},{"label":"Walk","value":"3.5 km","tone":"main"}]},{"caption":{"en":"H2 to S2: 3 km across and 5.5 km up or down, so 8.5 goes in row H2, column S2.","hi-Latn":"H2 se S2: 3 km sideways aur 5.5 km up ya down, isliye 8.5 row H2, column S2 mein jaata hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,9],"marks":[10,1,2],"xLabel":"x (km)","yLabel":"y (km)","title":{"en":"Town map","hi-Latn":"Town ka map"}},{"type":"cells","rows":[["5","7.5","8.5"],["4","10.5","3.5"],["3","3.5","8.5"],[null,null,null]],"tones":[[null,null,null],[null,null,null],[null,null,"main"],[null,null,null]],"rowNames":["H0","H1","H2","H3"],"colNames":["S0","S1","S2"],"title":{"en":"Walk in km","hi-Latn":"Walk km mein"}}],"readouts":[{"label":"x gap","value":"3"},{"label":"y gap","value":"5.5"},{"label":"Walk","value":"8.5 km","tone":"main"}]},{"caption":{"en":"H3 to S0: 3 km across and 3 km up or down, so 6 goes in row H3, column S0.","hi-Latn":"H3 se S0: 3 km sideways aur 3 km up ya down, isliye 6 row H3, column S0 mein jaata hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,9],"marks":[11,1,2],"xLabel":"x (km)","yLabel":"y (km)","title":{"en":"Town map","hi-Latn":"Town ka map"}},{"type":"cells","rows":[["5","7.5","8.5"],["4","10.5","3.5"],["3","3.5","8.5"],["6",null,null]],"tones":[[null,null,null],[null,null,null],[null,null,null],["main",null,null]],"rowNames":["H0","H1","H2","H3"],"colNames":["S0","S1","S2"],"title":{"en":"Walk in km","hi-Latn":"Walk km mein"}}],"readouts":[{"label":"x gap","value":"3"},{"label":"y gap","value":"3"},{"label":"Walk","value":"6 km","tone":"main"}]},{"caption":{"en":"H3 to S1: 1.5 km across and 5 km up or down, so 6.5 goes in row H3, column S1.","hi-Latn":"H3 se S1: 1.5 km sideways aur 5 km up ya down, isliye 6.5 row H3, column S1 mein jaata hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,9],"marks":[12,1,2],"xLabel":"x (km)","yLabel":"y (km)","title":{"en":"Town map","hi-Latn":"Town ka map"}},{"type":"cells","rows":[["5","7.5","8.5"],["4","10.5","3.5"],["3","3.5","8.5"],["6","6.5",null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,"main",null]],"rowNames":["H0","H1","H2","H3"],"colNames":["S0","S1","S2"],"title":{"en":"Walk in km","hi-Latn":"Walk km mein"}}],"readouts":[{"label":"x gap","value":"1.5"},{"label":"y gap","value":"5"},{"label":"Walk","value":"6.5 km","tone":"main"}]},{"caption":{"en":"H3 to S2: 4 km across and 1.5 km up or down, so 5.5 goes in row H3, column S2.","hi-Latn":"H3 se S2: 4 km sideways aur 1.5 km up ya down, isliye 5.5 row H3, column S2 mein jaata hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,9],"marks":[13,1,2],"xLabel":"x (km)","yLabel":"y (km)","title":{"en":"Town map","hi-Latn":"Town ka map"}},{"type":"cells","rows":[["5","7.5","8.5"],["4","10.5","3.5"],["3","3.5","8.5"],["6","6.5","5.5"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,"main"]],"rowNames":["H0","H1","H2","H3"],"colNames":["S0","S1","S2"],"title":{"en":"Walk in km","hi-Latn":"Walk km mein"}}],"readouts":[{"label":"x gap","value":"4"},{"label":"y gap","value":"1.5"},{"label":"Walk","value":"5.5 km","tone":"main"}]}]},{"frames":[{"caption":{"en":"Home H0 meets all three stops together: row H0 is 5, 7.5, 8.5.","hi-Latn":"Ghar H0 teeno stops se ek saath milta hai: row H0 hai 5, 7.5, 8.5."},"panels":[{"type":"plot","x":[0,10],"y":[0,9],"marks":[0,3,4,1,2],"xLabel":"x (km)","yLabel":"y (km)","title":{"en":"Town map","hi-Latn":"Town ka map"}},{"type":"cells","rows":[["5","7.5","8.5"],[null,null,null],[null,null,null],[null,null,null]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["H0","H1","H2","H3"],"colNames":["S0","S1","S2"],"title":{"en":"Walk in km","hi-Latn":"Walk km mein"}}],"readouts":[{"label":"Boxes filled","value":"3 of 12"}]},{"caption":{"en":"Home H1 meets all three stops together: row H1 is 4, 10.5, 3.5.","hi-Latn":"Ghar H1 teeno stops se ek saath milta hai: row H1 hai 4, 10.5, 3.5."},"panels":[{"type":"plot","x":[0,10],"y":[0,9],"marks":[5,6,7,1,2],"xLabel":"x (km)","yLabel":"y (km)","title":{"en":"Town map","hi-Latn":"Town ka map"}},{"type":"cells","rows":[["5","7.5","8.5"],["4","10.5","3.5"],[null,null,null],[null,null,null]],"tones":[[null,null,null],["main","main","main"],[null,null,null],[null,null,null]],"rowNames":["H0","H1","H2","H3"],"colNames":["S0","S1","S2"],"title":{"en":"Walk in km","hi-Latn":"Walk km mein"}}],"readouts":[{"label":"Boxes filled","value":"6 of 12"}]},{"caption":{"en":"Home H2 meets all three stops together: row H2 is 3, 3.5, 8.5.","hi-Latn":"Ghar H2 teeno stops se ek saath milta hai: row H2 hai 3, 3.5, 8.5."},"panels":[{"type":"plot","x":[0,10],"y":[0,9],"marks":[8,9,10,1,2],"xLabel":"x (km)","yLabel":"y (km)","title":{"en":"Town map","hi-Latn":"Town ka map"}},{"type":"cells","rows":[["5","7.5","8.5"],["4","10.5","3.5"],["3","3.5","8.5"],[null,null,null]],"tones":[[null,null,null],[null,null,null],["main","main","main"],[null,null,null]],"rowNames":["H0","H1","H2","H3"],"colNames":["S0","S1","S2"],"title":{"en":"Walk in km","hi-Latn":"Walk km mein"}}],"readouts":[{"label":"Boxes filled","value":"9 of 12"}]},{"caption":{"en":"Home H3 meets all three stops together: row H3 is 6, 6.5, 5.5.","hi-Latn":"Ghar H3 teeno stops se ek saath milta hai: row H3 hai 6, 6.5, 5.5."},"panels":[{"type":"plot","x":[0,10],"y":[0,9],"marks":[11,12,13,1,2],"xLabel":"x (km)","yLabel":"y (km)","title":{"en":"Town map","hi-Latn":"Town ka map"}},{"type":"cells","rows":[["5","7.5","8.5"],["4","10.5","3.5"],["3","3.5","8.5"],["6","6.5","5.5"]],"tones":[[null,null,null],[null,null,null],[null,null,null],["main","main","main"]],"rowNames":["H0","H1","H2","H3"],"colNames":["S0","S1","S2"],"title":{"en":"Walk in km","hi-Latn":"Walk km mein"}}],"readouts":[{"label":"Boxes filled","value":"12 of 12"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "You have n points and m points. How do you get the table of all n by m gaps with one subtraction?",
+    "back": "Give the first list an axis of size 1: `(n, 1)` minus `(m,)` stretches to `(n, m)`. Take absolute values before adding the parts."
+  },
+  "related": [
+    "ml-fair-marks-per-subject",
+    "ml-closest-old-answer-sheet"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har ghar se har bus stop kitna door hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n` aur `m` wali line se shuru hota hai. Phir `n` lines mein gharon ke `x y`, aur `m` lines mein stops ke `x y`, km mein.",
+      "output_format": "Har case ke liye pehle ek line mein aapki table ka shape (rows, phir columns), phir uski rows, ek line mein ek, 2 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, m ≤ 400`\n- `the sum of n · m over all cases ≤ 60000`\n- `-100 ≤ x, y ≤ 100, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek ghar aur ek stop hamesha hota hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Pehle sirf `x` ke baare mein socho. Gharon ke `n` numbers hain aur stops ke `m` numbers. Kaunse shapes hon ki NumPy har ghar mein se har stop ghata de?",
+        "Shape `(n, 1)` ke column mein se shape `(m,)` ki row ghatao to shape `(n, m)` ki table milti hai: column sideways repeat hota hai, row neeche ki taraf repeat hoti hai.",
+        "Size 1 ka naya axis jod kar gharon ke numbers ko column banao. `x` aur `y` dono ke liye karo, har table ke minus sign hatao, aur uske baad hi dono tables jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Do loops: har ghar ke liye har stop par jao, dono gaps nikalo aur jod do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Gharon ko size 1 ka ek extra axis do, taaki ek hi subtraction mein saare pairs ke gaps ban jaayein; phir absolute value lo aur last axis par jod do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ghar 0 (0, 0) par hai: stops 1 + 2 = 3, 3 + 3 = 6 aur 2 + 0 = 2 km door hain. Ghar 1 (3, -1) par hai: 2 + 3 = 5, 0 + 4 = 4 aur 5 + 1 = 6."
+            },
+            {
+              "explanation": "Case 1 mein ek hi stop hai, isliye table mein ek column hai. Doosra ghar stop par hi hai: 0 km. Case 2 mein ek hi ghar hai, isliye table mein ek row hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar gharon aur teen bus stops wala chhota map, saath mein chaar rows aur teen columns ki table. Har step map par ghar se stop tak ki walk banata hai aur table mein uska box bharta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Aapke paas n points aur m points hain. Ek hi subtraction se saare n by m gaps ki table kaise banegi?",
+        "back": "Pehli list ko size 1 ka axis do: `(n, 1)` minus `(m,)` phail kar `(n, m)` ban jaata hai. Parts ko jodne se pehle absolute value lo."
+      }
+    }
+  }
+}

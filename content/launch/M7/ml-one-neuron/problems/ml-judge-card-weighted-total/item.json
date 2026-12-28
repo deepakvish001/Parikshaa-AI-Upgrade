@@ -1,0 +1,423 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-judge-card-weighted-total",
+  "version": 1,
+  "title": "One total for every judge's card",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 800,
+  "tags": {
+    "topics": [
+      "numpy",
+      "neuron",
+      "weighted-sum"
+    ],
+    "patterns": [
+      "weighted-sum",
+      "matrix-vector-product"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the weighted sum and bias of a single neuron.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "One neuron",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n`, `d` and `b`. The next line holds the `d` weights. Then come `n` lines with `d` marks each.",
+  "output_format": "For every case one line with the `n` totals, 6 decimals each. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `1 ≤ d ≤ 50`\n- `the sum of n · d over all cases ≤ 60000`\n- `0 ≤ mark ≤ 100, whole numbers`\n- `-100 ≤ weight, b ≤ 100, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 50,
+      "note": "the sum of n times d over all cases is at most 60000"
+    },
+    {
+      "name": "mark",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "weight",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "b",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one card with at least one mark.",
+    "floating": "Every total is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bias-on-every-mark.py"
+      },
+      "expect": "WA",
+      "why": "Adds the bias to every product before the sum, so a card with d marks gets it d times."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-totals-kept-as-whole-numbers.py"
+      },
+      "expect": "WA",
+      "why": "Makes the array of totals with the type of X, whole numbers, so the decimals of every total are cut off."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-the-weights.py"
+      },
+      "expect": "WA",
+      "why": "Turns the weighted sum into a weighted average by dividing by the sum of the weights."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 3 1.50\n2.00 0.50 -1.00\n7 4 3\n5 8 6\n1 2 -1.00\n0.25 3.00\n8 0\n",
+          "expected": "14.500000 9.500000\n1.000000\n",
+          "explanation": "The first card gives 14 + 2 − 3 + 1.5 = 14.5 and the second 10 + 4 − 6 + 1.5 = 9.5. The only card of case 2 gives 2 + 0 − 1 = 1."
+        },
+        {
+          "input": "1\n3 1 0.50\n-1.50\n2\n0\n4\n",
+          "expected": "-2.500000 0.500000 -5.500000\n",
+          "explanation": "Each card has one mark. A mark of 0 leaves only the bias, 0.5, and the negative weight pulls the other two totals below zero."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0.25\n0.50\n3\n",
+          "note": "one card, one mark"
+        },
+        {
+          "input": "1\n1 1 0.00\n0.00\n0\n",
+          "note": "everything zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 100.00\n100.00 100.00\n100 100\n0 100\n",
+          "note": "largest values"
+        },
+        {
+          "input": "1\n2 3 -100.00\n-100.00 -100.00 -100.00\n100 100 100\n0 0 0\n",
+          "note": "most negative values"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 -7.25\n4.00 9.00\n0 0\n0 0\n0 0\n",
+          "note": "all marks zero: only the bias is left"
+        },
+        {
+          "input": "1\n2 3 6.75\n0.00 0.00 0.00\n5 6 7\n1 2 3\n",
+          "note": "all weights zero"
+        },
+        {
+          "input": "1\n2 2 1.00\n1.00 -10.00\n1 2\n3 4\n",
+          "note": "as many cards as marks, not the same both ways"
+        },
+        {
+          "input": "1\n2 2 0.50\n3.50 -3.50\n6 6\n7 6\n",
+          "note": "weights that cancel each other"
+        },
+        {
+          "input": "1\n1 8 0.10\n0.10 0.20 0.30 0.40 0.50 0.60 0.70 0.80\n1 2 3 4 5 6 7 8\n",
+          "note": "one card with many marks"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          4,
+          "square"
+        ],
+        [
+          13,
+          30,
+          6,
+          5,
+          "nobias"
+        ],
+        [
+          14,
+          30,
+          6,
+          5,
+          "negative"
+        ],
+        [
+          15,
+          40,
+          4,
+          6,
+          "wide"
+        ],
+        [
+          16,
+          40,
+          1,
+          8,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1200,
+          50,
+          "full"
+        ],
+        [
+          22,
+          1,
+          5000,
+          12,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          30,
+          50,
+          "bias"
+        ],
+        [
+          32,
+          60,
+          40,
+          25,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do one card with pen and paper first. How many multiplications do you need, and how many times do you add the bias?",
+    "Every card uses the same weights. Multiply along a row, add along the same row, and you have one number for that row.",
+    "`X @ w` gives the weighted sum of every row at once, with shape `(n,)`. Adding `b` to that array adds it once to each card."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · d)",
+      "space": "O(n)",
+      "summary": "Take the cards one at a time, add up mark times weight, then add the bias once."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · d)",
+      "space": "O(n)",
+      "summary": "One matrix times vector product gives the weighted sum of all the rows together, and the bias is added once to each."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of three cards with their weights on top. Mark by mark the product joins the total, then the bias joins once. The bars show what each part adds to the card.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"bias","kind":"choice","label":{"en":"Bias","hi-Latn":"Bias"},"values":["-3","0","2"],"start":2}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Card 1: mark 4 times weight 1.5 is 6. The total so far is 6.","hi-Latn":"Card 1: mark 4 guna weight 1.5 hai 6. Ab tak ka total 6 hai."},"panels":[{"type":"cells","rows":[[1.5,-2,0.5,-3,null],[4,1,6,null,6],[2,5,8,null,null],[6,3,2,null,null]],"tones":[["second",null,null,null,null],["main",null,null,null,"main"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["weights","card 1","card 2","card 3"],"colNames":["mark 1","mark 2","mark 3","bias","total"]},{"type":"bars","names":["mark 1","mark 2","mark 3","bias","total"],"values":[6,0,0,0,6],"range":[-12,12],"tones":["second","second","second","second","main"],"title":{"en":"What each part adds to card 1","hi-Latn":"Card 1 mein har hissa kitna jodta hai"}}],"readouts":[{"label":"Card","value":"1"},{"label":"Total","value":"6","tone":"main"}]},{"caption":{"en":"Card 1: mark 1 times weight -2 is -2. The total so far is 4.","hi-Latn":"Card 1: mark 1 guna weight -2 hai -2. Ab tak ka total 4 hai."},"panels":[{"type":"cells","rows":[[1.5,-2,0.5,-3,null],[4,1,6,null,4],[2,5,8,null,null],[6,3,2,null,null]],"tones":[[null,"second",null,null,null],[null,"main",null,null,"main"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["weights","card 1","card 2","card 3"],"colNames":["mark 1","mark 2","mark 3","bias","total"]},{"type":"bars","names":["mark 1","mark 2","mark 3","bias","total"],"values":[6,-2,0,0,4],"range":[-12,12],"tones":["second","bad","second","second","main"],"title":{"en":"What each part adds to card 1","hi-Latn":"Card 1 mein har hissa kitna jodta hai"}}],"readouts":[{"label":"Card","value":"1"},{"label":"Total","value":"4","tone":"main"}]},{"caption":{"en":"Card 1: mark 6 times weight 0.5 is 3. The total so far is 7.","hi-Latn":"Card 1: mark 6 guna weight 0.5 hai 3. Ab tak ka total 7 hai."},"panels":[{"type":"cells","rows":[[1.5,-2,0.5,-3,null],[4,1,6,null,7],[2,5,8,null,null],[6,3,2,null,null]],"tones":[[null,null,"second",null,null],[null,null,"main",null,"main"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["weights","card 1","card 2","card 3"],"colNames":["mark 1","mark 2","mark 3","bias","total"]},{"type":"bars","names":["mark 1","mark 2","mark 3","bias","total"],"values":[6,-2,3,0,7],"range":[-12,12],"tones":["second","bad","second","second","main"],"title":{"en":"What each part adds to card 1","hi-Latn":"Card 1 mein har hissa kitna jodta hai"}}],"readouts":[{"label":"Card","value":"1"},{"label":"Total","value":"7","tone":"main"}]},{"caption":{"en":"Card 1: the bias -3 joins once. The total of the card is 4.","hi-Latn":"Card 1: bias -3 ek baar judta hai. Card ka total 4 hai."},"panels":[{"type":"cells","rows":[[1.5,-2,0.5,-3,null],[4,1,6,null,4],[2,5,8,null,null],[6,3,2,null,null]],"tones":[[null,null,null,"second",null],[null,null,null,null,"good"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["weights","card 1","card 2","card 3"],"colNames":["mark 1","mark 2","mark 3","bias","total"]},{"type":"bars","names":["mark 1","mark 2","mark 3","bias","total"],"values":[6,-2,3,-3,4],"range":[-12,12],"tones":["second","bad","second","bad","main"],"title":{"en":"What each part adds to card 1","hi-Latn":"Card 1 mein har hissa kitna jodta hai"}}],"readouts":[{"label":"Card","value":"1"},{"label":"Total","value":"4","tone":"main"}]},{"caption":{"en":"Card 2: mark 2 times weight 1.5 is 3. The total so far is 3.","hi-Latn":"Card 2: mark 2 guna weight 1.5 hai 3. Ab tak ka total 3 hai."},"panels":[{"type":"cells","rows":[[1.5,-2,0.5,-3,null],[4,1,6,null,4],[2,5,8,null,3],[6,3,2,null,null]],"tones":[["second",null,null,null,null],[null,null,null,null,"good"],["main",null,null,null,"main"],[null,null,null,null,null]],"rowNames":["weights","card 1","card 2","card 3"],"colNames":["mark 1","mark 2","mark 3","bias","total"]},{"type":"bars","names":["mark 1","mark 2","mark 3","bias","total"],"values":[3,0,0,0,3],"range":[-12,12],"tones":["second","second","second","second","main"],"title":{"en":"What each part adds to card 2","hi-Latn":"Card 2 mein har hissa kitna jodta hai"}}],"readouts":[{"label":"Card","value":"2"},{"label":"Total","value":"3","tone":"main"}]},{"caption":{"en":"Card 2: mark 5 times weight -2 is -10. The total so far is -7.","hi-Latn":"Card 2: mark 5 guna weight -2 hai -10. Ab tak ka total -7 hai."},"panels":[{"type":"cells","rows":[[1.5,-2,0.5,-3,null],[4,1,6,null,4],[2,5,8,null,-7],[6,3,2,null,null]],"tones":[[null,"second",null,null,null],[null,null,null,null,"good"],[null,"main",null,null,"main"],[null,null,null,null,null]],"rowNames":["weights","card 1","card 2","card 3"],"colNames":["mark 1","mark 2","mark 3","bias","total"]},{"type":"bars","names":["mark 1","mark 2","mark 3","bias","total"],"values":[3,-10,0,0,-7],"range":[-12,12],"tones":["second","bad","second","second","main"],"title":{"en":"What each part adds to card 2","hi-Latn":"Card 2 mein har hissa kitna jodta hai"}}],"readouts":[{"label":"Card","value":"2"},{"label":"Total","value":"-7","tone":"main"}]},{"caption":{"en":"Card 2: mark 8 times weight 0.5 is 4. The total so far is -3.","hi-Latn":"Card 2: mark 8 guna weight 0.5 hai 4. Ab tak ka total -3 hai."},"panels":[{"type":"cells","rows":[[1.5,-2,0.5,-3,null],[4,1,6,null,4],[2,5,8,null,-3],[6,3,2,null,null]],"tones":[[null,null,"second",null,null],[null,null,null,null,"good"],[null,null,"main",null,"main"],[null,null,null,null,null]],"rowNames":["weights","card 1","card 2","card 3"],"colNames":["mark 1","mark 2","mark 3","bias","total"]},{"type":"bars","names":["mark 1","mark 2","mark 3","bias","total"],"values":[3,-10,4,0,-3],"range":[-12,12],"tones":["second","bad","second","second","main"],"title":{"en":"What each part adds to card 2","hi-Latn":"Card 2 mein har hissa kitna jodta hai"}}],"readouts":[{"label":"Card","value":"2"},{"label":"Total","value":"-3","tone":"main"}]},{"caption":{"en":"Card 2: the bias -3 joins once. The total of the card is -6.","hi-Latn":"Card 2: bias -3 ek baar judta hai. Card ka total -6 hai."},"panels":[{"type":"cells","rows":[[1.5,-2,0.5,-3,null],[4,1,6,null,4],[2,5,8,null,-6],[6,3,2,null,null]],"tones":[[null,null,null,"second",null],[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,null]],"rowNames":["weights","card 1","card 2","card 3"],"colNames":["mark 1","mark 2","mark 3","bias","total"]},{"type":"bars","names":["mark 1","mark 2","mark 3","bias","total"],"values":[3,-10,4,-3,-6],"range":[-12,12],"tones":["second","bad","second","bad","main"],"title":{"en":"What each part adds to card 2","hi-Latn":"Card 2 mein har hissa kitna jodta hai"}}],"readouts":[{"label":"Card","value":"2"},{"label":"Total","value":"-6","tone":"main"}]},{"caption":{"en":"Card 3: mark 6 times weight 1.5 is 9. The total so far is 9.","hi-Latn":"Card 3: mark 6 guna weight 1.5 hai 9. Ab tak ka total 9 hai."},"panels":[{"type":"cells","rows":[[1.5,-2,0.5,-3,null],[4,1,6,null,4],[2,5,8,null,-6],[6,3,2,null,9]],"tones":[["second",null,null,null,null],[null,null,null,null,"good"],[null,null,null,null,"good"],["main",null,null,null,"main"]],"rowNames":["weights","card 1","card 2","card 3"],"colNames":["mark 1","mark 2","mark 3","bias","total"]},{"type":"bars","names":["mark 1","mark 2","mark 3","bias","total"],"values":[9,0,0,0,9],"range":[-12,12],"tones":["second","second","second","second","main"],"title":{"en":"What each part adds to card 3","hi-Latn":"Card 3 mein har hissa kitna jodta hai"}}],"readouts":[{"label":"Card","value":"3"},{"label":"Total","value":"9","tone":"main"}]},{"caption":{"en":"Card 3: mark 3 times weight -2 is -6. The total so far is 3.","hi-Latn":"Card 3: mark 3 guna weight -2 hai -6. Ab tak ka total 3 hai."},"panels":[{"type":"cells","rows":[[1.5,-2,0.5,-3,null],[4,1,6,null,4],[2,5,8,null,-6],[6,3,2,null,3]],"tones":[[null,"second",null,null,null],[null,null,null,null,"good"],[null,null,null,null,"good"],[null,"main",null,null,"main"]],"rowNames":["weights","card 1","card 2","card 3"],"colNames":["mark 1","mark 2","mark 3","bias","total"]},{"type":"bars","names":["mark 1","mark 2","mark 3","bias","total"],"values":[9,-6,0,0,3],"range":[-12,12],"tones":["second","bad","second","second","main"],"title":{"en":"What each part adds to card 3","hi-Latn":"Card 3 mein har hissa kitna jodta hai"}}],"readouts":[{"label":"Card","value":"3"},{"label":"Total","value":"3","tone":"main"}]},{"caption":{"en":"Card 3: mark 2 times weight 0.5 is 1. The total so far is 4.","hi-Latn":"Card 3: mark 2 guna weight 0.5 hai 1. Ab tak ka total 4 hai."},"panels":[{"type":"cells","rows":[[1.5,-2,0.5,-3,null],[4,1,6,null,4],[2,5,8,null,-6],[6,3,2,null,4]],"tones":[[null,null,"second",null,null],[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,"main",null,"main"]],"rowNames":["weights","card 1","card 2","card 3"],"colNames":["mark 1","mark 2","mark 3","bias","total"]},{"type":"bars","names":["mark 1","mark 2","mark 3","bias","total"],"values":[9,-6,1,0,4],"range":[-12,12],"tones":["second","bad","second","second","main"],"title":{"en":"What each part adds to card 3","hi-Latn":"Card 3 mein har hissa kitna jodta hai"}}],"readouts":[{"label":"Card","value":"3"},{"label":"Total","value":"4","tone":"main"}]},{"caption":{"en":"Card 3: the bias -3 joins once. The total of the card is 1.","hi-Latn":"Card 3: bias -3 ek baar judta hai. Card ka total 1 hai."},"panels":[{"type":"cells","rows":[[1.5,-2,0.5,-3,null],[4,1,6,null,4],[2,5,8,null,-6],[6,3,2,null,1]],"tones":[[null,null,null,"second",null],[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"good"]],"rowNames":["weights","card 1","card 2","card 3"],"colNames":["mark 1","mark 2","mark 3","bias","total"]},{"type":"bars","names":["mark 1","mark 2","mark 3","bias","total"],"values":[9,-6,1,-3,1],"range":[-12,12],"tones":["second","bad","second","bad","main"],"title":{"en":"What each part adds to card 3","hi-Latn":"Card 3 mein har hissa kitna jodta hai"}}],"readouts":[{"label":"Card","value":"3"},{"label":"Total","value":"1","tone":"main"}]}]},{"frames":[{"caption":{"en":"Card 1: mark 4 times weight 1.5 is 6. The total so far is 6.","hi-Latn":"Card 1: mark 4 guna weight 1.5 hai 6. Ab tak ka total 6 hai."},"panels":[{"type":"cells","rows":[[1.5,-2,0.5,0,null],[4,1,6,null,6],[2,5,8,null,null],[6,3,2,null,null]],"tones":[["second",null,null,null,null],["main",null,null,null,"main"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["weights","card 1","card 2","card 3"],"colNames":["mark 1","mark 2","mark 3","bias","total"]},{"type":"bars","names":["mark 1","mark 2","mark 3","bias","total"],"values":[6,0,0,0,6],"range":[-12,12],"tones":["second","second","second","second","main"],"title":{"en":"What each part adds to card 1","hi-Latn":"Card 1 mein har hissa kitna jodta hai"}}],"readouts":[{"label":"Card","value":"1"},{"label":"Total","value":"6","tone":"main"}]},{"caption":{"en":"Card 1: mark 1 times weight -2 is -2. The total so far is 4.","hi-Latn":"Card 1: mark 1 guna weight -2 hai -2. Ab tak ka total 4 hai."},"panels":[{"type":"cells","rows":[[1.5,-2,0.5,0,null],[4,1,6,null,4],[2,5,8,null,null],[6,3,2,null,null]],"tones":[[null,"second",null,null,null],[null,"main",null,null,"main"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["weights","card 1","card 2","card 3"],"colNames":["mark 1","mark 2","mark 3","bias","total"]},{"type":"bars","names":["mark 1","mark 2","mark 3","bias","total"],"values":[6,-2,0,0,4],"range":[-12,12],"tones":["second","bad","second","second","main"],"title":{"en":"What each part adds to card 1","hi-Latn":"Card 1 mein har hissa kitna jodta hai"}}],"readouts":[{"label":"Card","value":"1"},{"label":"Total","value":"4","tone":"main"}]},{"caption":{"en":"Card 1: mark 6 times weight 0.5 is 3. The total so far is 7.","hi-Latn":"Card 1: mark 6 guna weight 0.5 hai 3. Ab tak ka total 7 hai."},"panels":[{"type":"cells","rows":[[1.5,-2,0.5,0,null],[4,1,6,null,7],[2,5,8,null,null],[6,3,2,null,null]],"tones":[[null,null,"second",null,null],[null,null,"main",null,"main"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["weights","card 1","card 2","card 3"],"colNames":["mark 1","mark 2","mark 3","bias","total"]},{"type":"bars","names":["mark 1","mark 2","mark 3","bias","total"],"values":[6,-2,3,0,7],"range":[-12,12],"tones":["second","bad","second","second","main"],"title":{"en":"What each part adds to card 1","hi-Latn":"Card 1 mein har hissa kitna jodta hai"}}],"readouts":[{"label":"Card","value":"1"},{"label":"Total","value":"7","tone":"main"}]},{"caption":{"en":"Card 1: the bias 0 joins once. The total of the card is 7.","hi-Latn":"Card 1: bias 0 ek baar judta hai. Card ka total 7 hai."},"panels":[{"type":"cells","rows":[[1.5,-2,0.5,0,null],[4,1,6,null,7],[2,5,8,null,null],[6,3,2,null,null]],"tones":[[null,null,null,"second",null],[null,null,null,null,"good"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["weights","card 1","card 2","card 3"],"colNames":["mark 1","mark 2","mark 3","bias","total"]},{"type":"bars","names":["mark 1","mark 2","mark 3","bias","total"],"values":[6,-2,3,0,7],"range":[-12,12],"tones":["second","bad","second","second","main"],"title":{"en":"What each part adds to card 1","hi-Latn":"Card 1 mein har hissa kitna jodta hai"}}],"readouts":[{"label":"Card","value":"1"},{"label":"Total","value":"7","tone":"main"}]},{"caption":{"en":"Card 2: mark 2 times weight 1.5 is 3. The total so far is 3.","hi-Latn":"Card 2: mark 2 guna weight 1.5 hai 3. Ab tak ka total 3 hai."},"panels":[{"type":"cells","rows":[[1.5,-2,0.5,0,null],[4,1,6,null,7],[2,5,8,null,3],[6,3,2,null,null]],"tones":[["second",null,null,null,null],[null,null,null,null,"good"],["main",null,null,null,"main"],[null,null,null,null,null]],"rowNames":["weights","card 1","card 2","card 3"],"colNames":["mark 1","mark 2","mark 3","bias","total"]},{"type":"bars","names":["mark 1","mark 2","mark 3","bias","total"],"values":[3,0,0,0,3],"range":[-12,12],"tones":["second","second","second","second","main"],"title":{"en":"What each part adds to card 2","hi-Latn":"Card 2 mein har hissa kitna jodta hai"}}],"readouts":[{"label":"Card","value":"2"},{"label":"Total","value":"3","tone":"main"}]},{"caption":{"en":"Card 2: mark 5 times weight -2 is -10. The total so far is -7.","hi-Latn":"Card 2: mark 5 guna weight -2 hai -10. Ab tak ka total -7 hai."},"panels":[{"type":"cells","rows":[[1.5,-2,0.5,0,null],[4,1,6,null,7],[2,5,8,null,-7],[6,3,2,null,null]],"tones":[[null,"second",null,null,null],[null,null,null,null,"good"],[null,"main",null,null,"main"],[null,null,null,null,null]],"rowNames":["weights","card 1","card 2","card 3"],"colNames":["mark 1","mark 2","mark 3","bias","total"]},{"type":"bars","names":["mark 1","mark 2","mark 3","bias","total"],"values":[3,-10,0,0,-7],"range":[-12,12],"tones":["second","bad","second","second","main"],"title":{"en":"What each part adds to card 2","hi-Latn":"Card 2 mein har hissa kitna jodta hai"}}],"readouts":[{"label":"Card","value":"2"},{"label":"Total","value":"-7","tone":"main"}]},{"caption":{"en":"Card 2: mark 8 times weight 0.5 is 4. The total so far is -3.","hi-Latn":"Card 2: mark 8 guna weight 0.5 hai 4. Ab tak ka total -3 hai."},"panels":[{"type":"cells","rows":[[1.5,-2,0.5,0,null],[4,1,6,null,7],[2,5,8,null,-3],[6,3,2,null,null]],"tones":[[null,null,"second",null,null],[null,null,null,null,"good"],[null,null,"main",null,"main"],[null,null,null,null,null]],"rowNames":["weights","card 1","card 2","card 3"],"colNames":["mark 1","mark 2","mark 3","bias","total"]},{"type":"bars","names":["mark 1","mark 2","mark 3","bias","total"],"values":[3,-10,4,0,-3],"range":[-12,12],"tones":["second","bad","second","second","main"],"title":{"en":"What each part adds to card 2","hi-Latn":"Card 2 mein har hissa kitna jodta hai"}}],"readouts":[{"label":"Card","value":"2"},{"label":"Total","value":"-3","tone":"main"}]},{"caption":{"en":"Card 2: the bias 0 joins once. The total of the card is -3.","hi-Latn":"Card 2: bias 0 ek baar judta hai. Card ka total -3 hai."},"panels":[{"type":"cells","rows":[[1.5,-2,0.5,0,null],[4,1,6,null,7],[2,5,8,null,-3],[6,3,2,null,null]],"tones":[[null,null,null,"second",null],[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,null]],"rowNames":["weights","card 1","card 2","card 3"],"colNames":["mark 1","mark 2","mark 3","bias","total"]},{"type":"bars","names":["mark 1","mark 2","mark 3","bias","total"],"values":[3,-10,4,0,-3],"range":[-12,12],"tones":["second","bad","second","second","main"],"title":{"en":"What each part adds to card 2","hi-Latn":"Card 2 mein har hissa kitna jodta hai"}}],"readouts":[{"label":"Card","value":"2"},{"label":"Total","value":"-3","tone":"main"}]},{"caption":{"en":"Card 3: mark 6 times weight 1.5 is 9. The total so far is 9.","hi-Latn":"Card 3: mark 6 guna weight 1.5 hai 9. Ab tak ka total 9 hai."},"panels":[{"type":"cells","rows":[[1.5,-2,0.5,0,null],[4,1,6,null,7],[2,5,8,null,-3],[6,3,2,null,9]],"tones":[["second",null,null,null,null],[null,null,null,null,"good"],[null,null,null,null,"good"],["main",null,null,null,"main"]],"rowNames":["weights","card 1","card 2","card 3"],"colNames":["mark 1","mark 2","mark 3","bias","total"]},{"type":"bars","names":["mark 1","mark 2","mark 3","bias","total"],"values":[9,0,0,0,9],"range":[-12,12],"tones":["second","second","second","second","main"],"title":{"en":"What each part adds to card 3","hi-Latn":"Card 3 mein har hissa kitna jodta hai"}}],"readouts":[{"label":"Card","value":"3"},{"label":"Total","value":"9","tone":"main"}]},{"caption":{"en":"Card 3: mark 3 times weight -2 is -6. The total so far is 3.","hi-Latn":"Card 3: mark 3 guna weight -2 hai -6. Ab tak ka total 3 hai."},"panels":[{"type":"cells","rows":[[1.5,-2,0.5,0,null],[4,1,6,null,7],[2,5,8,null,-3],[6,3,2,null,3]],"tones":[[null,"second",null,null,null],[null,null,null,null,"good"],[null,null,null,null,"good"],[null,"main",null,null,"main"]],"rowNames":["weights","card 1","card 2","card 3"],"colNames":["mark 1","mark 2","mark 3","bias","total"]},{"type":"bars","names":["mark 1","mark 2","mark 3","bias","total"],"values":[9,-6,0,0,3],"range":[-12,12],"tones":["second","bad","second","second","main"],"title":{"en":"What each part adds to card 3","hi-Latn":"Card 3 mein har hissa kitna jodta hai"}}],"readouts":[{"label":"Card","value":"3"},{"label":"Total","value":"3","tone":"main"}]},{"caption":{"en":"Card 3: mark 2 times weight 0.5 is 1. The total so far is 4.","hi-Latn":"Card 3: mark 2 guna weight 0.5 hai 1. Ab tak ka total 4 hai."},"panels":[{"type":"cells","rows":[[1.5,-2,0.5,0,null],[4,1,6,null,7],[2,5,8,null,-3],[6,3,2,null,4]],"tones":[[null,null,"second",null,null],[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,"main",null,"main"]],"rowNames":["weights","card 1","card 2","card 3"],"colNames":["mark 1","mark 2","mark 3","bias","total"]},{"type":"bars","names":["mark 1","mark 2","mark 3","bias","total"],"values":[9,-6,1,0,4],"range":[-12,12],"tones":["second","bad","second","second","main"],"title":{"en":"What each part adds to card 3","hi-Latn":"Card 3 mein har hissa kitna jodta hai"}}],"readouts":[{"label":"Card","value":"3"},{"label":"Total","value":"4","tone":"main"}]},{"caption":{"en":"Card 3: the bias 0 joins once. The total of the card is 4.","hi-Latn":"Card 3: bias 0 ek baar judta hai. Card ka total 4 hai."},"panels":[{"type":"cells","rows":[[1.5,-2,0.5,0,null],[4,1,6,null,7],[2,5,8,null,-3],[6,3,2,null,4]],"tones":[[null,null,null,"second",null],[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"good"]],"rowNames":["weights","card 1","card 2","card 3"],"colNames":["mark 1","mark 2","mark 3","bias","total"]},{"type":"bars","names":["mark 1","mark 2","mark 3","bias","total"],"values":[9,-6,1,0,4],"range":[-12,12],"tones":["second","bad","second","second","main"],"title":{"en":"What each part adds to card 3","hi-Latn":"Card 3 mein har hissa kitna jodta hai"}}],"readouts":[{"label":"Card","value":"3"},{"label":"Total","value":"4","tone":"main"}]}]},{"frames":[{"caption":{"en":"Card 1: mark 4 times weight 1.5 is 6. The total so far is 6.","hi-Latn":"Card 1: mark 4 guna weight 1.5 hai 6. Ab tak ka total 6 hai."},"panels":[{"type":"cells","rows":[[1.5,-2,0.5,2,null],[4,1,6,null,6],[2,5,8,null,null],[6,3,2,null,null]],"tones":[["second",null,null,null,null],["main",null,null,null,"main"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["weights","card 1","card 2","card 3"],"colNames":["mark 1","mark 2","mark 3","bias","total"]},{"type":"bars","names":["mark 1","mark 2","mark 3","bias","total"],"values":[6,0,0,0,6],"range":[-12,12],"tones":["second","second","second","second","main"],"title":{"en":"What each part adds to card 1","hi-Latn":"Card 1 mein har hissa kitna jodta hai"}}],"readouts":[{"label":"Card","value":"1"},{"label":"Total","value":"6","tone":"main"}]},{"caption":{"en":"Card 1: mark 1 times weight -2 is -2. The total so far is 4.","hi-Latn":"Card 1: mark 1 guna weight -2 hai -2. Ab tak ka total 4 hai."},"panels":[{"type":"cells","rows":[[1.5,-2,0.5,2,null],[4,1,6,null,4],[2,5,8,null,null],[6,3,2,null,null]],"tones":[[null,"second",null,null,null],[null,"main",null,null,"main"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["weights","card 1","card 2","card 3"],"colNames":["mark 1","mark 2","mark 3","bias","total"]},{"type":"bars","names":["mark 1","mark 2","mark 3","bias","total"],"values":[6,-2,0,0,4],"range":[-12,12],"tones":["second","bad","second","second","main"],"title":{"en":"What each part adds to card 1","hi-Latn":"Card 1 mein har hissa kitna jodta hai"}}],"readouts":[{"label":"Card","value":"1"},{"label":"Total","value":"4","tone":"main"}]},{"caption":{"en":"Card 1: mark 6 times weight 0.5 is 3. The total so far is 7.","hi-Latn":"Card 1: mark 6 guna weight 0.5 hai 3. Ab tak ka total 7 hai."},"panels":[{"type":"cells","rows":[[1.5,-2,0.5,2,null],[4,1,6,null,7],[2,5,8,null,null],[6,3,2,null,null]],"tones":[[null,null,"second",null,null],[null,null,"main",null,"main"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["weights","card 1","card 2","card 3"],"colNames":["mark 1","mark 2","mark 3","bias","total"]},{"type":"bars","names":["mark 1","mark 2","mark 3","bias","total"],"values":[6,-2,3,0,7],"range":[-12,12],"tones":["second","bad","second","second","main"],"title":{"en":"What each part adds to card 1","hi-Latn":"Card 1 mein har hissa kitna jodta hai"}}],"readouts":[{"label":"Card","value":"1"},{"label":"Total","value":"7","tone":"main"}]},{"caption":{"en":"Card 1: the bias 2 joins once. The total of the card is 9.","hi-Latn":"Card 1: bias 2 ek baar judta hai. Card ka total 9 hai."},"panels":[{"type":"cells","rows":[[1.5,-2,0.5,2,null],[4,1,6,null,9],[2,5,8,null,null],[6,3,2,null,null]],"tones":[[null,null,null,"second",null],[null,null,null,null,"good"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["weights","card 1","card 2","card 3"],"colNames":["mark 1","mark 2","mark 3","bias","total"]},{"type":"bars","names":["mark 1","mark 2","mark 3","bias","total"],"values":[6,-2,3,2,9],"range":[-12,12],"tones":["second","bad","second","second","main"],"title":{"en":"What each part adds to card 1","hi-Latn":"Card 1 mein har hissa kitna jodta hai"}}],"readouts":[{"label":"Card","value":"1"},{"label":"Total","value":"9","tone":"main"}]},{"caption":{"en":"Card 2: mark 2 times weight 1.5 is 3. The total so far is 3.","hi-Latn":"Card 2: mark 2 guna weight 1.5 hai 3. Ab tak ka total 3 hai."},"panels":[{"type":"cells","rows":[[1.5,-2,0.5,2,null],[4,1,6,null,9],[2,5,8,null,3],[6,3,2,null,null]],"tones":[["second",null,null,null,null],[null,null,null,null,"good"],["main",null,null,null,"main"],[null,null,null,null,null]],"rowNames":["weights","card 1","card 2","card 3"],"colNames":["mark 1","mark 2","mark 3","bias","total"]},{"type":"bars","names":["mark 1","mark 2","mark 3","bias","total"],"values":[3,0,0,0,3],"range":[-12,12],"tones":["second","second","second","second","main"],"title":{"en":"What each part adds to card 2","hi-Latn":"Card 2 mein har hissa kitna jodta hai"}}],"readouts":[{"label":"Card","value":"2"},{"label":"Total","value":"3","tone":"main"}]},{"caption":{"en":"Card 2: mark 5 times weight -2 is -10. The total so far is -7.","hi-Latn":"Card 2: mark 5 guna weight -2 hai -10. Ab tak ka total -7 hai."},"panels":[{"type":"cells","rows":[[1.5,-2,0.5,2,null],[4,1,6,null,9],[2,5,8,null,-7],[6,3,2,null,null]],"tones":[[null,"second",null,null,null],[null,null,null,null,"good"],[null,"main",null,null,"main"],[null,null,null,null,null]],"rowNames":["weights","card 1","card 2","card 3"],"colNames":["mark 1","mark 2","mark 3","bias","total"]},{"type":"bars","names":["mark 1","mark 2","mark 3","bias","total"],"values":[3,-10,0,0,-7],"range":[-12,12],"tones":["second","bad","second","second","main"],"title":{"en":"What each part adds to card 2","hi-Latn":"Card 2 mein har hissa kitna jodta hai"}}],"readouts":[{"label":"Card","value":"2"},{"label":"Total","value":"-7","tone":"main"}]},{"caption":{"en":"Card 2: mark 8 times weight 0.5 is 4. The total so far is -3.","hi-Latn":"Card 2: mark 8 guna weight 0.5 hai 4. Ab tak ka total -3 hai."},"panels":[{"type":"cells","rows":[[1.5,-2,0.5,2,null],[4,1,6,null,9],[2,5,8,null,-3],[6,3,2,null,null]],"tones":[[null,null,"second",null,null],[null,null,null,null,"good"],[null,null,"main",null,"main"],[null,null,null,null,null]],"rowNames":["weights","card 1","card 2","card 3"],"colNames":["mark 1","mark 2","mark 3","bias","total"]},{"type":"bars","names":["mark 1","mark 2","mark 3","bias","total"],"values":[3,-10,4,0,-3],"range":[-12,12],"tones":["second","bad","second","second","main"],"title":{"en":"What each part adds to card 2","hi-Latn":"Card 2 mein har hissa kitna jodta hai"}}],"readouts":[{"label":"Card","value":"2"},{"label":"Total","value":"-3","tone":"main"}]},{"caption":{"en":"Card 2: the bias 2 joins once. The total of the card is -1.","hi-Latn":"Card 2: bias 2 ek baar judta hai. Card ka total -1 hai."},"panels":[{"type":"cells","rows":[[1.5,-2,0.5,2,null],[4,1,6,null,9],[2,5,8,null,-1],[6,3,2,null,null]],"tones":[[null,null,null,"second",null],[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,null]],"rowNames":["weights","card 1","card 2","card 3"],"colNames":["mark 1","mark 2","mark 3","bias","total"]},{"type":"bars","names":["mark 1","mark 2","mark 3","bias","total"],"values":[3,-10,4,2,-1],"range":[-12,12],"tones":["second","bad","second","second","main"],"title":{"en":"What each part adds to card 2","hi-Latn":"Card 2 mein har hissa kitna jodta hai"}}],"readouts":[{"label":"Card","value":"2"},{"label":"Total","value":"-1","tone":"main"}]},{"caption":{"en":"Card 3: mark 6 times weight 1.5 is 9. The total so far is 9.","hi-Latn":"Card 3: mark 6 guna weight 1.5 hai 9. Ab tak ka total 9 hai."},"panels":[{"type":"cells","rows":[[1.5,-2,0.5,2,null],[4,1,6,null,9],[2,5,8,null,-1],[6,3,2,null,9]],"tones":[["second",null,null,null,null],[null,null,null,null,"good"],[null,null,null,null,"good"],["main",null,null,null,"main"]],"rowNames":["weights","card 1","card 2","card 3"],"colNames":["mark 1","mark 2","mark 3","bias","total"]},{"type":"bars","names":["mark 1","mark 2","mark 3","bias","total"],"values":[9,0,0,0,9],"range":[-12,12],"tones":["second","second","second","second","main"],"title":{"en":"What each part adds to card 3","hi-Latn":"Card 3 mein har hissa kitna jodta hai"}}],"readouts":[{"label":"Card","value":"3"},{"label":"Total","value":"9","tone":"main"}]},{"caption":{"en":"Card 3: mark 3 times weight -2 is -6. The total so far is 3.","hi-Latn":"Card 3: mark 3 guna weight -2 hai -6. Ab tak ka total 3 hai."},"panels":[{"type":"cells","rows":[[1.5,-2,0.5,2,null],[4,1,6,null,9],[2,5,8,null,-1],[6,3,2,null,3]],"tones":[[null,"second",null,null,null],[null,null,null,null,"good"],[null,null,null,null,"good"],[null,"main",null,null,"main"]],"rowNames":["weights","card 1","card 2","card 3"],"colNames":["mark 1","mark 2","mark 3","bias","total"]},{"type":"bars","names":["mark 1","mark 2","mark 3","bias","total"],"values":[9,-6,0,0,3],"range":[-12,12],"tones":["second","bad","second","second","main"],"title":{"en":"What each part adds to card 3","hi-Latn":"Card 3 mein har hissa kitna jodta hai"}}],"readouts":[{"label":"Card","value":"3"},{"label":"Total","value":"3","tone":"main"}]},{"caption":{"en":"Card 3: mark 2 times weight 0.5 is 1. The total so far is 4.","hi-Latn":"Card 3: mark 2 guna weight 0.5 hai 1. Ab tak ka total 4 hai."},"panels":[{"type":"cells","rows":[[1.5,-2,0.5,2,null],[4,1,6,null,9],[2,5,8,null,-1],[6,3,2,null,4]],"tones":[[null,null,"second",null,null],[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,"main",null,"main"]],"rowNames":["weights","card 1","card 2","card 3"],"colNames":["mark 1","mark 2","mark 3","bias","total"]},{"type":"bars","names":["mark 1","mark 2","mark 3","bias","total"],"values":[9,-6,1,0,4],"range":[-12,12],"tones":["second","bad","second","second","main"],"title":{"en":"What each part adds to card 3","hi-Latn":"Card 3 mein har hissa kitna jodta hai"}}],"readouts":[{"label":"Card","value":"3"},{"label":"Total","value":"4","tone":"main"}]},{"caption":{"en":"Card 3: the bias 2 joins once. The total of the card is 6.","hi-Latn":"Card 3: bias 2 ek baar judta hai. Card ka total 6 hai."},"panels":[{"type":"cells","rows":[[1.5,-2,0.5,2,null],[4,1,6,null,9],[2,5,8,null,-1],[6,3,2,null,6]],"tones":[[null,null,null,"second",null],[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"good"]],"rowNames":["weights","card 1","card 2","card 3"],"colNames":["mark 1","mark 2","mark 3","bias","total"]},{"type":"bars","names":["mark 1","mark 2","mark 3","bias","total"],"values":[9,-6,1,2,6],"range":[-12,12],"tones":["second","bad","second","second","main"],"title":{"en":"What each part adds to card 3","hi-Latn":"Card 3 mein har hissa kitna jodta hai"}}],"readouts":[{"label":"Card","value":"3"},{"label":"Total","value":"6","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does one neuron do with a row of numbers before any other step?",
+    "back": "It multiplies each number by its weight, adds the products and adds the bias once: `z = x @ w + b`. For many rows, `X @ w + b` gives one total per row."
+  },
+  "related": [
+    "ml-door-sensor-yes-or-no",
+    "ml-three-ways-to-bend-score"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har score card ka ek total",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `n`, `d` aur `b` hain. Agli line mein `d` weights hain. Phir `n` lines aati hain, har ek mein `d` marks.",
+      "output_format": "Har case ke liye ek line mein `n` totals, har ek 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `1 ≤ d ≤ 50`\n- `the sum of n · d over all cases ≤ 60000`\n- `0 ≤ mark ≤ 100, whole numbers`\n- `-100 ≤ weight, b ≤ 100, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek card aur uspar ek mark hamesha hota hai.",
+        "floating": "Har total 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Pehle ek card kaagaz par karo. Kitne multiplication lage, aur bias kitni baar joda?",
+        "Har card par wahi weights lagte hain. Ek row ke saath multiply karo, usi row mein jodo, aur us row ka ek number mil gaya.",
+        "`X @ w` har row ka weighted sum ek saath deta hai, shape `(n,)`. Us array mein `b` jodne se har card mein wo ek hi baar judta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek ek card lo, mark guna weight jodte jao, phir bias ek baar jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek matrix guna vector product saari rows ka weighted sum ek saath de deta hai, aur bias har ek mein ek baar judta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla card 14 + 2 − 3 + 1.5 = 14.5 deta hai aur doosra 10 + 4 − 6 + 1.5 = 9.5. Case 2 ka akela card 2 + 0 − 1 = 1 deta hai."
+            },
+            {
+              "explanation": "Har card par ek hi mark hai. Mark 0 ho to sirf bias 0.5 bachta hai, aur negative weight baaki dono totals ko zero se neeche le jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen cards ki table, upar unke weights. Ek ek mark ka product total mein judta hai, phir bias ek baar judta hai. Bars dikhate hain ki har hissa card mein kitna jodta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Ek neuron numbers ki ek row ke saath sabse pehle kya karta hai?",
+        "back": "Har number ko uske weight se multiply karta hai, products jodta hai aur bias ek baar jodta hai: `z = x @ w + b`. Kai rows ke liye `X @ w + b` har row ka ek total deta hai."
+      }
+    }
+  }
+}

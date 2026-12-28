@@ -1,0 +1,414 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-film-scores-around-average",
+  "version": 1,
+  "title": "Film scores around their average",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1050,
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-algebra",
+      "covariance"
+    ],
+    "patterns": [
+      "centring",
+      "matrix-product"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic step of centring a table and measuring its covariance.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "PCA and 2-D maps",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n` and `d`; then come `n` lines with `d` whole scores each.",
+  "output_format": "For every case: one line with the `d` averages, then `n` lines with the centred scores, then `d` lines with the spread table. All numbers have 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000`\n- `1 ≤ d ≤ 60`\n- `the sum of n · d over all cases ≤ 24000`\n- `0 ≤ score ≤ 100, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "score",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one member and one film.",
+    "no_answer": "With one member the spread table is all zeros.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-all-members.py"
+      },
+      "expect": "WA",
+      "why": "Divides the products by n and not by n - 1, so every spread comes out too small."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-average-for-the-table.py"
+      },
+      "expect": "WA",
+      "why": "Takes one average of the whole table, so films that everybody likes still stand high."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-single-member-breaks.py"
+      },
+      "expect": "WA",
+      "why": "Divides zero by zero when there is one member, and prints nan instead of zeros."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3 2\n6 2\n8 3\n10 7\n1 3\n40 0 75\n",
+          "expected": "8.000000 4.000000\n-2.000000 -2.000000\n0.000000 -1.000000\n2.000000 3.000000\n4.000000 5.000000\n5.000000 7.000000\n40.000000 0.000000 75.000000\n0.000000 0.000000 0.000000\n0.000000 0.000000 0.000000\n0.000000 0.000000 0.000000\n0.000000 0.000000 0.000000\n",
+          "explanation": "In case 1 the averages are 8 and 4. The two films together give (4 + 0 + 6) / 2 = 5. Case 2 has one member, so everything after the averages is zero."
+        },
+        {
+          "input": "1\n2 3\n10 50 7\n20 40 7\n",
+          "expected": "15.000000 45.000000 7.000000\n-5.000000 5.000000 0.000000\n5.000000 -5.000000 0.000000\n50.000000 -50.000000 0.000000\n-50.000000 50.000000 0.000000\n0.000000 0.000000 0.000000\n",
+          "explanation": "The first film rises where the second falls, so their entry is -50. The third film never changes: its row and column are zeros."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n57\n",
+          "note": "one member, one film"
+        },
+        {
+          "input": "1\n2 1\n3\n8\n",
+          "note": "two members, one film"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2\n0 100\n100 0\n0 0\n100 100\n",
+          "note": "lowest and highest scores"
+        },
+        {
+          "input": "1\n2 5\n0 100 50 1 99\n100 0 50 2 97\n",
+          "note": "more films than members"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 4\n9 0 100 33\n9 0 100 33\n9 0 100 33\n",
+          "note": "every member gives the same scores"
+        },
+        {
+          "input": "1\n1 6\n100 90 80 0 10 5\n",
+          "note": "one member, many films"
+        },
+        {
+          "input": "1\n3 3\n10 20 90\n30 25 10\n80 60 20\n",
+          "note": "a square table, where a wrong axis still fits"
+        },
+        {
+          "input": "1\n3 2\n1 100\n0 99\n0 99\n",
+          "note": "averages that are not whole"
+        },
+        {
+          "input": "1\n5 1\n98\n99\n100\n99\n98\n",
+          "note": "one film, scores far from zero but close together"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          3,
+          "single"
+        ],
+        [
+          13,
+          30,
+          4,
+          6,
+          "same"
+        ],
+        [
+          14,
+          30,
+          6,
+          6,
+          "square"
+        ],
+        [
+          15,
+          40,
+          8,
+          4,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          3,
+          8,
+          "single"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          2000,
+          12,
+          "full"
+        ],
+        [
+          22,
+          1,
+          400,
+          60,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          20,
+          19,
+          "square"
+        ],
+        [
+          32,
+          60,
+          2,
+          60,
+          "single"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "An average belongs to one film, so it runs down a column. Which axis disappears when you average over the members?",
+    "Row minus averages works for all rows at once, because shape `(d,)` lines up with the last axis of `(n, d)`. The result needs a new array: the input can hold whole numbers only.",
+    "Each entry of the spread table multiplies two centred columns and adds. One matrix product of the turned centred table with itself does all pairs. Think about the divisor when `n` is 1."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n d^2)",
+      "space": "O(n d)",
+      "summary": "Average every column with a loop, subtract, then add the products for each pair of films one member at a time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n d^2)",
+      "space": "O(n d + d^2)",
+      "summary": "Average over the members' axis, subtract by broadcasting, and get all pairs of films from one matrix product of the centred table with itself."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A cloud of nine members' scores for two films slides until its average sits on the origin. A small table beside it shows the average products measured from the origin, which settle at the true spread.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"link","kind":"choice","label":{"en":"How the two films go","hi-Latn":"Dono films ki chaal"},"values":["rise together","one up, one down","no link"],"start":1}],"marks":[{"type":"segments","pairs":[[-5,0,10,0],[0,-5,0,10]],"tone":"mute"},{"type":"dots","points":[[3,2],[4,4],[5,3],[6,5],[6,6],[7,5],[8,7],[9,8],[6,5]],"tone":"second"},{"type":"segments","pairs":[[0,0,6,5]],"tone":"main","dashed":true},{"type":"dots","points":[[6,5]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[2.4,1.5],[3.4,3.5],[4.4,2.5],[5.4,4.5],[5.4,5.5],[6.4,4.5],[7.4,6.5],[8.4,7.5],[5.4,4.5]],"tone":"second"},{"type":"segments","pairs":[[0,0,5.4,4.5]],"tone":"main","dashed":true},{"type":"dots","points":[[5.4,4.5]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[1.8,1],[2.8,3],[3.8,2],[4.8,4],[4.8,5],[5.8,4],[6.8,6],[7.8,7],[4.8,4]],"tone":"second"},{"type":"segments","pairs":[[0,0,4.8,4]],"tone":"main","dashed":true},{"type":"dots","points":[[4.8,4]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[1.2,0.5],[2.2,2.5],[3.2,1.5],[4.2,3.5],[4.2,4.5],[5.2,3.5],[6.2,5.5],[7.2,6.5],[4.2,3.5]],"tone":"second"},{"type":"segments","pairs":[[0,0,4.2,3.5]],"tone":"main","dashed":true},{"type":"dots","points":[[4.2,3.5]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[0.6,0],[1.6,2],[2.6,1],[3.6,3],[3.6,4],[4.6,3],[5.6,5],[6.6,6],[3.6,3]],"tone":"second"},{"type":"segments","pairs":[[0,0,3.6,3]],"tone":"main","dashed":true},{"type":"dots","points":[[3.6,3]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[0,-0.5],[1,1.5],[2,0.5],[3,2.5],[3,3.5],[4,2.5],[5,4.5],[6,5.5],[3,2.5]],"tone":"second"},{"type":"segments","pairs":[[0,0,3,2.5]],"tone":"main","dashed":true},{"type":"dots","points":[[3,2.5]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[-0.6,-1],[0.4,1],[1.4,0],[2.4,2],[2.4,3],[3.4,2],[4.4,4],[5.4,5],[2.4,2]],"tone":"second"},{"type":"segments","pairs":[[0,0,2.4,2]],"tone":"main","dashed":true},{"type":"dots","points":[[2.4,2]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[-1.2,-1.5],[-0.2,0.5],[0.8,-0.5],[1.8,1.5],[1.8,2.5],[2.8,1.5],[3.8,3.5],[4.8,4.5],[1.8,1.5]],"tone":"second"},{"type":"segments","pairs":[[0,0,1.8,1.5]],"tone":"main","dashed":true},{"type":"dots","points":[[1.8,1.5]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[-1.8,-2],[-0.8,0],[0.2,-1],[1.2,1],[1.2,2],[2.2,1],[3.2,3],[4.2,4],[1.2,1]],"tone":"second"},{"type":"segments","pairs":[[0,0,1.2,1]],"tone":"main","dashed":true},{"type":"dots","points":[[1.2,1]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[-2.4,-2.5],[-1.4,-0.5],[-0.4,-1.5],[0.6,0.5],[0.6,1.5],[1.6,0.5],[2.6,2.5],[3.6,3.5],[0.6,0.5]],"tone":"second"},{"type":"segments","pairs":[[0,0,0.6,0.5]],"tone":"main","dashed":true},{"type":"dots","points":[[0.6,0.5]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[-3,-3],[-2,-1],[-1,-2],[0,0],[0,1],[1,0],[2,2],[3,3],[0,0]],"tone":"second"},{"type":"segments","pairs":[[0,0,0,0]],"tone":"main","dashed":true},{"type":"dots","points":[[0,0]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[3,8],[4,7],[5,7],[6,5],[6,6],[7,4],[8,3],[9,2],[6,3]],"tone":"second"},{"type":"dots","points":[[2.4,7.5],[3.4,6.5],[4.4,6.5],[5.4,4.5],[5.4,5.5],[6.4,3.5],[7.4,2.5],[8.4,1.5],[5.4,2.5]],"tone":"second"},{"type":"dots","points":[[1.8,7],[2.8,6],[3.8,6],[4.8,4],[4.8,5],[5.8,3],[6.8,2],[7.8,1],[4.8,2]],"tone":"second"},{"type":"dots","points":[[1.2,6.5],[2.2,5.5],[3.2,5.5],[4.2,3.5],[4.2,4.5],[5.2,2.5],[6.2,1.5],[7.2,0.5],[4.2,1.5]],"tone":"second"},{"type":"dots","points":[[0.6,6],[1.6,5],[2.6,5],[3.6,3],[3.6,4],[4.6,2],[5.6,1],[6.6,0],[3.6,1]],"tone":"second"},{"type":"dots","points":[[0,5.5],[1,4.5],[2,4.5],[3,2.5],[3,3.5],[4,1.5],[5,0.5],[6,-0.5],[3,0.5]],"tone":"second"},{"type":"dots","points":[[-0.6,5],[0.4,4],[1.4,4],[2.4,2],[2.4,3],[3.4,1],[4.4,0],[5.4,-1],[2.4,0]],"tone":"second"},{"type":"dots","points":[[-1.2,4.5],[-0.2,3.5],[0.8,3.5],[1.8,1.5],[1.8,2.5],[2.8,0.5],[3.8,-0.5],[4.8,-1.5],[1.8,-0.5]],"tone":"second"},{"type":"dots","points":[[-1.8,4],[-0.8,3],[0.2,3],[1.2,1],[1.2,2],[2.2,0],[3.2,-1],[4.2,-2],[1.2,-1]],"tone":"second"},{"type":"dots","points":[[-2.4,3.5],[-1.4,2.5],[-0.4,2.5],[0.6,0.5],[0.6,1.5],[1.6,-0.5],[2.6,-1.5],[3.6,-2.5],[0.6,-1.5]],"tone":"second"},{"type":"dots","points":[[-3,3],[-2,2],[-1,2],[0,0],[0,1],[1,-1],[2,-2],[3,-3],[0,-2]],"tone":"second"},{"type":"dots","points":[[3,5],[4,7],[5,3],[6,5],[6,8],[7,4],[8,6],[9,5],[6,2]],"tone":"second"},{"type":"dots","points":[[2.4,4.5],[3.4,6.5],[4.4,2.5],[5.4,4.5],[5.4,7.5],[6.4,3.5],[7.4,5.5],[8.4,4.5],[5.4,1.5]],"tone":"second"},{"type":"dots","points":[[1.8,4],[2.8,6],[3.8,2],[4.8,4],[4.8,7],[5.8,3],[6.8,5],[7.8,4],[4.8,1]],"tone":"second"},{"type":"dots","points":[[1.2,3.5],[2.2,5.5],[3.2,1.5],[4.2,3.5],[4.2,6.5],[5.2,2.5],[6.2,4.5],[7.2,3.5],[4.2,0.5]],"tone":"second"},{"type":"dots","points":[[0.6,3],[1.6,5],[2.6,1],[3.6,3],[3.6,6],[4.6,2],[5.6,4],[6.6,3],[3.6,0]],"tone":"second"},{"type":"dots","points":[[0,2.5],[1,4.5],[2,0.5],[3,2.5],[3,5.5],[4,1.5],[5,3.5],[6,2.5],[3,-0.5]],"tone":"second"},{"type":"dots","points":[[-0.6,2],[0.4,4],[1.4,0],[2.4,2],[2.4,5],[3.4,1],[4.4,3],[5.4,2],[2.4,-1]],"tone":"second"},{"type":"dots","points":[[-1.2,1.5],[-0.2,3.5],[0.8,-0.5],[1.8,1.5],[1.8,4.5],[2.8,0.5],[3.8,2.5],[4.8,1.5],[1.8,-1.5]],"tone":"second"},{"type":"dots","points":[[-1.8,1],[-0.8,3],[0.2,-1],[1.2,1],[1.2,4],[2.2,0],[3.2,2],[4.2,1],[1.2,-2]],"tone":"second"},{"type":"dots","points":[[-2.4,0.5],[-1.4,2.5],[-0.4,-1.5],[0.6,0.5],[0.6,3.5],[1.6,-0.5],[2.6,1.5],[3.6,0.5],[0.6,-2.5]],"tone":"second"},{"type":"dots","points":[[-3,0],[-2,2],[-1,-2],[0,0],[0,3],[1,-1],[2,1],[3,0],[0,-3]],"tone":"second"}],"scenes":[{"frames":[{"caption":{"en":"The average (square) is at 6.00, 5.00. The table still mixes this distance in: A with B shows 37.00.","hi-Latn":"Average (square) 6.00, 5.00 par hai. Table mein ye doori bhi mili hai: A aur B ka number 37.00 hai."},"panels":[{"type":"plot","x":[-5,10],"y":[-5,10],"marks":[0,1,2,3],"xLabel":"film A","yLabel":"film B","equal":true},{"type":"cells","rows":[["44.00","37.00"],["37.00","31.62"]],"tones":[[null,null],[null,null]],"rowNames":["A","B"],"colNames":["A","B"],"title":{"en":"Average products from the origin","hi-Latn":"Origin se average products"}}],"readouts":[{"label":"Average A","value":"6.00","tone":"main"},{"label":"Average B","value":"5.00","tone":"main"},{"label":"A with B","value":"37.00","tone":"second"}]},{"caption":{"en":"The average (square) is at 5.40, 4.50. The table still mixes this distance in: A with B shows 30.59.","hi-Latn":"Average (square) 5.40, 4.50 par hai. Table mein ye doori bhi mili hai: A aur B ka number 30.59 hai."},"panels":[{"type":"plot","x":[-5,10],"y":[-5,10],"marks":[0,4,5,6],"xLabel":"film A","yLabel":"film B","equal":true},{"type":"cells","rows":[["36.31","30.59"],["30.59","26.28"]],"tones":[[null,null],[null,null]],"rowNames":["A","B"],"colNames":["A","B"],"title":{"en":"Average products from the origin","hi-Latn":"Origin se average products"}}],"readouts":[{"label":"Average A","value":"5.40","tone":"main"},{"label":"Average B","value":"4.50","tone":"main"},{"label":"A with B","value":"30.59","tone":"second"}]},{"caption":{"en":"The average (square) is at 4.80, 4.00. The table still mixes this distance in: A with B shows 24.85.","hi-Latn":"Average (square) 4.80, 4.00 par hai. Table mein ye doori bhi mili hai: A aur B ka number 24.85 hai."},"panels":[{"type":"plot","x":[-5,10],"y":[-5,10],"marks":[0,7,8,9],"xLabel":"film A","yLabel":"film B","equal":true},{"type":"cells","rows":[["29.42","24.85"],["24.85","21.50"]],"tones":[[null,null],[null,null]],"rowNames":["A","B"],"colNames":["A","B"],"title":{"en":"Average products from the origin","hi-Latn":"Origin se average products"}}],"readouts":[{"label":"Average A","value":"4.80","tone":"main"},{"label":"Average B","value":"4.00","tone":"main"},{"label":"A with B","value":"24.85","tone":"second"}]},{"caption":{"en":"The average (square) is at 4.20, 3.50. The table still mixes this distance in: A with B shows 19.79.","hi-Latn":"Average (square) 4.20, 3.50 par hai. Table mein ye doori bhi mili hai: A aur B ka number 19.79 hai."},"panels":[{"type":"plot","x":[-5,10],"y":[-5,10],"marks":[0,10,11,12],"xLabel":"film A","yLabel":"film B","equal":true},{"type":"cells","rows":[["23.35","19.79"],["19.79","17.28"]],"tones":[[null,null],[null,null]],"rowNames":["A","B"],"colNames":["A","B"],"title":{"en":"Average products from the origin","hi-Latn":"Origin se average products"}}],"readouts":[{"label":"Average A","value":"4.20","tone":"main"},{"label":"Average B","value":"3.50","tone":"main"},{"label":"A with B","value":"19.79","tone":"second"}]},{"caption":{"en":"The average (square) is at 3.60, 3.00. The table still mixes this distance in: A with B shows 15.40.","hi-Latn":"Average (square) 3.60, 3.00 par hai. Table mein ye doori bhi mili hai: A aur B ka number 15.40 hai."},"panels":[{"type":"plot","x":[-5,10],"y":[-5,10],"marks":[0,13,14,15],"xLabel":"film A","yLabel":"film B","equal":true},{"type":"cells","rows":[["18.08","15.40"],["15.40","13.62"]],"tones":[[null,null],[null,null]],"rowNames":["A","B"],"colNames":["A","B"],"title":{"en":"Average products from the origin","hi-Latn":"Origin se average products"}}],"readouts":[{"label":"Average A","value":"3.60","tone":"main"},{"label":"Average B","value":"3.00","tone":"main"},{"label":"A with B","value":"15.40","tone":"second"}]},{"caption":{"en":"The average (square) is at 3.00, 2.50. The table still mixes this distance in: A with B shows 11.69.","hi-Latn":"Average (square) 3.00, 2.50 par hai. Table mein ye doori bhi mili hai: A aur B ka number 11.69 hai."},"panels":[{"type":"plot","x":[-5,10],"y":[-5,10],"marks":[0,16,17,18],"xLabel":"film A","yLabel":"film B","equal":true},{"type":"cells","rows":[["13.62","11.69"],["11.69","10.53"]],"tones":[[null,null],[null,null]],"rowNames":["A","B"],"colNames":["A","B"],"title":{"en":"Average products from the origin","hi-Latn":"Origin se average products"}}],"readouts":[{"label":"Average A","value":"3.00","tone":"main"},{"label":"Average B","value":"2.50","tone":"main"},{"label":"A with B","value":"11.69","tone":"second"}]},{"caption":{"en":"The average (square) is at 2.40, 2.00. The table still mixes this distance in: A with B shows 8.65.","hi-Latn":"Average (square) 2.40, 2.00 par hai. Table mein ye doori bhi mili hai: A aur B ka number 8.65 hai."},"panels":[{"type":"plot","x":[-5,10],"y":[-5,10],"marks":[0,19,20,21],"xLabel":"film A","yLabel":"film B","equal":true},{"type":"cells","rows":[["9.98","8.65"],["8.65","8.00"]],"tones":[[null,null],[null,null]],"rowNames":["A","B"],"colNames":["A","B"],"title":{"en":"Average products from the origin","hi-Latn":"Origin se average products"}}],"readouts":[{"label":"Average A","value":"2.40","tone":"main"},{"label":"Average B","value":"2.00","tone":"main"},{"label":"A with B","value":"8.65","tone":"second"}]},{"caption":{"en":"The average (square) is at 1.80, 1.50. The table still mixes this distance in: A with B shows 6.29.","hi-Latn":"Average (square) 1.80, 1.50 par hai. Table mein ye doori bhi mili hai: A aur B ka number 6.29 hai."},"panels":[{"type":"plot","x":[-5,10],"y":[-5,10],"marks":[0,22,23,24],"xLabel":"film A","yLabel":"film B","equal":true},{"type":"cells","rows":[["7.14","6.29"],["6.29","6.03"]],"tones":[[null,null],[null,null]],"rowNames":["A","B"],"colNames":["A","B"],"title":{"en":"Average products from the origin","hi-Latn":"Origin se average products"}}],"readouts":[{"label":"Average A","value":"1.80","tone":"main"},{"label":"Average B","value":"1.50","tone":"main"},{"label":"A with B","value":"6.29","tone":"second"}]},{"caption":{"en":"The average (square) is at 1.20, 1.00. The table still mixes this distance in: A with B shows 4.60.","hi-Latn":"Average (square) 1.20, 1.00 par hai. Table mein ye doori bhi mili hai: A aur B ka number 4.60 hai."},"panels":[{"type":"plot","x":[-5,10],"y":[-5,10],"marks":[0,25,26,27],"xLabel":"film A","yLabel":"film B","equal":true},{"type":"cells","rows":[["5.12","4.60"],["4.60","4.62"]],"tones":[[null,null],[null,null]],"rowNames":["A","B"],"colNames":["A","B"],"title":{"en":"Average products from the origin","hi-Latn":"Origin se average products"}}],"readouts":[{"label":"Average A","value":"1.20","tone":"main"},{"label":"Average B","value":"1.00","tone":"main"},{"label":"A with B","value":"4.60","tone":"second"}]},{"caption":{"en":"The average (square) is at 0.60, 0.50. The table still mixes this distance in: A with B shows 3.59.","hi-Latn":"Average (square) 0.60, 0.50 par hai. Table mein ye doori bhi mili hai: A aur B ka number 3.59 hai."},"panels":[{"type":"plot","x":[-5,10],"y":[-5,10],"marks":[0,28,29,30],"xLabel":"film A","yLabel":"film B","equal":true},{"type":"cells","rows":[["3.90","3.59"],["3.59","3.78"]],"tones":[[null,null],[null,null]],"rowNames":["A","B"],"colNames":["A","B"],"title":{"en":"Average products from the origin","hi-Latn":"Origin se average products"}}],"readouts":[{"label":"Average A","value":"0.60","tone":"main"},{"label":"Average B","value":"0.50","tone":"main"},{"label":"A with B","value":"3.59","tone":"second"}]},{"caption":{"en":"The average is on the origin. Now the table is the true spread: A with B gives 3.25.","hi-Latn":"Average origin par hai. Ab table asli spread hai: A aur B ka number 3.25 hai."},"panels":[{"type":"plot","x":[-5,10],"y":[-5,10],"marks":[0,31,32,33],"xLabel":"film A","yLabel":"film B","equal":true},{"type":"cells","rows":[["3.50","3.25"],["3.25","3.50"]],"tones":[["good","good"],["good","good"]],"rowNames":["A","B"],"colNames":["A","B"],"title":{"en":"Average products from the origin","hi-Latn":"Origin se average products"}}],"readouts":[{"label":"Average A","value":"0.00","tone":"main"},{"label":"Average B","value":"0.00","tone":"main"},{"label":"A with B","value":"3.25","tone":"good"}]}]},{"frames":[{"caption":{"en":"The average (square) is at 6.00, 5.00. The table still mixes this distance in: A with B shows 30.12.","hi-Latn":"Average (square) 6.00, 5.00 par hai. Table mein ye doori bhi mili hai: A aur B ka number 30.12 hai."},"panels":[{"type":"plot","x":[-5,10],"y":[-5,10],"marks":[0,34,2,3],"xLabel":"film A","yLabel":"film B","equal":true},{"type":"cells","rows":[["44.00","30.12"],["30.12","32.62"]],"tones":[[null,null],[null,null]],"rowNames":["A","B"],"colNames":["A","B"],"title":{"en":"Average products from the origin","hi-Latn":"Origin se average products"}}],"readouts":[{"label":"Average A","value":"6.00","tone":"main"},{"label":"Average B","value":"5.00","tone":"main"},{"label":"A with B","value":"30.12","tone":"second"}]},{"caption":{"en":"The average (square) is at 5.40, 4.50. The table still mixes this distance in: A with B shows 23.71.","hi-Latn":"Average (square) 5.40, 4.50 par hai. Table mein ye doori bhi mili hai: A aur B ka number 23.71 hai."},"panels":[{"type":"plot","x":[-5,10],"y":[-5,10],"marks":[0,35,5,6],"xLabel":"film A","yLabel":"film B","equal":true},{"type":"cells","rows":[["36.31","23.71"],["23.71","27.28"]],"tones":[[null,null],[null,null]],"rowNames":["A","B"],"colNames":["A","B"],"title":{"en":"Average products from the origin","hi-Latn":"Origin se average products"}}],"readouts":[{"label":"Average A","value":"5.40","tone":"main"},{"label":"Average B","value":"4.50","tone":"main"},{"label":"A with B","value":"23.71","tone":"second"}]},{"caption":{"en":"The average (square) is at 4.80, 4.00. The table still mixes this distance in: A with B shows 17.97.","hi-Latn":"Average (square) 4.80, 4.00 par hai. Table mein ye doori bhi mili hai: A aur B ka number 17.97 hai."},"panels":[{"type":"plot","x":[-5,10],"y":[-5,10],"marks":[0,36,8,9],"xLabel":"film A","yLabel":"film B","equal":true},{"type":"cells","rows":[["29.42","17.97"],["17.97","22.50"]],"tones":[[null,null],[null,null]],"rowNames":["A","B"],"colNames":["A","B"],"title":{"en":"Average products from the origin","hi-Latn":"Origin se average products"}}],"readouts":[{"label":"Average A","value":"4.80","tone":"main"},{"label":"Average B","value":"4.00","tone":"main"},{"label":"A with B","value":"17.97","tone":"second"}]},{"caption":{"en":"The average (square) is at 4.20, 3.50. The table still mixes this distance in: A with B shows 12.91.","hi-Latn":"Average (square) 4.20, 3.50 par hai. Table mein ye doori bhi mili hai: A aur B ka number 12.91 hai."},"panels":[{"type":"plot","x":[-5,10],"y":[-5,10],"marks":[0,37,11,12],"xLabel":"film A","yLabel":"film B","equal":true},{"type":"cells","rows":[["23.35","12.91"],["12.91","18.28"]],"tones":[[null,null],[null,null]],"rowNames":["A","B"],"colNames":["A","B"],"title":{"en":"Average products from the origin","hi-Latn":"Origin se average products"}}],"readouts":[{"label":"Average A","value":"4.20","tone":"main"},{"label":"Average B","value":"3.50","tone":"main"},{"label":"A with B","value":"12.91","tone":"second"}]},{"caption":{"en":"The average (square) is at 3.60, 3.00. The table still mixes this distance in: A with B shows 8.52.","hi-Latn":"Average (square) 3.60, 3.00 par hai. Table mein ye doori bhi mili hai: A aur B ka number 8.52 hai."},"panels":[{"type":"plot","x":[-5,10],"y":[-5,10],"marks":[0,38,14,15],"xLabel":"film A","yLabel":"film B","equal":true},{"type":"cells","rows":[["18.08","8.52"],["8.52","14.62"]],"tones":[[null,null],[null,null]],"rowNames":["A","B"],"colNames":["A","B"],"title":{"en":"Average products from the origin","hi-Latn":"Origin se average products"}}],"readouts":[{"label":"Average A","value":"3.60","tone":"main"},{"label":"Average B","value":"3.00","tone":"main"},{"label":"A with B","value":"8.52","tone":"second"}]},{"caption":{"en":"The average (square) is at 3.00, 2.50. The table still mixes this distance in: A with B shows 4.81.","hi-Latn":"Average (square) 3.00, 2.50 par hai. Table mein ye doori bhi mili hai: A aur B ka number 4.81 hai."},"panels":[{"type":"plot","x":[-5,10],"y":[-5,10],"marks":[0,39,17,18],"xLabel":"film A","yLabel":"film B","equal":true},{"type":"cells","rows":[["13.62","4.81"],["4.81","11.53"]],"tones":[[null,null],[null,null]],"rowNames":["A","B"],"colNames":["A","B"],"title":{"en":"Average products from the origin","hi-Latn":"Origin se average products"}}],"readouts":[{"label":"Average A","value":"3.00","tone":"main"},{"label":"Average B","value":"2.50","tone":"main"},{"label":"A with B","value":"4.81","tone":"second"}]},{"caption":{"en":"The average (square) is at 2.40, 2.00. The table still mixes this distance in: A with B shows 1.77.","hi-Latn":"Average (square) 2.40, 2.00 par hai. Table mein ye doori bhi mili hai: A aur B ka number 1.77 hai."},"panels":[{"type":"plot","x":[-5,10],"y":[-5,10],"marks":[0,40,20,21],"xLabel":"film A","yLabel":"film B","equal":true},{"type":"cells","rows":[["9.98","1.77"],["1.77","9.00"]],"tones":[[null,null],[null,null]],"rowNames":["A","B"],"colNames":["A","B"],"title":{"en":"Average products from the origin","hi-Latn":"Origin se average products"}}],"readouts":[{"label":"Average A","value":"2.40","tone":"main"},{"label":"Average B","value":"2.00","tone":"main"},{"label":"A with B","value":"1.77","tone":"second"}]},{"caption":{"en":"The average (square) is at 1.80, 1.50. The table still mixes this distance in: A with B shows -0.59.","hi-Latn":"Average (square) 1.80, 1.50 par hai. Table mein ye doori bhi mili hai: A aur B ka number -0.59 hai."},"panels":[{"type":"plot","x":[-5,10],"y":[-5,10],"marks":[0,41,23,24],"xLabel":"film A","yLabel":"film B","equal":true},{"type":"cells","rows":[["7.14","-0.59"],["-0.59","7.03"]],"tones":[[null,null],[null,null]],"rowNames":["A","B"],"colNames":["A","B"],"title":{"en":"Average products from the origin","hi-Latn":"Origin se average products"}}],"readouts":[{"label":"Average A","value":"1.80","tone":"main"},{"label":"Average B","value":"1.50","tone":"main"},{"label":"A with B","value":"-0.59","tone":"second"}]},{"caption":{"en":"The average (square) is at 1.20, 1.00. The table still mixes this distance in: A with B shows -2.27.","hi-Latn":"Average (square) 1.20, 1.00 par hai. Table mein ye doori bhi mili hai: A aur B ka number -2.27 hai."},"panels":[{"type":"plot","x":[-5,10],"y":[-5,10],"marks":[0,42,26,27],"xLabel":"film A","yLabel":"film B","equal":true},{"type":"cells","rows":[["5.12","-2.27"],["-2.27","5.62"]],"tones":[[null,null],[null,null]],"rowNames":["A","B"],"colNames":["A","B"],"title":{"en":"Average products from the origin","hi-Latn":"Origin se average products"}}],"readouts":[{"label":"Average A","value":"1.20","tone":"main"},{"label":"Average B","value":"1.00","tone":"main"},{"label":"A with B","value":"-2.27","tone":"second"}]},{"caption":{"en":"The average (square) is at 0.60, 0.50. The table still mixes this distance in: A with B shows -3.29.","hi-Latn":"Average (square) 0.60, 0.50 par hai. Table mein ye doori bhi mili hai: A aur B ka number -3.29 hai."},"panels":[{"type":"plot","x":[-5,10],"y":[-5,10],"marks":[0,43,29,30],"xLabel":"film A","yLabel":"film B","equal":true},{"type":"cells","rows":[["3.90","-3.29"],["-3.29","4.78"]],"tones":[[null,null],[null,null]],"rowNames":["A","B"],"colNames":["A","B"],"title":{"en":"Average products from the origin","hi-Latn":"Origin se average products"}}],"readouts":[{"label":"Average A","value":"0.60","tone":"main"},{"label":"Average B","value":"0.50","tone":"main"},{"label":"A with B","value":"-3.29","tone":"second"}]},{"caption":{"en":"The average is on the origin. Now the table is the true spread: A with B gives -3.62.","hi-Latn":"Average origin par hai. Ab table asli spread hai: A aur B ka number -3.62 hai."},"panels":[{"type":"plot","x":[-5,10],"y":[-5,10],"marks":[0,44,32,33],"xLabel":"film A","yLabel":"film B","equal":true},{"type":"cells","rows":[["3.50","-3.62"],["-3.62","4.50"]],"tones":[["good","good"],["good","good"]],"rowNames":["A","B"],"colNames":["A","B"],"title":{"en":"Average products from the origin","hi-Latn":"Origin se average products"}}],"readouts":[{"label":"Average A","value":"0.00","tone":"main"},{"label":"Average B","value":"0.00","tone":"main"},{"label":"A with B","value":"-3.62","tone":"good"}]}]},{"frames":[{"caption":{"en":"The average (square) is at 6.00, 5.00. The table still mixes this distance in: A with B shows 33.62.","hi-Latn":"Average (square) 6.00, 5.00 par hai. Table mein ye doori bhi mili hai: A aur B ka number 33.62 hai."},"panels":[{"type":"plot","x":[-5,10],"y":[-5,10],"marks":[0,45,2,3],"xLabel":"film A","yLabel":"film B","equal":true},{"type":"cells","rows":[["44.00","33.62"],["33.62","31.62"]],"tones":[[null,null],[null,null]],"rowNames":["A","B"],"colNames":["A","B"],"title":{"en":"Average products from the origin","hi-Latn":"Origin se average products"}}],"readouts":[{"label":"Average A","value":"6.00","tone":"main"},{"label":"Average B","value":"5.00","tone":"main"},{"label":"A with B","value":"33.62","tone":"second"}]},{"caption":{"en":"The average (square) is at 5.40, 4.50. The table still mixes this distance in: A with B shows 27.21.","hi-Latn":"Average (square) 5.40, 4.50 par hai. Table mein ye doori bhi mili hai: A aur B ka number 27.21 hai."},"panels":[{"type":"plot","x":[-5,10],"y":[-5,10],"marks":[0,46,5,6],"xLabel":"film A","yLabel":"film B","equal":true},{"type":"cells","rows":[["36.31","27.21"],["27.21","26.28"]],"tones":[[null,null],[null,null]],"rowNames":["A","B"],"colNames":["A","B"],"title":{"en":"Average products from the origin","hi-Latn":"Origin se average products"}}],"readouts":[{"label":"Average A","value":"5.40","tone":"main"},{"label":"Average B","value":"4.50","tone":"main"},{"label":"A with B","value":"27.21","tone":"second"}]},{"caption":{"en":"The average (square) is at 4.80, 4.00. The table still mixes this distance in: A with B shows 21.47.","hi-Latn":"Average (square) 4.80, 4.00 par hai. Table mein ye doori bhi mili hai: A aur B ka number 21.47 hai."},"panels":[{"type":"plot","x":[-5,10],"y":[-5,10],"marks":[0,47,8,9],"xLabel":"film A","yLabel":"film B","equal":true},{"type":"cells","rows":[["29.42","21.47"],["21.47","21.50"]],"tones":[[null,null],[null,null]],"rowNames":["A","B"],"colNames":["A","B"],"title":{"en":"Average products from the origin","hi-Latn":"Origin se average products"}}],"readouts":[{"label":"Average A","value":"4.80","tone":"main"},{"label":"Average B","value":"4.00","tone":"main"},{"label":"A with B","value":"21.47","tone":"second"}]},{"caption":{"en":"The average (square) is at 4.20, 3.50. The table still mixes this distance in: A with B shows 16.41.","hi-Latn":"Average (square) 4.20, 3.50 par hai. Table mein ye doori bhi mili hai: A aur B ka number 16.41 hai."},"panels":[{"type":"plot","x":[-5,10],"y":[-5,10],"marks":[0,48,11,12],"xLabel":"film A","yLabel":"film B","equal":true},{"type":"cells","rows":[["23.35","16.41"],["16.41","17.28"]],"tones":[[null,null],[null,null]],"rowNames":["A","B"],"colNames":["A","B"],"title":{"en":"Average products from the origin","hi-Latn":"Origin se average products"}}],"readouts":[{"label":"Average A","value":"4.20","tone":"main"},{"label":"Average B","value":"3.50","tone":"main"},{"label":"A with B","value":"16.41","tone":"second"}]},{"caption":{"en":"The average (square) is at 3.60, 3.00. The table still mixes this distance in: A with B shows 12.03.","hi-Latn":"Average (square) 3.60, 3.00 par hai. Table mein ye doori bhi mili hai: A aur B ka number 12.03 hai."},"panels":[{"type":"plot","x":[-5,10],"y":[-5,10],"marks":[0,49,14,15],"xLabel":"film A","yLabel":"film B","equal":true},{"type":"cells","rows":[["18.08","12.03"],["12.03","13.62"]],"tones":[[null,null],[null,null]],"rowNames":["A","B"],"colNames":["A","B"],"title":{"en":"Average products from the origin","hi-Latn":"Origin se average products"}}],"readouts":[{"label":"Average A","value":"3.60","tone":"main"},{"label":"Average B","value":"3.00","tone":"main"},{"label":"A with B","value":"12.03","tone":"second"}]},{"caption":{"en":"The average (square) is at 3.00, 2.50. The table still mixes this distance in: A with B shows 8.31.","hi-Latn":"Average (square) 3.00, 2.50 par hai. Table mein ye doori bhi mili hai: A aur B ka number 8.31 hai."},"panels":[{"type":"plot","x":[-5,10],"y":[-5,10],"marks":[0,50,17,18],"xLabel":"film A","yLabel":"film B","equal":true},{"type":"cells","rows":[["13.62","8.31"],["8.31","10.53"]],"tones":[[null,null],[null,null]],"rowNames":["A","B"],"colNames":["A","B"],"title":{"en":"Average products from the origin","hi-Latn":"Origin se average products"}}],"readouts":[{"label":"Average A","value":"3.00","tone":"main"},{"label":"Average B","value":"2.50","tone":"main"},{"label":"A with B","value":"8.31","tone":"second"}]},{"caption":{"en":"The average (square) is at 2.40, 2.00. The table still mixes this distance in: A with B shows 5.27.","hi-Latn":"Average (square) 2.40, 2.00 par hai. Table mein ye doori bhi mili hai: A aur B ka number 5.27 hai."},"panels":[{"type":"plot","x":[-5,10],"y":[-5,10],"marks":[0,51,20,21],"xLabel":"film A","yLabel":"film B","equal":true},{"type":"cells","rows":[["9.98","5.27"],["5.27","8.00"]],"tones":[[null,null],[null,null]],"rowNames":["A","B"],"colNames":["A","B"],"title":{"en":"Average products from the origin","hi-Latn":"Origin se average products"}}],"readouts":[{"label":"Average A","value":"2.40","tone":"main"},{"label":"Average B","value":"2.00","tone":"main"},{"label":"A with B","value":"5.27","tone":"second"}]},{"caption":{"en":"The average (square) is at 1.80, 1.50. The table still mixes this distance in: A with B shows 2.91.","hi-Latn":"Average (square) 1.80, 1.50 par hai. Table mein ye doori bhi mili hai: A aur B ka number 2.91 hai."},"panels":[{"type":"plot","x":[-5,10],"y":[-5,10],"marks":[0,52,23,24],"xLabel":"film A","yLabel":"film B","equal":true},{"type":"cells","rows":[["7.14","2.91"],["2.91","6.03"]],"tones":[[null,null],[null,null]],"rowNames":["A","B"],"colNames":["A","B"],"title":{"en":"Average products from the origin","hi-Latn":"Origin se average products"}}],"readouts":[{"label":"Average A","value":"1.80","tone":"main"},{"label":"Average B","value":"1.50","tone":"main"},{"label":"A with B","value":"2.91","tone":"second"}]},{"caption":{"en":"The average (square) is at 1.20, 1.00. The table still mixes this distance in: A with B shows 1.23.","hi-Latn":"Average (square) 1.20, 1.00 par hai. Table mein ye doori bhi mili hai: A aur B ka number 1.23 hai."},"panels":[{"type":"plot","x":[-5,10],"y":[-5,10],"marks":[0,53,26,27],"xLabel":"film A","yLabel":"film B","equal":true},{"type":"cells","rows":[["5.12","1.23"],["1.23","4.62"]],"tones":[[null,null],[null,null]],"rowNames":["A","B"],"colNames":["A","B"],"title":{"en":"Average products from the origin","hi-Latn":"Origin se average products"}}],"readouts":[{"label":"Average A","value":"1.20","tone":"main"},{"label":"Average B","value":"1.00","tone":"main"},{"label":"A with B","value":"1.23","tone":"second"}]},{"caption":{"en":"The average (square) is at 0.60, 0.50. The table still mixes this distance in: A with B shows 0.21.","hi-Latn":"Average (square) 0.60, 0.50 par hai. Table mein ye doori bhi mili hai: A aur B ka number 0.21 hai."},"panels":[{"type":"plot","x":[-5,10],"y":[-5,10],"marks":[0,54,29,30],"xLabel":"film A","yLabel":"film B","equal":true},{"type":"cells","rows":[["3.90","0.21"],["0.21","3.78"]],"tones":[[null,null],[null,null]],"rowNames":["A","B"],"colNames":["A","B"],"title":{"en":"Average products from the origin","hi-Latn":"Origin se average products"}}],"readouts":[{"label":"Average A","value":"0.60","tone":"main"},{"label":"Average B","value":"0.50","tone":"main"},{"label":"A with B","value":"0.21","tone":"second"}]},{"caption":{"en":"The average is on the origin. Now the table is the true spread: A with B gives -0.12.","hi-Latn":"Average origin par hai. Ab table asli spread hai: A aur B ka number -0.12 hai."},"panels":[{"type":"plot","x":[-5,10],"y":[-5,10],"marks":[0,55,32,33],"xLabel":"film A","yLabel":"film B","equal":true},{"type":"cells","rows":[["3.50","-0.12"],["-0.12","3.50"]],"tones":[["good","good"],["good","good"]],"rowNames":["A","B"],"colNames":["A","B"],"title":{"en":"Average products from the origin","hi-Latn":"Origin se average products"}}],"readouts":[{"label":"Average A","value":"0.00","tone":"main"},{"label":"Average B","value":"0.00","tone":"main"},{"label":"A with B","value":"-0.12","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What do you do to a table before measuring how its columns vary together, and how?",
+    "back": "Subtract each column's own average (`axis=0`), then multiply the centred table, turned, by itself and divide by n - 1. A single row gives zeros."
+  },
+  "related": [
+    "ml-how-many-directions-enough",
+    "ml-library-main-directions"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Film ke score, apne average ke aas paas",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n` aur `d` wali line se shuru hota hai; phir `n` lines aati hain, har ek mein `d` whole scores.",
+      "output_format": "Har case ke liye: ek line mein `d` averages, phir `n` lines mein centred scores, phir `d` lines mein spread table. Sab numbers 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000`\n- `1 ≤ d ≤ 60`\n- `the sum of n · d over all cases ≤ 24000`\n- `0 ≤ score ≤ 100, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek member aur ek film hamesha hoti hai.",
+        "no_answer": "Ek member ho to spread table poori zeros hoti hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Average ek film ka hota hai, isliye wo column ke neeche chalta hai. Members par average lene se kaunsi axis gayab hoti hai?",
+        "Row minus averages saari rows par ek saath chalta hai, kyunki shape `(d,)` shape `(n, d)` ki aakhri axis se milti hai. Result ko naya array chahiye: input sirf whole numbers rakh sakta hai.",
+        "Spread table ki har entry do centred columns ko guna karke jodti hai. Ghumayi hui centred table ka khud se ek matrix product saare pairs kar deta hai. Socho ki `n` 1 ho to kisse divide karoge."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har column ka average loop se nikalo, ghatao, phir films ke har pair ke liye ek ek member ka product jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Members wali axis par average lo, broadcasting se ghatao, aur centred table ke khud se ek matrix product se films ke saare pairs nikaal lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein averages 8 aur 4 hain. Dono films saath mein (4 + 0 + 6) / 2 = 5 deti hain. Case 2 mein ek hi member hai, isliye averages ke baad sab zero hai."
+            },
+            {
+              "explanation": "Pehli film jahan badhti hai, doosri wahan ghatti hai, isliye unki entry -50 hai. Teesri film kabhi nahi badalti: uski row aur column zeros hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do films ke liye nau members ke scores ka cloud khisakta hai jab tak uska average origin par na aa jaaye. Paas ki chhoti table origin se naape gaye average products dikhati hai, jo asli spread par ruk jaate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Columns saath mein kaise badalte hain, ye naapne se pehle table ke saath kya karte hain, aur kaise?",
+        "back": "Har column mein se uska apna average ghatao (`axis=0`), phir centred table ko ghumakar khud se guna karo aur n - 1 se divide karo. Ek row ho to zeros."
+      }
+    }
+  }
+}

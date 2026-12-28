@@ -29,6 +29,7 @@ export default defineConfig(({ command }) => ({
     alias: {
       "@parikshaa/core/browser": fileURLToPath(new URL("../core/src/browser.ts", import.meta.url)),
       // The dry-run player's own core (P25a), from source as the console reads it: no build of core needed first.
+      "@parikshaa/core/scene": fileURLToPath(new URL("../core/src/scene.ts", import.meta.url)),
       "@parikshaa/core/visual": fileURLToPath(new URL("../core/src/visuals.ts", import.meta.url)),
       // Core's marker helpers (Learn's visuals.tsx): from source while serving and testing; a build takes the built
       // module (package exports), a module apart from the browser barrel's own, which keeps the entry whole
@@ -43,10 +44,10 @@ export default defineConfig(({ command }) => ({
           // Core's source in one chunk of its own (docs/learn/CONTEST.md §6.8, lane C3). The entry takes core's browser
           // barrel, and the lazy contest and workspace chunks take a few of its values (contest.ts, code.ts): without
           // this group, rolldown cuts the entry into nine pieces rather than share core's modules across those chunks.
-          // The visual core (visual.ts, visual-layout.ts, visuals.ts) stays the dry-run player's own, loaded only with a
-          // dry run (src/learn/chunks.test.ts): in this group it would put about 7 KB on every page's first load.
+          // The visual core (visual.ts, visual-layout.ts, visuals.ts) and scene.ts stay their players' own, loaded only with a
+          // dry run or a scene (src/learn/chunks.test.ts): in this group it would put about 7 KB on every page's first load.
           groups: [
-            { name: "core", test: (id: string) => /packages[\\/]core[\\/]src[\\/]/.test(id) && !/[\\/]visual(?:s|-layout)?\.ts$/.test(id) },
+            { name: "core", test: (id: string) => /packages[\\/]core[\\/]src[\\/]/.test(id) && !/[\\/](?:visual(?:s|-layout)?|scene)\.ts$/.test(id) },
             // Learn's shared modules every screen reads (TP1 S0c): its data hooks, words, screens, icons and launch settings in
             // one chunk the shell loads with itself (`data-*.js`), so a new import between Learn's screens does not
             // reshuffle them into the shell's chunk or pieces of their own. Nothing here imports a screen.

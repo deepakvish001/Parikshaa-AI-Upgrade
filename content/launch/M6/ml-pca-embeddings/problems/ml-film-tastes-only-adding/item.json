@@ -1,0 +1,441 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-film-tastes-only-adding",
+  "version": 1,
+  "title": "Film tastes that can only add",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "matrix-factorisation",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "multiplicative-update",
+      "matrix-factorisation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is non-negative matrix factorisation with the multiplicative updates of Lee and Seung.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "PCA and 2-D maps",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `m`, `n`, `k`, `steps` and `eps`. Then come `m` lines of `V`, `m` lines of `W0` and `k` lines of `H0`.",
+  "output_format": "For every case: a line with the error, then the `m` rows of `W`, then the `k` rows of `H`, all with 6 decimals. If an input array was changed, the program prints `input changed` instead. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ m, n ≤ 300`\n- `1 ≤ k ≤ 8`\n- `0 ≤ steps ≤ 60`\n- `0.000000001 ≤ eps ≤ 1`\n- `0 ≤ V[i][j] ≤ 20, whole numbers`\n- `0 ≤ W0[i][j], H0[i][j] ≤ 5, at most 3 decimals`\n- `the sum of m * n over all cases ≤ 60000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "steps",
+      "type": "int",
+      "min": 0,
+      "max": 60
+    },
+    {
+      "name": "eps",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "V",
+      "type": "int",
+      "min": 0,
+      "max": 20
+    },
+    {
+      "name": "W0",
+      "type": "float",
+      "min": 0,
+      "max": 5
+    },
+    {
+      "name": "H0",
+      "type": "float",
+      "min": 0,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one member, one film and one taste.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-both-from-the-old-tables.py"
+      },
+      "expect": "WA",
+      "why": "Updates W with the H from before the round, so the second part does not see the first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-members-before-films.py"
+      },
+      "expect": "WA",
+      "why": "Updates W first and H second; the order of the two parts changes the result."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-writes-into-the-start.py"
+      },
+      "expect": "WA",
+      "why": "Works in the given arrays with `*=`, so the caller's starting tables are lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-root.py"
+      },
+      "expect": "WA",
+      "why": "Returns the sum of squared differences and not its square root."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3 1 1 0.5\n4 2 0\n2 1 0\n1\n1\n1 1 1\n",
+          "expected": "0.324675\n1.558442\n0.779221\n2.400000 1.200000 0.000000\n",
+          "explanation": "Above the line for H stand 6, 3, 0 and below it 2 + 0.5, so H becomes 2.4, 1.2, 0. With this new H the member row 1 gets 12 / 7.7 and row 2 gets 6 / 7.7."
+        },
+        {
+          "input": "2\n1 2 1 0 0.01\n3 4\n0\n2 2\n2 2 2 3 0.000000001\n1 0\n0 2\n1 0.5\n0.5 1\n1 0.5\n0.5 1\n",
+          "expected": "5.000000\n0.000000\n2.000000 2.000000\n0.254319\n1.221079 0.000001\n0.197402 1.539158\n0.785487 0.160785\n0.000092 1.266196\n",
+          "explanation": "In case 1 there are no rounds: the taste of member 1 is 0, W H is all 0, and the error is the root of 9 + 16. In case 2 three rounds pull the two tastes apart."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 0.5\n3\n1\n1\n",
+          "note": "one member, one film, one taste"
+        },
+        {
+          "input": "1\n1 1 1 0 1\n0\n0.5\n0.5\n",
+          "note": "no rounds at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 2 60 1\n20 20 20\n0 20 0\n5 0.001\n0.001 5\n5 5 5\n0.001 5 0.001\n",
+          "note": "the largest eps and the largest counts"
+        },
+        {
+          "input": "1\n3 2 1 60 0.000000001\n1 1\n1 1\n1 1\n0.2\n0.4\n5\n1 3\n",
+          "note": "the smallest eps, everything watched the same number of times"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 2 4 0.000000001\n0 0 0\n0 0 0\n1 2\n2 1\n1 1 1\n2 1 0.5\n",
+          "note": "a table with only zeros: both tables go to 0"
+        },
+        {
+          "input": "1\n3 2 2 7 0.000000001\n2 1\n4 3\n0 5\n0 1\n1 0\n1 1\n1 0\n0.5 2\n",
+          "note": "a start value of 0 stays 0 for ever"
+        },
+        {
+          "input": "1\n2 4 2 5 0.000000001\n1 2 0 3\n3 0 2 1\n1 0\n0.5 0\n1 1 1 1\n2 2 2 2\n",
+          "note": "a taste nobody has: its column in W is 0"
+        },
+        {
+          "input": "1\n1 5 2 6 0.01\n3 0 1 7 2\n0.5 1.5\n1 2 1 0.5 1\n0.3 1 1 2 1\n",
+          "note": "one member and many films"
+        },
+        {
+          "input": "1\n2 2 4 9 0.000000001\n5 1\n0 3\n0.1 0.9 0.4 1.3\n1.1 0.2 0.8 0.6\n0.7 0.3\n0.2 1.2\n1.5 0.4\n0.6 0.8\n",
+          "note": "more tastes than members or films"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          5,
+          "plain"
+        ],
+        [
+          12,
+          40,
+          5,
+          "bigeps"
+        ],
+        [
+          13,
+          40,
+          5,
+          "holes"
+        ],
+        [
+          14,
+          40,
+          6,
+          "tastes"
+        ],
+        [
+          15,
+          30,
+          7,
+          "wide"
+        ],
+        [
+          16,
+          40,
+          4,
+          "bigeps"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          300,
+          "full"
+        ],
+        [
+          22,
+          6,
+          100,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          30,
+          "holes"
+        ],
+        [
+          32,
+          40,
+          35,
+          "bigeps"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the shapes beside each formula. The part above the line and the part below it must have the same shape as the table being updated.",
+    "`*` and `/` on arrays work entry by entry, `@` is the matrix product. Each round is two lines, and the second line must see the result of the first.",
+    "Make new arrays with `W = W * (...)` rather than changing the old ones in place. For the last fraction, `W @ (H @ H.T)` is much smaller work than `(W @ H) @ H.T`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(steps * m * n * k)",
+      "space": "O(m n)",
+      "summary": "Write every matrix product as three plain loops, build the product table W H each time and update entry by entry."
+    },
+    {
+      "name": "optimal",
+      "time": "O(steps * m * n * k)",
+      "space": "O(m n)",
+      "summary": "Do each round as two array lines, using the small k by k tables W^T W and H H^T below the line, and measure the error once at the end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "On the left the real watch counts of five members and next to them the counts rebuilt from a few tastes. Round by round the rebuilt side gets closer, and a curve shows the error falling. The control sets the number of tastes.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"k","kind":"choice","label":{"en":"Number of tastes","hi-Latn":"Pasand ki sankhya"},"values":["1","2","3"],"start":1}],"marks":[{"type":"line","points":[[0,11.17],[1,7.846],[2,7.773],[3,7.743],[4,7.732],[5,7.727],[6,7.726],[7,7.725],[8,7.725],[9,7.725],[10,7.725],[11,7.725],[12,7.725],[13,7.725],[14,7.725],[15,7.725],[16,7.725],[17,7.725],[18,7.725],[19,7.725],[20,7.725],[21,7.725],[22,7.725],[23,7.725],[24,7.725],[25,7.725],[26,7.725],[27,7.725],[28,7.725],[29,7.725],[30,7.725],[31,7.725],[32,7.725],[33,7.725],[34,7.725],[35,7.725],[36,7.725],[37,7.725],[38,7.725],[39,7.725],[40,7.725]],"tone":"mute","dashed":true},{"type":"dots","points":[[0,11.17]],"tone":"main","big":true},{"type":"dots","points":[[1,7.846]],"tone":"main","big":true},{"type":"dots","points":[[3,7.743]],"tone":"main","big":true},{"type":"dots","points":[[5,7.727]],"tone":"main","big":true},{"type":"dots","points":[[8,7.725]],"tone":"main","big":true},{"type":"dots","points":[[12,7.725]],"tone":"main","big":true},{"type":"dots","points":[[20,7.725]],"tone":"main","big":true},{"type":"dots","points":[[40,7.725]],"tone":"main","big":true},{"type":"line","points":[[0,9.223],[1,7.855],[2,7.738],[3,7.63],[4,7.313],[5,6.269],[6,4.142],[7,2.301],[8,1.479],[9,1.18],[10,1.062],[11,1.007],[12,0.976],[13,0.9569],[14,0.9444],[15,0.9356],[16,0.9292],[17,0.9242],[18,0.9202],[19,0.9169],[20,0.914],[21,0.9115],[22,0.9094],[23,0.9076],[24,0.906],[25,0.9046],[26,0.9034],[27,0.9024],[28,0.9015],[29,0.9008],[30,0.9001],[31,0.8995],[32,0.899],[33,0.8986],[34,0.8983],[35,0.8979],[36,0.8977],[37,0.8974],[38,0.8972],[39,0.897],[40,0.8969]],"tone":"mute","dashed":true},{"type":"dots","points":[[0,9.223]],"tone":"main","big":true},{"type":"dots","points":[[1,7.855]],"tone":"main","big":true},{"type":"dots","points":[[3,7.63]],"tone":"main","big":true},{"type":"dots","points":[[5,6.269]],"tone":"main","big":true},{"type":"dots","points":[[8,1.479]],"tone":"main","big":true},{"type":"dots","points":[[12,0.976]],"tone":"main","big":true},{"type":"dots","points":[[20,0.914]],"tone":"main","big":true},{"type":"dots","points":[[40,0.8969]],"tone":"main","big":true},{"type":"line","points":[[0,8.842],[1,7.64],[2,7.26],[3,6.209],[4,4.346],[5,2.757],[6,1.936],[7,1.545],[8,1.333],[9,1.203],[10,1.114],[11,1.048],[12,0.9972],[13,0.955],[14,0.9189],[15,0.8871],[16,0.8586],[17,0.8324],[18,0.8083],[19,0.786],[20,0.7652],[21,0.7458],[22,0.7279],[23,0.7113],[24,0.696],[25,0.682],[26,0.6692],[27,0.6576],[28,0.6471],[29,0.6376],[30,0.629],[31,0.6213],[32,0.6144],[33,0.6082],[34,0.6026],[35,0.5976],[36,0.593],[37,0.5889],[38,0.5852],[39,0.5818],[40,0.5787]],"tone":"mute","dashed":true},{"type":"dots","points":[[0,8.842]],"tone":"main","big":true},{"type":"dots","points":[[1,7.64]],"tone":"main","big":true},{"type":"dots","points":[[3,6.209]],"tone":"main","big":true},{"type":"dots","points":[[5,2.757]],"tone":"main","big":true},{"type":"dots","points":[[8,1.333]],"tone":"main","big":true},{"type":"dots","points":[[12,0.9972]],"tone":"main","big":true},{"type":"dots","points":[[20,0.7652]],"tone":"main","big":true},{"type":"dots","points":[[40,0.5787]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Round 0, tastes: 1. Error 11.17. Worst cell: member 3, film 4, real 5, rebuilt 0.3.","hi-Latn":"Round 0, pasand: 1. Error 11.17. Sabse door: member 3, film 4, asli 5, bani 0.3."},"panels":[{"type":"cells","rows":[[4,3,0,0,null,"0.7","0.7","0.3","0.4"],[5,4,1,0,null,"0.7","0.7","0.3","0.4"],[0,1,4,5,null,"0.5","0.5","0.3","0.3"],[0,0,3,4,null,"0.4","0.4","0.2","0.2"],[2,2,2,3,null,"0.2","0.2","0.1","0.1"]],"tones":[["second","second","second","second",null,"bad","bad","good","good"],["second","second","second","second",null,"bad","bad","bad","good"],["second","second","second","second",null,"good","good","bad","bad"],["second","second","second","second",null,"good","good","bad","bad"],["second","second","second","second",null,"bad","bad","bad","bad"]],"rowNames":["member 1","member 2","member 3","member 4","member 5"],"colNames":["f1","f2","f3","f4","","f1","f2","f3","f4"],"title":{"en":"Left: real counts. Right: rebuilt","hi-Latn":"Baayein: asli. Daayein: dobara bani"}},{"type":"plot","x":[0,41],"y":[0,12],"marks":[0,1],"xLabel":"round","yLabel":"error"}],"readouts":[{"label":"Error","value":"11.17","tone":"main"},{"label":"Cells off by 0.5 or more","value":"13","tone":"bad"}]},{"caption":{"en":"Round 1, tastes: 1. Error 7.85. Worst cell: member 3, film 4, real 5, rebuilt 1.9.","hi-Latn":"Round 1, pasand: 1. Error 7.85. Sabse door: member 3, film 4, asli 5, bani 1.9."},"panels":[{"type":"cells","rows":[[4,3,0,0,null,"2.5","2.1","1.6","1.8"],[5,4,1,0,null,"3.4","3.0","2.2","2.4"],[0,1,4,5,null,"2.6","2.3","1.7","1.9"],[0,0,3,4,null,"1.8","1.6","1.2","1.3"],[2,2,2,3,null,"2.7","2.3","1.7","1.9"]],"tones":[["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"bad","good","good","bad"]],"rowNames":["member 1","member 2","member 3","member 4","member 5"],"colNames":["f1","f2","f3","f4","","f1","f2","f3","f4"],"title":{"en":"Left: real counts. Right: rebuilt","hi-Latn":"Baayein: asli. Daayein: dobara bani"}},{"type":"plot","x":[0,41],"y":[0,12],"marks":[0,2],"xLabel":"round","yLabel":"error"}],"readouts":[{"label":"Error","value":"7.85","tone":"main"},{"label":"Cells off by 0.5 or more","value":"18","tone":"bad"}]},{"caption":{"en":"Round 3, tastes: 1. Error 7.74. Worst cell: member 2, film 4, real 0, rebuilt 2.7.","hi-Latn":"Round 3, pasand: 1. Error 7.74. Sabse door: member 2, film 4, asli 0, bani 2.7."},"panels":[{"type":"cells","rows":[[4,3,0,0,null,"1.9","1.7","1.6","1.9"],[5,4,1,0,null,"2.7","2.5","2.3","2.7"],[0,1,4,5,null,"2.6","2.4","2.2","2.6"],[0,0,3,4,null,"1.8","1.7","1.6","1.8"],[2,2,2,3,null,"2.4","2.2","2.0","2.4"]],"tones":[["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"good","good","good","bad"]],"rowNames":["member 1","member 2","member 3","member 4","member 5"],"colNames":["f1","f2","f3","f4","","f1","f2","f3","f4"],"title":{"en":"Left: real counts. Right: rebuilt","hi-Latn":"Baayein: asli. Daayein: dobara bani"}},{"type":"plot","x":[0,41],"y":[0,12],"marks":[0,3],"xLabel":"round","yLabel":"error"}],"readouts":[{"label":"Error","value":"7.74","tone":"main"},{"label":"Cells off by 0.5 or more","value":"17","tone":"bad"}]},{"caption":{"en":"Round 5, tastes: 1. Error 7.73. Worst cell: member 2, film 4, real 0, rebuilt 2.7.","hi-Latn":"Round 5, pasand: 1. Error 7.73. Sabse door: member 2, film 4, asli 0, bani 2.7."},"panels":[{"type":"cells","rows":[[4,3,0,0,null,"1.7","1.6","1.6","1.9"],[5,4,1,0,null,"2.4","2.2","2.3","2.7"],[0,1,4,5,null,"2.6","2.4","2.4","2.9"],[0,0,3,4,null,"1.8","1.7","1.7","2.0"],[2,2,2,3,null,"2.3","2.1","2.1","2.5"]],"tones":[["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"good","good","good","good"]],"rowNames":["member 1","member 2","member 3","member 4","member 5"],"colNames":["f1","f2","f3","f4","","f1","f2","f3","f4"],"title":{"en":"Left: real counts. Right: rebuilt","hi-Latn":"Baayein: asli. Daayein: dobara bani"}},{"type":"plot","x":[0,41],"y":[0,12],"marks":[0,4],"xLabel":"round","yLabel":"error"}],"readouts":[{"label":"Error","value":"7.73","tone":"main"},{"label":"Cells off by 0.5 or more","value":"16","tone":"bad"}]},{"caption":{"en":"Round 8, tastes: 1. Error 7.72. Worst cell: member 2, film 1, real 5, rebuilt 2.3.","hi-Latn":"Round 8, pasand: 1. Error 7.72. Sabse door: member 2, film 1, asli 5, bani 2.3."},"panels":[{"type":"cells","rows":[[4,3,0,0,null,"1.6","1.5","1.6","1.9"],[5,4,1,0,null,"2.3","2.1","2.3","2.7"],[0,1,4,5,null,"2.5","2.4","2.5","3.0"],[0,0,3,4,null,"1.8","1.7","1.8","2.1"],[2,2,2,3,null,"2.2","2.1","2.2","2.6"]],"tones":[["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"good","good","good","good"]],"rowNames":["member 1","member 2","member 3","member 4","member 5"],"colNames":["f1","f2","f3","f4","","f1","f2","f3","f4"],"title":{"en":"Left: real counts. Right: rebuilt","hi-Latn":"Baayein: asli. Daayein: dobara bani"}},{"type":"plot","x":[0,41],"y":[0,12],"marks":[0,5],"xLabel":"round","yLabel":"error"}],"readouts":[{"label":"Error","value":"7.72","tone":"main"},{"label":"Cells off by 0.5 or more","value":"16","tone":"bad"}]},{"caption":{"en":"Round 12, tastes: 1. Error 7.72. Worst cell: member 2, film 1, real 5, rebuilt 2.2.","hi-Latn":"Round 12, pasand: 1. Error 7.72. Sabse door: member 2, film 1, asli 5, bani 2.2."},"panels":[{"type":"cells","rows":[[4,3,0,0,null,"1.6","1.5","1.6","1.9"],[5,4,1,0,null,"2.2","2.1","2.3","2.7"],[0,1,4,5,null,"2.5","2.4","2.6","3.1"],[0,0,3,4,null,"1.8","1.7","1.8","2.2"],[2,2,2,3,null,"2.2","2.1","2.2","2.6"]],"tones":[["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"good","good","good","good"]],"rowNames":["member 1","member 2","member 3","member 4","member 5"],"colNames":["f1","f2","f3","f4","","f1","f2","f3","f4"],"title":{"en":"Left: real counts. Right: rebuilt","hi-Latn":"Baayein: asli. Daayein: dobara bani"}},{"type":"plot","x":[0,41],"y":[0,12],"marks":[0,6],"xLabel":"round","yLabel":"error"}],"readouts":[{"label":"Error","value":"7.72","tone":"main"},{"label":"Cells off by 0.5 or more","value":"16","tone":"bad"}]},{"caption":{"en":"Round 20, tastes: 1. Error 7.72. Worst cell: member 2, film 1, real 5, rebuilt 2.2.","hi-Latn":"Round 20, pasand: 1. Error 7.72. Sabse door: member 2, film 1, asli 5, bani 2.2."},"panels":[{"type":"cells","rows":[[4,3,0,0,null,"1.6","1.5","1.6","1.9"],[5,4,1,0,null,"2.2","2.1","2.3","2.7"],[0,1,4,5,null,"2.5","2.4","2.6","3.1"],[0,0,3,4,null,"1.8","1.7","1.8","2.2"],[2,2,2,3,null,"2.2","2.0","2.2","2.6"]],"tones":[["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"good","good","good","good"]],"rowNames":["member 1","member 2","member 3","member 4","member 5"],"colNames":["f1","f2","f3","f4","","f1","f2","f3","f4"],"title":{"en":"Left: real counts. Right: rebuilt","hi-Latn":"Baayein: asli. Daayein: dobara bani"}},{"type":"plot","x":[0,41],"y":[0,12],"marks":[0,7],"xLabel":"round","yLabel":"error"}],"readouts":[{"label":"Error","value":"7.72","tone":"main"},{"label":"Cells off by 0.5 or more","value":"16","tone":"bad"}]},{"caption":{"en":"Round 40, tastes: 1. Error 7.72. Worst cell: member 2, film 1, real 5, rebuilt 2.2.","hi-Latn":"Round 40, pasand: 1. Error 7.72. Sabse door: member 2, film 1, asli 5, bani 2.2."},"panels":[{"type":"cells","rows":[[4,3,0,0,null,"1.6","1.5","1.6","1.9"],[5,4,1,0,null,"2.2","2.1","2.3","2.7"],[0,1,4,5,null,"2.5","2.4","2.6","3.1"],[0,0,3,4,null,"1.8","1.7","1.8","2.2"],[2,2,2,3,null,"2.2","2.0","2.2","2.6"]],"tones":[["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"good","good","good","good"]],"rowNames":["member 1","member 2","member 3","member 4","member 5"],"colNames":["f1","f2","f3","f4","","f1","f2","f3","f4"],"title":{"en":"Left: real counts. Right: rebuilt","hi-Latn":"Baayein: asli. Daayein: dobara bani"}},{"type":"plot","x":[0,41],"y":[0,12],"marks":[0,8],"xLabel":"round","yLabel":"error"}],"readouts":[{"label":"Error","value":"7.72","tone":"main"},{"label":"Cells off by 0.5 or more","value":"16","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Round 0, tastes: 2. Error 9.22. Worst cell: member 3, film 4, real 5, rebuilt 0.9.","hi-Latn":"Round 0, pasand: 2. Error 9.22. Sabse door: member 3, film 4, asli 5, bani 0.9."},"panels":[{"type":"cells","rows":[[4,3,0,0,null,"2.0","1.6","1.4","2.0"],[5,4,1,0,null,"1.3","1.0","0.9","1.3"],[0,1,4,5,null,"1.0","0.9","0.7","0.9"],[0,0,3,4,null,"1.0","0.7","0.7","1.0"],[2,2,2,3,null,"1.6","1.4","1.0","1.3"]],"tones":[["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"bad","bad","good","bad"],["second","second","second","second",null,"bad","good","bad","bad"],["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"good","bad","bad","bad"]],"rowNames":["member 1","member 2","member 3","member 4","member 5"],"colNames":["f1","f2","f3","f4","","f1","f2","f3","f4"],"title":{"en":"Left: real counts. Right: rebuilt","hi-Latn":"Baayein: asli. Daayein: dobara bani"}},{"type":"plot","x":[0,41],"y":[0,12],"marks":[9,10],"xLabel":"round","yLabel":"error"}],"readouts":[{"label":"Error","value":"9.22","tone":"main"},{"label":"Cells off by 0.5 or more","value":"17","tone":"bad"}]},{"caption":{"en":"Round 1, tastes: 2. Error 7.86. Worst cell: member 3, film 4, real 5, rebuilt 1.9.","hi-Latn":"Round 1, pasand: 2. Error 7.86. Sabse door: member 3, film 4, asli 5, bani 1.9."},"panels":[{"type":"cells","rows":[[4,3,0,0,null,"2.4","2.1","1.5","1.8"],[5,4,1,0,null,"3.3","2.7","2.1","2.6"],[0,1,4,5,null,"2.6","2.3","1.7","1.9"],[0,0,3,4,null,"1.9","1.4","1.3","1.6"],[2,2,2,3,null,"2.6","2.5","1.7","1.8"]],"tones":[["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"bad","good","good","bad"]],"rowNames":["member 1","member 2","member 3","member 4","member 5"],"colNames":["f1","f2","f3","f4","","f1","f2","f3","f4"],"title":{"en":"Left: real counts. Right: rebuilt","hi-Latn":"Baayein: asli. Daayein: dobara bani"}},{"type":"plot","x":[0,41],"y":[0,12],"marks":[9,11],"xLabel":"round","yLabel":"error"}],"readouts":[{"label":"Error","value":"7.86","tone":"main"},{"label":"Cells off by 0.5 or more","value":"18","tone":"bad"}]},{"caption":{"en":"Round 3, tastes: 2. Error 7.63. Worst cell: member 2, film 4, real 0, rebuilt 2.7.","hi-Latn":"Round 3, pasand: 2. Error 7.63. Sabse door: member 2, film 4, asli 0, bani 2.7."},"panels":[{"type":"cells","rows":[[4,3,0,0,null,"1.9","1.8","1.6","1.9"],[5,4,1,0,null,"2.6","2.4","2.3","2.7"],[0,1,4,5,null,"2.6","2.4","2.3","2.7"],[0,0,3,4,null,"2.0","1.5","1.8","2.2"],[2,2,2,3,null,"2.3","2.4","2.0","2.3"]],"tones":[["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"good","good","good","bad"]],"rowNames":["member 1","member 2","member 3","member 4","member 5"],"colNames":["f1","f2","f3","f4","","f1","f2","f3","f4"],"title":{"en":"Left: real counts. Right: rebuilt","hi-Latn":"Baayein: asli. Daayein: dobara bani"}},{"type":"plot","x":[0,41],"y":[0,12],"marks":[9,12],"xLabel":"round","yLabel":"error"}],"readouts":[{"label":"Error","value":"7.63","tone":"main"},{"label":"Cells off by 0.5 or more","value":"17","tone":"bad"}]},{"caption":{"en":"Round 5, tastes: 2. Error 6.27. Worst cell: member 2, film 4, real 0, rebuilt 2.4.","hi-Latn":"Round 5, pasand: 2. Error 6.27. Sabse door: member 2, film 4, asli 0, bani 2.4."},"panels":[{"type":"cells","rows":[[4,3,0,0,null,"2.1","2.1","1.5","1.7"],[5,4,1,0,null,"2.7","2.7","2.1","2.4"],[0,1,4,5,null,"2.3","2.1","2.8","3.4"],[0,0,3,4,null,"1.5","1.2","2.5","3.1"],[2,2,2,3,null,"2.4","2.4","1.9","2.2"]],"tones":[["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"bad","bad","good","bad"],["second","second","second","second",null,"good","good","good","bad"]],"rowNames":["member 1","member 2","member 3","member 4","member 5"],"colNames":["f1","f2","f3","f4","","f1","f2","f3","f4"],"title":{"en":"Left: real counts. Right: rebuilt","hi-Latn":"Baayein: asli. Daayein: dobara bani"}},{"type":"plot","x":[0,41],"y":[0,12],"marks":[9,13],"xLabel":"round","yLabel":"error"}],"readouts":[{"label":"Error","value":"6.27","tone":"main"},{"label":"Cells off by 0.5 or more","value":"16","tone":"bad"}]},{"caption":{"en":"Round 8, tastes: 2. Error 1.48. Worst cell: member 2, film 4, real 0, rebuilt 0.8.","hi-Latn":"Round 8, pasand: 2. Error 1.48. Sabse door: member 2, film 4, asli 0, bani 0.8."},"panels":[{"type":"cells","rows":[[4,3,0,0,null,"3.8","3.1","0.6","0.5"],[5,4,1,0,null,"4.9","4.0","0.9","0.8"],[0,1,4,5,null,"0.7","0.8","3.8","5.0"],[0,0,3,4,null,"0.2","0.4","3.0","4.0"],[2,2,2,3,null,"2.2","1.9","2.2","2.7"]],"tones":[["second","second","second","second",null,"good","good","bad","good"],["second","second","second","second",null,"good","good","good","bad"],["second","second","second","second",null,"bad","good","good","good"],["second","second","second","second",null,"good","good","good","good"],["second","second","second","second",null,"good","good","good","good"]],"rowNames":["member 1","member 2","member 3","member 4","member 5"],"colNames":["f1","f2","f3","f4","","f1","f2","f3","f4"],"title":{"en":"Left: real counts. Right: rebuilt","hi-Latn":"Baayein: asli. Daayein: dobara bani"}},{"type":"plot","x":[0,41],"y":[0,12],"marks":[9,14],"xLabel":"round","yLabel":"error"}],"readouts":[{"label":"Error","value":"1.48","tone":"main"},{"label":"Cells off by 0.5 or more","value":"3","tone":"bad"}]},{"caption":{"en":"Round 12, tastes: 2. Error 0.98. Worst cell: member 1, film 3, real 0, rebuilt 0.4.","hi-Latn":"Round 12, pasand: 2. Error 0.98. Sabse door: member 1, film 3, asli 0, bani 0.4."},"panels":[{"type":"cells","rows":[[4,3,0,0,null,"3.9","3.1","0.4","0.1"],[5,4,1,0,null,"5.0","4.0","0.6","0.3"],[0,1,4,5,null,"0.3","0.7","3.9","5.1"],[0,0,3,4,null,"0.0","0.3","3.0","4.0"],[2,2,2,3,null,"2.1","1.9","2.3","2.8"]],"tones":[["second","second","second","second",null,"good","good","good","good"],["second","second","second","second",null,"good","good","good","good"],["second","second","second","second",null,"good","good","good","good"],["second","second","second","second",null,"good","good","good","good"],["second","second","second","second",null,"good","good","good","good"]],"rowNames":["member 1","member 2","member 3","member 4","member 5"],"colNames":["f1","f2","f3","f4","","f1","f2","f3","f4"],"title":{"en":"Left: real counts. Right: rebuilt","hi-Latn":"Baayein: asli. Daayein: dobara bani"}},{"type":"plot","x":[0,41],"y":[0,12],"marks":[9,15],"xLabel":"round","yLabel":"error"}],"readouts":[{"label":"Error","value":"0.98","tone":"main"},{"label":"Cells off by 0.5 or more","value":"0","tone":"bad"}]},{"caption":{"en":"Round 20, tastes: 2. Error 0.91. Worst cell: member 4, film 2, real 0, rebuilt 0.4.","hi-Latn":"Round 20, pasand: 2. Error 0.91. Sabse door: member 4, film 2, asli 0, bani 0.4."},"panels":[{"type":"cells","rows":[[4,3,0,0,null,"3.9","3.1","0.4","0.0"],[5,4,1,0,null,"5.0","4.0","0.6","0.2"],[0,1,4,5,null,"0.2","0.7","3.9","5.1"],[0,0,3,4,null,"0.0","0.4","3.0","4.0"],[2,2,2,3,null,"2.1","1.9","2.3","2.8"]],"tones":[["second","second","second","second",null,"good","good","good","good"],["second","second","second","second",null,"good","good","good","good"],["second","second","second","second",null,"good","good","good","good"],["second","second","second","second",null,"good","good","good","good"],["second","second","second","second",null,"good","good","good","good"]],"rowNames":["member 1","member 2","member 3","member 4","member 5"],"colNames":["f1","f2","f3","f4","","f1","f2","f3","f4"],"title":{"en":"Left: real counts. Right: rebuilt","hi-Latn":"Baayein: asli. Daayein: dobara bani"}},{"type":"plot","x":[0,41],"y":[0,12],"marks":[9,16],"xLabel":"round","yLabel":"error"}],"readouts":[{"label":"Error","value":"0.91","tone":"main"},{"label":"Cells off by 0.5 or more","value":"0","tone":"bad"}]},{"caption":{"en":"Round 40, tastes: 2. Error 0.90. Worst cell: member 4, film 2, real 0, rebuilt 0.4.","hi-Latn":"Round 40, pasand: 2. Error 0.90. Sabse door: member 4, film 2, asli 0, bani 0.4."},"panels":[{"type":"cells","rows":[[4,3,0,0,null,"3.9","3.1","0.3","0.0"],[5,4,1,0,null,"5.0","4.0","0.6","0.3"],[0,1,4,5,null,"0.2","0.7","3.9","5.1"],[0,0,3,4,null,"0.0","0.4","3.0","4.0"],[2,2,2,3,null,"2.0","1.9","2.3","2.8"]],"tones":[["second","second","second","second",null,"good","good","good","good"],["second","second","second","second",null,"good","good","good","good"],["second","second","second","second",null,"good","good","good","good"],["second","second","second","second",null,"good","good","good","good"],["second","second","second","second",null,"good","good","good","good"]],"rowNames":["member 1","member 2","member 3","member 4","member 5"],"colNames":["f1","f2","f3","f4","","f1","f2","f3","f4"],"title":{"en":"Left: real counts. Right: rebuilt","hi-Latn":"Baayein: asli. Daayein: dobara bani"}},{"type":"plot","x":[0,41],"y":[0,12],"marks":[9,17],"xLabel":"round","yLabel":"error"}],"readouts":[{"label":"Error","value":"0.90","tone":"main"},{"label":"Cells off by 0.5 or more","value":"0","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Round 0, tastes: 3. Error 8.84. Worst cell: member 2, film 1, real 5, rebuilt 0.9.","hi-Latn":"Round 0, pasand: 3. Error 8.84. Sabse door: member 2, film 1, asli 5, bani 0.9."},"panels":[{"type":"cells","rows":[[4,3,0,0,null,"1.7","2.2","2.1","2.4"],[5,4,1,0,null,"0.9","1.2","1.3","1.2"],[0,1,4,5,null,"1.0","1.0","1.1","1.2"],[0,0,3,4,null,"1.8","2.0","1.9","2.3"],[2,2,2,3,null,"1.5","2.4","2.4","2.5"]],"tones":[["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"bad","bad","good","bad"],["second","second","second","second",null,"bad","good","bad","bad"],["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"good","good","good","bad"]],"rowNames":["member 1","member 2","member 3","member 4","member 5"],"colNames":["f1","f2","f3","f4","","f1","f2","f3","f4"],"title":{"en":"Left: real counts. Right: rebuilt","hi-Latn":"Baayein: asli. Daayein: dobara bani"}},{"type":"plot","x":[0,41],"y":[0,12],"marks":[18,19],"xLabel":"round","yLabel":"error"}],"readouts":[{"label":"Error","value":"8.84","tone":"main"},{"label":"Cells off by 0.5 or more","value":"15","tone":"bad"}]},{"caption":{"en":"Round 1, tastes: 3. Error 7.64. Worst cell: member 3, film 1, real 0, rebuilt 2.7.","hi-Latn":"Round 1, pasand: 3. Error 7.64. Sabse door: member 3, film 1, asli 0, bani 2.7."},"panels":[{"type":"cells","rows":[[4,3,0,0,null,"1.8","1.6","1.5","1.9"],[5,4,1,0,null,"2.7","2.5","2.4","2.5"],[0,1,4,5,null,"2.7","2.2","2.1","2.8"],[0,0,3,4,null,"1.9","1.6","1.5","2.1"],[2,2,2,3,null,"2.1","2.3","2.1","2.6"]],"tones":[["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"good","good","good","good"]],"rowNames":["member 1","member 2","member 3","member 4","member 5"],"colNames":["f1","f2","f3","f4","","f1","f2","f3","f4"],"title":{"en":"Left: real counts. Right: rebuilt","hi-Latn":"Baayein: asli. Daayein: dobara bani"}},{"type":"plot","x":[0,41],"y":[0,12],"marks":[18,20],"xLabel":"round","yLabel":"error"}],"readouts":[{"label":"Error","value":"7.64","tone":"main"},{"label":"Cells off by 0.5 or more","value":"16","tone":"bad"}]},{"caption":{"en":"Round 3, tastes: 3. Error 6.21. Worst cell: member 3, film 1, real 0, rebuilt 2.4.","hi-Latn":"Round 3, pasand: 3. Error 6.21. Sabse door: member 3, film 1, asli 0, bani 2.4."},"panels":[{"type":"cells","rows":[[4,3,0,0,null,"2.0","1.9","1.6","1.6"],[5,4,1,0,null,"3.1","3.2","2.4","2.1"],[0,1,4,5,null,"2.4","2.0","2.4","3.7"],[0,0,3,4,null,"1.6","1.4","1.8","3.0"],[2,2,2,3,null,"2.0","2.2","2.0","2.9"]],"tones":[["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"bad","bad","bad","bad"],["second","second","second","second",null,"good","good","good","good"]],"rowNames":["member 1","member 2","member 3","member 4","member 5"],"colNames":["f1","f2","f3","f4","","f1","f2","f3","f4"],"title":{"en":"Left: real counts. Right: rebuilt","hi-Latn":"Baayein: asli. Daayein: dobara bani"}},{"type":"plot","x":[0,41],"y":[0,12],"marks":[18,21],"xLabel":"round","yLabel":"error"}],"readouts":[{"label":"Error","value":"6.21","tone":"main"},{"label":"Cells off by 0.5 or more","value":"16","tone":"bad"}]},{"caption":{"en":"Round 5, tastes: 3. Error 2.76. Worst cell: member 3, film 1, real 0, rebuilt 1.4.","hi-Latn":"Round 5, pasand: 3. Error 2.76. Sabse door: member 3, film 1, asli 0, bani 1.4."},"panels":[{"type":"cells","rows":[[4,3,0,0,null,"3.3","3.0","1.1","0.8"],[5,4,1,0,null,"4.5","4.1","1.4","1.0"],[0,1,4,5,null,"1.4","1.1","3.4","4.9"],[0,0,3,4,null,"0.8","0.7","2.6","3.9"],[2,2,2,3,null,"2.1","1.9","2.1","2.9"]],"tones":[["second","second","second","second",null,"bad","good","bad","bad"],["second","second","second","second",null,"good","good","good","bad"],["second","second","second","second",null,"bad","good","bad","good"],["second","second","second","second",null,"bad","bad","good","good"],["second","second","second","second",null,"good","good","good","good"]],"rowNames":["member 1","member 2","member 3","member 4","member 5"],"colNames":["f1","f2","f3","f4","","f1","f2","f3","f4"],"title":{"en":"Left: real counts. Right: rebuilt","hi-Latn":"Baayein: asli. Daayein: dobara bani"}},{"type":"plot","x":[0,41],"y":[0,12],"marks":[18,22],"xLabel":"round","yLabel":"error"}],"readouts":[{"label":"Error","value":"2.76","tone":"main"},{"label":"Cells off by 0.5 or more","value":"8","tone":"bad"}]},{"caption":{"en":"Round 8, tastes: 3. Error 1.33. Worst cell: member 3, film 1, real 0, rebuilt 0.7.","hi-Latn":"Round 8, pasand: 3. Error 1.33. Sabse door: member 3, film 1, asli 0, bani 0.7."},"panels":[{"type":"cells","rows":[[4,3,0,0,null,"3.8","3.1","0.5","0.3"],[5,4,1,0,null,"5.0","4.0","0.8","0.5"],[0,1,4,5,null,"0.7","0.7","3.8","5.1"],[0,0,3,4,null,"0.4","0.5","2.9","4.0"],[2,2,2,3,null,"2.1","1.8","2.2","2.8"]],"tones":[["second","second","second","second",null,"good","good","bad","good"],["second","second","second","second",null,"good","good","good","bad"],["second","second","second","second",null,"bad","good","good","good"],["second","second","second","second",null,"good","good","good","good"],["second","second","second","second",null,"good","good","good","good"]],"rowNames":["member 1","member 2","member 3","member 4","member 5"],"colNames":["f1","f2","f3","f4","","f1","f2","f3","f4"],"title":{"en":"Left: real counts. Right: rebuilt","hi-Latn":"Baayein: asli. Daayein: dobara bani"}},{"type":"plot","x":[0,41],"y":[0,12],"marks":[18,23],"xLabel":"round","yLabel":"error"}],"readouts":[{"label":"Error","value":"1.33","tone":"main"},{"label":"Cells off by 0.5 or more","value":"3","tone":"bad"}]},{"caption":{"en":"Round 12, tastes: 3. Error 1.00. Worst cell: member 4, film 2, real 0, rebuilt 0.4.","hi-Latn":"Round 12, pasand: 3. Error 1.00. Sabse door: member 4, film 2, asli 0, bani 0.4."},"panels":[{"type":"cells","rows":[[4,3,0,0,null,"3.9","3.1","0.3","0.1"],[5,4,1,0,null,"5.0","4.0","0.7","0.4"],[0,1,4,5,null,"0.4","0.7","3.9","5.1"],[0,0,3,4,null,"0.2","0.4","2.9","4.0"],[2,2,2,3,null,"2.1","1.9","2.3","2.8"]],"tones":[["second","second","second","second",null,"good","good","good","good"],["second","second","second","second",null,"good","good","good","good"],["second","second","second","second",null,"good","good","good","good"],["second","second","second","second",null,"good","good","good","good"],["second","second","second","second",null,"good","good","good","good"]],"rowNames":["member 1","member 2","member 3","member 4","member 5"],"colNames":["f1","f2","f3","f4","","f1","f2","f3","f4"],"title":{"en":"Left: real counts. Right: rebuilt","hi-Latn":"Baayein: asli. Daayein: dobara bani"}},{"type":"plot","x":[0,41],"y":[0,12],"marks":[18,24],"xLabel":"round","yLabel":"error"}],"readouts":[{"label":"Error","value":"1.00","tone":"main"},{"label":"Cells off by 0.5 or more","value":"0","tone":"bad"}]},{"caption":{"en":"Round 20, tastes: 3. Error 0.77. Worst cell: member 4, film 2, real 0, rebuilt 0.4.","hi-Latn":"Round 20, pasand: 3. Error 0.77. Sabse door: member 4, film 2, asli 0, bani 0.4."},"panels":[{"type":"cells","rows":[[4,3,0,0,null,"4.0","3.0","0.2","0.0"],[5,4,1,0,null,"5.0","4.0","0.8","0.3"],[0,1,4,5,null,"0.2","0.8","4.0","5.0"],[0,0,3,4,null,"0.1","0.4","2.9","4.0"],[2,2,2,3,null,"2.1","1.9","2.2","2.8"]],"tones":[["second","second","second","second",null,"good","good","good","good"],["second","second","second","second",null,"good","good","good","good"],["second","second","second","second",null,"good","good","good","good"],["second","second","second","second",null,"good","good","good","good"],["second","second","second","second",null,"good","good","good","good"]],"rowNames":["member 1","member 2","member 3","member 4","member 5"],"colNames":["f1","f2","f3","f4","","f1","f2","f3","f4"],"title":{"en":"Left: real counts. Right: rebuilt","hi-Latn":"Baayein: asli. Daayein: dobara bani"}},{"type":"plot","x":[0,41],"y":[0,12],"marks":[18,25],"xLabel":"round","yLabel":"error"}],"readouts":[{"label":"Error","value":"0.77","tone":"main"},{"label":"Cells off by 0.5 or more","value":"0","tone":"bad"}]},{"caption":{"en":"Round 40, tastes: 3. Error 0.58. Worst cell: member 4, film 2, real 0, rebuilt 0.3.","hi-Latn":"Round 40, pasand: 3. Error 0.58. Sabse door: member 4, film 2, asli 0, bani 0.3."},"panels":[{"type":"cells","rows":[[4,3,0,0,null,"4.0","3.0","0.1","0.0"],[5,4,1,0,null,"4.9","4.1","0.9","0.2"],[0,1,4,5,null,"0.1","0.9","4.1","5.0"],[0,0,3,4,null,"0.0","0.3","2.8","4.1"],[2,2,2,3,null,"2.1","1.8","2.2","2.9"]],"tones":[["second","second","second","second",null,"good","good","good","good"],["second","second","second","second",null,"good","good","good","good"],["second","second","second","second",null,"good","good","good","good"],["second","second","second","second",null,"good","good","good","good"],["second","second","second","second",null,"good","good","good","good"]],"rowNames":["member 1","member 2","member 3","member 4","member 5"],"colNames":["f1","f2","f3","f4","","f1","f2","f3","f4"],"title":{"en":"Left: real counts. Right: rebuilt","hi-Latn":"Baayein: asli. Daayein: dobara bani"}},{"type":"plot","x":[0,41],"y":[0,12],"marks":[18,26],"xLabel":"round","yLabel":"error"}],"readouts":[{"label":"Error","value":"0.58","tone":"main"},{"label":"Cells off by 0.5 or more","value":"0","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you split a table of counts into two tables without negative values?",
+    "back": "Start with positive tables and multiply, never subtract: each entry is scaled by (what the data asks for) / (what the product gives now). Update H, then W with the new H."
+  },
+  "related": [
+    "ml-library-main-directions",
+    "ml-ferry-table-rebuilt-badly"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Film ki pasand jo sirf judti hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `m`, `n`, `k`, `steps` aur `eps` se shuru hota hai. Phir `V` ki `m` lines, `W0` ki `m` lines aur `H0` ki `k` lines aati hain.",
+      "output_format": "Har case ke liye: ek line mein error, phir `W` ki `m` rows, phir `H` ki `k` rows, sab 6 decimals ke saath. Agar koi input array badla, to program iski jagah `input changed` print karta hai. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ m, n ≤ 300`\n- `1 ≤ k ≤ 8`\n- `0 ≤ steps ≤ 60`\n- `0.000000001 ≤ eps ≤ 1`\n- `0 ≤ V[i][j] ≤ 20, whole numbers`\n- `0 ≤ W0[i][j], H0[i][j] ≤ 5, at most 3 decimals`\n- `the sum of m * n over all cases ≤ 60000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek member, ek film aur ek pasand hamesha hoti hai.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Har formula ke paas shapes likho. Line ke upar wala aur neeche wala hissa, dono ka shape wahi hona chahiye jo update hone wali table ka hai.",
+        "Arrays par `*` aur `/` har entry par alag chalte hain, `@` matrix product hai. Har round do lines ka hai, aur doosri line ko pehli ka result dikhna chahiye.",
+        "`W = W * (...)` se naye arrays banao, purane ko wahin mat badlo. Aakhri fraction mein `W @ (H @ H.T)` ka kaam `(W @ H) @ H.T` se bahut kam hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har matrix product ko teen seedhe loops se likho, har baar W H ki poori table banao aur ek ek entry update karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har round ko do array lines mein karo, neeche ke hisse mein k by k ki chhoti tables W^T W aur H H^T lo, aur error sirf ant mein ek baar naapo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "H ke liye upar 6, 3, 0 hain aur neeche 2 + 0.5, isliye H ban jaata hai 2.4, 1.2, 0. Is naye H se member row 1 ko 12 / 7.7 aur row 2 ko 6 / 7.7 milta hai."
+            },
+            {
+              "explanation": "Case 1 mein koi round nahi hai: member 1 ki pasand 0 hai, W H poora 0 hai, aur error 9 + 16 ka root hai. Case 2 mein teen rounds dono pasand ko alag karte hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein paanch members ki asli ginti aur uske saath kuch pasand se dobara bani ginti. Har round mein bani hui ginti asli ke paas aati hai, aur ek curve girta hua error dikhata hai. Control se pasand ki sankhya badalti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Ginti ki table ko bina negative values ke do tables mein kaise todte hain?",
+        "back": "Positive tables se shuru karo aur ghatao mat, sirf guna karo: har entry ko (data kitna maangta hai) / (product abhi kitna deta hai) se badlo. Pehle H, phir naye H se W."
+      }
+    }
+  }
+}

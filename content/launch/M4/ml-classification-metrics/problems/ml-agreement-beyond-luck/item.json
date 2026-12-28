@@ -1,0 +1,400 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-agreement-beyond-luck",
+  "version": 1,
+  "title": "How much of the agreement is not luck",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "numpy",
+      "agreement",
+      "metrics"
+    ],
+    "patterns": [
+      "marginal-totals",
+      "normalising"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic ideas are Cohen's kappa and the many-class Matthews correlation.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Judging a classifier",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line holding `K`; then come `K` lines with `K` counts each, one line for each row of the table.",
+  "output_format": "For every case one line: the agreement, kappa and mcc, each with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ K ≤ 250`\n- `the sum of K * K over all cases ≤ 100000`\n- `0 ≤ count ≤ 1000000`\n- `the sum of each table is at least 1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 250,
+      "note": "the sum of K * K over all cases is at most 100000"
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every table holds at least one photo; rows or columns of only zeros are allowed.",
+    "no_answer": "A measure whose denominator is 0 is 0.",
+    "floating": "All three numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-squares-the-whole-numbers.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies the totals as 64-bit whole numbers, and the square of the table's sum no longer fits for a large table."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-luck-is-one-in-k.py"
+      },
+      "expect": "WA",
+      "why": "Takes the luck as one in K, as if both used every disease name equally often."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-doctors-habits.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies the row shares with themselves, so the habits of the app never enter the luck."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3\n4 1 1\n2 3 1\n1 0 5\n",
+          "expected": "0.666667 0.500000 0.507093\n",
+          "explanation": "They agree on 12 of 18 photos. Each row holds 6, so luck gives (6·7 + 6·4 + 6·7) / 324 = 1/3 and kappa is (2/3 - 1/3) / (2/3) = 0.5. The column totals 7, 4, 7 make mcc a little larger."
+        },
+        {
+          "input": "2\n2\n4 0\n4 0\n2\n9 1\n4 6\n",
+          "expected": "0.500000 0.000000 0.000000\n0.750000 0.500000 0.524142\n",
+          "explanation": "In case 1 the app always says the same name: half of it is right, but that is all luck, and mcc has a denominator of 0. In case 2 luck gives 0.5 and the real agreement is 0.75."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n5\n",
+          "note": "one name only: both denominators are zero"
+        },
+        {
+          "input": "1\n2\n0 1\n0 0\n",
+          "note": "one photo, no agreement"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2\n1000000 0\n1000000 1000000\n",
+          "note": "largest counts in a small table"
+        },
+        {
+          "input": "1\n3\n0 0 0\n0 0 0\n0 0 1\n",
+          "note": "a single photo in the last cell"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2\n0 7\n5 0\n",
+          "note": "worse than luck: they always disagree"
+        },
+        {
+          "input": "1\n3\n0 0 0\n2 5 3\n0 0 0\n",
+          "note": "the doctor uses one name, the app many"
+        },
+        {
+          "input": "1\n3\n900 0 0\n0 30 0\n0 0 1\n",
+          "note": "full agreement on unlike classes"
+        },
+        {
+          "input": "2\n3\n950 10 0\n20 15 0\n5 0 0\n2\n99 0\n1 0\n",
+          "note": "rare disease never named by the app"
+        },
+        {
+          "input": "1\n4\n10 3 0 2\n0 8 6 1\n0 0 1 9\n4 0 0 20\n",
+          "note": "a table that is not symmetric"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          "tiny"
+        ],
+        [
+          12,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          5,
+          "sparse"
+        ],
+        [
+          14,
+          40,
+          4,
+          "column"
+        ],
+        [
+          15,
+          50,
+          3,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          3,
+          "real"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          250,
+          "full"
+        ],
+        [
+          22,
+          10,
+          100,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          250,
+          "huge"
+        ],
+        [
+          32,
+          20,
+          64,
+          "huge"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Everything you need is the diagonal, the row totals and the column totals.",
+    "How large can the square of the sum of the table get, and does that fit in a 64-bit whole number?",
+    "Turn the row and column totals into shares of all photos first. Then every product stays between 0 and 1 and nothing can overflow."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(K^2)",
+      "space": "O(K)",
+      "summary": "Walk over all cells with Python's whole numbers, which never overflow, and keep both formulas as fractions of whole numbers until the last division."
+    },
+    {
+      "name": "optimal",
+      "time": "O(K^2)",
+      "space": "O(K)",
+      "summary": "Sum the rows, the columns and the diagonal, divide each by the total at once, and work only with shares between 0 and 1."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two tables side by side for three leaf states. The left one holds the real counts, the right one the counts that habit alone would give. The slider makes the app more skilful, and the steps compare the diagonals.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"skill","kind":"slider","label":{"en":"Skill of the app","hi-Latn":"App ka hunar"},"values":["0","0.25","0.5","0.75","1"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The app says each name as often as the doctor: 320, 40 and 40 times. The right table is what these habits alone would give.","hi-Latn":"App har naam utni hi baar bolta hai jitna doctor: 320, 40 aur 40 baar. Daayin table wo hai jo sirf in aadaton se aata."},"panels":[{"type":"cells","rows":[[256,32,32],[32,4,4],[32,4,4]],"tones":[[null,null,null],[null,null,null],[null,null,null]],"rowNames":["healthy","spot","curl"],"colNames":["healthy","spot","curl"],"title":{"en":"Real counts","hi-Latn":"Asli counts"}},{"type":"cells","rows":[[256,32,32],[32,4,4],[32,4,4]],"tones":[[null,null,null],[null,null,null],[null,null,null]],"rowNames":["healthy","spot","curl"],"colNames":["healthy","spot","curl"],"title":{"en":"By habit alone","hi-Latn":"Sirf aadat se"}}],"readouts":[{"label":"Photos","value":"400"}]},{"caption":{"en":"Real agreement: the left diagonal adds up to 264 of 400 photos, a share of 0.660.","hi-Latn":"Asli sehmati: baayin diagonal ka sum 264 hai, kul 400 photos mein se, share 0.660."},"panels":[{"type":"cells","rows":[[256,32,32],[32,4,4],[32,4,4]],"tones":[["main",null,null],[null,"main",null],[null,null,"main"]],"rowNames":["healthy","spot","curl"],"colNames":["healthy","spot","curl"],"title":{"en":"Real counts","hi-Latn":"Asli counts"}},{"type":"cells","rows":[[256,32,32],[32,4,4],[32,4,4]],"tones":[[null,null,null],[null,null,null],[null,null,null]],"rowNames":["healthy","spot","curl"],"colNames":["healthy","spot","curl"],"title":{"en":"By habit alone","hi-Latn":"Sirf aadat se"}}],"readouts":[{"label":"Agreement","value":"0.660","tone":"main"}]},{"caption":{"en":"Luck: the right diagonal adds up to 264 photos, a share of 0.660. Nobody needs any skill for these.","hi-Latn":"Kismat: daayin diagonal ka sum 264 photos hai, share 0.660. Inke liye kisi hunar ki zaroorat nahi."},"panels":[{"type":"cells","rows":[[256,32,32],[32,4,4],[32,4,4]],"tones":[[null,null,null],[null,null,null],[null,null,null]],"rowNames":["healthy","spot","curl"],"colNames":["healthy","spot","curl"],"title":{"en":"Real counts","hi-Latn":"Asli counts"}},{"type":"cells","rows":[[256,32,32],[32,4,4],[32,4,4]],"tones":[["second",null,null],[null,"second",null],[null,null,"second"]],"rowNames":["healthy","spot","curl"],"colNames":["healthy","spot","curl"],"title":{"en":"By habit alone","hi-Latn":"Sirf aadat se"}}],"readouts":[{"label":"Agreement","value":"0.660","tone":"main"},{"label":"By luck","value":"0.660","tone":"second"}]},{"caption":{"en":"Above luck: 0.660 - 0.660 = 0.000, out of the 0.340 that was still open. Kappa is 0.00.","hi-Latn":"Kismat se upar: 0.660 - 0.660 = 0.000, jabki 0.340 ki jagah baaki thi. Kappa 0.00 hai."},"panels":[{"type":"cells","rows":[[256,32,32],[32,4,4],[32,4,4]],"tones":[["main",null,null],[null,"main",null],[null,null,"main"]],"rowNames":["healthy","spot","curl"],"colNames":["healthy","spot","curl"],"title":{"en":"Real counts","hi-Latn":"Asli counts"}},{"type":"cells","rows":[[256,32,32],[32,4,4],[32,4,4]],"tones":[["second",null,null],[null,"second",null],[null,null,"second"]],"rowNames":["healthy","spot","curl"],"colNames":["healthy","spot","curl"],"title":{"en":"By habit alone","hi-Latn":"Sirf aadat se"}}],"readouts":[{"label":"Agreement","value":"0.660","tone":"main"},{"label":"By luck","value":"0.660","tone":"second"},{"label":"Kappa","value":"0.00","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The app says each name as often as the doctor: 320, 40 and 40 times. The right table is what these habits alone would give.","hi-Latn":"App har naam utni hi baar bolta hai jitna doctor: 320, 40 aur 40 baar. Daayin table wo hai jo sirf in aadaton se aata."},"panels":[{"type":"cells","rows":[[272,24,24],[24,13,3],[24,3,13]],"tones":[[null,null,null],[null,null,null],[null,null,null]],"rowNames":["healthy","spot","curl"],"colNames":["healthy","spot","curl"],"title":{"en":"Real counts","hi-Latn":"Asli counts"}},{"type":"cells","rows":[[256,32,32],[32,4,4],[32,4,4]],"tones":[[null,null,null],[null,null,null],[null,null,null]],"rowNames":["healthy","spot","curl"],"colNames":["healthy","spot","curl"],"title":{"en":"By habit alone","hi-Latn":"Sirf aadat se"}}],"readouts":[{"label":"Photos","value":"400"}]},{"caption":{"en":"Real agreement: the left diagonal adds up to 298 of 400 photos, a share of 0.745.","hi-Latn":"Asli sehmati: baayin diagonal ka sum 298 hai, kul 400 photos mein se, share 0.745."},"panels":[{"type":"cells","rows":[[272,24,24],[24,13,3],[24,3,13]],"tones":[["main",null,null],[null,"main",null],[null,null,"main"]],"rowNames":["healthy","spot","curl"],"colNames":["healthy","spot","curl"],"title":{"en":"Real counts","hi-Latn":"Asli counts"}},{"type":"cells","rows":[[256,32,32],[32,4,4],[32,4,4]],"tones":[[null,null,null],[null,null,null],[null,null,null]],"rowNames":["healthy","spot","curl"],"colNames":["healthy","spot","curl"],"title":{"en":"By habit alone","hi-Latn":"Sirf aadat se"}}],"readouts":[{"label":"Agreement","value":"0.745","tone":"main"}]},{"caption":{"en":"Luck: the right diagonal adds up to 264 photos, a share of 0.660. Nobody needs any skill for these.","hi-Latn":"Kismat: daayin diagonal ka sum 264 photos hai, share 0.660. Inke liye kisi hunar ki zaroorat nahi."},"panels":[{"type":"cells","rows":[[272,24,24],[24,13,3],[24,3,13]],"tones":[[null,null,null],[null,null,null],[null,null,null]],"rowNames":["healthy","spot","curl"],"colNames":["healthy","spot","curl"],"title":{"en":"Real counts","hi-Latn":"Asli counts"}},{"type":"cells","rows":[[256,32,32],[32,4,4],[32,4,4]],"tones":[["second",null,null],[null,"second",null],[null,null,"second"]],"rowNames":["healthy","spot","curl"],"colNames":["healthy","spot","curl"],"title":{"en":"By habit alone","hi-Latn":"Sirf aadat se"}}],"readouts":[{"label":"Agreement","value":"0.745","tone":"main"},{"label":"By luck","value":"0.660","tone":"second"}]},{"caption":{"en":"Above luck: 0.745 - 0.660 = 0.085, out of the 0.340 that was still open. Kappa is 0.25.","hi-Latn":"Kismat se upar: 0.745 - 0.660 = 0.085, jabki 0.340 ki jagah baaki thi. Kappa 0.25 hai."},"panels":[{"type":"cells","rows":[[272,24,24],[24,13,3],[24,3,13]],"tones":[["main",null,null],[null,"main",null],[null,null,"main"]],"rowNames":["healthy","spot","curl"],"colNames":["healthy","spot","curl"],"title":{"en":"Real counts","hi-Latn":"Asli counts"}},{"type":"cells","rows":[[256,32,32],[32,4,4],[32,4,4]],"tones":[["second",null,null],[null,"second",null],[null,null,"second"]],"rowNames":["healthy","spot","curl"],"colNames":["healthy","spot","curl"],"title":{"en":"By habit alone","hi-Latn":"Sirf aadat se"}}],"readouts":[{"label":"Agreement","value":"0.745","tone":"main"},{"label":"By luck","value":"0.660","tone":"second"},{"label":"Kappa","value":"0.25","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The app says each name as often as the doctor: 320, 40 and 40 times. The right table is what these habits alone would give.","hi-Latn":"App har naam utni hi baar bolta hai jitna doctor: 320, 40 aur 40 baar. Daayin table wo hai jo sirf in aadaton se aata."},"panels":[{"type":"cells","rows":[[288,16,16],[16,22,2],[16,2,22]],"tones":[[null,null,null],[null,null,null],[null,null,null]],"rowNames":["healthy","spot","curl"],"colNames":["healthy","spot","curl"],"title":{"en":"Real counts","hi-Latn":"Asli counts"}},{"type":"cells","rows":[[256,32,32],[32,4,4],[32,4,4]],"tones":[[null,null,null],[null,null,null],[null,null,null]],"rowNames":["healthy","spot","curl"],"colNames":["healthy","spot","curl"],"title":{"en":"By habit alone","hi-Latn":"Sirf aadat se"}}],"readouts":[{"label":"Photos","value":"400"}]},{"caption":{"en":"Real agreement: the left diagonal adds up to 332 of 400 photos, a share of 0.830.","hi-Latn":"Asli sehmati: baayin diagonal ka sum 332 hai, kul 400 photos mein se, share 0.830."},"panels":[{"type":"cells","rows":[[288,16,16],[16,22,2],[16,2,22]],"tones":[["main",null,null],[null,"main",null],[null,null,"main"]],"rowNames":["healthy","spot","curl"],"colNames":["healthy","spot","curl"],"title":{"en":"Real counts","hi-Latn":"Asli counts"}},{"type":"cells","rows":[[256,32,32],[32,4,4],[32,4,4]],"tones":[[null,null,null],[null,null,null],[null,null,null]],"rowNames":["healthy","spot","curl"],"colNames":["healthy","spot","curl"],"title":{"en":"By habit alone","hi-Latn":"Sirf aadat se"}}],"readouts":[{"label":"Agreement","value":"0.830","tone":"main"}]},{"caption":{"en":"Luck: the right diagonal adds up to 264 photos, a share of 0.660. Nobody needs any skill for these.","hi-Latn":"Kismat: daayin diagonal ka sum 264 photos hai, share 0.660. Inke liye kisi hunar ki zaroorat nahi."},"panels":[{"type":"cells","rows":[[288,16,16],[16,22,2],[16,2,22]],"tones":[[null,null,null],[null,null,null],[null,null,null]],"rowNames":["healthy","spot","curl"],"colNames":["healthy","spot","curl"],"title":{"en":"Real counts","hi-Latn":"Asli counts"}},{"type":"cells","rows":[[256,32,32],[32,4,4],[32,4,4]],"tones":[["second",null,null],[null,"second",null],[null,null,"second"]],"rowNames":["healthy","spot","curl"],"colNames":["healthy","spot","curl"],"title":{"en":"By habit alone","hi-Latn":"Sirf aadat se"}}],"readouts":[{"label":"Agreement","value":"0.830","tone":"main"},{"label":"By luck","value":"0.660","tone":"second"}]},{"caption":{"en":"Above luck: 0.830 - 0.660 = 0.170, out of the 0.340 that was still open. Kappa is 0.50.","hi-Latn":"Kismat se upar: 0.830 - 0.660 = 0.170, jabki 0.340 ki jagah baaki thi. Kappa 0.50 hai."},"panels":[{"type":"cells","rows":[[288,16,16],[16,22,2],[16,2,22]],"tones":[["main",null,null],[null,"main",null],[null,null,"main"]],"rowNames":["healthy","spot","curl"],"colNames":["healthy","spot","curl"],"title":{"en":"Real counts","hi-Latn":"Asli counts"}},{"type":"cells","rows":[[256,32,32],[32,4,4],[32,4,4]],"tones":[["second",null,null],[null,"second",null],[null,null,"second"]],"rowNames":["healthy","spot","curl"],"colNames":["healthy","spot","curl"],"title":{"en":"By habit alone","hi-Latn":"Sirf aadat se"}}],"readouts":[{"label":"Agreement","value":"0.830","tone":"main"},{"label":"By luck","value":"0.660","tone":"second"},{"label":"Kappa","value":"0.50","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The app says each name as often as the doctor: 320, 40 and 40 times. The right table is what these habits alone would give.","hi-Latn":"App har naam utni hi baar bolta hai jitna doctor: 320, 40 aur 40 baar. Daayin table wo hai jo sirf in aadaton se aata."},"panels":[{"type":"cells","rows":[[304,8,8],[8,31,1],[8,1,31]],"tones":[[null,null,null],[null,null,null],[null,null,null]],"rowNames":["healthy","spot","curl"],"colNames":["healthy","spot","curl"],"title":{"en":"Real counts","hi-Latn":"Asli counts"}},{"type":"cells","rows":[[256,32,32],[32,4,4],[32,4,4]],"tones":[[null,null,null],[null,null,null],[null,null,null]],"rowNames":["healthy","spot","curl"],"colNames":["healthy","spot","curl"],"title":{"en":"By habit alone","hi-Latn":"Sirf aadat se"}}],"readouts":[{"label":"Photos","value":"400"}]},{"caption":{"en":"Real agreement: the left diagonal adds up to 366 of 400 photos, a share of 0.915.","hi-Latn":"Asli sehmati: baayin diagonal ka sum 366 hai, kul 400 photos mein se, share 0.915."},"panels":[{"type":"cells","rows":[[304,8,8],[8,31,1],[8,1,31]],"tones":[["main",null,null],[null,"main",null],[null,null,"main"]],"rowNames":["healthy","spot","curl"],"colNames":["healthy","spot","curl"],"title":{"en":"Real counts","hi-Latn":"Asli counts"}},{"type":"cells","rows":[[256,32,32],[32,4,4],[32,4,4]],"tones":[[null,null,null],[null,null,null],[null,null,null]],"rowNames":["healthy","spot","curl"],"colNames":["healthy","spot","curl"],"title":{"en":"By habit alone","hi-Latn":"Sirf aadat se"}}],"readouts":[{"label":"Agreement","value":"0.915","tone":"main"}]},{"caption":{"en":"Luck: the right diagonal adds up to 264 photos, a share of 0.660. Nobody needs any skill for these.","hi-Latn":"Kismat: daayin diagonal ka sum 264 photos hai, share 0.660. Inke liye kisi hunar ki zaroorat nahi."},"panels":[{"type":"cells","rows":[[304,8,8],[8,31,1],[8,1,31]],"tones":[[null,null,null],[null,null,null],[null,null,null]],"rowNames":["healthy","spot","curl"],"colNames":["healthy","spot","curl"],"title":{"en":"Real counts","hi-Latn":"Asli counts"}},{"type":"cells","rows":[[256,32,32],[32,4,4],[32,4,4]],"tones":[["second",null,null],[null,"second",null],[null,null,"second"]],"rowNames":["healthy","spot","curl"],"colNames":["healthy","spot","curl"],"title":{"en":"By habit alone","hi-Latn":"Sirf aadat se"}}],"readouts":[{"label":"Agreement","value":"0.915","tone":"main"},{"label":"By luck","value":"0.660","tone":"second"}]},{"caption":{"en":"Above luck: 0.915 - 0.660 = 0.255, out of the 0.340 that was still open. Kappa is 0.75.","hi-Latn":"Kismat se upar: 0.915 - 0.660 = 0.255, jabki 0.340 ki jagah baaki thi. Kappa 0.75 hai."},"panels":[{"type":"cells","rows":[[304,8,8],[8,31,1],[8,1,31]],"tones":[["main",null,null],[null,"main",null],[null,null,"main"]],"rowNames":["healthy","spot","curl"],"colNames":["healthy","spot","curl"],"title":{"en":"Real counts","hi-Latn":"Asli counts"}},{"type":"cells","rows":[[256,32,32],[32,4,4],[32,4,4]],"tones":[["second",null,null],[null,"second",null],[null,null,"second"]],"rowNames":["healthy","spot","curl"],"colNames":["healthy","spot","curl"],"title":{"en":"By habit alone","hi-Latn":"Sirf aadat se"}}],"readouts":[{"label":"Agreement","value":"0.915","tone":"main"},{"label":"By luck","value":"0.660","tone":"second"},{"label":"Kappa","value":"0.75","tone":"good"}]}]},{"frames":[{"caption":{"en":"The app says each name as often as the doctor: 320, 40 and 40 times. The right table is what these habits alone would give.","hi-Latn":"App har naam utni hi baar bolta hai jitna doctor: 320, 40 aur 40 baar. Daayin table wo hai jo sirf in aadaton se aata."},"panels":[{"type":"cells","rows":[[320,0,0],[0,40,0],[0,0,40]],"tones":[[null,null,null],[null,null,null],[null,null,null]],"rowNames":["healthy","spot","curl"],"colNames":["healthy","spot","curl"],"title":{"en":"Real counts","hi-Latn":"Asli counts"}},{"type":"cells","rows":[[256,32,32],[32,4,4],[32,4,4]],"tones":[[null,null,null],[null,null,null],[null,null,null]],"rowNames":["healthy","spot","curl"],"colNames":["healthy","spot","curl"],"title":{"en":"By habit alone","hi-Latn":"Sirf aadat se"}}],"readouts":[{"label":"Photos","value":"400"}]},{"caption":{"en":"Real agreement: the left diagonal adds up to 400 of 400 photos, a share of 1.000.","hi-Latn":"Asli sehmati: baayin diagonal ka sum 400 hai, kul 400 photos mein se, share 1.000."},"panels":[{"type":"cells","rows":[[320,0,0],[0,40,0],[0,0,40]],"tones":[["main",null,null],[null,"main",null],[null,null,"main"]],"rowNames":["healthy","spot","curl"],"colNames":["healthy","spot","curl"],"title":{"en":"Real counts","hi-Latn":"Asli counts"}},{"type":"cells","rows":[[256,32,32],[32,4,4],[32,4,4]],"tones":[[null,null,null],[null,null,null],[null,null,null]],"rowNames":["healthy","spot","curl"],"colNames":["healthy","spot","curl"],"title":{"en":"By habit alone","hi-Latn":"Sirf aadat se"}}],"readouts":[{"label":"Agreement","value":"1.000","tone":"main"}]},{"caption":{"en":"Luck: the right diagonal adds up to 264 photos, a share of 0.660. Nobody needs any skill for these.","hi-Latn":"Kismat: daayin diagonal ka sum 264 photos hai, share 0.660. Inke liye kisi hunar ki zaroorat nahi."},"panels":[{"type":"cells","rows":[[320,0,0],[0,40,0],[0,0,40]],"tones":[[null,null,null],[null,null,null],[null,null,null]],"rowNames":["healthy","spot","curl"],"colNames":["healthy","spot","curl"],"title":{"en":"Real counts","hi-Latn":"Asli counts"}},{"type":"cells","rows":[[256,32,32],[32,4,4],[32,4,4]],"tones":[["second",null,null],[null,"second",null],[null,null,"second"]],"rowNames":["healthy","spot","curl"],"colNames":["healthy","spot","curl"],"title":{"en":"By habit alone","hi-Latn":"Sirf aadat se"}}],"readouts":[{"label":"Agreement","value":"1.000","tone":"main"},{"label":"By luck","value":"0.660","tone":"second"}]},{"caption":{"en":"Above luck: 1.000 - 0.660 = 0.340, out of the 0.340 that was still open. Kappa is 1.00.","hi-Latn":"Kismat se upar: 1.000 - 0.660 = 0.340, jabki 0.340 ki jagah baaki thi. Kappa 1.00 hai."},"panels":[{"type":"cells","rows":[[320,0,0],[0,40,0],[0,0,40]],"tones":[["main",null,null],[null,"main",null],[null,null,"main"]],"rowNames":["healthy","spot","curl"],"colNames":["healthy","spot","curl"],"title":{"en":"Real counts","hi-Latn":"Asli counts"}},{"type":"cells","rows":[[256,32,32],[32,4,4],[32,4,4]],"tones":[["second",null,null],[null,"second",null],[null,null,"second"]],"rowNames":["healthy","spot","curl"],"colNames":["healthy","spot","curl"],"title":{"en":"By habit alone","hi-Latn":"Sirf aadat se"}}],"readouts":[{"label":"Agreement","value":"1.000","tone":"main"},{"label":"By luck","value":"0.660","tone":"second"},{"label":"Kappa","value":"1.00","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What do kappa and the Matthews correlation add to plain agreement?",
+    "back": "They subtract the agreement that habits alone would give, the sum of row share times column share. Kappa divides by the room left above luck, mcc by the spread of both sides. Always saying the same name gives 0."
+  },
+  "related": [
+    "ml-crop-leaf-four-counts",
+    "ml-three-ways-to-average-f1",
+    "ml-lazy-guess-accuracy-gap"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kitni sehmati kismat se zyada hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `K` hai; phir `K` lines aati hain, har ek mein `K` counts, table ki har row ke liye ek line.",
+      "output_format": "Har case ke liye ek line: agreement, kappa aur mcc, teeno 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ K ≤ 250`\n- `the sum of K * K over all cases ≤ 100000`\n- `0 ≤ count ≤ 1000000`\n- `the sum of each table is at least 1`",
+      "statement_rules": {
+        "output_when_empty": "Har table mein kam se kam ek photo hoti hai; sirf zero wali rows ya columns ho sakti hain.",
+        "no_answer": "Jis naap ka denominator 0 ho wo 0 hai.",
+        "floating": "Teeno numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Jo chahiye wo bas diagonal, row totals aur column totals hain.",
+        "Table ke sum ka square kitna bada ho sakta hai, aur kya wo 64-bit poore number mein aata hai?",
+        "Row aur column totals ko pehle kul photos ke share mein badlo. Tab har product 0 aur 1 ke beech rehta hai aur kuch overflow nahi hota."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Python ke poore numbers se, jo kabhi overflow nahi hote, saare cells par chalo aur aakhri division tak dono formulas ko poore numbers mein rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Rows, columns aur diagonal ke sum lo, har ek ko turant total se divide karo, aur sirf 0 aur 1 ke beech ke shares se kaam karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "18 mein se 12 photos par sehmati hai. Har row mein 6 hain, isliye kismat (6·7 + 6·4 + 6·7) / 324 = 1/3 deti hai aur kappa (2/3 - 1/3) / (2/3) = 0.5 hai. Column totals 7, 4, 7 mcc ko thoda bada karte hain."
+            },
+            {
+              "explanation": "Case 1 mein app hamesha ek hi naam bolta hai: aadha sahi hai, par wo poora kismat hai, aur mcc ka denominator 0 hai. Case 2 mein kismat 0.5 deti hai aur asli sehmati 0.75 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Patti ki teen haalat ke liye do tables saath saath. Baayin mein asli counts hain, daayin mein wo counts jo sirf aadat se aate. Slider app ko zyada hoshiyaar banata hai, aur steps mein diagonals milaaye jaate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Kappa aur Matthews correlation seedhi sehmati mein kya jodte hain?",
+        "back": "Ye wo sehmati ghata dete hain jo sirf aadaton se aati, yaani row share guna column share ka sum. Kappa kismat ke upar bachi jagah se divide karta hai, mcc dono taraf ke phailaav se. Hamesha ek hi naam bolne par 0 milta hai."
+      }
+    }
+  }
+}

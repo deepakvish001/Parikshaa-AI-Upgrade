@@ -1,0 +1,424 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-follow-the-crowd-labels",
+  "version": 1,
+  "title": "One market street, one number",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "numpy",
+      "clustering",
+      "density-clustering"
+    ],
+    "patterns": [
+      "density-clustering",
+      "breadth-first-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers, border rule and tests; the classic idea is DBSCAN (Ester, Kriegel, Sander and Xu, 1996).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "More clustering",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n reach crowd`; then come `n` lines with the two whole numbers `x y` of a stall.",
+  "output_format": "For every case two lines: the number of markets; then the `n` labels in the order of the stalls.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 8000`\n- `the sum of n over all cases ≤ 8000`\n- `0 ≤ reach ≤ 1000000`\n- `1 ≤ crowd ≤ 8000`\n- `-1000000 ≤ x, y ≤ 1000000, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 8000,
+      "note": "the sum over all cases is at most 8000"
+    },
+    {
+      "name": "reach",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "crowd",
+      "type": "int",
+      "min": 1,
+      "max": 8000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -1000000,
+      "max": 1000000
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": -1000000,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one stall; with no busy stall the number of markets is 0 and every label is -1.",
+    "ties": "A stall that is not busy and has several nearest busy stalls follows the one with the smallest index."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-edge-of-reach-is-out.py"
+      },
+      "expect": "WA",
+      "why": "Uses a strict comparison, so a stall at exactly the distance reach is not close."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-quiet-stalls-pass-it-on.py"
+      },
+      "expect": "WA",
+      "why": "Lets a stall that is not busy hand the number on, so two markets with one quiet stall between them become one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-to-count-itself.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the other stalls, so a stall with exactly enough neighbours is not busy."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-market-takes-the-edge.py"
+      },
+      "expect": "WA",
+      "why": "Gives a quiet stall to the first market that reaches it, as many library versions do, and not to its nearest busy stall."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 1 3\n0 0\n0 1\n1 0\n5 5\n5 6\n",
+          "expected": "1\n0 0 0 -1 -1\n",
+          "explanation": "Stall 0 has three stalls within distance 1, itself included, so it is busy. Stalls 1 and 2 have two each and follow it. Stalls 3 and 4 have only each other: no busy stall is near."
+        },
+        {
+          "input": "1\n9 4 4\n0 0\n1 0\n2 0\n3 0\n7 0\n10 0\n12 0\n13 0\n14 0\n",
+          "expected": "2\n0 0 0 0 1 1 1 1 1\n",
+          "explanation": "The stall at 7 sees only 3, 7 and 10, so it is not busy and does not join the two markets. The busy stall at 10 is 3 away and the one at 3 is 4 away, so it goes with 10."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0 1\n5 5\n",
+          "note": "one stall that is a crowd by itself"
+        },
+        {
+          "input": "1\n1 1000000 2\n5 5\n",
+          "note": "one stall that is not busy"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1000000 2\n-1000000 -1000000\n1000000 1000000\n-1000000 0\n0 1000000\n",
+          "note": "the largest distances: squares do not fit in 32 bits"
+        },
+        {
+          "input": "1\n3 10 8000\n0 0\n1 1\n2 2\n",
+          "note": "crowd larger than the number of stalls"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 0 2\n3 3\n4 4\n3 3\n4 4\n5 5\n4 4\n",
+          "note": "reach 0: only stalls at the same place are close"
+        },
+        {
+          "input": "1\n4 5 2\n0 0\n3 4\n6 8\n11 9\n",
+          "note": "distance exactly 5 through a 3-4-5 triangle"
+        },
+        {
+          "input": "1\n9 4 4\n11 0\n12 0\n13 0\n14 0\n7 0\n3 0\n2 0\n1 0\n0 0\n",
+          "note": "a quiet stall equally near to two markets: the smallest index"
+        },
+        {
+          "input": "1\n7 1 3\n9 0\n0 0\n1 0\n2 0\n11 0\n10 0\n10 1\n",
+          "note": "the quiet stall has the smallest index, but numbers go by busy stalls"
+        },
+        {
+          "input": "1\n5 2 1\n0 0\n9 9\n1 1\n9 7\n50 50\n",
+          "note": "crowd 1: every stall is busy and lone stalls are markets"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          14,
+          "grid"
+        ],
+        [
+          12,
+          40,
+          20,
+          "grid"
+        ],
+        [
+          13,
+          40,
+          14,
+          "line"
+        ],
+        [
+          14,
+          40,
+          22,
+          "line"
+        ],
+        [
+          15,
+          30,
+          12,
+          "far"
+        ],
+        [
+          16,
+          15,
+          40,
+          "grid"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          8000,
+          "blobs"
+        ],
+        [
+          22,
+          1,
+          8000,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          8000,
+          "street"
+        ],
+        [
+          32,
+          2,
+          4000,
+          "rows"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 512
+  },
+  "hints": [
+    "First decide only who is busy. Everything else follows from that list. Do you need a square root to compare a distance with `reach`?",
+    "Start at the first busy stall without a number and let its number spread: from the stalls just reached to all busy stalls close to them, until nothing new is reached.",
+    "Spread whole waves at once with a table of who is close to whom, in blocks if memory is tight. Only when all busy stalls have their number, let each other stall look for its nearest busy one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^3)",
+      "space": "O(n)",
+      "summary": "Give every busy stall its own number and keep lowering numbers of close busy pairs until nothing changes; then number the markets and place the others."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2) simple steps, all inside NumPy",
+      "space": "O(n^2) bits of truth, one byte each",
+      "summary": "Build the table of close pairs in blocks, count its rows to find the busy stalls, spread each number in waves over busy stalls only, and place the remaining stalls at the end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A map of stalls: one bent street, one knot and a few lone stalls. A number spreads from stall to stall in waves, with a circle of the chosen reach around every stall of the wave.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"reach","kind":"slider","label":{"en":"Reach in km","hi-Latn":"Reach km mein"},"values":["0.9","1","1.3","2.2"],"start":1}],"marks":[{"type":"dots","points":[[1,1],[1.9,1.3],[2.8,1.2],[3.6,1.7],[4.1,2.5],[4,3.4],[3.4,4.1],[2.5,4.4],[1.6,4.7],[7,4.6],[7.6,5.2],[7.9,4.3],[8.4,4.9],[7.4,3.9],[6.1,1],[9.3,1.6],[5.5,5.9]],"tone":"mute","big":true,"labels":["?","?","?","?","?","?","?","?","?","?","?","?","?","?","?","?","?"]},{"type":"line","points":[[7.9,4.6],[7.856,4.878],[7.728,5.129],[7.529,5.328],[7.278,5.456],[7,5.5],[6.722,5.456],[6.471,5.328],[6.272,5.129],[6.144,4.878],[6.1,4.6],[6.144,4.322],[6.272,4.071],[6.471,3.872],[6.722,3.744],[7,3.7],[7.278,3.744],[7.529,3.872],[7.728,4.071],[7.856,4.322],[7.9,4.6]],"tone":"main","dashed":true},{"type":"dots","points":[[1,1],[1.9,1.3],[2.8,1.2],[3.6,1.7],[4.1,2.5],[4,3.4],[3.4,4.1],[2.5,4.4],[1.6,4.7],[7.6,5.2],[7.9,4.3],[8.4,4.9],[7.4,3.9],[6.1,1],[9.3,1.6],[5.5,5.9]],"tone":"mute","big":true,"labels":["?","?","?","?","?","?","?","?","?","?","?","?","?","?","?","?"]},{"type":"dots","points":[[7,4.6]],"tone":"main","big":true,"labels":["0"]},{"type":"line","points":[[8.5,5.2],[8.456,5.478],[8.328,5.729],[8.129,5.928],[7.878,6.056],[7.6,6.1],[7.322,6.056],[7.071,5.928],[6.872,5.729],[6.744,5.478],[6.7,5.2],[6.744,4.922],[6.872,4.671],[7.071,4.472],[7.322,4.344],[7.6,4.3],[7.878,4.344],[8.129,4.472],[8.328,4.671],[8.456,4.922],[8.5,5.2]],"tone":"main","dashed":true},{"type":"line","points":[[8.3,3.9],[8.256,4.178],[8.128,4.429],[7.929,4.628],[7.678,4.756],[7.4,4.8],[7.122,4.756],[6.871,4.628],[6.672,4.429],[6.544,4.178],[6.5,3.9],[6.544,3.622],[6.672,3.371],[6.871,3.172],[7.122,3.044],[7.4,3],[7.678,3.044],[7.929,3.172],[8.128,3.371],[8.256,3.622],[8.3,3.9]],"tone":"main","dashed":true},{"type":"dots","points":[[1,1],[1.9,1.3],[2.8,1.2],[3.6,1.7],[4.1,2.5],[4,3.4],[3.4,4.1],[2.5,4.4],[1.6,4.7],[7.9,4.3],[8.4,4.9],[6.1,1],[9.3,1.6],[5.5,5.9]],"tone":"mute","big":true,"labels":["?","?","?","?","?","?","?","?","?","?","?","?","?","?"]},{"type":"dots","points":[[7,4.6]],"tone":"good","big":true,"labels":["0"]},{"type":"dots","points":[[7.6,5.2],[7.4,3.9]],"tone":"main","big":true,"labels":["0","0"]},{"type":"line","points":[[8.8,4.3],[8.756,4.578],[8.628,4.829],[8.429,5.028],[8.178,5.156],[7.9,5.2],[7.622,5.156],[7.371,5.028],[7.172,4.829],[7.044,4.578],[7,4.3],[7.044,4.022],[7.172,3.771],[7.371,3.572],[7.622,3.444],[7.9,3.4],[8.178,3.444],[8.429,3.572],[8.628,3.771],[8.756,4.022],[8.8,4.3]],"tone":"main","dashed":true},{"type":"line","points":[[9.3,4.9],[9.256,5.178],[9.128,5.429],[8.929,5.628],[8.678,5.756],[8.4,5.8],[8.122,5.756],[7.871,5.628],[7.672,5.429],[7.544,5.178],[7.5,4.9],[7.544,4.622],[7.672,4.371],[7.871,4.172],[8.122,4.044],[8.4,4],[8.678,4.044],[8.929,4.172],[9.128,4.371],[9.256,4.622],[9.3,4.9]],"tone":"main","dashed":true},{"type":"dots","points":[[1,1],[1.9,1.3],[2.8,1.2],[3.6,1.7],[4.1,2.5],[4,3.4],[3.4,4.1],[2.5,4.4],[1.6,4.7],[6.1,1],[9.3,1.6],[5.5,5.9]],"tone":"mute","big":true,"labels":["?","?","?","?","?","?","?","?","?","?","?","?"]},{"type":"dots","points":[[7,4.6],[7.6,5.2],[7.4,3.9]],"tone":"good","big":true,"labels":["0","0","0"]},{"type":"dots","points":[[7.9,4.3],[8.4,4.9]],"tone":"main","big":true,"labels":["0","0"]},{"type":"dots","points":[[7,4.6],[7.6,5.2],[7.9,4.3],[8.4,4.9],[7.4,3.9]],"tone":"good","big":true,"labels":["0","0","0","0","0"]},{"type":"line","points":[[2.9,1.3],[2.851,1.609],[2.709,1.888],[2.488,2.109],[2.209,2.251],[1.9,2.3],[1.591,2.251],[1.312,2.109],[1.091,1.888],[0.9489,1.609],[0.9,1.3],[0.9489,0.991],[1.091,0.7122],[1.312,0.491],[1.591,0.3489],[1.9,0.3],[2.209,0.3489],[2.488,0.491],[2.709,0.7122],[2.851,0.991],[2.9,1.3]],"tone":"main","dashed":true},{"type":"dots","points":[[1,1],[2.8,1.2],[3.6,1.7],[4.1,2.5],[4,3.4],[3.4,4.1],[2.5,4.4],[1.6,4.7],[7,4.6],[7.6,5.2],[7.9,4.3],[8.4,4.9],[7.4,3.9],[6.1,1],[9.3,1.6],[5.5,5.9]],"tone":"mute","big":true,"labels":["?","?","?","?","?","?","?","?","?","?","?","?","?","?","?","?"]},{"type":"dots","points":[[1.9,1.3]],"tone":"main","big":true,"labels":["0"]},{"type":"line","points":[[3.8,1.2],[3.751,1.509],[3.609,1.788],[3.388,2.009],[3.109,2.151],[2.8,2.2],[2.491,2.151],[2.212,2.009],[1.991,1.788],[1.849,1.509],[1.8,1.2],[1.849,0.891],[1.991,0.6122],[2.212,0.391],[2.491,0.2489],[2.8,0.2],[3.109,0.2489],[3.388,0.391],[3.609,0.6122],[3.751,0.891],[3.8,1.2]],"tone":"main","dashed":true},{"type":"dots","points":[[1,1],[3.6,1.7],[4.1,2.5],[4,3.4],[3.4,4.1],[2.5,4.4],[1.6,4.7],[7,4.6],[7.6,5.2],[7.9,4.3],[8.4,4.9],[7.4,3.9],[6.1,1],[9.3,1.6],[5.5,5.9]],"tone":"mute","big":true,"labels":["?","?","?","?","?","?","?","?","?","?","?","?","?","?","?"]},{"type":"dots","points":[[1.9,1.3]],"tone":"good","big":true,"labels":["0"]},{"type":"dots","points":[[2.8,1.2]],"tone":"main","big":true,"labels":["0"]},{"type":"line","points":[[4.6,1.7],[4.551,2.009],[4.409,2.288],[4.188,2.509],[3.909,2.651],[3.6,2.7],[3.291,2.651],[3.012,2.509],[2.791,2.288],[2.649,2.009],[2.6,1.7],[2.649,1.391],[2.791,1.112],[3.012,0.891],[3.291,0.7489],[3.6,0.7],[3.909,0.7489],[4.188,0.891],[4.409,1.112],[4.551,1.391],[4.6,1.7]],"tone":"main","dashed":true},{"type":"dots","points":[[1,1],[4.1,2.5],[4,3.4],[3.4,4.1],[2.5,4.4],[1.6,4.7],[7,4.6],[7.6,5.2],[7.9,4.3],[8.4,4.9],[7.4,3.9],[6.1,1],[9.3,1.6],[5.5,5.9]],"tone":"mute","big":true,"labels":["?","?","?","?","?","?","?","?","?","?","?","?","?","?"]},{"type":"dots","points":[[1.9,1.3],[2.8,1.2]],"tone":"good","big":true,"labels":["0","0"]},{"type":"dots","points":[[3.6,1.7]],"tone":"main","big":true,"labels":["0"]},{"type":"line","points":[[5.1,2.5],[5.051,2.809],[4.909,3.088],[4.688,3.309],[4.409,3.451],[4.1,3.5],[3.791,3.451],[3.512,3.309],[3.291,3.088],[3.149,2.809],[3.1,2.5],[3.149,2.191],[3.291,1.912],[3.512,1.691],[3.791,1.549],[4.1,1.5],[4.409,1.549],[4.688,1.691],[4.909,1.912],[5.051,2.191],[5.1,2.5]],"tone":"main","dashed":true},{"type":"dots","points":[[1,1],[4,3.4],[3.4,4.1],[2.5,4.4],[1.6,4.7],[7,4.6],[7.6,5.2],[7.9,4.3],[8.4,4.9],[7.4,3.9],[6.1,1],[9.3,1.6],[5.5,5.9]],"tone":"mute","big":true,"labels":["?","?","?","?","?","?","?","?","?","?","?","?","?"]},{"type":"dots","points":[[1.9,1.3],[2.8,1.2],[3.6,1.7]],"tone":"good","big":true,"labels":["0","0","0"]},{"type":"dots","points":[[4.1,2.5]],"tone":"main","big":true,"labels":["0"]},{"type":"line","points":[[5,3.4],[4.951,3.709],[4.809,3.988],[4.588,4.209],[4.309,4.351],[4,4.4],[3.691,4.351],[3.412,4.209],[3.191,3.988],[3.049,3.709],[3,3.4],[3.049,3.091],[3.191,2.812],[3.412,2.591],[3.691,2.449],[4,2.4],[4.309,2.449],[4.588,2.591],[4.809,2.812],[4.951,3.091],[5,3.4]],"tone":"main","dashed":true},{"type":"dots","points":[[1,1],[3.4,4.1],[2.5,4.4],[1.6,4.7],[7,4.6],[7.6,5.2],[7.9,4.3],[8.4,4.9],[7.4,3.9],[6.1,1],[9.3,1.6],[5.5,5.9]],"tone":"mute","big":true,"labels":["?","?","?","?","?","?","?","?","?","?","?","?"]},{"type":"dots","points":[[1.9,1.3],[2.8,1.2],[3.6,1.7],[4.1,2.5]],"tone":"good","big":true,"labels":["0","0","0","0"]},{"type":"dots","points":[[4,3.4]],"tone":"main","big":true,"labels":["0"]},{"type":"line","points":[[4.4,4.1],[4.351,4.409],[4.209,4.688],[3.988,4.909],[3.709,5.051],[3.4,5.1],[3.091,5.051],[2.812,4.909],[2.591,4.688],[2.449,4.409],[2.4,4.1],[2.449,3.791],[2.591,3.512],[2.812,3.291],[3.091,3.149],[3.4,3.1],[3.709,3.149],[3.988,3.291],[4.209,3.512],[4.351,3.791],[4.4,4.1]],"tone":"main","dashed":true},{"type":"dots","points":[[1,1],[2.5,4.4],[1.6,4.7],[7,4.6],[7.6,5.2],[7.9,4.3],[8.4,4.9],[7.4,3.9],[6.1,1],[9.3,1.6],[5.5,5.9]],"tone":"mute","big":true,"labels":["?","?","?","?","?","?","?","?","?","?","?"]},{"type":"dots","points":[[1.9,1.3],[2.8,1.2],[3.6,1.7],[4.1,2.5],[4,3.4]],"tone":"good","big":true,"labels":["0","0","0","0","0"]},{"type":"dots","points":[[3.4,4.1]],"tone":"main","big":true,"labels":["0"]},{"type":"line","points":[[3.5,4.4],[3.451,4.709],[3.309,4.988],[3.088,5.209],[2.809,5.351],[2.5,5.4],[2.191,5.351],[1.912,5.209],[1.691,4.988],[1.549,4.709],[1.5,4.4],[1.549,4.091],[1.691,3.812],[1.912,3.591],[2.191,3.449],[2.5,3.4],[2.809,3.449],[3.088,3.591],[3.309,3.812],[3.451,4.091],[3.5,4.4]],"tone":"main","dashed":true},{"type":"dots","points":[[1,1],[1.6,4.7],[7,4.6],[7.6,5.2],[7.9,4.3],[8.4,4.9],[7.4,3.9],[6.1,1],[9.3,1.6],[5.5,5.9]],"tone":"mute","big":true,"labels":["?","?","?","?","?","?","?","?","?","?"]},{"type":"dots","points":[[1.9,1.3],[2.8,1.2],[3.6,1.7],[4.1,2.5],[4,3.4],[3.4,4.1]],"tone":"good","big":true,"labels":["0","0","0","0","0","0"]},{"type":"dots","points":[[2.5,4.4]],"tone":"main","big":true,"labels":["0"]},{"type":"line","points":[[8,4.6],[7.951,4.909],[7.809,5.188],[7.588,5.409],[7.309,5.551],[7,5.6],[6.691,5.551],[6.412,5.409],[6.191,5.188],[6.049,4.909],[6,4.6],[6.049,4.291],[6.191,4.012],[6.412,3.791],[6.691,3.649],[7,3.6],[7.309,3.649],[7.588,3.791],[7.809,4.012],[7.951,4.291],[8,4.6]],"tone":"main","dashed":true},{"type":"dots","points":[[1,1],[1.6,4.7],[7.6,5.2],[7.9,4.3],[8.4,4.9],[7.4,3.9],[6.1,1],[9.3,1.6],[5.5,5.9]],"tone":"mute","big":true,"labels":["?","?","?","?","?","?","?","?","?"]},{"type":"dots","points":[[1.9,1.3],[2.8,1.2],[3.6,1.7],[4.1,2.5],[4,3.4],[3.4,4.1],[2.5,4.4]],"tone":"good","big":true,"labels":["0","0","0","0","0","0","0"]},{"type":"dots","points":[[7,4.6]],"tone":"main","big":true,"labels":["1"]},{"type":"line","points":[[8.6,5.2],[8.551,5.509],[8.409,5.788],[8.188,6.009],[7.909,6.151],[7.6,6.2],[7.291,6.151],[7.012,6.009],[6.791,5.788],[6.649,5.509],[6.6,5.2],[6.649,4.891],[6.791,4.612],[7.012,4.391],[7.291,4.249],[7.6,4.2],[7.909,4.249],[8.188,4.391],[8.409,4.612],[8.551,4.891],[8.6,5.2]],"tone":"main","dashed":true},{"type":"line","points":[[8.9,4.3],[8.851,4.609],[8.709,4.888],[8.488,5.109],[8.209,5.251],[7.9,5.3],[7.591,5.251],[7.312,5.109],[7.091,4.888],[6.949,4.609],[6.9,4.3],[6.949,3.991],[7.091,3.712],[7.312,3.491],[7.591,3.349],[7.9,3.3],[8.209,3.349],[8.488,3.491],[8.709,3.712],[8.851,3.991],[8.9,4.3]],"tone":"main","dashed":true},{"type":"line","points":[[8.4,3.9],[8.351,4.209],[8.209,4.488],[7.988,4.709],[7.709,4.851],[7.4,4.9],[7.091,4.851],[6.812,4.709],[6.591,4.488],[6.449,4.209],[6.4,3.9],[6.449,3.591],[6.591,3.312],[6.812,3.091],[7.091,2.949],[7.4,2.9],[7.709,2.949],[7.988,3.091],[8.209,3.312],[8.351,3.591],[8.4,3.9]],"tone":"main","dashed":true},{"type":"dots","points":[[1,1],[1.6,4.7],[8.4,4.9],[6.1,1],[9.3,1.6],[5.5,5.9]],"tone":"mute","big":true,"labels":["?","?","?","?","?","?"]},{"type":"dots","points":[[7,4.6]],"tone":"third","shape":"square","big":true,"labels":["1"]},{"type":"dots","points":[[7.6,5.2],[7.9,4.3],[7.4,3.9]],"tone":"main","big":true,"labels":["1","1","1"]},{"type":"line","points":[[9.4,4.9],[9.351,5.209],[9.209,5.488],[8.988,5.709],[8.709,5.851],[8.4,5.9],[8.091,5.851],[7.812,5.709],[7.591,5.488],[7.449,5.209],[7.4,4.9],[7.449,4.591],[7.591,4.312],[7.812,4.091],[8.091,3.949],[8.4,3.9],[8.709,3.949],[8.988,4.091],[9.209,4.312],[9.351,4.591],[9.4,4.9]],"tone":"main","dashed":true},{"type":"dots","points":[[1,1],[1.6,4.7],[6.1,1],[9.3,1.6],[5.5,5.9]],"tone":"mute","big":true,"labels":["?","?","?","?","?"]},{"type":"dots","points":[[7,4.6],[7.6,5.2],[7.9,4.3],[7.4,3.9]],"tone":"third","shape":"square","big":true,"labels":["1","1","1","1"]},{"type":"dots","points":[[8.4,4.9]],"tone":"main","big":true,"labels":["1"]},{"type":"dots","points":[[6.1,1],[9.3,1.6],[5.5,5.9]],"tone":"mute","big":true,"labels":["?","?","?"]},{"type":"dots","points":[[1,1],[1.9,1.3],[2.8,1.2],[3.6,1.7],[4.1,2.5],[4,3.4],[3.4,4.1],[2.5,4.4],[1.6,4.7]],"tone":"good","big":true,"labels":["0","0","0","0","0","0","0","0","0"]},{"type":"dots","points":[[7,4.6],[7.6,5.2],[7.9,4.3],[8.4,4.9],[7.4,3.9]],"tone":"third","shape":"square","big":true,"labels":["1","1","1","1","1"]},{"type":"line","points":[[3.2,1.3],[3.136,1.702],[2.952,2.064],[2.664,2.352],[2.302,2.536],[1.9,2.6],[1.498,2.536],[1.136,2.352],[0.8483,2.064],[0.6636,1.702],[0.6,1.3],[0.6636,0.8983],[0.8483,0.5359],[1.136,0.2483],[1.498,0.06363],[1.9,0],[2.302,0.06363],[2.664,0.2483],[2.952,0.5359],[3.136,0.8983],[3.2,1.3]],"tone":"main","dashed":true},{"type":"line","points":[[4.1,1.2],[4.036,1.602],[3.852,1.964],[3.564,2.252],[3.202,2.436],[2.8,2.5],[2.398,2.436],[2.036,2.252],[1.748,1.964],[1.564,1.602],[1.5,1.2],[1.564,0.7983],[1.748,0.4359],[2.036,0.1483],[2.398,-0.03637],[2.8,-0.1],[3.202,-0.03637],[3.564,0.1483],[3.852,0.4359],[4.036,0.7983],[4.1,1.2]],"tone":"main","dashed":true},{"type":"line","points":[[4.9,1.7],[4.836,2.102],[4.652,2.464],[4.364,2.752],[4.002,2.936],[3.6,3],[3.198,2.936],[2.836,2.752],[2.548,2.464],[2.364,2.102],[2.3,1.7],[2.364,1.298],[2.548,0.9359],[2.836,0.6483],[3.198,0.4636],[3.6,0.4],[4.002,0.4636],[4.364,0.6483],[4.652,0.9359],[4.836,1.298],[4.9,1.7]],"tone":"main","dashed":true},{"type":"line","points":[[5.4,2.5],[5.336,2.902],[5.152,3.264],[4.864,3.552],[4.502,3.736],[4.1,3.8],[3.698,3.736],[3.336,3.552],[3.048,3.264],[2.864,2.902],[2.8,2.5],[2.864,2.098],[3.048,1.736],[3.336,1.448],[3.698,1.264],[4.1,1.2],[4.502,1.264],[4.864,1.448],[5.152,1.736],[5.336,2.098],[5.4,2.5]],"tone":"main","dashed":true},{"type":"line","points":[[5.3,3.4],[5.236,3.802],[5.052,4.164],[4.764,4.452],[4.402,4.636],[4,4.7],[3.598,4.636],[3.236,4.452],[2.948,4.164],[2.764,3.802],[2.7,3.4],[2.764,2.998],[2.948,2.636],[3.236,2.348],[3.598,2.164],[4,2.1],[4.402,2.164],[4.764,2.348],[5.052,2.636],[5.236,2.998],[5.3,3.4]],"tone":"main","dashed":true},{"type":"line","points":[[4.7,4.1],[4.636,4.502],[4.452,4.864],[4.164,5.152],[3.802,5.336],[3.4,5.4],[2.998,5.336],[2.636,5.152],[2.348,4.864],[2.164,4.502],[2.1,4.1],[2.164,3.698],[2.348,3.336],[2.636,3.048],[2.998,2.864],[3.4,2.8],[3.802,2.864],[4.164,3.048],[4.452,3.336],[4.636,3.698],[4.7,4.1]],"tone":"main","dashed":true},{"type":"line","points":[[3.8,4.4],[3.736,4.802],[3.552,5.164],[3.264,5.452],[2.902,5.636],[2.5,5.7],[2.098,5.636],[1.736,5.452],[1.448,5.164],[1.264,4.802],[1.2,4.4],[1.264,3.998],[1.448,3.636],[1.736,3.348],[2.098,3.164],[2.5,3.1],[2.902,3.164],[3.264,3.348],[3.552,3.636],[3.736,3.998],[3.8,4.4]],"tone":"main","dashed":true},{"type":"line","points":[[8.3,4.6],[8.236,5.002],[8.052,5.364],[7.764,5.652],[7.402,5.836],[7,5.9],[6.598,5.836],[6.236,5.652],[5.948,5.364],[5.764,5.002],[5.7,4.6],[5.764,4.198],[5.948,3.836],[6.236,3.548],[6.598,3.364],[7,3.3],[7.402,3.364],[7.764,3.548],[8.052,3.836],[8.236,4.198],[8.3,4.6]],"tone":"main","dashed":true},{"type":"line","points":[[8.9,5.2],[8.836,5.602],[8.652,5.964],[8.364,6.252],[8.002,6.436],[7.6,6.5],[7.198,6.436],[6.836,6.252],[6.548,5.964],[6.364,5.602],[6.3,5.2],[6.364,4.798],[6.548,4.436],[6.836,4.148],[7.198,3.964],[7.6,3.9],[8.002,3.964],[8.364,4.148],[8.652,4.436],[8.836,4.798],[8.9,5.2]],"tone":"main","dashed":true},{"type":"line","points":[[9.2,4.3],[9.136,4.702],[8.952,5.064],[8.664,5.352],[8.302,5.536],[7.9,5.6],[7.498,5.536],[7.136,5.352],[6.848,5.064],[6.664,4.702],[6.6,4.3],[6.664,3.898],[6.848,3.536],[7.136,3.248],[7.498,3.064],[7.9,3],[8.302,3.064],[8.664,3.248],[8.952,3.536],[9.136,3.898],[9.2,4.3]],"tone":"main","dashed":true},{"type":"line","points":[[8.7,3.9],[8.636,4.302],[8.452,4.664],[8.164,4.952],[7.802,5.136],[7.4,5.2],[6.998,5.136],[6.636,4.952],[6.348,4.664],[6.164,4.302],[6.1,3.9],[6.164,3.498],[6.348,3.136],[6.636,2.848],[6.998,2.664],[7.4,2.6],[7.802,2.664],[8.164,2.848],[8.452,3.136],[8.636,3.498],[8.7,3.9]],"tone":"main","dashed":true},{"type":"line","points":[[9.7,4.9],[9.636,5.302],[9.452,5.664],[9.164,5.952],[8.802,6.136],[8.4,6.2],[7.998,6.136],[7.636,5.952],[7.348,5.664],[7.164,5.302],[7.1,4.9],[7.164,4.498],[7.348,4.136],[7.636,3.848],[7.998,3.664],[8.4,3.6],[8.802,3.664],[9.164,3.848],[9.452,4.136],[9.636,4.498],[9.7,4.9]],"tone":"main","dashed":true},{"type":"line","points":[[3.2,1],[3.092,1.68],[2.78,2.293],[2.293,2.78],[1.68,3.092],[1,3.2],[0.3202,3.092],[-0.2931,2.78],[-0.7798,2.293],[-1.092,1.68],[-1.2,1],[-1.092,0.3202],[-0.7798,-0.2931],[-0.2931,-0.7798],[0.3202,-1.092],[1,-1.2],[1.68,-1.092],[2.293,-0.7798],[2.78,-0.2931],[3.092,0.3202],[3.2,1]],"tone":"main","dashed":true},{"type":"dots","points":[[1.9,1.3],[2.8,1.2],[3.6,1.7],[4.1,2.5],[4,3.4],[3.4,4.1],[2.5,4.4],[1.6,4.7],[7,4.6],[7.6,5.2],[7.9,4.3],[8.4,4.9],[7.4,3.9],[6.1,1],[9.3,1.6],[5.5,5.9]],"tone":"mute","big":true,"labels":["?","?","?","?","?","?","?","?","?","?","?","?","?","?","?","?"]},{"type":"dots","points":[[1,1]],"tone":"main","big":true,"labels":["0"]},{"type":"line","points":[[4.1,1.3],[3.992,1.98],[3.68,2.593],[3.193,3.08],[2.58,3.392],[1.9,3.5],[1.22,3.392],[0.6069,3.08],[0.1202,2.593],[-0.1923,1.98],[-0.3,1.3],[-0.1923,0.6202],[0.1202,0.006872],[0.6069,-0.4798],[1.22,-0.7923],[1.9,-0.9],[2.58,-0.7923],[3.193,-0.4798],[3.68,0.006872],[3.992,0.6202],[4.1,1.3]],"tone":"main","dashed":true},{"type":"line","points":[[5,1.2],[4.892,1.88],[4.58,2.493],[4.093,2.98],[3.48,3.292],[2.8,3.4],[2.12,3.292],[1.507,2.98],[1.02,2.493],[0.7077,1.88],[0.6,1.2],[0.7077,0.5202],[1.02,-0.09313],[1.507,-0.5798],[2.12,-0.8923],[2.8,-1],[3.48,-0.8923],[4.093,-0.5798],[4.58,-0.09313],[4.892,0.5202],[5,1.2]],"tone":"main","dashed":true},{"type":"dots","points":[[3.6,1.7],[4.1,2.5],[4,3.4],[3.4,4.1],[2.5,4.4],[1.6,4.7],[7,4.6],[7.6,5.2],[7.9,4.3],[8.4,4.9],[7.4,3.9],[6.1,1],[9.3,1.6],[5.5,5.9]],"tone":"mute","big":true,"labels":["?","?","?","?","?","?","?","?","?","?","?","?","?","?"]},{"type":"dots","points":[[1,1]],"tone":"good","big":true,"labels":["0"]},{"type":"dots","points":[[1.9,1.3],[2.8,1.2]],"tone":"main","big":true,"labels":["0","0"]},{"type":"line","points":[[5.8,1.7],[5.692,2.38],[5.38,2.993],[4.893,3.48],[4.28,3.792],[3.6,3.9],[2.92,3.792],[2.307,3.48],[1.82,2.993],[1.508,2.38],[1.4,1.7],[1.508,1.02],[1.82,0.4069],[2.307,-0.07984],[2.92,-0.3923],[3.6,-0.5],[4.28,-0.3923],[4.893,-0.07984],[5.38,0.4069],[5.692,1.02],[5.8,1.7]],"tone":"main","dashed":true},{"type":"line","points":[[6.3,2.5],[6.192,3.18],[5.88,3.793],[5.393,4.28],[4.78,4.592],[4.1,4.7],[3.42,4.592],[2.807,4.28],[2.32,3.793],[2.008,3.18],[1.9,2.5],[2.008,1.82],[2.32,1.207],[2.807,0.7202],[3.42,0.4077],[4.1,0.3],[4.78,0.4077],[5.393,0.7202],[5.88,1.207],[6.192,1.82],[6.3,2.5]],"tone":"main","dashed":true},{"type":"dots","points":[[4,3.4],[3.4,4.1],[2.5,4.4],[1.6,4.7],[7,4.6],[7.6,5.2],[7.9,4.3],[8.4,4.9],[7.4,3.9],[6.1,1],[9.3,1.6],[5.5,5.9]],"tone":"mute","big":true,"labels":["?","?","?","?","?","?","?","?","?","?","?","?"]},{"type":"dots","points":[[1,1],[1.9,1.3],[2.8,1.2]],"tone":"good","big":true,"labels":["0","0","0"]},{"type":"dots","points":[[3.6,1.7],[4.1,2.5]],"tone":"main","big":true,"labels":["0","0"]},{"type":"line","points":[[6.2,3.4],[6.092,4.08],[5.78,4.693],[5.293,5.18],[4.68,5.492],[4,5.6],[3.32,5.492],[2.707,5.18],[2.22,4.693],[1.908,4.08],[1.8,3.4],[1.908,2.72],[2.22,2.107],[2.707,1.62],[3.32,1.308],[4,1.2],[4.68,1.308],[5.293,1.62],[5.78,2.107],[6.092,2.72],[6.2,3.4]],"tone":"main","dashed":true},{"type":"line","points":[[5.6,4.1],[5.492,4.78],[5.18,5.393],[4.693,5.88],[4.08,6.192],[3.4,6.3],[2.72,6.192],[2.107,5.88],[1.62,5.393],[1.308,4.78],[1.2,4.1],[1.308,3.42],[1.62,2.807],[2.107,2.32],[2.72,2.008],[3.4,1.9],[4.08,2.008],[4.693,2.32],[5.18,2.807],[5.492,3.42],[5.6,4.1]],"tone":"main","dashed":true},{"type":"dots","points":[[2.5,4.4],[1.6,4.7],[7,4.6],[7.6,5.2],[7.9,4.3],[8.4,4.9],[7.4,3.9],[6.1,1],[9.3,1.6],[5.5,5.9]],"tone":"mute","big":true,"labels":["?","?","?","?","?","?","?","?","?","?"]},{"type":"dots","points":[[1,1],[1.9,1.3],[2.8,1.2],[3.6,1.7],[4.1,2.5]],"tone":"good","big":true,"labels":["0","0","0","0","0"]},{"type":"dots","points":[[4,3.4],[3.4,4.1]],"tone":"main","big":true,"labels":["0","0"]},{"type":"line","points":[[4.7,4.4],[4.592,5.08],[4.28,5.693],[3.793,6.18],[3.18,6.492],[2.5,6.6],[1.82,6.492],[1.207,6.18],[0.7202,5.693],[0.4077,5.08],[0.3,4.4],[0.4077,3.72],[0.7202,3.107],[1.207,2.62],[1.82,2.308],[2.5,2.2],[3.18,2.308],[3.793,2.62],[4.28,3.107],[4.592,3.72],[4.7,4.4]],"tone":"main","dashed":true},{"type":"line","points":[[3.8,4.7],[3.692,5.38],[3.38,5.993],[2.893,6.48],[2.28,6.792],[1.6,6.9],[0.9202,6.792],[0.3069,6.48],[-0.1798,5.993],[-0.4923,5.38],[-0.6,4.7],[-0.4923,4.02],[-0.1798,3.407],[0.3069,2.92],[0.9202,2.608],[1.6,2.5],[2.28,2.608],[2.893,2.92],[3.38,3.407],[3.692,4.02],[3.8,4.7]],"tone":"main","dashed":true},{"type":"dots","points":[[7,4.6],[7.6,5.2],[7.9,4.3],[8.4,4.9],[7.4,3.9],[6.1,1],[9.3,1.6],[5.5,5.9]],"tone":"mute","big":true,"labels":["?","?","?","?","?","?","?","?"]},{"type":"dots","points":[[1,1],[1.9,1.3],[2.8,1.2],[3.6,1.7],[4.1,2.5],[4,3.4],[3.4,4.1]],"tone":"good","big":true,"labels":["0","0","0","0","0","0","0"]},{"type":"dots","points":[[2.5,4.4],[1.6,4.7]],"tone":"main","big":true,"labels":["0","0"]},{"type":"line","points":[[9.2,4.6],[9.092,5.28],[8.78,5.893],[8.293,6.38],[7.68,6.692],[7,6.8],[6.32,6.692],[5.707,6.38],[5.22,5.893],[4.908,5.28],[4.8,4.6],[4.908,3.92],[5.22,3.307],[5.707,2.82],[6.32,2.508],[7,2.4],[7.68,2.508],[8.293,2.82],[8.78,3.307],[9.092,3.92],[9.2,4.6]],"tone":"main","dashed":true},{"type":"dots","points":[[7.6,5.2],[7.9,4.3],[8.4,4.9],[7.4,3.9],[6.1,1],[9.3,1.6],[5.5,5.9]],"tone":"mute","big":true,"labels":["?","?","?","?","?","?","?"]},{"type":"line","points":[[9.8,5.2],[9.692,5.88],[9.38,6.493],[8.893,6.98],[8.28,7.292],[7.6,7.4],[6.92,7.292],[6.307,6.98],[5.82,6.493],[5.508,5.88],[5.4,5.2],[5.508,4.52],[5.82,3.907],[6.307,3.42],[6.92,3.108],[7.6,3],[8.28,3.108],[8.893,3.42],[9.38,3.907],[9.692,4.52],[9.8,5.2]],"tone":"main","dashed":true},{"type":"line","points":[[10.1,4.3],[9.992,4.98],[9.68,5.593],[9.193,6.08],[8.58,6.392],[7.9,6.5],[7.22,6.392],[6.607,6.08],[6.12,5.593],[5.808,4.98],[5.7,4.3],[5.808,3.62],[6.12,3.007],[6.607,2.52],[7.22,2.208],[7.9,2.1],[8.58,2.208],[9.193,2.52],[9.68,3.007],[9.992,3.62],[10.1,4.3]],"tone":"main","dashed":true},{"type":"line","points":[[10.6,4.9],[10.49,5.58],[10.18,6.193],[9.693,6.68],[9.08,6.992],[8.4,7.1],[7.72,6.992],[7.107,6.68],[6.62,6.193],[6.308,5.58],[6.2,4.9],[6.308,4.22],[6.62,3.607],[7.107,3.12],[7.72,2.808],[8.4,2.7],[9.08,2.808],[9.693,3.12],[10.18,3.607],[10.49,4.22],[10.6,4.9]],"tone":"main","dashed":true},{"type":"line","points":[[9.6,3.9],[9.492,4.58],[9.18,5.193],[8.693,5.68],[8.08,5.992],[7.4,6.1],[6.72,5.992],[6.107,5.68],[5.62,5.193],[5.308,4.58],[5.2,3.9],[5.308,3.22],[5.62,2.607],[6.107,2.12],[6.72,1.808],[7.4,1.7],[8.08,1.808],[8.693,2.12],[9.18,2.607],[9.492,3.22],[9.6,3.9]],"tone":"main","dashed":true},{"type":"dots","points":[[7.6,5.2],[7.9,4.3],[8.4,4.9],[7.4,3.9]],"tone":"main","big":true,"labels":["1","1","1","1"]},{"type":"dots","points":[[6.1,1],[9.3,1.6]],"tone":"mute","big":true,"labels":["?","?"]},{"type":"dots","points":[[7,4.6],[7.6,5.2],[7.9,4.3],[8.4,4.9],[7.4,3.9],[5.5,5.9]],"tone":"third","shape":"square","big":true,"labels":["1","1","1","1","1","1"]}],"scenes":[{"frames":[{"caption":{"en":"5 of 17 stalls are busy: at least 3 stalls within 0.9 km, themselves included.","hi-Latn":"17 mein se 5 stalls busy hain: 0.9 km ke andar kam se kam 3 stalls, khud ko gin kar."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[0],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Which market is each stall in?","hi-Latn":"Har stall kis market mein hai?"}}],"readouts":[{"label":"Reach","value":"0.9 km"},{"label":"Markets","value":"0","tone":"good"},{"label":"Without number","value":"17"}]},{"caption":{"en":"Market 0, wave 1: the number reaches 1 busy stall(s). Next it looks inside the circles.","hi-Latn":"Market 0, wave 1: number 1 busy stall(s) tak pahuncha. Agli baar wo golon ke andar dekhega."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[1,2,3],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Which market is each stall in?","hi-Latn":"Har stall kis market mein hai?"}}],"readouts":[{"label":"Reach","value":"0.9 km"},{"label":"Markets","value":"1","tone":"good"},{"label":"Without number","value":"16"}]},{"caption":{"en":"Market 0, wave 2: the number reaches 2 busy stall(s). Next it looks inside the circles.","hi-Latn":"Market 0, wave 2: number 2 busy stall(s) tak pahuncha. Agli baar wo golon ke andar dekhega."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[4,5,6,7,8],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Which market is each stall in?","hi-Latn":"Har stall kis market mein hai?"}}],"readouts":[{"label":"Reach","value":"0.9 km"},{"label":"Markets","value":"1","tone":"good"},{"label":"Without number","value":"14"}]},{"caption":{"en":"Market 0, wave 3: the number reaches 2 busy stall(s). Next it looks inside the circles.","hi-Latn":"Market 0, wave 3: number 2 busy stall(s) tak pahuncha. Agli baar wo golon ke andar dekhega."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[9,10,11,12,13],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Which market is each stall in?","hi-Latn":"Har stall kis market mein hai?"}}],"readouts":[{"label":"Reach","value":"0.9 km"},{"label":"Markets","value":"1","tone":"good"},{"label":"Without number","value":"12"}]},{"caption":{"en":"0 quiet stall(s) follow their nearest busy stall. 12 stall(s) stay alone, shown with a question mark.","hi-Latn":"0 shaant stall(s) apne sabse nazdeek busy stall ke saath gaye. 12 stall(s) akele rahe, unpar question mark hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[11,14],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Which market is each stall in?","hi-Latn":"Har stall kis market mein hai?"}}],"readouts":[{"label":"Reach","value":"0.9 km"},{"label":"Markets","value":"1","tone":"good"},{"label":"Without number","value":"12"}]}]},{"frames":[{"caption":{"en":"12 of 17 stalls are busy: at least 3 stalls within 1.0 km, themselves included.","hi-Latn":"17 mein se 12 stalls busy hain: 1.0 km ke andar kam se kam 3 stalls, khud ko gin kar."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[0],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Which market is each stall in?","hi-Latn":"Har stall kis market mein hai?"}}],"readouts":[{"label":"Reach","value":"1.0 km"},{"label":"Markets","value":"0","tone":"good"},{"label":"Without number","value":"17"}]},{"caption":{"en":"Market 0, wave 1: the number reaches 1 busy stall(s). Next it looks inside the circles.","hi-Latn":"Market 0, wave 1: number 1 busy stall(s) tak pahuncha. Agli baar wo golon ke andar dekhega."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[15,16,17],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Which market is each stall in?","hi-Latn":"Har stall kis market mein hai?"}}],"readouts":[{"label":"Reach","value":"1.0 km"},{"label":"Markets","value":"1","tone":"good"},{"label":"Without number","value":"16"}]},{"caption":{"en":"Market 0, wave 2: the number reaches 1 busy stall(s). Next it looks inside the circles.","hi-Latn":"Market 0, wave 2: number 1 busy stall(s) tak pahuncha. Agli baar wo golon ke andar dekhega."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[18,19,20,21],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Which market is each stall in?","hi-Latn":"Har stall kis market mein hai?"}}],"readouts":[{"label":"Reach","value":"1.0 km"},{"label":"Markets","value":"1","tone":"good"},{"label":"Without number","value":"15"}]},{"caption":{"en":"Market 0, wave 3: the number reaches 1 busy stall(s). Next it looks inside the circles.","hi-Latn":"Market 0, wave 3: number 1 busy stall(s) tak pahuncha. Agli baar wo golon ke andar dekhega."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[22,23,24,25],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Which market is each stall in?","hi-Latn":"Har stall kis market mein hai?"}}],"readouts":[{"label":"Reach","value":"1.0 km"},{"label":"Markets","value":"1","tone":"good"},{"label":"Without number","value":"14"}]},{"caption":{"en":"Market 0, wave 4: the number reaches 1 busy stall(s). Next it looks inside the circles.","hi-Latn":"Market 0, wave 4: number 1 busy stall(s) tak pahuncha. Agli baar wo golon ke andar dekhega."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[26,27,28,29],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Which market is each stall in?","hi-Latn":"Har stall kis market mein hai?"}}],"readouts":[{"label":"Reach","value":"1.0 km"},{"label":"Markets","value":"1","tone":"good"},{"label":"Without number","value":"13"}]},{"caption":{"en":"Market 0, wave 5: the number reaches 1 busy stall(s). Next it looks inside the circles.","hi-Latn":"Market 0, wave 5: number 1 busy stall(s) tak pahuncha. Agli baar wo golon ke andar dekhega."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[30,31,32,33],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Which market is each stall in?","hi-Latn":"Har stall kis market mein hai?"}}],"readouts":[{"label":"Reach","value":"1.0 km"},{"label":"Markets","value":"1","tone":"good"},{"label":"Without number","value":"12"}]},{"caption":{"en":"Market 0, wave 6: the number reaches 1 busy stall(s). Next it looks inside the circles.","hi-Latn":"Market 0, wave 6: number 1 busy stall(s) tak pahuncha. Agli baar wo golon ke andar dekhega."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[34,35,36,37],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Which market is each stall in?","hi-Latn":"Har stall kis market mein hai?"}}],"readouts":[{"label":"Reach","value":"1.0 km"},{"label":"Markets","value":"1","tone":"good"},{"label":"Without number","value":"11"}]},{"caption":{"en":"Market 0, wave 7: the number reaches 1 busy stall(s). Next it looks inside the circles.","hi-Latn":"Market 0, wave 7: number 1 busy stall(s) tak pahuncha. Agli baar wo golon ke andar dekhega."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[38,39,40,41],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Which market is each stall in?","hi-Latn":"Har stall kis market mein hai?"}}],"readouts":[{"label":"Reach","value":"1.0 km"},{"label":"Markets","value":"1","tone":"good"},{"label":"Without number","value":"10"}]},{"caption":{"en":"Market 1, wave 1: the number reaches 1 busy stall(s). Next it looks inside the circles.","hi-Latn":"Market 1, wave 1: number 1 busy stall(s) tak pahuncha. Agli baar wo golon ke andar dekhega."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[42,43,44,45],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Which market is each stall in?","hi-Latn":"Har stall kis market mein hai?"}}],"readouts":[{"label":"Reach","value":"1.0 km"},{"label":"Markets","value":"2","tone":"good"},{"label":"Without number","value":"9"}]},{"caption":{"en":"Market 1, wave 2: the number reaches 3 busy stall(s). Next it looks inside the circles.","hi-Latn":"Market 1, wave 2: number 3 busy stall(s) tak pahuncha. Agli baar wo golon ke andar dekhega."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[46,47,48,49,44,50,51],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Which market is each stall in?","hi-Latn":"Har stall kis market mein hai?"}}],"readouts":[{"label":"Reach","value":"1.0 km"},{"label":"Markets","value":"2","tone":"good"},{"label":"Without number","value":"6"}]},{"caption":{"en":"Market 1, wave 3: the number reaches 1 busy stall(s). Next it looks inside the circles.","hi-Latn":"Market 1, wave 3: number 1 busy stall(s) tak pahuncha. Agli baar wo golon ke andar dekhega."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[52,53,44,54,55],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Which market is each stall in?","hi-Latn":"Har stall kis market mein hai?"}}],"readouts":[{"label":"Reach","value":"1.0 km"},{"label":"Markets","value":"2","tone":"good"},{"label":"Without number","value":"5"}]},{"caption":{"en":"2 quiet stall(s) follow their nearest busy stall. 3 stall(s) stay alone, shown with a question mark.","hi-Latn":"2 shaant stall(s) apne sabse nazdeek busy stall ke saath gaye. 3 stall(s) akele rahe, unpar question mark hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[56,57,58],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Which market is each stall in?","hi-Latn":"Har stall kis market mein hai?"}}],"readouts":[{"label":"Reach","value":"1.0 km"},{"label":"Markets","value":"2","tone":"good"},{"label":"Without number","value":"3"}]}]},{"frames":[{"caption":{"en":"12 of 17 stalls are busy: at least 3 stalls within 1.3 km, themselves included.","hi-Latn":"17 mein se 12 stalls busy hain: 1.3 km ke andar kam se kam 3 stalls, khud ko gin kar."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[0],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Which market is each stall in?","hi-Latn":"Har stall kis market mein hai?"}}],"readouts":[{"label":"Reach","value":"1.3 km"},{"label":"Markets","value":"0","tone":"good"},{"label":"Without number","value":"17"}]},{"caption":{"en":"Market 0, wave 1: the number reaches 1 busy stall(s). Next it looks inside the circles.","hi-Latn":"Market 0, wave 1: number 1 busy stall(s) tak pahuncha. Agli baar wo golon ke andar dekhega."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[59,16,17],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Which market is each stall in?","hi-Latn":"Har stall kis market mein hai?"}}],"readouts":[{"label":"Reach","value":"1.3 km"},{"label":"Markets","value":"1","tone":"good"},{"label":"Without number","value":"16"}]},{"caption":{"en":"Market 0, wave 2: the number reaches 1 busy stall(s). Next it looks inside the circles.","hi-Latn":"Market 0, wave 2: number 1 busy stall(s) tak pahuncha. Agli baar wo golon ke andar dekhega."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[60,19,20,21],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Which market is each stall in?","hi-Latn":"Har stall kis market mein hai?"}}],"readouts":[{"label":"Reach","value":"1.3 km"},{"label":"Markets","value":"1","tone":"good"},{"label":"Without number","value":"15"}]},{"caption":{"en":"Market 0, wave 3: the number reaches 1 busy stall(s). Next it looks inside the circles.","hi-Latn":"Market 0, wave 3: number 1 busy stall(s) tak pahuncha. Agli baar wo golon ke andar dekhega."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[61,23,24,25],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Which market is each stall in?","hi-Latn":"Har stall kis market mein hai?"}}],"readouts":[{"label":"Reach","value":"1.3 km"},{"label":"Markets","value":"1","tone":"good"},{"label":"Without number","value":"14"}]},{"caption":{"en":"Market 0, wave 4: the number reaches 1 busy stall(s). Next it looks inside the circles.","hi-Latn":"Market 0, wave 4: number 1 busy stall(s) tak pahuncha. Agli baar wo golon ke andar dekhega."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[62,27,28,29],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Which market is each stall in?","hi-Latn":"Har stall kis market mein hai?"}}],"readouts":[{"label":"Reach","value":"1.3 km"},{"label":"Markets","value":"1","tone":"good"},{"label":"Without number","value":"13"}]},{"caption":{"en":"Market 0, wave 5: the number reaches 1 busy stall(s). Next it looks inside the circles.","hi-Latn":"Market 0, wave 5: number 1 busy stall(s) tak pahuncha. Agli baar wo golon ke andar dekhega."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[63,31,32,33],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Which market is each stall in?","hi-Latn":"Har stall kis market mein hai?"}}],"readouts":[{"label":"Reach","value":"1.3 km"},{"label":"Markets","value":"1","tone":"good"},{"label":"Without number","value":"12"}]},{"caption":{"en":"Market 0, wave 6: the number reaches 1 busy stall(s). Next it looks inside the circles.","hi-Latn":"Market 0, wave 6: number 1 busy stall(s) tak pahuncha. Agli baar wo golon ke andar dekhega."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[64,35,36,37],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Which market is each stall in?","hi-Latn":"Har stall kis market mein hai?"}}],"readouts":[{"label":"Reach","value":"1.3 km"},{"label":"Markets","value":"1","tone":"good"},{"label":"Without number","value":"11"}]},{"caption":{"en":"Market 0, wave 7: the number reaches 1 busy stall(s). Next it looks inside the circles.","hi-Latn":"Market 0, wave 7: number 1 busy stall(s) tak pahuncha. Agli baar wo golon ke andar dekhega."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[65,39,40,41],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Which market is each stall in?","hi-Latn":"Har stall kis market mein hai?"}}],"readouts":[{"label":"Reach","value":"1.3 km"},{"label":"Markets","value":"1","tone":"good"},{"label":"Without number","value":"10"}]},{"caption":{"en":"Market 1, wave 1: the number reaches 1 busy stall(s). Next it looks inside the circles.","hi-Latn":"Market 1, wave 1: number 1 busy stall(s) tak pahuncha. Agli baar wo golon ke andar dekhega."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[66,43,44,45],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Which market is each stall in?","hi-Latn":"Har stall kis market mein hai?"}}],"readouts":[{"label":"Reach","value":"1.3 km"},{"label":"Markets","value":"2","tone":"good"},{"label":"Without number","value":"9"}]},{"caption":{"en":"Market 1, wave 2: the number reaches 3 busy stall(s). Next it looks inside the circles.","hi-Latn":"Market 1, wave 2: number 3 busy stall(s) tak pahuncha. Agli baar wo golon ke andar dekhega."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[67,68,69,49,44,50,51],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Which market is each stall in?","hi-Latn":"Har stall kis market mein hai?"}}],"readouts":[{"label":"Reach","value":"1.3 km"},{"label":"Markets","value":"2","tone":"good"},{"label":"Without number","value":"6"}]},{"caption":{"en":"Market 1, wave 3: the number reaches 1 busy stall(s). Next it looks inside the circles.","hi-Latn":"Market 1, wave 3: number 1 busy stall(s) tak pahuncha. Agli baar wo golon ke andar dekhega."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[70,53,44,54,55],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Which market is each stall in?","hi-Latn":"Har stall kis market mein hai?"}}],"readouts":[{"label":"Reach","value":"1.3 km"},{"label":"Markets","value":"2","tone":"good"},{"label":"Without number","value":"5"}]},{"caption":{"en":"2 quiet stall(s) follow their nearest busy stall. 3 stall(s) stay alone, shown with a question mark.","hi-Latn":"2 shaant stall(s) apne sabse nazdeek busy stall ke saath gaye. 3 stall(s) akele rahe, unpar question mark hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[56,57,58],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Which market is each stall in?","hi-Latn":"Har stall kis market mein hai?"}}],"readouts":[{"label":"Reach","value":"1.3 km"},{"label":"Markets","value":"2","tone":"good"},{"label":"Without number","value":"3"}]}]},{"frames":[{"caption":{"en":"14 of 17 stalls are busy: at least 3 stalls within 2.2 km, themselves included.","hi-Latn":"17 mein se 14 stalls busy hain: 2.2 km ke andar kam se kam 3 stalls, khud ko gin kar."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[0],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Which market is each stall in?","hi-Latn":"Har stall kis market mein hai?"}}],"readouts":[{"label":"Reach","value":"2.2 km"},{"label":"Markets","value":"0","tone":"good"},{"label":"Without number","value":"17"}]},{"caption":{"en":"Market 0, wave 1: the number reaches 1 busy stall(s). Next it looks inside the circles.","hi-Latn":"Market 0, wave 1: number 1 busy stall(s) tak pahuncha. Agli baar wo golon ke andar dekhega."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[71,72,73],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Which market is each stall in?","hi-Latn":"Har stall kis market mein hai?"}}],"readouts":[{"label":"Reach","value":"2.2 km"},{"label":"Markets","value":"1","tone":"good"},{"label":"Without number","value":"16"}]},{"caption":{"en":"Market 0, wave 2: the number reaches 2 busy stall(s). Next it looks inside the circles.","hi-Latn":"Market 0, wave 2: number 2 busy stall(s) tak pahuncha. Agli baar wo golon ke andar dekhega."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[74,75,76,77,78],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Which market is each stall in?","hi-Latn":"Har stall kis market mein hai?"}}],"readouts":[{"label":"Reach","value":"2.2 km"},{"label":"Markets","value":"1","tone":"good"},{"label":"Without number","value":"14"}]},{"caption":{"en":"Market 0, wave 3: the number reaches 2 busy stall(s). Next it looks inside the circles.","hi-Latn":"Market 0, wave 3: number 2 busy stall(s) tak pahuncha. Agli baar wo golon ke andar dekhega."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[79,80,81,82,83],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Which market is each stall in?","hi-Latn":"Har stall kis market mein hai?"}}],"readouts":[{"label":"Reach","value":"2.2 km"},{"label":"Markets","value":"1","tone":"good"},{"label":"Without number","value":"12"}]},{"caption":{"en":"Market 0, wave 4: the number reaches 2 busy stall(s). Next it looks inside the circles.","hi-Latn":"Market 0, wave 4: number 2 busy stall(s) tak pahuncha. Agli baar wo golon ke andar dekhega."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[84,85,86,87,88],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Which market is each stall in?","hi-Latn":"Har stall kis market mein hai?"}}],"readouts":[{"label":"Reach","value":"2.2 km"},{"label":"Markets","value":"1","tone":"good"},{"label":"Without number","value":"10"}]},{"caption":{"en":"Market 0, wave 5: the number reaches 2 busy stall(s). Next it looks inside the circles.","hi-Latn":"Market 0, wave 5: number 2 busy stall(s) tak pahuncha. Agli baar wo golon ke andar dekhega."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[89,90,91,92,93],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Which market is each stall in?","hi-Latn":"Har stall kis market mein hai?"}}],"readouts":[{"label":"Reach","value":"2.2 km"},{"label":"Markets","value":"1","tone":"good"},{"label":"Without number","value":"8"}]},{"caption":{"en":"Market 1, wave 1: the number reaches 1 busy stall(s). Next it looks inside the circles.","hi-Latn":"Market 1, wave 1: number 1 busy stall(s) tak pahuncha. Agli baar wo golon ke andar dekhega."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[94,95,57,45],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Which market is each stall in?","hi-Latn":"Har stall kis market mein hai?"}}],"readouts":[{"label":"Reach","value":"2.2 km"},{"label":"Markets","value":"2","tone":"good"},{"label":"Without number","value":"7"}]},{"caption":{"en":"Market 1, wave 2: the number reaches 4 busy stall(s). Next it looks inside the circles.","hi-Latn":"Market 1, wave 2: number 4 busy stall(s) tak pahuncha. Agli baar wo golon ke andar dekhega."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[96,97,98,99,56,57,50,100],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Which market is each stall in?","hi-Latn":"Har stall kis market mein hai?"}}],"readouts":[{"label":"Reach","value":"2.2 km"},{"label":"Markets","value":"2","tone":"good"},{"label":"Without number","value":"3"}]},{"caption":{"en":"1 quiet stall(s) follow their nearest busy stall. 2 stall(s) stay alone, shown with a question mark.","hi-Latn":"1 shaant stall(s) apne sabse nazdeek busy stall ke saath gaye. 2 stall(s) akele rahe, unpar question mark hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[101,57,102],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Which market is each stall in?","hi-Latn":"Har stall kis market mein hai?"}}],"readouts":[{"label":"Reach","value":"2.2 km"},{"label":"Markets","value":"2","tone":"good"},{"label":"Without number","value":"2"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find groups of any shape from density alone?",
+    "back": "Mark the points with enough neighbours within reach. Spread a number in waves over these busy points only. At the end each quiet point near a busy one follows it; the rest are noise. Quiet points never pass a number on."
+  },
+  "related": [
+    "ml-crowded-corner-stalls",
+    "ml-stall-far-from-crowd",
+    "ml-two-rings-one-split"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek bazaar gali, ek number",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n reach crowd` wali line se shuru hota hai; phir `n` lines, har ek mein ek stall ke do poore numbers `x y`.",
+      "output_format": "Har case ke liye do lines: markets ki ginti; phir stalls ke kram mein `n` labels.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 8000`\n- `the sum of n over all cases ≤ 8000`\n- `0 ≤ reach ≤ 1000000`\n- `1 ≤ crowd ≤ 8000`\n- `-1000000 ≤ x, y ≤ 1000000, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek stall hamesha hota hai; koi busy stall na ho to markets ki ginti 0 hai aur har label -1.",
+        "ties": "Jo stall busy nahi hai aur jiske kai sabse nazdeek busy stalls hain, wo sabse chhote index wale ke saath jaata hai."
+      },
+      "hints": [
+        "Pehle sirf ye tay karo ki kaun busy hai. Baaki sab us list se nikalta hai. Distance ko `reach` se compare karne ke liye kya square root chahiye?",
+        "Pehle bina number wale busy stall se shuru karo aur uska number phailne do: abhi pahunche stalls se unke paas ke saare busy stalls tak, jab tak kuch naya na mile.",
+        "Kaun kiske paas hai, is table se poori wave ek saath phailao, memory kam ho to blocks mein. Jab saare busy stalls ko number mil jaaye, tabhi baaki har stall apna sabse nazdeek busy stall dhoondhe."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har busy stall ko apna number do aur paas ke busy pairs ke number tab tak ghatate raho jab tak kuch na badle; phir markets ko number do aur baaki stalls ko rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Paas ke pairs ki table blocks mein banao, rows gin kar busy stalls nikaalo, har number ko sirf busy stalls par waves mein phailao, aur baaki stalls ko ant mein rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Stall 0 ke paas distance 1 ke andar khud ko gin kar teen stalls hain, isliye wo busy hai. Stalls 1 aur 2 ke paas do do hain aur wo uske saath jaate hain. Stalls 3 aur 4 ke paas bas ek doosre hain: koi busy stall nazdeek nahi."
+            },
+            {
+              "explanation": "7 wala stall sirf 3, 7 aur 10 ko dekhta hai, isliye wo busy nahi hai aur dono markets ko nahi jodta. 10 wala busy stall 3 door hai aur 3 wala 4 door, isliye wo 10 ke saath jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Stalls ka map: ek mudi hui gali, ek jhund aur kuch akele stalls. Ek number stall se stall tak waves mein phailta hai, aur wave ke har stall ke aas paas chune hue reach ka gola hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Sirf density se kisi bhi aakaar ke groups kaise milte hain?",
+        "back": "Jin points ke paas reach ke andar kaafi neighbours hain unhe mark karo. Number ko sirf in busy points par waves mein phailao. Ant mein busy point ke paas wala har shaant point uske saath jaata hai; baaki noise hain. Shaant points number aage nahi dete."
+      }
+    }
+  }
+}

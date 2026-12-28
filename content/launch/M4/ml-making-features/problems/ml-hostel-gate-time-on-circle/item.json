@@ -1,0 +1,439 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-hostel-gate-time-on-circle",
+  "version": 1,
+  "title": "Ten to twelve and ten past twelve are close",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "numpy",
+      "dates",
+      "cyclic-features"
+    ],
+    "patterns": [
+      "sine-cosine-encoding",
+      "circular-distance"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of writing times and dates as points on a circle.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Making features",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n` and `gate`. Then come `n` lines with year, month, day, hour and minute.",
+  "output_format": "For every case `n` lines with the five numbers of each entry, 6 decimals each. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ n ≤ 15000`\n- `the sum of n over all cases ≤ 15000`\n- `0 ≤ gate ≤ 1439`\n- `1900 ≤ year ≤ 2100, every date is a real one`\n- `0 ≤ hour ≤ 23, 0 ≤ minute ≤ 59`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 15000,
+      "note": "the sum over all cases is at most 15000"
+    },
+    {
+      "name": "gate",
+      "type": "int",
+      "min": 0,
+      "max": 1439
+    },
+    {
+      "name": "year",
+      "type": "int",
+      "min": 1900,
+      "max": 2100
+    },
+    {
+      "name": "month",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "day",
+      "type": "int",
+      "min": 1,
+      "max": 31
+    },
+    {
+      "name": "hour",
+      "type": "int",
+      "min": 0,
+      "max": 23
+    },
+    {
+      "name": "minute",
+      "type": "int",
+      "min": 0,
+      "max": 59
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one entry.",
+    "ties": "Exactly half a day apart, both ways round are 720 minutes long.",
+    "floating": "Numbers are compared with a tolerance of 0.000001; -0.000000 counts as 0."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gap-on-a-straight-line.py"
+      },
+      "expect": "WA",
+      "why": "Takes the plain difference of the two minute numbers, so 23:50 and 00:10 are 1420 minutes apart."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-year-has-365-days.py"
+      },
+      "expect": "WA",
+      "why": "Forgets leap years, so dates after February in such a year lie one day too early and the round is too short."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-fourth-year-is-leap.py"
+      },
+      "expect": "WA",
+      "why": "Only checks for division by 4, so 1900 and 2100 wrongly get 366 days."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-january-is-day-one.py"
+      },
+      "expect": "WA",
+      "why": "Counts the day itself, so on 1 January one day of the year is already over."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 1320\n2024 1 1 0 0\n2024 7 2 6 0\n2023 1 1 23 30\n",
+          "expected": "0.000000 1.000000 0.000000 1.000000 120.000000\n1.000000 0.000000 0.000000 -1.000000 480.000000\n-0.130526 0.991445 0.000000 1.000000 90.000000\n",
+          "explanation": "The gate closes at 22:00. From 00:00 back to 22:00 are 120 minutes. In the leap year 2024, 183 of 366 days lie before 2 July: half the round. At 23:30 only 30 minutes of the day are left, an angle just before the full round."
+        },
+        {
+          "input": "1\n2 10\n2100 3 1 21 0\n2000 12 31 12 10\n",
+          "expected": "-0.707107 0.707107 0.849817 0.527078 190.000000\n-0.043619 -0.999048 -0.017166 0.999853 720.000000\n",
+          "explanation": "2100 is no leap year, so 59 of 365 days lie before 1 March. 2000 is one, so 365 of 366 days are over on 31 December. From 12:10 to 00:10 is exactly half a day."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0\n1999 1 1 0 0\n",
+          "note": "one entry, exactly at the gate's moment"
+        },
+        {
+          "input": "1\n1 1\n1999 12 31 23 59\n",
+          "note": "one entry one minute before midnight, gate one minute after"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1439\n1900 1 1 0 0\n1900 12 31 23 59\n2100 1 1 0 0\n2100 12 31 23 59\n",
+          "note": "the first and the last year, the first and the last minute"
+        },
+        {
+          "input": "1\n3 720\n2001 6 15 0 0\n2001 6 15 0 1\n2001 6 15 23 59\n",
+          "note": "the two sides of half a day"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 600\n2024 2 28 10 0\n2024 2 29 10 0\n2024 3 1 10 0\n2023 3 1 10 0\n",
+          "note": "29 February and its neighbours"
+        },
+        {
+          "input": "1\n6 300\n1900 3 1 5 0\n2000 3 1 5 0\n2100 3 1 5 0\n1900 12 31 6 0\n2000 12 31 6 0\n2100 12 31 6 0\n",
+          "note": "hundreds: 1900 and 2100 are not leap, 2000 is"
+        },
+        {
+          "input": "1\n12 1320\n2023 1 1 22 0\n2023 2 1 22 0\n2023 3 1 22 0\n2023 4 1 22 0\n2023 5 1 22 0\n2023 6 1 22 0\n2023 7 1 22 0\n2023 8 1 22 0\n2023 9 1 22 0\n2023 10 1 22 0\n2023 11 1 22 0\n2023 12 1 22 0\n",
+          "note": "the first day of every month in a normal year"
+        },
+        {
+          "input": "1\n5 90\n2020 5 5 1 0\n2021 6 6 2 0\n2022 7 7 3 0\n2023 8 8 13 30\n2024 9 9 14 0\n",
+          "note": "five entries: as many rows as columns"
+        },
+        {
+          "input": "2\n2 0\n2024 1 31 12 0\n2023 1 31 12 0\n1 1439\n2024 2 1 11 59\n",
+          "note": "January in a leap year: no extra day yet, but a longer year"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          8,
+          "leap"
+        ],
+        [
+          13,
+          20,
+          8,
+          "night"
+        ],
+        [
+          14,
+          30,
+          5,
+          "mix"
+        ],
+        [
+          15,
+          30,
+          5,
+          "leap"
+        ],
+        [
+          16,
+          30,
+          12,
+          "night"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          15000,
+          "full"
+        ],
+        [
+          22,
+          5,
+          3000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          350,
+          "leap"
+        ],
+        [
+          32,
+          40,
+          350,
+          "night"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Turn both the time and the date into \"how much of the round is over\" first. What is that part at 06:00, and what is it on 1 January?",
+    "For the date, store how many days lie before the first of each month in a normal year. In a leap year only the dates after February move, by one day.",
+    "Two minute numbers cut the circle into two arcs, and together the arcs are the whole day. If you know the length of one arc, you know the other, and the gap is the shorter of the two."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · (12 + 1440))",
+      "space": "O(n)",
+      "summary": "For each entry add up the months before it one by one, and walk minute by minute both ways round the clock until the gate's minute is reached."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Read the days before each month from a small table, add one after February in a leap year, and turn both parts of the round into sines and cosines; the gap is the shorter of the difference and 1440 minus the difference."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Left, a point walks round a circle. Right, the same moments as a plain number and as sine and cosine: the plain number falls off a cliff when a new round begins, the two others glide. The choice switches between the hours of a night and the months of a year.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"round","kind":"choice","label":{"en":"One round is","hi-Latn":"Ek chakkar"},"values":["a night","a year"],"start":0}],"marks":[{"type":"line","points":[[0,1],[0.1305,0.9914],[0.2588,0.9659],[0.3827,0.9239],[0.5,0.866],[0.6088,0.7934],[0.7071,0.7071],[0.7934,0.6088],[0.866,0.5],[0.9239,0.3827],[0.9659,0.2588],[0.9914,0.1305],[1,6.123e-17],[0.9914,-0.1305],[0.9659,-0.2588],[0.9239,-0.3827],[0.866,-0.5],[0.7934,-0.6088],[0.7071,-0.7071],[0.6088,-0.7934],[0.5,-0.866],[0.3827,-0.9239],[0.2588,-0.9659],[0.1305,-0.9914],[1.225e-16,-1],[-0.1305,-0.9914],[-0.2588,-0.9659],[-0.3827,-0.9239],[-0.5,-0.866],[-0.6088,-0.7934],[-0.7071,-0.7071],[-0.7934,-0.6088],[-0.866,-0.5],[-0.9239,-0.3827],[-0.9659,-0.2588],[-0.9914,-0.1305],[-1,-1.837e-16],[-0.9914,0.1305],[-0.9659,0.2588],[-0.9239,0.3827],[-0.866,0.5],[-0.7934,0.6088],[-0.7071,0.7071],[-0.6088,0.7934],[-0.5,0.866],[-0.3827,0.9239],[-0.2588,0.9659],[-0.1305,0.9914],[-2.449e-16,1]],"tone":"mute"},{"type":"words","at":[0,1.22],"text":{"en":"00:00"},"tone":"mute"},{"type":"words","at":[1.38,0],"text":{"en":"06:00"},"tone":"mute"},{"type":"words","at":[0,-1.22],"text":{"en":"12:00"},"tone":"mute"},{"type":"words","at":[-1.38,0],"text":{"en":"18:00"},"tone":"mute"},{"type":"segments","pairs":[[0,0,-1,-1.837e-16]],"tone":"main"},{"type":"dots","points":[[-1,-1.837e-16]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0,11,0]],"tone":"mute"},{"type":"dots","points":[[0,0.75]],"tone":"bad"},{"type":"dots","points":[[0,-1]],"tone":"second"},{"type":"dots","points":[[0,-1.837e-16]],"tone":"third"},{"type":"dots","points":[[-1,-1.837e-16]],"tone":"second"},{"type":"segments","pairs":[[0,0,-0.9659,0.2588]],"tone":"main"},{"type":"dots","points":[[-0.9659,0.2588]],"tone":"main","big":true},{"type":"line","points":[[0,0.75],[1,0.7917]],"tone":"bad","dashed":true},{"type":"dots","points":[[1,0.7917]],"tone":"bad"},{"type":"line","points":[[0,-1],[1,-0.9659]],"tone":"second"},{"type":"dots","points":[[1,-0.9659]],"tone":"second"},{"type":"line","points":[[0,-1.837e-16],[1,0.2588]],"tone":"third"},{"type":"dots","points":[[1,0.2588]],"tone":"third"},{"type":"dots","points":[[-1,-1.837e-16],[-0.9659,0.2588]],"tone":"second"},{"type":"segments","pairs":[[0,0,-0.866,0.5]],"tone":"main"},{"type":"dots","points":[[-0.866,0.5]],"tone":"main","big":true},{"type":"line","points":[[0,0.75],[1,0.7917],[2,0.8333]],"tone":"bad","dashed":true},{"type":"dots","points":[[2,0.8333]],"tone":"bad"},{"type":"line","points":[[0,-1],[1,-0.9659],[2,-0.866]],"tone":"second"},{"type":"dots","points":[[2,-0.866]],"tone":"second"},{"type":"line","points":[[0,-1.837e-16],[1,0.2588],[2,0.5]],"tone":"third"},{"type":"dots","points":[[2,0.5]],"tone":"third"},{"type":"dots","points":[[-1,-1.837e-16],[-0.9659,0.2588],[-0.866,0.5]],"tone":"second"},{"type":"segments","pairs":[[0,0,-0.7071,0.7071]],"tone":"main"},{"type":"dots","points":[[-0.7071,0.7071]],"tone":"main","big":true},{"type":"line","points":[[0,0.75],[1,0.7917],[2,0.8333],[3,0.875]],"tone":"bad","dashed":true},{"type":"dots","points":[[3,0.875]],"tone":"bad"},{"type":"line","points":[[0,-1],[1,-0.9659],[2,-0.866],[3,-0.7071]],"tone":"second"},{"type":"dots","points":[[3,-0.7071]],"tone":"second"},{"type":"line","points":[[0,-1.837e-16],[1,0.2588],[2,0.5],[3,0.7071]],"tone":"third"},{"type":"dots","points":[[3,0.7071]],"tone":"third"},{"type":"dots","points":[[-1,-1.837e-16],[-0.9659,0.2588],[-0.866,0.5],[-0.7071,0.7071]],"tone":"second"},{"type":"segments","pairs":[[0,0,-0.5,0.866]],"tone":"main"},{"type":"dots","points":[[-0.5,0.866]],"tone":"main","big":true},{"type":"line","points":[[0,0.75],[1,0.7917],[2,0.8333],[3,0.875],[4,0.9167]],"tone":"bad","dashed":true},{"type":"dots","points":[[4,0.9167]],"tone":"bad"},{"type":"line","points":[[0,-1],[1,-0.9659],[2,-0.866],[3,-0.7071],[4,-0.5]],"tone":"second"},{"type":"dots","points":[[4,-0.5]],"tone":"second"},{"type":"line","points":[[0,-1.837e-16],[1,0.2588],[2,0.5],[3,0.7071],[4,0.866]],"tone":"third"},{"type":"dots","points":[[4,0.866]],"tone":"third"},{"type":"dots","points":[[-1,-1.837e-16],[-0.9659,0.2588],[-0.866,0.5],[-0.7071,0.7071],[-0.5,0.866]],"tone":"second"},{"type":"segments","pairs":[[0,0,-0.2588,0.9659]],"tone":"main"},{"type":"dots","points":[[-0.2588,0.9659]],"tone":"main","big":true},{"type":"line","points":[[0,0.75],[1,0.7917],[2,0.8333],[3,0.875],[4,0.9167],[5,0.9583]],"tone":"bad","dashed":true},{"type":"dots","points":[[5,0.9583]],"tone":"bad"},{"type":"line","points":[[0,-1],[1,-0.9659],[2,-0.866],[3,-0.7071],[4,-0.5],[5,-0.2588]],"tone":"second"},{"type":"dots","points":[[5,-0.2588]],"tone":"second"},{"type":"line","points":[[0,-1.837e-16],[1,0.2588],[2,0.5],[3,0.7071],[4,0.866],[5,0.9659]],"tone":"third"},{"type":"dots","points":[[5,0.9659]],"tone":"third"},{"type":"dots","points":[[-1,-1.837e-16],[-0.9659,0.2588],[-0.866,0.5],[-0.7071,0.7071],[-0.5,0.866],[-0.2588,0.9659]],"tone":"second"},{"type":"segments","pairs":[[0,0,0,1]],"tone":"main"},{"type":"dots","points":[[0,1]],"tone":"main","big":true},{"type":"line","points":[[0,0.75],[1,0.7917],[2,0.8333],[3,0.875],[4,0.9167],[5,0.9583],[6,0]],"tone":"bad","dashed":true},{"type":"dots","points":[[6,0]],"tone":"bad"},{"type":"line","points":[[0,-1],[1,-0.9659],[2,-0.866],[3,-0.7071],[4,-0.5],[5,-0.2588],[6,0]],"tone":"second"},{"type":"dots","points":[[6,0]],"tone":"second"},{"type":"line","points":[[0,-1.837e-16],[1,0.2588],[2,0.5],[3,0.7071],[4,0.866],[5,0.9659],[6,1]],"tone":"third"},{"type":"dots","points":[[6,1]],"tone":"third"},{"type":"dots","points":[[-1,-1.837e-16],[-0.9659,0.2588],[-0.866,0.5],[-0.7071,0.7071],[-0.5,0.866],[-0.2588,0.9659],[0,1]],"tone":"second"},{"type":"segments","pairs":[[0,0,0.2588,0.9659]],"tone":"main"},{"type":"dots","points":[[0.2588,0.9659]],"tone":"main","big":true},{"type":"line","points":[[0,0.75],[1,0.7917],[2,0.8333],[3,0.875],[4,0.9167],[5,0.9583],[6,0],[7,0.04167]],"tone":"bad","dashed":true},{"type":"dots","points":[[7,0.04167]],"tone":"bad"},{"type":"line","points":[[0,-1],[1,-0.9659],[2,-0.866],[3,-0.7071],[4,-0.5],[5,-0.2588],[6,0],[7,0.2588]],"tone":"second"},{"type":"dots","points":[[7,0.2588]],"tone":"second"},{"type":"line","points":[[0,-1.837e-16],[1,0.2588],[2,0.5],[3,0.7071],[4,0.866],[5,0.9659],[6,1],[7,0.9659]],"tone":"third"},{"type":"dots","points":[[7,0.9659]],"tone":"third"},{"type":"dots","points":[[-1,-1.837e-16],[-0.9659,0.2588],[-0.866,0.5],[-0.7071,0.7071],[-0.5,0.866],[-0.2588,0.9659],[0,1],[0.2588,0.9659]],"tone":"second"},{"type":"segments","pairs":[[0,0,0.5,0.866]],"tone":"main"},{"type":"dots","points":[[0.5,0.866]],"tone":"main","big":true},{"type":"line","points":[[0,0.75],[1,0.7917],[2,0.8333],[3,0.875],[4,0.9167],[5,0.9583],[6,0],[7,0.04167],[8,0.08333]],"tone":"bad","dashed":true},{"type":"dots","points":[[8,0.08333]],"tone":"bad"},{"type":"line","points":[[0,-1],[1,-0.9659],[2,-0.866],[3,-0.7071],[4,-0.5],[5,-0.2588],[6,0],[7,0.2588],[8,0.5]],"tone":"second"},{"type":"dots","points":[[8,0.5]],"tone":"second"},{"type":"line","points":[[0,-1.837e-16],[1,0.2588],[2,0.5],[3,0.7071],[4,0.866],[5,0.9659],[6,1],[7,0.9659],[8,0.866]],"tone":"third"},{"type":"dots","points":[[8,0.866]],"tone":"third"},{"type":"dots","points":[[-1,-1.837e-16],[-0.9659,0.2588],[-0.866,0.5],[-0.7071,0.7071],[-0.5,0.866],[-0.2588,0.9659],[0,1],[0.2588,0.9659],[0.5,0.866]],"tone":"second"},{"type":"segments","pairs":[[0,0,0.7071,0.7071]],"tone":"main"},{"type":"dots","points":[[0.7071,0.7071]],"tone":"main","big":true},{"type":"line","points":[[0,0.75],[1,0.7917],[2,0.8333],[3,0.875],[4,0.9167],[5,0.9583],[6,0],[7,0.04167],[8,0.08333],[9,0.125]],"tone":"bad","dashed":true},{"type":"dots","points":[[9,0.125]],"tone":"bad"},{"type":"line","points":[[0,-1],[1,-0.9659],[2,-0.866],[3,-0.7071],[4,-0.5],[5,-0.2588],[6,0],[7,0.2588],[8,0.5],[9,0.7071]],"tone":"second"},{"type":"dots","points":[[9,0.7071]],"tone":"second"},{"type":"line","points":[[0,-1.837e-16],[1,0.2588],[2,0.5],[3,0.7071],[4,0.866],[5,0.9659],[6,1],[7,0.9659],[8,0.866],[9,0.7071]],"tone":"third"},{"type":"dots","points":[[9,0.7071]],"tone":"third"},{"type":"dots","points":[[-1,-1.837e-16],[-0.9659,0.2588],[-0.866,0.5],[-0.7071,0.7071],[-0.5,0.866],[-0.2588,0.9659],[0,1],[0.2588,0.9659],[0.5,0.866],[0.7071,0.7071]],"tone":"second"},{"type":"segments","pairs":[[0,0,0.866,0.5]],"tone":"main"},{"type":"dots","points":[[0.866,0.5]],"tone":"main","big":true},{"type":"line","points":[[0,0.75],[1,0.7917],[2,0.8333],[3,0.875],[4,0.9167],[5,0.9583],[6,0],[7,0.04167],[8,0.08333],[9,0.125],[10,0.1667]],"tone":"bad","dashed":true},{"type":"dots","points":[[10,0.1667]],"tone":"bad"},{"type":"line","points":[[0,-1],[1,-0.9659],[2,-0.866],[3,-0.7071],[4,-0.5],[5,-0.2588],[6,0],[7,0.2588],[8,0.5],[9,0.7071],[10,0.866]],"tone":"second"},{"type":"dots","points":[[10,0.866]],"tone":"second"},{"type":"line","points":[[0,-1.837e-16],[1,0.2588],[2,0.5],[3,0.7071],[4,0.866],[5,0.9659],[6,1],[7,0.9659],[8,0.866],[9,0.7071],[10,0.5]],"tone":"third"},{"type":"dots","points":[[10,0.5]],"tone":"third"},{"type":"dots","points":[[-1,-1.837e-16],[-0.9659,0.2588],[-0.866,0.5],[-0.7071,0.7071],[-0.5,0.866],[-0.2588,0.9659],[0,1],[0.2588,0.9659],[0.5,0.866],[0.7071,0.7071],[0.866,0.5]],"tone":"second"},{"type":"segments","pairs":[[0,0,0.9659,0.2588]],"tone":"main"},{"type":"dots","points":[[0.9659,0.2588]],"tone":"main","big":true},{"type":"line","points":[[0,0.75],[1,0.7917],[2,0.8333],[3,0.875],[4,0.9167],[5,0.9583],[6,0],[7,0.04167],[8,0.08333],[9,0.125],[10,0.1667],[11,0.2083]],"tone":"bad","dashed":true},{"type":"dots","points":[[11,0.2083]],"tone":"bad"},{"type":"line","points":[[0,-1],[1,-0.9659],[2,-0.866],[3,-0.7071],[4,-0.5],[5,-0.2588],[6,0],[7,0.2588],[8,0.5],[9,0.7071],[10,0.866],[11,0.9659]],"tone":"second"},{"type":"dots","points":[[11,0.9659]],"tone":"second"},{"type":"line","points":[[0,-1.837e-16],[1,0.2588],[2,0.5],[3,0.7071],[4,0.866],[5,0.9659],[6,1],[7,0.9659],[8,0.866],[9,0.7071],[10,0.5],[11,0.2588]],"tone":"third"},{"type":"dots","points":[[11,0.2588]],"tone":"third"},{"type":"words","at":[0,1.22],"text":{"en":"1 Jan"},"tone":"mute"},{"type":"words","at":[1.38,0],"text":{"en":"April"},"tone":"mute"},{"type":"words","at":[0,-1.22],"text":{"en":"July"},"tone":"mute"},{"type":"words","at":[-1.38,0],"text":{"en":"October"},"tone":"mute"},{"type":"segments","pairs":[[0,0,-0.2135,-0.9769]],"tone":"main"},{"type":"dots","points":[[-0.2135,-0.9769]],"tone":"main","big":true},{"type":"dots","points":[[0,0.5342]],"tone":"bad"},{"type":"dots","points":[[0,-0.2135]],"tone":"second"},{"type":"dots","points":[[0,-0.9769]],"tone":"third"},{"type":"dots","points":[[-0.2135,-0.9769]],"tone":"second"},{"type":"segments","pairs":[[0,0,-0.6808,-0.7325]],"tone":"main"},{"type":"dots","points":[[-0.6808,-0.7325]],"tone":"main","big":true},{"type":"line","points":[[0,0.5342],[1,0.6192]],"tone":"bad","dashed":true},{"type":"dots","points":[[1,0.6192]],"tone":"bad"},{"type":"line","points":[[0,-0.2135],[1,-0.6808]],"tone":"second"},{"type":"dots","points":[[1,-0.6808]],"tone":"second"},{"type":"line","points":[[0,-0.9769],[1,-0.7325]],"tone":"third"},{"type":"dots","points":[[1,-0.7325]],"tone":"third"},{"type":"dots","points":[[-0.2135,-0.9769],[-0.6808,-0.7325]],"tone":"second"},{"type":"segments","pairs":[[0,0,-0.9587,-0.2844]],"tone":"main"},{"type":"dots","points":[[-0.9587,-0.2844]],"tone":"main","big":true},{"type":"line","points":[[0,0.5342],[1,0.6192],[2,0.7041]],"tone":"bad","dashed":true},{"type":"dots","points":[[2,0.7041]],"tone":"bad"},{"type":"line","points":[[0,-0.2135],[1,-0.6808],[2,-0.9587]],"tone":"second"},{"type":"dots","points":[[2,-0.9587]],"tone":"second"},{"type":"line","points":[[0,-0.9769],[1,-0.7325],[2,-0.2844]],"tone":"third"},{"type":"dots","points":[[2,-0.2844]],"tone":"third"},{"type":"dots","points":[[-0.2135,-0.9769],[-0.6808,-0.7325],[-0.9587,-0.2844]],"tone":"second"},{"type":"segments","pairs":[[0,0,-0.9741,0.2261]],"tone":"main"},{"type":"dots","points":[[-0.9741,0.2261]],"tone":"main","big":true},{"type":"line","points":[[0,0.5342],[1,0.6192],[2,0.7041],[3,0.7863]],"tone":"bad","dashed":true},{"type":"dots","points":[[3,0.7863]],"tone":"bad"},{"type":"line","points":[[0,-0.2135],[1,-0.6808],[2,-0.9587],[3,-0.9741]],"tone":"second"},{"type":"dots","points":[[3,-0.9741]],"tone":"second"},{"type":"line","points":[[0,-0.9769],[1,-0.7325],[2,-0.2844],[3,0.2261]],"tone":"third"},{"type":"dots","points":[[3,0.2261]],"tone":"third"},{"type":"dots","points":[[-0.2135,-0.9769],[-0.6808,-0.7325],[-0.9587,-0.2844],[-0.9741,0.2261]],"tone":"second"},{"type":"segments","pairs":[[0,0,-0.7236,0.6902]],"tone":"main"},{"type":"dots","points":[[-0.7236,0.6902]],"tone":"main","big":true},{"type":"line","points":[[0,0.5342],[1,0.6192],[2,0.7041],[3,0.7863],[4,0.8712]],"tone":"bad","dashed":true},{"type":"dots","points":[[4,0.8712]],"tone":"bad"},{"type":"line","points":[[0,-0.2135],[1,-0.6808],[2,-0.9587],[3,-0.9741],[4,-0.7236]],"tone":"second"},{"type":"dots","points":[[4,-0.7236]],"tone":"second"},{"type":"line","points":[[0,-0.9769],[1,-0.7325],[2,-0.2844],[3,0.2261],[4,0.6902]],"tone":"third"},{"type":"dots","points":[[4,0.6902]],"tone":"third"},{"type":"dots","points":[[-0.2135,-0.9769],[-0.6808,-0.7325],[-0.9587,-0.2844],[-0.9741,0.2261],[-0.7236,0.6902]],"tone":"second"},{"type":"segments","pairs":[[0,0,-0.2885,0.9575]],"tone":"main"},{"type":"dots","points":[[-0.2885,0.9575]],"tone":"main","big":true},{"type":"line","points":[[0,0.5342],[1,0.6192],[2,0.7041],[3,0.7863],[4,0.8712],[5,0.9534]],"tone":"bad","dashed":true},{"type":"dots","points":[[5,0.9534]],"tone":"bad"},{"type":"line","points":[[0,-0.2135],[1,-0.6808],[2,-0.9587],[3,-0.9741],[4,-0.7236],[5,-0.2885]],"tone":"second"},{"type":"dots","points":[[5,-0.2885]],"tone":"second"},{"type":"line","points":[[0,-0.9769],[1,-0.7325],[2,-0.2844],[3,0.2261],[4,0.6902],[5,0.9575]],"tone":"third"},{"type":"dots","points":[[5,0.9575]],"tone":"third"},{"type":"dots","points":[[-0.2135,-0.9769],[-0.6808,-0.7325],[-0.9587,-0.2844],[-0.9741,0.2261],[-0.7236,0.6902],[-0.2885,0.9575]],"tone":"second"},{"type":"segments","pairs":[[0,0,0.2387,0.9711]],"tone":"main"},{"type":"dots","points":[[0.2387,0.9711]],"tone":"main","big":true},{"type":"line","points":[[0,0.5342],[1,0.6192],[2,0.7041],[3,0.7863],[4,0.8712],[5,0.9534],[6,0.03836]],"tone":"bad","dashed":true},{"type":"dots","points":[[6,0.03836]],"tone":"bad"},{"type":"line","points":[[0,-0.2135],[1,-0.6808],[2,-0.9587],[3,-0.9741],[4,-0.7236],[5,-0.2885],[6,0.2387]],"tone":"second"},{"type":"dots","points":[[6,0.2387]],"tone":"second"},{"type":"line","points":[[0,-0.9769],[1,-0.7325],[2,-0.2844],[3,0.2261],[4,0.6902],[5,0.9575],[6,0.9711]],"tone":"third"},{"type":"dots","points":[[6,0.9711]],"tone":"third"},{"type":"dots","points":[[-0.2135,-0.9769],[-0.6808,-0.7325],[-0.9587,-0.2844],[-0.9741,0.2261],[-0.7236,0.6902],[-0.2885,0.9575],[0.2387,0.9711]],"tone":"second"},{"type":"segments","pairs":[[0,0,0.6995,0.7147]],"tone":"main"},{"type":"dots","points":[[0.6995,0.7147]],"tone":"main","big":true},{"type":"line","points":[[0,0.5342],[1,0.6192],[2,0.7041],[3,0.7863],[4,0.8712],[5,0.9534],[6,0.03836],[7,0.1233]],"tone":"bad","dashed":true},{"type":"dots","points":[[7,0.1233]],"tone":"bad"},{"type":"line","points":[[0,-0.2135],[1,-0.6808],[2,-0.9587],[3,-0.9741],[4,-0.7236],[5,-0.2885],[6,0.2387],[7,0.6995]],"tone":"second"},{"type":"dots","points":[[7,0.6995]],"tone":"second"},{"type":"line","points":[[0,-0.9769],[1,-0.7325],[2,-0.2844],[3,0.2261],[4,0.6902],[5,0.9575],[6,0.9711],[7,0.7147]],"tone":"third"},{"type":"dots","points":[[7,0.7147]],"tone":"third"},{"type":"dots","points":[[-0.2135,-0.9769],[-0.6808,-0.7325],[-0.9587,-0.2844],[-0.9741,0.2261],[-0.7236,0.6902],[-0.2885,0.9575],[0.2387,0.9711],[0.6995,0.7147]],"tone":"second"},{"type":"segments","pairs":[[0,0,0.9511,0.309]],"tone":"main"},{"type":"dots","points":[[0.9511,0.309]],"tone":"main","big":true},{"type":"line","points":[[0,0.5342],[1,0.6192],[2,0.7041],[3,0.7863],[4,0.8712],[5,0.9534],[6,0.03836],[7,0.1233],[8,0.2]],"tone":"bad","dashed":true},{"type":"dots","points":[[8,0.2]],"tone":"bad"},{"type":"line","points":[[0,-0.2135],[1,-0.6808],[2,-0.9587],[3,-0.9741],[4,-0.7236],[5,-0.2885],[6,0.2387],[7,0.6995],[8,0.9511]],"tone":"second"},{"type":"dots","points":[[8,0.9511]],"tone":"second"},{"type":"line","points":[[0,-0.9769],[1,-0.7325],[2,-0.2844],[3,0.2261],[4,0.6902],[5,0.9575],[6,0.9711],[7,0.7147],[8,0.309]],"tone":"third"},{"type":"dots","points":[[8,0.309]],"tone":"third"},{"type":"dots","points":[[-0.2135,-0.9769],[-0.6808,-0.7325],[-0.9587,-0.2844],[-0.9741,0.2261],[-0.7236,0.6902],[-0.2885,0.9575],[0.2387,0.9711],[0.6995,0.7147],[0.9511,0.309]],"tone":"second"},{"type":"segments","pairs":[[0,0,0.976,-0.2177]],"tone":"main"},{"type":"dots","points":[[0.976,-0.2177]],"tone":"main","big":true},{"type":"line","points":[[0,0.5342],[1,0.6192],[2,0.7041],[3,0.7863],[4,0.8712],[5,0.9534],[6,0.03836],[7,0.1233],[8,0.2],[9,0.2849]],"tone":"bad","dashed":true},{"type":"dots","points":[[9,0.2849]],"tone":"bad"},{"type":"line","points":[[0,-0.2135],[1,-0.6808],[2,-0.9587],[3,-0.9741],[4,-0.7236],[5,-0.2885],[6,0.2387],[7,0.6995],[8,0.9511],[9,0.976]],"tone":"second"},{"type":"dots","points":[[9,0.976]],"tone":"second"},{"type":"line","points":[[0,-0.9769],[1,-0.7325],[2,-0.2844],[3,0.2261],[4,0.6902],[5,0.9575],[6,0.9711],[7,0.7147],[8,0.309],[9,-0.2177]],"tone":"third"},{"type":"dots","points":[[9,-0.2177]],"tone":"third"},{"type":"dots","points":[[-0.2135,-0.9769],[-0.6808,-0.7325],[-0.9587,-0.2844],[-0.9741,0.2261],[-0.7236,0.6902],[-0.2885,0.9575],[0.2387,0.9711],[0.6995,0.7147],[0.9511,0.309],[0.976,-0.2177]],"tone":"second"},{"type":"segments","pairs":[[0,0,0.7412,-0.6713]],"tone":"main"},{"type":"dots","points":[[0.7412,-0.6713]],"tone":"main","big":true},{"type":"line","points":[[0,0.5342],[1,0.6192],[2,0.7041],[3,0.7863],[4,0.8712],[5,0.9534],[6,0.03836],[7,0.1233],[8,0.2],[9,0.2849],[10,0.3671]],"tone":"bad","dashed":true},{"type":"dots","points":[[10,0.3671]],"tone":"bad"},{"type":"line","points":[[0,-0.2135],[1,-0.6808],[2,-0.9587],[3,-0.9741],[4,-0.7236],[5,-0.2885],[6,0.2387],[7,0.6995],[8,0.9511],[9,0.976],[10,0.7412]],"tone":"second"},{"type":"dots","points":[[10,0.7412]],"tone":"second"},{"type":"line","points":[[0,-0.9769],[1,-0.7325],[2,-0.2844],[3,0.2261],[4,0.6902],[5,0.9575],[6,0.9711],[7,0.7147],[8,0.309],[9,-0.2177],[10,-0.6713]],"tone":"third"},{"type":"dots","points":[[10,-0.6713]],"tone":"third"},{"type":"dots","points":[[-0.2135,-0.9769],[-0.6808,-0.7325],[-0.9587,-0.2844],[-0.9741,0.2261],[-0.7236,0.6902],[-0.2885,0.9575],[0.2387,0.9711],[0.6995,0.7147],[0.9511,0.309],[0.976,-0.2177],[0.7412,-0.6713]],"tone":"second"},{"type":"segments","pairs":[[0,0,0.2967,-0.955]],"tone":"main"},{"type":"dots","points":[[0.2967,-0.955]],"tone":"main","big":true},{"type":"line","points":[[0,0.5342],[1,0.6192],[2,0.7041],[3,0.7863],[4,0.8712],[5,0.9534],[6,0.03836],[7,0.1233],[8,0.2],[9,0.2849],[10,0.3671],[11,0.4521]],"tone":"bad","dashed":true},{"type":"dots","points":[[11,0.4521]],"tone":"bad"},{"type":"line","points":[[0,-0.2135],[1,-0.6808],[2,-0.9587],[3,-0.9741],[4,-0.7236],[5,-0.2885],[6,0.2387],[7,0.6995],[8,0.9511],[9,0.976],[10,0.7412],[11,0.2967]],"tone":"second"},{"type":"dots","points":[[11,0.2967]],"tone":"second"},{"type":"line","points":[[0,-0.9769],[1,-0.7325],[2,-0.2844],[3,0.2261],[4,0.6902],[5,0.9575],[6,0.9711],[7,0.7147],[8,0.309],[9,-0.2177],[10,-0.6713],[11,-0.955]],"tone":"third"},{"type":"dots","points":[[11,-0.955]],"tone":"third"}],"scenes":[{"frames":[{"caption":{"en":"18:00: 0.75 of the round is over.","hi-Latn":"18:00: chakkar ka 0.75 hissa nikal chuka."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.4,1.4],"marks":[0,1,2,3,4,5,6],"equal":true,"title":{"en":"On the circle","hi-Latn":"Circle par"}},{"type":"plot","x":[0,11.5],"y":[-1.1,1.1],"marks":[7,8,9,10],"xLabel":"hours since 18:00","title":{"en":"Dashed: the plain number","hi-Latn":"Dashed: seedha number"}}],"readouts":[{"label":"Plain number","value":"0.75","tone":"bad"},{"label":"sin","value":"-1.00","tone":"second"},{"label":"cos","value":"0.00","tone":"third"}]},{"caption":{"en":"19:00: 0.79 of the round is over.","hi-Latn":"19:00: chakkar ka 0.79 hissa nikal chuka."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.4,1.4],"marks":[0,1,2,3,4,11,12,13],"equal":true,"title":{"en":"On the circle","hi-Latn":"Circle par"}},{"type":"plot","x":[0,11.5],"y":[-1.1,1.1],"marks":[7,14,15,16,17,18,19],"xLabel":"hours since 18:00","title":{"en":"Dashed: the plain number","hi-Latn":"Dashed: seedha number"}}],"readouts":[{"label":"Plain number","value":"0.79","tone":"bad"},{"label":"sin","value":"-0.97","tone":"second"},{"label":"cos","value":"0.26","tone":"third"}]},{"caption":{"en":"20:00: 0.83 of the round is over.","hi-Latn":"20:00: chakkar ka 0.83 hissa nikal chuka."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.4,1.4],"marks":[0,1,2,3,4,20,21,22],"equal":true,"title":{"en":"On the circle","hi-Latn":"Circle par"}},{"type":"plot","x":[0,11.5],"y":[-1.1,1.1],"marks":[7,23,24,25,26,27,28],"xLabel":"hours since 18:00","title":{"en":"Dashed: the plain number","hi-Latn":"Dashed: seedha number"}}],"readouts":[{"label":"Plain number","value":"0.83","tone":"bad"},{"label":"sin","value":"-0.87","tone":"second"},{"label":"cos","value":"0.50","tone":"third"}]},{"caption":{"en":"21:00: 0.88 of the round is over.","hi-Latn":"21:00: chakkar ka 0.88 hissa nikal chuka."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.4,1.4],"marks":[0,1,2,3,4,29,30,31],"equal":true,"title":{"en":"On the circle","hi-Latn":"Circle par"}},{"type":"plot","x":[0,11.5],"y":[-1.1,1.1],"marks":[7,32,33,34,35,36,37],"xLabel":"hours since 18:00","title":{"en":"Dashed: the plain number","hi-Latn":"Dashed: seedha number"}}],"readouts":[{"label":"Plain number","value":"0.88","tone":"bad"},{"label":"sin","value":"-0.71","tone":"second"},{"label":"cos","value":"0.71","tone":"third"}]},{"caption":{"en":"22:00: 0.92 of the round is over.","hi-Latn":"22:00: chakkar ka 0.92 hissa nikal chuka."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.4,1.4],"marks":[0,1,2,3,4,38,39,40],"equal":true,"title":{"en":"On the circle","hi-Latn":"Circle par"}},{"type":"plot","x":[0,11.5],"y":[-1.1,1.1],"marks":[7,41,42,43,44,45,46],"xLabel":"hours since 18:00","title":{"en":"Dashed: the plain number","hi-Latn":"Dashed: seedha number"}}],"readouts":[{"label":"Plain number","value":"0.92","tone":"bad"},{"label":"sin","value":"-0.50","tone":"second"},{"label":"cos","value":"0.87","tone":"third"}]},{"caption":{"en":"23:00: 0.96 of the round is over.","hi-Latn":"23:00: chakkar ka 0.96 hissa nikal chuka."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.4,1.4],"marks":[0,1,2,3,4,47,48,49],"equal":true,"title":{"en":"On the circle","hi-Latn":"Circle par"}},{"type":"plot","x":[0,11.5],"y":[-1.1,1.1],"marks":[7,50,51,52,53,54,55],"xLabel":"hours since 18:00","title":{"en":"Dashed: the plain number","hi-Latn":"Dashed: seedha number"}}],"readouts":[{"label":"Plain number","value":"0.96","tone":"bad"},{"label":"sin","value":"-0.26","tone":"second"},{"label":"cos","value":"0.97","tone":"third"}]},{"caption":{"en":"00:00: 0.00 of the round is over. The plain number fell from 0.96 to 0.00, but the point made only one small step.","hi-Latn":"00:00: chakkar ka 0.00 hissa nikal chuka. Seedha number 0.96 se 0.00 par gira, par point ek chhota kadam hi chala."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.4,1.4],"marks":[0,1,2,3,4,56,57,58],"equal":true,"title":{"en":"On the circle","hi-Latn":"Circle par"}},{"type":"plot","x":[0,11.5],"y":[-1.1,1.1],"marks":[7,59,60,61,62,63,64],"xLabel":"hours since 18:00","title":{"en":"Dashed: the plain number","hi-Latn":"Dashed: seedha number"}}],"readouts":[{"label":"Plain number","value":"0.00","tone":"bad"},{"label":"sin","value":"0.00","tone":"second"},{"label":"cos","value":"1.00","tone":"third"}]},{"caption":{"en":"01:00: 0.04 of the round is over.","hi-Latn":"01:00: chakkar ka 0.04 hissa nikal chuka."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.4,1.4],"marks":[0,1,2,3,4,65,66,67],"equal":true,"title":{"en":"On the circle","hi-Latn":"Circle par"}},{"type":"plot","x":[0,11.5],"y":[-1.1,1.1],"marks":[7,68,69,70,71,72,73],"xLabel":"hours since 18:00","title":{"en":"Dashed: the plain number","hi-Latn":"Dashed: seedha number"}}],"readouts":[{"label":"Plain number","value":"0.04","tone":"bad"},{"label":"sin","value":"0.26","tone":"second"},{"label":"cos","value":"0.97","tone":"third"}]},{"caption":{"en":"02:00: 0.08 of the round is over.","hi-Latn":"02:00: chakkar ka 0.08 hissa nikal chuka."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.4,1.4],"marks":[0,1,2,3,4,74,75,76],"equal":true,"title":{"en":"On the circle","hi-Latn":"Circle par"}},{"type":"plot","x":[0,11.5],"y":[-1.1,1.1],"marks":[7,77,78,79,80,81,82],"xLabel":"hours since 18:00","title":{"en":"Dashed: the plain number","hi-Latn":"Dashed: seedha number"}}],"readouts":[{"label":"Plain number","value":"0.08","tone":"bad"},{"label":"sin","value":"0.50","tone":"second"},{"label":"cos","value":"0.87","tone":"third"}]},{"caption":{"en":"03:00: 0.12 of the round is over.","hi-Latn":"03:00: chakkar ka 0.12 hissa nikal chuka."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.4,1.4],"marks":[0,1,2,3,4,83,84,85],"equal":true,"title":{"en":"On the circle","hi-Latn":"Circle par"}},{"type":"plot","x":[0,11.5],"y":[-1.1,1.1],"marks":[7,86,87,88,89,90,91],"xLabel":"hours since 18:00","title":{"en":"Dashed: the plain number","hi-Latn":"Dashed: seedha number"}}],"readouts":[{"label":"Plain number","value":"0.12","tone":"bad"},{"label":"sin","value":"0.71","tone":"second"},{"label":"cos","value":"0.71","tone":"third"}]},{"caption":{"en":"04:00: 0.17 of the round is over.","hi-Latn":"04:00: chakkar ka 0.17 hissa nikal chuka."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.4,1.4],"marks":[0,1,2,3,4,92,93,94],"equal":true,"title":{"en":"On the circle","hi-Latn":"Circle par"}},{"type":"plot","x":[0,11.5],"y":[-1.1,1.1],"marks":[7,95,96,97,98,99,100],"xLabel":"hours since 18:00","title":{"en":"Dashed: the plain number","hi-Latn":"Dashed: seedha number"}}],"readouts":[{"label":"Plain number","value":"0.17","tone":"bad"},{"label":"sin","value":"0.87","tone":"second"},{"label":"cos","value":"0.50","tone":"third"}]},{"caption":{"en":"05:00: 0.21 of the round is over.","hi-Latn":"05:00: chakkar ka 0.21 hissa nikal chuka."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.4,1.4],"marks":[0,1,2,3,4,101,102,103],"equal":true,"title":{"en":"On the circle","hi-Latn":"Circle par"}},{"type":"plot","x":[0,11.5],"y":[-1.1,1.1],"marks":[7,104,105,106,107,108,109],"xLabel":"hours since 18:00","title":{"en":"Dashed: the plain number","hi-Latn":"Dashed: seedha number"}}],"readouts":[{"label":"Plain number","value":"0.21","tone":"bad"},{"label":"sin","value":"0.97","tone":"second"},{"label":"cos","value":"0.26","tone":"third"}]}]},{"frames":[{"caption":{"en":"15 Jul: 0.53 of the round is over.","hi-Latn":"15 Jul: chakkar ka 0.53 hissa nikal chuka."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.4,1.4],"marks":[0,110,111,112,113,114,115],"equal":true,"title":{"en":"On the circle","hi-Latn":"Circle par"}},{"type":"plot","x":[0,11.5],"y":[-1.1,1.1],"marks":[7,116,117,118],"xLabel":"months since July","title":{"en":"Dashed: the plain number","hi-Latn":"Dashed: seedha number"}}],"readouts":[{"label":"Plain number","value":"0.53","tone":"bad"},{"label":"sin","value":"-0.21","tone":"second"},{"label":"cos","value":"-0.98","tone":"third"}]},{"caption":{"en":"15 Aug: 0.62 of the round is over.","hi-Latn":"15 Aug: chakkar ka 0.62 hissa nikal chuka."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.4,1.4],"marks":[0,110,111,112,113,119,120,121],"equal":true,"title":{"en":"On the circle","hi-Latn":"Circle par"}},{"type":"plot","x":[0,11.5],"y":[-1.1,1.1],"marks":[7,122,123,124,125,126,127],"xLabel":"months since July","title":{"en":"Dashed: the plain number","hi-Latn":"Dashed: seedha number"}}],"readouts":[{"label":"Plain number","value":"0.62","tone":"bad"},{"label":"sin","value":"-0.68","tone":"second"},{"label":"cos","value":"-0.73","tone":"third"}]},{"caption":{"en":"15 Sep: 0.70 of the round is over.","hi-Latn":"15 Sep: chakkar ka 0.70 hissa nikal chuka."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.4,1.4],"marks":[0,110,111,112,113,128,129,130],"equal":true,"title":{"en":"On the circle","hi-Latn":"Circle par"}},{"type":"plot","x":[0,11.5],"y":[-1.1,1.1],"marks":[7,131,132,133,134,135,136],"xLabel":"months since July","title":{"en":"Dashed: the plain number","hi-Latn":"Dashed: seedha number"}}],"readouts":[{"label":"Plain number","value":"0.70","tone":"bad"},{"label":"sin","value":"-0.96","tone":"second"},{"label":"cos","value":"-0.28","tone":"third"}]},{"caption":{"en":"15 Oct: 0.79 of the round is over.","hi-Latn":"15 Oct: chakkar ka 0.79 hissa nikal chuka."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.4,1.4],"marks":[0,110,111,112,113,137,138,139],"equal":true,"title":{"en":"On the circle","hi-Latn":"Circle par"}},{"type":"plot","x":[0,11.5],"y":[-1.1,1.1],"marks":[7,140,141,142,143,144,145],"xLabel":"months since July","title":{"en":"Dashed: the plain number","hi-Latn":"Dashed: seedha number"}}],"readouts":[{"label":"Plain number","value":"0.79","tone":"bad"},{"label":"sin","value":"-0.97","tone":"second"},{"label":"cos","value":"0.23","tone":"third"}]},{"caption":{"en":"15 Nov: 0.87 of the round is over.","hi-Latn":"15 Nov: chakkar ka 0.87 hissa nikal chuka."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.4,1.4],"marks":[0,110,111,112,113,146,147,148],"equal":true,"title":{"en":"On the circle","hi-Latn":"Circle par"}},{"type":"plot","x":[0,11.5],"y":[-1.1,1.1],"marks":[7,149,150,151,152,153,154],"xLabel":"months since July","title":{"en":"Dashed: the plain number","hi-Latn":"Dashed: seedha number"}}],"readouts":[{"label":"Plain number","value":"0.87","tone":"bad"},{"label":"sin","value":"-0.72","tone":"second"},{"label":"cos","value":"0.69","tone":"third"}]},{"caption":{"en":"15 Dec: 0.95 of the round is over.","hi-Latn":"15 Dec: chakkar ka 0.95 hissa nikal chuka."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.4,1.4],"marks":[0,110,111,112,113,155,156,157],"equal":true,"title":{"en":"On the circle","hi-Latn":"Circle par"}},{"type":"plot","x":[0,11.5],"y":[-1.1,1.1],"marks":[7,158,159,160,161,162,163],"xLabel":"months since July","title":{"en":"Dashed: the plain number","hi-Latn":"Dashed: seedha number"}}],"readouts":[{"label":"Plain number","value":"0.95","tone":"bad"},{"label":"sin","value":"-0.29","tone":"second"},{"label":"cos","value":"0.96","tone":"third"}]},{"caption":{"en":"15 Jan: 0.04 of the round is over. The plain number fell from 0.95 to 0.04, but the point made only one small step.","hi-Latn":"15 Jan: chakkar ka 0.04 hissa nikal chuka. Seedha number 0.95 se 0.04 par gira, par point ek chhota kadam hi chala."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.4,1.4],"marks":[0,110,111,112,113,164,165,166],"equal":true,"title":{"en":"On the circle","hi-Latn":"Circle par"}},{"type":"plot","x":[0,11.5],"y":[-1.1,1.1],"marks":[7,167,168,169,170,171,172],"xLabel":"months since July","title":{"en":"Dashed: the plain number","hi-Latn":"Dashed: seedha number"}}],"readouts":[{"label":"Plain number","value":"0.04","tone":"bad"},{"label":"sin","value":"0.24","tone":"second"},{"label":"cos","value":"0.97","tone":"third"}]},{"caption":{"en":"15 Feb: 0.12 of the round is over.","hi-Latn":"15 Feb: chakkar ka 0.12 hissa nikal chuka."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.4,1.4],"marks":[0,110,111,112,113,173,174,175],"equal":true,"title":{"en":"On the circle","hi-Latn":"Circle par"}},{"type":"plot","x":[0,11.5],"y":[-1.1,1.1],"marks":[7,176,177,178,179,180,181],"xLabel":"months since July","title":{"en":"Dashed: the plain number","hi-Latn":"Dashed: seedha number"}}],"readouts":[{"label":"Plain number","value":"0.12","tone":"bad"},{"label":"sin","value":"0.70","tone":"second"},{"label":"cos","value":"0.71","tone":"third"}]},{"caption":{"en":"15 Mar: 0.20 of the round is over.","hi-Latn":"15 Mar: chakkar ka 0.20 hissa nikal chuka."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.4,1.4],"marks":[0,110,111,112,113,182,183,184],"equal":true,"title":{"en":"On the circle","hi-Latn":"Circle par"}},{"type":"plot","x":[0,11.5],"y":[-1.1,1.1],"marks":[7,185,186,187,188,189,190],"xLabel":"months since July","title":{"en":"Dashed: the plain number","hi-Latn":"Dashed: seedha number"}}],"readouts":[{"label":"Plain number","value":"0.20","tone":"bad"},{"label":"sin","value":"0.95","tone":"second"},{"label":"cos","value":"0.31","tone":"third"}]},{"caption":{"en":"15 Apr: 0.28 of the round is over.","hi-Latn":"15 Apr: chakkar ka 0.28 hissa nikal chuka."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.4,1.4],"marks":[0,110,111,112,113,191,192,193],"equal":true,"title":{"en":"On the circle","hi-Latn":"Circle par"}},{"type":"plot","x":[0,11.5],"y":[-1.1,1.1],"marks":[7,194,195,196,197,198,199],"xLabel":"months since July","title":{"en":"Dashed: the plain number","hi-Latn":"Dashed: seedha number"}}],"readouts":[{"label":"Plain number","value":"0.28","tone":"bad"},{"label":"sin","value":"0.98","tone":"second"},{"label":"cos","value":"-0.22","tone":"third"}]},{"caption":{"en":"15 May: 0.37 of the round is over.","hi-Latn":"15 May: chakkar ka 0.37 hissa nikal chuka."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.4,1.4],"marks":[0,110,111,112,113,200,201,202],"equal":true,"title":{"en":"On the circle","hi-Latn":"Circle par"}},{"type":"plot","x":[0,11.5],"y":[-1.1,1.1],"marks":[7,203,204,205,206,207,208],"xLabel":"months since July","title":{"en":"Dashed: the plain number","hi-Latn":"Dashed: seedha number"}}],"readouts":[{"label":"Plain number","value":"0.37","tone":"bad"},{"label":"sin","value":"0.74","tone":"second"},{"label":"cos","value":"-0.67","tone":"third"}]},{"caption":{"en":"15 Jun: 0.45 of the round is over.","hi-Latn":"15 Jun: chakkar ka 0.45 hissa nikal chuka."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.4,1.4],"marks":[0,110,111,112,113,209,210,211],"equal":true,"title":{"en":"On the circle","hi-Latn":"Circle par"}},{"type":"plot","x":[0,11.5],"y":[-1.1,1.1],"marks":[7,212,213,214,215,216,217],"xLabel":"months since July","title":{"en":"Dashed: the plain number","hi-Latn":"Dashed: seedha number"}}],"readouts":[{"label":"Plain number","value":"0.45","tone":"bad"},{"label":"sin","value":"0.30","tone":"second"},{"label":"cos","value":"-0.95","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you give a model the time of day so that midnight is no cliff?",
+    "back": "Turn the part of the day that is over into an angle and give its sine and its cosine. The distance of two minutes a and b on the circle is the smaller of |a - b| and 1440 - |a - b|."
+  },
+  "related": [
+    "ml-shelf-prices-zero-to-one",
+    "ml-payment-mode-switches",
+    "ml-hostel-dates-that-cannot-be"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Raat ke 23:50 aur 00:10 paas paas hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `n` aur `gate` se shuru hota hai. Phir `n` lines hain: year, month, day, hour aur minute.",
+      "output_format": "Har case ke liye `n` lines, har entry ke paanch numbers, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ n ≤ 15000`\n- `the sum of n over all cases ≤ 15000`\n- `0 ≤ gate ≤ 1439`\n- `1900 ≤ year ≤ 2100, every date is a real one`\n- `0 ≤ hour ≤ 23, 0 ≤ minute ≤ 59`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek entry hamesha hoti hai.",
+        "ties": "Theek aadhe din ka farq ho to dono raaste 720 minute lambe hain.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain; -0.000000 bhi 0 hai."
+      },
+      "hints": [
+        "Pehle time aur date dono ko \"chakkar ka kitna hissa nikal chuka\" mein badlo. 06:00 par ye hissa kitna hai, aur 1 January ko kitna?",
+        "Date ke liye rakho ki normal saal mein har mahine ki pehli tareekh se pehle kitne din hain. Leap year mein sirf February ke baad ki dates ek din khisakti hain.",
+        "Do minute numbers circle ko do arcs mein kaatte hain, aur dono arcs milkar poora din hain. Ek arc ki lambai pata ho to doosri bhi pata hai, aur gap dono mein se chhoti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har entry ke liye pehle ke mahine ek ek karke jodo, aur ghadi par dono taraf minute by minute chalo jab tak gate ka minute na aa jaaye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har mahine se pehle ke din ek chhoti table se padho, leap year mein February ke baad ek jodo, aur chakkar ke dono hisson ko sine aur cosine mein badlo; gap, farq aur 1440 minus farq mein se chhota hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Gate 22:00 par band hota hai. 00:00 se peeche 22:00 tak 120 minute hain. Leap year 2024 mein 2 July se pehle 366 mein se 183 din hain: aadha chakkar. 23:30 par din ke sirf 30 minute bache hain, yaani poore chakkar se zara pehle ka angle."
+            },
+            {
+              "explanation": "2100 leap year nahi hai, isliye 1 March se pehle 365 mein se 59 din hain. 2000 leap year hai, isliye 31 December ko 366 mein se 365 din nikal chuke. 12:10 se 00:10 theek aadha din hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein ek point circle par chalta hai. Daayein wahi moments seedhe number, sine aur cosine mein: naya chakkar shuru hote hi seedha number gir jaata hai, baaki do aaram se chalte hain. Choice raat ke ghante ya saal ke mahine dikhati hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Model ko din ka time kaise dein ki aadhi raat par khai na bane?",
+        "back": "Din ka jo hissa nikal chuka use angle banao aur uska sine aur cosine do. Circle par do minute a aur b ki doori |a - b| aur 1440 - |a - b| mein se chhoti hai."
+      }
+    }
+  }
+}

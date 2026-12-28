@@ -1,0 +1,403 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-roman-hindi-one-spelling",
+  "version": 1,
+  "title": "One spelling for every Hinglish word",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "numpy",
+      "roman-hindi",
+      "spelling-normalisation"
+    ],
+    "patterns": [
+      "canonical-key",
+      "group-by-key"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules and tests; the classic idea of grouping spellings by a sound key.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "Cleaning text",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n`; the `n` words of the chat; `k` and then the `k` words to keep.",
+  "output_format": "For every case two lines: `changed` and `spellings`; then the new words.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 60000`\n- `the sum of n over all cases ≤ 60000`\n- `0 ≤ k ≤ 1000, the words to keep are all different`\n- `a word has 1 to 12 letters a-z`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 60000,
+      "note": "the sum over all cases is at most 60000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "word",
+      "type": "string",
+      "min": 1,
+      "max": 12
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A chat always has at least one word. A word to keep may be missing from the chat.",
+    "ties": "Most frequent, then shortest, then first in alphabetical order."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-doubles-before-aspirates.py"
+      },
+      "expect": "WA",
+      "why": "Shortens the runs before dropping the h, so `achchha` becomes `acca` and never meets `accha`, whose key is `aca`."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-seen-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "With equal counts it keeps the spelling that came first in the chat, not the shortest one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-kept-words-still-vote.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the words to keep unchanged but still counts them, so they can become the spelling of other words."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n8\nnahi bhai nahin achha hai nahi accha accha\n1 hai\n",
+          "expected": "2 4\nnahi bhai nahi accha hai nahi accha accha\n",
+          "explanation": "`nahi` (2 times) and `nahin` (once) share the key `nahi`. `achha` and `accha` share the key `aca`, and `accha` is the more frequent. `hai` is on the keep list."
+        },
+        {
+          "input": "1\n5\nthik theek jyada zyada jyaada\n0\n",
+          "expected": "3 2\nthik thik jyada jyada jyada\n",
+          "explanation": "Every spelling occurs once. `thik` is shorter than `theek`; `jyada` and `zyada` are the shortest of their group, and `jyada` comes first in the alphabet."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\nn\n0\n",
+          "note": "one word"
+        },
+        {
+          "input": "1\n1\nnahin\n2 nahin kal\n",
+          "note": "one word that is kept, and one absent word to keep"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n8\npan pa mein mei mein teen tin ti\n0\n",
+          "note": "three letters keep their n, four letters lose it"
+        },
+        {
+          "input": "1\n4\naaaaaaaaaaaa a hhhhhhhhhhhh h\n0\n",
+          "note": "longest words"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6\nachchha accha accha acha dhobi dobi\n0\n",
+          "note": "the h goes before the doubles do"
+        },
+        {
+          "input": "1\n6\nhain hai hain haai hain haai\n1 hain\n",
+          "note": "the kept word is the most frequent of its group"
+        },
+        {
+          "input": "1\n8\nsabzee sabzi sabji phool ful fool bahuut bahut\n0\n",
+          "note": "ties: shortest, then the alphabet, whatever came first"
+        },
+        {
+          "input": "1\n9\nphhal fhal phal keeee ki kee kii keh ke\n0\n",
+          "note": "ph is one letter before h is looked at; three e in a row are one i"
+        },
+        {
+          "input": "1\n4\nhai hain haan haa\n4 haa haan hain hai\n",
+          "note": "all words are kept"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          14,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          30,
+          "mix"
+        ],
+        [
+          13,
+          60,
+          12,
+          "raw"
+        ],
+        [
+          14,
+          60,
+          25,
+          "raw"
+        ],
+        [
+          15,
+          60,
+          8,
+          "raw"
+        ],
+        [
+          16,
+          60,
+          14,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          60000,
+          "full"
+        ],
+        [
+          22,
+          12,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          60000,
+          "same"
+        ],
+        [
+          32,
+          60,
+          1000,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the key as a function of its own and try it by hand on `achchha`, `accha` and `acha`. Do all three meet?",
+    "Two tables are enough: how often each spelling occurs, and which spellings share a key. Words to keep enter neither of them.",
+    "For each key pick the spelling with one comparison in three parts: count falling, length rising, then the alphabet. Then walk the chat once and look every word up."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "For every word of the chat walk the whole chat again, count the spellings with the same key and take the best of them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Count each spelling once, make one key for each different spelling, keep the best spelling of every key, and look the chat's words up."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Spellings of one word stand on the left with their counts, and lines join them to what the rules have made of them so far. Rule by rule the ends meet, and at last each key gets its commonest spelling.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"word","kind":"choice","label":{"en":"Word","hi-Latn":"Word"},"values":["sabzi","doodh","kahan"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Before any rule: 5 spellings, 5 different words for a model.","hi-Latn":"Kisi rule se pehle: 5 spellings, model ke liye 5 alag words."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.12,"y":0.9,"text":"sabji x5","tone":"second"},{"id":"w1","x":0.12,"y":0.7,"text":"sabzi x4","tone":"second"},{"id":"w2","x":0.12,"y":0.5,"text":"sabzee x2","tone":"second"},{"id":"w3","x":0.12,"y":0.3,"text":"sabjhi x1","tone":"second"},{"id":"w4","x":0.12,"y":0.1,"text":"sabhi x3","tone":"second"},{"id":"k0","x":0.52,"y":0.9,"text":"sabji","tone":"main"},{"id":"k1","x":0.52,"y":0.7,"text":"sabzi","tone":"main"},{"id":"k2","x":0.52,"y":0.5,"text":"sabzee","tone":"main"},{"id":"k3","x":0.52,"y":0.3,"text":"sabjhi","tone":"main"},{"id":"k4","x":0.52,"y":0.1,"text":"sabhi","tone":"main"}],"edges":[{"from":"w0","to":"k0"},{"from":"w1","to":"k1"},{"from":"w2","to":"k2"},{"from":"w3","to":"k3"},{"from":"w4","to":"k4"}]}],"readouts":[{"label":"Different forms","value":"5","tone":"main"}]},{"caption":{"en":"Rule 1, long e and o: sabzee to sabzi. Forms left: 4.","hi-Latn":"Rule 1, lambe e aur o: sabzee se sabzi. Bache roop: 4."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.12,"y":0.9,"text":"sabji x5","tone":"second"},{"id":"w1","x":0.12,"y":0.7,"text":"sabzi x4","tone":"second"},{"id":"w2","x":0.12,"y":0.5,"text":"sabzee x2","tone":"second"},{"id":"w3","x":0.12,"y":0.3,"text":"sabjhi x1","tone":"second"},{"id":"w4","x":0.12,"y":0.1,"text":"sabhi x3","tone":"second"},{"id":"k0","x":0.52,"y":0.9,"text":"sabji","tone":"main"},{"id":"k1","x":0.52,"y":0.6,"text":"sabzi","tone":"main"},{"id":"k2","x":0.52,"y":0.3,"text":"sabjhi","tone":"main"},{"id":"k3","x":0.52,"y":0.1,"text":"sabhi","tone":"main"}],"edges":[{"from":"w0","to":"k0"},{"from":"w1","to":"k1"},{"from":"w2","to":"k1"},{"from":"w3","to":"k2"},{"from":"w4","to":"k3"}]}],"readouts":[{"label":"Different forms","value":"4","tone":"main"}]},{"caption":{"en":"Rule 2, ph w z: sabzi to sabji. Forms left: 3.","hi-Latn":"Rule 2, ph w z: sabzi se sabji. Bache roop: 3."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.12,"y":0.9,"text":"sabji x5","tone":"second"},{"id":"w1","x":0.12,"y":0.7,"text":"sabzi x4","tone":"second"},{"id":"w2","x":0.12,"y":0.5,"text":"sabzee x2","tone":"second"},{"id":"w3","x":0.12,"y":0.3,"text":"sabjhi x1","tone":"second"},{"id":"w4","x":0.12,"y":0.1,"text":"sabhi x3","tone":"second"},{"id":"k0","x":0.52,"y":0.7,"text":"sabji","tone":"main"},{"id":"k1","x":0.52,"y":0.3,"text":"sabjhi","tone":"main"},{"id":"k2","x":0.52,"y":0.1,"text":"sabhi","tone":"main"}],"edges":[{"from":"w0","to":"k0"},{"from":"w1","to":"k0"},{"from":"w2","to":"k0"},{"from":"w3","to":"k1"},{"from":"w4","to":"k2"}]}],"readouts":[{"label":"Different forms","value":"3","tone":"main"}]},{"caption":{"en":"Rule 3, h after b c d g j k t: sabjhi to sabji, sabhi to sabi. Forms left: 2.","hi-Latn":"Rule 3, b c d g j k t ke baad h: sabjhi se sabji, sabhi se sabi. Bache roop: 2."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.12,"y":0.9,"text":"sabji x5","tone":"second"},{"id":"w1","x":0.12,"y":0.7,"text":"sabzi x4","tone":"second"},{"id":"w2","x":0.12,"y":0.5,"text":"sabzee x2","tone":"second"},{"id":"w3","x":0.12,"y":0.3,"text":"sabjhi x1","tone":"second"},{"id":"w4","x":0.12,"y":0.1,"text":"sabhi x3","tone":"second"},{"id":"k0","x":0.52,"y":0.6,"text":"sabji","tone":"main"},{"id":"k1","x":0.52,"y":0.1,"text":"sabi","tone":"main"}],"edges":[{"from":"w0","to":"k0"},{"from":"w1","to":"k0"},{"from":"w2","to":"k0"},{"from":"w3","to":"k0"},{"from":"w4","to":"k1"}]}],"readouts":[{"label":"Different forms","value":"2","tone":"main"}]},{"caption":{"en":"Rule 4, runs of a letter: nothing changes. Forms left: 2.","hi-Latn":"Rule 4, ek letter ke run: kuch nahi badalta. Bache roop: 2."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.12,"y":0.9,"text":"sabji x5","tone":"second"},{"id":"w1","x":0.12,"y":0.7,"text":"sabzi x4","tone":"second"},{"id":"w2","x":0.12,"y":0.5,"text":"sabzee x2","tone":"second"},{"id":"w3","x":0.12,"y":0.3,"text":"sabjhi x1","tone":"second"},{"id":"w4","x":0.12,"y":0.1,"text":"sabhi x3","tone":"second"},{"id":"k0","x":0.52,"y":0.6,"text":"sabji","tone":"main"},{"id":"k1","x":0.52,"y":0.1,"text":"sabi","tone":"main"}],"edges":[{"from":"w0","to":"k0"},{"from":"w1","to":"k0"},{"from":"w2","to":"k0"},{"from":"w3","to":"k0"},{"from":"w4","to":"k1"}]}],"readouts":[{"label":"Different forms","value":"2","tone":"main"}]},{"caption":{"en":"Rule 5, n at the end: nothing changes. Forms left: 2.","hi-Latn":"Rule 5, ant ka n: kuch nahi badalta. Bache roop: 2."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.12,"y":0.9,"text":"sabji x5","tone":"second"},{"id":"w1","x":0.12,"y":0.7,"text":"sabzi x4","tone":"second"},{"id":"w2","x":0.12,"y":0.5,"text":"sabzee x2","tone":"second"},{"id":"w3","x":0.12,"y":0.3,"text":"sabjhi x1","tone":"second"},{"id":"w4","x":0.12,"y":0.1,"text":"sabhi x3","tone":"second"},{"id":"k0","x":0.52,"y":0.6,"text":"sabji","tone":"main"},{"id":"k1","x":0.52,"y":0.1,"text":"sabi","tone":"main"}],"edges":[{"from":"w0","to":"k0"},{"from":"w1","to":"k0"},{"from":"w2","to":"k0"},{"from":"w3","to":"k0"},{"from":"w4","to":"k1"}]}],"readouts":[{"label":"Different forms","value":"2","tone":"main"}]},{"caption":{"en":"Each key takes its commonest spelling: sabji, sabhi. 7 of 15 words change.","hi-Latn":"Har key apni sabse aam spelling leti hai: sabji, sabhi. 7 words badalte hain, kul 15 mein se."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.12,"y":0.9,"text":"sabji x5","tone":"second"},{"id":"w1","x":0.12,"y":0.7,"text":"sabzi x4","tone":"second"},{"id":"w2","x":0.12,"y":0.5,"text":"sabzee x2","tone":"second"},{"id":"w3","x":0.12,"y":0.3,"text":"sabjhi x1","tone":"second"},{"id":"w4","x":0.12,"y":0.1,"text":"sabhi x3","tone":"second"},{"id":"k0","x":0.52,"y":0.6,"text":"sabji","tone":"main"},{"id":"c0","x":0.88,"y":0.6,"text":"sabji","tone":"good"},{"id":"k1","x":0.52,"y":0.1,"text":"sabi","tone":"main"},{"id":"c1","x":0.88,"y":0.1,"text":"sabhi","tone":"good"}],"edges":[{"from":"w0","to":"k0"},{"from":"w1","to":"k0"},{"from":"w2","to":"k0"},{"from":"w3","to":"k0"},{"from":"w4","to":"k1"},{"from":"k0","to":"c0"},{"from":"k1","to":"c1"}]}],"readouts":[{"label":"Different forms","value":"2","tone":"main"},{"label":"Words changed","value":"7","tone":"good"}]}]},{"frames":[{"caption":{"en":"Before any rule: 5 spellings, 5 different words for a model.","hi-Latn":"Kisi rule se pehle: 5 spellings, model ke liye 5 alag words."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.12,"y":0.9,"text":"dudh x3","tone":"second"},{"id":"w1","x":0.12,"y":0.7,"text":"doodh x6","tone":"second"},{"id":"w2","x":0.12,"y":0.5,"text":"dooodh x1","tone":"second"},{"id":"w3","x":0.12,"y":0.3,"text":"duudh x1","tone":"second"},{"id":"w4","x":0.12,"y":0.1,"text":"dud x1","tone":"second"},{"id":"k0","x":0.52,"y":0.9,"text":"dudh","tone":"main"},{"id":"k1","x":0.52,"y":0.7,"text":"doodh","tone":"main"},{"id":"k2","x":0.52,"y":0.5,"text":"dooodh","tone":"main"},{"id":"k3","x":0.52,"y":0.3,"text":"duudh","tone":"main"},{"id":"k4","x":0.52,"y":0.1,"text":"dud","tone":"main"}],"edges":[{"from":"w0","to":"k0"},{"from":"w1","to":"k1"},{"from":"w2","to":"k2"},{"from":"w3","to":"k3"},{"from":"w4","to":"k4"}]}],"readouts":[{"label":"Different forms","value":"5","tone":"main"}]},{"caption":{"en":"Rule 1, long e and o: doodh to dudh, dooodh to dudh. Forms left: 3.","hi-Latn":"Rule 1, lambe e aur o: doodh se dudh, dooodh se dudh. Bache roop: 3."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.12,"y":0.9,"text":"dudh x3","tone":"second"},{"id":"w1","x":0.12,"y":0.7,"text":"doodh x6","tone":"second"},{"id":"w2","x":0.12,"y":0.5,"text":"dooodh x1","tone":"second"},{"id":"w3","x":0.12,"y":0.3,"text":"duudh x1","tone":"second"},{"id":"w4","x":0.12,"y":0.1,"text":"dud x1","tone":"second"},{"id":"k0","x":0.52,"y":0.7,"text":"dudh","tone":"main"},{"id":"k1","x":0.52,"y":0.3,"text":"duudh","tone":"main"},{"id":"k2","x":0.52,"y":0.1,"text":"dud","tone":"main"}],"edges":[{"from":"w0","to":"k0"},{"from":"w1","to":"k0"},{"from":"w2","to":"k0"},{"from":"w3","to":"k1"},{"from":"w4","to":"k2"}]}],"readouts":[{"label":"Different forms","value":"3","tone":"main"}]},{"caption":{"en":"Rule 2, ph w z: nothing changes. Forms left: 3.","hi-Latn":"Rule 2, ph w z: kuch nahi badalta. Bache roop: 3."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.12,"y":0.9,"text":"dudh x3","tone":"second"},{"id":"w1","x":0.12,"y":0.7,"text":"doodh x6","tone":"second"},{"id":"w2","x":0.12,"y":0.5,"text":"dooodh x1","tone":"second"},{"id":"w3","x":0.12,"y":0.3,"text":"duudh x1","tone":"second"},{"id":"w4","x":0.12,"y":0.1,"text":"dud x1","tone":"second"},{"id":"k0","x":0.52,"y":0.7,"text":"dudh","tone":"main"},{"id":"k1","x":0.52,"y":0.3,"text":"duudh","tone":"main"},{"id":"k2","x":0.52,"y":0.1,"text":"dud","tone":"main"}],"edges":[{"from":"w0","to":"k0"},{"from":"w1","to":"k0"},{"from":"w2","to":"k0"},{"from":"w3","to":"k1"},{"from":"w4","to":"k2"}]}],"readouts":[{"label":"Different forms","value":"3","tone":"main"}]},{"caption":{"en":"Rule 3, h after b c d g j k t: dudh to dud, duudh to duud. Forms left: 2.","hi-Latn":"Rule 3, b c d g j k t ke baad h: dudh se dud, duudh se duud. Bache roop: 2."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.12,"y":0.9,"text":"dudh x3","tone":"second"},{"id":"w1","x":0.12,"y":0.7,"text":"doodh x6","tone":"second"},{"id":"w2","x":0.12,"y":0.5,"text":"dooodh x1","tone":"second"},{"id":"w3","x":0.12,"y":0.3,"text":"duudh x1","tone":"second"},{"id":"w4","x":0.12,"y":0.1,"text":"dud x1","tone":"second"},{"id":"k0","x":0.52,"y":0.55,"text":"dud","tone":"main"},{"id":"k1","x":0.52,"y":0.3,"text":"duud","tone":"main"}],"edges":[{"from":"w0","to":"k0"},{"from":"w1","to":"k0"},{"from":"w2","to":"k0"},{"from":"w3","to":"k1"},{"from":"w4","to":"k0"}]}],"readouts":[{"label":"Different forms","value":"2","tone":"main"}]},{"caption":{"en":"Rule 4, runs of a letter: duud to dud. Forms left: 1.","hi-Latn":"Rule 4, ek letter ke run: duud se dud. Bache roop: 1."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.12,"y":0.9,"text":"dudh x3","tone":"second"},{"id":"w1","x":0.12,"y":0.7,"text":"doodh x6","tone":"second"},{"id":"w2","x":0.12,"y":0.5,"text":"dooodh x1","tone":"second"},{"id":"w3","x":0.12,"y":0.3,"text":"duudh x1","tone":"second"},{"id":"w4","x":0.12,"y":0.1,"text":"dud x1","tone":"second"},{"id":"k0","x":0.52,"y":0.5,"text":"dud","tone":"main"}],"edges":[{"from":"w0","to":"k0"},{"from":"w1","to":"k0"},{"from":"w2","to":"k0"},{"from":"w3","to":"k0"},{"from":"w4","to":"k0"}]}],"readouts":[{"label":"Different forms","value":"1","tone":"main"}]},{"caption":{"en":"Rule 5, n at the end: nothing changes. Forms left: 1.","hi-Latn":"Rule 5, ant ka n: kuch nahi badalta. Bache roop: 1."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.12,"y":0.9,"text":"dudh x3","tone":"second"},{"id":"w1","x":0.12,"y":0.7,"text":"doodh x6","tone":"second"},{"id":"w2","x":0.12,"y":0.5,"text":"dooodh x1","tone":"second"},{"id":"w3","x":0.12,"y":0.3,"text":"duudh x1","tone":"second"},{"id":"w4","x":0.12,"y":0.1,"text":"dud x1","tone":"second"},{"id":"k0","x":0.52,"y":0.5,"text":"dud","tone":"main"}],"edges":[{"from":"w0","to":"k0"},{"from":"w1","to":"k0"},{"from":"w2","to":"k0"},{"from":"w3","to":"k0"},{"from":"w4","to":"k0"}]}],"readouts":[{"label":"Different forms","value":"1","tone":"main"}]},{"caption":{"en":"Each key takes its commonest spelling: doodh. 6 of 12 words change.","hi-Latn":"Har key apni sabse aam spelling leti hai: doodh. 6 words badalte hain, kul 12 mein se."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.12,"y":0.9,"text":"dudh x3","tone":"second"},{"id":"w1","x":0.12,"y":0.7,"text":"doodh x6","tone":"second"},{"id":"w2","x":0.12,"y":0.5,"text":"dooodh x1","tone":"second"},{"id":"w3","x":0.12,"y":0.3,"text":"duudh x1","tone":"second"},{"id":"w4","x":0.12,"y":0.1,"text":"dud x1","tone":"second"},{"id":"k0","x":0.52,"y":0.5,"text":"dud","tone":"main"},{"id":"c0","x":0.88,"y":0.5,"text":"doodh","tone":"good"}],"edges":[{"from":"w0","to":"k0"},{"from":"w1","to":"k0"},{"from":"w2","to":"k0"},{"from":"w3","to":"k0"},{"from":"w4","to":"k0"},{"from":"k0","to":"c0"}]}],"readouts":[{"label":"Different forms","value":"1","tone":"main"},{"label":"Words changed","value":"6","tone":"good"}]}]},{"frames":[{"caption":{"en":"Before any rule: 5 spellings, 5 different words for a model.","hi-Latn":"Kisi rule se pehle: 5 spellings, model ke liye 5 alag words."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.12,"y":0.9,"text":"kahan x4","tone":"second"},{"id":"w1","x":0.12,"y":0.7,"text":"khahan x1","tone":"second"},{"id":"w2","x":0.12,"y":0.5,"text":"kahaan x2","tone":"second"},{"id":"w3","x":0.12,"y":0.3,"text":"kaha x5","tone":"second"},{"id":"w4","x":0.12,"y":0.1,"text":"kahin x2","tone":"second"},{"id":"k0","x":0.52,"y":0.9,"text":"kahan","tone":"main"},{"id":"k1","x":0.52,"y":0.7,"text":"khahan","tone":"main"},{"id":"k2","x":0.52,"y":0.5,"text":"kahaan","tone":"main"},{"id":"k3","x":0.52,"y":0.3,"text":"kaha","tone":"main"},{"id":"k4","x":0.52,"y":0.1,"text":"kahin","tone":"main"}],"edges":[{"from":"w0","to":"k0"},{"from":"w1","to":"k1"},{"from":"w2","to":"k2"},{"from":"w3","to":"k3"},{"from":"w4","to":"k4"}]}],"readouts":[{"label":"Different forms","value":"5","tone":"main"}]},{"caption":{"en":"Rule 1, long e and o: nothing changes. Forms left: 5.","hi-Latn":"Rule 1, lambe e aur o: kuch nahi badalta. Bache roop: 5."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.12,"y":0.9,"text":"kahan x4","tone":"second"},{"id":"w1","x":0.12,"y":0.7,"text":"khahan x1","tone":"second"},{"id":"w2","x":0.12,"y":0.5,"text":"kahaan x2","tone":"second"},{"id":"w3","x":0.12,"y":0.3,"text":"kaha x5","tone":"second"},{"id":"w4","x":0.12,"y":0.1,"text":"kahin x2","tone":"second"},{"id":"k0","x":0.52,"y":0.9,"text":"kahan","tone":"main"},{"id":"k1","x":0.52,"y":0.7,"text":"khahan","tone":"main"},{"id":"k2","x":0.52,"y":0.5,"text":"kahaan","tone":"main"},{"id":"k3","x":0.52,"y":0.3,"text":"kaha","tone":"main"},{"id":"k4","x":0.52,"y":0.1,"text":"kahin","tone":"main"}],"edges":[{"from":"w0","to":"k0"},{"from":"w1","to":"k1"},{"from":"w2","to":"k2"},{"from":"w3","to":"k3"},{"from":"w4","to":"k4"}]}],"readouts":[{"label":"Different forms","value":"5","tone":"main"}]},{"caption":{"en":"Rule 2, ph w z: nothing changes. Forms left: 5.","hi-Latn":"Rule 2, ph w z: kuch nahi badalta. Bache roop: 5."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.12,"y":0.9,"text":"kahan x4","tone":"second"},{"id":"w1","x":0.12,"y":0.7,"text":"khahan x1","tone":"second"},{"id":"w2","x":0.12,"y":0.5,"text":"kahaan x2","tone":"second"},{"id":"w3","x":0.12,"y":0.3,"text":"kaha x5","tone":"second"},{"id":"w4","x":0.12,"y":0.1,"text":"kahin x2","tone":"second"},{"id":"k0","x":0.52,"y":0.9,"text":"kahan","tone":"main"},{"id":"k1","x":0.52,"y":0.7,"text":"khahan","tone":"main"},{"id":"k2","x":0.52,"y":0.5,"text":"kahaan","tone":"main"},{"id":"k3","x":0.52,"y":0.3,"text":"kaha","tone":"main"},{"id":"k4","x":0.52,"y":0.1,"text":"kahin","tone":"main"}],"edges":[{"from":"w0","to":"k0"},{"from":"w1","to":"k1"},{"from":"w2","to":"k2"},{"from":"w3","to":"k3"},{"from":"w4","to":"k4"}]}],"readouts":[{"label":"Different forms","value":"5","tone":"main"}]},{"caption":{"en":"Rule 3, h after b c d g j k t: khahan to kahan. Forms left: 4.","hi-Latn":"Rule 3, b c d g j k t ke baad h: khahan se kahan. Bache roop: 4."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.12,"y":0.9,"text":"kahan x4","tone":"second"},{"id":"w1","x":0.12,"y":0.7,"text":"khahan x1","tone":"second"},{"id":"w2","x":0.12,"y":0.5,"text":"kahaan x2","tone":"second"},{"id":"w3","x":0.12,"y":0.3,"text":"kaha x5","tone":"second"},{"id":"w4","x":0.12,"y":0.1,"text":"kahin x2","tone":"second"},{"id":"k0","x":0.52,"y":0.8,"text":"kahan","tone":"main"},{"id":"k1","x":0.52,"y":0.5,"text":"kahaan","tone":"main"},{"id":"k2","x":0.52,"y":0.3,"text":"kaha","tone":"main"},{"id":"k3","x":0.52,"y":0.1,"text":"kahin","tone":"main"}],"edges":[{"from":"w0","to":"k0"},{"from":"w1","to":"k0"},{"from":"w2","to":"k1"},{"from":"w3","to":"k2"},{"from":"w4","to":"k3"}]}],"readouts":[{"label":"Different forms","value":"4","tone":"main"}]},{"caption":{"en":"Rule 4, runs of a letter: kahaan to kahan. Forms left: 3.","hi-Latn":"Rule 4, ek letter ke run: kahaan se kahan. Bache roop: 3."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.12,"y":0.9,"text":"kahan x4","tone":"second"},{"id":"w1","x":0.12,"y":0.7,"text":"khahan x1","tone":"second"},{"id":"w2","x":0.12,"y":0.5,"text":"kahaan x2","tone":"second"},{"id":"w3","x":0.12,"y":0.3,"text":"kaha x5","tone":"second"},{"id":"w4","x":0.12,"y":0.1,"text":"kahin x2","tone":"second"},{"id":"k0","x":0.52,"y":0.7,"text":"kahan","tone":"main"},{"id":"k1","x":0.52,"y":0.3,"text":"kaha","tone":"main"},{"id":"k2","x":0.52,"y":0.1,"text":"kahin","tone":"main"}],"edges":[{"from":"w0","to":"k0"},{"from":"w1","to":"k0"},{"from":"w2","to":"k0"},{"from":"w3","to":"k1"},{"from":"w4","to":"k2"}]}],"readouts":[{"label":"Different forms","value":"3","tone":"main"}]},{"caption":{"en":"Rule 5, n at the end: kahan to kaha, kahin to kahi. Forms left: 2.","hi-Latn":"Rule 5, ant ka n: kahan se kaha, kahin se kahi. Bache roop: 2."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.12,"y":0.9,"text":"kahan x4","tone":"second"},{"id":"w1","x":0.12,"y":0.7,"text":"khahan x1","tone":"second"},{"id":"w2","x":0.12,"y":0.5,"text":"kahaan x2","tone":"second"},{"id":"w3","x":0.12,"y":0.3,"text":"kaha x5","tone":"second"},{"id":"w4","x":0.12,"y":0.1,"text":"kahin x2","tone":"second"},{"id":"k0","x":0.52,"y":0.6,"text":"kaha","tone":"main"},{"id":"k1","x":0.52,"y":0.1,"text":"kahi","tone":"main"}],"edges":[{"from":"w0","to":"k0"},{"from":"w1","to":"k0"},{"from":"w2","to":"k0"},{"from":"w3","to":"k0"},{"from":"w4","to":"k1"}]}],"readouts":[{"label":"Different forms","value":"2","tone":"main"}]},{"caption":{"en":"Each key takes its commonest spelling: kaha, kahin. 7 of 14 words change.","hi-Latn":"Har key apni sabse aam spelling leti hai: kaha, kahin. 7 words badalte hain, kul 14 mein se."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.12,"y":0.9,"text":"kahan x4","tone":"second"},{"id":"w1","x":0.12,"y":0.7,"text":"khahan x1","tone":"second"},{"id":"w2","x":0.12,"y":0.5,"text":"kahaan x2","tone":"second"},{"id":"w3","x":0.12,"y":0.3,"text":"kaha x5","tone":"second"},{"id":"w4","x":0.12,"y":0.1,"text":"kahin x2","tone":"second"},{"id":"k0","x":0.52,"y":0.6,"text":"kaha","tone":"main"},{"id":"c0","x":0.88,"y":0.6,"text":"kaha","tone":"good"},{"id":"k1","x":0.52,"y":0.1,"text":"kahi","tone":"main"},{"id":"c1","x":0.88,"y":0.1,"text":"kahin","tone":"good"}],"edges":[{"from":"w0","to":"k0"},{"from":"w1","to":"k0"},{"from":"w2","to":"k0"},{"from":"w3","to":"k0"},{"from":"w4","to":"k1"},{"from":"k0","to":"c0"},{"from":"k1","to":"c1"}]}],"readouts":[{"label":"Different forms","value":"2","tone":"main"},{"label":"Words changed","value":"7","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you bring many Roman spellings of a Hindi word to one spelling?",
+    "back": "Turn each spelling into a rough sound key with fixed rules in a fixed order. Spellings with one key are a group, and the commonest one stands for all. Keep a list of words that must not be merged."
+  },
+  "related": [
+    "ml-chat-tidy-one-line",
+    "ml-reviews-to-equal-rows",
+    "ml-shop-search-word-roots"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har Hinglish word ki ek hi spelling",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n`; chat ke `n` words; `k` aur phir `k` words jo rakhne hain.",
+      "output_format": "Har case ke liye do lines: `changed` aur `spellings`; phir naye words.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 60000`\n- `the sum of n over all cases ≤ 60000`\n- `0 ≤ k ≤ 1000, the words to keep are all different`\n- `a word has 1 to 12 letters a-z`",
+      "statement_rules": {
+        "output_when_empty": "Chat mein kam se kam ek word hamesha hota hai. Rakhne wala word chat mein na bhi ho sakta hai.",
+        "ties": "Sabse zyada baar, phir sabse chhoti, phir alphabetical order mein pehli."
+      },
+      "hints": [
+        "Key ko alag function banao aur haath se `achchha`, `accha` aur `acha` par chalao. Kya teeno mil jaate hain?",
+        "Do tables kaafi hain: har spelling kitni baar aayi, aur kaunsi spellings ki key ek hai. Rakhne wale words dono mein nahi jaate.",
+        "Har key ke liye teen hisson wali ek comparison se spelling chuno: count ghatta hua, length badhti hui, phir alphabet. Phir chat par ek baar chalo aur har word dekho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Chat ke har word ke liye poori chat dobara chalo, usi key wali spellings gino aur unmein sabse achhi lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har spelling ek baar gino, har alag spelling ki ek key banao, har key ki sabse achhi spelling rakho, aur chat ke words dekh kar badlo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`nahi` (2 baar) aur `nahin` (ek baar) ki key `nahi` hai. `achha` aur `accha` ki key `aca` hai, aur `accha` zyada baar aaya. `hai` keep list mein hai."
+            },
+            {
+              "explanation": "Har spelling ek baar aayi hai. `thik` chhota hai `theek` se; `jyada` aur `zyada` apne group mein sabse chhote hain, aur alphabet mein `jyada` pehle hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek word ki spellings apne counts ke saath left mein khadi hain, aur lines unhe us roop se jodti hain jo rules ne ab tak banaya. Rule by rule sire milte hain, aur ant mein har key ko uski sabse aam spelling milti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Hindi word ki bahut saari Roman spellings ko ek spelling par kaise laate hain?",
+        "back": "Har spelling ko tay order ke tay rules se ek moti sound key mein badlo. Ek key wali spellings ek group hain, aur sabse aam spelling sabki jagah leti hai. Jo words nahi milne chahiye unki list alag rakho."
+      }
+    }
+  }
+}

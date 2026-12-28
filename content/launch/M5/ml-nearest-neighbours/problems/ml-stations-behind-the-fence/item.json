@@ -1,0 +1,439 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-stations-behind-the-fence",
+  "version": 1,
+  "title": "Is a nearer station behind the fence?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "numpy",
+      "nearest-neighbours",
+      "kd-tree"
+    ],
+    "patterns": [
+      "kd-tree",
+      "branch-and-bound",
+      "recursion"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own weather story, building rules, numbers and tests; the classic idea of a KD-tree (Bentley, 1975).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Nearest neighbours",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n m d k`. Then come `n` lines with the stations and `m` lines with the phones, each with `d` whole numbers.",
+  "output_format": "For every phone one line: the `k` indices (counted from 0), then the number of visited nodes.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `1 ≤ m ≤ 1000`\n- `1 ≤ d ≤ 3`\n- `1 ≤ k ≤ min(n, 10)`\n- `0 ≤ value ≤ 10000`, whole numbers\n- the sum of `n` over all cases is at most `20000`, the sum of `m` at most `1000`\n- in a case with `n · m > 200000` the stations are random and no two are at the same place",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "the sum over all cases is at most 1000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 3
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 10,
+      "note": "at most n"
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": 0,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one station and one phone, and k is at most n.",
+    "ties": "Equal distance: the smaller index. Equal value while sorting: the smaller index. A phone exactly on a fence goes right first.",
+    "floating": "Everything is a whole number and can be exact."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fence-at-equal-distance-is-skipped.py"
+      },
+      "expect": "WA",
+      "why": "Skips the far side when its fence is exactly as far as the worst kept station, so an equally near station with a smaller index can be lost and the count is too small."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-square.py"
+      },
+      "expect": "WA",
+      "why": "Compares the plain gap to the fence with a squared distance, so far too many nodes are visited."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-met-stays-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Orders the kept stations by distance alone, so among equally near ones the station met first stays instead of the one with the smaller index."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-decides-too-early.py"
+      },
+      "expect": "WA",
+      "why": "Checks the fence before the near child has been searched, when the worst kept distance is still large, so it visits nodes it could have skipped."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n7 2 2 1\n1 5\n3 2\n4 8\n6 6\n8 3\n9 9\n7 1\n4 3\n5 7\n",
+          "expected": "1 3\n2 5\n",
+          "explanation": "The root is station 3. Its children are 0 and 4; below 0 are 1 and 2, below 4 are 6 and 5. The phone (4, 3) visits 3, 0, 1; both fences are then 4 away squared, more than 2. The phone (5, 7) visits 3, 0, 2 with squared distance 2; the root's fence is only 1 away, so 4 and 5 are visited too."
+        },
+        {
+          "input": "1\n5 2 1 2\n4\n9\n4\n1\n12\n4\n13\n",
+          "expected": "0 2 5\n4 1 3\n",
+          "explanation": "The order is 3, 0, 2, 1, 4, so station 2 is the root. The phone at 4 stands on fences and must visit all five. The phone at 13 visits 2, 4, 1 and keeps 4 and 1; the root's fence is 81 away squared, more than 16."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n5\n9\n",
+          "note": "one station"
+        },
+        {
+          "input": "1\n2 2 2 1\n3 3\n7 7\n0 0\n9 9\n",
+          "note": "two stations: the later one is the root"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 3 3\n0 0 0\n10000 10000 10000\n0 10000 0\n10000 0 10000\n",
+          "note": "far corners in three axes, all stations asked"
+        },
+        {
+          "input": "1\n11 2 1 10\n0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n0\n10\n",
+          "note": "ten kept out of eleven on a line"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 2 2 2\n5 5\n5 5\n5 5\n5 5\n5 5\n5 5\n5 5\n9 5\n",
+          "note": "all stations at one place: the index orders everything"
+        },
+        {
+          "input": "1\n7 2 2 2\n4 1\n4 9\n4 3\n4 7\n4 5\n4 2\n4 8\n4 6\n0 4\n",
+          "note": "one axis is always the same"
+        },
+        {
+          "input": "1\n3 1 1 1\n2\n6\n9\n4\n",
+          "note": "an equally near station with a smaller index waits behind the fence"
+        },
+        {
+          "input": "1\n5 1 2 5\n1 9\n9 1\n5 5\n3 3\n7 7\n0 0\n",
+          "note": "k equals n: nothing can be skipped"
+        },
+        {
+          "input": "1\n6 2 1 4\n10\n20\n30\n40\n50\n60\n61\n9\n",
+          "note": "the list is not full when the near side ends"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          8,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          8,
+          4,
+          "tie"
+        ],
+        [
+          13,
+          30,
+          12,
+          4,
+          "line"
+        ],
+        [
+          14,
+          30,
+          15,
+          4,
+          "real"
+        ],
+        [
+          15,
+          40,
+          6,
+          5,
+          "tie"
+        ],
+        [
+          16,
+          20,
+          30,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          1000,
+          "full2"
+        ],
+        [
+          22,
+          1,
+          20000,
+          1000,
+          "full3"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          60,
+          15,
+          "tie"
+        ],
+        [
+          32,
+          1,
+          9000,
+          1000,
+          "full1"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 512
+  },
+  "hints": [
+    "The station index can name the node. What must be stored for each node besides its two children?",
+    "Write the search as a function of a node that calls itself. The kept list is shared by all calls, so the check for the other child sees what the near child has found.",
+    "Keep the list sorted as pairs (squared distance, index) and cut it to `k`. The last pair gives $w$. Do the check after the first call has returned, not before it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n log n) a phone, plus the walk",
+      "space": "O(n)",
+      "summary": "Sort all stations by distance for the answer; for the count, walk the tree with a list of waiting children and sort everything met so far at each check."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log^2 n) to build, about O(k + log n) nodes a phone when d is small",
+      "space": "O(n)",
+      "summary": "Build the tree by sorting at each node, then walk it recursively with one sorted list of the best k, and enter the far side only when its fence is within the worst kept distance."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Left, a map of 11 stations cut by the fences of the tree, with a phone and a circle through the nearest station found so far. Right, the same tree with its root at the left edge. Each step visits one node or skips a whole branch behind a fence that lies outside the circle.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"phone","kind":"choice","label":{"en":"Phone","hi-Latn":"Phone"},"values":["A","B"],"start":0}],"marks":[{"type":"segments","pairs":[[52,0,52,100],[0,40,52,40],[35,0,35,40],[0,12,35,12],[41,40,41,100],[0,78,41,78],[52,62,100,62],[95,0,95,62],[52,30,95,30],[81,62,81,100],[52,88,81,88]],"tone":"mute"},{"type":"dots","points":[[12,40],[30,78],[70,62],[88,30],[22,12],[41,52],[63,88],[81,80],[95,55],[35,30]],"tone":"mute"},{"type":"line","points":[[65.62,41],[64.83,48.04],[62.49,54.72],[58.72,60.72],[53.72,65.72],[47.72,69.49],[41.04,71.83],[34,72.62],[26.96,71.83],[20.28,69.49],[14.28,65.72],[9.276,60.72],[5.509,54.72],[3.17,48.04],[2.377,41],[3.17,33.96],[5.509,27.28],[9.276,21.28],[14.28,16.28],[20.28,12.51],[26.96,10.17],[34,9.377],[41.04,10.17],[47.72,12.51],[53.72,16.28],[58.72,21.28],[62.49,27.28],[64.83,33.96],[65.62,41]],"tone":"main","dashed":true},{"type":"dots","points":[[52,15]],"tone":"good","big":true,"labels":["2"]},{"type":"dots","points":[[34,41]],"tone":"main","shape":"cross","big":true},{"type":"dots","points":[[30,78],[70,62],[88,30],[22,12],[41,52],[63,88],[81,80],[95,55],[35,30]],"tone":"mute"},{"type":"dots","points":[[52,15]],"tone":"second","big":true},{"type":"line","points":[[56.02,41],[55.47,45.9],[53.84,50.56],[51.22,54.73],[47.73,58.22],[43.56,60.84],[38.9,62.47],[34,63.02],[29.1,62.47],[24.44,60.84],[20.27,58.22],[16.78,54.73],[14.16,50.56],[12.53,45.9],[11.98,41],[12.53,36.1],[14.16,31.44],[16.78,27.27],[20.27,23.78],[24.44,21.16],[29.1,19.53],[34,18.98],[38.9,19.53],[43.56,21.16],[47.73,23.78],[51.22,27.27],[53.84,31.44],[55.47,36.1],[56.02,41]],"tone":"main","dashed":true},{"type":"dots","points":[[12,40]],"tone":"good","big":true,"labels":["0"]},{"type":"dots","points":[[30,78],[70,62],[88,30],[22,12],[63,88],[81,80],[95,55],[35,30]],"tone":"mute"},{"type":"dots","points":[[52,15],[12,40]],"tone":"second","big":true},{"type":"line","points":[[47.04,41],[46.71,43.9],[45.75,46.66],[44.19,49.13],[42.13,51.19],[39.66,52.75],[36.9,53.71],[34,54.04],[31.1,53.71],[28.34,52.75],[25.87,51.19],[23.81,49.13],[22.25,46.66],[21.29,43.9],[20.96,41],[21.29,38.1],[22.25,35.34],[23.81,32.87],[25.87,30.81],[28.34,29.25],[31.1,28.29],[34,27.96],[36.9,28.29],[39.66,29.25],[42.13,30.81],[44.19,32.87],[45.75,35.34],[46.71,38.1],[47.04,41]],"tone":"main","dashed":true},{"type":"dots","points":[[41,52]],"tone":"good","big":true,"labels":["6"]},{"type":"dots","points":[[70,62],[88,30],[22,12],[63,88],[81,80],[95,55],[35,30]],"tone":"mute"},{"type":"dots","points":[[52,15],[12,40],[30,78]],"tone":"second","big":true},{"type":"dots","points":[[70,62],[88,30],[22,12],[63,88],[81,80],[95,55]],"tone":"mute"},{"type":"dots","points":[[52,15],[12,40],[41,52],[30,78]],"tone":"second","big":true},{"type":"line","points":[[45.05,41],[44.77,43.46],[43.95,45.79],[42.64,47.89],[40.89,49.64],[38.79,50.95],[36.46,51.77],[34,52.05],[31.54,51.77],[29.21,50.95],[27.11,49.64],[25.36,47.89],[24.05,45.79],[23.23,43.46],[22.95,41],[23.23,38.54],[24.05,36.21],[25.36,34.11],[27.11,32.36],[29.21,31.05],[31.54,30.23],[34,29.95],[36.46,30.23],[38.79,31.05],[40.89,32.36],[42.64,34.11],[43.95,36.21],[44.77,38.54],[45.05,41]],"tone":"main","dashed":true},{"type":"dots","points":[[35,30]],"tone":"good","big":true,"labels":["10"]},{"type":"dots","points":[[70,62],[88,30],[63,88],[81,80],[95,55]],"tone":"mute"},{"type":"dots","points":[[52,15],[12,40],[41,52],[30,78],[22,12]],"tone":"second","big":true},{"type":"line","points":[[86.52,30],[86,34.57],[84.49,38.9],[82.04,42.79],[78.79,46.04],[74.9,48.49],[70.57,50],[66,50.52],[61.43,50],[57.1,48.49],[53.21,46.04],[49.96,42.79],[47.51,38.9],[46,34.57],[45.48,30],[46,25.43],[47.51,21.1],[49.96,17.21],[53.21,13.96],[57.1,11.51],[61.43,9.996],[66,9.482],[70.57,9.996],[74.9,11.51],[78.79,13.96],[82.04,17.21],[84.49,21.1],[86,25.43],[86.52,30]],"tone":"main","dashed":true},{"type":"dots","points":[[66,30]],"tone":"main","shape":"cross","big":true},{"type":"dots","points":[[12,40],[30,78],[88,30],[22,12],[41,52],[63,88],[81,80],[95,55],[35,30]],"tone":"mute"},{"type":"dots","points":[[70,62]],"tone":"second","big":true},{"type":"dots","points":[[12,40],[30,78],[88,30],[22,12],[41,52],[63,88],[81,80],[35,30]],"tone":"mute"},{"type":"dots","points":[[70,62],[95,55]],"tone":"second","big":true},{"type":"dots","points":[[12,40],[30,78],[22,12],[41,52],[63,88],[81,80],[35,30]],"tone":"mute"},{"type":"dots","points":[[70,62],[95,55],[88,30]],"tone":"second","big":true},{"type":"dots","points":[[30,78],[22,12],[41,52],[63,88],[81,80],[35,30]],"tone":"mute"},{"type":"dots","points":[[70,62],[95,55],[88,30],[12,40]],"tone":"second","big":true},{"type":"dots","points":[[30,78],[22,12],[41,52],[63,88],[81,80]],"tone":"mute"},{"type":"dots","points":[[70,62],[95,55],[88,30],[12,40],[35,30]],"tone":"second","big":true},{"type":"dots","points":[[30,78],[22,12],[63,88],[81,80]],"tone":"mute"},{"type":"dots","points":[[70,62],[95,55],[88,30],[12,40],[35,30],[41,52]],"tone":"second","big":true}],"scenes":[{"frames":[{"caption":{"en":"Visit station 2, distance 31.6: the nearest so far.","hi-Latn":"Station 2 visit karo, distance 31.6: ab tak sabse paas."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[0,1,2,3,4],"xLabel":"east","yLabel":"north","equal":true},{"type":"net","nodes":[{"id":"0","x":0.36,"y":0.25,"text":"0","tone":"mute"},{"id":"1","x":0.92,"y":0.3125,"text":"1","tone":"mute"},{"id":"2","x":0.08,"y":0.5,"text":"2","tone":"good"},{"id":"3","x":0.36,"y":0.75,"text":"3","tone":"mute"},{"id":"4","x":0.92,"y":0.5625,"text":"4","tone":"mute"},{"id":"5","x":0.92,"y":0.0625,"text":"5","tone":"mute"},{"id":"6","x":0.64,"y":0.375,"text":"6","tone":"mute"},{"id":"7","x":0.92,"y":0.8125,"text":"7","tone":"mute"},{"id":"8","x":0.64,"y":0.875,"text":"8","tone":"mute"},{"id":"9","x":0.64,"y":0.625,"text":"9","tone":"mute"},{"id":"10","x":0.64,"y":0.125,"text":"10","tone":"mute"}],"edges":[{"from":"0","to":"10"},{"from":"0","to":"6"},{"from":"2","to":"0"},{"from":"2","to":"3"},{"from":"3","to":"9"},{"from":"3","to":"8"},{"from":"6","to":"1"},{"from":"8","to":"7"},{"from":"9","to":"4"},{"from":"10","to":"5"}]}],"readouts":[{"label":"Visited","value":"1","tone":"second"},{"label":"Skipped","value":"0","tone":"bad"},{"label":"Nearest so far","value":"31.6","tone":"good"}]},{"caption":{"en":"Visit station 0, distance 22.0: the nearest so far.","hi-Latn":"Station 0 visit karo, distance 22.0: ab tak sabse paas."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[0,5,6,7,8,4],"xLabel":"east","yLabel":"north","equal":true},{"type":"net","nodes":[{"id":"0","x":0.36,"y":0.25,"text":"0","tone":"good"},{"id":"1","x":0.92,"y":0.3125,"text":"1","tone":"mute"},{"id":"2","x":0.08,"y":0.5,"text":"2","tone":"second"},{"id":"3","x":0.36,"y":0.75,"text":"3","tone":"mute"},{"id":"4","x":0.92,"y":0.5625,"text":"4","tone":"mute"},{"id":"5","x":0.92,"y":0.0625,"text":"5","tone":"mute"},{"id":"6","x":0.64,"y":0.375,"text":"6","tone":"mute"},{"id":"7","x":0.92,"y":0.8125,"text":"7","tone":"mute"},{"id":"8","x":0.64,"y":0.875,"text":"8","tone":"mute"},{"id":"9","x":0.64,"y":0.625,"text":"9","tone":"mute"},{"id":"10","x":0.64,"y":0.125,"text":"10","tone":"mute"}],"edges":[{"from":"0","to":"10"},{"from":"0","to":"6"},{"from":"2","to":"0"},{"from":"2","to":"3"},{"from":"3","to":"9"},{"from":"3","to":"8"},{"from":"6","to":"1"},{"from":"8","to":"7"},{"from":"9","to":"4"},{"from":"10","to":"5"}]}],"readouts":[{"label":"Visited","value":"2","tone":"second"},{"label":"Skipped","value":"0","tone":"bad"},{"label":"Nearest so far","value":"22.0","tone":"good"}]},{"caption":{"en":"Visit station 6, distance 13.0: the nearest so far.","hi-Latn":"Station 6 visit karo, distance 13.0: ab tak sabse paas."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[0,9,10,11,12,4],"xLabel":"east","yLabel":"north","equal":true},{"type":"net","nodes":[{"id":"0","x":0.36,"y":0.25,"text":"0","tone":"second"},{"id":"1","x":0.92,"y":0.3125,"text":"1","tone":"mute"},{"id":"2","x":0.08,"y":0.5,"text":"2","tone":"second"},{"id":"3","x":0.36,"y":0.75,"text":"3","tone":"mute"},{"id":"4","x":0.92,"y":0.5625,"text":"4","tone":"mute"},{"id":"5","x":0.92,"y":0.0625,"text":"5","tone":"mute"},{"id":"6","x":0.64,"y":0.375,"text":"6","tone":"good"},{"id":"7","x":0.92,"y":0.8125,"text":"7","tone":"mute"},{"id":"8","x":0.64,"y":0.875,"text":"8","tone":"mute"},{"id":"9","x":0.64,"y":0.625,"text":"9","tone":"mute"},{"id":"10","x":0.64,"y":0.125,"text":"10","tone":"mute"}],"edges":[{"from":"0","to":"10"},{"from":"0","to":"6"},{"from":"2","to":"0"},{"from":"2","to":"3"},{"from":"3","to":"9"},{"from":"3","to":"8"},{"from":"6","to":"1"},{"from":"8","to":"7"},{"from":"9","to":"4"},{"from":"10","to":"5"}]}],"readouts":[{"label":"Visited","value":"3","tone":"second"},{"label":"Skipped","value":"0","tone":"bad"},{"label":"Nearest so far","value":"13.0","tone":"good"}]},{"caption":{"en":"Visit station 1, distance 37.2: not nearer.","hi-Latn":"Station 1 visit karo, distance 37.2: zyada paas nahi."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[0,13,14,11,12,4],"xLabel":"east","yLabel":"north","equal":true},{"type":"net","nodes":[{"id":"0","x":0.36,"y":0.25,"text":"0","tone":"second"},{"id":"1","x":0.92,"y":0.3125,"text":"1","tone":"second"},{"id":"2","x":0.08,"y":0.5,"text":"2","tone":"second"},{"id":"3","x":0.36,"y":0.75,"text":"3","tone":"mute"},{"id":"4","x":0.92,"y":0.5625,"text":"4","tone":"mute"},{"id":"5","x":0.92,"y":0.0625,"text":"5","tone":"mute"},{"id":"6","x":0.64,"y":0.375,"text":"6","tone":"good"},{"id":"7","x":0.92,"y":0.8125,"text":"7","tone":"mute"},{"id":"8","x":0.64,"y":0.875,"text":"8","tone":"mute"},{"id":"9","x":0.64,"y":0.625,"text":"9","tone":"mute"},{"id":"10","x":0.64,"y":0.125,"text":"10","tone":"mute"}],"edges":[{"from":"0","to":"10"},{"from":"0","to":"6"},{"from":"2","to":"0"},{"from":"2","to":"3"},{"from":"3","to":"9"},{"from":"3","to":"8"},{"from":"6","to":"1"},{"from":"8","to":"7"},{"from":"9","to":"4"},{"from":"10","to":"5"}]}],"readouts":[{"label":"Visited","value":"4","tone":"second"},{"label":"Skipped","value":"0","tone":"bad"},{"label":"Nearest so far","value":"13.0","tone":"good"}]},{"caption":{"en":"Visit station 10, distance 11.0: the nearest so far.","hi-Latn":"Station 10 visit karo, distance 11.0: ab tak sabse paas."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[0,15,16,17,18,4],"xLabel":"east","yLabel":"north","equal":true},{"type":"net","nodes":[{"id":"0","x":0.36,"y":0.25,"text":"0","tone":"second"},{"id":"1","x":0.92,"y":0.3125,"text":"1","tone":"second"},{"id":"2","x":0.08,"y":0.5,"text":"2","tone":"second"},{"id":"3","x":0.36,"y":0.75,"text":"3","tone":"mute"},{"id":"4","x":0.92,"y":0.5625,"text":"4","tone":"mute"},{"id":"5","x":0.92,"y":0.0625,"text":"5","tone":"mute"},{"id":"6","x":0.64,"y":0.375,"text":"6","tone":"second"},{"id":"7","x":0.92,"y":0.8125,"text":"7","tone":"mute"},{"id":"8","x":0.64,"y":0.875,"text":"8","tone":"mute"},{"id":"9","x":0.64,"y":0.625,"text":"9","tone":"mute"},{"id":"10","x":0.64,"y":0.125,"text":"10","tone":"good"}],"edges":[{"from":"0","to":"10"},{"from":"0","to":"6"},{"from":"2","to":"0"},{"from":"2","to":"3"},{"from":"3","to":"9"},{"from":"3","to":"8"},{"from":"6","to":"1"},{"from":"8","to":"7"},{"from":"9","to":"4"},{"from":"10","to":"5"}]}],"readouts":[{"label":"Visited","value":"5","tone":"second"},{"label":"Skipped","value":"0","tone":"bad"},{"label":"Nearest so far","value":"11.0","tone":"good"}]},{"caption":{"en":"Visit station 5, distance 31.4: not nearer.","hi-Latn":"Station 5 visit karo, distance 31.4: zyada paas nahi."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[0,19,20,17,18,4],"xLabel":"east","yLabel":"north","equal":true},{"type":"net","nodes":[{"id":"0","x":0.36,"y":0.25,"text":"0","tone":"second"},{"id":"1","x":0.92,"y":0.3125,"text":"1","tone":"second"},{"id":"2","x":0.08,"y":0.5,"text":"2","tone":"second"},{"id":"3","x":0.36,"y":0.75,"text":"3","tone":"mute"},{"id":"4","x":0.92,"y":0.5625,"text":"4","tone":"mute"},{"id":"5","x":0.92,"y":0.0625,"text":"5","tone":"second"},{"id":"6","x":0.64,"y":0.375,"text":"6","tone":"second"},{"id":"7","x":0.92,"y":0.8125,"text":"7","tone":"mute"},{"id":"8","x":0.64,"y":0.875,"text":"8","tone":"mute"},{"id":"9","x":0.64,"y":0.625,"text":"9","tone":"mute"},{"id":"10","x":0.64,"y":0.125,"text":"10","tone":"good"}],"edges":[{"from":"0","to":"10"},{"from":"0","to":"6"},{"from":"2","to":"0"},{"from":"2","to":"3"},{"from":"3","to":"9"},{"from":"3","to":"8"},{"from":"6","to":"1"},{"from":"8","to":"7"},{"from":"9","to":"4"},{"from":"10","to":"5"}]}],"readouts":[{"label":"Visited","value":"6","tone":"second"},{"label":"Skipped","value":"0","tone":"bad"},{"label":"Nearest so far","value":"11.0","tone":"good"}]},{"caption":{"en":"The fence of station 2 is 18 away, farther than 11.0: skip 5 stations behind it.","hi-Latn":"Station 2 ki fence 18 door hai, 11.0 se zyada: uske peeche ke 5 station chhodo."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[0,19,20,17,18,4],"xLabel":"east","yLabel":"north","equal":true},{"type":"net","nodes":[{"id":"0","x":0.36,"y":0.25,"text":"0","tone":"second"},{"id":"1","x":0.92,"y":0.3125,"text":"1","tone":"second"},{"id":"2","x":0.08,"y":0.5,"text":"2","tone":"second"},{"id":"3","x":0.36,"y":0.75,"text":"3","tone":"bad"},{"id":"4","x":0.92,"y":0.5625,"text":"4","tone":"bad"},{"id":"5","x":0.92,"y":0.0625,"text":"5","tone":"second"},{"id":"6","x":0.64,"y":0.375,"text":"6","tone":"second"},{"id":"7","x":0.92,"y":0.8125,"text":"7","tone":"bad"},{"id":"8","x":0.64,"y":0.875,"text":"8","tone":"bad"},{"id":"9","x":0.64,"y":0.625,"text":"9","tone":"bad"},{"id":"10","x":0.64,"y":0.125,"text":"10","tone":"good"}],"edges":[{"from":"0","to":"10"},{"from":"0","to":"6"},{"from":"2","to":"0"},{"from":"2","to":"3"},{"from":"3","to":"9"},{"from":"3","to":"8"},{"from":"6","to":"1"},{"from":"8","to":"7"},{"from":"9","to":"4"},{"from":"10","to":"5"}]}],"readouts":[{"label":"Visited","value":"6","tone":"second"},{"label":"Skipped","value":"5","tone":"bad"},{"label":"Nearest so far","value":"11.0","tone":"good"}]}]},{"frames":[{"caption":{"en":"Visit station 2, distance 20.5: the nearest so far.","hi-Latn":"Station 2 visit karo, distance 20.5: ab tak sabse paas."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[0,1,21,3,22],"xLabel":"east","yLabel":"north","equal":true},{"type":"net","nodes":[{"id":"0","x":0.36,"y":0.25,"text":"0","tone":"mute"},{"id":"1","x":0.92,"y":0.3125,"text":"1","tone":"mute"},{"id":"2","x":0.08,"y":0.5,"text":"2","tone":"good"},{"id":"3","x":0.36,"y":0.75,"text":"3","tone":"mute"},{"id":"4","x":0.92,"y":0.5625,"text":"4","tone":"mute"},{"id":"5","x":0.92,"y":0.0625,"text":"5","tone":"mute"},{"id":"6","x":0.64,"y":0.375,"text":"6","tone":"mute"},{"id":"7","x":0.92,"y":0.8125,"text":"7","tone":"mute"},{"id":"8","x":0.64,"y":0.875,"text":"8","tone":"mute"},{"id":"9","x":0.64,"y":0.625,"text":"9","tone":"mute"},{"id":"10","x":0.64,"y":0.125,"text":"10","tone":"mute"}],"edges":[{"from":"0","to":"10"},{"from":"0","to":"6"},{"from":"2","to":"0"},{"from":"2","to":"3"},{"from":"3","to":"9"},{"from":"3","to":"8"},{"from":"6","to":"1"},{"from":"8","to":"7"},{"from":"9","to":"4"},{"from":"10","to":"5"}]}],"readouts":[{"label":"Visited","value":"1","tone":"second"},{"label":"Skipped","value":"0","tone":"bad"},{"label":"Nearest so far","value":"20.5","tone":"good"}]},{"caption":{"en":"Visit station 3, distance 32.2: not nearer.","hi-Latn":"Station 3 visit karo, distance 32.2: zyada paas nahi."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[0,23,24,21,3,22],"xLabel":"east","yLabel":"north","equal":true},{"type":"net","nodes":[{"id":"0","x":0.36,"y":0.25,"text":"0","tone":"mute"},{"id":"1","x":0.92,"y":0.3125,"text":"1","tone":"mute"},{"id":"2","x":0.08,"y":0.5,"text":"2","tone":"good"},{"id":"3","x":0.36,"y":0.75,"text":"3","tone":"second"},{"id":"4","x":0.92,"y":0.5625,"text":"4","tone":"mute"},{"id":"5","x":0.92,"y":0.0625,"text":"5","tone":"mute"},{"id":"6","x":0.64,"y":0.375,"text":"6","tone":"mute"},{"id":"7","x":0.92,"y":0.8125,"text":"7","tone":"mute"},{"id":"8","x":0.64,"y":0.875,"text":"8","tone":"mute"},{"id":"9","x":0.64,"y":0.625,"text":"9","tone":"mute"},{"id":"10","x":0.64,"y":0.125,"text":"10","tone":"mute"}],"edges":[{"from":"0","to":"10"},{"from":"0","to":"6"},{"from":"2","to":"0"},{"from":"2","to":"3"},{"from":"3","to":"9"},{"from":"3","to":"8"},{"from":"6","to":"1"},{"from":"8","to":"7"},{"from":"9","to":"4"},{"from":"10","to":"5"}]}],"readouts":[{"label":"Visited","value":"2","tone":"second"},{"label":"Skipped","value":"0","tone":"bad"},{"label":"Nearest so far","value":"20.5","tone":"good"}]},{"caption":{"en":"Visit station 9, distance 38.3: not nearer.","hi-Latn":"Station 9 visit karo, distance 38.3: zyada paas nahi."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[0,25,26,21,3,22],"xLabel":"east","yLabel":"north","equal":true},{"type":"net","nodes":[{"id":"0","x":0.36,"y":0.25,"text":"0","tone":"mute"},{"id":"1","x":0.92,"y":0.3125,"text":"1","tone":"mute"},{"id":"2","x":0.08,"y":0.5,"text":"2","tone":"good"},{"id":"3","x":0.36,"y":0.75,"text":"3","tone":"second"},{"id":"4","x":0.92,"y":0.5625,"text":"4","tone":"mute"},{"id":"5","x":0.92,"y":0.0625,"text":"5","tone":"mute"},{"id":"6","x":0.64,"y":0.375,"text":"6","tone":"mute"},{"id":"7","x":0.92,"y":0.8125,"text":"7","tone":"mute"},{"id":"8","x":0.64,"y":0.875,"text":"8","tone":"mute"},{"id":"9","x":0.64,"y":0.625,"text":"9","tone":"second"},{"id":"10","x":0.64,"y":0.125,"text":"10","tone":"mute"}],"edges":[{"from":"0","to":"10"},{"from":"0","to":"6"},{"from":"2","to":"0"},{"from":"2","to":"3"},{"from":"3","to":"9"},{"from":"3","to":"8"},{"from":"6","to":"1"},{"from":"8","to":"7"},{"from":"9","to":"4"},{"from":"10","to":"5"}]}],"readouts":[{"label":"Visited","value":"3","tone":"second"},{"label":"Skipped","value":"0","tone":"bad"},{"label":"Nearest so far","value":"20.5","tone":"good"}]},{"caption":{"en":"Visit station 4, distance 22.0: not nearer.","hi-Latn":"Station 4 visit karo, distance 22.0: zyada paas nahi."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[0,27,28,21,3,22],"xLabel":"east","yLabel":"north","equal":true},{"type":"net","nodes":[{"id":"0","x":0.36,"y":0.25,"text":"0","tone":"mute"},{"id":"1","x":0.92,"y":0.3125,"text":"1","tone":"mute"},{"id":"2","x":0.08,"y":0.5,"text":"2","tone":"good"},{"id":"3","x":0.36,"y":0.75,"text":"3","tone":"second"},{"id":"4","x":0.92,"y":0.5625,"text":"4","tone":"second"},{"id":"5","x":0.92,"y":0.0625,"text":"5","tone":"mute"},{"id":"6","x":0.64,"y":0.375,"text":"6","tone":"mute"},{"id":"7","x":0.92,"y":0.8125,"text":"7","tone":"mute"},{"id":"8","x":0.64,"y":0.875,"text":"8","tone":"mute"},{"id":"9","x":0.64,"y":0.625,"text":"9","tone":"second"},{"id":"10","x":0.64,"y":0.125,"text":"10","tone":"mute"}],"edges":[{"from":"0","to":"10"},{"from":"0","to":"6"},{"from":"2","to":"0"},{"from":"2","to":"3"},{"from":"3","to":"9"},{"from":"3","to":"8"},{"from":"6","to":"1"},{"from":"8","to":"7"},{"from":"9","to":"4"},{"from":"10","to":"5"}]}],"readouts":[{"label":"Visited","value":"4","tone":"second"},{"label":"Skipped","value":"0","tone":"bad"},{"label":"Nearest so far","value":"20.5","tone":"good"}]},{"caption":{"en":"The fence of station 3 is 32 away, farther than 20.5: skip 2 stations behind it.","hi-Latn":"Station 3 ki fence 32 door hai, 20.5 se zyada: uske peeche ke 2 station chhodo."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[0,27,28,21,3,22],"xLabel":"east","yLabel":"north","equal":true},{"type":"net","nodes":[{"id":"0","x":0.36,"y":0.25,"text":"0","tone":"mute"},{"id":"1","x":0.92,"y":0.3125,"text":"1","tone":"mute"},{"id":"2","x":0.08,"y":0.5,"text":"2","tone":"good"},{"id":"3","x":0.36,"y":0.75,"text":"3","tone":"second"},{"id":"4","x":0.92,"y":0.5625,"text":"4","tone":"second"},{"id":"5","x":0.92,"y":0.0625,"text":"5","tone":"mute"},{"id":"6","x":0.64,"y":0.375,"text":"6","tone":"mute"},{"id":"7","x":0.92,"y":0.8125,"text":"7","tone":"bad"},{"id":"8","x":0.64,"y":0.875,"text":"8","tone":"bad"},{"id":"9","x":0.64,"y":0.625,"text":"9","tone":"second"},{"id":"10","x":0.64,"y":0.125,"text":"10","tone":"mute"}],"edges":[{"from":"0","to":"10"},{"from":"0","to":"6"},{"from":"2","to":"0"},{"from":"2","to":"3"},{"from":"3","to":"9"},{"from":"3","to":"8"},{"from":"6","to":"1"},{"from":"8","to":"7"},{"from":"9","to":"4"},{"from":"10","to":"5"}]}],"readouts":[{"label":"Visited","value":"4","tone":"second"},{"label":"Skipped","value":"2","tone":"bad"},{"label":"Nearest so far","value":"20.5","tone":"good"}]},{"caption":{"en":"Visit station 0, distance 54.9: not nearer.","hi-Latn":"Station 0 visit karo, distance 54.9: zyada paas nahi."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[0,29,30,21,3,22],"xLabel":"east","yLabel":"north","equal":true},{"type":"net","nodes":[{"id":"0","x":0.36,"y":0.25,"text":"0","tone":"second"},{"id":"1","x":0.92,"y":0.3125,"text":"1","tone":"mute"},{"id":"2","x":0.08,"y":0.5,"text":"2","tone":"good"},{"id":"3","x":0.36,"y":0.75,"text":"3","tone":"second"},{"id":"4","x":0.92,"y":0.5625,"text":"4","tone":"second"},{"id":"5","x":0.92,"y":0.0625,"text":"5","tone":"mute"},{"id":"6","x":0.64,"y":0.375,"text":"6","tone":"mute"},{"id":"7","x":0.92,"y":0.8125,"text":"7","tone":"bad"},{"id":"8","x":0.64,"y":0.875,"text":"8","tone":"bad"},{"id":"9","x":0.64,"y":0.625,"text":"9","tone":"second"},{"id":"10","x":0.64,"y":0.125,"text":"10","tone":"mute"}],"edges":[{"from":"0","to":"10"},{"from":"0","to":"6"},{"from":"2","to":"0"},{"from":"2","to":"3"},{"from":"3","to":"9"},{"from":"3","to":"8"},{"from":"6","to":"1"},{"from":"8","to":"7"},{"from":"9","to":"4"},{"from":"10","to":"5"}]}],"readouts":[{"label":"Visited","value":"5","tone":"second"},{"label":"Skipped","value":"2","tone":"bad"},{"label":"Nearest so far","value":"20.5","tone":"good"}]},{"caption":{"en":"Visit station 10, distance 31.0: not nearer.","hi-Latn":"Station 10 visit karo, distance 31.0: zyada paas nahi."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[0,31,32,21,3,22],"xLabel":"east","yLabel":"north","equal":true},{"type":"net","nodes":[{"id":"0","x":0.36,"y":0.25,"text":"0","tone":"second"},{"id":"1","x":0.92,"y":0.3125,"text":"1","tone":"mute"},{"id":"2","x":0.08,"y":0.5,"text":"2","tone":"good"},{"id":"3","x":0.36,"y":0.75,"text":"3","tone":"second"},{"id":"4","x":0.92,"y":0.5625,"text":"4","tone":"second"},{"id":"5","x":0.92,"y":0.0625,"text":"5","tone":"mute"},{"id":"6","x":0.64,"y":0.375,"text":"6","tone":"mute"},{"id":"7","x":0.92,"y":0.8125,"text":"7","tone":"bad"},{"id":"8","x":0.64,"y":0.875,"text":"8","tone":"bad"},{"id":"9","x":0.64,"y":0.625,"text":"9","tone":"second"},{"id":"10","x":0.64,"y":0.125,"text":"10","tone":"second"}],"edges":[{"from":"0","to":"10"},{"from":"0","to":"6"},{"from":"2","to":"0"},{"from":"2","to":"3"},{"from":"3","to":"9"},{"from":"3","to":"8"},{"from":"6","to":"1"},{"from":"8","to":"7"},{"from":"9","to":"4"},{"from":"10","to":"5"}]}],"readouts":[{"label":"Visited","value":"6","tone":"second"},{"label":"Skipped","value":"2","tone":"bad"},{"label":"Nearest so far","value":"20.5","tone":"good"}]},{"caption":{"en":"The fence of station 10 is 31 away, farther than 20.5: skip 1 station behind it.","hi-Latn":"Station 10 ki fence 31 door hai, 20.5 se zyada: uske peeche ke 1 station chhodo."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[0,31,32,21,3,22],"xLabel":"east","yLabel":"north","equal":true},{"type":"net","nodes":[{"id":"0","x":0.36,"y":0.25,"text":"0","tone":"second"},{"id":"1","x":0.92,"y":0.3125,"text":"1","tone":"mute"},{"id":"2","x":0.08,"y":0.5,"text":"2","tone":"good"},{"id":"3","x":0.36,"y":0.75,"text":"3","tone":"second"},{"id":"4","x":0.92,"y":0.5625,"text":"4","tone":"second"},{"id":"5","x":0.92,"y":0.0625,"text":"5","tone":"bad"},{"id":"6","x":0.64,"y":0.375,"text":"6","tone":"mute"},{"id":"7","x":0.92,"y":0.8125,"text":"7","tone":"bad"},{"id":"8","x":0.64,"y":0.875,"text":"8","tone":"bad"},{"id":"9","x":0.64,"y":0.625,"text":"9","tone":"second"},{"id":"10","x":0.64,"y":0.125,"text":"10","tone":"second"}],"edges":[{"from":"0","to":"10"},{"from":"0","to":"6"},{"from":"2","to":"0"},{"from":"2","to":"3"},{"from":"3","to":"9"},{"from":"3","to":"8"},{"from":"6","to":"1"},{"from":"8","to":"7"},{"from":"9","to":"4"},{"from":"10","to":"5"}]}],"readouts":[{"label":"Visited","value":"6","tone":"second"},{"label":"Skipped","value":"3","tone":"bad"},{"label":"Nearest so far","value":"20.5","tone":"good"}]},{"caption":{"en":"Visit station 6, distance 33.3: not nearer.","hi-Latn":"Station 6 visit karo, distance 33.3: zyada paas nahi."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[0,33,34,21,3,22],"xLabel":"east","yLabel":"north","equal":true},{"type":"net","nodes":[{"id":"0","x":0.36,"y":0.25,"text":"0","tone":"second"},{"id":"1","x":0.92,"y":0.3125,"text":"1","tone":"mute"},{"id":"2","x":0.08,"y":0.5,"text":"2","tone":"good"},{"id":"3","x":0.36,"y":0.75,"text":"3","tone":"second"},{"id":"4","x":0.92,"y":0.5625,"text":"4","tone":"second"},{"id":"5","x":0.92,"y":0.0625,"text":"5","tone":"bad"},{"id":"6","x":0.64,"y":0.375,"text":"6","tone":"second"},{"id":"7","x":0.92,"y":0.8125,"text":"7","tone":"bad"},{"id":"8","x":0.64,"y":0.875,"text":"8","tone":"bad"},{"id":"9","x":0.64,"y":0.625,"text":"9","tone":"second"},{"id":"10","x":0.64,"y":0.125,"text":"10","tone":"second"}],"edges":[{"from":"0","to":"10"},{"from":"0","to":"6"},{"from":"2","to":"0"},{"from":"2","to":"3"},{"from":"3","to":"9"},{"from":"3","to":"8"},{"from":"6","to":"1"},{"from":"8","to":"7"},{"from":"9","to":"4"},{"from":"10","to":"5"}]}],"readouts":[{"label":"Visited","value":"7","tone":"second"},{"label":"Skipped","value":"3","tone":"bad"},{"label":"Nearest so far","value":"20.5","tone":"good"}]},{"caption":{"en":"The fence of station 6 is 25 away, farther than 20.5: skip 1 station behind it.","hi-Latn":"Station 6 ki fence 25 door hai, 20.5 se zyada: uske peeche ke 1 station chhodo."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[0,33,34,21,3,22],"xLabel":"east","yLabel":"north","equal":true},{"type":"net","nodes":[{"id":"0","x":0.36,"y":0.25,"text":"0","tone":"second"},{"id":"1","x":0.92,"y":0.3125,"text":"1","tone":"bad"},{"id":"2","x":0.08,"y":0.5,"text":"2","tone":"good"},{"id":"3","x":0.36,"y":0.75,"text":"3","tone":"second"},{"id":"4","x":0.92,"y":0.5625,"text":"4","tone":"second"},{"id":"5","x":0.92,"y":0.0625,"text":"5","tone":"bad"},{"id":"6","x":0.64,"y":0.375,"text":"6","tone":"second"},{"id":"7","x":0.92,"y":0.8125,"text":"7","tone":"bad"},{"id":"8","x":0.64,"y":0.875,"text":"8","tone":"bad"},{"id":"9","x":0.64,"y":0.625,"text":"9","tone":"second"},{"id":"10","x":0.64,"y":0.125,"text":"10","tone":"second"}],"edges":[{"from":"0","to":"10"},{"from":"0","to":"6"},{"from":"2","to":"0"},{"from":"2","to":"3"},{"from":"3","to":"9"},{"from":"3","to":"8"},{"from":"6","to":"1"},{"from":"8","to":"7"},{"from":"9","to":"4"},{"from":"10","to":"5"}]}],"readouts":[{"label":"Visited","value":"7","tone":"second"},{"label":"Skipped","value":"4","tone":"bad"},{"label":"Nearest so far","value":"20.5","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "When may a KD-tree search leave out the far side of a node?",
+    "back": "When k rows are already kept and the distance to the node's cut is larger than the worst of them. Everything on the far side is at least as far as the cut. Check it after the near side has been searched."
+  },
+  "related": [
+    "ml-village-rain-from-stations",
+    "ml-when-all-stations-look-far"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kya fence ke peeche koi aur paas ka station hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n m d k` wali line se shuru hota hai. Phir `n` lines stations ki aur `m` lines phones ki, har ek mein `d` poore numbers.",
+      "output_format": "Har phone ke liye ek line: `k` index (0 se gine hue), phir visit hue nodes ki ginti.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `1 ≤ m ≤ 1000`\n- `1 ≤ d ≤ 3`\n- `1 ≤ k ≤ min(n, 10)`\n- `0 ≤ value ≤ 10000`, poore numbers\n- saare cases mein `n` ka sum zyada se zyada `20000` hai, `m` ka zyada se zyada `1000`\n- jis case mein `n · m > 200000` ho, usme stations random hain aur koi do ek jagah par nahi",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek station aur ek phone hamesha hota hai, aur k kabhi n se zyada nahi.",
+        "ties": "Barabar distance: chhota index. Sort mein barabar value: chhota index. Phone theek fence par ho to pehle right.",
+        "floating": "Sab poore numbers hain aur exact ho sakte hain."
+      },
+      "hints": [
+        "Station ka index hi node ka naam ho sakta hai. Har node ke liye do children ke alawa kya rakhna hoga?",
+        "Search ko node ke aise function ki tarah likho jo khud ko bulata hai. Rakhi hui list sab calls ki ek hi hai, isliye doosre child ki jaanch ko pata hota hai ki paas wale child ne kya paaya.",
+        "List ko (squared distance, index) ke pairs mein sorted rakho aur `k` tak kaat do. Aakhri pair se $w$ milta hai. Jaanch pehli call ke lautne ke baad karo, pehle nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Jawab ke liye saare stations distance se sort karo; ginti ke liye tree par intezaar karte children ki list ke saath chalo aur har jaanch par ab tak mile sab ko sort karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har node par sort karke tree banao, phir best k ki ek sorted list ke saath usme recursively chalo, aur door wali taraf tabhi jaao jab fence sabse kharab rakhi distance ke andar ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Root station 3 hai. Uske children 0 aur 4 hain; 0 ke neeche 1 aur 2, 4 ke neeche 6 aur 5. Phone (4, 3) 3, 0, 1 visit karta hai; tab dono fences squared 4 door hain, 2 se zyada. Phone (5, 7) 3, 0, 2 visit karta hai, squared distance 2; root ki fence sirf 1 door hai, isliye 4 aur 5 bhi visit hote hain."
+            },
+            {
+              "explanation": "Kram 3, 0, 2, 1, 4 hai, isliye station 2 root hai. 4 wala phone fences par khada hai aur use paanchon visit karne padte hain. 13 wala phone 2, 4, 1 visit karta hai aur 4 aur 1 rakhta hai; root ki fence squared 81 door hai, 16 se zyada."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Left mein 11 stations ka map hai jise tree ki fences kaatti hain, ek phone aur ab tak mile sabse paas ke station se guzarta circle. Right mein wahi tree, root baayein kinare par. Har step ek node visit karta hai ya circle ke bahar wali fence ke peeche ki poori shaakh chhodta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "KD-tree ki search node ki door wali taraf kab chhod sakti hai?",
+        "back": "Jab k rows rakhi ja chuki hon aur node ke cut ki distance unmein sabse kharab se zyada ho. Door wali taraf ki har cheez kam se kam cut jitni door hai. Jaanch paas wali taraf dhoondhne ke baad karo."
+      }
+    }
+  }
+}

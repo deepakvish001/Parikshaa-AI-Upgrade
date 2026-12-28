@@ -1,0 +1,413 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-rain-and-delay-table",
+  "version": 1,
+  "title": "Rain on one side, delay on the other",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1060,
+  "tags": {
+    "topics": [
+      "numpy",
+      "joint-tables",
+      "probability"
+    ],
+    "patterns": [
+      "normalise-by-axis",
+      "broadcasting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of joint, marginal and conditional tables from counts.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m3",
+      "module": "Many variables at once",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `r` and `c`; then come `r` lines with `c` counts each.",
+  "output_format": "For every case: `r` lines of the joint table, one line of row shares, one line of column shares, then `r` lines of delay given rain. Every number has 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ r, c ≤ 200`\n- The sum of `r · c` over all cases is at most `30000`\n- `0 ≤ count ≤ 1000000`\n- Every table holds at least one day",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 200,
+      "note": "the sum of r * c over all cases is at most 30000"
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every table holds at least one day. A row without days gives a row of 0 in the last table.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-the-column.py"
+      },
+      "expect": "WA",
+      "why": "Divides each cell by the total of its column, which is rain given delay and not delay given rain."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-row-divides-by-zero.py"
+      },
+      "expect": "WA",
+      "why": "Divides a rain level that was never seen by its total of 0 and prints nan for the whole row."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-row-gets-equal-shares.py"
+      },
+      "expect": "WA",
+      "why": "Gives every delay the same share when a rain level was never seen, though the rule says 0."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3\n6 3 1\n2 4 4\n",
+          "expected": "0.300000 0.150000 0.050000\n0.100000 0.200000 0.200000\n0.500000 0.500000\n0.400000 0.350000 0.250000\n0.600000 0.300000 0.100000\n0.200000 0.400000 0.400000\n",
+          "explanation": "There are 20 days, so the first cell is 6/20 = 0.3. Row 1 holds 10 days, half of all, and among those 10 days the first delay level has 6/10 = 0.6."
+        },
+        {
+          "input": "1\n3 2\n0 0\n1 3\n4 2\n",
+          "expected": "0.000000 0.000000\n0.100000 0.300000\n0.400000 0.200000\n0.000000 0.400000 0.600000\n0.500000 0.500000\n0.000000 0.000000\n0.250000 0.750000\n0.666667 0.333333\n",
+          "explanation": "The first rain level was never seen, so its row in the last table is 0. The second has 4 days: 1/4 and 3/4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n1\n",
+          "note": "one cell, one day"
+        },
+        {
+          "input": "2\n1 4\n3 0 1 4\n4 1\n3\n0\n1\n4\n",
+          "note": "one row and one column"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3\n1000000 1000000 1000000\n0 1000000 1\n",
+          "note": "the largest counts"
+        },
+        {
+          "input": "1\n3 4\n0 0 0 0\n0 0 1 0\n0 0 0 0\n",
+          "note": "one single day in a wider table"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3\n5 1 4\n2 2 6\n9 0 1\n",
+          "note": "a square table, where the wrong axis still fits"
+        },
+        {
+          "input": "1\n2 4\n3 0 5 2\n1 0 0 9\n",
+          "note": "an empty column beside full rows"
+        },
+        {
+          "input": "1\n5 2\n0 0\n7 3\n0 0\n1 1\n0 0\n",
+          "note": "empty rows at the top, in the middle and at the end"
+        },
+        {
+          "input": "1\n4 5\n3 3 3 3 3\n3 3 3 3 3\n3 3 3 3 3\n3 3 3 3 3\n",
+          "note": "all counts equal"
+        },
+        {
+          "input": "1\n3 3\n900000 90000 10000\n1 2 3\n0 0 7\n",
+          "note": "one row far larger than the others"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          5,
+          "small"
+        ],
+        [
+          12,
+          30,
+          5,
+          3,
+          "sparse"
+        ],
+        [
+          13,
+          40,
+          3,
+          3,
+          "small"
+        ],
+        [
+          14,
+          20,
+          6,
+          2,
+          "sparse"
+        ],
+        [
+          15,
+          20,
+          4,
+          4,
+          "big"
+        ],
+        [
+          16,
+          40,
+          2,
+          6,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          150,
+          "full"
+        ],
+        [
+          22,
+          1,
+          150,
+          200,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          20,
+          25,
+          "sparse"
+        ],
+        [
+          32,
+          60,
+          25,
+          20,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "All four answers start from the same counts. What changes is only the group of days you divide by.",
+    "Row shares add the joint table along each row, column shares add it down each column. For the last table every cell is divided by the total of its own row.",
+    "Keep the row totals as an `r` by 1 column, so that each row meets its own total. Where a total is 0, divide by 1 instead: the counts there are 0 anyway."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r c (r + c))",
+      "space": "O(r c)",
+      "summary": "Turn the counts into a list of days and, for each answer, pick the days of the group and count the wanted ones among them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r c)",
+      "space": "O(r c)",
+      "summary": "Divide the whole table by the grand total, add it along each axis for the two lists of shares, and divide each row of counts by its own total, kept as a column."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of 50 match days by sky and crowd. A choice picks what each count is divided by, all days or the days of its own row. Play fills the table of shares cell by cell while the days in use light up.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"by","kind":"choice","label":{"en":"Divide each count by","hi-Latn":"Kisse divide karein"},"values":["all days","its own row"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"2 days were clear with a thin crowd. Out of all 50 days that is 0.04.","hi-Latn":"2 din saaf the aur bheed thin thi. Saare 50 dinon mein ye 0.04 hai."},"panels":[{"type":"cells","rows":[[2,6,12],[3,5,2],[13,4,3]],"tones":[["main","second","second"],["second","second","second"],["second","second","second"]],"rowNames":["clear","cloudy","wet"],"colNames":["thin","medium","packed"],"title":{"en":"Days counted","hi-Latn":"Gine hue din"}},{"type":"cells","rows":[["0.04",null,null],[null,null,null],[null,null,null]],"tones":[["main",null,null],[null,null,null],[null,null,null]],"rowNames":["clear","cloudy","wet"],"colNames":["thin","medium","packed"],"title":{"en":"Shares","hi-Latn":"Hisse"}}],"readouts":[{"label":"Divide by","value":"50","tone":"second"},{"label":"Share","value":"0.04","tone":"main"},{"label":"Added up so far","value":"0.04","tone":"good"}]},{"caption":{"en":"6 days were clear with a medium crowd. Out of all 50 days that is 0.12.","hi-Latn":"6 din saaf the aur bheed medium thi. Saare 50 dinon mein ye 0.12 hai."},"panels":[{"type":"cells","rows":[[2,6,12],[3,5,2],[13,4,3]],"tones":[["second","main","second"],["second","second","second"],["second","second","second"]],"rowNames":["clear","cloudy","wet"],"colNames":["thin","medium","packed"],"title":{"en":"Days counted","hi-Latn":"Gine hue din"}},{"type":"cells","rows":[["0.04","0.12",null],[null,null,null],[null,null,null]],"tones":[[null,"main",null],[null,null,null],[null,null,null]],"rowNames":["clear","cloudy","wet"],"colNames":["thin","medium","packed"],"title":{"en":"Shares","hi-Latn":"Hisse"}}],"readouts":[{"label":"Divide by","value":"50","tone":"second"},{"label":"Share","value":"0.12","tone":"main"},{"label":"Added up so far","value":"0.16","tone":"good"}]},{"caption":{"en":"12 days were clear with a packed crowd. Out of all 50 days that is 0.24.","hi-Latn":"12 din saaf the aur bheed packed thi. Saare 50 dinon mein ye 0.24 hai."},"panels":[{"type":"cells","rows":[[2,6,12],[3,5,2],[13,4,3]],"tones":[["second","second","main"],["second","second","second"],["second","second","second"]],"rowNames":["clear","cloudy","wet"],"colNames":["thin","medium","packed"],"title":{"en":"Days counted","hi-Latn":"Gine hue din"}},{"type":"cells","rows":[["0.04","0.12","0.24"],[null,null,null],[null,null,null]],"tones":[[null,null,"main"],[null,null,null],[null,null,null]],"rowNames":["clear","cloudy","wet"],"colNames":["thin","medium","packed"],"title":{"en":"Shares","hi-Latn":"Hisse"}}],"readouts":[{"label":"Divide by","value":"50","tone":"second"},{"label":"Share","value":"0.24","tone":"main"},{"label":"Added up so far","value":"0.40","tone":"good"}]},{"caption":{"en":"3 days were cloudy with a thin crowd. Out of all 50 days that is 0.06.","hi-Latn":"3 din badal wale the aur bheed thin thi. Saare 50 dinon mein ye 0.06 hai."},"panels":[{"type":"cells","rows":[[2,6,12],[3,5,2],[13,4,3]],"tones":[["second","second","second"],["main","second","second"],["second","second","second"]],"rowNames":["clear","cloudy","wet"],"colNames":["thin","medium","packed"],"title":{"en":"Days counted","hi-Latn":"Gine hue din"}},{"type":"cells","rows":[["0.04","0.12","0.24"],["0.06",null,null],[null,null,null]],"tones":[[null,null,null],["main",null,null],[null,null,null]],"rowNames":["clear","cloudy","wet"],"colNames":["thin","medium","packed"],"title":{"en":"Shares","hi-Latn":"Hisse"}}],"readouts":[{"label":"Divide by","value":"50","tone":"second"},{"label":"Share","value":"0.06","tone":"main"},{"label":"Added up so far","value":"0.46","tone":"good"}]},{"caption":{"en":"5 days were cloudy with a medium crowd. Out of all 50 days that is 0.10.","hi-Latn":"5 din badal wale the aur bheed medium thi. Saare 50 dinon mein ye 0.10 hai."},"panels":[{"type":"cells","rows":[[2,6,12],[3,5,2],[13,4,3]],"tones":[["second","second","second"],["second","main","second"],["second","second","second"]],"rowNames":["clear","cloudy","wet"],"colNames":["thin","medium","packed"],"title":{"en":"Days counted","hi-Latn":"Gine hue din"}},{"type":"cells","rows":[["0.04","0.12","0.24"],["0.06","0.10",null],[null,null,null]],"tones":[[null,null,null],[null,"main",null],[null,null,null]],"rowNames":["clear","cloudy","wet"],"colNames":["thin","medium","packed"],"title":{"en":"Shares","hi-Latn":"Hisse"}}],"readouts":[{"label":"Divide by","value":"50","tone":"second"},{"label":"Share","value":"0.10","tone":"main"},{"label":"Added up so far","value":"0.56","tone":"good"}]},{"caption":{"en":"2 days were cloudy with a packed crowd. Out of all 50 days that is 0.04.","hi-Latn":"2 din badal wale the aur bheed packed thi. Saare 50 dinon mein ye 0.04 hai."},"panels":[{"type":"cells","rows":[[2,6,12],[3,5,2],[13,4,3]],"tones":[["second","second","second"],["second","second","main"],["second","second","second"]],"rowNames":["clear","cloudy","wet"],"colNames":["thin","medium","packed"],"title":{"en":"Days counted","hi-Latn":"Gine hue din"}},{"type":"cells","rows":[["0.04","0.12","0.24"],["0.06","0.10","0.04"],[null,null,null]],"tones":[[null,null,null],[null,null,"main"],[null,null,null]],"rowNames":["clear","cloudy","wet"],"colNames":["thin","medium","packed"],"title":{"en":"Shares","hi-Latn":"Hisse"}}],"readouts":[{"label":"Divide by","value":"50","tone":"second"},{"label":"Share","value":"0.04","tone":"main"},{"label":"Added up so far","value":"0.60","tone":"good"}]},{"caption":{"en":"13 days were wet with a thin crowd. Out of all 50 days that is 0.26.","hi-Latn":"13 din geele the aur bheed thin thi. Saare 50 dinon mein ye 0.26 hai."},"panels":[{"type":"cells","rows":[[2,6,12],[3,5,2],[13,4,3]],"tones":[["second","second","second"],["second","second","second"],["main","second","second"]],"rowNames":["clear","cloudy","wet"],"colNames":["thin","medium","packed"],"title":{"en":"Days counted","hi-Latn":"Gine hue din"}},{"type":"cells","rows":[["0.04","0.12","0.24"],["0.06","0.10","0.04"],["0.26",null,null]],"tones":[[null,null,null],[null,null,null],["main",null,null]],"rowNames":["clear","cloudy","wet"],"colNames":["thin","medium","packed"],"title":{"en":"Shares","hi-Latn":"Hisse"}}],"readouts":[{"label":"Divide by","value":"50","tone":"second"},{"label":"Share","value":"0.26","tone":"main"},{"label":"Added up so far","value":"0.86","tone":"good"}]},{"caption":{"en":"4 days were wet with a medium crowd. Out of all 50 days that is 0.08.","hi-Latn":"4 din geele the aur bheed medium thi. Saare 50 dinon mein ye 0.08 hai."},"panels":[{"type":"cells","rows":[[2,6,12],[3,5,2],[13,4,3]],"tones":[["second","second","second"],["second","second","second"],["second","main","second"]],"rowNames":["clear","cloudy","wet"],"colNames":["thin","medium","packed"],"title":{"en":"Days counted","hi-Latn":"Gine hue din"}},{"type":"cells","rows":[["0.04","0.12","0.24"],["0.06","0.10","0.04"],["0.26","0.08",null]],"tones":[[null,null,null],[null,null,null],[null,"main",null]],"rowNames":["clear","cloudy","wet"],"colNames":["thin","medium","packed"],"title":{"en":"Shares","hi-Latn":"Hisse"}}],"readouts":[{"label":"Divide by","value":"50","tone":"second"},{"label":"Share","value":"0.08","tone":"main"},{"label":"Added up so far","value":"0.94","tone":"good"}]},{"caption":{"en":"3 days were wet with a packed crowd. Out of all 50 days that is 0.06.","hi-Latn":"3 din geele the aur bheed packed thi. Saare 50 dinon mein ye 0.06 hai."},"panels":[{"type":"cells","rows":[[2,6,12],[3,5,2],[13,4,3]],"tones":[["second","second","second"],["second","second","second"],["second","second","main"]],"rowNames":["clear","cloudy","wet"],"colNames":["thin","medium","packed"],"title":{"en":"Days counted","hi-Latn":"Gine hue din"}},{"type":"cells","rows":[["0.04","0.12","0.24"],["0.06","0.10","0.04"],["0.26","0.08","0.06"]],"tones":[[null,null,null],[null,null,null],[null,null,"main"]],"rowNames":["clear","cloudy","wet"],"colNames":["thin","medium","packed"],"title":{"en":"Shares","hi-Latn":"Hisse"}}],"readouts":[{"label":"Divide by","value":"50","tone":"second"},{"label":"Share","value":"0.06","tone":"main"},{"label":"Added up so far","value":"1.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"2 days were clear with a thin crowd. Out of the 20 clear days only, that is 0.10.","hi-Latn":"2 din saaf the aur bheed thin thi. Sirf 20 saaf dinon mein ye 0.10 hai."},"panels":[{"type":"cells","rows":[[2,6,12],[3,5,2],[13,4,3]],"tones":[["main","second","second"],[null,null,null],[null,null,null]],"rowNames":["clear","cloudy","wet"],"colNames":["thin","medium","packed"],"title":{"en":"Days counted","hi-Latn":"Gine hue din"}},{"type":"cells","rows":[["0.10",null,null],[null,null,null],[null,null,null]],"tones":[["main",null,null],[null,null,null],[null,null,null]],"rowNames":["clear","cloudy","wet"],"colNames":["thin","medium","packed"],"title":{"en":"Shares","hi-Latn":"Hisse"}}],"readouts":[{"label":"Divide by","value":"20","tone":"second"},{"label":"Share","value":"0.10","tone":"main"},{"label":"Row added so far","value":"0.10","tone":"good"}]},{"caption":{"en":"6 days were clear with a medium crowd. Out of the 20 clear days only, that is 0.30.","hi-Latn":"6 din saaf the aur bheed medium thi. Sirf 20 saaf dinon mein ye 0.30 hai."},"panels":[{"type":"cells","rows":[[2,6,12],[3,5,2],[13,4,3]],"tones":[["second","main","second"],[null,null,null],[null,null,null]],"rowNames":["clear","cloudy","wet"],"colNames":["thin","medium","packed"],"title":{"en":"Days counted","hi-Latn":"Gine hue din"}},{"type":"cells","rows":[["0.10","0.30",null],[null,null,null],[null,null,null]],"tones":[[null,"main",null],[null,null,null],[null,null,null]],"rowNames":["clear","cloudy","wet"],"colNames":["thin","medium","packed"],"title":{"en":"Shares","hi-Latn":"Hisse"}}],"readouts":[{"label":"Divide by","value":"20","tone":"second"},{"label":"Share","value":"0.30","tone":"main"},{"label":"Row added so far","value":"0.40","tone":"good"}]},{"caption":{"en":"12 days were clear with a packed crowd. Out of the 20 clear days only, that is 0.60.","hi-Latn":"12 din saaf the aur bheed packed thi. Sirf 20 saaf dinon mein ye 0.60 hai."},"panels":[{"type":"cells","rows":[[2,6,12],[3,5,2],[13,4,3]],"tones":[["second","second","main"],[null,null,null],[null,null,null]],"rowNames":["clear","cloudy","wet"],"colNames":["thin","medium","packed"],"title":{"en":"Days counted","hi-Latn":"Gine hue din"}},{"type":"cells","rows":[["0.10","0.30","0.60"],[null,null,null],[null,null,null]],"tones":[[null,null,"main"],[null,null,null],[null,null,null]],"rowNames":["clear","cloudy","wet"],"colNames":["thin","medium","packed"],"title":{"en":"Shares","hi-Latn":"Hisse"}}],"readouts":[{"label":"Divide by","value":"20","tone":"second"},{"label":"Share","value":"0.60","tone":"main"},{"label":"Row added so far","value":"1.00","tone":"good"}]},{"caption":{"en":"3 days were cloudy with a thin crowd. Out of the 10 cloudy days only, that is 0.30.","hi-Latn":"3 din badal wale the aur bheed thin thi. Sirf 10 badal wale dinon mein ye 0.30 hai."},"panels":[{"type":"cells","rows":[[2,6,12],[3,5,2],[13,4,3]],"tones":[[null,null,null],["main","second","second"],[null,null,null]],"rowNames":["clear","cloudy","wet"],"colNames":["thin","medium","packed"],"title":{"en":"Days counted","hi-Latn":"Gine hue din"}},{"type":"cells","rows":[["0.10","0.30","0.60"],["0.30",null,null],[null,null,null]],"tones":[[null,null,null],["main",null,null],[null,null,null]],"rowNames":["clear","cloudy","wet"],"colNames":["thin","medium","packed"],"title":{"en":"Shares","hi-Latn":"Hisse"}}],"readouts":[{"label":"Divide by","value":"10","tone":"second"},{"label":"Share","value":"0.30","tone":"main"},{"label":"Row added so far","value":"0.30","tone":"good"}]},{"caption":{"en":"5 days were cloudy with a medium crowd. Out of the 10 cloudy days only, that is 0.50.","hi-Latn":"5 din badal wale the aur bheed medium thi. Sirf 10 badal wale dinon mein ye 0.50 hai."},"panels":[{"type":"cells","rows":[[2,6,12],[3,5,2],[13,4,3]],"tones":[[null,null,null],["second","main","second"],[null,null,null]],"rowNames":["clear","cloudy","wet"],"colNames":["thin","medium","packed"],"title":{"en":"Days counted","hi-Latn":"Gine hue din"}},{"type":"cells","rows":[["0.10","0.30","0.60"],["0.30","0.50",null],[null,null,null]],"tones":[[null,null,null],[null,"main",null],[null,null,null]],"rowNames":["clear","cloudy","wet"],"colNames":["thin","medium","packed"],"title":{"en":"Shares","hi-Latn":"Hisse"}}],"readouts":[{"label":"Divide by","value":"10","tone":"second"},{"label":"Share","value":"0.50","tone":"main"},{"label":"Row added so far","value":"0.80","tone":"good"}]},{"caption":{"en":"2 days were cloudy with a packed crowd. Out of the 10 cloudy days only, that is 0.20.","hi-Latn":"2 din badal wale the aur bheed packed thi. Sirf 10 badal wale dinon mein ye 0.20 hai."},"panels":[{"type":"cells","rows":[[2,6,12],[3,5,2],[13,4,3]],"tones":[[null,null,null],["second","second","main"],[null,null,null]],"rowNames":["clear","cloudy","wet"],"colNames":["thin","medium","packed"],"title":{"en":"Days counted","hi-Latn":"Gine hue din"}},{"type":"cells","rows":[["0.10","0.30","0.60"],["0.30","0.50","0.20"],[null,null,null]],"tones":[[null,null,null],[null,null,"main"],[null,null,null]],"rowNames":["clear","cloudy","wet"],"colNames":["thin","medium","packed"],"title":{"en":"Shares","hi-Latn":"Hisse"}}],"readouts":[{"label":"Divide by","value":"10","tone":"second"},{"label":"Share","value":"0.20","tone":"main"},{"label":"Row added so far","value":"1.00","tone":"good"}]},{"caption":{"en":"13 days were wet with a thin crowd. Out of the 20 wet days only, that is 0.65.","hi-Latn":"13 din geele the aur bheed thin thi. Sirf 20 geele dinon mein ye 0.65 hai."},"panels":[{"type":"cells","rows":[[2,6,12],[3,5,2],[13,4,3]],"tones":[[null,null,null],[null,null,null],["main","second","second"]],"rowNames":["clear","cloudy","wet"],"colNames":["thin","medium","packed"],"title":{"en":"Days counted","hi-Latn":"Gine hue din"}},{"type":"cells","rows":[["0.10","0.30","0.60"],["0.30","0.50","0.20"],["0.65",null,null]],"tones":[[null,null,null],[null,null,null],["main",null,null]],"rowNames":["clear","cloudy","wet"],"colNames":["thin","medium","packed"],"title":{"en":"Shares","hi-Latn":"Hisse"}}],"readouts":[{"label":"Divide by","value":"20","tone":"second"},{"label":"Share","value":"0.65","tone":"main"},{"label":"Row added so far","value":"0.65","tone":"good"}]},{"caption":{"en":"4 days were wet with a medium crowd. Out of the 20 wet days only, that is 0.20.","hi-Latn":"4 din geele the aur bheed medium thi. Sirf 20 geele dinon mein ye 0.20 hai."},"panels":[{"type":"cells","rows":[[2,6,12],[3,5,2],[13,4,3]],"tones":[[null,null,null],[null,null,null],["second","main","second"]],"rowNames":["clear","cloudy","wet"],"colNames":["thin","medium","packed"],"title":{"en":"Days counted","hi-Latn":"Gine hue din"}},{"type":"cells","rows":[["0.10","0.30","0.60"],["0.30","0.50","0.20"],["0.65","0.20",null]],"tones":[[null,null,null],[null,null,null],[null,"main",null]],"rowNames":["clear","cloudy","wet"],"colNames":["thin","medium","packed"],"title":{"en":"Shares","hi-Latn":"Hisse"}}],"readouts":[{"label":"Divide by","value":"20","tone":"second"},{"label":"Share","value":"0.20","tone":"main"},{"label":"Row added so far","value":"0.85","tone":"good"}]},{"caption":{"en":"3 days were wet with a packed crowd. Out of the 20 wet days only, that is 0.15.","hi-Latn":"3 din geele the aur bheed packed thi. Sirf 20 geele dinon mein ye 0.15 hai."},"panels":[{"type":"cells","rows":[[2,6,12],[3,5,2],[13,4,3]],"tones":[[null,null,null],[null,null,null],["second","second","main"]],"rowNames":["clear","cloudy","wet"],"colNames":["thin","medium","packed"],"title":{"en":"Days counted","hi-Latn":"Gine hue din"}},{"type":"cells","rows":[["0.10","0.30","0.60"],["0.30","0.50","0.20"],["0.65","0.20","0.15"]],"tones":[[null,null,null],[null,null,null],[null,null,"main"]],"rowNames":["clear","cloudy","wet"],"colNames":["thin","medium","packed"],"title":{"en":"Shares","hi-Latn":"Hisse"}}],"readouts":[{"label":"Divide by","value":"20","tone":"second"},{"label":"Share","value":"0.15","tone":"main"},{"label":"Row added so far","value":"1.00","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What is the difference between a joint share and a conditional share from a table of counts?",
+    "back": "Only the group you divide by. Joint: the grand total. Conditional on the row: the total of that row, kept as a column so each row meets its own total."
+  },
+  "related": [
+    "ml-clinic-readings-spread-grid",
+    "ml-clinic-that-wins-every-ward"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek taraf baarish, doosri taraf deri",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `r` aur `c` hain; phir `r` lines, har ek mein `c` counts.",
+      "output_format": "Har case ke liye: joint table ki `r` lines, ek line row shares, ek line column shares, phir baarish pata ho to deri ki `r` lines. Har number 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ r, c ≤ 200`\n- Saare cases mein `r · c` ka sum zyada se zyada `30000` hai\n- `0 ≤ count ≤ 1000000`\n- Har table mein kam se kam ek din hai",
+      "statement_rules": {
+        "output_when_empty": "Har table mein kam se kam ek din hota hai. Bina dinon wali row aakhri table mein 0 ki row deti hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Chaaron jawab unhi counts se shuru hote hain. Badalta sirf ye hai ki kis group ke dinon se divide karna hai.",
+        "Row shares joint table ko har row mein jodte hain, column shares har column mein. Aakhri table mein har cell apni hi row ke total se divide hota hai.",
+        "Row totals ko `r` by 1 column ki tarah rakho, taaki har row apne total se mile. Jahan total 0 ho wahan 1 se divide karo: wahan counts waise bhi 0 hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Counts se dinon ki list banao aur har jawab ke liye us group ke din chuno, phir unmein se chahiye wale gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Poori table ko grand total se divide karo, dono shares ke liye use har axis par jodo, aur counts ki har row ko column ki tarah rakhe uske apne total se divide karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Kul 20 din hain, isliye pehla cell 6/20 = 0.3 hai. Row 1 mein 10 din hain, saare dinon ke aadhe, aur un 10 dinon mein pehle deri level ka hissa 6/10 = 0.6 hai."
+            },
+            {
+              "explanation": "Pehla baarish level kabhi nahi dikha, isliye aakhri table mein uski row 0 hai. Doosre mein 4 din hain: 1/4 aur 3/4."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "50 match dinon ki table, aasmaan aur bheed ke hisaab se. Ek choice batati hai ki har count kisse divide hoga, saare dinon se ya apni row ke dinon se. Play par shares ki table ek ek cell bharti hai aur kaam ke din chamakte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Counts ki table se joint share aur conditional share mein kya farq hai?",
+        "back": "Sirf wo group jisse divide karte ho. Joint: grand total. Row pata ho to: us row ka total, jise column ki tarah rakho taaki har row apne total se mile."
+      }
+    }
+  }
+}

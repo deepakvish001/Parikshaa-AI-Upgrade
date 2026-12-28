@@ -1,0 +1,415 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-copy-from-earlier-words",
+  "version": 1,
+  "title": "Guess the next words from the ones already written",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "decoding",
+      "drafting"
+    ],
+    "patterns": [
+      "n-gram-lookup",
+      "hashing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own rules, numbers and tests; the classic idea of drafting tokens by looking up the last n-gram in the text.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Faster decoding",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `P`, `G`, `most` and `k`; then the `P` tokens of `prompt`; then the `G` tokens of `answer`.",
+  "output_format": "For every case one line: the calls, the accepted tokens and the drafted tokens.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ P, G ≤ 40000`\n- `the sum of P + G over all cases ≤ 40000`\n- `1 ≤ most ≤ 6, 1 ≤ k ≤ 20`\n- `0 ≤ token ≤ 50000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "P",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "the sum of P + G over all cases is at most 40000"
+    },
+    {
+      "name": "G",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "most",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "token",
+      "type": "int",
+      "min": 0,
+      "max": 50000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one token in the prompt and in the answer.",
+    "ties": "The longest window wins; for one window length, the latest earlier place."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-first-place.py"
+      },
+      "expect": "WA",
+      "why": "Remembers the earliest place of a window and never replaces it, so the draft comes from old text."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shortest-window-first.py"
+      },
+      "expect": "WA",
+      "why": "Tries one token before longer windows, so a weak match hides the better one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-after-a-miss.py"
+      },
+      "expect": "WA",
+      "why": "Counts every equal position of the draft, also the ones after the first token that differs."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n6 3 2 3\n5 1 2 7 5 1\n2 7 9\n",
+          "expected": "1 2 3\n",
+          "explanation": "The last two tokens `5 1` also stand at the start, followed by `2 7 5`. The model wants `2 7 9`: two are accepted and the same call writes `9`."
+        },
+        {
+          "input": "2\n1 2 3 4\n4\n6 8\n3 2 1 2\n1 2 1\n3 1\n",
+          "expected": "2 0 0\n2 0 2\n",
+          "explanation": "In case 1 nothing repeats, so each call writes one token. In case 2 the first draft is `2 1`, the model wants `3`; then `3` is new and the draft is empty."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n0\n5\n",
+          "note": "one token and a different one"
+        },
+        {
+          "input": "1\n1 1 6 20\n9\n9\n",
+          "note": "one token and the same one: nothing earlier to copy from"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n8 8 6 20\n50000 0 50000 0 50000 0 50000 0\n50000 0 50000 0 50000 0 50000 0\n",
+          "note": "the largest token, the largest window and draft"
+        },
+        {
+          "input": "1\n2 5 6 3\n7 7\n7 7 7 7 7\n",
+          "note": "window longer than the prompt"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7 2 1 2\n1 5 1 6 1 7 1\n7 1\n",
+          "note": "the latest place says something else than the first"
+        },
+        {
+          "input": "1\n7 3 2 3\n3 4 8 9 4 3 4\n8 9 2\n",
+          "note": "the long window is older than the short one"
+        },
+        {
+          "input": "1\n9 2 2 5\n1 2 3 4 5 6 7 1 2\n3 4\n",
+          "note": "the draft is longer than what is missing"
+        },
+        {
+          "input": "1\n7 5 1 5\n1 2 3 4 5 6 1\n2 9 4 5 6\n",
+          "note": "a miss in the middle, equal again after it"
+        },
+        {
+          "input": "2\n5 6 3 4\n2 2 2 2 2\n2 2 2 2 2 3\n4 6 2 2\n1 1 1 2\n1 1 1 2 1 1\n",
+          "note": "windows that overlap themselves"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          12,
+          "two"
+        ],
+        [
+          12,
+          40,
+          14,
+          "few"
+        ],
+        [
+          13,
+          40,
+          20,
+          "mix"
+        ],
+        [
+          14,
+          40,
+          25,
+          "loop"
+        ],
+        [
+          15,
+          60,
+          8,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          40,
+          "loop"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          40000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          4000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          40000,
+          "new"
+        ],
+        [
+          32,
+          50,
+          400,
+          "loop"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the plain loop first: one round of the four steps is one call, and the text grows by the accepted tokens plus at most one.",
+    "Scanning the whole text again in every call is what costs time. What could you remember about each window of tokens you have already passed?",
+    "For each window length keep a dictionary from the window to the place just after it, and overwrite old places. A window may enter only when some token follows it, so the last one never finds itself."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(G * P * most)",
+      "space": "O(P + G)",
+      "summary": "In every call walk back through the whole text and compare the windows one by one."
+    },
+    {
+      "name": "optimal",
+      "time": "O((P + G) * most)",
+      "space": "O((P + G) * most)",
+      "summary": "Remember for every window of 1 to most tokens the place after its latest visit, so a call needs only a few dictionary lookups."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A strip of words. The last words light up, the same words are found earlier, and the words after them are copied as a guess. Each step is one call of the model. Move the window length and the draft length.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"most","kind":"slider","label":{"en":"Longest window","hi-Latn":"Sabse lambi window"},"values":["1","2"],"start":0},{"id":"k","kind":"slider","label":{"en":"Longest draft","hi-Latn":"Sabse lamba draft"},"values":["1","2","3","4"],"start":3}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The prompt has 11 words. The model will write 5 more; without guesses that takes 5 calls.","hi-Latn":"Prompt mein 11 words hain. Model 5 aur likhega; bina andaze ke 5 calls lagengi."},"panels":[{"type":"cells","rows":[["red","bus","stops",",","my","bus","is","late",",","red","bus",null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute",null,null,null,null,null]],"rowNames":["text"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16"]}],"readouts":[{"label":"Calls","value":"0"},{"label":"Accepted","value":"0"}]},{"caption":{"en":"Call 1: the last words (1) also stand at place 6. Drafted 1, accepted 0; the text grows by 1.","hi-Latn":"Call 1: aakhri words (1) jagah 6 par bhi hain. Draft 1, accept 0; text 1 se badhta hai."},"panels":[{"type":"cells","rows":[["red","bus","stops",",","my","bus","is","late",",","red","bus",null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,"is",null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,"stops",null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","second","mute","mute","mute","mute","main",null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,"bad",null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,"third",null,null,null,null]],"rowNames":["text","guess","model"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16"]}],"readouts":[{"label":"Calls","value":"1","tone":"main"},{"label":"Accepted","value":"0","tone":"good"},{"label":"Words written","value":"1"}]},{"caption":{"en":"Call 2: the last words (1) also stand at place 3. Drafted 1, accepted 1; the text grows by 2.","hi-Latn":"Call 2: aakhri words (1) jagah 3 par bhi hain. Draft 1, accept 1; text 2 se badhta hai."},"panels":[{"type":"cells","rows":[["red","bus","stops",",","my","bus","is","late",",","red","bus","stops",null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,",",null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,"my",null,null]],"tones":[["mute","mute","second","mute","mute","mute","mute","mute","mute","mute","mute","main",null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,"good",null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,"third",null,null]],"rowNames":["text","guess","model"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16"]}],"readouts":[{"label":"Calls","value":"2","tone":"main"},{"label":"Accepted","value":"1","tone":"good"},{"label":"Words written","value":"3"}]},{"caption":{"en":"Call 3: the last words (1) also stand at place 5. Drafted 1, accepted 1; the text grows by 2.","hi-Latn":"Call 3: aakhri words (1) jagah 5 par bhi hain. Draft 1, accept 1; text 2 se badhta hai."},"panels":[{"type":"cells","rows":[["red","bus","stops",",","my","bus","is","late",",","red","bus","stops",",","my",null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,"bus",null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,"is"]],"tones":[["mute","mute","mute","mute","second","mute","mute","mute","mute","mute","mute","mute","mute","main",null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,"good",null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,"third"]],"rowNames":["text","guess","model"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16"]}],"readouts":[{"label":"Calls","value":"3","tone":"main"},{"label":"Accepted","value":"2","tone":"good"},{"label":"Words written","value":"5"}]}]},{"frames":[{"caption":{"en":"The prompt has 11 words. The model will write 5 more; without guesses that takes 5 calls.","hi-Latn":"Prompt mein 11 words hain. Model 5 aur likhega; bina andaze ke 5 calls lagengi."},"panels":[{"type":"cells","rows":[["red","bus","stops",",","my","bus","is","late",",","red","bus",null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute",null,null,null,null,null]],"rowNames":["text"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16"]}],"readouts":[{"label":"Calls","value":"0"},{"label":"Accepted","value":"0"}]},{"caption":{"en":"Call 1: the last words (1) also stand at place 6. Drafted 2, accepted 0; the text grows by 1.","hi-Latn":"Call 1: aakhri words (1) jagah 6 par bhi hain. Draft 2, accept 0; text 1 se badhta hai."},"panels":[{"type":"cells","rows":[["red","bus","stops",",","my","bus","is","late",",","red","bus",null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,"is","late",null,null,null],[null,null,null,null,null,null,null,null,null,null,null,"stops",null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","second","mute","mute","mute","mute","main",null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,"bad","bad",null,null,null],[null,null,null,null,null,null,null,null,null,null,null,"third",null,null,null,null]],"rowNames":["text","guess","model"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16"]}],"readouts":[{"label":"Calls","value":"1","tone":"main"},{"label":"Accepted","value":"0","tone":"good"},{"label":"Words written","value":"1"}]},{"caption":{"en":"Call 2: the last words (1) also stand at place 3. Drafted 2, accepted 2; the text grows by 3.","hi-Latn":"Call 2: aakhri words (1) jagah 3 par bhi hain. Draft 2, accept 2; text 3 se badhta hai."},"panels":[{"type":"cells","rows":[["red","bus","stops",",","my","bus","is","late",",","red","bus","stops",null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,",","my",null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,"bus",null]],"tones":[["mute","mute","second","mute","mute","mute","mute","mute","mute","mute","mute","main",null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,"good","good",null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,"third",null]],"rowNames":["text","guess","model"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16"]}],"readouts":[{"label":"Calls","value":"2","tone":"main"},{"label":"Accepted","value":"2","tone":"good"},{"label":"Words written","value":"4"}]},{"caption":{"en":"Call 3: the last words (1) also stand at place 11. Drafted 2, accepted 0; the text grows by 1.","hi-Latn":"Call 3: aakhri words (1) jagah 11 par bhi hain. Draft 2, accept 0; text 1 se badhta hai."},"panels":[{"type":"cells","rows":[["red","bus","stops",",","my","bus","is","late",",","red","bus","stops",",","my","bus",null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,"stops"],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,"is"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","second","mute","mute","mute","main",null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,"bad"],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,"third"]],"rowNames":["text","guess","model"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16"]}],"readouts":[{"label":"Calls","value":"3","tone":"main"},{"label":"Accepted","value":"2","tone":"good"},{"label":"Words written","value":"5"}]}]},{"frames":[{"caption":{"en":"The prompt has 11 words. The model will write 5 more; without guesses that takes 5 calls.","hi-Latn":"Prompt mein 11 words hain. Model 5 aur likhega; bina andaze ke 5 calls lagengi."},"panels":[{"type":"cells","rows":[["red","bus","stops",",","my","bus","is","late",",","red","bus",null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute",null,null,null,null,null]],"rowNames":["text"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16"]}],"readouts":[{"label":"Calls","value":"0"},{"label":"Accepted","value":"0"}]},{"caption":{"en":"Call 1: the last words (1) also stand at place 6. Drafted 3, accepted 0; the text grows by 1.","hi-Latn":"Call 1: aakhri words (1) jagah 6 par bhi hain. Draft 3, accept 0; text 1 se badhta hai."},"panels":[{"type":"cells","rows":[["red","bus","stops",",","my","bus","is","late",",","red","bus",null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,"is","late",",",null,null],[null,null,null,null,null,null,null,null,null,null,null,"stops",null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","second","mute","mute","mute","mute","main",null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,"bad","bad","bad",null,null],[null,null,null,null,null,null,null,null,null,null,null,"third",null,null,null,null]],"rowNames":["text","guess","model"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16"]}],"readouts":[{"label":"Calls","value":"1","tone":"main"},{"label":"Accepted","value":"0","tone":"good"},{"label":"Words written","value":"1"}]},{"caption":{"en":"Call 2: the last words (1) also stand at place 3. Drafted 3, accepted 3; the text grows by 4.","hi-Latn":"Call 2: aakhri words (1) jagah 3 par bhi hain. Draft 3, accept 3; text 4 se badhta hai."},"panels":[{"type":"cells","rows":[["red","bus","stops",",","my","bus","is","late",",","red","bus","stops",null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,",","my","bus",null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,"is"]],"tones":[["mute","mute","second","mute","mute","mute","mute","mute","mute","mute","mute","main",null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,"good","good","good",null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,"third"]],"rowNames":["text","guess","model"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16"]}],"readouts":[{"label":"Calls","value":"2","tone":"main"},{"label":"Accepted","value":"3","tone":"good"},{"label":"Words written","value":"5"}]}]},{"frames":[{"caption":{"en":"The prompt has 11 words. The model will write 5 more; without guesses that takes 5 calls.","hi-Latn":"Prompt mein 11 words hain. Model 5 aur likhega; bina andaze ke 5 calls lagengi."},"panels":[{"type":"cells","rows":[["red","bus","stops",",","my","bus","is","late",",","red","bus",null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute",null,null,null,null,null]],"rowNames":["text"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16"]}],"readouts":[{"label":"Calls","value":"0"},{"label":"Accepted","value":"0"}]},{"caption":{"en":"Call 1: the last words (1) also stand at place 6. Drafted 4, accepted 0; the text grows by 1.","hi-Latn":"Call 1: aakhri words (1) jagah 6 par bhi hain. Draft 4, accept 0; text 1 se badhta hai."},"panels":[{"type":"cells","rows":[["red","bus","stops",",","my","bus","is","late",",","red","bus",null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,"is","late",",","red",null],[null,null,null,null,null,null,null,null,null,null,null,"stops",null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","second","mute","mute","mute","mute","main",null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,"bad","bad","bad","bad",null],[null,null,null,null,null,null,null,null,null,null,null,"third",null,null,null,null]],"rowNames":["text","guess","model"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16"]}],"readouts":[{"label":"Calls","value":"1","tone":"main"},{"label":"Accepted","value":"0","tone":"good"},{"label":"Words written","value":"1"}]},{"caption":{"en":"Call 2: the last words (1) also stand at place 3. Drafted 4, accepted 4; the text grows by 4.","hi-Latn":"Call 2: aakhri words (1) jagah 3 par bhi hain. Draft 4, accept 4; text 4 se badhta hai."},"panels":[{"type":"cells","rows":[["red","bus","stops",",","my","bus","is","late",",","red","bus","stops",null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,",","my","bus","is"],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["mute","mute","second","mute","mute","mute","mute","mute","mute","mute","mute","main",null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,"good","good","good","good"],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["text","guess","model"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16"]}],"readouts":[{"label":"Calls","value":"2","tone":"main"},{"label":"Accepted","value":"4","tone":"good"},{"label":"Words written","value":"5"}]}]},{"frames":[{"caption":{"en":"The prompt has 11 words. The model will write 5 more; without guesses that takes 5 calls.","hi-Latn":"Prompt mein 11 words hain. Model 5 aur likhega; bina andaze ke 5 calls lagengi."},"panels":[{"type":"cells","rows":[["red","bus","stops",",","my","bus","is","late",",","red","bus",null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute",null,null,null,null,null]],"rowNames":["text"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16"]}],"readouts":[{"label":"Calls","value":"0"},{"label":"Accepted","value":"0"}]},{"caption":{"en":"Call 1: the last words (2) also stand at place 1. Drafted 1, accepted 1; the text grows by 2.","hi-Latn":"Call 1: aakhri words (2) jagah 1 par bhi hain. Draft 1, accept 1; text 2 se badhta hai."},"panels":[{"type":"cells","rows":[["red","bus","stops",",","my","bus","is","late",",","red","bus",null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,"stops",null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,",",null,null,null]],"tones":[["second","second","mute","mute","mute","mute","mute","mute","mute","main","main",null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,"good",null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,"third",null,null,null]],"rowNames":["text","guess","model"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16"]}],"readouts":[{"label":"Calls","value":"1","tone":"main"},{"label":"Accepted","value":"1","tone":"good"},{"label":"Words written","value":"2"}]},{"caption":{"en":"Call 2: the last words (2) also stand at place 3. Drafted 1, accepted 1; the text grows by 2.","hi-Latn":"Call 2: aakhri words (2) jagah 3 par bhi hain. Draft 1, accept 1; text 2 se badhta hai."},"panels":[{"type":"cells","rows":[["red","bus","stops",",","my","bus","is","late",",","red","bus","stops",",",null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,"my",null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,"bus",null]],"tones":[["mute","mute","second","second","mute","mute","mute","mute","mute","mute","mute","main","main",null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,"good",null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,"third",null]],"rowNames":["text","guess","model"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16"]}],"readouts":[{"label":"Calls","value":"2","tone":"main"},{"label":"Accepted","value":"2","tone":"good"},{"label":"Words written","value":"4"}]},{"caption":{"en":"Call 3: the last words (2) also stand at place 5. Drafted 1, accepted 1; the text grows by 1.","hi-Latn":"Call 3: aakhri words (2) jagah 5 par bhi hain. Draft 1, accept 1; text 1 se badhta hai."},"panels":[{"type":"cells","rows":[["red","bus","stops",",","my","bus","is","late",",","red","bus","stops",",","my","bus",null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,"is"],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","second","second","mute","mute","mute","mute","mute","mute","mute","main","main",null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,"good"],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["text","guess","model"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16"]}],"readouts":[{"label":"Calls","value":"3","tone":"main"},{"label":"Accepted","value":"3","tone":"good"},{"label":"Words written","value":"5"}]}]},{"frames":[{"caption":{"en":"The prompt has 11 words. The model will write 5 more; without guesses that takes 5 calls.","hi-Latn":"Prompt mein 11 words hain. Model 5 aur likhega; bina andaze ke 5 calls lagengi."},"panels":[{"type":"cells","rows":[["red","bus","stops",",","my","bus","is","late",",","red","bus",null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute",null,null,null,null,null]],"rowNames":["text"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16"]}],"readouts":[{"label":"Calls","value":"0"},{"label":"Accepted","value":"0"}]},{"caption":{"en":"Call 1: the last words (2) also stand at place 1. Drafted 2, accepted 2; the text grows by 3.","hi-Latn":"Call 1: aakhri words (2) jagah 1 par bhi hain. Draft 2, accept 2; text 3 se badhta hai."},"panels":[{"type":"cells","rows":[["red","bus","stops",",","my","bus","is","late",",","red","bus",null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,"stops",",",null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,"my",null,null]],"tones":[["second","second","mute","mute","mute","mute","mute","mute","mute","main","main",null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,"good","good",null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,"third",null,null]],"rowNames":["text","guess","model"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16"]}],"readouts":[{"label":"Calls","value":"1","tone":"main"},{"label":"Accepted","value":"2","tone":"good"},{"label":"Words written","value":"3"}]},{"caption":{"en":"Call 2: the last words (2) also stand at place 4. Drafted 2, accepted 2; the text grows by 2.","hi-Latn":"Call 2: aakhri words (2) jagah 4 par bhi hain. Draft 2, accept 2; text 2 se badhta hai."},"panels":[{"type":"cells","rows":[["red","bus","stops",",","my","bus","is","late",",","red","bus","stops",",","my",null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,"bus","is"],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","second","second","mute","mute","mute","mute","mute","mute","mute","main","main",null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,"good","good"],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["text","guess","model"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16"]}],"readouts":[{"label":"Calls","value":"2","tone":"main"},{"label":"Accepted","value":"4","tone":"good"},{"label":"Words written","value":"5"}]}]},{"frames":[{"caption":{"en":"The prompt has 11 words. The model will write 5 more; without guesses that takes 5 calls.","hi-Latn":"Prompt mein 11 words hain. Model 5 aur likhega; bina andaze ke 5 calls lagengi."},"panels":[{"type":"cells","rows":[["red","bus","stops",",","my","bus","is","late",",","red","bus",null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute",null,null,null,null,null]],"rowNames":["text"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16"]}],"readouts":[{"label":"Calls","value":"0"},{"label":"Accepted","value":"0"}]},{"caption":{"en":"Call 1: the last words (2) also stand at place 1. Drafted 3, accepted 3; the text grows by 4.","hi-Latn":"Call 1: aakhri words (2) jagah 1 par bhi hain. Draft 3, accept 3; text 4 se badhta hai."},"panels":[{"type":"cells","rows":[["red","bus","stops",",","my","bus","is","late",",","red","bus",null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,"stops",",","my",null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,"bus",null]],"tones":[["second","second","mute","mute","mute","mute","mute","mute","mute","main","main",null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,"good","good","good",null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,"third",null]],"rowNames":["text","guess","model"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16"]}],"readouts":[{"label":"Calls","value":"1","tone":"main"},{"label":"Accepted","value":"3","tone":"good"},{"label":"Words written","value":"4"}]},{"caption":{"en":"Call 2: the last words (2) also stand at place 5. Drafted 3, accepted 1; the text grows by 1.","hi-Latn":"Call 2: aakhri words (2) jagah 5 par bhi hain. Draft 3, accept 1; text 1 se badhta hai."},"panels":[{"type":"cells","rows":[["red","bus","stops",",","my","bus","is","late",",","red","bus","stops",",","my","bus",null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,"is"],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","second","second","mute","mute","mute","mute","mute","mute","mute","main","main",null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,"good"],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["text","guess","model"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16"]}],"readouts":[{"label":"Calls","value":"2","tone":"main"},{"label":"Accepted","value":"4","tone":"good"},{"label":"Words written","value":"5"}]}]},{"frames":[{"caption":{"en":"The prompt has 11 words. The model will write 5 more; without guesses that takes 5 calls.","hi-Latn":"Prompt mein 11 words hain. Model 5 aur likhega; bina andaze ke 5 calls lagengi."},"panels":[{"type":"cells","rows":[["red","bus","stops",",","my","bus","is","late",",","red","bus",null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute",null,null,null,null,null]],"rowNames":["text"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16"]}],"readouts":[{"label":"Calls","value":"0"},{"label":"Accepted","value":"0"}]},{"caption":{"en":"Call 1: the last words (2) also stand at place 1. Drafted 4, accepted 4; the text grows by 5.","hi-Latn":"Call 1: aakhri words (2) jagah 1 par bhi hain. Draft 4, accept 4; text 5 se badhta hai."},"panels":[{"type":"cells","rows":[["red","bus","stops",",","my","bus","is","late",",","red","bus",null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,"stops",",","my","bus",null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,"is"]],"tones":[["second","second","mute","mute","mute","mute","mute","mute","mute","main","main",null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,"good","good","good","good",null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,"third"]],"rowNames":["text","guess","model"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16"]}],"readouts":[{"label":"Calls","value":"1","tone":"main"},{"label":"Accepted","value":"4","tone":"good"},{"label":"Words written","value":"5"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How can the text itself give draft tokens without a second model?",
+    "back": "Look for the latest earlier place of the last n tokens, longest n first, and copy what followed. A dictionary from window to place makes each lookup fast."
+  },
+  "related": [
+    "ml-keep-or-replace-the-guess",
+    "ml-how-many-guesses-pay",
+    "ml-second-answer-goes-wrong"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Likhe hue words se agle words ka andaza",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `P`, `G`, `most` aur `k`; phir `prompt` ke `P` tokens; phir `answer` ke `G` tokens.",
+      "output_format": "Har case ke liye ek line: calls, accept hue tokens aur draft hue tokens.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ P, G ≤ 40000`\n- `the sum of P + G over all cases ≤ 40000`\n- `1 ≤ most ≤ 6, 1 ≤ k ≤ 20`\n- `0 ≤ token ≤ 50000`",
+      "statement_rules": {
+        "output_when_empty": "Prompt aur answer mein hamesha kam se kam ek token hota hai.",
+        "ties": "Sabse lambi window jeetti hai; ek hi lambai par sabse baad wali pehle ki jagah."
+      },
+      "hints": [
+        "Pehle seedha loop likho: chaar steps ka ek round ek call hai, aur text accept hue tokens aur zyada se zyada ek aur token se badhta hai.",
+        "Har call mein poora text dobara dekhna hi time leta hai. Jo windows nikal chuki hain, unke baare mein kya yaad rakh sakte ho?",
+        "Har window lambai ke liye ek dictionary rakho: window se uske theek baad ki jagah, aur purani jagah ko overwrite karo. Window tabhi andar aaye jab uske baad koi token ho, taaki aakhri window khud ko na dhoond le."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har call mein poore text mein peeche chalo aur windows ko ek ek karke milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "1 se most tokens ki har window ke liye uske sabse naye visit ke baad ki jagah yaad rakho, to ek call ko bas kuch dictionary lookups chahiye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Aakhri do tokens `5 1` shuru mein bhi hain, unke baad `2 7 5` hai. Model ko `2 7 9` chahiye: do accept hote hain aur wahi call `9` likhti hai."
+            },
+            {
+              "explanation": "Case 1 mein kuch nahi dohrata, isliye har call ek token likhti hai. Case 2 mein pehla draft `2 1` hai, model ko `3` chahiye; phir `3` naya hai aur draft khaali hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Words ki ek patti. Aakhri words chamakte hain, wahi words pehle kahin milte hain, aur unke baad wale words andaze ke roop mein copy hote hain. Har step model ki ek call hai. Window aur draft ki lambai badlo."
+        }
+      ],
+      "revision_card": {
+        "front": "Bina doosre model ke, text khud draft tokens kaise de sakta hai?",
+        "back": "Aakhri n tokens ki sabse naye pehle wali jagah dhoondo, sabse lamba n pehle, aur uske baad ka text copy karo. Window se jagah ki dictionary har lookup ko tez banati hai."
+      }
+    }
+  }
+}

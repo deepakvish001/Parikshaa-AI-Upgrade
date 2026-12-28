@@ -1,0 +1,433 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-label-spans-exact-credit",
+  "version": 1,
+  "title": "Marks only for the whole address part",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "numpy",
+      "text-metrics",
+      "sequences"
+    ],
+    "patterns": [
+      "tags-to-spans",
+      "set-intersection",
+      "micro-macro"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of span-level F1 for tagged text, micro and macro.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "Judging text",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line holding `s` and `k`, the numbers of addresses and of types; then one line with the `k` type names; then two lines for each address: the true tags and the found tags, equally many. The program around your function reads this and prints the results.",
+  "output_format": "For every case one line with `k + 4` numbers, each with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ s ≤ 5000`\n- `1 ≤ k ≤ 10`\n- an address has 1 to 20000 words; all cases together have at most 40000 words\n- a type name has 1 to 8 capital letters, all names of a case are different, and only these types are used in the tags",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "tag",
+      "type": "string",
+      "min": 1,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An absent type gives -1 and is left out of macro. If all types are absent, micro P, R, F and macro are 1.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-a-stray-i-is-nothing.py"
+      },
+      "expect": "WA",
+      "why": "Opens a span only at a B tag, so an I tag after O or after another type is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-absent-types-pull-macro-down.py"
+      },
+      "expect": "WA",
+      "why": "Counts an absent type as an F of 0 in the macro mean, although nobody could have found anything there."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-neighbours-melt-together.py"
+      },
+      "expect": "WA",
+      "why": "Lets a B tag of the same type go on with the open span, so two parts side by side become one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-overlap-is-fine.py"
+      },
+      "expect": "WA",
+      "why": "Compares only the type and the first word, so a span with a wrong end still earns a full mark."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3\nHOUSE STREET CITY\nB-HOUSE B-STREET I-STREET B-CITY\nB-HOUSE B-STREET O B-CITY\nB-STREET O B-CITY I-CITY\nI-STREET B-CITY B-CITY I-CITY\n",
+          "expected": "1.000000 0.500000 0.800000 0.666667 0.800000 0.727273 0.766667\n",
+          "explanation": "HOUSE: 1 of 1, F = 1. STREET: the first one ends too early, the second is right (a first `I-STREET` opens a span), so F = 2/4. CITY: 2 right, 3 found, 2 true, F = 4/5. Together 4 right, 6 found, 5 true: P = 4/6, R = 4/5, F = 8/11. Macro is the mean of 1, 0.5 and 0.8."
+        },
+        {
+          "input": "2\n2 2\nPIN CITY\nB-CITY B-CITY O\nB-CITY I-CITY O\nO B-CITY\nO B-CITY\n1 2\nAREA PIN\nO O O\nO O O\n",
+          "expected": "-1.000000 0.400000 0.500000 0.333333 0.400000 0.400000\n-1.000000 -1.000000 1.000000 1.000000 1.000000 1.000000\n",
+          "explanation": "Case 1: PIN is absent, so -1. The first address has two true cities side by side, but the tool made one long span; only the last city is right: 1 right, 2 found, 3 true. Case 2: nothing to find and nothing found, so both types are -1 and the rest is 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\nCITY\nB-CITY\nB-CITY\n",
+          "note": "one word, right"
+        },
+        {
+          "input": "1\n1 1\nCITY\nB-CITY\nO\n",
+          "note": "one word, missed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 10\nA B C D E F G H I J\nB-J I-J O\nB-J I-J O\n",
+          "note": "one type in the tags, ten in the list"
+        },
+        {
+          "input": "1\n2 2\nHOUSE PIN\nO O\nB-PIN I-PIN\nO\nI-PIN\n",
+          "note": "the tool finds parts where there are none"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2\nHOUSE CITY\nB-HOUSE I-CITY I-CITY O\nB-HOUSE B-CITY I-CITY O\n",
+          "note": "I of another type opens a new span"
+        },
+        {
+          "input": "1\n1 2\nAREA CITY\nB-AREA I-AREA O B-CITY\nB-CITY I-CITY O B-AREA\n",
+          "note": "same places, other type"
+        },
+        {
+          "input": "1\n2 1\nPIN\nB-PIN O\nO B-PIN\nO B-PIN\nB-PIN O\n",
+          "note": "the right span in the wrong address"
+        },
+        {
+          "input": "1\n2 2\nSTREET CITY\nO B-STREET I-STREET\nO B-STREET B-STREET\nB-CITY I-CITY I-CITY\nB-CITY I-CITY I-CITY\n",
+          "note": "spans that touch the last word"
+        },
+        {
+          "input": "1\n3 3\nCITY PO SHOP\nB-CITY O B-CITY O B-CITY\nB-CITY O B-CITY O B-CITY\nB-CITY B-PO I-PO\nB-CITY B-PO O\nB-CITY O\nB-CITY O\n",
+          "note": "a common type done well and a rare one done badly"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          3,
+          9,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          3,
+          8,
+          2,
+          "wild"
+        ],
+        [
+          13,
+          40,
+          3,
+          9,
+          5,
+          "few"
+        ],
+        [
+          14,
+          40,
+          2,
+          5,
+          3,
+          "quiet"
+        ],
+        [
+          15,
+          40,
+          3,
+          10,
+          2,
+          "touch"
+        ],
+        [
+          16,
+          50,
+          2,
+          12,
+          4,
+          "wild"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          4000,
+          9,
+          6,
+          "full"
+        ],
+        [
+          22,
+          6,
+          60,
+          100,
+          10,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2,
+          1,
+          19000,
+          3,
+          "long"
+        ],
+        [
+          32,
+          60,
+          6,
+          80,
+          10,
+          "few"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do the job in two parts: a function from one row of tags to a list of spans, and the counting. Test the first part alone on `I-CITY` at the start and on two `B-CITY` side by side.",
+    "Two spans are the same when all three of type, first and last are equal. What data structure tells you quickly what two lists have in common?",
+    "Keep three counts per type: right, found and true. Micro uses the sums of the three counts; macro uses the finished F values. Look for absent types before both."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k · words^2)",
+      "space": "O(words)",
+      "summary": "For every type and every possible first and last word, test from the tags whether this is a span on each side, and count."
+    },
+    {
+      "name": "optimal",
+      "time": "O(words)",
+      "space": "O(words)",
+      "summary": "Read each row of tags once into spans, meet the two sets of an address, and keep right, found and true counts per type; micro and macro come from these counts."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Address words stand on a line. Boxes above it are the true parts, boxes below it the parts a tool found. One found part after another is checked and turns green when type and both ends fit, red when not, while bars show F for each type, micro and macro.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"tool","kind":"choice","label":{"en":"What the tool did","hi-Latn":"Tool ne kya kiya"},"values":["one end wrong","house missed","types mixed up","one part split"],"start":0}],"marks":[{"type":"words","at":[0.5,1.75],"text":{"en":"12"},"tone":"mute"},{"type":"words","at":[1.5,1.5],"text":{"en":"flat"},"tone":"mute"},{"type":"words","at":[2.5,1.75],"text":{"en":"old"},"tone":"mute"},{"type":"words","at":[3.5,1.5],"text":{"en":"mill"},"tone":"mute"},{"type":"words","at":[4.5,1.75],"text":{"en":"road"},"tone":"mute"},{"type":"words","at":[5.5,1.5],"text":{"en":"pune"},"tone":"mute"},{"type":"words","at":[6.5,1.75],"text":{"en":"near"},"tone":"mute"},{"type":"words","at":[7.5,1.5],"text":{"en":"tank"},"tone":"mute"},{"type":"words","at":[8.5,1.75],"text":{"en":"road"},"tone":"mute"},{"type":"words","at":[9.5,1.5],"text":{"en":"satara"},"tone":"mute"},{"type":"rects","boxes":[[0.06,2.2,1.94,3],[2.06,2.2,4.94,3],[5.06,2.2,5.94,3],[7.06,2.2,8.94,3],[9.06,2.2,9.94,3]],"tone":"second","labels":["HOUSE","STREET","C","STREET","C"]},{"type":"rects","boxes":[[0.06,0.3,1.94,1.1],[3.06,0.3,4.94,1.1],[5.06,0.3,5.94,1.1],[7.06,0.3,8.94,1.1],[9.06,0.3,9.94,1.1]],"tone":"mute","labels":["HOUSE","STREET","C","STREET","C"]},{"type":"rects","boxes":[[0.06,0.3,1.94,1.1]],"tone":"good","labels":["HOUSE"]},{"type":"rects","boxes":[[3.06,0.3,4.94,1.1],[5.06,0.3,5.94,1.1],[7.06,0.3,8.94,1.1],[9.06,0.3,9.94,1.1]],"tone":"mute","labels":["STREET","C","STREET","C"]},{"type":"rects","boxes":[[3.06,0.3,4.94,1.1]],"tone":"bad","labels":["STREET"]},{"type":"rects","boxes":[[5.06,0.3,5.94,1.1],[7.06,0.3,8.94,1.1],[9.06,0.3,9.94,1.1]],"tone":"mute","labels":["C","STREET","C"]},{"type":"rects","boxes":[[0.06,0.3,1.94,1.1],[5.06,0.3,5.94,1.1]],"tone":"good","labels":["HOUSE","C"]},{"type":"rects","boxes":[[7.06,0.3,8.94,1.1],[9.06,0.3,9.94,1.1]],"tone":"mute","labels":["STREET","C"]},{"type":"rects","boxes":[[0.06,0.3,1.94,1.1],[5.06,0.3,5.94,1.1],[7.06,0.3,8.94,1.1]],"tone":"good","labels":["HOUSE","C","STREET"]},{"type":"rects","boxes":[[9.06,0.3,9.94,1.1]],"tone":"mute","labels":["C"]},{"type":"rects","boxes":[[0.06,0.3,1.94,1.1],[5.06,0.3,5.94,1.1],[7.06,0.3,8.94,1.1],[9.06,0.3,9.94,1.1]],"tone":"good","labels":["HOUSE","C","STREET","C"]},{"type":"rects","boxes":[[2.06,0.3,4.94,1.1],[5.06,0.3,5.94,1.1],[7.06,0.3,8.94,1.1],[9.06,0.3,9.94,1.1]],"tone":"mute","labels":["STREET","C","STREET","C"]},{"type":"rects","boxes":[[2.06,0.3,4.94,1.1]],"tone":"good","labels":["STREET"]},{"type":"rects","boxes":[[2.06,0.3,4.94,1.1],[5.06,0.3,5.94,1.1]],"tone":"good","labels":["STREET","C"]},{"type":"rects","boxes":[[2.06,0.3,4.94,1.1],[5.06,0.3,5.94,1.1],[7.06,0.3,8.94,1.1]],"tone":"good","labels":["STREET","C","STREET"]},{"type":"rects","boxes":[[2.06,0.3,4.94,1.1],[5.06,0.3,5.94,1.1],[7.06,0.3,8.94,1.1],[9.06,0.3,9.94,1.1]],"tone":"good","labels":["STREET","C","STREET","C"]},{"type":"rects","boxes":[[0.06,0.3,1.94,1.1],[2.06,0.3,4.94,1.1],[5.06,0.3,5.94,1.1],[7.06,0.3,8.94,1.1],[9.06,0.3,9.94,1.1]],"tone":"mute","labels":["HOUSE","CITY","C","STREET","S"]},{"type":"rects","boxes":[[2.06,0.3,4.94,1.1],[5.06,0.3,5.94,1.1],[7.06,0.3,8.94,1.1],[9.06,0.3,9.94,1.1]],"tone":"mute","labels":["CITY","C","STREET","S"]},{"type":"rects","boxes":[[2.06,0.3,4.94,1.1]],"tone":"bad","labels":["CITY"]},{"type":"rects","boxes":[[5.06,0.3,5.94,1.1],[7.06,0.3,8.94,1.1],[9.06,0.3,9.94,1.1]],"tone":"mute","labels":["C","STREET","S"]},{"type":"rects","boxes":[[7.06,0.3,8.94,1.1],[9.06,0.3,9.94,1.1]],"tone":"mute","labels":["STREET","S"]},{"type":"rects","boxes":[[9.06,0.3,9.94,1.1]],"tone":"mute","labels":["S"]},{"type":"rects","boxes":[[2.06,0.3,4.94,1.1],[9.06,0.3,9.94,1.1]],"tone":"bad","labels":["CITY","S"]},{"type":"rects","boxes":[[0.06,0.3,0.94,1.1],[1.06,0.3,1.94,1.1],[2.06,0.3,4.94,1.1],[5.06,0.3,5.94,1.1],[7.06,0.3,9.94,1.1]],"tone":"mute","labels":["H","H","STREET","C","STREET"]},{"type":"rects","boxes":[[0.06,0.3,0.94,1.1]],"tone":"bad","labels":["H"]},{"type":"rects","boxes":[[1.06,0.3,1.94,1.1],[2.06,0.3,4.94,1.1],[5.06,0.3,5.94,1.1],[7.06,0.3,9.94,1.1]],"tone":"mute","labels":["H","STREET","C","STREET"]},{"type":"rects","boxes":[[0.06,0.3,0.94,1.1],[1.06,0.3,1.94,1.1]],"tone":"bad","labels":["H","H"]},{"type":"rects","boxes":[[2.06,0.3,4.94,1.1],[5.06,0.3,5.94,1.1],[7.06,0.3,9.94,1.1]],"tone":"mute","labels":["STREET","C","STREET"]},{"type":"rects","boxes":[[5.06,0.3,5.94,1.1],[7.06,0.3,9.94,1.1]],"tone":"mute","labels":["C","STREET"]},{"type":"rects","boxes":[[7.06,0.3,9.94,1.1]],"tone":"mute","labels":["STREET"]},{"type":"rects","boxes":[[0.06,0.3,0.94,1.1],[1.06,0.3,1.94,1.1],[7.06,0.3,9.94,1.1]],"tone":"bad","labels":["H","H","STREET"]}],"scenes":[{"frames":[{"caption":{"en":"Above: 5 true parts. Below: 5 found parts, not checked yet.","hi-Latn":"Upar: 5 asli hisse. Neeche: 5 dhoonde hue hisse, abhi jaanche nahi."},"panels":[{"type":"plot","x":[0,10],"y":[0,3.3],"marks":[0,1,2,3,4,5,6,7,8,9,10,11],"xLabel":"word","title":{"en":"Top: true parts. Bottom: found.","hi-Latn":"Upar: asli hisse. Neeche: dhoonde hue."}},{"type":"bars","names":["HOUSE","STREET","CITY","micro","macro"],"values":[0,0,0,0,0],"range":[0,1],"tones":["second","second","second","main","third"],"title":{"en":"F so far","hi-Latn":"Ab tak ka F"}}],"readouts":[{"label":"Right","value":"0","tone":"good"},{"label":"Found","value":"0","tone":"main"},{"label":"True","value":"5","tone":"second"}]},{"caption":{"en":"HOUSE '12 flat': same type, same start, same end. One mark.","hi-Latn":"HOUSE '12 flat': wahi type, wahi shuruaat, wahi ant. Ek mark."},"panels":[{"type":"plot","x":[0,10],"y":[0,3.3],"marks":[0,1,2,3,4,5,6,7,8,9,10,12,13],"xLabel":"word","title":{"en":"Top: true parts. Bottom: found.","hi-Latn":"Upar: asli hisse. Neeche: dhoonde hue."}},{"type":"bars","names":["HOUSE","STREET","CITY","micro","macro"],"values":[1,0,0,0.3333,0.3333],"range":[0,1],"tones":["second","second","second","main","third"],"title":{"en":"F so far","hi-Latn":"Ab tak ka F"}}],"readouts":[{"label":"Right","value":"1","tone":"good"},{"label":"Found","value":"1","tone":"main"},{"label":"True","value":"5","tone":"second"}]},{"caption":{"en":"STREET 'mill road': an end is not where the true part has it. No mark.","hi-Latn":"STREET 'mill road': ek sira wahan nahi jahan asli hisse ka hai. Koi mark nahi."},"panels":[{"type":"plot","x":[0,10],"y":[0,3.3],"marks":[0,1,2,3,4,5,6,7,8,9,10,12,14,15],"xLabel":"word","title":{"en":"Top: true parts. Bottom: found.","hi-Latn":"Upar: asli hisse. Neeche: dhoonde hue."}},{"type":"bars","names":["HOUSE","STREET","CITY","micro","macro"],"values":[1,0,0,0.2857,0.3333],"range":[0,1],"tones":["second","second","second","main","third"],"title":{"en":"F so far","hi-Latn":"Ab tak ka F"}}],"readouts":[{"label":"Right","value":"1","tone":"good"},{"label":"Found","value":"2","tone":"main"},{"label":"True","value":"5","tone":"second"}]},{"caption":{"en":"CITY 'pune': same type, same start, same end. One mark.","hi-Latn":"CITY 'pune': wahi type, wahi shuruaat, wahi ant. Ek mark."},"panels":[{"type":"plot","x":[0,10],"y":[0,3.3],"marks":[0,1,2,3,4,5,6,7,8,9,10,16,14,17],"xLabel":"word","title":{"en":"Top: true parts. Bottom: found.","hi-Latn":"Upar: asli hisse. Neeche: dhoonde hue."}},{"type":"bars","names":["HOUSE","STREET","CITY","micro","macro"],"values":[1,0,0.6667,0.5,0.5556],"range":[0,1],"tones":["second","second","second","main","third"],"title":{"en":"F so far","hi-Latn":"Ab tak ka F"}}],"readouts":[{"label":"Right","value":"2","tone":"good"},{"label":"Found","value":"3","tone":"main"},{"label":"True","value":"5","tone":"second"}]},{"caption":{"en":"STREET 'tank road': same type, same start, same end. One mark.","hi-Latn":"STREET 'tank road': wahi type, wahi shuruaat, wahi ant. Ek mark."},"panels":[{"type":"plot","x":[0,10],"y":[0,3.3],"marks":[0,1,2,3,4,5,6,7,8,9,10,18,14,19],"xLabel":"word","title":{"en":"Top: true parts. Bottom: found.","hi-Latn":"Upar: asli hisse. Neeche: dhoonde hue."}},{"type":"bars","names":["HOUSE","STREET","CITY","micro","macro"],"values":[1,0.5,0.6667,0.6667,0.7222],"range":[0,1],"tones":["second","second","second","main","third"],"title":{"en":"F so far","hi-Latn":"Ab tak ka F"}}],"readouts":[{"label":"Right","value":"3","tone":"good"},{"label":"Found","value":"4","tone":"main"},{"label":"True","value":"5","tone":"second"}]},{"caption":{"en":"CITY 'satara': same type, same start, same end. One mark. Micro 0.80, macro 0.83.","hi-Latn":"CITY 'satara': wahi type, wahi shuruaat, wahi ant. Ek mark. Micro 0.80, macro 0.83."},"panels":[{"type":"plot","x":[0,10],"y":[0,3.3],"marks":[0,1,2,3,4,5,6,7,8,9,10,20,14],"xLabel":"word","title":{"en":"Top: true parts. Bottom: found.","hi-Latn":"Upar: asli hisse. Neeche: dhoonde hue."}},{"type":"bars","names":["HOUSE","STREET","CITY","micro","macro"],"values":[1,0.5,1,0.8,0.8333],"range":[0,1],"tones":["second","second","second","main","third"],"title":{"en":"F so far","hi-Latn":"Ab tak ka F"}}],"readouts":[{"label":"Right","value":"4","tone":"good"},{"label":"Found","value":"5","tone":"main"},{"label":"True","value":"5","tone":"second"}]}]},{"frames":[{"caption":{"en":"Above: 5 true parts. Below: 4 found parts, not checked yet.","hi-Latn":"Upar: 5 asli hisse. Neeche: 4 dhoonde hue hisse, abhi jaanche nahi."},"panels":[{"type":"plot","x":[0,10],"y":[0,3.3],"marks":[0,1,2,3,4,5,6,7,8,9,10,21],"xLabel":"word","title":{"en":"Top: true parts. Bottom: found.","hi-Latn":"Upar: asli hisse. Neeche: dhoonde hue."}},{"type":"bars","names":["HOUSE","STREET","CITY","micro","macro"],"values":[0,0,0,0,0],"range":[0,1],"tones":["second","second","second","main","third"],"title":{"en":"F so far","hi-Latn":"Ab tak ka F"}}],"readouts":[{"label":"Right","value":"0","tone":"good"},{"label":"Found","value":"0","tone":"main"},{"label":"True","value":"5","tone":"second"}]},{"caption":{"en":"STREET 'old mill road': same type, same start, same end. One mark.","hi-Latn":"STREET 'old mill road': wahi type, wahi shuruaat, wahi ant. Ek mark."},"panels":[{"type":"plot","x":[0,10],"y":[0,3.3],"marks":[0,1,2,3,4,5,6,7,8,9,10,22,15],"xLabel":"word","title":{"en":"Top: true parts. Bottom: found.","hi-Latn":"Upar: asli hisse. Neeche: dhoonde hue."}},{"type":"bars","names":["HOUSE","STREET","CITY","micro","macro"],"values":[0,0.6667,0,0.3333,0.2222],"range":[0,1],"tones":["second","second","second","main","third"],"title":{"en":"F so far","hi-Latn":"Ab tak ka F"}}],"readouts":[{"label":"Right","value":"1","tone":"good"},{"label":"Found","value":"1","tone":"main"},{"label":"True","value":"5","tone":"second"}]},{"caption":{"en":"CITY 'pune': same type, same start, same end. One mark.","hi-Latn":"CITY 'pune': wahi type, wahi shuruaat, wahi ant. Ek mark."},"panels":[{"type":"plot","x":[0,10],"y":[0,3.3],"marks":[0,1,2,3,4,5,6,7,8,9,10,23,17],"xLabel":"word","title":{"en":"Top: true parts. Bottom: found.","hi-Latn":"Upar: asli hisse. Neeche: dhoonde hue."}},{"type":"bars","names":["HOUSE","STREET","CITY","micro","macro"],"values":[0,0.6667,0.6667,0.5714,0.4444],"range":[0,1],"tones":["second","second","second","main","third"],"title":{"en":"F so far","hi-Latn":"Ab tak ka F"}}],"readouts":[{"label":"Right","value":"2","tone":"good"},{"label":"Found","value":"2","tone":"main"},{"label":"True","value":"5","tone":"second"}]},{"caption":{"en":"STREET 'tank road': same type, same start, same end. One mark.","hi-Latn":"STREET 'tank road': wahi type, wahi shuruaat, wahi ant. Ek mark."},"panels":[{"type":"plot","x":[0,10],"y":[0,3.3],"marks":[0,1,2,3,4,5,6,7,8,9,10,24,19],"xLabel":"word","title":{"en":"Top: true parts. Bottom: found.","hi-Latn":"Upar: asli hisse. Neeche: dhoonde hue."}},{"type":"bars","names":["HOUSE","STREET","CITY","micro","macro"],"values":[0,1,0.6667,0.75,0.5556],"range":[0,1],"tones":["second","second","second","main","third"],"title":{"en":"F so far","hi-Latn":"Ab tak ka F"}}],"readouts":[{"label":"Right","value":"3","tone":"good"},{"label":"Found","value":"3","tone":"main"},{"label":"True","value":"5","tone":"second"}]},{"caption":{"en":"CITY 'satara': same type, same start, same end. One mark. Micro 0.89, macro 0.67.","hi-Latn":"CITY 'satara': wahi type, wahi shuruaat, wahi ant. Ek mark. Micro 0.89, macro 0.67."},"panels":[{"type":"plot","x":[0,10],"y":[0,3.3],"marks":[0,1,2,3,4,5,6,7,8,9,10,25],"xLabel":"word","title":{"en":"Top: true parts. Bottom: found.","hi-Latn":"Upar: asli hisse. Neeche: dhoonde hue."}},{"type":"bars","names":["HOUSE","STREET","CITY","micro","macro"],"values":[0,1,1,0.8889,0.6667],"range":[0,1],"tones":["second","second","second","main","third"],"title":{"en":"F so far","hi-Latn":"Ab tak ka F"}}],"readouts":[{"label":"Right","value":"4","tone":"good"},{"label":"Found","value":"4","tone":"main"},{"label":"True","value":"5","tone":"second"}]}]},{"frames":[{"caption":{"en":"Above: 5 true parts. Below: 5 found parts, not checked yet.","hi-Latn":"Upar: 5 asli hisse. Neeche: 5 dhoonde hue hisse, abhi jaanche nahi."},"panels":[{"type":"plot","x":[0,10],"y":[0,3.3],"marks":[0,1,2,3,4,5,6,7,8,9,10,26],"xLabel":"word","title":{"en":"Top: true parts. Bottom: found.","hi-Latn":"Upar: asli hisse. Neeche: dhoonde hue."}},{"type":"bars","names":["HOUSE","STREET","CITY","micro","macro"],"values":[0,0,0,0,0],"range":[0,1],"tones":["second","second","second","main","third"],"title":{"en":"F so far","hi-Latn":"Ab tak ka F"}}],"readouts":[{"label":"Right","value":"0","tone":"good"},{"label":"Found","value":"0","tone":"main"},{"label":"True","value":"5","tone":"second"}]},{"caption":{"en":"HOUSE '12 flat': same type, same start, same end. One mark.","hi-Latn":"HOUSE '12 flat': wahi type, wahi shuruaat, wahi ant. Ek mark."},"panels":[{"type":"plot","x":[0,10],"y":[0,3.3],"marks":[0,1,2,3,4,5,6,7,8,9,10,12,27],"xLabel":"word","title":{"en":"Top: true parts. Bottom: found.","hi-Latn":"Upar: asli hisse. Neeche: dhoonde hue."}},{"type":"bars","names":["HOUSE","STREET","CITY","micro","macro"],"values":[1,0,0,0.3333,0.3333],"range":[0,1],"tones":["second","second","second","main","third"],"title":{"en":"F so far","hi-Latn":"Ab tak ka F"}}],"readouts":[{"label":"Right","value":"1","tone":"good"},{"label":"Found","value":"1","tone":"main"},{"label":"True","value":"5","tone":"second"}]},{"caption":{"en":"CITY 'old mill road': the ends fit, the type does not. No mark.","hi-Latn":"CITY 'old mill road': dono sire theek, type galat. Koi mark nahi."},"panels":[{"type":"plot","x":[0,10],"y":[0,3.3],"marks":[0,1,2,3,4,5,6,7,8,9,10,12,28,29],"xLabel":"word","title":{"en":"Top: true parts. Bottom: found.","hi-Latn":"Upar: asli hisse. Neeche: dhoonde hue."}},{"type":"bars","names":["HOUSE","STREET","CITY","micro","macro"],"values":[1,0,0,0.2857,0.3333],"range":[0,1],"tones":["second","second","second","main","third"],"title":{"en":"F so far","hi-Latn":"Ab tak ka F"}}],"readouts":[{"label":"Right","value":"1","tone":"good"},{"label":"Found","value":"2","tone":"main"},{"label":"True","value":"5","tone":"second"}]},{"caption":{"en":"CITY 'pune': same type, same start, same end. One mark.","hi-Latn":"CITY 'pune': wahi type, wahi shuruaat, wahi ant. Ek mark."},"panels":[{"type":"plot","x":[0,10],"y":[0,3.3],"marks":[0,1,2,3,4,5,6,7,8,9,10,16,28,30],"xLabel":"word","title":{"en":"Top: true parts. Bottom: found.","hi-Latn":"Upar: asli hisse. Neeche: dhoonde hue."}},{"type":"bars","names":["HOUSE","STREET","CITY","micro","macro"],"values":[1,0,0.5,0.5,0.5],"range":[0,1],"tones":["second","second","second","main","third"],"title":{"en":"F so far","hi-Latn":"Ab tak ka F"}}],"readouts":[{"label":"Right","value":"2","tone":"good"},{"label":"Found","value":"3","tone":"main"},{"label":"True","value":"5","tone":"second"}]},{"caption":{"en":"STREET 'tank road': same type, same start, same end. One mark.","hi-Latn":"STREET 'tank road': wahi type, wahi shuruaat, wahi ant. Ek mark."},"panels":[{"type":"plot","x":[0,10],"y":[0,3.3],"marks":[0,1,2,3,4,5,6,7,8,9,10,18,28,31],"xLabel":"word","title":{"en":"Top: true parts. Bottom: found.","hi-Latn":"Upar: asli hisse. Neeche: dhoonde hue."}},{"type":"bars","names":["HOUSE","STREET","CITY","micro","macro"],"values":[1,0.6667,0.5,0.6667,0.7222],"range":[0,1],"tones":["second","second","second","main","third"],"title":{"en":"F so far","hi-Latn":"Ab tak ka F"}}],"readouts":[{"label":"Right","value":"3","tone":"good"},{"label":"Found","value":"4","tone":"main"},{"label":"True","value":"5","tone":"second"}]},{"caption":{"en":"STREET 'satara': the ends fit, the type does not. No mark. Micro 0.60, macro 0.67.","hi-Latn":"STREET 'satara': dono sire theek, type galat. Koi mark nahi. Micro 0.60, macro 0.67."},"panels":[{"type":"plot","x":[0,10],"y":[0,3.3],"marks":[0,1,2,3,4,5,6,7,8,9,10,18,32],"xLabel":"word","title":{"en":"Top: true parts. Bottom: found.","hi-Latn":"Upar: asli hisse. Neeche: dhoonde hue."}},{"type":"bars","names":["HOUSE","STREET","CITY","micro","macro"],"values":[1,0.5,0.5,0.6,0.6667],"range":[0,1],"tones":["second","second","second","main","third"],"title":{"en":"F so far","hi-Latn":"Ab tak ka F"}}],"readouts":[{"label":"Right","value":"3","tone":"good"},{"label":"Found","value":"5","tone":"main"},{"label":"True","value":"5","tone":"second"}]}]},{"frames":[{"caption":{"en":"Above: 5 true parts. Below: 5 found parts, not checked yet.","hi-Latn":"Upar: 5 asli hisse. Neeche: 5 dhoonde hue hisse, abhi jaanche nahi."},"panels":[{"type":"plot","x":[0,10],"y":[0,3.3],"marks":[0,1,2,3,4,5,6,7,8,9,10,33],"xLabel":"word","title":{"en":"Top: true parts. Bottom: found.","hi-Latn":"Upar: asli hisse. Neeche: dhoonde hue."}},{"type":"bars","names":["HOUSE","STREET","CITY","micro","macro"],"values":[0,0,0,0,0],"range":[0,1],"tones":["second","second","second","main","third"],"title":{"en":"F so far","hi-Latn":"Ab tak ka F"}}],"readouts":[{"label":"Right","value":"0","tone":"good"},{"label":"Found","value":"0","tone":"main"},{"label":"True","value":"5","tone":"second"}]},{"caption":{"en":"HOUSE '12': an end is not where the true part has it. No mark.","hi-Latn":"HOUSE '12': ek sira wahan nahi jahan asli hisse ka hai. Koi mark nahi."},"panels":[{"type":"plot","x":[0,10],"y":[0,3.3],"marks":[0,1,2,3,4,5,6,7,8,9,10,34,35],"xLabel":"word","title":{"en":"Top: true parts. Bottom: found.","hi-Latn":"Upar: asli hisse. Neeche: dhoonde hue."}},{"type":"bars","names":["HOUSE","STREET","CITY","micro","macro"],"values":[0,0,0,0,0],"range":[0,1],"tones":["second","second","second","main","third"],"title":{"en":"F so far","hi-Latn":"Ab tak ka F"}}],"readouts":[{"label":"Right","value":"0","tone":"good"},{"label":"Found","value":"1","tone":"main"},{"label":"True","value":"5","tone":"second"}]},{"caption":{"en":"HOUSE 'flat': an end is not where the true part has it. No mark.","hi-Latn":"HOUSE 'flat': ek sira wahan nahi jahan asli hisse ka hai. Koi mark nahi."},"panels":[{"type":"plot","x":[0,10],"y":[0,3.3],"marks":[0,1,2,3,4,5,6,7,8,9,10,36,37],"xLabel":"word","title":{"en":"Top: true parts. Bottom: found.","hi-Latn":"Upar: asli hisse. Neeche: dhoonde hue."}},{"type":"bars","names":["HOUSE","STREET","CITY","micro","macro"],"values":[0,0,0,0,0],"range":[0,1],"tones":["second","second","second","main","third"],"title":{"en":"F so far","hi-Latn":"Ab tak ka F"}}],"readouts":[{"label":"Right","value":"0","tone":"good"},{"label":"Found","value":"2","tone":"main"},{"label":"True","value":"5","tone":"second"}]},{"caption":{"en":"STREET 'old mill road': same type, same start, same end. One mark.","hi-Latn":"STREET 'old mill road': wahi type, wahi shuruaat, wahi ant. Ek mark."},"panels":[{"type":"plot","x":[0,10],"y":[0,3.3],"marks":[0,1,2,3,4,5,6,7,8,9,10,22,36,38],"xLabel":"word","title":{"en":"Top: true parts. Bottom: found.","hi-Latn":"Upar: asli hisse. Neeche: dhoonde hue."}},{"type":"bars","names":["HOUSE","STREET","CITY","micro","macro"],"values":[0,0.6667,0,0.25,0.2222],"range":[0,1],"tones":["second","second","second","main","third"],"title":{"en":"F so far","hi-Latn":"Ab tak ka F"}}],"readouts":[{"label":"Right","value":"1","tone":"good"},{"label":"Found","value":"3","tone":"main"},{"label":"True","value":"5","tone":"second"}]},{"caption":{"en":"CITY 'pune': same type, same start, same end. One mark.","hi-Latn":"CITY 'pune': wahi type, wahi shuruaat, wahi ant. Ek mark."},"panels":[{"type":"plot","x":[0,10],"y":[0,3.3],"marks":[0,1,2,3,4,5,6,7,8,9,10,23,36,39],"xLabel":"word","title":{"en":"Top: true parts. Bottom: found.","hi-Latn":"Upar: asli hisse. Neeche: dhoonde hue."}},{"type":"bars","names":["HOUSE","STREET","CITY","micro","macro"],"values":[0,0.6667,0.6667,0.4444,0.4444],"range":[0,1],"tones":["second","second","second","main","third"],"title":{"en":"F so far","hi-Latn":"Ab tak ka F"}}],"readouts":[{"label":"Right","value":"2","tone":"good"},{"label":"Found","value":"4","tone":"main"},{"label":"True","value":"5","tone":"second"}]},{"caption":{"en":"STREET 'tank road satara': an end is not where the true part has it. No mark. Micro 0.40, macro 0.39.","hi-Latn":"STREET 'tank road satara': ek sira wahan nahi jahan asli hisse ka hai. Koi mark nahi. Micro 0.40, macro 0.39."},"panels":[{"type":"plot","x":[0,10],"y":[0,3.3],"marks":[0,1,2,3,4,5,6,7,8,9,10,23,40],"xLabel":"word","title":{"en":"Top: true parts. Bottom: found.","hi-Latn":"Upar: asli hisse. Neeche: dhoonde hue."}},{"type":"bars","names":["HOUSE","STREET","CITY","micro","macro"],"values":[0,0.5,0.6667,0.4,0.3889],"range":[0,1],"tones":["second","second","second","main","third"],"title":{"en":"F so far","hi-Latn":"Ab tak ka F"}}],"readouts":[{"label":"Right","value":"2","tone":"good"},{"label":"Found","value":"5","tone":"main"},{"label":"True","value":"5","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Micro or macro F for tagged spans: what is the difference?",
+    "back": "A span is right only if type, start and end all fit. Micro adds right, found and true counts of all types and then divides, so common types rule. Macro takes the mean of the F of each type, so rare types weigh the same; types with no span at all are left out."
+  },
+  "related": [
+    "ml-answer-match-two-ways",
+    "ml-two-judges-one-song",
+    "ml-address-label-pieces"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Marks sirf poore address hisse ke",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `s` aur `k` wali line se shuru hota hai, yaani addresses aur types ki ginti; phir ek line mein `k` type ke naam; phir har address ke liye do lines: sahi tags aur dhoonde hue tags, ginti mein barabar. Function ke aas paas ka program ye padhta hai aur result print karta hai.",
+      "output_format": "Har case ke liye ek line mein `k + 4` numbers, har ek 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ s ≤ 5000`\n- `1 ≤ k ≤ 10`\n- ek address mein 1 se 20000 words hain; saare cases milakar zyada se zyada 40000 words\n- type ke naam mein 1 se 8 bade letters hain, ek case ke saare naam alag hain, aur tags mein sirf yahi types aate hain",
+      "statement_rules": {
+        "output_when_empty": "Absent type -1 deta hai aur macro mein nahi gina jaata. Saare types absent hon to micro P, R, F aur macro 1 hain.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Kaam do hisson mein karo: ek function jo tags ki row se spans ki list banaye, aur ginti. Pehle hisse ko akela `I-CITY` se shuru hone wali row aur do `B-CITY` saath saath par jaancho.",
+        "Do spans ek hi hain jab type, pehla aur aakhri teeno barabar hon. Kaunsa data structure jaldi batata hai ki do lists mein kya common hai?",
+        "Har type ki teen gintiyan rakho: sahi, dhoonde hue aur asli. Micro in teen gintiyon ke jod se banta hai; macro bane hue F values se. Dono se pehle absent types dekh lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har type aur har sambhav pehle aur aakhri word ke liye tags se jaancho ki dono taraf ye span hai ya nahi, aur gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Tags ki har row ko ek baar padhkar spans banao, address ke dono sets ka common nikalo, aur har type ki sahi, dhoondi aur asli ginti rakho; micro aur macro inhi se bante hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "HOUSE: 1 mein se 1, F = 1. STREET: pehla jaldi khatam ho jaata hai, doosra sahi hai (shuru ka `I-STREET` span kholta hai), isliye F = 2/4. CITY: 2 sahi, 3 dhoonde, 2 asli, F = 4/5. Milakar 4 sahi, 6 dhoonde, 5 asli: P = 4/6, R = 4/5, F = 8/11. Macro 1, 0.5 aur 0.8 ka mean hai."
+            },
+            {
+              "explanation": "Case 1: PIN absent hai, isliye -1. Pehle address mein do asli cities saath saath hain, par tool ne ek lamba span banaya; sirf aakhri city sahi hai: 1 sahi, 2 dhoonde, 3 asli. Case 2: dhoondne ko kuch nahi tha aur kuch mila bhi nahi, isliye dono types -1 aur baaki 1."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Address ke words ek line par hain. Upar ke boxes asli hisse hain, neeche ke boxes tool ke dhoonde hue hisse. Ek ek karke har dhoonda hissa jaancha jaata hai: type aur dono sire theek hon to hara, warna laal, aur bars har type ka F, micro aur macro dikhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Tagged spans ke liye micro aur macro F mein kya farq hai?",
+        "back": "Span tabhi sahi hai jab type, shuruaat aur ant teeno theek hon. Micro saare types ki sahi, dhoondi aur asli gintiyan jodkar divide karta hai, isliye aam types haavi rehte hain. Macro har type ke F ka mean hai, isliye rare types ka wazan barabar hai; jin types ka koi span hi nahi, wo chhoot jaate hain."
+      }
+    }
+  }
+}

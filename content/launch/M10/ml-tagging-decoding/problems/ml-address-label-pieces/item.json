@@ -1,0 +1,403 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-address-label-pieces",
+  "version": 1,
+  "title": "What the parcel label says, piece by piece",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "numpy",
+      "sequences",
+      "tagging"
+    ],
+    "patterns": [
+      "span-grouping",
+      "linear-scan"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules for overlaps and tests; the classic idea of turning BIO tags on word pieces into spans.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "Tagging and decoding",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n`; then the `n` pieces; then the `n` tags, both separated by spaces.",
+  "output_format": "For every case first a line with the number of spans, then one line per span: its type, first word, last word and text.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000, the sum of n over all cases ≤ 50000`\n- `a piece is 1 to 8 letters a-z or digits, with ## in front if it is glued`\n- `the first piece of a label never has ##`\n- `a type is 1 to 6 capital letters`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum over all cases is at most 50000"
+    },
+    {
+      "name": "piece",
+      "type": "string",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "tag",
+      "type": "string",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no span is left, print 0 and no other line for that case.",
+    "ties": "A word wanted by two spans goes to the earlier one."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-inside-goes-on.py"
+      },
+      "expect": "WA",
+      "why": "Lets I-X make the span before it longer without looking at the type, so two parts of different types melt into one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-a-stray-inside.py"
+      },
+      "expect": "WA",
+      "why": "Throws away an I-X that has no span to continue, although the rule says it opens a new one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shares-a-word-twice.py"
+      },
+      "expect": "WA",
+      "why": "Gives a word to both spans that touch it instead of only to the earlier one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n6\n12 ram ##pur road nag ##pur\nB-HOUSE B-STREET I-STREET I-STREET B-CITY I-CITY\n5\nshop 4 pat ##na bihar\nO I-HOUSE I-CITY I-CITY I-STATE\n",
+          "expected": "3\nHOUSE 0 0 12\nSTREET 1 2 rampur road\nCITY 3 3 nagpur\n3\nHOUSE 1 1 4\nCITY 2 2 patna\nSTATE 3 3 bihar\n",
+          "explanation": "In case 1 every span opens with a `B`. In case 2 no tag is a `B`, yet each `I` whose type is not that of the piece before opens a span."
+        },
+        {
+          "input": "2\n4\ndel ##hi gate 9\nB-CITY I-STREET I-STREET O\n3\ngo ##a 5\nB-CITY B-STREET O\n",
+          "expected": "2\nCITY 0 0 delhi\nSTREET 1 1 gate\n1\nCITY 0 0 goa\n",
+          "explanation": "In case 1 both spans touch the word `delhi`: the earlier one keeps it, so STREET starts at `gate`. In case 2 STREET wanted only `goa` and has no word left, so it is dropped."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\nroad\nO\n",
+          "note": "one piece without a part"
+        },
+        {
+          "input": "1\n1\ngoa\nI-CITY\n",
+          "note": "one stray inside tag alone"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6\na ##b ##c ##d ##e ##f\nB-X B-X B-Y I-X I-X O\n",
+          "note": "one word made of many pieces, each a span of its own"
+        },
+        {
+          "input": "1\n3\nabcdefgh ##12345678 zzzzzzzz\nB-ABCDEF I-ABCDEF I-ABCDEF\n",
+          "note": "longest pieces and type names"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\ngali 3 gali 4\nB-ST I-ST B-ST I-ST\n",
+          "note": "two spans of one type side by side"
+        },
+        {
+          "input": "1\n5\nkol ##ka ##ta port 1\nB-CITY O I-CITY I-CITY O\n",
+          "note": "an inside tag after O in the middle of a word"
+        },
+        {
+          "input": "1\n4\nnew ##town block 2\nO I-CITY O B-HOUSE\n",
+          "note": "only the glued end of a word is tagged"
+        },
+        {
+          "input": "1\n5\nsri ##na ##gar dal lake\nB-CITY B-PIN B-LAKE I-LAKE I-LAKE\n",
+          "note": "a dropped span, then one more in the same word that reaches further"
+        },
+        {
+          "input": "1\n4\nram nagar east 2\nB-ST I-STR I-S I-ST\n",
+          "note": "types that begin alike"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          "glue"
+        ],
+        [
+          13,
+          40,
+          8,
+          "two"
+        ],
+        [
+          14,
+          40,
+          8,
+          "flat"
+        ],
+        [
+          15,
+          50,
+          12,
+          "glue"
+        ],
+        [
+          16,
+          30,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          50000,
+          "long"
+        ],
+        [
+          32,
+          60,
+          800,
+          "glue"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do it in two passes: first spans in piece numbers, then piece numbers into word numbers. Do not mix the two.",
+    "Remember only the type of the piece just before: `I-X` goes on when that type is `X`, and an `O` wipes it out. The word number of a piece is how many pieces without `##` came up to it, minus one.",
+    "Keep the number of the last word already given away. A span starts at its own first word or one after that number, whichever is later, and is dropped if this passes its last word."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Give every piece a span number, then for each word look through all pieces and hand the word to the smallest span number found in it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "One pass builds the spans in piece numbers; a running count of the pieces without the glue mark turns them into word numbers; one more pass gives shared words to the earlier span."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table with a parcel label cut into pieces, the tag under each piece and the span it falls in. A marker moves over the pieces from left to right, and at the end the spans are written as whole words. A choice changes the tags.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"tags","kind":"choice","label":{"en":"The model's tags","hi-Latn":"Model ke tags"},"values":["clean","stray I","split word"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Piece 0 has B-ST: span 0 opens.","hi-Latn":"Piece 0 par B-ST hai: span 0 khula."},"panels":[{"type":"cells","rows":[["lal","##bag","gali","7","pu","##ne","city"],["B-ST","I-ST","I-ST","I-ST","B-CT","I-CT","O"],["0",null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null],["main",null,null,null,null,null,null],["main",null,null,null,null,null,null]],"rowNames":["piece","tag","span"],"colNames":["0","1","2","3","4","5","6"]}],"readouts":[{"label":"Piece","value":"0","tone":"main"},{"label":"Spans so far","value":"1"}]},{"caption":{"en":"Piece 1 has I-ST and the piece before is ST too: span 0 gets longer.","hi-Latn":"Piece 1 par I-ST hai aur pehle wala bhi ST hai: span 0 lamba hua."},"panels":[{"type":"cells","rows":[["lal","##bag","gali","7","pu","##ne","city"],["B-ST","I-ST","I-ST","I-ST","B-CT","I-CT","O"],["0","0",null,null,null,null,null]],"tones":[["main","main",null,null,null,null,null],["main","main",null,null,null,null,null],["main","main",null,null,null,null,null]],"rowNames":["piece","tag","span"],"colNames":["0","1","2","3","4","5","6"]}],"readouts":[{"label":"Piece","value":"1","tone":"main"},{"label":"Spans so far","value":"1"}]},{"caption":{"en":"Piece 2 has I-ST and the piece before is ST too: span 0 gets longer.","hi-Latn":"Piece 2 par I-ST hai aur pehle wala bhi ST hai: span 0 lamba hua."},"panels":[{"type":"cells","rows":[["lal","##bag","gali","7","pu","##ne","city"],["B-ST","I-ST","I-ST","I-ST","B-CT","I-CT","O"],["0","0","0",null,null,null,null]],"tones":[["main","main","main",null,null,null,null],["main","main","main",null,null,null,null],["main","main","main",null,null,null,null]],"rowNames":["piece","tag","span"],"colNames":["0","1","2","3","4","5","6"]}],"readouts":[{"label":"Piece","value":"2","tone":"main"},{"label":"Spans so far","value":"1"}]},{"caption":{"en":"Piece 3 has I-ST and the piece before is ST too: span 0 gets longer.","hi-Latn":"Piece 3 par I-ST hai aur pehle wala bhi ST hai: span 0 lamba hua."},"panels":[{"type":"cells","rows":[["lal","##bag","gali","7","pu","##ne","city"],["B-ST","I-ST","I-ST","I-ST","B-CT","I-CT","O"],["0","0","0","0",null,null,null]],"tones":[["main","main","main","main",null,null,null],["main","main","main","main",null,null,null],["main","main","main","main",null,null,null]],"rowNames":["piece","tag","span"],"colNames":["0","1","2","3","4","5","6"]}],"readouts":[{"label":"Piece","value":"3","tone":"main"},{"label":"Spans so far","value":"1"}]},{"caption":{"en":"Piece 4 has B-CT: span 1 opens.","hi-Latn":"Piece 4 par B-CT hai: span 1 khula."},"panels":[{"type":"cells","rows":[["lal","##bag","gali","7","pu","##ne","city"],["B-ST","I-ST","I-ST","I-ST","B-CT","I-CT","O"],["0","0","0","0","1",null,null]],"tones":[["main","main","main","main","second",null,null],["main","main","main","main","second",null,null],["main","main","main","main","second",null,null]],"rowNames":["piece","tag","span"],"colNames":["0","1","2","3","4","5","6"]}],"readouts":[{"label":"Piece","value":"4","tone":"main"},{"label":"Spans so far","value":"2"}]},{"caption":{"en":"Piece 5 has I-CT and the piece before is CT too: span 1 gets longer.","hi-Latn":"Piece 5 par I-CT hai aur pehle wala bhi CT hai: span 1 lamba hua."},"panels":[{"type":"cells","rows":[["lal","##bag","gali","7","pu","##ne","city"],["B-ST","I-ST","I-ST","I-ST","B-CT","I-CT","O"],["0","0","0","0","1","1",null]],"tones":[["main","main","main","main","second","second",null],["main","main","main","main","second","second",null],["main","main","main","main","second","second",null]],"rowNames":["piece","tag","span"],"colNames":["0","1","2","3","4","5","6"]}],"readouts":[{"label":"Piece","value":"5","tone":"main"},{"label":"Spans so far","value":"2"}]},{"caption":{"en":"Piece 6 has O: it is in no span.","hi-Latn":"Piece 6 par O hai: ye kisi span mein nahi."},"panels":[{"type":"cells","rows":[["lal","##bag","gali","7","pu","##ne","city"],["B-ST","I-ST","I-ST","I-ST","B-CT","I-CT","O"],["0","0","0","0","1","1",null]],"tones":[["main","main","main","main","second","second","mute"],["main","main","main","main","second","second","mute"],["main","main","main","main","second","second","mute"]],"rowNames":["piece","tag","span"],"colNames":["0","1","2","3","4","5","6"]}],"readouts":[{"label":"Piece","value":"6","tone":"main"},{"label":"Spans so far","value":"2"}]},{"caption":{"en":"Now in whole words: 2 spans are left. No word was wanted twice.","hi-Latn":"Ab poore words mein: 2 spans bache. Koi word do baar nahi maanga gaya."},"panels":[{"type":"cells","rows":[["lalbag","gali","7","pune","city"],["0 ST","0 ST","0 ST","1 CT",null]],"tones":[["main","main","main","second","mute"],["main","main","main","second","mute"]],"rowNames":["word","span"],"colNames":["0","1","2","3","4"]}],"readouts":[{"label":"Words","value":"5"},{"label":"Spans left","value":"2","tone":"good"}]}]},{"frames":[{"caption":{"en":"Piece 0 has I-ST but no ST just before it: it opens span 0 itself.","hi-Latn":"Piece 0 par I-ST hai par theek pehle ST nahi: ye khud span 0 kholta hai."},"panels":[{"type":"cells","rows":[["lal","##bag","gali","7","pu","##ne","city"],["I-ST","I-ST","O","I-ST","I-CT","I-CT","I-CT"],["0",null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null],["main",null,null,null,null,null,null],["main",null,null,null,null,null,null]],"rowNames":["piece","tag","span"],"colNames":["0","1","2","3","4","5","6"]}],"readouts":[{"label":"Piece","value":"0","tone":"main"},{"label":"Spans so far","value":"1"}]},{"caption":{"en":"Piece 1 has I-ST and the piece before is ST too: span 0 gets longer.","hi-Latn":"Piece 1 par I-ST hai aur pehle wala bhi ST hai: span 0 lamba hua."},"panels":[{"type":"cells","rows":[["lal","##bag","gali","7","pu","##ne","city"],["I-ST","I-ST","O","I-ST","I-CT","I-CT","I-CT"],["0","0",null,null,null,null,null]],"tones":[["main","main",null,null,null,null,null],["main","main",null,null,null,null,null],["main","main",null,null,null,null,null]],"rowNames":["piece","tag","span"],"colNames":["0","1","2","3","4","5","6"]}],"readouts":[{"label":"Piece","value":"1","tone":"main"},{"label":"Spans so far","value":"1"}]},{"caption":{"en":"Piece 2 has O: it is in no span.","hi-Latn":"Piece 2 par O hai: ye kisi span mein nahi."},"panels":[{"type":"cells","rows":[["lal","##bag","gali","7","pu","##ne","city"],["I-ST","I-ST","O","I-ST","I-CT","I-CT","I-CT"],["0","0",null,null,null,null,null]],"tones":[["main","main","mute",null,null,null,null],["main","main","mute",null,null,null,null],["main","main","mute",null,null,null,null]],"rowNames":["piece","tag","span"],"colNames":["0","1","2","3","4","5","6"]}],"readouts":[{"label":"Piece","value":"2","tone":"main"},{"label":"Spans so far","value":"1"}]},{"caption":{"en":"Piece 3 has I-ST but no ST just before it: it opens span 1 itself.","hi-Latn":"Piece 3 par I-ST hai par theek pehle ST nahi: ye khud span 1 kholta hai."},"panels":[{"type":"cells","rows":[["lal","##bag","gali","7","pu","##ne","city"],["I-ST","I-ST","O","I-ST","I-CT","I-CT","I-CT"],["0","0",null,"1",null,null,null]],"tones":[["main","main","mute","second",null,null,null],["main","main","mute","second",null,null,null],["main","main","mute","second",null,null,null]],"rowNames":["piece","tag","span"],"colNames":["0","1","2","3","4","5","6"]}],"readouts":[{"label":"Piece","value":"3","tone":"main"},{"label":"Spans so far","value":"2"}]},{"caption":{"en":"Piece 4 has I-CT but no CT just before it: it opens span 2 itself.","hi-Latn":"Piece 4 par I-CT hai par theek pehle CT nahi: ye khud span 2 kholta hai."},"panels":[{"type":"cells","rows":[["lal","##bag","gali","7","pu","##ne","city"],["I-ST","I-ST","O","I-ST","I-CT","I-CT","I-CT"],["0","0",null,"1","2",null,null]],"tones":[["main","main","mute","second","third",null,null],["main","main","mute","second","third",null,null],["main","main","mute","second","third",null,null]],"rowNames":["piece","tag","span"],"colNames":["0","1","2","3","4","5","6"]}],"readouts":[{"label":"Piece","value":"4","tone":"main"},{"label":"Spans so far","value":"3"}]},{"caption":{"en":"Piece 5 has I-CT and the piece before is CT too: span 2 gets longer.","hi-Latn":"Piece 5 par I-CT hai aur pehle wala bhi CT hai: span 2 lamba hua."},"panels":[{"type":"cells","rows":[["lal","##bag","gali","7","pu","##ne","city"],["I-ST","I-ST","O","I-ST","I-CT","I-CT","I-CT"],["0","0",null,"1","2","2",null]],"tones":[["main","main","mute","second","third","third",null],["main","main","mute","second","third","third",null],["main","main","mute","second","third","third",null]],"rowNames":["piece","tag","span"],"colNames":["0","1","2","3","4","5","6"]}],"readouts":[{"label":"Piece","value":"5","tone":"main"},{"label":"Spans so far","value":"3"}]},{"caption":{"en":"Piece 6 has I-CT and the piece before is CT too: span 2 gets longer.","hi-Latn":"Piece 6 par I-CT hai aur pehle wala bhi CT hai: span 2 lamba hua."},"panels":[{"type":"cells","rows":[["lal","##bag","gali","7","pu","##ne","city"],["I-ST","I-ST","O","I-ST","I-CT","I-CT","I-CT"],["0","0",null,"1","2","2","2"]],"tones":[["main","main","mute","second","third","third","third"],["main","main","mute","second","third","third","third"],["main","main","mute","second","third","third","third"]],"rowNames":["piece","tag","span"],"colNames":["0","1","2","3","4","5","6"]}],"readouts":[{"label":"Piece","value":"6","tone":"main"},{"label":"Spans so far","value":"3"}]},{"caption":{"en":"Now in whole words: 3 spans are left. No word was wanted twice.","hi-Latn":"Ab poore words mein: 3 spans bache. Koi word do baar nahi maanga gaya."},"panels":[{"type":"cells","rows":[["lalbag","gali","7","pune","city"],["0 ST",null,"1 ST","2 CT","2 CT"]],"tones":[["main","mute","second","third","third"],["main","mute","second","third","third"]],"rowNames":["word","span"],"colNames":["0","1","2","3","4"]}],"readouts":[{"label":"Words","value":"5"},{"label":"Spans left","value":"3","tone":"good"}]}]},{"frames":[{"caption":{"en":"Piece 0 has B-ST: span 0 opens.","hi-Latn":"Piece 0 par B-ST hai: span 0 khula."},"panels":[{"type":"cells","rows":[["lal","##bag","gali","7","pu","##ne","city"],["B-ST","I-CT","I-CT","O","B-CT","B-CT","I-CT"],["0",null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null],["main",null,null,null,null,null,null],["main",null,null,null,null,null,null]],"rowNames":["piece","tag","span"],"colNames":["0","1","2","3","4","5","6"]}],"readouts":[{"label":"Piece","value":"0","tone":"main"},{"label":"Spans so far","value":"1"}]},{"caption":{"en":"Piece 1 has I-CT but no CT just before it: it opens span 1 itself.","hi-Latn":"Piece 1 par I-CT hai par theek pehle CT nahi: ye khud span 1 kholta hai."},"panels":[{"type":"cells","rows":[["lal","##bag","gali","7","pu","##ne","city"],["B-ST","I-CT","I-CT","O","B-CT","B-CT","I-CT"],["0","1",null,null,null,null,null]],"tones":[["main","second",null,null,null,null,null],["main","second",null,null,null,null,null],["main","second",null,null,null,null,null]],"rowNames":["piece","tag","span"],"colNames":["0","1","2","3","4","5","6"]}],"readouts":[{"label":"Piece","value":"1","tone":"main"},{"label":"Spans so far","value":"2"}]},{"caption":{"en":"Piece 2 has I-CT and the piece before is CT too: span 1 gets longer.","hi-Latn":"Piece 2 par I-CT hai aur pehle wala bhi CT hai: span 1 lamba hua."},"panels":[{"type":"cells","rows":[["lal","##bag","gali","7","pu","##ne","city"],["B-ST","I-CT","I-CT","O","B-CT","B-CT","I-CT"],["0","1","1",null,null,null,null]],"tones":[["main","second","second",null,null,null,null],["main","second","second",null,null,null,null],["main","second","second",null,null,null,null]],"rowNames":["piece","tag","span"],"colNames":["0","1","2","3","4","5","6"]}],"readouts":[{"label":"Piece","value":"2","tone":"main"},{"label":"Spans so far","value":"2"}]},{"caption":{"en":"Piece 3 has O: it is in no span.","hi-Latn":"Piece 3 par O hai: ye kisi span mein nahi."},"panels":[{"type":"cells","rows":[["lal","##bag","gali","7","pu","##ne","city"],["B-ST","I-CT","I-CT","O","B-CT","B-CT","I-CT"],["0","1","1",null,null,null,null]],"tones":[["main","second","second","mute",null,null,null],["main","second","second","mute",null,null,null],["main","second","second","mute",null,null,null]],"rowNames":["piece","tag","span"],"colNames":["0","1","2","3","4","5","6"]}],"readouts":[{"label":"Piece","value":"3","tone":"main"},{"label":"Spans so far","value":"2"}]},{"caption":{"en":"Piece 4 has B-CT: span 2 opens.","hi-Latn":"Piece 4 par B-CT hai: span 2 khula."},"panels":[{"type":"cells","rows":[["lal","##bag","gali","7","pu","##ne","city"],["B-ST","I-CT","I-CT","O","B-CT","B-CT","I-CT"],["0","1","1",null,"2",null,null]],"tones":[["main","second","second","mute","third",null,null],["main","second","second","mute","third",null,null],["main","second","second","mute","third",null,null]],"rowNames":["piece","tag","span"],"colNames":["0","1","2","3","4","5","6"]}],"readouts":[{"label":"Piece","value":"4","tone":"main"},{"label":"Spans so far","value":"3"}]},{"caption":{"en":"Piece 5 has B-CT: span 3 opens.","hi-Latn":"Piece 5 par B-CT hai: span 3 khula."},"panels":[{"type":"cells","rows":[["lal","##bag","gali","7","pu","##ne","city"],["B-ST","I-CT","I-CT","O","B-CT","B-CT","I-CT"],["0","1","1",null,"2","3",null]],"tones":[["main","second","second","mute","third","good",null],["main","second","second","mute","third","good",null],["main","second","second","mute","third","good",null]],"rowNames":["piece","tag","span"],"colNames":["0","1","2","3","4","5","6"]}],"readouts":[{"label":"Piece","value":"5","tone":"main"},{"label":"Spans so far","value":"4"}]},{"caption":{"en":"Piece 6 has I-CT and the piece before is CT too: span 3 gets longer.","hi-Latn":"Piece 6 par I-CT hai aur pehle wala bhi CT hai: span 3 lamba hua."},"panels":[{"type":"cells","rows":[["lal","##bag","gali","7","pu","##ne","city"],["B-ST","I-CT","I-CT","O","B-CT","B-CT","I-CT"],["0","1","1",null,"2","3","3"]],"tones":[["main","second","second","mute","third","good","good"],["main","second","second","mute","third","good","good"],["main","second","second","mute","third","good","good"]],"rowNames":["piece","tag","span"],"colNames":["0","1","2","3","4","5","6"]}],"readouts":[{"label":"Piece","value":"6","tone":"main"},{"label":"Spans so far","value":"4"}]},{"caption":{"en":"Now in whole words: 4 spans are left. 2 time(s) a later span lost a word it shared.","hi-Latn":"Ab poore words mein: 4 spans bache. 2 baar baad wale span ne saajha word khoya."},"panels":[{"type":"cells","rows":[["lalbag","gali","7","pune","city"],["0 ST","1 CT",null,"2 CT","3 CT"]],"tones":[["main","second","mute","third","good"],["main","second","mute","third","good"]],"rowNames":["word","span"],"colNames":["0","1","2","3","4"]}],"readouts":[{"label":"Words","value":"5"},{"label":"Spans left","value":"4","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you turn BIO tags on word pieces into spans of whole words?",
+    "back": "B opens a span; I goes on only if the piece just before has the same type, otherwise it opens one (the lenient rule). A running count of unglued pieces gives word numbers. Decide who keeps a shared word."
+  },
+  "related": [
+    "ml-tags-that-may-not-touch",
+    "ml-label-spans-exact-credit",
+    "ml-best-tag-road"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Parcel ka label kya kehta hai, tukda tukda",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n`; phir `n` pieces; phir `n` tags, dono space se alag.",
+      "output_format": "Har case ke liye pehle ek line mein spans ki ginti, phir har span ki ek line: uska type, pehla word, aakhri word aur text.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000, the sum of n over all cases ≤ 50000`\n- `a piece is 1 to 8 letters a-z or digits, with ## in front if it is glued`\n- `the first piece of a label never has ##`\n- `a type is 1 to 6 capital letters`",
+      "statement_rules": {
+        "output_when_empty": "Koi span na bache to 0 print karo aur us case ke liye aur koi line nahi.",
+        "ties": "Jo word do spans chahte hain, wo pehle wale ko milta hai."
+      },
+      "hints": [
+        "Kaam do baar mein karo: pehle spans piece ke number mein, phir piece ke number se word ke number. Dono ko mat milao.",
+        "Sirf theek pehle wale piece ka type yaad rakho: `I-X` tab aage chalta hai jab wo type `X` ho, aur `O` use mita deta hai. Kisi piece ka word number hai wahan tak ke bina `##` wale pieces ki ginti, minus ek.",
+        "Jo aakhri word diya ja chuka hai uska number rakho. Span apne pehle word se ya us number ke ek baad se shuru hota hai, jo bhi baad mein ho, aur agar ye uske aakhri word se aage nikle to span hat jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har piece ko ek span number do, phir har word ke liye saare pieces dekho aur word us sabse chhote span number ko do jo usmein mile."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek pass spans ko piece number mein banata hai; bina jod wale pieces ki running count unhe word number mein badalti hai; ek aur pass saajha words pehle span ko deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein har span `B` se khulta hai. Case 2 mein ek bhi `B` nahi, phir bhi jis `I` ka type pehle wale piece ka nahi, wo span khol deta hai."
+            },
+            {
+              "explanation": "Case 1 mein dono spans word `delhi` ko chhoote hain: pehla use rakhta hai, isliye STREET `gate` se shuru hota hai. Case 2 mein STREET ko sirf `goa` chahiye tha, koi word nahi bacha, isliye hat gaya."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek table jismein parcel label ke pieces hain, har piece ke neeche tag aur uska span. Nishaan pieces par left se right chalta hai, aur ant mein spans poore words mein likhe jaate hain. Choice se tags badalte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Word pieces par lage BIO tags ko poore words ke spans mein kaise badlein?",
+        "back": "B span kholta hai; I tabhi aage chalta hai jab theek pehle wala piece usi type ka ho, warna khud span kholta hai (naram rule). Bina jod wale pieces ki running count se word number milta hai. Saajha word kiska hai, ye tay karo."
+      }
+    }
+  }
+}

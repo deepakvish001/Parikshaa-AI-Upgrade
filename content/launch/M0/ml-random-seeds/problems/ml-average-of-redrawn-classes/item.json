@@ -1,0 +1,419 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-average-of-redrawn-classes",
+  "version": 1,
+  "title": "How sure are we of the class average?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "numpy",
+      "sampling",
+      "statistics"
+    ],
+    "patterns": [
+      "bootstrap",
+      "axis-reduction"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of the bootstrap, redrawing a sample from itself to see how its mean moves.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m0",
+      "module": "Randomness you can repeat",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `n`, `times` and `seed`; then the `n` marks.",
+  "output_format": "For every case one line: the smallest, the middle and the largest average, each with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000`\n- `1 ≤ times ≤ 5000`\n- `the sum of n · times over all cases ≤ 1000000`\n- `0 ≤ mark ≤ 100, whole numbers`\n- `0 ≤ seed ≤ 1000000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "times",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "seed",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "mark",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one child and one redrawn class.",
+    "ties": "Equal averages all count when the averages are put in order.",
+    "floating": "All three numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-averages-the-columns.py"
+      },
+      "expect": "WA",
+      "why": "Averages along the wrong axis, so it mixes the first pick of every class and gives n numbers, not one for each class."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-nobody-comes-twice.py"
+      },
+      "expect": "WA",
+      "why": "Only mixes the order of the old class, so every redrawn class has the same children and the same average."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-of-the-two-middles.py"
+      },
+      "expect": "WA",
+      "why": "Takes a single value from the sorted averages even when their number is even and two stand in the middle."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3 3 5\n40 70 90\n2 4 1\n10 20\n",
+          "expected": "66.666667 73.333333 76.666667\n10.000000 17.500000 20.000000\n",
+          "explanation": "In case 1 the rows of picks are 2 2 0, then 2 1 1, then 1 0 2. The marks 90 90 40, 90 70 70 and 70 40 90 average 73.33, 76.67 and 66.67. In case 2 the averages are 15, 20, 10 and 20; in order 10, 15, 20, 20, so the middle is 17.5."
+        },
+        {
+          "input": "1\n4 2 3\n50 60 80 90\n",
+          "expected": "60.000000 68.750000 77.500000\n",
+          "explanation": "The rows of picks are 3 0 0 0 and 0 3 3 2. The averages are 60 and 77.5, and the middle of two numbers is their average, 68.75."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0\n77\n",
+          "note": "one child, one class"
+        },
+        {
+          "input": "1\n5 1 12\n10 35 60 85 100\n",
+          "note": "one redrawn class: all three answers are its average"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 5 1000000000\n0 100 0 100\n",
+          "note": "largest seed, smallest and largest marks"
+        },
+        {
+          "input": "1\n1 5000 7\n63\n",
+          "note": "one child, many classes"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 9 3\n55 55 55 55 55 55\n",
+          "note": "everybody has the same mark"
+        },
+        {
+          "input": "1\n5 5 21\n12 30 47 68 99\n",
+          "note": "as many classes as children: rows and columns look alike"
+        },
+        {
+          "input": "1\n3 2 40\n0 50 100\n",
+          "note": "two classes: the middle is between them"
+        },
+        {
+          "input": "1\n7 8 9\n90 91 92 93 94 95 0\n",
+          "note": "one child far below the others"
+        },
+        {
+          "input": "2\n6 4 100\n20 35 50 65 80 95\n6 4 101\n20 35 50 65 80 95\n",
+          "note": "the same class with two seeds"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          7,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          8,
+          "even"
+        ],
+        [
+          13,
+          30,
+          7,
+          1,
+          "square"
+        ],
+        [
+          14,
+          40,
+          5,
+          9,
+          "two"
+        ],
+        [
+          15,
+          40,
+          9,
+          6,
+          "odd-one"
+        ],
+        [
+          16,
+          20,
+          20,
+          30,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          5000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          2000,
+          500,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          10,
+          300,
+          1,
+          "square"
+        ],
+        [
+          32,
+          40,
+          100,
+          200,
+          "even"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`picks` holds places in the list, not marks. What do you get when you index an array with a whole table of indices?",
+    "You now have a table of marks with `times` rows and `n` columns. One row is one class, so you need one average for each row.",
+    "Average along the columns, so that `times` numbers are left. Then take their smallest, their median and their largest. The median already treats an even count the way we ask."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(times · n + times · log(times))",
+      "space": "O(times · n)",
+      "summary": "Take the same table of picks, then add up each redrawn class child by child and sort the averages by hand."
+    },
+    {
+      "name": "optimal",
+      "time": "O(times · n)",
+      "space": "O(times · n)",
+      "summary": "Index the marks with the whole table, average each row at once, then take the smallest, the median and the largest."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A class of eight marks and one redrawn class after another. The average of each redrawn class becomes a dot, and the dots pile up around the average of the real class.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"seed","kind":"choice","label":{"en":"Seed","hi-Latn":"Seed"},"values":["1","2","3"],"start":0}],"marks":[{"type":"dots","points":[[69,1]],"tone":"main","big":true},{"type":"segments","pairs":[[62.5,0,62.5,10]],"tone":"good","dashed":true},{"type":"dots","points":[[69,1]],"tone":"second"},{"type":"dots","points":[[61,1]],"tone":"main","big":true},{"type":"dots","points":[[69,1],[61,1]],"tone":"second"},{"type":"dots","points":[[63,1]],"tone":"main","big":true},{"type":"dots","points":[[69,1],[61,1],[63,1]],"tone":"second"},{"type":"dots","points":[[57,1]],"tone":"main","big":true},{"type":"dots","points":[[69,1],[61,1],[63,1],[57,1],[65,1],[55,1]],"tone":"second"},{"type":"dots","points":[[67,1]],"tone":"main","big":true},{"type":"dots","points":[[69,1],[61,1],[63,1],[57,1],[65,1],[55,1],[67,1],[59,1],[69,2],[57,2],[67,2]],"tone":"second"},{"type":"dots","points":[[71,1]],"tone":"main","big":true},{"type":"dots","points":[[69,1],[61,1],[63,1],[57,1],[65,1],[55,1],[67,1],[59,1],[69,2],[57,2],[67,2],[71,1],[61,2],[57,3],[69,3],[65,2],[67,3],[71,2],[67,4]],"tone":"second"},{"type":"dots","points":[[75,1]],"tone":"main","big":true},{"type":"dots","points":[[69,1],[61,1],[63,1],[57,1],[65,1],[55,1],[67,1],[59,1],[69,2],[57,2],[67,2],[71,1],[61,2],[57,3],[69,3],[65,2],[67,3],[71,2],[67,4],[75,1],[61,3],[63,2],[57,4],[59,2],[59,3],[67,5],[63,3],[55,2],[69,4],[57,5],[63,4],[49,1],[61,4],[73,1]],"tone":"second"},{"type":"dots","points":[[69,5]],"tone":"main","big":true},{"type":"dots","points":[[69,1],[61,1],[63,1],[57,1],[65,1],[55,1],[67,1],[59,1],[69,2],[57,2],[67,2],[71,1],[61,2],[57,3],[69,3],[65,2],[67,3],[71,2],[67,4],[75,1],[61,3],[63,2],[57,4],[59,2],[59,3],[67,5],[63,3],[55,2],[69,4],[57,5],[63,4],[49,1],[61,4],[73,1],[69,5],[51,1],[75,2],[67,6],[69,6],[65,3],[71,3],[65,4],[69,7],[65,5],[59,4],[69,8],[61,5],[63,5],[61,6],[61,7],[63,6],[57,6],[67,7],[63,7],[61,8],[63,8],[65,6],[55,3],[71,4]],"tone":"second"},{"type":"dots","points":[[69,9]],"tone":"main","big":true},{"type":"segments","pairs":[[62.5,0,62.5,9]],"tone":"good","dashed":true},{"type":"dots","points":[[57,1]],"tone":"second"},{"type":"dots","points":[[57,1],[67,1]],"tone":"second"},{"type":"dots","points":[[57,2]],"tone":"main","big":true},{"type":"dots","points":[[57,1],[67,1],[57,2]],"tone":"second"},{"type":"dots","points":[[57,1],[67,1],[57,2],[69,1],[67,2],[71,1]],"tone":"second"},{"type":"dots","points":[[71,2]],"tone":"main","big":true},{"type":"dots","points":[[57,1],[67,1],[57,2],[69,1],[67,2],[71,1],[71,2],[61,1],[67,3],[65,1],[63,1]],"tone":"second"},{"type":"dots","points":[[57,3]],"tone":"main","big":true},{"type":"dots","points":[[57,1],[67,1],[57,2],[69,1],[67,2],[71,1],[71,2],[61,1],[67,3],[65,1],[63,1],[57,3],[55,1],[69,2],[61,2],[59,1],[55,2],[67,4],[65,2]],"tone":"second"},{"type":"dots","points":[[67,5]],"tone":"main","big":true},{"type":"dots","points":[[57,1],[67,1],[57,2],[69,1],[67,2],[71,1],[71,2],[61,1],[67,3],[65,1],[63,1],[57,3],[55,1],[69,2],[61,2],[59,1],[55,2],[67,4],[65,2],[67,5],[61,3],[49,1],[61,4],[57,4],[65,3],[59,2],[65,4],[69,3],[69,4],[65,5],[51,1],[73,1],[69,5],[65,6]],"tone":"second"},{"type":"dots","points":[[59,3]],"tone":"main","big":true},{"type":"dots","points":[[57,1],[67,1],[57,2],[69,1],[67,2],[71,1],[71,2],[61,1],[67,3],[65,1],[63,1],[57,3],[55,1],[69,2],[61,2],[59,1],[55,2],[67,4],[65,2],[67,5],[61,3],[49,1],[61,4],[57,4],[65,3],[59,2],[65,4],[69,3],[69,4],[65,5],[51,1],[73,1],[69,5],[65,6],[59,3],[59,4],[59,5],[61,5],[61,6],[67,6],[69,6],[63,2],[63,3],[59,6],[65,7],[61,7],[63,4],[73,2],[55,3],[59,7],[69,7],[65,8],[63,5],[59,8],[57,5],[73,3],[67,7],[49,2],[57,6]],"tone":"second"},{"type":"dots","points":[[61,8]],"tone":"main","big":true},{"type":"dots","points":[[59,1]],"tone":"main","big":true},{"type":"segments","pairs":[[62.5,0,62.5,11]],"tone":"good","dashed":true},{"type":"dots","points":[[59,1]],"tone":"second"},{"type":"dots","points":[[51,1]],"tone":"main","big":true},{"type":"dots","points":[[59,1],[51,1]],"tone":"second"},{"type":"dots","points":[[59,1],[51,1],[61,1]],"tone":"second"},{"type":"dots","points":[[59,1],[51,1],[61,1],[69,1],[65,1],[63,1]],"tone":"second"},{"type":"dots","points":[[63,2]],"tone":"main","big":true},{"type":"dots","points":[[59,1],[51,1],[61,1],[69,1],[65,1],[63,1],[63,2],[53,1],[71,1],[59,2],[65,2]],"tone":"second"},{"type":"dots","points":[[59,1],[51,1],[61,1],[69,1],[65,1],[63,1],[63,2],[53,1],[71,1],[59,2],[65,2],[71,2],[67,1],[63,3],[63,4],[59,3],[67,2],[81,1],[65,3]],"tone":"second"},{"type":"dots","points":[[55,1]],"tone":"main","big":true},{"type":"dots","points":[[59,1],[51,1],[61,1],[69,1],[65,1],[63,1],[63,2],[53,1],[71,1],[59,2],[65,2],[71,2],[67,1],[63,3],[63,4],[59,3],[67,2],[81,1],[65,3],[55,1],[55,2],[67,3],[65,4],[59,4],[55,3],[73,1],[55,4],[65,5],[51,2],[65,6],[65,7],[69,2],[59,5],[61,2]],"tone":"second"},{"type":"dots","points":[[55,5]],"tone":"main","big":true},{"type":"dots","points":[[59,1],[51,1],[61,1],[69,1],[65,1],[63,1],[63,2],[53,1],[71,1],[59,2],[65,2],[71,2],[67,1],[63,3],[63,4],[59,3],[67,2],[81,1],[65,3],[55,1],[55,2],[67,3],[65,4],[59,4],[55,3],[73,1],[55,4],[65,5],[51,2],[65,6],[65,7],[69,2],[59,5],[61,2],[55,5],[61,3],[63,5],[63,6],[69,3],[67,4],[59,6],[57,1],[63,7],[63,8],[63,9],[57,2],[57,3],[67,5],[69,4],[61,4],[55,6],[61,5],[57,4],[65,8],[59,7],[63,10],[59,8],[61,6],[57,5]],"tone":"second"}],"scenes":[{"frames":[{"caption":{"en":"Redrawn class 1 has the average 68.38. 2 of the 8 children did not come in it. Dashed: the real average 62.50.","hi-Latn":"Redrawn class 1 ka average 68.38 hai. 8 mein se 2 bachche isme nahi aaye. Dashed line: asli average 62.50."},"panels":[{"type":"cells","rows":[[35,48,52,60,64,71,78,92],[1,1,0,1,1,0,2,2]],"tones":[[null,null,null,null,null,null,null,null],[null,null,"mute",null,null,"mute","second","second"]],"rowNames":["mark","picked"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7"],"title":{"en":"Class 1: how often each child came","hi-Latn":"Class 1: kaun kitni baar aaya"}},{"type":"plot","x":[40,86],"y":[0,10],"marks":[0,1],"xLabel":"average mark","yLabel":"classes","title":{"en":"One dot for each redrawn class","hi-Latn":"Har redrawn class ka ek dot"}}],"readouts":[{"label":"Classes","value":"1"},{"label":"Smallest","value":"68.38","tone":"second"},{"label":"Middle","value":"68.38","tone":"main"},{"label":"Largest","value":"68.38","tone":"second"}]},{"caption":{"en":"Redrawn class 2 has the average 60.00. 4 of the 8 children did not come in it. Dashed: the real average 62.50.","hi-Latn":"Redrawn class 2 ka average 60.00 hai. 8 mein se 4 bachche isme nahi aaye. Dashed line: asli average 62.50."},"panels":[{"type":"cells","rows":[[35,48,52,60,64,71,78,92],[0,1,3,2,0,0,2,0]],"tones":[[null,null,null,null,null,null,null,null],["mute",null,"second","second","mute","mute","second","mute"]],"rowNames":["mark","picked"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7"],"title":{"en":"Class 2: how often each child came","hi-Latn":"Class 2: kaun kitni baar aaya"}},{"type":"plot","x":[40,86],"y":[0,10],"marks":[2,3,1],"xLabel":"average mark","yLabel":"classes","title":{"en":"One dot for each redrawn class","hi-Latn":"Har redrawn class ka ek dot"}}],"readouts":[{"label":"Classes","value":"2"},{"label":"Smallest","value":"60.00","tone":"second"},{"label":"Middle","value":"64.19","tone":"main"},{"label":"Largest","value":"68.38","tone":"second"}]},{"caption":{"en":"Redrawn class 3 has the average 62.88. 4 of the 8 children did not come in it. Dashed: the real average 62.50.","hi-Latn":"Redrawn class 3 ka average 62.88 hai. 8 mein se 4 bachche isme nahi aaye. Dashed line: asli average 62.50."},"panels":[{"type":"cells","rows":[[35,48,52,60,64,71,78,92],[2,0,0,0,2,1,3,0]],"tones":[[null,null,null,null,null,null,null,null],["second","mute","mute","mute","second",null,"second","mute"]],"rowNames":["mark","picked"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7"],"title":{"en":"Class 3: how often each child came","hi-Latn":"Class 3: kaun kitni baar aaya"}},{"type":"plot","x":[40,86],"y":[0,10],"marks":[4,5,1],"xLabel":"average mark","yLabel":"classes","title":{"en":"One dot for each redrawn class","hi-Latn":"Har redrawn class ka ek dot"}}],"readouts":[{"label":"Classes","value":"3"},{"label":"Smallest","value":"60.00","tone":"second"},{"label":"Middle","value":"62.88","tone":"main"},{"label":"Largest","value":"68.38","tone":"second"}]},{"caption":{"en":"Redrawn class 4 has the average 56.25. 4 of the 8 children did not come in it. Dashed: the real average 62.50.","hi-Latn":"Redrawn class 4 ka average 56.25 hai. 8 mein se 4 bachche isme nahi aaye. Dashed line: asli average 62.50."},"panels":[{"type":"cells","rows":[[35,48,52,60,64,71,78,92],[2,0,2,2,0,0,2,0]],"tones":[[null,null,null,null,null,null,null,null],["second","mute","second","second","mute","mute","second","mute"]],"rowNames":["mark","picked"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7"],"title":{"en":"Class 4: how often each child came","hi-Latn":"Class 4: kaun kitni baar aaya"}},{"type":"plot","x":[40,86],"y":[0,10],"marks":[6,7,1],"xLabel":"average mark","yLabel":"classes","title":{"en":"One dot for each redrawn class","hi-Latn":"Har redrawn class ka ek dot"}}],"readouts":[{"label":"Classes","value":"4"},{"label":"Smallest","value":"56.25","tone":"second"},{"label":"Middle","value":"61.44","tone":"main"},{"label":"Largest","value":"68.38","tone":"second"}]},{"caption":{"en":"Redrawn class 7 has the average 66.12. 3 of the 8 children did not come in it. Dashed: the real average 62.50.","hi-Latn":"Redrawn class 7 ka average 66.12 hai. 8 mein se 3 bachche isme nahi aaye. Dashed line: asli average 62.50."},"panels":[{"type":"cells","rows":[[35,48,52,60,64,71,78,92],[1,0,2,0,1,2,0,2]],"tones":[[null,null,null,null,null,null,null,null],[null,"mute","second","mute",null,"second","mute","second"]],"rowNames":["mark","picked"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7"],"title":{"en":"Class 7: how often each child came","hi-Latn":"Class 7: kaun kitni baar aaya"}},{"type":"plot","x":[40,86],"y":[0,10],"marks":[8,9,1],"xLabel":"average mark","yLabel":"classes","title":{"en":"One dot for each redrawn class","hi-Latn":"Har redrawn class ka ek dot"}}],"readouts":[{"label":"Classes","value":"7"},{"label":"Smallest","value":"55.88","tone":"second"},{"label":"Middle","value":"62.88","tone":"main"},{"label":"Largest","value":"68.38","tone":"second"}]},{"caption":{"en":"Redrawn class 12 has the average 70.38. 3 of the 8 children did not come in it. Dashed: the real average 62.50.","hi-Latn":"Redrawn class 12 ka average 70.38 hai. 8 mein se 3 bachche isme nahi aaye. Dashed line: asli average 62.50."},"panels":[{"type":"cells","rows":[[35,48,52,60,64,71,78,92],[0,0,1,0,3,1,2,1]],"tones":[[null,null,null,null,null,null,null,null],["mute","mute",null,"mute","second",null,"second",null]],"rowNames":["mark","picked"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7"],"title":{"en":"Class 12: how often each child came","hi-Latn":"Class 12: kaun kitni baar aaya"}},{"type":"plot","x":[40,86],"y":[0,10],"marks":[10,11,1],"xLabel":"average mark","yLabel":"classes","title":{"en":"One dot for each redrawn class","hi-Latn":"Har redrawn class ka ek dot"}}],"readouts":[{"label":"Classes","value":"12"},{"label":"Smallest","value":"55.88","tone":"second"},{"label":"Middle","value":"63.69","tone":"main"},{"label":"Largest","value":"70.38","tone":"second"}]},{"caption":{"en":"Redrawn class 20 has the average 75.62. 4 of the 8 children did not come in it. Dashed: the real average 62.50.","hi-Latn":"Redrawn class 20 ka average 75.62 hai. 8 mein se 4 bachche isme nahi aaye. Dashed line: asli average 62.50."},"panels":[{"type":"cells","rows":[[35,48,52,60,64,71,78,92],[0,0,0,3,0,1,1,3]],"tones":[[null,null,null,null,null,null,null,null],["mute","mute","mute","second","mute",null,null,"second"]],"rowNames":["mark","picked"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7"],"title":{"en":"Class 20: how often each child came","hi-Latn":"Class 20: kaun kitni baar aaya"}},{"type":"plot","x":[40,86],"y":[0,10],"marks":[12,13,1],"xLabel":"average mark","yLabel":"classes","title":{"en":"One dot for each redrawn class","hi-Latn":"Har redrawn class ka ek dot"}}],"readouts":[{"label":"Classes","value":"20"},{"label":"Smallest","value":"55.88","tone":"second"},{"label":"Middle","value":"65.31","tone":"main"},{"label":"Largest","value":"75.62","tone":"second"}]},{"caption":{"en":"Redrawn class 35 has the average 69.75. 4 of the 8 children did not come in it. Dashed: the real average 62.50.","hi-Latn":"Redrawn class 35 ka average 69.75 hai. 8 mein se 4 bachche isme nahi aaye. Dashed line: asli average 62.50."},"panels":[{"type":"cells","rows":[[35,48,52,60,64,71,78,92],[0,0,2,0,2,2,0,2]],"tones":[[null,null,null,null,null,null,null,null],["mute","mute","second","mute","second","second","mute","second"]],"rowNames":["mark","picked"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7"],"title":{"en":"Class 35: how often each child came","hi-Latn":"Class 35: kaun kitni baar aaya"}},{"type":"plot","x":[40,86],"y":[0,10],"marks":[14,15,1],"xLabel":"average mark","yLabel":"classes","title":{"en":"One dot for each redrawn class","hi-Latn":"Har redrawn class ka ek dot"}}],"readouts":[{"label":"Classes","value":"35"},{"label":"Smallest","value":"49.25","tone":"second"},{"label":"Middle","value":"63.38","tone":"main"},{"label":"Largest","value":"75.62","tone":"second"}]},{"caption":{"en":"Redrawn class 60 has the average 68.88. 2 of the 8 children did not come in it. Dashed: the real average 62.50.","hi-Latn":"Redrawn class 60 ka average 68.88 hai. 8 mein se 2 bachche isme nahi aaye. Dashed line: asli average 62.50."},"panels":[{"type":"cells","rows":[[35,48,52,60,64,71,78,92],[1,0,1,1,0,2,1,2]],"tones":[[null,null,null,null,null,null,null,null],[null,"mute",null,null,"mute","second",null,"second"]],"rowNames":["mark","picked"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7"],"title":{"en":"Class 60: how often each child came","hi-Latn":"Class 60: kaun kitni baar aaya"}},{"type":"plot","x":[40,86],"y":[0,10],"marks":[16,17,1],"xLabel":"average mark","yLabel":"classes","title":{"en":"One dot for each redrawn class","hi-Latn":"Har redrawn class ka ek dot"}}],"readouts":[{"label":"Classes","value":"60"},{"label":"Smallest","value":"49.25","tone":"second"},{"label":"Middle","value":"63.44","tone":"main"},{"label":"Largest","value":"75.62","tone":"second"}]}]},{"frames":[{"caption":{"en":"Redrawn class 1 has the average 56.25. 4 of the 8 children did not come in it. Dashed: the real average 62.50.","hi-Latn":"Redrawn class 1 ka average 56.25 hai. 8 mein se 4 bachche isme nahi aaye. Dashed line: asli average 62.50."},"panels":[{"type":"cells","rows":[[35,48,52,60,64,71,78,92],[2,0,2,2,0,0,2,0]],"tones":[[null,null,null,null,null,null,null,null],["second","mute","second","second","mute","mute","second","mute"]],"rowNames":["mark","picked"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7"],"title":{"en":"Class 1: how often each child came","hi-Latn":"Class 1: kaun kitni baar aaya"}},{"type":"plot","x":[40,86],"y":[0,9],"marks":[7,18],"xLabel":"average mark","yLabel":"classes","title":{"en":"One dot for each redrawn class","hi-Latn":"Har redrawn class ka ek dot"}}],"readouts":[{"label":"Classes","value":"1"},{"label":"Smallest","value":"56.25","tone":"second"},{"label":"Middle","value":"56.25","tone":"main"},{"label":"Largest","value":"56.25","tone":"second"}]},{"caption":{"en":"Redrawn class 2 has the average 66.50. 1 of the 8 children did not come in it. Dashed: the real average 62.50.","hi-Latn":"Redrawn class 2 ka average 66.50 hai. 8 mein se 1 bachche isme nahi aaye. Dashed line: asli average 62.50."},"panels":[{"type":"cells","rows":[[35,48,52,60,64,71,78,92],[1,1,1,0,1,1,1,2]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,"mute",null,null,null,"second"]],"rowNames":["mark","picked"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7"],"title":{"en":"Class 2: how often each child came","hi-Latn":"Class 2: kaun kitni baar aaya"}},{"type":"plot","x":[40,86],"y":[0,9],"marks":[19,9,18],"xLabel":"average mark","yLabel":"classes","title":{"en":"One dot for each redrawn class","hi-Latn":"Har redrawn class ka ek dot"}}],"readouts":[{"label":"Classes","value":"2"},{"label":"Smallest","value":"56.25","tone":"second"},{"label":"Middle","value":"61.38","tone":"main"},{"label":"Largest","value":"66.50","tone":"second"}]},{"caption":{"en":"Redrawn class 3 has the average 56.38. 4 of the 8 children did not come in it. Dashed: the real average 62.50.","hi-Latn":"Redrawn class 3 ka average 56.38 hai. 8 mein se 4 bachche isme nahi aaye. Dashed line: asli average 62.50."},"panels":[{"type":"cells","rows":[[35,48,52,60,64,71,78,92],[0,2,3,0,2,1,0,0]],"tones":[[null,null,null,null,null,null,null,null],["mute","second","second","mute","second",null,"mute","mute"]],"rowNames":["mark","picked"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7"],"title":{"en":"Class 3: how often each child came","hi-Latn":"Class 3: kaun kitni baar aaya"}},{"type":"plot","x":[40,86],"y":[0,9],"marks":[20,21,18],"xLabel":"average mark","yLabel":"classes","title":{"en":"One dot for each redrawn class","hi-Latn":"Har redrawn class ka ek dot"}}],"readouts":[{"label":"Classes","value":"3"},{"label":"Smallest","value":"56.25","tone":"second"},{"label":"Middle","value":"56.38","tone":"main"},{"label":"Largest","value":"66.50","tone":"second"}]},{"caption":{"en":"Redrawn class 4 has the average 68.00. 4 of the 8 children did not come in it. Dashed: the real average 62.50.","hi-Latn":"Redrawn class 4 ka average 68.00 hai. 8 mein se 4 bachche isme nahi aaye. Dashed line: asli average 62.50."},"panels":[{"type":"cells","rows":[[35,48,52,60,64,71,78,92],[0,1,0,2,0,4,0,1]],"tones":[[null,null,null,null,null,null,null,null],["mute",null,"mute","second","mute","second","mute",null]],"rowNames":["mark","picked"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7"],"title":{"en":"Class 4: how often each child came","hi-Latn":"Class 4: kaun kitni baar aaya"}},{"type":"plot","x":[40,86],"y":[0,9],"marks":[22,0,18],"xLabel":"average mark","yLabel":"classes","title":{"en":"One dot for each redrawn class","hi-Latn":"Har redrawn class ka ek dot"}}],"readouts":[{"label":"Classes","value":"4"},{"label":"Smallest","value":"56.25","tone":"second"},{"label":"Middle","value":"61.44","tone":"main"},{"label":"Largest","value":"68.00","tone":"second"}]},{"caption":{"en":"Redrawn class 7 has the average 71.38. 2 of the 8 children did not come in it. Dashed: the real average 62.50.","hi-Latn":"Redrawn class 7 ka average 71.38 hai. 8 mein se 2 bachche isme nahi aaye. Dashed line: asli average 62.50."},"panels":[{"type":"cells","rows":[[35,48,52,60,64,71,78,92],[0,1,1,1,1,1,0,3]],"tones":[[null,null,null,null,null,null,null,null],["mute",null,null,null,null,null,"mute","second"]],"rowNames":["mark","picked"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7"],"title":{"en":"Class 7: how often each child came","hi-Latn":"Class 7: kaun kitni baar aaya"}},{"type":"plot","x":[40,86],"y":[0,9],"marks":[23,24,18],"xLabel":"average mark","yLabel":"classes","title":{"en":"One dot for each redrawn class","hi-Latn":"Har redrawn class ka ek dot"}}],"readouts":[{"label":"Classes","value":"7"},{"label":"Smallest","value":"56.25","tone":"second"},{"label":"Middle","value":"67.00","tone":"main"},{"label":"Largest","value":"71.38","tone":"second"}]},{"caption":{"en":"Redrawn class 12 has the average 56.75. 2 of the 8 children did not come in it. Dashed: the real average 62.50.","hi-Latn":"Redrawn class 12 ka average 56.75 hai. 8 mein se 2 bachche isme nahi aaye. Dashed line: asli average 62.50."},"panels":[{"type":"cells","rows":[[35,48,52,60,64,71,78,92],[2,1,1,0,1,2,1,0]],"tones":[[null,null,null,null,null,null,null,null],["second",null,null,"mute",null,"second",null,"mute"]],"rowNames":["mark","picked"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7"],"title":{"en":"Class 12: how often each child came","hi-Latn":"Class 12: kaun kitni baar aaya"}},{"type":"plot","x":[40,86],"y":[0,9],"marks":[25,26,18],"xLabel":"average mark","yLabel":"classes","title":{"en":"One dot for each redrawn class","hi-Latn":"Har redrawn class ka ek dot"}}],"readouts":[{"label":"Classes","value":"12"},{"label":"Smallest","value":"56.25","tone":"second"},{"label":"Middle","value":"65.25","tone":"main"},{"label":"Largest","value":"71.38","tone":"second"}]},{"caption":{"en":"Redrawn class 20 has the average 66.25. 3 of the 8 children did not come in it. Dashed: the real average 62.50.","hi-Latn":"Redrawn class 20 ka average 66.25 hai. 8 mein se 3 bachche isme nahi aaye. Dashed line: asli average 62.50."},"panels":[{"type":"cells","rows":[[35,48,52,60,64,71,78,92],[1,1,0,0,3,1,0,2]],"tones":[[null,null,null,null,null,null,null,null],[null,null,"mute","mute","second",null,"mute","second"]],"rowNames":["mark","picked"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7"],"title":{"en":"Class 20: how often each child came","hi-Latn":"Class 20: kaun kitni baar aaya"}},{"type":"plot","x":[40,86],"y":[0,9],"marks":[27,28,18],"xLabel":"average mark","yLabel":"classes","title":{"en":"One dot for each redrawn class","hi-Latn":"Har redrawn class ka ek dot"}}],"readouts":[{"label":"Classes","value":"20"},{"label":"Smallest","value":"54.12","tone":"second"},{"label":"Middle","value":"64.94","tone":"main"},{"label":"Largest","value":"71.38","tone":"second"}]},{"caption":{"en":"Redrawn class 35 has the average 58.12. 2 of the 8 children did not come in it. Dashed: the real average 62.50.","hi-Latn":"Redrawn class 35 ka average 58.12 hai. 8 mein se 2 bachche isme nahi aaye. Dashed line: asli average 62.50."},"panels":[{"type":"cells","rows":[[35,48,52,60,64,71,78,92],[1,1,1,1,2,2,0,0]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,"second","second","mute","mute"]],"rowNames":["mark","picked"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7"],"title":{"en":"Class 35: how often each child came","hi-Latn":"Class 35: kaun kitni baar aaya"}},{"type":"plot","x":[40,86],"y":[0,9],"marks":[29,30,18],"xLabel":"average mark","yLabel":"classes","title":{"en":"One dot for each redrawn class","hi-Latn":"Har redrawn class ka ek dot"}}],"readouts":[{"label":"Classes","value":"35"},{"label":"Smallest","value":"49.25","tone":"second"},{"label":"Middle","value":"64.50","tone":"main"},{"label":"Largest","value":"72.25","tone":"second"}]},{"caption":{"en":"Redrawn class 60 has the average 60.50. 4 of the 8 children did not come in it. Dashed: the real average 62.50.","hi-Latn":"Redrawn class 60 ka average 60.50 hai. 8 mein se 4 bachche isme nahi aaye. Dashed line: asli average 62.50."},"panels":[{"type":"cells","rows":[[35,48,52,60,64,71,78,92],[0,3,0,2,2,0,0,1]],"tones":[[null,null,null,null,null,null,null,null],["mute","second","mute","second","second","mute","mute",null]],"rowNames":["mark","picked"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7"],"title":{"en":"Class 60: how often each child came","hi-Latn":"Class 60: kaun kitni baar aaya"}},{"type":"plot","x":[40,86],"y":[0,9],"marks":[31,32,18],"xLabel":"average mark","yLabel":"classes","title":{"en":"One dot for each redrawn class","hi-Latn":"Har redrawn class ka ek dot"}}],"readouts":[{"label":"Classes","value":"60"},{"label":"Smallest","value":"48.88","tone":"second"},{"label":"Middle","value":"63.12","tone":"main"},{"label":"Largest","value":"73.88","tone":"second"}]}]},{"frames":[{"caption":{"en":"Redrawn class 1 has the average 59.62. 4 of the 8 children did not come in it. Dashed: the real average 62.50.","hi-Latn":"Redrawn class 1 ka average 59.62 hai. 8 mein se 4 bachche isme nahi aaye. Dashed line: asli average 62.50."},"panels":[{"type":"cells","rows":[[35,48,52,60,64,71,78,92],[1,3,0,0,1,0,3,0]],"tones":[[null,null,null,null,null,null,null,null],[null,"second","mute","mute",null,"mute","second","mute"]],"rowNames":["mark","picked"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7"],"title":{"en":"Class 1: how often each child came","hi-Latn":"Class 1: kaun kitni baar aaya"}},{"type":"plot","x":[40,86],"y":[0,11],"marks":[33,34],"xLabel":"average mark","yLabel":"classes","title":{"en":"One dot for each redrawn class","hi-Latn":"Har redrawn class ka ek dot"}}],"readouts":[{"label":"Classes","value":"1"},{"label":"Smallest","value":"59.62","tone":"second"},{"label":"Middle","value":"59.62","tone":"main"},{"label":"Largest","value":"59.62","tone":"second"}]},{"caption":{"en":"Redrawn class 2 has the average 50.75. 3 of the 8 children did not come in it. Dashed: the real average 62.50.","hi-Latn":"Redrawn class 2 ka average 50.75 hai. 8 mein se 3 bachche isme nahi aaye. Dashed line: asli average 62.50."},"panels":[{"type":"cells","rows":[[35,48,52,60,64,71,78,92],[2,1,2,2,1,0,0,0]],"tones":[[null,null,null,null,null,null,null,null],["second",null,"second","second",null,"mute","mute","mute"]],"rowNames":["mark","picked"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7"],"title":{"en":"Class 2: how often each child came","hi-Latn":"Class 2: kaun kitni baar aaya"}},{"type":"plot","x":[40,86],"y":[0,11],"marks":[35,36,34],"xLabel":"average mark","yLabel":"classes","title":{"en":"One dot for each redrawn class","hi-Latn":"Har redrawn class ka ek dot"}}],"readouts":[{"label":"Classes","value":"2"},{"label":"Smallest","value":"50.75","tone":"second"},{"label":"Middle","value":"55.19","tone":"main"},{"label":"Largest","value":"59.62","tone":"second"}]},{"caption":{"en":"Redrawn class 3 has the average 61.00. 3 of the 8 children did not come in it. Dashed: the real average 62.50.","hi-Latn":"Redrawn class 3 ka average 61.00 hai. 8 mein se 3 bachche isme nahi aaye. Dashed line: asli average 62.50."},"panels":[{"type":"cells","rows":[[35,48,52,60,64,71,78,92],[2,0,0,2,1,2,0,1]],"tones":[[null,null,null,null,null,null,null,null],["second","mute","mute","second",null,"second","mute",null]],"rowNames":["mark","picked"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7"],"title":{"en":"Class 3: how often each child came","hi-Latn":"Class 3: kaun kitni baar aaya"}},{"type":"plot","x":[40,86],"y":[0,11],"marks":[37,3,34],"xLabel":"average mark","yLabel":"classes","title":{"en":"One dot for each redrawn class","hi-Latn":"Har redrawn class ka ek dot"}}],"readouts":[{"label":"Classes","value":"3"},{"label":"Smallest","value":"50.75","tone":"second"},{"label":"Middle","value":"59.62","tone":"main"},{"label":"Largest","value":"61.00","tone":"second"}]},{"caption":{"en":"Redrawn class 4 has the average 68.00. 2 of the 8 children did not come in it. Dashed: the real average 62.50.","hi-Latn":"Redrawn class 4 ka average 68.00 hai. 8 mein se 2 bachche isme nahi aaye. Dashed line: asli average 62.50."},"panels":[{"type":"cells","rows":[[35,48,52,60,64,71,78,92],[0,1,0,2,1,2,1,1]],"tones":[[null,null,null,null,null,null,null,null],["mute",null,"mute","second",null,"second",null,null]],"rowNames":["mark","picked"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7"],"title":{"en":"Class 4: how often each child came","hi-Latn":"Class 4: kaun kitni baar aaya"}},{"type":"plot","x":[40,86],"y":[0,11],"marks":[38,0,34],"xLabel":"average mark","yLabel":"classes","title":{"en":"One dot for each redrawn class","hi-Latn":"Har redrawn class ka ek dot"}}],"readouts":[{"label":"Classes","value":"4"},{"label":"Smallest","value":"50.75","tone":"second"},{"label":"Middle","value":"60.31","tone":"main"},{"label":"Largest","value":"68.00","tone":"second"}]},{"caption":{"en":"Redrawn class 7 has the average 62.00. 1 of the 8 children did not come in it. Dashed: the real average 62.50.","hi-Latn":"Redrawn class 7 ka average 62.00 hai. 8 mein se 1 bachche isme nahi aaye. Dashed line: asli average 62.50."},"panels":[{"type":"cells","rows":[[35,48,52,60,64,71,78,92],[1,2,0,1,1,1,1,1]],"tones":[[null,null,null,null,null,null,null,null],[null,"second","mute",null,null,null,null,null]],"rowNames":["mark","picked"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7"],"title":{"en":"Class 7: how often each child came","hi-Latn":"Class 7: kaun kitni baar aaya"}},{"type":"plot","x":[40,86],"y":[0,11],"marks":[39,40,34],"xLabel":"average mark","yLabel":"classes","title":{"en":"One dot for each redrawn class","hi-Latn":"Har redrawn class ka ek dot"}}],"readouts":[{"label":"Classes","value":"7"},{"label":"Smallest","value":"50.75","tone":"second"},{"label":"Middle","value":"62.00","tone":"main"},{"label":"Largest","value":"68.00","tone":"second"}]},{"caption":{"en":"Redrawn class 12 has the average 70.12. 3 of the 8 children did not come in it. Dashed: the real average 62.50.","hi-Latn":"Redrawn class 12 ka average 70.12 hai. 8 mein se 3 bachche isme nahi aaye. Dashed line: asli average 62.50."},"panels":[{"type":"cells","rows":[[35,48,52,60,64,71,78,92],[1,0,1,2,0,0,1,3]],"tones":[[null,null,null,null,null,null,null,null],[null,"mute",null,"second","mute","mute",null,"second"]],"rowNames":["mark","picked"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7"],"title":{"en":"Class 12: how often each child came","hi-Latn":"Class 12: kaun kitni baar aaya"}},{"type":"plot","x":[40,86],"y":[0,11],"marks":[41,24,34],"xLabel":"average mark","yLabel":"classes","title":{"en":"One dot for each redrawn class","hi-Latn":"Har redrawn class ka ek dot"}}],"readouts":[{"label":"Classes","value":"12"},{"label":"Smallest","value":"50.75","tone":"second"},{"label":"Middle","value":"62.12","tone":"main"},{"label":"Largest","value":"70.75","tone":"second"}]},{"caption":{"en":"Redrawn class 20 has the average 54.75. 3 of the 8 children did not come in it. Dashed: the real average 62.50.","hi-Latn":"Redrawn class 20 ka average 54.75 hai. 8 mein se 3 bachche isme nahi aaye. Dashed line: asli average 62.50."},"panels":[{"type":"cells","rows":[[35,48,52,60,64,71,78,92],[2,2,1,0,0,2,1,0]],"tones":[[null,null,null,null,null,null,null,null],["second","second",null,"mute","mute","second",null,"mute"]],"rowNames":["mark","picked"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7"],"title":{"en":"Class 20: how often each child came","hi-Latn":"Class 20: kaun kitni baar aaya"}},{"type":"plot","x":[40,86],"y":[0,11],"marks":[42,43,34],"xLabel":"average mark","yLabel":"classes","title":{"en":"One dot for each redrawn class","hi-Latn":"Har redrawn class ka ek dot"}}],"readouts":[{"label":"Classes","value":"20"},{"label":"Smallest","value":"50.75","tone":"second"},{"label":"Middle","value":"62.38","tone":"main"},{"label":"Largest","value":"81.50","tone":"second"}]},{"caption":{"en":"Redrawn class 35 has the average 54.38. 2 of the 8 children did not come in it. Dashed: the real average 62.50.","hi-Latn":"Redrawn class 35 ka average 54.38 hai. 8 mein se 2 bachche isme nahi aaye. Dashed line: asli average 62.50."},"panels":[{"type":"cells","rows":[[35,48,52,60,64,71,78,92],[2,1,2,0,1,1,1,0]],"tones":[[null,null,null,null,null,null,null,null],["second",null,"second","mute",null,null,null,"mute"]],"rowNames":["mark","picked"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7"],"title":{"en":"Class 35: how often each child came","hi-Latn":"Class 35: kaun kitni baar aaya"}},{"type":"plot","x":[40,86],"y":[0,11],"marks":[44,45,34],"xLabel":"average mark","yLabel":"classes","title":{"en":"One dot for each redrawn class","hi-Latn":"Har redrawn class ka ek dot"}}],"readouts":[{"label":"Classes","value":"35"},{"label":"Smallest","value":"50.00","tone":"second"},{"label":"Middle","value":"62.25","tone":"main"},{"label":"Largest","value":"81.50","tone":"second"}]},{"caption":{"en":"Redrawn class 60 has the average 68.88. 4 of the 8 children did not come in it. Dashed: the real average 62.50.","hi-Latn":"Redrawn class 60 ka average 68.88 hai. 8 mein se 4 bachche isme nahi aaye. Dashed line: asli average 62.50."},"panels":[{"type":"cells","rows":[[35,48,52,60,64,71,78,92],[1,1,0,0,3,0,0,3]],"tones":[[null,null,null,null,null,null,null,null],[null,null,"mute","mute","second","mute","mute","second"]],"rowNames":["mark","picked"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7"],"title":{"en":"Class 60: how often each child came","hi-Latn":"Class 60: kaun kitni baar aaya"}},{"type":"plot","x":[40,86],"y":[0,11],"marks":[46,15,34],"xLabel":"average mark","yLabel":"classes","title":{"en":"One dot for each redrawn class","hi-Latn":"Har redrawn class ka ek dot"}}],"readouts":[{"label":"Classes","value":"60"},{"label":"Smallest","value":"50.00","tone":"second"},{"label":"Middle","value":"62.25","tone":"main"},{"label":"Largest","value":"81.50","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "You have one sample and no other data. How do you see how much its average could move?",
+    "back": "Redraw it from itself many times, with putting back and at the same size. Take the average of each redrawn sample and look at how the averages spread. This is the bootstrap."
+  },
+  "related": [
+    "ml-lots-back-in-the-box",
+    "ml-same-children-every-day"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Class average par kitna bharosa karein?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `n`, `times` aur `seed`; phir `n` marks.",
+      "output_format": "Har case ke liye ek line: sabse chhota, beech wala aur sabse bada average, har ek 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000`\n- `1 ≤ times ≤ 5000`\n- `the sum of n · times over all cases ≤ 1000000`\n- `0 ≤ mark ≤ 100, whole numbers`\n- `0 ≤ seed ≤ 1000000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek bachcha aur ek redrawn class hamesha hoti hai.",
+        "ties": "Barabar averages ho to kram lagate waqt sab gine jaate hain.",
+        "floating": "Teeno numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "`picks` mein list ki jagah hain, marks nahi. Kisi array ko index ki poori table se index karo to kya milta hai?",
+        "Ab tumhare paas marks ki table hai, `times` rows aur `n` columns wali. Ek row ek class hai, isliye har row ka ek average chahiye.",
+        "Columns ke saath saath average lo, taaki `times` numbers bachein. Phir unka sabse chhota, median aur sabse bada lo. Even ginti ko median wahi tareeke se sambhaalta hai jaisa hum chahte hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Picks ki wahi table lo, phir har redrawn class ko ek ek bachche karke jodo aur averages ko khud sort karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Marks ko poori table se index karo, har row ka average ek saath lo, phir sabse chhota, median aur sabse bada lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein picks ki rows 2 2 0, phir 2 1 1, phir 1 0 2 hain. Marks 90 90 40, 90 70 70 aur 70 40 90 ke averages 73.33, 76.67 aur 66.67 hain. Case 2 mein averages 15, 20, 10 aur 20 hain; kram mein 10, 15, 20, 20, isliye beech wala 17.5 hai."
+            },
+            {
+              "explanation": "Picks ki rows 3 0 0 0 aur 0 3 3 2 hain. Averages 60 aur 77.5 hain, aur do numbers ka beech unka average hai, 68.75."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aath marks ki ek class aur ek ke baad ek redrawn classes. Har redrawn class ka average ek dot banta hai, aur dots asli class ke average ke aas paas jamte jaate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Ek hi sample hai aur koi data nahi. Kaise dekhein ki uska average kitna hil sakta hai?",
+        "back": "Usi mein se kai baar dobara nikaalo, wapas rakh kar aur utne hi size ka. Har baar ka average lo aur dekho averages kitne phaile hain. Ise bootstrap kehte hain."
+      }
+    }
+  }
+}

@@ -1,0 +1,458 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-gradient-check-finds-culprit",
+  "version": 1,
+  "title": "Which gradient is lying?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "backpropagation",
+      "gradient-check"
+    ],
+    "patterns": [
+      "gradient-check",
+      "central-difference"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of checking a hand-written backward pass with central differences.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "Backprop by hand",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d h k eps limit`. Then come the `n` rows of `X`, the `n` rows of `Y`, the `d` rows of `W1`, one line with `b1`, the `h` rows of `W2` and one line with `b2`. The claimed gradients follow in the same order and shapes: `W1`, `b1`, `W2`, `b2`.",
+  "output_format": "For every case one line: the name, the numbers of the place and the relative error with 6 decimals, for example `W1 2 0 0.500000` or `b2 1 0.500000`. When nothing is above the limit: `none` and the error. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 600, 1 ≤ d, h ≤ 30, 1 ≤ k ≤ 10`\n- the sum of `n` over all cases: `≤ 1000`\n- every number of X, Y and the parameters: from `-10` to `10`\n- `0.001 ≤ eps ≤ 0.005`\n- `0.05 ≤ limit ≤ 0.5`\n- if the largest error is above `limit`, it is at least `0.001` larger than every other error of the case",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 600,
+      "note": "the sum over all cases is at most 1000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "eps",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "from 0.001 to 0.005"
+    },
+    {
+      "name": "limit",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "from 0.05 to 0.5"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one row and one unit in every layer.",
+    "ties": "The input never has two largest errors above the limit.",
+    "no_answer": "Print none and the largest error when no error is above the limit.",
+    "floating": "Errors are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-from-one-side.py"
+      },
+      "expect": "WA",
+      "why": "Uses the loss at w and at w + eps only, so half a step of bend in the loss is counted as slope."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-puts-it-back.py"
+      },
+      "expect": "WA",
+      "why": "Leaves every entry one step lower than it was, so each later slope is measured on a different network."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-difference.py"
+      },
+      "expect": "WA",
+      "why": "Compares the bare difference, so a big gradient that is slightly off hides a small one that is totally wrong."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n1 2 1 1 0.001 0.1\n2 1\n0\n0\n0\n0\n1\n1\n4\n1.5\n2\n0\n2\n1 1 1 1 0.001 0.2\n1\n3\n0\n0\n0\n1\n0\n0\n0\n-4.4\n",
+          "expected": "W1 1 0 0.250000\nnone 0.090909\n",
+          "explanation": "In case 1 the output is 1 and the loss 1. The measured slopes are 4 and 2 for W1, 2 for b1, 0 for W2 and 2 for b2. Only the claim 1.5 for the second entry of W1 is off: 0.5 out of 2. In case 2 the slope for b2 is -4, the claim is -4.4, and 0.4 / 4.4 is under the limit."
+        },
+        {
+          "input": "1\n2 1 1 2 0.002 0.3\n1\n-1\n1 0\n-1 0\n0\n0\n2 0\n0 1\n-4\n0\n0 0\n0 -2\n",
+          "expected": "b2 1 2.000000\n",
+          "explanation": "The hidden unit gives 0 on both rows, so the outputs are 0 and 1. The slope for the second output bias is 2, but the claim is -2: the sign is wrong, and the error is 4 / 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 0.001 0.1\n0\n1\n0\n0\n0\n0\n0\n0\n0\n-2\n",
+          "note": "every parameter is 0 and only the last bias has a slope, claimed right"
+        },
+        {
+          "input": "1\n1 1 1 1 0.001 0.1\n0\n1\n0\n0\n0\n0\n0\n0\n0\n-1\n",
+          "note": "the forgotten factor 2 in the last bias"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 0.005 0.5\n10\n-10\n10\n10\n10\n10\n0\n0\n60\n6\n",
+          "note": "large numbers: tanh is flat and its gradients are 0"
+        },
+        {
+          "input": "1\n2 1 1 1 0.001 0.05\n0\n0\n1\n3\n0\n0\n0\n0\n0\n0\n0\n-3.7\n",
+          "note": "smallest limit, one error just above it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 2 1 0.002 0.05\n1\n-1\n0.5\n0.5\n0 0\n0 0\n0\n0\n0.5\n0 0\n0 0\n0\n0\n0\n",
+          "note": "a loss of 0: every slope is 0 and every claim is 0"
+        },
+        {
+          "input": "1\n1 1 1 1 0.001 0.2\n0\n2\n0.5\n0.5\n1\n1.537883\n0.0005\n0\n0\n0\n",
+          "note": "a tiny claim against a slope of 0 is weighed with 0.001"
+        },
+        {
+          "input": "1\n1 3 2 1 0.002 0.2\n1 0 -1\n1\n0 0\n0 0\n0 0\n0 0\n1\n-1\n2\n2 -2\n0 0\n-2 2\n2 2\n0\n0\n2\n",
+          "note": "batch of 1, more inputs than units, one claim has the wrong sign"
+        },
+        {
+          "input": "1\n4 1 1 1 0.001 0.3\n0\n0\n0\n0\n1\n1\n1\n1\n0\n0\n0\n0\n0\n0\n0\n-8\n",
+          "note": "the claim forgot the mean over 4 rows"
+        },
+        {
+          "input": "1\n1 3 2 4 0.002 0.2\n0 0 0\n0 0 0 0\n0 0\n0 0\n0 0\n0 0\n0 0 0 0\n0 0 0 0\n0 0 0 1\n0 0\n0 0\n0 0\n0 0\n0 0 0 0\n0 0.7 0 0\n0 0 0 2\n",
+          "note": "the culprit sits in W2 and the shapes are all different"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          5,
+          3,
+          3,
+          2,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          4,
+          4,
+          3,
+          3,
+          "small"
+        ],
+        [
+          13,
+          20,
+          5,
+          3,
+          2,
+          3,
+          "right"
+        ],
+        [
+          14,
+          20,
+          4,
+          3,
+          4,
+          2,
+          "flat"
+        ],
+        [
+          15,
+          20,
+          1,
+          4,
+          3,
+          2,
+          "mix"
+        ],
+        [
+          16,
+          20,
+          6,
+          2,
+          4,
+          3,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          600,
+          25,
+          20,
+          4,
+          "full"
+        ],
+        [
+          22,
+          1,
+          500,
+          12,
+          30,
+          8,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          16,
+          5,
+          6,
+          4,
+          "small"
+        ],
+        [
+          32,
+          60,
+          16,
+          6,
+          4,
+          5,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write one small function that only gives the loss for the present parameters. How often do you need it for one entry?",
+    "Go through the four arrays entry by entry. Set the entry to its old value plus `eps`, take the loss, then to its old value minus `eps`, and take the loss again.",
+    "Remember the old value and write it back before the next entry, or the later slopes belong to another network. `np.ndindex(array.shape)` walks over the places of a matrix and of a bias alike."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n * h * (d + k)) for q parameters",
+      "space": "O(q + n * (d + k))",
+      "summary": "Do the same two loss measurements for each parameter with plain loops over rows, units and outputs."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * n * h * (d + k)) for q parameters",
+      "space": "O(n * (h + k))",
+      "summary": "Two whole forward passes for each parameter, each one done with matrix products; put the old value back after every measurement and keep the largest relative error."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The loss drawn as one weight turns, with two points at equal steps to the left and right and a line through them. Bars set the measured slope beside the claimed one, weight after weight. The slider changes the step.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"step","kind":"slider","label":{"en":"Size of the step","hi-Latn":"Kadam ka size"},"values":["0.8","0.4","0.2","0.1"],"start":1}],"marks":[{"type":"line","points":[[-0.4,1.051],[-0.34,0.9459],[-0.28,0.8487],[-0.22,0.7627],[-0.16,0.6903],[-0.1,0.6335],[-0.04,0.5934],[0.02,0.5705],[0.08,0.5643],[0.14,0.5742],[0.2,0.5987],[0.26,0.6365],[0.32,0.6857],[0.38,0.7447],[0.44,0.8118],[0.5,0.8854],[0.56,0.9641],[0.62,1.046],[0.68,1.131],[0.74,1.217],[0.8,1.303],[0.86,1.389],[0.92,1.473],[0.98,1.555],[1.04,1.635],[1.1,1.711],[1.16,1.784],[1.22,1.854],[1.28,1.92],[1.34,1.982],[1.4,2.041],[1.46,2.096],[1.52,2.147],[1.58,2.195],[1.64,2.239],[1.7,2.281],[1.76,2.319],[1.82,2.355],[1.88,2.388],[1.94,2.418],[2,2.447]],"tone":"mute"},{"type":"dots","points":[[0,0.5762],[1.6,2.21]],"tone":"second","big":true,"labels":["left","right"]},{"type":"line","points":[[0,0.5762],[1.6,2.21]],"tone":"main"},{"type":"line","points":[[-0.9,1.556],[-0.84,1.503],[-0.78,1.456],[-0.72,1.416],[-0.66,1.383],[-0.6,1.356],[-0.54,1.335],[-0.48,1.319],[-0.42,1.309],[-0.36,1.303],[-0.3,1.3],[-0.24,1.301],[-0.18,1.303],[-0.12,1.306],[-0.06,1.31],[1.11e-16,1.313],[0.06,1.315],[0.12,1.315],[0.18,1.313],[0.24,1.31],[0.3,1.303],[0.36,1.295],[0.42,1.285],[0.48,1.274],[0.54,1.261],[0.6,1.248],[0.66,1.236],[0.72,1.225],[0.78,1.215],[0.84,1.207],[0.9,1.201],[0.96,1.198],[1.02,1.197],[1.08,1.199],[1.14,1.204],[1.2,1.211],[1.26,1.22],[1.32,1.231],[1.38,1.244],[1.44,1.257],[1.5,1.272]],"tone":"mute"},{"type":"dots","points":[[-0.5,1.324],[1.1,1.2]],"tone":"second","big":true,"labels":["left","right"]},{"type":"line","points":[[-0.5,1.324],[1.1,1.2]],"tone":"main"},{"type":"line","points":[[0.2,0.7286],[0.26,0.7255],[0.32,0.7257],[0.38,0.7293],[0.44,0.7362],[0.5,0.7465],[0.56,0.7601],[0.62,0.7771],[0.68,0.7975],[0.74,0.8212],[0.8,0.8482],[0.86,0.8786],[0.92,0.9124],[0.98,0.9495],[1.04,0.99],[1.1,1.034],[1.16,1.081],[1.22,1.132],[1.28,1.185],[1.34,1.243],[1.4,1.303],[1.46,1.367],[1.52,1.435],[1.58,1.505],[1.64,1.579],[1.7,1.657],[1.76,1.738],[1.82,1.822],[1.88,1.909],[1.94,2],[2,2.094],[2.06,2.192],[2.12,2.292],[2.18,2.397],[2.24,2.504],[2.3,2.615],[2.36,2.73],[2.42,2.847],[2.48,2.968],[2.54,3.093],[2.6,3.22]],"tone":"mute"},{"type":"dots","points":[[0.6,0.7711],[2.2,2.432]],"tone":"second","big":true,"labels":["left","right"]},{"type":"line","points":[[0.6,0.7711],[2.2,2.432]],"tone":"main"},{"type":"line","points":[[-1.4,2.61],[-1.34,2.477],[-1.28,2.35],[-1.22,2.231],[-1.16,2.118],[-1.1,2.014],[-1.04,1.916],[-0.98,1.825],[-0.92,1.742],[-0.86,1.666],[-0.8,1.597],[-0.74,1.535],[-0.68,1.481],[-0.62,1.433],[-0.56,1.393],[-0.5,1.36],[-0.44,1.334],[-0.38,1.316],[-0.32,1.304],[-0.26,1.3],[-0.2,1.303],[-0.14,1.314],[-0.08,1.331],[-0.02,1.356],[0.04,1.388],[0.1,1.427],[0.16,1.473],[0.22,1.526],[0.28,1.587],[0.34,1.655],[0.4,1.73],[0.46,1.812],[0.52,1.902],[0.58,1.998],[0.64,2.102],[0.7,2.213],[0.76,2.331],[0.82,2.457],[0.88,2.59],[0.94,2.729],[1,2.876]],"tone":"mute"},{"type":"dots","points":[[-1,1.855],[0.6,2.032]],"tone":"second","big":true,"labels":["left","right"]},{"type":"line","points":[[-1,1.855],[0.6,2.032]],"tone":"main"},{"type":"dots","points":[[0.4,0.7662],[1.2,1.831]],"tone":"second","big":true,"labels":["left","right"]},{"type":"line","points":[[0.3,0.6331],[1.3,1.964]],"tone":"main"},{"type":"dots","points":[[-0.1,1.307],[0.7,1.228]],"tone":"second","big":true,"labels":["left","right"]},{"type":"line","points":[[-0.2,1.317],[0.8,1.218]],"tone":"main"},{"type":"dots","points":[[1,0.9627],[1.8,1.793]],"tone":"second","big":true,"labels":["left","right"]},{"type":"line","points":[[0.9,0.8588],[1.9,1.897]],"tone":"main"},{"type":"dots","points":[[-0.6,1.419],[0.2,1.508]],"tone":"second","big":true,"labels":["left","right"]},{"type":"line","points":[[-0.7,1.408],[0.3,1.519]],"tone":"main"},{"type":"dots","points":[[0.6,1.019],[1,1.582]],"tone":"second","big":true},{"type":"line","points":[[0.3,0.5961],[1.3,2.005]],"tone":"main"},{"type":"dots","points":[[0.1,1.315],[0.5,1.269]],"tone":"second","big":true},{"type":"line","points":[[-0.2,1.349],[0.8,1.235]],"tone":"main"},{"type":"dots","points":[[1.2,1.114],[1.6,1.53]],"tone":"second","big":true},{"type":"line","points":[[0.9,0.8029],[1.9,1.841]],"tone":"main"},{"type":"dots","points":[[-0.4,1.321],[0,1.366]],"tone":"second","big":true},{"type":"line","points":[[-0.7,1.288],[0.3,1.399]],"tone":"main"},{"type":"dots","points":[[0.7,1.16],[0.9,1.445]],"tone":"second","big":true},{"type":"line","points":[[0.3,0.5887],[1.3,2.016]],"tone":"main"},{"type":"dots","points":[[0.2,1.312],[0.4,1.289]],"tone":"second","big":true},{"type":"line","points":[[-0.2,1.36],[0.8,1.241]],"tone":"main"},{"type":"dots","points":[[1.3,1.204],[1.5,1.412]],"tone":"second","big":true},{"type":"line","points":[[0.9,0.7889],[1.9,1.827]],"tone":"main"},{"type":"dots","points":[[-0.3,1.302],[-0.1,1.324]],"tone":"second","big":true},{"type":"line","points":[[-0.7,1.258],[0.3,1.369]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Weight w = 0.8: one step of 0.80 to each side gives the losses 0.576 and 2.210.","hi-Latn":"Weight w = 0.8: dono taraf 0.80 ka ek kadam, loss 0.576 aur 2.210 milte hain."},"panels":[{"type":"plot","x":[-0.4,2],"y":[0,2.814],"marks":[0,1],"xLabel":"weight w","yLabel":"loss"},{"type":"bars","names":["measured","claimed"],"values":[0,1.43],"range":[-2.5,2.5],"tones":["mute","third"],"title":{"en":"Two slopes","hi-Latn":"Do slopes"}}],"readouts":[{"label":"Weight","value":"w","tone":"second"},{"label":"Claimed","value":"1.43","tone":"third"}]},{"caption":{"en":"The line through both points has the slope 1.021. The claim is 1.43: they do not fit.","hi-Latn":"Dono points se guzarti line ka slope 1.021 hai. Bataya gaya 1.43 hai: dono nahi milte."},"panels":[{"type":"plot","x":[-0.4,2],"y":[0,2.814],"marks":[0,1,2],"xLabel":"weight w","yLabel":"loss"},{"type":"bars","names":["measured","claimed"],"values":[1.021,1.43],"range":[-2.5,2.5],"tones":["main","bad"],"title":{"en":"Two slopes","hi-Latn":"Do slopes"}}],"readouts":[{"label":"Weight","value":"w","tone":"second"},{"label":"Claimed","value":"1.43","tone":"third"},{"label":"Measured","value":"1.021","tone":"main"},{"label":"Relative error","value":"0.286","tone":"bad"}]},{"caption":{"en":"Weight b = 0.3: one step of 0.80 to each side gives the losses 1.324 and 1.200.","hi-Latn":"Weight b = 0.3: dono taraf 0.80 ka ek kadam, loss 1.324 aur 1.200 milte hain."},"panels":[{"type":"plot","x":[-0.9,1.5],"y":[0,1.789],"marks":[3,4],"xLabel":"weight b","yLabel":"loss"},{"type":"bars","names":["measured","claimed"],"values":[0,-0.12],"range":[-2.5,2.5],"tones":["mute","third"],"title":{"en":"Two slopes","hi-Latn":"Do slopes"}}],"readouts":[{"label":"Weight","value":"b","tone":"second"},{"label":"Claimed","value":"-0.12","tone":"third"}]},{"caption":{"en":"The line through both points has the slope -0.077. The claim is -0.12: they do not fit.","hi-Latn":"Dono points se guzarti line ka slope -0.077 hai. Bataya gaya -0.12 hai: dono nahi milte."},"panels":[{"type":"plot","x":[-0.9,1.5],"y":[0,1.789],"marks":[3,4,5],"xLabel":"weight b","yLabel":"loss"},{"type":"bars","names":["measured","claimed"],"values":[-0.07713,-0.12],"range":[-2.5,2.5],"tones":["main","bad"],"title":{"en":"Two slopes","hi-Latn":"Do slopes"}}],"readouts":[{"label":"Weight","value":"b","tone":"second"},{"label":"Claimed","value":"-0.12","tone":"third"},{"label":"Measured","value":"-0.077","tone":"main"},{"label":"Relative error","value":"0.357","tone":"bad"}]},{"caption":{"en":"Weight v = 1.4: one step of 0.80 to each side gives the losses 0.771 and 2.432.","hi-Latn":"Weight v = 1.4: dono taraf 0.80 ka ek kadam, loss 0.771 aur 2.432 milte hain."},"panels":[{"type":"plot","x":[0.2,2.6],"y":[0,3.703],"marks":[6,7],"xLabel":"weight v","yLabel":"loss"},{"type":"bars","names":["measured","claimed"],"values":[0,-1.04],"range":[-2.5,2.5],"tones":["mute","third"],"title":{"en":"Two slopes","hi-Latn":"Do slopes"}}],"readouts":[{"label":"Weight","value":"v","tone":"second"},{"label":"Claimed","value":"-1.04","tone":"third"}]},{"caption":{"en":"The line through both points has the slope 1.038. The claim is -1.04: they do not fit.","hi-Latn":"Dono points se guzarti line ka slope 1.038 hai. Bataya gaya -1.04 hai: dono nahi milte."},"panels":[{"type":"plot","x":[0.2,2.6],"y":[0,3.703],"marks":[6,7,8],"xLabel":"weight v","yLabel":"loss"},{"type":"bars","names":["measured","claimed"],"values":[1.038,-1.04],"range":[-2.5,2.5],"tones":["main","bad"],"title":{"en":"Two slopes","hi-Latn":"Do slopes"}}],"readouts":[{"label":"Weight","value":"v","tone":"second"},{"label":"Claimed","value":"-1.04","tone":"third"},{"label":"Measured","value":"1.038","tone":"main"},{"label":"Relative error","value":"1.998","tone":"bad"}]},{"caption":{"en":"Weight a = -0.2: one step of 0.80 to each side gives the losses 1.855 and 2.032.","hi-Latn":"Weight a = -0.2: dono taraf 0.80 ka ek kadam, loss 1.855 aur 2.032 milte hain."},"panels":[{"type":"plot","x":[-1.4,1],"y":[0,3.308],"marks":[9,10],"xLabel":"weight a","yLabel":"loss"},{"type":"bars","names":["measured","claimed"],"values":[0,0.11],"range":[-2.5,2.5],"tones":["mute","third"],"title":{"en":"Two slopes","hi-Latn":"Do slopes"}}],"readouts":[{"label":"Weight","value":"a","tone":"second"},{"label":"Claimed","value":"0.11","tone":"third"}]},{"caption":{"en":"The line through both points has the slope 0.111. The claim is 0.11: they fit.","hi-Latn":"Dono points se guzarti line ka slope 0.111 hai. Bataya gaya 0.11 hai: dono milte hain."},"panels":[{"type":"plot","x":[-1.4,1],"y":[0,3.308],"marks":[9,10,11],"xLabel":"weight a","yLabel":"loss"},{"type":"bars","names":["measured","claimed"],"values":[0.1109,0.11],"range":[-2.5,2.5],"tones":["main","good"],"title":{"en":"Two slopes","hi-Latn":"Do slopes"}}],"readouts":[{"label":"Weight","value":"a","tone":"second"},{"label":"Claimed","value":"0.11","tone":"third"},{"label":"Measured","value":"0.111","tone":"main"},{"label":"Relative error","value":"0.008","tone":"good"}]}]},{"frames":[{"caption":{"en":"Weight w = 0.8: one step of 0.40 to each side gives the losses 0.766 and 1.831.","hi-Latn":"Weight w = 0.8: dono taraf 0.40 ka ek kadam, loss 0.766 aur 1.831 milte hain."},"panels":[{"type":"plot","x":[-0.4,2],"y":[0,2.814],"marks":[0,12],"xLabel":"weight w","yLabel":"loss"},{"type":"bars","names":["measured","claimed"],"values":[0,1.43],"range":[-2.5,2.5],"tones":["mute","third"],"title":{"en":"Two slopes","hi-Latn":"Do slopes"}}],"readouts":[{"label":"Weight","value":"w","tone":"second"},{"label":"Claimed","value":"1.43","tone":"third"}]},{"caption":{"en":"The line through both points has the slope 1.331. The claim is 1.43: they fit.","hi-Latn":"Dono points se guzarti line ka slope 1.331 hai. Bataya gaya 1.43 hai: dono milte hain."},"panels":[{"type":"plot","x":[-0.4,2],"y":[0,2.814],"marks":[0,12,13],"xLabel":"weight w","yLabel":"loss"},{"type":"bars","names":["measured","claimed"],"values":[1.331,1.43],"range":[-2.5,2.5],"tones":["main","good"],"title":{"en":"Two slopes","hi-Latn":"Do slopes"}}],"readouts":[{"label":"Weight","value":"w","tone":"second"},{"label":"Claimed","value":"1.43","tone":"third"},{"label":"Measured","value":"1.331","tone":"main"},{"label":"Relative error","value":"0.069","tone":"good"}]},{"caption":{"en":"Weight b = 0.3: one step of 0.40 to each side gives the losses 1.307 and 1.228.","hi-Latn":"Weight b = 0.3: dono taraf 0.40 ka ek kadam, loss 1.307 aur 1.228 milte hain."},"panels":[{"type":"plot","x":[-0.9,1.5],"y":[0,1.789],"marks":[3,14],"xLabel":"weight b","yLabel":"loss"},{"type":"bars","names":["measured","claimed"],"values":[0,-0.12],"range":[-2.5,2.5],"tones":["mute","third"],"title":{"en":"Two slopes","hi-Latn":"Do slopes"}}],"readouts":[{"label":"Weight","value":"b","tone":"second"},{"label":"Claimed","value":"-0.12","tone":"third"}]},{"caption":{"en":"The line through both points has the slope -0.099. The claim is -0.12: they do not fit.","hi-Latn":"Dono points se guzarti line ka slope -0.099 hai. Bataya gaya -0.12 hai: dono nahi milte."},"panels":[{"type":"plot","x":[-0.9,1.5],"y":[0,1.789],"marks":[3,14,15],"xLabel":"weight b","yLabel":"loss"},{"type":"bars","names":["measured","claimed"],"values":[-0.09864,-0.12],"range":[-2.5,2.5],"tones":["main","bad"],"title":{"en":"Two slopes","hi-Latn":"Do slopes"}}],"readouts":[{"label":"Weight","value":"b","tone":"second"},{"label":"Claimed","value":"-0.12","tone":"third"},{"label":"Measured","value":"-0.099","tone":"main"},{"label":"Relative error","value":"0.178","tone":"bad"}]},{"caption":{"en":"Weight v = 1.4: one step of 0.40 to each side gives the losses 0.963 and 1.793.","hi-Latn":"Weight v = 1.4: dono taraf 0.40 ka ek kadam, loss 0.963 aur 1.793 milte hain."},"panels":[{"type":"plot","x":[0.2,2.6],"y":[0,3.703],"marks":[6,16],"xLabel":"weight v","yLabel":"loss"},{"type":"bars","names":["measured","claimed"],"values":[0,-1.04],"range":[-2.5,2.5],"tones":["mute","third"],"title":{"en":"Two slopes","hi-Latn":"Do slopes"}}],"readouts":[{"label":"Weight","value":"v","tone":"second"},{"label":"Claimed","value":"-1.04","tone":"third"}]},{"caption":{"en":"The line through both points has the slope 1.038. The claim is -1.04: they do not fit.","hi-Latn":"Dono points se guzarti line ka slope 1.038 hai. Bataya gaya -1.04 hai: dono nahi milte."},"panels":[{"type":"plot","x":[0.2,2.6],"y":[0,3.703],"marks":[6,16,17],"xLabel":"weight v","yLabel":"loss"},{"type":"bars","names":["measured","claimed"],"values":[1.038,-1.04],"range":[-2.5,2.5],"tones":["main","bad"],"title":{"en":"Two slopes","hi-Latn":"Do slopes"}}],"readouts":[{"label":"Weight","value":"v","tone":"second"},{"label":"Claimed","value":"-1.04","tone":"third"},{"label":"Measured","value":"1.038","tone":"main"},{"label":"Relative error","value":"1.998","tone":"bad"}]},{"caption":{"en":"Weight a = -0.2: one step of 0.40 to each side gives the losses 1.419 and 1.508.","hi-Latn":"Weight a = -0.2: dono taraf 0.40 ka ek kadam, loss 1.419 aur 1.508 milte hain."},"panels":[{"type":"plot","x":[-1.4,1],"y":[0,3.308],"marks":[9,18],"xLabel":"weight a","yLabel":"loss"},{"type":"bars","names":["measured","claimed"],"values":[0,0.11],"range":[-2.5,2.5],"tones":["mute","third"],"title":{"en":"Two slopes","hi-Latn":"Do slopes"}}],"readouts":[{"label":"Weight","value":"a","tone":"second"},{"label":"Claimed","value":"0.11","tone":"third"}]},{"caption":{"en":"The line through both points has the slope 0.111. The claim is 0.11: they fit.","hi-Latn":"Dono points se guzarti line ka slope 0.111 hai. Bataya gaya 0.11 hai: dono milte hain."},"panels":[{"type":"plot","x":[-1.4,1],"y":[0,3.308],"marks":[9,18,19],"xLabel":"weight a","yLabel":"loss"},{"type":"bars","names":["measured","claimed"],"values":[0.1109,0.11],"range":[-2.5,2.5],"tones":["main","good"],"title":{"en":"Two slopes","hi-Latn":"Do slopes"}}],"readouts":[{"label":"Weight","value":"a","tone":"second"},{"label":"Claimed","value":"0.11","tone":"third"},{"label":"Measured","value":"0.111","tone":"main"},{"label":"Relative error","value":"0.008","tone":"good"}]}]},{"frames":[{"caption":{"en":"Weight w = 0.8: one step of 0.20 to each side gives the losses 1.019 and 1.582.","hi-Latn":"Weight w = 0.8: dono taraf 0.20 ka ek kadam, loss 1.019 aur 1.582 milte hain."},"panels":[{"type":"plot","x":[-0.4,2],"y":[0,2.814],"marks":[0,20],"xLabel":"weight w","yLabel":"loss"},{"type":"bars","names":["measured","claimed"],"values":[0,1.43],"range":[-2.5,2.5],"tones":["mute","third"],"title":{"en":"Two slopes","hi-Latn":"Do slopes"}}],"readouts":[{"label":"Weight","value":"w","tone":"second"},{"label":"Claimed","value":"1.43","tone":"third"}]},{"caption":{"en":"The line through both points has the slope 1.408. The claim is 1.43: they fit.","hi-Latn":"Dono points se guzarti line ka slope 1.408 hai. Bataya gaya 1.43 hai: dono milte hain."},"panels":[{"type":"plot","x":[-0.4,2],"y":[0,2.814],"marks":[0,20,21],"xLabel":"weight w","yLabel":"loss"},{"type":"bars","names":["measured","claimed"],"values":[1.408,1.43],"range":[-2.5,2.5],"tones":["main","good"],"title":{"en":"Two slopes","hi-Latn":"Do slopes"}}],"readouts":[{"label":"Weight","value":"w","tone":"second"},{"label":"Claimed","value":"1.43","tone":"third"},{"label":"Measured","value":"1.408","tone":"main"},{"label":"Relative error","value":"0.015","tone":"good"}]},{"caption":{"en":"Weight b = 0.3: one step of 0.20 to each side gives the losses 1.315 and 1.269.","hi-Latn":"Weight b = 0.3: dono taraf 0.20 ka ek kadam, loss 1.315 aur 1.269 milte hain."},"panels":[{"type":"plot","x":[-0.9,1.5],"y":[0,1.789],"marks":[3,22],"xLabel":"weight b","yLabel":"loss"},{"type":"bars","names":["measured","claimed"],"values":[0,-0.12],"range":[-2.5,2.5],"tones":["mute","third"],"title":{"en":"Two slopes","hi-Latn":"Do slopes"}}],"readouts":[{"label":"Weight","value":"b","tone":"second"},{"label":"Claimed","value":"-0.12","tone":"third"}]},{"caption":{"en":"The line through both points has the slope -0.114. The claim is -0.12: they fit.","hi-Latn":"Dono points se guzarti line ka slope -0.114 hai. Bataya gaya -0.12 hai: dono milte hain."},"panels":[{"type":"plot","x":[-0.9,1.5],"y":[0,1.789],"marks":[3,22,23],"xLabel":"weight b","yLabel":"loss"},{"type":"bars","names":["measured","claimed"],"values":[-0.1142,-0.12],"range":[-2.5,2.5],"tones":["main","good"],"title":{"en":"Two slopes","hi-Latn":"Do slopes"}}],"readouts":[{"label":"Weight","value":"b","tone":"second"},{"label":"Claimed","value":"-0.12","tone":"third"},{"label":"Measured","value":"-0.114","tone":"main"},{"label":"Relative error","value":"0.048","tone":"good"}]},{"caption":{"en":"Weight v = 1.4: one step of 0.20 to each side gives the losses 1.114 and 1.530.","hi-Latn":"Weight v = 1.4: dono taraf 0.20 ka ek kadam, loss 1.114 aur 1.530 milte hain."},"panels":[{"type":"plot","x":[0.2,2.6],"y":[0,3.703],"marks":[6,24],"xLabel":"weight v","yLabel":"loss"},{"type":"bars","names":["measured","claimed"],"values":[0,-1.04],"range":[-2.5,2.5],"tones":["mute","third"],"title":{"en":"Two slopes","hi-Latn":"Do slopes"}}],"readouts":[{"label":"Weight","value":"v","tone":"second"},{"label":"Claimed","value":"-1.04","tone":"third"}]},{"caption":{"en":"The line through both points has the slope 1.038. The claim is -1.04: they do not fit.","hi-Latn":"Dono points se guzarti line ka slope 1.038 hai. Bataya gaya -1.04 hai: dono nahi milte."},"panels":[{"type":"plot","x":[0.2,2.6],"y":[0,3.703],"marks":[6,24,25],"xLabel":"weight v","yLabel":"loss"},{"type":"bars","names":["measured","claimed"],"values":[1.038,-1.04],"range":[-2.5,2.5],"tones":["main","bad"],"title":{"en":"Two slopes","hi-Latn":"Do slopes"}}],"readouts":[{"label":"Weight","value":"v","tone":"second"},{"label":"Claimed","value":"-1.04","tone":"third"},{"label":"Measured","value":"1.038","tone":"main"},{"label":"Relative error","value":"1.998","tone":"bad"}]},{"caption":{"en":"Weight a = -0.2: one step of 0.20 to each side gives the losses 1.321 and 1.366.","hi-Latn":"Weight a = -0.2: dono taraf 0.20 ka ek kadam, loss 1.321 aur 1.366 milte hain."},"panels":[{"type":"plot","x":[-1.4,1],"y":[0,3.308],"marks":[9,26],"xLabel":"weight a","yLabel":"loss"},{"type":"bars","names":["measured","claimed"],"values":[0,0.11],"range":[-2.5,2.5],"tones":["mute","third"],"title":{"en":"Two slopes","hi-Latn":"Do slopes"}}],"readouts":[{"label":"Weight","value":"a","tone":"second"},{"label":"Claimed","value":"0.11","tone":"third"}]},{"caption":{"en":"The line through both points has the slope 0.111. The claim is 0.11: they fit.","hi-Latn":"Dono points se guzarti line ka slope 0.111 hai. Bataya gaya 0.11 hai: dono milte hain."},"panels":[{"type":"plot","x":[-1.4,1],"y":[0,3.308],"marks":[9,26,27],"xLabel":"weight a","yLabel":"loss"},{"type":"bars","names":["measured","claimed"],"values":[0.1109,0.11],"range":[-2.5,2.5],"tones":["main","good"],"title":{"en":"Two slopes","hi-Latn":"Do slopes"}}],"readouts":[{"label":"Weight","value":"a","tone":"second"},{"label":"Claimed","value":"0.11","tone":"third"},{"label":"Measured","value":"0.111","tone":"main"},{"label":"Relative error","value":"0.008","tone":"good"}]}]},{"frames":[{"caption":{"en":"Weight w = 0.8: one step of 0.10 to each side gives the losses 1.160 and 1.445.","hi-Latn":"Weight w = 0.8: dono taraf 0.10 ka ek kadam, loss 1.160 aur 1.445 milte hain."},"panels":[{"type":"plot","x":[-0.4,2],"y":[0,2.814],"marks":[0,28],"xLabel":"weight w","yLabel":"loss"},{"type":"bars","names":["measured","claimed"],"values":[0,1.43],"range":[-2.5,2.5],"tones":["mute","third"],"title":{"en":"Two slopes","hi-Latn":"Do slopes"}}],"readouts":[{"label":"Weight","value":"w","tone":"second"},{"label":"Claimed","value":"1.43","tone":"third"}]},{"caption":{"en":"The line through both points has the slope 1.428. The claim is 1.43: they fit.","hi-Latn":"Dono points se guzarti line ka slope 1.428 hai. Bataya gaya 1.43 hai: dono milte hain."},"panels":[{"type":"plot","x":[-0.4,2],"y":[0,2.814],"marks":[0,28,29],"xLabel":"weight w","yLabel":"loss"},{"type":"bars","names":["measured","claimed"],"values":[1.428,1.43],"range":[-2.5,2.5],"tones":["main","good"],"title":{"en":"Two slopes","hi-Latn":"Do slopes"}}],"readouts":[{"label":"Weight","value":"w","tone":"second"},{"label":"Claimed","value":"1.43","tone":"third"},{"label":"Measured","value":"1.428","tone":"main"},{"label":"Relative error","value":"0.002","tone":"good"}]},{"caption":{"en":"Weight b = 0.3: one step of 0.10 to each side gives the losses 1.312 and 1.289.","hi-Latn":"Weight b = 0.3: dono taraf 0.10 ka ek kadam, loss 1.312 aur 1.289 milte hain."},"panels":[{"type":"plot","x":[-0.9,1.5],"y":[0,1.789],"marks":[3,30],"xLabel":"weight b","yLabel":"loss"},{"type":"bars","names":["measured","claimed"],"values":[0,-0.12],"range":[-2.5,2.5],"tones":["mute","third"],"title":{"en":"Two slopes","hi-Latn":"Do slopes"}}],"readouts":[{"label":"Weight","value":"b","tone":"second"},{"label":"Claimed","value":"-0.12","tone":"third"}]},{"caption":{"en":"The line through both points has the slope -0.119. The claim is -0.12: they fit.","hi-Latn":"Dono points se guzarti line ka slope -0.119 hai. Bataya gaya -0.12 hai: dono milte hain."},"panels":[{"type":"plot","x":[-0.9,1.5],"y":[0,1.789],"marks":[3,30,31],"xLabel":"weight b","yLabel":"loss"},{"type":"bars","names":["measured","claimed"],"values":[-0.119,-0.12],"range":[-2.5,2.5],"tones":["main","good"],"title":{"en":"Two slopes","hi-Latn":"Do slopes"}}],"readouts":[{"label":"Weight","value":"b","tone":"second"},{"label":"Claimed","value":"-0.12","tone":"third"},{"label":"Measured","value":"-0.119","tone":"main"},{"label":"Relative error","value":"0.008","tone":"good"}]},{"caption":{"en":"Weight v = 1.4: one step of 0.10 to each side gives the losses 1.204 and 1.412.","hi-Latn":"Weight v = 1.4: dono taraf 0.10 ka ek kadam, loss 1.204 aur 1.412 milte hain."},"panels":[{"type":"plot","x":[0.2,2.6],"y":[0,3.703],"marks":[6,32],"xLabel":"weight v","yLabel":"loss"},{"type":"bars","names":["measured","claimed"],"values":[0,-1.04],"range":[-2.5,2.5],"tones":["mute","third"],"title":{"en":"Two slopes","hi-Latn":"Do slopes"}}],"readouts":[{"label":"Weight","value":"v","tone":"second"},{"label":"Claimed","value":"-1.04","tone":"third"}]},{"caption":{"en":"The line through both points has the slope 1.038. The claim is -1.04: they do not fit.","hi-Latn":"Dono points se guzarti line ka slope 1.038 hai. Bataya gaya -1.04 hai: dono nahi milte."},"panels":[{"type":"plot","x":[0.2,2.6],"y":[0,3.703],"marks":[6,32,33],"xLabel":"weight v","yLabel":"loss"},{"type":"bars","names":["measured","claimed"],"values":[1.038,-1.04],"range":[-2.5,2.5],"tones":["main","bad"],"title":{"en":"Two slopes","hi-Latn":"Do slopes"}}],"readouts":[{"label":"Weight","value":"v","tone":"second"},{"label":"Claimed","value":"-1.04","tone":"third"},{"label":"Measured","value":"1.038","tone":"main"},{"label":"Relative error","value":"1.998","tone":"bad"}]},{"caption":{"en":"Weight a = -0.2: one step of 0.10 to each side gives the losses 1.302 and 1.324.","hi-Latn":"Weight a = -0.2: dono taraf 0.10 ka ek kadam, loss 1.302 aur 1.324 milte hain."},"panels":[{"type":"plot","x":[-1.4,1],"y":[0,3.308],"marks":[9,34],"xLabel":"weight a","yLabel":"loss"},{"type":"bars","names":["measured","claimed"],"values":[0,0.11],"range":[-2.5,2.5],"tones":["mute","third"],"title":{"en":"Two slopes","hi-Latn":"Do slopes"}}],"readouts":[{"label":"Weight","value":"a","tone":"second"},{"label":"Claimed","value":"0.11","tone":"third"}]},{"caption":{"en":"The line through both points has the slope 0.111. The claim is 0.11: they fit.","hi-Latn":"Dono points se guzarti line ka slope 0.111 hai. Bataya gaya 0.11 hai: dono milte hain."},"panels":[{"type":"plot","x":[-1.4,1],"y":[0,3.308],"marks":[9,34,35],"xLabel":"weight a","yLabel":"loss"},{"type":"bars","names":["measured","claimed"],"values":[0.1109,0.11],"range":[-2.5,2.5],"tones":["main","good"],"title":{"en":"Two slopes","hi-Latn":"Do slopes"}}],"readouts":[{"label":"Weight","value":"a","tone":"second"},{"label":"Claimed","value":"0.11","tone":"third"},{"label":"Measured","value":"0.111","tone":"main"},{"label":"Relative error","value":"0.008","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you test a backward pass that you wrote by hand?",
+    "back": "Turn one parameter by plus and minus a small step, divide the change of the loss by two steps, and compare with your gradient by relative error. Put the value back before the next one."
+  },
+  "related": [
+    "ml-two-layer-full-return",
+    "ml-layer-hands-back-three",
+    "ml-same-weights-two-doors"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kaunsa gradient jhooth bol raha hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case line `n d h k eps limit` se shuru hota hai. Phir `X` ki `n` rows, `Y` ki `n` rows, `W1` ki `d` rows, ek line mein `b1`, `W2` ki `h` rows aur ek line mein `b2`. Uske baad bataye gaye gradients usi kram aur shape mein hain: `W1`, `b1`, `W2`, `b2`.",
+      "output_format": "Har case ke liye ek line: naam, jagah ke numbers aur relative error 6 decimals ke saath, jaise `W1 2 0 0.500000` ya `b2 1 0.500000`. Jab limit se upar kuch na ho: `none` aur error. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 600, 1 ≤ d, h ≤ 30, 1 ≤ k ≤ 10`\n- saare cases mein `n` ka sum: `≤ 1000`\n- X, Y aur parameters ka har number: `-10` se `10` tak\n- `0.001 ≤ eps ≤ 0.005`\n- `0.05 ≤ limit ≤ 0.5`\n- agar sabse bada error `limit` se upar hai, to wo case ke baaki har error se kam se kam `0.001` bada hai",
+      "statement_rules": {
+        "output_when_empty": "Har layer mein kam se kam ek unit aur batch mein kam se kam ek row hamesha hoti hai.",
+        "ties": "Input mein limit se upar do sabse bade errors kabhi barabar nahi hote.",
+        "no_answer": "Koi error limit se upar na ho to none aur sabse bada error print karo.",
+        "floating": "Errors 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek chhota function likho jo sirf abhi ke parameters par loss de. Ek entry ke liye uski kitni baar zaroorat hai?",
+        "Chaaron arrays mein ek ek entry par jao. Entry ko purani value plus `eps` karo, loss lo, phir purani value minus `eps` karo aur dobara loss lo.",
+        "Purani value yaad rakho aur agli entry se pehle wapas likh do, warna aage ke slopes kisi aur network ke honge. `np.ndindex(array.shape)` matrix aur bias dono ki jagahon par ek jaise chalta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har parameter ke liye wahi do loss naapo, rows, units aur outputs par seedhe loops se."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har parameter ke liye do poore forward pass, dono matrix product se; har naap ke baad purani value wapas rakho aur sabse bada relative error yaad rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein output 1 aur loss 1 hai. Naape hue slopes W1 ke liye 4 aur 2, b1 ke liye 2, W2 ke liye 0 aur b2 ke liye 2 hain. Sirf W1 ki doosri entry ka 1.5 galat hai: 2 mein se 0.5. Case 2 mein b2 ka slope -4 hai, bataya gaya -4.4, aur 0.4 / 4.4 limit se neeche hai."
+            },
+            {
+              "explanation": "Hidden unit dono rows par 0 deta hai, isliye outputs 0 aur 1 hain. Doosre output bias ka slope 2 hai, par bataya gaya -2 hai: sign galat hai, aur error 4 / 2 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek weight ghoomne par loss ka curve, jisme baayein aur daayein barabar kadam par do points hain aur unse guzarti line. Bars naape hue slope ko bataye hue slope ke saath rakhte hain, ek ek weight karke. Slider kadam badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Haath se likhe backward pass ko kaise jaanchte hain?",
+        "back": "Ek parameter ko chhote kadam se plus aur minus ghumao, loss ke badlaav ko do kadam se bhaag do, aur relative error se apne gradient se milao. Agle se pehle value wapas rakh do."
+      }
+    }
+  }
+}

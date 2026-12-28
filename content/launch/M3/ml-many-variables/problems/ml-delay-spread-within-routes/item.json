@@ -1,0 +1,417 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-delay-spread-within-routes",
+  "version": 1,
+  "title": "How much of the delay is the route?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "numpy",
+      "variance",
+      "conditional-mean"
+    ],
+    "patterns": [
+      "group-by-key",
+      "merge-summaries"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of splitting a variance into a part inside groups and a part between groups.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m3",
+      "module": "Many variables at once",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `R` and `s`, the number of slips; then come `s` lines with `route`, `count`, `mean` and `var`.",
+  "output_format": "For every case one line with five numbers: the overall mean, inside, between, inside + between, and share, with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ R ≤ 30000, 1 ≤ s ≤ 30000`\n- The sum of `s` over all cases is at most `30000`, and so is the sum of `R`\n- `0 ≤ count ≤ 100000`, and every case has at least one train\n- `-1000000 ≤ mean ≤ 1000000, 0 ≤ var ≤ 1000000`, at most 3 decimals",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "R",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "the sum over all cases is at most 30000"
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "the sum over all cases is at most 30000"
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "mean",
+      "type": "float",
+      "min": -1000000,
+      "max": 1000000
+    },
+    {
+      "name": "var",
+      "type": "float",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every case has at least one train. A route with no trains adds nothing. With no spread at all the share is 0.",
+    "floating": "Every number is compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-slip-is-a-route.py"
+      },
+      "expect": "WA",
+      "why": "Uses only the slips' own variances as the inside part, so the spread between two slips of one route is counted as spread between routes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-squares-of-large-times.py"
+      },
+      "expect": "WA",
+      "why": "Takes the mean square minus the squared mean, where two numbers near a million squared cancel and only rounding is left."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-routes-weigh-the-same.py"
+      },
+      "expect": "WA",
+      "why": "Takes the plain average over the routes that have trains, so a route with one train counts as much as a route with a thousand."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3\n1 2 4.000 1.000\n1 2 8.000 3.000\n2 4 10.000 2.000\n",
+          "expected": "8.000000 4.000000 4.000000 8.000000 0.500000\n",
+          "explanation": "Route 1 has 4 trains with mean 6 and variance 2 + 4 = 6, because its two slips differ too. Route 2 has mean 10 and variance 2. Inside is (4·6 + 4·2)/8 = 4, between is (4·4 + 4·4)/8 = 4 around the mean 8."
+        },
+        {
+          "input": "2\n2 2\n1 1 2.000 0.000\n2 3 6.000 1.000\n3 2\n2 0 5.000 0.000\n1 3 7.000 0.000\n",
+          "expected": "5.000000 0.750000 3.000000 3.750000 0.800000\n7.000000 0.000000 0.000000 0.000000 0.000000\n",
+          "explanation": "In case 1 the mean is (2 + 18)/4 = 5, inside is 3·1/4 = 0.75 and between is (9 + 3·1)/4 = 3, so the share is 0.8. In case 2 only three equal trains are left, so there is no spread and the share is 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n1 1 0.000 0.000\n",
+          "note": "one train"
+        },
+        {
+          "input": "1\n1 1\n1 4 12.500 6.250\n",
+          "note": "one slip with a spread of its own"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2\n1 100000 -1000000.000 1000000.000\n2 100000 1000000.000 1000000.000\n",
+          "note": "the largest numbers at both ends"
+        },
+        {
+          "input": "1\n30000 1\n30000 1 1000000.000 0.000\n",
+          "note": "many routes, only the last one has trains"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 4\n1 1 1.000 0.000\n1 5 9.000 2.000\n1 2 -4.000 1.500\n1 1 30.000 0.000\n",
+          "note": "one route in many slips: nothing is between routes"
+        },
+        {
+          "input": "1\n3 3\n1 1 3.000 0.000\n2 1 8.000 0.000\n3 1 19.000 0.000\n",
+          "note": "single trains: all of the spread is between routes"
+        },
+        {
+          "input": "2\n2 3\n1 2 999999.000 0.250\n1 1 999998.000 0.000\n2 3 999997.500 0.500\n2 2\n1 7 -987654.321 0.111\n2 5 -987654.021 0.222\n",
+          "note": "times near a million that differ by a second"
+        },
+        {
+          "input": "1\n5 5\n2 0 900.000 77.000\n2 6 4.000 1.000\n4 0 -900.000 5.000\n4 2 8.000 3.000\n5 0 1.000 1.000\n",
+          "note": "empty slips with odd numbers, and routes with no trains"
+        },
+        {
+          "input": "1\n2 2\n1 100000 50.000 4.000\n2 1 350.000 0.000\n",
+          "note": "one huge route and one tiny route"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          "far"
+        ],
+        [
+          13,
+          30,
+          4,
+          "flat"
+        ],
+        [
+          14,
+          60,
+          8,
+          "mix"
+        ],
+        [
+          15,
+          30,
+          12,
+          "far"
+        ],
+        [
+          16,
+          50,
+          3,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          30000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          30000,
+          "many"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          500,
+          "far"
+        ],
+        [
+          32,
+          60,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two slips of one route have the same `var` but very different means. Can the variance of the whole route still be just that `var`?",
+    "For one route, the slips are small groups: its variance is the weighted mean of the slips' `var` plus the weighted spread of the slips' means around the route's mean. Then the routes are the groups of the whole.",
+    "Add up by route number: first `count`, then `count` times the mean, then `count` times (`var` + squared gap to the route's mean). Take a common number off all means first, so that no large squares appear."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s · R)",
+      "space": "O(s)",
+      "summary": "Work with exact fractions: every slip gives the sum and the sum of squares of its trains, and a variance is the mean square minus the squared mean."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s + R)",
+      "space": "O(s + R)",
+      "summary": "Shift all means by the overall mean, then add up by route: trains, shifted sums, and slip variances with the squared gaps to the route's mean; the same rule over the routes gives the part between them."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Fifteen trains of three routes, one row a route, placed by their delay. One control pulls the three routes apart, the other spreads the trains of each route. Bars show the inside part, the part between routes and their sum.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"gap","kind":"slider","label":{"en":"Gap of the route means","hi-Latn":"Route means ka gap"},"values":["0","1","2","3","4","5"],"start":2},{"id":"wide","kind":"choice","label":{"en":"Spread in a route","hi-Latn":"Route mein phailaav"},"values":["0.5","1","1.5"],"start":1}],"marks":[{"type":"segments","pairs":[[10,0.4,10,3.6]],"tone":"mute","dashed":true},{"type":"dots","points":[[9,1],[9.5,1],[10,1],[10.5,1],[11,1],[9,2],[9.5,2],[10,2],[10.5,2],[11,2],[9,3],[9.5,3],[10,3],[10.5,3],[11,3]],"tone":"second"},{"type":"segments","pairs":[[10,0.75,10,1.3],[10,1.75,10,2.3],[10,2.75,10,3.3]],"tone":"main"},{"type":"dots","points":[[8,1],[9,1],[10,1],[11,1],[12,1],[8,2],[9,2],[10,2],[11,2],[12,2],[8,3],[9,3],[10,3],[11,3],[12,3]],"tone":"second"},{"type":"dots","points":[[7,1],[8.5,1],[10,1],[11.5,1],[13,1],[7,2],[8.5,2],[10,2],[11.5,2],[13,2],[7,3],[8.5,3],[10,3],[11.5,3],[13,3]],"tone":"second"},{"type":"dots","points":[[8,1],[8.5,1],[9,1],[9.5,1],[10,1],[9,2],[9.5,2],[10,2],[10.5,2],[11,2],[10,3],[10.5,3],[11,3],[11.5,3],[12,3]],"tone":"second"},{"type":"segments","pairs":[[9,0.75,9,1.3],[10,1.75,10,2.3],[11,2.75,11,3.3]],"tone":"main"},{"type":"arrows","pairs":[[10,1.3,9,1.3],[10,3.3,11,3.3]],"tone":"third"},{"type":"dots","points":[[7,1],[8,1],[9,1],[10,1],[11,1],[8,2],[9,2],[10,2],[11,2],[12,2],[9,3],[10,3],[11,3],[12,3],[13,3]],"tone":"second"},{"type":"dots","points":[[6,1],[7.5,1],[9,1],[10.5,1],[12,1],[7,2],[8.5,2],[10,2],[11.5,2],[13,2],[8,3],[9.5,3],[11,3],[12.5,3],[14,3]],"tone":"second"},{"type":"dots","points":[[7,1],[7.5,1],[8,1],[8.5,1],[9,1],[9,2],[9.5,2],[10,2],[10.5,2],[11,2],[11,3],[11.5,3],[12,3],[12.5,3],[13,3]],"tone":"second"},{"type":"segments","pairs":[[8,0.75,8,1.3],[10,1.75,10,2.3],[12,2.75,12,3.3]],"tone":"main"},{"type":"arrows","pairs":[[10,1.3,8,1.3],[10,3.3,12,3.3]],"tone":"third"},{"type":"dots","points":[[6,1],[7,1],[8,1],[9,1],[10,1],[8,2],[9,2],[10,2],[11,2],[12,2],[10,3],[11,3],[12,3],[13,3],[14,3]],"tone":"second"},{"type":"dots","points":[[5,1],[6.5,1],[8,1],[9.5,1],[11,1],[7,2],[8.5,2],[10,2],[11.5,2],[13,2],[9,3],[10.5,3],[12,3],[13.5,3],[15,3]],"tone":"second"},{"type":"dots","points":[[6,1],[6.5,1],[7,1],[7.5,1],[8,1],[9,2],[9.5,2],[10,2],[10.5,2],[11,2],[12,3],[12.5,3],[13,3],[13.5,3],[14,3]],"tone":"second"},{"type":"segments","pairs":[[7,0.75,7,1.3],[10,1.75,10,2.3],[13,2.75,13,3.3]],"tone":"main"},{"type":"arrows","pairs":[[10,1.3,7,1.3],[10,3.3,13,3.3]],"tone":"third"},{"type":"dots","points":[[5,1],[6,1],[7,1],[8,1],[9,1],[8,2],[9,2],[10,2],[11,2],[12,2],[11,3],[12,3],[13,3],[14,3],[15,3]],"tone":"second"},{"type":"dots","points":[[4,1],[5.5,1],[7,1],[8.5,1],[10,1],[7,2],[8.5,2],[10,2],[11.5,2],[13,2],[10,3],[11.5,3],[13,3],[14.5,3],[16,3]],"tone":"second"},{"type":"dots","points":[[5,1],[5.5,1],[6,1],[6.5,1],[7,1],[9,2],[9.5,2],[10,2],[10.5,2],[11,2],[13,3],[13.5,3],[14,3],[14.5,3],[15,3]],"tone":"second"},{"type":"segments","pairs":[[6,0.75,6,1.3],[10,1.75,10,2.3],[14,2.75,14,3.3]],"tone":"main"},{"type":"arrows","pairs":[[10,1.3,6,1.3],[10,3.3,14,3.3]],"tone":"third"},{"type":"dots","points":[[4,1],[5,1],[6,1],[7,1],[8,1],[8,2],[9,2],[10,2],[11,2],[12,2],[12,3],[13,3],[14,3],[15,3],[16,3]],"tone":"second"},{"type":"dots","points":[[3,1],[4.5,1],[6,1],[7.5,1],[9,1],[7,2],[8.5,2],[10,2],[11.5,2],[13,2],[11,3],[12.5,3],[14,3],[15.5,3],[17,3]],"tone":"second"},{"type":"dots","points":[[4,1],[4.5,1],[5,1],[5.5,1],[6,1],[9,2],[9.5,2],[10,2],[10.5,2],[11,2],[14,3],[14.5,3],[15,3],[15.5,3],[16,3]],"tone":"second"},{"type":"segments","pairs":[[5,0.75,5,1.3],[10,1.75,10,2.3],[15,2.75,15,3.3]],"tone":"main"},{"type":"arrows","pairs":[[10,1.3,5,1.3],[10,3.3,15,3.3]],"tone":"third"},{"type":"dots","points":[[3,1],[4,1],[5,1],[6,1],[7,1],[8,2],[9,2],[10,2],[11,2],[12,2],[13,3],[14,3],[15,3],[16,3],[17,3]],"tone":"second"},{"type":"dots","points":[[2,1],[3.5,1],[5,1],[6.5,1],[8,1],[7,2],[8.5,2],[10,2],[11.5,2],[13,2],[12,3],[13.5,3],[15,3],[16.5,3],[18,3]],"tone":"second"}],"scenes":[{"frames":[{"caption":{"en":"All three routes have the same mean. Knowing the route tells nothing: share 0.","hi-Latn":"Teeno routes ka mean same hai. Route jaanne se kuch pata nahi chalta: share 0."},"panels":[{"type":"plot","x":[0,20],"y":[0.4,3.6],"marks":[0,1,2],"xLabel":"delay in minutes","yLabel":"route","title":{"en":"Five trains a route, bar at its mean","hi-Latn":"Route ki paanch trains, dandi mean par"}},{"type":"bars","names":["inside","between","sum"],"values":[0.5,0,0.5],"range":[0,22],"tones":["second","third","main"],"title":{"en":"Two parts of the spread","hi-Latn":"Phailaav ke do hisse"}}],"readouts":[{"label":"inside","value":"0.50","tone":"second"},{"label":"between","value":"0.00","tone":"third"},{"label":"share","value":"0.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"All three routes have the same mean. Knowing the route tells nothing: share 0.","hi-Latn":"Teeno routes ka mean same hai. Route jaanne se kuch pata nahi chalta: share 0."},"panels":[{"type":"plot","x":[0,20],"y":[0.4,3.6],"marks":[0,3,2],"xLabel":"delay in minutes","yLabel":"route","title":{"en":"Five trains a route, bar at its mean","hi-Latn":"Route ki paanch trains, dandi mean par"}},{"type":"bars","names":["inside","between","sum"],"values":[2,0,2],"range":[0,22],"tones":["second","third","main"],"title":{"en":"Two parts of the spread","hi-Latn":"Phailaav ke do hisse"}}],"readouts":[{"label":"inside","value":"2.00","tone":"second"},{"label":"between","value":"0.00","tone":"third"},{"label":"share","value":"0.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"All three routes have the same mean. Knowing the route tells nothing: share 0.","hi-Latn":"Teeno routes ka mean same hai. Route jaanne se kuch pata nahi chalta: share 0."},"panels":[{"type":"plot","x":[0,20],"y":[0.4,3.6],"marks":[0,4,2],"xLabel":"delay in minutes","yLabel":"route","title":{"en":"Five trains a route, bar at its mean","hi-Latn":"Route ki paanch trains, dandi mean par"}},{"type":"bars","names":["inside","between","sum"],"values":[4.5,0,4.5],"range":[0,22],"tones":["second","third","main"],"title":{"en":"Two parts of the spread","hi-Latn":"Phailaav ke do hisse"}}],"readouts":[{"label":"inside","value":"4.50","tone":"second"},{"label":"between","value":"0.00","tone":"third"},{"label":"share","value":"0.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"Route means 1 apart: between is 0.67, inside stays 0.50. The route explains 57% of the spread.","hi-Latn":"Route ke means 1 door: between 0.67 hai, inside 0.50 hi hai. Phailaav ka 57% route se aata hai."},"panels":[{"type":"plot","x":[0,20],"y":[0.4,3.6],"marks":[0,5,6,7],"xLabel":"delay in minutes","yLabel":"route","title":{"en":"Five trains a route, bar at its mean","hi-Latn":"Route ki paanch trains, dandi mean par"}},{"type":"bars","names":["inside","between","sum"],"values":[0.5,0.6667,1.167],"range":[0,22],"tones":["second","third","main"],"title":{"en":"Two parts of the spread","hi-Latn":"Phailaav ke do hisse"}}],"readouts":[{"label":"inside","value":"0.50","tone":"second"},{"label":"between","value":"0.67","tone":"third"},{"label":"share","value":"0.57","tone":"main"}]}]},{"frames":[{"caption":{"en":"Route means 1 apart: between is 0.67, inside stays 2.00. The route explains 25% of the spread.","hi-Latn":"Route ke means 1 door: between 0.67 hai, inside 2.00 hi hai. Phailaav ka 25% route se aata hai."},"panels":[{"type":"plot","x":[0,20],"y":[0.4,3.6],"marks":[0,8,6,7],"xLabel":"delay in minutes","yLabel":"route","title":{"en":"Five trains a route, bar at its mean","hi-Latn":"Route ki paanch trains, dandi mean par"}},{"type":"bars","names":["inside","between","sum"],"values":[2,0.6667,2.667],"range":[0,22],"tones":["second","third","main"],"title":{"en":"Two parts of the spread","hi-Latn":"Phailaav ke do hisse"}}],"readouts":[{"label":"inside","value":"2.00","tone":"second"},{"label":"between","value":"0.67","tone":"third"},{"label":"share","value":"0.25","tone":"main"}]}]},{"frames":[{"caption":{"en":"Route means 1 apart: between is 0.67, inside stays 4.50. The route explains 13% of the spread.","hi-Latn":"Route ke means 1 door: between 0.67 hai, inside 4.50 hi hai. Phailaav ka 13% route se aata hai."},"panels":[{"type":"plot","x":[0,20],"y":[0.4,3.6],"marks":[0,9,6,7],"xLabel":"delay in minutes","yLabel":"route","title":{"en":"Five trains a route, bar at its mean","hi-Latn":"Route ki paanch trains, dandi mean par"}},{"type":"bars","names":["inside","between","sum"],"values":[4.5,0.6667,5.167],"range":[0,22],"tones":["second","third","main"],"title":{"en":"Two parts of the spread","hi-Latn":"Phailaav ke do hisse"}}],"readouts":[{"label":"inside","value":"4.50","tone":"second"},{"label":"between","value":"0.67","tone":"third"},{"label":"share","value":"0.13","tone":"main"}]}]},{"frames":[{"caption":{"en":"Route means 2 apart: between is 2.67, inside stays 0.50. The route explains 84% of the spread.","hi-Latn":"Route ke means 2 door: between 2.67 hai, inside 0.50 hi hai. Phailaav ka 84% route se aata hai."},"panels":[{"type":"plot","x":[0,20],"y":[0.4,3.6],"marks":[0,10,11,12],"xLabel":"delay in minutes","yLabel":"route","title":{"en":"Five trains a route, bar at its mean","hi-Latn":"Route ki paanch trains, dandi mean par"}},{"type":"bars","names":["inside","between","sum"],"values":[0.5,2.667,3.167],"range":[0,22],"tones":["second","third","main"],"title":{"en":"Two parts of the spread","hi-Latn":"Phailaav ke do hisse"}}],"readouts":[{"label":"inside","value":"0.50","tone":"second"},{"label":"between","value":"2.67","tone":"third"},{"label":"share","value":"0.84","tone":"main"}]}]},{"frames":[{"caption":{"en":"Route means 2 apart: between is 2.67, inside stays 2.00. The route explains 57% of the spread.","hi-Latn":"Route ke means 2 door: between 2.67 hai, inside 2.00 hi hai. Phailaav ka 57% route se aata hai."},"panels":[{"type":"plot","x":[0,20],"y":[0.4,3.6],"marks":[0,13,11,12],"xLabel":"delay in minutes","yLabel":"route","title":{"en":"Five trains a route, bar at its mean","hi-Latn":"Route ki paanch trains, dandi mean par"}},{"type":"bars","names":["inside","between","sum"],"values":[2,2.667,4.667],"range":[0,22],"tones":["second","third","main"],"title":{"en":"Two parts of the spread","hi-Latn":"Phailaav ke do hisse"}}],"readouts":[{"label":"inside","value":"2.00","tone":"second"},{"label":"between","value":"2.67","tone":"third"},{"label":"share","value":"0.57","tone":"main"}]}]},{"frames":[{"caption":{"en":"Route means 2 apart: between is 2.67, inside stays 4.50. The route explains 37% of the spread.","hi-Latn":"Route ke means 2 door: between 2.67 hai, inside 4.50 hi hai. Phailaav ka 37% route se aata hai."},"panels":[{"type":"plot","x":[0,20],"y":[0.4,3.6],"marks":[0,14,11,12],"xLabel":"delay in minutes","yLabel":"route","title":{"en":"Five trains a route, bar at its mean","hi-Latn":"Route ki paanch trains, dandi mean par"}},{"type":"bars","names":["inside","between","sum"],"values":[4.5,2.667,7.167],"range":[0,22],"tones":["second","third","main"],"title":{"en":"Two parts of the spread","hi-Latn":"Phailaav ke do hisse"}}],"readouts":[{"label":"inside","value":"4.50","tone":"second"},{"label":"between","value":"2.67","tone":"third"},{"label":"share","value":"0.37","tone":"main"}]}]},{"frames":[{"caption":{"en":"Route means 3 apart: between is 6.00, inside stays 0.50. The route explains 92% of the spread.","hi-Latn":"Route ke means 3 door: between 6.00 hai, inside 0.50 hi hai. Phailaav ka 92% route se aata hai."},"panels":[{"type":"plot","x":[0,20],"y":[0.4,3.6],"marks":[0,15,16,17],"xLabel":"delay in minutes","yLabel":"route","title":{"en":"Five trains a route, bar at its mean","hi-Latn":"Route ki paanch trains, dandi mean par"}},{"type":"bars","names":["inside","between","sum"],"values":[0.5,6,6.5],"range":[0,22],"tones":["second","third","main"],"title":{"en":"Two parts of the spread","hi-Latn":"Phailaav ke do hisse"}}],"readouts":[{"label":"inside","value":"0.50","tone":"second"},{"label":"between","value":"6.00","tone":"third"},{"label":"share","value":"0.92","tone":"main"}]}]},{"frames":[{"caption":{"en":"Route means 3 apart: between is 6.00, inside stays 2.00. The route explains 75% of the spread.","hi-Latn":"Route ke means 3 door: between 6.00 hai, inside 2.00 hi hai. Phailaav ka 75% route se aata hai."},"panels":[{"type":"plot","x":[0,20],"y":[0.4,3.6],"marks":[0,18,16,17],"xLabel":"delay in minutes","yLabel":"route","title":{"en":"Five trains a route, bar at its mean","hi-Latn":"Route ki paanch trains, dandi mean par"}},{"type":"bars","names":["inside","between","sum"],"values":[2,6,8],"range":[0,22],"tones":["second","third","main"],"title":{"en":"Two parts of the spread","hi-Latn":"Phailaav ke do hisse"}}],"readouts":[{"label":"inside","value":"2.00","tone":"second"},{"label":"between","value":"6.00","tone":"third"},{"label":"share","value":"0.75","tone":"main"}]}]},{"frames":[{"caption":{"en":"Route means 3 apart: between is 6.00, inside stays 4.50. The route explains 57% of the spread.","hi-Latn":"Route ke means 3 door: between 6.00 hai, inside 4.50 hi hai. Phailaav ka 57% route se aata hai."},"panels":[{"type":"plot","x":[0,20],"y":[0.4,3.6],"marks":[0,19,16,17],"xLabel":"delay in minutes","yLabel":"route","title":{"en":"Five trains a route, bar at its mean","hi-Latn":"Route ki paanch trains, dandi mean par"}},{"type":"bars","names":["inside","between","sum"],"values":[4.5,6,10.5],"range":[0,22],"tones":["second","third","main"],"title":{"en":"Two parts of the spread","hi-Latn":"Phailaav ke do hisse"}}],"readouts":[{"label":"inside","value":"4.50","tone":"second"},{"label":"between","value":"6.00","tone":"third"},{"label":"share","value":"0.57","tone":"main"}]}]},{"frames":[{"caption":{"en":"Route means 4 apart: between is 10.67, inside stays 0.50. The route explains 96% of the spread.","hi-Latn":"Route ke means 4 door: between 10.67 hai, inside 0.50 hi hai. Phailaav ka 96% route se aata hai."},"panels":[{"type":"plot","x":[0,20],"y":[0.4,3.6],"marks":[0,20,21,22],"xLabel":"delay in minutes","yLabel":"route","title":{"en":"Five trains a route, bar at its mean","hi-Latn":"Route ki paanch trains, dandi mean par"}},{"type":"bars","names":["inside","between","sum"],"values":[0.5,10.67,11.17],"range":[0,22],"tones":["second","third","main"],"title":{"en":"Two parts of the spread","hi-Latn":"Phailaav ke do hisse"}}],"readouts":[{"label":"inside","value":"0.50","tone":"second"},{"label":"between","value":"10.67","tone":"third"},{"label":"share","value":"0.96","tone":"main"}]}]},{"frames":[{"caption":{"en":"Route means 4 apart: between is 10.67, inside stays 2.00. The route explains 84% of the spread.","hi-Latn":"Route ke means 4 door: between 10.67 hai, inside 2.00 hi hai. Phailaav ka 84% route se aata hai."},"panels":[{"type":"plot","x":[0,20],"y":[0.4,3.6],"marks":[0,23,21,22],"xLabel":"delay in minutes","yLabel":"route","title":{"en":"Five trains a route, bar at its mean","hi-Latn":"Route ki paanch trains, dandi mean par"}},{"type":"bars","names":["inside","between","sum"],"values":[2,10.67,12.67],"range":[0,22],"tones":["second","third","main"],"title":{"en":"Two parts of the spread","hi-Latn":"Phailaav ke do hisse"}}],"readouts":[{"label":"inside","value":"2.00","tone":"second"},{"label":"between","value":"10.67","tone":"third"},{"label":"share","value":"0.84","tone":"main"}]}]},{"frames":[{"caption":{"en":"Route means 4 apart: between is 10.67, inside stays 4.50. The route explains 70% of the spread.","hi-Latn":"Route ke means 4 door: between 10.67 hai, inside 4.50 hi hai. Phailaav ka 70% route se aata hai."},"panels":[{"type":"plot","x":[0,20],"y":[0.4,3.6],"marks":[0,24,21,22],"xLabel":"delay in minutes","yLabel":"route","title":{"en":"Five trains a route, bar at its mean","hi-Latn":"Route ki paanch trains, dandi mean par"}},{"type":"bars","names":["inside","between","sum"],"values":[4.5,10.67,15.17],"range":[0,22],"tones":["second","third","main"],"title":{"en":"Two parts of the spread","hi-Latn":"Phailaav ke do hisse"}}],"readouts":[{"label":"inside","value":"4.50","tone":"second"},{"label":"between","value":"10.67","tone":"third"},{"label":"share","value":"0.70","tone":"main"}]}]},{"frames":[{"caption":{"en":"Route means 5 apart: between is 16.67, inside stays 0.50. The route explains 97% of the spread.","hi-Latn":"Route ke means 5 door: between 16.67 hai, inside 0.50 hi hai. Phailaav ka 97% route se aata hai."},"panels":[{"type":"plot","x":[0,20],"y":[0.4,3.6],"marks":[0,25,26,27],"xLabel":"delay in minutes","yLabel":"route","title":{"en":"Five trains a route, bar at its mean","hi-Latn":"Route ki paanch trains, dandi mean par"}},{"type":"bars","names":["inside","between","sum"],"values":[0.5,16.67,17.17],"range":[0,22],"tones":["second","third","main"],"title":{"en":"Two parts of the spread","hi-Latn":"Phailaav ke do hisse"}}],"readouts":[{"label":"inside","value":"0.50","tone":"second"},{"label":"between","value":"16.67","tone":"third"},{"label":"share","value":"0.97","tone":"main"}]}]},{"frames":[{"caption":{"en":"Route means 5 apart: between is 16.67, inside stays 2.00. The route explains 89% of the spread.","hi-Latn":"Route ke means 5 door: between 16.67 hai, inside 2.00 hi hai. Phailaav ka 89% route se aata hai."},"panels":[{"type":"plot","x":[0,20],"y":[0.4,3.6],"marks":[0,28,26,27],"xLabel":"delay in minutes","yLabel":"route","title":{"en":"Five trains a route, bar at its mean","hi-Latn":"Route ki paanch trains, dandi mean par"}},{"type":"bars","names":["inside","between","sum"],"values":[2,16.67,18.67],"range":[0,22],"tones":["second","third","main"],"title":{"en":"Two parts of the spread","hi-Latn":"Phailaav ke do hisse"}}],"readouts":[{"label":"inside","value":"2.00","tone":"second"},{"label":"between","value":"16.67","tone":"third"},{"label":"share","value":"0.89","tone":"main"}]}]},{"frames":[{"caption":{"en":"Route means 5 apart: between is 16.67, inside stays 4.50. The route explains 79% of the spread.","hi-Latn":"Route ke means 5 door: between 16.67 hai, inside 4.50 hi hai. Phailaav ka 79% route se aata hai."},"panels":[{"type":"plot","x":[0,20],"y":[0.4,3.6],"marks":[0,29,26,27],"xLabel":"delay in minutes","yLabel":"route","title":{"en":"Five trains a route, bar at its mean","hi-Latn":"Route ki paanch trains, dandi mean par"}},{"type":"bars","names":["inside","between","sum"],"values":[4.5,16.67,21.17],"range":[0,22],"tones":["second","third","main"],"title":{"en":"Two parts of the spread","hi-Latn":"Phailaav ke do hisse"}}],"readouts":[{"label":"inside","value":"4.50","tone":"second"},{"label":"between","value":"16.67","tone":"third"},{"label":"share","value":"0.79","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "You know only count, mean and variance of each group. How do you get the variance of everything together?",
+    "back": "Weighted mean of the groups' variances, plus the weighted spread of the groups' means around the overall mean. The second part over the sum is the share the group explains."
+  },
+  "related": [
+    "ml-clinic-that-wins-every-ward",
+    "ml-clinic-readings-spread-grid",
+    "ml-batters-against-weather"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Deri mein route ka haath kitna hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `R` aur parchiyon ki ginti `s` hain; phir `s` lines, har ek mein `route`, `count`, `mean` aur `var`.",
+      "output_format": "Har case ke liye ek line mein paanch numbers: kul mean, inside, between, inside + between, aur share, 6 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ R ≤ 30000, 1 ≤ s ≤ 30000`\n- Saare cases mein `s` ka sum zyada se zyada `30000` hai, aur `R` ka sum bhi\n- `0 ≤ count ≤ 100000`, aur har case mein kam se kam ek train hai\n- `-1000000 ≤ mean ≤ 1000000, 0 ≤ var ≤ 1000000`, zyada se zyada 3 decimals",
+      "statement_rules": {
+        "output_when_empty": "Har case mein kam se kam ek train hai. Bina train wala route kuch nahi jodta. Phailaav bilkul na ho to share 0 hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai, absolute ya relative."
+      },
+      "hints": [
+        "Ek route ki do parchiyon ka `var` same hai par means bahut alag. Kya poore route ka variance phir bhi bas wahi `var` ho sakta hai?",
+        "Ek route ke liye parchiyan chhote groups hain: uska variance hai parchiyon ke `var` ka weighted mean, plus route ke mean ke aas paas parchiyon ke means ka weighted phailaav. Phir poore ke liye routes hi groups hain.",
+        "Route number ke hisaab se jodo: pehle `count`, phir `count` guna mean, phir `count` guna (`var` + route ke mean se doori ka square). Sabse pehle saare means mein se ek common number ghata do, taaki bade squares aayein hi nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Exact fractions mein kaam karo: har parchi apni trains ka sum aur squares ka sum deti hai, aur variance hai mean square minus mean ka square."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saare means ko kul mean se shift karo, phir route ke hisaab se jodo: trains, shifted sums, aur parchiyon ke variance route ke mean se doori ke square ke saath; yahi niyam routes par lagane se beech ka hissa milta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Route 1 mein 4 trains hain, mean 6 aur variance 2 + 4 = 6, kyunki uski do parchiyan bhi aapas mein alag hain. Route 2 ka mean 10 aur variance 2 hai. Inside (4·6 + 4·2)/8 = 4 hai, aur mean 8 ke aas paas between (4·4 + 4·4)/8 = 4."
+            },
+            {
+              "explanation": "Case 1 mein mean (2 + 18)/4 = 5 hai, inside 3·1/4 = 0.75 aur between (9 + 3·1)/4 = 3, isliye share 0.8 hai. Case 2 mein sirf teen barabar trains bachti hain, isliye phailaav nahi hai aur share 0 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen routes ki pandrah trains, har route ki ek row, apni deri ke hisaab se rakhi hui. Ek control routes ko alag kheenchta hai, doosra har route ki trains ko phailata hai. Bars andar ka hissa, routes ke beech ka hissa aur unka sum dikhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Har group ka sirf count, mean aur variance pata hai. Sabka ek saath variance kaise milega?",
+        "back": "Groups ke variance ka weighted mean, plus kul mean ke aas paas groups ke means ka weighted phailaav. Doosra hissa sum se bhaag do to wo share hai jo group se aata hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,433 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-ball-by-ball-spread",
+  "version": 1,
+  "title": "The notebook that loses its spread",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1420,
+  "tags": {
+    "topics": [
+      "numpy",
+      "estimation",
+      "variance",
+      "numerical-stability"
+    ],
+    "patterns": [
+      "running-statistics",
+      "debugging"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, broken program, numbers and tests; the classic Welford way to update a mean and a variance, with batches and merging.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m3",
+      "module": "Estimating from data",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `k` and `q`: `k` new notebooks, numbered 1 to `k`, and `q` lines of work. A line is one of:\n\n- `add i m x1 ... xm`: notebook `i` adds `m` readings;\n- `join i j`: notebook `i` absorbs notebook `j`, with `i` and `j` different;\n- `ask i`: notebook `i` reports.",
+  "output_format": "For every `ask` one line: the count as a whole number, then the mean and the variance with 8 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 100, the sum of k over all cases ≤ 1000`\n- `1 ≤ q, the sum of q over all cases ≤ 20000`\n- `m ≥ 1, the sum of m over all cases ≤ 50000`\n- `0 ≤ reading ≤ 100000000, at most 2 decimals`\n- `no count is ever larger than 10^15`\n- `every case has at least one ask`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100,
+      "note": "the sum over all cases is at most 1000"
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum over all cases is at most 50000"
+    },
+    {
+      "name": "reading",
+      "type": "float",
+      "min": 0,
+      "max": 100000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A notebook that has seen nothing reports count 0, mean 0 and variance 0.",
+    "floating": "Mean and variance are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-still-keeps-the-squares.py"
+      },
+      "expect": "WA",
+      "why": "Repairs the join and the empty report but still subtracts two huge numbers, so on the real clock the small variance is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-gap.py"
+      },
+      "expect": "WA",
+      "why": "Adds up the two inner sums only and forgets that groups with different means lie apart from each other."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-middle-of-two-means.py"
+      },
+      "expect": "WA",
+      "why": "Takes the plain middle of the two means when notebooks join, whatever their sizes are."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 6\nadd 1 2 10.00 14.00\nask 1\nadd 2 1 21.00\njoin 1 2\nask 1\nask 2\n",
+          "expected": "2 12.00000000 4.00000000\n3 15.00000000 20.66666667\n1 21.00000000 0.00000000\n",
+          "explanation": "After the join notebook 1 has seen 10, 14 and 21: mean 15, squared distances 25, 1 and 36, together 62, divided by 3. Notebook 2 stays as it was."
+        },
+        {
+          "input": "1\n2 5\nask 2\nadd 2 4 5.00 5.00 5.00 9.00\njoin 1 2\njoin 1 2\nask 1\n",
+          "expected": "0 0.00000000 0.00000000\n8 6.00000000 3.00000000\n",
+          "explanation": "A new notebook reports zeros. Notebook 1 absorbs the same four readings twice: 8 readings, mean 6, and the variance stays 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\nask 1\n",
+          "note": "a report from a new notebook"
+        },
+        {
+          "input": "1\n1 2\nadd 1 1 7.25\nask 1\n",
+          "note": "one reading"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3\nadd 1 2 0.00 100000000.00\nadd 1 1 100000000.00\nask 1\n",
+          "note": "readings at both ends of the clock"
+        },
+        {
+          "input": "1\n2 4\nadd 1 3 100000000.00 100000000.00 100000000.00\nadd 2 1 100000000.00\njoin 2 1\nask 2\n",
+          "note": "the largest reading again and again"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 7\njoin 1 2\nask 1\nadd 3 2 4.00 8.00\njoin 3 1\nask 3\njoin 2 3\nask 2\n",
+          "note": "two empty notebooks join, and an empty one joins a full one"
+        },
+        {
+          "input": "1\n1 2\nadd 1 4 99999999.00 99999998.00 99999997.00 99999996.00\nask 1\n",
+          "note": "a small spread on the real clock"
+        },
+        {
+          "input": "1\n1 6\nadd 1 1 99999999.00\nadd 1 1 99999998.00\nask 1\nadd 1 1 99999997.00\nadd 1 1 99999996.00\nask 1\n",
+          "note": "the same readings one at a time"
+        },
+        {
+          "input": "1\n2 6\nadd 1 1 3.00\nadd 2 1 5.00\njoin 1 2\nadd 2 1 100.00\nask 1\nask 2\n",
+          "note": "a notebook changes after it was absorbed"
+        },
+        {
+          "input": "1\n2 4\nadd 1 10 1.00 2.00 1.00 2.00 1.00 2.00 1.00 2.00 1.00 2.00\nadd 2 1 90.00\njoin 1 2\nask 1\n",
+          "note": "very different sizes and means"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          3,
+          10,
+          4,
+          "near"
+        ],
+        [
+          12,
+          30,
+          3,
+          10,
+          4,
+          "far"
+        ],
+        [
+          13,
+          30,
+          4,
+          14,
+          3,
+          "join"
+        ],
+        [
+          14,
+          30,
+          4,
+          12,
+          4,
+          "mix"
+        ],
+        [
+          15,
+          20,
+          2,
+          20,
+          2,
+          "grow"
+        ],
+        [
+          16,
+          30,
+          1,
+          12,
+          1,
+          "single"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          100,
+          6000,
+          10,
+          "full"
+        ],
+        [
+          22,
+          10,
+          100,
+          400,
+          6,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          2,
+          100,
+          2,
+          "grow"
+        ],
+        [
+          32,
+          1,
+          2,
+          20000,
+          1,
+          "single"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A float holds about 16 digits. How many digits does the square of a reading near ten crore need, and how large is the variance that should be left after the subtraction?",
+    "Keep the count, the mean and the sum of squared distances **from the mean**. That sum stays small on any clock. What must be added to it when two groups with different means become one?",
+    "For groups of sizes $n$ and $m$ with means that differ by $g$, the two sums add up, plus $g^2 \\cdot n m / (n + m)$; the mean moves by $g \\cdot m / (n + m)$. A batch is only a second group, and an empty group changes nothing."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q d) with d different readings",
+      "space": "O(k d)",
+      "summary": "Keep in every notebook how often each different reading was seen, as exact fractions, and work out the mean and the variance from the start for each report."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m) for a batch, O(1) for a join or a report",
+      "space": "O(1) for a notebook",
+      "summary": "Keep the count, the mean and the sum of squared distances from the mean; a batch or another notebook is a second group that is merged with the gap between the two means."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Ten readings arrive one by one, with their mean and a band one standard deviation wide. Below, the true variance runs beside the one that the starter's report gives. A choice moves the start of the clock; the readings keep their distances.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"start","kind":"choice","label":{"en":"Start of the clock","hi-Latn":"Clock ki shuruaat"},"values":["0","1 crore","10 crore"],"start":0}],"marks":[{"type":"rects","boxes":[[0.4,1.3,2.4,3.1]],"tone":"second"},{"type":"line","points":[[0.4,2.2],[2.4,2.2]],"tone":"main"},{"type":"dots","points":[[1,1.3],[2,3.1]],"tone":"mute"},{"type":"dots","points":[[2,3.1]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0,11,0]],"tone":"mute"},{"type":"line","points":[[1,0],[2,0.81]],"tone":"good"},{"type":"line","points":[[1,0],[2,0.81]],"tone":"bad","dashed":true},{"type":"dots","points":[[2,0.81]],"tone":"good","big":true},{"type":"dots","points":[[2,0.81]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[0.4,0.4775,3.4,2.722]],"tone":"second"},{"type":"line","points":[[0.4,1.6],[3.4,1.6]],"tone":"main"},{"type":"dots","points":[[1,1.3],[2,3.1],[3,0.4]],"tone":"mute"},{"type":"dots","points":[[3,0.4]],"tone":"main","big":true},{"type":"line","points":[[1,0],[2,0.81],[3,1.26]],"tone":"good"},{"type":"line","points":[[1,0],[2,0.81],[3,1.26]],"tone":"bad","dashed":true},{"type":"dots","points":[[3,1.26]],"tone":"good","big":true},{"type":"dots","points":[[3,1.26]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[0.4,0.7438,4.4,2.756]],"tone":"second"},{"type":"line","points":[[0.4,1.75],[4.4,1.75]],"tone":"main"},{"type":"dots","points":[[1,1.3],[2,3.1],[3,0.4],[4,2.2]],"tone":"mute"},{"type":"dots","points":[[4,2.2]],"tone":"main","big":true},{"type":"line","points":[[1,0],[2,0.81],[3,1.26],[4,1.013]],"tone":"good"},{"type":"line","points":[[1,0],[2,0.81],[3,1.26],[4,1.012]],"tone":"bad","dashed":true},{"type":"dots","points":[[4,1.013]],"tone":"good","big":true},{"type":"dots","points":[[4,1.012]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[0.4,0.8676,5.4,3.772]],"tone":"second"},{"type":"line","points":[[0.4,2.32],[5.4,2.32]],"tone":"main"},{"type":"dots","points":[[1,1.3],[2,3.1],[3,0.4],[4,2.2],[5,4.6]],"tone":"mute"},{"type":"dots","points":[[5,4.6]],"tone":"main","big":true},{"type":"line","points":[[1,0],[2,0.81],[3,1.26],[4,1.013],[5,2.11]],"tone":"good"},{"type":"line","points":[[1,0],[2,0.81],[3,1.26],[4,1.012],[5,2.11]],"tone":"bad","dashed":true},{"type":"dots","points":[[5,2.11]],"tone":"good","big":true},{"type":"dots","points":[[5,2.11]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[0.4,1.073,6.4,3.76]],"tone":"second"},{"type":"line","points":[[0.4,2.417],[6.4,2.417]],"tone":"main"},{"type":"dots","points":[[1,1.3],[2,3.1],[3,0.4],[4,2.2],[5,4.6],[6,2.9]],"tone":"mute"},{"type":"dots","points":[[6,2.9]],"tone":"main","big":true},{"type":"line","points":[[1,0],[2,0.81],[3,1.26],[4,1.013],[5,2.11],[6,1.805]],"tone":"good"},{"type":"line","points":[[1,0],[2,0.81],[3,1.26],[4,1.012],[5,2.11],[6,1.805]],"tone":"bad","dashed":true},{"type":"dots","points":[[6,1.805]],"tone":"good","big":true},{"type":"dots","points":[[6,1.805]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[0.4,1.046,7.4,3.583]],"tone":"second"},{"type":"line","points":[[0.4,2.314],[7.4,2.314]],"tone":"main"},{"type":"dots","points":[[1,1.3],[2,3.1],[3,0.4],[4,2.2],[5,4.6],[6,2.9],[7,1.7]],"tone":"mute"},{"type":"dots","points":[[7,1.7]],"tone":"main","big":true},{"type":"line","points":[[1,0],[2,0.81],[3,1.26],[4,1.013],[5,2.11],[6,1.805],[7,1.61]],"tone":"good"},{"type":"line","points":[[1,0],[2,0.81],[3,1.26],[4,1.012],[5,2.11],[6,1.805],[7,1.61]],"tone":"bad","dashed":true},{"type":"dots","points":[[7,1.61]],"tone":"good","big":true},{"type":"dots","points":[[7,1.61]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[0.4,1.152,8.4,4.198]],"tone":"second"},{"type":"line","points":[[0.4,2.675],[8.4,2.675]],"tone":"main"},{"type":"dots","points":[[1,1.3],[2,3.1],[3,0.4],[4,2.2],[5,4.6],[6,2.9],[7,1.7],[8,5.2]],"tone":"mute"},{"type":"dots","points":[[8,5.2]],"tone":"main","big":true},{"type":"line","points":[[1,0],[2,0.81],[3,1.26],[4,1.013],[5,2.11],[6,1.805],[7,1.61],[8,2.319]],"tone":"good"},{"type":"line","points":[[1,0],[2,0.81],[3,1.26],[4,1.012],[5,2.11],[6,1.805],[7,1.61],[8,2.319]],"tone":"bad","dashed":true},{"type":"dots","points":[[8,2.319]],"tone":"good","big":true},{"type":"dots","points":[[8,2.319]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[0.4,1.321,9.4,4.279]],"tone":"second"},{"type":"line","points":[[0.4,2.8],[9.4,2.8]],"tone":"main"},{"type":"dots","points":[[1,1.3],[2,3.1],[3,0.4],[4,2.2],[5,4.6],[6,2.9],[7,1.7],[8,5.2],[9,3.8]],"tone":"mute"},{"type":"dots","points":[[9,3.8]],"tone":"main","big":true},{"type":"line","points":[[1,0],[2,0.81],[3,1.26],[4,1.013],[5,2.11],[6,1.805],[7,1.61],[8,2.319],[9,2.187]],"tone":"good"},{"type":"line","points":[[1,0],[2,0.81],[3,1.26],[4,1.012],[5,2.11],[6,1.805],[7,1.61],[8,2.319],[9,2.187]],"tone":"bad","dashed":true},{"type":"dots","points":[[9,2.187]],"tone":"good","big":true},{"type":"dots","points":[[9,2.187]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[0.4,1.352,10.4,4.168]],"tone":"second"},{"type":"line","points":[[0.4,2.76],[10.4,2.76]],"tone":"main"},{"type":"dots","points":[[1,1.3],[2,3.1],[3,0.4],[4,2.2],[5,4.6],[6,2.9],[7,1.7],[8,5.2],[9,3.8],[10,2.4]],"tone":"mute"},{"type":"dots","points":[[10,2.4]],"tone":"main","big":true},{"type":"line","points":[[1,0],[2,0.81],[3,1.26],[4,1.013],[5,2.11],[6,1.805],[7,1.61],[8,2.319],[9,2.187],[10,1.982]],"tone":"good"},{"type":"line","points":[[1,0],[2,0.81],[3,1.26],[4,1.012],[5,2.11],[6,1.805],[7,1.61],[8,2.319],[9,2.187],[10,1.982]],"tone":"bad","dashed":true},{"type":"dots","points":[[10,1.982]],"tone":"good","big":true},{"type":"dots","points":[[10,1.982]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,0],[2,0.8281]],"tone":"bad","dashed":true},{"type":"dots","points":[[2,0.8281]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,0],[2,0.8281],[3,1.281]],"tone":"bad","dashed":true},{"type":"dots","points":[[3,1.281]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,0],[2,0.8281],[3,1.281],[4,1.016]],"tone":"bad","dashed":true},{"type":"dots","points":[[4,1.016]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,0],[2,0.8281],[3,1.281],[4,1.016],[5,2.109]],"tone":"bad","dashed":true},{"type":"dots","points":[[5,2.109]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,0],[2,0.8281],[3,1.281],[4,1.016],[5,2.109],[6,1.828]],"tone":"bad","dashed":true},{"type":"dots","points":[[6,1.828]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,0],[2,0.8281],[3,1.281],[4,1.016],[5,2.109],[6,1.828],[7,1.609]],"tone":"bad","dashed":true},{"type":"dots","points":[[7,1.609]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,0],[2,0.8281],[3,1.281],[4,1.016],[5,2.109],[6,1.828],[7,1.609],[8,2.297]],"tone":"bad","dashed":true},{"type":"dots","points":[[8,2.297]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,0],[2,0.8281],[3,1.281],[4,1.016],[5,2.109],[6,1.828],[7,1.609],[8,2.297],[9,2.172]],"tone":"bad","dashed":true},{"type":"dots","points":[[9,2.172]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,0],[2,0.8281],[3,1.281],[4,1.016],[5,2.109],[6,1.828],[7,1.609],[8,2.297],[9,2.172],[10,1.938]],"tone":"bad","dashed":true},{"type":"dots","points":[[10,1.938]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,0],[2,2]],"tone":"bad","dashed":true},{"type":"dots","points":[[2,2]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,0],[2,2],[3,4]],"tone":"bad","dashed":true},{"type":"dots","points":[[3,4]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,0],[2,2],[3,4],[4,4]],"tone":"bad","dashed":true},{"type":"dots","points":[[4,4]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,0],[2,2],[3,4],[4,4],[5,6]],"tone":"bad","dashed":true},{"type":"dots","points":[[5,6]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,0],[2,2],[3,4],[4,4],[5,6],[6,6]],"tone":"bad","dashed":true},{"type":"dots","points":[[6,6]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,0],[2,2],[3,4],[4,4],[5,6],[6,6],[7,2]],"tone":"bad","dashed":true},{"type":"dots","points":[[7,2]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,0],[2,2],[3,4],[4,4],[5,6],[6,6],[7,2],[8,4]],"tone":"bad","dashed":true},{"type":"dots","points":[[8,4]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,0],[2,2],[3,4],[4,4],[5,6],[6,6],[7,2],[8,4],[9,2]],"tone":"bad","dashed":true},{"type":"dots","points":[[9,2]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,0],[2,2],[3,4],[4,4],[5,6],[6,6],[7,2],[8,4],[9,2],[10,4]],"tone":"bad","dashed":true},{"type":"dots","points":[[10,4]],"tone":"bad","shape":"cross","big":true}],"scenes":[{"frames":[{"caption":{"en":"After ball 2 the true variance is 0.810. The starter says 0.810: they agree.","hi-Latn":"Ball 2 ke baad sahi variance 0.810 hai. Starter 0.810 kehta hai: dono milte hain."},"panels":[{"type":"plot","x":[0,11],"y":[-1,7],"marks":[0,1,2,3],"xLabel":"ball","yLabel":"reading - start","title":{"en":"Clock starts at 0","hi-Latn":"Clock ki shuruaat: 0"}},{"type":"plot","x":[0,11],"y":[-0.6,2.919],"marks":[4,5,6,7,8],"xLabel":"ball","yLabel":"variance","title":{"en":"Solid: true, dashed: the starter","hi-Latn":"Poori line: sahi, dashed: starter"}}],"readouts":[{"label":"Mean - start","value":"2.20","tone":"main"},{"label":"True variance","value":"0.810","tone":"good"},{"label":"Starter","value":"0.810","tone":"bad"}]},{"caption":{"en":"After ball 3 the true variance is 1.260. The starter says 1.260: they agree.","hi-Latn":"Ball 3 ke baad sahi variance 1.260 hai. Starter 1.260 kehta hai: dono milte hain."},"panels":[{"type":"plot","x":[0,11],"y":[-1,7],"marks":[9,10,11,12],"xLabel":"ball","yLabel":"reading - start","title":{"en":"Clock starts at 0","hi-Latn":"Clock ki shuruaat: 0"}},{"type":"plot","x":[0,11],"y":[-0.6,2.919],"marks":[4,13,14,15,16],"xLabel":"ball","yLabel":"variance","title":{"en":"Solid: true, dashed: the starter","hi-Latn":"Poori line: sahi, dashed: starter"}}],"readouts":[{"label":"Mean - start","value":"1.60","tone":"main"},{"label":"True variance","value":"1.260","tone":"good"},{"label":"Starter","value":"1.260","tone":"bad"}]},{"caption":{"en":"After ball 4 the true variance is 1.013. The starter says 1.012: off by 0.000.","hi-Latn":"Ball 4 ke baad sahi variance 1.013 hai. Starter 1.012 kehta hai: 0.000 ka farq."},"panels":[{"type":"plot","x":[0,11],"y":[-1,7],"marks":[17,18,19,20],"xLabel":"ball","yLabel":"reading - start","title":{"en":"Clock starts at 0","hi-Latn":"Clock ki shuruaat: 0"}},{"type":"plot","x":[0,11],"y":[-0.6,2.919],"marks":[4,21,22,23,24],"xLabel":"ball","yLabel":"variance","title":{"en":"Solid: true, dashed: the starter","hi-Latn":"Poori line: sahi, dashed: starter"}}],"readouts":[{"label":"Mean - start","value":"1.75","tone":"main"},{"label":"True variance","value":"1.013","tone":"good"},{"label":"Starter","value":"1.012","tone":"bad"}]},{"caption":{"en":"After ball 5 the true variance is 2.110. The starter says 2.110: they agree.","hi-Latn":"Ball 5 ke baad sahi variance 2.110 hai. Starter 2.110 kehta hai: dono milte hain."},"panels":[{"type":"plot","x":[0,11],"y":[-1,7],"marks":[25,26,27,28],"xLabel":"ball","yLabel":"reading - start","title":{"en":"Clock starts at 0","hi-Latn":"Clock ki shuruaat: 0"}},{"type":"plot","x":[0,11],"y":[-0.6,2.919],"marks":[4,29,30,31,32],"xLabel":"ball","yLabel":"variance","title":{"en":"Solid: true, dashed: the starter","hi-Latn":"Poori line: sahi, dashed: starter"}}],"readouts":[{"label":"Mean - start","value":"2.32","tone":"main"},{"label":"True variance","value":"2.110","tone":"good"},{"label":"Starter","value":"2.110","tone":"bad"}]},{"caption":{"en":"After ball 6 the true variance is 1.805. The starter says 1.805: they agree.","hi-Latn":"Ball 6 ke baad sahi variance 1.805 hai. Starter 1.805 kehta hai: dono milte hain."},"panels":[{"type":"plot","x":[0,11],"y":[-1,7],"marks":[33,34,35,36],"xLabel":"ball","yLabel":"reading - start","title":{"en":"Clock starts at 0","hi-Latn":"Clock ki shuruaat: 0"}},{"type":"plot","x":[0,11],"y":[-0.6,2.919],"marks":[4,37,38,39,40],"xLabel":"ball","yLabel":"variance","title":{"en":"Solid: true, dashed: the starter","hi-Latn":"Poori line: sahi, dashed: starter"}}],"readouts":[{"label":"Mean - start","value":"2.42","tone":"main"},{"label":"True variance","value":"1.805","tone":"good"},{"label":"Starter","value":"1.805","tone":"bad"}]},{"caption":{"en":"After ball 7 the true variance is 1.610. The starter says 1.610: they agree.","hi-Latn":"Ball 7 ke baad sahi variance 1.610 hai. Starter 1.610 kehta hai: dono milte hain."},"panels":[{"type":"plot","x":[0,11],"y":[-1,7],"marks":[41,42,43,44],"xLabel":"ball","yLabel":"reading - start","title":{"en":"Clock starts at 0","hi-Latn":"Clock ki shuruaat: 0"}},{"type":"plot","x":[0,11],"y":[-0.6,2.919],"marks":[4,45,46,47,48],"xLabel":"ball","yLabel":"variance","title":{"en":"Solid: true, dashed: the starter","hi-Latn":"Poori line: sahi, dashed: starter"}}],"readouts":[{"label":"Mean - start","value":"2.31","tone":"main"},{"label":"True variance","value":"1.610","tone":"good"},{"label":"Starter","value":"1.610","tone":"bad"}]},{"caption":{"en":"After ball 8 the true variance is 2.319. The starter says 2.319: they agree.","hi-Latn":"Ball 8 ke baad sahi variance 2.319 hai. Starter 2.319 kehta hai: dono milte hain."},"panels":[{"type":"plot","x":[0,11],"y":[-1,7],"marks":[49,50,51,52],"xLabel":"ball","yLabel":"reading - start","title":{"en":"Clock starts at 0","hi-Latn":"Clock ki shuruaat: 0"}},{"type":"plot","x":[0,11],"y":[-0.6,2.919],"marks":[4,53,54,55,56],"xLabel":"ball","yLabel":"variance","title":{"en":"Solid: true, dashed: the starter","hi-Latn":"Poori line: sahi, dashed: starter"}}],"readouts":[{"label":"Mean - start","value":"2.67","tone":"main"},{"label":"True variance","value":"2.319","tone":"good"},{"label":"Starter","value":"2.319","tone":"bad"}]},{"caption":{"en":"After ball 9 the true variance is 2.187. The starter says 2.187: they agree.","hi-Latn":"Ball 9 ke baad sahi variance 2.187 hai. Starter 2.187 kehta hai: dono milte hain."},"panels":[{"type":"plot","x":[0,11],"y":[-1,7],"marks":[57,58,59,60],"xLabel":"ball","yLabel":"reading - start","title":{"en":"Clock starts at 0","hi-Latn":"Clock ki shuruaat: 0"}},{"type":"plot","x":[0,11],"y":[-0.6,2.919],"marks":[4,61,62,63,64],"xLabel":"ball","yLabel":"variance","title":{"en":"Solid: true, dashed: the starter","hi-Latn":"Poori line: sahi, dashed: starter"}}],"readouts":[{"label":"Mean - start","value":"2.80","tone":"main"},{"label":"True variance","value":"2.187","tone":"good"},{"label":"Starter","value":"2.187","tone":"bad"}]},{"caption":{"en":"After ball 10 the true variance is 1.982. The starter says 1.982: they agree.","hi-Latn":"Ball 10 ke baad sahi variance 1.982 hai. Starter 1.982 kehta hai: dono milte hain."},"panels":[{"type":"plot","x":[0,11],"y":[-1,7],"marks":[65,66,67,68],"xLabel":"ball","yLabel":"reading - start","title":{"en":"Clock starts at 0","hi-Latn":"Clock ki shuruaat: 0"}},{"type":"plot","x":[0,11],"y":[-0.6,2.919],"marks":[4,69,70,71,72],"xLabel":"ball","yLabel":"variance","title":{"en":"Solid: true, dashed: the starter","hi-Latn":"Poori line: sahi, dashed: starter"}}],"readouts":[{"label":"Mean - start","value":"2.76","tone":"main"},{"label":"True variance","value":"1.982","tone":"good"},{"label":"Starter","value":"1.982","tone":"bad"}]}]},{"frames":[{"caption":{"en":"After ball 2 the true variance is 0.810. The starter says 0.828: off by 0.018.","hi-Latn":"Ball 2 ke baad sahi variance 0.810 hai. Starter 0.828 kehta hai: 0.018 ka farq."},"panels":[{"type":"plot","x":[0,11],"y":[-1,7],"marks":[0,1,2,3],"xLabel":"ball","yLabel":"reading - start","title":{"en":"Clock starts at 1 crore","hi-Latn":"Clock ki shuruaat: 1 crore"}},{"type":"plot","x":[0,11],"y":[-0.6,2.919],"marks":[4,5,73,7,74],"xLabel":"ball","yLabel":"variance","title":{"en":"Solid: true, dashed: the starter","hi-Latn":"Poori line: sahi, dashed: starter"}}],"readouts":[{"label":"Mean - start","value":"2.20","tone":"main"},{"label":"True variance","value":"0.810","tone":"good"},{"label":"Starter","value":"0.828","tone":"bad"}]},{"caption":{"en":"After ball 3 the true variance is 1.260. The starter says 1.281: off by 0.021.","hi-Latn":"Ball 3 ke baad sahi variance 1.260 hai. Starter 1.281 kehta hai: 0.021 ka farq."},"panels":[{"type":"plot","x":[0,11],"y":[-1,7],"marks":[9,10,11,12],"xLabel":"ball","yLabel":"reading - start","title":{"en":"Clock starts at 1 crore","hi-Latn":"Clock ki shuruaat: 1 crore"}},{"type":"plot","x":[0,11],"y":[-0.6,2.919],"marks":[4,13,75,15,76],"xLabel":"ball","yLabel":"variance","title":{"en":"Solid: true, dashed: the starter","hi-Latn":"Poori line: sahi, dashed: starter"}}],"readouts":[{"label":"Mean - start","value":"1.60","tone":"main"},{"label":"True variance","value":"1.260","tone":"good"},{"label":"Starter","value":"1.281","tone":"bad"}]},{"caption":{"en":"After ball 4 the true variance is 1.013. The starter says 1.016: off by 0.003.","hi-Latn":"Ball 4 ke baad sahi variance 1.013 hai. Starter 1.016 kehta hai: 0.003 ka farq."},"panels":[{"type":"plot","x":[0,11],"y":[-1,7],"marks":[17,18,19,20],"xLabel":"ball","yLabel":"reading - start","title":{"en":"Clock starts at 1 crore","hi-Latn":"Clock ki shuruaat: 1 crore"}},{"type":"plot","x":[0,11],"y":[-0.6,2.919],"marks":[4,21,77,23,78],"xLabel":"ball","yLabel":"variance","title":{"en":"Solid: true, dashed: the starter","hi-Latn":"Poori line: sahi, dashed: starter"}}],"readouts":[{"label":"Mean - start","value":"1.75","tone":"main"},{"label":"True variance","value":"1.013","tone":"good"},{"label":"Starter","value":"1.016","tone":"bad"}]},{"caption":{"en":"After ball 5 the true variance is 2.110. The starter says 2.109: off by 0.000.","hi-Latn":"Ball 5 ke baad sahi variance 2.110 hai. Starter 2.109 kehta hai: 0.000 ka farq."},"panels":[{"type":"plot","x":[0,11],"y":[-1,7],"marks":[25,26,27,28],"xLabel":"ball","yLabel":"reading - start","title":{"en":"Clock starts at 1 crore","hi-Latn":"Clock ki shuruaat: 1 crore"}},{"type":"plot","x":[0,11],"y":[-0.6,2.919],"marks":[4,29,79,31,80],"xLabel":"ball","yLabel":"variance","title":{"en":"Solid: true, dashed: the starter","hi-Latn":"Poori line: sahi, dashed: starter"}}],"readouts":[{"label":"Mean - start","value":"2.32","tone":"main"},{"label":"True variance","value":"2.110","tone":"good"},{"label":"Starter","value":"2.109","tone":"bad"}]},{"caption":{"en":"After ball 6 the true variance is 1.805. The starter says 1.828: off by 0.023.","hi-Latn":"Ball 6 ke baad sahi variance 1.805 hai. Starter 1.828 kehta hai: 0.023 ka farq."},"panels":[{"type":"plot","x":[0,11],"y":[-1,7],"marks":[33,34,35,36],"xLabel":"ball","yLabel":"reading - start","title":{"en":"Clock starts at 1 crore","hi-Latn":"Clock ki shuruaat: 1 crore"}},{"type":"plot","x":[0,11],"y":[-0.6,2.919],"marks":[4,37,81,39,82],"xLabel":"ball","yLabel":"variance","title":{"en":"Solid: true, dashed: the starter","hi-Latn":"Poori line: sahi, dashed: starter"}}],"readouts":[{"label":"Mean - start","value":"2.42","tone":"main"},{"label":"True variance","value":"1.805","tone":"good"},{"label":"Starter","value":"1.828","tone":"bad"}]},{"caption":{"en":"After ball 7 the true variance is 1.610. The starter says 1.609: off by 0.000.","hi-Latn":"Ball 7 ke baad sahi variance 1.610 hai. Starter 1.609 kehta hai: 0.000 ka farq."},"panels":[{"type":"plot","x":[0,11],"y":[-1,7],"marks":[41,42,43,44],"xLabel":"ball","yLabel":"reading - start","title":{"en":"Clock starts at 1 crore","hi-Latn":"Clock ki shuruaat: 1 crore"}},{"type":"plot","x":[0,11],"y":[-0.6,2.919],"marks":[4,45,83,47,84],"xLabel":"ball","yLabel":"variance","title":{"en":"Solid: true, dashed: the starter","hi-Latn":"Poori line: sahi, dashed: starter"}}],"readouts":[{"label":"Mean - start","value":"2.31","tone":"main"},{"label":"True variance","value":"1.610","tone":"good"},{"label":"Starter","value":"1.609","tone":"bad"}]},{"caption":{"en":"After ball 8 the true variance is 2.319. The starter says 2.297: off by 0.022.","hi-Latn":"Ball 8 ke baad sahi variance 2.319 hai. Starter 2.297 kehta hai: 0.022 ka farq."},"panels":[{"type":"plot","x":[0,11],"y":[-1,7],"marks":[49,50,51,52],"xLabel":"ball","yLabel":"reading - start","title":{"en":"Clock starts at 1 crore","hi-Latn":"Clock ki shuruaat: 1 crore"}},{"type":"plot","x":[0,11],"y":[-0.6,2.919],"marks":[4,53,85,55,86],"xLabel":"ball","yLabel":"variance","title":{"en":"Solid: true, dashed: the starter","hi-Latn":"Poori line: sahi, dashed: starter"}}],"readouts":[{"label":"Mean - start","value":"2.67","tone":"main"},{"label":"True variance","value":"2.319","tone":"good"},{"label":"Starter","value":"2.297","tone":"bad"}]},{"caption":{"en":"After ball 9 the true variance is 2.187. The starter says 2.172: off by 0.015.","hi-Latn":"Ball 9 ke baad sahi variance 2.187 hai. Starter 2.172 kehta hai: 0.015 ka farq."},"panels":[{"type":"plot","x":[0,11],"y":[-1,7],"marks":[57,58,59,60],"xLabel":"ball","yLabel":"reading - start","title":{"en":"Clock starts at 1 crore","hi-Latn":"Clock ki shuruaat: 1 crore"}},{"type":"plot","x":[0,11],"y":[-0.6,2.919],"marks":[4,61,87,63,88],"xLabel":"ball","yLabel":"variance","title":{"en":"Solid: true, dashed: the starter","hi-Latn":"Poori line: sahi, dashed: starter"}}],"readouts":[{"label":"Mean - start","value":"2.80","tone":"main"},{"label":"True variance","value":"2.187","tone":"good"},{"label":"Starter","value":"2.172","tone":"bad"}]},{"caption":{"en":"After ball 10 the true variance is 1.982. The starter says 1.938: off by 0.045.","hi-Latn":"Ball 10 ke baad sahi variance 1.982 hai. Starter 1.938 kehta hai: 0.045 ka farq."},"panels":[{"type":"plot","x":[0,11],"y":[-1,7],"marks":[65,66,67,68],"xLabel":"ball","yLabel":"reading - start","title":{"en":"Clock starts at 1 crore","hi-Latn":"Clock ki shuruaat: 1 crore"}},{"type":"plot","x":[0,11],"y":[-0.6,2.919],"marks":[4,69,89,71,90],"xLabel":"ball","yLabel":"variance","title":{"en":"Solid: true, dashed: the starter","hi-Latn":"Poori line: sahi, dashed: starter"}}],"readouts":[{"label":"Mean - start","value":"2.76","tone":"main"},{"label":"True variance","value":"1.982","tone":"good"},{"label":"Starter","value":"1.938","tone":"bad"}]}]},{"frames":[{"caption":{"en":"After ball 2 the true variance is 0.810. The starter says 2.000: off by 1.190.","hi-Latn":"Ball 2 ke baad sahi variance 0.810 hai. Starter 2.000 kehta hai: 1.190 ka farq."},"panels":[{"type":"plot","x":[0,11],"y":[-1,7],"marks":[0,1,2,3],"xLabel":"ball","yLabel":"reading - start","title":{"en":"Clock starts at 10 crore","hi-Latn":"Clock ki shuruaat: 10 crore"}},{"type":"plot","x":[0,11],"y":[-0.6,6.6],"marks":[4,5,91,7,92],"xLabel":"ball","yLabel":"variance","title":{"en":"Solid: true, dashed: the starter","hi-Latn":"Poori line: sahi, dashed: starter"}}],"readouts":[{"label":"Mean - start","value":"2.20","tone":"main"},{"label":"True variance","value":"0.810","tone":"good"},{"label":"Starter","value":"2.000","tone":"bad"}]},{"caption":{"en":"After ball 3 the true variance is 1.260. The starter says 4.000: off by 2.740.","hi-Latn":"Ball 3 ke baad sahi variance 1.260 hai. Starter 4.000 kehta hai: 2.740 ka farq."},"panels":[{"type":"plot","x":[0,11],"y":[-1,7],"marks":[9,10,11,12],"xLabel":"ball","yLabel":"reading - start","title":{"en":"Clock starts at 10 crore","hi-Latn":"Clock ki shuruaat: 10 crore"}},{"type":"plot","x":[0,11],"y":[-0.6,6.6],"marks":[4,13,93,15,94],"xLabel":"ball","yLabel":"variance","title":{"en":"Solid: true, dashed: the starter","hi-Latn":"Poori line: sahi, dashed: starter"}}],"readouts":[{"label":"Mean - start","value":"1.60","tone":"main"},{"label":"True variance","value":"1.260","tone":"good"},{"label":"Starter","value":"4.000","tone":"bad"}]},{"caption":{"en":"After ball 4 the true variance is 1.013. The starter says 4.000: off by 2.987.","hi-Latn":"Ball 4 ke baad sahi variance 1.013 hai. Starter 4.000 kehta hai: 2.987 ka farq."},"panels":[{"type":"plot","x":[0,11],"y":[-1,7],"marks":[17,18,19,20],"xLabel":"ball","yLabel":"reading - start","title":{"en":"Clock starts at 10 crore","hi-Latn":"Clock ki shuruaat: 10 crore"}},{"type":"plot","x":[0,11],"y":[-0.6,6.6],"marks":[4,21,95,23,96],"xLabel":"ball","yLabel":"variance","title":{"en":"Solid: true, dashed: the starter","hi-Latn":"Poori line: sahi, dashed: starter"}}],"readouts":[{"label":"Mean - start","value":"1.75","tone":"main"},{"label":"True variance","value":"1.013","tone":"good"},{"label":"Starter","value":"4.000","tone":"bad"}]},{"caption":{"en":"After ball 5 the true variance is 2.110. The starter says 6.000: off by 3.890.","hi-Latn":"Ball 5 ke baad sahi variance 2.110 hai. Starter 6.000 kehta hai: 3.890 ka farq."},"panels":[{"type":"plot","x":[0,11],"y":[-1,7],"marks":[25,26,27,28],"xLabel":"ball","yLabel":"reading - start","title":{"en":"Clock starts at 10 crore","hi-Latn":"Clock ki shuruaat: 10 crore"}},{"type":"plot","x":[0,11],"y":[-0.6,6.6],"marks":[4,29,97,31,98],"xLabel":"ball","yLabel":"variance","title":{"en":"Solid: true, dashed: the starter","hi-Latn":"Poori line: sahi, dashed: starter"}}],"readouts":[{"label":"Mean - start","value":"2.32","tone":"main"},{"label":"True variance","value":"2.110","tone":"good"},{"label":"Starter","value":"6.000","tone":"bad"}]},{"caption":{"en":"After ball 6 the true variance is 1.805. The starter says 6.000: off by 4.195.","hi-Latn":"Ball 6 ke baad sahi variance 1.805 hai. Starter 6.000 kehta hai: 4.195 ka farq."},"panels":[{"type":"plot","x":[0,11],"y":[-1,7],"marks":[33,34,35,36],"xLabel":"ball","yLabel":"reading - start","title":{"en":"Clock starts at 10 crore","hi-Latn":"Clock ki shuruaat: 10 crore"}},{"type":"plot","x":[0,11],"y":[-0.6,6.6],"marks":[4,37,99,39,100],"xLabel":"ball","yLabel":"variance","title":{"en":"Solid: true, dashed: the starter","hi-Latn":"Poori line: sahi, dashed: starter"}}],"readouts":[{"label":"Mean - start","value":"2.42","tone":"main"},{"label":"True variance","value":"1.805","tone":"good"},{"label":"Starter","value":"6.000","tone":"bad"}]},{"caption":{"en":"After ball 7 the true variance is 1.610. The starter says 2.000: off by 0.390.","hi-Latn":"Ball 7 ke baad sahi variance 1.610 hai. Starter 2.000 kehta hai: 0.390 ka farq."},"panels":[{"type":"plot","x":[0,11],"y":[-1,7],"marks":[41,42,43,44],"xLabel":"ball","yLabel":"reading - start","title":{"en":"Clock starts at 10 crore","hi-Latn":"Clock ki shuruaat: 10 crore"}},{"type":"plot","x":[0,11],"y":[-0.6,6.6],"marks":[4,45,101,47,102],"xLabel":"ball","yLabel":"variance","title":{"en":"Solid: true, dashed: the starter","hi-Latn":"Poori line: sahi, dashed: starter"}}],"readouts":[{"label":"Mean - start","value":"2.31","tone":"main"},{"label":"True variance","value":"1.610","tone":"good"},{"label":"Starter","value":"2.000","tone":"bad"}]},{"caption":{"en":"After ball 8 the true variance is 2.319. The starter says 4.000: off by 1.681.","hi-Latn":"Ball 8 ke baad sahi variance 2.319 hai. Starter 4.000 kehta hai: 1.681 ka farq."},"panels":[{"type":"plot","x":[0,11],"y":[-1,7],"marks":[49,50,51,52],"xLabel":"ball","yLabel":"reading - start","title":{"en":"Clock starts at 10 crore","hi-Latn":"Clock ki shuruaat: 10 crore"}},{"type":"plot","x":[0,11],"y":[-0.6,6.6],"marks":[4,53,103,55,104],"xLabel":"ball","yLabel":"variance","title":{"en":"Solid: true, dashed: the starter","hi-Latn":"Poori line: sahi, dashed: starter"}}],"readouts":[{"label":"Mean - start","value":"2.67","tone":"main"},{"label":"True variance","value":"2.319","tone":"good"},{"label":"Starter","value":"4.000","tone":"bad"}]},{"caption":{"en":"After ball 9 the true variance is 2.187. The starter says 2.000: off by 0.187.","hi-Latn":"Ball 9 ke baad sahi variance 2.187 hai. Starter 2.000 kehta hai: 0.187 ka farq."},"panels":[{"type":"plot","x":[0,11],"y":[-1,7],"marks":[57,58,59,60],"xLabel":"ball","yLabel":"reading - start","title":{"en":"Clock starts at 10 crore","hi-Latn":"Clock ki shuruaat: 10 crore"}},{"type":"plot","x":[0,11],"y":[-0.6,6.6],"marks":[4,61,105,63,106],"xLabel":"ball","yLabel":"variance","title":{"en":"Solid: true, dashed: the starter","hi-Latn":"Poori line: sahi, dashed: starter"}}],"readouts":[{"label":"Mean - start","value":"2.80","tone":"main"},{"label":"True variance","value":"2.187","tone":"good"},{"label":"Starter","value":"2.000","tone":"bad"}]},{"caption":{"en":"After ball 10 the true variance is 1.982. The starter says 4.000: off by 2.018.","hi-Latn":"Ball 10 ke baad sahi variance 1.982 hai. Starter 4.000 kehta hai: 2.018 ka farq."},"panels":[{"type":"plot","x":[0,11],"y":[-1,7],"marks":[65,66,67,68],"xLabel":"ball","yLabel":"reading - start","title":{"en":"Clock starts at 10 crore","hi-Latn":"Clock ki shuruaat: 10 crore"}},{"type":"plot","x":[0,11],"y":[-0.6,6.6],"marks":[4,69,107,71,108],"xLabel":"ball","yLabel":"variance","title":{"en":"Solid: true, dashed: the starter","hi-Latn":"Poori line: sahi, dashed: starter"}}],"readouts":[{"label":"Mean - start","value":"2.76","tone":"main"},{"label":"True variance","value":"1.982","tone":"good"},{"label":"Starter","value":"4.000","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you keep a variance up to date without storing the values, safely for large values?",
+    "back": "Keep the count, the mean and the sum of squared distances from the mean. To merge two groups add their sums plus gap squared times n·m/(n + m). Never subtract the squared mean from a mean of squares."
+  },
+  "related": [
+    "ml-divide-by-one-less",
+    "ml-average-fever-error-bar",
+    "ml-pull-to-the-usual-delay"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wo notebook jo apna spread kho deti hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `k` aur `q` se shuru hota hai: `k` nayi notebooks, 1 se `k` tak number wali, aur kaam ki `q` lines. Ek line inme se ek hai:\n\n- `add i m x1 ... xm`: notebook `i` `m` readings add karti hai;\n- `join i j`: notebook `i` notebook `j` ko absorb karti hai, `i` aur `j` alag hain;\n- `ask i`: notebook `i` report deti hai.",
+      "output_format": "Har `ask` ke liye ek line: ginti whole number mein, phir mean aur variance 8 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 100, the sum of k over all cases ≤ 1000`\n- `1 ≤ q, the sum of q over all cases ≤ 20000`\n- `m ≥ 1, the sum of m over all cases ≤ 50000`\n- `0 ≤ reading ≤ 100000000, at most 2 decimals`\n- `no count is ever larger than 10^15`\n- `every case has at least one ask`",
+      "statement_rules": {
+        "output_when_empty": "Jis notebook ne kuch nahi dekha wo ginti 0, mean 0 aur variance 0 batati hai.",
+        "floating": "Mean aur variance 0.000001 ki absolute ya relative chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Float lagbhag 16 digits rakhta hai. Das crore ke paas wali reading ke square ko kitne digits chahiye, aur ghataane ke baad jo variance bachna chahiye wo kitna bada hai?",
+        "Ginti, mean aur **mean se** squared doori ka sum rakho. Ye sum kisi bhi clock par chhota rehta hai. Alag mean wale do groups ek ban jaayein to isme kya jodna padega?",
+        "Sizes $n$ aur $m$ wale groups jinke means mein $g$ ka farq hai: dono sums judte hain, plus $g^2 \\cdot n m / (n + m)$; mean $g \\cdot m / (n + m)$ se khisakta hai. Batch bhi bas doosra group hai, aur khaali group kuch nahi badalta."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har notebook mein rakho ki har alag reading kitni baar aayi, exact fractions mein, aur har report ke liye mean aur variance shuru se nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ginti, mean aur mean se squared doori ka sum rakho; batch ya doosri notebook ek doosra group hai jo dono means ke farq ke saath milaya jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Join ke baad notebook 1 ne 10, 14 aur 21 dekhe hain: mean 15, squared dooriyan 25, 1 aur 36, kul 62, divided by 3. Notebook 2 waisi hi rehti hai."
+            },
+            {
+              "explanation": "Nayi notebook zeros batati hai. Notebook 1 wahi chaar readings do baar absorb karti hai: 8 readings, mean 6, aur variance 3 hi rehta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Das readings ek ek karke aati hain, unka mean aur ek standard deviation chaudi patti ke saath. Neeche sahi variance ke saath starter ki report wala variance chalta hai. Ek choice clock ki shuruaat badalti hai; readings ki dooriyan wahi rehti hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Values store kiye bina variance ko kaise update rakhein, badi values par bhi safe?",
+        "back": "Ginti, mean aur mean se squared doori ka sum rakho. Do groups milane ke liye unke sums jodo, plus gap squared times n·m/(n + m). Squares ke mean mein se mean ka square kabhi mat ghatao."
+      }
+    }
+  }
+}

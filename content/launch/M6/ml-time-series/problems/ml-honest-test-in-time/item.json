@@ -1,0 +1,434 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-honest-test-in-time",
+  "version": 1,
+  "title": "An honest test for a cinema's guesses",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "numpy",
+      "backtest",
+      "forecasting",
+      "metrics"
+    ],
+    "patterns": [
+      "rolling-origin",
+      "prefix-sums"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic rolling-origin backtest with the mean absolute scaled error of Hyndman and Koehler (2006).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "Time series",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `n`, `season`, `first`, `ahead`, `stride`; then the `n` ticket counts.",
+  "output_format": "For every case one line: the number of the best rule, then the four final scores with 7 decimals. A difference up to `0.00001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `3 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 50000`\n- `1 ≤ season ≤ 400`\n- `max(2, season + 1) ≤ first`\n- `1 ≤ ahead ≤ 30`\n- `first + ahead ≤ n`\n- `1 ≤ stride ≤ n`\n- `0 ≤ tickets ≤ 10000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 3,
+      "max": 50000,
+      "note": "the sum over all cases is at most 50000"
+    },
+    {
+      "name": "season",
+      "type": "int",
+      "min": 1,
+      "max": 400
+    },
+    {
+      "name": "first",
+      "type": "int",
+      "min": 2,
+      "max": 49999
+    },
+    {
+      "name": "ahead",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "name": "stride",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "tickets",
+      "type": "int",
+      "min": 0,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If every round has a scale of 0, print `-1` and four zeros.",
+    "ties": "Scores within `1e-9` of the smallest are equal; the smallest rule number wins.",
+    "floating": "The scores are compared with a tolerance of 0.00001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scale-from-all-days.py"
+      },
+      "expect": "WA",
+      "why": "Takes the scale from the whole series, so days that are still hidden change the score."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rhythm-reads-hidden-days.py"
+      },
+      "expect": "WA",
+      "why": "Goes back one season from each guessed day, which lands on hidden days when `ahead` is longer than the season."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-division-at-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Averages the errors and the scales on their own and divides once, so the rounds do not weigh the same."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scale-from-neighbour-days.py"
+      },
+      "expect": "WA",
+      "why": "Builds the scale from the steps between neighbouring days and forgets the season."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n8 2 4 2 2\n10 20 14 24 16 30 18 28\n",
+          "expected": "1 1.7500000 0.7500000 1.5000000 2.6250000\n",
+          "explanation": "The rounds stand at days 4 and 6, both with scale 4. Rule 1 guesses 14, 24 and then 16, 30: its mean errors are 4 and 2, its scores 1 and 0.5, and their mean is 0.75."
+        },
+        {
+          "input": "2\n6 1 3 2 1\n5 5 5 8 6 9\n4 1 2 1 1\n7 7 7 3\n",
+          "expected": "0 1.5000000 1.5000000 1.7500000 2.0000000\n-1 0.0000000 0.0000000 0.0000000 0.0000000\n",
+          "explanation": "In case 1 the round at day 3 knows only fives, so its scale is 0 and it is left out. The round at day 4 has scale 1; rules 0 and 1 both guess 8 and tie, so rule 0 wins. In case 2 no round is left."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 2 1 1\n4 9 5\n",
+          "note": "three days, one round"
+        },
+        {
+          "input": "1\n5 2 3 2 5\n1 8 4 6 3\n",
+          "note": "one round with a season of two"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 2 4 2 6\n0 10000 10000 0 10000 0\n",
+          "note": "largest and smallest counts, one round only"
+        },
+        {
+          "input": "1\n9 3 5 1 9\n10 30 20 14 33 27 12 40 22\n",
+          "note": "the stride jumps over the end"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n12 2 4 6 1\n10 50 12 55 30 20 90 15 11 60 14 70\n",
+          "note": "more days ahead than the season is long"
+        },
+        {
+          "input": "1\n12 3 5 2 2\n20 40 60 21 40 61 300 10 500 80 900 5\n",
+          "note": "a calm start, then wild days: the known days are calmer than all days"
+        },
+        {
+          "input": "1\n10 2 4 2 1\n5 9 5 9 5 9 5 9 5 9\n",
+          "note": "a perfect rhythm: every scale is 0"
+        },
+        {
+          "input": "1\n10 3 5 3 1\n10 13 16 19 22 25 28 31 34 37\n",
+          "note": "a straight line: rule 3 makes no error"
+        },
+        {
+          "input": "1\n8 1 4 3 1\n10 14 9 15 11 13 10 16\n",
+          "note": "a season of one: rules 0 and 1 are the same"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          14,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          20,
+          "short"
+        ],
+        [
+          13,
+          30,
+          16,
+          "few"
+        ],
+        [
+          14,
+          30,
+          24,
+          "calm"
+        ],
+        [
+          15,
+          40,
+          30,
+          "burst"
+        ],
+        [
+          16,
+          40,
+          25,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          50000,
+          "many"
+        ],
+        [
+          32,
+          50,
+          900,
+          "burst"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.00001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one round and draw a line between day $e - 1$ and day $e$. Which numbers of the four rules and of the scale lie to the left of it?",
+    "The scale and the mean of the known days change with every round, but both are sums over the start of the series. Running sums give them for all rounds at once.",
+    "Make a table of day numbers with one row a round and one column a day ahead. With it, the true values and each rule's guesses are tables of the same shape, and one mean along the rows gives all errors."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(rounds · n)",
+      "space": "O(n)",
+      "summary": "Play every round as the story tells it: copy the known days, make the four guesses from the copy alone, work out the scale again, then compare."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + rounds · ahead)",
+      "space": "O(n + rounds · ahead)",
+      "summary": "Running sums of the values and of the seasonal steps give the mean and the scale of every round; a table of day numbers turns all rounds of a rule into one array subtraction."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Sixteen days of ticket sales. A wall moves to the right round by round; the chosen rule guesses three days behind it, and bars collect the score of each round. The last step compares all four rules.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"rule","kind":"choice","label":{"en":"Rule","hi-Latn":"Rule"},"values":["last","rhythm","mean","line"],"start":1}],"marks":[{"type":"rects","boxes":[[6.5,0,15.5,140]],"tone":"mute"},{"type":"line","points":[[0,30],[1,42],[2,70],[3,51],[4,36],[5,47],[6,78]],"tone":"second"},{"type":"dots","points":[[0,30],[1,42],[2,70],[3,51],[4,36],[5,47],[6,78]],"tone":"second"},{"type":"segments","pairs":[[7,78,7,60],[8,78,8,41],[9,78,9,50]],"tone":"bad"},{"type":"dots","points":[[7,60],[8,41],[9,50]],"tone":"second","big":true},{"type":"dots","points":[[7,78],[8,78],[9,78]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[6.5,0,6.5,140]],"tone":"main"},{"type":"rects","boxes":[[8.5,0,15.5,140]],"tone":"mute"},{"type":"line","points":[[0,30],[1,42],[2,70],[3,51],[4,36],[5,47],[6,78],[7,60],[8,41]],"tone":"second"},{"type":"dots","points":[[0,30],[1,42],[2,70],[3,51],[4,36],[5,47],[6,78],[7,60],[8,41]],"tone":"second"},{"type":"segments","pairs":[[9,41,9,50],[10,41,10,86],[11,41,11,63]],"tone":"bad"},{"type":"dots","points":[[9,50],[10,86],[11,63]],"tone":"second","big":true},{"type":"dots","points":[[9,41],[10,41],[11,41]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[8.5,0,8.5,140]],"tone":"main"},{"type":"rects","boxes":[[10.5,0,15.5,140]],"tone":"mute"},{"type":"line","points":[[0,30],[1,42],[2,70],[3,51],[4,36],[5,47],[6,78],[7,60],[8,41],[9,50],[10,86]],"tone":"second"},{"type":"dots","points":[[0,30],[1,42],[2,70],[3,51],[4,36],[5,47],[6,78],[7,60],[8,41],[9,50],[10,86]],"tone":"second"},{"type":"segments","pairs":[[11,86,11,63],[12,86,12,45],[13,86,13,58]],"tone":"bad"},{"type":"dots","points":[[11,63],[12,45],[13,58]],"tone":"second","big":true},{"type":"dots","points":[[11,86],[12,86],[13,86]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[10.5,0,10.5,140]],"tone":"main"},{"type":"rects","boxes":[[12.5,0,15.5,140]],"tone":"mute"},{"type":"line","points":[[0,30],[1,42],[2,70],[3,51],[4,36],[5,47],[6,78],[7,60],[8,41],[9,50],[10,86],[11,63],[12,45]],"tone":"second"},{"type":"dots","points":[[0,30],[1,42],[2,70],[3,51],[4,36],[5,47],[6,78],[7,60],[8,41],[9,50],[10,86],[11,63],[12,45]],"tone":"second"},{"type":"segments","pairs":[[13,45,13,58],[14,45,14,90],[15,45,15,72]],"tone":"bad"},{"type":"dots","points":[[13,58],[14,90],[15,72]],"tone":"second","big":true},{"type":"dots","points":[[13,45],[14,45],[15,45]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[12.5,0,12.5,140]],"tone":"main"},{"type":"segments","pairs":[[7,51,7,60],[8,36,8,41],[9,47,9,50]],"tone":"bad"},{"type":"dots","points":[[7,51],[8,36],[9,47]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[9,47,9,50],[10,78,10,86],[11,60,11,63]],"tone":"bad"},{"type":"dots","points":[[9,47],[10,78],[11,60]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[11,60,11,63],[12,41,12,45],[13,50,13,58]],"tone":"bad"},{"type":"dots","points":[[11,60],[12,41],[13,50]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[13,50,13,58],[14,86,14,90],[15,63,15,72]],"tone":"bad"},{"type":"dots","points":[[13,50],[14,86],[15,63]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[7,50.57,7,60],[8,50.57,8,41],[9,50.57,9,50]],"tone":"bad"},{"type":"dots","points":[[7,50.57],[8,50.57],[9,50.57]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[9,50.56,9,50],[10,50.56,10,86],[11,50.56,11,63]],"tone":"bad"},{"type":"dots","points":[[9,50.56],[10,50.56],[11,50.56]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[11,53.73,11,63],[12,53.73,12,45],[13,53.73,13,58]],"tone":"bad"},{"type":"dots","points":[[11,53.73],[12,53.73],[13,53.73]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[13,53.77,13,58],[14,53.77,14,90],[15,53.77,15,72]],"tone":"bad"},{"type":"dots","points":[[13,53.77],[14,53.77],[15,53.77]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[7,86,7,60],[8,94,8,41],[9,102,9,50]],"tone":"bad"},{"type":"dots","points":[[7,86],[8,94],[9,102]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[9,42.38,9,50],[10,43.75,10,86],[11,45.12,11,63]],"tone":"bad"},{"type":"dots","points":[[9,42.38],[10,43.75],[11,45.12]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[11,91.6,11,63],[12,97.2,12,45],[13,102.8,13,58]],"tone":"bad"},{"type":"dots","points":[[11,91.6],[12,97.2],[13,102.8]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[13,46.25,13,58],[14,47.5,14,90],[15,48.75,15,72]],"tone":"bad"},{"type":"dots","points":[[13,46.25],[14,47.5],[15,48.75]],"tone":"main","shape":"cross","big":true}],"scenes":[{"frames":[{"caption":{"en":"Standing at day 7, last value: mean error 27.7, scale of the known days 6.33, score 4.37.","hi-Latn":"Din 7 par khade, aakhri value: mean error 27.7, pata dinon ka scale 6.33, score 4.37."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,140],"marks":[0,1,2,3,4,5,6],"xLabel":"day","yLabel":"tickets"},{"type":"bars","names":["e = 7","e = 9","e = 11","e = 13"],"values":[4.368,0,0,0],"range":[0,7.584],"tones":["main","mute","mute","mute"],"title":{"en":"Score of each round","hi-Latn":"Har round ka score"}}],"readouts":[{"label":"Error","value":"27.7","tone":"bad"},{"label":"Scale","value":"6.33","tone":"second"},{"label":"Score","value":"4.37","tone":"main"}]},{"caption":{"en":"Standing at day 9, last value: mean error 25.3, scale of the known days 6.60, score 3.84.","hi-Latn":"Din 9 par khade, aakhri value: mean error 25.3, pata dinon ka scale 6.60, score 3.84."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,140],"marks":[7,8,9,10,11,12,13],"xLabel":"day","yLabel":"tickets"},{"type":"bars","names":["e = 7","e = 9","e = 11","e = 13"],"values":[4.368,3.838,0,0],"range":[0,7.584],"tones":["mute","main","mute","mute"],"title":{"en":"Score of each round","hi-Latn":"Har round ka score"}}],"readouts":[{"label":"Error","value":"25.3","tone":"bad"},{"label":"Scale","value":"6.60","tone":"second"},{"label":"Score","value":"3.84","tone":"main"}]},{"caption":{"en":"Standing at day 11, last value: mean error 30.7, scale of the known days 6.29, score 4.88.","hi-Latn":"Din 11 par khade, aakhri value: mean error 30.7, pata dinon ka scale 6.29, score 4.88."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,140],"marks":[14,15,16,17,18,19,20],"xLabel":"day","yLabel":"tickets"},{"type":"bars","names":["e = 7","e = 9","e = 11","e = 13"],"values":[4.368,3.838,4.879,0],"range":[0,7.584],"tones":["mute","mute","main","mute"],"title":{"en":"Score of each round","hi-Latn":"Har round ka score"}}],"readouts":[{"label":"Error","value":"30.7","tone":"bad"},{"label":"Scale","value":"6.29","tone":"second"},{"label":"Score","value":"4.88","tone":"main"}]},{"caption":{"en":"Standing at day 13, last value: mean error 28.3, scale of the known days 5.67, score 5.00.","hi-Latn":"Din 13 par khade, aakhri value: mean error 28.3, pata dinon ka scale 5.67, score 5.00."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,140],"marks":[21,22,23,24,25,26,27],"xLabel":"day","yLabel":"tickets"},{"type":"bars","names":["e = 7","e = 9","e = 11","e = 13"],"values":[4.368,3.838,4.879,5],"range":[0,7.584],"tones":["mute","mute","mute","main"],"title":{"en":"Score of each round","hi-Latn":"Har round ka score"}}],"readouts":[{"label":"Error","value":"28.3","tone":"bad"},{"label":"Scale","value":"5.67","tone":"second"},{"label":"Score","value":"5.00","tone":"main"}]},{"caption":{"en":"All rounds done: this rule scores 4.52 on average. Best of the four is rhythm with 0.91.","hi-Latn":"Saare rounds ho gaye: is rule ka average score 4.52 hai. Chaaron mein sabse achha lay hai, 0.91 ke saath."},"panels":[{"type":"bars","names":["last","rhythm","mean","line"],"values":[4.521,0.9081,2.028,5.384],"range":[0,7.584],"tones":["main","good","mute","mute"],"title":{"en":"Final scores, lower is better","hi-Latn":"Final scores, kam behtar hai"}}],"readouts":[{"label":"Final score","value":"4.52","tone":"main"}]}]},{"frames":[{"caption":{"en":"Standing at day 7, rhythm: mean error 5.7, scale of the known days 6.33, score 0.89.","hi-Latn":"Din 7 par khade, lay: mean error 5.7, pata dinon ka scale 6.33, score 0.89."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,140],"marks":[0,1,2,28,4,29,6],"xLabel":"day","yLabel":"tickets"},{"type":"bars","names":["e = 7","e = 9","e = 11","e = 13"],"values":[0.8947,0,0,0],"range":[0,7.584],"tones":["main","mute","mute","mute"],"title":{"en":"Score of each round","hi-Latn":"Har round ka score"}}],"readouts":[{"label":"Error","value":"5.7","tone":"bad"},{"label":"Scale","value":"6.33","tone":"second"},{"label":"Score","value":"0.89","tone":"main"}]},{"caption":{"en":"Standing at day 9, rhythm: mean error 4.7, scale of the known days 6.60, score 0.71.","hi-Latn":"Din 9 par khade, lay: mean error 4.7, pata dinon ka scale 6.60, score 0.71."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,140],"marks":[7,8,9,30,11,31,13],"xLabel":"day","yLabel":"tickets"},{"type":"bars","names":["e = 7","e = 9","e = 11","e = 13"],"values":[0.8947,0.7071,0,0],"range":[0,7.584],"tones":["mute","main","mute","mute"],"title":{"en":"Score of each round","hi-Latn":"Har round ka score"}}],"readouts":[{"label":"Error","value":"4.7","tone":"bad"},{"label":"Scale","value":"6.60","tone":"second"},{"label":"Score","value":"0.71","tone":"main"}]},{"caption":{"en":"Standing at day 11, rhythm: mean error 5.0, scale of the known days 6.29, score 0.80.","hi-Latn":"Din 11 par khade, lay: mean error 5.0, pata dinon ka scale 6.29, score 0.80."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,140],"marks":[14,15,16,32,18,33,20],"xLabel":"day","yLabel":"tickets"},{"type":"bars","names":["e = 7","e = 9","e = 11","e = 13"],"values":[0.8947,0.7071,0.7955,0],"range":[0,7.584],"tones":["mute","mute","main","mute"],"title":{"en":"Score of each round","hi-Latn":"Har round ka score"}}],"readouts":[{"label":"Error","value":"5.0","tone":"bad"},{"label":"Scale","value":"6.29","tone":"second"},{"label":"Score","value":"0.80","tone":"main"}]},{"caption":{"en":"Standing at day 13, rhythm: mean error 7.0, scale of the known days 5.67, score 1.24.","hi-Latn":"Din 13 par khade, lay: mean error 7.0, pata dinon ka scale 5.67, score 1.24."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,140],"marks":[21,22,23,34,25,35,27],"xLabel":"day","yLabel":"tickets"},{"type":"bars","names":["e = 7","e = 9","e = 11","e = 13"],"values":[0.8947,0.7071,0.7955,1.235],"range":[0,7.584],"tones":["mute","mute","mute","main"],"title":{"en":"Score of each round","hi-Latn":"Har round ka score"}}],"readouts":[{"label":"Error","value":"7.0","tone":"bad"},{"label":"Scale","value":"5.67","tone":"second"},{"label":"Score","value":"1.24","tone":"main"}]},{"caption":{"en":"All rounds done: this rule scores 0.91 on average. Best of the four is rhythm with 0.91.","hi-Latn":"Saare rounds ho gaye: is rule ka average score 0.91 hai. Chaaron mein sabse achha lay hai, 0.91 ke saath."},"panels":[{"type":"bars","names":["last","rhythm","mean","line"],"values":[4.521,0.9081,2.028,5.384],"range":[0,7.584],"tones":["mute","good","mute","mute"],"title":{"en":"Final scores, lower is better","hi-Latn":"Final scores, kam behtar hai"}}],"readouts":[{"label":"Final score","value":"0.91","tone":"main"}]}]},{"frames":[{"caption":{"en":"Standing at day 7, mean: mean error 6.5, scale of the known days 6.33, score 1.03.","hi-Latn":"Din 7 par khade, mean: mean error 6.5, pata dinon ka scale 6.33, score 1.03."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,140],"marks":[0,1,2,36,4,37,6],"xLabel":"day","yLabel":"tickets"},{"type":"bars","names":["e = 7","e = 9","e = 11","e = 13"],"values":[1.03,0,0,0],"range":[0,7.584],"tones":["main","mute","mute","mute"],"title":{"en":"Score of each round","hi-Latn":"Har round ka score"}}],"readouts":[{"label":"Error","value":"6.5","tone":"bad"},{"label":"Scale","value":"6.33","tone":"second"},{"label":"Score","value":"1.03","tone":"main"}]},{"caption":{"en":"Standing at day 9, mean: mean error 16.1, scale of the known days 6.60, score 2.45.","hi-Latn":"Din 9 par khade, mean: mean error 16.1, pata dinon ka scale 6.60, score 2.45."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,140],"marks":[7,8,9,38,11,39,13],"xLabel":"day","yLabel":"tickets"},{"type":"bars","names":["e = 7","e = 9","e = 11","e = 13"],"values":[1.03,2.447,0,0],"range":[0,7.584],"tones":["mute","main","mute","mute"],"title":{"en":"Score of each round","hi-Latn":"Har round ka score"}}],"readouts":[{"label":"Error","value":"16.1","tone":"bad"},{"label":"Scale","value":"6.60","tone":"second"},{"label":"Score","value":"2.45","tone":"main"}]},{"caption":{"en":"Standing at day 11, mean: mean error 7.4, scale of the known days 6.29, score 1.18.","hi-Latn":"Din 11 par khade, mean: mean error 7.4, pata dinon ka scale 6.29, score 1.18."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,140],"marks":[14,15,16,40,18,41,20],"xLabel":"day","yLabel":"tickets"},{"type":"bars","names":["e = 7","e = 9","e = 11","e = 13"],"values":[1.03,2.447,1.181,0],"range":[0,7.584],"tones":["mute","mute","main","mute"],"title":{"en":"Score of each round","hi-Latn":"Har round ka score"}}],"readouts":[{"label":"Error","value":"7.4","tone":"bad"},{"label":"Scale","value":"6.29","tone":"second"},{"label":"Score","value":"1.18","tone":"main"}]},{"caption":{"en":"Standing at day 13, mean: mean error 19.6, scale of the known days 5.67, score 3.45.","hi-Latn":"Din 13 par khade, mean: mean error 19.6, pata dinon ka scale 5.67, score 3.45."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,140],"marks":[21,22,23,42,25,43,27],"xLabel":"day","yLabel":"tickets"},{"type":"bars","names":["e = 7","e = 9","e = 11","e = 13"],"values":[1.03,2.447,1.181,3.452],"range":[0,7.584],"tones":["mute","mute","mute","main"],"title":{"en":"Score of each round","hi-Latn":"Har round ka score"}}],"readouts":[{"label":"Error","value":"19.6","tone":"bad"},{"label":"Scale","value":"5.67","tone":"second"},{"label":"Score","value":"3.45","tone":"main"}]},{"caption":{"en":"All rounds done: this rule scores 2.03 on average. Best of the four is rhythm with 0.91.","hi-Latn":"Saare rounds ho gaye: is rule ka average score 2.03 hai. Chaaron mein sabse achha lay hai, 0.91 ke saath."},"panels":[{"type":"bars","names":["last","rhythm","mean","line"],"values":[4.521,0.9081,2.028,5.384],"range":[0,7.584],"tones":["mute","good","main","mute"],"title":{"en":"Final scores, lower is better","hi-Latn":"Final scores, kam behtar hai"}}],"readouts":[{"label":"Final score","value":"2.03","tone":"main"}]}]},{"frames":[{"caption":{"en":"Standing at day 7, straight line: mean error 43.7, scale of the known days 6.33, score 6.89.","hi-Latn":"Din 7 par khade, seedhi line: mean error 43.7, pata dinon ka scale 6.33, score 6.89."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,140],"marks":[0,1,2,44,4,45,6],"xLabel":"day","yLabel":"tickets"},{"type":"bars","names":["e = 7","e = 9","e = 11","e = 13"],"values":[6.895,0,0,0],"range":[0,7.584],"tones":["main","mute","mute","mute"],"title":{"en":"Score of each round","hi-Latn":"Har round ka score"}}],"readouts":[{"label":"Error","value":"43.7","tone":"bad"},{"label":"Scale","value":"6.33","tone":"second"},{"label":"Score","value":"6.89","tone":"main"}]},{"caption":{"en":"Standing at day 9, straight line: mean error 22.6, scale of the known days 6.60, score 3.42.","hi-Latn":"Din 9 par khade, seedhi line: mean error 22.6, pata dinon ka scale 6.60, score 3.42."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,140],"marks":[7,8,9,46,11,47,13],"xLabel":"day","yLabel":"tickets"},{"type":"bars","names":["e = 7","e = 9","e = 11","e = 13"],"values":[6.895,3.422,0,0],"range":[0,7.584],"tones":["mute","main","mute","mute"],"title":{"en":"Score of each round","hi-Latn":"Har round ka score"}}],"readouts":[{"label":"Error","value":"22.6","tone":"bad"},{"label":"Scale","value":"6.60","tone":"second"},{"label":"Score","value":"3.42","tone":"main"}]},{"caption":{"en":"Standing at day 11, straight line: mean error 41.9, scale of the known days 6.29, score 6.66.","hi-Latn":"Din 11 par khade, seedhi line: mean error 41.9, pata dinon ka scale 6.29, score 6.66."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,140],"marks":[14,15,16,48,18,49,20],"xLabel":"day","yLabel":"tickets"},{"type":"bars","names":["e = 7","e = 9","e = 11","e = 13"],"values":[6.895,3.422,6.661,0],"range":[0,7.584],"tones":["mute","mute","main","mute"],"title":{"en":"Score of each round","hi-Latn":"Har round ka score"}}],"readouts":[{"label":"Error","value":"41.9","tone":"bad"},{"label":"Scale","value":"6.29","tone":"second"},{"label":"Score","value":"6.66","tone":"main"}]},{"caption":{"en":"Standing at day 13, straight line: mean error 25.8, scale of the known days 5.67, score 4.56.","hi-Latn":"Din 13 par khade, seedhi line: mean error 25.8, pata dinon ka scale 5.67, score 4.56."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,140],"marks":[21,22,23,50,25,51,27],"xLabel":"day","yLabel":"tickets"},{"type":"bars","names":["e = 7","e = 9","e = 11","e = 13"],"values":[6.895,3.422,6.661,4.559],"range":[0,7.584],"tones":["mute","mute","mute","main"],"title":{"en":"Score of each round","hi-Latn":"Har round ka score"}}],"readouts":[{"label":"Error","value":"25.8","tone":"bad"},{"label":"Scale","value":"5.67","tone":"second"},{"label":"Score","value":"4.56","tone":"main"}]},{"caption":{"en":"All rounds done: this rule scores 5.38 on average. Best of the four is rhythm with 0.91.","hi-Latn":"Saare rounds ho gaye: is rule ka average score 5.38 hai. Chaaron mein sabse achha lay hai, 0.91 ke saath."},"panels":[{"type":"bars","names":["last","rhythm","mean","line"],"values":[4.521,0.9081,2.028,5.384],"range":[0,7.584],"tones":["mute","good","mute","main"],"title":{"en":"Final scores, lower is better","hi-Latn":"Final scores, kam behtar hai"}}],"readouts":[{"label":"Final score","value":"5.38","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you test a forecast fairly, and what does MASE divide by?",
+    "back": "Move the starting day forward round by round and use only the days before it. MASE divides the mean absolute error by the mean absolute seasonal step of the training days. Below 1 means better than a usual step from season to season."
+  },
+  "related": [
+    "ml-tomorrow-power-from-past-days",
+    "ml-ferry-season-keeps-growing",
+    "ml-echo-in-the-load"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Cinema ke andazon ka imaandaar test",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `n`, `season`, `first`, `ahead`, `stride`; phir `n` ticket counts.",
+      "output_format": "Har case ke liye ek line: sabse achhe rule ka number, phir chaaron final scores 7 decimals ke saath. `0.00001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `3 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 50000`\n- `1 ≤ season ≤ 400`\n- `max(2, season + 1) ≤ first`\n- `1 ≤ ahead ≤ 30`\n- `first + ahead ≤ n`\n- `1 ≤ stride ≤ n`\n- `0 ≤ tickets ≤ 10000`",
+      "statement_rules": {
+        "output_when_empty": "Agar har round ka scale 0 ho, to `-1` aur chaar zero print karo.",
+        "ties": "Sabse chhote se `1e-9` tak ke scores barabar hain; sabse chhota rule number jeetta hai.",
+        "floating": "Scores 0.00001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek round lo aur din $e - 1$ aur din $e$ ke beech ek line kheencho. Chaaron rules aur scale ke kaunse numbers uske baayein hain?",
+        "Scale aur pata dinon ka mean har round mein badalte hain, par dono series ki shuruaat ke sum hain. Running sums inhe saare rounds ke liye ek saath dete hain.",
+        "Din numbers ki ek table banao: har round ki ek row, aage ke har din ka ek column. Isse asli values aur har rule ke andaze ek hi shape ki tables ban jaate hain, aur rows par ek mean saari galtiyan deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har round ko kahani ki tarah khelo: pata dinon ki copy lo, sirf usi copy se chaaron andaze banao, scale dobara nikalo, phir milaao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Values aur seasonal kadmon ke running sums har round ka mean aur scale dete hain; din numbers ki ek table ek rule ke saare rounds ko ek array subtraction bana deti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Rounds din 4 aur 6 par khade hain, dono ka scale 4 hai. Rule 1 pehle 14, 24 aur phir 16, 30 kehta hai: mean errors 4 aur 2, scores 1 aur 0.5, aur unka mean 0.75 hai."
+            },
+            {
+              "explanation": "Case 1 mein din 3 ke round ko sirf 5, 5, 5 pata hain, isliye scale 0 hai aur wo chhoot jaata hai. Din 4 ke round ka scale 1 hai; rule 0 aur 1 dono 8 kehte hain aur barabar hain, isliye rule 0 jeetta hai. Case 2 mein koi round nahi bachta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ticket bikri ke solah din. Ek deewar round dar round daayein khisakti hai; chuna hua rule uske peeche ke teen dinon ka andaza lagata hai, aur bars har round ka score jodte hain. Aakhri step chaaron rules ko milata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Forecast ka imaandaar test kaise hota hai, aur MASE kis se divide karta hai?",
+        "back": "Shuruaat ka din round dar round aage badhao aur sirf usse pehle ke din lo. MASE mean absolute error ko training dinon ke mean absolute seasonal kadam se divide karta hai. 1 se kam ka matlab hai season se season ke aam kadam se behtar."
+      }
+    }
+  }
+}

@@ -1,0 +1,488 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-shelf-that-does-not-repeat",
+  "version": 1,
+  "title": "A home page that does not show the same toy five times",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1890,
+  "tags": {
+    "topics": [
+      "numpy",
+      "metrics",
+      "ranking",
+      "recommendation"
+    ],
+    "patterns": [
+      "greedy",
+      "running-maximum",
+      "cosine-similarity"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of maximal marginal relevance (Carbonell and Goldstein, 1998) with catalogue coverage and diversity inside a list.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Judging ranks and numbers",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `m`, `d`, `S`, `C`, `k` and a line with `lam` ($\\lambda$). Then come `m` lines with `d` numbers each (the vectors), `S` lines with `C` toy numbers each, and `S` lines with `C` relevances each.",
+  "output_format": "For every case `S` lines with the `k` toy numbers of each page, then one line with the coverage and the variety, both with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, the sum of m over all cases ≤ 5000`\n- `1 ≤ d ≤ 8`\n- `1 ≤ C ≤ m, the toy numbers of one shopper are all different`\n- `1 ≤ S, the sum of S · C over all cases ≤ 40000`\n- `1 ≤ k ≤ min(C, 20)`\n- `-9 ≤ vector entry ≤ 9, whole numbers`\n- `0 ≤ r, λ ≤ 1, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum over all cases is at most 5000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "S",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "the sum of S times C over all cases is at most 40000"
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "lam",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "entry",
+      "type": "int",
+      "min": -9,
+      "max": 9
+    },
+    {
+      "name": "rel",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one shopper, one candidate and one place; with k = 1 the variety is 0.",
+    "ties": "Values within 0.000000001 of the largest are equal to it; the smallest toy number among them is picked.",
+    "floating": "Coverage and variety are compared with a tolerance of 0.000001; the toy numbers are exact."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-starts-the-largest-likeness-at-zero.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the starting 0 inside the running maximum, so a toy that points the other way gets no credit for a likeness below 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-at-the-last-toy-only.py"
+      },
+      "expect": "WA",
+      "why": "Compares a candidate only with the toy picked just before, so the page can go back to the first kind of toy."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-uses-the-mean-likeness.py"
+      },
+      "expect": "WA",
+      "why": "Takes the mean likeness to the picked toys instead of the largest, so a near copy hides behind the others."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-in-the-list-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "On equal values takes the candidate that stands first in the list, not the one with the smallest toy number."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 2 2 3 2\n0.50\n1 0\n3 0\n0 2\n4 3\n0 1 2\n3 1 2\n0.90 0.80 0.60\n0.70 0.50 0.40\n",
+          "expected": "0 2\n3 2\n0.750000 0.700000\n",
+          "explanation": "Shopper 1 gets toy 0 first. Toy 1 points the same way: 0.4 - 0.5 = -0.1, so toy 2 with 0.3 - 0 wins. Shopper 2 gets toy 3; then toy 1 has 0.25 - 0.4 = -0.15 and toy 2 has 0.2 - 0.3 = -0.1. Three of 4 toys are shown, and the variety is (1 + 0.4) / 2."
+        },
+        {
+          "input": "1\n5 3 1 3 3\n0.80\n1 2 2\n2 1 2\n0 3 4\n1 0 0\n0 1 0\n2 0 1\n0.50 0.90 0.80\n",
+          "expected": "0 1 2\n0.600000 0.148148\n",
+          "explanation": "All three candidates get a place. Toy 0 goes first; then toy 1 has 0.64 - 0.2 · 8/9 = 0.462 against 0.4 - 0.2 · 14/15 = 0.213 for toy 2. The distances are 1/9, 1/15 and 4/15."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1\n0.50\n3\n0\n0.70\n",
+          "note": "one toy, one place"
+        },
+        {
+          "input": "1\n2 1 1 2 2\n0.30\n4\n-5\n1 0\n0.20 0.90\n",
+          "note": "two toys that point opposite ways"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 1 4 3\n0.00\n9 9\n-9 -9\n9 -9\n0 9\n3 2 1 0\n1.00 0.00 0.50 0.25\n",
+          "note": "lam is 0: relevance does not count, and the first pick is a full tie"
+        },
+        {
+          "input": "1\n4 2 2 4 4\n1.00\n1 1\n2 2\n3 3\n-1 0\n0 1 2 3\n3 2 1 0\n0.10 1.00 0.00 1.00\n0.10 1.00 0.00 1.00\n",
+          "note": "lam is 1: only relevance counts"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 3 1 4 4\n0.50\n0 0 0\n1 2 3\n0 0 0\n2 4 6\n3 2 1 0\n0.40 0.40 0.90 0.40\n",
+          "note": "toys described by zeros only"
+        },
+        {
+          "input": "1\n4 2 1 4 3\n0.50\n5 0\n0 3\n-4 1\n-1 0\n0 1 2 3\n1.00 0.60 0.30 0.10\n",
+          "note": "a likeness below 0 must help a toy"
+        },
+        {
+          "input": "1\n5 2 1 5 3\n0.50\n1 0\n0 1\n2 0\n0 2\n-3 -3\n0 1 2 3 4\n1.00 0.90 0.80 0.30 0.10\n",
+          "note": "the page must not go back to the first kind of toy"
+        },
+        {
+          "input": "1\n5 2 2 4 2\n0.60\n1 2\n2 4\n3 6\n2 -1\n4 -2\n4 3 2 1\n2 1 0 4\n0.50 0.50 0.50 0.50\n0.70 0.70 0.70 0.70\n",
+          "note": "equal values, the smaller toy number stands later in the list"
+        },
+        {
+          "input": "1\n3 1 3 2 1\n0.40\n1\n2\n3\n2 1\n1 0\n0 2\n0.50 0.50\n0.10 0.90\n0.30 0.20\n",
+          "note": "one place for each shopper: the variety is 0"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          10,
+          3,
+          3,
+          8,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          2,
+          3,
+          8,
+          6,
+          "tie"
+        ],
+        [
+          13,
+          40,
+          12,
+          3,
+          3,
+          10,
+          6,
+          "copy"
+        ],
+        [
+          14,
+          40,
+          10,
+          4,
+          3,
+          8,
+          6,
+          "plus"
+        ],
+        [
+          15,
+          40,
+          10,
+          1,
+          3,
+          8,
+          5,
+          "mix"
+        ],
+        [
+          16,
+          20,
+          30,
+          8,
+          3,
+          20,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          5000,
+          8,
+          200,
+          200,
+          20,
+          "full"
+        ],
+        [
+          22,
+          1,
+          5000,
+          8,
+          1600,
+          25,
+          10,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          3000,
+          3,
+          400,
+          100,
+          20,
+          "crowd"
+        ],
+        [
+          32,
+          50,
+          60,
+          3,
+          10,
+          40,
+          15,
+          "tie"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Scale every vector to length 1 once. What does the cosine become then, and what must an all-zero vector do?",
+    "When one more toy is picked, does the largest likeness of a candidate have to be worked out from all picked toys again?",
+    "Keep one number for each candidate: its largest likeness so far. After a pick, compare it with the likeness to the new toy only. Every shopper can take a step at the same time, so the only loop is over the `k` places."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(S C k^2 d)",
+      "space": "O(S k + m)",
+      "summary": "For every shopper and every place, work out the value of each remaining candidate from the picked toys again, in plain Python."
+    },
+    {
+      "name": "optimal",
+      "time": "O(S C k d)",
+      "space": "O(S C d + m)",
+      "summary": "Scale the vectors once and keep the largest likeness of every candidate as a running maximum; each of the k steps handles all shoppers together and compares only with the toy just picked."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eight toys as points around a centre; toys in the same direction are alike. Play fills a page of five toys one by one, and bars show the value of every toy before the pick. The slider sets how much relevance counts against likeness.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"lam","kind":"slider","label":{"en":"Weight of relevance","hi-Latn":"Relevance ka weight"},"values":["0.2","0.5","0.7","1"],"start":1}],"marks":[{"type":"dots","points":[[9,4.6],[7,1.4],[6,5],[-2,8],[-4,7],[-7,-3],[3,-7]],"tone":"mute","labels":["B","C","D","E","F","G","H"]},{"type":"dots","points":[[8,3]],"tone":"main","shape":"square","big":true,"labels":["A"]},{"type":"segments","pairs":[[0,0,8,3]],"tone":"good"},{"type":"dots","points":[[9,4.6],[7,1.4],[6,5],[-2,8],[-4,7],[3,-7]],"tone":"mute","labels":["B","C","D","E","F","H"]},{"type":"dots","points":[[8,3]],"tone":"good","big":true,"labels":["A"]},{"type":"dots","points":[[-7,-3]],"tone":"main","shape":"square","big":true,"labels":["G"]},{"type":"segments","pairs":[[0,0,8,3],[0,0,-7,-3]],"tone":"good"},{"type":"dots","points":[[9,4.6],[7,1.4],[6,5],[-4,7],[3,-7]],"tone":"mute","labels":["B","C","D","F","H"]},{"type":"dots","points":[[8,3],[-7,-3]],"tone":"good","big":true,"labels":["A","G"]},{"type":"dots","points":[[-2,8]],"tone":"main","shape":"square","big":true,"labels":["E"]},{"type":"segments","pairs":[[0,0,8,3],[0,0,-7,-3],[0,0,-2,8]],"tone":"good"},{"type":"dots","points":[[9,4.6],[7,1.4],[6,5],[-4,7]],"tone":"mute","labels":["B","C","D","F"]},{"type":"dots","points":[[8,3],[-7,-3],[-2,8]],"tone":"good","big":true,"labels":["A","G","E"]},{"type":"dots","points":[[3,-7]],"tone":"main","shape":"square","big":true,"labels":["H"]},{"type":"segments","pairs":[[0,0,8,3],[0,0,-7,-3],[0,0,-2,8],[0,0,3,-7]],"tone":"good"},{"type":"dots","points":[[9,4.6],[7,1.4],[-4,7]],"tone":"mute","labels":["B","C","F"]},{"type":"dots","points":[[8,3],[-7,-3],[-2,8],[3,-7]],"tone":"good","big":true,"labels":["A","G","E","H"]},{"type":"dots","points":[[6,5]],"tone":"main","shape":"square","big":true,"labels":["D"]},{"type":"segments","pairs":[[0,0,8,3],[0,0,-7,-3],[0,0,-2,8],[0,0,3,-7],[0,0,6,5]],"tone":"good"},{"type":"dots","points":[[8,3],[-7,-3],[-2,8],[3,-7],[6,5]],"tone":"good","big":true,"labels":["A","G","E","H","D"]},{"type":"dots","points":[[7,1.4],[6,5],[-4,7]],"tone":"mute","labels":["C","D","F"]},{"type":"dots","points":[[9,4.6]],"tone":"main","shape":"square","big":true,"labels":["B"]},{"type":"segments","pairs":[[0,0,8,3],[0,0,-7,-3],[0,0,-2,8],[0,0,3,-7],[0,0,9,4.6]],"tone":"good"},{"type":"dots","points":[[8,3],[-7,-3],[-2,8],[3,-7],[9,4.6]],"tone":"good","big":true,"labels":["A","G","E","H","B"]},{"type":"dots","points":[[7,1.4],[6,5],[-4,7],[3,-7]],"tone":"mute","labels":["C","D","F","H"]},{"type":"segments","pairs":[[0,0,8,3],[0,0,-7,-3],[0,0,-2,8],[0,0,9,4.6]],"tone":"good"},{"type":"dots","points":[[6,5],[-4,7],[3,-7]],"tone":"mute","labels":["D","F","H"]},{"type":"dots","points":[[8,3],[-7,-3],[-2,8],[9,4.6]],"tone":"good","big":true,"labels":["A","G","E","B"]},{"type":"dots","points":[[7,1.4]],"tone":"main","shape":"square","big":true,"labels":["C"]},{"type":"segments","pairs":[[0,0,8,3],[0,0,-7,-3],[0,0,-2,8],[0,0,9,4.6],[0,0,7,1.4]],"tone":"good"},{"type":"dots","points":[[8,3],[-7,-3],[-2,8],[9,4.6],[7,1.4]],"tone":"good","big":true,"labels":["A","G","E","B","C"]},{"type":"dots","points":[[7,1.4],[6,5],[-2,8],[-4,7],[-7,-3],[3,-7]],"tone":"mute","labels":["C","D","E","F","G","H"]},{"type":"segments","pairs":[[0,0,8,3],[0,0,9,4.6]],"tone":"good"},{"type":"dots","points":[[6,5],[-2,8],[-4,7],[-7,-3],[3,-7]],"tone":"mute","labels":["D","E","F","G","H"]},{"type":"dots","points":[[8,3],[9,4.6]],"tone":"good","big":true,"labels":["A","B"]},{"type":"segments","pairs":[[0,0,8,3],[0,0,9,4.6],[0,0,7,1.4]],"tone":"good"},{"type":"dots","points":[[-2,8],[-4,7],[-7,-3],[3,-7]],"tone":"mute","labels":["E","F","G","H"]},{"type":"dots","points":[[8,3],[9,4.6],[7,1.4]],"tone":"good","big":true,"labels":["A","B","C"]},{"type":"segments","pairs":[[0,0,8,3],[0,0,9,4.6],[0,0,7,1.4],[0,0,6,5]],"tone":"good"},{"type":"dots","points":[[-4,7],[-7,-3],[3,-7]],"tone":"mute","labels":["F","G","H"]},{"type":"dots","points":[[8,3],[9,4.6],[7,1.4],[6,5]],"tone":"good","big":true,"labels":["A","B","C","D"]},{"type":"segments","pairs":[[0,0,8,3],[0,0,9,4.6],[0,0,7,1.4],[0,0,6,5],[0,0,-2,8]],"tone":"good"},{"type":"dots","points":[[8,3],[9,4.6],[7,1.4],[6,5],[-2,8]],"tone":"good","big":true,"labels":["A","B","C","D","E"]}],"scenes":[{"frames":[{"caption":{"en":"Nothing is picked yet, so relevance decides: A with 0.95 goes first.","hi-Latn":"Abhi kuch chuna nahi, isliye relevance tay karti hai: A, 0.95 ke saath, pehle."},"panels":[{"type":"plot","x":[-10,11],"y":[-9,10],"marks":[0,1],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["A","B","C","D","E","F","G","H"],"values":[0.19,0.18,0.176,0.16,0.12,0.1,0.09,0.06],"range":[-1,1],"tones":["main","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Value now (picked toys show 0)","hi-Latn":"Abhi ki value (chune hue 0 par)"}}],"readouts":[{"label":"On the page","value":"-","tone":"good"},{"label":"Variety","value":"0.00","tone":"second"}]},{"caption":{"en":"G has the largest value 0.89: relevance 0.45, largest likeness to the page -1.00.","hi-Latn":"G ki value sabse badi hai, 0.89: relevance 0.45, page se sabse badi likeness -1.00."},"panels":[{"type":"plot","x":[-10,11],"y":[-9,10],"marks":[2,3,4,5],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["A","B","C","D","E","F","G","H"],"values":[0,-0.6148,-0.6136,-0.5953,0.02916,0.2278,0.8891,0.02312],"range":[-1,1],"tones":["good","mute","mute","mute","mute","mute","main","mute"],"title":{"en":"Value now (picked toys show 0)","hi-Latn":"Abhi ki value (chune hue 0 par)"}}],"readouts":[{"label":"On the page","value":"A","tone":"good"},{"label":"Variety","value":"0.00","tone":"second"}]},{"caption":{"en":"E has the largest value 0.03: relevance 0.60, largest likeness to the page 0.11.","hi-Latn":"E ki value sabse badi hai, 0.03: relevance 0.60, page se sabse badi likeness 0.11."},"panels":[{"type":"plot","x":[-10,11],"y":[-9,10],"marks":[6,7,8,9],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["A","B","C","D","E","F","G","H"],"values":[0,-0.6148,-0.6136,-0.5953,0.02916,0.008795,0,0.02312],"range":[-1,1],"tones":["good","mute","mute","mute","main","mute","good","mute"],"title":{"en":"Value now (picked toys show 0)","hi-Latn":"Abhi ki value (chune hue 0 par)"}}],"readouts":[{"label":"On the page","value":"A G","tone":"good"},{"label":"Variety","value":"2.00","tone":"second"}]},{"caption":{"en":"H has the largest value 0.02: relevance 0.30, largest likeness to the page 0.05.","hi-Latn":"H ki value sabse badi hai, 0.02: relevance 0.30, page se sabse badi likeness 0.05."},"panels":[{"type":"plot","x":[-10,11],"y":[-9,10],"marks":[10,11,12,13],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["A","B","C","D","E","F","G","H"],"values":[0,-0.6148,-0.6136,-0.5953,0,-0.6701,0,0.02312],"range":[-1,1],"tones":["good","mute","mute","mute","good","mute","good","main"],"title":{"en":"Value now (picked toys show 0)","hi-Latn":"Abhi ki value (chune hue 0 par)"}}],"readouts":[{"label":"On the page","value":"A G E","tone":"good"},{"label":"Variety","value":"1.35","tone":"second"}]},{"caption":{"en":"D has the largest value -0.60: relevance 0.80, largest likeness to the page 0.94.","hi-Latn":"D ki value sabse badi hai, -0.60: relevance 0.80, page se sabse badi likeness 0.94."},"panels":[{"type":"plot","x":[-10,11],"y":[-9,10],"marks":[14,15,16,17],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["A","B","C","D","E","F","G","H"],"values":[0,-0.6148,-0.6136,-0.5953,0,-0.6701,0,0],"range":[-1,1],"tones":["good","mute","mute","main","good","mute","good","good"],"title":{"en":"Value now (picked toys show 0)","hi-Latn":"Abhi ki value (chune hue 0 par)"}}],"readouts":[{"label":"On the page","value":"A G E H","tone":"good"},{"label":"Variety","value":"1.33","tone":"second"}]},{"caption":{"en":"The page is full: A G E H D. Its mean distance between two toys is 1.19.","hi-Latn":"Page bhar gaya: A G E H D. Do khilaunon ke beech ka mean distance 1.19 hai."},"panels":[{"type":"plot","x":[-10,11],"y":[-9,10],"marks":[18,15,19],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["A","B","C","D","E","F","G","H"],"values":[0,-0.6148,-0.6136,0,0,-0.6701,0,0],"range":[-1,1],"tones":["good","mute","mute","good","good","mute","good","good"],"title":{"en":"Value now (picked toys show 0)","hi-Latn":"Abhi ki value (chune hue 0 par)"}}],"readouts":[{"label":"On the page","value":"A G E H D","tone":"good"},{"label":"Variety","value":"1.19","tone":"second"}]}]},{"frames":[{"caption":{"en":"Nothing is picked yet, so relevance decides: A with 0.95 goes first.","hi-Latn":"Abhi kuch chuna nahi, isliye relevance tay karti hai: A, 0.95 ke saath, pehle."},"panels":[{"type":"plot","x":[-10,11],"y":[-9,10],"marks":[0,1],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["A","B","C","D","E","F","G","H"],"values":[0.475,0.45,0.44,0.4,0.3,0.25,0.225,0.15],"range":[-1,1],"tones":["main","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Value now (picked toys show 0)","hi-Latn":"Abhi ki value (chune hue 0 par)"}}],"readouts":[{"label":"On the page","value":"-","tone":"good"},{"label":"Variety","value":"0.00","tone":"second"}]},{"caption":{"en":"G has the largest value 0.72: relevance 0.45, largest likeness to the page -1.00.","hi-Latn":"G ki value sabse badi hai, 0.72: relevance 0.45, page se sabse badi likeness -1.00."},"panels":[{"type":"plot","x":[-10,11],"y":[-9,10],"marks":[2,3,4,5],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["A","B","C","D","E","F","G","H"],"values":[0,-0.04677,-0.0535,-0.07205,0.2432,0.3298,0.7245,0.1269],"range":[-1,1],"tones":["good","mute","mute","mute","mute","mute","main","mute"],"title":{"en":"Value now (picked toys show 0)","hi-Latn":"Abhi ki value (chune hue 0 par)"}}],"readouts":[{"label":"On the page","value":"A","tone":"good"},{"label":"Variety","value":"0.00","tone":"second"}]},{"caption":{"en":"E has the largest value 0.24: relevance 0.60, largest likeness to the page 0.11.","hi-Latn":"E ki value sabse badi hai, 0.24: relevance 0.60, page se sabse badi likeness 0.11."},"panels":[{"type":"plot","x":[-10,11],"y":[-9,10],"marks":[6,7,8,9],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["A","B","C","D","E","F","G","H"],"values":[0,-0.04677,-0.0535,-0.07205,0.2432,0.193,0,0.1269],"range":[-1,1],"tones":["good","mute","mute","mute","main","mute","good","mute"],"title":{"en":"Value now (picked toys show 0)","hi-Latn":"Abhi ki value (chune hue 0 par)"}}],"readouts":[{"label":"On the page","value":"A G","tone":"good"},{"label":"Variety","value":"2.00","tone":"second"}]},{"caption":{"en":"H has the largest value 0.13: relevance 0.30, largest likeness to the page 0.05.","hi-Latn":"H ki value sabse badi hai, 0.13: relevance 0.30, page se sabse badi likeness 0.05."},"panels":[{"type":"plot","x":[-10,11],"y":[-9,10],"marks":[10,11,12,13],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["A","B","C","D","E","F","G","H"],"values":[0,-0.04677,-0.0535,-0.07205,0,-0.2313,0,0.1269],"range":[-1,1],"tones":["good","mute","mute","mute","good","mute","good","main"],"title":{"en":"Value now (picked toys show 0)","hi-Latn":"Abhi ki value (chune hue 0 par)"}}],"readouts":[{"label":"On the page","value":"A G E","tone":"good"},{"label":"Variety","value":"1.35","tone":"second"}]},{"caption":{"en":"B has the largest value -0.05: relevance 0.90, largest likeness to the page 0.99.","hi-Latn":"B ki value sabse badi hai, -0.05: relevance 0.90, page se sabse badi likeness 0.99."},"panels":[{"type":"plot","x":[-10,11],"y":[-9,10],"marks":[14,20,16,21],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["A","B","C","D","E","F","G","H"],"values":[0,-0.04677,-0.0535,-0.07205,0,-0.2313,0,0],"range":[-1,1],"tones":["good","main","mute","mute","good","mute","good","good"],"title":{"en":"Value now (picked toys show 0)","hi-Latn":"Abhi ki value (chune hue 0 par)"}}],"readouts":[{"label":"On the page","value":"A G E H","tone":"good"},{"label":"Variety","value":"1.33","tone":"second"}]},{"caption":{"en":"The page is full: A G E H B. Its mean distance between two toys is 1.18.","hi-Latn":"Page bhar gaya: A G E H B. Do khilaunon ke beech ka mean distance 1.18 hai."},"panels":[{"type":"plot","x":[-10,11],"y":[-9,10],"marks":[22,20,23],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["A","B","C","D","E","F","G","H"],"values":[0,0,-0.0535,-0.0877,0,-0.2313,0,0],"range":[-1,1],"tones":["good","good","mute","mute","good","mute","good","good"],"title":{"en":"Value now (picked toys show 0)","hi-Latn":"Abhi ki value (chune hue 0 par)"}}],"readouts":[{"label":"On the page","value":"A G E H B","tone":"good"},{"label":"Variety","value":"1.18","tone":"second"}]}]},{"frames":[{"caption":{"en":"Nothing is picked yet, so relevance decides: A with 0.95 goes first.","hi-Latn":"Abhi kuch chuna nahi, isliye relevance tay karti hai: A, 0.95 ke saath, pehle."},"panels":[{"type":"plot","x":[-10,11],"y":[-9,10],"marks":[0,1],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["A","B","C","D","E","F","G","H"],"values":[0.665,0.63,0.616,0.56,0.42,0.35,0.315,0.21],"range":[-1,1],"tones":["main","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Value now (picked toys show 0)","hi-Latn":"Abhi ki value (chune hue 0 par)"}}],"readouts":[{"label":"On the page","value":"-","tone":"good"},{"label":"Variety","value":"0.00","tone":"second"}]},{"caption":{"en":"G has the largest value 0.61: relevance 0.45, largest likeness to the page -1.00.","hi-Latn":"G ki value sabse badi hai, 0.61: relevance 0.45, page se sabse badi likeness -1.00."},"panels":[{"type":"plot","x":[-10,11],"y":[-9,10],"marks":[2,3,4,5],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["A","B","C","D","E","F","G","H"],"values":[0,0.3319,0.3199,0.2768,0.3859,0.3979,0.6147,0.1962],"range":[-1,1],"tones":["good","mute","mute","mute","mute","mute","main","mute"],"title":{"en":"Value now (picked toys show 0)","hi-Latn":"Abhi ki value (chune hue 0 par)"}}],"readouts":[{"label":"On the page","value":"A","tone":"good"},{"label":"Variety","value":"0.00","tone":"second"}]},{"caption":{"en":"E has the largest value 0.39: relevance 0.60, largest likeness to the page 0.11.","hi-Latn":"E ki value sabse badi hai, 0.39: relevance 0.60, page se sabse badi likeness 0.11."},"panels":[{"type":"plot","x":[-10,11],"y":[-9,10],"marks":[6,7,8,9],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["A","B","C","D","E","F","G","H"],"values":[0,0.3319,0.3199,0.2768,0.3859,0.3158,0,0.1962],"range":[-1,1],"tones":["good","mute","mute","mute","main","mute","good","mute"],"title":{"en":"Value now (picked toys show 0)","hi-Latn":"Abhi ki value (chune hue 0 par)"}}],"readouts":[{"label":"On the page","value":"A G","tone":"good"},{"label":"Variety","value":"2.00","tone":"second"}]},{"caption":{"en":"B has the largest value 0.33: relevance 0.90, largest likeness to the page 0.99.","hi-Latn":"B ki value sabse badi hai, 0.33: relevance 0.90, page se sabse badi likeness 0.99."},"panels":[{"type":"plot","x":[-10,11],"y":[-9,10],"marks":[10,24,12,21],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["A","B","C","D","E","F","G","H"],"values":[0,0.3319,0.3199,0.2768,0,0.0612,0,0.1962],"range":[-1,1],"tones":["good","main","mute","mute","good","mute","good","mute"],"title":{"en":"Value now (picked toys show 0)","hi-Latn":"Abhi ki value (chune hue 0 par)"}}],"readouts":[{"label":"On the page","value":"A G E","tone":"good"},{"label":"Variety","value":"1.35","tone":"second"}]},{"caption":{"en":"C has the largest value 0.32: relevance 0.88, largest likeness to the page 0.99.","hi-Latn":"C ki value sabse badi hai, 0.32: relevance 0.88, page se sabse badi likeness 0.99."},"panels":[{"type":"plot","x":[-10,11],"y":[-9,10],"marks":[25,26,27,28],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["A","B","C","D","E","F","G","H"],"values":[0,0,0.3199,0.2674,0,0.0612,0,0.1962],"range":[-1,1],"tones":["good","good","main","mute","good","mute","good","mute"],"title":{"en":"Value now (picked toys show 0)","hi-Latn":"Abhi ki value (chune hue 0 par)"}}],"readouts":[{"label":"On the page","value":"A G E B","tone":"good"},{"label":"Variety","value":"1.14","tone":"second"}]},{"caption":{"en":"The page is full: A G E B C. Its mean distance between two toys is 0.99.","hi-Latn":"Page bhar gaya: A G E B C. Do khilaunon ke beech ka mean distance 0.99 hai."},"panels":[{"type":"plot","x":[-10,11],"y":[-9,10],"marks":[29,26,30],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["A","B","C","D","E","F","G","H"],"values":[0,0,0,0.2674,0,0.0612,0,0.1482],"range":[-1,1],"tones":["good","good","good","mute","good","mute","good","mute"],"title":{"en":"Value now (picked toys show 0)","hi-Latn":"Abhi ki value (chune hue 0 par)"}}],"readouts":[{"label":"On the page","value":"A G E B C","tone":"good"},{"label":"Variety","value":"0.99","tone":"second"}]}]},{"frames":[{"caption":{"en":"Nothing is picked yet, so relevance decides: A with 0.95 goes first.","hi-Latn":"Abhi kuch chuna nahi, isliye relevance tay karti hai: A, 0.95 ke saath, pehle."},"panels":[{"type":"plot","x":[-10,11],"y":[-9,10],"marks":[0,1],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["A","B","C","D","E","F","G","H"],"values":[0.95,0.9,0.88,0.8,0.6,0.5,0.45,0.3],"range":[-1,1],"tones":["main","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Value now (picked toys show 0)","hi-Latn":"Abhi ki value (chune hue 0 par)"}}],"readouts":[{"label":"On the page","value":"-","tone":"good"},{"label":"Variety","value":"0.00","tone":"second"}]},{"caption":{"en":"B has the largest value 0.90: relevance 0.90, largest likeness to the page 0.99.","hi-Latn":"B ki value sabse badi hai, 0.90: relevance 0.90, page se sabse badi likeness 0.99."},"panels":[{"type":"plot","x":[-10,11],"y":[-9,10],"marks":[2,31,4,21],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["A","B","C","D","E","F","G","H"],"values":[0,0.9,0.88,0.8,0.6,0.5,0.45,0.3],"range":[-1,1],"tones":["good","main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Value now (picked toys show 0)","hi-Latn":"Abhi ki value (chune hue 0 par)"}}],"readouts":[{"label":"On the page","value":"A","tone":"good"},{"label":"Variety","value":"0.00","tone":"second"}]},{"caption":{"en":"C has the largest value 0.88: relevance 0.88, largest likeness to the page 0.99.","hi-Latn":"C ki value sabse badi hai, 0.88: relevance 0.88, page se sabse badi likeness 0.99."},"panels":[{"type":"plot","x":[-10,11],"y":[-9,10],"marks":[32,33,34,28],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["A","B","C","D","E","F","G","H"],"values":[0,0,0.88,0.8,0.6,0.5,0.45,0.3],"range":[-1,1],"tones":["good","good","main","mute","mute","mute","mute","mute"],"title":{"en":"Value now (picked toys show 0)","hi-Latn":"Abhi ki value (chune hue 0 par)"}}],"readouts":[{"label":"On the page","value":"A B","tone":"good"},{"label":"Variety","value":"0.01","tone":"second"}]},{"caption":{"en":"D has the largest value 0.80: relevance 0.80, largest likeness to the page 0.98.","hi-Latn":"D ki value sabse badi hai, 0.80: relevance 0.80, page se sabse badi likeness 0.98."},"panels":[{"type":"plot","x":[-10,11],"y":[-9,10],"marks":[35,36,37,17],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["A","B","C","D","E","F","G","H"],"values":[0,0,0,0.8,0.6,0.5,0.45,0.3],"range":[-1,1],"tones":["good","good","good","main","mute","mute","mute","mute"],"title":{"en":"Value now (picked toys show 0)","hi-Latn":"Abhi ki value (chune hue 0 par)"}}],"readouts":[{"label":"On the page","value":"A B C","tone":"good"},{"label":"Variety","value":"0.02","tone":"second"}]},{"caption":{"en":"E has the largest value 0.60: relevance 0.60, largest likeness to the page 0.43.","hi-Latn":"E ki value sabse badi hai, 0.60: relevance 0.60, page se sabse badi likeness 0.43."},"panels":[{"type":"plot","x":[-10,11],"y":[-9,10],"marks":[38,39,40,9],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["A","B","C","D","E","F","G","H"],"values":[0,0,0,0,0.6,0.5,0.45,0.3],"range":[-1,1],"tones":["good","good","good","good","main","mute","mute","mute"],"title":{"en":"Value now (picked toys show 0)","hi-Latn":"Abhi ki value (chune hue 0 par)"}}],"readouts":[{"label":"On the page","value":"A B C D","tone":"good"},{"label":"Variety","value":"0.04","tone":"second"}]},{"caption":{"en":"The page is full: A B C D E. Its mean distance between two toys is 0.35.","hi-Latn":"Page bhar gaya: A B C D E. Do khilaunon ke beech ka mean distance 0.35 hai."},"panels":[{"type":"plot","x":[-10,11],"y":[-9,10],"marks":[41,39,42],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["A","B","C","D","E","F","G","H"],"values":[0,0,0,0,0,0.5,0.45,0.3],"range":[-1,1],"tones":["good","good","good","good","good","mute","mute","mute"],"title":{"en":"Value now (picked toys show 0)","hi-Latn":"Abhi ki value (chune hue 0 par)"}}],"readouts":[{"label":"On the page","value":"A B C D E","tone":"good"},{"label":"Variety","value":"0.35","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you fill a page with items that are relevant but not all alike?",
+    "back": "Pick one at a time by lambda * relevance - (1 - lambda) * largest likeness to what is on the page. Keep that largest likeness as a running maximum. Check coverage over all users and the mean distance inside a page."
+  },
+  "related": [
+    "ml-pairs-in-right-order",
+    "ml-graded-search-order-score",
+    "ml-search-first-good-result"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Aisa home page jo ek hi khilauna paanch baar na dikhaye",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `m`, `d`, `S`, `C`, `k` ki line aur `lam` ($\\lambda$) ki line se shuru hota hai. Phir `m` lines, har ek mein `d` numbers (vectors), `S` lines, har ek mein `C` toy numbers, aur `S` lines, har ek mein `C` relevances.",
+      "output_format": "Har case ke liye `S` lines, har ek mein ek page ke `k` toy numbers, phir ek line mein coverage aur variety, dono 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, the sum of m over all cases ≤ 5000`\n- `1 ≤ d ≤ 8`\n- `1 ≤ C ≤ m, the toy numbers of one shopper are all different`\n- `1 ≤ S, the sum of S · C over all cases ≤ 40000`\n- `1 ≤ k ≤ min(C, 20)`\n- `-9 ≤ vector entry ≤ 9, whole numbers`\n- `0 ≤ r, λ ≤ 1, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek shopper, ek candidate aur ek jagah hamesha hoti hai; k = 1 ho to variety 0 hai.",
+        "ties": "Sabse badi value se 0.000000001 ke andar ki values uske barabar hain; unmein sabse chhota toy number chuna jaata hai.",
+        "floating": "Coverage aur variety 0.000001 ki chhoot ke saath dekhe jaate hain; toy numbers exact hain."
+      },
+      "hints": [
+        "Har vector ko ek baar length 1 ka bana do. Tab cosine kya ban jaata hai, aur poore zero vector ka kya karna hai?",
+        "Ek aur khilauna chuna gaya, to kya candidate ki sabse badi likeness saare chune hue khilaunon se dobara nikaalni padegi?",
+        "Har candidate ke liye ek number rakho: ab tak ki sabse badi likeness. Naya pick hone par use sirf naye khilaune ki likeness se compare karo. Saare shoppers ek saath step le sakte hain, isliye loop sirf `k` jagahon par hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har shopper aur har jagah ke liye, bache hue har candidate ki value chune hue khilaunon se dobara nikaalo, plain Python mein."
+        },
+        {
+          "name": "optimal",
+          "summary": "Vectors ko ek baar scale karo aur har candidate ki sabse badi likeness ko running maximum ki tarah rakho; k mein se har step saare shoppers ko ek saath sambhalta hai aur sirf abhi chune khilaune se compare karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Shopper 1 ko pehle khilauna 0 milta hai. Khilauna 1 usi disha mein hai: 0.4 - 0.5 = -0.1, isliye khilauna 2, 0.3 - 0 ke saath, jeetta hai. Shopper 2 ko khilauna 3 milta hai; phir khilauna 1 ka 0.25 - 0.4 = -0.15 aur khilauna 2 ka 0.2 - 0.3 = -0.1. 4 mein se teen khilaune dikhe, aur variety (1 + 0.4) / 2 hai."
+            },
+            {
+              "explanation": "Teeno candidates ko jagah milti hai. Khilauna 0 pehle; phir khilauna 1 ka 0.64 - 0.2 · 8/9 = 0.462, khilauna 2 ke 0.4 - 0.2 · 14/15 = 0.213 ke saamne. Distances 1/9, 1/15 aur 4/15 hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aath khilaune ek centre ke chaaron taraf points hain; ek hi disha wale khilaune milte-julte hain. Play paanch khilaunon ka page ek ek karke bharta hai, aur bars har khilaune ki value pick se pehle dikhate hain. Slider batata hai ki relevance likeness ke mukable kitna ginti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Page ko aise items se kaise bharein jo relevant hon par sab ek jaise na hon?",
+        "back": "Ek ek karke chuno: lambda * relevance - (1 - lambda) * page ke items se sabse badi likeness. Us sabse badi likeness ko running maximum ki tarah rakho. Saare users par coverage aur page ke andar ka mean distance dekho."
+      }
+    }
+  }
+}
