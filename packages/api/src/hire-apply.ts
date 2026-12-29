@@ -6,6 +6,8 @@ import {
   type CandidateAccount,
   type CandidateStore,
   type DataKeys,
+  type FindJobs,
+  type FoundJob,
   type HireApplicationStore,
   type HirePrivacyStore,
   type HireStore,
@@ -41,6 +43,8 @@ import { hireKeepDays, SHORT_KEEP_DAYS } from "./hire-privacy.js";
  * another applicant.
  */
 
+/** Jobs on one page of the list of every company's (B48). */
+export const FOUND_PER_PAGE = 20;
 /** Applications one candidate may make in a day, everywhere (S17). */
 export const DAILY_APPLICATIONS = 20;
 /** The notice's version: moves on whenever its wording does, so a consent says which it was. */
@@ -343,6 +347,26 @@ export class HireApplications {
       noindex: org.verified === null,
       notice: await this.notice(org),
     };
+  }
+
+  /**
+   * Every company's open jobs (B48): only those anyone could open and apply to now, of companies Parikshaa has checked,
+   * saying nothing their own pages do not. Twenty a page, newest first.
+   */
+  async find(find: Pick<FindJobs, "place" | "workMode" | "years" | "skills"> & { readonly words: string; readonly page: number }): Promise<{ readonly jobs: readonly FoundJob[]; readonly more: boolean }> {
+    // A server that takes no applications shows no jobs either, as the job's own page does not.
+    if (this.#o.grievance === null) throw new HireRefused("unavailable", "This server is not set up to take applications yet");
+    const found = await this.#o.jobs.findJobs({
+      words: find.words.split(/\s+/).filter((w) => w !== "").slice(0, 8),
+      place: find.place,
+      workMode: find.workMode,
+      years: find.years,
+      skills: find.skills,
+      today: new Date(this.#now() + 5.5 * 3_600_000).toISOString().slice(0, 10),
+      limit: FOUND_PER_PAGE,
+      offset: (find.page - 1) * FOUND_PER_PAGE,
+    });
+    return { jobs: found.slice(0, FOUND_PER_PAGE), more: found.length > FOUND_PER_PAGE };
   }
 
   async careers(publicId: string): Promise<CareersPage> {

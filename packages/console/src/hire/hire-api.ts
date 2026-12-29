@@ -69,6 +69,8 @@ export interface JobFields {
   readonly maxApplicants: number | null;
   readonly reapplyAfterDays: number;
   readonly reviewSlaDays: number;
+  /** Whether "Find a job", the public list of every company's open jobs, may show it. */
+  readonly listed: boolean;
   readonly managers: readonly string[];
 }
 export type JobInput = JobFields & { readonly rounds?: readonly RoundInput[] };

@@ -1,7 +1,7 @@
 import { HireError } from "./client.ts";
 import { Icon } from "./icons.tsx";
 import { jobLine, Verified } from "./job-parts.tsx";
-import { Box, Link, Loading, Mono, Nothing, NotLoaded, Note, toneOf } from "./kit.tsx";
+import { Box, ButtonLink, Link, Loading, Mono, Nothing, NotLoaded, Note, toneOf } from "./kit.tsx";
 import { useCareers } from "./queries.ts";
 import { hrefs } from "./routes.ts";
 import { useTitle } from "./title.ts";
@@ -59,6 +59,11 @@ export default function HireCareers({ company: id }: { readonly company: string 
           </ul>
         )}
       </Box>
+      <div>
+        <ButtonLink to={hrefs.find} icon="search">
+          Jobs at other companies
+        </ButtonLink>
+      </div>
     </div>
   );
 }

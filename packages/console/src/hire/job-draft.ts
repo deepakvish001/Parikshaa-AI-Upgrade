@@ -33,7 +33,7 @@ export const newRound = (kind: RoundKind): DraftRound => ({ key: newKey(), kind,
 export const emptyDraft = (contactEmail: string | null): Draft => ({
   title: "", roleId: null, department: "", location: "", workMode: "onsite", employment: "full_time", expMin: 0, expMax: null, ctcMinLpa: null, ctcMaxLpa: null, showCtc: true, openings: 1,
   skillsMust: [], skillsNice: [], description: "", questions: [], noteToCandidates: "", rejectionLine: "", contactEmail, applyBy: null, autoScreen: false, screenThreshold: 60, screenDailyMax: 200,
-  maxApplicants: null, reapplyAfterDays: 90, reviewSlaDays: 2, managers: [],
+  maxApplicants: null, reapplyAfterDays: 90, reviewSlaDays: 2, listed: true, managers: [],
   rounds: (["screen", "assessment", "ai_interview", "interview", "final_check", "offer"] as const).map(newRound),
 });
 const FIELDS = Object.keys(emptyDraft(null)).filter((k) => k !== "rounds") as (keyof JobFields)[];

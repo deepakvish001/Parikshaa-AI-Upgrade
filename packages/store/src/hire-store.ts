@@ -64,6 +64,39 @@ export interface JobFields {
   readonly reviewSlaDays: number;
   /** Staff user ids: the hiring managers, who review and decide on this job alone. */
   readonly managers: readonly string[];
+  /** Whether the public list of every company's jobs has it (B48), while it is open. Its link works either way. */
+  readonly listed: boolean;
+}
+
+/** What someone looks for among every company's jobs. */
+export interface FindJobs {
+  /** Each is somewhere in the title, the company, the place or the skills. */
+  readonly words: readonly string[];
+  readonly place: string | null;
+  readonly workMode: WorkMode | null;
+  /** The years of experience they have. */
+  readonly years: number | null;
+  /** Each is one of the job's skills. */
+  readonly skills: readonly string[];
+  /** Today in India, YYYY-MM-DD. */
+  readonly today: string;
+  readonly limit: number;
+  readonly offset: number;
+}
+export interface FoundJob {
+  readonly company: { readonly name: string; readonly publicId: string };
+  readonly code: string;
+  readonly title: string;
+  readonly location: string;
+  readonly workMode: WorkMode;
+  readonly employment: Employment;
+  readonly expMin: number;
+  readonly expMax: number | null;
+  readonly ctc: { readonly minLpa: number | null; readonly maxLpa: number | null } | null;
+  readonly openings: number;
+  readonly skills: readonly string[];
+  readonly applyBy: string | null;
+  readonly publishedAt: string;
 }
 
 export interface RoundFields {
@@ -150,6 +183,7 @@ interface JobRow {
   max_applicants: number | null;
   reapply_after_days: number;
   review_sla_days: number;
+  listed: boolean;
   managers: string[];
   created_by: string | null;
   created_at: string | Date;
@@ -162,7 +196,7 @@ const JOB_COLUMNS = `id, title, role_id, department, location, work_mode, employ
   ctc_min_lpa::float8 AS ctc_min_lpa, ctc_max_lpa::float8 AS ctc_max_lpa, show_ctc, openings, skills_must, skills_nice,
   description, questions, note_to_candidates, rejection_line, contact_email, to_char(apply_by, 'YYYY-MM-DD') AS apply_by, status,
   held_reason, taken_down_at, taken_down_reason, public_code, auto_screen, screen_threshold, screen_daily_max, max_applicants, reapply_after_days,
-  review_sla_days, managers, created_by, created_at, updated_at, published_at, closed_at`;
+  review_sla_days, managers, listed, created_by, created_at, updated_at, published_at, closed_at`;
 
 const iso = (d: string | Date) => new Date(d).toISOString();
 const isoOrNull = (d: string | Date | null) => (d === null ? null : iso(d));
@@ -203,6 +237,7 @@ function toJob(r: JobRow, rounds: readonly Round[]): Job {
     reapplyAfterDays: r.reapply_after_days,
     reviewSlaDays: r.review_sla_days,
     managers: r.managers,
+    listed: r.listed,
     createdBy: r.created_by,
     createdAt: iso(r.created_at),
     updatedAt: iso(r.updated_at),
@@ -241,6 +276,7 @@ const FIELD_COLUMNS = [
   "reapply_after_days",
   "review_sla_days",
   "managers",
+  "listed",
 ] as const;
 
 const fieldValues = (f: JobFields): unknown[] => [
@@ -271,6 +307,7 @@ const fieldValues = (f: JobFields): unknown[] => [
   f.reapplyAfterDays,
   f.reviewSlaDays,
   [...f.managers],
+  f.listed,
 ];
 
 export class HireStore {
@@ -467,6 +504,32 @@ export class HireStore {
       const rows = await tx.query<JobRow>(`SELECT ${JOB_COLUMNS} FROM hire_jobs WHERE org_id = $1 AND status = 'open' ORDER BY published_at DESC, id LIMIT 200`, [orgId]);
       return rows.map((r) => toJob(r, []));
     });
+  }
+
+  /**
+   * Every company's jobs that anyone may apply to now, newest first (B48): what each job's own page says, and nothing of
+   * whose list it is asked from. One more than `limit` may come back: then there is another page.
+   */
+  async findJobs(find: FindJobs): Promise<readonly FoundJob[]> {
+    const rows = await this.#sql.query<{
+      company: string; company_id: string; code: string; title: string; location: string; work_mode: WorkMode; employment: Employment; exp_min: number; exp_max: number | null;
+      ctc_min_lpa: number | null; ctc_max_lpa: number | null; show_ctc: boolean; openings: number; skills: string[]; apply_by: string | null; published_at: string | Date;
+    }>(`SELECT * FROM hire_find_jobs($1::text[], $2, $3, $4::integer, $5::text[], $6::date, $7::integer, $8::integer)`, [[...find.words], find.place, find.workMode, find.years, [...find.skills], find.today, find.limit + 1, find.offset]);
+    return rows.map((r) => ({
+      company: { name: r.company, publicId: r.company_id },
+      code: r.code,
+      title: r.title,
+      location: r.location,
+      workMode: r.work_mode,
+      employment: r.employment,
+      expMin: r.exp_min,
+      expMax: r.exp_max,
+      ctc: r.show_ctc ? { minLpa: r.ctc_min_lpa, maxLpa: r.ctc_max_lpa } : null,
+      openings: r.openings,
+      skills: r.skills,
+      applyBy: r.apply_by,
+      publishedAt: iso(r.published_at),
+    }));
   }
 
   /** Remove a draft that never took an application. False if it is not a draft or has applications. */

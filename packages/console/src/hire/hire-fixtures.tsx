@@ -60,6 +60,7 @@ export const JOB: Job = {
   maxApplicants: null,
   reapplyAfterDays: 90,
   reviewSlaDays: 2,
+  listed: true,
   managers: [],
   status: "open",
   heldReason: null,

@@ -28,7 +28,9 @@ export class HireRefused extends Error {
 }
 
 /** What a company sends for a job: the fields, and the rounds in order (a round sent with its id keeps it). */
-export interface JobInput extends JobFields {
+export interface JobInput extends Omit<JobFields, "listed"> {
+  /** Left out: a new job is on the public list, and one changed stays as it was (B48). */
+  readonly listed?: boolean | undefined;
   readonly rounds?: readonly (RoundFields & { readonly id?: string | undefined })[] | undefined;
 }
 
@@ -131,7 +133,7 @@ export class HireService {
   // --- writing ------------------------------------------------------------------
 
   /** Check a job's fields and rounds; the problems, in words, if any. */
-  async #check(orgId: OrgId, input: JobInput, rounds: readonly RoundFields[], verified: boolean): Promise<JobFields> {
+  async #check(orgId: OrgId, input: JobInput, rounds: readonly RoundFields[], verified: boolean, listed = true): Promise<JobFields> {
     const problems: string[] = [];
     if (input.expMax !== null && input.expMax < input.expMin) problems.push("The most experience is less than the least.");
     if (input.ctcMinLpa !== null && input.ctcMaxLpa !== null && input.ctcMaxLpa < input.ctcMinLpa) problems.push("The highest CTC is less than the lowest.");
@@ -147,9 +149,10 @@ export class HireService {
     }
     if (problems.length > 0) throw new HireRefused("invalid", "The job cannot be saved as it is", problems);
     // Until Parikshaa verifies the company: no AI screening, and at most a hundred applications (S18, P1).
-    if (verified) return input;
+    const fields = { ...input, listed: input.listed ?? listed };
+    if (verified) return fields;
     return {
-      ...input,
+      ...fields,
       autoScreen: false,
       maxApplicants: Math.min(input.maxApplicants ?? UNVERIFIED_LIMITS.applicants, UNVERIFIED_LIMITS.applicants),
     };
@@ -181,7 +184,7 @@ export class HireService {
     if ([...kept].some((r) => !known.has(r))) throw new HireRefused("invalid", "A round is not one of this job's");
     const dropped = [...inUse].filter((r) => !kept.has(r));
     if (dropped.length > 0) throw new HireRefused("conflict", "A round that applicants have reached cannot be removed");
-    const fields = await this.#check(actor.orgId, input, rounds, await this.#verified(actor.orgId));
+    const fields = await this.#check(actor.orgId, input, rounds, await this.#verified(actor.orgId), job.listed);
     const saved = await this.#store.updateJob(actor.orgId, id, fields, rounds, new Date(this.#now()));
     if (saved === null) throw new HireRefused("not_found", "There is no such job");
     // Changed wording on a published job is read again for asking money (S18).
