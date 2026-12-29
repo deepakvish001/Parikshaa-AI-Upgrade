@@ -1,9 +1,9 @@
-A zoo has `n` enclosures, numbered `1` to `n`. A toy train goes from one enclosure to the next. The signboard at enclosure `i` says where the train goes after it: `next[i]`. If `next[i] = 0`, the train leaves through the exit gate and the ride ends.
+Add up the stars from at most `k` visits of a train that follows signboards.
 
-Seeing enclosure `i` gives a child `star[i]` stars. An enclosure gives its stars **every time** the train visits it.
+There are `n` enclosures, numbered `1` to `n`. From enclosure `i` the train goes to `next[i]`; `next[i] = 0` means it leaves and the ride ends. Enclosure `i` gives `star[i]` stars **every time** it is visited.
 
-The ride starts at enclosure `start`, which counts as the first visit. The child has a ticket for at most `k` visits. So the ride stops after `k` visits, or earlier at the exit gate.
+The ride starts at `start`, which is the first visit, and stops after `k` visits, or earlier at the exit.
 
-**Find the total number of stars the child gets.**
+**Return the total number of stars.**
 
-Write the function `rideStars(start, k, next, star)` (in Python and C: `ride_stars`) that returns the total. The arrays are indexed from 1. In C++, Java, C and JavaScript the signboard array is called `nxt`.
+Write the function `rideStars(start, k, next, star)` (in Python and C: `ride_stars`). Arrays are indexed from 1. In C++, Java, C and JavaScript the signboard array is called `nxt`.

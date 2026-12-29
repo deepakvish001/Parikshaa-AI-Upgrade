@@ -1,7 +1,7 @@
-Ek space station me `n` fuel rods hain. Rod `i` `power[i]` units heat deti hai. Crew rods ka **koi bhi set** on kar sakti hai, ek bhi rod na on karna bhi chalta hai.
+Rods ka aisa set chuno jiski kul heat modulo `m` sabse badi ho.
 
-Reactor ka dial sirf `0` se `m − 1` tak ke numbers dikha sakta hai. Total heat `m` tak pahunchte hi dial phir 0 se shuru ho jaata hai. To dial total heat ko `m` se divide karne par bacha remainder dikhata hai.
+`n` rods hain, rod `i` `power[i]` unit heat deta hai. **Koi bhi set** on kar sakte ho, ek bhi nahi bhi. Dial sirf `0` se `m − 1` dikhata hai: kul heat ko `m` se bhaag dene par bacha remainder.
 
-**Wo sabse bada number batao jo crew dial par dikhwa sakti hai.**
+**Dial par dikh sakne wala sabse bada number lautao.**
 
-Function `bestReading(power, m)` likho (Python aur C me: `best_reading`) jo ye number lautaye.
+Function `bestReading(power, m)` likho (Python aur C me: `best_reading`).
