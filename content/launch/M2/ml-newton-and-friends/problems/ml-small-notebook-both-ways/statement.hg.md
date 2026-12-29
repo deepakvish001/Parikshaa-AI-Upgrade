@@ -1,15 +1,17 @@
-Ek rescue drone `d` coordinates wale pahaadi naksha par sabse neeche point ki taraf udta hai. Har move ke baad use ek pair pata hota hai: $s$, uski jagah ka badlaav, aur $y$, slope ka badlaav. Uski chip chhoti hai, isliye wo zyada se zyada `m` pairs ki ek **notebook** rakhta hai.
+Zyada se zyada `m` curvature pairs rakho aur unse bani BFGS matrix se do sawaalon ka jawab do.
 
-Naya pair tabhi **rakha** jaata hai jab $s^\top y > 0.1 \, \|s\| \, \|y\|$ ho. Jo pair nahi rakha gaya, wo notebook ko bilkul waisa hi chhodta hai. Rakhe gaye pair se notebook `m` se lambi ho jaaye, to usme ka sabse purana pair phenk diya jaata hai.
+Har move ke baad ek pair milta hai: $s$, jagah ka badlav, aur $y$, slope ka badlav (dono lambai `d`). Pair tabhi **rakha** jaata hai jab $s^\top y > 0.1 \, \|s\| \, \|y\|$; warna notebook jaisi thi waisi. Rakhe pair se wo `m` se lambi ho to sabse purana hatao.
 
-Notebook ek `d` by `d` table $H$ ki jagah leti hai. Usme koi pair na ho to $H$ identity hai. Nahi to sabse naya pair lo aur yahan se shuru karo
+Notebook ek `d` × `d` table $H$ hai. Khaali ho to identity. Warna sabse naye pair se shuru karo:
 
 $$H_0 = \frac{s^\top y}{y^\top y} \, I$$
 
-Phir notebook ke saare pairs par sabse purane se sabse naye tak jao. Har pair table ko ek baar badalta hai:
+phir saare pairs sabse purane se naye tak lagao:
 
 $$H \leftarrow V H V^\top + \frac{s s^\top}{s^\top y}, \qquad V = I - \frac{s y^\top}{s^\top y}$$
 
-Drone do tarah ke sawaal poochhta hai. "Kis taraf?" ek slope $g$ deta hai aur $-H g$ chahta hai. "Kitna mod?" ek move $v$ deta hai aur wo vector $u$ chahta hai jisme $H u = v$ ho, yaani move $v$ ke baad notebook slope mein kitna badlaav maanti hai.
+"Which way?" slope $g$ deta hai aur $-H g$ chahta hai. "What bend?" move $v$ deta hai aur $H u = v$ wala $u$ chahta hai.
 
-**Class `Notebook(d, m)` likho** jisme ye methods hon: `add(s, y)`, jo kuch return nahi karta, `which_way(g)` aur `what_bend(v)`, jo dono shape `(d,)` ka float array return karte hain. Saare arguments shape `(d,)` ke float arrays hain; unhe mat badalna. `d` 20000 tak jaata hai, jahan poori table 3.2 GB leti; judge 256 MB deta hai.
+**Class `Notebook(d, m)` likho** jiske methods `add(s, y)` (kuch return nahi), `which_way(g)` aur `what_bend(v)` (har ek **shape `(d,)` ka float array return karta hai**).
+
+Saare arguments shape `(d,)` ke float arrays hain; unhe mat badalna. `d` 20000 tak jaata hai, jahan poori table 3.2 GB leti hai; judge 256 MB deta hai.
