@@ -1,4 +1,4 @@
-Forward aur central difference ke liye `[lo, hi]` me wo step `h` dhundo jo error bound sabse kam kare.
+Forward aur central difference ke liye `lo` aur `hi` ke beech wo step `h` dhundo jo error bound sabse kam kare.
 
 $x$ par curve ki slope do readings se nikaalte hain, har ek $\varepsilon$ (`eps`) tak galat:
 

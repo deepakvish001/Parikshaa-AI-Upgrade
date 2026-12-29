@@ -1,11 +1,11 @@
-Ek model ke paas kuch numbers hote hain jinhe wo badal sakta hai, inhe **weights** kehte hain. Har weight ka ek **slope** humein pata hai: wo weight thoda badhe to model ka loss (uski kul galti) kitni tezi se badhta hai. Positive slope kehta hai "bada weight bura hai". Negative slope kehta hai "bada weight achha hai".
+Gradient descent ka ek step lagao aur naye weights lautao.
 
-Humein kam loss chahiye, isliye har weight ko apne slope ke **ulte** chalna chahiye. Wo kitna chalega, ye slope guna ek chhota number hai, jise **rate** kehte hain. Rate sab weights ke liye ek hi hai:
+Weight ki **slope** batati hai ki use thoda badhane par loss kitni tezi se badhta hai. Har weight apni slope ke **ulte** chalta hai, slope guna **rate** jitna:
 
 $$w_{\text{new}} = w - \text{rate} \cdot g$$
 
-Yahan $w$ weights ki list hai aur $g$ unke slopes ki list.
+Yahan $w$ weights ki list hai aur $g$ unki slopes.
 
-**`step_down(w, g, rate)` likho.** `w` aur `g` barabar length ke 1-D float arrays hain aur `rate` ek float hai. Ek naya float array return karo: ek kadam ke baad ke weights. Slopes ko waise hi lo jaise wo hain, lambe ya chhote. Call ke baad bhi array `w` mein pehle wale hi numbers hone chahiye, kyunki team purane weights sambhal kar rakhti hai; program jaanchne ke liye unhe print karta hai.
+**`step_down(w, g, rate)` likho.** `w` aur `g` same lambai ke 1-D float arrays hain; `rate` float.
 
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+**Naya float array return karo: ek step baad ke weights.** Slopes jaise hain waise use karo. Call ke baad `w` me wahi numbers hone chahiye jo pehle the: program check ke liye unhe print karta hai. Aas paas ka program cases padhta hai aur results print karta hai.

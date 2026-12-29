@@ -1,4 +1,4 @@
-For forward and central differences, find the step `h` in `[lo, hi]` that minimises the error bound.
+For forward and central differences, find the step `h` between `lo` and `hi` that minimises the error bound.
 
 The slope of a curve at $x$ is estimated from two readings, each wrong by up to $\varepsilon$ (`eps`):
 
