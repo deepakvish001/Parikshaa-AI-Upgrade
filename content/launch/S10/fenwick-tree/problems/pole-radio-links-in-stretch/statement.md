@@ -1,7 +1,8 @@
-There are `n` poles in a straight line, and pole `i` has height `h[i]`. A radio box sits on top of every pole.
+For each range of poles, count the pairs that can talk directly.
 
-Poles `i < j` can **talk directly** if every pole strictly between them is **strictly lower than both** `h[i]` and `h[j]`. Neighbouring poles have nothing between them, so they can always talk.
+- `n` poles stand in a line; pole `i` has height `h[i]` and a radio on top.
+- Poles `i < j` can **talk directly** if every pole strictly between them is **strictly lower than both** `h[i]` and `h[j]`. Neighbours can always talk.
 
-There are `q` questions. A question `l r` asks: **how many pairs of poles `i < j` with `l ≤ i` and `j ≤ r` can talk directly?**
+There are `q` questions `l r`: **how many pairs `i < j` with `l ≤ i` and `j ≤ r` can talk directly?**
 
 Write the function `linksInside(n, height, asks)` (in Python and C: `links_inside`) that returns the answers in order.

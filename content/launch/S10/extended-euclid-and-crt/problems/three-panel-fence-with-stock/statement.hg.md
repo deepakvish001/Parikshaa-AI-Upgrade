@@ -1,7 +1,11 @@
-Harpreet ko apne plot ki ek side par baad lagani hai, jo theek `n` cm lambi hai. Dukaan me teen tarah ke panel milte hain, `a`, `b` aur `c` cm lambe. Uske paas `a` lambai ke sirf `X` panel hain, `b` ke `Y` aur `c` ke `Z`. Panel kaate nahi ja sakte aur side ko theek-theek dhakna hai.
+Teen tarah ke panels se theek `n` cm ki side cover karne ke tareeke gino.
 
-**Har tarah ke kitne panel kharidne hain, iske tareeke gino**, yaani aise triples `(x, y, z)` jinme `a·x + b·y + c·z = n`, `0 ≤ x ≤ X`, `0 ≤ y ≤ Y` aur `0 ≤ z ≤ Z` ho.
+- Panels ki lambai `a`, `b` aur `c` cm hai.
+- Lambai `a` ke sirf `X`, `b` ke `Y` aur `c` ke `Z` panels hain.
+- Panels kaate nahi jaate aur side theek poori cover honi chahiye.
 
-Dhyan do ki `X` aur `Y` bahut bade ho sakte hain, par teesre kism ka stock `Z` chhota hai. Do kism ki lambai same ho sakti hai; phir bhi wo alag kism hain.
+**`a·x + b·y + c·z = n`, `0 ≤ x ≤ X`, `0 ≤ y ≤ Y` aur `0 ≤ z ≤ Z` wale triples `(x, y, z)` gino.**
 
-Function `fenceWays(n, a, b, c, X, Y, Z)` likho (Python aur C me: `fence_ways`). Kai alag-alag cases hain.
+`X` aur `Y` bahut bade ho sakte hain, jabki `Z` chhota hai. Do kinds ki lambai same ho sakti hai; phir bhi wo alag kinds hain.
+
+Function `fenceWays(n, a, b, c, X, Y, Z)` likho (Python aur C me: `fence_ways`). Kai independent cases hain.
