@@ -151,8 +151,8 @@ describe("a test from a job", () => {
     source: "model",
     skills: ["Apache Kafka"],
     sections: [
-      { id: "java", title: "Java and OOP", keywords: ["java"], kinds: ["mcq"], wanted: 12, pick: 12, pool: Array.from({ length: 20 }, (_, i) => ({ id: `q${i}`, stem: "", kind: "mcq", topic: "Java", difficulty: "medium", maxScore: 1 })) },
-      { id: "sql", title: "SQL and databases", keywords: ["sql"], kinds: ["mcq"], wanted: 6, pick: 0, pool: [] },
+      { id: "java", title: "Java and OOP", keywords: ["java"], kinds: ["mcq"], short: null, wanted: 12, pick: 12, pool: Array.from({ length: 20 }, (_, i) => ({ id: `q${i}`, stem: "", kind: "mcq", topic: "Java", difficulty: "medium", maxScore: 1 })) },
+      { id: "sql", title: "SQL and databases", keywords: ["sql"], kinds: ["mcq"], short: null, wanted: 6, pick: 0, pool: [] },
     ],
     durationMinutes: 25,
     cutoffPercent: 60,

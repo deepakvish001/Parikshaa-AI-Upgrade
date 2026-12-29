@@ -412,6 +412,16 @@ export class ExamService {
     return (await this.#store.spendSince(scope, monthStart(this.#now()))) < cap;
   }
 
+  /** Whether the organisation may spend on the model this month: for saying no before queuing work that would be refused. */
+  withinSpend(orgId: OrgId): Promise<boolean> {
+    return this.#withinBudget(staffScope(orgId));
+  }
+
+  /** Whether there is a runner to run code on. */
+  get runsCode(): boolean {
+    return this.#runner !== null;
+  }
+
   /**
    * A model call staff asked for outside any attempt — drafting a test from a
    * job description. Refused once the month's
@@ -421,7 +431,7 @@ export class ExamService {
   async authoring<T>(
     actor: Actor,
     run: (client: Anthropic, model: string) => Promise<{ readonly result: T; readonly usage: ReportedUsage }>,
-    options: { readonly permission?: Permission; readonly route?: "author" | "grade" | "assess" } = {},
+    options: { readonly permission?: Permission; readonly route?: "author" | "grade" | "assess" | "drafts" } = {},
   ): Promise<T> {
     const scope = this.#require(actor, options.permission ?? "exam:write");
     if (!(await this.#withinBudget(scope))) throw new SpendCapReached();
@@ -509,6 +519,16 @@ export class ExamService {
    * reveal scores mid-exam and turn the assessment into a feedback loop for
    * defeating it.
    */
+  /** Whether an attempt is still being sat. */
+  async isOpen(orgId: OrgId, attemptId: AttemptId): Promise<boolean> {
+    return (await this.#context(candidateOf({ orgId, attemptId }), attemptId)).projection.attempt.state === "in_progress";
+  }
+
+  /** Whose attempt it is, as its first entry says: to issue its token again (safe-browser.ts). */
+  async candidateOf(orgId: OrgId, attemptId: AttemptId): Promise<CandidateId> {
+    return (await this.#context(candidateOf({ orgId, attemptId }), attemptId)).projection.attempt.candidateId;
+  }
+
   async candidateLedger(access: CandidateAccess): Promise<CandidateLedger> {
     const { record, projection } = await this.#context(candidateOf(access), access.attemptId);
     const sealed = projection.attempt.state !== "in_progress";
@@ -920,8 +940,14 @@ export class ExamService {
       await this.#meter?.refund(actor.orgId, id);
       throw error;
     }
+    await this.#countSeen(scope, exam, id);
     await this.#audit(actor, "attempt.started", id, { examId });
     return id;
+  }
+
+  /** One more person was given these bank questions (H6). A count for authors: a start never fails for it. */
+  async #countSeen(scope: Scope, exam: Exam, attemptId: AttemptId): Promise<void> {
+    await this.#store.countSeen(scope, exam.id, resolvePaper(exam, attemptId)).catch(() => undefined);
   }
 
   /**
@@ -990,6 +1016,7 @@ export class ExamService {
         });
     }
     if (!started) return;
+    await this.#countSeen(scope, exam, attemptId);
     for (const e of extra == null ? [] : Array.isArray(extra) ? (extra as readonly ExtraAtStart[]) : [extra as ExtraAtStart]) {
       await this.#store.append(scope, attemptId, { type: "time_extended", attemptId, extraMs: e.extraMs, reason: e.reason, decidedBy: e.decidedBy });
     }

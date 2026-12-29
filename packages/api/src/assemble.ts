@@ -5,11 +5,12 @@ import type { CodeRunner } from "@parikshaa/runner";
 import type { JudgeOptions } from "./judge-queue.js";
 import { attemptId, examId, orgId, type OrgId } from "@parikshaa/core";
 import { BillingStore, DataKeys, IdentityStore, ProctorStore, InvigilationStore, InvitationStore, LedgerStore, OutboxStore, PracticeStore, PrepCampusStore, ClassStore, PrepCommunityStore, PrepEngageStore, PrepPlusStore, PrepStore, LearnSettingsStore, LearnAnnouncementStore, LearnCatalogStore, LearnSearchStore, LearnCountsStore, PrivacyStore, QuestionBank, QuestionMedia, ReportStore, FeedbackStore, LabStore, RecheckStore, MarkingStore, PlacementStore, SeatStore, ShortlistStore, InterviewStore, AiInterviewStore,
-  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, staffScope, LibraryStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, HirePrivacyStore, HireScreeningStore, HireTestStore, HireInterviewStore, HireOfferStore, HireIntegrityStore, HireLearnStore, HireReportStore, HireOperatorStore, ContentStore, ContentMediaStore, type BlobStore, type SqlExecutor } from "@parikshaa/store";
+  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, staffScope, LibraryStore, QuestionDraftStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, HirePrivacyStore, HireScreeningStore, HireTestStore, HireInterviewStore, LiveVideoStore, SafeBrowserStore, HireOfferStore, HireIntegrityStore, HireLearnStore, HireReportStore, HireOperatorStore, ContentStore, ContentMediaStore, type BlobStore, type SqlExecutor } from "@parikshaa/store";
 import { MediaEncoder } from "./content-media-encode.js";
 import { ContentUploads } from "./content-uploads.js";
 import { TestSets } from "./test-sets.js";
 import { LabService } from "./lab.js";
+import { SafeBrowserService } from "./safe-browser.js";
 import { RecheckService } from "./rechecks.js";
 import { MarkingService } from "./marking.js";
 import { PlacementService } from "./placement.js";
@@ -76,6 +77,7 @@ import { StaffSecrets } from "./staff-secrets.js";
 import { StaffSecurity } from "./staff-security.js";
 import { OperatorService, Operators } from "./operator.js";
 import { LibraryService } from "./library.js";
+import { QuestionDrafts } from "./question-drafts.js";
 import { Candidates } from "./candidates.js";
 import { HireService } from "./hire.js";
 import { HireApplications, type HireContact } from "./hire-apply.js";
@@ -88,6 +90,8 @@ import { testPrivacy } from "./hire-proctoring.js";
 import { HireTests } from "./hire-tests.js";
 import { HireLearn } from "./hire-learn.js";
 import { HireInterviews } from "./hire-interviews.js";
+import { LiveVideoService } from "./live-video.js";
+import type { LiveVideo } from "./live-video-provider.js";
 import { HireOffers } from "./hire-offers.js";
 import { HireIntegrity } from "./hire-integrity.js";
 import { HireChecks } from "./hire-checks.js";
@@ -151,6 +155,8 @@ export interface AssembleOptions {
   readonly pilotReportTo?: string | null;
   /** A bucket for proctoring photos (Supabase Storage). Absent: they stay in Postgres. */
   readonly blobs?: BlobStore | null;
+  /** Who carries the video of live interviews (live-video-provider.ts). Absent or null: they keep their outside link. */
+  readonly liveVideo?: LiveVideo | null;
   /**
    * A bucket for test sets over 64 KiB (Supabase Storage, `learn-tests`; test-sets.ts). Absent: they stay in their
    * rows, unless `requireTestStorage`, when an item with one fails its check and nothing large reaches the database.
@@ -200,6 +206,7 @@ export function assemble(o: AssembleOptions): {
   sweepMedia: () => Promise<number>;
   /** The Parikshaa Library, to file its built-in questions at boot. */
   library: LibraryService;
+  questionDrafts: QuestionDrafts;
   /** Candidates' accounts for Hire, for the hourly sweep (F4). */
   candidates: Candidates;
   /** Hire's own sweep: applications past their time, lapsed invitations, stale jobs (S9). */
@@ -210,6 +217,8 @@ export function assemble(o: AssembleOptions): {
   hireTests: HireTests;
   /** Hire's interview rounds; `tick()` ends what nobody came to and tells the rounds that did not hear (H4b). */
   hireInterviews: HireInterviews;
+  /** The video of live interviews; `tick()` saves what was recorded, and deletes what is not wanted (row 106). */
+  liveVideo: LiveVideoService;
   /** `tick()` makes the checks after a test: photos and code compared (H5b). */
   hireChecks: HireChecks;
   /** `tick()` ends offers past their last day (H4c). */
@@ -314,7 +323,20 @@ export function assemble(o: AssembleOptions): {
   // Made below, once the results it reads exist; the hook is called only when a candidate starts.
   let proxy: ProxyService | null = null;
   const seatStore = new SeatStore(o.sql);
-  const invitations = new InvitationService({
+  const safeBrowser: SafeBrowserService = new SafeBrowserService({
+    store: new SafeBrowserStore(o.sql),
+    exams: service,
+    ledger: store,
+    invitations: () => invitations,
+    tokens,
+    accounts: new CandidateStore(o.sql),
+    hire: () => hireTests,
+    secret: o.secret,
+    publicUrl: o.publicUrl,
+    attemptTtlSeconds: o.server?.attemptTtlSeconds ?? 3 * 60 * 60,
+  });
+  const invitations: InvitationService = new InvitationService({
+    safeBrowser,
     notice: (orgId) => privacy.noticeFor(orgId),
     seat: async (orgId, examId, ref) => (await seatStore.seats(orgId, examId)).find((s) => s.ref === ref) ?? null,
     origin: async (...args) => proxy?.recordOrigin(...args),
@@ -357,7 +379,9 @@ export function assemble(o: AssembleOptions): {
     networks: o.operatorNetworks,
     now: () => Date.now(),
   });
-  const library = new LibraryService({ library: new LibraryStore(o.sql), operator, exams: service });
+  const libraryStore = new LibraryStore(o.sql);
+  const library = new LibraryService({ library: libraryStore, operator, exams: service });
+  const questionDrafts = new QuestionDrafts({ store: new QuestionDraftStore(o.sql), bank, library: libraryStore, identity, exams: service, outbox: new OutboxStore(o.sql) });
   const hireStore = new HireStore(o.sql);
   const hire = new HireService({ store: hireStore, identity, recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail) });
   const candidateStore = new CandidateStore(o.sql, keys.records("candidates"), { blobs: o.blobs ?? null });
@@ -371,6 +395,8 @@ export function assemble(o: AssembleOptions): {
     eraseHeld: async (orgId) => {
       await hireTests.eraseLeft(orgId);
       await hireInterviews.eraseLeft(orgId);
+      await liveVideo.eraseLeft(orgId);
+      await safeBrowser.sweep(orgId);
     },
     warn: (line) => app.log.warn(line),
   });
@@ -393,6 +419,7 @@ export function assemble(o: AssembleOptions): {
   const hireScreening = new HireScreening({ settled: (orgId, id) => hireIntegrity.heard(orgId, id), store: hireScreeningStore, applications: hireApplicationStore, jobs: hireStore, identity, exams: service, outbox: new OutboxStore(o.sql) });
   const hirePipeline = new HirePipeline({
     jobs: hireStore,
+    list: (actor) => hire.jobs(actor),
     pipeline: hirePipelineStore,
     screenings: hireScreeningStore,
     identity,
@@ -486,7 +513,21 @@ export function assemble(o: AssembleOptions): {
     identity,
     recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail),
   });
-  interviewListeners.push(hireInterviews.onLive);
+  const liveVideo: LiveVideoService = new LiveVideoService({
+    store: new LiveVideoStore(o.sql),
+    provider: o.liveVideo ?? null,
+    interviews: interviewStore,
+    booked: (account, orgId, applicationId) => hireInterviews.booked(account, orgId, applicationId),
+    jobs: hireStore,
+    identity,
+    blobs: o.blobs ?? null,
+    keys: keys,
+    secret: o.secret,
+    publicUrl: o.publicUrl,
+    recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail),
+    warn: (line) => app.log.warn(line),
+  });
+  interviewListeners.push(hireInterviews.onLive, liveVideo.onInterview);
   aiInterviewListeners.push(hireInterviews.onAi);
   const hireIntegrityStore = new HireIntegrityStore(o.sql, keys.records("hire"));
   const hireIntegrity: HireIntegrity = new HireIntegrity({
@@ -627,6 +668,7 @@ export function assemble(o: AssembleOptions): {
     departments,
     feedback: new FeedbackStore(o.sql),
     lab,
+    safeBrowser,
     rechecks,
     marking: new MarkingService({ store, marking: new MarkingStore(o.sql), exams: service }),
     seats: new SeatService({ seats: seatStore, invitations: invitationStore, store, identity, exams: service, codes: new InviteCodes(o.secret), secret: o.secret }),
@@ -643,6 +685,8 @@ export function assemble(o: AssembleOptions): {
     onboarding,
     operator,
     library,
+    libraryStore,
+    questionDrafts,
     candidates,
     hire,
     hireApplications,
@@ -652,6 +696,7 @@ export function assemble(o: AssembleOptions): {
     hireScreening,
     hireTests,
     hireInterviews,
+    liveVideo,
     hireOffers: { offers: hireOffers, mornings: hireStaffMail },
     hireIntegrity,
     hireInsight,
@@ -730,5 +775,5 @@ export function assemble(o: AssembleOptions): {
     return deleted;
   };
 
-  return { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, candidates, hirePrivacy, hireScreening, hireTests, hireInterviews, hireChecks, hireOffers, hireStaffMail, hireOperator, contentUploads, contests, learnLanes };
+  return { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, questionDrafts, candidates, hirePrivacy, hireScreening, hireTests, hireInterviews, liveVideo, hireChecks, hireOffers, hireStaffMail, hireOperator, contentUploads, contests, learnLanes };
 }

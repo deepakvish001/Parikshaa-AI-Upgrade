@@ -1,3 +1,4 @@
+import type { WayIn } from "./safe-browser/seb.ts";
 import type { CandidateLedger, CandidateState } from "@parikshaa/api";
 import type { AiRule, ProctoringPolicy, TestLevel } from "@parikshaa/core/browser";
 import type { TimelineOp } from "./code-timeline.ts";
@@ -180,6 +181,8 @@ export interface Briefing {
   readonly level?: TestLevel;
   readonly aiRule?: AiRule;
   readonly setupMinutes?: number;
+  /** It opens only in Safe Exam Browser; absent from an older server. */
+  readonly safeBrowser?: boolean;
 }
 
 /** The paper itself, as the instructions describe it: a briefing without who, when, or what opening asks. */
@@ -288,6 +291,11 @@ export class ParikshaaClient {
 
   state(): Promise<CandidateState> {
     return this.#request<CandidateState>("/attempts/me");
+  }
+
+  /** The way into this attempt in Safe Exam Browser, where its test asks for that. */
+  safeBrowser(): Promise<WayIn> {
+    return this.#request("/attempts/me/safe-browser", { method: "POST" });
   }
 
   ledger(): Promise<CandidateLedger> {

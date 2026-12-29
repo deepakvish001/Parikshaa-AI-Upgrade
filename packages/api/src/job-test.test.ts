@@ -1,8 +1,9 @@
 import type { PGlite } from "@electric-sql/pglite";
 import type { FastifyInstance } from "fastify";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { pgliteExecutor } from "@parikshaa/store";
+import { LibraryStore, pgliteExecutor } from "@parikshaa/store";
 import { fakeModel } from "./fake-model.js";
+import { builtInLibrary } from "./library-content.js";
 import { FAMILIES, MINUTES, ROLES } from "./roles.js";
 import { addOrganisation, addStaff, bearer, freshDatabase, signIn, wire } from "./testing/harness.js";
 
@@ -169,5 +170,56 @@ describe("saving a draft", () => {
     expect((await call("POST", "/job-tests", owner, { title: "T", durationMinutes: 30, sections: [{ title: "A", questionIds: ["nope"], pick: 1 }] })).statusCode).toBe(404);
     expect((await call("POST", "/job-tests", owner, { title: "T", durationMinutes: 30, sections: [{ title: "A", questionIds: [id], pick: 1 }, { title: "B", questionIds: [id], pick: 1 }] })).statusCode).toBe(409);
     expect((await call("POST", "/job-tests", owner, { title: "T", durationMinutes: 30, sections: [{ title: "A", questionIds: [], pick: 1 }] })).statusCode).toBe(409);
+  });
+});
+
+describe("what the bank has used, and what it lacks (H6)", () => {
+  const saveFrom = async (section: { title: string; pool: { id: string }[] }, ids: string[], pick: number) =>
+    (await call("POST", "/job-tests", owner, { title: "Earlier test", durationMinutes: 30, sections: [{ title: section.title, questionIds: ids, pick }] })).json().examId as string;
+
+  it("draws the least used first, within the difficulty that suits the job", async () => {
+    const before = (await call("POST", "/job-tests/draft", owner, { roleId: "fresher-aptitude" })).json().sections[0];
+    const used = before.pool.slice(0, 5).map((q: { id: string }) => q.id);
+    const examId = await saveFrom(before, used.slice(0, 3), 3);
+    await saveFrom(before, used, 5);
+    expect((await call("POST", `/exams/${examId}/attempts`, owner, { candidateId: "cand-1" })).statusCode).toBe(201);
+
+    const after = (await call("POST", "/job-tests/draft", owner, { roleId: "fresher-aptitude" })).json().sections[0];
+    const medium = after.pool.filter((q: { difficulty: string }) => q.difficulty === "medium").map((q: { id: string }) => q.id);
+    // Still medium before easy; the two in one test after the unused, the three someone was given last of all.
+    expect(after.pool.slice(0, medium.length).map((q: { id: string }) => q.id)).toEqual(medium);
+    expect(new Set(medium.slice(-3))).toEqual(new Set(used.slice(0, 3)));
+    expect(new Set(medium.slice(-5, -3))).toEqual(new Set(used.slice(3)));
+    const bank = (await call("GET", "/bank", owner)).json().questions;
+    expect(bank.find((q: { id: string }) => q.id === used[0])).toMatchObject({ uses: 2, seen: 1, lastUsedAt: expect.any(String) });
+    expect(bank.find((q: { id: string }) => q.id === used[4])).toMatchObject({ uses: 1, seen: 0 });
+  });
+
+  it("offers what fits from the Parikshaa Library, and drafts again without asking the model twice", async () => {
+    await db.exec("RESET ROLE");
+    await new LibraryStore(pgliteExecutor(db)).upsert(builtInLibrary());
+    await db.exec("SET ROLE parikshaa_app");
+    let asked = 0;
+    const parse = model.client.messages.parse.bind(model.client.messages);
+    model.client.messages.parse = ((...args: Parameters<typeof parse>) => (asked++, parse(...args))) as typeof parse;
+    const first = (await call("POST", "/job-tests/draft", owner, { description: "Java developers with Kafka.", roleId: "campus-software" })).json();
+    const cs = first.sections.find((s: { id: string }) => s.id === "cs");
+    expect(cs.pool).toEqual([]);
+    expect(cs.short).toMatchObject({ missing: cs.wanted, marks: 1 });
+    expect(cs.short.library.length).toBeGreaterThan(0);
+    expect(first.notes.join(" ")).toMatch(/the Parikshaa Library has \d+ that fits?\. Take/);
+    // A section the bank fills is offered nothing.
+    expect(first.sections.filter((s: { pool: unknown[]; wanted: number }) => s.pool.length >= s.wanted).every((s: { short: unknown }) => s.short === null)).toBe(true);
+
+    expect((await call("POST", "/library/take", owner, { ids: cs.short.library })).json()).toMatchObject({ added: cs.short.library.length });
+    const job = first.sections.find((s: { id: string }) => s.id === "job");
+    const again = (await call("POST", "/job-tests/draft", owner, { roleId: first.roleId, seniority: first.seniority, read: { title: first.title, skills: first.skills, keywords: job.keywords } })).json();
+    expect(asked).toBe(1);
+    expect(again).toMatchObject({ source: "model", title: first.title, skills: first.skills });
+    expect(again.sections.find((s: { id: string }) => s.id === "job").pool).toEqual(job.pool);
+    const filled = again.sections.find((s: { id: string }) => s.id === "cs");
+    expect(filled.pool.map((q: { id: string }) => q.id).length).toBe(cs.short.library.length);
+    // Taken once: not offered again.
+    for (const id of filled.short?.library ?? []) expect(cs.short.library).not.toContain(id);
   });
 });

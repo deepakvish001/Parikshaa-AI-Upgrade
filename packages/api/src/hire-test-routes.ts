@@ -214,7 +214,7 @@ export function registerHireTestRoutes(
           200: z.object({ token: z.string(), attemptId: z.string(), resumed: z.boolean() }),
           401: S.errorResponse,
           402: S.errorResponse,
-          403: z.union([z.object({ error: z.literal("not_open_yet"), opensAt: z.string(), closesAt: z.string() }), z.object({ error: z.enum(["outside_network", "waiting_for_start"]), message: z.string() })]),
+          403: z.union([z.object({ error: z.literal("not_open_yet"), opensAt: z.string(), closesAt: z.string() }), z.object({ error: z.enum(["outside_network", "waiting_for_start", "safe_browser_required"]), message: z.string() })]),
           404: S.errorResponse,
           409: z.union([
             z.object({ error: z.literal("device_in_use"), message: z.string(), since: z.string(), lastSeenAt: z.string(), sameNetwork: z.boolean() }).describe("Open on another device: ask, then send takeover."),

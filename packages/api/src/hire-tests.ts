@@ -335,6 +335,7 @@ export class HireTests {
     orgId: OrgId,
     applicationId: string,
     page: { readonly consent?: { readonly noticeVersion: number; readonly noticeHash?: string | undefined } | undefined; readonly camera?: boolean | undefined; readonly deviceId?: string | undefined; readonly takeover?: boolean | undefined; readonly ip: string; readonly userAgent: string },
+    viaSafeBrowser = false,
   ): Promise<{ readonly token: string; readonly attemptId: string; readonly resumed: boolean }> {
     const test = await this.#open(account, orgId, applicationId);
     const terms = await this.#terms(orgId, test);
@@ -343,7 +344,7 @@ export class HireTests {
     const { noticeHash, noticeVersion } = page.consent ?? {};
     const consent = noticeVersion === undefined ? undefined : { noticeVersion, ...(noticeHash === undefined ? {} : { noticeHash }) };
     try {
-      const { strict, ...opened } = await this.#o.invitations.redeem(this.#o.invitations.hireCode(orgId, test.invitationId), consent, page.camera, page.ip, page.userAgent, { viaHire: true, ...terms });
+      const { strict, ...opened } = await this.#o.invitations.redeem(this.#o.invitations.hireCode(orgId, test.invitationId), consent, page.camera, page.ip, page.userAgent, { viaHire: true, viaSafeBrowser, ...terms });
       if (strict !== true) return opened;
       const other = await this.#o.lock()?.claim(orgId, opened.attemptId, { deviceId: page.deviceId!, ip: page.ip, userAgent: page.userAgent }, page.takeover === true);
       if (other != null) throw new ContestError(409, "device_in_use", "This test is open on another device", { ...other });
@@ -353,6 +354,16 @@ export class HireTests {
       if (error instanceof OutOfCredits) await this.#o.store.blocked(orgId, applicationId, test.roundId, new Date(this.#now()));
       throw error;
     }
+  }
+
+  /** From Safe Exam Browser, its settings checked (safe-browser.ts). */
+  startSafely(account: CandidateAccount, orgId: OrgId, applicationId: string, page: Parameters<HireTests["start"]>[3]) {
+    return this.start(account, orgId, applicationId, page, true);
+  }
+
+  /** Which invitation their test is, for a way into it in Safe Exam Browser. */
+  async invitationOf(account: CandidateAccount, orgId: OrgId, applicationId: string): Promise<string> {
+    return (await this.#open(account, orgId, applicationId)).invitationId;
   }
 
   // --- what came of it (P15, F21) ------------------------------------------------------------------

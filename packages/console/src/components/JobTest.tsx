@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Sparkles, Wand2 } from "lucide-react";
 import { Drawer, useToast } from "@parikshaa/brand/ui";
 import { ConsoleError, type ConsoleClient, type JobDraft, type Seniority } from "../api.ts";
+import { FillShort } from "./JobTestFill.tsx";
 import { Banner, SkeletonRows } from "./kit.tsx";
 
 /**
@@ -133,13 +134,13 @@ export function JobTestDrawer({ client, onClose, onCreated }: { client: ConsoleC
           </div>
         </form>
       ) : (
-        <DraftReview client={client} draft={draft} onBack={() => setDraft(null)} onCreated={onCreated} />
+        <DraftReview client={client} draft={draft} onDraft={setDraft} onBack={() => setDraft(null)} onCreated={onCreated} />
       )}
     </Drawer>
   );
 }
 
-function DraftReview({ client, draft, onBack, onCreated }: { client: ConsoleClient; draft: JobDraft; onBack: () => void; onCreated: (examId: string) => void }) {
+function DraftReview({ client, draft, onDraft, onBack, onCreated }: { client: ConsoleClient; draft: JobDraft; onDraft: (next: JobDraft) => void; onBack: () => void; onCreated: (examId: string) => void }) {
   const queryClient = useQueryClient();
   const toast = useToast();
   const [title, setTitle] = useState(draft.title);
@@ -239,6 +240,16 @@ function DraftReview({ client, draft, onBack, onCreated }: { client: ConsoleClie
               <li key={n}>{n}</li>
             ))}
           </ul>
+          <FillShort
+            client={client}
+            draft={draft}
+            onFilled={(next) => {
+              setPicks(next.sections.map((s) => String(s.pick)));
+              // The time follows the questions, unless someone has set it.
+              if (minutes === String(draft.durationMinutes)) setMinutes(String(next.durationMinutes));
+              onDraft(next);
+            }}
+          />
         </Banner>
       )}
       {create.error === null ? null : (

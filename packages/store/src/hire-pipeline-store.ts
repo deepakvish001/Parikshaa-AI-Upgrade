@@ -2,6 +2,7 @@ import type { OrgId } from "@parikshaa/core";
 import type { BlobStore } from "./blobs.js";
 import { hireScoped, hireStaff } from "./candidate-store.js";
 import { HireApplicationStore, type ApplicationSource, type ApplicationStatus, type RoundResultStatus } from "./hire-application-store.js";
+import type { RoundKind } from "./hire-store.js";
 import { enqueue, type OutboxDraft } from "./outbox-store.js";
 import { NO_SEAL, type RecordSeal } from "./sealing.js";
 import type { SqlExecutor } from "./sql.js";
@@ -88,6 +89,18 @@ export interface Pipeline {
     readonly byStatus: Readonly<Record<string, number>>;
     readonly pastSla: number;
   };
+}
+
+/** How many of a job's active applications stand alike: in one round, with one result there. */
+export interface RoundStanding {
+  readonly jobId: string;
+  readonly roundId: string;
+  readonly kind: RoundKind;
+  /** Their result in the round; null when they have none yet. */
+  readonly status: RoundResultStatus | null;
+  readonly n: number;
+  /** Those among them whose cheating signs nobody has looked at yet. */
+  readonly signs: number;
 }
 
 /** One entry of an application's timeline, opened. `text`: of a note, a message or an override's reason. */
@@ -218,6 +231,25 @@ export class HirePipelineStore {
   }
 
   // --- reading ------------------------------------------------------------------
+
+  /** Where every active application stands, counted, over all the company's jobs: what the hiring home adds up. */
+  async standings(orgId: OrgId): Promise<readonly RoundStanding[]> {
+    return hireScoped(this.#sql, hireStaff(orgId), async (tx) => {
+      const rows = await tx.query<{ job_id: string; round_id: string; kind: RoundKind; status: RoundResultStatus | null; n: number; signs: number }>(
+        `SELECT a.job_id, a.round_id, r.kind, x.status, count(*)::int AS n,
+                count(*) FILTER (WHERE i.level IN ('review', 'high') AND i.verdict IS NULL)::int AS signs
+           FROM hire_applications a
+           JOIN hire_rounds r ON r.org_id = a.org_id AND r.id = a.round_id
+           LEFT JOIN hire_round_results x ON x.org_id = a.org_id AND x.application_id = a.id AND x.round_id = a.round_id
+           LEFT JOIN hire_integrity i ON i.org_id = a.org_id AND i.application_id = a.id
+          WHERE a.org_id = $1 AND a.status = 'active' AND ${SEEN}
+          GROUP BY a.job_id, a.round_id, r.kind, r.position, x.status
+          ORDER BY a.job_id, r.position, x.status`,
+        [orgId],
+      );
+      return rows.map((r) => ({ jobId: r.job_id, roundId: r.round_id, kind: r.kind, status: r.status, n: r.n, signs: r.signs }));
+    });
+  }
 
   /**
    * A job's pipeline: the applications the filter matches, with where each
