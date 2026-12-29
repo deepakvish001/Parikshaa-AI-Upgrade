@@ -3,10 +3,14 @@
 **Call ko tabhi tak dohrao jab tak fayda ho sakta hai aur time bacha hai.**
 
 ```text
-Input                                                                                                                                              Output
-2                                                                                                                                                  {"status": 201, "tries": 3, "waits": [2, 4]}
-{"budget": 20, "base": 2, "cap": 5, "replies": [{"status": 503, "takes": 1}, {"status": 0, "takes": 5}, {"status": 201, "takes": 1}]}              {"status": 429, "tries": 2, "waits": [30]}
+Input
+2
+{"budget": 20, "base": 2, "cap": 5, "replies": [{"status": 503, "takes": 1}, {"status": 0, "takes": 5}, {"status": 201, "takes": 1}]}
 {"budget": 60, "base": 1, "cap": 8, "replies": [{"status": 429, "takes": 1, "retry_after": 30}, {"status": 429, "takes": 1, "retry_after": 30}]}
+
+Output
+{"status": 201, "tries": 3, "waits": [2, 4]}
+{"status": 429, "tries": 2, "waits": [30]}
 ```
 
 Case 1 mein wait 2 aur 4 hain, aur aakhri call maan li jaati hai. Case 2 mein 30 ka doosra wait budget ke paar jaata, isliye 429 return hota hai.

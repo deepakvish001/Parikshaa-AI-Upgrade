@@ -1,0 +1,420 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-one-press-many-calls",
+  "version": 1,
+  "title": "One press, twenty-seven calls",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "apis",
+      "retries"
+    ],
+    "patterns": [
+      "retry-amplification",
+      "timeline",
+      "sweep-line"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, settings, numbers and tests; the common knowledge that retries in several layers multiply.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Retries that do no harm",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of settings sheets. Each of the next `t` lines is one sheet: a JSON list of layers from the till down.",
+  "output_format": "For every sheet one line of JSON: your dict with `calls`, `failed_at`, `late` and `most_open`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of layers ≤ 5`\n- `1 ≤ tries ≤ 10`, and at most `5000` calls reach the courier in one sheet\n- `1 ≤ timeout ≤ 120`\n- `0 ≤ wait ≤ 60`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "tries",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "timeout",
+      "type": "int",
+      "min": 1,
+      "max": 120,
+      "note": "seconds"
+    },
+    {
+      "name": "wait",
+      "type": "int",
+      "min": 0,
+      "max": 60,
+      "note": "seconds"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one layer.",
+    "ties": "In one second a call that ends is closed before a call that starts is opened."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-the-one-above-waits.py"
+      },
+      "expect": "WA",
+      "why": "Lets every layer wait until the one below has finished, as if its own timeout were not there, so no call ever comes late."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-the-full-timeout.py"
+      },
+      "expect": "WA",
+      "why": "Counts the whole timeout for every try, although the program below often says \"failed\" sooner."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-giving-up-stops-the-one-below.py"
+      },
+      "expect": "WA",
+      "why": "Believes that the program below stops when the one above gives up, so the calls it still makes are missing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-opens-before-it-closes.py"
+      },
+      "expect": "WA",
+      "why": "Counts a call that ends and one that starts in the same second as open together."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-late-means-after-that-second.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the calls that start in the very second in which the till says \"failed\"."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n[{\"name\": \"till\", \"tries\": 2, \"timeout\": 21, \"wait\": 3}, {\"name\": \"connector\", \"tries\": 2, \"timeout\": 10, \"wait\": 1}]\n",
+          "expected": "{\"calls\": 4, \"failed_at\": 45, \"late\": 0, \"most_open\": 1}\n",
+          "explanation": "One run of the connector lasts 10 + 1 + 10 = 21 seconds, just what the till waits. The calls start at 0, 11, 24 and 35, and the till says \"failed\" at 21 + 3 + 21 = 45."
+        },
+        {
+          "input": "2\n[{\"name\": \"till\", \"tries\": 2, \"timeout\": 10, \"wait\": 2}, {\"name\": \"connector\", \"tries\": 3, \"timeout\": 10, \"wait\": 0}]\n[{\"name\": \"till\", \"tries\": 3, \"timeout\": 10, \"wait\": 1}, {\"name\": \"connector\", \"tries\": 3, \"timeout\": 15, \"wait\": 1}, {\"name\": \"network box\", \"tries\": 3, \"timeout\": 10, \"wait\": 1}]\n",
+          "expected": "{\"calls\": 6, \"failed_at\": 22, \"late\": 2, \"most_open\": 2}\n{\"calls\": 27, \"failed_at\": 32, \"late\": 18, \"most_open\": 6}\n",
+          "explanation": "Sheet 1: the till gives up at 10, the connector goes on. The calls start at 0, 10, 20 and at 12, 22, 32. Those at 22 and 32 are late. Sheet 2 is the shop of the story. The till makes three tries of 10 seconds with two waits and is done at 32. From then on 18 of the 27 calls come."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[{\"name\": \"till\", \"tries\": 1, \"timeout\": 1, \"wait\": 0}]\n",
+          "note": "one layer, one try"
+        },
+        {
+          "input": "1\n[{\"name\": \"till\", \"tries\": 3, \"timeout\": 7, \"wait\": 2}]\n",
+          "note": "one layer with three tries"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n[{\"name\": \"till\", \"tries\": 2, \"timeout\": 8, \"wait\": 0}, {\"name\": \"connector\", \"tries\": 2, \"timeout\": 4, \"wait\": 1}]\n[{\"name\": \"till\", \"tries\": 2, \"timeout\": 9, \"wait\": 0}, {\"name\": \"connector\", \"tries\": 2, \"timeout\": 4, \"wait\": 1}]\n[{\"name\": \"till\", \"tries\": 2, \"timeout\": 10, \"wait\": 0}, {\"name\": \"connector\", \"tries\": 2, \"timeout\": 4, \"wait\": 1}]\n",
+          "note": "the till's timeout one below, equal to and one above the run below"
+        },
+        {
+          "input": "1\n[{\"name\": \"till\", \"tries\": 1, \"timeout\": 6, \"wait\": 0}, {\"name\": \"connector\", \"tries\": 3, \"timeout\": 5, \"wait\": 1}]\n",
+          "note": "a call starts in the very second in which the till says failed"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[{\"name\": \"till\", \"tries\": 3, \"timeout\": 120, \"wait\": 0}, {\"name\": \"connector\", \"tries\": 4, \"timeout\": 5, \"wait\": 0}]\n",
+          "note": "no waits at all: calls touch but do not overlap"
+        },
+        {
+          "input": "1\n[{\"name\": \"till\", \"tries\": 5, \"timeout\": 30, \"wait\": 2}, {\"name\": \"connector\", \"tries\": 1, \"timeout\": 10, \"wait\": 60}, {\"name\": \"network box\", \"tries\": 1, \"timeout\": 20, \"wait\": 60}]\n",
+          "note": "only the till repeats"
+        },
+        {
+          "input": "1\n[{\"name\": \"till\", \"tries\": 1, \"timeout\": 3, \"wait\": 60}, {\"name\": \"connector\", \"tries\": 1, \"timeout\": 40, \"wait\": 60}, {\"name\": \"network box\", \"tries\": 6, \"timeout\": 10, \"wait\": 1}]\n",
+          "note": "only the lowest repeats"
+        },
+        {
+          "input": "1\n[{\"name\": \"till\", \"tries\": 10, \"timeout\": 1, \"wait\": 0}, {\"name\": \"connector\", \"tries\": 2, \"timeout\": 30, \"wait\": 5}]\n",
+          "note": "a very hasty till piles up runs"
+        },
+        {
+          "input": "1\n[{\"name\": \"till\", \"tries\": 3, \"timeout\": 60, \"wait\": 1}, {\"name\": \"connector\", \"tries\": 3, \"timeout\": 30, \"wait\": 1}, {\"name\": \"network box\", \"tries\": 3, \"timeout\": 20, \"wait\": 1}, {\"name\": \"relay\", \"tries\": 3, \"timeout\": 10, \"wait\": 1}, {\"name\": \"last box\", \"tries\": 3, \"timeout\": 5, \"wait\": 1}]\n",
+          "note": "five layers with three tries each"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          60,
+          "hasty"
+        ],
+        [
+          4,
+          40,
+          60,
+          "patient"
+        ],
+        [
+          5,
+          60,
+          80,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          80,
+          "hasty"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          5000,
+          "big"
+        ],
+        [
+          12,
+          20,
+          5000,
+          "hasty"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          90,
+          "patient"
+        ],
+        [
+          22,
+          100,
+          90,
+          "hasty"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Start at the bottom. For the last layer alone, write down when its calls to the courier start and after how many seconds it says \"failed\".",
+    "One run of a layer always looks the same, only moved in time. What do you need to know about a run of the layer below to describe one run of the layer above?",
+    "Two things are enough: the starts of the calls to the courier, counted from the beginning of the run, and the length of the run. Above, one try lasts the smaller of the `timeout` and that length, but every start below still happens."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(c log c + total seconds)",
+      "space": "O(c + total seconds)",
+      "summary": "Play the whole evening with a queue of events: each program is an object that starts tries, hears \"failed\" or gives up, and knows nothing about the one above."
+    },
+    {
+      "name": "optimal",
+      "time": "O(c log c) for c calls at the courier",
+      "space": "O(c)",
+      "summary": "Describe one run of a layer by its courier calls and its length, build it from the layer below upwards, and sweep once over the starts and ends."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Three rows on one time line: the till's tries, the connector's runs and the calls at the courier. Steps add one courier call after the other, and a line marks the second at which the till says failed. A switch changes how long the till is ready to wait.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"timeout","kind":"choice","label":{"en":"Till timeout, seconds","hi-Latn":"Counter timeout, second"},"values":["5","10","20"],"start":0}],"marks":[{"type":"rects","boxes":[[0,6.2,5,7.2]],"tone":"main","labels":["try 1"]},{"type":"rects","boxes":[[0,4.6,14,5.5]],"tone":"second","labels":["run 1"]},{"type":"rects","boxes":[[0,1.4,4,2.3]],"tone":"third"},{"type":"rects","boxes":[[0,1.4,4,2.3],[5,1.4,9,2.3]],"tone":"third"},{"type":"rects","boxes":[[0,6.2,5,7.2],[7,6.2,12,7.2]],"tone":"main","labels":["try 1","try 2"]},{"type":"rects","boxes":[[0,4.6,14,5.5],[7,3.5,21,4.4]],"tone":"second","labels":["run 1","run 2"]},{"type":"rects","boxes":[[0,1.4,4,2.3],[5,1.4,9,2.3],[7,0.3,11,1.2]],"tone":"third"},{"type":"rects","boxes":[[0,1.4,4,2.3],[5,1.4,9,2.3],[7,0.3,11,1.2],[10,1.4,14,2.3]],"tone":"third"},{"type":"rects","boxes":[[12,0.3,16,1.2]],"tone":"bad"},{"type":"segments","pairs":[[12,0,12,7.6]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[12,0.3,16,1.2],[17,0.3,21,1.2]],"tone":"bad"},{"type":"rects","boxes":[[0,6.2,10,7.2]],"tone":"main","labels":["try 1"]},{"type":"rects","boxes":[[0,1.4,4,2.3],[5,1.4,9,2.3],[10,1.4,14,2.3]],"tone":"third"},{"type":"rects","boxes":[[0,6.2,10,7.2],[12,6.2,22,7.2]],"tone":"main","labels":["try 1","try 2"]},{"type":"rects","boxes":[[0,4.6,14,5.5],[12,3.5,26,4.4]],"tone":"second","labels":["run 1","run 2"]},{"type":"rects","boxes":[[0,1.4,4,2.3],[5,1.4,9,2.3],[10,1.4,14,2.3],[12,0.3,16,1.2]],"tone":"third"},{"type":"rects","boxes":[[0,1.4,4,2.3],[5,1.4,9,2.3],[10,1.4,14,2.3],[12,0.3,16,1.2],[17,0.3,21,1.2]],"tone":"third"},{"type":"rects","boxes":[[22,0.3,26,1.2]],"tone":"bad"},{"type":"segments","pairs":[[22,0,22,7.6]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[0,6.2,14,7.2]],"tone":"main","labels":["try 1"]},{"type":"rects","boxes":[[0,6.2,14,7.2],[16,6.2,30,7.2]],"tone":"main","labels":["try 1","try 2"]},{"type":"rects","boxes":[[0,4.6,14,5.5],[16,3.5,30,4.4]],"tone":"second","labels":["run 1","run 2"]},{"type":"rects","boxes":[[0,1.4,4,2.3],[5,1.4,9,2.3],[10,1.4,14,2.3],[16,0.3,20,1.2]],"tone":"third"},{"type":"rects","boxes":[[0,1.4,4,2.3],[5,1.4,9,2.3],[10,1.4,14,2.3],[16,0.3,20,1.2],[21,0.3,25,1.2]],"tone":"third"},{"type":"rects","boxes":[[0,1.4,4,2.3],[5,1.4,9,2.3],[10,1.4,14,2.3],[16,0.3,20,1.2],[21,0.3,25,1.2],[26,0.3,30,1.2]],"tone":"third"},{"type":"segments","pairs":[[30,0,30,7.6]],"tone":"mute","dashed":true}],"scenes":[{"frames":[{"caption":{"en":"Second 0: call 1 reaches the courier, sent by run 1 of the connector.","hi-Latn":"Second 0: call 1 courier tak pahunchti hai, connector ke run 1 se."},"panels":[{"type":"plot","x":[0,36],"y":[0,7.8],"marks":[0,1,2],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y","title":{"en":"From the top: till, connector, courier","hi-Latn":"Upar se: counter, connector, courier"}}],"readouts":[{"label":{"en":"Calls","hi-Latn":"Calls"},"value":"1","tone":"main"},{"label":{"en":"Late","hi-Latn":"Der se"},"value":"0","tone":"bad"}]},{"caption":{"en":"Second 5: call 2 reaches the courier, sent by run 1 of the connector.","hi-Latn":"Second 5: call 2 courier tak pahunchti hai, connector ke run 1 se."},"panels":[{"type":"plot","x":[0,36],"y":[0,7.8],"marks":[0,1,3],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y","title":{"en":"From the top: till, connector, courier","hi-Latn":"Upar se: counter, connector, courier"}}],"readouts":[{"label":{"en":"Calls","hi-Latn":"Calls"},"value":"2","tone":"main"},{"label":{"en":"Late","hi-Latn":"Der se"},"value":"0","tone":"bad"}]},{"caption":{"en":"Second 7: call 3 reaches the courier, sent by run 2 of the connector.","hi-Latn":"Second 7: call 3 courier tak pahunchti hai, connector ke run 2 se."},"panels":[{"type":"plot","x":[0,36],"y":[0,7.8],"marks":[4,5,6],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y","title":{"en":"From the top: till, connector, courier","hi-Latn":"Upar se: counter, connector, courier"}}],"readouts":[{"label":{"en":"Calls","hi-Latn":"Calls"},"value":"3","tone":"main"},{"label":{"en":"Late","hi-Latn":"Der se"},"value":"0","tone":"bad"}]},{"caption":{"en":"Second 10: call 4 reaches the courier, sent by run 1 of the connector.","hi-Latn":"Second 10: call 4 courier tak pahunchti hai, connector ke run 1 se."},"panels":[{"type":"plot","x":[0,36],"y":[0,7.8],"marks":[4,5,7],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y","title":{"en":"From the top: till, connector, courier","hi-Latn":"Upar se: counter, connector, courier"}}],"readouts":[{"label":{"en":"Calls","hi-Latn":"Calls"},"value":"4","tone":"main"},{"label":{"en":"Late","hi-Latn":"Der se"},"value":"0","tone":"bad"}]},{"caption":{"en":"Second 12: call 5 reaches the courier, sent by run 2 of the connector. The till said failed at 12.","hi-Latn":"Second 12: call 5 courier tak pahunchti hai, connector ke run 2 se. Counter 12 par failed keh chuka hai."},"panels":[{"type":"plot","x":[0,36],"y":[0,7.8],"marks":[4,5,7,8,9],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y","title":{"en":"From the top: till, connector, courier","hi-Latn":"Upar se: counter, connector, courier"}}],"readouts":[{"label":{"en":"Calls","hi-Latn":"Calls"},"value":"5","tone":"main"},{"label":{"en":"Late","hi-Latn":"Der se"},"value":"1","tone":"bad"}]},{"caption":{"en":"Second 17: call 6 reaches the courier, sent by run 2 of the connector. The till said failed at 12.","hi-Latn":"Second 17: call 6 courier tak pahunchti hai, connector ke run 2 se. Counter 12 par failed keh chuka hai."},"panels":[{"type":"plot","x":[0,36],"y":[0,7.8],"marks":[4,5,7,10,9],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y","title":{"en":"From the top: till, connector, courier","hi-Latn":"Upar se: counter, connector, courier"}}],"readouts":[{"label":{"en":"Calls","hi-Latn":"Calls"},"value":"6","tone":"main"},{"label":{"en":"Late","hi-Latn":"Der se"},"value":"2","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Second 0: call 1 reaches the courier, sent by run 1 of the connector.","hi-Latn":"Second 0: call 1 courier tak pahunchti hai, connector ke run 1 se."},"panels":[{"type":"plot","x":[0,36],"y":[0,7.8],"marks":[11,1,2],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y","title":{"en":"From the top: till, connector, courier","hi-Latn":"Upar se: counter, connector, courier"}}],"readouts":[{"label":{"en":"Calls","hi-Latn":"Calls"},"value":"1","tone":"main"},{"label":{"en":"Late","hi-Latn":"Der se"},"value":"0","tone":"bad"}]},{"caption":{"en":"Second 5: call 2 reaches the courier, sent by run 1 of the connector.","hi-Latn":"Second 5: call 2 courier tak pahunchti hai, connector ke run 1 se."},"panels":[{"type":"plot","x":[0,36],"y":[0,7.8],"marks":[11,1,3],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y","title":{"en":"From the top: till, connector, courier","hi-Latn":"Upar se: counter, connector, courier"}}],"readouts":[{"label":{"en":"Calls","hi-Latn":"Calls"},"value":"2","tone":"main"},{"label":{"en":"Late","hi-Latn":"Der se"},"value":"0","tone":"bad"}]},{"caption":{"en":"Second 10: call 3 reaches the courier, sent by run 1 of the connector.","hi-Latn":"Second 10: call 3 courier tak pahunchti hai, connector ke run 1 se."},"panels":[{"type":"plot","x":[0,36],"y":[0,7.8],"marks":[11,1,12],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y","title":{"en":"From the top: till, connector, courier","hi-Latn":"Upar se: counter, connector, courier"}}],"readouts":[{"label":{"en":"Calls","hi-Latn":"Calls"},"value":"3","tone":"main"},{"label":{"en":"Late","hi-Latn":"Der se"},"value":"0","tone":"bad"}]},{"caption":{"en":"Second 12: call 4 reaches the courier, sent by run 2 of the connector.","hi-Latn":"Second 12: call 4 courier tak pahunchti hai, connector ke run 2 se."},"panels":[{"type":"plot","x":[0,36],"y":[0,7.8],"marks":[13,14,15],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y","title":{"en":"From the top: till, connector, courier","hi-Latn":"Upar se: counter, connector, courier"}}],"readouts":[{"label":{"en":"Calls","hi-Latn":"Calls"},"value":"4","tone":"main"},{"label":{"en":"Late","hi-Latn":"Der se"},"value":"0","tone":"bad"}]},{"caption":{"en":"Second 17: call 5 reaches the courier, sent by run 2 of the connector.","hi-Latn":"Second 17: call 5 courier tak pahunchti hai, connector ke run 2 se."},"panels":[{"type":"plot","x":[0,36],"y":[0,7.8],"marks":[13,14,16],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y","title":{"en":"From the top: till, connector, courier","hi-Latn":"Upar se: counter, connector, courier"}}],"readouts":[{"label":{"en":"Calls","hi-Latn":"Calls"},"value":"5","tone":"main"},{"label":{"en":"Late","hi-Latn":"Der se"},"value":"0","tone":"bad"}]},{"caption":{"en":"Second 22: call 6 reaches the courier, sent by run 2 of the connector. The till said failed at 22.","hi-Latn":"Second 22: call 6 courier tak pahunchti hai, connector ke run 2 se. Counter 22 par failed keh chuka hai."},"panels":[{"type":"plot","x":[0,36],"y":[0,7.8],"marks":[13,14,16,17,18],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y","title":{"en":"From the top: till, connector, courier","hi-Latn":"Upar se: counter, connector, courier"}}],"readouts":[{"label":{"en":"Calls","hi-Latn":"Calls"},"value":"6","tone":"main"},{"label":{"en":"Late","hi-Latn":"Der se"},"value":"1","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Second 0: call 1 reaches the courier, sent by run 1 of the connector.","hi-Latn":"Second 0: call 1 courier tak pahunchti hai, connector ke run 1 se."},"panels":[{"type":"plot","x":[0,36],"y":[0,7.8],"marks":[19,1,2],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y","title":{"en":"From the top: till, connector, courier","hi-Latn":"Upar se: counter, connector, courier"}}],"readouts":[{"label":{"en":"Calls","hi-Latn":"Calls"},"value":"1","tone":"main"},{"label":{"en":"Late","hi-Latn":"Der se"},"value":"0","tone":"bad"}]},{"caption":{"en":"Second 5: call 2 reaches the courier, sent by run 1 of the connector.","hi-Latn":"Second 5: call 2 courier tak pahunchti hai, connector ke run 1 se."},"panels":[{"type":"plot","x":[0,36],"y":[0,7.8],"marks":[19,1,3],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y","title":{"en":"From the top: till, connector, courier","hi-Latn":"Upar se: counter, connector, courier"}}],"readouts":[{"label":{"en":"Calls","hi-Latn":"Calls"},"value":"2","tone":"main"},{"label":{"en":"Late","hi-Latn":"Der se"},"value":"0","tone":"bad"}]},{"caption":{"en":"Second 10: call 3 reaches the courier, sent by run 1 of the connector.","hi-Latn":"Second 10: call 3 courier tak pahunchti hai, connector ke run 1 se."},"panels":[{"type":"plot","x":[0,36],"y":[0,7.8],"marks":[19,1,12],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y","title":{"en":"From the top: till, connector, courier","hi-Latn":"Upar se: counter, connector, courier"}}],"readouts":[{"label":{"en":"Calls","hi-Latn":"Calls"},"value":"3","tone":"main"},{"label":{"en":"Late","hi-Latn":"Der se"},"value":"0","tone":"bad"}]},{"caption":{"en":"Second 16: call 4 reaches the courier, sent by run 2 of the connector.","hi-Latn":"Second 16: call 4 courier tak pahunchti hai, connector ke run 2 se."},"panels":[{"type":"plot","x":[0,36],"y":[0,7.8],"marks":[20,21,22],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y","title":{"en":"From the top: till, connector, courier","hi-Latn":"Upar se: counter, connector, courier"}}],"readouts":[{"label":{"en":"Calls","hi-Latn":"Calls"},"value":"4","tone":"main"},{"label":{"en":"Late","hi-Latn":"Der se"},"value":"0","tone":"bad"}]},{"caption":{"en":"Second 21: call 5 reaches the courier, sent by run 2 of the connector.","hi-Latn":"Second 21: call 5 courier tak pahunchti hai, connector ke run 2 se."},"panels":[{"type":"plot","x":[0,36],"y":[0,7.8],"marks":[20,21,23],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y","title":{"en":"From the top: till, connector, courier","hi-Latn":"Upar se: counter, connector, courier"}}],"readouts":[{"label":{"en":"Calls","hi-Latn":"Calls"},"value":"5","tone":"main"},{"label":{"en":"Late","hi-Latn":"Der se"},"value":"0","tone":"bad"}]},{"caption":{"en":"Second 26: call 6 reaches the courier, sent by run 2 of the connector. The till says failed at 30, after the last call.","hi-Latn":"Second 26: call 6 courier tak pahunchti hai, connector ke run 2 se. Counter 30 par failed kehta hai, aakhri call ke baad."},"panels":[{"type":"plot","x":[0,36],"y":[0,7.8],"marks":[20,21,24,25],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y","title":{"en":"From the top: till, connector, courier","hi-Latn":"Upar se: counter, connector, courier"}}],"readouts":[{"label":{"en":"Calls","hi-Latn":"Calls"},"value":"6","tone":"main"},{"label":{"en":"Late","hi-Latn":"Der se"},"value":"0","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Three layers each try three times. What does one press cost when the far end is silent, and what is the cure?",
+    "back": "Up to 27 calls, some of them after the user was told \"failed\", because lower layers go on. Repeat in one layer only, and hand the time that is left down to the others."
+  },
+  "related": [
+    "fde-tills-stuck-courier-down",
+    "fde-courier-says-wait",
+    "fde-no-answer-was-it-booked"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek button, sattais calls",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, settings ki sheets ki ginti. Agli `t` lines mein har ek mein ek sheet hai: counter se neeche tak layers ki JSON list.",
+      "output_format": "Har sheet ke liye JSON ki ek line: tumhara dict, jisme `calls`, `failed_at`, `late` aur `most_open` hain.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of layers ≤ 5`\n- `1 ≤ tries ≤ 10`, aur ek sheet mein courier tak zyada se zyada `5000` calls\n- `1 ≤ timeout ≤ 120`\n- `0 ≤ wait ≤ 60`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek layer hamesha hoti hai.",
+        "ties": "Ek hi second mein khatam hone wali call pehle band hoti hai, phir nayi khulti hai."
+      },
+      "hints": [
+        "Neeche se shuru karo. Sirf aakhri layer ke liye likho ki courier ko uski calls kab shuru hoti hain aur kitne second baad wo \"failed\" kehti hai.",
+        "Ek layer ka har run ek jaisa hota hai, bas time mein khiska hua. Upar wali layer ka ek run batane ke liye neeche wale run ke baare mein kya pata hona chahiye?",
+        "Do cheezein kaafi hain: courier ko calls kab shuru hoti hain, run ki shuruaat se gin kar, aur run kitna lamba hai. Upar ek try `timeout` aur us lambai mein se chhote jitni chalti hai, par neeche ke saare starts phir bhi hote hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poori shaam ko events ki queue se chalao: har program ek object hai jo tries shuru karta hai, \"failed\" sunta hai ya haar maanta hai, aur upar wale ke baare mein kuch nahi jaanta."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek layer ke run ko uski courier calls aur lambai se batao, use neeche se upar banao, aur starts aur ends par ek baar chalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Connector ka ek run 10 + 1 + 10 = 21 second chalta hai, theek utna jitna counter rukta hai. Calls 0, 11, 24 aur 35 par shuru hoti hain, aur counter 21 + 3 + 21 = 45 par \"failed\" kehta hai."
+            },
+            {
+              "explanation": "Sheet 1: counter 10 par haar maanta hai, connector chalta rehta hai. Calls 0, 10, 20 par aur 12, 22, 32 par shuru hoti hain; 22 aur 32 wali der se hain. Sheet 2 kahani wali dukaan hai: counter 10 second ki teen tries aur do waits ke baad 32 par nipat jaata hai, aur 27 mein se 18 calls usi pal se aage aati hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek time line par teen rows: counter ki tries, connector ke runs aur courier par calls. Har step ek aur courier call jodta hai, aur ek line wo second dikhati hai jab counter failed kehta hai. Ek switch badalta hai ki counter kitni der rukne ko taiyaar hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Teen layers, har ek teen baar try karti hai. Saamne wala chup ho to ek baar dabane ki keemat kya hai, aur ilaaj kya?",
+        "back": "27 tak calls, kuch to user ko \"failed\" kehne ke baad bhi, kyunki neeche wali layers chalti rehti hain. Sirf ek layer mein repeat karo, aur bacha hua time neeche walon ko batao."
+      }
+    }
+  }
+}

@@ -3,10 +3,14 @@
 **Repeat a call only while it can help and while there is still time.**
 
 ```text
-Input                                                                                                                                              Output
-2                                                                                                                                                  {"status": 201, "tries": 3, "waits": [2, 4]}
-{"budget": 20, "base": 2, "cap": 5, "replies": [{"status": 503, "takes": 1}, {"status": 0, "takes": 5}, {"status": 201, "takes": 1}]}              {"status": 429, "tries": 2, "waits": [30]}
+Input
+2
+{"budget": 20, "base": 2, "cap": 5, "replies": [{"status": 503, "takes": 1}, {"status": 0, "takes": 5}, {"status": 201, "takes": 1}]}
 {"budget": 60, "base": 1, "cap": 8, "replies": [{"status": 429, "takes": 1, "retry_after": 30}, {"status": 429, "takes": 1, "retry_after": 30}]}
+
+Output
+{"status": 201, "tries": 3, "waits": [2, 4]}
+{"status": 429, "tries": 2, "waits": [30]}
 ```
 
 In case 1 the waits are 2 and 4, and the last call is accepted. In case 2 a second wait of 30 would pass the budget, so 429 is returned.

@@ -1,0 +1,384 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-label-not-ready-yet",
+  "version": 1,
+  "title": "The label is not ready yet",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "apis",
+      "retries"
+    ],
+    "patterns": [
+      "backoff",
+      "polling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of asking again after growing waits with a top.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Retries that do no harm",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of labels. Each of the next `t` lines is one label as JSON: `first`, `top`, `patience`, and `states`, a list of pairs `[word, seconds]`: how long the label stays in each state. The last state stays for ever.",
+  "output_format": "For every label one line of JSON: `answer`, the word you returned; `asked`, the seconds at which you asked, in order.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ first ≤ top ≤ 600`\n- `0 ≤ patience ≤ 2000`\n- `1 ≤ number of states ≤ 6`\n- `0 ≤ seconds in a state ≤ 2000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "first",
+      "type": "int",
+      "min": 1,
+      "max": 600,
+      "note": "seconds"
+    },
+    {
+      "name": "top",
+      "type": "int",
+      "min": 1,
+      "max": 600
+    },
+    {
+      "name": "patience",
+      "type": "int",
+      "min": 0,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one state, so there is always an answer.",
+    "no_answer": "When the patience ends, return the last answer, even if it is still queued or making."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gives-up-too-soon.py"
+      },
+      "expect": "WA",
+      "why": "Stops when the next full wait would pass the patience, so the last ask at the end never happens and a ready label is missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-starts-again.py"
+      },
+      "expect": "WA",
+      "why": "Goes on with the long waits after the label has moved from queued to making."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-top.py"
+      },
+      "expect": "WA",
+      "why": "Doubles for ever, so the packer waits minutes for a label that has been ready for long."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sleeps-past-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Sleeps the whole wait even when only a part of it is left, so the last ask comes after the patience."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"first\": 2, \"top\": 5, \"patience\": 60, \"states\": [[\"making\", 13], [\"ready\", 0]]}\n",
+          "expected": "{\"answer\": \"ready\", \"asked\": [0, 2, 6, 11, 16]}\n",
+          "explanation": "The waits are 2, 4, 5 and 5, because 8 is more than `top`. At second 16 the label is ready."
+        },
+        {
+          "input": "2\n{\"first\": 1, \"top\": 8, \"patience\": 40, \"states\": [[\"queued\", 5], [\"making\", 4], [\"ready\", 0]]}\n{\"first\": 3, \"top\": 20, \"patience\": 12, \"states\": [[\"queued\", 90], [\"ready\", 0]]}\n",
+          "expected": "{\"answer\": \"ready\", \"asked\": [0, 1, 3, 7, 8, 10]}\n{\"answer\": \"queued\", \"asked\": [0, 3, 9, 12]}\n",
+          "explanation": "Case 1: at second 7 the answer changes to making, so the next waits are 1 and 2. Case 2: the wait of 12 would end at 21, so only 3 seconds are waited and the ask at 12 is the last."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"first\": 1, \"top\": 1, \"patience\": 0, \"states\": [[\"ready\", 0]]}\n",
+          "note": "ready at once"
+        },
+        {
+          "input": "1\n{\"first\": 1, \"top\": 1, \"patience\": 0, \"states\": [[\"queued\", 5], [\"ready\", 0]]}\n",
+          "note": "no patience: one ask only"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"first\": 2, \"top\": 9, \"patience\": 6, \"states\": [[\"queued\", 50], [\"ready\", 0]]}\n",
+          "note": "a full wait ends exactly at the patience: no second ask there"
+        },
+        {
+          "input": "2\n{\"first\": 4, \"top\": 9, \"patience\": 7, \"states\": [[\"queued\", 7], [\"ready\", 0]]}\n{\"first\": 4, \"top\": 9, \"patience\": 7, \"states\": [[\"queued\", 8], [\"ready\", 0]]}\n",
+          "note": "ready in the very second of the last ask"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"first\": 2, \"top\": 8, \"patience\": 100, \"states\": [[\"queued\", 3], [\"making\", 5], [\"failed\", 0]]}\n",
+          "note": "failed is final too"
+        },
+        {
+          "input": "1\n{\"first\": 3, \"top\": 3, \"patience\": 20, \"states\": [[\"making\", 14], [\"ready\", 0]]}\n",
+          "note": "first equals top: the waits never grow"
+        },
+        {
+          "input": "1\n{\"first\": 5, \"top\": 40, \"patience\": 100, \"states\": [[\"queued\", 6], [\"making\", 3], [\"ready\", 0]]}\n",
+          "note": "a state passes between two asks and is never seen"
+        },
+        {
+          "input": "1\n{\"first\": 1, \"top\": 16, \"patience\": 60, \"states\": [[\"queued\", 8], [\"making\", 9], [\"queued\", 20], [\"ready\", 0]]}\n",
+          "note": "back to queued after making"
+        },
+        {
+          "input": "1\n{\"first\": 1, \"top\": 600, \"patience\": 2000, \"states\": [[\"making\", 0]]}\n",
+          "note": "nothing ever moves"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          "moving"
+        ],
+        [
+          4,
+          40,
+          "slow"
+        ],
+        [
+          5,
+          60,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          "moving"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          100,
+          "long"
+        ],
+        [
+          12,
+          100,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          "moving"
+        ],
+        [
+          22,
+          200,
+          "slow"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the seconds of the asks for `first` 2 and `top` 5 on paper, when the answer never changes. Where does the last ask fall?",
+    "Keep two things between the asks: the answer before, and the wait that comes next.",
+    "The time you really sleep is the smaller of the next wait and `patience - courier.now()`. When that rest is 0, you have asked for the last time."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(patience) per label",
+      "space": "O(patience)",
+      "summary": "Write down the state for every single second, then walk second by second with a counter of how long to be quiet."
+    },
+    {
+      "name": "optimal",
+      "time": "O(asks) per label",
+      "space": "O(1)",
+      "summary": "One loop that asks, stops on a final word or at the end of the patience, and sleeps for the smaller of the next wait and the time left."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "You must ask \"is it ready?\" until it is. How do you choose the times?",
+    "back": "Start with a short wait, double it up to a top, go back to the short one when the answer changes, and place one last ask exactly at the end of your patience."
+  },
+  "related": [
+    "fde-courier-says-wait",
+    "fde-all-shops-come-back"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Label abhi taiyaar nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, labels ki ginti. Agli `t` lines mein har ek label JSON mein hai: `first`, `top`, `patience`, aur `states`, jodon `[word, seconds]` ki list: label har state mein kitni der rehta hai. Aakhri state hamesha rehti hai.",
+      "output_format": "Har label ke liye JSON ki ek line: `answer`, jo shabd tumne return kiya; `asked`, kin seconds par poocha, kram se.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ first ≤ top ≤ 600`\n- `0 ≤ patience ≤ 2000`\n- `1 ≤ number of states ≤ 6`\n- `0 ≤ seconds in a state ≤ 2000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek state hamesha hoti hai, isliye jawab hamesha hota hai.",
+        "no_answer": "Patience khatam hone par aakhri jawab return karo, chahe wo abhi bhi queued ya making ho."
+      },
+      "hints": [
+        "Kaagaz par likho ki `first` 2 aur `top` 5 ho aur jawab kabhi na badle to kin seconds par poochoge. Aakhri sawaal kahan padta hai?",
+        "Do sawaalon ke beech do cheezein yaad rakho: pichhla jawab, aur agla wait.",
+        "Asli sleep agle wait aur `patience - courier.now()` mein se chhota wala hai. Jab ye bacha hua 0 ho, to tum aakhri baar pooch chuke ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har ek second ki state likh lo, phir second dar second chalo aur ek counter rakho ki kitni der chup rehna hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek loop jo poochta hai, aakhri shabd par ya patience ke ant par rukta hai, aur agle wait aur bache time mein se chhota sota hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Waits 2, 4, 5 aur 5 hain, kyunki 8 `top` se zyada hai. Second 16 par label taiyaar hai."
+            },
+            {
+              "explanation": "Case 1: second 7 par jawab making ho jaata hai, isliye agle waits 1 aur 2 hain. Case 2: 12 ka wait 21 par khatam hota, isliye sirf 3 second ruke aur second 12 ka sawaal aakhri hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Tumhe tab tak poochna hai \"ban gaya?\" jab tak ban na jaaye. Time kaise chunoge?",
+        "back": "Chhote wait se shuru karo, top tak double karo, jawab badle to phir chhota wait lo, aur ek aakhri sawaal theek patience ke ant par rakho."
+      }
+    }
+  }
+}

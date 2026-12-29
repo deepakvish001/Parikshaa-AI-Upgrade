@@ -1,0 +1,392 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-net-weight-three-names",
+  "version": 1,
+  "title": "One weight under three names",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1520,
+  "tags": {
+    "topics": [
+      "schemas",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "rename-transition",
+      "conflict-detection"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, column names and tests; the common practice of reading an old and a new column name side by side until an agreed day.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Columns that move",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `fields`, `day` and `rows`. No sheet name belongs to two fields. When `number` is `true`, a filled cell is digits, perhaps with a point and more digits.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of fields ≤ 6`\n- `1 ≤ number of names of a field ≤ 4`\n- `0 ≤ number of rows ≤ 40`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A sheet without rows gives four empty lists.",
+    "no_answer": "A field with no value is null in its row; a row with a conflict is in no list but conflicts, and in late when another field of it is late.",
+    "ties": "conflicts and late go by row, then by the order of the fields."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-newest-name-wins.py"
+      },
+      "expect": "WA",
+      "why": "Takes the newest filled name without a word when the older one says something else, so a wrong weight is loaded."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-compares-the-texts.py"
+      },
+      "expect": "WA",
+      "why": "Compares numbers as text, so 4.5 and 4.50 are called a conflict and good rows stay out."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-day-is-out.py"
+      },
+      "expect": "WA",
+      "why": "Stops reading the old names on the last agreed day itself, one day too early."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-the-new-column-is-there.py"
+      },
+      "expect": "WA",
+      "why": "Uses the new column as soon as it exists, even when it is empty and the weight still stands under the old name."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"fields\": [{\"field\": \"net_weight\", \"names\": [\"Wt\", \"Net Wt\", \"Net Weight\"], \"old_until\": \"2026-06-30\", \"number\": true}], \"day\": \"2026-06-01\", \"rows\": [{\"Wt\": \"4.5\"}, {\"Net Weight\": \" 18.2\"}, {\"Net Wt\": \"9.1\", \"Net Weight\": \"9.1\"}, {\"Metal\": \"gold\"}]}\n",
+          "expected": "{\"conflicts\": [], \"late\": [], \"old_names\": [\"Net Wt\", \"Wt\"], \"rows\": [{\"net_weight\": \"4.5\", \"row\": 1}, {\"net_weight\": \"18.2\", \"row\": 2}, {\"net_weight\": \"9.1\", \"row\": 3}, {\"net_weight\": null, \"row\": 4}]}\n",
+          "explanation": "All three names are still read. Row 3 sends the weight twice, and both agree. Row 4 has no weight under any name, so it is `null`. `Wt` and `Net Wt` were used, so the workshop gets a call."
+        },
+        {
+          "input": "3\n{\"fields\": [{\"field\": \"net_weight\", \"names\": [\"Wt\", \"Net Wt\", \"Net Weight\"], \"old_until\": \"2026-06-30\", \"number\": true}], \"day\": \"2026-06-30\", \"rows\": [{\"Wt\": \"4.5\"}, {\"Net Wt\": \"4.50\", \"Net Weight\": \"\"}, {\"Net Wt\": \"18.2\", \"Net Weight\": \"12.8\"}, {\"Net Wt\": \"9.1\", \"Net Weight\": \"9.10\"}]}\n{\"fields\": [{\"field\": \"net_weight\", \"names\": [\"Wt\", \"Net Wt\", \"Net Weight\"], \"old_until\": \"2026-06-30\", \"number\": true}], \"day\": \"2026-07-01\", \"rows\": [{\"Net Wt\": \"4.5\"}, {\"Net Wt\": \"18.2\", \"Net Weight\": \"12.8\"}]}\n{\"fields\": [{\"field\": \"design\", \"names\": [\"Item\", \"Design No\"], \"old_until\": \"2026-12-31\", \"number\": false}, {\"field\": \"metal\", \"names\": [\"Metal\"], \"old_until\": \"2026-01-01\", \"number\": false}], \"day\": \"2026-07-01\", \"rows\": [{\"Item\": \"RN-204 \", \"Design No\": \"RN-204\", \"Metal\": \"gold\"}, {\"Item\": \"RN-7\", \"Design No\": \"RN-07\", \"Metal\": \"gold\"}, {\"Metal\": \" \"}]}\n",
+          "expected": "{\"conflicts\": [[3, \"net_weight\"]], \"late\": [], \"old_names\": [\"Net Wt\", \"Wt\"], \"rows\": [{\"net_weight\": \"4.5\", \"row\": 1}, {\"net_weight\": \"4.50\", \"row\": 2}, {\"net_weight\": \"9.10\", \"row\": 4}]}\n{\"conflicts\": [], \"late\": [[1, \"net_weight\"]], \"old_names\": [\"Net Wt\"], \"rows\": [{\"net_weight\": null, \"row\": 1}, {\"net_weight\": \"12.8\", \"row\": 2}]}\n{\"conflicts\": [[2, \"design\"]], \"late\": [], \"old_names\": [\"Item\"], \"rows\": [{\"design\": \"RN-204\", \"metal\": \"gold\", \"row\": 1}, {\"design\": null, \"metal\": null, \"row\": 3}]}\n",
+          "explanation": "Case 1 is the last day, so all names are read. Row 3 is a conflict. In row 4 both are the same number. Case 2 is a day later, and only `Net Weight` counts. Row 1 is late, and row 2 has nothing to disagree with. Case 3: `RN-7` and `RN-07` are different texts, a conflict."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"fields\": [{\"field\": \"metal\", \"names\": [\"Metal\"], \"old_until\": \"2026-06-30\", \"number\": false}], \"day\": \"2026-06-01\", \"rows\": []}\n",
+          "note": "no rows"
+        },
+        {
+          "input": "1\n{\"fields\": [{\"field\": \"metal\", \"names\": [\"Metal\"], \"old_until\": \"2026-06-30\", \"number\": false}], \"day\": \"2026-07-01\", \"rows\": [{\"Metal\": \"gold\"}, {}]}\n",
+          "note": "one name only, after its day"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"fields\": [{\"field\": \"size\", \"names\": [\"Size\", \"Ring Size\"], \"old_until\": \"2026-12-31\", \"number\": true}], \"day\": \"2026-12-31\", \"rows\": [{\"Size\": \"14\"}]}\n{\"fields\": [{\"field\": \"size\", \"names\": [\"Size\", \"Ring Size\"], \"old_until\": \"2026-12-31\", \"number\": true}], \"day\": \"2027-01-01\", \"rows\": [{\"Size\": \"14\"}]}\n",
+          "note": "the last day itself and the day after"
+        },
+        {
+          "input": "1\n{\"fields\": [{\"field\": \"making\", \"names\": [\"Making\", \"MC\", \"Making Charge\", \"Charge\"], \"old_until\": \"2026-06-30\", \"number\": true}], \"day\": \"2026-06-01\", \"rows\": [{\"Making\": \"450\", \"MC\": \"450.0\", \"Making Charge\": \"0450\", \"Charge\": \"450.00\"}]}\n",
+          "note": "four names, all the same number"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"fields\": [{\"field\": \"net_weight\", \"names\": [\"Net Wt\", \"Net Weight\"], \"old_until\": \"2026-06-30\", \"number\": true}], \"day\": \"2026-06-01\", \"rows\": [{\"Net Wt\": \"4.5\", \"Net Weight\": null}, {\"Net Wt\": \"3\", \"Net Weight\": \"   \"}]}\n",
+          "note": "the new column is there but empty"
+        },
+        {
+          "input": "1\n{\"fields\": [{\"field\": \"net_weight\", \"names\": [\"Wt\", \"Net Wt\", \"Net Weight\"], \"old_until\": \"2026-06-30\", \"number\": true}], \"day\": \"2026-06-01\", \"rows\": [{\"Wt\": \"4.5\", \"Net Wt\": \"5.4\"}]}\n",
+          "note": "two old names disagree and the newest is blank"
+        },
+        {
+          "input": "1\n{\"fields\": [{\"field\": \"stone\", \"names\": [\"Stn\", \"Stone\"], \"old_until\": \"2026-06-30\", \"number\": false}, {\"field\": \"size\", \"names\": [\"Size\", \"Ring Size\"], \"old_until\": \"2026-06-30\", \"number\": true}], \"day\": \"2026-06-01\", \"rows\": [{\"Stn\": \"ruby\", \"Stone\": \"Ruby\", \"Size\": \"12\", \"Ring Size\": \"14\"}]}\n",
+          "note": "one row with two conflicts"
+        },
+        {
+          "input": "1\n{\"fields\": [{\"field\": \"stone\", \"names\": [\"Stn\", \"Stone\"], \"old_until\": \"2026-05-31\", \"number\": false}, {\"field\": \"size\", \"names\": [\"Size\", \"Ring Size\"], \"old_until\": \"2026-06-30\", \"number\": true}], \"day\": \"2026-06-01\", \"rows\": [{\"Stn\": \"ruby\", \"Size\": \"12\", \"Ring Size\": \"14\"}, {\"Stn\": \"ruby\", \"Size\": \"12\"}]}\n",
+          "note": "one field is past its day, the other is not, in one row"
+        },
+        {
+          "input": "1\n{\"fields\": [{\"field\": \"making\", \"names\": [\"Making\", \"Charge\"], \"old_until\": \"2026-06-30\", \"number\": true}], \"day\": \"2026-06-01\", \"rows\": [{\"Making\": \"0\", \"Charge\": \"450\"}, {\"Making\": \"0\", \"Charge\": \"0.0\"}, {\"Making\": \"0\"}]}\n",
+          "note": "zero is a filled value"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          5,
+          "edge"
+        ],
+        [
+          4,
+          40,
+          5,
+          "early"
+        ],
+        [
+          5,
+          40,
+          5,
+          "late"
+        ],
+        [
+          6,
+          60,
+          3,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          100,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          100,
+          40,
+          "early"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          10,
+          "edge"
+        ],
+        [
+          22,
+          200,
+          10,
+          "early"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A workshop sends `Net Wt` filled and `Net Weight` as an empty column. Does it help to ask whether the column is there?",
+    "For each row and field first make the list of filled cells, oldest name first. The day only decides whether the older names may be in it.",
+    "Compare numbers with `decimal.Decimal`, and give back the last text of the list. Collect a row's fields first, and add the row only if none of them was a conflict."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(rows · names²) per case, every pair of names is compared",
+      "space": "O(rows · names)",
+      "summary": "Four separate walks over the sheet: old names, conflicts by comparing every pair of cells, late ones, and last the rows that are left."
+    },
+    {
+      "name": "optimal",
+      "time": "O(rows · names) per case",
+      "space": "O(rows · fields)",
+      "summary": "One walk: for each row and field list the filled names, let the day decide which may be read, and compare what is left with the newest filled one."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Three workshops over six weeks. Each week the table shows which names of the weight column a workshop sends, and below it what the loader does with them.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"limit","kind":"slider","label":{"en":"Old name until week","hi-Latn":"Purana naam, hafta"},"values":["2","4","5"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Week 1: old names are read. 3 of 3 sheets are loaded.","hi-Latn":"Hafta 1: purane naam padhe jaate hain. 3 mein se 3 sheets load hui."},"panels":[{"type":"cells","rows":[["4.5",null,"4.5"],["18.2",null,"18.2"],["9.1",null,"9.1"]],"tones":[["second",null,"good"],["second",null,"good"],["second",null,"good"]],"rowNames":["Ring","Chain","Bangle"],"colNames":["Net Wt","Net Weight","loaded"]}],"readouts":[{"label":{"en":"week","hi-Latn":"hafta"},"value":"1"},{"label":{"en":"old name until","hi-Latn":"purana naam kab tak"},"value":"2"},{"label":{"en":"still send old","hi-Latn":"purana bhejte hain"},"value":"3","tone":"bad"}]},{"caption":{"en":"Week 2: old names are read. 3 of 3 sheets are loaded.","hi-Latn":"Hafta 2: purane naam padhe jaate hain. 3 mein se 3 sheets load hui."},"panels":[{"type":"cells","rows":[["4.5",null,"4.5"],["18.2","18.2","18.2"],["9.1",null,"9.1"]],"tones":[["second",null,"good"],["second","main","good"],["second",null,"good"]],"rowNames":["Ring","Chain","Bangle"],"colNames":["Net Wt","Net Weight","loaded"]}],"readouts":[{"label":{"en":"week","hi-Latn":"hafta"},"value":"2"},{"label":{"en":"old name until","hi-Latn":"purana naam kab tak"},"value":"2"},{"label":{"en":"still send old","hi-Latn":"purana bhejte hain"},"value":"3","tone":"bad"}]},{"caption":{"en":"Week 3: only the new name is read. 2 of 3 sheets are loaded.","hi-Latn":"Hafta 3: sirf naya naam padha jaata hai. 3 mein se 2 sheets load hui."},"panels":[{"type":"cells","rows":[["4.5","4.50","4.50"],["18.2","12.8","12.8"],["9.1",null,"late"]],"tones":[["mute","main","good"],["mute","main","good"],["mute",null,"bad"]],"rowNames":["Ring","Chain","Bangle"],"colNames":["Net Wt","Net Weight","loaded"]}],"readouts":[{"label":{"en":"week","hi-Latn":"hafta"},"value":"3"},{"label":{"en":"old name until","hi-Latn":"purana naam kab tak"},"value":"2"},{"label":{"en":"still send old","hi-Latn":"purana bhejte hain"},"value":"3","tone":"bad"}]},{"caption":{"en":"Week 4: only the new name is read. 2 of 3 sheets are loaded.","hi-Latn":"Hafta 4: sirf naya naam padha jaata hai. 3 mein se 2 sheets load hui."},"panels":[{"type":"cells","rows":[[null,"4.5","4.5"],["18.2","18.2","18.2"],["9.1",null,"late"]],"tones":[[null,"main","good"],["mute","main","good"],["mute",null,"bad"]],"rowNames":["Ring","Chain","Bangle"],"colNames":["Net Wt","Net Weight","loaded"]}],"readouts":[{"label":{"en":"week","hi-Latn":"hafta"},"value":"4"},{"label":{"en":"old name until","hi-Latn":"purana naam kab tak"},"value":"2"},{"label":{"en":"still send old","hi-Latn":"purana bhejte hain"},"value":"2","tone":"bad"}]},{"caption":{"en":"Week 5: only the new name is read. 2 of 3 sheets are loaded.","hi-Latn":"Hafta 5: sirf naya naam padha jaata hai. 3 mein se 2 sheets load hui."},"panels":[{"type":"cells","rows":[[null,"4.5","4.5"],[null,"18.2","18.2"],["9.1",null,"late"]],"tones":[[null,"main","good"],[null,"main","good"],["mute",null,"bad"]],"rowNames":["Ring","Chain","Bangle"],"colNames":["Net Wt","Net Weight","loaded"]}],"readouts":[{"label":{"en":"week","hi-Latn":"hafta"},"value":"5"},{"label":{"en":"old name until","hi-Latn":"purana naam kab tak"},"value":"2"},{"label":{"en":"still send old","hi-Latn":"purana bhejte hain"},"value":"1","tone":"bad"}]},{"caption":{"en":"Week 6: only the new name is read. 3 of 3 sheets are loaded.","hi-Latn":"Hafta 6: sirf naya naam padha jaata hai. 3 mein se 3 sheets load hui."},"panels":[{"type":"cells","rows":[[null,"4.5","4.5"],[null,"18.2","18.2"],[null,"9.1","9.1"]],"tones":[[null,"main","good"],[null,"main","good"],[null,"main","good"]],"rowNames":["Ring","Chain","Bangle"],"colNames":["Net Wt","Net Weight","loaded"]}],"readouts":[{"label":{"en":"week","hi-Latn":"hafta"},"value":"6"},{"label":{"en":"old name until","hi-Latn":"purana naam kab tak"},"value":"2"},{"label":{"en":"still send old","hi-Latn":"purana bhejte hain"},"value":"0","tone":"good"}]}]},{"frames":[{"caption":{"en":"Week 1: old names are read. 3 of 3 sheets are loaded.","hi-Latn":"Hafta 1: purane naam padhe jaate hain. 3 mein se 3 sheets load hui."},"panels":[{"type":"cells","rows":[["4.5",null,"4.5"],["18.2",null,"18.2"],["9.1",null,"9.1"]],"tones":[["second",null,"good"],["second",null,"good"],["second",null,"good"]],"rowNames":["Ring","Chain","Bangle"],"colNames":["Net Wt","Net Weight","loaded"]}],"readouts":[{"label":{"en":"week","hi-Latn":"hafta"},"value":"1"},{"label":{"en":"old name until","hi-Latn":"purana naam kab tak"},"value":"4"},{"label":{"en":"still send old","hi-Latn":"purana bhejte hain"},"value":"3","tone":"bad"}]},{"caption":{"en":"Week 2: old names are read. 3 of 3 sheets are loaded.","hi-Latn":"Hafta 2: purane naam padhe jaate hain. 3 mein se 3 sheets load hui."},"panels":[{"type":"cells","rows":[["4.5",null,"4.5"],["18.2","18.2","18.2"],["9.1",null,"9.1"]],"tones":[["second",null,"good"],["second","main","good"],["second",null,"good"]],"rowNames":["Ring","Chain","Bangle"],"colNames":["Net Wt","Net Weight","loaded"]}],"readouts":[{"label":{"en":"week","hi-Latn":"hafta"},"value":"2"},{"label":{"en":"old name until","hi-Latn":"purana naam kab tak"},"value":"4"},{"label":{"en":"still send old","hi-Latn":"purana bhejte hain"},"value":"3","tone":"bad"}]},{"caption":{"en":"Week 3: old names are read. 2 of 3 sheets are loaded.","hi-Latn":"Hafta 3: purane naam padhe jaate hain. 3 mein se 2 sheets load hui."},"panels":[{"type":"cells","rows":[["4.5","4.50","4.50"],["18.2","12.8","conflict"],["9.1",null,"9.1"]],"tones":[["second","main","good"],["second","main","bad"],["second",null,"good"]],"rowNames":["Ring","Chain","Bangle"],"colNames":["Net Wt","Net Weight","loaded"]}],"readouts":[{"label":{"en":"week","hi-Latn":"hafta"},"value":"3"},{"label":{"en":"old name until","hi-Latn":"purana naam kab tak"},"value":"4"},{"label":{"en":"still send old","hi-Latn":"purana bhejte hain"},"value":"3","tone":"bad"}]},{"caption":{"en":"Week 4: old names are read. 3 of 3 sheets are loaded.","hi-Latn":"Hafta 4: purane naam padhe jaate hain. 3 mein se 3 sheets load hui."},"panels":[{"type":"cells","rows":[[null,"4.5","4.5"],["18.2","18.2","18.2"],["9.1",null,"9.1"]],"tones":[[null,"main","good"],["second","main","good"],["second",null,"good"]],"rowNames":["Ring","Chain","Bangle"],"colNames":["Net Wt","Net Weight","loaded"]}],"readouts":[{"label":{"en":"week","hi-Latn":"hafta"},"value":"4"},{"label":{"en":"old name until","hi-Latn":"purana naam kab tak"},"value":"4"},{"label":{"en":"still send old","hi-Latn":"purana bhejte hain"},"value":"2","tone":"bad"}]},{"caption":{"en":"Week 5: only the new name is read. 2 of 3 sheets are loaded.","hi-Latn":"Hafta 5: sirf naya naam padha jaata hai. 3 mein se 2 sheets load hui."},"panels":[{"type":"cells","rows":[[null,"4.5","4.5"],[null,"18.2","18.2"],["9.1",null,"late"]],"tones":[[null,"main","good"],[null,"main","good"],["mute",null,"bad"]],"rowNames":["Ring","Chain","Bangle"],"colNames":["Net Wt","Net Weight","loaded"]}],"readouts":[{"label":{"en":"week","hi-Latn":"hafta"},"value":"5"},{"label":{"en":"old name until","hi-Latn":"purana naam kab tak"},"value":"4"},{"label":{"en":"still send old","hi-Latn":"purana bhejte hain"},"value":"1","tone":"bad"}]},{"caption":{"en":"Week 6: only the new name is read. 3 of 3 sheets are loaded.","hi-Latn":"Hafta 6: sirf naya naam padha jaata hai. 3 mein se 3 sheets load hui."},"panels":[{"type":"cells","rows":[[null,"4.5","4.5"],[null,"18.2","18.2"],[null,"9.1","9.1"]],"tones":[[null,"main","good"],[null,"main","good"],[null,"main","good"]],"rowNames":["Ring","Chain","Bangle"],"colNames":["Net Wt","Net Weight","loaded"]}],"readouts":[{"label":{"en":"week","hi-Latn":"hafta"},"value":"6"},{"label":{"en":"old name until","hi-Latn":"purana naam kab tak"},"value":"4"},{"label":{"en":"still send old","hi-Latn":"purana bhejte hain"},"value":"0","tone":"good"}]}]},{"frames":[{"caption":{"en":"Week 1: old names are read. 3 of 3 sheets are loaded.","hi-Latn":"Hafta 1: purane naam padhe jaate hain. 3 mein se 3 sheets load hui."},"panels":[{"type":"cells","rows":[["4.5",null,"4.5"],["18.2",null,"18.2"],["9.1",null,"9.1"]],"tones":[["second",null,"good"],["second",null,"good"],["second",null,"good"]],"rowNames":["Ring","Chain","Bangle"],"colNames":["Net Wt","Net Weight","loaded"]}],"readouts":[{"label":{"en":"week","hi-Latn":"hafta"},"value":"1"},{"label":{"en":"old name until","hi-Latn":"purana naam kab tak"},"value":"5"},{"label":{"en":"still send old","hi-Latn":"purana bhejte hain"},"value":"3","tone":"bad"}]},{"caption":{"en":"Week 2: old names are read. 3 of 3 sheets are loaded.","hi-Latn":"Hafta 2: purane naam padhe jaate hain. 3 mein se 3 sheets load hui."},"panels":[{"type":"cells","rows":[["4.5",null,"4.5"],["18.2","18.2","18.2"],["9.1",null,"9.1"]],"tones":[["second",null,"good"],["second","main","good"],["second",null,"good"]],"rowNames":["Ring","Chain","Bangle"],"colNames":["Net Wt","Net Weight","loaded"]}],"readouts":[{"label":{"en":"week","hi-Latn":"hafta"},"value":"2"},{"label":{"en":"old name until","hi-Latn":"purana naam kab tak"},"value":"5"},{"label":{"en":"still send old","hi-Latn":"purana bhejte hain"},"value":"3","tone":"bad"}]},{"caption":{"en":"Week 3: old names are read. 2 of 3 sheets are loaded.","hi-Latn":"Hafta 3: purane naam padhe jaate hain. 3 mein se 2 sheets load hui."},"panels":[{"type":"cells","rows":[["4.5","4.50","4.50"],["18.2","12.8","conflict"],["9.1",null,"9.1"]],"tones":[["second","main","good"],["second","main","bad"],["second",null,"good"]],"rowNames":["Ring","Chain","Bangle"],"colNames":["Net Wt","Net Weight","loaded"]}],"readouts":[{"label":{"en":"week","hi-Latn":"hafta"},"value":"3"},{"label":{"en":"old name until","hi-Latn":"purana naam kab tak"},"value":"5"},{"label":{"en":"still send old","hi-Latn":"purana bhejte hain"},"value":"3","tone":"bad"}]},{"caption":{"en":"Week 4: old names are read. 3 of 3 sheets are loaded.","hi-Latn":"Hafta 4: purane naam padhe jaate hain. 3 mein se 3 sheets load hui."},"panels":[{"type":"cells","rows":[[null,"4.5","4.5"],["18.2","18.2","18.2"],["9.1",null,"9.1"]],"tones":[[null,"main","good"],["second","main","good"],["second",null,"good"]],"rowNames":["Ring","Chain","Bangle"],"colNames":["Net Wt","Net Weight","loaded"]}],"readouts":[{"label":{"en":"week","hi-Latn":"hafta"},"value":"4"},{"label":{"en":"old name until","hi-Latn":"purana naam kab tak"},"value":"5"},{"label":{"en":"still send old","hi-Latn":"purana bhejte hain"},"value":"2","tone":"bad"}]},{"caption":{"en":"Week 5: old names are read. 3 of 3 sheets are loaded.","hi-Latn":"Hafta 5: purane naam padhe jaate hain. 3 mein se 3 sheets load hui."},"panels":[{"type":"cells","rows":[[null,"4.5","4.5"],[null,"18.2","18.2"],["9.1",null,"9.1"]],"tones":[[null,"main","good"],[null,"main","good"],["second",null,"good"]],"rowNames":["Ring","Chain","Bangle"],"colNames":["Net Wt","Net Weight","loaded"]}],"readouts":[{"label":{"en":"week","hi-Latn":"hafta"},"value":"5"},{"label":{"en":"old name until","hi-Latn":"purana naam kab tak"},"value":"5"},{"label":{"en":"still send old","hi-Latn":"purana bhejte hain"},"value":"1","tone":"bad"}]},{"caption":{"en":"Week 6: only the new name is read. 3 of 3 sheets are loaded.","hi-Latn":"Hafta 6: sirf naya naam padha jaata hai. 3 mein se 3 sheets load hui."},"panels":[{"type":"cells","rows":[[null,"4.5","4.5"],[null,"18.2","18.2"],[null,"9.1","9.1"]],"tones":[[null,"main","good"],[null,"main","good"],[null,"main","good"]],"rowNames":["Ring","Chain","Bangle"],"colNames":["Net Wt","Net Weight","loaded"]}],"readouts":[{"label":{"en":"week","hi-Latn":"hafta"},"value":"6"},{"label":{"en":"old name until","hi-Latn":"purana naam kab tak"},"value":"5"},{"label":{"en":"still send old","hi-Latn":"purana bhejte hain"},"value":"0","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A column gets a new name. How do you live through the change?",
+    "back": "Read old and new side by side until an agreed day. If both are filled they must agree, else the row waits for a person. Report who still sends the old name."
+  },
+  "related": [
+    "fde-workshop-changed-its-sheet",
+    "fde-making-charge-three-ways",
+    "py-hostel-room-list-merge"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek weight, teen naam",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `fields`, `day` aur `rows`. Sheet ka koi naam do fields ka nahi hota. `number` `true` ho to bhara hua cell digits hai, shayad point aur uske baad aur digits ke saath.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhara return kiya hua dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of fields ≤ 6`\n- `1 ≤ number of names of a field ≤ 4`\n- `0 ≤ number of rows ≤ 40`",
+      "statement_rules": {
+        "output_when_empty": "Bina rows ki sheet chaar khaali lists deti hai.",
+        "no_answer": "Jis field ki value nahi, wo apni row mein null hai; conflict wali row sirf conflicts mein hoti hai, aur late mein tab jab uska koi doosra field late ho.",
+        "ties": "conflicts aur late row ke kram mein, phir fields ke kram mein."
+      },
+      "hints": [
+        "Karkhana `Net Wt` bhar kar aur `Net Weight` ka khaali column bhejta hai. Kya ye poochhna kaafi hai ki column hai ya nahi?",
+        "Har row aur field ke liye pehle bhare hue cells ki list banao, sabse purana naam pehle. Din sirf ye tay karta hai ki purane naam usme aa sakte hain ya nahi.",
+        "Numbers `decimal.Decimal` se milao, aur list ka aakhri text lautao. Row ke saare fields pehle jama karo, aur row tabhi jodo jab kisi mein conflict na ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sheet par chaar alag chakkar: purane naam, har do cells ko mila kar conflicts, late wale, aur aakhir mein bachi hui rows."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek chakkar: har row aur field ke bhare hue naam likho, din tay kare ki kaunse padhe jaayenge, aur bache huon ko sabse naye bhare hue se milao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teeno naam abhi padhe jaate hain. Row 3 weight do baar bhejti hai, aur dono sehmat hain. Row 4 mein kisi naam ke neeche weight nahi, isliye `null` hai. `Wt` aur `Net Wt` kaam mein aaye, isliye karkhane ko phone jaata hai."
+            },
+            {
+              "explanation": "Case 1 aakhri din hai, isliye saare naam padhe jaate hain. Row 3 conflict hai. Row 4 mein dono ek hi number hain. Case 2 ek din baad ka hai, aur sirf `Net Weight` ginta hai. Row 1 late hai, aur row 2 mein koi takraav nahi. Case 3: `RN-7` aur `RN-07` alag text hain, yaani conflict."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen karkhane, chhe hafte. Har hafte table dikhati hai ki karkhana weight ke kaunse naam bhejta hai, aur saath mein loader uska kya karta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Column ka naam badal raha hai. Beech ka samay kaise nikaalein?",
+        "back": "Tay kiye din tak purana aur naya dono padho. Dono bhare hon to sehmat hone chahiye, warna row insaan ka intezaar karti hai. Batao ki purana naam ab bhi kaun bhejta hai."
+      }
+    }
+  }
+}

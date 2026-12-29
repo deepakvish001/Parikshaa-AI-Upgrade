@@ -1,0 +1,388 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-same-parcel-booked-again",
+  "version": 1,
+  "title": "The same parcel, booked again",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "apis",
+      "retries"
+    ],
+    "patterns": [
+      "idempotency-key",
+      "normalisation",
+      "hashing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, records, rules and tests; the common practice of an idempotency key made from what the caller means.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Retries that do no harm",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of days. Each of the next `t` lines is one day: a JSON list of requests in the order in which they reach the courier.",
+  "output_format": "For every day one line: a JSON list with the booking that each request got back. The courier numbers its bookings from 1 every day.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ requests ≤ 300` in a day\n- `1 ≤ parcel ≤ 1000` and `1 ≤ round ≤ 1000`\n- an `order` has `1` to `200` characters, and not only spaces",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "parcel",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "round",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "For a day without requests the line is an empty list.",
+    "case": "Capital and small letters are the same in order, but not in shop."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-a-key-of-the-whole-request.py"
+      },
+      "expect": "WA",
+      "why": "Hashes every field, also the try and the time, so each repeat gets a new key and a new pickup."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-joined-with-a-dash.py"
+      },
+      "expect": "WA",
+      "why": "Joins the parts with a dash that may also stand inside them, so S-1 with 2 and S with 1-2 share a key."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-new-pickup.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the round, so after a cancelled pickup the courier answers with the cancelled booking."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-order-as-it-was-typed.py"
+      },
+      "expect": "WA",
+      "why": "Takes the order as it was typed, so the web shop's 1042 or a small letter makes a second pickup."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n[{\"shop\": \"S1\", \"order\": \"A-17\", \"parcel\": 1, \"round\": 1, \"sent_at\": \"20:01:07\"}, {\"shop\": \"S1\", \"order\": \"A-17\", \"parcel\": 1, \"round\": 1, \"sent_at\": \"20:01:39\"}, {\"shop\": \"S1\", \"order\": \"A-17\", \"parcel\": 2, \"round\": 1, \"sent_at\": \"20:02:10\"}, {\"shop\": \"S2\", \"order\": \"A-17\", \"parcel\": 1, \"round\": 1, \"sent_at\": \"20:05:00\"}]\n",
+          "expected": "[1, 1, 2, 3]\n",
+          "explanation": "The second request repeats the first and gets booking 1 back. Another parcel and another shop are pickups of their own."
+        },
+        {
+          "input": "2\n[{\"shop\": \"S1\", \"order\": 1042, \"try\": 1}, {\"shop\": \"S1\", \"order\": \" 1042\", \"parcel\": null, \"try\": 2, \"clerk\": \"Meena\"}, {\"shop\": \"S1\", \"order\": \"1042\", \"round\": 2}, {\"shop\": \"S1\", \"order\": \"01042\"}]\n[{\"shop\": \"S-1\", \"order\": \"2\"}, {\"shop\": \"S\", \"order\": \"1-2\"}, {\"shop\": \"S-1\", \"order\": \"2\", \"parcel\": 1, \"round\": 1}]\n",
+          "expected": "[1, 1, 2, 3]\n[1, 2, 1]\n",
+          "explanation": "Day 1: the first two mean the same pickup, `round` 2 asks for a new one, and `01042` is another order. Day 2: the first and the second look alike only when the parts are joined carelessly."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[]\n",
+          "note": "a day without requests"
+        },
+        {
+          "input": "1\n[{\"shop\": \"S1\", \"order\": 7}]\n",
+          "note": "one request with the two needed fields only"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[{\"shop\": \"S1\", \"order\": \"1\", \"parcel\": 11}, {\"shop\": \"S1\", \"order\": \"11\", \"parcel\": 1}, {\"shop\": \"S11\", \"order\": \"1\", \"parcel\": 1}, {\"shop\": \"S1\", \"order\": \"1-1\", \"parcel\": 1}, {\"shop\": \"S1-1\", \"order\": \"1\", \"parcel\": 1}, {\"shop\": \"S1\", \"order\": \"1\", \"parcel\": 1, \"round\": 11}]\n",
+          "note": "where one part ends and the next begins"
+        },
+        {
+          "input": "1\n[{\"shop\": \"S1\", \"order\": \"WEB-000000000000000000000000000000000000000000000000000000000000000000000000000000001\"}, {\"shop\": \"S1\", \"order\": \"WEB-000000000000000000000000000000000000000000000000000000000000000000000000000000002\"}, {\"shop\": \"S1\", \"order\": \"web-000000000000000000000000000000000000000000000000000000000000000000000000000000001\"}]\n",
+          "note": "an order longer than a key may be, different only at the end"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[{\"shop\": \"S1\", \"order\": \"5\"}, {\"shop\": \"S1\", \"order\": \"5\", \"parcel\": null, \"round\": null}, {\"shop\": \"S1\", \"order\": \"5\", \"parcel\": 1, \"round\": 1}, {\"shop\": \"S1\", \"order\": \"5\", \"parcel\": 2}, {\"shop\": \"S1\", \"order\": \"5\", \"round\": 2}]\n",
+          "note": "missing, null and 1 are the same"
+        },
+        {
+          "input": "1\n[{\"shop\": \"S1\", \"order\": \"घर-12\"}, {\"shop\": \"S1\", \"order\": \"घर - 12\"}, {\"shop\": \"S1\", \"order\": \"घट-12\"}, {\"shop\": \"S1\", \"order\": \"-12\"}]\n",
+          "note": "orders in another script, different in one letter"
+        },
+        {
+          "input": "1\n[{\"shop\": \"S1\", \"order\": \"5\"}, {\"shop\": \"s1\", \"order\": \"5\"}, {\"shop\": \"S1 \", \"order\": \"5\"}]\n",
+          "note": "shops are not brought into one form"
+        },
+        {
+          "input": "1\n[{\"shop\": \"S1\", \"order\": \"b9\", \"address\": \"12 Lake Road\", \"clerk\": \"Ravi\", \"try\": 1}, {\"shop\": \"S1\", \"order\": \"B9\", \"address\": \"7 Hill Street\", \"clerk\": \"Meena\", \"try\": 2}, {\"shop\": \"S1\", \"order\": \"B 9\", \"try\": 3}]\n",
+          "note": "another address or clerk is still the same pickup"
+        },
+        {
+          "input": "1\n[{\"shop\": \"S1\", \"order\": \"7\\\",1\"}, {\"shop\": \"S1\", \"order\": \"7\", \"parcel\": 1}, {\"shop\": \"S1\", \"order\": \"7|1\"}, {\"shop\": \"S1|7\", \"order\": \"1\"}, {\"shop\": \"S1\", \"order\": \"7,1\"}, {\"shop\": \"S1,7\", \"order\": \"1\"}, {\"shop\": \"S1\", \"order\": \"7/1\"}, {\"shop\": \"S1/7\", \"order\": \"1\"}, {\"shop\": \"S1:7\", \"order\": \"1\"}, {\"shop\": \"S1\", \"order\": \"7:1\"}]\n",
+          "note": "signs inside an order that look like borders"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          10,
+          "again"
+        ],
+        [
+          4,
+          40,
+          6,
+          "long"
+        ],
+        [
+          5,
+          80,
+          12,
+          "mix"
+        ],
+        [
+          6,
+          80,
+          12,
+          "again"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          10,
+          300,
+          "mix"
+        ],
+        [
+          12,
+          10,
+          200,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          30,
+          "again"
+        ],
+        [
+          22,
+          100,
+          30,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "List the fields of a request. For each one ask: if only this one changes, does the shop want another pickup?",
+    "Bring the four parts into one form first. Then join them so that nobody can mistake where one ends: shop `S-1` with order `2` is not shop `S` with order `1-2`.",
+    "A JSON list of the four parts has clear borders. `hashlib` turns a text of any length and script into 64 characters from `0` to `f`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * n) per day",
+      "space": "O(n)",
+      "summary": "Without any key: compare each request, field by field, with all the bookings made so far."
+    },
+    {
+      "name": "optimal",
+      "time": "O(length of the request)",
+      "space": "O(length of the request)",
+      "summary": "Bring shop, order, parcel and round into one form, write them as a JSON list with clear borders, and hash that text to 64 safe characters."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What belongs into an idempotency key, and what must stay out?",
+    "back": "What makes this work one piece of work: whose, which thing, and a count for \"again on purpose\", in one form with clear borders. The try, the time and the clerk stay out."
+  },
+  "related": [
+    "fde-no-answer-was-it-booked",
+    "fde-failed-calls-of-last-night"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wahi parcel, phir se book",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, dinon ki ginti. Agli `t` lines mein har ek mein ek din hai: requests ki JSON list, jis kram mein wo courier tak pahunchti hain.",
+      "output_format": "Har din ke liye ek line: JSON list, jisme har request ko mili booking ka number hai. Courier har din apni bookings 1 se ginta hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- Ek din mein `0 ≤ requests ≤ 300`\n- `1 ≤ parcel ≤ 1000` aur `1 ≤ round ≤ 1000`\n- `order` mein `1` se `200` characters hain, aur sirf spaces kabhi nahi",
+      "statement_rules": {
+        "output_when_empty": "Jis din koi request nahi, us din ki line khaali list hai.",
+        "case": "Order mein bade aur chhote letters ek hi hain, par shop mein nahi."
+      },
+      "hints": [
+        "Request ke fields ki list banao. Har ek ke liye poocho: agar sirf ye badle, to kya dukaan ko ek aur pickup chahiye?",
+        "Pehle chaaron hisson ko ek form mein lao. Phir aise jodo ki koi galat na samjhe ki ek kahan khatam hota hai: shop `S-1` aur order `2` wahi nahi jo shop `S` aur order `1-2`.",
+        "Chaar hisson ki JSON list mein hadein saaf hoti hain. `hashlib` kisi bhi lambai aur script ke text ko `0` se `f` ke 64 characters mein badal deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bina kisi key ke: har request ko ab tak ki saari bookings se, field dar field, milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Shop, order, parcel aur round ko ek form mein lao, unhe saaf hadon wali JSON list mein likho, aur us text ko hash karke 64 safe characters banao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Doosri request pehli ko dohraati hai aur use booking 1 hi wapas milti hai. Doosra parcel aur doosri dukaan apne alag pickup hain."
+            },
+            {
+              "explanation": "Din 1: pehli do ka matlab ek hi pickup hai, `round` 2 naya maangta hai, aur `01042` doosra order hai. Din 2: pehli aur doosri tabhi ek jaisi lagti hain jab hisse laparwahi se jode jaayein."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Idempotency key mein kya hona chahiye, aur kya bilkul nahi?",
+        "back": "Jo is kaam ko ek kaam banata hai: kiska, kaunsi cheez, aur \"jaan boojh kar phir se\" ki ginti, ek form mein aur saaf hadon ke saath. Try, time aur clerk bahar rehte hain."
+      }
+    }
+  }
+}

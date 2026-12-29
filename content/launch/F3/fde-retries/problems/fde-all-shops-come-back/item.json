@@ -1,0 +1,410 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-all-shops-come-back",
+  "version": 1,
+  "title": "All shops come back at once",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "apis",
+      "retries"
+    ],
+    "patterns": [
+      "jitter",
+      "backoff",
+      "bucketing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, records, numbers and tests; the common practice of adding jitter to growing waits.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Retries that do no harm",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of evenings. Each of the next `t` lines is one evening as JSON: `shops`, `base`, `top` and `limit`.",
+  "output_format": "For every evening one line of JSON: your dict with `back`, `busiest` and `refused`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of shops ≤ 1000`\n- `1 ≤ base ≤ top ≤ 900`\n- `1 ≤ limit ≤ 100`\n- `1 ≤ tries ≤ 60, 0 ≤ failed_at ≤ 100000`\n- `1 ≤ retry_after ≤ 3600`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "base",
+      "type": "int",
+      "min": 1,
+      "max": 900,
+      "note": "seconds"
+    },
+    {
+      "name": "top",
+      "type": "int",
+      "min": 1,
+      "max": 900
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 100,
+      "note": "calls the courier takes in a second"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one shop.",
+    "ties": "If several seconds are equally busy, the earliest one is given."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-spread-inside-what-was-asked.py"
+      },
+      "expect": "WA",
+      "why": "Draws between now and the asked second, so most shops come back while the courier is still closed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-busy-second-seen.py"
+      },
+      "expect": "WA",
+      "why": "Takes the busy second that was met first in the list, not the earliest on the clock."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-refuses-only-in-the-peak.py"
+      },
+      "expect": "WA",
+      "why": "Counts the refused calls of the busiest second only and forgets the other full seconds."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-window-without-a-top.py"
+      },
+      "expect": "WA",
+      "why": "Lets the window double without a top, so a shop with many failures comes back after hours."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"base\": 4, \"top\": 60, \"limit\": 1, \"shops\": [{\"shop\": \"Asha\", \"failed_at\": 100, \"tries\": 1, \"draw\": 200, \"retry_after\": null}, {\"shop\": \"Raja\", \"failed_at\": 100, \"tries\": 2, \"draw\": 999, \"retry_after\": null}, {\"shop\": \"Lotus\", \"failed_at\": 100, \"tries\": 1, \"draw\": 399, \"retry_after\": null}]}\n",
+          "expected": "{\"back\": {\"Asha\": 101, \"Lotus\": 101, \"Raja\": 108}, \"busiest\": [101, 2], \"refused\": 1}\n",
+          "explanation": "Asha and Lotus have a window of 4: 200 * 5 // 1000 and 399 * 5 // 1000 are both 1. Raja's window is 8 and 999 * 9 // 1000 is 8. Second 101 has two calls, one too many."
+        },
+        {
+          "input": "1\n{\"base\": 2, \"top\": 5, \"limit\": 1, \"shops\": [{\"shop\": \"City\", \"failed_at\": 50, \"tries\": 9, \"draw\": 999, \"retry_after\": 30}, {\"shop\": \"Shree\", \"failed_at\": 50, \"tries\": 9, \"draw\": 0, \"retry_after\": 30}, {\"shop\": \"Nayi\", \"failed_at\": 80, \"tries\": 1, \"draw\": 0, \"retry_after\": null}, {\"shop\": \"Meena\", \"failed_at\": 85, \"tries\": 1, \"draw\": 10, \"retry_after\": null}]}\n",
+          "expected": "{\"back\": {\"City\": 85, \"Meena\": 85, \"Nayi\": 80, \"Shree\": 80}, \"busiest\": [80, 2], \"refused\": 2}\n",
+          "explanation": "The window of City and Shree stops at 5. Both seconds 80 and 85 have two calls: the earlier one is named, and one call is refused in each."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"base\": 1, \"top\": 1, \"limit\": 1, \"shops\": [{\"shop\": \"A\", \"failed_at\": 0, \"tries\": 1, \"draw\": 0, \"retry_after\": null}]}\n",
+          "note": "one shop, no spread"
+        },
+        {
+          "input": "1\n{\"base\": 1, \"top\": 1, \"limit\": 1, \"shops\": [{\"shop\": \"A\", \"failed_at\": 7, \"tries\": 1, \"draw\": 999, \"retry_after\": 10}]}\n",
+          "note": "one shop with a hint"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"base\": 1, \"top\": 1, \"limit\": 1, \"shops\": [{\"shop\": \"A\", \"failed_at\": 0, \"tries\": 1, \"draw\": 499, \"retry_after\": null}, {\"shop\": \"B\", \"failed_at\": 0, \"tries\": 1, \"draw\": 500, \"retry_after\": null}]}\n",
+          "note": "draws at the two sides of a step: window 1 has two halves"
+        },
+        {
+          "input": "1\n{\"base\": 1, \"top\": 1, \"limit\": 2, \"shops\": [{\"shop\": \"A\", \"failed_at\": 5, \"tries\": 1, \"draw\": 0, \"retry_after\": null}, {\"shop\": \"B\", \"failed_at\": 5, \"tries\": 1, \"draw\": 0, \"retry_after\": null}, {\"shop\": \"C\", \"failed_at\": 9, \"tries\": 1, \"draw\": 0, \"retry_after\": null}, {\"shop\": \"D\", \"failed_at\": 9, \"tries\": 1, \"draw\": 0, \"retry_after\": null}, {\"shop\": \"E\", \"failed_at\": 9, \"tries\": 1, \"draw\": 0, \"retry_after\": null}]}\n",
+          "note": "exactly limit calls in a second, and one more in another"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"base\": 3, \"top\": 12, \"limit\": 5, \"shops\": [{\"shop\": \"A\", \"failed_at\": 0, \"tries\": 3, \"draw\": 999, \"retry_after\": null}, {\"shop\": \"B\", \"failed_at\": 0, \"tries\": 4, \"draw\": 999, \"retry_after\": null}, {\"shop\": \"C\", \"failed_at\": 0, \"tries\": 2, \"draw\": 999, \"retry_after\": null}]}\n",
+          "note": "the window reaches top exactly"
+        },
+        {
+          "input": "1\n{\"base\": 900, \"top\": 900, \"limit\": 1, \"shops\": [{\"shop\": \"A\", \"failed_at\": 100000, \"tries\": 60, \"draw\": 999, \"retry_after\": 3600}]}\n",
+          "note": "sixty failures: the window is still top"
+        },
+        {
+          "input": "1\n{\"base\": 1, \"top\": 1, \"limit\": 9, \"shops\": [{\"shop\": \"A\", \"failed_at\": 40, \"tries\": 1, \"draw\": 0, \"retry_after\": null}, {\"shop\": \"B\", \"failed_at\": 12, \"tries\": 1, \"draw\": 0, \"retry_after\": null}, {\"shop\": \"C\", \"failed_at\": 30, \"tries\": 1, \"draw\": 0, \"retry_after\": null}]}\n",
+          "note": "the equal seconds come in the wrong order in the list"
+        },
+        {
+          "input": "1\n{\"base\": 8, \"top\": 8, \"limit\": 1, \"shops\": [{\"shop\": \"A\", \"failed_at\": 10, \"tries\": 1, \"draw\": 0, \"retry_after\": 8}, {\"shop\": \"B\", \"failed_at\": 10, \"tries\": 1, \"draw\": 999, \"retry_after\": null}]}\n",
+          "note": "a hint and an own window meet in the same second"
+        },
+        {
+          "input": "1\n{\"base\": 2, \"top\": 4, \"limit\": 1, \"shops\": [{\"shop\": \"राजा स्वीट्स\", \"failed_at\": 3, \"tries\": 2, \"draw\": 700, \"retry_after\": null}, {\"shop\": \"Café Lotus\", \"failed_at\": 3, \"tries\": 2, \"draw\": 650, \"retry_after\": null}]}\n",
+          "note": "names in another script"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          8,
+          "asked"
+        ],
+        [
+          4,
+          40,
+          12,
+          "narrow"
+        ],
+        [
+          5,
+          60,
+          10,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          10,
+          "asked"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          5,
+          1000,
+          "wide"
+        ],
+        [
+          12,
+          5,
+          1000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          30,
+          "narrow"
+        ],
+        [
+          22,
+          100,
+          30,
+          "asked"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Work out one shop alone first: its window, its spread, its second. Only then think about the crowd.",
+    "Once you have all the seconds, count how many shops share each one. A `Counter` does that.",
+    "For the busiest second compare the count first and then the smaller second. For the refused calls add up only what is above `limit` in each second."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * n)",
+      "space": "O(n)",
+      "summary": "Find each shop's second by growing its window step by step, then ask for every second again how many shops come back then."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Work out every shop's second from its own numbers, count the shops of each second, and read the busiest second and the refused calls from the counts."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Forty shops failed in the same second. A time line shows how many come back in each second, green for taken calls and red for refused ones. A switch turns the drawn number on and off, and steps move the clock on.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"mode","kind":"choice","label":{"en":"Waits","hi-Latn":"Waits"},"values":[{"en":"all the same","hi-Latn":"sab ek jaise"},{"en":"with a draw","hi-Latn":"draw ke saath"}],"start":0}],"marks":[{"type":"rects","boxes":[[0,0,0.9,40]],"tone":"bad"},{"type":"segments","pairs":[[0,4,66,4]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[2,0,2.9,4]],"tone":"good"},{"type":"rects","boxes":[[0,0,0.9,40],[2,4,2.9,40]],"tone":"bad"},{"type":"rects","boxes":[[2,0,2.9,4],[6,0,6.9,4]],"tone":"good"},{"type":"rects","boxes":[[0,0,0.9,40],[2,4,2.9,40],[6,4,6.9,36]],"tone":"bad"},{"type":"rects","boxes":[[2,0,2.9,4],[6,0,6.9,4],[14,0,14.9,4]],"tone":"good"},{"type":"rects","boxes":[[0,0,0.9,40],[2,4,2.9,40],[6,4,6.9,36],[14,4,14.9,32]],"tone":"bad"},{"type":"rects","boxes":[[2,0,2.9,4],[6,0,6.9,4],[14,0,14.9,4],[30,0,30.9,4]],"tone":"good"},{"type":"rects","boxes":[[0,0,0.9,40],[2,4,2.9,40],[6,4,6.9,36],[14,4,14.9,32],[30,4,30.9,28]],"tone":"bad"},{"type":"rects","boxes":[[2,0,2.9,4],[6,0,6.9,4],[14,0,14.9,4],[30,0,30.9,4],[62,0,62.9,4]],"tone":"good"},{"type":"rects","boxes":[[0,0,0.9,40],[2,4,2.9,40],[6,4,6.9,36],[14,4,14.9,32],[30,4,30.9,28],[62,4,62.9,24]],"tone":"bad"},{"type":"rects","boxes":[[1,0,1.9,4],[2,0,2.9,4]],"tone":"good"},{"type":"rects","boxes":[[0,0,0.9,40],[1,4,1.9,30],[2,4,2.9,20]],"tone":"bad"},{"type":"rects","boxes":[[1,0,1.9,4],[2,0,2.9,4],[3,0,3.9,4],[4,0,4.9,4]],"tone":"good"},{"type":"rects","boxes":[[0,0,0.9,40],[1,4,1.9,30],[2,4,2.9,20],[3,4,3.9,9],[4,4,4.9,8]],"tone":"bad"},{"type":"rects","boxes":[[1,0,1.9,4],[2,0,2.9,4],[3,0,3.9,4],[4,0,4.9,4],[5,0,5.9,4],[6,0,6.9,4]],"tone":"good"},{"type":"rects","boxes":[[0,0,0.9,40],[1,4,1.9,30],[2,4,2.9,20],[3,4,3.9,9],[4,4,4.9,8],[5,4,5.9,10],[6,4,6.9,5]],"tone":"bad"},{"type":"rects","boxes":[[1,0,1.9,4],[2,0,2.9,4],[3,0,3.9,4],[4,0,4.9,4],[5,0,5.9,4],[6,0,6.9,4],[7,0,7.9,3],[8,0,8.9,3],[9,0,9.9,2]],"tone":"good"},{"type":"rects","boxes":[[1,0,1.9,4],[2,0,2.9,4],[3,0,3.9,4],[4,0,4.9,4],[5,0,5.9,4],[6,0,6.9,4],[7,0,7.9,3],[8,0,8.9,3],[9,0,9.9,2],[10,0,10.9,1],[11,0,11.9,2],[12,0,12.9,1],[13,0,13.9,1],[14,0,14.9,1]],"tone":"good"},{"type":"rects","boxes":[[1,0,1.9,4],[2,0,2.9,4],[3,0,3.9,4],[4,0,4.9,4],[5,0,5.9,4],[6,0,6.9,4],[7,0,7.9,3],[8,0,8.9,3],[9,0,9.9,2],[10,0,10.9,1],[11,0,11.9,2],[12,0,12.9,1],[13,0,13.9,1],[14,0,14.9,1],[15,0,15.9,1],[19,0,19.9,1]],"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"Second 0: the courier goes down and all 40 calls fail together.","hi-Latn":"Second 0: courier band hota hai aur saari 40 calls ek saath fail hoti hain."},"panels":[{"type":"plot","x":[0,66],"y":[0,42],"marks":[0,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"calls in that second","hi-Latn":"us second ki calls"}}],"readouts":[{"label":{"en":"Served","hi-Latn":"Kaam hua"},"value":"0","tone":"good"},{"label":{"en":"Refused","hi-Latn":"Mana hui"},"value":"0","tone":"bad"}]},{"caption":{"en":"Second 2: 4 of 40 shops are served, 36 calls were refused on the way back.","hi-Latn":"Second 2: 40 mein se 4 dukaanon ka kaam hua, wapas aate waqt 36 calls mana hui."},"panels":[{"type":"plot","x":[0,66],"y":[0,42],"marks":[2,3,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"calls in that second","hi-Latn":"us second ki calls"}}],"readouts":[{"label":{"en":"Served","hi-Latn":"Kaam hua"},"value":"4","tone":"good"},{"label":{"en":"Refused","hi-Latn":"Mana hui"},"value":"36","tone":"bad"}]},{"caption":{"en":"Second 4: 4 of 40 shops are served, 36 calls were refused on the way back.","hi-Latn":"Second 4: 40 mein se 4 dukaanon ka kaam hua, wapas aate waqt 36 calls mana hui."},"panels":[{"type":"plot","x":[0,66],"y":[0,42],"marks":[2,3,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"calls in that second","hi-Latn":"us second ki calls"}}],"readouts":[{"label":{"en":"Served","hi-Latn":"Kaam hua"},"value":"4","tone":"good"},{"label":{"en":"Refused","hi-Latn":"Mana hui"},"value":"36","tone":"bad"}]},{"caption":{"en":"Second 6: 8 of 40 shops are served, 68 calls were refused on the way back.","hi-Latn":"Second 6: 40 mein se 8 dukaanon ka kaam hua, wapas aate waqt 68 calls mana hui."},"panels":[{"type":"plot","x":[0,66],"y":[0,42],"marks":[4,5,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"calls in that second","hi-Latn":"us second ki calls"}}],"readouts":[{"label":{"en":"Served","hi-Latn":"Kaam hua"},"value":"8","tone":"good"},{"label":{"en":"Refused","hi-Latn":"Mana hui"},"value":"68","tone":"bad"}]},{"caption":{"en":"Second 9: 8 of 40 shops are served, 68 calls were refused on the way back.","hi-Latn":"Second 9: 40 mein se 8 dukaanon ka kaam hua, wapas aate waqt 68 calls mana hui."},"panels":[{"type":"plot","x":[0,66],"y":[0,42],"marks":[4,5,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"calls in that second","hi-Latn":"us second ki calls"}}],"readouts":[{"label":{"en":"Served","hi-Latn":"Kaam hua"},"value":"8","tone":"good"},{"label":{"en":"Refused","hi-Latn":"Mana hui"},"value":"68","tone":"bad"}]},{"caption":{"en":"Second 14: 12 of 40 shops are served, 96 calls were refused on the way back.","hi-Latn":"Second 14: 40 mein se 12 dukaanon ka kaam hua, wapas aate waqt 96 calls mana hui."},"panels":[{"type":"plot","x":[0,66],"y":[0,42],"marks":[6,7,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"calls in that second","hi-Latn":"us second ki calls"}}],"readouts":[{"label":{"en":"Served","hi-Latn":"Kaam hua"},"value":"12","tone":"good"},{"label":{"en":"Refused","hi-Latn":"Mana hui"},"value":"96","tone":"bad"}]},{"caption":{"en":"Second 20: 12 of 40 shops are served, 96 calls were refused on the way back.","hi-Latn":"Second 20: 40 mein se 12 dukaanon ka kaam hua, wapas aate waqt 96 calls mana hui."},"panels":[{"type":"plot","x":[0,66],"y":[0,42],"marks":[6,7,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"calls in that second","hi-Latn":"us second ki calls"}}],"readouts":[{"label":{"en":"Served","hi-Latn":"Kaam hua"},"value":"12","tone":"good"},{"label":{"en":"Refused","hi-Latn":"Mana hui"},"value":"96","tone":"bad"}]},{"caption":{"en":"Second 30: 16 of 40 shops are served, 120 calls were refused on the way back.","hi-Latn":"Second 30: 40 mein se 16 dukaanon ka kaam hua, wapas aate waqt 120 calls mana hui."},"panels":[{"type":"plot","x":[0,66],"y":[0,42],"marks":[8,9,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"calls in that second","hi-Latn":"us second ki calls"}}],"readouts":[{"label":{"en":"Served","hi-Latn":"Kaam hua"},"value":"16","tone":"good"},{"label":{"en":"Refused","hi-Latn":"Mana hui"},"value":"120","tone":"bad"}]},{"caption":{"en":"Second 45: 16 of 40 shops are served, 120 calls were refused on the way back.","hi-Latn":"Second 45: 40 mein se 16 dukaanon ka kaam hua, wapas aate waqt 120 calls mana hui."},"panels":[{"type":"plot","x":[0,66],"y":[0,42],"marks":[8,9,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"calls in that second","hi-Latn":"us second ki calls"}}],"readouts":[{"label":{"en":"Served","hi-Latn":"Kaam hua"},"value":"16","tone":"good"},{"label":{"en":"Refused","hi-Latn":"Mana hui"},"value":"120","tone":"bad"}]},{"caption":{"en":"Second 64: 20 of 40 shops are served, 140 calls were refused on the way back.","hi-Latn":"Second 64: 40 mein se 20 dukaanon ka kaam hua, wapas aate waqt 140 calls mana hui."},"panels":[{"type":"plot","x":[0,66],"y":[0,42],"marks":[10,11,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"calls in that second","hi-Latn":"us second ki calls"}}],"readouts":[{"label":{"en":"Served","hi-Latn":"Kaam hua"},"value":"20","tone":"good"},{"label":{"en":"Refused","hi-Latn":"Mana hui"},"value":"140","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Second 0: the courier goes down and all 40 calls fail together.","hi-Latn":"Second 0: courier band hota hai aur saari 40 calls ek saath fail hoti hain."},"panels":[{"type":"plot","x":[0,66],"y":[0,42],"marks":[0,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"calls in that second","hi-Latn":"us second ki calls"}}],"readouts":[{"label":{"en":"Served","hi-Latn":"Kaam hua"},"value":"0","tone":"good"},{"label":{"en":"Refused","hi-Latn":"Mana hui"},"value":"0","tone":"bad"}]},{"caption":{"en":"Second 2: 8 of 40 shops are served, 42 calls were refused on the way back.","hi-Latn":"Second 2: 40 mein se 8 dukaanon ka kaam hua, wapas aate waqt 42 calls mana hui."},"panels":[{"type":"plot","x":[0,66],"y":[0,42],"marks":[12,13,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"calls in that second","hi-Latn":"us second ki calls"}}],"readouts":[{"label":{"en":"Served","hi-Latn":"Kaam hua"},"value":"8","tone":"good"},{"label":{"en":"Refused","hi-Latn":"Mana hui"},"value":"42","tone":"bad"}]},{"caption":{"en":"Second 4: 16 of 40 shops are served, 51 calls were refused on the way back.","hi-Latn":"Second 4: 40 mein se 16 dukaanon ka kaam hua, wapas aate waqt 51 calls mana hui."},"panels":[{"type":"plot","x":[0,66],"y":[0,42],"marks":[14,15,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"calls in that second","hi-Latn":"us second ki calls"}}],"readouts":[{"label":{"en":"Served","hi-Latn":"Kaam hua"},"value":"16","tone":"good"},{"label":{"en":"Refused","hi-Latn":"Mana hui"},"value":"51","tone":"bad"}]},{"caption":{"en":"Second 6: 24 of 40 shops are served, 58 calls were refused on the way back.","hi-Latn":"Second 6: 40 mein se 24 dukaanon ka kaam hua, wapas aate waqt 58 calls mana hui."},"panels":[{"type":"plot","x":[0,66],"y":[0,42],"marks":[16,17,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"calls in that second","hi-Latn":"us second ki calls"}}],"readouts":[{"label":{"en":"Served","hi-Latn":"Kaam hua"},"value":"24","tone":"good"},{"label":{"en":"Refused","hi-Latn":"Mana hui"},"value":"58","tone":"bad"}]},{"caption":{"en":"Second 9: 32 of 40 shops are served, 58 calls were refused on the way back.","hi-Latn":"Second 9: 40 mein se 32 dukaanon ka kaam hua, wapas aate waqt 58 calls mana hui."},"panels":[{"type":"plot","x":[0,66],"y":[0,42],"marks":[18,17,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"calls in that second","hi-Latn":"us second ki calls"}}],"readouts":[{"label":{"en":"Served","hi-Latn":"Kaam hua"},"value":"32","tone":"good"},{"label":{"en":"Refused","hi-Latn":"Mana hui"},"value":"58","tone":"bad"}]},{"caption":{"en":"Second 14: 38 of 40 shops are served, 58 calls were refused on the way back.","hi-Latn":"Second 14: 40 mein se 38 dukaanon ka kaam hua, wapas aate waqt 58 calls mana hui."},"panels":[{"type":"plot","x":[0,66],"y":[0,42],"marks":[19,17,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"calls in that second","hi-Latn":"us second ki calls"}}],"readouts":[{"label":{"en":"Served","hi-Latn":"Kaam hua"},"value":"38","tone":"good"},{"label":{"en":"Refused","hi-Latn":"Mana hui"},"value":"58","tone":"bad"}]},{"caption":{"en":"Second 20: 40 of 40 shops are served, 58 calls were refused on the way back.","hi-Latn":"Second 20: 40 mein se 40 dukaanon ka kaam hua, wapas aate waqt 58 calls mana hui."},"panels":[{"type":"plot","x":[0,66],"y":[0,42],"marks":[20,17,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"calls in that second","hi-Latn":"us second ki calls"}}],"readouts":[{"label":{"en":"Served","hi-Latn":"Kaam hua"},"value":"40","tone":"good"},{"label":{"en":"Refused","hi-Latn":"Mana hui"},"value":"58","tone":"bad"}]},{"caption":{"en":"Second 30: 40 of 40 shops are served, 58 calls were refused on the way back.","hi-Latn":"Second 30: 40 mein se 40 dukaanon ka kaam hua, wapas aate waqt 58 calls mana hui."},"panels":[{"type":"plot","x":[0,66],"y":[0,42],"marks":[20,17,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"calls in that second","hi-Latn":"us second ki calls"}}],"readouts":[{"label":{"en":"Served","hi-Latn":"Kaam hua"},"value":"40","tone":"good"},{"label":{"en":"Refused","hi-Latn":"Mana hui"},"value":"58","tone":"bad"}]},{"caption":{"en":"Second 45: 40 of 40 shops are served, 58 calls were refused on the way back.","hi-Latn":"Second 45: 40 mein se 40 dukaanon ka kaam hua, wapas aate waqt 58 calls mana hui."},"panels":[{"type":"plot","x":[0,66],"y":[0,42],"marks":[20,17,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"calls in that second","hi-Latn":"us second ki calls"}}],"readouts":[{"label":{"en":"Served","hi-Latn":"Kaam hua"},"value":"40","tone":"good"},{"label":{"en":"Refused","hi-Latn":"Mana hui"},"value":"58","tone":"bad"}]},{"caption":{"en":"Second 64: 40 of 40 shops are served, 58 calls were refused on the way back.","hi-Latn":"Second 64: 40 mein se 40 dukaanon ka kaam hua, wapas aate waqt 58 calls mana hui."},"panels":[{"type":"plot","x":[0,66],"y":[0,42],"marks":[20,17,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"calls in that second","hi-Latn":"us second ki calls"}}],"readouts":[{"label":{"en":"Served","hi-Latn":"Kaam hua"},"value":"40","tone":"good"},{"label":{"en":"Refused","hi-Latn":"Mana hui"},"value":"58","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does everybody waiting the same growing time not help a courier that is down, and what does?",
+    "back": "All callers come back in the same second again. Spread each wait over the whole window with a random number, and add it on top of a Retry-After, never inside it."
+  },
+  "related": [
+    "fde-courier-says-wait",
+    "fde-label-not-ready-yet"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Saari dukaanein ek saath wapas",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, shaamon ki ginti. Agli `t` lines mein har ek shaam JSON mein hai: `shops`, `base`, `top` aur `limit`.",
+      "output_format": "Har shaam ke liye JSON ki ek line: tumhara dict, jisme `back`, `busiest` aur `refused` hain.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of shops ≤ 1000`\n- `1 ≤ base ≤ top ≤ 900`\n- `1 ≤ limit ≤ 100`\n- `1 ≤ tries ≤ 60, 0 ≤ failed_at ≤ 100000`\n- `1 ≤ retry_after ≤ 3600`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek dukaan hamesha hoti hai.",
+        "ties": "Kai seconds barabar busy hon to sabse pehla diya jaata hai."
+      },
+      "hints": [
+        "Pehle ek akeli dukaan nikalo: uski window, uska spread, uska second. Bheed ke baare mein baad mein socho.",
+        "Saare seconds mil jaayein to gino ki har second mein kitni dukaanein hain. `Counter` yahi karta hai.",
+        "Sabse busy second ke liye pehle ginti dekho, phir chhota second. Mana hui calls ke liye har second mein sirf `limit` se upar wali jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har dukaan ka second nikalo, window ko kadam kadam badha kar, phir har second ke liye dobara gino ki kitni dukaanein tab aati hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har dukaan ka second uske apne numbers se nikalo, har second ki dukaanein gino, aur us ginti se sabse busy second aur mana hui calls padho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Asha aur Lotus ki window 4 hai: 200 * 5 // 1000 aur 399 * 5 // 1000 dono 1 hain. Raja ki window 8 hai aur 999 * 9 // 1000 hai 8. Second 101 mein do calls hain, ek zyada."
+            },
+            {
+              "explanation": "City aur Shree ki window 5 par ruk jaati hai. Second 80 aur 85 dono mein do calls hain: pehla wala diya jaata hai, aur dono mein ek ek call mana hoti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaalis dukaanein ek hi second mein fail hui. Ek time line dikhati hai ki har second mein kitni wapas aati hain, hare mein li gayi calls aur laal mein mana hui. Ek switch nikaala hua number chalu ya band karta hai, aur steps ghadi aage badhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Sab ka ek jaisa badhta wait band pade courier ki madad kyun nahi karta, aur kya karta hai?",
+        "back": "Sab phir ek hi second mein wapas aate hain. Har wait ko random number se poori window mein failao, aur Retry-After ke upar jodo, uske andar kabhi nahi."
+      }
+    }
+  }
+}

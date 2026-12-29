@@ -1,0 +1,381 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-failed-calls-of-last-night",
+  "version": 1,
+  "title": "The failed calls of last night",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "apis",
+      "retries"
+    ],
+    "patterns": [
+      "retry-classification",
+      "idempotency"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, records and tests; the common practice of repeating only what may pass and can do no harm.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Retries that do no harm",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of nights. Each of the next `t` lines is one night's log: a JSON list of calls.",
+  "output_format": "For every night one line of JSON: your dict with `again`, `check` and `fix`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ calls ≤ 100` in a night, with different ids\n- `400 ≤ status ≤ 599`\n- `method` is `GET`, `POST`, `PUT`, `PATCH` or `DELETE`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "status",
+      "type": "int",
+      "min": 400,
+      "max": 599
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "For an empty log return the three lists, all empty.",
+    "ties": "Every list keeps the order of the log."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repeats-every-timeout.py"
+      },
+      "expect": "WA",
+      "why": "Repeats a booking that timed out although it has no key, which is how the pickups were booked twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-key-field-counts.py"
+      },
+      "expect": "WA",
+      "why": "Looks only whether the field idem_key is there, so a null or empty key passes for a real one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-four-hundred-is-ours.py"
+      },
+      "expect": "WA",
+      "why": "Treats every status from 400 to 499 as a mistake in the call, so 429 and 408 are never repeated."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-five-hundred-is-theirs.py"
+      },
+      "expect": "WA",
+      "why": "Takes every status from 500 on as unknown, so a 501 or 505 that can never pass is repeated or checked."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n[{\"id\": \"c1\", \"method\": \"GET\", \"error\": \"timeout\"}, {\"id\": \"c2\", \"method\": \"POST\", \"status\": 422}, {\"id\": \"c3\", \"method\": \"POST\", \"status\": 503}, {\"id\": \"c4\", \"method\": \"POST\", \"status\": 500, \"idem_key\": \"k-812\"}]\n",
+          "expected": "{\"again\": [\"c1\", \"c3\", \"c4\"], \"check\": [], \"fix\": [\"c2\"]}\n",
+          "explanation": "Reading twice is harmless (c1), 503 means that nothing was done (c3), and c4 has a key. 422 says that the call itself is wrong."
+        },
+        {
+          "input": "2\n[{\"id\": \"p1\", \"method\": \"POST\", \"error\": \"timeout\", \"idem_key\": null}, {\"id\": \"p2\", \"method\": \"POST\", \"error\": \"refused\"}, {\"id\": \"p3\", \"method\": \"POST\", \"status\": 429}, {\"id\": \"p4\", \"method\": \"PATCH\", \"status\": 502}, {\"id\": \"p5\", \"method\": \"GET\", \"status\": 501}]\n[]\n",
+          "expected": "{\"again\": [\"p2\", \"p3\"], \"check\": [\"p1\", \"p4\"], \"fix\": [\"p5\"]}\n{\"again\": [], \"check\": [], \"fix\": []}\n",
+          "explanation": "p1 and p4 may have been done already and have no key, so a person must check. The second night had no failed call."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[]\n",
+          "note": "an empty night"
+        },
+        {
+          "input": "1\n[{\"id\": \"a\", \"method\": \"POST\", \"error\": \"timeout\"}]\n",
+          "note": "one booking that timed out"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[{\"id\": \"a\", \"method\": \"GET\", \"status\": 407}, {\"id\": \"b\", \"method\": \"GET\", \"status\": 408}, {\"id\": \"c\", \"method\": \"GET\", \"status\": 409}, {\"id\": \"d\", \"method\": \"GET\", \"status\": 428}, {\"id\": \"e\", \"method\": \"GET\", \"status\": 429}, {\"id\": \"f\", \"method\": \"GET\", \"status\": 430}]\n",
+          "note": "the neighbours of each repeated status"
+        },
+        {
+          "input": "1\n[{\"id\": \"a\", \"method\": \"POST\", \"status\": 499}, {\"id\": \"b\", \"method\": \"POST\", \"status\": 500}, {\"id\": \"c\", \"method\": \"POST\", \"status\": 501}, {\"id\": \"d\", \"method\": \"POST\", \"status\": 502}, {\"id\": \"e\", \"method\": \"POST\", \"status\": 503}, {\"id\": \"f\", \"method\": \"POST\", \"status\": 504}, {\"id\": \"g\", \"method\": \"POST\", \"status\": 505}]\n",
+          "note": "from 499 to 505"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[{\"id\": \"a\", \"method\": \"POST\", \"status\": 504}, {\"id\": \"b\", \"method\": \"POST\", \"status\": 504, \"idem_key\": null}, {\"id\": \"c\", \"method\": \"POST\", \"status\": 504, \"idem_key\": \"\"}, {\"id\": \"d\", \"method\": \"POST\", \"status\": 504, \"idem_key\": \"k-1\"}]\n",
+          "note": "missing, null, empty and real keys on the same failure"
+        },
+        {
+          "input": "1\n[{\"id\": \"a\", \"method\": \"GET\", \"error\": \"timeout\"}, {\"id\": \"b\", \"method\": \"POST\", \"error\": \"timeout\"}, {\"id\": \"c\", \"method\": \"PUT\", \"error\": \"timeout\"}, {\"id\": \"d\", \"method\": \"PATCH\", \"error\": \"timeout\"}, {\"id\": \"e\", \"method\": \"DELETE\", \"error\": \"timeout\"}]\n",
+          "note": "every method with a timeout"
+        },
+        {
+          "input": "1\n[{\"id\": \"a\", \"method\": \"POST\", \"status\": 400, \"idem_key\": \"k-7\"}, {\"id\": \"b\", \"method\": \"GET\", \"status\": 404}, {\"id\": \"c\", \"method\": \"PUT\", \"status\": 401, \"idem_key\": \"k-8\"}]\n",
+          "note": "a key does not make a wrong call right"
+        },
+        {
+          "input": "1\n[{\"id\": \"a\", \"method\": \"POST\", \"error\": \"refused\"}, {\"id\": \"b\", \"method\": \"PATCH\", \"error\": \"refused\", \"idem_key\": \"\"}, {\"id\": \"c\", \"method\": \"GET\", \"error\": \"refused\"}]\n",
+          "note": "never connected: safe for every method"
+        },
+        {
+          "input": "1\n[{\"id\": \"z9\", \"method\": \"GET\", \"status\": 500}, {\"id\": \"a1\", \"method\": \"GET\", \"status\": 500}, {\"id\": \"m5\", \"method\": \"POST\", \"status\": 409}, {\"id\": \"b2\", \"method\": \"POST\", \"status\": 403}]\n",
+          "note": "the order of the log, not of the ids"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          8,
+          "writes"
+        ],
+        [
+          4,
+          60,
+          6,
+          "mix"
+        ],
+        [
+          5,
+          60,
+          6,
+          "writes"
+        ],
+        [
+          6,
+          100,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          100,
+          100,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "writes"
+        ],
+        [
+          22,
+          200,
+          12,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one call ask two questions: can the courier have done the work, and does it hurt if the work is done twice?",
+    "Decide the group from `error` or `status` first. Look at the method and the key only when nobody knows.",
+    "A call has only one of `error` and `status`, so read them with `get`. An empty key and a `null` key are both false in Python."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) per night",
+      "space": "O(n)",
+      "summary": "Give every call a verdict from a table that lists each failure with and without harm, then collect the ids of each verdict in turn."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per night",
+      "space": "O(n)",
+      "summary": "One walk through the log: the failure decides the group, and only for the unknown ones do the method and the key count."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A call failed. Which two questions decide whether a program may repeat it by itself?",
+    "back": "Can the work have been done already? If so, does doing it twice hurt? Repeat when it was surely not done, or when twice is the same as once."
+  },
+  "related": [
+    "fde-no-answer-was-it-booked",
+    "fde-courier-says-wait"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kal raat ki fail hui calls",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, raaton ki ginti. Agli `t` lines mein har ek mein ek raat ka log hai: calls ki JSON list.",
+      "output_format": "Har raat ke liye JSON ki ek line: tumhara dict, jisme `again`, `check` aur `fix` hain.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- Ek raat mein `0 ≤ calls ≤ 100`, sab ke id alag\n- `400 ≤ status ≤ 599`\n- `method` `GET`, `POST`, `PUT`, `PATCH` ya `DELETE` hai",
+      "statement_rules": {
+        "output_when_empty": "Khaali log ke liye teeno lists khaali return karo.",
+        "ties": "Har list log ka kram rakhti hai."
+      },
+      "hints": [
+        "Ek call ke liye do sawaal poocho: kya courier ne kaam kar diya hoga, aur kaam do baar hone se nuksaan hai kya?",
+        "Pehle `error` ya `status` se group tay karo. Method aur key tabhi dekho jab kisi ko pata na ho.",
+        "Call mein `error` aur `status` mein se ek hi hota hai, isliye `get` se padho. Khaali key aur `null` key dono Python mein false hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har call ko ek table se faisla do, jisme har failure nuksaan ke saath aur bina likhi hai, phir har faisle ke id baari baari jama karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Log par ek hi chakkar: failure group tay karti hai, aur sirf anjaan wali calls mein method aur key dekhi jaati hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do baar padhne mein nuksaan nahi (c1), 503 ka matlab kuch hua hi nahi (c3), aur c4 mein key hai. 422 kehta hai ki call khud galat hai."
+            },
+            {
+              "explanation": "p1 aur p4 shayad ho chuki hain aur unme key nahi, isliye insaan ko dekhna hai. Doosri raat koi call fail nahi hui."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Call fail hui. Kaunse do sawaal tay karte hain ki program use khud dohra sakta hai?",
+        "back": "Kya kaam pehle hi ho chuka hoga? Agar haan, to do baar karne se nuksaan hai kya? Tab dohrao jab pakka nahi hua, ya jab do baar karna ek baar jaisa hi ho."
+      }
+    }
+  }
+}

@@ -1,0 +1,376 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-odd-values-for-the-owner",
+  "version": 1,
+  "title": "Show me the odd values",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1180,
+  "tags": {
+    "topics": [
+      "schemas",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "type-checking",
+      "value-sampling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, sheets and tests; the common practice of showing a customer a few sample values that do not fit the agreed type.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Columns that move",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `types` and `rows`.",
+  "output_format": "For every case one line of JSON: the list you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of columns in types ≤ 8`\n- `0 ≤ number of rows ≤ 60`\n- `length of a cell ≤ 24`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no rows, or no odd cell, the answer is an empty list.",
+    "ties": "Equal numbers of odd cells go by column name, alphabetically."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-python-to-convert.py"
+      },
+      "expect": "WA",
+      "why": "Calls a cell fine when int() or float() takes it, so \"1_000\", \"1e3\" and \"nan\" pass as weights."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-shape-of-a-date.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at the shape of a date, so 31 June passes and the load fails on it at night."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-example-again.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the first three odd cells even when they are the same text, so the owner sees one mistake three times."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-blanks-are-filled.py"
+      },
+      "expect": "WA",
+      "why": "Counts cells of spaces as filled and odd, so an optional column looks like the worst one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"types\": {\"net wt\": \"decimal\", \"size\": \"whole\"}, \"rows\": [{\"net wt\": \"4.350\", \"size\": \"12\"}, {\"net wt\": \"4.35g\", \"size\": null}, {\"net wt\": \"3,900\", \"size\": \"free\"}]}\n",
+          "expected": "[[\"net wt\", 3, 2, [\"4.35g\", \"3,900\"]], [\"size\", 2, 1, [\"free\"]]]\n",
+          "explanation": "Two of three weights are odd: one has its unit written, one has a comma. `size` has two filled cells, because `null` is blank, and one of them is odd."
+        },
+        {
+          "input": "3\n{\"types\": {\"net wt\": \"decimal\", \"size\": \"whole\"}, \"rows\": [{\"net wt\": \"4.350\", \"size\": \"12\"}, {\"net wt\": \"4.35g\", \"size\": \" \"}, {\"net wt\": \" 4.35g \", \"size\": \"free\"}, {\"net wt\": \"3,900\", \"size\": \"14\"}]}\n{\"types\": {\"ready on\": \"date\", \"sold\": \"yesno\"}, \"rows\": [{\"ready on\": \"2026-02-29\", \"sold\": \"Y\"}, {\"ready on\": \"2026-03-01\", \"sold\": \"haan\"}, {\"ready on\": null, \"sold\": \"no\"}]}\n{\"types\": {\"stone count\": \"whole\"}, \"rows\": [{\"stone count\": \"0\"}, {\"stone count\": \"-2\"}, {\"remarks\": \"polish again\"}]}\n",
+          "expected": "[[\"net wt\", 4, 3, [\"4.35g\", \"3,900\"]], [\"size\", 3, 1, [\"free\"]]]\n[[\"ready on\", 2, 1, [\"2026-02-29\"]], [\"sold\", 3, 1, [\"haan\"]]]\n[]\n",
+          "explanation": "Case 1: three weights are odd, but two are the same text, so there are two examples. Case 2: 2026 has no 29 February. Both columns have one odd cell, so the names decide. Case 3: `0` and `-2` are whole numbers, however strange a count of minus two is."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"types\": {\"size\": \"whole\"}, \"rows\": []}\n",
+          "note": "no rows"
+        },
+        {
+          "input": "1\n{\"types\": {\"size\": \"whole\"}, \"rows\": [{\"size\": \"free\"}]}\n",
+          "note": "one odd cell"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"types\": {\"size\": \"whole\"}, \"rows\": [{\"size\": \"S\"}, {\"size\": \"M\"}, {\"size\": \"S\"}, {\"size\": \"L\"}, {\"size\": \"XL\"}]}\n",
+          "note": "exactly three different examples, then more"
+        },
+        {
+          "input": "1\n{\"types\": {\"ready on\": \"date\"}, \"rows\": [{\"ready on\": \"2024-02-29\"}, {\"ready on\": \"2026-02-29\"}, {\"ready on\": \"2100-02-29\"}, {\"ready on\": \"2000-02-29\"}]}\n",
+          "note": "leap days: 2024 has one, 2026 and 2100 have none"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"types\": {\"size\": \"whole\", \"net wt\": \"decimal\"}, \"rows\": [{\"size\": \"1_000\", \"net wt\": \"1e3\"}, {\"size\": \"+5\", \"net wt\": \"nan\"}, {\"size\": \"१२\", \"net wt\": \"inf\"}, {\"size\": \"12\", \"net wt\": \".5\"}]}\n",
+          "note": "what int() and float() take but a person would not"
+        },
+        {
+          "input": "1\n{\"types\": {\"net wt\": \"decimal\"}, \"rows\": [{\"net wt\": \"5.\"}, {\"net wt\": \"5.0\"}, {\"net wt\": \"-5.25\"}, {\"net wt\": \"-\"}]}\n",
+          "note": "a point without digits after it"
+        },
+        {
+          "input": "1\n{\"types\": {\"ready on\": \"date\"}, \"rows\": [{\"ready on\": \"20261009\"}, {\"ready on\": \"2026-6-1\"}, {\"ready on\": \"2026-06-31\"}, {\"ready on\": \"2026-06-30\"}]}\n",
+          "note": "a date without dashes and one with a short month"
+        },
+        {
+          "input": "1\n{\"types\": {\"sold\": \"yesno\"}, \"rows\": [{\"sold\": \"\"}, {\"sold\": \"   \"}, {\"sold\": null}, {}]}\n",
+          "note": "only blanks in three forms"
+        },
+        {
+          "input": "1\n{\"types\": {\"tray\": \"whole\", \"size\": \"whole\", \"sold\": \"yesno\"}, \"rows\": [{\"tray\": \"A1\", \"size\": \"free\", \"sold\": \"1\", \"extra\": \"??\"}, {\"tray\": \"4\", \"size\": \"9\", \"sold\": \"YES\"}]}\n",
+          "note": "equal counts, names in alphabetical order, and an unknown column"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "odd"
+        ],
+        [
+          4,
+          40,
+          6,
+          "blank"
+        ],
+        [
+          5,
+          40,
+          5,
+          "tie"
+        ],
+        [
+          6,
+          20,
+          5,
+          "clean"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          120,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          60,
+          "odd"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          20,
+          "odd"
+        ],
+        [
+          22,
+          100,
+          20,
+          "blank"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What do Python's own `int()` and `float()` say to `\"1_000\"`, `\"1e3\"` and `\"nan\"`? Would the owner call those a weight?",
+    "Decide for yourself with a small function `fits(kind, text)`. Look at the characters, and do not only try to convert.",
+    "For a date, check the ten characters first, and then let `datetime.date(y, m, d)` say whether the day exists."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(c · r) per case, with a second look at the rows for the examples",
+      "space": "O(r)",
+      "summary": "For each column first write down all its odd cells, then count them and pick the first three different ones. Every cell is read character by character, and the days of a month are counted by hand."
+    },
+    {
+      "name": "optimal",
+      "time": "O(c · r) per case",
+      "space": "O(c)",
+      "summary": "One walk over the rows with two counts and at most three examples kept for each column; a strict pattern decides what fits."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why not check a customer's number with int() or float()?",
+    "back": "They accept more than a person means: \"1_000\", \"1e3\", \"nan\", other scripts' digits. Check the characters against the agreed form, then show a few different real examples."
+  },
+  "related": [
+    "fde-workshop-changed-its-sheet",
+    "fde-size-column-must-grow",
+    "py-railway-yard-desk-json"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ajeeb values dikhao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `types` aur `rows`.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhari return ki hui list.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of columns in types ≤ 8`\n- `0 ≤ number of rows ≤ 60`\n- `length of a cell ≤ 24`",
+      "statement_rules": {
+        "output_when_empty": "Rows na hon, ya koi ajeeb cell na ho, to jawab khaali list hai.",
+        "ties": "Ajeeb cells ki ginti barabar ho to column ke naam se, alphabetical."
+      },
+      "hints": [
+        "Python ke apne `int()` aur `float()` `\"1_000\"`, `\"1e3\"` aur `\"nan\"` ko kya kehte hain? Kya maalkin inhe weight maanengi?",
+        "Faisla khud karo, ek chhote function `fits(kind, text)` se. Characters dekho, sirf convert karke mat dekho.",
+        "Date ke liye pehle das characters dekho, phir `datetime.date(y, m, d)` se poocho ki din hota hai ya nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har column ke liye pehle uske saare ajeeb cells likh lo, phir gino aur pehle teen alag wale chuno. Har cell character dar character padha jaata hai, aur mahine ke din haath se gine jaate hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Rows par ek chakkar, har column ke liye do ginti aur zyada se zyada teen examples; ek sakht pattern tay karta hai ki kya theek hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teen mein se do weights ajeeb hain: ek mein unit likhi hai, ek mein comma. `size` mein do bhare hue cells hain, kyunki `null` khaali hai, aur unme se ek ajeeb hai."
+            },
+            {
+              "explanation": "Case 1: teen weights ajeeb hain, par do ka text ek hi hai, isliye do examples hain. Case 2: 2026 mein 29 February nahi hota. Dono columns mein ek ek ajeeb cell hai, isliye naam se kram tay hota hai. Case 3: `0` aur `-2` whole numbers hain, chahe minus do ki ginti ajeeb lage."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Customer ke number ko int() ya float() se kyun nahi jaanchte?",
+        "back": "Wo insaan ke matlab se zyada maan lete hain: \"1_000\", \"1e3\", \"nan\", doosri lipi ke digits. Characters ko tay ki hui form se milao, phir kuch alag alag asli examples dikhao."
+      }
+    }
+  }
+}

@@ -1,0 +1,376 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-two-mappings-before-diwali",
+  "version": 1,
+  "title": "Two mappings, one week before Diwali",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1580,
+  "tags": {
+    "topics": [
+      "schemas",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "mapping-diff",
+      "dry-run-comparison"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, mappings and tests; the common practice of running an old and a new version over the same real rows before a change goes live.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Columns that move",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `old`, `new` and `rows`. A rule has `from`, a column, and `steps`, done in order: `trim`, `upper`, `whole` (digits become a number, anything else `null`) and `{\"swap\": {...}}`. The given `run` does them all.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of fields in a mapping ≤ 15`\n- `0 ≤ number of steps in a rule ≤ 5`\n- `0 ≤ number of rows ≤ 60`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without rows no result can differ, so every edited rule is harmless as far as we can see.",
+    "ties": "Fields in changed with equal counts go by name, alphabetically."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-is-nothing.py"
+      },
+      "expect": "WA",
+      "why": "Asks whether a value is false, so a making charge of 0 counts as no value at all."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-is-not-null.py"
+      },
+      "expect": "WA",
+      "why": "Calls \"\" and null different, and the staff read a long list of changes that nobody can see."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-difference-as-example.py"
+      },
+      "expect": "WA",
+      "why": "Shows the first row that differs although a later one lost its value, so the serious case stays hidden."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-untouched-rules-are-harmless.py"
+      },
+      "expect": "WA",
+      "why": "Lists every field whose results are the same as harmless, even rules that nobody touched."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"old\": {\"metal\": {\"from\": \"Metal\", \"steps\": [\"trim\"]}, \"size\": {\"from\": \"Size\", \"steps\": [\"trim\"]}, \"stones\": {\"from\": \"Stones\", \"steps\": [\"trim\", \"whole\"]}, \"tray\": {\"from\": \"Tray\", \"steps\": []}}, \"new\": {\"metal\": {\"from\": \"Metal\", \"steps\": [\"trim\", \"upper\"]}, \"size\": {\"from\": \"Size\", \"steps\": [\"trim\", \"whole\"]}, \"stones\": {\"from\": \"Stones\", \"steps\": [\"trim\", {\"swap\": {\"-\": \"\"}}, \"whole\"]}, \"finish\": {\"from\": \"Finish\", \"steps\": []}}, \"rows\": [{\"Metal\": \"GOLD\", \"Size\": \"free\", \"Stones\": \"-\"}, {\"Metal\": \"gold\", \"Size\": \"12\", \"Stones\": \"3\"}, {\"Metal\": \"gold\", \"Size\": \"14\", \"Stones\": \"0\"}]}\n",
+          "expected": "{\"added\": [\"finish\"], \"changed\": [{\"after\": null, \"before\": \"free\", \"field\": \"size\", \"gained\": 0, \"lost\": 1, \"other\": 2, \"row\": 1}, {\"after\": \"GOLD\", \"before\": \"gold\", \"field\": \"metal\", \"gained\": 0, \"lost\": 0, \"other\": 2, \"row\": 2}], \"gone\": [\"tray\"], \"harmless\": [\"stones\"]}\n",
+          "explanation": "`size` would be a number now: `free` is lost, and two texts such as `\"12\"` become numbers. `metal` differs in two rows. The edit of `stones` changes nothing here, because `-` gave no value before either."
+        },
+        {
+          "input": "2\n{\"old\": {\"making\": {\"from\": \"Making\", \"steps\": [\"trim\", \"whole\"]}}, \"new\": {\"making\": {\"from\": \"Making\", \"steps\": [\"trim\", {\"swap\": {\"nil\": \"0\"}}, \"whole\"]}}, \"rows\": [{\"Making\": \"450\"}, {\"Making\": \"nil\"}, {}]}\n{\"old\": {\"size\": {\"from\": \"Size\", \"steps\": [\"trim\"]}}, \"new\": {\"size\": {\"from\": \"Size\", \"steps\": [\"trim\", \"whole\"]}}, \"rows\": [{\"Size\": \"\"}, {\"Size\": \"12\"}, {\"Size\": \"free\"}]}\n",
+          "expected": "{\"added\": [], \"changed\": [{\"after\": 0, \"before\": null, \"field\": \"making\", \"gained\": 1, \"lost\": 0, \"other\": 0, \"row\": 2}], \"gone\": [], \"harmless\": []}\n{\"added\": [], \"changed\": [{\"after\": null, \"before\": \"free\", \"field\": \"size\", \"gained\": 0, \"lost\": 1, \"other\": 1, \"row\": 3}], \"gone\": [], \"harmless\": []}\n",
+          "explanation": "Case 1: `nil` gave no value before and gives the number 0 now. Zero is a value, so this is a gain. Case 2: in row 1 `\"\"` becomes `null`, no value both times. Row 2 differs first, but row 3 lost its value, so row 3 is the example."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"old\": {}, \"new\": {}, \"rows\": [{\"Size\": \"12\"}]}\n",
+          "note": "two empty mappings"
+        },
+        {
+          "input": "1\n{\"old\": {\"size\": {\"from\": \"Size\", \"steps\": []}}, \"new\": {\"size\": {\"from\": \"Size\", \"steps\": []}}, \"rows\": [{\"Size\": \"12\"}]}\n",
+          "note": "the same rule twice is neither harmless nor changed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"old\": {\"size\": {\"from\": \"Size\", \"steps\": []}}, \"new\": {\"size\": {\"from\": \"Remark\", \"steps\": []}}, \"rows\": []}\n",
+          "note": "an edited rule and no rows"
+        },
+        {
+          "input": "1\n{\"old\": {\"size\": {\"from\": \"Size\", \"steps\": []}}, \"new\": {\"size\": {\"from\": \"Size\", \"steps\": [\"trim\"]}}, \"rows\": [{\"Size\": \"12\"}, {\"Size\": \"14\"}, {\"Size\": \"16 \"}]}\n",
+          "note": "only the last row differs"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"old\": {\"size\": {\"from\": \"Size\", \"steps\": []}}, \"new\": {\"size\": {\"from\": \"Size\", \"steps\": [\"whole\"]}}, \"rows\": [{\"Size\": \"12\"}, {\"Size\": \"14\"}, {\"Size\": \"free\"}, {\"Size\": \"S\"}]}\n",
+          "note": "a lost value after another kind of difference"
+        },
+        {
+          "input": "1\n{\"old\": {\"making\": {\"from\": \"Making\", \"steps\": [\"whole\"]}}, \"new\": {\"making\": {\"from\": \"Rate\", \"steps\": [\"whole\"]}}, \"rows\": [{\"Making\": \"0\"}, {\"Making\": \"0\", \"Rate\": \"0\"}, {\"Rate\": \"0\"}]}\n",
+          "note": "from the number 0 to nothing is a loss"
+        },
+        {
+          "input": "1\n{\"old\": {\"stone\": {\"from\": \"Stone\", \"steps\": []}}, \"new\": {\"stone\": {\"from\": \"Stone\", \"steps\": [\"trim\"]}}, \"rows\": [{\"Stone\": null}, {\"Stone\": \"\"}, {\"Stone\": \"  \"}, {}]}\n",
+          "note": "null and empty text are both no value"
+        },
+        {
+          "input": "1\n{\"old\": {\"b\": {\"from\": \"B\", \"steps\": []}, \"a\": {\"from\": \"A\", \"steps\": []}, \"c\": {\"from\": \"C\", \"steps\": []}}, \"new\": {\"b\": {\"from\": \"X\", \"steps\": []}, \"a\": {\"from\": \"X\", \"steps\": []}, \"c\": {\"from\": \"Y\", \"steps\": []}}, \"rows\": [{\"A\": \"1\", \"B\": \"1\", \"C\": \"1\"}, {\"Y\": \"2\"}]}\n",
+          "note": "equal counts of lost values, then more rows in all, then the name"
+        },
+        {
+          "input": "1\n{\"old\": {\"tray\": {\"from\": \"Tray\", \"steps\": []}}, \"new\": {\"tray\": {\"from\": \"Tray\", \"steps\": [\"whole\"]}}, \"rows\": [{\"Tray\": \"12\"}, {\"Tray\": \"007\"}]}\n",
+          "note": "a text and a number that look the same"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          5,
+          "numbers"
+        ],
+        [
+          4,
+          40,
+          5,
+          "few"
+        ],
+        [
+          5,
+          40,
+          5,
+          "long"
+        ],
+        [
+          6,
+          60,
+          3,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          15,
+          "long"
+        ],
+        [
+          12,
+          100,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          8,
+          "numbers"
+        ],
+        [
+          22,
+          150,
+          8,
+          "few"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one field and one row there are two values. Write down the four cases of \"has a value\" and \"has no value\".",
+    "`value in (None, \"\")` says whether there is no value. Why is `not value` the wrong question here?",
+    "Run each mapping once over all rows and keep the results. Then go field by field, count the three kinds, and remember the first lost row and the first different row apart."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(fields² · rows) per case, because everything is run again for each field",
+      "space": "O(rows)",
+      "summary": "For each field make two printed columns, old and new, and put one letter beside every row: L, G, O or a dot. Then count the letters and look for the first one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(fields · rows) per case",
+      "space": "O(fields · rows)",
+      "summary": "Run each version once, compare field by field into three counts, and keep the first lost row and the first different row."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you show a customer what an edited mapping will do?",
+    "back": "Run the old and the new version over the same real rows. Count values lost, gained and otherwise different for each field, and show one row, a lost one if there is any."
+  },
+  "related": [
+    "fde-forty-sheets-one-list",
+    "fde-making-charge-three-ways",
+    "py-two-ward-rounds-compared"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do mappings, Diwali se ek hafta pehle",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `old`, `new` aur `rows`. Rule mein `from` hai, ek column, aur `steps`, jo kram se hote hain: `trim`, `upper`, `whole` (digits number ban jaate hain, baaki sab `null`) aur `{\"swap\": {...}}`. Diya hua `run` ye sab karta hai.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhara return kiya hua dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of fields in a mapping ≤ 15`\n- `0 ≤ number of steps in a rule ≤ 5`\n- `0 ≤ number of rows ≤ 60`",
+      "statement_rules": {
+        "output_when_empty": "Bina rows ke koi result alag nahi ho sakta, isliye jitna dikhta hai har badla hua rule harmless hai.",
+        "ties": "changed mein barabar ginti wale fields naam se, alphabetical kram mein."
+      },
+      "hints": [
+        "Ek field aur ek row ke liye do values hain. \"Value hai\" aur \"value nahi hai\" ke chaaron cases likho.",
+        "`value in (None, \"\")` batata hai ki value nahi hai. Yahan `not value` galat sawaal kyun hai?",
+        "Har mapping ko saari rows par ek baar chalao aur results rakho. Phir ek ek field lo, teeno tarah gino, aur pehli lost row aur pehli alag row alag alag yaad rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har field ke liye do column likho, purana aur naya, aur har row ke saamne ek letter: L, G, O ya dot. Phir letters gino aur pehla dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har version ek baar chalao, field dar field teen ginti mein milao, aur pehli lost row aur pehli alag row rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`size` ab number hoga: `free` kho jaata hai, aur `\"12\"` jaise do text number ban jaate hain. `metal` do rows mein alag hai. `stones` ka badlaav yahan kuch nahi badalta, kyunki `-` pehle bhi koi value nahi deta tha."
+            },
+            {
+              "explanation": "Case 1: `nil` pehle koi value nahi deta tha aur ab number 0 deta hai. Zero ek value hai, isliye ye gained hai. Case 2: row 1 mein `\"\"` se `null` hota hai, dono baar koi value nahi. Pehle row 2 alag hai, par row 3 ki value kho gayi, isliye example row 3 hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Badli hui mapping kya karegi, ye customer ko kaise dikhaoge?",
+        "back": "Purana aur naya version ek hi asli rows par chalao. Har field ke liye gino ki kitni values gayi, aayi ya badli, aur ek row dikhao, gayi hui ho to wahi."
+      }
+    }
+  }
+}

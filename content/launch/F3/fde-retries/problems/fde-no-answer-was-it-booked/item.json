@@ -1,0 +1,384 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-no-answer-was-it-booked",
+  "version": 1,
+  "title": "No answer: was it booked?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "apis",
+      "retries"
+    ],
+    "patterns": [
+      "lookup-before-retry",
+      "read-your-writes-delay"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of looking a request up before it is repeated.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Retries that do no harm",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of parcels. Each of the next `t` lines is one parcel as JSON: `ref`, `lag`, `tries`, `old` (how many cancelled bookings the list already has), `calls` and `finds`. `calls` tells what happens at each `book`: its `status`, `done` (whether the booking was made) and `shows` (after how many seconds the list has it); the last entry repeats. `finds` tells how many calls of `find` time out after each `book`, in order.",
+  "output_format": "For every parcel one line of JSON: `returned`, your answer; `open`, all open bookings at the courier in the end; `books`, how often you called `book`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ tries ≤ 10`\n- `1 ≤ lag ≤ 60`\n- `0 ≤ shows ≤ lag`\n- `0 ≤ old ≤ 3`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "tries",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "lag",
+      "type": "int",
+      "min": 1,
+      "max": 60,
+      "note": "seconds"
+    },
+    {
+      "name": "old",
+      "type": "int",
+      "min": 0,
+      "max": 3
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one entry in calls.",
+    "no_answer": "Return None when no open booking exists at the end."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-too-soon.py"
+      },
+      "expect": "WA",
+      "why": "Looks right after the timeout, finds nothing because the list is late, and books a second rider."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-look-after-the-last-try.py"
+      },
+      "expect": "WA",
+      "why": "Gives up after the last timeout without looking, so the shop hears \"not booked\" and a rider comes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-a-lost-look-is-an-empty-list.py"
+      },
+      "expect": "WA",
+      "why": "Takes a look that timed out for an empty list and books again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-booking-will-do.py"
+      },
+      "expect": "WA",
+      "why": "Returns the first booking of the list although it was cancelled long ago, and no rider comes at all."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"ref\": \"TEA-7\", \"lag\": 5, \"tries\": 3, \"old\": 0, \"calls\": [{\"status\": 0, \"done\": false, \"shows\": 0}, {\"status\": 201, \"done\": true, \"shows\": 1}], \"finds\": [0, 0]}\n{\"ref\": \"TEA-8\", \"lag\": 5, \"tries\": 3, \"old\": 0, \"calls\": [{\"status\": 422, \"done\": false, \"shows\": 0}], \"finds\": [0]}\n",
+          "expected": "{\"books\": 2, \"open\": [\"B-1\"], \"returned\": \"B-1\"}\n{\"books\": 1, \"open\": [], \"returned\": null}\n",
+          "explanation": "TEA-7: the first call was lost on its way, the list stays empty, so a second one is right. TEA-8: 422 will never pass."
+        },
+        {
+          "input": "2\n{\"ref\": \"TEA-9\", \"lag\": 8, \"tries\": 3, \"old\": 1, \"calls\": [{\"status\": 0, \"done\": true, \"shows\": 6}], \"finds\": [1]}\n{\"ref\": \"TEA-10\", \"lag\": 4, \"tries\": 2, \"old\": 0, \"calls\": [{\"status\": 503, \"done\": false, \"shows\": 0}, {\"status\": 504, \"done\": true, \"shows\": 4}], \"finds\": [0, 0]}\n",
+          "expected": "{\"books\": 1, \"open\": [\"B-1\"], \"returned\": \"B-1\"}\n{\"books\": 2, \"open\": [\"B-1\"], \"returned\": \"B-1\"}\n",
+          "explanation": "TEA-9: the booking shows after 6 seconds, one look times out, and OLD-1 is cancelled. TEA-10: the second and last try gives 504, and the list still shows that it worked."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"ref\": \"T1\", \"lag\": 1, \"tries\": 1, \"old\": 0, \"calls\": [{\"status\": 201, \"done\": true, \"shows\": 0}], \"finds\": []}\n",
+          "note": "booked at once"
+        },
+        {
+          "input": "1\n{\"ref\": \"T1\", \"lag\": 1, \"tries\": 1, \"old\": 0, \"calls\": [{\"status\": 0, \"done\": false, \"shows\": 0}], \"finds\": []}\n",
+          "note": "one try, nothing done"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"ref\": \"T1\", \"lag\": 30, \"tries\": 4, \"old\": 0, \"calls\": [{\"status\": 0, \"done\": true, \"shows\": 30}], \"finds\": []}\n",
+          "note": "the list shows the booking exactly lag seconds after the call"
+        },
+        {
+          "input": "1\n{\"ref\": \"T1\", \"lag\": 6, \"tries\": 1, \"old\": 0, \"calls\": [{\"status\": 500, \"done\": true, \"shows\": 5}], \"finds\": []}\n",
+          "note": "the only try allowed is lost but was done"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"ref\": \"T1\", \"lag\": 3, \"tries\": 2, \"old\": 3, \"calls\": [{\"status\": 0, \"done\": false, \"shows\": 0}], \"finds\": [0, 0]}\n",
+          "note": "only cancelled ones in the list, nothing done"
+        },
+        {
+          "input": "1\n{\"ref\": \"T1\", \"lag\": 3, \"tries\": 3, \"old\": 0, \"calls\": [{\"status\": 504, \"done\": true, \"shows\": 0}, {\"status\": 201, \"done\": true, \"shows\": 0}], \"finds\": [5]}\n",
+          "note": "several looks are lost"
+        },
+        {
+          "input": "2\n{\"ref\": \"T0\", \"lag\": 3, \"tries\": 3, \"old\": 0, \"calls\": [{\"status\": 429, \"done\": false, \"shows\": 0}, {\"status\": 502, \"done\": true, \"shows\": 2}], \"finds\": []}\n{\"ref\": \"T1\", \"lag\": 3, \"tries\": 4, \"old\": 1, \"calls\": [{\"status\": 503, \"done\": false, \"shows\": 0}], \"finds\": []}\n",
+          "note": "always full: every try is used, no more"
+        },
+        {
+          "input": "2\n{\"ref\": \"T1\", \"lag\": 3, \"tries\": 4, \"old\": 0, \"calls\": [{\"status\": 409, \"done\": false, \"shows\": 0}, {\"status\": 201, \"done\": true, \"shows\": 0}], \"finds\": []}\n{\"ref\": \"T2\", \"lag\": 3, \"tries\": 4, \"old\": 0, \"calls\": [{\"status\": 501, \"done\": false, \"shows\": 0}, {\"status\": 201, \"done\": true, \"shows\": 0}], \"finds\": []}\n",
+          "note": "409 and 501 are final"
+        },
+        {
+          "input": "1\n{\"ref\": \"T1\", \"lag\": 9, \"tries\": 5, \"old\": 2, \"calls\": [{\"status\": 0, \"done\": false, \"shows\": 0}, {\"status\": 500, \"done\": false, \"shows\": 0}, {\"status\": 0, \"done\": true, \"shows\": 9}, {\"status\": 201, \"done\": true, \"shows\": 0}], \"finds\": [1, 0, 2]}\n",
+          "note": "two lost calls that were not done, then one that was"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          "late"
+        ],
+        [
+          4,
+          40,
+          "never"
+        ],
+        [
+          5,
+          80,
+          "mix"
+        ],
+        [
+          6,
+          80,
+          "late"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          "late"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          "late"
+        ],
+        [
+          22,
+          200,
+          "never"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Draw the time line of the bad night: the booking is made, the answer is lost, the list shows it later. At which moment is an empty list a proof?",
+    "After an unknown status wait `lag` seconds, then look. A `find` that timed out is no empty list: look again.",
+    "The look belongs after every unknown `book`, also after the last one that `tries` allows. Only then may you say `None`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(tries)",
+      "space": "O(tries)",
+      "summary": "Read the courier's own notes: walk through what each call would do and stop at the first one that is booked or final."
+    },
+    {
+      "name": "optimal",
+      "time": "O(tries) bookings and one look or more for each unknown one",
+      "space": "O(1)",
+      "summary": "After every unknown answer wait until the list must show the booking, look until the list answers, and book again only when it holds no open one."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A booking timed out and the API has no idempotency keys. What do you do before the next try?",
+    "back": "Wait until their list must show a booking that was made, look it up by your own reference until the list really answers, and book again only if no open one is there. Also after the last try."
+  },
+  "related": [
+    "fde-same-parcel-booked-again",
+    "fde-failed-calls-of-last-night"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jawab nahi aaya: book hua ya nahi?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, parcels ki ginti. Agli `t` lines mein har ek parcel JSON mein hai: `ref`, `lag`, `tries`, `old` (list mein pehle se kitni cancelled bookings hain), `calls` aur `finds`. `calls` batata hai ki har `book` par kya hota hai: uska `status`, `done` (booking hui ya nahi) aur `shows` (kitne second baad list mein aati hai); aakhri entry dohrayi jaati hai. `finds` batata hai ki har `book` ke baad `find` ki kitni calls time out hoti hain, kram se.",
+      "output_format": "Har parcel ke liye JSON ki ek line: `returned`, tumhara jawab; `open`, ant mein courier ke paas saari open bookings; `books`, tumne `book` kitni baar call kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ tries ≤ 10`\n- `1 ≤ lag ≤ 60`\n- `0 ≤ shows ≤ lag`\n- `0 ≤ old ≤ 3`",
+      "statement_rules": {
+        "output_when_empty": "Calls mein kam se kam ek entry hamesha hoti hai.",
+        "no_answer": "Ant mein koi open booking na ho to None return karo."
+      },
+      "hints": [
+        "Us kharab raat ki time line banao: booking hoti hai, jawab kho jaata hai, list use baad mein dikhati hai. Khaali list kis pal par saboot hai?",
+        "Anjaan status ke baad `lag` second ruko, phir dekho. Jo `find` time out ho gaya wo khaali list nahi hai: phir dekho.",
+        "Dekhna har anjaan `book` ke baad zaroori hai, `tries` ke hisaab se aakhri wale ke baad bhi. Tabhi tum `None` keh sakte ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Courier ke apne notes padho: dekho ki har call kya karti, aur pehli us call par ruko jo book ho gayi ya aakhri hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har anjaan jawab ke baad tab tak ruko jab list ko booking dikhani hi hai, list ke jawab dene tak dekho, aur phir tabhi book karo jab usme koi open na ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "TEA-7: pehli call raste mein kho gayi, list khaali rehti hai, isliye doosri sahi hai. TEA-8: 422 kabhi nahi chalega."
+            },
+            {
+              "explanation": "TEA-9: booking 6 second baad dikhti hai, ek baar dekhna time out hota hai, aur OLD-1 cancelled hai. TEA-10: doosri aur aakhri try 504 deti hai, aur list phir bhi dikhati hai ki kaam ho gaya."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Booking time out hui aur API mein idempotency key nahi hai. Agli try se pehle kya karoge?",
+        "back": "Tab tak ruko jab unki list ko ho chuki booking dikhani hi hai, apne reference se dhoondho jab tak list sach mein jawab na de, aur open na mile tabhi phir book karo. Aakhri try ke baad bhi."
+      }
+    }
+  }
+}

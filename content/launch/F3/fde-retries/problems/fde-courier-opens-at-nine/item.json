@@ -1,0 +1,372 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-courier-opens-at-nine",
+  "version": 1,
+  "title": "The courier opens at nine",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "apis",
+      "retries"
+    ],
+    "patterns": [
+      "retry-after",
+      "date-parsing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, answers and tests; the common rule that the header Retry-After holds seconds or a date.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Retries that do no harm",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of answers. Each of the next `t` lines is one answer as JSON: `headers` and `now`.",
+  "output_format": "For every answer one line: the number you returned, or `null` for `None`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ now ≤ 4000000000`\n- `retry-after` has at most `40` characters\n- `date`, when it is there, is always a right date in the form shown",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "now",
+      "type": "int64",
+      "min": 0,
+      "max": 4000000000,
+      "note": "seconds since 1970, UTC"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty header, or one of spaces only, is unreadable: null.",
+    "no_answer": "Return None when there is no header or it cannot be read."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-the-shop-clock.py"
+      },
+      "expect": "WA",
+      "why": "Always counts from the shop's own clock, which is minutes away from the courier's."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-int-reads-the-minus.py"
+      },
+      "expect": "WA",
+      "why": "Lets int decide what is a number, so \"-30\" becomes a wait of minus thirty seconds and not an unreadable hint."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-waits-less-than-zero.py"
+      },
+      "expect": "WA",
+      "why": "Returns a negative number for a date that has just passed, and a sleep of less than zero is an error."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-unreadable-means-now.py"
+      },
+      "expect": "WA",
+      "why": "Returns 0 for a header it cannot read, so the caller comes back at once instead of using its own waits."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n{\"headers\": {\"retry-after\": \"120\", \"date\": \"Mon, 28 Dec 2026 15:00:00 GMT\"}, \"now\": 1798470000}\n{\"headers\": {\"retry-after\": \"Tue, 29 Dec 2026 09:00:00 GMT\", \"date\": \"Tue, 29 Dec 2026 08:59:20 GMT\"}, \"now\": 1798534760}\n{\"headers\": {\"content-type\": \"application/json\"}, \"now\": 1798534760}\n",
+          "expected": "120\n40\nnull\n",
+          "explanation": "The second answer names nine o'clock and was written 40 seconds before it. The third has no hint at all."
+        },
+        {
+          "input": "4\n{\"headers\": {\"retry-after\": \"Tue, 29 Dec 2026 09:00:00 GMT\", \"date\": \"Tue, 29 Dec 2026 08:59:20 GMT\"}, \"now\": 1798534340}\n{\"headers\": {\"retry-after\": \"Tue, 29 Dec 2026 09:00:00 GMT\"}, \"now\": 1798534340}\n{\"headers\": {\"retry-after\": \"Tue, 29 Dec 2026 09:00:00 GMT\", \"date\": \"Tue, 29 Dec 2026 09:00:03 GMT\"}, \"now\": 1798534800}\n{\"headers\": {\"retry-after\": \"after lunch\"}, \"now\": 1798534340}\n",
+          "expected": "40\n460\n0\nnull\n",
+          "explanation": "In the first answer the shop's clock is 420 seconds slow, but the courier's own `date` is used. The second has no `date`, so the shop's clock must do. In the third the date passed 3 seconds ago."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"headers\": {}, \"now\": 0}\n",
+          "note": "no headers at all"
+        },
+        {
+          "input": "1\n{\"headers\": {\"retry-after\": \"0\"}, \"now\": 5}\n",
+          "note": "zero seconds is an answer, not a missing one"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n{\"headers\": {\"retry-after\": \"Fri, 01 Jan 2027 00:00:00 GMT\", \"date\": \"Thu, 31 Dec 2026 23:59:59 GMT\"}, \"now\": 1}\n{\"headers\": {\"retry-after\": \"Fri, 01 Jan 2027 00:00:00 GMT\", \"date\": \"Fri, 01 Jan 2027 00:00:00 GMT\"}, \"now\": 1}\n{\"headers\": {\"retry-after\": \"Fri, 01 Jan 2027 00:00:00 GMT\", \"date\": \"Fri, 01 Jan 2027 00:00:01 GMT\"}, \"now\": 1}\n",
+          "note": "one second before, the same second, one second after"
+        },
+        {
+          "input": "2\n{\"headers\": {\"retry-after\": \"Wed, 01 Mar 2028 00:00:00 GMT\", \"date\": \"Mon, 28 Feb 2028 00:00:00 GMT\"}, \"now\": 1}\n{\"headers\": {\"retry-after\": \"Mon, 01 Mar 2027 00:00:00 GMT\", \"date\": \"Sun, 28 Feb 2027 00:00:00 GMT\"}, \"now\": 1}\n",
+          "note": "over the end of February, in a leap year and in another"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"headers\": {\"retry-after\": \" 45 \"}, \"now\": 7}\n{\"headers\": {\"retry-after\": \" Tue, 29 Dec 2026 09:00:00 GMT \", \"date\": \"Tue, 29 Dec 2026 08:00:00 GMT\"}, \"now\": 7}\n",
+          "note": "spaces around the seconds and around the date"
+        },
+        {
+          "input": "4\n{\"headers\": {\"retry-after\": \"\"}, \"now\": 7}\n{\"headers\": {\"retry-after\": \" \"}, \"now\": 7}\n{\"headers\": {\"retry-after\": \"-30\"}, \"now\": 7}\n{\"headers\": {\"retry-after\": \"1.5\"}, \"now\": 7}\n",
+          "note": "empty, spaces only, below zero, a fraction"
+        },
+        {
+          "input": "3\n{\"headers\": {\"retry-after\": \"Mon, 29 Feb 2027 08:00:00 GMT\"}, \"now\": 7}\n{\"headers\": {\"retry-after\": \"Thu, 31 Sep 2026 10:30:00 GMT\", \"date\": \"Tue, 29 Dec 2026 08:00:00 GMT\"}, \"now\": 7}\n{\"headers\": {\"retry-after\": \"Tue, 29 Dec 2026 24:00:00 GMT\"}, \"now\": 7}\n",
+          "note": "dates that do not exist"
+        },
+        {
+          "input": "1\n{\"headers\": {\"retry-after\": \"Tue, 29 Dec 2026 09:00:00 GMT\"}, \"now\": 1798540000}\n",
+          "note": "no date header, and the shop's clock is after the named time"
+        },
+        {
+          "input": "2\n{\"headers\": {\"retry-after\": \"2026-12-29T09:00:00Z\", \"date\": \"Tue, 29 Dec 2026 08:00:00 GMT\"}, \"now\": 7}\n{\"headers\": {\"retry-after\": \"29/12/2026\"}, \"now\": 7}\n",
+          "note": "another date in another form is not readable"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          "dates"
+        ],
+        [
+          4,
+          40,
+          "bad"
+        ],
+        [
+          5,
+          80,
+          "mix"
+        ],
+        [
+          6,
+          80,
+          "dates"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          "dates"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          "dates"
+        ],
+        [
+          22,
+          200,
+          "bad"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two clocks appear in the story. Which one was used to write the date in `retry-after`?",
+    "Read both dates with the same small helper that turns the text into seconds since 1970 in UTC. Python's `datetime` can read this form.",
+    "Take the difference of the two moments and let it not fall below 0. A `ValueError` while reading means `None`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) per answer",
+      "space": "O(1)",
+      "summary": "Take the text apart by hand: day, month, year and time, then count the days since 1970 one year and one month at a time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per answer",
+      "space": "O(1)",
+      "summary": "Digits are seconds; otherwise read both dates as UTC and take their difference, never below zero, and None when reading fails."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Retry-After holds a date. From which clock do you count the wait?",
+    "back": "From the clock that wrote it: the Date header of the same answer. Your own clock is only for answers without one. A date that has passed means 0, an unreadable one means no hint."
+  },
+  "related": [
+    "fde-courier-says-wait",
+    "fde-label-not-ready-yet"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Courier nau baje khulta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, jawabon ki ginti. Agli `t` lines mein har ek jawab JSON mein hai: `headers` aur `now`.",
+      "output_format": "Har jawab ke liye ek line: jo number tumne return kiya, ya `None` ke liye `null`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ now ≤ 4000000000`\n- `retry-after` mein zyada se zyada `40` characters hain\n- `date`, jab ho, hamesha isi form ki sahi date hai",
+      "statement_rules": {
+        "output_when_empty": "Khaali header, ya sirf spaces wala, padha nahi ja sakta: null.",
+        "no_answer": "Header na ho ya padha na ja sake to None return karo."
+      },
+      "hints": [
+        "Kahani mein do ghadiyan hain. `retry-after` ki date kis ghadi se likhi gayi thi?",
+        "Dono dates ko ek hi chhote helper se padho, jo text ko UTC mein 1970 se ab tak ke seconds banata hai. Python ka `datetime` ye form padh sakta hai.",
+        "Dono pal ka farq lo aur use 0 se neeche mat jaane do. Padhte waqt `ValueError` aaye to matlab `None`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Text ko haath se todo: din, mahina, saal aur time, phir 1970 se din gino, ek ek saal aur ek ek mahina."
+        },
+        {
+          "name": "optimal",
+          "summary": "Digits matlab seconds; warna dono dates ko UTC mein padho aur farq lo, zero se neeche nahi, aur padhna fail ho to None."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Doosra jawab nau baje ka naam leta hai aur usse 40 second pehle likha gaya. Teesre mein koi hint hi nahi hai."
+            },
+            {
+              "explanation": "Pehle jawab mein dukaan ki ghadi 420 second peeche hai, par courier ki apni `date` use hoti hai. Doosre mein `date` nahi, isliye dukaan ki ghadi se kaam chalana hai. Teesre mein date 3 second pehle nikal gayi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Retry-After mein date hai. Wait kis ghadi se ginoge?",
+        "back": "Jis ghadi ne use likha: usi jawab ka Date header. Apni ghadi sirf tab jab wo na ho. Nikal chuki date matlab 0, aur jo padhi na ja sake wo matlab koi hint nahi."
+      }
+    }
+  }
+}
