@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ShieldCheck, Users } from "lucide-react";
 import { Drawer, Tabs, useToast } from "@parikshaa/brand/ui";
@@ -19,6 +19,9 @@ import { EVENT_WORDS, failureText, Gate, identityDecider, IdentityWho, ist, NEED
  * labelled "single review" everywhere, and an appeal there is heard no sooner than a day after it is filed). The page
  * shows the step to someone whose role has it, and says why it waits when it does.
  */
+
+// The contest's own checks (P3): their own chunk, only for a contest that has one on.
+const ChecksPanel = lazy(() => import("./ContestChecksPanel.tsx").then((m) => ({ default: m.ChecksPanel })));
 
 const DECISION_WORDS: Readonly<Record<PairDecision, string>> = {
   pending: "To decide",
@@ -98,6 +101,7 @@ export function ContestReview({
           { id: "similarity", label: "Similarity" },
           { id: "identities", label: "Identities" },
           { id: "appeals", label: "Appeals" },
+          ...(Object.values(contest.checks ?? {}).some(Boolean) ? [{ id: "checks" as const, label: "Checks" }] : []),
         ]}
       />
       <div role="tabpanel" id={`ct-review-panel-${tab}`} aria-labelledby={`ct-review-tab-${tab}`} className="ct-tabpanel">
@@ -105,6 +109,11 @@ export function ContestReview({
         {tab === "integrity" ? <Cases api={api} client={client} contest={contest} can={can} waitMs={rules.singleReviewAppealWaitMs} minReviewers={minReviewers} onOpenCandidate={onOpenCandidate} /> : null}
         {tab === "identities" ? <Identities api={api} client={client} contest={contest} can={can} /> : null}
         {tab === "appeals" ? <Cases api={api} client={client} contest={contest} can={can} waitMs={rules.singleReviewAppealWaitMs} minReviewers={minReviewers} onOpenCandidate={onOpenCandidate} appeals /> : null}
+        {tab === "checks" ? (
+          <Suspense fallback={<SkeletonRows rows={4} columns={3} label="Loading the contest's checks…" />}>
+            <ChecksPanel api={api} contest={contest} onOpenCandidate={onOpenCandidate} />
+          </Suspense>
+        ) : null}
       </div>
       <ReviewersCard api={api} can={can} />
     </>

@@ -26,6 +26,8 @@ export * from "./timeline.js";
 export * from "./text-language.js";
 export * from "./content-markers.js";
 export * from "./contest.js";
+// The contest's own checks: types only, so a client that does not use them does not carry them.
+export type * from "./contest-checks.js";
 export * from "./integrity.js";
 export * from "./learn-config.js";
 export * from "./problem-families.js";

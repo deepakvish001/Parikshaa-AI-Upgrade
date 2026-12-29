@@ -152,6 +152,7 @@ import { registerContestLearnerRoutes } from "./contest-learner-routes.js";
 import { registerContestAttemptRoutes } from "./contest-attempt-routes.js";
 import { registerContestEyeRoutes } from "./contest-eye-routes.js";
 import { registerContestMcqRoutes } from "./contest-mcq-routes.js";
+import { registerContestChecksRoutes } from "./contest-checks-routes.js";
 import { registerIntegrityLearnerRoutes } from "./integrity-learner-routes.js";
 import { AtsError, type AtsService } from "./ats.js";
 import { SecurityError, type StaffSecurity } from "./staff-security.js";
@@ -1719,6 +1720,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
     registerContestAttemptRoutes(routes, { candidate: requireAttempt, contests });
     registerContestEyeRoutes(routes, { candidate: requireAttempt, bearer, contests });
     registerContestMcqRoutes(routes, { staff: contestStaffGate, candidate: requireAttempt, contests }); // contest CB (MCQs)
+    registerContestChecksRoutes(routes, { staff: contestStaffGate, contests });
     if (options.practice !== undefined) registerIntegrityLearnerRoutes(routes, { practice: options.practice, bearer, contests });
   });
 

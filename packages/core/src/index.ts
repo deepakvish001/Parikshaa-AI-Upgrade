@@ -18,6 +18,7 @@ export * from "./contest.js";
 // ---- contest CB (MCQs) ----
 export * from "./contest-mcq.js";
 // ---- end contest CB ----
+export * from "./contest-checks.js";
 export * from "./integrity.js";
 export * from "./learn-config.js";
 export * from "./problem-families.js";

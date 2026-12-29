@@ -22,7 +22,9 @@ import { startServer } from "./harness.js";
  * `phases=both` (the default, when there are slow attempts) runs the contest twice, each on a fresh database and server:
  * first without the slow attempts, then with them, and compares everyone else's verdict p95 (§9.5 #6: the slow attempts
  * may add at most {@link SLOW_TOLERANCE} of it, and a second). `phases=one` runs only the second. For a diagnosis,
- * CONTEST_LOAD_BOARD=off leaves out the candidates' looks at the board (`GET board`).
+ * CONTEST_LOAD_BOARD=off leaves out the candidates' looks at the board (`GET board`). CONTEST_LOAD_CHECKS=on gives the
+ * contest its own checks (docs/learn/PROOF-BUILD.md, P3): each candidate an order, a page code and one of six sets of
+ * hidden tests, to hold against a run without them.
  *
  * Reports latency per route, every error, the verdict's time from Submit to its answer (the page waits for it, or polls
  * its list while the judge is busy), and how many bytes of photos arrived a second; checks the database at the end. One
@@ -38,6 +40,7 @@ const concurrency = Number.parseInt(process.argv[5] ?? "32", 10);
 const slowCount = Math.min(count, Number.parseInt(process.argv[6] ?? "20", 10));
 const phases = process.argv[7] === "one" || slowCount === 0 ? "one" : "both";
 const lookAtBoard = process.env["CONTEST_LOAD_BOARD"] !== "off";
+const withChecks = process.env["CONTEST_LOAD_CHECKS"] === "on";
 /** How much the slow attempts may add to everyone else's verdict p95 (§9.5 #6), over a second's noise. */
 const SLOW_TOLERANCE = 0.25;
 /** The contest's targets (CONTEST.md §8.2 C6). */
@@ -51,6 +54,24 @@ const WEBCAM = jpegOf(25_000);
 const SCREEN = jpegOf(120_000);
 const SOLUTION = "a, b = map(int, input().split())\nprint(a + b)\n";
 const NEVER_ENDS = "import time\n# SLEEP_FOREVER\nwhile True:\n    time.sleep(1)\n";
+
+/** Five more sets of hidden tests a problem, straight into the database: making them (contest-own-tests.ts) is done long before a contest and is not what this measures. */
+async function otherSets(contest: SeededContest): Promise<void> {
+  const sql = connect(ownerUrl, { max: 1 });
+  try {
+    const problems = await sql.query<{ question_id: string }>(`SELECT question_id FROM exam_contest_problems WHERE org_id = $1 AND contest_id = $2`, [contest.org, contest.contestId]);
+    for (const { question_id } of problems) {
+      await sql.query(`INSERT INTO contest_own_tests (org_id, contest_id, question_id, state, wanted) VALUES ($1, $2, $3, 'ready', 5) ON CONFLICT (org_id, contest_id, question_id) DO UPDATE SET state = 'ready', claim = NULL`, [contest.org, contest.contestId, question_id]);
+      for (let n = 1; n <= 5; n++) {
+        const hidden = [1, 2].map((i) => ({ id: `hidden-${i}`, input: `${n * 7 + i} ${n * 11}\n`, expected: `${n * 18 + i}\n`, hidden: true, weight: 1 }));
+        const tests = [{ id: "sample", input: "2 3\n", expected: "5\n", hidden: false, weight: 1 }, ...hidden];
+        await sql.query(`INSERT INTO contest_own_test_sets (org_id, contest_id, question_id, n, tests, measured) VALUES ($1, $2, $3, $4, $5::jsonb, '{"bytes":1,"baseBytes":1,"times":[]}') ON CONFLICT (org_id, contest_id, question_id, n) DO UPDATE SET tests = EXCLUDED.tests`, [contest.org, contest.contestId, question_id, n, JSON.stringify(tests)]);
+      }
+    }
+  } finally {
+    await sql.end();
+  }
+}
 
 const pause = (ms: number) => new Promise((r) => setTimeout(r, Math.max(0, ms)));
 const jitter = (ms: number) => ms * (0.5 + Math.random());
@@ -311,7 +332,8 @@ async function phase(slow: number): Promise<Phase> {
     },
   });
   try {
-    const contest = await seedContest(server.base, hashPassword, { preset: "strict", minutes, problems: 3, startsInMs: 25 * 60_000 });
+    const contest = await seedContest(server.base, hashPassword, { preset: "strict", minutes, problems: 3, startsInMs: 25 * 60_000, ...(withChecks ? { checks: ["order", "watermark", "hiddenNumbers"] as const } : {}) });
+    if (withChecks) await otherSets(contest);
     const seeded = Date.now();
     const learners = await seedLearners(contest.org, count, "Cand", hashPassword);
     process.stdout.write(`seeded ${count} learners in ${((Date.now() - seeded) / 1000).toFixed(1)}s\n`);
@@ -423,7 +445,7 @@ async function main() {
   lines.push(`\nall targets met: ${runs.every(met) && fair ? "yes" : "no"}`);
   const text = lines.join("\n");
   process.stdout.write(`${text}\n`);
-  await writeFile(`contest-exam-${count}.txt`, `${new Date().toISOString()}\nnpm run contest-exam-load -- ${count} ${minutes} ${runnerMs} ${concurrency} ${slowCount} ${phases}${lookAtBoard ? "" : " (CONTEST_LOAD_BOARD=off)"}\n${text}\n`);
+  await writeFile(`contest-exam-${count}${withChecks ? "-checks" : ""}.txt`, `${new Date().toISOString()}\nnpm run contest-exam-load -- ${count} ${minutes} ${runnerMs} ${concurrency} ${slowCount} ${phases}${lookAtBoard ? "" : " (CONTEST_LOAD_BOARD=off)"}${withChecks ? " (CONTEST_LOAD_CHECKS=on)" : ""}\n${text}\n`);
   process.exitCode = runs.every(met) && fair && last.entered === count ? 0 : 1;
 }
 

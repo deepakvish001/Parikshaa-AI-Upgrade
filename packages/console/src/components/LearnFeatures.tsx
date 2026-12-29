@@ -51,6 +51,8 @@ const FEATURES: Readonly<Record<LearnFeatureId, FeatureWords>> = {
   contestVirtual: { name: "Practise a past contest", what: "Take a finished contest against its clock, and solve what was left. A past practice contest is found only with One contest list on." },
   contestOneList: { name: "One contest list", what: "Practice contests are listed with the proctored ones." },
   contestShell: { name: "Contest pages inside Learn", what: "A contest's page, scoreboard and result open with Learn's side bar. The check, the lobby and the contest itself stay full pages.", first: "Changes the page learners register on: turn it on between contests." },
+  // ---- A proctored contest's own checks ----
+  contestChecks: { name: "Contest checks", what: "The contest wizard offers an order of problems for each candidate, a faint code on the page, hidden tests that differ between candidates, and questions about their own code. Each is chosen contest by contest. Off, no new contest can turn one on; a contest already set up keeps its own." },
   // ---- Lane G ----
   moduleQuizzes: { name: "Module quizzes", what: "A short quiz after a module's last lesson." },
   // ---- The plan page and Practice in the course's order ----
