@@ -1,4 +1,4 @@
-**Correct `sizes.ts`: give size and taste literal union types and fix the slips they reveal.** The page asks `₹0` for a medium glass, with no error.
+**Correct `sizes.ts`: give size and taste literal union types and fix the slips they reveal.** The page asks `₹0` for a medium glass, with no error. Other files are fixed.
 
 `Size` is `string` now, so even a misspelt word is fine. A literal union allows only a few words; `|` means "or":
 
@@ -7,7 +7,7 @@ type Light = "red" | "amber" | "green";
 ```
 
 1. Make `Size` a choice of `small`, `medium` and `large`, and `Taste` a choice of `plain`, `sweet` and `salted`.
-2. TypeScript now finds three slips in the functions. Correct each one.
+2. Correct the three slips TypeScript then finds.
 
 | Size | Price |
 |---|---|

@@ -1,4 +1,4 @@
-**`sizes.ts` theek karo: size aur taste ko literal union types do aur jo galtiyan dikhein unhe sudhaaro.** Page medium glass ke `₹0` maangta hai, bina kisi error ke.
+**`sizes.ts` theek karo: size aur taste ko literal union types do aur jo galtiyan dikhein unhe sudhaaro.** Page medium glass ke `₹0` maangta hai, bina kisi error ke. Baaki files fixed.
 
 `Size` abhi `string` hai, isliye galat spelling bhi chalti hai. Literal union sirf gine-chune shabd leta hai; `|` matlab "ya":
 
@@ -7,7 +7,7 @@ type Light = "red" | "amber" | "green";
 ```
 
 1. `Size` ko `small`, `medium` aur `large` me se ek banao, aur `Taste` ko `plain`, `sweet` aur `salted` me se ek.
-2. Ab TypeScript functions me teen chook dhoondh leta hai. Har ek ko theek karo.
+2. Phir TypeScript ko jo teen chook milein, theek karo.
 
 | Size | Daam |
 |---|---|
