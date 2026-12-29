@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import type { Briefing } from "../api.ts";
 import { HireError, wordsOf, type HireClient } from "../hire/client.ts";
+import type { WayIn } from "../safe-browser/seb.ts";
 
 /**
  * What an applicant's rooms ask of the API (docs/HIRE-V2.md §10 B23, B25, B31; lane L4): the AI interview, the
@@ -86,13 +87,6 @@ export interface TestOpening {
   readonly takeover?: boolean;
 }
 
-/** A way into the test in Safe Exam Browser, good once and for a quarter of an hour. */
-export interface SafeEntry {
-  readonly open: string;
-  readonly file: string;
-  readonly expiresAt: string;
-}
-
 /** Why a call did not do what was asked, sorted by what a candidate can do about it. */
 export class RoomError extends Error {
   constructor(
@@ -130,7 +124,8 @@ export interface RoomsClient {
   saveCode(id: string, code: string, language: string): Promise<{ readonly savedAt: string }>;
   briefing(id: string): Promise<Briefing>;
   openTest(id: string, opening: TestOpening): Promise<{ readonly token: string; readonly attemptId: string; readonly resumed: boolean }>;
-  safeBrowser(id: string): Promise<SafeEntry>;
+  /** A way into the test in Safe Exam Browser, good once and for a quarter of an hour. */
+  safeBrowser(id: string): Promise<WayIn>;
   offer(id: string): Promise<MyOffer>;
   letter(id: string): Promise<Blob>;
   /** Mail me a code to confirm the next step with. */
