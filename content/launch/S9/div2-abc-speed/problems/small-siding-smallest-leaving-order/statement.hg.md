@@ -1,6 +1,6 @@
-`n` wagons ek line me khade hain, unke numbers `a[1], ..., a[n]` sab alag hain aur `1` se `n` tak hain. Sabko ek **siding** se guzarna hai jo ek taraf se band hai, isliye jo wagon aakhri me gaya wo pehle nikalta hai. Siding me ek waqt par **zyada se zyada `c` wagons** aa sakte hain.
+`n` wagons ek line me hain, unke numbers `a[1], ..., a[n]` sab alag hain aur `1` se `n` tak hain. Sabko ek **siding** se guzarna hai jo ek taraf se band hai, isliye jo wagon aakhri me gaya wo pehle nikalta hai. Usme ek waqt par **zyada se zyada `c` wagons** aa sakte hain.
 
-Har step me do me se ek kaam kar sakte ho:
+Har step me do me se ek kaam karo:
 
 - line ke aage wale wagon ko siding me push karo, agar jagah ho;
 - aakhri push hua wagon siding se nikaal kar rawana karo.
