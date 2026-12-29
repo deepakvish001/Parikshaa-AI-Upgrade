@@ -1,7 +1,5 @@
-Hyderabad ka ek college quiz club buzzer round chalata hai. Sahi jawab points jodta hai aur galat jawab points ghataata hai, isliye final score **negative** bhi ho sakta hai. Scores -1000000000 se 1000000000 tak ke poore numbers hain.
+**`t` rounds me har ek ke liye doosra sabse bada distinct score print karo, ya NONE.**
 
-Winner ko trophy milti hai, aur ek **runner-up** prize bhi hai. Runner-up score **doosra sabse bada alag score** hai: wo sabse bada score jo top score se **strictly chhota** ho. Agar do teams top par tie karein, to bhi runner-up score ek alag, neeche wala number hai. Scores `75 75 60` ke liye top score 75 hai aur runner-up score 60.
+Ye wo sabse bada score hai jo top score se **strictly chhota** ho: `75 75 60` me top 75 hai aur jawab 60. Sab score same hon to koi nahi. Scores -1000000000 se 1000000000 tak ke poore numbers hain.
 
-Agar har team ka score ek jaisa hai, to koi runner-up score nahi hai, aur tum **NONE** print karte ho.
-
-Input me `t` test cases hain, har quiz round ka ek. Function `secondHighest(a)` likho. Ise ek round ke final scores ka array `a` milta hai, aur ye array par **ek hi walk** me do variables ke saath runner-up score lautata hai. Jab runner-up score nahi hota, to ye ek khaas value lautata hai: C++ aur C me `LLONG_MIN`, Java me `Long.MIN_VALUE`, Python me `None` aur JavaScript me `null`. Baaki program us value ke liye **NONE** print karta hai, warna number, har test case ki ek line.
+Function `secondHighest(a)` likho. Ise ek round ka array `a` milta hai aur ye **ek hi walk** me do variables se jawab return karta hai. Jawab na ho to special value return karta hai: C++ aur C me `LLONG_MIN`, Java me `Long.MIN_VALUE`, Python me `None`, JavaScript me `null`. Aas-paas ka program us value par **NONE** print karta hai, warna number, har round ki ek line.
