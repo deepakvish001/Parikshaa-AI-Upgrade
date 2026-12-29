@@ -41,6 +41,7 @@ const SCREENS: Readonly<Record<LearnScreenId, readonly [name: string, group: str
   aptitude: ["Aptitude", "Practice"],
   potd: ["Problem of the day", "Practice"],
   contests: ["Contests", "Practice"],
+  battles: ["Battles", "Practice", "Two learners, one problem, one clock; or one learner against the computer. The judge does more work while it is on."],
   leaderboard: ["Leaderboard", "Practice"],
   companies: ["Companies", "Career"],
   experiences: ["Interview experiences", "Career"],

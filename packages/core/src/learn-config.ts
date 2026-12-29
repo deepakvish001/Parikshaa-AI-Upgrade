@@ -60,6 +60,7 @@ export const LEARN_SCREEN_IDS = [
   "aptitude",
   "potd",
   "contests",
+  "battles",
   "leaderboard",
   "companies",
   "experiences",
@@ -128,6 +129,8 @@ export const LEARN_FEATURE_IDS = [
   "projects",
   // Who did a project best, and how fast: by the names of the leaderboard (migration 0156).
   "projectBoard",
+  // ---- Friends in Battles write to each other (docs/learn/BATTLES.md, "Dost") ----
+  "battleChat",
   // ---- Code Studio: web problems (migration 0124 reads this id too: a learner sees none while it is off) ----
   "webStudio",
   // ---- Questions on a learner's own accepted code, and the Pramaan Score made from them (migration 0126) ----
@@ -551,7 +554,7 @@ export function learnConfigProblems(input: unknown): readonly string[] {
  * does not list (one added to Learn after it was saved) comes after the ones it lists, as the default has it; a
  * screen it names that Learn no longer has is dropped. "Study plans" was one page with Practice until it had its own: a
  * setting saved before it has it after Practice, on, soon or off as Practice is. "ML Problems" and "Web Problems" came
- * after Problems too (28 Dec 2026), and "FDE Problems" and "LLD Problems" after them (29 Dec): a setting saved before has them after it, off until staff turn each on; the leaderboard, a tab of Achievements
+ * after Problems too (28 Dec 2026), and "FDE Problems" and "LLD Problems" after them (29 Dec), and "Battles" after Contests: a setting saved before has them after it, off until staff turn each on; the leaderboard, a tab of Achievements
  * until it had its own, after Contests as Achievements is (it shows while its feature is on too, `leaderboardShows`). Never throws: null, a string, an older shape all give a setting.
  */
 export function normalizeLearnConfig(input: unknown): LearnConfig {
@@ -583,7 +586,13 @@ export function normalizeLearnConfig(input: unknown): LearnConfig {
     seen.add(id);
     screens.splice(place + 1, 0, { id, state: "off", signIn: screens[place]!.signIn });
   }
-  const contests = screens.findIndex((s) => s.id === "contests");
+  // Battles stand after Contests, off until staff open them.
+  const rounds = screens.findIndex((s) => s.id === "contests");
+  if (rounds !== -1 && !seen.has("battles")) {
+    seen.add("battles");
+    screens.splice(rounds + 1, 0, { id: "battles", state: "off", signIn: screens[rounds]!.signIn });
+  }
+  const contests = rounds !== -1 && screens[rounds + 1]?.id === "battles" ? rounds + 1 : rounds;
   const achievements = screens.find((s) => s.id === "achievements");
   if (achievements !== undefined && !seen.has("leaderboard")) {
     seen.add("leaderboard");
