@@ -1,0 +1,383 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-one-bad-traveller-of-twelve",
+  "version": 1,
+  "title": "One bad traveller out of twelve",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1420,
+  "tags": {
+    "topics": [
+      "llm",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "partial-success",
+      "dependent-records"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, list and tests; the common practice of keeping the good records of a batch and reporting the bad ones by place.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f6",
+      "module": "Answers a program can use",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON with one key, `items`. A `\\u0020` in a text is a space.",
+  "output_format": "For every case one line of JSON: the dict you returned, with `good` and `bad`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of items ≤ 60`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "items",
+      "type": "int",
+      "min": 0,
+      "max": 60,
+      "note": "how many entries the model's list has"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty list gives two empty lists.",
+    "case": "Small and capital letters are the same when two names are compared. The name in good keeps its letters."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adult-must-come-first.py"
+      },
+      "expect": "WA",
+      "why": "Decides everything in one walk, so a baby named before its mother is refused."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-name-is-a-repeat.py"
+      },
+      "expect": "WA",
+      "why": "Compares names only, so the grandfather and the grandson with the same name become one traveller."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-refused-adult-still-counts.py"
+      },
+      "expect": "WA",
+      "why": "Collects every name in the list as a possible holder, also a person whose age could not be read."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-crashes-on-a-plain-name.py"
+      },
+      "expect": "RE",
+      "why": "Expects every item to be a dict, and the model sometimes writes only the name as a text."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"items\": [{\"name\": \"Asha Rao\", \"age\": 34}, {\"name\": \"Om Rao\", \"age\": \"five\"}, {\"name\": \" Leela Rao \", \"age\": 61}, {\"name\": \"Tara Rao\", \"age\": 1, \"with\": \"asha rao\"}]}\n{\"items\": [{\"name\": \"Imran Khan\", \"age\": 28}, {\"name\": \"\", \"age\": 30}, {\"name\": \"Imran khan\", \"age\": 28}]}\n",
+          "expected": "{\"bad\": [{\"place\": 2, \"why\": \"age\"}], \"good\": [{\"age\": 34, \"name\": \"Asha Rao\"}, {\"age\": 61, \"name\": \"Leela Rao\"}, {\"age\": 1, \"name\": \"Tara Rao\"}]}\n{\"bad\": [{\"place\": 2, \"why\": \"name\"}, {\"place\": 3, \"why\": \"repeat\"}], \"good\": [{\"age\": 28, \"name\": \"Imran Khan\"}]}\n",
+          "explanation": "Case 1: only place 2 is refused; `\"five\"` is a text. Tara is 1 year old and Asha, an adult of the list, holds her. Case 2: place 3 is the same name and age as place 1."
+        },
+        {
+          "input": "1\n{\"items\": [{\"name\": \"Tara\", \"age\": 1, \"with\": \"Ravi\"}, {\"name\": \"Ravi\", \"age\": 12}, {\"name\": \"Ravi\", \"age\": 40}, \"Meera, 9\", {\"name\": \"Om\", \"age\": 0, \"with\": \"Leela\"}, {\"name\": \"Leela\", \"age\": \"61\"}]}\n",
+          "expected": "{\"bad\": [{\"place\": 4, \"why\": \"not a traveller\"}, {\"place\": 5, \"why\": \"no adult\"}, {\"place\": 6, \"why\": \"age\"}], \"good\": [{\"age\": 1, \"name\": \"Tara\"}, {\"age\": 12, \"name\": \"Ravi\"}, {\"age\": 40, \"name\": \"Ravi\"}]}\n",
+          "explanation": "Tara's adult stands two places after her. The two Ravis have different ages, so both stay. Leela is refused because her age is a text, so Om has no adult."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"items\": []}\n",
+          "note": "an empty list"
+        },
+        {
+          "input": "1\n{\"items\": [null]}\n",
+          "note": "one item that is nothing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"items\": [{\"name\": \"A\", \"age\": 120}, {\"name\": \"B\", \"age\": 0, \"with\": \"A\"}, {\"name\": \"C\", \"age\": 121}, {\"name\": \"D\", \"age\": -1}]}\n",
+          "note": "0 and 120 are ages, -1 and 121 are not"
+        },
+        {
+          "input": "1\n{\"items\": [{\"name\": \"A\", \"age\": 2}, {\"name\": \"B\", \"age\": 1, \"with\": \"C\"}, {\"name\": \"C\", \"age\": 17}, {\"name\": \"D\", \"age\": 1, \"with\": \"E\"}, {\"name\": \"E\", \"age\": 18}]}\n",
+          "note": "2 needs nobody, 17 can hold nobody, 18 can"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"items\": [\"Asha\", 34, {\"name\": \"Om\"}, {\"age\": 3}, {\"name\": \"Om\", \"age\": 5.0}, {\"name\": \"Om\", \"age\": true}]}\n",
+          "note": "everyone is bad"
+        },
+        {
+          "input": "1\n{\"items\": [{\"name\": \"Asha\", \"age\": 30}, {\"name\": \"ASHA\", \"age\": 30}, {\"name\": \"Om\", \"age\": 1, \"with\": \" asha \"}]}\n",
+          "note": "a repeated adult can still hold a baby through the first entry"
+        },
+        {
+          "input": "1\n{\"items\": [{\"name\": \"Om\", \"age\": 1, \"with\": \"Nobody\"}, {\"name\": \"Om\", \"age\": 1, \"with\": \"Asha\"}, {\"name\": \"Asha\", \"age\": 30}]}\n",
+          "note": "the second of two equal babies is a repeat, also when the first has no adult"
+        },
+        {
+          "input": "1\n{\"items\": [{\"name\": \"Asha\", \"age\": 30}, {\"name\": \"Om\", \"age\": 1}, {\"name\": \"Tara\", \"age\": 0, \"with\": null}, {\"name\": \"Zoë\", \"age\": 1, \"with\": 1}]}\n",
+          "note": "with is missing, null or not a text"
+        },
+        {
+          "input": "1\n{\"items\": [{\"name\": \"Asha\", \"age\": \"30\"}, {\"name\": \"Asha\", \"age\": 30}, {\"name\": \"Asha\", \"age\": 30, \"with\": \"x\"}]}\n",
+          "note": "a refused age does not make the next one a repeat"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "babies"
+        ],
+        [
+          3,
+          40,
+          6,
+          "repeats"
+        ],
+        [
+          4,
+          40,
+          6,
+          "types"
+        ],
+        [
+          5,
+          60,
+          8,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          9,
+          "babies"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          40,
+          "babies"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "types"
+        ],
+        [
+          22,
+          200,
+          14,
+          "repeats"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Can you judge a baby at place 1 before you have seen the adult at place 7?",
+    "Go through the list twice. The first walk settles rules 1 to 4 and remembers the adults.",
+    "Keep the result of each place in a list as long as `items`. The second walk checks only the babies, and at the end you read `good` and `bad` off in order."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²) per case, O(n³) with babies",
+      "space": "O(n)",
+      "summary": "Answer the question for each place on its own: look at all the earlier items for a repeat and at the whole list for the adult."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per case",
+      "space": "O(n)",
+      "summary": "The first walk settles everything that needs only the items before, and collects the adults; the second walk settles the babies."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A model gives a list, and some items are bad. What do you do with it?",
+    "back": "Judge each item alone, keep the good ones, and report each bad one with its place and one reason. If an item depends on another, settle the others first: a second walk."
+  },
+  "related": [
+    "fde-seats-that-fit-the-form",
+    "fde-school-trip-list-cut-short",
+    "py-house-points-bad-rows"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Baarah mein se ek galat traveller",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai, jisme ek key hai, `items`. Text mein `\\u0020` space hai.",
+      "output_format": "Har case ke liye JSON ki ek line: jo dict tumne return kiya, `good` aur `bad` ke saath.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of items ≤ 60`",
+      "statement_rules": {
+        "output_when_empty": "Khaali list ka jawab do khaali lists hain.",
+        "case": "Do naam milaate waqt chhote aur bade akshar ek jaise hain. good mein naam ke akshar waise hi rehte hain."
+      },
+      "hints": [
+        "Kya jagah 1 ke bachche ka faisla jagah 7 ke adult ko dekhe bina ho sakta hai?",
+        "List par do baar chalo. Pehla chakkar rules 1 se 4 tay karta hai aur adults ko yaad rakhta hai.",
+        "Har jagah ka nateeja `items` jitni lambi list mein rakho. Doosra chakkar sirf bachchon ko dekhta hai, aur ant mein `good` aur `bad` kram se padh lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har jagah ka jawab alag se nikalo: repeat ke liye saare pehle items dekho aur adult ke liye poori list."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehla chakkar wo sab tay karta hai jise sirf pehle ke items chahiye, aur adults jodta hai; doosra chakkar bachchon ka faisla karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: sirf jagah 2 lautayi jaati hai; `\"five\"` text hai. Tara 1 saal ki hai aur list ki adult Asha use sambhaal rahi hai. Case 2: jagah 3 ka naam aur age wahi hai jo jagah 1 ka."
+            },
+            {
+              "explanation": "Tara ka adult usse do jagah baad hai. Dono Ravi ki age alag hai, isliye dono rehte hain. Leela ki age text hai, isliye wo lautayi jaati hai, aur Om ke paas koi adult nahi bachta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Model ek list deta hai aur usme kuch items galat hain. Uska kya karoge?",
+        "back": "Har item ko alag parkho, achhe rakho, aur har galat wale ki jagah aur ek wajah batao. Agar ek item doosre par nirbhar ho to pehle doosron ka faisla karo: doosra chakkar."
+      }
+    }
+  }
+}

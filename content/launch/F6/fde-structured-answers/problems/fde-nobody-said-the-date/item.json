@@ -1,0 +1,383 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-nobody-said-the-date",
+  "version": 1,
+  "title": "Nobody said the date",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "llm",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "grounding",
+      "unknown-values"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, messages and tests; the common practice of asking a model for the words a value comes from and dropping values without them.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f6",
+      "module": "Answers a program can use",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `message`, `answer` and `required`. A `\\n` in a text is a new line, and `\\u0020` is a space.",
+  "output_format": "For every case one line of JSON: the dict you returned, with `request` and `ask`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ length of message ≤ 1000`\n- `0 ≤ fields in answer, fields in required ≤ 12`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "message",
+      "type": "string",
+      "min": 0,
+      "max": 1000,
+      "note": "length of the customer's text"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without any field, request is an empty dict and ask is an empty list.",
+    "case": "Small and capital letters are the same when you look for a quote and for the words that mean unknown."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-counts-as-unknown.py"
+      },
+      "expect": "WA",
+      "why": "Asks again about 0 children and a \"no\" to breakfast, although the customer has said both."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-quote-is-enough.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that an empty text stands in every text, so a guess with an empty quote is kept."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-compares-letter-for-letter.py"
+      },
+      "expect": "WA",
+      "why": "Looks for the quote exactly as it is, so \"goa\" for \"GOA\" or a line break drops what the customer really said."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-believes-the-word-unknown.py"
+      },
+      "expect": "WA",
+      "why": "Tests only for None, so the text \"unknown\" or \"N/A\" is booked as if it were a city."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"message\": \"Need a hotel in Goa for 2 nights\", \"answer\": {\"to\": {\"value\": \"Goa\", \"quote\": \"hotel in Goa\"}, \"nights\": {\"value\": 2, \"quote\": \"for 2 nights\"}, \"date\": {\"value\": \"2027-01-10\", \"quote\": \"10 January\"}}, \"required\": [\"to\", \"date\", \"nights\"]}\n{\"message\": \"Train to Pune please\", \"answer\": {\"to\": {\"value\": \"Pune\", \"quote\": \"to Pune\"}, \"class\": {\"value\": null, \"quote\": null}}, \"required\": [\"travellers\", \"to\"]}\n",
+          "expected": "{\"ask\": [\"date\"], \"request\": {\"date\": null, \"nights\": 2, \"to\": \"Goa\"}}\n{\"ask\": [\"travellers\"], \"request\": {\"class\": null, \"to\": \"Pune\", \"travellers\": null}}\n",
+          "explanation": "Case 1: the customer never wrote \"10 January\", so the date is a guess and the desk asks. Case 2: `travellers` is not in the answer at all, but it is required. `class` is unknown too, but nobody needs it."
+        },
+        {
+          "input": "1\n{\"message\": \"GOA for us two,\\nno children, no breakfast\", \"answer\": {\"to\": {\"value\": \"Goa\", \"quote\": \"Goa\"}, \"children\": {\"value\": 0, \"quote\": \"two, no children\"}, \"breakfast\": {\"value\": false, \"quote\": \"no breakfast\"}, \"name\": {\"value\": \"Unknown\", \"quote\": \"us\"}, \"budget\": {\"value\": 5000, \"quote\": \"\"}}, \"required\": [\"name\", \"children\", \"breakfast\", \"budget\"]}\n",
+          "expected": "{\"ask\": [\"name\", \"budget\"], \"request\": {\"breakfast\": false, \"budget\": null, \"children\": 0, \"name\": null, \"to\": \"Goa\"}}\n",
+          "explanation": "Capital letters and the line break do not matter. `0` and `false` were said, so they stay. The name says only that it is unknown, and the budget has an empty quote."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"message\": \"\", \"answer\": {}, \"required\": []}\n",
+          "note": "nothing at all"
+        },
+        {
+          "input": "1\n{\"message\": \"Hello\", \"answer\": {}, \"required\": [\"to\"]}\n",
+          "note": "an empty answer, one needed field"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"message\": \"Goa\", \"answer\": {\"to\": {\"value\": \"Goa\", \"quote\": \"Goa\"}}, \"required\": [\"to\"]}\n",
+          "note": "the quote is the whole message"
+        },
+        {
+          "input": "1\n{\"message\": \"Goa\", \"answer\": {\"to\": {\"value\": \"Goa\", \"quote\": \"Goa!\"}}, \"required\": [\"to\"]}\n",
+          "note": "the quote is one letter longer than the message"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"message\": \"\", \"answer\": {\"to\": {\"value\": \"Goa\", \"quote\": \"\"}}, \"required\": [\"to\"]}\n",
+          "note": "an empty quote with an empty message"
+        },
+        {
+          "input": "1\n{\"message\": \"to be told later\", \"answer\": {\"to\": {\"value\": \" \\n N/A \", \"quote\": \"to be told\"}, \"date\": {\"value\": \"NOT GIVEN\", \"quote\": \"later\"}}, \"required\": [\"date\", \"to\"]}\n",
+          "note": "spaces and capital letters around a word for unknown"
+        },
+        {
+          "input": "1\n{\"message\": \"I am Unknown Rao\", \"answer\": {\"name\": {\"value\": \"Unknown Rao\", \"quote\": \"unknown rao\"}}, \"required\": [\"name\"]}\n",
+          "note": "a real name that begins with Unknown stays"
+        },
+        {
+          "input": "1\n{\"message\": \"Goa, not Kochi, for 2 adults\", \"answer\": {\"nights\": {\"value\": 2, \"quote\": \"Goa for 2\"}}, \"required\": [\"nights\"]}\n",
+          "note": "the same words are there, but not next to each other"
+        },
+        {
+          "input": "1\n{\"message\": \"it is \\nzoë \\n DIAS here\", \"answer\": {\"name\": {\"value\": \" Zoë Dias \", \"quote\": \"Zoë Dias\"}, \"to\": {\"value\": null, \"quote\": \"here\"}}, \"required\": [\"to\", \"name\", \"date\"]}\n",
+          "note": "a kept text is not tidied, and the order of ask is that of required"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          4,
+          "spaces"
+        ],
+        [
+          3,
+          40,
+          4,
+          "blank"
+        ],
+        [
+          4,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          5,
+          60,
+          8,
+          "spaces"
+        ],
+        [
+          6,
+          60,
+          8,
+          "blank"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          8,
+          "spaces"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          8,
+          "blank"
+        ],
+        [
+          22,
+          200,
+          5,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Make both texts look the same before you compare them: small letters, and one space between words.",
+    "An empty text stands in every text. What does that mean for an empty quote?",
+    "Write a small helper that says whether one field is known. Then fill `request` from both lists of names, and build `ask` by going through `required`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(f · m · q) per case",
+      "space": "O(m)",
+      "summary": "Turn each quote into a list of characters and slide it over the message by hand, one place at a time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(f · m) per case",
+      "space": "O(m)",
+      "summary": "Bring message and quote to the same plain form once, test each field with the four rules, and ask for each required field that stayed unknown."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you notice that a model filled in something the customer never said?",
+    "back": "Ask for the customer's words behind each value and look for them in the message. No words, no value: store unknown and ask. Keep 0 and False, because they are answers."
+  },
+  "related": [
+    "fde-seats-that-fit-the-form",
+    "fde-friday-for-one-and-a-half-lakh",
+    "py-school-office-fill-blanks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Date to kisi ne batayi hi nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `message`, `answer` aur `required`. Text mein `\\n` nayi line hai aur `\\u0020` space hai.",
+      "output_format": "Har case ke liye JSON ki ek line: jo dict tumne return kiya, `request` aur `ask` ke saath.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ length of message ≤ 1000`\n- `0 ≤ fields in answer, fields in required ≤ 12`",
+      "statement_rules": {
+        "output_when_empty": "Koi field na ho to request khaali dict hai aur ask khaali list.",
+        "case": "quote dhoondhte waqt aur unknown wale words mein chhote aur bade akshar ek jaise hain."
+      },
+      "hints": [
+        "Milaane se pehle dono texts ko ek jaisa banao: chhote akshar, aur words ke beech ek space.",
+        "Khaali text har text ke andar hota hai. Khaali quote ke liye iska kya matlab hai?",
+        "Ek chhota helper likho jo bataye ki ek field known hai ya nahi. Phir naamon ki dono lists se `request` bharo, aur `required` par chal kar `ask` banao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har quote ko characters ki list banao aur use message par haath se ek ek jagah khiskao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Message aur quote ko ek hi saade roop mein lao, har field ko chaar niyamon se parkho, aur jo required field unknown rahi uske liye poocho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: customer ne \"10 January\" kabhi nahi likha, isliye date andaaza hai aur desk poochega. Case 2: `travellers` answer mein hai hi nahi, par required hai. `class` bhi unknown hai, par wo zaroori nahi."
+            },
+            {
+              "explanation": "Bade akshar aur nayi line se fark nahi padta. `0` aur `false` kahe gaye the, isliye rehte hain. Naam sirf itna kehta hai ki unknown hai, aur budget ka quote khaali hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kaise pata chalega ki model ne wo bhar diya jo customer ne kaha hi nahi?",
+        "back": "Har value ke peeche customer ke words maango aur unhe message mein dhoondho. Words nahi to value nahi: unknown rakho aur poocho. 0 aur False rakho, kyunki wo jawab hain."
+      }
+    }
+  }
+}

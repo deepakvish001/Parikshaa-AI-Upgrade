@@ -1,0 +1,406 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-school-trip-list-cut-short",
+  "version": 1,
+  "title": "The school trip list that stopped mid-name",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "llm",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "truncated-json",
+      "continuation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, fake model and tests; the common practice of keeping the whole records of a cut off answer and asking for the rest.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f6",
+      "module": "Answers a program can use",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `travellers`, the true list; `room`, how many characters fit into one reply; `style`, how the model writes: `tight`, `spaced` or `lines`; `repeats`, how many of the travellers that you hold last it writes again; `before` and `after`, the other keys around the list.",
+  "output_format": "For every case one line of JSON: `answer`, what you returned, and `calls`: for each call how many `ref`s you sent.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of travellers ≤ 60`\n- `0 ≤ room ≤ 20000`\n- `0 ≤ repeats ≤ 3`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "travellers",
+      "type": "int",
+      "min": 0,
+      "max": 60
+    },
+    {
+      "name": "room",
+      "type": "int",
+      "min": 0,
+      "max": 20000,
+      "note": "characters in one reply"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A complete reply with an empty list gives no travellers, and complete is true.",
+    "no_answer": "When a cut reply brings nothing new, return what you hold, and complete is false.",
+    "ties": "Of two travellers with the same ref the first one is kept."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-flat-pattern-for-objects.py"
+      },
+      "expect": "FAIL",
+      "why": "Looks for brackets without brackets between them, so it finds the inner meal and never the traveller around it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-brackets-by-hand.py"
+      },
+      "expect": "FAIL",
+      "why": "Counts brackets without looking whether they stand inside a text, so a note with a bracket ends a traveller too early."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-until-it-is-whole.py"
+      },
+      "expect": "RE",
+      "why": "Never notices that a call brought nothing new, so one long entry that does not fit is asked for without end."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sends-only-the-newest-refs.py"
+      },
+      "expect": "FAIL",
+      "why": "Tells the model only what the last reply brought, so from the third call on it writes the first travellers again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-repeats.py"
+      },
+      "expect": "WA",
+      "why": "Adds every traveller of every reply, so a child that the model wrote twice gets two seats."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"travellers\": [{\"ref\": \"T1\", \"name\": \"Om Prakash Iyer\"}, {\"ref\": \"T2\", \"name\": \"Asha Rao\"}, {\"ref\": \"T3\", \"name\": \"Dev\"}], \"room\": 85, \"style\": \"spaced\", \"repeats\": 0, \"before\": {}, \"after\": {}}\n",
+          "expected": "{\"answer\": {\"complete\": true, \"travellers\": [{\"name\": \"Om Prakash Iyer\", \"ref\": \"T1\"}, {\"name\": \"Asha Rao\", \"ref\": \"T2\"}, {\"name\": \"Dev\", \"ref\": \"T3\"}]}, \"calls\": [0, 1]}\n",
+          "explanation": "The first text ends after 85 characters, in the middle of the second traveller: `{\"travellers\": [{\"ref\": \"T1\", \"name\": \"Om Prakash Iyer\"}, {\"ref\": \"T2\", \"name\": \"Asha`. Only T1 is whole. The second call sends one `ref` and gets the other two in a text that is not cut."
+        },
+        {
+          "input": "2\n{\"travellers\": [{\"ref\": \"T1\", \"name\": \"Zoe\", \"meal\": {\"kind\": \"veg\", \"note\": \"no }\"}}, {\"ref\": \"T2\", \"name\": \"Om\"}], \"room\": 90, \"style\": \"tight\", \"repeats\": 1, \"before\": {\"trip\": \"Goa\"}, \"after\": {\"count\": 2}}\n{\"travellers\": [{\"ref\": \"T1\", \"name\": \"Om\"}, {\"ref\": \"T2\", \"name\": \"A very long name that never fits\"}], \"room\": 60, \"style\": \"tight\", \"repeats\": 0, \"before\": {}, \"after\": {}}\n",
+          "expected": "{\"answer\": {\"complete\": false, \"travellers\": [{\"meal\": {\"kind\": \"veg\", \"note\": \"no }\"}, \"name\": \"Zoe\", \"ref\": \"T1\"}]}, \"calls\": [0, 1]}\n{\"answer\": {\"complete\": false, \"travellers\": [{\"name\": \"Om\", \"ref\": \"T1\"}]}, \"calls\": [0, 1]}\n",
+          "explanation": "Case 1: the bracket in `no }` belongs to a text. The second reply writes T1 again and is cut before T2 is whole, so it brings nothing new. Case 2: T2 is longer than one reply. The desk gets one traveller and knows that the list is not complete."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"travellers\": [], \"room\": 100, \"style\": \"spaced\", \"repeats\": 0, \"before\": {}, \"after\": {}}\n",
+          "note": "an empty list that fits"
+        },
+        {
+          "input": "1\n{\"travellers\": [{\"ref\": \"T1\"}], \"room\": 0, \"style\": \"spaced\", \"repeats\": 0, \"before\": {}, \"after\": {}}\n",
+          "note": "not one character fits"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"travellers\": [{\"ref\": \"T1\"}], \"room\": 31, \"style\": \"spaced\", \"repeats\": 0, \"before\": {}, \"after\": {}}\n{\"travellers\": [{\"ref\": \"T1\"}], \"room\": 30, \"style\": \"spaced\", \"repeats\": 0, \"before\": {}, \"after\": {}}\n",
+          "note": "the text fits exactly, and one character less: the last bracket is missing, all travellers are whole"
+        },
+        {
+          "input": "2\n{\"travellers\": [{\"ref\": \"T1\"}, {\"ref\": \"T2\"}], \"room\": 28, \"style\": \"spaced\", \"repeats\": 0, \"before\": {}, \"after\": {}}\n{\"travellers\": [{\"ref\": \"T1\"}, {\"ref\": \"T2\"}], \"room\": 29, \"style\": \"spaced\", \"repeats\": 0, \"before\": {}, \"after\": {}}\n",
+          "note": "cut just before and just after the closing bracket of the first traveller"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"travellers\": [{\"ref\": \"T1\", \"name\": \"Om\"}, {\"ref\": \"T2\", \"meal\": {\"kind\": \"veg\"}, \"name\": \"Zoë\"}], \"room\": 73, \"style\": \"tight\", \"repeats\": 0, \"before\": {}, \"after\": {}}\n",
+          "note": "cut after the closing bracket of an inner object"
+        },
+        {
+          "input": "1\n{\"travellers\": [{\"ref\": \"T1\"}, {\"ref\": \"T2\"}], \"room\": 60, \"style\": \"spaced\", \"repeats\": 0, \"before\": {}, \"after\": {\"bus\": {\"seats\": 40}, \"count\": 2}}\n",
+          "note": "the cut falls into a key after the list"
+        },
+        {
+          "input": "1\n{\"travellers\": [{\"ref\": \"T1\"}], \"room\": 20, \"style\": \"spaced\", \"repeats\": 0, \"before\": {\"trip\": {\"to\": \"Goa\", \"days\": [1, 2]}}, \"after\": {}}\n",
+          "note": "the cut falls before the list begins"
+        },
+        {
+          "input": "1\n{\"travellers\": [{\"ref\": \"T1\", \"note\": \"]}\"}, {\"ref\": \"T2\", \"note\": \"\\\"}, {\\\"\"}, {\"ref\": \"T3\", \"note\": \"\\\\\"}], \"room\": 105, \"style\": \"spaced\", \"repeats\": 0, \"before\": {\"trip\": {\"stops\": [{\"ref\": \"S1\"}]}}, \"after\": {}}\n",
+          "note": "other objects and lists stand before the travellers"
+        },
+        {
+          "input": "1\n{\"travellers\": [{\"ref\": \"T1\", \"name\": \"Om\"}, {\"ref\": \"T2\", \"name\": \"Asha\"}, {\"ref\": \"T3\", \"name\": \"Dev\"}, {\"ref\": \"T4\", \"name\": \"Tara\"}, {\"ref\": \"T5\", \"name\": \"Zoe\"}], \"room\": 85, \"style\": \"tight\", \"repeats\": 1, \"before\": {}, \"after\": {}}\n",
+          "note": "three calls, and the model writes the last one again each time"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "small"
+        ],
+        [
+          3,
+          40,
+          5,
+          "edge"
+        ],
+        [
+          4,
+          40,
+          6,
+          "again"
+        ],
+        [
+          5,
+          60,
+          8,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          8,
+          "again"
+        ],
+        [
+          7,
+          60,
+          4,
+          "edge"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          60,
+          "again"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          20,
+          "small"
+        ],
+        [
+          22,
+          60,
+          40,
+          "edge"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`json.loads` fails on a text that was cut. But each traveller inside it is a JSON object of its own. Can a JSON reader begin at a given place?",
+    "Find where the list begins, then read one object after the other until one of them cannot be read.",
+    "Write two parts: one takes the whole travellers out of one text, the other makes the calls, drops the repeats and decides when to stop."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k · s²) per case, s characters in a reply",
+      "space": "O(s)",
+      "summary": "Cut the text back to each closing bracket from the end, close the list and the object, and take the first version that can be read as JSON."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k · s) per case, k calls and s characters in a reply",
+      "space": "O(s)",
+      "summary": "Let the JSON decoder read one traveller after the other from the start of the list, stop at the first that fails, and ask again while each call brings something new."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A model's list was cut off at its length limit. What do you keep, and what do you do next?",
+    "back": "Keep each record that arrived up to its own closing bracket, never half a one. Ask again with the refs you hold, drop repeats, stop when a call brings nothing new, and say whether the list is complete."
+  },
+  "related": [
+    "fde-booking-hidden-in-the-reply",
+    "fde-one-bad-traveller-of-twelve",
+    "fde-reply-arrives-in-pieces"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "School trip ki list jo naam ke beech mein ruk gayi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `travellers`, asli list; `room`, ek reply mein kitne characters aate hain; `style`, model kaise likhta hai: `tight`, `spaced` ya `lines`; `repeats`, tumhare paas ke aakhri kitne travellers wo dobara likhta hai; `before` aur `after`, list ke aas paas ki doosri keys.",
+      "output_format": "Har case ke liye JSON ki ek line: `answer`, jo tumne return kiya, aur `calls`: har call mein tumne kitne `ref`s bheje.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of travellers ≤ 60`\n- `0 ≤ room ≤ 20000`\n- `0 ≤ repeats ≤ 3`",
+      "statement_rules": {
+        "output_when_empty": "Poori reply mein list khaali ho to koi traveller nahi, aur complete true hai.",
+        "no_answer": "Jab kati hui reply kuch naya nahi laati, to jo paas hai wo return karo, aur complete false hai.",
+        "ties": "Ek hi ref ke do travellers mein se pehla rakha jaata hai."
+      },
+      "hints": [
+        "Kate hue text par `json.loads` fail hota hai. Par uske andar har traveller apne aap mein ek JSON object hai. Kya JSON reader di gayi jagah se shuru kar sakta hai?",
+        "Dhoondho list kahan shuru hoti hai, phir ek ke baad ek object padho jab tak koi ek padha na jaa sake.",
+        "Do hisse likho: ek, ek text se poore travellers nikalta hai; doosra calls karta hai, repeats hataata hai aur tay karta hai kab rukna hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Text ko ant se har closing bracket tak chhota karo, list aur object band karo, aur jo pehla roop JSON ki tarah padha jaaye wo lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "JSON decoder ko list ki shuruaat se ek ke baad ek traveller padhne do, jo pehla fail ho wahan ruko, aur jab tak har call kuch naya laaye tab tak phir poocho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla text 85 characters ke baad ruk jaata hai, doosre traveller ke beech mein: `{\"travellers\": [{\"ref\": \"T1\", \"name\": \"Om Prakash Iyer\"}, {\"ref\": \"T2\", \"name\": \"Asha`. Sirf T1 poora hai. Doosri call ek `ref` bhejti hai aur baaki do bina kate text mein milte hain."
+            },
+            {
+              "explanation": "Case 1: `no }` ka bracket text ka hissa hai. Doosri reply T1 phir likhti hai aur T2 poora hone se pehle kat jaati hai, isliye kuch naya nahi laati. Case 2: T2 ek reply se lamba hai. Desk ko ek traveller milta hai aur pata hota hai ki list poori nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Model ki list length limit par kat gayi. Kya rakhoge, aur phir kya karoge?",
+        "back": "Har wo record rakho jo apne closing bracket tak aaya, aadha kabhi nahi. Apne refs ke saath phir poocho, repeats hatao, jab call kuch naya na laaye to ruko, aur batao ki list poori hai ya nahi."
+      }
+    }
+  }
+}
