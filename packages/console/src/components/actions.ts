@@ -102,6 +102,7 @@ export const ACTIONS: Readonly<Record<string, string>> = {
   "org.verified": "verified the company",
   "org.unverified": "took back the company's verification",
   "operator.address_changed": "changed the careers address",
+  "operator.address_freed": "freed a careers address",
   "operator.company_verified": "verified the company",
   "operator.company_unverified": "took back the company's verification",
   "operator.job_released": "let a held job open",

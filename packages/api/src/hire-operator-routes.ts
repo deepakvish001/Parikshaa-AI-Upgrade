@@ -59,8 +59,8 @@ const company = z.object({
   modelCostMicroUsd: z.number().describe("What the AI cost for them this month, in millionths of a dollar."),
   verification: verification.nullable(),
   place: z
-    .object({ city: z.string(), people: z.number().int().nullable(), address: z.string().nullable() })
-    .describe("What the company says of itself: its city, or empty, and about how many it is; and its careers page's own address, null until it has one."),
+    .object({ city: z.string(), people: z.number().int().nullable(), address: z.string().nullable(), older: z.array(z.string()).readonly() })
+    .describe("What the company says of itself: its city, or empty, and about how many it is; and its careers page's own address, null until it has one, with those it had before, which open the same page."),
 });
 const job = z.object({
   id: z.string(),
@@ -175,7 +175,7 @@ export function registerHireOperatorRoutes(
       schema: {
         tags: TAGS,
         summary: "Change a company's careers address",
-        description: "When it asks: it picks one itself only once. The address before still opens its page, and is never given to another company.",
+        description: "When it asks: it picks one itself only once. The address before still opens its page, and is given to no other company unless it is freed.",
         security: SECURED,
         params: companyParams,
         body: z.object({ address: z.string().max(100), reason: why }).strict(),
@@ -184,6 +184,25 @@ export function registerHireOperatorRoutes(
     },
     async (request, reply) => {
       const out = await as(request, reply, (actor) => hire.readdress(actor, request.params.publicId, request.body.address, request.body.reason));
+      if (out !== undefined) return reply.send(out);
+    },
+  );
+
+  routes.post(
+    "/operator/hire/companies/:publicId/address/free",
+    {
+      schema: {
+        tags: TAGS,
+        summary: "Free a careers address",
+        description: "For the company whose name it is: it opens nothing from now on, and may be picked again. 422 for the present address of a verified company that is not paused: change that one first. Audited on both sides.",
+        security: SECURED,
+        params: companyParams,
+        body: z.object({ address: z.string().max(100), reason: why }).strict(),
+        response: { 200: z.object({ address: z.string() }), ...refusals },
+      },
+    },
+    async (request, reply) => {
+      const out = await as(request, reply, (actor) => hire.freeAddress(actor, request.params.publicId, request.body.address, request.body.reason));
       if (out !== undefined) return reply.send(out);
     },
   );

@@ -1,5 +1,5 @@
 import type { OrgId } from "@parikshaa/core";
-import { hireScoped, hireStaff } from "./candidate-store.js";
+import { hireOperator, hireScoped, hireStaff } from "./candidate-store.js";
 import type { SqlExecutor } from "./sql.js";
 
 /** Where a company is, how many it is, and the short address of its careers page (migration 0161). */
@@ -66,6 +66,11 @@ export class HirePlaceStore {
       await tx.query(`UPDATE hire_addresses SET current = true WHERE org_id = $1 AND address = $2`, [orgId, address]);
       return true;
     });
+  }
+
+  /** Free an address of this company's, for Parikshaa's operator: it opens nothing, and may be another's. Never the present one of a company in good standing (migration 0163). */
+  async free(orgId: OrgId, address: string): Promise<"freed" | "not_theirs" | "in_use"> {
+    return hireScoped(this.#sql, hireOperator, async (tx) => (await tx.query<{ out: "freed" | "not_theirs" | "in_use" }>(`SELECT hire_free_address($1, $2) AS out`, [address, orgId]))[0]!.out);
   }
 
   /** The public ID of the verified company whose address this is or was, or null. */
