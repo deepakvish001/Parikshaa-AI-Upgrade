@@ -347,7 +347,7 @@ export class LearnProjects implements LaneService {
           checks: s === judged ? s.checks : [],
         };
       }),
-      ahead: waits ? this.base.practice.projectsAhead() : null,
+      queue: waits ? this.base.practice.projectsAhead() : null,
       best: best(sent),
       lateBest: lateBest(sent),
       runs: steps["run"] ?? 0,

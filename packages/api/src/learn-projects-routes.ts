@@ -78,7 +78,7 @@ const runView = z.object({
   hiddenChecks: z.number().int(),
   hints: z.array(z.object({ title: z.string(), steps: z.array(z.string()).readonly() })).readonly(),
   submissions: z.array(submission).readonly(),
-  ahead: z.number().int().nullable(),
+  queue: z.number().int().nullable().describe("Programs before mine at the judge, as far as this server knows; null when nothing of mine waits."),
   best: points,
   lateBest: points,
   runs: z.number().int(),

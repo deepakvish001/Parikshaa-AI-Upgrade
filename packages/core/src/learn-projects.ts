@@ -164,7 +164,7 @@ export interface ProjectRunView {
   /** Newest first. */
   readonly submissions: readonly ProjectSubmissionView[];
   /** Programs before mine at the judge, as far as is known; null when nothing of mine waits. */
-  readonly ahead: number | null;
+  readonly queue: number | null;
   readonly best: number | null;
   readonly lateBest: number | null;
   /** How often I pressed Run. */

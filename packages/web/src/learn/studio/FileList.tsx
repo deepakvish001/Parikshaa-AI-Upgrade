@@ -25,7 +25,7 @@ export function KindMark({ path }: { readonly path: string }) {
   const kind = webFileKind(path);
   return (
     <span className={`sto-kind sto-kind-${kind}`} aria-hidden="true">
-      {MARK[kind]}
+      {path.endsWith(".py") ? "PY" : MARK[kind]}
     </span>
   );
 }

@@ -214,7 +214,7 @@ describe("a run", () => {
     held = new Promise((resolve) => (go = resolve));
     await submit("Asha", run, "all");
     await Promise.all([read("Asha", run), read("Asha", run), submit("Asha", run, "all")]);
-    expect((await read("Asha", run)).ahead).not.toBeNull();
+    expect((await read("Asha", run)).queue).not.toBeNull();
     go();
     held = null;
     expect((await settled("Asha", run)).submissions).toHaveLength(1);

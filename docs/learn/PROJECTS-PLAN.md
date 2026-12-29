@@ -1,7 +1,7 @@
 # Projects: asli chhota system banao, browser me (plan, 29 Dec 2026)
 
 **Owner ne kya maanga (29 Dec 2026):** LeetCode ke "Project" page ke 8 screenshot dekar: "kuch aisa projects build kar sakte kya? pura
-detailed plan do, complete end to end, hamare existing ke hisab se". Tracker row 196. **P0 mock ban gaya** ([mock-v7](mock-v7/README.md) "Aathvaan daur", 29 Dec); **P1 (judge aur content ka roop) bhi bana**; learner ko abhi kuch nahi dikhta.
+detailed plan do, complete end to end, hamare existing ke hisab se". Tracker row 196. **P0 mock ban gaya** ([mock-v7](mock-v7/README.md) "Aathvaan daur", 29 Dec); **P1 (judge aur content ka roop)** aur **P2 (database, API, pages)** bhi bane; switch `projects` band hai, isliye learner ko abhi kuch nahi dikhta.
 
 **Seedha jawab: haan.** Iska sabse mushkil hissa (learner ka server band sandbox me chalana aur chhupe checks se jaanchna) hamare paas
 pehle se chal raha hai. Naya kaam: project ka roop, timer wala run, score, Python, content, aur aakhir me AI agent.
@@ -61,6 +61,9 @@ Projects (list) → Project page → "Start?" dialog → Workspace (timer) → R
 ---
 
 ## 3. Screens (v7 roop, light, dark, phone)
+
+**Jaisa bana (P2, 29 Dec):** `web/src/learn/projects/`. Address do hisse ke: workspace `build/work/<run>`, nateeja `build/run/<run>` (neeche ki table me purana socha hua naam hai).
+Leaderboard, votes aur profile ki line P4 me. Start me "dobara mat dikhao" nahi hai: bhasha har baar chunni hoti hai. Switch on ho to Projects side bar me Problems ke baad; phone ke neeche ke 5 tab wahi.
 
 | Screen | Address | Phone par |
 |---|---|---|
@@ -150,6 +153,15 @@ sach me chahiye (Docker, Git, Linux), alag machine par, [LEARN-BUILD-LABS.md](..
 ---
 
 ## 6. Data aur API
+
+**Jaisa bana (P2, 29 Dec):** migration `0155` (Hire ka khula PR 0154 tak leta hai). Plan se farak:
+
+- `learn_project_checks` ki jagah **`learn_project_versions`**: project ka har version poora (files, checks, hal). Koi learner policy nahi. Chalta run apne hi version par rehta hai.
+- Judge ke paas ek submission ek hi server le jaata hai (`claimed_at`); 90 second me jawab na aaye to doosra le sakta hai. Judge me jagah na ho to 5 second baad phir. Hourly sweep bachi hui jaanchta hai.
+- Samay khatam ya End par: learner ne kuch badla ho tabhi bhejte hain, aur pichhle submit jaisa hi ho to dobara nahi.
+- Do page ek saath khule hon to baad wala purani files upar se nahi likhta (`saves`, 409 `changed_elsewhere`): learner chunta hai.
+- Learner ke jawab me `hidden` aur `weight` naam nahi (OpenAPI ka purana pahra): `shown`, `worth`. Chhupe check ka naam pehle submit ke baad hi dikhta hai.
+- Board (`GET …/board`) aur votes P4 me; `POST …/ask` P5 me. Naye raaste: `GET /project-queue`, `GET|PUT /practice-admin/projects`.
 
 Apne tables, `practice_problems` me nahi: warna project har ginti, search aur plan me sawaal ban kar aa jaayenge, aur ek row me ek hi bhasha hoti hai.
 Stage tests aur Work with AI ne bhi yahi kiya.
@@ -272,7 +284,7 @@ Kism aur level: Build 12, Fix 9, Design 4, AI 5 (pilot samet). Easy 7, Medium 17
 |---|---|---|---|
 | **P0 Mock** (bana, owner ki haan baaki) | mock-v7 me 7 screen: list, page, start dialog, tour, workspace, result, Sahayak panel; ek project (Seat Hold) sach me click hota hua | Light, dark, phone; **owner ki haan** | Owner dekhe |
 | **P1 Neev** ✅ 29 Dec | `project@2` schema, rules, gates; score; Python; SQLite; hostile tests Python ke liye bhi; Seat Hold dono bhasha me | gVisor me reference 3/3, galat hal pakde, naya Submit ka naap likha | P0 |
-| **P2 Product** | Migration, API, web ke 5 page, switch `projects`, console ka page | e2e: start → run → submit → extend → samay khatam → result; `npm run check`, budget, axe, tasveerein hari | P1 |
+| **P2 Product** ✅ 29 Dec (switch band) | Migration, API, web ke 5 page, switch `projects`, console ka page | e2e: start → run → submit → extend → samay khatam → result; `npm run check`, budget, axe, tasveerein hari | P1 |
 | **P3 Pilot** | 6 project × 2 bhasha, English + Hinglish; staging par | Owner aur 5 students khud karein; atakne ki jagah theek | P2, deploy |
 | **P4 Content** | Baaki 24 (parallel lanes, writers ka brief), leaderboard, profile, coins, votes | 30 staging par, 0 fail | Owner ko pilot pasand aaye |
 | **P5 Sahayak agent** | §7; "AI ke saath timed round" (AE5 ka baaki) isi se poora | Eval paas, kharcha naapa, had chalti hui | AI key, budget, paid plan ka faisla |
