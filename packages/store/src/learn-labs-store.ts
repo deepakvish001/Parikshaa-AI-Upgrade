@@ -199,8 +199,8 @@ export const LEARN_LABS_DATA: LearnerDataPart = {
   read: async (tx, orgId, learnerId) => {
     const mine = [orgId, learnerId];
     const work = await tx.query<WorkSql & { title: string }>(`SELECT w.*, l.title FROM learn_lab_work w JOIN learn_labs l ON l.org_id = w.org_id AND l.id = w.lab_id WHERE w.org_id = $1 AND w.learner_id = $2 ORDER BY w.started_at LIMIT 1000`, mine);
-    if (work.length === 0) return null;
     const steps = await tx.query<StepSql>(`SELECT ${STEP} FROM learn_lab_steps WHERE org_id = $1 AND learner_id = $2 ORDER BY lab_id, updated_at LIMIT 20000`, mine);
+    if (work.length === 0) return null;
     return work.map((w) => ({
       lab: w.title,
       startedAt: iso(w.started_at),
