@@ -1,6 +1,4 @@
-Ek tile layer ke paas `n` tiles ki ek lambi patti hai. Tile `i` ka colour code `colour[i]` hai. Wo `q` sawaal poochta hai. Har sawaal me same length ke do sections hote hain: section A tile `a` se shuru hota hai, section B tile `b` se, aur dono me `len` tiles hain. Sections overlap kar sakte hain.
-
-Sirf **har colour ki tiles ki ginti** matter karti hai, unka order nahi. Use jaanna hai ki section A ka collection, **zyada se zyada ek tile ka colour** badal kar, section B ka collection ban sakta hai ya nahi.
+Patti me `n` tiles hain, aur tile `i` ka colour code `colour[i]` hai. `q` sawaalon me se har ek section A (tile `a` se shuru) aur section B (tile `b` se shuru) batata hai, dono me `len` tiles. Sirf **har colour ki tiles ki ginti** matter karti hai, unka order nahi. Sections overlap kar sakte hain.
 
 **Har sawaal ka jawab do:**
 

@@ -1,4 +1,4 @@
-The repair shelf of a conservation room is empty in the morning. Folios stand on it in one line, and each folio is written in a script with a number. Two kinds of things happen:
+A shelf is empty at first. Folios stand on it in one line, and each is written in a script with a number. Process these events:
 
 - `1 p c s`: a packet of `c` folios, all in script `s`, is slipped into the line right after its first `p` folios.
 - `2 l r`: the folios at places `l` to `r` are taken away. The rest close the gap.

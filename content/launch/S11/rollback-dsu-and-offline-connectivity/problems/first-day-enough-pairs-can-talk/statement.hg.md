@@ -1,6 +1,4 @@
-Museum annexe me `n` rooms hain. Mazdoor `m` din tak roz ek pneumatic message tube lagate hain: day `i` par tube `i`, rooms `u` aur `v` ke beech. Tube se message dono taraf jaata hai. Do alag rooms **baat** kar sakte hain agar tubes ek se doosre tak jaati hain, seedhe ya doosre rooms se hoke.
-
-Museum jaanna chahta hai ki nayi shuruaat me kitna samay lagega. Start day `s` ke liye maano ki sirf day `s` ya uske baad lagi tubes hain. Pehle wale dino ki tubes nahi gini jaatin.
+`n` rooms hain, aur `m` din tak day `i` par rooms `u` aur `v` ke beech two-way tube `i` lagti hai. Do alag rooms **baat** kar sakte hain agar tubes ek se doosre tak jaati hain, seedhe ya doosre rooms se hoke. Start day `s` ke liye sirf day `s` ya uske baad lagi tubes hoti hain.
 
 **`1` se `m` tak har start day `s` ke liye wo pehla din batao jiske khatam hone tak alag-alag rooms ke kam se kam `P` unordered pairs baat kar sakte hain. Aisa kabhi na ho to jawab `-1` hai.**
 

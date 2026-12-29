@@ -1,8 +1,6 @@
-A village's farm tracks start at the seed depot, junction `1`, and branch out without ever forming a ring. There are `n` junctions, and every junction `i ≥ 2` is joined by a track to junction `p_i < i`, one step nearer the depot.
+`n` junctions form a tree rooted at junction `1`; every junction `i ≥ 2` is joined to junction `p_i < i`. A tractor starts at the root, drives over every track and comes back. At a junction it takes the branches not yet driven **one after another, in any order**, and finishes one completely before starting the next.
 
-A tractor starts at the depot, drives over every track and comes back. At a junction it takes the branches it has not yet driven **one after another, in any order**, and finishes one branch completely before starting the next.
-
-The driver's notebook gets a letter for every track driven: `D` when going away from the depot and `U` when coming back. It records no junction numbers.
+Its notebook gets `D` for a track driven away from the root and `U` for one driven back. It records no junction numbers.
 
 **How many different notebooks can there be?** Print the number modulo `1000000007`.
 
