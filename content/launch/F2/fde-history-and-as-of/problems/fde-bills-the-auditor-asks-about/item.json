@@ -1,0 +1,230 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-bills-the-auditor-asks-about",
+  "version": 1,
+  "title": "What did we know when we made the bill?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "dates",
+      "window-functions"
+    ],
+    "patterns": [
+      "bitemporal",
+      "as-of-join"
+    ],
+    "extra": [
+      "corrections",
+      "null-handling",
+      "tie-break"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "As it was on that day",
+      "position": 9
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "An auditor, Mr. Pinto, checks a broadband provider's bills against its price list, and many do not agree. The billing team says: \"The list was corrected afterwards. When we made the bill, it was right.\" He asks you for proof, bill by bill: what did the system know **then**, and what does it know **now**?\n\nNothing is ever changed or deleted in the price list. Every price, and every correction, is a new row.\n\n**Table** `price_entries`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `entry_id` | INTEGER, primary key | |\n| `plan_code` | TEXT, not null | |\n| `valid_from` | TEXT, not null | ISO date from which the price holds |\n| `rupees` | INTEGER | The price; **NULL withdraws** the price that was entered for this plan and this `valid_from` |\n| `entered_at` | TEXT, not null | `'YYYY-MM-DD HH:MM:SS'`, when the row was typed in: often after `valid_from`, sometimes long before |\n\n**Table** `bills`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `bill_id` | INTEGER, primary key | |\n| `plan_code` | TEXT, not null | |\n| `bill_day` | TEXT, not null | ISO date; the price of this day must be on the bill |\n| `made_at` | TEXT, not null | `'YYYY-MM-DD HH:MM:SS'`, when the bill was made |\n| `billed_rupees` | INTEGER, not null | What the bill says |\n\nHow to read the price list as it was known at some moment:\n\n1. Take only the rows with `entered_at` up to that moment, that very second included.\n2. For one plan and one `valid_from`, only the row with the latest `entered_at` counts; if several share it, the one with the largest `entry_id`.\n3. If that row is a withdrawal, this `valid_from` is as if it had never been entered. Say 799 holds from 1 April and 899 from 1 July: once the 899 is withdrawn, 799 holds in July too.\n4. The price of a day is the one with the latest remaining `valid_from` on or before that day. If none remains, no price is known: NULL.\n\n**Task:** for every bill return `bill_id`, `known_then` (the price of `bill_day` as known at `made_at`), `known_now` (the same with all rows) and `verdict`, the first that fits:\n\n- `'billed wrong'`: `billed_rupees` is not `known_then`, also when no price was known then;\n- `'corrected later'`: `known_now` is not the same as `known_then`, also when one of them is NULL;\n- `'fine'`: everything else.\n\nSort by `bill_id`.",
+  "schema_sql": "CREATE TABLE price_entries (\n  entry_id INTEGER PRIMARY KEY,\n  plan_code TEXT NOT NULL,\n  valid_from TEXT NOT NULL,\n  rupees INTEGER,\n  entered_at TEXT NOT NULL\n);\nCREATE TABLE bills (\n  bill_id INTEGER PRIMARY KEY,\n  plan_code TEXT NOT NULL,\n  bill_day TEXT NOT NULL,\n  made_at TEXT NOT NULL,\n  billed_rupees INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO price_entries VALUES\n(1,'HOME100','2027-04-01',799,'2027-03-20 11:00:00'),\n(2,'HOME100','2027-07-01',899,'2027-06-15 11:00:00'),\n(3,'HOME100','2027-07-01',849,'2027-08-10 16:00:00');\nINSERT INTO bills VALUES\n(1,'HOME100','2027-06-01','2027-06-01 02:00:00',799),\n(2,'HOME100','2027-07-01','2027-07-01 02:00:00',899),\n(3,'HOME100','2027-08-01','2027-08-01 02:00:00',799),\n(4,'HOME100','2027-09-01','2027-09-01 02:00:00',849);",
+      "expected": "1\t799\t799\tfine\n2\t899\t849\tcorrected later\n3\t899\t849\tbilled wrong\n4\t849\t849\tfine\n",
+      "explanation": "Bill 2 took the 899 that everybody knew on 1 July; the correction to 849 came on 10 August. Bill 3 was wrong even by the list of its own day, and that comes before the later correction."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO price_entries VALUES\n(1,'HOME40','2027-01-01',499,'2026-12-20 10:00:00'),\n(2,'HOME40','2027-03-01',549,'2027-03-18 10:00:00'),\n(3,'GAMER','2027-01-01',1999,'2026-12-20 10:00:00');\nINSERT INTO bills VALUES\n(21,'HOME40','2027-03-05','2027-03-05 02:00:00',499),\n(22,'HOME40','2027-04-05','2027-04-05 02:00:00',549),\n(23,'GAMER','2027-04-05','2027-04-05 02:00:00',1899);",
+      "expected": "21\t499\t549\tcorrected later\n22\t549\t549\tfine\n23\t1999\t1999\tbilled wrong\n",
+      "explanation": "The rise of HOME40 from 1 March was typed in only on 18 March, so on 5 March the system knew 499."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "price-withdrawn",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO price_entries VALUES\n(1,'HOME100','2027-04-01',799,'2027-03-20 11:00:00'),\n(2,'HOME100','2027-07-01',899,'2027-06-15 11:00:00'),\n(3,'HOME100','2027-07-01',NULL,'2027-07-20 11:00:00'),\n(4,'GAMER','2027-01-01',1999,'2026-12-01 11:00:00'),\n(5,'GAMER','2027-01-01',NULL,'2027-02-01 11:00:00'),\n(6,'GAMER','2027-01-01',1899,'2027-03-01 11:00:00');\nINSERT INTO bills VALUES\n(1,'HOME100','2027-07-05','2027-07-05 02:00:00',899),\n(2,'HOME100','2027-08-05','2027-08-05 02:00:00',799),\n(3,'HOME100','2027-08-06','2027-08-06 02:00:00',899),\n(4,'GAMER','2027-01-15','2027-01-15 02:00:00',1999),\n(5,'GAMER','2027-02-15','2027-02-15 02:00:00',1999),\n(6,'GAMER','2027-03-15','2027-03-15 02:00:00',1899);"
+    },
+    {
+      "id": "no-price-known-then",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO price_entries VALUES\n(1,'HOME40','2027-05-01',499,'2027-05-10 10:00:00'),\n(2,'SHOP200','2027-06-01',1499,'2027-05-10 10:00:00'),\n(3,'GAMER','2027-01-01',1999,'2026-12-01 10:00:00'),\n(4,'GAMER','2027-01-01',NULL,'2027-06-10 10:00:00');\nINSERT INTO bills VALUES\n(1,'HOME40','2027-05-05','2027-05-05 02:00:00',499),\n(2,'SHOP200','2027-05-31','2027-05-31 02:00:00',1499),\n(3,'NOPLAN','2027-05-31','2027-05-31 02:00:00',0),\n(4,'GAMER','2027-06-05','2027-06-05 02:00:00',1999),\n(5,'GAMER','2027-06-15','2027-06-15 02:00:00',1999);"
+    },
+    {
+      "id": "typed-twice-in-one-second",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO price_entries VALUES\n(8,'HOME40','2027-01-01',549,'2026-12-20 10:00:00'),\n(5,'HOME40','2027-01-01',499,'2026-12-20 10:00:00'),\n(9,'HOME60','2027-01-01',NULL,'2026-12-20 10:00:00'),\n(4,'HOME60','2027-01-01',599,'2026-12-20 10:00:00'),\n(2,'HOME60','2026-01-01',579,'2025-12-20 10:00:00');\nINSERT INTO bills VALUES (1,'HOME40','2027-02-01','2027-02-01 02:00:00',549),(2,'HOME60','2027-02-01','2027-02-01 02:00:00',579),(3,'HOME40','2027-02-01','2027-02-01 02:00:00',499);"
+    },
+    {
+      "id": "old-day-corrected-last",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO price_entries VALUES\n(1,'HOME100','2027-01-01',799,'2026-12-20 10:00:00'),\n(2,'HOME100','2027-04-01',899,'2027-03-20 10:00:00'),\n(3,'HOME100','2027-01-01',749,'2027-04-20 10:00:00');\nINSERT INTO bills VALUES\n(1,'HOME100','2027-05-01','2027-05-01 02:00:00',899),\n(2,'HOME100','2027-03-01','2027-03-01 02:00:00',799),\n(3,'HOME100','2027-03-31','2027-05-01 02:00:00',749),\n(4,'HOME100','2027-04-01','2027-04-01 02:00:00',899);"
+    },
+    {
+      "id": "entered-in-the-same-second",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO price_entries VALUES\n(1,'HOME40','2027-01-01',499,'2027-01-01 02:00:00'),\n(2,'HOME40','2027-02-01',549,'2027-02-01 02:00:01'),\n(3,'HOME40','2027-03-01',599,'2027-03-01 09:00:00');\nINSERT INTO bills VALUES\n(1,'HOME40','2027-01-01','2027-01-01 02:00:00',499),\n(2,'HOME40','2027-02-01','2027-02-01 02:00:00',499),\n(3,'HOME40','2027-03-01','2027-03-01 23:00:00',599),\n(4,'HOME40','2027-03-01','2027-03-01 08:00:00',549);"
+    },
+    {
+      "id": "entered-long-before",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO price_entries VALUES\n(1,'HOME40','2028-01-01',599,'2027-01-05 10:00:00'),\n(2,'HOME40','2027-01-01',499,'2027-01-05 10:00:00'),\n(3,'HOME40','2028-01-01',579,'2027-12-31 23:59:59'),\n(4,'HOME40','2028-02-29',549,'2028-02-29 00:00:00');\nINSERT INTO bills VALUES\n(1,'HOME40','2027-12-31','2027-12-31 02:00:00',499),\n(2,'HOME40','2028-01-01','2027-12-31 02:00:00',599),\n(3,'HOME40','2028-01-01','2028-01-01 02:00:00',579),\n(4,'HOME40','2028-02-28','2028-02-29 02:00:00',579),\n(5,'HOME40','2028-02-29','2028-02-29 02:00:00',549);"
+    },
+    {
+      "id": "corrected-and-put-back",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO price_entries VALUES\n(1,'HOME40','2027-01-01',499,'2026-12-20 10:00:00'),\n(2,'HOME40','2027-01-01',549,'2027-01-10 10:00:00'),\n(3,'HOME40','2027-01-01',499,'2027-01-20 10:00:00'),\n(4,'HOME40','2027-01-01',499,'2027-01-21 10:00:00');\nINSERT INTO bills VALUES\n(1,'HOME40','2027-01-05','2027-01-05 02:00:00',499),\n(2,'HOME40','2027-01-15','2027-01-15 02:00:00',549),\n(3,'HOME40','2027-01-15','2027-01-15 02:00:00',499),\n(4,'HOME40','2027-01-25','2027-01-25 02:00:00',499);"
+    },
+    {
+      "id": "bills-without-a-price-list",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO bills VALUES (2,'HOME40','2027-01-05','2027-01-05 02:00:00',499),(1,'GAMER','2027-01-05','2027-01-05 02:00:00',0);"
+    },
+    {
+      "id": "free-is-not-withdrawn",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO price_entries VALUES\n(1,'STAFF','2027-01-01',199,'2026-12-20 10:00:00'),\n(2,'STAFF','2027-02-01',0,'2027-01-20 10:00:00'),\n(3,'STAFF','2027-03-01',99,'2027-02-20 10:00:00'),\n(4,'STAFF','2027-03-01',NULL,'2027-03-10 10:00:00');\nINSERT INTO bills VALUES\n(1,'STAFF','2027-02-05','2027-02-05 02:00:00',0),\n(2,'STAFF','2027-03-05','2027-03-05 02:00:00',99),\n(3,'STAFF','2027-03-15','2027-03-15 02:00:00',0),\n(4,'STAFF','2027-03-15','2027-03-15 02:00:00',199);"
+    },
+    {
+      "id": "many-rows-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "9 20 500 300"
+      }
+    },
+    {
+      "id": "many-rows-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "33 100 800 500"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-one-lookup-for-each-moment.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-withdrawals-filtered-first.sql"
+      },
+      "why": "Throws the withdrawal rows away before choosing the last word, so the withdrawn price comes back to life."
+    },
+    {
+      "src": {
+        "$file": "wrong-withdrawal-taken-as-the-price.sql"
+      },
+      "why": "Chooses the latest valid_from although it is withdrawn and gives NULL; the earlier price should hold again."
+    },
+    {
+      "src": {
+        "$file": "wrong-last-typed-wins.sql"
+      },
+      "why": "Takes the row that was typed in last, not the one with the latest valid_from, so a late correction of an old period beats the current price."
+    },
+    {
+      "src": {
+        "$file": "wrong-unknown-price-looks-fine.sql"
+      },
+      "why": "With <> a bill that was made when no price was known gets NULL in the comparison and falls through to fine."
+    }
+  ],
+  "starter": "-- bill_id, known_then, known_now, verdict\nSELECT b.bill_id, NULL AS known_then, NULL AS known_now, 'fine' AS verdict\nFROM bills b\nORDER BY b.bill_id;",
+  "hints": [
+    "Two dates run through this list: the day **from which** a price holds and the moment **at which** somebody typed it in. For bill 2 of sample 1, which rows does each of the two leave over?",
+    "Answer \"the price of one day, as known at one moment\" alone first. Do the four steps in the order of the statement; the withdrawals may go only after the last word for each `valid_from` is chosen.",
+    "Two rankings, one after the other: the latest `entered_at` inside each `valid_from`, then, without the withdrawn ones, the latest `valid_from`. Run it twice, with and without the limit `made_at`, and compare with `IS NOT`."
+  ],
+  "approaches": [
+    {
+      "name": "Two rankings, two books",
+      "summary": "Build the list as known then and as known now side by side, rank corrections first and days second, and compare."
+    },
+    {
+      "name": "One lookup for each moment",
+      "summary": "A subquery finds the newest day whose price has no later word against it; use it once with the time limit and once without."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 300
+  },
+  "related": [
+    "fde-price-told-at-booking",
+    "fde-price-sheet-before-loading",
+    "sql-food-delivery-price-when-ordered"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bill banate waqt hume kya pata tha?",
+      "stem": "Auditor Mr. Pinto ek broadband provider ke bills ko uski price list se milaate hain, aur kai bills nahi milte. Billing team kehti hai: \"List baad mein theek ki gayi. Jab humne bill banaya, tab wo sahi tha.\" Wo tumse har bill ka saboot maangte hain: system ko **tab** kya pata tha, aur **ab** kya pata hai?\n\nPrice list mein kabhi kuch badla ya delete nahi kiya jaata. Har price, aur har correction, ek nayi row hai.\n\n**Table** `price_entries`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `entry_id` | INTEGER, primary key | |\n| `plan_code` | TEXT, not null | |\n| `valid_from` | TEXT, not null | ISO date jisse price laagu hai |\n| `rupees` | INTEGER | Price; **NULL us price ko wapas leta hai** jo is plan aur is `valid_from` ke liye daala gaya tha |\n| `entered_at` | TEXT, not null | `'YYYY-MM-DD HH:MM:SS'`, row kab type hui: aksar `valid_from` ke baad, kabhi bahut pehle |\n\n**Table** `bills`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `bill_id` | INTEGER, primary key | |\n| `plan_code` | TEXT, not null | |\n| `bill_day` | TEXT, not null | ISO date; bill par isi din ka price hona chahiye |\n| `made_at` | TEXT, not null | `'YYYY-MM-DD HH:MM:SS'`, bill kab bana |\n| `billed_rupees` | INTEGER, not null | Bill par kya likha hai |\n\nKisi pal jaisi pata thi waisi price list aise padhte hain:\n\n1. Sirf wo rows lo jinka `entered_at` us pal tak ka hai, theek wo second bhi shaamil.\n2. Ek plan aur ek `valid_from` ke liye sirf sabse naye `entered_at` wali row ginti hai; kai rows ka same ho to sabse bade `entry_id` wali.\n3. Agar wo row price wapas leti hai, to ye `valid_from` aisa hai jaise kabhi daala hi nahi gaya. Maano 1 April se 799 hai aur 1 July se 899: 899 wapas liya gaya to July mein bhi 799 hi laagu hai.\n4. Kisi din ka price wo hai jiska bacha hua `valid_from` us din ya usse pehle sabse naya hai. Koi nahi bacha to price pata nahi: NULL.\n\n**Task:** har bill ke liye `bill_id`, `known_then` (`bill_day` ka price jaisa `made_at` par pata tha), `known_now` (wahi, saari rows ke saath) aur `verdict` return karo, jo pehla sahi baithe:\n\n- `'billed wrong'`: `billed_rupees` `known_then` nahi hai, tab bhi jab us waqt koi price pata nahi tha;\n- `'corrected later'`: `known_now` `known_then` jaisa nahi hai, tab bhi jab dono mein se ek NULL ho;\n- `'fine'`: baaki sab.\n\n`bill_id` se sort karo.",
+      "hints": [
+        "Is list mein do dates chalti hain: wo din **jisse** price laagu hai, aur wo pal **jab** kisi ne use type kiya. Sample 1 ke bill 2 ke liye dono mein se har ek kaun si rows bachati hai?",
+        "Pehle sirf \"ek din ka price, jaisa ek pal par pata tha\" ka jawab do. Chaaron steps sawaal ke order mein karo; wapas liye gaye prices tabhi hat sakte hain jab har `valid_from` ki aakhri baat chun li gayi ho.",
+        "Do rankings, ek ke baad ek: har `valid_from` ke andar sabse naya `entered_at`, phir wapas liye gaye chhod kar sabse naya `valid_from`. Ise do baar chalao, `made_at` ki limit ke saath aur bina, aur `IS NOT` se compare karo."
+      ],
+      "approaches": [
+        {
+          "name": "Two rankings, two books",
+          "summary": "Tab ki list aur ab ki list saath saath banao, pehle corrections ko aur phir dino ko rank karo, aur compare karo."
+        },
+        {
+          "name": "One lookup for each moment",
+          "summary": "Subquery wo sabse naya din dhoondti hai jiske price ke khilaaf baad mein kuch nahi likha gaya; ek baar time limit ke saath, ek baar bina."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

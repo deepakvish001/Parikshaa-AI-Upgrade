@@ -1,0 +1,205 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-price-told-at-booking",
+  "version": 1,
+  "title": "The price they were told at booking",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "joins",
+      "dates"
+    ],
+    "patterns": [
+      "as-of-join"
+    ],
+    "extra": [
+      "left-join",
+      "null-handling",
+      "validity-period"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "As it was on that day",
+      "position": 1
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A broadband provider takes bookings for new lines on the phone. The fitter comes days later, and in between the price list may change. Now the call centre hears every day: \"You told me ₹799 and the bill says ₹899.\" Meera, the head of sales, asks you for the price that was valid on the day each customer **booked**.\n\n**Table** `price_list`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `price_id` | INTEGER, primary key | |\n| `plan_code` | TEXT, not null | |\n| `valid_from` | TEXT, not null | ISO date, the first day of this price |\n| `valid_to` | TEXT | ISO date, the **last** day of this price; that day still has it. A price with no end yet has NULL here, or an **empty text** `''` in rows that came from the older system |\n| `monthly_rupees` | INTEGER, not null | |\n\n**Table** `bookings`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `booking_id` | INTEGER, primary key | |\n| `plan_code` | TEXT, not null | The plan that was booked |\n| `booked_on` | TEXT, not null | ISO date of the phone call |\n| `fitted_on` | TEXT | ISO date of the fitting; NULL if not fitted yet |\n\nThe periods of one plan never overlap, but there can be days on which a plan has no price.\n\n**Task:** return `booking_id`, `plan_code`, `booked_on` and `price_then`, the `monthly_rupees` valid on `booked_on`. Every booking appears exactly once; `price_then` is NULL if its plan had no price on that day. Sort by `booking_id`.",
+  "schema_sql": "CREATE TABLE price_list (\n  price_id INTEGER PRIMARY KEY,\n  plan_code TEXT NOT NULL,\n  valid_from TEXT NOT NULL,\n  valid_to TEXT,\n  monthly_rupees INTEGER NOT NULL\n);\nCREATE TABLE bookings (\n  booking_id INTEGER PRIMARY KEY,\n  plan_code TEXT NOT NULL,\n  booked_on TEXT NOT NULL,\n  fitted_on TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO price_list VALUES (1,'HOME100','2027-01-01','2027-06-30',799),(2,'HOME100','2027-07-01',NULL,899),(3,'HOME40','2027-01-01',NULL,499);\nINSERT INTO bookings VALUES (501,'HOME100','2027-06-24','2027-07-03'),(502,'HOME100','2027-07-08','2027-07-10'),(503,'HOME40','2027-06-28',NULL);",
+      "expected": "501\tHOME100\t2027-06-24\t799\n502\tHOME100\t2027-07-08\t899\n503\tHOME40\t2027-06-28\t499\n",
+      "explanation": "Booking 501 was made on 24 June, when HOME100 cost 799. It was fitted in July, after the price had gone up to 899, but the day of the call decides."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO price_list VALUES (1,'SHOP200','2027-03-01','2027-05-31',1499),(2,'SHOP200','2027-06-01',NULL,1399),(3,'HOME100','2027-01-01',NULL,799);\nINSERT INTO bookings VALUES (11,'HOME100','2027-04-02','2027-04-05'),(12,'SHOP200','2027-04-30','2027-06-02'),(13,'SHOP200','2027-06-15',NULL);",
+      "expected": "11\tHOME100\t2027-04-02\t799\n12\tSHOP200\t2027-04-30\t1499\n13\tSHOP200\t2027-06-15\t1399\n",
+      "explanation": "SHOP200 became cheaper on 1 June. Booking 12 was made before that day, so 1499 was the price then."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "open-price-from-the-older-system",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO price_list VALUES (1,'HOME40','2026-01-01','2026-12-31',449),(2,'HOME40','2027-01-01','',499),(3,'HOME100','2027-01-01',NULL,799);\nINSERT INTO bookings VALUES (1,'HOME40','2026-08-10','2026-08-12'),(2,'HOME40','2027-02-01',NULL),(3,'HOME100','2027-02-01',NULL),(4,'HOME40','2027-01-01','2027-01-09');"
+    },
+    {
+      "id": "first-and-last-day",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO price_list VALUES (1,'HOME100','2027-04-01','2027-04-30',749),(2,'HOME100','2027-05-01','2027-05-01',1),(3,'HOME100','2027-05-02','2027-12-31',799);\nINSERT INTO bookings VALUES (1,'HOME100','2027-04-01','2027-04-02'),(2,'HOME100','2027-04-30','2027-05-01'),(3,'HOME100','2027-05-01','2027-05-04'),(4,'HOME100','2027-05-02',NULL),(5,'HOME100','2027-12-31',NULL);"
+    },
+    {
+      "id": "no-price-that-day",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO price_list VALUES (1,'HOME40','2027-02-01','2027-02-28',499),(2,'HOME40','2027-03-10',NULL,549),(3,'HOME100','2027-02-01',NULL,799);\nINSERT INTO bookings VALUES (1,'HOME40','2027-01-31','2027-02-03'),(2,'HOME40','2027-03-05','2027-03-12'),(3,'HOME40','2027-03-10',NULL),(4,'GAMER','2027-03-10',NULL),(5,'HOME100','2027-01-15','2027-02-15');"
+    },
+    {
+      "id": "many-bookings-one-day",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO price_list VALUES (1,'HOME100','2027-01-01','2027-08-14',799),(2,'HOME100','2027-08-15','2027-08-15',599),(3,'HOME100','2027-08-16','',799);\nINSERT INTO bookings VALUES (9,'HOME100','2027-08-15','2027-08-20'),(7,'HOME100','2027-08-15','2027-08-15'),(8,'HOME100','2027-08-14','2027-08-15'),(4,'HOME100','2027-08-15',NULL),(6,'HOME100','2027-08-16',NULL);"
+    },
+    {
+      "id": "nothing-in-the-price-list",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO bookings VALUES (1,'HOME40','2027-05-05',NULL),(2,'HOME100','2027-05-06','2027-05-09');"
+    },
+    {
+      "id": "leap-day-offer",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO price_list VALUES (1,'HOME40','2028-02-01','2028-02-28',499),(2,'HOME40','2028-02-29','2028-02-29',0),(3,'HOME40','2028-03-01',NULL,519);\nINSERT INTO bookings VALUES (1,'HOME40','2028-02-28','2028-02-29'),(2,'HOME40','2028-02-29','2028-03-01'),(3,'HOME40','2028-03-01','2028-03-01');"
+    },
+    {
+      "id": "many-rows-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "11 12 1500"
+      }
+    },
+    {
+      "id": "many-rows-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "29 60 2500"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-scalar-subquery.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-only-null-is-open.sql"
+      },
+      "why": "Forgets the empty text of the older system, so those open prices never match."
+    },
+    {
+      "src": {
+        "$file": "wrong-last-day-left-out.sql"
+      },
+      "why": "Treats valid_to as the first day without the price; a booking on the last day gets no price."
+    },
+    {
+      "src": {
+        "$file": "wrong-inner-join.sql"
+      },
+      "why": "An inner join drops the bookings whose plan had no price that day."
+    }
+  ],
+  "starter": "-- booking_id, plan_code, booked_on, price_then\nSELECT b.booking_id, b.plan_code, b.booked_on, NULL AS price_then\nFROM bookings b\nORDER BY b.booking_id;",
+  "hints": [
+    "Take one booking and one row of `price_list`. Which two comparisons decide whether that price was valid on `booked_on`?",
+    "`valid_to` comes in three forms: a date, NULL and `''`. Does your condition say yes for the last two?",
+    "Put the whole condition into the `ON` of a `LEFT JOIN`. In `WHERE` it would throw away the bookings that found no price."
+  ],
+  "approaches": [
+    {
+      "name": "Join on the period",
+      "summary": "Join each booking to the price row whose first and last day hold the day of the call; a LEFT JOIN keeps the rest."
+    },
+    {
+      "name": "Look up one value",
+      "summary": "A small query in the SELECT list finds the one price of that day, with every open end turned into a far date."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "related": [
+    "fde-slow-line-that-days-plan",
+    "sql-canteen-price-bands",
+    "sql-food-delivery-price-when-ordered"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Booking par jo price bataya gaya tha",
+      "stem": "Ek broadband provider nayi line ki booking phone par leta hai. Fitter kuch din baad aata hai, aur beech mein price list badal sakti hai. Ab call centre roz sunta hai: \"Aapne ₹799 bataya tha aur bill mein ₹899 hai.\" Sales head Meera tumse wo price maangti hain jo us din valid tha jab customer ne **booking** ki.\n\n**Table** `price_list`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `price_id` | INTEGER, primary key | |\n| `plan_code` | TEXT, not null | |\n| `valid_from` | TEXT, not null | ISO date, is price ka pehla din |\n| `valid_to` | TEXT | ISO date, is price ka **aakhri** din; us din bhi yahi price hai. Jis price ka end abhi tay nahi, uska yahan NULL hai, ya purane system se aayi rows mein **khaali text** `''` |\n| `monthly_rupees` | INTEGER, not null | |\n\n**Table** `bookings`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `booking_id` | INTEGER, primary key | |\n| `plan_code` | TEXT, not null | Jo plan book hua |\n| `booked_on` | TEXT, not null | Phone call ki ISO date |\n| `fitted_on` | TEXT | Fitting ki ISO date; abhi fit nahi hua to NULL |\n\nEk plan ke periods kabhi overlap nahi karte, par aise din ho sakte hain jab plan ka koi price nahi tha.\n\n**Task:** `booking_id`, `plan_code`, `booked_on` aur `price_then` return karo, yaani `booked_on` par valid `monthly_rupees`. Har booking theek ek baar aaye; us din plan ka koi price nahi tha to `price_then` NULL ho. `booking_id` se sort karo.",
+      "hints": [
+        "Ek booking aur `price_list` ki ek row lo. Kaun se do comparison batate hain ki wo price `booked_on` par valid tha?",
+        "`valid_to` teen roop mein aa sakta hai: ek date, NULL aur `''`. Kya aakhri do ke liye tumhari condition haan kehti hai?",
+        "Poori condition `LEFT JOIN` ke `ON` mein rakho. `WHERE` mein wo un bookings ko hata degi jinhe koi price nahi mila."
+      ],
+      "approaches": [
+        {
+          "name": "Join on the period",
+          "summary": "Har booking ko us price row se jodo jiske pehle aur aakhri din ke beech call ka din hai; LEFT JOIN baaki bookings ko bachata hai."
+        },
+        {
+          "name": "Look up one value",
+          "summary": "SELECT list ki chhoti query us din ka ek price dhoondti hai, aur har khule end ko bahut door ki date bana deti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,230 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-price-sheet-before-loading",
+  "version": 1,
+  "title": "The price sheet before it is loaded",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "window-functions"
+    ],
+    "patterns": [
+      "sweep-line",
+      "overlapping-intervals"
+    ],
+    "extra": [
+      "gaps-and-islands",
+      "running-max",
+      "open-interval"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "As it was on that day",
+      "position": 8
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Three regional offices of a broadband provider kept their own price sheets. Somebody has put them into one table, and the new billing system refuses to load it: \"every day must have exactly one price.\" Devika from pricing will repair the sheet by hand. She does not want pairs of row numbers; she wants to know, plan by plan, **which days** are wrong.\n\n**Table** `price_rows`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `row_id` | INTEGER, primary key | |\n| `plan_code` | TEXT, not null | |\n| `from_day` | TEXT, not null | ISO date, first day of the price |\n| `to_day` | TEXT | ISO date, last day of the price, that day included; NULL if it has no end |\n| `rupees` | INTEGER, not null | |\n\nThere are three problems to report:\n\n- `'backwards'`: a row whose `to_day` is before its `from_day`. Report it as it stands, one line for each such row. For the two other problems, act as if it were not there.\n- `'two prices'`: days on which rows with **different** `rupees` hold for the same plan. Rows that overlap with the same price do no harm.\n- `'no price'`: days without any row that lie between two days of the plan that have one. Before the plan's first priced day and after its last one nothing is missing.\n\nReport the last two as **the longest possible stretches**: days next to each other with the same problem belong to one line, even when different rows cause it.\n\n**Task:** return `plan_code`, `problem`, `first_day` and `last_day` (both included). `last_day` is NULL when two prices clash without an end. Sort by `plan_code`, `first_day`, `problem`, `last_day`.",
+  "schema_sql": "CREATE TABLE price_rows (\n  row_id INTEGER PRIMARY KEY,\n  plan_code TEXT NOT NULL,\n  from_day TEXT NOT NULL,\n  to_day TEXT,\n  rupees INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO price_rows VALUES\n(1,'HOME40','2027-01-01','2027-03-31',499),\n(2,'HOME40','2027-03-25','2027-06-30',549),\n(3,'HOME40','2027-07-11',NULL,599),\n(4,'HOME100','2027-01-01','2027-06-30',799),\n(5,'HOME100','2027-07-01',NULL,849),\n(6,'HOME100','2027-05-10','2027-05-01',699);",
+      "expected": "HOME100\tbackwards\t2027-05-10\t2027-05-01\nHOME40\ttwo prices\t2027-03-25\t2027-03-31\nHOME40\tno price\t2027-07-01\t2027-07-10\n",
+      "explanation": "HOME40 has two prices from 25 to 31 March and none from 1 to 10 July. HOME100 is fine from day to day; only its row 6 ends before it begins."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO price_rows VALUES\n(1,'GAMER','2027-01-01',NULL,1999),\n(2,'GAMER','2027-04-01',NULL,1799),\n(3,'SHOP200','2027-01-01','2027-12-31',1499),\n(4,'SHOP200','2028-01-01','2028-05-31',1499);",
+      "expected": "GAMER\ttwo prices\t2027-04-01\tNULL\n",
+      "explanation": "Nobody closed the old GAMER price, so from 1 April two prices hold without an end. SHOP200 is fine: its second row begins on the day after the first one ends."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "short-row-inside-a-long-one",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO price_rows VALUES\n(1,'HOME40','2027-01-01','2027-12-31',499),(2,'HOME40','2027-02-01','2027-02-10',499),(3,'HOME40','2027-05-01','2027-05-31',399),(4,'HOME40','2028-01-01','2028-01-31',499),\n(5,'HOME60','2027-01-01','2027-12-31',599),(6,'HOME60','2027-02-01','2027-02-10',599),(7,'HOME60','2028-01-05','2028-01-31',599);"
+    },
+    {
+      "id": "one-day-in-common",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO price_rows VALUES\n(1,'HOME40','2027-01-01','2027-03-31',499),(2,'HOME40','2027-03-31','2027-05-31',549),(3,'HOME40','2027-06-02','2027-06-02',599),(4,'HOME40','2027-06-02','2027-06-30',649),\n(5,'HOME60','2027-01-01','2027-01-01',599),(6,'HOME60','2027-01-02','2027-01-02',699),(7,'HOME60','2027-01-04','2027-01-04',799);"
+    },
+    {
+      "id": "three-offices-three-prices",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO price_rows VALUES\n(1,'HOME100','2027-01-01','2027-06-30',799),(2,'HOME100','2027-02-01','2027-03-31',749),(3,'HOME100','2027-03-15','2027-04-30',699),(4,'HOME100','2027-05-01','2027-05-31',649),(5,'HOME100','2027-06-15','2027-06-20',899),\n(6,'HOME40','2027-01-01','2027-01-31',499),(7,'HOME40','2027-01-10','2027-02-20',549),(8,'HOME40','2027-02-01','2027-02-28',599);"
+    },
+    {
+      "id": "no-end-anywhere",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO price_rows VALUES\n(1,'HOME40','2027-01-01',NULL,499),(2,'HOME40','2027-02-01',NULL,499),(3,'HOME40','2027-03-01','2027-03-31',449),(4,'HOME40','2027-08-01',NULL,549),(5,'HOME40','2027-09-01',NULL,599),\n(6,'HOME60','2027-01-01','2027-01-31',599),(7,'HOME60','2027-03-01',NULL,599);"
+    },
+    {
+      "id": "same-first-day",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO price_rows VALUES\n(1,'HOME40','2027-01-01','2027-01-31',499),(2,'HOME40','2027-01-01','2027-03-31',549),(3,'HOME40','2027-01-01','2027-02-10',599),\n(4,'HOME60','2027-01-01','2026-12-01',599),(5,'HOME60','2027-01-01','2026-11-01',599),(6,'HOME60','2027-01-01','2027-01-05',599),(7,'HOME60','2027-01-01','2027-01-03',649);"
+    },
+    {
+      "id": "the-same-row-from-each-office",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO price_rows VALUES\n(1,'HOME40','2027-01-01','2027-03-31',499),(2,'HOME40','2027-01-01','2027-03-31',499),(3,'HOME40','2027-01-01','2027-03-31',499),(4,'HOME40','2027-04-03','2027-04-30',549),(5,'HOME40','2027-04-03','2027-04-30',549),\n(6,'HOME60','2027-02-10','2027-02-01',599),(7,'HOME60','2027-02-10','2027-02-01',599);"
+    },
+    {
+      "id": "single-rows",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO price_rows VALUES (1,'HOME40','2027-01-01','2027-03-31',499),(2,'HOME60','2027-01-01',NULL,599),(3,'GAMER','2027-04-01','2027-03-31',1999);"
+    },
+    {
+      "id": "backwards-row-in-a-hole",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO price_rows VALUES\n(1,'HOME40','2027-01-01','2027-01-31',499),(2,'HOME40','2027-02-20','2027-02-05',499),(3,'HOME40','2027-03-01','2027-03-31',499),(4,'HOME40','2027-06-01','2027-05-31',549),(5,'HOME40','2026-06-01','2026-05-01',549);"
+    },
+    {
+      "id": "leap-day-missing",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO price_rows VALUES\n(1,'HOME40','2028-02-01','2028-02-28',499),(2,'HOME40','2028-03-01','2028-12-31',499),(3,'HOME40','2029-01-01',NULL,549),\n(4,'HOME60','2027-02-01','2027-02-28',599),(5,'HOME60','2027-03-01','2027-12-31',599),(6,'HOME60','2027-12-31','2028-02-29',649);"
+    },
+    {
+      "id": "many-rows-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "4 40 1000"
+      }
+    },
+    {
+      "id": "many-rows-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "27 700 3500"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-clashing-pairs-and-running-max.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-only-the-row-before.sql"
+      },
+      "why": "Compares each row only with the row before it, so a short row inside a long one makes a hole that is not there."
+    },
+    {
+      "src": {
+        "$file": "wrong-any-overlap-is-a-clash.sql"
+      },
+      "why": "Reports every overlap, also where both rows have the same price."
+    },
+    {
+      "src": {
+        "$file": "wrong-one-common-day-missed.sql"
+      },
+      "why": "Compares with the last day as if it were not included, so two rows that share only one day are not seen as a clash."
+    },
+    {
+      "src": {
+        "$file": "wrong-one-line-for-each-pair.sql"
+      },
+      "why": "Reports each clashing pair on its own instead of the longest stretch of days."
+    }
+  ],
+  "starter": "-- plan_code, problem, first_day, last_day\nSELECT plan_code, 'backwards' AS problem, from_day AS first_day, to_day AS last_day\nFROM price_rows\nWHERE to_day < from_day\nORDER BY plan_code, first_day, problem, last_day;",
+  "hints": [
+    "Draw the good rows of one plan as bars over a line of days. Where can the answer to \"which prices hold today?\" change? Only at the start of a bar and on the day after its end.",
+    "Cut the days of a plan at all those places. Inside one piece nothing changes, so each piece can be judged as a whole: how many rows hold, and do their lowest and highest price differ?",
+    "Work with the day **after** the end and a far date for an open end. Judge the pieces, then join neighbouring pieces with the same judgement (gaps and islands), and take one day off again at the very end."
+  ],
+  "approaches": [
+    {
+      "name": "Cut the days into pieces",
+      "summary": "Cut each plan at every start and every day after an end, judge each piece, and join neighbours with the same problem."
+    },
+    {
+      "name": "Pairs and a running maximum",
+      "summary": "Find clashing pairs and merge what they share; find holes by comparing each start with the latest end so far."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 300
+  },
+  "related": [
+    "fde-price-told-at-booking",
+    "fde-plan-periods-for-new-billing",
+    "sql-learning-app-subscription-coverage-gaps"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Load hone se pehle price sheet",
+      "stem": "Ek broadband provider ke teen regional offices apni apni price sheet rakhte the. Kisi ne unhe ek table mein daal diya hai, aur naya billing system use load karne se mana karta hai: \"har din ka theek ek price hona chahiye.\" Pricing ki Devika sheet ko haath se theek karengi. Unhe row numbers ke jode nahi chahiye; unhe har plan ke liye jaanna hai ki **kaun se din** galat hain.\n\n**Table** `price_rows`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `row_id` | INTEGER, primary key | |\n| `plan_code` | TEXT, not null | |\n| `from_day` | TEXT, not null | ISO date, price ka pehla din |\n| `to_day` | TEXT | ISO date, price ka aakhri din, wo din bhi shaamil; end nahi hai to NULL |\n| `rupees` | INTEGER, not null | |\n\nTeen tarah ki galti batani hai:\n\n- `'backwards'`: wo row jiska `to_day` uske `from_day` se pehle hai. Use jaisi hai waisi batao, aisi har row ki ek line. Baaki do galtiyon ke liye aise chalo jaise wo hai hi nahi.\n- `'two prices'`: wo din jin par ek hi plan ki **alag** `rupees` wali rows laagu hain. Same price wali rows overlap karein to koi nuksaan nahi.\n- `'no price'`: bina kisi row wale din jo plan ke do price wale dino ke beech mein hain. Plan ke pehle price wale din se pehle aur aakhri ke baad kuch gayab nahi maana jaata.\n\nAakhri do ko **sabse lambe hisson** mein batao: ek hi galti wale lagatar din ek line ke hain, chahe unhe alag alag rows ne banaya ho.\n\n**Task:** `plan_code`, `problem`, `first_day` aur `last_day` (dono shaamil) return karo. Jab do prices bina end ke takraate hain to `last_day` NULL hai. `plan_code`, `first_day`, `problem`, `last_day` se sort karo.",
+      "hints": [
+        "Ek plan ki sahi rows ko dino ki line par bars ki tarah banao. \"Aaj kaun se prices laagu hain?\" ka jawab kahan badal sakta hai? Sirf bar ke shuru par aur uske end ke agle din.",
+        "Plan ke dino ko in sab jagahon par kaato. Ek tukde ke andar kuch nahi badalta, isliye har tukda ek saath jaancha ja sakta hai: kitni rows laagu hain, aur kya unka sabse kam aur sabse zyada price alag hai?",
+        "End ke **agle** din ke saath kaam karo, aur khule end ke liye bahut door ki date lo. Tukde jaancho, phir same faisle wale padosi tukde jodo (gaps and islands), aur bilkul aakhir mein ek din wapas ghatao."
+      ],
+      "approaches": [
+        {
+          "name": "Cut the days into pieces",
+          "summary": "Har plan ko har shuru par aur har end ke agle din par kaato, har tukda jaancho, aur same galti wale padosi jodo."
+        },
+        {
+          "name": "Pairs and a running maximum",
+          "summary": "Takraate jode dhoondo aur unke common din jodo; khaali din har shuru ko ab tak ke sabse aage ke end se compare karke dhoondo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

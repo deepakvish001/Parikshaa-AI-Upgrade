@@ -1,0 +1,203 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-line-lists-of-two-months",
+  "version": 1,
+  "title": "The line lists of two months",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "joins",
+      "set-operations"
+    ],
+    "patterns": [
+      "snapshot-diff"
+    ],
+    "extra": [
+      "null-handling",
+      "union-all"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "As it was on that day",
+      "position": 3
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A broadband provider's billing is run by an outside company. It keeps no history; on the first of each month it only sends the full list of running lines. December's income is lower than November's, and Sunita from finance asks: \"What exactly changed between the two lists?\"\n\n**Tables** `lines_1_nov` and `lines_1_dec`, both with the same columns:\n\n| Column | Type | Meaning |\n|---|---|---|\n| `line_no` | TEXT, primary key | |\n| `plan_code` | TEXT, not null | |\n| `monthly_rupees` | INTEGER | The price of this line. 0 for a free line; NULL while the price has not been typed in |\n\nWrite one row for each change:\n\n| `what` | When | `old_value` | `new_value` |\n|---|---|---|---|\n| `'added'` | The line is only in December's list | NULL | its `plan_code` |\n| `'removed'` | The line is only in November's list | its `plan_code` | NULL |\n| `'plan'` | The line is in both, with another `plan_code` | the plan in November | the plan in December |\n| `'price'` | The line is in both, with another `monthly_rupees` | the price in November | the price in December |\n\nA line whose plan **and** price changed gets two rows. A price that goes from NULL to a number, or from a number to NULL, is a change; NULL in both lists is not. NULL and 0 are different. A line that is the same in both lists does not appear.\n\n**Task:** return `line_no`, `what`, `old_value` and `new_value`, sorted by `line_no`, then `what`.",
+  "schema_sql": "CREATE TABLE lines_1_nov (\n  line_no TEXT PRIMARY KEY,\n  plan_code TEXT NOT NULL,\n  monthly_rupees INTEGER\n);\nCREATE TABLE lines_1_dec (\n  line_no TEXT PRIMARY KEY,\n  plan_code TEXT NOT NULL,\n  monthly_rupees INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO lines_1_nov VALUES ('L-101','HOME100',799),('L-102','HOME40',499),('L-103','SHOP200',1499),('L-104','HOME40',499);\nINSERT INTO lines_1_dec VALUES ('L-101','HOME100',699),('L-102','HOME40',499),('L-104','HOME60',499),('L-105','HOME100',799);",
+      "expected": "L-101\tprice\t799\t699\nL-103\tremoved\tSHOP200\tNULL\nL-104\tplan\tHOME40\tHOME60\nL-105\tadded\tNULL\tHOME100\n",
+      "explanation": "L-101 pays 100 less, L-103 left, L-104 moved to HOME60 at the same price, L-105 is new. L-102 is the same in both lists, so it does not appear."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO lines_1_nov VALUES ('L-7','GAMER',1999),('L-8','HOME40',NULL),('L-9','STAFF',0);\nINSERT INTO lines_1_dec VALUES ('L-10','HOME40',499),('L-7','GAMER',1799),('L-8','HOME40',NULL),('L-9','STAFF',0);",
+      "expected": "L-10\tadded\tNULL\tHOME40\nL-7\tprice\t1999\t1799\n",
+      "explanation": "The price of L-8 was missing in both lists, which is no change. line_no is text, so L-10 sorts before L-7."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "price-typed-in-later",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO lines_1_nov VALUES ('L-1','HOME40',NULL),('L-2','HOME40',499),('L-3','STAFF',NULL),('L-4','STAFF',0),('L-5','HOME40',NULL);\nINSERT INTO lines_1_dec VALUES ('L-1','HOME40',499),('L-2','HOME40',NULL),('L-3','STAFF',0),('L-4','STAFF',NULL),('L-5','HOME40',NULL);"
+    },
+    {
+      "id": "plan-and-price-together",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO lines_1_nov VALUES ('L-1','HOME40',499),('L-2','HOME100',799),('L-3','HOME40',NULL),('L-4','HOME40',499);\nINSERT INTO lines_1_dec VALUES ('L-1','HOME100',799),('L-2','HOME40',499),('L-3','GAMER',1999),('L-4','HOME60',499);"
+    },
+    {
+      "id": "everybody-left",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO lines_1_nov VALUES ('L-2','HOME40',499),('L-1','HOME100',NULL);"
+    },
+    {
+      "id": "everybody-is-new",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO lines_1_dec VALUES ('L-2','HOME40',499),('L-1','HOME100',NULL),('L-3','STAFF',0);"
+    },
+    {
+      "id": "nothing-changed",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO lines_1_nov VALUES ('L-1','HOME40',499),('L-2','HOME40',499),('L-3','HOME40',NULL);\nINSERT INTO lines_1_dec VALUES ('L-3','HOME40',NULL),('L-2','HOME40',499),('L-1','HOME40',499);"
+    },
+    {
+      "id": "free-and-corrected-lines",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO lines_1_nov VALUES ('L-1','HOME40',0),('L-2','HOME40',499),('L-3','HOME40',350),('L-4','HOME400',499);\nINSERT INTO lines_1_dec VALUES ('L-1','HOME40',499),('L-2','HOME40',0),('L-3','HOME40',349),('L-4','HOME40',499);"
+    },
+    {
+      "id": "many-rows-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "3 1500"
+      }
+    },
+    {
+      "id": "many-rows-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "8 6000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-one-pair-per-line.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-price-not-equal.sql"
+      },
+      "why": "With <> a price that appears or disappears (NULL on one side) is not seen as a change."
+    },
+    {
+      "src": {
+        "$file": "wrong-null-as-zero.sql"
+      },
+      "why": "Turns a missing price into 0, so a price that goes from missing to free is lost."
+    },
+    {
+      "src": {
+        "$file": "wrong-one-row-per-line.sql"
+      },
+      "why": "One CASE gives each line a single row, so a price that changed together with the plan is hidden."
+    }
+  ],
+  "starter": "-- line_no, what, old_value, new_value\nSELECT d.line_no, 'added' AS what, NULL AS old_value, d.plan_code AS new_value\nFROM lines_1_dec d\nORDER BY line_no, what;",
+  "hints": [
+    "There are four kinds of change. For each kind ask: must the line be in November's list, in December's, or in both?",
+    "Write one short `SELECT` for each kind, all with the same four columns, and put them together with `UNION ALL`.",
+    "For the price use `IS NOT` between the two columns: it says yes for NULL against 499 and no for NULL against NULL. The `ORDER BY` stands once, at the very end."
+  ],
+  "approaches": [
+    {
+      "name": "Four small queries",
+      "summary": "One SELECT for each kind of change, put together with UNION ALL; each part can be read and checked alone."
+    },
+    {
+      "name": "Put the lists side by side",
+      "summary": "Collect every line number, bring both months next to it, and then compare the columns of one row."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "related": [
+    "fde-setting-changed-without-asking",
+    "sql-cinema-ticket-launch-and-current-price"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do mahino ki line lists",
+      "stem": "Ek broadband provider ka billing ek bahar ki company chalati hai. Wo koi history nahi rakhti; har mahine ki pehli tareekh ko bas chalu lines ki poori list bhejti hai. December ki kamaai November se kam hai, aur finance ki Sunita poochhti hain: \"Dono lists ke beech theek kya badla?\"\n\n**Tables** `lines_1_nov` aur `lines_1_dec`, dono mein same columns:\n\n| Column | Type | Matlab |\n|---|---|---|\n| `line_no` | TEXT, primary key | |\n| `plan_code` | TEXT, not null | |\n| `monthly_rupees` | INTEGER | Is line ka price. Free line ka 0; jab tak price type nahi hua, NULL |\n\nHar badlav ke liye ek row likho:\n\n| `what` | Kab | `old_value` | `new_value` |\n|---|---|---|---|\n| `'added'` | Line sirf December ki list mein hai | NULL | uska `plan_code` |\n| `'removed'` | Line sirf November ki list mein hai | uska `plan_code` | NULL |\n| `'plan'` | Line dono mein hai, `plan_code` alag hai | November ka plan | December ka plan |\n| `'price'` | Line dono mein hai, `monthly_rupees` alag hai | November ka price | December ka price |\n\nJis line ka plan **aur** price dono badle, uski do rows aati hain. Price ka NULL se number hona, ya number se NULL hona, badlav hai; dono lists mein NULL ho to badlav nahi. NULL aur 0 alag hain. Jo line dono lists mein same hai wo nahi aati.\n\n**Task:** `line_no`, `what`, `old_value` aur `new_value` return karo, `line_no` phir `what` se sort karke.",
+      "hints": [
+        "Badlav chaar tarah ke hain. Har tarah ke liye poochho: line November ki list mein honi chahiye, December ki mein, ya dono mein?",
+        "Har tarah ke liye ek chhota `SELECT` likho, sabmein wahi chaar columns, aur unhe `UNION ALL` se jodo.",
+        "Price ke liye do columns ke beech `IS NOT` lagao: NULL aur 499 par ye haan kehta hai, NULL aur NULL par nahi. `ORDER BY` ek hi baar, sabse aakhir mein aata hai."
+      ],
+      "approaches": [
+        {
+          "name": "Four small queries",
+          "summary": "Har tarah ke badlav ka ek SELECT, UNION ALL se jude hue; har hissa akela padha aur jaancha ja sakta hai."
+        },
+        {
+          "name": "Put the lists side by side",
+          "summary": "Saare line numbers ikattha karo, dono mahine uske bagal mein lao, phir ek hi row ke columns compare karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

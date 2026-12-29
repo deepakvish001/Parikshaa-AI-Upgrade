@@ -1,0 +1,212 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-live-lines-at-month-end",
+  "version": 1,
+  "title": "Live lines at the end of each month",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "dates",
+      "window-functions"
+    ],
+    "patterns": [
+      "as-of-join",
+      "month-end-status"
+    ],
+    "extra": [
+      "conditional-aggregation",
+      "left-join",
+      "tie-break"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "As it was on that day",
+      "position": 6
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A small broadband provider in Coorg is about to be sold. The buyer's first question to its owner, Mr. Cariappa: \"How many lines were live at the end of each month?\" The system never stored such a number. It has only a log with one row whenever the status of a line was set.\n\n**Table** `line_status_log`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `log_id` | INTEGER, primary key | |\n| `line_no` | TEXT, not null | |\n| `changed_at` | TEXT, not null | `'YYYY-MM-DD HH:MM:SS'` |\n| `status` | TEXT, not null | `'live'`, `'paused'` or `'closed'` |\n\n**Table** `report_months`: `month` (TEXT, primary key), `'YYYY-MM'`, the months the buyer asked for.\n\nA line keeps its status until its next row, however many months later that is. Its status **at the end of a month** is that of its latest row up to midnight at the end of the month's last day; a row from the evening of the last day still counts. If several rows of a line have the same `changed_at`, the one with the largest `log_id` counts. A line without a row up to then did not exist yet and is counted nowhere. A closed line can become live again.\n\n**Task:** return `month`, `live`, `paused` and `closed`: the number of lines in each status at the end of the month. Every row of `report_months` appears, with 0 where there is nothing to count. Sort by `month`.",
+  "schema_sql": "CREATE TABLE line_status_log (\n  log_id INTEGER PRIMARY KEY,\n  line_no TEXT NOT NULL,\n  changed_at TEXT NOT NULL,\n  status TEXT NOT NULL\n);\nCREATE TABLE report_months (\n  month TEXT PRIMARY KEY\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO report_months VALUES ('2027-04'),('2027-05'),('2027-06');\nINSERT INTO line_status_log VALUES\n(1,'L-1','2027-04-03 10:00:00','live'),\n(2,'L-2','2027-04-20 15:30:00','live'),\n(3,'L-2','2027-05-11 09:00:00','paused'),\n(4,'L-3','2027-05-25 12:00:00','live'),\n(5,'L-2','2027-06-08 09:00:00','live'),\n(6,'L-1','2027-06-15 17:00:00','closed');",
+      "expected": "2027-04\t2\t0\t0\n2027-05\t2\t1\t0\n2027-06\t2\t0\t1\n",
+      "explanation": "L-1 has no row in May but is still live then. L-2 was paused at the end of May and live again at the end of June. L-3 began in May."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO report_months VALUES ('2027-08'),('2027-10');\nINSERT INTO line_status_log VALUES\n(1,'L-5','2027-02-01 10:00:00','live'),\n(2,'L-6','2027-08-02 10:00:00','live'),\n(3,'L-6','2027-08-10 10:00:00','paused'),\n(4,'L-6','2027-08-19 10:00:00','live'),\n(5,'L-7','2027-08-05 10:00:00','live'),\n(6,'L-7','2027-09-09 10:00:00','closed');",
+      "expected": "2027-08\t3\t0\t0\n2027-10\t2\t0\t1\n",
+      "explanation": "L-6 had three rows in August; the last one counts. September was not asked for, but what happened to L-7 there still shows at the end of October."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "evening-of-the-last-day",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO report_months VALUES ('2027-01'),('2027-02'),('2027-03'),('2027-04');\nINSERT INTO line_status_log VALUES\n(1,'L-1','2027-01-31 18:40:00','live'),(2,'L-2','2027-01-31 23:59:59','live'),(3,'L-3','2027-02-01 00:00:00','live'),\n(4,'L-1','2027-02-28 21:00:00','paused'),(5,'L-2','2027-03-31 00:00:00','closed'),(6,'L-3','2027-04-30 23:59:59','closed'),(7,'L-1','2027-05-01 00:00:00','live');"
+    },
+    {
+      "id": "before-the-first-line",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO report_months VALUES ('2026-12'),('2027-01'),('2027-02');\nINSERT INTO line_status_log VALUES (1,'L-1','2027-02-10 10:00:00','paused');"
+    },
+    {
+      "id": "two-rows-in-one-second",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO report_months VALUES ('2027-05'),('2027-06');\nINSERT INTO line_status_log VALUES\n(9,'L-1','2027-05-10 10:00:00','live'),(4,'L-1','2027-05-10 10:00:00','paused'),\n(5,'L-2','2027-05-12 10:00:00','live'),(6,'L-2','2027-05-12 10:00:00','closed'),\n(7,'L-3','2027-05-12 10:00:00','live'),(8,'L-3','2027-05-12 10:00:00','live');"
+    },
+    {
+      "id": "same-status-again",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO report_months VALUES ('2027-05'),('2027-06');\nINSERT INTO line_status_log VALUES\n(1,'L-1','2027-05-01 10:00:00','live'),(2,'L-1','2027-05-02 10:00:00','live'),(3,'L-1','2027-06-02 10:00:00','live'),(4,'L-2','2027-06-02 10:00:00','closed'),(5,'L-2','2027-06-20 10:00:00','closed');"
+    },
+    {
+      "id": "months-but-no-log",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO report_months VALUES ('2027-05'),('2027-04');"
+    },
+    {
+      "id": "leap-february-and-new-year",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO report_months VALUES ('2027-12'),('2028-01'),('2028-02'),('2028-03');\nINSERT INTO line_status_log VALUES\n(1,'L-1','2027-12-31 20:00:00','live'),(2,'L-1','2028-02-29 08:00:00','closed'),(3,'L-2','2028-01-01 00:00:00','live'),(4,'L-2','2028-02-28 08:00:00','paused'),(5,'L-2','2028-03-01 00:00:00','live');"
+    },
+    {
+      "id": "closed-and-live-again",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO report_months VALUES ('2027-01'),('2027-03'),('2027-05'),('2029-05');\nINSERT INTO line_status_log VALUES\n(8,'L-1','2027-01-10 10:00:00','live'),(7,'L-1','2027-02-10 10:00:00','closed'),(6,'L-1','2027-04-10 10:00:00','live'),(5,'L-2','2027-04-10 10:00:00','live'),(4,'L-2','2027-06-10 10:00:00','closed');"
+    },
+    {
+      "id": "many-rows-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "6 80 2500 14"
+      }
+    },
+    {
+      "id": "many-rows-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "21 900 3500 14"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-status-periods.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-last-day-without-its-hours.sql"
+      },
+      "why": "Compares a time with a bare date: '2027-01-31 18:40:00' is greater than '2027-01-31', so the whole last day is lost."
+    },
+    {
+      "src": {
+        "$file": "wrong-months-without-lines-lost.sql"
+      },
+      "why": "An inner join drops the months in which there was nothing to count."
+    },
+    {
+      "src": {
+        "$file": "wrong-both-rows-of-one-second.sql"
+      },
+      "why": "RANK without log_id keeps both rows of one second and counts the line twice."
+    }
+  ],
+  "starter": "-- month, live, paused, closed\nSELECT m.month, 0 AS live, 0 AS paused, 0 AS closed\nFROM report_months m\nORDER BY m.month;",
+  "hints": [
+    "Answer for one month and one line first. Which rows of the line may you look at, and which one of them decides?",
+    "The end of a month is easiest as \"before the first moment of the next month\": `date(month || '-01', '+1 month')`. Compare `'2027-01-31 18:40:00'` with `'2027-01-31'` as text and see why the last day itself is a poor limit.",
+    "Join every month to all rows before its limit, number them for each month and line from the newest, and keep number 1. Then `LEFT JOIN` this to `report_months` and count each status."
+  ],
+  "approaches": [
+    {
+      "name": "Newest row for each month and line",
+      "summary": "Join each month to every earlier row, keep the newest for each line, and count the statuses."
+    },
+    {
+      "name": "Periods across the month end",
+      "summary": "Give every row an end with LEAD; a line counts in a month when one of its periods crosses that month's end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "related": [
+    "fde-slow-line-that-days-plan",
+    "fde-plan-periods-for-new-billing",
+    "sql-learning-app-monthly-learner-status"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har mahine ke end par live lines",
+      "stem": "Coorg ka ek chhota broadband provider bikne wala hai. Khareedne wale ka uske maalik Mr. Cariappa se pehla sawaal: \"Har mahine ke end par kitni lines live thi?\" System ne aisa number kabhi rakha hi nahi. Uske paas sirf ek log hai, jisme line ka status jab bhi set hua, ek row hai.\n\n**Table** `line_status_log`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `log_id` | INTEGER, primary key | |\n| `line_no` | TEXT, not null | |\n| `changed_at` | TEXT, not null | `'YYYY-MM-DD HH:MM:SS'` |\n| `status` | TEXT, not null | `'live'`, `'paused'` ya `'closed'` |\n\n**Table** `report_months`: `month` (TEXT, primary key), `'YYYY-MM'`, wo mahine jo khareedne wale ne maange.\n\nLine apna status agli row tak rakhti hai, chahe wo kitne bhi mahine baad aaye. **Mahine ke end par** uska status wo hai jo mahine ke aakhri din ki aadhi raat tak ki uski sabse nayi row mein hai; aakhri din ki shaam ki row bhi ginti hai. Agar ek line ki kai rows ka `changed_at` same hai, to sabse bade `log_id` wali ginti hai. Jis line ki tab tak koi row nahi, wo tab thi hi nahi aur kahin nahi ginti. Closed line phir se live ho sakti hai.\n\n**Task:** `month`, `live`, `paused` aur `closed` return karo: mahine ke end par har status mein kitni lines thi. `report_months` ki har row aaye, aur ginne ko kuch na ho to 0 ho. `month` se sort karo.",
+      "hints": [
+        "Pehle ek mahine aur ek line ka jawab do. Line ki kaun si rows dekh sakte ho, aur unme se faisla kaun si karti hai?",
+        "Mahine ka end sabse aasaan aise hai: \"agle mahine ke pehle pal se pehle\", yaani `date(month || '-01', '+1 month')`. `'2027-01-31 18:40:00'` ko `'2027-01-31'` se text ki tarah compare karo aur dekho ki aakhri din khud kharab limit kyun hai.",
+        "Har mahine ko uski limit se pehle ki saari rows se jodo, har mahine aur line ke liye naye se purane number do, aur number 1 rakho. Phir ise `report_months` ke saath `LEFT JOIN` karo aur har status gino."
+      ],
+      "approaches": [
+        {
+          "name": "Newest row for each month and line",
+          "summary": "Har mahine ko usse pehle ki har row se jodo, har line ki sabse nayi rakho, aur statuses gino."
+        },
+        {
+          "name": "Periods across the month end",
+          "summary": "LEAD se har row ko end do; line us mahine mein ginti hai jab uska koi period mahine ke end ko paar kare."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,220 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-slow-line-that-days-plan",
+  "version": 1,
+  "title": "Was the line slow for the plan of that day?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "subqueries",
+      "dates"
+    ],
+    "patterns": [
+      "as-of-join"
+    ],
+    "extra": [
+      "change-log",
+      "coalesce",
+      "tie-break"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "As it was on that day",
+      "position": 4
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A broadband provider's report says that half of its lines are too slow. Thomas, who runs the network, does not believe it: the report compares last winter's speed tests with the plan that each customer has **today**. He wants every test judged by the plan the line had **on the day of the test**.\n\nTheir system keeps only today's plan, and next to it a log of changes.\n\n**Table** `lines`: `line_no` (TEXT, primary key), `plan_code` (TEXT, not null), the plan the line has **now**.\n\n**Table** `plans`: `plan_code` (TEXT, primary key), `promised_mbps` (INTEGER, not null).\n\n**Table** `plan_changes`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `change_id` | INTEGER, primary key | Several changes of one line on one day happened in this order |\n| `line_no` | TEXT, not null | |\n| `changed_on` | TEXT, not null | ISO date; the change counts for this **whole day** |\n| `old_plan` | TEXT, not null | |\n| `new_plan` | TEXT, not null | |\n\nOpening a line writes **no** row here, so a line that never changed its plan is not in the log at all. The log is complete otherwise: the `old_plan` of each change is the `new_plan` of the one before it, and the last `new_plan` is the plan in `lines`. When a line changed several times on one day, the last plan of that day counts for the day.\n\n**Table** `speed_tests`: `test_id` (INTEGER, primary key), `line_no` (TEXT, not null), `tested_on` (TEXT, not null, ISO date), `mbps` (INTEGER, not null), the speed that was measured.\n\nEvery plan code is in `plans`, and every line of a test or a change is in `lines`.\n\n**Task:** return `test_id`, `line_no`, `plan_then` (the plan on `tested_on`), `promised_mbps` of that plan, and `verdict`: `'slow'` if the measured speed is **below 80%** of the promised one, otherwise `'ok'`. Exactly 80% is `'ok'`. Sort by `test_id`.",
+  "schema_sql": "CREATE TABLE lines (\n  line_no TEXT PRIMARY KEY,\n  plan_code TEXT NOT NULL\n);\nCREATE TABLE plans (\n  plan_code TEXT PRIMARY KEY,\n  promised_mbps INTEGER NOT NULL\n);\nCREATE TABLE plan_changes (\n  change_id INTEGER PRIMARY KEY,\n  line_no TEXT NOT NULL,\n  changed_on TEXT NOT NULL,\n  old_plan TEXT NOT NULL,\n  new_plan TEXT NOT NULL\n);\nCREATE TABLE speed_tests (\n  test_id INTEGER PRIMARY KEY,\n  line_no TEXT NOT NULL,\n  tested_on TEXT NOT NULL,\n  mbps INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO plans VALUES ('HOME40',40),('HOME100',100),('GAMER',300);\nINSERT INTO lines VALUES ('L-1','GAMER'),('L-2','HOME40');\nINSERT INTO plan_changes VALUES (1,'L-1','2027-01-10','HOME40','HOME100'),(2,'L-1','2027-06-01','HOME100','GAMER');\nINSERT INTO speed_tests VALUES (1,'L-1','2027-02-14',92),(2,'L-1','2027-07-20',92),(3,'L-2','2027-02-14',31);",
+      "expected": "1\tL-1\tHOME100\t100\tok\n2\tL-1\tGAMER\t300\tslow\n3\tL-2\tHOME40\t40\tslow\n",
+      "explanation": "In February L-1 was on HOME100, so 92 Mbps was fine. The same speed in July, on GAMER, is below 240 and slow. L-2 never changed its plan: 31 is below 32, which is 80% of 40."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO plans VALUES ('HOME40',40),('HOME100',100);\nINSERT INTO lines VALUES ('L-7','HOME40'),('L-8','HOME100');\nINSERT INTO plan_changes VALUES (4,'L-7','2027-03-05','HOME40','HOME100'),(9,'L-7','2027-05-20','HOME100','HOME40');\nINSERT INTO speed_tests VALUES (11,'L-7','2027-04-01',60),(12,'L-7','2027-06-01',60),(13,'L-8','2027-06-01',80);",
+      "expected": "11\tL-7\tHOME100\t100\tslow\n12\tL-7\tHOME40\t40\tok\n13\tL-8\tHOME100\t100\tok\n",
+      "explanation": "L-7 had HOME100 from 5 March to 19 May, so 60 Mbps on 1 April was slow; in June, back on HOME40, 60 is more than promised. Exactly 80% is ok."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "tested-before-the-first-change",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO plans VALUES ('HOME40',40),('HOME100',100),('GAMER',300);\nINSERT INTO lines VALUES ('L-1','GAMER'),('L-2','HOME40');\nINSERT INTO plan_changes VALUES (1,'L-1','2027-03-01','HOME40','HOME100'),(2,'L-1','2027-04-01','HOME100','GAMER'),(3,'L-2','2027-09-01','GAMER','HOME40');\nINSERT INTO speed_tests VALUES (1,'L-1','2027-01-05',38),(2,'L-1','2027-02-28',30),(3,'L-2','2026-12-31',200),(4,'L-2','2027-08-31',240);"
+    },
+    {
+      "id": "tested-on-the-day-of-change",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO plans VALUES ('HOME40',40),('HOME100',100);\nINSERT INTO lines VALUES ('L-1','HOME100'),('L-2','HOME40');\nINSERT INTO plan_changes VALUES (1,'L-1','2027-03-10','HOME40','HOME100'),(2,'L-2','2027-02-28','HOME40','HOME100'),(3,'L-2','2027-03-10','HOME100','HOME40');\nINSERT INTO speed_tests VALUES (1,'L-1','2027-03-10',50),(2,'L-1','2027-03-09',50),(3,'L-1','2027-03-11',50),(4,'L-2','2027-03-10',50),(5,'L-2','2027-02-28',50);"
+    },
+    {
+      "id": "several-changes-in-one-day",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO plans VALUES ('HOME40',40),('HOME100',100),('GAMER',300),('SHOP200',200);\nINSERT INTO lines VALUES ('L-1','GAMER'),('L-2','HOME40');\nINSERT INTO plan_changes VALUES (5,'L-1','2027-05-01','HOME40','SHOP200'),(6,'L-1','2027-05-01','SHOP200','HOME100'),(8,'L-1','2027-08-01','HOME100','GAMER'),(1,'L-2','2027-05-01','HOME40','GAMER'),(2,'L-2','2027-05-01','GAMER','HOME40');\nINSERT INTO speed_tests VALUES (1,'L-1','2027-04-30',70),(2,'L-1','2027-05-01',70),(3,'L-1','2027-06-15',90),(4,'L-2','2027-05-01',35),(5,'L-2','2027-04-30',35),(6,'L-2','2027-05-02',31);"
+    },
+    {
+      "id": "eighty-percent-is-not-whole",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO plans VALUES ('LITE12',12),('LITE16',16),('HOME40',40),('NONE',0);\nINSERT INTO lines VALUES ('L-1','LITE12'),('L-2','LITE16'),('L-3','HOME40'),('L-4','NONE');\nINSERT INTO speed_tests VALUES (1,'L-1','2027-01-01',9),(2,'L-1','2027-01-01',10),(3,'L-2','2027-01-01',12),(4,'L-2','2027-01-01',13),(5,'L-3','2027-01-01',32),(6,'L-3','2027-01-01',0),(7,'L-4','2027-01-01',0);"
+    },
+    {
+      "id": "many-tests-in-one-day",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO plans VALUES ('HOME40',40),('HOME100',100);\nINSERT INTO lines VALUES ('L-1','HOME40');\nINSERT INTO plan_changes VALUES (3,'L-1','2027-03-10','HOME100','HOME40');\nINSERT INTO speed_tests VALUES (4,'L-1','2027-03-01',50),(2,'L-1','2027-03-01',50),(3,'L-1','2027-03-20',50),(1,'L-1','2027-03-20',50);"
+    },
+    {
+      "id": "nobody-changed",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO plans VALUES ('HOME40',40);\nINSERT INTO lines VALUES ('L-1','HOME40'),('L-2','HOME40');\nINSERT INTO speed_tests VALUES (1,'L-2','2027-03-01',40);"
+    },
+    {
+      "id": "year-end-and-leap-day",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO plans VALUES ('HOME40',40),('HOME100',100),('GAMER',300);\nINSERT INTO lines VALUES ('L-1','GAMER');\nINSERT INTO plan_changes VALUES (1,'L-1','2028-01-01','HOME40','HOME100'),(2,'L-1','2028-02-29','HOME100','GAMER');\nINSERT INTO speed_tests VALUES (1,'L-1','2027-12-31',60),(2,'L-1','2028-01-01',60),(3,'L-1','2028-02-28',90),(4,'L-1','2028-02-29',90),(5,'L-1','2028-03-01',240);"
+    },
+    {
+      "id": "many-rows-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "7 60 900 1500"
+      }
+    },
+    {
+      "id": "many-rows-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "31 900 1200 2500"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-last-change-up-to-the-day.sql"
+    },
+    {
+      "$file": "alt-periods.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-todays-plan-before-the-first-change.sql"
+      },
+      "why": "Finds no change before the test and falls back to today's plan, though a later change names the plan the line had."
+    },
+    {
+      "src": {
+        "$file": "wrong-change-day-still-old.sql"
+      },
+      "why": "A test on the day of a change is judged by the old plan, but the change counts for the whole day."
+    },
+    {
+      "src": {
+        "$file": "wrong-eighty-percent-rounded-down.sql"
+      },
+      "why": "Whole-number division cuts 80% of 12 down to 9, so a measured 9 passes as ok."
+    },
+    {
+      "src": {
+        "$file": "wrong-no-order-in-one-day.sql"
+      },
+      "why": "Reads the changes of one day in the wrong order and gets a plan from the middle of that day."
+    }
+  ],
+  "starter": "-- test_id, line_no, plan_then, promised_mbps, verdict\n-- This is the provider's report: it uses today's plan.\nSELECT t.test_id, t.line_no, l.plan_code AS plan_then, p.promised_mbps,\n       CASE WHEN t.mbps * 100 < p.promised_mbps * 80 THEN 'slow' ELSE 'ok' END AS verdict\nFROM speed_tests t\nJOIN lines l ON l.line_no = t.line_no\nJOIN plans p ON p.plan_code = l.plan_code\nORDER BY t.test_id;",
+  "hints": [
+    "Draw a time line for one line with two changes. Mark a test before the first change, one between them and one after the last. Which row of the log names the plan for each mark?",
+    "Look forward instead of back: the first change **after** the test tells in `old_plan` what the line had until then. What does it mean when there is no such change?",
+    "Take the `old_plan` of the first change with `changed_on > tested_on`, by day and then by `change_id`, and otherwise the plan in `lines`. For 80% compare whole numbers: `mbps * 100` with `promised_mbps * 80`."
+  ],
+  "approaches": [
+    {
+      "name": "Look for the next change",
+      "summary": "The first change after the test names the plan until then; with no later change, today's plan was already there."
+    },
+    {
+      "name": "Turn the log into periods",
+      "summary": "Build the periods of every line, with one open period before its first change, and join the tests to them."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "related": [
+    "fde-price-told-at-booking",
+    "fde-setting-changed-without-asking",
+    "sql-telecom-plan-on-report-date"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kya line us din ke plan ke hisaab se slow thi?",
+      "stem": "Ek broadband provider ki report kehti hai ki uski aadhi lines bahut slow hain. Network sambhaalne wale Thomas nahi maante: report pichhli sardiyon ke speed tests ko us plan se milaati hai jo customer ke paas **aaj** hai. Wo chahte hain ki har test us plan se jaancha jaaye jo line par **test ke din** tha.\n\nUnka system sirf aaj ka plan rakhta hai, aur uske saath badlavon ka log.\n\n**Table** `lines`: `line_no` (TEXT, primary key), `plan_code` (TEXT, not null), line ka **abhi** ka plan.\n\n**Table** `plans`: `plan_code` (TEXT, primary key), `promised_mbps` (INTEGER, not null).\n\n**Table** `plan_changes`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `change_id` | INTEGER, primary key | Ek line ke ek hi din ke kai badlav isi order mein hue |\n| `line_no` | TEXT, not null | |\n| `changed_on` | TEXT, not null | ISO date; badlav us **poore din** ke liye ginta hai |\n| `old_plan` | TEXT, not null | |\n| `new_plan` | TEXT, not null | |\n\nLine khulne par yahan koi row **nahi** likhi jaati, isliye jis line ka plan kabhi nahi badla wo log mein hai hi nahi. Baaki log poora hai: har badlav ka `old_plan` usse pehle wale ka `new_plan` hai, aur aakhri `new_plan` wahi plan hai jo `lines` mein hai. Agar line ek din mein kai baar badli, to us din ke liye din ka aakhri plan ginta hai.\n\n**Table** `speed_tests`: `test_id` (INTEGER, primary key), `line_no` (TEXT, not null), `tested_on` (TEXT, not null, ISO date), `mbps` (INTEGER, not null), naapi gayi speed.\n\nHar plan code `plans` mein hai, aur test ya badlav ki har line `lines` mein hai.\n\n**Task:** `test_id`, `line_no`, `plan_then` (`tested_on` ka plan), us plan ka `promised_mbps`, aur `verdict` return karo: naapi gayi speed promised speed ke **80% se kam** ho to `'slow'`, warna `'ok'`. Theek 80% `'ok'` hai. `test_id` se sort karo.",
+      "hints": [
+        "Do badlavon wali ek line ki time line banao. Ek test pehle badlav se pehle, ek beech mein aur ek aakhri ke baad rakho. Har nishaan ka plan log ki kaun si row batati hai?",
+        "Peeche ke bajay aage dekho: test ke **baad** ka pehla badlav `old_plan` mein batata hai ki tab tak line par kya tha. Aisa koi badlav na ho to iska kya matlab hai?",
+        "`changed_on > tested_on` wale pehle badlav ka `old_plan` lo, din aur phir `change_id` ke order se, aur nahi mile to `lines` ka plan. 80% ke liye poore numbers compare karo: `mbps * 100` aur `promised_mbps * 80`."
+      ],
+      "approaches": [
+        {
+          "name": "Look for the next change",
+          "summary": "Test ke baad ka pehla badlav batata hai ki tab tak kaun sa plan tha; baad mein koi badlav nahi to aaj ka plan tab bhi tha."
+        },
+        {
+          "name": "Turn the log into periods",
+          "summary": "Har line ke periods banao, pehle badlav se pehle ka khula period bhi, aur tests ko unse jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}
