@@ -1,13 +1,13 @@
-School ke notice board ki black and white photo brightness ke numbers ki ek table hai. Uska shape `(h, w)` hai: `h` rows aur `w` columns. Jis bhi disha mein hum gin sakte hain, use **axis** kehte hain, to photo ke 2 axes hain.
+Ek black and white photo ko aise function se chalao jo sirf batch leta hai, aur wapas 2-D table lautao.
 
-School ke paas ek bana banaya function `machine` hai. Wo kabhi ek akeli photo nahi leta. Wo **batch** leta hai, yaani photos ka dher, jiske 4 axes is kram mein hain:
+Photo brightness numbers ki `(h, w)` shape wali table hai, yaani 2 axes.
 
-`(photos, rows, columns, colours)`
+Bana banaya function `machine` **batch** leta hai, yaani 4 axes wala photos ka stack: `(photos, rows, columns, colours)`. Wo har photo me se us photo ka sabse chhota number ghatata hai, to sabse gehra dot 0 ban jaata hai. Wo usi 4-axis shape ka array lautata hai.
 
-Dher ki har photo ke liye `machine` us photo ka sabse chhota number dhoondhta hai aur use us photo ke saare numbers se ghata deta hai. Is tarah sabse kaala dot 0 ban jaata hai. Wo usi 4-axis shape ka array wapas deta hai.
+**`clean_one(photo)` likho.** `photo` ki shape `(h, w)` hai. Use 1 colour wali 1 photo ke stack ke roop me `machine` ko do.
 
-**`clean_one(photo)` likho.** Ise `(h, w)` shape ki ek photo milti hai. `machine` ko ye photo 1 photo aur 1 colour wale dher ki tarah do, aur result ko phir se `(h, w)` shape ki table bana kar return karo.
+**Result ko `(h, w)` shape ki table ke roop me return karo.**
 
-Photo bahut patli ho sakti hai: `h` ya `w` 1 ho sakta hai. Tab bhi jawab mein poore 2 axes hone chahiye, `(h, w)`.
+Photo bahut patli ho sakti hai: `h` ya `w` 1 ho sakta hai. Jawab me phir bhi theek 2 axes hone chahiye.
 
-Function ke aas paas ka program cases padhta hai aur result print karta hai. `machine` wahan pehle se likha hai.
+Aas paas ka program cases padhta hai aur results print karta hai. `machine` wahan pehle se likha hai.
