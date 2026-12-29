@@ -1,4 +1,4 @@
-Shri Verma of Annapurna Gas, Satna, sent two reports:
+**Fix the old reset link and the unsafe sign-in redirect; other answers stay.**
 
 > Ramadhar Shukla (ST-20418) forgot his pin, got our SMS at 6:05 pm and chose a new one. At 6:20 his grandson opened **the same SMS** and set yet another pin. Shukla ji could not get into his own account!
 >
@@ -12,5 +12,3 @@ Shri Verma of Annapurna Gas, Satna, sent two reports:
 - `POST /api/signin` `{"consumer", "pin", "next"}` answers `200` and `goTo`, where the page goes next: `next` as it came if it is a path on our own site (`/?month=2026-09`), else `/`. Wrong pin: `401`.
 
 To try: `ST-20418` pin `4186`, `ST-20733` pin `7302`. Fixed files: `sms.js` (stands in for the SMS company), `clock.js`, the style sheet.
-
-**Find the cause and repair it; every other answer must stay as it is.**

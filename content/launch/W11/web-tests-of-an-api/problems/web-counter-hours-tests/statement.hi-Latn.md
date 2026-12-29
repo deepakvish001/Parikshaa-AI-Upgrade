@@ -1,4 +1,4 @@
-Shimla ka courier counter apne visitors ko token deta hai. `counter.js` sahi hai. Uske tests uski har line chalate hain, phir bhi kamzor hain: raat ko, Sunday ko aur dheemi machine par red ho jaate hain, aur zyadatar bugs par green rehte hain. **`counter-test.js` dobara likho.**
+**`counter-test.js` dobara likho taaki wo har machine par green ho aur bugs pakde.** `counter.js`, token wala counter, sahi hai. Uske tests har line chalate hain, phir bhi raat, Sunday aur dheemi machine par red hote hain, aur zyadatar bugs par green rehte hain.
 
 `createApp()` naya counter deta hai, ek Express app jise tumhara test start karta hai.
 

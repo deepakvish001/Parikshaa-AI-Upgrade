@@ -1,10 +1,10 @@
-> **Leena, front desk, Sharma Classes se**
->
+**Theek karo: galat lists.** Register ka computer slow hi rahega.
+
 > Kabir Khanna ab shaam ko aata hai. Main **Morning batch** kholti hoon, uske naam ke saath Evening batch chunti hoon aur **Move** dabati hoon. Likha aata hai "Saved: Kabir Khanna, Evening batch", aur wo phir bhi morning list me khada hai. Agle din, server dobara start hone ke baad, wo sahi jagah tha. Naye students apni list me turant aa jaate hain.
 >
 > **Aur Mrs. Rao, evening teacher se:** subah jab main sabse pehle page kholti hoon, to galti se **Morning batch** dab jaata hai aur main turant **Evening batch** dabati hoon. Button aur heading Evening batch kehte hain, par neeche Asha, Bilal aur Mary khade hain. Dheere dabati hoon to sahi aata hai.
 
-**Pata lagao kyun, aur theek karo.** Register office ke ek purane computer par hai aur slow hai; wo nahi badlega.
+Register office ke ek purane computer par hai aur slow hai; wo nahi badlega.
 
 Kaise chalna chahiye:
 

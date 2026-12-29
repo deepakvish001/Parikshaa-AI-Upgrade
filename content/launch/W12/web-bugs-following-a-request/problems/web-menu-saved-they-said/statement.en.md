@@ -1,10 +1,8 @@
-> **From: Shabnam, menu desk, Annapurna Caterers**
->
+**Fix: "Saved" shows for dishes that are not saved.**
+
 > On Saturday I put two dishes on the menu. First Kesar Phirni, a sweet, with ₹0, because we had not settled the rate. The page said "Saved: Kesar Phirni, ₹0 a plate" and emptied the form. Then Paneer Tikka for ₹110, and it said Saved again. On Sunday there was no Phirni on the menu, and Paneer Tikka stood there with the old ₹95. If I may not do something, tell me so! Changing a rate is no better: I typed 0 for Dal Makhani, "Saved", and it is still ₹70. Dishes with a proper rate do get saved.
 >
 > **And from Raju, kitchen:** my tablet sends dishes to the same address and goes by the status alone. It ticked a Phirni for ₹0 too. For Paneer Tikka it did not.
-
-**Find out why and repair it.**
 
 How it should work:
 

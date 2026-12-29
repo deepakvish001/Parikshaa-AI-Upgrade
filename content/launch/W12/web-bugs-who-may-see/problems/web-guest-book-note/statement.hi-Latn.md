@@ -1,4 +1,4 @@
-Sheela Thomas Nilgiri Nest, Coonoor ki guest book sambhalti hain. Wo likhti hain:
+**Dhoondho ki guest ka note page par code kaise chalata hai aur doosra guest use badal kaise sakta hai, aur theek karo; baaki har jawab waisa hi rahe.** Guest book sambhalne wali likhti hain:
 
 > Ravivar ko kisi ne ek note chhoda, "Nice stay". Tab se book kholne par upar ek chhoti tooti picture dikhti hai, aur browser ke tab par "Free lunch" aata hai. Unka town aisa hai: `Pune<img src=x onerror="document.title='Free lunch'">`.
 >
@@ -12,5 +12,3 @@ Sheela Thomas Nilgiri Nest, Coonoor ki guest book sambhalti hain. Wo likhti hain
 - `/print` sirf owner ke liye, warna `403`.
 
 Try karo: `Room 2` code `fern-26` (Anjali), `Room 3` code `moss-71` (Farhan), `Office` code `tea-1987` (Sheela). Fixed files: style sheet aur dono data files.
-
-**Wajah dhundho aur use theek karo; baaki har jawab waisa hi rehna chahiye.**

@@ -1,10 +1,8 @@
-> **Kavita, front desk, Sharma Classes se**
->
+**Theek karo: student bina batch, notice gayab.**
+
 > Tuesday ko Sana Ansari morning se evening batch me jaana chahti thi. Maine **Move** dabaya, aur page ne kaha "Evening, 6:00 is full". Theek hai, maine socha, to wo wahin rahegi. Wednesday ko wo kisi bhi batch me nahi thi! Maine use wapas daala, par uski doosri seat ja chuki thi aur ab wo aakhri par baithti hai. Jis batch me seat khaali ho, usme bhejna hamesha chala hai.
 >
 > Aur gate ka notice: Mrs. Rao aur maine dono ne evening batch khol rakha tha. Unhone "Bring the geometry box on Thursday." save kiya, phir maine fees wali line. Dono ko "Saved" dikha. Unki line gayab hai.
-
-**Pata lagao kyun, aur theek karo.**
 
 | Request | Jawab |
 |---|---|

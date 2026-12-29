@@ -1,4 +1,4 @@
-Deodar House, Binsar ke Harish Joshi agents ki guests wali lists is page me paste karte hain:
+**Theek karo: kuch guest lists site atkati ya girati hain; baaki jawab waise.** Owner paste karte hain:
 
 > Zyada lists theek jaati hain. Kuch me pahiya ghoomta rehta hai. Pichhle hafte ek list me Alok Sah "Rhododendron" me the. Aisa room hai hi nahi.
 >
@@ -12,5 +12,3 @@ Deodar House, Binsar ke Harish Joshi agents ki guests wali lists is page me past
 - Sahi rows book me jaati hain, baaki chahe jaisi hon. `GET /api/bookings` book dikhata hai.
 
 `Deodar`, `Burans` aur `Attic` room ke prakaar hain, har ek kaafi. Fixed files: `rooms.js`, data, style sheet.
-
-**Wajah dhundho aur use theek karo; baaki har jawab waisa hi rehna chahiye.**

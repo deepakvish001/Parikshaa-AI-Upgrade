@@ -1,8 +1,8 @@
-> **Kavita, front desk, Sharma Classes se**
->
+**Koi enquiry nahi jaati: theek karo.** Server har error log karta hai.
+
 > Naya enquiry form Monday ko laga. Tab se ek bhi parent use bhej nahi paaya. Wo naam, phone aur course bharte hain, **Send enquiry** dabate hain, aur page kehta hai "Something went wrong". Maine khud "Neha Verma", "98450 12345" aur "Class 10 Maths" ke saath try kiya: wahi hua. Pichle hafte ki do enquiries list me hain, to list theek hai. Page ko designer test kar chuka hai, aur doosri sites bhi isi address par bhejti hain: jo bheja jaata hai wo waisa hi rahna chahiye.
 
-**Pata lagao kyun, aur theek karo.** Server ko jo bhi error milta hai, wo use apne log me likhta hai.
+Server ko jo bhi error milta hai, wo use apne log me likhta hai.
 
 Kaise chalna chahiye:
 

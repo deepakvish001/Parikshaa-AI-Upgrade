@@ -1,6 +1,6 @@
-**The interviewer:** "One hour. Here is the store-room app of Shri Annakshetra, Vrindavan, and a note. Tests first, red on this app. Then mend it."
+**Write `stock-test.js`, red on this store-room app, then mend `stock.js` and `routes.js`.** You have one hour, as in an interview. The store-keeper's note:
 
-**Bhagwati Prasad, store-keeper:** "On Monday we asked for 20 kg of ghee and had 15. The app rightly said no, but then it showed **0 kg**! On Tuesday a boy typed -5, and we had 5 kg more than on the shelf."
+"On Monday we asked for 20 kg of ghee and had 15. The app rightly said no, but then it showed **0 kg**! On Tuesday a boy typed -5, and we had 5 kg more than on the shelf."
 
 **The rules**
 

@@ -1,4 +1,4 @@
-**Farida Khan, consumer 40218, ne Annapurna Gas, Rewa ko likha:**
+**Theek karo: number se padosi ka bill; baaki waise.** Consumer 40218, ne likha:
 
 "Sunday ko maine aapke page par apna October ka bill, 7031, khola. Wapas aane ke liye maine uska number address me khud type kiya, aur galti se **7013** likh diya. Khul gaya 16 number wale Mahesh Tiwari ka bill: unka naam, unka address, teen cylinder, ₹2,568. Mujhe laga tha ki page kahega aisa koi bill nahi hai. Agar main unka padh sakti hoon, to mera kaun padh raha hai?"
 
@@ -11,5 +11,3 @@
 - Sign in ke bina in sab ka jawab `401` hai.
 
 `data/` aur `public/style.css` fixed hain: agency ke apne records, aur page ka look. Server `process.env.PORT` par sunta hai.
-
-**Wajah dhoondho aur theek karo; baaki har jawab waisa hi rehna chahiye.**

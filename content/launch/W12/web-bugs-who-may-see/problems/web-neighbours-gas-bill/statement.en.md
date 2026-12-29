@@ -1,4 +1,4 @@
-**Farida Khan, consumer 40218, wrote to Annapurna Gas, Rewa:**
+**Fix: a neighbour's bill opens by number; other answers stay.** Consumer 40218, wrote:
 
 "On Sunday I opened my October bill, 7031, on your page. To go back to it I typed its number in the address myself, and wrote **7013** by mistake. Up came the bill of Mahesh Tiwari from number 16: his name, his address, three cylinders, ₹2,568. I expected to be told that there is no such bill. If I can read his, who is reading mine?"
 
@@ -11,5 +11,3 @@
 - Without a sign-in, all of these answer `401`.
 
 `data/` and `public/style.css` are fixed: the agency's own records, and the look of the page. The server listens on `process.env.PORT`.
-
-**Find the cause and repair it; every other answer must stay as it is.**

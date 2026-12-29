@@ -1,4 +1,4 @@
-Sunanda Jagtap Pandharpur ke ek temple ke dining hall me groups ko bulati hain. Wo batati hain:
+**Dhoondho ki dining hall ki baari kyun bigadti hai, aur theek karo; baaki har jawab waisa hi rahe.** Groups bulane wali kehti hain:
 
 > "Pichle Thursday se baari gadbad hai. Sunday ko Kale family ka token 1 tha, aur screen par sabse pehle 22 walkers aaye, token 3, phir Deshmukh, token 5! Log kehte hain main apno ko aage karti hoon. Subah list sahi hoti hai, phir badal jaati hai, aur maine kuch dabaya nahi. Restart ke baad aadhe ghante sahi rehti hai."
 
@@ -13,5 +13,3 @@ Sunanda Jagtap Pandharpur ke ek temple ke dining hall me groups ko bulati hain. 
 - `GET /api/sittings` sittings ki list hai.
 
 `.json`, `.txt` aur `.css` files fixed hain. Server `process.env.PORT` par sunta hai.
-
-**Wajah dhundho aur use theek karo; baaki har jawab waisa hi rehna chahiye.**

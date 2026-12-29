@@ -1,4 +1,4 @@
-**Girish Dubey, token counter, Shri Annakshetra kitchen, Omkareshwar:**
+**Find why one phone gets the same message many times and the app slows through the day, and repair it; every other answer must stay as it is.** The token counter reports:
 
 "In the morning all is well: token 1 got one message that the prasad is ready. Smt. Kamala Tiwari took token 9, and her phone rang **nine times**, always for token 9. By evening people beg us to stop. And through the day the kitchen computer gets slower and slower, till we switch it off and on. Then all is well."
 
@@ -10,5 +10,3 @@
 - However many tokens the day brings, `GET /ops` says `listeners` 10 or less, and `activity`, the lines held in memory, 50 or less. `GET /ops/messages?to=9000000009` lists what one phone was sent.
 
 `day.js`, `sms.js` (in place of the SMS company), `ops.js` and the style sheet are fixed. The server listens on `process.env.PORT`.
-
-**Find the cause and repair it; every other answer must stay as it is.**
