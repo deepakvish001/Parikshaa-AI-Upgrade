@@ -1,4 +1,6 @@
-A model is trained once and then answers $T$ tokens over its life. Its loss follows
+Find the model size with the least compute over its whole life: training once, then answering $T$ tokens.
+
+Its loss follows
 
 $$L(N, D) = E + \frac{A}{N^{\alpha}} + \frac{B}{D^{\beta}}$$
 
