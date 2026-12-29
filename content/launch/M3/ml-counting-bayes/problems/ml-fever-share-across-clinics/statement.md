@@ -1,14 +1,15 @@
-A district has `n` clinics. Last week clinic $i$ saw $w_i$ patients, and a share $r_i$ of its patients had fever. The numbers $w_i$ are plain counts: they do **not** add up to 1.
+From clinic patient counts and fever rates, find the overall rate and each clinic's share of the fevers.
 
-Every patient of the week has one card in a common box, and each card is equally likely to be drawn. Two things are wanted:
+Clinic $i$ saw $w_i$ patients, a share $r_i$ with fever. The $w_i$ are counts and do **not** add to 1. One patient card is drawn, all equally likely. Find:
 
-1. the **overall rate**: the chance that the drawn card is of a patient with fever;
-2. for each clinic, its **share of the fevers**: the chance that the card comes from clinic $i$, given that it is of a patient with fever.
+1. the **overall rate**: chance the card is of a fever patient;
+2. each clinic's **share of the fevers**: chance the card is from clinic $i$, given fever.
 
-**Write `fever_shares(patients, rates)`.** `patients` is a 1-D integer array with the counts $w_i$ and `rates` a 1-D float array with the rates $r_i$, from 0 to 1. Return the overall rate and a 1-D float array of `n` shares, in the order of the clinics.
+**Write `fever_shares(patients, rates)`.** `patients` is a 1-D integer array of $w_i$; `rates` a 1-D float array of $r_i$ from 0 to 1.
 
-A clinic may have 0 patients; its share is then 0. At least one clinic has a patient. If **no** patient has fever, the overall rate is 0, and by our rule every share is `0.0`. Do not change the inputs.
+**Return the overall rate and a 1-D float array of `n` shares, in clinic order.**
 
-The product $w_i r_i$ need not be a whole number, because the rates are rounded. Use it as it is.
+- A clinic may have 0 patients; its share is then 0, and at least one clinic has a patient.
+- If **no** patient has fever, the rate is 0, and every share is `0.0`.
 
-The program around your function reads the cases and prints the results.
+Do not change the inputs. $w_i r_i$ need not be whole (rates are rounded); use it as it is. The surrounding program reads the cases and prints the results.

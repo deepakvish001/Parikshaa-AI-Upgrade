@@ -1,17 +1,13 @@
-A student changes trains every day. For `n` days she noted how many minutes late each of the two trains was. A train is called **late** on a day when it is **more than** `limit` minutes late; exactly `limit` minutes is still on time.
+From daily delays of two trains, return the chances of being late and how far they are from independent.
 
-Call $A$ the event "the first train is late" and $B$ the event "the second train is late". From the notes, the chance of an event is the share of the `n` days on which it happened.
+A train is **late** when it is **more than** `limit` minutes late; exactly `limit` is on time. Let $A$ be "first train late" and $B$ "second train late". A chance is the share of the `n` days on which it happened.
 
-Two events are **independent** when one tells you nothing about the other. Then the chance that both happen is the product of the two chances:
-
-$$P(A \text{ and } B) = P(A) \cdot P(B)$$
-
-To see how far the notes are from this, she wants the gap
+Independent events satisfy $P(A \text{ and } B) = P(A) \cdot P(B)$. The gap is
 
 $$\text{gap} = P(A \text{ and } B) - P(A) \cdot P(B)$$
 
-A gap above 0 means the trains tend to be late together. A gap below 0 means that when one is late the other tends to be on time.
+Above 0 they tend to be late together; below 0, when one is late the other tends to be on time.
 
-**Write `late_together(first, second, limit)`.** `first` and `second` are 1-D integer arrays of the same length with the minutes; place `i` in both is the same day. Return four numbers in this order: $P(A)$, $P(B)$, $P(A \text{ and } B)$ and the gap, **with its sign**.
+**Write `late_together(first, second, limit)`.** `first`, `second` are 1-D integer arrays of minutes of equal length; place `i` is the same day.
 
-The program around your function reads the cases and prints the results.
+**Return four numbers: $P(A)$, $P(B)$, $P(A \text{ and } B)$ and the gap, with its sign.** The surrounding program reads the cases and prints the results.

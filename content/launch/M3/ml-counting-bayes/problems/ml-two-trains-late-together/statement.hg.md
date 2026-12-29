@@ -1,17 +1,13 @@
-Ek student roz train badalti hai. `n` dinon tak usne likha ki dono trains kitne minute late thi. Train ko kisi din **late** tab kehte hain jab wo `limit` minute se **zyada** late ho; theek `limit` minute ho to wo time par hi maani jaati hai.
+Do trains ke roz ke delays se late hone ke chances aur independence se unki doori lautao.
 
-$A$ event hai "pehli train late hai" aur $B$ event hai "doosri train late hai". Notes ke hisaab se kisi event ka chance un `n` dinon ka wo hissa hai jinmein wo event hua.
+Train **late** hai jab wo `limit` minute se **zyada** late ho; theek `limit` on time. $A$ "pehli train late" aur $B$ "doosri train late" hai. Chance `n` dino ka wo share hai jinme aisa hua.
 
-Do events **independent** tab hote hain jab ek se doosre ke baare mein kuch pata nahi chalta. Tab dono ke saath hone ka chance dono chances ka product hota hai:
-
-$$P(A \text{ and } B) = P(A) \cdot P(B)$$
-
-Notes isse kitne door hain, ye dekhne ke liye use gap chahiye
+Independent events me $P(A \text{ and } B) = P(A) \cdot P(B)$. Gap:
 
 $$\text{gap} = P(A \text{ and } B) - P(A) \cdot P(B)$$
 
-Gap 0 se upar ho to trains aksar saath mein late hoti hain. Gap 0 se neeche ho to jab ek late hoti hai, doosri aksar time par hoti hai.
+0 se upar ho to dono saath late hone ka rujhaan; neeche ho to ek late ho to doosri on time hone ka rujhaan.
 
-**`late_together(first, second, limit)` likho.** `first` aur `second` minutes ke 1-D integer arrays hain, barabar length ke; dono mein jagah `i` ek hi din hai. Chaar numbers isi order mein return karo: $P(A)$, $P(B)$, $P(A \text{ and } B)$ aur gap, **apne sign ke saath**.
+**`late_together(first, second, limit)` likho.** `first`, `second` minutes ke same lambai ke 1-D integer arrays; jagah `i` wahi din.
 
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+**Chaar numbers return karo: $P(A)$, $P(B)$, $P(A \text{ and } B)$ aur gap, sign ke saath.** Aas paas ka program cases padhta hai aur results print karta hai.
