@@ -1,0 +1,532 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-cars-ready-on-the-lobby-screen",
+  "version": 1,
+  "title": "Cars ready, on the lobby screen",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "apis"
+    ],
+    "patterns": [
+      "loading-empty-failed",
+      "fetch-status"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, pages, data, files, checks and editorial; the common idea of a loading, an empty and a failed state is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f5",
+      "module": "A small tool for their team",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Count the states in the table. For each one, all three parts of the page have a value: the text, the list and the button.",
+    "Write one function that sets all three parts, and call it at every turn: before you ask, after a good answer, after a bad one.",
+    "`fetch` is content with a 502, so look at `ok` yourself. An answer that is not JSON throws when you read it. Let both end in the same `catch`."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "public/ready.js",
+        "content": {
+          "$file": "start/public/ready.js"
+        }
+      },
+      {
+        "path": "public/index.html",
+        "content": {
+          "$file": "start/public/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "public/style.css",
+        "content": {
+          "$file": "start/public/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "cars.json",
+        "content": {
+          "$file": "start/cars.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "public/ready.js",
+      "content": {
+        "$file": "reference/public/ready.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "failed-looks-empty",
+      "why": "Never looks at the status and takes a missing list for an empty one, so a broken line says that no car is ready.",
+      "files": [
+        {
+          "path": "public/ready.js",
+          "content": {
+            "$file": "wrong/failed-looks-empty/public/ready.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rows-pile-up",
+      "why": "Adds the new rows below the old ones, so each new answer makes the list longer.",
+      "files": [
+        {
+          "path": "public/ready.js",
+          "content": {
+            "$file": "wrong/rows-pile-up/public/ready.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "silent-second-time",
+      "why": "Says that it is asking only when the page opens; after a click the old list stays as if it were fresh.",
+      "files": [
+        {
+          "path": "public/ready.js",
+          "content": {
+            "$file": "wrong/silent-second-time/public/ready.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-the-status",
+      "why": "Reads the answer outside the try, so a sign-in page with status 200 leaves the screen asking for ever.",
+      "files": [
+        {
+          "path": "public/ready.js",
+          "content": {
+            "$file": "wrong/only-the-status/public/ready.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "three-cars",
+      "hidden": false,
+      "title": {
+        "en": "Three cars are ready",
+        "hg": "Teen gaadiyan ready hain"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#state"
+          },
+          "is": "3 cars are ready."
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#list"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#list td"
+          },
+          "are": [
+            "MH 09 BX 4410",
+            "Shubhangi Mane",
+            "3",
+            "KA 23 N 0918",
+            "Basavaraj Patil",
+            "1",
+            "MH 10 CR 7002",
+            "Farida Mulla",
+            "6"
+          ]
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#again"
+          }
+        }
+      ]
+    },
+    {
+      "id": "none-yet",
+      "hidden": false,
+      "title": {
+        "en": "The list is empty: no car is ready yet",
+        "hg": "List khaali hai: abhi koi gaadi ready nahi"
+      },
+      "files": {
+        "cars.json": "[]"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#state"
+          },
+          "is": "No car is ready yet."
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#list"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#again"
+          }
+        }
+      ]
+    },
+    {
+      "id": "line-is-down",
+      "hidden": false,
+      "title": {
+        "en": "The line is down; later it works again",
+        "hg": "Line band hai; baad me phir chalti hai"
+      },
+      "env": {
+        "LINE": "down"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#state"
+          },
+          "is": "We could not ask the workshops. A car may be ready all the same: please call them."
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#list"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/line/ok"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Ask again"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#state"
+          },
+          "is": "3 cars are ready."
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#list td"
+          },
+          "are": [
+            "MH 09 BX 4410",
+            "Shubhangi Mane",
+            "3",
+            "KA 23 N 0918",
+            "Basavaraj Patil",
+            "1",
+            "MH 10 CR 7002",
+            "Farida Mulla",
+            "6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "no-answer-yet",
+      "hidden": true,
+      "title": {
+        "en": "No answer yet, at the opening and after a click",
+        "hg": "Abhi jawab nahi aaya: khulne par, aur click ke baad"
+      },
+      "env": {
+        "LINE": "hold"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#state"
+          },
+          "is": "Asking the workshops…"
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#list"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#again"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/line/ok"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#state"
+          },
+          "is": "3 cars are ready."
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#again"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/line/hold"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Ask again"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#state"
+          },
+          "is": "Asking the workshops…"
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#list"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#again"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/line/ok"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#state"
+          },
+          "is": "3 cars are ready."
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#list td"
+          },
+          "are": [
+            "MH 09 BX 4410",
+            "Shubhangi Mane",
+            "3",
+            "KA 23 N 0918",
+            "Basavaraj Patil",
+            "1",
+            "MH 10 CR 7002",
+            "Farida Mulla",
+            "6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "odd-answers",
+      "hidden": true,
+      "title": {
+        "en": "A sign-in page, a broken line, then one car",
+        "hg": "Sign-in page, tooti line, phir ek gaadi"
+      },
+      "env": {
+        "LINE": "login"
+      },
+      "files": {
+        "cars.json": "[{\"car\":\"GA 07 F 1\",\"owner\":\"Rao <i>& Sons</i>\",\"bay\":12}]"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#state"
+          },
+          "is": "We could not ask the workshops. A car may be ready all the same: please call them."
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#list"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#again"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/line/cut"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Ask again"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#state"
+          },
+          "is": "We could not ask the workshops. A car may be ready all the same: please call them."
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#list"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/line/ok"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Ask again"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#state"
+          },
+          "is": "1 car is ready."
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#list td"
+          },
+          "are": [
+            "GA 07 F 1",
+            "Rao <i>& Sons</i>",
+            "12"
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-find-this-car-at-the-counter",
+    "fde-status-page-for-the-help-desk",
+    "fde-bills-ritu-can-send-again"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lobby screen par ready gaadiyan",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Table me states gino. Har state me page ke teeno hisson ki ek value hai: text, list aur button.",
+        "Ek function likho jo teeno hisse set kare, aur use har mod par bulao: poochhne se pehle, achhe jawab ke baad, kharab jawab ke baad.",
+        "`fetch` 502 se bhi khush rehta hai, isliye `ok` khud dekho. Jo jawab JSON nahi hai wo padhte waqt throw karta hai. Dono ko ek hi `catch` me jaane do."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,560 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-who-touched-the-phone-number",
+  "version": 1,
+  "title": "Who touched the phone number?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "apis",
+      "logs"
+    ],
+    "patterns": [
+      "audit-trail",
+      "one-way-in"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, pages, data, files, checks and editorial; the common idea of a change history with old and new values is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f5",
+      "module": "A small tool for their team",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Count the ways by which a customer can change today. What will each of them have in common once it writes its line?",
+    "Write one function that gets the database, the id, the fields sent and who it is, and let both routes call it inside `changeDb`.",
+    "For each of the three fields: skip it if it was not sent, make a trimmed text of it, read the old value, skip it if both are equal, write the line, and only then change the customer."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "env": {
+      "NOW": "2026-12-29T10:35:00.000Z"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "db.js",
+        "content": {
+          "$file": "start/db.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "db.json",
+        "content": {
+          "$file": "start/db.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "clock.js",
+        "content": {
+          "$file": "start/clock.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "people.js",
+        "content": {
+          "$file": "start/people.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "page.js",
+        "content": {
+          "$file": "start/page.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "public/style.css",
+        "content": {
+          "$file": "start/public/style.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "form-says-who",
+      "why": "Believes a field `who` in the form, so anyone can write a colleague's name into the history.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/form-says-who/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-line-for-every-field",
+      "why": "Compares without tidying, so spaces and phones sent as numbers count as changes each night.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/a-line-for-every-field/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "before-is-after",
+      "why": "Changes the customer first and reads the old value then: both columns show the new one.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/before-is-after/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sync-leaves-no-line",
+      "why": "Mends the form only; what the sync changes at night has no line.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/sync-leaves-no-line/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "leena-saves",
+      "hidden": false,
+      "title": {
+        "en": "Leena corrects the phone: one line, and the old one below",
+        "hg": "Leena phone theek karti hai: ek line, aur purani neeche"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/as/leena"
+        },
+        {
+          "do": "open",
+          "path": "/customers/71"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Phone"
+          },
+          "text": " 9822041171 ",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Phone"
+          },
+          "is": "9822041171"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "Who changed what?"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "tbody td"
+          },
+          "are": [
+            "29 Dec 2026, 4:05 pm",
+            "Leena Pawar",
+            "Phone",
+            "9822041177",
+            "9822041171",
+            "3 Nov 2026, 11:10 am",
+            "Omkar Bhide",
+            "City",
+            "Nasik",
+            "Nashik"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/customers/71",
+          "headers": {
+            "cookie": "desk=omkar"
+          }
+        },
+        {
+          "expect": "body",
+          "has": "9822041171"
+        }
+      ]
+    },
+    {
+      "id": "the-sync-too",
+      "hidden": false,
+      "title": {
+        "en": "The nightly sync has its lines, for real changes alone",
+        "hg": "Raat wale sync ki bhi lines, sirf asli badlaav ki"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sync",
+          "json": [
+            {
+              "id": 71,
+              "phone": 9822041177,
+              "city": "Nashik "
+            },
+            {
+              "id": 73,
+              "phone": "9730088822"
+            },
+            {
+              "id": 99,
+              "phone": "1"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "expect": "file",
+          "path": "db.json",
+          "at": "$.changes",
+          "count": 2
+        },
+        {
+          "expect": "file",
+          "path": "db.json",
+          "at": "$.changes[1]",
+          "is": {
+            "at": "2026-12-29T10:35:00.000Z",
+            "who": "Workshop sync",
+            "customer": 73,
+            "field": "phone",
+            "from": "9730088821",
+            "to": "9730088822"
+          }
+        },
+        {
+          "expect": "file",
+          "path": "db.json",
+          "at": "$.customers[0].phone",
+          "is": "9822041177"
+        }
+      ]
+    },
+    {
+      "id": "nothing-yet",
+      "hidden": false,
+      "title": {
+        "en": "Saved without a change: no line",
+        "hg": "Bina badlaav ke save: koi line nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/customers/72",
+          "form": {
+            "name": "Peter Lobo",
+            "phone": "9850012340",
+            "city": ""
+          },
+          "headers": {
+            "cookie": "desk=omkar"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/customers/72"
+        },
+        {
+          "do": "request",
+          "path": "/customers/72/history",
+          "headers": {
+            "cookie": "desk=omkar"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "Nobody has changed anything yet."
+        },
+        {
+          "expect": "body",
+          "lacks": "<tbody"
+        }
+      ]
+    },
+    {
+      "id": "somebody-elses-name",
+      "hidden": true,
+      "title": {
+        "en": "A form that names somebody else; nobody logged in; no such customer",
+        "hg": "Form jo kisi aur ka naam leta hai; koi logged in nahi; aisa customer nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/customers/72",
+          "form": {
+            "city": "Panaji",
+            "who": "Leena Pawar",
+            "by": "leena"
+          },
+          "headers": {
+            "cookie": "desk=omkar"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "file",
+          "path": "db.json",
+          "at": "$.changes[-1]",
+          "is": {
+            "at": "2026-12-29T10:35:00.000Z",
+            "who": "Omkar Bhide",
+            "customer": 72,
+            "field": "city",
+            "from": "",
+            "to": "Panaji"
+          }
+        },
+        {
+          "expect": "file",
+          "path": "db.json",
+          "at": "$.customers[1]",
+          "is": {
+            "id": 72,
+            "name": "Peter Lobo",
+            "phone": "9850012340",
+            "city": "Panaji"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/customers/72",
+          "form": {
+            "city": "Goa"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/customers/72",
+          "form": {
+            "name": "  ",
+            "city": "Goa"
+          },
+          "headers": {
+            "cookie": "desk=omkar"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/customers/99",
+          "form": {
+            "city": "Goa"
+          },
+          "headers": {
+            "cookie": "desk=omkar"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "file",
+          "path": "db.json",
+          "at": "$.changes",
+          "count": 2
+        },
+        {
+          "do": "request",
+          "path": "/customers/72/history"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "path": "/customers/99/history",
+          "headers": {
+            "cookie": "desk=omkar"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        }
+      ]
+    },
+    {
+      "id": "two-saves",
+      "hidden": true,
+      "title": {
+        "en": "Two saves, three fields: the newest on top",
+        "hg": "Do saves, teen fields: sabse nayi upar"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/customers/73",
+          "form": {
+            "name": "Gulnaz <b>P</b>",
+            "phone": "9730088821",
+            "city": ""
+          },
+          "headers": {
+            "cookie": "desk=leena"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sync",
+          "json": [
+            {
+              "id": 73,
+              "city": "Igatpuri"
+            }
+          ]
+        },
+        {
+          "do": "open",
+          "path": "/as/sushma"
+        },
+        {
+          "do": "open",
+          "path": "/customers/73/history"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "tbody td"
+          },
+          "are": [
+            "29 Dec 2026, 4:05 pm",
+            "Workshop sync",
+            "City",
+            "(empty)",
+            "Igatpuri",
+            "29 Dec 2026, 4:05 pm",
+            "Leena Pawar",
+            "City",
+            "Sinnar",
+            "(empty)",
+            "29 Dec 2026, 4:05 pm",
+            "Leena Pawar",
+            "Name",
+            "Gulnaz Pathan",
+            "Gulnaz <b>P</b>"
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-own-rules-for-the-taxi-fleet",
+    "fde-payroll-texts-every-change",
+    "fde-phone-number-fixed-by-hand"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Phone number kisne badla?",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Gino ki aaj customer kitne raaston se badal sakta hai. Jab har raasta apni line likhega, tab unme kya ek jaisa hoga?",
+        "Ek function likho jise database, id, bheje hue fields aur kaun hai, ye mile, aur dono routes use `changeDb` ke andar bulayein.",
+        "Teeno fields me se har ek ke liye: bheja nahi gaya to chhodo, trim kiya hua text banao, purani value padho, dono barabar hon to chhodo, line likho, aur tab customer ko badlo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
