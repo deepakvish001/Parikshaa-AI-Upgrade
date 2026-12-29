@@ -1,17 +1,23 @@
-A small model for a phone learns from a big one. For every item the big model, the **teacher**, left a saved row of chances. A row like 0.70, 0.28, 0.02 says more than the label: the second answer was nearly right. Some saved chances are exactly 0.
+Compute the distillation loss that trains a small model (**student**) from a big one (**teacher**), and its slopes.
 
-The student gives logits $s$. Two losses are mixed.
+**Write `student_loss(logits, teacher, labels, heat, mix)`.**
 
-**Hard loss.** The mean over the rows of $-\log p_y$, where $p$ is the softmax of $s$ and $y$ the label.
+- `logits`: shape `(n, k)`, the student's logits $s$.
+- `teacher`: shape `(n, k)`, the teacher's saved chances $c_j$. Some are exactly 0.
+- `labels`: the label $y$ of each row.
+- `heat`: the temperature $T$.
+- `mix`: the share of the soft loss.
 
-**Soft loss.** Both sides are first warmed with a temperature $T$. The student's warm chances $u$ are the softmax of $s / T$. The teacher's logits are gone, so its chances $c_j$ are warmed directly, and a chance of 0 stays 0:
+**Hard loss.** The mean over rows of $-\log p_y$, where $p$ is the softmax of $s$.
+
+**Soft loss.** Warm both sides. The student's warm chances $u$ are the softmax of $s / T$. The teacher's chances are warmed directly, and a 0 stays 0:
 
 $$v_j = \frac{c_j^{1/T}}{\sum_i c_i^{1/T}}$$
 
-The soft loss is $T^2$ times the mean over the rows of the distance from $v$ to $u$ (its name is **KL divergence**), where a term with $v_j = 0$ counts as 0:
+The soft loss is $T^2$ times the mean over rows of the **KL divergence** (a distance from $v$ to $u$), where a term with $v_j = 0$ counts as 0:
 
 $$KL = \sum_j v_j \cdot \log \frac{v_j}{u_j}$$
 
 $$\text{total} = (1 - \text{mix}) \cdot \text{hard} + \text{mix} \cdot \text{soft}$$
 
-**Write `student_loss(logits, teacher, labels, heat, mix)`.** `logits` and `teacher` have the shape `(n, k)`, `heat` is $T$. Return four things: hard, soft, total, and an `(n, k)` array with the slope of `total` for each student logit. The factor $T^2$ belongs to the soft loss and its slope. Logits can be 1000 in size. Do not change the inputs.
+**Return** hard, soft, total, and an `(n, k)` array with the slope of `total` for each student logit. The factor $T^2$ belongs to the soft loss and its slope. Logits can be 1000 in size. Do not change the inputs.

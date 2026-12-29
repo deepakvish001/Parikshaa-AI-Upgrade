@@ -1,13 +1,13 @@
-Farida ki Bhopal wali mithai ki dukaan har dibba bhejne se pehle naapti hai: grams mein wazan, cheeni ka hissa, oven ka temperature, paani parts per million mein, waghera. Ek tester ne kuch dibbe khol kar har ek par 1 (achha) ya 0 (kharab) likha hai. Ab tester ka kaam ek **neuron** ko karna hai.
+Noisy labels wali labelled rows par ek neuron train karo, aur nayi rows ke labels predict karo.
 
-Neuron row ke numbers $x_j$ ko ek ek weight $w_j$ ke saath jodta hai, saath mein bias $b$, aur score kam se kam 0 ho to 1 kehta hai:
+Neuron har row ko weights $w_j$ aur bias $b$ se score deta hai, aur score kam se kam 0 ho to 1 predict karta hai:
 
 $$z = \sum_{j=1}^{d} x_j \cdot w_j + b$$
 
-Har case mein dibbe bilkul isi form ke ek chhupe rule par chalte hain, par tester insaan hai: border ke paas uske marks hil jaate hain, aur kuch seedhe galat hain. Columns ke size bahut alag hain, kuch 0.3 ke aas paas aur kuch 12000 ke aas paas. Koi column har row mein ek hi number bhi rakh sakta hai.
+Har case mein labels bilkul isi form ke ek chhupe rule se bante hain, lekin border ke paas kuch labels idhar udhar hain aur kuch seedhe galat. Columns ke size bahut alag hain, kuch 0.3 ke paas aur kuch 12000 ke paas. Kisi column mein har row mein ek hi number bhi ho sakta hai.
 
-**`check_boxes(X, y, X_new)` likho.** `X` shape `(n, d)` ka float array hai, har jaanche hue dibbe ki ek row, aur `y` mein uske `n` marks hain. `X_new` ka shape `(m, d)` hai: usi dukaan ke naye dibbe, unhi units mein naape hue, par unke average jaanche hue dibbon se alag ho sakte hain. `m` predictions return karo, har ek 0 ya 1. Training jaise chaho karo, sirf NumPy ke saath.
+**`check_boxes(X, y, X_new)` likho.** `X` `(n, d)` shape ka float array hai, har labelled box ki ek row, aur `y` mein uske `n` labels hain, 1 (achha) ya 0 (kharab). `X_new` ka shape `(m, d)` hai: unhi units mein nayi rows, halaanki unke averages `X` se alag ho sakte hain.
 
-**Test tab pass hai jab uske saare naye dibbon mein se kam se kam 90 percent sahi hon**, test ke saare cases mila kar. Naye dibbe chhupe border ke bahut paas kabhi nahi hote.
+**Return karo** `m` predictions, har ek 0 ya 1. Jaise chaaho train karo, sirf NumPy se.
 
-Function ke aas paas ka program cases padhta hai aur predictions print karta hai.
+**Test tab pass hota hai jab uske kam se kam 90 percent naye boxes sahi hon**, test ke saare cases milakar gine jaate hain. Naye boxes chhupe border ke bahut paas kabhi nahi hote.
