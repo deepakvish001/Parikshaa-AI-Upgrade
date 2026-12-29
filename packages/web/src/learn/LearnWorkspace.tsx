@@ -21,7 +21,7 @@ import { chosenCodeLang, type CodeLang } from "./code-language.ts";
 import { codeLangOf } from "./catalog-id.ts";
 import { courseFromAddress } from "./launch.ts";
 import { problemReturnPath, sequenceFromAddress } from "./sequence.ts";
-import { useProblemTabs, WorkTopSlot, type ProblemTab } from "./lane-slots.tsx";
+import { AcceptedSlot, useProblemTabs, WorkTopSlot, type ProblemTab } from "./lane-slots.tsx";
 import { art } from "./page-head.tsx";
 import { PROBLEM_SCREEN, screenById, type Tri } from "./screens.ts";
 import { TextLangSwitch } from "./TextLang.tsx";
@@ -1439,7 +1439,7 @@ function CodePane({
             ) : shown.kind === "run" ? (
               <RunView question={question} outcome={shown.outcome} custom={shown.custom} />
             ) : (
-              <VerdictView question={question} verdict={shown.verdict} onAskWhy={onAskWhy} onEditorial={onEditorial} />
+              <VerdictView slug={problem.slug} question={question} verdict={shown.verdict} onAskWhy={onAskWhy} onEditorial={onEditorial} />
             )}
           </div>
         </section>
@@ -1580,7 +1580,7 @@ function RunView({ question, outcome, custom }: { readonly question: CandidateCo
 }
 
 /** What Submit found: the verdict, how many tests pass, a bar of every test, and the first failing one where it may be shown. */
-function VerdictView({ question, verdict, onAskWhy, onEditorial }: { readonly question: CandidateCodeQuestion; readonly verdict: Verdict; readonly onAskWhy: () => void; readonly onEditorial: () => void }) {
+function VerdictView({ slug, question, verdict, onAskWhy, onEditorial }: { readonly slug: string; readonly question: CandidateCodeQuestion; readonly verdict: Verdict; readonly onAskWhy: () => void; readonly onEditorial: () => void }) {
   const { t } = useLearn();
   const inTest = useTestWork() !== null;
   const ok = verdict.status === "passed";
@@ -1619,6 +1619,7 @@ function VerdictView({ question, verdict, onAskWhy, onEditorial }: { readonly qu
             </ol>
           )}
           {ok && verdict.firstSolve ? <p className="ln-notice ln-notice-ok">{t(LW.firstSolve)}</p> : null}
+          {ok && !inTest ? <AcceptedSlot slug={slug} /> : null}
           {failing === undefined ? null : (
             <section className="lw-fail" aria-label={fill(t(LW.failingTest), { n: failing.number })}>
               <p className="ln-eyebrow">{fill(t(LW.failingTest), { n: failing.number })}</p>

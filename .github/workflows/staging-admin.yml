@@ -19,7 +19,7 @@ on:
       command:
         description: What to run
         type: choice
-        options: [pack-hide, pack-show, contest-seed, confirm-email, landing-on, landing-off, open-for-review, close-for-review, streak-backfill, potd-fill, web-judge-status, web-judge-on, web-judge-off, web-judge-servers-on, web-judge-servers-off, ml-page-on, ml-page-off, web-page-on, web-page-off]
+        options: [pack-hide, pack-show, contest-seed, confirm-email, landing-on, landing-off, open-for-review, close-for-review, streak-backfill, potd-fill, web-judge-status, web-judge-on, web-judge-off, web-judge-servers-on, web-judge-servers-off, ml-page-on, ml-page-off, web-page-on, web-page-off, verified-on, verified-off]
       site:
         description: Practice site
         default: demo
@@ -58,7 +58,7 @@ on:
         description: "confirm-email: the learner's sign-in email on the site (they sign up first)"
         default: ""
       dry_run:
-        description: "Only say what would change; untick to change it. For landing-on, landing-off, open-for-review, close-for-review, streak-backfill, potd-fill, web-judge-on, web-judge-off, web-judge-servers-on, web-judge-servers-off, ml-page-on, ml-page-off, web-page-on and web-page-off (web-judge-status changes nothing either way); any other command has no dry run and refuses to start while this is ticked"
+        description: "Only say what would change; untick to change it. For landing-on, landing-off, open-for-review, close-for-review, streak-backfill, potd-fill, web-judge-on, web-judge-off, web-judge-servers-on, web-judge-servers-off, ml-page-on, ml-page-off, web-page-on, web-page-off, verified-on and verified-off (web-judge-status changes nothing either way); any other command has no dry run and refuses to start while this is ticked"
         type: boolean
         default: true
 
@@ -111,7 +111,7 @@ jobs:
           [[ "$DRY_RUN" =~ ^(true|false)$ ]] || die "dry_run: true or false."
           mode="--dry-run"; [[ "$DRY_RUN" == false ]] && mode="--confirm"
           case "$COMMAND" in
-            landing-on|landing-off|open-for-review|close-for-review|streak-backfill|potd-fill|web-judge-status|web-judge-on|web-judge-off|web-judge-servers-on|web-judge-servers-off|ml-page-on|ml-page-off|web-page-on|web-page-off) ;;
+            landing-on|landing-off|open-for-review|close-for-review|streak-backfill|potd-fill|web-judge-status|web-judge-on|web-judge-off|web-judge-servers-on|web-judge-servers-off|ml-page-on|ml-page-off|web-page-on|web-page-off|verified-on|verified-off) ;;
             *) [[ "$DRY_RUN" == false ]] || die "$COMMAND has no dry run, so it did nothing: untick dry_run to run it." ;;
           esac
           # What runs: a command inside the API's container (cli), or a script on the machine itself (script).
@@ -162,6 +162,9 @@ jobs:
               ;;
             ml-page-on|ml-page-off|web-page-on|web-page-off)
               cli="learn-family-page-cli.js --site '$SITE' --family ${COMMAND%%-*} --${COMMAND##*-} $mode"
+              ;;
+            verified-on|verified-off)
+              cli="learn-proof-cli.js --site '$SITE' --${COMMAND##*-} $mode"
               ;;
             *) die "Unknown command." ;;
           esac

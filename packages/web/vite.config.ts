@@ -32,6 +32,9 @@ export default defineConfig(({ command }) => ({
       "@parikshaa/core/topics": fileURLToPath(new URL("../core/src/topics.ts", import.meta.url)),
       // Work with AI's rules, for its own pages alone in the same way.
       "@parikshaa/core/ai-work": fileURLToPath(new URL("../core/src/ai-work.ts", import.meta.url)),
+      // The Pramaan Score's rules and the questions' shapes, for its own pages alone too.
+      "@parikshaa/core/proof": fileURLToPath(new URL("../core/src/proof.ts", import.meta.url)),
+      "@parikshaa/core/code-questions": fileURLToPath(new URL("../core/src/code-questions.ts", import.meta.url)),
       // The dry-run player's own core (P25a), from source as the console reads it: no build of core needed first.
       "@parikshaa/core/scene": fileURLToPath(new URL("../core/src/scene.ts", import.meta.url)),
       "@parikshaa/core/visual": fileURLToPath(new URL("../core/src/visuals.ts", import.meta.url)),
@@ -56,7 +59,7 @@ export default defineConfig(({ command }) => ({
           // The visual core (visual.ts, visual-layout.ts, visuals.ts) and scene.ts stay their players' own, loaded only with a
           // dry run or a scene (src/learn/chunks.test.ts): in this group it would put about 7 KB on every page's first load.
           groups: [
-            { name: "core", test: (id: string) => /packages[\\/]core[\\/]src[\\/]/.test(id) && !/[\\/](?:visual(?:s|-layout)?|scene|web(?:-project|-probe|-checks)?|page-steps|(?:server|next)-(?:project|checks)|(?:sql-)?topics|ai-work)\.ts$/.test(id) },
+            { name: "core", test: (id: string) => /packages[\\/]core[\\/]src[\\/]/.test(id) && !/[\\/](?:visual(?:s|-layout)?|scene|web(?:-project|-probe|-checks)?|page-steps|(?:server|next)-(?:project|checks)|(?:sql-)?topics|ai-work|proof|code-questions)\.ts$/.test(id) },
             // Learn's shared modules every screen reads (TP1 S0c): its data hooks, words, screens, icons and launch settings in
             // one chunk the shell loads with itself (`data-*.js`), so a new import between Learn's screens does not
             // reshuffle them into the shell's chunk or pieces of their own. Nothing here imports a screen.

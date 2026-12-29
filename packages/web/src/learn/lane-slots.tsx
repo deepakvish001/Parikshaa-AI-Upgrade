@@ -36,6 +36,8 @@ const RunClock = optional(() => import("./run-clock.tsx").then((m) => ({ default
 const ModuleQuiz = optional(() => import("./module-quiz.tsx").then((m) => ({ default: m.ModuleQuiz })));
 // ---- Stage tests ----
 const TestRunning = optional(() => import("./stage-test-parts.tsx").then((m) => ({ default: m.TestRunning })));
+// ---- Verified solves and the Pramaan Score ----
+const ProofCard = optional(() => import("./proof-card.tsx").then((m) => ({ default: m.ProofCard })));
 // ---- end lanes ----
 
 export interface SlotAbout {
@@ -96,6 +98,12 @@ export function WorkTopSlot({ run, ...about }: SlotAbout & { readonly run?: Prob
     c.features.taskBar ? <TaskBar key="c" {...about} /> : null, // Lane C
     screenOn(c, "account") ? <Preferences key="ep" /> : null, // Lane E
   );
+}
+
+/** Under an accepted answer of a problem, outside a stage test. */
+export function AcceptedSlot({ slug }: { readonly slug: string }): ReactNode {
+  const c = useSettings();
+  return slot(c.features.verified && screenOn(c, "pramaan") ? <ProofCard key={slug} slug={slug} /> : null);
 }
 
 /** Beside the likes at a problem's and a lesson's foot. `mail`: the mail link shown while reports are off. */
