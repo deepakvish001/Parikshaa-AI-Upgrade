@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { HireClient } from "./client.ts";
-import { account, application, careers, fakeApi, invitation, job, profile, session } from "./testing.tsx";
+import { account, application, careers, fakeApi, invitation, job, learn, profile, session } from "./testing.tsx";
 
 /**
  * The client's shapes against the server's own (docs/openapi.json, made from its routes): each route the client calls
@@ -81,6 +81,8 @@ describe("the client and docs/openapi.json", () => {
           ],
         },
       ],
+      [answerOf("GET", "/candidate/learn"), learn()],
+      [answerOf("GET", "/candidate/learn"), learn({ site: null, state: "none", record: null, ifDeleted: null })],
       [answerOf("GET", "/candidate/export"), { account: account(), profile: profile(), sessions: [{ createdAt: "x", expiresAt: "x", kept: true }], applications: [{ orgId: "o", applicationId: "a", createdAt: "x" }] }],
     ];
     expect(pairs.flatMap(([schema, value]) => faults(schema, value))).toEqual([]);
@@ -115,11 +117,17 @@ describe("the client and docs/openapi.json", () => {
       c.deleteAccount("123456"),
       c.applications(),
       c.application("APP"),
-      c.apply({ company: "CO", code: "JOB", answers: { a: "yes", b: 2 }, noticeHash: "h", adult: true, aiOptOut: false, deviceReady: null, source: "link", sourceTag: null, referrer: null }),
+      c.apply({ company: "CO", code: "JOB", answers: { a: "yes", b: 2 }, noticeHash: "h", adult: true, aiOptOut: false, shareLearn: true, deviceReady: null, source: "link", sourceTag: null, referrer: null }),
       c.withdraw("APP"),
       c.invitations(),
+      c.joinedLearn(),
+      c.fromLearn(false),
+      c.learn(),
+      c.openLearn(),
+      c.shareLearn("APP", true),
+      c.stopSharingLearn(),
     ]);
-    expect(api.calls).toHaveLength(21);
+    expect(api.calls).toHaveLength(27);
     const wrong = api.calls.flatMap(({ route, body }) => {
       const [method, url] = route.split(" ") as [string, string];
       const path = url.replace("/CO", "/{company}").replace("/JOB", "/{code}").replace("/APP", "/{applicationId}");

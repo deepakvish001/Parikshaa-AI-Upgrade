@@ -123,6 +123,35 @@ export interface Export {
   readonly applications: readonly { readonly orgId: string; readonly applicationId: string; readonly createdAt: string }[];
 }
 
+/** What a company sees of a Learn record while it is shared: exactly what its owner is shown here. */
+export interface LearnRecord {
+  readonly solved: { readonly total: number; readonly easy: number; readonly medium: number; readonly hard: number };
+  readonly contests: { readonly rating: number; readonly title: string; readonly taken: number } | null;
+  readonly proof: { readonly score: number; readonly verified: number } | null;
+  readonly projects: readonly { readonly title: string; readonly what: string; readonly url: string | null }[];
+}
+export interface LearnSite {
+  readonly slug: string;
+  readonly title: string;
+}
+export interface MyLearn {
+  /** Null: this server joins nothing, and the pages say nothing of Learn. */
+  readonly site: LearnSite | null;
+  readonly state: "same" | "unconfirmed" | "none";
+  readonly record: LearnRecord | null;
+  /** The applications whose companies can see it now. */
+  readonly sharedWith: readonly string[];
+  /** What deleting the Jobs account does to Learn. */
+  readonly ifDeleted: { readonly en: string; readonly hi: string } | null;
+}
+export interface LearnOpened {
+  readonly token: string;
+  readonly expiresAt: string;
+  readonly site: string;
+  readonly created: boolean;
+  readonly learner: { readonly id: string; readonly name: string; readonly email: string; readonly emailVerified: boolean };
+}
+
 export interface ApplyBody {
   readonly company: string;
   readonly code: string;
@@ -130,6 +159,8 @@ export interface ApplyBody {
   readonly noticeHash: string;
   readonly adult: boolean;
   readonly aiOptOut: boolean;
+  /** Show the company the Learn record with this application, until they stop. */
+  readonly shareLearn: boolean;
   readonly deviceReady: boolean | null;
   readonly source: "link" | "careers" | "referral";
   readonly sourceTag: string | null;
@@ -274,5 +305,14 @@ export class HireClient {
   application = (id: string) => this.call<MyApplication>("GET", `/candidate/applications/${encodeURIComponent(id)}`);
   apply = (body: ApplyBody) => this.call<{ id: string; status: "active" | "rejected" }>("POST", "/candidate/applications", body);
   withdraw = (id: string) => this.call<MyApplication>("POST", `/candidate/applications/${encodeURIComponent(id)}/withdraw`);
+  // --- Learn (M1) ------------------------------------------------------------------------------
+  joinedLearn = async () => (await this.call<{ site: LearnSite | null }>("GET", "/hire/public/learn")).site;
+  /** With a client that carries Learn's session, not Jobs'. */
+  fromLearn = (keep: boolean) => this.call<SignedIn>("POST", "/candidate/from-learn", { keep });
+  learn = () => this.call<MyLearn>("GET", "/candidate/learn");
+  openLearn = () => this.call<LearnOpened>("POST", "/candidate/learn/session", {});
+  shareLearn = (id: string, share: boolean) => this.call<{ ok: boolean }>("PUT", `/candidate/applications/${encodeURIComponent(id)}/learn-share`, { share });
+  stopSharingLearn = () => this.call<{ stopped: number }>("POST", "/candidate/learn/stop-sharing");
+
   invitations = async () => (await this.call<{ invitations: readonly Invitation[] }>("GET", "/candidate/invitations")).invitations;
 }

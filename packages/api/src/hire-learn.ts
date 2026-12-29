@@ -156,6 +156,12 @@ export class HireLearn {
 
   // --- the candidate ---------------------------------------------------------------------------------------------------
 
+  /** Which Learn site is one with Jobs here, for a page nobody has signed in to yet: null, and it says nothing of Learn. */
+  async joined(): Promise<{ readonly slug: string; readonly title: string } | null> {
+    const site = await this.#site();
+    return site === null ? null : { slug: site.slug, title: site.title };
+  }
+
   async mine(account: CandidateAccount): Promise<MyLearn> {
     const { site, state, learner } = await this.#mine(account.email);
     const shares = learner === null ? [] : (await this.#o.store.of(account.id)).filter((s) => s.learnerId === learner.id);
