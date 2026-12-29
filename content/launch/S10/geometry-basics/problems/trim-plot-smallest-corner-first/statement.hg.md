@@ -1,13 +1,13 @@
-Ek zameen ka plot convex polygon hai. Uske `n` corner patthar grid points par hain aur plot ke chaaron taraf kram se `1` se `n` tak number diye gaye hain.
+Convex polygon se `k` baar corner hatao, har baar wo jiska triangle sabse chhota ho.
 
-Zameen daftar ko simple naksha chahiye. Wo **ek ek karke, `k` baar** corner patthar hataata hai. Har step me:
+Polygon ek plot hai. Uske `n` corner patthar grid points par hain aur plot ke chaaron taraf kram se `1` se `n` tak numbered hain. Har step me:
 
 - Naksha par bache har patthar ke liye wo triangle lo jo us patthar aur uske abhi ke do padosiyon se banta hai.
-- Wo patthar hatao jiske triangle ka **area sabse chhota** ho. Kai sabse chhote hon to sabse chhote number wala hatao.
-- Ab uske dono padosi ek seedhi side se jud jaate hain.
+- Wo patthar hatao jiske triangle ka **area sabse chhota** ho. Kai sabse chhote hon to sabse chhota number hatao.
+- Phir uske dono padosi ek seedhi side se jud jaate hain.
 
-Aakhri plot ke **strictly andar** wale har grid point par aam ka ek paudha lagta hai.
+Aakhir me plot ke **strictly andar** wale har grid point par ek paudha lagta hai.
 
-**Aakhri hataye gaye patthar ka number aur paudhon ki ginti batao.**
+**Aakhri hataye gaye patthar ka number aur paudhon ki ginti**, isi kram me lautao.
 
-Function `trimPlot(k, x, y)` likho (Python aur C me: `trim_plot`) jo ye do numbers isi kram me lautaye.
+Function `trimPlot(k, x, y)` likho (Python aur C me: `trim_plot`).

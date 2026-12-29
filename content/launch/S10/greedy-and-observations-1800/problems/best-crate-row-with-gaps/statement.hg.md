@@ -1,6 +1,6 @@
-Mandi me baingan ke crates ek line me rakhe hain, number `1` se. Crate `i` ka grade `a[i]` aur width `d[i]` hai. Ek trader ko apni dukaan ke saamne ke liye **theek `k` crates** chahiye, **usi order me jisme wo line me khade hain**.
+Theek `k` crates line ke order me chuno taaki unke grades ki list sabse badi bane.
 
-Chauda crate apne peeche ki jagah rok leta hai: agar wo crate `i` leta hai, to agla crate position `i + d[i]` **ya uske baad** ka hona chahiye.
+Crates ek line me hain, number `1` se. Crate `i` ka grade `a[i]` aur width `d[i]` hai. Chune hue crates **usi order me rehte hain jisme line me khade hain**. Crate `i` liya to agla crate position `i + d[i]` **ya uske baad** ka hona chahiye.
 
 Do choices ko pehle grade se compare karo; barabar ho to doosre se, aur aise hi aage. Pehle fark par jiska grade bada hai, wahi behtar hai.
 
