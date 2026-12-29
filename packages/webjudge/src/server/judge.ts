@@ -24,6 +24,10 @@ const CHECK_MS = 25_000;
 const PAGE_SETTLE_MS = 2_000;
 /** How long what a program left behind may still write once it has ended. */
 const LEFT_MS = 300;
+/** How long a server's end may take to be known once its connections closed or a limit ended it: on a busy machine, long after. */
+const GONE_MS = 1_500;
+/** The same after any other failure, when nothing says that it ended: its answer may have been cut short by that. */
+const MOMENT_MS = 50;
 /** Of each text a learner is shown; less of each when all of a check's together are too long. */
 const SHOWN = [4_000, 1_000, 200] as const;
 const SHOWN_BYTES = 150_000;
@@ -126,12 +130,21 @@ async function judgeCheck(check: ServerCheck, files: WebFiles, run: ServerRun, s
   const never = () => new Promise<never>(() => undefined);
   let program: Program | null = null;
   let exit: number | null | undefined;
+  /** Settles once the program's end is known, with the last of its log. */
+  let gone: Promise<void> = Promise.resolve();
   let address = "127.0.0.1";
   let page: OpenPage | null = null;
   /** It did not come up in its time: a few such checks are enough to know. */
   let late = false;
   /** Files as they were read since the last deed: whatever is done may change them. */
   const read = new Map<string, Promise<string | null>>();
+
+  /** Waits for the program's end to be known, for so long at the most. */
+  const end = async (ms: number): Promise<void> => {
+    let timer: NodeJS.Timeout | undefined;
+    await Promise.race([gone, new Promise<void>((resolve) => (timer = setTimeout(resolve, ms)))]);
+    clearTimeout(timer);
+  };
 
   const ended = (p: Program): Promise<number | null> =>
     new Promise((resolve) => {
@@ -145,10 +158,16 @@ async function judgeCheck(check: ServerCheck, files: WebFiles, run: ServerRun, s
     now.child.stdin?.on("error", () => undefined).end();
     for (const stream of [now.child.stdout, now.child.stderr]) stream?.on("data", (chunk: Buffer) => log.add(chunk, () => ((note ||= "\n[stopped: its log passed 1 MB]\n"), now.kill())));
     // A process that is gone may still have words on their way: those are read before it counts as ended.
-    now.child.once("close", (code) => {
-      note ||= why(now);
-      if (now === program) exit = exitOf(code);
-    }).once("error", () => now === program && (exit = null));
+    gone = new Promise((resolve) => {
+      now.child.once("close", (code) => {
+        note ||= why(now);
+        if (now === program) exit = exitOf(code);
+        resolve();
+      }).once("error", () => {
+        if (now === program) exit = null;
+        resolve();
+      });
+    });
     let usual: number | null | undefined;
     for (const began = performance.now(); performance.now() - began < START_MS; ) {
       if (over) return never();
@@ -178,7 +197,14 @@ async function judgeCheck(check: ServerCheck, files: WebFiles, run: ServerRun, s
   };
 
   const host: ServerHost = {
-    send: async (requests) => (read.clear(), over ? never() : stage.send(address, requests)),
+    send: async (requests) => {
+      read.clear();
+      if (over) return never();
+      const answers = await stage.send(address, requests);
+      // The check fails here either way. Whether the server ended, and why, is worth a moment: it is what the learner needs to know.
+      if (answers.some((a) => "failed" in a && a.failed === "closed")) await end(GONE_MS);
+      return answers;
+    },
     restart: async () => (read.clear(), over ? never() : (await down(), over ? never() : up())),
     run: async (args, stdin) => {
       read.clear();
@@ -247,6 +273,8 @@ async function judgeCheck(check: ServerCheck, files: WebFiles, run: ServerRun, s
     // One still busy when the time ran out goes with its browser: closing its page could wait for it.
     if (page !== null) await (page as OpenPage).close().catch(() => browser.end());
   }
+  // An answer without a length ends with its connection: cut short by the server's end it looks whole. The log still says why.
+  if (!outcome.ok && run.runs === "server") await end((program as Program | null)?.over() === "memory" ? GONE_MS : MOMENT_MS);
   const view = db === null ? undefined : await viewOf(db);
   return { outcome, log: log.text() + note, ...(view === undefined ? {} : { db: view }) };
 }

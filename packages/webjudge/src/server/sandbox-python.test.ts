@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import type { ServerRun, ServerStep, WebFiles } from "@parikshaa/core";
 import { describe, expect, it } from "vitest";
-import { gvisor, lines, OK, run, stillWell, TOKEN, WANTED } from "./hostile.js";
+import { gvisor, lines, OK, run, said, stillWell, TOKEN, WANTED } from "./hostile.js";
 
 /** A project's Python (docs/content/PROJECT.md) in the same sandbox as Node: what it may see, reach and use up. */
 const PYTHON: Partial<ServerRun> = { start: "python3 server.py" };
@@ -89,8 +89,8 @@ print("UID", os.getuid(), len(os.getgroups()))`;
     const [one] = await run(server("", more), [OK], PYTHON);
     const [many] = await run(server(children, 'time.sleep(4); self.wfile.write(b"ok")'), [OK], PYTHON);
     const [hid] = await run(server(shared), [OK], PYTHON);
+    for (const t of [one, many, hid]) expect(said(t)).toContain("over 192 MB of memory");
     expect([one!.status, many!.status, hid!.status]).toEqual(["wrong_answer", "wrong_answer", "wrong_answer"]);
-    for (const t of [one, many, hid]) expect(t!.log).toContain("over 192 MB of memory");
     expect(await stillWell()).toBe(true);
   });
 
