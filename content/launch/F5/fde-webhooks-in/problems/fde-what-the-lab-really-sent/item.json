@@ -1,0 +1,510 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-what-the-lab-really-sent",
+  "version": 1,
+  "title": "What did the lab really send?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "apis",
+      "logs"
+    ],
+    "patterns": [
+      "raw-body",
+      "keep-before-parse"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of keeping a webhook's raw body is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f5",
+      "module": "Receiving a webhook",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Find out what `req.body` holds when the lab uses its own `Content-Type`. Then ask who turned the text into an object.",
+    "Express has other body readers beside `express.json()`. One of them hands you the bytes and changes nothing.",
+    "Order of the work: take the bytes, try to read a copy, keep the bytes in every case, and only then choose the answer."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "written-again",
+      "why": "Keeps what `JSON.stringify` makes of the event, not what came.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/written-again/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-the-good-ones",
+      "why": "Keeps a message only if it could be read.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/only-the-good-ones/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-plain-json",
+      "why": "Reads the body only when it is called `application/json`.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/only-plain-json/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "letters-for-bytes",
+      "why": "Gives the number of letters as `bytes`.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/letters-for-bytes/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "the-long-number",
+      "hidden": false,
+      "title": {
+        "en": "The bag number as the lab wrote it",
+        "hg": "Bag number jaisa lab ne likha"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "headers": {
+            "content-type": "application/vnd.lab.event+json"
+          },
+          "body": "{\"type\": \"bag.cleared\", \"bag\": 9007199254740993}"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "kept": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/support/messages/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "is": "{\"type\": \"bag.cleared\", \"bag\": 9007199254740993}",
+          "say": {
+            "en": "This is not the text that the lab sent. Look at the bag number and the spaces.",
+            "hg": "Ye wo text nahi hai jo lab ne bheja tha. Bag number aur space dekho."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "text/plain"
+        }
+      ]
+    },
+    {
+      "id": "cut-in-the-middle",
+      "hidden": false,
+      "title": {
+        "en": "A message cut in the middle is kept too",
+        "hg": "Beech me kata message bhi rakha jaata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "headers": {
+            "content-type": "application/vnd.lab.event+json"
+          },
+          "body": "{\"type\": \"bag.cleared\", \"bag\": 9007199254740993}"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "headers": {
+            "content-type": "application/vnd.lab.event+json"
+          },
+          "body": "{\"type\": \"bag.cleared"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "kept": 2,
+            "error": "Not JSON"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/support/messages"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "n": 1,
+              "type": "bag.cleared",
+              "bytes": 48
+            },
+            {
+              "n": 2,
+              "type": null,
+              "bytes": 21
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/support/messages/2"
+        },
+        {
+          "expect": "body",
+          "is": "{\"type\": \"bag.cleared"
+        }
+      ]
+    },
+    {
+      "id": "no-such-message",
+      "hidden": false,
+      "title": {
+        "en": "No messages yet, and a number nobody has",
+        "hg": "Abhi koi message nahi, aur anjaan number"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/support/messages"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/support/messages/1"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such message"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"type\": \"bag.cleared\", \"bag\": 9007199254740993}"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/support/messages/2"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        }
+      ]
+    },
+    {
+      "id": "spaces-and-hindi",
+      "hidden": true,
+      "title": {
+        "en": "Line breaks, a Hindi name, and the length in bytes",
+        "hg": "Line break, Hindi naam, aur bytes me lambai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "headers": {
+            "content-type": "application/vnd.lab.event+json"
+          },
+          "body": "{\r\n  \"type\" : \"camp.closed\",\r\n  \"camp\": \"सांगली\",\r\n  \"bags\": 40.0\r\n}\r\n"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/support/messages"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "n": 1,
+              "type": "camp.closed",
+              "bytes": 82
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/support/messages/1"
+        },
+        {
+          "expect": "body",
+          "is": "{\r\n  \"type\" : \"camp.closed\",\r\n  \"camp\": \"सांगली\",\r\n  \"bags\": 40.0\r\n}\r\n"
+        }
+      ]
+    },
+    {
+      "id": "other-content-types",
+      "hidden": true,
+      "title": {
+        "en": "Other content types, a field that comes twice",
+        "hg": "Doosre content type, do baar aaya field"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "headers": {
+            "content-type": "text/plain"
+          },
+          "body": "{\"bag\":\"SG-1\",\"type\":\"bag.tested\",\"bag\":\"SG-2\"}"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "headers": {
+            "content-type": "application/x-www-form-urlencoded"
+          },
+          "body": "{\"type\": \"bag.cleared\", \"bag\": 9007199254740993}"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "kept": 2
+          }
+        },
+        {
+          "do": "request",
+          "path": "/support/messages/1"
+        },
+        {
+          "expect": "body",
+          "is": "{\"bag\":\"SG-1\",\"type\":\"bag.tested\",\"bag\":\"SG-2\"}"
+        },
+        {
+          "do": "request",
+          "path": "/support/messages/2"
+        },
+        {
+          "expect": "body",
+          "is": "{\"type\": \"bag.cleared\", \"bag\": 9007199254740993}"
+        }
+      ]
+    },
+    {
+      "id": "odd-messages",
+      "hidden": true,
+      "title": {
+        "en": "Empty, `null`, a type that is a number",
+        "hg": "Khaali, `null`, number wala type"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "headers": {
+            "content-type": "application/vnd.lab.event+json"
+          },
+          "body": ""
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "kept": 1,
+            "error": "Not JSON"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "headers": {
+            "content-type": "application/vnd.lab.event+json"
+          },
+          "body": "null"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "kept": 2
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "headers": {
+            "content-type": "application/vnd.lab.event+json"
+          },
+          "body": "{\"type\": 7}"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/support/messages"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "n": 1,
+              "type": null,
+              "bytes": 0
+            },
+            {
+              "n": 2,
+              "type": null,
+              "bytes": 4
+            },
+            {
+              "n": 3,
+              "type": null,
+              "bytes": 11
+            }
+          ]
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-camp-shows-double-the-bags",
+    "fde-support-asks-did-it-arrive",
+    "web-pass-paid-message"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lab ne asal me kya bheja tha?",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Dekho ki lab apna `Content-Type` bheje to `req.body` me kya hota hai. Phir poochho ki text ko object kisne banaya.",
+        "Express me `express.json()` ke alawa bhi body padhne wale hain. Unme se ek bytes deta hai aur kuch nahi badalta.",
+        "Kaam ka kram: bytes lo, copy ko padhne ki koshish karo, har haalat me bytes rakho, aur uske baad hi jawab chuno."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

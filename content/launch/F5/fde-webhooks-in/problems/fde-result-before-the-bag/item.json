@@ -1,0 +1,947 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-result-before-the-bag",
+  "version": 1,
+  "title": "The result comes before the bag",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "apis"
+    ],
+    "patterns": [
+      "park-and-apply",
+      "one-at-a-time",
+      "idempotency"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of keeping an event until its record exists is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f5",
+      "module": "Receiving a webhook",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "A result for an unknown bag is early, not wrong. Where can it stay, and who takes it out from there?",
+    "Follow the clock: `findBag` says \"not there\", but 60 ms have passed since it looked. What may have happened meanwhile?",
+    "Let one piece of work begin only when the one before it has ended, for results and bags together. Then nothing can happen between looking and keeping."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "store.js",
+        "content": {
+          "$file": "start/store.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "looks-then-keeps",
+      "why": "Does not guard the time between looking for the bag and keeping the result, so a bag that comes in between never gets it.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/looks-then-keeps/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-the-last-result",
+      "why": "Has room for one waiting result a bag, so the second pushes out the first.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/only-the-last-result/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "waiting-ones-double",
+      "why": "Remembers the id only when the result was added to a bag, so a repeat of a waiting result waits twice.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/waiting-ones-double/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "never-taken-off",
+      "why": "Leaves the results in the waiting list after the bag has taken them.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/never-taken-off/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "bag-is-there",
+      "hidden": false,
+      "title": {
+        "en": "The bag is in the register already",
+        "hg": "Bag pehle se register me hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bags",
+          "json": {
+            "bag": "KD-201",
+            "camp": "karad"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "bag": "KD-201",
+            "camp": "karad",
+            "results": []
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/results",
+          "json": {
+            "id": "r-1",
+            "bag": "KD-201",
+            "test": "group",
+            "value": "O+"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "waiting": false
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bags/KD-201"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "bag": "KD-201",
+            "camp": "karad",
+            "results": [
+              {
+                "test": "group",
+                "value": "O+"
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/waiting"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "result-is-early",
+      "hidden": false,
+      "title": {
+        "en": "Two results wait for their bag",
+        "hg": "Do results apne bag ka intezaar karte hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/results",
+          "json": {
+            "id": "r-501",
+            "bag": "KD-204",
+            "test": "group",
+            "value": "O+"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202,
+          "say": {
+            "en": "The result is early, not wrong. The lab gives up when it hears 404.",
+            "hg": "Result jaldi aaya hai, galat nahi hai. 404 sun kar lab haar maan leta hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "waiting": true
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/results",
+          "json": {
+            "id": "r-502",
+            "bag": "KD-204",
+            "test": "hepatitis",
+            "value": "negative"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "do": "request",
+          "path": "/waiting"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "bag": "KD-204",
+              "results": 2
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bags",
+          "json": {
+            "bag": "KD-204",
+            "camp": "karad"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "bag": "KD-204",
+            "camp": "karad",
+            "results": [
+              {
+                "test": "group",
+                "value": "O+"
+              },
+              {
+                "test": "hepatitis",
+                "value": "negative"
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/waiting"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/results",
+          "json": {
+            "id": "r-503",
+            "bag": "KD-204",
+            "test": "malaria",
+            "value": "negative"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/bags/KD-204"
+        },
+        {
+          "expect": "json",
+          "at": "$.results",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "sent-twice",
+      "hidden": false,
+      "title": {
+        "en": "The lab sends a result again, and the camp its bag",
+        "hg": "Lab result dobara bhejta hai, aur camp apna bag"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bags",
+          "json": {
+            "bag": "KD-205",
+            "camp": "karad"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/results",
+          "json": {
+            "id": "r-7",
+            "bag": "KD-205",
+            "test": "group",
+            "value": "O+"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/results",
+          "json": {
+            "id": "r-7",
+            "bag": "KD-205",
+            "test": "group",
+            "value": "O+"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "waiting": false
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bags/KD-205"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "bag": "KD-205",
+            "camp": "karad",
+            "results": [
+              {
+                "test": "group",
+                "value": "O+"
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bags",
+          "json": {
+            "bag": "KD-205",
+            "camp": "satara"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "bag": "KD-205",
+            "camp": "karad",
+            "results": [
+              {
+                "test": "group",
+                "value": "O+"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "waits-and-repeats",
+      "hidden": true,
+      "title": {
+        "en": "A repeat while the result waits, and one after the bag came",
+        "hg": "Result ruka ho tab repeat, aur bag aane ke baad repeat"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/results",
+          "json": {
+            "id": "r-11",
+            "bag": "SG-9",
+            "test": "group",
+            "value": "B-"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/results",
+          "json": {
+            "id": "r-12",
+            "bag": "MJ-3",
+            "test": "group",
+            "value": "O+"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/results",
+          "json": {
+            "id": "r-11",
+            "bag": "SG-9",
+            "test": "group",
+            "value": "B-"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "json",
+          "is": {
+            "waiting": true
+          }
+        },
+        {
+          "do": "request",
+          "path": "/waiting"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "bag": "SG-9",
+              "results": 1
+            },
+            {
+              "bag": "MJ-3",
+              "results": 1
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bags",
+          "json": {
+            "bag": "SG-9",
+            "camp": "sangli"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "bag": "SG-9",
+            "camp": "sangli",
+            "results": [
+              {
+                "test": "group",
+                "value": "B-"
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/results",
+          "json": {
+            "id": "r-11",
+            "bag": "SG-9",
+            "test": "group",
+            "value": "B-"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "waiting": false
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bags/SG-9"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "bag": "SG-9",
+            "camp": "sangli",
+            "results": [
+              {
+                "test": "group",
+                "value": "B-"
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/waiting"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "bag": "MJ-3",
+              "results": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "same-moment",
+      "hidden": true,
+      "title": {
+        "en": "Bag and result at the same moment",
+        "hg": "Bag aur result ek hi pal me"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/bags",
+              "json": {
+                "bag": "ST-1",
+                "camp": "satara"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/lab/results",
+              "json": {
+                "id": "r-21",
+                "bag": "ST-1",
+                "test": "group",
+                "value": "A+"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "of": 0
+        },
+        {
+          "do": "request",
+          "path": "/bags/ST-1"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "bag": "ST-1",
+            "camp": "satara",
+            "results": [
+              {
+                "test": "group",
+                "value": "A+"
+              }
+            ]
+          },
+          "say": {
+            "en": "The bag came while we were looking for it, and its result never reached it.",
+            "hg": "Jab hum bag dhoondh rahe the tabhi wo aaya, aur uska result us tak kabhi nahi pahuncha."
+          }
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/lab/results",
+              "json": {
+                "id": "r-22",
+                "bag": "ST-2",
+                "test": "group",
+                "value": "AB+"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/bags",
+              "json": {
+                "bag": "ST-2",
+                "camp": "satara"
+              }
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/bags/ST-2"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "bag": "ST-2",
+            "camp": "satara",
+            "results": [
+              {
+                "test": "group",
+                "value": "AB+"
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/waiting"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "slow-second-look",
+      "hidden": true,
+      "title": {
+        "en": "The same moment, and the register is slow the second time it is asked",
+        "hg": "Wahi pal, aur register doosri baar poochhne par dheema"
+      },
+      "files": {
+        "store.js": "import { setTimeout as wait } from \"node:timers/promises\";\n\n// The register of the bags. It is on another machine, so each call takes a little time.\nconst bags = new Map();\nconst asked = new Set();\n\n// The bag as it stood when you asked, or null.\nexport async function findBag(bag) {\n  const found = bags.has(bag) ? structuredClone(bags.get(bag)) : null;\n  const again = asked.has(bag);\n  asked.add(bag);\n  await wait(again ? 90 : 5);\n  return found;\n}\n\n// Adds a bag without results and resolves to true. If the bag is there already: false, and nothing changes.\nexport async function addBag(bag, camp) {\n  await wait(20);\n  if (bags.has(bag)) return false;\n  bags.set(bag, { bag, camp, results: [] });\n  return true;\n}\n\n// Adds one result to a bag. Rejects if the bag is not in the register.\nexport async function addResult(bag, { test, value }) {\n  await wait(5);\n  if (!bags.has(bag)) throw new Error(`No bag ${bag}`);\n  bags.get(bag).results.push({ test, value });\n}\n"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/bags",
+              "json": {
+                "bag": "KP-1",
+                "camp": "kagal"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/lab/results",
+              "json": {
+                "id": "r-41",
+                "bag": "KP-1",
+                "test": "group",
+                "value": "O+"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/bags",
+              "json": {
+                "bag": "KP-2",
+                "camp": "kagal"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/lab/results",
+              "json": {
+                "id": "r-42",
+                "bag": "KP-2",
+                "test": "group",
+                "value": "O+"
+              }
+            }
+          ]
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/lab/results",
+              "json": {
+                "id": "r-43",
+                "bag": "KP-3",
+                "test": "group",
+                "value": "O+"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/bags",
+              "json": {
+                "bag": "KP-3",
+                "camp": "kagal"
+              }
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/bags/KP-1"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "bag": "KP-1",
+            "camp": "kagal",
+            "results": [
+              {
+                "test": "group",
+                "value": "O+"
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bags/KP-2"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "bag": "KP-2",
+            "camp": "kagal",
+            "results": [
+              {
+                "test": "group",
+                "value": "O+"
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bags/KP-3"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "bag": "KP-3",
+            "camp": "kagal",
+            "results": [
+              {
+                "test": "group",
+                "value": "O+"
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/waiting"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "same-result-at-once",
+      "hidden": true,
+      "title": {
+        "en": "The same result twice at one moment",
+        "hg": "Ek hi result ek pal me do baar"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bags",
+          "json": {
+            "bag": "PN-9",
+            "camp": "pune"
+          }
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/lab/results",
+              "json": {
+                "id": "r-31",
+                "bag": "PN-9",
+                "test": "group",
+                "value": "O+"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/lab/results",
+              "json": {
+                "id": "r-31",
+                "bag": "PN-9",
+                "test": "group",
+                "value": "O+"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/lab/results",
+              "json": {
+                "id": "r-32",
+                "bag": "PN-9",
+                "test": "malaria",
+                "value": "negative"
+              }
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/bags/PN-9"
+        },
+        {
+          "expect": "json",
+          "at": "$.results",
+          "is": [
+            {
+              "test": "group",
+              "value": "O+"
+            },
+            {
+              "test": "malaria",
+              "value": "negative"
+            }
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/bags/PN-10"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-bag-news-in-the-wrong-order",
+    "fde-label-printer-out-of-paper",
+    "web-lost-and-found-desk"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Result bag se pehle aata hai",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Anjaan bag ka result jaldi aaya hai, galat nahi hai. Wo kahan ruk sakta hai, aur use wahan se kaun nikaalega?",
+        "Ghadi dekho: `findBag` kehta hai \"nahi hai\", par use dekhe 60 ms ho chuke hain. Is beech kya ho gaya hoga?",
+        "Ek kaam tabhi shuru ho jab pichla khatam ho, results aur bags dono ke liye saath me. Tab dekhne aur rakhne ke beech kuch nahi ho sakta."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

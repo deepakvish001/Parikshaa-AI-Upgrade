@@ -1,0 +1,489 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-lab-sends-new-kinds-of-news",
+  "version": 1,
+  "title": "The lab sends new kinds of news",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "apis"
+    ],
+    "patterns": [
+      "webhook-unknown-types",
+      "status-codes"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common rule that a webhook of an unknown type is received all the same is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f5",
+      "module": "Receiving a webhook",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "For the lab, a status of `400` means that the delivery failed. Did it fail when a type is new to us?",
+    "Handle the types that you know by their whole name. Everything else goes one common way.",
+    "Keep one number for each type: look up the old number, take 0 if there is none, and add 1."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "bags.js",
+        "content": {
+          "$file": "start/bags.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "refuses-new-types",
+      "why": "Answers a new type with `400`, so the lab counts a failure and switches the address off.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/refuses-new-types/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bag-means-rejected",
+      "why": "Takes every other event that begins with `bag.` for a rejected bag.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/bag-means-rejected/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "counts-every-type",
+      "why": "Counts the types that are handled as well.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/counts-every-type/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-type-is-new-too",
+      "why": "An event without a type is counted under the name `undefined`.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/no-type-is-new-too/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "known-types",
+      "hidden": false,
+      "title": {
+        "en": "Cleared and rejected bags",
+        "hg": "Clear aur reject hue bags"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "type": "bag.cleared",
+            "bag": "PN-201"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "handled": true
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "type": "bag.rejected",
+            "bag": "PN-202"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "handled": true
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bags"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "PN-201": "cleared",
+            "PN-202": "rejected",
+            "PN-203": "waiting"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/lab/unhandled"
+        },
+        {
+          "expect": "json",
+          "is": {}
+        }
+      ]
+    },
+    {
+      "id": "a-new-type",
+      "hidden": false,
+      "title": {
+        "en": "A new type is received",
+        "hg": "Naya type bhi le liya jaata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "type": "fridge.serviced",
+            "fridge": 4,
+            "by": "Kiran"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "A type that we do not handle was still delivered. Any other status counts as a failure at the lab.",
+            "hg": "Jo type hum nahi sambhaalte wo bhi pahunch to gaya. Koi aur status lab me failure gina jaata hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "handled": false
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bags"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "PN-201": "waiting",
+            "PN-202": "waiting",
+            "PN-203": "waiting"
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-count",
+      "hidden": false,
+      "title": {
+        "en": "The team sees what nobody handles",
+        "hg": "Team dekhti hai ki kya koi nahi sambhaalta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/lab/unhandled"
+        },
+        {
+          "expect": "json",
+          "is": {}
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "type": "fridge.serviced",
+            "fridge": 4
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "type": "price.changed",
+            "test": "group",
+            "paise": 4500
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "type": "fridge.serviced",
+            "fridge": 5
+          }
+        },
+        {
+          "do": "request",
+          "path": "/lab/unhandled"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "fridge.serviced": 2,
+            "price.changed": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "bag-recounted",
+      "hidden": true,
+      "title": {
+        "en": "New types that begin like the old ones",
+        "hg": "Naye types jo purane jaise shuru hote hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "type": "bag.recounted",
+            "bag": "PN-203"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "handled": false
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "type": "bag.cleared.early",
+            "bag": "PN-203"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "handled": false
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "type": "Bag.Rejected",
+            "bag": "PN-203"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "handled": false
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bags"
+        },
+        {
+          "expect": "json",
+          "at": "$[\"PN-203\"]",
+          "is": "waiting"
+        },
+        {
+          "do": "request",
+          "path": "/lab/unhandled"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "bag.recounted": 1,
+            "bag.cleared.early": 1,
+            "Bag.Rejected": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-type",
+      "hidden": true,
+      "title": {
+        "en": "No type, an empty one, a number",
+        "hg": "Type nahi, khaali type, number"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "bag": "PN-201"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No type"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "type": ""
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "type": 7,
+            "bag": "PN-201"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/lab/unhandled"
+        },
+        {
+          "expect": "json",
+          "is": {}
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "type": "bag.cleared",
+            "bag": "PN-201"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/bags"
+        },
+        {
+          "expect": "json",
+          "at": "$[\"PN-201\"]",
+          "is": "cleared"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-lab-checks-our-address",
+    "fde-support-asks-did-it-arrive",
+    "web-pass-paid-message"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lab naye tarah ki khabar bhejta hai",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Lab ke liye `400` ka matlab hai ki delivery fail hui. Type hamare liye naya ho to kya delivery fail hui?",
+        "Jin types ko jaante ho unhe poore naam se sambhaalo. Baaki sab ek hi raaste se jaata hai.",
+        "Har type ke liye ek number rakho: purana number dekho, na ho to 0 lo, aur 1 jodo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

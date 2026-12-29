@@ -1,0 +1,1174 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-support-asks-did-it-arrive",
+  "version": 1,
+  "title": "Support asks: did it arrive?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "apis",
+      "logs"
+    ],
+    "patterns": [
+      "event-log",
+      "cursor-pages",
+      "filters"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of a list of webhook deliveries with a cursor is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f5",
+      "module": "Receiving a webhook",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "When must the row be there, so that support also sees an event that is stuck?",
+    "First choose all the rows that fit, then take the first `limit` of them. The other order gives half an answer.",
+    "`older` answers one question: are there more chosen rows than this page shows? Compare the two lengths."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "events.js",
+        "content": {
+          "$file": "start/events.js"
+        }
+      },
+      {
+        "path": "handle.js",
+        "content": {
+          "$file": "start/handle.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "events.js",
+      "content": {
+        "$file": "reference/events.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "cuts-then-chooses",
+      "why": "Takes the newest `limit` rows first and filters them afterwards.",
+      "files": [
+        {
+          "path": "events.js",
+          "content": {
+            "$file": "wrong/cuts-then-chooses/events.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "full-page-means-more",
+      "why": "Gives `older` whenever the page is full, also when nothing follows.",
+      "files": [
+        {
+          "path": "events.js",
+          "content": {
+            "$file": "wrong/full-page-means-more/events.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "noted-too-late",
+      "why": "Makes the row only when `handle` has ended, so an event that is being worked on is not in the list.",
+      "files": [
+        {
+          "path": "events.js",
+          "content": {
+            "$file": "wrong/noted-too-late/events.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-donor-too",
+      "why": "Spreads the whole event into the row, with the donor's name and phone.",
+      "files": [
+        {
+          "path": "events.js",
+          "content": {
+            "$file": "wrong/the-donor-too/events.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "done-and-ignored",
+      "hidden": false,
+      "title": {
+        "en": "What arrived, newest first",
+        "hg": "Kya aaya, sabse naya pehle"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/support/events"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "events": [],
+            "older": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "id": "ev-7",
+            "type": "bag.cleared",
+            "bag": "PN-61",
+            "donor": {
+              "name": "Asha Patil",
+              "phone": "98200 00000"
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "received": true
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "id": "ev-8",
+            "type": "fridge.serviced"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/support/events"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "events": [
+              {
+                "n": 2,
+                "id": "ev-8",
+                "type": "fridge.serviced",
+                "bag": null,
+                "state": "ignored",
+                "error": null
+              },
+              {
+                "n": 1,
+                "id": "ev-7",
+                "type": "bag.cleared",
+                "bag": "PN-61",
+                "state": "done",
+                "error": null
+              }
+            ],
+            "older": null
+          }
+        },
+        {
+          "expect": "body",
+          "lacks": "98200"
+        }
+      ]
+    },
+    {
+      "id": "a-failure",
+      "hidden": false,
+      "title": {
+        "en": "A failure: the reason for support, not for the lab",
+        "hg": "Failure: wajah support ko, lab ko nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "id": "ev-9",
+            "type": "bag.cleared",
+            "bag": "KP-5",
+            "donor": {
+              "name": "Asha Patil",
+              "phone": "98200 00000"
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 500
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Try again later"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "id": "ev-10",
+            "type": "bag.cleared",
+            "bag": "SG-2",
+            "donor": {
+              "name": "Asha Patil",
+              "phone": "98200 00000"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "id": "ev-9",
+            "type": "bag.cleared",
+            "bag": "KP-5",
+            "donor": {
+              "name": "Asha Patil",
+              "phone": "98200 00000"
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 500
+        },
+        {
+          "do": "request",
+          "path": "/support/events?state=failed"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "events": [
+              {
+                "n": 3,
+                "id": "ev-9",
+                "type": "bag.cleared",
+                "bag": "KP-5",
+                "state": "failed",
+                "error": "No fridge for KP-5"
+              },
+              {
+                "n": 1,
+                "id": "ev-9",
+                "type": "bag.cleared",
+                "bag": "KP-5",
+                "state": "failed",
+                "error": "No fridge for KP-5"
+              }
+            ],
+            "older": null
+          }
+        },
+        {
+          "do": "request",
+          "path": "/support/events?bag=KP-5&state=done"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "events": [],
+            "older": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "page-by-page",
+      "hidden": false,
+      "title": {
+        "en": "Page by page while new events come",
+        "hg": "Naye events aate hue bhi page-dar-page"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "id": "ev-1",
+            "type": "bag.cleared",
+            "bag": "PN-1",
+            "donor": {
+              "name": "Asha Patil",
+              "phone": "98200 00000"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "id": "ev-2",
+            "type": "bag.cleared",
+            "bag": "PN-2",
+            "donor": {
+              "name": "Asha Patil",
+              "phone": "98200 00000"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "id": "ev-3",
+            "type": "bag.cleared",
+            "bag": "PN-3",
+            "donor": {
+              "name": "Asha Patil",
+              "phone": "98200 00000"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "id": "ev-4",
+            "type": "bag.cleared",
+            "bag": "PN-4",
+            "donor": {
+              "name": "Asha Patil",
+              "phone": "98200 00000"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "id": "ev-5",
+            "type": "bag.cleared",
+            "bag": "PN-5",
+            "donor": {
+              "name": "Asha Patil",
+              "phone": "98200 00000"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "path": "/support/events?limit=2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "events": [
+              {
+                "n": 5,
+                "id": "ev-5",
+                "type": "bag.cleared",
+                "bag": "PN-5",
+                "state": "done",
+                "error": null
+              },
+              {
+                "n": 4,
+                "id": "ev-4",
+                "type": "bag.cleared",
+                "bag": "PN-4",
+                "state": "done",
+                "error": null
+              }
+            ],
+            "older": 4
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "id": "ev-6",
+            "type": "bag.cleared",
+            "bag": "PN-6",
+            "donor": {
+              "name": "Asha Patil",
+              "phone": "98200 00000"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "path": "/support/events?limit=2&before=4"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "events": [
+              {
+                "n": 3,
+                "id": "ev-3",
+                "type": "bag.cleared",
+                "bag": "PN-3",
+                "state": "done",
+                "error": null
+              },
+              {
+                "n": 2,
+                "id": "ev-2",
+                "type": "bag.cleared",
+                "bag": "PN-2",
+                "state": "done",
+                "error": null
+              }
+            ],
+            "older": 2
+          }
+        },
+        {
+          "do": "request",
+          "path": "/support/events?limit=2&before=2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "events": [
+              {
+                "n": 1,
+                "id": "ev-1",
+                "type": "bag.cleared",
+                "bag": "PN-1",
+                "state": "done",
+                "error": null
+              }
+            ],
+            "older": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "old-failures",
+      "hidden": true,
+      "title": {
+        "en": "Failures far down the list, and the end exactly",
+        "hg": "List me neeche ke failure, aur theek aakhir"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "id": "ev-1",
+            "type": "bag.cleared",
+            "bag": "KP-1",
+            "donor": {
+              "name": "Asha Patil",
+              "phone": "98200 00000"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "id": "ev-2",
+            "type": "bag.cleared",
+            "bag": "PN-2",
+            "donor": {
+              "name": "Asha Patil",
+              "phone": "98200 00000"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "id": "ev-3",
+            "type": "bag.cleared",
+            "bag": "KP-3",
+            "donor": {
+              "name": "Asha Patil",
+              "phone": "98200 00000"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "id": "ev-4",
+            "type": "bag.cleared",
+            "bag": "PN-4",
+            "donor": {
+              "name": "Asha Patil",
+              "phone": "98200 00000"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "id": "ev-5",
+            "type": "bag.cleared",
+            "bag": "PN-5",
+            "donor": {
+              "name": "Asha Patil",
+              "phone": "98200 00000"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "path": "/support/events?state=failed&limit=1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "events": [
+              {
+                "n": 3,
+                "id": "ev-3",
+                "type": "bag.cleared",
+                "bag": "KP-3",
+                "state": "failed",
+                "error": "No fridge for KP-3"
+              }
+            ],
+            "older": 3
+          }
+        },
+        {
+          "do": "request",
+          "path": "/support/events?state=failed&limit=1&before=3"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "events": [
+              {
+                "n": 1,
+                "id": "ev-1",
+                "type": "bag.cleared",
+                "bag": "KP-1",
+                "state": "failed",
+                "error": "No fridge for KP-1"
+              }
+            ],
+            "older": null
+          }
+        },
+        {
+          "do": "request",
+          "path": "/support/events?limit=2&before=3"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "events": [
+              {
+                "n": 2,
+                "id": "ev-2",
+                "type": "bag.cleared",
+                "bag": "PN-2",
+                "state": "done",
+                "error": null
+              },
+              {
+                "n": 1,
+                "id": "ev-1",
+                "type": "bag.cleared",
+                "bag": "KP-1",
+                "state": "failed",
+                "error": "No fridge for KP-1"
+              }
+            ],
+            "older": null
+          }
+        },
+        {
+          "do": "request",
+          "path": "/support/events?bag=PN-4&limit=1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "events": [
+              {
+                "n": 4,
+                "id": "ev-4",
+                "type": "bag.cleared",
+                "bag": "PN-4",
+                "state": "done",
+                "error": null
+              }
+            ],
+            "older": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "still-at-work",
+      "hidden": true,
+      "title": {
+        "en": "An event that is being worked on is in the list",
+        "hg": "Jis event par kaam chal raha hai wo list me hai"
+      },
+      "files": {
+        "handle.js": "import { setTimeout as wait } from \"node:timers/promises\";\n\n// This one looks at the support list while it is at work, and says what it saw.\nexport async function handle(event) {\n  await wait(5);\n  if (event.type !== \"bag.cleared\") return \"ignored\";\n  const answer = await fetch(`http://127.0.0.1:${process.env.PORT}/support/events`);\n  const { events } = await answer.json();\n  throw new Error(`Seen while at work: ${events[0]?.state ?? \"nothing\"}`);\n}\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "id": "ev-70",
+            "type": "bag.cleared",
+            "bag": "MJ-3",
+            "donor": {
+              "name": "Asha Patil",
+              "phone": "98200 00000"
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 500
+        },
+        {
+          "do": "request",
+          "path": "/support/events"
+        },
+        {
+          "expect": "json",
+          "at": "$.events[0].state",
+          "is": "failed"
+        },
+        {
+          "expect": "json",
+          "at": "$.events[0].error",
+          "is": "Seen while at work: working",
+          "say": {
+            "en": "While `handle` was at work, the event was not in the list with the state working.",
+            "hg": "Jab `handle` kaam kar raha tha, event list me working state ke saath nahi tha."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/support/events?state=working"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.events",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "twenty-by-default",
+      "hidden": true,
+      "title": {
+        "en": "Twenty when no limit is given, and wrong questions",
+        "hg": "Limit na ho to bees, aur galat sawaal"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/lab/events",
+              "json": {
+                "id": "ev-0",
+                "type": "bag.cleared",
+                "bag": "SG-0",
+                "donor": {
+                  "name": "Asha Patil",
+                  "phone": "98200 00000"
+                }
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/lab/events",
+              "json": {
+                "id": "ev-1",
+                "type": "bag.cleared",
+                "bag": "SG-1",
+                "donor": {
+                  "name": "Asha Patil",
+                  "phone": "98200 00000"
+                }
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/lab/events",
+              "json": {
+                "id": "ev-2",
+                "type": "bag.cleared",
+                "bag": "SG-2",
+                "donor": {
+                  "name": "Asha Patil",
+                  "phone": "98200 00000"
+                }
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/lab/events",
+              "json": {
+                "id": "ev-3",
+                "type": "bag.cleared",
+                "bag": "SG-3",
+                "donor": {
+                  "name": "Asha Patil",
+                  "phone": "98200 00000"
+                }
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/lab/events",
+              "json": {
+                "id": "ev-4",
+                "type": "bag.cleared",
+                "bag": "SG-4",
+                "donor": {
+                  "name": "Asha Patil",
+                  "phone": "98200 00000"
+                }
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/lab/events",
+              "json": {
+                "id": "ev-5",
+                "type": "bag.cleared",
+                "bag": "SG-5",
+                "donor": {
+                  "name": "Asha Patil",
+                  "phone": "98200 00000"
+                }
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/lab/events",
+              "json": {
+                "id": "ev-6",
+                "type": "bag.cleared",
+                "bag": "SG-6",
+                "donor": {
+                  "name": "Asha Patil",
+                  "phone": "98200 00000"
+                }
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/lab/events",
+              "json": {
+                "id": "ev-7",
+                "type": "bag.cleared",
+                "bag": "SG-7",
+                "donor": {
+                  "name": "Asha Patil",
+                  "phone": "98200 00000"
+                }
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/lab/events",
+              "json": {
+                "id": "ev-8",
+                "type": "bag.cleared",
+                "bag": "SG-8",
+                "donor": {
+                  "name": "Asha Patil",
+                  "phone": "98200 00000"
+                }
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/lab/events",
+              "json": {
+                "id": "ev-9",
+                "type": "bag.cleared",
+                "bag": "SG-9",
+                "donor": {
+                  "name": "Asha Patil",
+                  "phone": "98200 00000"
+                }
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/lab/events",
+              "json": {
+                "id": "ev-10",
+                "type": "bag.cleared",
+                "bag": "SG-10",
+                "donor": {
+                  "name": "Asha Patil",
+                  "phone": "98200 00000"
+                }
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/lab/events",
+              "json": {
+                "id": "ev-11",
+                "type": "bag.cleared",
+                "bag": "SG-11",
+                "donor": {
+                  "name": "Asha Patil",
+                  "phone": "98200 00000"
+                }
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/lab/events",
+              "json": {
+                "id": "ev-12",
+                "type": "bag.cleared",
+                "bag": "SG-12",
+                "donor": {
+                  "name": "Asha Patil",
+                  "phone": "98200 00000"
+                }
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/lab/events",
+              "json": {
+                "id": "ev-13",
+                "type": "bag.cleared",
+                "bag": "SG-13",
+                "donor": {
+                  "name": "Asha Patil",
+                  "phone": "98200 00000"
+                }
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/lab/events",
+              "json": {
+                "id": "ev-14",
+                "type": "bag.cleared",
+                "bag": "SG-14",
+                "donor": {
+                  "name": "Asha Patil",
+                  "phone": "98200 00000"
+                }
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/lab/events",
+              "json": {
+                "id": "ev-15",
+                "type": "bag.cleared",
+                "bag": "SG-15",
+                "donor": {
+                  "name": "Asha Patil",
+                  "phone": "98200 00000"
+                }
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/lab/events",
+              "json": {
+                "id": "ev-16",
+                "type": "bag.cleared",
+                "bag": "SG-16",
+                "donor": {
+                  "name": "Asha Patil",
+                  "phone": "98200 00000"
+                }
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/lab/events",
+              "json": {
+                "id": "ev-17",
+                "type": "bag.cleared",
+                "bag": "SG-17",
+                "donor": {
+                  "name": "Asha Patil",
+                  "phone": "98200 00000"
+                }
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/lab/events",
+              "json": {
+                "id": "ev-18",
+                "type": "bag.cleared",
+                "bag": "SG-18",
+                "donor": {
+                  "name": "Asha Patil",
+                  "phone": "98200 00000"
+                }
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/lab/events",
+              "json": {
+                "id": "ev-19",
+                "type": "bag.cleared",
+                "bag": "SG-19",
+                "donor": {
+                  "name": "Asha Patil",
+                  "phone": "98200 00000"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "id": "ev-20",
+            "type": "bag.cleared",
+            "bag": "MJ-20",
+            "donor": {
+              "name": "Asha Patil",
+              "phone": "98200 00000"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "path": "/support/events"
+        },
+        {
+          "expect": "json",
+          "at": "$.events",
+          "count": 20
+        },
+        {
+          "expect": "json",
+          "at": "$.events[0].n",
+          "is": 21
+        },
+        {
+          "expect": "json",
+          "at": "$.older",
+          "is": 2
+        },
+        {
+          "do": "request",
+          "path": "/support/events?limit=0"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/support/events?limit=51"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/support/events?limit=ten"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/support/events?before=0"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/support/events?state=lost"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/support/events?limit=50"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.events",
+          "count": 21
+        },
+        {
+          "expect": "json",
+          "at": "$.older",
+          "is": null
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-what-the-lab-really-sent",
+    "fde-lab-sends-new-kinds-of-news",
+    "web-lost-and-found-desk"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Support poochhta hai: aaya kya?",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Row kab tak ban jaani chahiye, taaki support atka hua event bhi dekh sake?",
+        "Pehle saari sahi rows chuno, phir unme se pehli `limit` lo. Ulta kram aadha jawab deta hai.",
+        "`older` ek hi sawaal ka jawab hai: kya chuni hui rows is page se zyada hain? Dono lambaiyan milaao."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

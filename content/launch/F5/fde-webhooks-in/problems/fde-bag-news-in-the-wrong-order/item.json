@@ -1,0 +1,757 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-bag-news-in-the-wrong-order",
+  "version": 1,
+  "title": "News of a bag in the wrong order",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "apis"
+    ],
+    "patterns": [
+      "out-of-order-events",
+      "sequence-numbers",
+      "partial-updates"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of ordering events by the sender's sequence number is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f5",
+      "module": "Receiving a webhook",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Try it on paper: event 3 changes the status, then event 1 comes with a status and a group. Which part of event 1 is still needed?",
+    "Do not keep only the result. Keep what each number said, and you can read the story again in the right order at any time.",
+    "Sort the numbers as numbers, lay the changes over each other from the smallest to the highest, then look which numbers are not there."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "drops-what-is-older",
+      "why": "Ignores an event with a lower `seq` than the last one, and loses the fields that only it had.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/drops-what-is-older/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "as-they-come",
+      "why": "Lays the changes over each other in the order in which they arrived.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/as-they-come/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ten-before-nine",
+      "why": "Sorts the numbers as texts, so 10 comes before 9.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/ten-before-nine/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "null-is-nothing",
+      "why": "Skips a field that is `null`, so an old value stays.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/null-is-nothing/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "in-order",
+      "hidden": false,
+      "title": {
+        "en": "Three events in the right order",
+        "hg": "Teen events sahi kram me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "bag": "MJ-118",
+            "seq": 1,
+            "changes": {
+              "status": "collected",
+              "group": "O+"
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "received": true
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "bag": "MJ-118",
+            "seq": 2,
+            "changes": {
+              "status": "tested",
+              "fridge": 4
+            }
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "bag": "MJ-118",
+            "seq": 3,
+            "changes": {
+              "status": "rejected"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bags/MJ-118"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "bag": "MJ-118",
+            "seq": 3,
+            "missing": [],
+            "fields": {
+              "status": "rejected",
+              "group": "O+",
+              "fridge": 4
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-old-one-last",
+      "hidden": false,
+      "title": {
+        "en": "The older event comes last",
+        "hg": "Purana event baad me aata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "bag": "MJ-118",
+            "seq": 3,
+            "changes": {
+              "status": "rejected"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "bag": "MJ-118",
+            "seq": 1,
+            "changes": {
+              "status": "collected",
+              "group": "O+"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bags/MJ-118"
+        },
+        {
+          "expect": "json",
+          "at": "$.fields.status",
+          "is": "rejected",
+          "say": {
+            "en": "The lab rejected this bag in event 3, but an older event has changed the status back.",
+            "hg": "Lab ne is bag ko event 3 me reject kiya, par ek purane event ne status wapas badal diya."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.fields.group",
+          "is": "O+",
+          "say": {
+            "en": "Only event 1 knew the blood group, and it is lost.",
+            "hg": "Blood group sirf event 1 jaanta tha, aur wo kho gaya."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bags/MJ-118"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "bag": "MJ-118",
+            "seq": 3,
+            "missing": [
+              2
+            ],
+            "fields": {
+              "status": "rejected",
+              "group": "O+"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "bag": "MJ-118",
+            "seq": 2,
+            "changes": {
+              "status": "tested"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bags/MJ-118"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "bag": "MJ-118",
+            "seq": 3,
+            "missing": [],
+            "fields": {
+              "status": "rejected",
+              "group": "O+"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "nobody-knows-it",
+      "hidden": false,
+      "title": {
+        "en": "An unknown bag, and events that are not right",
+        "hg": "Anjaan bag, aur galat events"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/bags/MJ-200"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such bag"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "bag": "MJ-200",
+            "seq": 0,
+            "changes": {
+              "status": "tested"
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "bag": "MJ-200",
+            "seq": "2",
+            "changes": {
+              "status": "tested"
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "bag": "MJ-200",
+            "seq": 1,
+            "changes": [
+              "tested"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "bag": "",
+            "seq": 1,
+            "changes": {}
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/bags/MJ-200"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        }
+      ]
+    },
+    {
+      "id": "a-dozen",
+      "hidden": true,
+      "title": {
+        "en": "Twelve events, all mixed up",
+        "hg": "Baarah events, sab mile-jule"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "bag": "KP-7",
+            "seq": 10,
+            "changes": {
+              "status": "s10"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "bag": "KP-7",
+            "seq": 2,
+            "changes": {
+              "status": "s2"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "bag": "KP-7",
+            "seq": 12,
+            "changes": {
+              "note": "last look"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "bag": "KP-7",
+            "seq": 9,
+            "changes": {
+              "status": "s9"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "bag": "KP-7",
+            "seq": 1,
+            "changes": {
+              "status": "s1",
+              "group": "AB-"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "bag": "KP-7",
+            "seq": 5,
+            "changes": {
+              "status": "s5"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bags/KP-7"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "bag": "KP-7",
+            "seq": 12,
+            "missing": [
+              3,
+              4,
+              6,
+              7,
+              8,
+              11
+            ],
+            "fields": {
+              "status": "s10",
+              "group": "AB-",
+              "note": "last look"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "out-of-the-fridge",
+      "hidden": true,
+      "title": {
+        "en": "A field becomes `null`, and the same number twice",
+        "hg": "Field `null` banta hai, aur ek number do baar"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "bag": "SG-40",
+            "seq": 2,
+            "changes": {
+              "fridge": null,
+              "status": "packed"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "bag": "SG-40",
+            "seq": 1,
+            "changes": {
+              "fridge": 6,
+              "status": "stored"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bags/SG-40"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "bag": "SG-40",
+            "seq": 2,
+            "missing": [],
+            "fields": {
+              "fridge": null,
+              "status": "packed"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "bag": "SG-40",
+            "seq": 2,
+            "changes": {
+              "fridge": 9
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/bags/SG-40"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "bag": "SG-40",
+            "seq": 2,
+            "missing": [],
+            "fields": {
+              "fridge": null,
+              "status": "packed"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-bags",
+      "hidden": true,
+      "title": {
+        "en": "Two bags do not mix, and a bad event changes nothing",
+        "hg": "Do bags nahi milte, aur kharaab event kuch nahi badalta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "bag": "SG-1",
+            "seq": 2,
+            "changes": {
+              "status": "cleared"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "bag": "SG-2",
+            "seq": 1,
+            "changes": {
+              "status": "collected"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "bag": "SG-1",
+            "seq": 1.5,
+            "changes": {
+              "status": "lost"
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "bag": "SG-1",
+            "seq": 1000,
+            "changes": {
+              "status": "lost"
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "bag": "SG-1",
+            "seq": 3,
+            "changes": null
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/bags/SG-1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "bag": "SG-1",
+            "seq": 2,
+            "missing": [
+              1
+            ],
+            "fields": {
+              "status": "cleared"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bags/SG-2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "bag": "SG-2",
+            "seq": 1,
+            "missing": [],
+            "fields": {
+              "status": "collected"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-camp-shows-double-the-bags",
+    "fde-result-before-the-bag",
+    "web-fees-paid-by-phone"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bag ki khabar galat kram me",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Kaagaz par karke dekho: event 3 status badalta hai, phir event 1 status aur group ke saath aata hai. Event 1 ka kaun sa hissa ab bhi chahiye?",
+        "Sirf nateeja mat rakho. Har number ne kya kaha wo rakho, phir kahani kabhi bhi sahi kram me dobara padh sakte ho.",
+        "Numbers ko number ki tarah sort karo, changes ko sabse chhote se sabse bade tak ek ke upar ek rakho, phir dekho kaun se numbers nahi hain."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

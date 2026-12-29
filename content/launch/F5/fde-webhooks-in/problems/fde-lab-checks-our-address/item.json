@@ -1,0 +1,344 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-lab-checks-our-address",
+  "version": 1,
+  "title": "The lab checks our address first",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "apis"
+    ],
+    "patterns": [
+      "webhook-handshake",
+      "query-parameters"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of a question that confirms a webhook's address is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f5",
+      "module": "Receiving a webhook",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Express has already split the address for you. Look at `req.query`.",
+    "Settle the refusals first: a wrong code, then a missing word. What is left is the good case.",
+    "Look at the `Content-Type` of your answer too. A response has a method that sets it before you send the text."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "env": {
+      "LAB_CODE": "kept-in-the-drawer"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "quoted-word",
+      "why": "Answers with `res.json(word)`, so the word comes back in quotes.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/quoted-word/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sent-as-a-page",
+      "why": "Sends the word as `text/html`, the default of `res.send`.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/sent-as-a-page/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "word-from-the-url",
+      "why": "Cuts the word out of the address by hand and forgets to decode it.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/word-from-the-url/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-is-fine",
+      "why": "Never looks whether a word came, so it confirms with an empty answer.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/empty-is-fine/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "the-word-back",
+      "hidden": false,
+      "title": {
+        "en": "The word alone comes back",
+        "hg": "Sirf word wapas aata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/lab/events?word=camp-44-ready&code=kept-in-the-drawer"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "is": "camp-44-ready",
+          "say": {
+            "en": "The body must be the word alone: no quotes, no page around it.",
+            "hg": "Body me sirf word ho: na quotes, na uske aas-paas page."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "text/plain",
+          "say": {
+            "en": "The word must be sent as text/plain.",
+            "hg": "Word text/plain me bhejna hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "wrong-code",
+      "hidden": false,
+      "title": {
+        "en": "A wrong code, and no code",
+        "hg": "Galat code, aur bina code"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/lab/events?word=camp-44-ready&code=open-sesame"
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Wrong code"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/lab/events?word=camp-44-ready"
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "expect": "body",
+          "lacks": "camp-44-ready"
+        }
+      ]
+    },
+    {
+      "id": "a-space",
+      "hidden": false,
+      "title": {
+        "en": "A word with a space in it",
+        "hg": "Space wala word"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/lab/events?word=bag%20118&code=kept-in-the-drawer"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "is": "bag 118"
+        }
+      ]
+    },
+    {
+      "id": "other-code",
+      "hidden": true,
+      "title": {
+        "en": "Another code in the settings, the parts in another order",
+        "hg": "Settings me doosra code, hisse doosre kram me"
+      },
+      "env": {
+        "LAB_CODE": "blue-almirah"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/lab/events?code=blue-almirah&word=O%2B%20%26%20%3Cb%3EA%3C%2Fb%3E"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "is": "O+ & <b>A</b>"
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "text/plain"
+        },
+        {
+          "do": "request",
+          "path": "/lab/events?code=kept-in-the-drawer&word=hello"
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "do": "request",
+          "path": "/lab/events?code=blue-almirah&word=%E0%A4%B0%E0%A4%95%E0%A5%8D%E0%A4%A4%20%E0%A4%A6%E0%A4%BE%E0%A4%A8"
+        },
+        {
+          "expect": "body",
+          "is": "रक्त दान"
+        }
+      ]
+    },
+    {
+      "id": "no-word",
+      "hidden": true,
+      "title": {
+        "en": "No word, or an empty one",
+        "hg": "Word nahi hai, ya khaali hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/lab/events?code=kept-in-the-drawer"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No word"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/lab/events?word=&code=kept-in-the-drawer"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/lab/events"
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "type": "bag.cleared"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "received": 1
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-lab-sends-new-kinds-of-news",
+    "fde-one-lab-many-blood-banks",
+    "web-pass-paid-message"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lab pehle hamara address jaanchta hai",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Express ne address pehle hi tod kar de diya hai. `req.query` dekho.",
+        "Pehle mana karne wale case nipta do: galat code, phir gayab word. Jo bacha wahi sahi case hai.",
+        "Apne jawab ka `Content-Type` bhi dekho. Response me ek method hai jo text bhejne se pehle use set karta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

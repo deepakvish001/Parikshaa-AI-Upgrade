@@ -1,0 +1,574 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-one-lab-many-blood-banks",
+  "version": 1,
+  "title": "One lab, many blood banks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "apis",
+      "security"
+    ],
+    "patterns": [
+      "address-per-customer",
+      "tenant-from-the-url"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of a webhook address with a key for each customer is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f5",
+      "module": "Receiving a webhook",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Which part of the request did we give out ourselves, and which part did a clerk type?",
+    "Find the bank by its key first. Only then look whether it is still open, and only then keep the event.",
+    "Give each bank a list of its own from the start. Then equal ids never meet, and an empty bank is not the same as an unknown one."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "banks.json",
+        "content": {
+          "$file": "start/banks.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "believes-the-body",
+      "why": "Takes the bank that the event names, if there is such a bank, before the bank of the address.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/believes-the-body/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-shelf-of-ids",
+      "why": "Drops an event if any bank has had an event with this id.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/one-shelf-of-ids/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "closed-still-open",
+      "why": "Never looks at `open`, so a bank that left still receives events.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/closed-still-open/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "name-is-a-key",
+      "why": "Accepts the bank's short name, which everybody knows, in place of the key.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/name-is-a-key/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "own-shelf",
+      "hidden": false,
+      "title": {
+        "en": "Each bank sees its own events",
+        "hg": "Har bank apne events dekhta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/mango-lamp-river/events",
+          "json": {
+            "id": 1,
+            "type": "bag.cleared",
+            "bag": "SW-880",
+            "bank": "swargate"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "received": true
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/copper-kite-monday/events",
+          "json": {
+            "id": 9,
+            "type": "bag.rejected",
+            "bag": "MJ-14",
+            "bank": "miraj"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/mango-lamp-river/events",
+          "json": {
+            "id": 2,
+            "type": "bag.cleared",
+            "bag": "SW-881",
+            "bank": "swargate"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/banks/swargate/events"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "type": "bag.cleared",
+              "bag": "SW-880"
+            },
+            {
+              "id": 2,
+              "type": "bag.cleared",
+              "bag": "SW-881"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/banks/miraj/events"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 9,
+              "type": "bag.rejected",
+              "bag": "MJ-14"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wrong-name-inside",
+      "hidden": false,
+      "title": {
+        "en": "The event names another bank",
+        "hg": "Event me doosre bank ka naam"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/mango-lamp-river/events",
+          "json": {
+            "id": 12,
+            "type": "bag.cleared",
+            "bag": "SW-880",
+            "bank": "miraj"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/banks/miraj/events"
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "say": {
+            "en": "The event came to Swargate's address, but it is on Miraj's screen.",
+            "hg": "Event Swargate ke address par aaya, par Miraj ki screen par dikh raha hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/banks/swargate/events"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 12,
+              "type": "bag.cleared",
+              "bag": "SW-880"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "no-such-address",
+      "hidden": false,
+      "title": {
+        "en": "An unknown key and a closed address",
+        "hg": "Anjaan key aur band address"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/purple-cup-river/events",
+          "json": {
+            "id": 1,
+            "type": "bag.cleared",
+            "bag": "SW-880"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such address"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/seven-green-doors/events",
+          "json": {
+            "id": 1,
+            "type": "bag.cleared",
+            "bag": "ST-3"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 410
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "This address is closed"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/banks/satara/events"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/banks/nagpur/events"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such bank"
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-same-number",
+      "hidden": true,
+      "title": {
+        "en": "Two banks have an event with the same number",
+        "hg": "Do banks me ek hi number ka event"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/mango-lamp-river/events",
+          "json": {
+            "id": 12,
+            "type": "bag.cleared",
+            "bag": "SW-880"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/copper-kite-monday/events",
+          "json": {
+            "id": 12,
+            "type": "bag.cleared",
+            "bag": "MJ-14"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/banks/swargate/events"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 12,
+              "type": "bag.cleared",
+              "bag": "SW-880"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/banks/miraj/events"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 12,
+              "type": "bag.cleared",
+              "bag": "MJ-14"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the-short-name",
+      "hidden": true,
+      "title": {
+        "en": "The short name is not a key",
+        "hg": "Chhota naam key nahi hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/miraj/events",
+          "json": {
+            "id": 3,
+            "type": "bag.cleared",
+            "bag": "MJ-15"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/constructor/events",
+          "json": {
+            "id": 3,
+            "type": "bag.cleared",
+            "bag": "MJ-15"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/banks/constructor/events"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/banks/miraj/events"
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    },
+    {
+      "id": "other-banks",
+      "hidden": true,
+      "title": {
+        "en": "Other banks, other keys",
+        "hg": "Doosre banks, doosri keys"
+      },
+      "files": {
+        "banks.json": "[{\"bank\":\"sangli\",\"name\":\"Sangli Blood Bank\",\"key\":\"tall-neem-tree\",\"open\":false},{\"bank\":\"kolhapur\",\"name\":\"Kolhapur Blood Bank\",\"key\":\"old-brass-bell\",\"open\":true}]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/old-brass-bell/events",
+          "json": {
+            "id": 5,
+            "type": "bag.cleared",
+            "bag": "KP-1",
+            "bank": "sangli"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/tall-neem-tree/events",
+          "json": {
+            "id": 6,
+            "type": "bag.cleared",
+            "bag": "SG-2"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 410
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/mango-lamp-river/events",
+          "json": {
+            "id": 7,
+            "type": "bag.cleared",
+            "bag": "SW-1"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/banks/kolhapur/events"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 5,
+              "type": "bag.cleared",
+              "bag": "KP-1"
+            }
+          ]
+        },
+        {
+          "expect": "body",
+          "lacks": "old-brass-bell"
+        },
+        {
+          "do": "request",
+          "path": "/banks/sangli/events"
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-lab-checks-our-address",
+    "fde-support-asks-did-it-arrive",
+    "web-clinic-lab-report-ready"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek lab, bahut se blood banks",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Request ka kaun sa hissa humne khud diya tha, aur kaun sa clerk ne type kiya?",
+        "Pehle key se bank dhoondho. Phir dekho ki wo khula hai ya nahi, aur uske baad hi event rakho.",
+        "Shuru se har bank ko uski apni list do. Tab barabar ids kabhi nahi takraate, aur khaali bank anjaan bank se alag rehta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
