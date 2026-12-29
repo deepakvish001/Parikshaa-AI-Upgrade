@@ -78,6 +78,23 @@ describe("the compact form of a DSA problem", () => {
     expect(compact.make(text, place(), { runSamples: false }).slug).toBe("ml-upi-alarm-cheapest-line");
   });
 
+  it("makes an LLD problem in its four languages, with the class diagram in both editorials", async () => {
+    const text = readFileSync(join(ROOT, "docs", "content", "compact-example-lld.txt"), "utf8");
+    const { languageChapter } = (await import(new URL("../../../scripts/content-compact.mjs", import.meta.url).href)) as { languageChapter(name: string): object };
+    const place = languageChapter("lld-polymorphism") as typeof PLACE;
+    const { files } = compact.make(text, place, { runSamples: false });
+    const item = inlined(files);
+    expect(schemaProblems("dsa-problem", item)).toEqual([]);
+    expect(ruleProblems("dsa-problem", item).errors).toEqual([]);
+    expect(item["languages"]).toEqual(["java", "python", "cpp", "javascript"]);
+    expect(Object.keys(files).filter((f) => f.startsWith("starters/")).sort()).toEqual(["starters/starter.cpp", "starters/starter.java", "starters/starter.js", "starters/starter.py"]);
+    for (const f of ["editorial.md", "editorial.hg.md"]) expect(files[f]).toContain("```text\n        «interface»");
+    // C has no classes, a diagram is asked for, and three languages are not four.
+    expect(() => compact.make(`${text}\n=== c\nint main() {}\n`, place, { runSamples: false })).toThrow("this track is in java, python, cpp, javascript");
+    expect(() => compact.make(text.replace(/^=== classes\n[\s\S]*?(?=^=== )/m, ""), place, { runSamples: false })).toThrow("=== classes");
+    expect(ruleProblems("dsa-problem", { ...item, languages: ["java", "python", "cpp"] }).errors).toEqual(["languages: java, python, cpp; an LLD problem is in cpp, java, javascript, python, or in one of them"]);
+  });
+
   it("reads a chapter's card, and names a stage's modules in both languages", () => {
     expect(compact.card("heap-internals")).toMatchObject({ stage: "S6", module: "Binary trees" });
     expect(compact.shortCard("heap-internals")).not.toMatch(/lesson sections|quiz/);

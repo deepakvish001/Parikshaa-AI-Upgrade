@@ -277,7 +277,7 @@ const EDITORIAL = {
   hg: { h: ["Samasya", "Samasya samjho", "Hal tak pahuncho", "Code likho", "Jaancho aur seekho"], why: "**Kyun ye example?**", write: (fn) => (/^[A-Z]/.test(fn) ? `Ek \`${fn}\` banao, input ke operations kram se us par chalao, aur har jawab print karo.` : `Input padho, \`${fn}\` ko call karo, aur jo wo lautaye use print karo.`), cost: (t, s) => `Time complexity ${t} hai aur extra space ${s} hai.`, slow: "Aam galti:", read: "Input pehle se padha hua hai. Baaki program comment ki jagah likho.", unread: "Input padho, jawab nikalo, aur print karo." },
 };
 
-function editorial(lang, e, { fn, starter, sample, cost, visual }) {
+function editorial(lang, e, { fn, starter, sample, cost, visual, classes }) {
   // A program with no function of its own (stage S0 and the like): there is nothing to call.
   const plain = fn === "main" || fn === "print" ? (/\binput\(|sys\.stdin|\bcin\b|\bscanf\(|\bin\.next|\bfgets\(|\bgetline\(/.test(starter) ? "read" : "unread") : null;
   const w = EDITORIAL[lang];
@@ -318,7 +318,7 @@ ${need("brute")}
 ### Optimal
 
 ${need("optimal")}
-
+${classes == null ? "" : `\n\`\`\`text\n${classes}\n\`\`\`\n`}
 ## ${w.h[3]}
 
 ${(plain === null ? w.write(fn) : w[plain])}
@@ -370,7 +370,7 @@ export function languageChapter(name, data = readCurriculum(LANGUAGE_TRACKS)) {
   for (const track of data.tracks)
     for (const module of track.modules)
       for (const [at, c] of (module.chapters ?? []).entries())
-        if (c.slug === name) return { chapter: name, stage: track.folder, track: track.slug, module: module.title, base: at * 100, language: c.language ?? track.language ?? undefined, library: track.library, hard: true, problems: c.problems, levels: c.levels, card: c, of: track };
+        if (c.slug === name) return { chapter: name, stage: track.folder, track: track.slug, module: module.title, base: at * 100, language: c.language ?? track.language ?? undefined, languages: c.language === undefined ? track.languages : undefined, library: track.library, hard: true, problems: c.problems, levels: c.levels, card: c, of: track };
   return null;
 }
 
@@ -378,7 +378,7 @@ export function languageChapter(name, data = readCurriculum(LANGUAGE_TRACKS)) {
 function languageCard(p) {
   const all = p.of.modules.flatMap((m) => (m.chapters ?? []).map((c) => c.slug));
   return [
-    `TRACK ${p.of.title} (${p.language ?? "all five languages, as a DSA problem"}) · module "${p.module}" · chapter ${p.chapter}: ${p.card.title}`,
+    `TRACK ${p.of.title} (${p.language ?? p.languages?.join(", ") ?? "all five languages, as a DSA problem"}) · module "${p.module}" · chapter ${p.chapter}: ${p.card.title}`,
     `problems: ${p.problems} (${Object.entries(p.levels).map(([l, n]) => `${l} ${n}`).join(", ")}), n 1 to ${p.problems}, easiest first`,
     `slugs start with: ${p.of.prefix}`,
     "cover all of:",
@@ -425,8 +425,8 @@ export const HARD = {
 
 /** NumPy and pandas take most of a second to start, so their problems have fewer tests, each with several cases in it. */
 export const LIBRARY = { total: 18, random_small: 5, random_large: 2, anti: 2 };
-/** FDE Problems (docs/content/SESSION-BRIEF-FDE.md) are held to the same: each test holds many cases, whole records and replies. */
-const fewTests = (place) => place.library !== undefined || place.of?.family === "fde";
+/** FDE and LLD Problems (docs/content/SESSION-BRIEF-FDE.md, SESSION-BRIEF-LLD.md) are held to the same: each test holds many cases, whole records or a long day of calls. */
+const fewTests = (place) => place.library !== undefined || ["fde", "lld"].includes(place.of?.family);
 
 /** What is missing for HARD, as one line, or null. */
 export function tooEasy(level, plan, solutions, language = false, library = false) {
@@ -611,7 +611,7 @@ export function make(text, place, { runSamples = true } = {}) {
     if (found.length === 0 && !optional) bad(`no "=== ${name}" part`);
     return found[0]?.body ?? null;
   };
-  const known = new Set(["meta", "viz", "statement.en", "statement.hg", "input.en", "input.hg", "output.en", "output.hg", "constraints", "constraints.hg", "vars", "rules.en", "rules.hg", "hints.en", "hints.hg", "brute", "optimal", "card.en", "card.hg", "editorial.en", "editorial.hg", "py", "cpp", "java", "c", "js", "sh", "wrong", "gen", "valid", "checker", "dry", "sample", "tests", "args"]);
+  const known = new Set(["meta", "viz", "statement.en", "statement.hg", "input.en", "input.hg", "output.en", "output.hg", "constraints", "constraints.hg", "vars", "rules.en", "rules.hg", "hints.en", "hints.hg", "brute", "optimal", "card.en", "card.hg", "editorial.en", "editorial.hg", "py", "cpp", "java", "c", "js", "sh", "wrong", "gen", "valid", "checker", "classes", "dry", "sample", "tests", "args"]);
   for (const p of parts) if (!known.has(p.name)) bad(`"=== ${p.name}" is not a part of the format`);
 
   const meta = keyed(one("meta"), "meta");
@@ -628,7 +628,9 @@ export function make(text, place, { runSamples = true } = {}) {
   const programs = {};
   const starters = {};
   // A language track's problem: its own language, and Python beside it for the expected outputs.
-  const langs = place.language === undefined ? LANGS : [place.language];
+  const langs = place.languages ?? (place.language === undefined ? LANGS : [place.language]);
+  // Several references hold each other: a language track, or a track of several languages (LLD Problems).
+  const own = place.language !== undefined || place.languages !== undefined;
   if (place.of !== undefined && !meta.slug.startsWith(place.of.prefix)) bad(`meta: the slug starts with ${place.of.prefix}`);
   if (place.language !== undefined) {
     for (const [short, lang] of Object.entries(SHORT)) if (lang !== place.language && lang !== "python" && one(short, true) !== null) bad(`"=== ${short}": this chapter is in ${place.language} only (and "=== py" makes the expected outputs)`);
@@ -638,7 +640,10 @@ export function make(text, place, { runSamples = true } = {}) {
     }
   }
   for (const [short, lang] of Object.entries(SHORT)) {
-    if (!langs.includes(lang)) continue;
+    if (!langs.includes(lang)) {
+      if (place.languages !== undefined && one(short, true) !== null) bad(`"=== ${short}": this track is in ${langs.join(", ")}`);
+      continue;
+    }
     const { reference, starter } = split(lang, one(short), short);
     programs[lang] = whole(lang, reference);
     files[`solutions/reference.${EXT[lang]}`] = programs[lang];
@@ -655,7 +660,7 @@ export function make(text, place, { runSamples = true } = {}) {
   const brute = approach("brute");
   const optimal = approach("optimal");
   // Two languages' references hold each other: a brute is then the writer's choice.
-  if (!brute.code && (place.language === undefined || place.language === "python")) bad('brute: no "code:" (the whole Python program, on the lines after it)');
+  if (!brute.code && place.languages === undefined && (place.language === undefined || place.language === "python")) bad('brute: no "code:" (the whole Python program, on the lines after it)');
   if (brute.code) {
     files["solutions/brute.py"] = whole("python", brute.code);
     solutions.push({ role: "brute", lang: "python", src: { $file: "solutions/brute.py" } });
@@ -718,7 +723,7 @@ export function make(text, place, { runSamples = true } = {}) {
     return { front: c.front, back: c.back };
   };
   if (place.hard) {
-    const missing = tooEasy(meta.level, plan, solutions, place.language !== undefined, fewTests(place));
+    const missing = tooEasy(meta.level, plan, solutions, own, fewTests(place));
     if (missing !== null) bad(`the tests are too few or too easy for ${meta.level} here (COMPACT-PROBLEM.md, "Hard tests"): ${missing}`);
   }
   const judge = one("checker", true);
@@ -728,17 +733,19 @@ export function make(text, place, { runSamples = true } = {}) {
   }
   const chapters = list(meta.chapters);
   const related = meta.related === "auto" ? relatedOf(chapters.length > 0 ? chapters : bad('meta: "related: auto" needs "chapters:"'), meta.level) : list(meta.related);
-  const steps = one("dry", place.language !== undefined);
+  const steps = one("dry", own);
   const visual = steps === null ? null : dryRun(steps, `${meta.slug.slice(0, 30).replace(/-+$/, "")}-run`);
   const drawn = one("viz", !["ml", "web"].includes(place.of?.family));
   const picture = drawn === null ? null : sceneOf(drawn, place.library, meta.slug);
   const visuals = [...(visual === null ? [] : [visual.en]), ...(picture === null ? [] : [{ id: "scene", kind: "scene", alt: picture.en, data: SCENE_PLACE }])];
   const visualsHg = [...(visual === null ? [] : [visual.hg]), ...(picture === null ? [] : [{ id: "scene", alt: picture.hg }])];
+  // The class diagram, in plain text: the same in both languages.
+  const classes = one("classes", place.of?.family !== "lld");
   const cost = { time: optimal.time, space: optimal.space };
   files["statement.md"] = block(one("statement.en"));
   files["statement.hg.md"] = block(one("statement.hg"));
-  files["editorial.md"] = editorial("en", keyed(one("editorial.en"), "editorial.en"), { fn: meta.fn, starter: files[`starters/starter.${EXT[place.language ?? "python"]}`], sample: samples[0], cost, visual: visual?.id });
-  files["editorial.hg.md"] = editorial("hg", keyed(one("editorial.hg"), "editorial.hg"), { fn: meta.fn, starter: files[`starters/starter.${EXT[place.language ?? "python"]}`], sample: samples[0], cost, visual: visual?.id });
+  files["editorial.md"] = editorial("en", keyed(one("editorial.en"), "editorial.en"), { fn: meta.fn, starter: files[`starters/starter.${EXT[place.language ?? "python"]}`], sample: samples[0], cost, visual: visual?.id, classes });
+  files["editorial.hg.md"] = editorial("hg", keyed(one("editorial.hg"), "editorial.hg"), { fn: meta.fn, starter: files[`starters/starter.${EXT[place.language ?? "python"]}`], sample: samples[0], cost, visual: visual?.id, classes });
 
   const times = Object.fromEntries(langs.map((l) => [l, Math.min(10_000, Math.round(LIMITS[l] * Number(meta.time ?? 1)))]));
   const constraints = one("constraints");
@@ -845,8 +852,8 @@ export function trackManifest(folder) {
       ...like.manifest,
       ...(track.language === "web" ? WEB_MANIFEST : {}),
       bundle_id: track.slug,
-      title: track.family === "web" ? `Web problems: ${track.title}` : track.family === "fde" ? `FDE problems: ${track.title}` : track.title,
-      created_on: track.family === "fde" ? "2026-12-29" : "2026-12-28",
+      title: track.family === "web" ? `Web problems: ${track.title}` : track.family === "fde" ? `FDE problems: ${track.title}` : track.family === "lld" ? `LLD problems: ${track.title}` : track.title,
+      created_on: ["fde", "lld"].includes(track.family) ? "2026-12-29" : "2026-12-28",
       tracks: [{ slug: track.slug, title: track.title, description: track.description, modules: track.modules.map((m) => m.title), translations: { "hi-Latn": { title: track.title_hg, description: track.description_hg, modules: track.modules.map((m) => m.title_hg) } } }],
     },
   };

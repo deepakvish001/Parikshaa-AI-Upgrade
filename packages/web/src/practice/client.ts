@@ -384,14 +384,14 @@ interface Counts {
   readonly total: number;
 }
 
-/** Problems by subject: code but SQL, SQL, the rest (multiple choice, short and numeric answers), and those of ML, Web and FDE Problems. */
-export type ProgressSubject = "dsa" | "sql" | "mcq" | "ml" | "web" | "fde";
+/** Problems by subject: code but SQL, SQL, the rest (multiple choice, short and numeric answers), and those of ML, Web, FDE and LLD Problems. */
+export type ProgressSubject = "dsa" | "sql" | "mcq" | "ml" | "web" | "fde" | "lld";
 
 export interface Progress {
   readonly solved: Counts;
   readonly available: Counts;
   /** The same split by subject (the dashboard's donut shows DSA alone). Absent from a server before TP1. */
-  readonly bySubject?: { readonly [S in ProgressSubject as S extends "ml" | "web" | "fde" ? never : S]: { readonly solved: Counts; readonly available: Counts } } & { readonly [S in "ml" | "web" | "fde"]?: { readonly solved: Counts; readonly available: Counts } };
+  readonly bySubject?: { readonly [S in ProgressSubject as S extends "ml" | "web" | "fde" | "lld" ? never : S]: { readonly solved: Counts; readonly available: Counts } } & { readonly [S in "ml" | "web" | "fde" | "lld"]?: { readonly solved: Counts; readonly available: Counts } };
   readonly streak: number;
   readonly longestStreak: number;
   readonly activeDays: number;

@@ -1,0 +1,389 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-bill-any-discount",
+  "version": 1,
+  "title": "Bill with Any Kind of Discount",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "oop",
+      "polymorphism"
+    ],
+    "patterns": [
+      "polymorphism",
+      "open-closed"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own shop, rules, numbers and tests; the common idea of calling one method on objects of different classes.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d0",
+      "module": "Polymorphism",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `new`: start a new bill (one is open at the beginning)\n- `item price quantity`\n- `flat amount least`, `percent percent cap`, `round step`: attach a discount; `round` is the program's own\n- `total`, `payable`: ask the bill",
+  "output_format": "One line for every `total` and `payable`: the number returned.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ price ≤ 10000, 1 ≤ quantity ≤ 100`\n- `1 ≤ amount, least, cap ≤ 100000`\n- `1 ≤ percent ≤ 100, 2 ≤ step ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 1,
+      "max": 10000,
+      "note": "rupees"
+    },
+    {
+      "name": "quantity",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "percent",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty bill has total 0 and payable 0. At least one question is asked."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-which-class.py"
+      },
+      "expect": "WA",
+      "why": "Asks for the class of each discount, so a kind it does not know takes nothing off."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-after-the-other.py"
+      },
+      "expect": "WA",
+      "why": "Works out each discount on what the one before it left, so the order changes the bill."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-worked-out-too-early.py"
+      },
+      "expect": "WA",
+      "why": "Works the discount out when it is attached, so goods added later are not counted."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nitem 120 2\nflat 50 200\npercent 10 100\ntotal\npayable\npayable\n",
+          "expected": "240\n166\n166\n",
+          "explanation": "The goods cost 240. The flat discount takes 50 and 10 % takes 24, both worked out on 240, so 166 is left. Asking twice changes nothing."
+        },
+        {
+          "input": "7\nround 50\nitem 30 9\npayable\nitem 10 1\npayable\nnew\npayable\n",
+          "expected": "250\n250\n0\n",
+          "explanation": "The program's own discount rounds 270 down to 250. With 10 more the total is 280, and 250 is left again. The new bill is empty."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nflat 5 1\npayable\n",
+          "note": "an empty bill with a discount"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nitem 199 1\nflat 20 200\npayable\nitem 1 1\npayable\ntotal\n",
+          "note": "exactly the least total, and one rupee under it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nitem 10 1\nflat 8 1\nflat 8 1\npayable\n",
+          "note": "discounts larger than the bill"
+        },
+        {
+          "input": "5\nitem 100 1\npercent 25 25\npayable\nitem 100 1\npayable\n",
+          "note": "the cap of a percent discount, reached exactly and passed"
+        },
+        {
+          "input": "4\nitem 100 1\npercent 10 50\npercent 10 50\npayable\n",
+          "note": "two of the same kind both count"
+        },
+        {
+          "input": "3\nitem 19 1\npercent 10 50\npayable\n",
+          "note": "percent is rounded down"
+        },
+        {
+          "input": "3\nitem 99 1\nround 100\npayable\n",
+          "note": "only the program's discount"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "deep"
+        ],
+        [
+          4,
+          80,
+          "own"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "own"
+        ],
+        [
+          22,
+          400,
+          "deep"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does `Bill` need to know about a discount to use it? Look at the interface: it is one number.",
+    "Keep the discounts in a list. Do not work anything out when a discount is attached, because goods may still come.",
+    "In `payable()` take `total()` once, add up `amountOff(total)` over the list, and compare the difference with 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(d) for a question",
+      "space": "O(d)",
+      "summary": "One `payable` with an if for each kind of discount. It works for the two kinds you know and has no answer for the third."
+    },
+    {
+      "name": "optimal",
+      "time": "O(d) for a question",
+      "space": "O(d)",
+      "summary": "Each discount knows its own rule behind one method; the bill only adds up what they answer."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A bill must take discounts of kinds nobody has written yet. What may it know about them?",
+    "back": "Only the interface: one method that answers how much comes off. Each class keeps its own rule, and the bill never asks for the class."
+  },
+  "related": [
+    "lld-notices-of-many-kinds",
+    "lld-electricity-tariff-kinds"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bill par kisi bhi tarah ka discount",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `new`: naya bill shuru karo (shuru mein ek khula hota hai)\n- `item price quantity`\n- `flat amount least`, `percent percent cap`, `round step`: discount lagao; `round` program ka apna hai\n- `total`, `payable`: bill se poocho",
+      "output_format": "Har `total` aur `payable` ke liye ek line: jo number return hua.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ price ≤ 10000, 1 ≤ quantity ≤ 100`\n- `1 ≤ amount, least, cap ≤ 100000`\n- `1 ≤ percent ≤ 100, 2 ≤ step ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Khaali bill ka total 0 aur payable 0 hota hai. Kam se kam ek sawaal poochha jaata hai."
+      },
+      "hints": [
+        "Discount ko istemal karne ke liye `Bill` ko uske baare mein kya jaanna hai? Interface dekho: sirf ek number.",
+        "Discounts ko list mein rakho. Discount lagte waqt kuch mat nikalo, kyunki saamaan abhi aur aa sakta hai.",
+        "`payable()` mein `total()` ek baar lo, list par `amountOff(total)` jodo, aur antar ko 0 se milao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek `payable` jisme har tarah ke discount ka apna if ho. Jo do kism pata hain unpar chalta hai, teesri ka uske paas jawab nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har discount apna niyam ek method ke peeche khud jaanta hai; bill sirf unke jawab jodta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Saamaan 240 ka hai. Flat discount 50 aur 10 % se 24 kam hote hain, dono 240 par nikle, isliye 166 bachta hai. Do baar poochhne se kuch nahi badalta."
+            },
+            {
+              "explanation": "Program ka apna discount 270 ko 250 tak neeche laata hai. 10 aur judne par total 280 hai, aur phir 250 bachta hai. Naya bill khaali hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Bill ko aise discount bhi lene hain jo abhi kisi ne likhe nahi. Use unke baare mein kya pata ho sakta hai?",
+        "back": "Sirf interface: ek method jo batata hai kitna kam hoga. Har class apna niyam rakhti hai, aur bill class kabhi nahi poochta."
+      }
+    }
+  }
+}
