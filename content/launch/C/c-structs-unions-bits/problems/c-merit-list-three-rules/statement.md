@@ -1,6 +1,10 @@
-A school makes a merit list. For each student it knows the roll number, the marks and the number of days absent. Higher marks come first. With equal marks, **fewer days absent** come first. If both are equal, the smaller roll number comes first.
+**Write `void make_merit_list(Student a[], int n)`**, which puts the array itself in merit order:
 
-**Write `void make_merit_list(Student a[], int n)`** which puts the array itself in merit order. The type is already written:
+- higher marks come first;
+- with equal marks, **fewer days absent** come first;
+- if both are equal, the smaller roll number comes first.
+
+The type is already written:
 
 `typedef struct { int roll; int marks; int absent; } Student;`
 
