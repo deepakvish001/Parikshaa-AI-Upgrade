@@ -1,0 +1,406 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-leave-desk-plain-words",
+  "version": 1,
+  "title": "Leave Desk in Plain Words",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "oop",
+      "clean-code",
+      "refactoring"
+    ],
+    "patterns": [
+      "named-constants",
+      "readable-code"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own office leave rules, numbers and tests; the common idea of replacing clever bit tricks by names.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d2",
+      "module": "Keep it simple (KISS)",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `person name balance`: make a new desk for this person (an old one of the same name is thrown away)\n- `ask name kind days notice`\n- `settle name yes` or `settle name no`\n- `left name`\n\nEvery person has a desk before it is used.",
+  "output_format": "One line for every `ask`, `settle` and `left`: the word or the number returned.",
+  "constraints": "- `2 ≤ q ≤ 2000`\n- `0 ≤ balance ≤ 1000`\n- `1 ≤ days ≤ 100`\n- `0 ≤ notice ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2000
+    },
+    {
+      "name": "balance",
+      "type": "int",
+      "min": 0,
+      "max": 1000,
+      "note": "days"
+    },
+    {
+      "name": "days",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "notice",
+      "type": "int",
+      "min": 0,
+      "max": 100,
+      "note": "days before the leave begins"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one question is asked, so something is always printed.",
+    "no_answer": "When no request waits, settle returns none."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-the-old-check.py"
+      },
+      "expect": "WA",
+      "why": "Does not look at the days left again when the manager agrees, so they fall below 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-the-days-too-early.py"
+      },
+      "expect": "WA",
+      "why": "Takes the days when the request goes to the manager, so days that are not agreed yet are missing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-newest-request-first.py"
+      },
+      "expect": "WA",
+      "why": "Lets the manager answer the newest request, not the one that waits longest."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-notice-before-balance.py"
+      },
+      "expect": "WA",
+      "why": "Checks the notice first, so a request that breaks both rules gets the wrong reason."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nperson asha 10\nask asha casual 2 3\nask asha earned 1 6\nask asha study 5 20\nsettle asha yes\nleft asha\nask asha sick 4 0\n",
+          "expected": "approved\nnotice\nmanager\napproved\n3\nbalance\n",
+          "explanation": "2 days are taken, so 8 are left. `earned` needs 7 days of notice. 5 days go to the manager, who agrees, and 3 are left. 4 days are more than that."
+        },
+        {
+          "input": "11\nperson ravi 9\nask ravi earned 6 7\nask ravi sick 5 0\nleft ravi\nsettle ravi yes\nsettle ravi yes\nsettle ravi no\nask ravi study 4 1\nask ravi casual 3 2\nleft ravi\nsettle ravi yes\n",
+          "expected": "manager\nmanager\n9\napproved\nbalance\nnone\nbalance\napproved\n0\nnone\n",
+          "explanation": "Both requests fit when they are asked. The first takes 6 days, and then 5 do not fit into 3. The `study` request breaks two rules, and `balance` comes first."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nperson asha 12\nleft asha\n",
+          "note": "only the days left"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nperson asha 7\nask asha sick 3 0\nask asha sick 4 0\nsettle asha yes\nleft asha\nask asha sick 1 0\nsettle asha no\n",
+          "note": "exactly 3 days, 4 days, and all the days left"
+        },
+        {
+          "input": "8\nperson asha 100\nask asha casual 1 2\nask asha casual 1 1\nask asha earned 1 7\nask asha earned 1 6\nask asha study 1 20\nask asha study 1 19\nleft asha\n",
+          "note": "exactly enough notice and one day less, for each kind"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nperson asha 10\nask asha sick 8 0\nsettle asha no\nleft asha\nsettle asha yes\n",
+          "note": "the manager says no and nothing is taken"
+        },
+        {
+          "input": "6\nperson asha 10\nask asha earned 9 30\nask asha sick 2 0\nleft asha\nsettle asha yes\nleft asha\n",
+          "note": "a short leave while a long one waits"
+        },
+        {
+          "input": "9\nperson asha 12\nask asha sick 4 0\nask asha sick 5 0\nask asha sick 6 0\nsettle asha no\nsettle asha yes\nsettle asha yes\nleft asha\nsettle asha yes\n",
+          "note": "three waiting requests are answered in the order of asking"
+        },
+        {
+          "input": "6\nperson asha 10\nperson ravi 10\nask asha sick 5 0\nsettle ravi yes\nsettle asha yes\nleft ravi\n",
+          "note": "two people do not share a queue"
+        },
+        {
+          "input": "6\nperson asha 0\nask asha sick 1 0\nperson asha 5\nask asha sick 5 0\nperson asha 6\nsettle asha yes\n",
+          "note": "no days at all, and a new desk forgets the waiting request"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "manager"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          150,
+          "manager"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "manager"
+        ],
+        [
+          22,
+          700,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take the bit trick apart once: three questions are asked, and each gets one bit. Write each question as its own line.",
+    "The number in hex is a table: the days of notice for each kind. A map from the kind to its days says the same in words.",
+    "Keep the waiting requests in a queue, and check the days left again when the manager agrees, because they may have gone down."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a request",
+      "space": "O(1)",
+      "summary": "Squeeze the new kind into the packed number. It has four bits for a kind, and 20 does not fit into four bits."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a request",
+      "space": "O(w) for the waiting requests",
+      "summary": "A small table with names for the notice, one line for each rule in the order of the rules, and a queue for the manager."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A rule is packed into shifts and masks, and it works. Why unpack it?",
+    "back": "The next rule has to be put in by somebody who understands it. Named constants and one line for each rule, in the order of the rules, can be read, checked and changed."
+  },
+  "related": [
+    "lld-login-guard-two-facts",
+    "lld-kitchen-screen-direct-call"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Saaf shabdon mein leave desk",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `person name balance`: is insaan ke liye naya desk banao (isi naam ka purana phenk diya jaata hai)\n- `ask name kind days notice`\n- `settle name yes` ya `settle name no`\n- `left name`\n\nHar insaan ka desk uske istemal se pehle bana hota hai.",
+      "output_format": "Har `ask`, `settle` aur `left` ke liye ek line: jo word ya number return hua.",
+      "constraints": "- `2 ≤ q ≤ 2000`\n- `0 ≤ balance ≤ 1000`\n- `1 ≤ days ≤ 100`\n- `0 ≤ notice ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek sawaal hota hai, isliye kuch na kuch hamesha print hota hai.",
+        "no_answer": "Jab koi request wait nahi karti, settle none return karta hai."
+      },
+      "hints": [
+        "Bit trick ko ek baar khol kar dekho: teen sawaal poochhe jaate hain, har ek ko ek bit milta hai. Har sawaal ko apni line do.",
+        "Hex wala number ek table hai: har kism ke notice ke din. Kism se din tak ka map yahi baat shabdon mein kehta hai.",
+        "Waiting requests ko queue mein rakho, aur manager ke haan kehne par bache din phir dekho, kyunki wo kam ho chuke honge."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Nayi kism ko usi packed number mein thoosna. Usme ek kism ke liye chaar bits hain, aur 20 chaar bits mein nahi aata."
+        },
+        {
+          "name": "optimal",
+          "summary": "Notice ke liye naam wali chhoti table, niyam ke kram mein har niyam ki ek line, aur manager ke liye ek queue."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "2 din kat-te hain, isliye 8 bachte hain. `earned` ko 7 din ka notice chahiye. 5 din manager ke paas jaate hain, wo haan kehta hai, aur 3 bachte hain. 4 din usse zyada hain."
+            },
+            {
+              "explanation": "Dono requests maangte waqt fit hoti hain. Pehli 6 din le leti hai, phir 5 din 3 mein nahi aate. `study` wali request do niyam todti hai, aur `balance` pehle aata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek niyam shifts aur masks mein packed hai, aur chalta hai. Use kholna kyun?",
+        "back": "Agla niyam wahi jod sakta hai jo ise samajh paaye. Naam wale constants aur har niyam ki ek line, niyam ke kram mein, padhe, jaanche aur badle ja sakte hain."
+      }
+    }
+  }
+}

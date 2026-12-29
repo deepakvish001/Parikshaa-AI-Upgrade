@@ -1,0 +1,389 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-canteen-menu-submenus",
+  "version": 1,
+  "title": "Canteen Menu with Submenus",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "composite"
+    ],
+    "patterns": [
+      "composite",
+      "recursion"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own canteen, rules, names and tests; the common idea of a menu whose entries may be menus.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d5",
+      "module": "Composite",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The program starts with one empty menu named `canteen`. The first line holds `q`, then come `q` commands. A `path` is names joined by `/`, such as `lunch/south`, counted from `canteen`; `-` is the empty path.\n\n- `menu path name`, `dish path name price`, `combo path name price free`: make an entry and add it to the menu at `path`; `free` is the name of the free dish\n- `show path`: find an entry and show its lines from depth 0",
+  "output_format": "- For an adding command: `added`, `taken` when `add` returned `false`, or `nowhere` when no menu is at `path`.\n- For `show`: a line `at` and the path as it is after `find`, then the lines of the entry; or only `nowhere`.",
+  "constraints": "- `1 ≤ q ≤ 300`\n- `1 ≤ price ≤ 1000`\n- `names: 1 to 10 of a-z, 0-9 and _`\n- `a path has at most 20 names`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "rupees"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty menu shows one line, its name. Every command prints at least one line.",
+    "no_answer": "When nothing is at the path, the program prints `nowhere`."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-goes-only-into-menus.py"
+      },
+      "expect": "WA",
+      "why": "Follows the path only into its own class Menu, so the free dish below a combo is never found."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-eats-the-path.py"
+      },
+      "expect": "WA",
+      "why": "Takes names off the caller's own list, so the path is empty when the caller looks at it again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-finds-the-name-anywhere.py"
+      },
+      "expect": "WA",
+      "why": "Searches the whole tree for the last name of the path, so it finds a dish of the same name in another menu."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-remembers-its-depth.py"
+      },
+      "expect": "WA",
+      "why": "Lets an entry keep the depth of the whole tree, so a submenu shown alone still stands deep to the right."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nmenu - lunch\ndish - tea 10\ndish lunch thali 70\ndish lunch tea 12\nshow -\ndish - tea 15\n",
+          "expected": "added\nadded\nadded\nadded\nat -\ncanteen\n.lunch\n..thali 70\n..tea 12\n.tea 10\ntaken\n",
+          "explanation": "`lunch` was added first, so it stands above `tea`, with its own dishes one dot deeper. A second `tea` in `lunch` is fine, a second one in `canteen` is not."
+        },
+        {
+          "input": "8\nmenu - lunch\nmenu lunch south\ncombo lunch/south dosa 60 coffee\nshow lunch/south\nshow lunch/south/dosa/coffee\nshow lunch/coffee\ndish lunch/south/dosa chutney 5\nshow south\n",
+          "expected": "added\nadded\nadded\nat lunch/south\nsouth\n.dosa 60\n.with coffee\nat lunch/south/dosa/coffee\ncoffee 0\nnowhere\nnowhere\nnowhere\n",
+          "explanation": "The submenu is shown from depth 0. The combo has two lines, and its free coffee is found below it. A path is followed name by name, so `lunch/coffee` and `south` lead nowhere, and nothing can be added to a combo."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nshow -\n",
+          "note": "the empty menu"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nshow tea\ndish - tea 1000\nshow tea\n",
+          "note": "nothing at the path, and a dish at the top"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\ndish - tea 5\nshow tea/tea\ndish tea sugar 1\nshow tea\n",
+          "note": "a path that goes on below a dish"
+        },
+        {
+          "input": "6\nmenu - a\nmenu a b\ndish a/b x 1\ndish a/b y 2\nshow a\nshow a/b\n",
+          "note": "a menu filled after it was added and found"
+        },
+        {
+          "input": "6\nmenu - tea\nmenu tea tea\ndish tea/tea tea 3\nshow tea/tea/tea\nshow tea/tea\nshow -\n",
+          "note": "the same name inside itself"
+        },
+        {
+          "input": "6\ndish - a 5\nmenu - a\ncombo - a 7 b\nshow a\ndish a b 1\nshow -\n",
+          "note": "a taken name changes nothing, whatever the kind"
+        },
+        {
+          "input": "6\nmenu - a\nmenu a b\ncombo a/b c 9 d\nshow -\nshow a/b/c\nshow a/b/c/e\n",
+          "note": "a combo deep down keeps both lines at its depth"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          "mix"
+        ],
+        [
+          4,
+          60,
+          "deep"
+        ],
+        [
+          5,
+          100,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          300,
+          "large"
+        ],
+        [
+          12,
+          300,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          "mix"
+        ],
+        [
+          22,
+          150,
+          "deep"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "An entry shows itself at the depth it is told. Who knows the depth of the entries in a menu?",
+    "For a path, a menu looks only at the first name. The rest is the business of the entry with that name.",
+    "Make a new list for the rest of the path, and let any entry answer `find`, not only menus."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) for a command",
+      "space": "O(n)",
+      "summary": "Keep one table from the full path to a price and work out the depth from the slashes. A combo with two lines and a dish below it does not fit into the table."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) to show, O(d * w) to find",
+      "space": "O(n)",
+      "summary": "Every entry shows itself at a given depth and follows a path from itself; a menu passes both on to its entries."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A menu holds dishes and menus. How does it follow the path `lunch/south/dosa`?",
+    "back": "It looks only at the first name and hands the rest of the path to that entry. Whatever kind the entry is, it answers `find` for itself."
+  },
+  "related": [
+    "lld-weight-box-of-boxes",
+    "lld-page-tree-select-replace"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Submenu wala canteen menu",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Program `canteen` naam ke ek khaali menu se shuru hota hai. Pehli line mein `q` hai, phir `q` commands. `path` matlab `/` se jude naam, jaise `lunch/south`, `canteen` se ginkar; `-` khaali path hai.\n\n- `menu path name`, `dish path name price`, `combo path name price free`: entry banao aur `path` wale menu mein jodo; `free` us free dish ka naam hai\n- `show path`: entry dhoondho aur uski lines depth 0 se dikhao",
+      "output_format": "- Jodne wali command ke liye: `added`, ya `taken` jab `add` ne `false` diya, ya `nowhere` jab `path` par koi menu na ho.\n- `show` ke liye: ek line `at` aur path jaisa wo `find` ke baad hai, phir entry ki lines; ya sirf `nowhere`.",
+      "constraints": "- `1 ≤ q ≤ 300`\n- `1 ≤ price ≤ 1000`\n- `names: 1 to 10 of a-z, 0-9 and _`\n- `a path has at most 20 names`",
+      "statement_rules": {
+        "output_when_empty": "Khaali menu ek line dikhata hai, apna naam. Har command kam se kam ek line print karti hai.",
+        "no_answer": "Path par kuch na ho to program `nowhere` print karta hai."
+      },
+      "hints": [
+        "Entry usi depth par dikhti hai jo use batayi jaaye. Menu ke andar ki entries ki depth kaun jaanta hai?",
+        "Path ke liye menu sirf pehla naam dekhta hai. Baaki us naam wali entry ka kaam hai.",
+        "Baaki path ke liye nayi list banao, aur `find` ka jawab har entry ko dene do, sirf menus ko nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poore path se price tak ek table rakho aur depth slashes se nikalo. Do lines aur neeche ek dish wala combo is table mein nahi baithta."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har entry di hui depth par khud ko dikhati hai aur apne se aage ka path follow karti hai; menu dono baatein apni entries ko aage deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`lunch` pehle joda gaya, isliye `tea` ke upar hai, aur uski dishes ek dot aur gehri hain. `lunch` mein doosri `tea` chalegi, `canteen` mein doosri nahi."
+            },
+            {
+              "explanation": "Submenu depth 0 se dikhta hai. Combo ki do lines hain, aur uski free coffee uske neeche milti hai. Path naam dar naam chalta hai, isliye `lunch/coffee` aur `south` kahin nahi jaate, aur combo mein kuch joda nahi ja sakta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Menu mein dishes aur menus hain. Wo path `lunch/south/dosa` par kaise chalta hai?",
+        "back": "Wo sirf pehla naam dekhta hai aur baaki path usi entry ko de deta hai. Entry kisi bhi kism ki ho, `find` ka jawab khud deti hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,385 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-match-status-by-score",
+  "version": 1,
+  "title": "Match Status Decided by the Score",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "oop",
+      "enums",
+      "state-machine"
+    ],
+    "patterns": [
+      "state-machine",
+      "guarded-transition",
+      "encapsulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hockey tournament, rules, numbers and tests; the common idea of a state machine whose moves have conditions.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d0",
+      "module": "State and enums",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `league id home away`, `knockout id home away`: a new match with this id (an old one with it is gone)\n- `move id STATUS`, `goal id team`, `cancel id team`: call the method\n- `show id`: ask for the status, `score()`, `shootout()` and `winner()`\n- `allowed id`: ask for the allowed statuses; the program then empties the list it got\n\nA match is there before it is used, and its two teams have different names.",
+  "output_format": "One line for every command except `league` and `knockout`: `yes` or `no` for `move`, `goal` and `cancel`; the four answers with spaces for `show`; the statuses joined by spaces for `allowed`, or `-` when there is none.",
+  "constraints": "- `2 ≤ q ≤ 2000`\n- `1 ≤ length of id, home, away, team ≤ 12`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty list of statuses is printed as `-`.",
+    "no_answer": "`winner()` returns `-` when there is no winner.",
+    "ties": "Level goals in a finished league match are a draw."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-level-kept-as-a-flag.py"
+      },
+      "expect": "WA",
+      "why": "Remembers whether the goals are level after each goal, and forgets it when a goal is taken back."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shootout-goals-in-the-score.py"
+      },
+      "expect": "WA",
+      "why": "Adds the goals of the shootout to the score, so the goals are no longer level and there is no shootout count."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-winner-forgets-the-shootout.py"
+      },
+      "expect": "WA",
+      "why": "Takes the winner from the goals alone, so a match decided by the shootout has none."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-status-decides.py"
+      },
+      "expect": "WA",
+      "why": "Allows the end of play from the status alone, so a level knockout match can finish without a winner."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nknockout m1 pune delhi\nmove m1 PLAYING\ngoal m1 pune\nallowed m1\nmove m1 EXTRA_TIME\nmove m1 FINISHED\nshow m1\nallowed m1\n",
+          "expected": "yes\nyes\nFINISHED ABANDONED\nno\nyes\nFINISHED 1-0 0-0 pune\n-\n",
+          "explanation": "At 1-0 the goals are not level, so there is no extra time and the match may finish. pune wins, and no move is left."
+        },
+        {
+          "input": "16\nknockout m1 pune delhi\nleague m2 bhopal ranchi\nmove m1 PLAYING\ngoal m1 delhi\ncancel m1 delhi\nallowed m1\nmove m1 FINISHED\nmove m1 EXTRA_TIME\nmove m1 SHOOTOUT\nmove m1 FINISHED\ngoal m1 delhi\nmove m1 FINISHED\nshow m1\nmove m2 PLAYING\nmove m2 FINISHED\nshow m2\n",
+          "expected": "yes\nyes\nyes\nEXTRA_TIME ABANDONED\nno\nyes\nyes\nno\nyes\nyes\nFINISHED 0-0 0-1 delhi\nyes\nyes\nFINISHED 0-0 0-0 -\n",
+          "explanation": "The goal was taken back, so the knockout match is level and must go on. The goal in the shootout leaves the score at 0-0 and decides the winner. The league match may end in a draw."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nleague m1 pune delhi\nshow m1\n",
+          "note": "a match that has not begun"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "11\nleague m1 pune delhi\ngoal m1 pune\ncancel m1 pune\nallowed m1\nmove m1 PLAYING\ncancel m1 pune\ngoal m1 delhi\nmove m1 FINISHED\ngoal m1 pune\ncancel m1 delhi\nshow m1\n",
+          "note": "no goal and no cancel before the start and after the end"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\nknockout m1 pune delhi\nmove m1 PLAYING\nmove m1 EXTRA_TIME\ngoal m1 pune\nallowed m1\ncancel m1 pune\nallowed m1\nmove m1 FINISHED\nmove m1 SHOOTOUT\nshow m1\n",
+          "note": "the lead is taken back in extra time"
+        },
+        {
+          "input": "13\nknockout m1 pune delhi\nmove m1 PLAYING\ngoal m1 pune\ngoal m1 delhi\nmove m1 EXTRA_TIME\nmove m1 SHOOTOUT\ncancel m1 pune\ngoal m1 pune\ngoal m1 delhi\nallowed m1\ncancel m1 delhi\nmove m1 FINISHED\nshow m1\n",
+          "note": "in the shootout only the shootout goals are taken back"
+        },
+        {
+          "input": "8\nknockout m1 pune delhi\nmove m1 PLAYING\ngoal m1 pune\nmove m1 ABANDONED\nshow m1\nallowed m1\ngoal m1 delhi\nmove m1 FINISHED\n",
+          "note": "abandoned with a lead: no winner, and nothing goes on"
+        },
+        {
+          "input": "10\nleague m1 pune delhi\nleague m2 bhopal ranchi\nmove m1 PLAYING\nmove m2 PLAYING\ngoal m1 ranchi\ngoal m2 ranchi\ncancel m1 bhopal\nmove m2 FINISHED\nshow m1\nshow m2\n",
+          "note": "a team that plays in another match"
+        },
+        {
+          "input": "9\nleague m1 pune delhi\nallowed m1\nmove m1 SCHEDULED\nmove m1 FINISHED\nmove m1 PLAYING\nallowed m1\nmove m1 EXTRA_TIME\nmove m1 FINISHED\nshow m1\n",
+          "note": "the list was emptied, a level league match may still finish"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "single"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "league"
+        ],
+        [
+          4,
+          80,
+          "deep"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "mix"
+        ],
+        [
+          12,
+          2000,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "deep"
+        ],
+        [
+          22,
+          400,
+          "league"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`moveTo` does not need rules of its own: a move is right exactly when `allowed()` has it.",
+    "The score changes all the time, and goals can be taken back. Work `allowed()` out each time it is asked.",
+    "`goal` and `cancelGoal` use the same count. One private method can say which count that is in the present status."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a call",
+      "space": "O(1)",
+      "summary": "Separate methods `finish`, `startExtra`, `startShootout`, each with its own checks, and `allowed` with all the checks once more. The two sets of rules drift apart."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a call",
+      "space": "O(1)",
+      "summary": "One method works out the allowed statuses from the status and the present score, and `moveTo` only asks it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Whether a match may finish depends on its score, and goals can be taken back. Where is the rule kept?",
+    "back": "In one method that works out the allowed statuses each time from the present status and score. The move only asks whether its target is in that list."
+  },
+  "related": [
+    "lld-parcel-allowed-moves",
+    "lld-exam-form-history"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Score se tay hone wala match ka status",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `league id home away`, `knockout id home away`: is id ka naya match (is id ka purana chala jaata hai)\n- `move id STATUS`, `goal id team`, `cancel id team`: method call karo\n- `show id`: status, `score()`, `shootout()` aur `winner()` poocho\n- `allowed id`: allowed statuses poocho; program phir mili hui list ko khaali kar deta hai\n\nIstemal se pehle match maujood hota hai, aur uski do teams ke naam alag hote hain.",
+      "output_format": "`league` aur `knockout` ko chhodkar har command ke liye ek line: `move`, `goal` aur `cancel` ke liye `yes` ya `no`; `show` ke liye chaaron jawab space ke saath; `allowed` ke liye statuses space se jude hue, ya `-` jab koi na ho.",
+      "constraints": "- `2 ≤ q ≤ 2000`\n- `1 ≤ length of id, home, away, team ≤ 12`",
+      "statement_rules": {
+        "output_when_empty": "Statuses ki khaali list `-` print hoti hai.",
+        "no_answer": "Winner na ho to `winner()` `-` return karta hai.",
+        "ties": "Khatam hue league match mein barabar goals ka matlab draw hai."
+      },
+      "hints": [
+        "`moveTo` ko apne niyam nahi chahiye: move tabhi sahi hai jab wo `allowed()` mein ho.",
+        "Score badalta rehta hai, aur goals wapas bhi liye ja sakte hain. `allowed()` ko har baar poochhne par nikaalo.",
+        "`goal` aur `cancelGoal` ek hi ginti use karte hain. Ek private method bata sakta hai ki abhi ke status mein wo kaun si hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Alag methods `finish`, `startExtra`, `startShootout`, har ek ke apne checks, aur `allowed` mein saare checks phir se. Niyamon ke dono set dheere dheere alag ho jaate hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek method abhi ke status aur score se allowed statuses nikaalta hai, aur `moveTo` sirf usi se poochta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "1-0 par goals barabar nahi hain, isliye extra time nahi hai aur match khatam ho sakta hai. pune jeetti hai, aur koi move nahi bacha."
+            },
+            {
+              "explanation": "Goal wapas le liya gaya, isliye knockout match barabar hai aur aage chalna hi hai. Shootout ka goal score ko 0-0 hi rakhta hai aur winner tay karta hai. League match draw par khatam ho sakta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Match khatam ho sakta hai ya nahi, ye score par hai, aur goals wapas bhi ho sakte hain. Niyam kahan rahe?",
+        "back": "Ek method mein, jo har baar abhi ke status aur score se allowed statuses nikaalta hai. Move sirf poochta hai ki uska target us list mein hai ya nahi."
+      }
+    }
+  }
+}

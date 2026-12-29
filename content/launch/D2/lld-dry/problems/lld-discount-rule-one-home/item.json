@@ -1,0 +1,410 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-discount-rule-one-home",
+  "version": 1,
+  "title": "One Discount Rule for Cart, Bill and Refund",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "clean-code",
+      "oop",
+      "design-patterns",
+      "dry"
+    ],
+    "patterns": [
+      "strategy",
+      "dry"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own shop, rules, numbers and tests; the common idea of one rule object that several operations use.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d2",
+      "module": "Do not repeat yourself (DRY)",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. The shop opens with `BulkRule(500, 10)`. Each of the next `q` lines is one command:\n\n- `bulk least percent`: change the rule to a `BulkRule`\n- `flat amount`: change the rule to the program's `FlatRule`; it takes off `amount`, or all of the goods if they cost less\n- `add item cost pieces`\n- `cart`, `checkout`, `paid number`, `refund number item`: call the method and print the answer",
+  "output_format": "One line for every `cart`, `checkout`, `paid` and `refund`: the number returned.",
+  "constraints": "- `1 ≤ q ≤ 1000`\n- `1 ≤ cost ≤ 10000, 1 ≤ pieces ≤ 100`\n- `1 ≤ least, amount ≤ 1000000, 1 ≤ percent ≤ 100`\n- `1 ≤ number ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "item",
+      "type": "string",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "cost",
+      "type": "int",
+      "min": 1,
+      "max": 10000,
+      "note": "rupees for one piece"
+    },
+    {
+      "name": "pieces",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "percent",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "number",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "a bill number"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty cart costs 0 and makes no bill. At least one question is asked.",
+    "no_answer": "An unknown bill, or an item that is not on the bill, gives 0."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-refund-by-todays-rule.py"
+      },
+      "expect": "WA",
+      "why": "Bills do not keep their rule, so a refund is worked out with the rule of today."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-refund-is-a-share.py"
+      },
+      "expect": "WA",
+      "why": "Gives back the item's own price under the rule and forgets that the rest may lose its discount."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-discount-line-by-line.py"
+      },
+      "expect": "WA",
+      "why": "Asks the rule for each line instead of all the goods, so small lines never reach the limit together."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nbulk 300 20\nadd rice 400 1\ncart\ncheckout\ncart\npaid 1\nrefund 1 rice\npaid 1\n",
+          "expected": "320\n1\n0\n320\n320\n0\n",
+          "explanation": "20 % off 400 leaves 320, in the cart and on the bill. After the only item came back nothing is left on the bill, so all 320 are returned."
+        },
+        {
+          "input": "9\nadd rice 400 1\nadd soap 50 3\ncheckout\nflat 100\nrefund 1 soap\npaid 1\nadd tea 60 1\ncart\nrefund 1 soap\n",
+          "expected": "1\n95\n400\n0\n0\n",
+          "explanation": "The goods cost 550, so 495 was paid. Without the soap 400 is left, and the bill's own rule takes nothing off 400: 95 comes back, not 150. The new cart uses the flat rule. The soap is gone, so a second refund gives 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\ncart\ncheckout\npaid 1\nrefund 1 rice\n",
+          "note": "an empty shop"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nbulk 200 10\nadd tea 199 1\ncart\nadd salt 1 1\ncart\ncheckout\npaid 1\n",
+          "note": "one rupee under the limit, then exactly on it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nbulk 100 50\nadd rice 95 1\nadd salt 5 1\ncheckout\nrefund 1 salt\npaid 1\n",
+          "note": "taking a small item off costs the discount: the refund is 0, never negative"
+        },
+        {
+          "input": "8\nbulk 100 50\nadd rice 60 1\nadd tea 35 1\nadd salt 5 1\ncheckout\nrefund 1 salt\nrefund 1 tea\nrefund 1 rice\n",
+          "note": "after a refund of 0 the next one starts from what is still paid"
+        },
+        {
+          "input": "6\nadd oil 200 2\nadd tea 100 1\nadd oil 150 1\ncheckout\nrefund 1 oil\npaid 1\n",
+          "note": "the same item on two lines at different costs comes back whole"
+        },
+        {
+          "input": "11\nbulk 100 25\nadd tea 100 2\ncheckout\nflat 30\nadd tea 100 2\ncheckout\npaid 1\npaid 2\nbulk 1 100\nrefund 1 tea\nrefund 2 tea\n",
+          "note": "two bills made under two rules"
+        },
+        {
+          "input": "6\nflat 500\nadd tea 40 2\ncart\ncheckout\nrefund 1 tea\npaid 1\n",
+          "note": "a flat rule larger than the goods"
+        },
+        {
+          "input": "6\nadd tea 300 2\ncheckout\nrefund 1 rice\nrefund 2 tea\npaid 1\npaid 2\n",
+          "note": "an item that was never on the bill, and a bill that does not exist"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          "flat"
+        ],
+        [
+          4,
+          120,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          1000,
+          "large"
+        ],
+        [
+          12,
+          1000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "mix"
+        ],
+        [
+          22,
+          400,
+          "flat"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Cart, bill and refund all ask one question: what do these lines cost under this rule? Write that once.",
+    "A bill made yesterday must not follow today's rule. What must a bill remember besides its lines?",
+    "For a refund, take the lines off first, price what is left with the bill's own rule, and compare that with `paid`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k) for a question about k lines",
+      "space": "O(all lines)",
+      "summary": "Change the three copies of the rule by hand each time. Cart and refund soon disagree, and a rule from outside cannot be used at all."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k) for a question about k lines",
+      "space": "O(all lines)",
+      "summary": "One pricing function takes lines and a rule object; the shop and each bill hold a reference to the rule they use."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Cart, bill and refund each work out the same discount. How do you give the rule one home and keep old bills right?",
+    "back": "Put the rule in an object and the pricing in one function. The shop holds today's rule; every bill holds the rule it was made with."
+  },
+  "related": [
+    "lld-one-money-format",
+    "lld-rate-card-one-table"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Cart, bill aur refund ka ek hi discount rule",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Shop `BulkRule(500, 10)` ke saath khulta hai. Agli `q` lines mein har ek mein ek command hai:\n\n- `bulk least percent`: rule ko `BulkRule` mein badlo\n- `flat amount`: rule ko program ke `FlatRule` mein badlo; wo `amount` kam karta hai, ya poora saamaan agar uski cost kam ho\n- `add item cost pieces`\n- `cart`, `checkout`, `paid number`, `refund number item`: method call karo aur jawab print karo",
+      "output_format": "Har `cart`, `checkout`, `paid` aur `refund` ke liye ek line: jo number return hua.",
+      "constraints": "- `1 ≤ q ≤ 1000`\n- `1 ≤ cost ≤ 10000, 1 ≤ pieces ≤ 100`\n- `1 ≤ least, amount ≤ 1000000, 1 ≤ percent ≤ 100`\n- `1 ≤ number ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Khaali cart 0 ka hai aur bill nahi banata. Kam se kam ek sawaal poochha jaata hai.",
+        "no_answer": "Anjaan bill, ya jo item bill par nahi hai, 0 deta hai."
+      },
+      "hints": [
+        "Cart, bill aur refund ek hi sawaal poochte hain: is rule mein in lines ka price kya hai? Use ek baar likho.",
+        "Kal bana bill aaj ke rule par na chale. Bill ko lines ke alawa kya yaad rakhna hoga?",
+        "Refund mein pehle lines hatao, bache saamaan ka price bill ke apne rule se nikalo, aur use `paid` se milao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har baar rule ki teeno copy haath se badlo. Cart aur refund jaldi hi alag jawab dene lagte hain, aur bahar ka rule lag hi nahi sakta."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek pricing function lines aur rule object leta hai; shop aur har bill apne rule ka reference rakhte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "400 par 20 % off ke baad 320 bachta hai, cart mein bhi aur bill par bhi. Eklauta item wapas aane par bill par kuch nahi bachta, isliye poore 320 wapas milte hain."
+            },
+            {
+              "explanation": "Saamaan 550 ka tha, isliye 495 diye gaye. Soap ke bina 400 bachta hai, aur bill ka apna rule 400 par kuch kam nahi karta: 95 wapas aate hain, 150 nahi. Naya cart flat rule use karta hai. Soap ja chuka hai, isliye doosra refund 0 deta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Cart, bill aur refund teeno wahi discount nikaalte hain. Rule ko ek ghar kaise doge aur purane bill sahi kaise rakhoge?",
+        "back": "Rule ko ek object mein rakho aur pricing ko ek function mein. Shop aaj ka rule rakhta hai; har bill wo rule jisse wo bana tha."
+      }
+    }
+  }
+}

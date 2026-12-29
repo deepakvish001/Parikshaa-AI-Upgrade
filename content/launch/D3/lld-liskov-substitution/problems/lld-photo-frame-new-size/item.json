@@ -1,0 +1,394 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-photo-frame-new-size",
+  "version": 1,
+  "title": "Photo Frames in a New Size",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "oop",
+      "solid",
+      "liskov-substitution"
+    ],
+    "patterns": [
+      "liskov-substitution",
+      "immutable-object"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own frame shop, prices, numbers and tests; the classic idea that a square whose sides move together is a bad child of a rectangle.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d3",
+      "module": "Liskov substitution",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `photo name width height`, `square name side`: make a frame\n- `wide new old w`: `new` becomes the frame `old.withWidth(w)`; `high new old h`: the same with `withHeight`\n- `show name`: ask for the size and the price\n- `fit name w h`: take `withWidth(w)`, then `withHeight(h)` of its result, and check the size\n\nA name used again now means the newer frame. `new` and `old` may be equal.",
+  "output_format": "For `show` one line `width height price`. For `fit` one line: the price of the fitted frame, or `broken`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ width, height, side, w, h ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "width",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "centimetres"
+    },
+    {
+      "name": "height",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "side",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every question names a frame that was made before. At least one question is asked."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-moves-both-sides.py"
+      },
+      "expect": "WA",
+      "why": "The square stays a square in every new size, so asking for a width also changes the height."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-changes-the-old-frame.py"
+      },
+      "expect": "WA",
+      "why": "Changes the frame it was asked on and returns the same object, so the old size is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-it-is-square.py"
+      },
+      "expect": "WA",
+      "why": "Turns the square into a photo frame even when the asked size is its own side, so it costs 20 more."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\nphoto team 30 20\nshow team\nwide big team 40\nshow big\nfit big 25 50\n",
+          "expected": "30 20 320\n40 20 380\n470\n",
+          "explanation": "The first border is 100 cm, so 300 and 20 for the cutting. The new frame is 40 wide and still 20 high. Fitted to 25 by 50 it has a border of 150 and costs 470."
+        },
+        {
+          "input": "6\nsquare baby 10\nfit baby 10 15\nhigh same baby 10\nshow same\nwide long baby 12\nshow long\n",
+          "expected": "170\n10 10 120\n12 10 152\n",
+          "explanation": "A square with a height of 15 is a photo frame of 10 by 15: 150 + 20. The asked height 10 is its own side, so it stays a square for 120. With a width of 12 the height is still 10."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nsquare a 1\nshow a\n",
+          "note": "one square"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nphoto a 5 6\nhigh a a 5\nshow a\nfit a 5 5\n",
+          "note": "a photo frame with equal sides still pays for the cutting"
+        },
+        {
+          "input": "3\nsquare a 1000\nfit a 1000 1000\nfit a 999 1000\n",
+          "note": "the largest sizes"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nphoto a 4 7\nwide b a 9\nshow a\nshow b\n",
+          "note": "the old photo frame keeps its size"
+        },
+        {
+          "input": "5\nsquare a 4\nwide b a 9\nhigh c a 9\nshow a\nshow c\n",
+          "note": "the old square keeps its size"
+        },
+        {
+          "input": "4\nsquare a 6\nwide b a 8\nwide b b 6\nshow b\n",
+          "note": "back to the first width: it was a photo frame already"
+        },
+        {
+          "input": "4\nsquare a 6\nwide b a 6\nhigh b b 6\nshow b\n",
+          "note": "asking a square for its own side both ways"
+        },
+        {
+          "input": "4\nphoto a 3 3\nfit a 8 9\nshow a\nfit a 3 3\n",
+          "note": "a fit changes nothing in the frame"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          "mix"
+        ],
+        [
+          3,
+          50,
+          "square"
+        ],
+        [
+          4,
+          100,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "square"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "square"
+        ],
+        [
+          22,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does `withWidth` promise about the height? Does the old `SquareFrame` keep it?",
+    "A square with a new width is no longer a square. Which class can describe the frame that comes out?",
+    "Let `SquareFrame` stand next to `PhotoFrame`, both under `Frame`. It may return a `PhotoFrame`, because the caller was only promised a `Frame`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a command",
+      "space": "O(f)",
+      "summary": "Keep the square as a child and let the fitting code treat squares in a branch of its own. Every other user of a frame needs that branch too."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a command",
+      "space": "O(f)",
+      "summary": "Two classes side by side under one interface: a square asked for another width answers with a photo frame, so the promise about the other side holds."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In geometry a square is a rectangle. Why can a class for squares be a bad child of a class for rectangles?",
+    "back": "The parent promises that a new width leaves the height alone. A square that stays square breaks it. Put both under one interface and let the square answer with a rectangle."
+  },
+  "related": [
+    "lld-gift-wallet-festival-bonus",
+    "lld-queue-one-check-for-all"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Photo frames naye size mein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `photo name width height`, `square name side`: frame banao\n- `wide new old w`: `new` ab `old.withWidth(w)` wala frame hai; `high new old h`: wahi kaam `withHeight` se\n- `show name`: size aur daam poocho\n- `fit name w h`: `withWidth(w)` lo, phir uske result ka `withHeight(h)`, aur size check karo\n\nNaam dobara aaye to ab uska matlab naya frame hai. `new` aur `old` barabar ho sakte hain.",
+      "output_format": "`show` ke liye ek line `width height price`. `fit` ke liye ek line: fit hue frame ka daam, ya `broken`.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ width, height, side, w, h ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Har sawaal aise frame ka naam leta hai jo pehle bana hai. Kam se kam ek sawaal poochha jaata hai."
+      },
+      "hints": [
+        "`withWidth` height ke baare mein kya vaada karta hai? Kya purana `SquareFrame` use nibhata hai?",
+        "Nayi width wala square ab square nahi raha. Jo frame nikla use kaun si class bata sakti hai?",
+        "`SquareFrame` ko `PhotoFrame` ke bagal mein rakho, dono `Frame` ke neeche. Wo `PhotoFrame` return kar sakta hai, kyunki caller ko sirf `Frame` ka vaada mila tha."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Square ko child rehne do aur fitting wale code mein square ke liye alag branch rakho. Frame istemal karne wale har code ko wahi branch chahiye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek interface ke neeche do barabar ki classes: square se doosri width maango to wo photo frame deta hai, isliye doosri side ka vaada bana rehta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla border 100 cm hai, isliye 300 aur cutting ke 20. Naya frame 40 chauda hai aur ab bhi 20 ooncha. 25 aur 50 par fit karo to border 150 hai aur daam 470."
+            },
+            {
+              "explanation": "15 height wala square ab 10 aur 15 ka photo frame hai: 150 + 20. Maangi hui height 10 uski apni side hai, isliye wo 120 wala square hi rehta hai. Width 12 hone par bhi height 10 hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Geometry mein square ek rectangle hai. Phir squares ki class rectangles ki class ka bura child kyun ho sakti hai?",
+        "back": "Parent vaada karta hai ki nayi width se height nahi badlegi. Jo square hamesha square rahe wo ise todta hai. Dono ko ek interface ke neeche rakho aur square ko rectangle return karne do."
+      }
+    }
+  }
+}

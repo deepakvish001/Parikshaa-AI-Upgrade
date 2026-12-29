@@ -1,0 +1,412 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-enemy-wave-prototypes",
+  "version": 1,
+  "title": "Enemy Waves Spawned from a Prototype",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "object-copying"
+    ],
+    "patterns": [
+      "prototype",
+      "strategy",
+      "identity"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own small game, its enemies, changes, numbers and tests; the common idea of spawning game objects by cloning a prototype.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d4",
+      "module": "Prototype",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. Enemies are numbered 1, 2, 3, … as `spawn` and `split` return them.\n\n- `new`: a new game with a new `Spawner`; the numbers begin again at 1\n- `wave origin health speed`: `addWave`. The program then renames and wounds the object it gave you.\n- `spawn origin kind value`: `kind` is the change. `fast` adds `value` to the speed, `weak` hurts by `value`, `named` renames to `value`.\n- `split i`, `hurt i damage`, `show i`: about enemy `i`\n- `made origin`, `alive origin`\n\nEvery word is 1 to 12 small letters, digits, `-` or `_`.",
+  "output_format": "- `wave`: `yes` or `no`. `made` and `alive`: the number.\n- `spawn`, `split` and `show`: the title, health and speed of the enemy with single spaces. `none` when `null` came back; it gets no number.\n- `split`, `hurt` and `show` with a number that no enemy has print `none`. Otherwise `hurt` prints nothing.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ health, speed, damage ≤ 1000`\n- `1 ≤ value ≤ 1000` (`fast`, `weak`)",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "health",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "speed",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "damage",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "note": "a number for fast and weak, a word for named"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without waves every count is 0 and every spawn prints `none`. At least one command prints a line.",
+    "no_answer": "An unknown wave, a split at health 0 and a number that no enemy has print `none`."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-changes-the-prototype.py"
+      },
+      "expect": "WA",
+      "why": "Applies the change to the prototype and clones it afterwards, so each new enemy carries all the changes before it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-by-the-title.py"
+      },
+      "expect": "WA",
+      "why": "Counts by the name on the screen, so a renamed enemy is lost from its wave."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-copies-of-the-enemies.py"
+      },
+      "expect": "WA",
+      "why": "Keeps copies of the enemies for counting, so it never sees that one of them has fallen."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-splits-the-prototype.py"
+      },
+      "expect": "WA",
+      "why": "Splits by cloning the wave's prototype, so the new enemy has no wounds and no changes."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\nwave wolf 10 3\nspawn wolf fast 2\nshow 1\nmade wolf\nalive wolf\n",
+          "expected": "yes\nwolf 10 5\nwolf 10 5\n1\n1\n",
+          "explanation": "The clone has speed 3 + 2 = 5. The prototype itself is not counted, so one wolf was made and it is alive."
+        },
+        {
+          "input": "12\nwave wolf 10 3\nspawn wolf weak 4\nspawn wolf named boss\nhurt 2 3\nsplit 2\nhurt 2 50\nshow 2\nsplit 2\nmade wolf\nalive wolf\nmade boss\nspawn bat fast 1\n",
+          "expected": "yes\nwolf 6 3\nboss 10 3\nboss 7 3\nboss 0 3\nnone\n3\n2\n0\nnone\n",
+          "explanation": "Enemy 2 starts from the untouched prototype with health 10. Its half keeps the 7 health and the title, and still counts as a wolf. Enemy 2 falls, so 2 of 3 are alive. There is no wave `bat`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nmade bat\nalive bat\nspawn bat weak 1\nshow 1\n",
+          "note": "no wave at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nwave bat 5 1\nspawn bat weak 4\nspawn bat weak 5\nsplit 2\nhurt 1 1\nsplit 1\nmade bat\nalive bat\n",
+          "note": "exactly the last health is taken, at birth and later"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nwave bat 5 1\nwave bat 9 9\nspawn bat fast 1\nspawn bat named x\nmade bat\n",
+          "note": "the same wave twice: the first prototype stays"
+        },
+        {
+          "input": "5\nwave bat 9 1\nspawn bat fast 1\nspawn bat weak 2\nspawn bat fast 1\nspawn bat named owl\n",
+          "note": "changes do not add up over the wave"
+        },
+        {
+          "input": "8\nwave bat 5 1\nwave owl 5 1\nspawn bat named owl\nsplit 1\nmade owl\nmade bat\nalive bat\nalive owl\n",
+          "note": "an enemy with the name of another wave"
+        },
+        {
+          "input": "7\nwave bat 5 1\nspawn bat fast 1\nnew\nmade bat\nshow 1\nwave bat 7 2\nspawn bat fast 1\n",
+          "note": "a new game forgets waves, enemies and counts"
+        },
+        {
+          "input": "9\nwave bat 5 1\nspawn bat fast 2\nsplit 1\nhurt 1 5\nshow 2\nalive bat\nhurt 2 5\nalive bat\nmade bat\n",
+          "note": "the split enemy and its half are wounded one by one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          "mix"
+        ],
+        [
+          4,
+          120,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ],
+        [
+          6,
+          300,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "mix"
+        ],
+        [
+          22,
+          500,
+          "large"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A change may rename an enemy. Which of its values then still says where it came from?",
+    "Clone first, change after. If the prototype itself is changed, the third enemy gets three changes.",
+    "Keep the enemies you returned, the same objects. Ask them for their health when `alive` is called, not when they are made."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a spawn",
+      "space": "O(e) for e enemies",
+      "summary": "Write one class or one constructor call for every variant of an enemy, and one counter that is moved up and down by hand at each place where an enemy is made or hurt."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for spawn and split, O(e) for a count",
+      "space": "O(e + w) for e enemies and w waves",
+      "summary": "The origin travels inside the enemy through every clone, and the spawner asks its enemies when it has to count."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Enemies are clones of a prototype and may be renamed and wounded. How do you count them by where they came from?",
+    "back": "Give each enemy an origin that nothing changes and that every clone takes along. Keep the real objects and ask them at the time of counting."
+  },
+  "related": [
+    "lld-palette-clones-by-name",
+    "lld-clone-filled-form",
+    "lld-copy-linked-rooms"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Prototype se nikalti dushmanon ki waves",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. Enemies ko number milta hai 1, 2, 3, … jaise `spawn` aur `split` unhe return karte hain.\n\n- `new`: naye `Spawner` ke saath naya game; numbers phir 1 se shuru\n- `wave origin health speed`: `addWave`. Phir program apne diye hue object ka naam badalta hai aur use chot lagata hai.\n- `spawn origin kind value`: `kind` badlaav hai. `fast` speed mein `value` jodta hai, `weak` `value` ki chot lagata hai, `named` naam `value` kar deta hai.\n- `split i`, `hurt i damage`, `show i`: enemy `i` ke baare mein\n- `made origin`, `alive origin`\n\nHar word 1 se 12 chhote letters, digits, `-` ya `_` ka hai.",
+      "output_format": "- `wave`: `yes` ya `no`. `made` aur `alive`: ginti.\n- `spawn`, `split` aur `show`: enemy ka title, health aur speed, beech mein ek space. `null` wapas aaye to `none`; use koi number nahi milta.\n- `split`, `hurt` aur `show` mein aisa number ho jo kisi enemy ka nahi, to `none`. Warna `hurt` kuch print nahi karta.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ health, speed, damage ≤ 1000`\n- `1 ≤ value ≤ 1000` (`fast`, `weak`)",
+      "statement_rules": {
+        "output_when_empty": "Wave na ho to har ginti 0 hai aur har spawn `none` print karta hai. Kam se kam ek command line print karta hai.",
+        "no_answer": "Anjaan wave, health 0 par split, aur aisa number jo kisi enemy ka nahi, sab par `none` print hota hai."
+      },
+      "hints": [
+        "Badlaav enemy ka naam badal sakta hai. Tab uski kaun si value batati hai ki wo kahan se aaya?",
+        "Pehle clone, phir badlaav. Agar prototype hi badal gaya, to teesre enemy ko teen badlaav milte hain.",
+        "Jo enemies return kiye, wahi objects apne paas rakho. Health tab poocho jab `alive` call ho, bante waqt nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Enemy ke har roop ke liye ek class ya constructor call likho, aur ek counter jo har us jagah haath se badhe ghate jahan enemy banta hai ya chot khaata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Origin har clone ke saath enemy ke andar chalta hai, aur spawner ko ginna ho to wo apne enemies se poochta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Clone ki speed 3 + 2 = 5 hai. Prototype khud nahi gina jaata, isliye ek wolf bana hai aur wo zinda hai."
+            },
+            {
+              "explanation": "Enemy 2 bina chhue prototype se health 10 ke saath shuru hota hai. Uske split mein 7 health aur title rehta hai, aur wo ab bhi wolf mein gina jaata hai. Enemy 2 gir jaata hai, isliye 3 mein se 2 zinda hain. `bat` naam ki koi wave nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Enemies prototype ke clone hain, unka naam badal sakta hai aur chot lag sakti hai. Unhe unki wave ke hisaab se kaise ginoge?",
+        "back": "Har enemy ko aisa origin do jo kabhi nahi badalta aur har clone ke saath jaata hai. Asli objects rakho aur ginte waqt unhi se poocho."
+      }
+    }
+  }
+}

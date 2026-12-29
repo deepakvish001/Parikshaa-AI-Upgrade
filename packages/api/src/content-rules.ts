@@ -76,6 +76,7 @@ export interface PublishedText {
 }
 
 const LANGS = ["c", "cpp", "java", "python", "javascript"] as const;
+const LLD_LANGS = ["cpp", "java", "javascript", "python"] as const;
 /** Libraries whose import takes most of a second: a problem about one has fewer tests, each with several cases. */
 const SLOW_START = ["numpy", "pandas"];
 const PROBLEM_SITES =
@@ -347,9 +348,13 @@ function dsa(item: DsaItem, r: RuleReport) {
   if (!item.solutions.some((s) => s.role === "reference" && s.lang === "python")) r.errors.push("solutions: a Python reference is required (it makes the expected outputs)");
   // A second opinion on every small test: a brute, or, in a language track's problem, the Python reference beside the
   // track's own language (docs/content/SESSION-BRIEF-LANGUAGES.md). A course problem always has its brute.
-  const track = item.languages.length === 1 && new Set(item.solutions.filter((s) => s.role === "reference").map((s) => s.lang)).size > 1;
+  // An LLD problem is in four languages, C has no classes (docs/content/SESSION-BRIEF-LLD.md): its references hold each other.
+  const lld = familyOf(item.slug) === "lld";
+  const track = (item.languages.length === 1 || lld) && new Set(item.solutions.filter((s) => s.role === "reference").map((s) => s.lang)).size > 1;
   if (!track && !item.solutions.some((s) => s.role === "brute")) r.errors.push("solutions: no brute");
-  if (item.languages.length > 1 && (item.languages.length < LANGS.length || item.languages.includes("bash"))) r.errors.push(`languages: ${item.languages.length}; a problem is in all ${LANGS.length}, or in the one of its language track`);
+  if (lld && item.languages.length > 1) {
+    if ([...item.languages].sort().join() !== LLD_LANGS.join()) r.errors.push(`languages: ${item.languages.join(", ")}; an LLD problem is in ${LLD_LANGS.join(", ")}, or in one of them`);
+  } else if (item.languages.length > 1 && (item.languages.length < LANGS.length || item.languages.includes("bash"))) r.errors.push(`languages: ${item.languages.length}; a problem is in all ${LANGS.length}, or in the one of its language track`);
   const wrong = item.solutions.filter((s) => s.role === "wrong");
   if (wrong.length < 2) r.errors.push(`solutions: ${wrong.length} wrong solutions, need at least 2`);
   for (const w of wrong) if (w.expect === undefined || w.why === undefined) r.errors.push("solutions: every wrong solution needs expect and why");
@@ -370,7 +375,8 @@ function dsa(item: DsaItem, r: RuleReport) {
     total += n;
   }
   // An FDE problem's tests are as few: each holds many cases, whole records and replies (docs/content/SESSION-BRIEF-FDE.md).
-  const slow = item.languages.length === 1 && (item.tags.topics.some((t) => SLOW_START.includes(t)) || familyOf(item.slug) === "fde");
+  // So are an LLD problem's: each is a day of calls on the learner's objects.
+  const slow = lld || (item.languages.length === 1 && (item.tags.topics.some((t) => SLOW_START.includes(t)) || familyOf(item.slug) === "fde"));
   const need: Record<string, number> = slow ? { samples: 2, minimal: 1, boundary: 1, edge: 5, random_small: 5, random_large: 2, anti: 2 } : { samples: 2, minimal: 2, boundary: 2, edge: 5, random_small: item.level === "L0" ? 5 : 10, random_large: 3, anti: 1 };
   for (const [group, min] of Object.entries(need)) if ((count[group] ?? 0) < min) r.errors.push(`test_plan: ${count[group] ?? 0} ${group} tests, need at least ${min}`);
   const least = slow ? 18 : (MIN_TESTS[item.level] ?? 0);

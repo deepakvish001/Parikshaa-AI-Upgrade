@@ -20,6 +20,7 @@ import {
   NotebookPen,
   RotateCcw,
   Settings2,
+  Shapes,
   Sigma,
   SquareTerminal,
   Swords,
@@ -89,6 +90,7 @@ export const LEARN_SCREENS: readonly LearnScreen[] = [
   s({ id: "ml", group: "main", icon: BrainCircuit, tone: "violet", title: ["ML Problems"], desc: ["Machine learning and AI, from arrays to research"] }),
   s({ id: "web", group: "main", icon: AppWindow, tone: "teal", title: ["Web Problems"], desc: ["Pages, servers and whole sites to build: HTML to Next.js"] }),
   s({ id: "fde", group: "main", icon: Handshake, tone: "orange", title: ["FDE Problems"], desc: ["Forward deployed engineering: customer data, APIs, AI apps, cases"] }),
+  s({ id: "lld", group: "main", icon: Shapes, tone: "navy", title: ["LLD Problems"], desc: ["Low-level design: classes, SOLID, patterns, machine coding"] }),
   s({ id: "courses", group: "main", icon: GraduationCap, tone: "green", title: ["Courses"], desc: ["Every course by goal and subject"] }),
   s({ id: "labs", group: "main", icon: FlaskConical, tone: "pink", title: ["Labs"], desc: ["Real tables in a Python notebook, in your browser"] }),
   s({ id: "study-plans", group: "main", icon: Layers, tone: "violet", title: ["Study Plans"], desc: ["Short lists to follow, and company-style mocks"] }),
@@ -253,9 +255,9 @@ export const EDITORIAL_SCREEN: LearnScreen = {
   desc: ["The editorial, step by step"],
 };
 
-/** A problem's screens belong to the page its problem is on: DSA, ML, Web or FDE Problems. */
+/** A problem's screens belong to the page its problem is on: DSA, ML, Web, FDE or LLD Problems. */
 const ON_PAGE = new Map(
-  [PROBLEM_SCREEN, EDITORIAL_SCREEN].map((screen) => [screen, { dsa: screen, ml: { ...screen, under: FAMILY_SCREEN.ml }, web: { ...screen, under: FAMILY_SCREEN.web }, fde: { ...screen, under: FAMILY_SCREEN.fde } }] as const),
+  [PROBLEM_SCREEN, EDITORIAL_SCREEN].map((screen) => [screen, { dsa: screen, ml: { ...screen, under: FAMILY_SCREEN.ml }, web: { ...screen, under: FAMILY_SCREEN.web }, fde: { ...screen, under: FAMILY_SCREEN.fde }, lld: { ...screen, under: FAMILY_SCREEN.lld } }] as const),
 );
 const onPageOf = (screen: LearnScreen, slug: string): LearnScreen => ON_PAGE.get(screen)![familyOf(slug)];
 

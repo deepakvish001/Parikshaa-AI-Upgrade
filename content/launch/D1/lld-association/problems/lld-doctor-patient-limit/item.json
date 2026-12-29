@@ -1,0 +1,377 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-doctor-patient-limit",
+  "version": 1,
+  "title": "A Doctor with a Limited Patient List",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "oop",
+      "association"
+    ],
+    "patterns": [
+      "association",
+      "one-to-many-link"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own village clinic, rules, names and tests; the common idea of a one to many link with an upper limit.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d1",
+      "module": "Association",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. A doctor is made by `doctor` before any other use, once for each name; a patient is made when the name first appears.\n\n- `doctor d limit`: makes a doctor and prints nothing\n- `accept d p`, `release d p`: calls on the doctor\n- `move p d`, `leave p`: calls on the patient\n- `hand d other`: calls `d.handOver(other)`\n- `patients d`, `whose p`: ask for the list, or for the patient's doctor",
+  "output_format": "One line for every command except `doctor`: the word returned, `yes` for true, `no` for false, or the number returned. A list is printed as names with single spaces. An empty list and a missing doctor are printed as `-`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ limit ≤ 100`\n- `1 ≤ length of a name ≤ 12`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 100,
+      "note": "patients of one doctor"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty list and a missing doctor are printed as a single dash. At least one command prints something."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-leaves-before-asking.py"
+      },
+      "expect": "WA",
+      "why": "Takes the patient from the old doctor before it knows whether the new one has a place, so a refusal leaves the patient with nobody."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walks-the-changing-list.py"
+      },
+      "expect": "WA",
+      "why": "Hands over while walking the very list that gets shorter, so every second patient is skipped."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-doctor-not-told.py"
+      },
+      "expect": "WA",
+      "why": "Gives the patient a new doctor but leaves the name on the old doctor's list."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\ndoctor rao 2\naccept rao amit\nmove bela rao\naccept rao amit\naccept rao chand\npatients rao\nwhose chand\n",
+          "expected": "ok\nok\nsame\nfull\namit bela\n-\n",
+          "explanation": "`rao` has two places, and `amit` and `bela` take them. `amit` again is `same`, although the doctor is full. `chand` finds no place and has no doctor."
+        },
+        {
+          "input": "10\ndoctor rao 3\ndoctor sen 2\naccept rao amit\naccept rao bela\naccept rao chand\nhand rao sen\npatients rao\npatients sen\nmove chand sen\nwhose chand\n",
+          "expected": "ok\nok\nok\n2\nchand\namit bela\nfull\nrao\n",
+          "explanation": "`sen` has two places, so the first two patients go and `chand` stays. Then `chand` asks for `sen`, who is full, and so keeps the doctor `rao`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\ndoctor rao 1\npatients rao\n",
+          "note": "a doctor without patients"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\ndoctor rao 1\naccept rao amit\naccept rao bela\nleave amit\nmove bela rao\nwhose amit\npatients rao\n",
+          "note": "the last place is taken, freed and taken again"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\ndoctor rao 2\ndoctor sen 2\naccept rao amit\nmove amit sen\npatients rao\npatients sen\nrelease rao amit\n",
+          "note": "a move tells the old doctor"
+        },
+        {
+          "input": "9\ndoctor rao 2\ndoctor sen 1\naccept rao amit\naccept rao bela\naccept sen chand\naccept sen amit\npatients rao\nwhose amit\npatients sen\n",
+          "note": "refused by a full doctor, the patient keeps the place in the old list"
+        },
+        {
+          "input": "8\ndoctor rao 4\ndoctor sen 4\naccept rao amit\naccept rao bela\naccept rao chand\naccept rao dina\nhand rao sen\npatients sen\n",
+          "note": "four patients go at once"
+        },
+        {
+          "input": "8\ndoctor rao 1\ndoctor sen 1\naccept rao amit\naccept sen bela\nhand rao rao\nhand rao sen\npatients rao\npatients sen\n",
+          "note": "handing over to oneself and to a full doctor"
+        },
+        {
+          "input": "7\ndoctor rao 3\naccept rao amit\naccept rao bela\nrelease rao amit\naccept rao amit\npatients rao\nleave chand\n",
+          "note": "leaving and coming back goes to the end"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "hand"
+        ],
+        [
+          3,
+          80,
+          "mix"
+        ],
+        [
+          4,
+          100,
+          "hand"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "hand"
+        ],
+        [
+          22,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Who knows whether there is a place: the patient or the doctor? The limit belongs to one class only, so let the other one ask it.",
+    "Decide first, change after. Until you know that the answer is `ok`, touch neither the old doctor nor the list.",
+    "In `handOver` every patient that goes also leaves your own list. Walk over a copy of it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k) for a call",
+      "space": "O(k)",
+      "summary": "Let the caller look at the size of the list and then add the patient. Every caller must remember the limit, and `moveTo` soon forgets it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k) for a call, k patients of a doctor",
+      "space": "O(k)",
+      "summary": "`Doctor.accept` is the only place that makes a link; every other method goes through it or through `release`."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A patient asks a full doctor for a place. When may the old link be cut?",
+    "back": "Only when the answer is known to be yes. Check everything first, change after, and make links in one method only."
+  },
+  "related": [
+    "lld-class-teacher-one-room",
+    "lld-player-team-contract"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Doctor jiski patient list ki limit hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. Doctor kisi bhi aur istemal se pehle `doctor` se banta hai, har naam ek baar; patient tab banta hai jab uska naam pehli baar aaye.\n\n- `doctor d limit`: doctor banata hai aur kuch nahi chhapta\n- `accept d p`, `release d p`: doctor par calls\n- `move p d`, `leave p`: patient par calls\n- `hand d other`: `d.handOver(other)` call karta hai\n- `patients d`, `whose p`: list maangte hain, ya patient ka doctor",
+      "output_format": "`doctor` ko chhodkar har command ke liye ek line: jo word mila, true par `yes`, false par `no`, ya jo number mila. List naamon ke roop mein ek ek space ke saath chhapti hai. Khaali list aur doctor na hone par `-` chhapta hai.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ limit ≤ 100`\n- `1 ≤ length of a name ≤ 12`",
+      "statement_rules": {
+        "output_when_empty": "Khaali list aur doctor na hone par ek dash chhapta hai. Kam se kam ek command kuch chhapta hai."
+      },
+      "hints": [
+        "Jagah hai ya nahi, ye kise pata hai: patient ko ya doctor ko? Limit sirf ek class ki hai, isliye doosri class usi se poochhe.",
+        "Pehle tay karo, baad mein badlo. Jab tak pata na ho ki jawab `ok` hai, na purane doctor ko chhuo na list ko.",
+        "`handOver` mein jo patient jaata hai wo tumhari apni list se bhi hatta hai. Uski copy par chalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Caller list ka size dekhe aur phir patient jode. Har caller ko limit yaad rakhni hogi, aur `moveTo` use jaldi hi bhool jaata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Link sirf `Doctor.accept` mein banta hai; baaki har method usi se ya `release` se hokar jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`rao` ke paas do jagah hain, jo `amit` aur `bela` le lete hain. `amit` phir se aaye to `same` hai, chahe doctor full ho. `chand` ko jagah nahi milti aur uska koi doctor nahi."
+            },
+            {
+              "explanation": "`sen` ke paas do jagah hain, isliye pehle do patients jaate hain aur `chand` rehta hai. Phir `chand` `sen` ko maangta hai, jo full hai, isliye uska doctor `rao` hi rehta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Patient ek full doctor se jagah maangta hai. Purana link kab kaat sakte hain?",
+        "back": "Tabhi jab pata ho ki jawab haan hai. Pehle sab check karo, baad mein badlo, aur link sirf ek method mein banao."
+      }
+    }
+  }
+}

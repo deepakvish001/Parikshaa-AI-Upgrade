@@ -1,0 +1,95 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "lld-clinic-reminder-design-fault",
+  "version": 1,
+  "title": "The Fault in a Clinic's Class Diagram",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-lld",
+  "topic": "lld-requirements-and-diagrams",
+  "tags": {
+    "topics": [
+      "design-patterns"
+    ],
+    "patterns": [
+      "dependency-inversion",
+      "design-review"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d10",
+      "module": "Requirements and class diagrams",
+      "position": 9
+    }
+  ],
+  "kind": "mcq",
+  "stem": "A friend shows you this design for a clinic:\n\n```\nClinic        owns 1..* Doctor\nDoctor        has free times; book(patient, time)\nAppointment   points to 1 Doctor and 1 Patient;\n              has a time and a status\nReminder      interface: send(appointment)\nSmsReminder   implements Reminder\nMailReminder  implements Reminder\nDoctor.book() makes a new SmsReminder, calls send()\n```\n\nNext month some patients should get mail in place of SMS. Which fault makes this change hard?",
+  "options": [
+    "`Reminder` has two classes, where one with a `kind` field would do",
+    "`Appointment` points to two classes, so it depends on too much",
+    "`Appointment` has a status field, where each status needs a subclass",
+    "`Doctor` makes an `SmsReminder` by name, so the interface is not used"
+  ],
+  "correct": 3,
+  "explanation": "Follow the change through the diagram. \"Mail for some patients\" must reach the place where the reminder is chosen. That place is inside `Doctor.book()`, with the name `SmsReminder` written in it. So `Doctor` must be opened for a change that has nothing to do with doctors, and a test of `book` sends a real SMS.\n\nThe interface is there, but nobody stands behind it. The repair: `Doctor` never says `new`. The right `Reminder` is handed in from outside, for example as the patient's chosen one.\n\n```\nPatient  ----> 1 Reminder\nbook():  patient.reminder().send(appointment)\n```\n\nTwo classes behind `Reminder` are just what the change needs. An appointment has to know its doctor and its patient. A status field is fine, and has no part in how a message is sent.\n\nWhen you see an interface, look for who makes the object. The fault often hides there.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "blamed the part that is right, and would bring back an `if` on kinds"
+    },
+    {
+      "option": 1,
+      "mistake": "counted arrows, though an appointment is just a doctor, a patient and a time"
+    },
+    {
+      "option": 2,
+      "mistake": "asked for subclasses for a value that changes, which has nothing to do with mail"
+    }
+  ],
+  "time_target_sec": 90,
+  "revision_card": {
+    "front": "A design has an interface, yet a change is still hard. Where do you look?",
+    "back": "At who makes the object. A class that says `new SmsReminder` does not use the interface."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Clinic ke Class Diagram ki Galti",
+      "stem": "Ek dost tumhe clinic ka yeh design dikhata hai:\n\n```\nClinic        owns 1..* Doctor\nDoctor        has free times; book(patient, time)\nAppointment   points to 1 Doctor and 1 Patient;\n              has a time and a status\nReminder      interface: send(appointment)\nSmsReminder   implements Reminder\nMailReminder  implements Reminder\nDoctor.book() makes a new SmsReminder, calls send()\n```\n\nAgle mahine kuch patients ko SMS ki jagah mail milna chahiye. Kaunsi galti is badlaav ko mushkil banati hai?",
+      "options": [
+        "`Reminder` ki do classes hain, jabki `kind` field wali ek class kaafi hoti",
+        "`Appointment` do classes ko point karta hai, isliye bahut cheezon par tika hai",
+        "`Appointment` me status field hai, jabki har status ka subclass chahiye",
+        "`Doctor` naam lekar `SmsReminder` banata hai, isliye interface kaam hi nahi aata"
+      ],
+      "explanation": "Badlaav ko diagram me chalakar dekho. \"Kuch patients ko mail\" us jagah pahunchna chahiye jahan reminder chuna jaata hai. Woh jagah `Doctor.book()` ke andar hai, aur wahan `SmsReminder` naam se likha hai. To `Doctor` ko aise badlaav ke liye kholna padega jiska doctors se koi lena-dena nahi, aur `book` ka test asli SMS bhej dega.\n\nInterface hai, par uske peeche koi khada nahi. Ilaaj: `Doctor` kabhi `new` na kahe. Sahi `Reminder` bahar se diya jaaye, jaise patient ka chuna hua.\n\n```\nPatient  ----> 1 Reminder\nbook():  patient.reminder().send(appointment)\n```\n\n`Reminder` ke peeche do classes wahi hain jo is badlaav ko chahiye. Appointment ko apne doctor aur patient ka pata hona hi chahiye. Status field theek hai, aur message bhejne se uska koi lena-dena nahi.\n\nInterface dikhe to dekho ki object kaun banata hai. Galti aksar wahin chhupi hoti hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "sahi hisse ko galat kaha, aur kinds par `if` wapas le aata"
+        },
+        {
+          "option": 1,
+          "mistake": "arrows gine, jabki appointment hota hi doctor, patient aur time hai"
+        },
+        {
+          "option": 2,
+          "mistake": "badalne wali value ke liye subclasses maange, jinka mail se koi lena-dena nahi"
+        }
+      ],
+      "revision_card": {
+        "front": "Design me interface hai, phir bhi badlaav mushkil hai. Kahan dekhoge?",
+        "back": "Object kaun banata hai. Jo class `new SmsReminder` kehti hai, woh interface use nahi karti."
+      }
+    }
+  }
+}

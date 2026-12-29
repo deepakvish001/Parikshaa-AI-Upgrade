@@ -1,0 +1,55 @@
+class Office:
+    def address_of(self, school):
+        raise NotImplementedError
+
+
+class Form:
+    def __init__(self, office, school):
+        pass  # TODO
+
+    def set_name(self, name):
+        pass
+
+    def set_grade(self, grade):
+        pass
+
+    def text(self):
+        return ""
+
+    def clone(self):
+        return self
+
+
+# ---- The program around your classes. ----
+class CityOffice(Office):
+    def __init__(self):
+        self.places = {}
+        self.calls = 0
+
+    def address_of(self, school):
+        self.calls += 1
+        return self.places.get(school, "main-road")
+
+
+def main():
+    office = CityOffice()
+    forms = []
+    for _ in range(int(input())):
+        name, *a = input().split()
+        if name == "fill":
+            forms.append(Form(office, a[0]))
+        elif name == "clone":
+            forms.append(forms[int(a[0]) - 1].clone())
+        elif name == "name":
+            forms[int(a[0]) - 1].set_name(a[1])
+        elif name == "grade":
+            forms[int(a[0]) - 1].set_grade(int(a[1]))
+        elif name == "text":
+            print(forms[int(a[0]) - 1].text())
+        elif name == "move":
+            office.places[a[0]] = a[1]
+        else:
+            print(office.calls)
+
+
+main()

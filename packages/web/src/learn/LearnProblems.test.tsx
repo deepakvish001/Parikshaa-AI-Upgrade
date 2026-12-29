@@ -671,7 +671,7 @@ describe("practice views, the address, the ring and the company panel (TP1 L5b)"
   });
 });
 
-describe("ML, Web and FDE Problems", () => {
+describe("ML, Web, FDE and LLD Problems", () => {
   const PARTS = [
     { title: "Reading shapes", stage: "Python and NumPy for ML", lang: "en", id: "M0", track: "ml-m0" },
     { title: "Floating point traps", stage: "Python and NumPy for ML", lang: "en", id: "M0", track: "ml-m0" },
@@ -788,6 +788,35 @@ describe("ML, Web and FDE Problems", () => {
     expect(await violations(container)).toEqual([]);
   });
 
+  it("shows LLD Problems after the same design: its stages, its class problems and its choice questions on one page", async () => {
+    const parts = [
+      { title: "Classes and objects", stage: "OOP foundations", lang: "en", id: "D0", track: "lld-d0" },
+      { title: "Requirements and class diagrams", stage: "The interview, end to end", lang: "en", id: "D10", track: "lld-d10" },
+    ];
+    const list = [
+      ml("lld-tiffin-box", "A tiffin box that counts", 1, 0, { languages: ["java", "python", "cpp", "javascript"], tags: ["classes"] }),
+      ml("lld-which-arrow", "Which arrow is it", 2, 1, { kind: "mcq", languages: [], tags: ["lld", "lld-the-interview", "class-diagrams"] }),
+    ];
+    api.routes["GET /practice/demo/problems"] = () => ({ body: { problems: list, course: { track: "lld", total: 2, modules: parts } } });
+    at("/lld");
+    const { container } = renderLearn();
+    expect(await screen.findByRole("heading", { level: 1, name: "LLD Problems" })).toBeInTheDocument();
+    const path = await screen.findByRole("region", { name: FP.title });
+    expect(within(path).getAllByRole("button", { name: /^D\d+ / })).toHaveLength(2);
+    const links = within(screen.getByRole("table")).getAllByRole("link");
+    expect(links.map((l) => l.getAttribute("href"))).toEqual(["lld-tiffin-box", "lld-which-arrow"].map((slug) => `/practice/${SITE}/problems/${slug}?order=lld`));
+    expect(container).not.toHaveTextContent(/Lld the interview/i);
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("names the path of LLD Problems before its first problem is there", async () => {
+    api.routes["GET /practice/demo/problems"] = () => ({ body: { problems: [], course: { track: "lld", total: 0, modules: [{ title: "Classes and objects", stage: "OOP foundations", lang: "en", id: "D0", track: "lld-d0" }] } } });
+    at("/lld");
+    renderLearn();
+    expect(await screen.findByRole("heading", { name: en(PB.lldNoneTitle) })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: FP.title })).toBeInTheDocument();
+  });
+
   it("says that there are no web problems yet and leads to the JavaScript ones", async () => {
     api.routes["GET /practice/demo/problems"] = () => ({ body: { problems: [], course: { track: "web", total: 0, modules: [] } } });
     at("/web?learn_full=1");
@@ -810,6 +839,9 @@ describe("ML, Web and FDE Problems", () => {
     const looks = stagesOfParts(web.map((stage, index) => ({ index, id: `W${40 - index}`, stage, title: "x", lang: "en" as const, module: 1, modules: 1 })) as never, []).map((s) => s.look.picture);
     expect(new Set(looks).size).toBe(web.length);
     expect(looks).not.toContain("window");
+    // Each of LLD Problems' eleven has a drawing of its own.
+    const lld = stagesOfParts(Array.from({ length: 11 }, (_, index) => ({ index, id: `D${index}`, stage: `Stage ${index}`, title: "x", lang: "en" as const, module: 1, modules: 1 })) as never, []).map((s) => s.look.picture);
+    expect(new Set(lld).size).toBe(11);
     const params = readParams("?stage=m4&chapter=2");
     expect([params.stage, params.chapter]).toEqual(["m4", 2]);
     expect(writeParams("", params)).toBe("?stage=m4&chapter=2");

@@ -1,0 +1,379 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-gift-wallet-festival-bonus",
+  "version": 1,
+  "title": "Festival Bonus for Shop Wallets",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "oop",
+      "solid",
+      "liskov-substitution"
+    ],
+    "patterns": [
+      "liskov-substitution",
+      "composition"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own shop, wallets, numbers and tests; the common idea of a child class that refuses a method of its parent.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d3",
+      "module": "Liskov substitution",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `open name balance`: a new `RechargeWallet`; `gift name balance`: a new `GiftWallet`. Each name is used once\n- `pay name amount`: pay from that wallet\n- `bonus amount`: recharge every wallet that is `Rechargeable`\n- `balance name`: ask for the balance\n- `list`: ask which wallets are `Rechargeable`",
+  "output_format": "One line for every `pay` (`paid` or `refused`), `balance` (the number) and `list` (the names in the order they were made, joined by spaces, or `-`).",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ balance, amount ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "balance",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "rupees at the start"
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no rechargeable wallet, `list` prints `-` and a bonus does nothing. At least one question is asked."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-quietly-does-nothing.py"
+      },
+      "expect": "WA",
+      "why": "Keeps GiftWallet Rechargeable and swallows the money in silence, so the shop believes the bonus went in."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pays-what-is-left.py"
+      },
+      "expect": "WA",
+      "why": "Changes the promise of pay in the shared part: a refused payment still empties the wallet."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nopen asha 100\ngift ravi 50\nbonus 20\nbalance asha\nbalance ravi\npay ravi 50\nbalance ravi\n",
+          "expected": "120\n50\npaid\n0\n",
+          "explanation": "The bonus of 20 goes into asha's wallet only. ravi's gift wallet is not Rechargeable, so nobody tries, and its 50 rupees can be spent."
+        },
+        {
+          "input": "6\ngift tea 30\nlist\nopen meena 10\nlist\npay tea 31\nbalance tea\n",
+          "expected": "-\nmeena\nrefused\n30\n",
+          "explanation": "A gift wallet is never on the list. The payment of 31 is refused and the 30 rupees stay."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nlist\n",
+          "note": "only one question"
+        },
+        {
+          "input": "3\ngift a 1\nbonus 1\nbalance a\n",
+          "note": "one gift wallet and a bonus"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nopen a 7\npay a 7\npay a 1\nbalance a\n",
+          "note": "the whole balance, then one rupee more than nothing"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nbonus 5\nopen a 1\nbalance a\n",
+          "note": "a bonus before any wallet is there"
+        },
+        {
+          "input": "6\ngift g 9\nopen r 9\npay g 10\npay r 10\nbalance g\nbalance r\n",
+          "note": "a refused payment changes nothing in either wallet"
+        },
+        {
+          "input": "5\ngift a 1\ngift b 2\nopen c 3\ngift d 4\nlist\n",
+          "note": "many gift wallets are never on the list"
+        },
+        {
+          "input": "4\nopen zoya 1\ngift mid 1\nopen amit 1\nlist\n",
+          "note": "the names keep the order of making"
+        },
+        {
+          "input": "6\ngift g 5\nopen r 5\nbonus 3\nbonus 4\nbalance r\nbalance g\n",
+          "note": "two bonuses one after the other"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          "gifts"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "gifts"
+        ],
+        [
+          22,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Read the promise of `Rechargeable` aloud. Can a gift wallet keep it?",
+    "A class may be a `Wallet` without being `Rechargeable`. Which of the two fits `GiftWallet`?",
+    "Both wallets need a balance and a careful `pay`. Put these in a small class that each wallet owns, not in a parent that also brings `recharge`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(w) for a bonus",
+      "space": "O(w)",
+      "summary": "Keep the old child and let the shop ask \"are you a gift wallet?\" before every recharge. Every new place that recharges must remember the question."
+    },
+    {
+      "name": "optimal",
+      "time": "O(w) for a bonus",
+      "space": "O(w)",
+      "summary": "A gift wallet promises only what it can keep, so it is a Wallet and nothing more; the shared money handling sits in a small class both own."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A gift wallet can be paid from, but never recharged. May it be a child of the wallet that can be recharged?",
+    "back": "No. The parent promises that recharge works. Let the gift wallet be only a Wallet, and give both classes a small shared part."
+  },
+  "related": [
+    "lld-photo-frame-new-size",
+    "lld-sealed-copy-live-view"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dukaan ke wallets ka festival bonus",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `open name balance`: naya `RechargeWallet`; `gift name balance`: naya `GiftWallet`. Har naam ek hi baar aata hai\n- `pay name amount`: us wallet se pay karo\n- `bonus amount`: har `Rechargeable` wallet ko recharge karo\n- `balance name`: balance poocho\n- `list`: poocho kaun se wallets `Rechargeable` hain",
+      "output_format": "Har `pay` (`paid` ya `refused`), `balance` (number) aur `list` (naam jis kram mein bane, space se jude, ya `-`) ke liye ek line.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ balance, amount ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Koi rechargeable wallet na ho to `list` `-` print karta hai aur bonus kuch nahi karta. Kam se kam ek sawaal poochha jaata hai."
+      },
+      "hints": [
+        "`Rechargeable` ka vaada zor se padho. Kya gift wallet use nibha sakta hai?",
+        "Koi class `Rechargeable` hue bina bhi `Wallet` ho sakti hai. `GiftWallet` ke liye dono mein se kaun sa sahi hai?",
+        "Dono wallets ko balance aur sambhal kar chalne wala `pay` chahiye. Inhe ek chhoti class mein rakho jo har wallet ke paas ho, aise parent mein nahi jo `recharge` bhi saath laaye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Purana child rehne do aur dukaan har recharge se pehle poochhe \"kya tum gift wallet ho?\". Recharge karne wali har nayi jagah ko ye sawaal yaad rakhna padega."
+        },
+        {
+          "name": "optimal",
+          "summary": "Gift wallet sirf wahi vaada karta hai jo nibha sake, isliye wo Wallet hai aur bas; paise ka common kaam ek chhoti class mein hai jo dono ke paas hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "20 ka bonus sirf asha ke wallet mein jaata hai. ravi ka gift wallet Rechargeable nahi hai, isliye koi koshish nahi karta, aur uske 50 rupaye kharch ho sakte hain."
+            },
+            {
+              "explanation": "Gift wallet list mein kabhi nahi aata. 31 ka payment refuse hota hai aur 30 rupaye wahin rehte hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Gift wallet se pay ho sakta hai, par recharge kabhi nahi. Kya wo recharge hone wale wallet ka child ho sakta hai?",
+        "back": "Nahi. Parent vaada karta hai ki recharge chalega. Gift wallet ko sirf Wallet rehne do, aur dono classes ko ek chhota common hissa do."
+      }
+    }
+  }
+}

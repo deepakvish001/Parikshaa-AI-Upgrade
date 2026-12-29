@@ -1,0 +1,419 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-settle-group-few-payments",
+  "version": 1,
+  "title": "Settle a Group with Few Payments",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "machine-coding",
+      "expenses"
+    ],
+    "patterns": [
+      "strategy",
+      "encapsulation",
+      "defensive-copy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own rules, numbers and tests; the common idea of clearing what friends owe each other with a few payments.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d9",
+      "module": "Money and splitting",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `group g`: go on with the group `g`; the first time it is made with `FewPayments`. The first command is always `group`.\n- `join name`, `leave name`, `balance name`, `pay payer receiver amount`\n- `spend payer amount k name1 … namek`\n- `plan few`, `plan first`: call `usePlanner`; `first` is the program's own planner: everybody pays the first member in alphabetical order, who pays the others\n- `suggest`, `settle`",
+  "output_format": "- `join`, `leave`, `pay`, `spend`: `ok` for `true`, `no` for `false`\n- `balance`: the number\n- `suggest`, `settle`: the payments as `payer>receiver:amount`, joined by spaces, `-` when there are none",
+  "constraints": "- `1 ≤ q ≤ 600`\n- `1 ≤ amount ≤ 1000000, 1 ≤ k ≤ 20`\n- `at most 20 different names, each of 1 to 12 letters a-z`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 600
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "min": 1,
+      "max": 1000000,
+      "note": "paise"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without open balances the list of payments is empty and - is printed. At least one command prints something.",
+    "ties": "Equal amounts are decided by the alphabetical order of the names, for the payer and for the receiver."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-biggest.py"
+      },
+      "expect": "WA",
+      "why": "Always lets the biggest payer pay the biggest receiver and misses the pair with equal amounts."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hands-out-its-own-map.py"
+      },
+      "expect": "WA",
+      "why": "Gives the planner the group's own map, so a planner that changes it empties the group."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-half-a-spend.py"
+      },
+      "expect": "WA",
+      "why": "Finds the stranger while it is already sharing, so a refused call has changed some balances."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-map-for-all-groups.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the balances in the class, so every group sees the members and the money of the others."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\ngroup trip\njoin asha\njoin bala\njoin charu\nspend asha 100 3 charu asha bala\nsuggest\nsettle\nbalance asha\n",
+          "expected": "ok\nok\nok\nok\ncharu>asha:34 bala>asha:33\ncharu>asha:34 bala>asha:33\n0\n",
+          "explanation": "Each part is 33 and the paisa left over goes to charu, the first of the list. So asha is to receive 67, charu owes 34 and bala 33. `suggest` changed nothing, so `settle` gives the same list, and afterwards asha is at 0."
+        },
+        {
+          "input": "14\ngroup flat\njoin asha\njoin bala\njoin charu\njoin deepa\njoin esha\nspend charu 30 1 bala\npay deepa asha 25\npay esha asha 25\nsuggest\nplan first\nsuggest\nleave bala\nbalance bala\n",
+          "expected": "ok\nok\nok\nok\nok\nok\nok\nok\nbala>charu:30 asha>deepa:25 asha>esha:25\nbala>asha:30 asha>charu:30 asha>deepa:25 asha>esha:25\nno\n-30\n",
+          "explanation": "asha owes 50 and nobody is to receive 50, but bala owes 30 and charu is to receive 30, so they go first. Then asha pays the biggest receiver, deepa before esha. The program's planner needs one payment more. bala still owes 30 and cannot leave."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\ngroup a\nsuggest\nsettle\nbalance asha\n",
+          "note": "a group without members"
+        },
+        {
+          "input": "6\ngroup a\njoin asha\nsettle\nleave asha\nleave asha\njoin asha\n",
+          "note": "nobody owes anything, and a member at 0 leaves"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\ngroup a\njoin asha\njoin bala\njoin charu\nspend asha 1 3 bala charu asha\nbalance bala\nbalance charu\nbalance asha\nsettle\n",
+          "note": "one paisa for three people: only the first name pays"
+        },
+        {
+          "input": "5\ngroup a\njoin asha\nspend asha 500 1 asha\nbalance asha\nleave asha\n",
+          "note": "the payer shares with himself alone"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\ngroup a\njoin asha\njoin bala\nspend asha 90 3 asha bala dev\nbalance asha\nbalance bala\nsettle\n",
+          "note": "a stranger at the end of the list: the refused call changes nothing"
+        },
+        {
+          "input": "8\ngroup a\njoin asha\njoin bala\nspend asha 90 3 bala asha bala\nspend dev 90 2 asha bala\npay asha asha 10\npay asha dev 10\nsuggest\n",
+          "note": "a name twice, a stranger as payer, and paying oneself"
+        },
+        {
+          "input": "11\ngroup a\njoin asha\njoin bala\nspend asha 80 1 bala\ngroup b\njoin asha\njoin bala\nbalance asha\nsuggest\ngroup a\nsettle\n",
+          "note": "two groups with the same people keep their own money"
+        },
+        {
+          "input": "9\ngroup a\njoin asha\njoin bala\nplan first\nspend bala 60 2 asha bala\nsuggest\nsuggest\nbalance asha\nsettle\n",
+          "note": "the program's planner empties the map it got"
+        },
+        {
+          "input": "12\ngroup a\njoin dev\njoin charu\njoin bala\njoin asha\npay dev asha 40\npay charu bala 40\npay dev bala 10\npay charu asha 10\nsuggest\nsettle\nsettle\n",
+          "note": "equal payers and equal receivers: names decide"
+        },
+        {
+          "input": "9\ngroup a\njoin asha\njoin bala\nspend asha 50 1 bala\npay bala asha 70\nbalance bala\nsuggest\nleave bala\nsettle\n",
+          "note": "paying more than one owes turns the balance round"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "equal"
+        ],
+        [
+          3,
+          80,
+          "mix"
+        ],
+        [
+          4,
+          100,
+          "equal"
+        ],
+        [
+          5,
+          120,
+          "first"
+        ],
+        [
+          6,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          600,
+          "large"
+        ],
+        [
+          12,
+          600,
+          "equal"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "equal"
+        ],
+        [
+          22,
+          500,
+          "first"
+        ],
+        [
+          23,
+          600,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which of the two classes needs to know who is a member, and which only needs numbers?",
+    "In `spend` ask all the questions first. Touch the balances only when nothing can be refused any more.",
+    "Give the planner a copy of the balances. `settle()` can use `suggest()` and then your own way to record a payment."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m^3) for a plan",
+      "space": "O(m)",
+      "summary": "One class that holds the members and also works out the payments. It is right until a group wants another way to settle."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m^3) for a plan",
+      "space": "O(m)",
+      "summary": "The group keeps the balances and guards them; a planner turns a copy of them into payments and knows nothing of the group."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A group must be settled in ways nobody has written yet. What do you give to the class that makes the plan?",
+    "back": "A copy of the balances, nothing else. It returns payments; the group records them through its own method, so its map stays its own."
+  },
+  "related": [
+    "lld-food-order-refund-rules",
+    "lld-auction-automatic-bids"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Group ka hisaab kam payments mein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `group g`: group `g` ke saath aage badho; pehli baar wo `FewPayments` ke saath banta hai. Pehli command hamesha `group` hoti hai.\n- `join name`, `leave name`, `balance name`, `pay payer receiver amount`\n- `spend payer amount k name1 … namek`\n- `plan few`, `plan first`: `usePlanner` call karte hain; `first` program ka apna planner hai: sab log alphabetical order ke pehle member ko dete hain, aur wo baaki logon ko\n- `suggest`, `settle`",
+      "output_format": "- `join`, `leave`, `pay`, `spend`: `true` ke liye `ok`, `false` ke liye `no`\n- `balance`: number\n- `suggest`, `settle`: payments `payer>receiver:amount` ke roop mein, space se jude hue, koi na ho to `-`",
+      "constraints": "- `1 ≤ q ≤ 600`\n- `1 ≤ amount ≤ 1000000, 1 ≤ k ≤ 20`\n- `at most 20 different names, each of 1 to 12 letters a-z`",
+      "statement_rules": {
+        "output_when_empty": "Koi balance khula na ho to payments ki list khaali hai aur - chhapta hai. Kam se kam ek command kuch chhapti hai.",
+        "ties": "Barabar amount par naam ka alphabetical order tay karta hai, payer aur receiver dono ke liye."
+      },
+      "hints": [
+        "Dono classes mein se kise pata hona chahiye ki member kaun hai, aur kise sirf numbers chahiye?",
+        "`spend` mein pehle saare sawaal poocho. Balances ko tabhi chhuo jab mana karne ki koi wajah na bache.",
+        "Planner ko balances ki copy do. `settle()` pehle `suggest()` ko use kar sakta hai aur phir payment record karne ka tumhara apna tareeka."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek hi class jo members bhi rakhe aur payments bhi nikaale. Tab tak sahi hai jab tak koi group doosre tareeke se hisaab na chaahe."
+        },
+        {
+          "name": "optimal",
+          "summary": "Group balances rakhta aur bachata hai; planner unki copy se payments banata hai aur group ke baare mein kuch nahi jaanta."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Har hissa 33 hai aur bacha hua paisa charu par jaata hai, jo list mein pehli hai. Isliye asha ko 67 milne hain, charu ko 34 aur bala ko 33 dene hain. `suggest` ne kuch nahi badla, isliye `settle` wahi list deta hai, aur uske baad asha 0 par hai."
+            },
+            {
+              "explanation": "asha ko 50 dene hain aur 50 kisi ko nahi milne, par bala ko 30 dene hain aur charu ko 30 milne hain, isliye ye jodi pehle hai. Phir asha sabse zyada paane wale ko deti hai, deepa esha se pehle. Program ke planner ko ek payment zyada lagta hai. bala par ab bhi 30 baaki hai, wo ja nahi sakti."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Group ka hisaab aise tareekon se bhi karna hai jo kisi ne abhi likhe nahi. Plan banane wali class ko kya doge?",
+        "back": "Balances ki copy, aur kuch nahi. Wo payments return karti hai; group unhe apne method se record karta hai, isliye uska map uska hi rehta hai."
+      }
+    }
+  }
+}

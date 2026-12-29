@@ -1,0 +1,390 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-one-contract-two-stores",
+  "version": 1,
+  "title": "One Contract over Two Stores",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "repository",
+      "testing"
+    ],
+    "patterns": [
+      "repository",
+      "contract-test",
+      "liskov-substitution"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own mess account story, log format, faulty stores and tests; the common idea of one contract test for all implementations.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d7",
+      "module": "Repository and unit of work",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `new`: a new `MapRepository`, and a new `LogRepository` on an empty log (so it is at the beginning too)\n- `save name balance`, `remove name`, `find name`, `names`: the program makes the same call on both\n- `reopen`: a new `LogRepository` is made on the same log; the map stays\n- `lines`: ask the log\n- `check kind`: run your contract on an empty store: `map` and `log` are yours, `zero`, `liar`, `old`, `keep` and `adding` are the faulty ones",
+  "output_format": "- `remove` (`yes` or `no`), `find` (a number), `names` (joined by spaces, `-` when there are none): one line with the answer when both stores agree. When they do not: `map`, its answer, `log`, its answer.\n- `lines`: the number of lines in the log, then its last line if there is one.\n- `check`: the word returned.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ balance ≤ 100000`\n- `name`: 1 to 12 of `a-z`, `0-9`, `_` and `-`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "balance",
+      "type": "int",
+      "min": 0,
+      "max": 100000,
+      "note": "rupees"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Empty stores have no names, so `names` prints `-`, and `lines` prints 0. At least one question is asked."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ignores-the-old-lines.py"
+      },
+      "expect": "WA",
+      "why": "Starts empty on a log that already has lines, so everything is lost after a reopen."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plays-only-the-saves.py"
+      },
+      "expect": "WA",
+      "why": "Reads only the saves of the log, so removed members come back after a reopen."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-contract-saves-in-order.py"
+      },
+      "expect": "WA",
+      "why": "The contract test saves names that are in order already, so a store that keeps the order of adding passes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-contract-believes-the-answer.py"
+      },
+      "expect": "WA",
+      "why": "The contract test checks only what remove returns, not whether the member is gone."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\nsave zoya 40\nsave asha 15\nsave zoya 55\nfind zoya\nnames\nremove ravi\nlines\ncheck map\ncheck old\n",
+          "expected": "55\nasha zoya\nno\n3 + zoya 55\nok\nreplace\n",
+          "explanation": "Both stores say 55 for zoya, so one answer is printed. Ravi was never there, so nothing is written: the log has the three saves. The faulty store `old` keeps the first balance."
+        },
+        {
+          "input": "9\nsave om 0\nsave asha 7\nremove asha\nreopen\nfind asha\nnames\nlines\ncheck keep\ncheck adding\n",
+          "expected": "yes\n-1\nom\n3 - asha\nremove\norder\n",
+          "explanation": "After `reopen` the new store plays the three lines: two saves and a removal. So only om is there, with balance 0. `keep` says a member is removed but keeps the member; `adding` lists the names in the order of adding."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nnames\nlines\nfind asha\nremove asha\nreopen\n",
+          "note": "empty stores"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nsave asha 0\nfind asha\nreopen\nfind asha\nremove asha\nremove asha\n",
+          "note": "balance 0 is a member, not a missing one"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\ncheck map\ncheck log\ncheck zero\ncheck liar\ncheck old\ncheck keep\ncheck adding\n",
+          "note": "every faulty store and both good ones"
+        },
+        {
+          "input": "9\nsave asha 5\nremove asha\nreopen\nnames\nsave asha 6\nreopen\nfind asha\nnames\nlines\n",
+          "note": "removed, reopened, saved again, reopened"
+        },
+        {
+          "input": "6\nsave asha 5\nnew\nnames\nlines\nreopen\nnames\n",
+          "note": "a new start forgets everything"
+        },
+        {
+          "input": "5\nsave asha 5\nsave asha 5\nlines\nreopen\nlines\n",
+          "note": "saving the same balance again still writes a line"
+        },
+        {
+          "input": "7\nsave b 1\nsave a-1 2\nsave a 3\nsave 9z 4\nsave a_b 5\nreopen\nnames\n",
+          "note": "names of digits and signs in alphabetical order"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "reopen"
+        ],
+        [
+          4,
+          100,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          1500,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "reopen"
+        ],
+        [
+          22,
+          500,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The log is the memory that survives. What must a repository do with it before it answers its first question?",
+    "Read the log once in the constructor and play each line into a map. Afterwards change the map and the log together.",
+    "In the contract, only names saved out of order can show a fault of order. Save a late name before an early one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) for a call, n lines in the log",
+      "space": "O(1) besides the log",
+      "summary": "Read the whole log again for every question. It is right, but each call costs as much as the whole history."
+    },
+    {
+      "name": "optimal",
+      "time": "O(log n) for a call, O(n) to open",
+      "space": "O(n)",
+      "summary": "Both stores keep one promise; the log is played once into a map, and one contract test judges every store."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "You have a repository in memory and one on a file. How do you know that one can stand in for the other?",
+    "back": "Write one contract test against the interface and run it on every implementation. It asks for behaviour, never for the class."
+  },
+  "related": [
+    "lld-notes-repository-finders",
+    "lld-player-identity-map",
+    "lld-stock-version-checks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do stores par ek hi contract",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `new`: nayi `MapRepository`, aur khaali log par nayi `LogRepository` (shuru mein bhi aisa hi hai)\n- `save name balance`, `remove name`, `find name`, `names`: program dono par wahi call karta hai\n- `reopen`: usi log par nayi `LogRepository` banti hai; map wahi rehta hai\n- `lines`: log se poocho\n- `check kind`: khaali store par tumhara contract chalao: `map` aur `log` tumhare hain, `zero`, `liar`, `old`, `keep` aur `adding` galti wale hain",
+      "output_format": "- `remove` (`yes` ya `no`), `find` (number), `names` (spaces se jude, `-` jab koi na ho): dono stores ka jawab ek ho to ek line mein wahi jawab. Na ho to: `map`, uska jawab, `log`, uska jawab.\n- `lines`: log ki lines ki ginti, phir uski aakhri line agar ho.\n- `check`: jo shabd return hua.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ balance ≤ 100000`\n- `name`: 1 se 12 akshar, `a-z`, `0-9`, `_` aur `-` mein se",
+      "statement_rules": {
+        "output_when_empty": "Khaali stores mein naam nahi hote, isliye `names` `-` chhapta hai aur `lines` 0. Kam se kam ek sawaal poochha jaata hai."
+      },
+      "hints": [
+        "Log wo memory hai jo bachi rehti hai. Pehle sawaal se pehle repository ko uske saath kya karna chahiye?",
+        "Constructor mein log ek baar padho aur har line ko map mein chalao. Uske baad map aur log ko saath badlo.",
+        "Contract mein, sirf kram se bahar save kiye naam hi order ki galti dikha sakte hain. Baad wala naam pehle wale se pehle save karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal par poora log phir padho. Sahi hai, par har call ki keemat poore itihaas jitni hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dono stores ek hi vaada nibhate hain; log ek baar map mein chalta hai, aur ek hi contract test har store ko parakhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono stores zoya ke liye 55 kehte hain, isliye ek hi jawab chhapta hai. Ravi kabhi tha hi nahi, isliye kuch nahi likha gaya: log mein teen save hain. Galti wala store `old` pehla balance hi rakhta hai."
+            },
+            {
+              "explanation": "`reopen` ke baad naya store teeno lines chalata hai: do save aur ek remove. Isliye sirf om hai, balance 0 ke saath. `keep` kehta hai ki member nikal gaya par use rakhta hai; `adding` naam jodne ke kram mein deta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek repository memory mein hai aur ek file par. Kaise pata chale ki ek doosri ki jagah le sakti hai?",
+        "back": "Interface ke khilaaf ek contract test likho aur use har implementation par chalao. Wo vyavahaar poochta hai, class kabhi nahi."
+      }
+    }
+  }
+}

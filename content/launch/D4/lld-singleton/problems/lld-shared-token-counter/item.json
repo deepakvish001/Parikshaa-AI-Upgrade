@@ -1,0 +1,361 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-shared-token-counter",
+  "version": 1,
+  "title": "One Token Counter for All Desks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "shared-state"
+    ],
+    "patterns": [
+      "singleton"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own clinic, rules, numbers and tests; the common idea of one counter that several objects share.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d4",
+      "module": "Singleton",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `open desk`: make a new desk of this name; it takes the place of an older one\n- `call desk`, `last desk`: ask the desk; if it is not open yet, the program opens it first\n- `kiosk`: the program itself takes the next token\n- `given`: ask the counter",
+  "output_format": "One line for every command except `open`: what was returned.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `desk: 1 to 12 characters of a-z, 0-9, _ and -`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Before the first token `given` prints 0, and `last` prints 0. At least one question is asked."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-count-lives-in-desk.py"
+      },
+      "expect": "WA",
+      "why": "Keeps a shared count inside the class Desk, so tokens taken from the counter by others are not in it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-asks-the-counter.py"
+      },
+      "expect": "WA",
+      "why": "Answers lastToken with the common count, which is the last number of any desk, not of this one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\ncall eye\ncall ear\ncall eye\nlast eye\n",
+          "expected": "eye-1\near-2\neye-3\n3\n",
+          "explanation": "Two desks take turns, but the count is one: 1, 2, 3. The eye desk took 3 last."
+        },
+        {
+          "input": "8\ncall eye\nkiosk\ncall ear\nlast eye\nopen eye\nlast eye\ncall eye\ngiven\n",
+          "expected": "eye-1\n2\near-3\n1\n0\neye-4\n4\n",
+          "explanation": "The kiosk takes 2, so the ear desk gets 3. The eye desk itself last took 1. Opened again, it is a new desk with last 0, but the count goes on with 4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\ngiven\n",
+          "note": "nothing given yet"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nlast skin\ncall eye\nlast skin\ngiven\n",
+          "note": "the first token of all, and a desk that never called"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nkiosk\nkiosk\ncall eye\ngiven\n",
+          "note": "only the kiosk, then a desk"
+        },
+        {
+          "input": "5\ncall eye\nopen ear\ncall ear\nopen eye\ncall eye\n",
+          "note": "opening a desk must not start the count again"
+        },
+        {
+          "input": "4\ncall eye\ncall ear\nlast eye\nlast ear\n",
+          "note": "last after another desk has called"
+        },
+        {
+          "input": "5\ncall eye\nlast eye\nlast eye\ngiven\ncall eye\n",
+          "note": "last does not take a token"
+        },
+        {
+          "input": "5\ncall ear\nopen ear\nopen ear\nlast ear\ngiven\n",
+          "note": "opened again without a call"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          12,
+          "mix"
+        ],
+        [
+          2,
+          25,
+          "two"
+        ],
+        [
+          3,
+          40,
+          "desks"
+        ],
+        [
+          4,
+          60,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "desks"
+        ],
+        [
+          22,
+          300,
+          "two"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "There are two kinds of numbers here: one that all share, and one that each desk has for itself. Which class does each belong to?",
+    "The running count lives only in the one counter object. A desk asks it and never counts by itself.",
+    "In `callNext()` take a number from the counter, remember it in the desk's own field, and build the text from the name and the number."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a command",
+      "space": "O(d) for d desks",
+      "summary": "Each desk counts for itself. Two desks then call the same number, and two patients stand up."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a command",
+      "space": "O(d) for d desks",
+      "summary": "One counter object owns the count; each desk only remembers the last number it took from it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Many desks give out tokens from one count. Where does the count live, and what does a desk keep?",
+    "back": "The count lives in one counter object that every desk asks. A desk keeps only what is its own: its name and the last number it took."
+  },
+  "related": [
+    "lld-one-app-config",
+    "lld-one-printer-per-floor"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Saare desks ke liye ek token counter",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `open desk`: is naam ka naya desk banao; wo purane ki jagah le leta hai\n- `call desk`, `last desk`: desk se poocho; wo abhi khula nahi to program pehle use kholta hai\n- `kiosk`: program khud agla token leta hai\n- `given`: counter se poocho",
+      "output_format": "`open` ko chhod kar har command ke liye ek line: jo return hua.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `desk: 1 to 12 characters of a-z, 0-9, _ and -`",
+      "statement_rules": {
+        "output_when_empty": "Pehle token se pehle `given` 0 chhaapta hai, aur `last` bhi 0. Kam se kam ek sawaal poochha jaata hai."
+      },
+      "hints": [
+        "Yahan do tarah ke number hain: ek jo sabka hai, aur ek jo har desk ka apna hai. Kaunsa kis class ka hai?",
+        "Chalti ginti sirf us ek counter object mein rehti hai. Desk use maangta hai, khud kabhi nahi ginta.",
+        "`callNext()` mein counter se number lo, use desk ke apne field mein yaad rakho, aur naam aur number se text banao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har desk khud ginta hai. Phir do desk ek hi number bulate hain, aur do mareez khade ho jaate hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek counter object ginti ka maalik hai; har desk sirf wo aakhri number yaad rakhta hai jo usne wahan se liya."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do desk baari baari token dete hain, par ginti ek hai: 1, 2, 3. Eye desk ne aakhri baar 3 liya."
+            },
+            {
+              "explanation": "Kiosk 2 leta hai, isliye ear desk ko 3 milta hai. Eye desk ne khud aakhri baar 1 liya tha. Dobara khulne par wo naya desk hai aur last 0 hai, par ginti 4 se aage chalti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kai desk ek hi ginti se token dete hain. Ginti kahan rehti hai, aur desk kya rakhta hai?",
+        "back": "Ginti ek counter object mein rehti hai jisse har desk maangta hai. Desk sirf apna rakhta hai: naam aur jo aakhri number usne liya."
+      }
+    }
+  }
+}

@@ -1,0 +1,412 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-travel-desk-undo",
+  "version": 1,
+  "title": "Travel Desk That Undoes a Failed Trip",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "facade"
+    ],
+    "patterns": [
+      "facade",
+      "compensation",
+      "undo-stack"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own travel office, rules, numbers and tests; the common idea of booking several things and taking them back when a later one fails.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d5",
+      "module": "Facade",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. At the beginning nothing is free.\n\n- `stock seats rooms cabs`: so many more train seats, rooms and cabs are free\n- `trip desk people`: calls `book` of desk `a` or `b`\n- `cancel desk N`: calls `cancel` of that desk\n- `free`: the program asks the three systems what is free",
+  "output_format": "Each system writes what is asked of it: `train 101 for 5`, `room 201 for 3`, `cab 301` when it books, `train no`, `room no`, `cab no` when it refuses, and `train 101 back`, `room 201 back`, `cab 301 back` when it gets something back. Then comes the answer: the text of `book`; `cancelled` or `refused` for `cancel`. `free` prints the free seats, rooms and cabs.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ seats, rooms, cabs ≤ 100`\n- `1 ≤ people ≤ 20`\n- `1 ≤ N ≤ 2000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "seats",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "rooms",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "cabs",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "people",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one trip, cancel or free is asked, and each prints a line, so the output is never empty."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-cabs-already-sent.py"
+      },
+      "expect": "WA",
+      "why": "Writes the cabs down only when all of them came, so cabs sent before the refused one are never called off."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-taken-first-back.py"
+      },
+      "expect": "WA",
+      "why": "Gives things back in the order they were taken, not in the opposite one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-refused-trip-takes-a-number.py"
+      },
+      "expect": "WA",
+      "why": "Counts the trip before it is booked, so a refused one leaves a gap in the numbers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cancels-the-same-trip-twice.py"
+      },
+      "expect": "WA",
+      "why": "Leaves a cancelled trip in the book, so a second cancel gives the same seats back again."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\nstock 10 3 4\ntrip a 5\ntrip a 3\nfree\ntrip a 6\n",
+          "expected": "train 101 for 5\nroom 201 for 3\ncab 301\ncab 302\ntrip-1\ntrain 102 for 3\nroom no\ntrain 102 back\nno-room\n5 0 2\ntrain no\nno-train\n",
+          "explanation": "Five people need 3 rooms and 2 cabs, and all is there. The second trip gets a train but no room, so ticket 102 goes back. Then 5 seats are free, too few for 6."
+        },
+        {
+          "input": "8\nstock 20 10 2\ntrip a 9\ntrip b 4\ntrip a 2\ncancel a 1\ncancel a 1\ncancel b 2\nfree\n",
+          "expected": "train 101 for 9\nroom 201 for 5\ncab 301\ncab 302\ncab no\ncab 302 back\ncab 301 back\nroom 201 back\ntrain 101 back\nno-cab\ntrain 102 for 4\nroom 202 for 2\ncab 303\ntrip-1\ntrain 103 for 2\nroom 203 for 1\ncab 304\ntrip-1\ncab 304 back\nroom 203 back\ntrain 103 back\ncancelled\nrefused\nrefused\n16 8 1\n",
+          "explanation": "Nine people need 3 cabs and the third is refused, so both cabs, the rooms and the train go back, the last one first. The refused trip took no number. Desk a can cancel its trip-1 once, and desk b has no trip 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\ntrip a 1\n",
+          "note": "nothing is free at the beginning"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nstock 9 5 3\ntrip a 4\ntrip b 5\nfree\ntrip a 1\nfree\n",
+          "note": "exactly enough for four people, and for five"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nstock 5 5 0\ntrip a 1\nfree\n",
+          "note": "the first cab is refused: only room and train go back"
+        },
+        {
+          "input": "5\nstock 40 20 4\ntrip a 17\ntrip a 16\ncancel a 1\nfree\n",
+          "note": "the last of five cabs is refused, then a smaller trip fits"
+        },
+        {
+          "input": "7\nstock 20 10 5\ntrip a 2\ntrip a 3\ncancel a 1\ntrip a 1\ncancel a 3\nfree\n",
+          "note": "an older trip is cancelled while a newer one stays"
+        },
+        {
+          "input": "7\nstock 20 10 5\ntrip a 2\ncancel b 1\ntrip b 3\ncancel b 1\ncancel a 1\nfree\n",
+          "note": "each desk cancels only its own trips"
+        },
+        {
+          "input": "6\nstock 4 2 1\ntrip a 4\ncancel a 1\ntrip a 4\ncancel a 1\ncancel a 2\n",
+          "note": "a cancelled number does not come back"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "cabs"
+        ],
+        [
+          3,
+          60,
+          "rooms"
+        ],
+        [
+          4,
+          100,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "cabs"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "cabs"
+        ],
+        [
+          22,
+          700,
+          "rooms"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "When the second cab is refused, what does this trip hold? Write the full list, from the first thing to the last.",
+    "Every time something is booked, write down at once how to give back exactly that one thing.",
+    "Give each trip its own list of steps back. A refusal and a `cancel` both walk that list from the end; a booked trip keeps it under its number."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(c) for a trip with c cabs",
+      "space": "O(c) for each trip",
+      "summary": "An if for each place where a booking can fail, each with its own lines to give things back. The list grows with every step, and `cancel` needs it once more."
+    },
+    {
+      "name": "optimal",
+      "time": "O(c) for a trip with c cabs",
+      "space": "O(c) for each trip",
+      "summary": "Each booked thing pushes its own way back on the trip's list; a refusal and a cancel run the same list from the end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A call books several things in a row, and a later one may fail. How do you take the earlier ones back safely?",
+    "back": "After each success, push the step that gives back exactly that thing. On failure, run these steps from the last to the first. A later cancel can run the same list."
+  },
+  "related": [
+    "lld-home-theatre-evening",
+    "lld-computer-boot-one-call",
+    "lld-exam-day-desk"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Travel desk jo fail hui trip ko wapas karta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. Shuru mein kuch bhi khaali nahi hota.\n\n- `stock seats rooms cabs`: itni aur train seats, kamre aur cabs khaali hain\n- `trip desk people`: desk `a` ya `b` ka `book` call karta hai\n- `cancel desk N`: us desk ka `cancel` call karta hai\n- `free`: program teeno systems se poochta hai ki kya khaali hai",
+      "output_format": "Har system likhta hai ki usse kya maanga gaya: book karne par `train 101 for 5`, `room 201 for 3`, `cab 301`, mana karne par `train no`, `room no`, `cab no`, aur kuch wapas milne par `train 101 back`, `room 201 back`, `cab 301 back`. Phir jawab aata hai: `book` ka text; `cancel` ke liye `cancelled` ya `refused`. `free` khaali seats, kamre aur cabs print karta hai.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ seats, rooms, cabs ≤ 100`\n- `1 ≤ people ≤ 20`\n- `1 ≤ N ≤ 2000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek trip, cancel ya free hota hai, aur har ek line print karta hai, isliye output kabhi khaali nahi hota."
+      },
+      "hints": [
+        "Doosri cab mana ho to is trip ke paas kya kya hai? Pehli cheez se aakhri tak poori list likho.",
+        "Jab bhi kuch book ho, turant likh lo ki theek usi ek cheez ko wapas kaise karna hai.",
+        "Har trip ko wapasi ke kadmon ki apni list do. Mana hona aur `cancel`, dono us list ko aakhir se chalte hain; book hui trip use apne number ke neeche rakhti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Jahan jahan booking fail ho sakti hai wahan ek if, aur har ek mein wapas karne ki apni lines. Har kadam ke saath list badhti hai, aur `cancel` ko wo phir se chahiye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har book hui cheez apna wapasi ka raasta trip ki list par rakhti hai; mana hona aur cancel wahi list aakhir se chalate hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Paanch logon ko 3 kamre aur 2 cabs chahiye, aur sab mil jaata hai. Doosri trip ko train milti hai par kamra nahi, isliye ticket 102 wapas jaata hai. Phir 5 seats khaali hain, 6 ke liye kam."
+            },
+            {
+              "explanation": "Nau logon ko 3 cabs chahiye aur teesri mana hoti hai, isliye dono cabs, kamre aur train wapas jaate hain, aakhri pehle. Mana hui trip ne number nahi liya. Desk a apni trip-1 ek baar cancel kar sakta hai, aur desk b ki trip 2 hai hi nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek call kai cheezein ek ke baad ek book karti hai, aur baad wali fail ho sakti hai. Pehle wali surakshit wapas kaise karein?",
+        "back": "Har safalta ke baad wo kadam list par rakho jo theek usi cheez ko wapas kare. Fail hone par aakhri se pehle tak chalao. Baad ka cancel bhi wahi list chala sakta hai."
+      }
+    }
+  }
+}

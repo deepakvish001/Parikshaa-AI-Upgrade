@@ -1,0 +1,371 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-bookshelf-many-readers",
+  "version": 1,
+  "title": "Many Readers on One Bookshelf",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "iterator"
+    ],
+    "patterns": [
+      "iterator",
+      "independent-state"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own bookshelf, rules, names and tests; the common idea that each iterator keeps its own position.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "Iterator",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. A shelf that is named for the first time is new and empty.\n\n- `add shelf title`\n- `walk reader shelf`: `reader` gets a new walk on `shelf`; an old walk of that reader is dropped\n- `more reader`: ask `hasNext()`\n- `next reader`\n- `restart reader`\n- `fork reader other`: `other` gets a fork of the walk of `reader`\n- `pairs shelf`: for every book, a fork goes over all the books after it",
+  "output_format": "One line for each of these commands:\n\n- `more`: `yes` or `no`\n- `next`: the title, or `none`\n- `pairs`: all pairs as `first+second`, joined by single spaces, or `-` when there are none",
+  "constraints": "- `1 ≤ q ≤ 2000`, at most `30` books on a shelf\n- Every name has `1` to `12` characters of `a-z`, `0-9`, `_` and `-`; a title is never `none`\n- `more`, `next`, `restart` and `fork` name a reader that has a walk",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "On an empty shelf more is no, next is none and pairs is -. At least one question is asked."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-the-shelf-keeps-the-place.py"
+      },
+      "expect": "WA",
+      "why": "Keeps one place in the shelf, so all the readers of a shelf push each other along."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fork-is-the-same-walk.py"
+      },
+      "expect": "WA",
+      "why": "Returns the walk itself as its fork, so both readers move together."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walks-over-an-old-copy.py"
+      },
+      "expect": "WA",
+      "why": "Copies the books when the walk starts, so a book that is added later is never found."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\nadd hall gita\nadd hall atlas\nwalk asha hall\nnext asha\nnext asha\nmore asha\nnext asha\nrestart asha\nnext asha\n",
+          "expected": "gita\natlas\nno\nnone\ngita\n",
+          "explanation": "Asha reads both books and finds nothing after them. After `restart` she begins with `gita` again."
+        },
+        {
+          "input": "14\nadd hall gita\nadd hall atlas\nwalk asha hall\nnext asha\nwalk ravi hall\nfork asha meena\nnext ravi\nnext meena\nnext meena\nadd hall maps\nnext asha\nnext meena\nmore ravi\npairs hall\n",
+          "expected": "gita\ngita\natlas\nnone\natlas\nmaps\nyes\ngita+atlas gita+maps atlas+maps\n",
+          "explanation": "Ravi starts at the first book, Meena where Asha stands. Meena has heard `none`, but `maps` is added and she gets it. Nobody moves Asha but herself."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nwalk asha hall\nmore asha\nnext asha\npairs hall\n",
+          "note": "a walk on an empty shelf"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nadd hall gita\npairs hall\nadd hall gita\npairs hall\npairs attic\n",
+          "note": "one book: no pair; two books: one pair"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nwalk asha hall\nnext asha\nadd hall gita\nmore asha\nnext asha\nnext asha\nmore asha\n",
+          "note": "a reader at the end goes on when a book comes"
+        },
+        {
+          "input": "10\nadd hall a\nadd hall b\nadd hall c\nwalk asha hall\nwalk ravi hall\nnext asha\nnext asha\nnext ravi\nnext asha\nnext ravi\n",
+          "note": "two readers take turns"
+        },
+        {
+          "input": "9\nadd hall a\nadd hall b\nwalk asha hall\nnext asha\nfork asha ravi\nrestart ravi\nnext asha\nnext ravi\nmore asha\n",
+          "note": "restart of a fork leaves the first reader alone"
+        },
+        {
+          "input": "6\nadd hall gita\nadd hall gita\nadd hall gita\npairs hall\nwalk asha hall\nnext asha\n",
+          "note": "the same title three times"
+        },
+        {
+          "input": "9\nadd hall a\nadd attic b\nwalk asha hall\nwalk ravi attic\nnext ravi\nnext asha\nnext asha\npairs attic\nmore ravi\n",
+          "note": "two shelves do not mix"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "one"
+        ],
+        [
+          2,
+          40,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "mix"
+        ],
+        [
+          4,
+          60,
+          "one"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "one"
+        ],
+        [
+          22,
+          300,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two readers stand at two places. In which object can a place live, so that there are two of them?",
+    "Give every walk its own number and a reference to the shelf's list. Do not copy the list, because books still come.",
+    "`fork()` is a new walk object with the same list and the same number."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) to start a walk",
+      "space": "O(n) for a walk",
+      "summary": "Give every reader a copy of the list and take books off its front. The readers are apart, but each start copies the shelf, and later books are missing."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for each call",
+      "space": "O(1) for a walk",
+      "summary": "The shelf keeps the books, and every walk keeps one number of its own and looks at the shelf's list."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Two readers go along one shelf at the same time. Where does each reader's place live?",
+    "back": "In a walk object of its own. The shelf holds only the books and makes walks; a fork is a new walk with the same place."
+  },
+  "related": [
+    "lld-playlist-three-walks",
+    "lld-nested-music-folders"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek bookshelf par kai readers",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. Jis shelf ka naam pehli baar aaye wo nayi aur khaali hai.\n\n- `add shelf title`\n- `walk reader shelf`: `reader` ko `shelf` par naya walk milta hai; us reader ka purana walk hat jaata hai\n- `more reader`: `hasNext()` poocho\n- `next reader`\n- `restart reader`\n- `fork reader other`: `other` ko `reader` ke walk ka fork milta hai\n- `pairs shelf`: har kitaab ke liye ek fork uske baad ki saari kitaabon par chalta hai",
+      "output_format": "In commands ke liye ek ek line:\n\n- `more`: `yes` ya `no`\n- `next`: title, ya `none`\n- `pairs`: saare jode `first+second` ki tarah, ek ek space se jude hue, ya `-` jab koi na ho",
+      "constraints": "- `1 ≤ q ≤ 2000`, ek shelf par zyada se zyada `30` kitaabein\n- Har naam mein `1` se `12` characters hain, `a-z`, `0-9`, `_` aur `-` mein se; title kabhi `none` nahi hota\n- `more`, `next`, `restart` aur `fork` mein wahi reader aata hai jiske paas walk hai",
+      "statement_rules": {
+        "output_when_empty": "Khaali shelf par more ka jawab no, next ka none aur pairs ka - hai. Kam se kam ek sawaal poochha jaata hai."
+      },
+      "hints": [
+        "Do readers do jagah khade hain. Jagah kis object mein rahe ki wo do ho sakein?",
+        "Har walk ko apna number aur shelf ki list ka reference do. List copy mat karo, kyunki kitaabein abhi aur aa sakti hain.",
+        "`fork()` ek naya walk object hai, wahi list aur wahi number lekar."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har reader ko list ki copy do aur aage se kitaabein nikaalo. Readers alag rehte hain, par har shuruaat shelf ko copy karti hai, aur baad ki kitaabein nahi milti."
+        },
+        {
+          "name": "optimal",
+          "summary": "Shelf kitaabein rakhti hai, aur har walk apna ek number rakhta hai aur shelf ki list dekhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Asha dono kitaabein padhti hai aur uske baad kuch nahi milta. `restart` ke baad wo phir `gita` se shuru karti hai."
+            },
+            {
+              "explanation": "Ravi pehli kitaab se shuru karta hai, Meena wahan se jahan Asha khadi hai. Meena ko `none` mil chuka hai, par `maps` judti hai aur use milti hai. Asha ko uske siva koi nahi hilata."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Do readers ek hi shelf par ek saath chal rahe hain. Har reader ki jagah kahan rehti hai?",
+        "back": "Uske apne walk object mein. Shelf sirf kitaabein rakhti hai aur walks banati hai; fork wahi jagah wala naya walk hai."
+      }
+    }
+  }
+}

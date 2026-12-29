@@ -1,0 +1,96 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "lld-gym-plans-two-designs-counted",
+  "version": 1,
+  "title": "Two Gym Designs Against Three Changes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-lld",
+  "topic": "lld-requirements-and-diagrams",
+  "tags": {
+    "topics": [
+      "design-patterns"
+    ],
+    "patterns": [
+      "open-closed",
+      "trade-offs"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d10",
+      "module": "Requirements and class diagrams",
+      "position": 10
+    }
+  ],
+  "kind": "mcq",
+  "stem": "A gym sells three kinds of plan: monthly, yearly and per visit.\n\n**Design A:** one class `Plan` with a text field `kind`. Its three methods `price()`, `refund()` and `label()` each have a `switch` with a branch for every kind.\n\n**Design B:** an interface `Plan` with the same three methods, and one class for each kind. The only `switch` is in `PlanFactory.make(kind)`.\n\nThree changes come, in this order:\n\n1. a new kind: student plan\n2. a new kind: family plan\n3. a new method `taxLine()`, different for every kind\n\nCount the places of old code you must edit. An old method whose body changes is one place. An old class or interface that gets a new method is one place. A brand new class is not counted, but it is old code for the changes after it.\n\nWhat does the count say?",
+  "options": [
+    "A 7, B 2: B costs less for a new kind, and nothing for the new method",
+    "A 7, B 8: B costs less for a new kind, A costs less for the new method",
+    "A 7, B 6: B costs less for a new kind, and the new method touches four places",
+    "A 9, B 6: B costs less for a new kind, A costs less for the new method"
+  ],
+  "correct": 1,
+  "explanation": "| Change | Design A | Design B |\n|---|---|---|\n| student plan | 3 methods | 1, `make` |\n| family plan | 3 methods | 1, `make` |\n| `taxLine()` | 1 class | 1 interface + 5 classes = 6 |\n| Total | **7** | **8** |\n\nIn B a new kind is one new class and one branch, but a new method goes into the interface and all five classes. In A each kind opens every `switch`, while a new method is written once.\n\n\"A 7, B 2\" forgets that every class behind the interface needs `taxLine()`. \"A 7, B 6\" counts only the first three classes; by then there are five. \"A 9, B 6\" is the count when `taxLine()` comes first: then A has four switches to open for each new kind.\n\nSo ask what will come more often. From here on each new kind costs 4 places in A and 1 in B, so a gym that keeps inventing plans should still take B.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "forgot that the interface and every class behind it must get the new method"
+    },
+    {
+      "option": 2,
+      "mistake": "counted the first three classes only, and not the student and family plans"
+    },
+    {
+      "option": 3,
+      "mistake": "took the new method first, though it comes last"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json\ndef count(order):\n    kinds, methods, a, b = [\"monthly\", \"yearly\", \"visit\"], [\"price\", \"refund\", \"label\"], set(), set()\n    for step, change in enumerate(order):\n        if change == \"method\":\n            a.add((step, \"Plan\"))\n            b.add((step, \"interface\"))\n            for k in kinds:\n                b.add((step, k))\n            methods.append(\"taxLine\")\n        else:\n            for m in methods:\n                a.add((step, m))\n            b.add((step, \"make\"))\n            kinds.append(change)\n    return len(a), len(b)\ndef one(change):\n    a, b = count([change])\n    return \"B\" if b < a else \"A\"\na, b = count([\"student\", \"family\", \"method\"])\nassert count([\"method\", \"student\", \"family\"]) == (9, 6)\nprint(json.dumps({\"answer\": f\"A {a}, B {b}: {one('student')} costs less for a new kind, {one('method')} costs less for the new method\"}))\n",
+  "revision_card": {
+    "front": "A class for each kind, or a `switch` in each method?",
+    "back": "Classes make a new kind cheap; switches make a new method cheap. Ask which will come more often."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Do Gym Designs aur Teen Badlaav",
+      "stem": "Ek gym teen tarah ke plan bechta hai: monthly, yearly aur per visit.\n\n**Design A:** ek class `Plan` jisme text field `kind` hai. Uske teen methods `price()`, `refund()` aur `label()` me se har ek me `switch` hai, jisme har kind ki ek branch hai.\n\n**Design B:** ek interface `Plan` jisme wahi teen methods hain, aur har kind ki ek class. `switch` sirf `PlanFactory.make(kind)` me hai.\n\nTeen badlaav aate hain, isi order me:\n\n1. nayi kind: student plan\n2. nayi kind: family plan\n3. naya method `taxLine()`, har kind ke liye alag\n\nPurane code ki woh jagahein gino jo badalni padengi. Purana method jiska andar ka code badle, ek jagah hai. Purani class ya interface jisme naya method jude, ek jagah hai. Bilkul nayi class nahi gini jaati, par apne baad ke badlaavon ke liye woh purana code hai.\n\nGinti kya kehti hai?",
+      "options": [
+        "A 7, B 2: nayi kind par B sasta hai, aur naye method ka kuch nahi lagta",
+        "A 7, B 8: nayi kind par B sasta hai, naye method par A sasta hai",
+        "A 7, B 6: nayi kind par B sasta hai, aur naya method chaar jagah chhuta hai",
+        "A 9, B 6: nayi kind par B sasta hai, naye method par A sasta hai"
+      ],
+      "explanation": "| Badlaav | Design A | Design B |\n|---|---|---|\n| student plan | 3 methods | 1, `make` |\n| family plan | 3 methods | 1, `make` |\n| `taxLine()` | 1 class | 1 interface + 5 classes = 6 |\n| Kul | **7** | **8** |\n\nB me nayi kind sasti hai: ek nayi class aur ek branch. Par naya method interface me aur paanchon classes me jodna padta hai. A me ulta hai: har kind har `switch` ko kholti hai, jabki naya method ek hi baar likha jaata hai.\n\n\"A 7, B 2\" bhool jaata hai ki interface ke peeche ki har class ko `taxLine()` chahiye. \"A 7, B 6\" sirf pehli teen classes ginta hai; tab tak paanch ho chuki hain. \"A 9, B 6\" tab ki ginti hai jab `taxLine()` pehle aaye: tab A me har nayi kind ke liye chaar switch kholne padte hain.\n\nIsliye poochho ki kya zyada baar aayega. Yahan se aage har nayi kind A me 4 jagah maangti hai aur B me 1, to jo gym naye plans banata rehta hai use phir bhi B lena chahiye.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "bhool gaye ki interface aur uski har class me naya method jodna padega"
+        },
+        {
+          "option": 2,
+          "mistake": "sirf pehli teen classes gini, student aur family plan nahi"
+        },
+        {
+          "option": 3,
+          "mistake": "naye method ko pehle le liya, jabki woh aakhir me aata hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Har kind ki class, ya har method me `switch`?",
+        "back": "Classes se nayi kind sasti; switch se naya method sasta. Poochho ki kya zyada baar aayega."
+      }
+    }
+  }
+}

@@ -1,0 +1,395 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-one-photo-many-albums",
+  "version": 1,
+  "title": "One Photo in Many Albums",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1480,
+  "tags": {
+    "topics": [
+      "oop",
+      "aggregation",
+      "clean-code"
+    ],
+    "patterns": [
+      "aggregation",
+      "shared-object",
+      "shallow-copy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own photo albums with notes and covers, commands and tests; the common idea of one shared object seen from many places.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d1",
+      "module": "Aggregation",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. Photos have names in the program only; your classes never see them.\n\n- `photo p caption`: make a photo\n- `caption p text`: call `setCaption`\n- `album a`: make an empty album\n- `add a p`, `remove a p`, `cover a p` (calls `setCover`)\n- `note a p text`: call `setNote`\n- `show a`: call `captions()`\n- `front a`: call `cover()`\n- `copy a b`: make album `b` as a copy of `a`\n- `drop a`: throw the album away",
+  "output_format": "- `add`, `remove`, `cover`, `note`: `yes` for true, `no` for false\n- `show`: the texts with spaces between them, or `-` for an empty album\n- `front`: the program's name of the photo, `nothing` for null, or `stranger` when the object is none of the program's photos\n\nThe program itself prints `taken` when a new photo or album (also `b` in `copy`) has the name of a photo or album that is there, and `unknown` when a photo or album is not there; `copy` looks at `a` first.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- names, captions and notes: 1 to 12 of `a-z 0-9 _ -`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty album shows - and its cover is nothing. At least one line is printed.",
+    "ties": "A photo that is removed and added again comes at the end, without its old note and not as the chosen cover."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-note-on-the-photo.py"
+      },
+      "expect": "WA",
+      "why": "Writes the note of one album into the shared photo, so every other album shows it too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-copy-shares-the-list.py"
+      },
+      "expect": "WA",
+      "why": "Gives the copied album the same list and the same notes, so a change in one album shows in the other."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-copy-makes-new-photos.py"
+      },
+      "expect": "WA",
+      "why": "Copies the photos with the album, so a caption changed later does not reach the copied album."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-caption-kept-in-the-album.py"
+      },
+      "expect": "WA",
+      "why": "Stores the caption when the photo is added, so a new caption never shows in the album."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "11\nphoto p1 sea\nphoto p2 hill\nalbum trip\nadd trip p1\nadd trip p2\nnote trip p2 day-two\nshow trip\nfront trip\ncover trip p2\nfront trip\nadd trip p1\n",
+          "expected": "yes\nyes\nyes\nsea day-two\np1\nyes\np2\nno\n",
+          "explanation": "`p2` shows its note in this album. The first photo is the cover until `p2` is chosen. `p1` is in the album already."
+        },
+        {
+          "input": "15\nphoto p1 sea\nalbum trip\nalbum best\nadd trip p1\nadd best p1\nnote best p1 winner\ncopy trip old\ncaption p1 goa-beach\nshow trip\nshow best\nshow old\nremove trip p1\nfront trip\nshow old\nfront old\n",
+          "expected": "yes\nyes\nyes\ngoa-beach\nwinner\ngoa-beach\nyes\nnothing\ngoa-beach\np1\n",
+          "explanation": "The new caption shows in `trip` and in its copy `old`; `best` still shows its own note. Removing the photo from `trip` leaves `old` as it was."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nalbum a\nshow a\nfront a\n",
+          "note": "an empty album"
+        },
+        {
+          "input": "4\nphoto p x\nalbum a\nadd a p\nfront a\n",
+          "note": "one photo"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nphoto p x\nalbum a\ncopy a b\nadd a p\nshow b\nadd b p\nremove a p\nshow b\n",
+          "note": "the copy of an empty album is an album of its own"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "12\nphoto p x\nphoto r y\nalbum a\nadd a p\nadd a r\nnote a r z\ncover a r\nremove a r\nfront a\nadd a r\nshow a\nfront a\n",
+          "note": "removed and added again: at the end, no note, not the chosen cover"
+        },
+        {
+          "input": "10\nphoto p same\nphoto r same\nalbum a\nadd a p\nadd a r\ncover a r\nnote a r other\nremove a p\nshow a\nfront a\n",
+          "note": "two photos with the same caption are two photos"
+        },
+        {
+          "input": "11\nphoto p x\nalbum a\nadd a p\nnote a p one\ncopy a b\nnote b p two\nshow a\nshow b\ncaption p new\nremove b p\nadd b p\n",
+          "note": "notes in one album and its copy go their own ways"
+        },
+        {
+          "input": "12\nphoto p x\nphoto r y\nalbum a\nadd a p\nadd a r\ncover a r\ncopy a b\ncover b p\nfront a\nfront b\nremove a r\nfront a\n",
+          "note": "the chosen cover is copied, and changes in one album only"
+        },
+        {
+          "input": "9\nphoto p x\nphoto r y\nalbum a\nadd a p\nnote a r z\ncover a r\nremove a r\nadd a r\nshow a\n",
+          "note": "not in this album: note, cover and remove are refused and change nothing"
+        },
+        {
+          "input": "12\nphoto p x\nphoto r y\nphoto s z\nalbum a\nadd a p\nadd a r\nadd a s\nremove a p\nfront a\ncover a s\nremove a r\nfront a\n",
+          "note": "the first photo goes: the next one is the cover; a chosen cover stays"
+        },
+        {
+          "input": "11\nphoto p x\nphoto p y\nalbum a\nalbum a\ncopy a a\ncopy b a\nadd a z\ncaption z q\ndrop a\nshow a\nfront a\n",
+          "note": "taken and unknown names"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          "copies"
+        ],
+        [
+          4,
+          120,
+          "copies"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "copies"
+        ],
+        [
+          22,
+          500,
+          "large"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Three facts: the caption, the note, the cover. Which object does each one belong to?",
+    "The album keeps references to photos and, beside them, its own notes by photo object. It reads the caption only in `captions()`.",
+    "In `copy()` make a new list and a new store of notes, and put the same photo objects in. When a photo is removed, clean up its note and the chosen cover too."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(a · p) for a new caption",
+      "space": "O(a · p)",
+      "summary": "Keep the caption text in every album and go through all the albums whenever a caption changes. One album that is forgotten shows the old words."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a new caption, O(p) to show an album",
+      "space": "O(p) for each album",
+      "summary": "The caption lives in the photo, the note and the cover live in the album; a copied album has its own lists of the same photo objects."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A photo is in five albums. Where do its caption, the note of one album and the cover live?",
+    "back": "The caption lives in the photo, so all albums see a change. A note belongs to one photo in one album, and the cover to the album, so both live in the album."
+  },
+  "related": [
+    "lld-playlist-songs-live-on",
+    "lld-music-catalogue-compilations"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek photo, kai albums",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. Photos ke naam sirf program ke paas hain; tumhari classes unhe nahi dekhti.\n\n- `photo p caption`: photo banao\n- `caption p text`: `setCaption` call karo\n- `album a`: khaali album banao\n- `add a p`, `remove a p`, `cover a p` (`setCover` call karta hai)\n- `note a p text`: `setNote` call karo\n- `show a`: `captions()` call karo\n- `front a`: `cover()` call karo\n- `copy a b`: `a` ki copy se album `b` banao\n- `drop a`: album phenk do",
+      "output_format": "- `add`, `remove`, `cover`, `note`: true ke liye `yes`, false ke liye `no`\n- `show`: texts, beech mein space, ya khaali album ke liye `-`\n- `front`: photo ka program wala naam, null ke liye `nothing`, ya object program ki koi photo na ho to `stranger`\n\nNayi photo ya naye album (`copy` ka `b` bhi) ka naam pehle se kisi photo ya album ka ho to program khud `taken` print karta hai, aur photo ya album na ho to `unknown`; `copy` pehle `a` ko dekhta hai.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- naam, captions aur notes: `a-z 0-9 _ -` mein se 1 se 12 characters",
+      "statement_rules": {
+        "output_when_empty": "Khaali album - dikhata hai aur uska cover nothing hai. Kam se kam ek line print hoti hai.",
+        "ties": "Jo photo nikal kar phir add ho wo aakhir mein aati hai, purane note ke bina, aur chuna hua cover bhi nahi hoti."
+      },
+      "hints": [
+        "Teen baatein: caption, note, cover. Har ek kis object ki hai?",
+        "Album photos ke references rakhta hai aur unke saath apne notes, photo object ke hisaab se. Caption wo sirf `captions()` mein padhta hai.",
+        "`copy()` mein nayi list aur notes ka naya store banao, aur unme wahi photo objects daalo. Photo nikalne par uska note aur chuna hua cover bhi saaf karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Caption ka text har album mein rakho aur caption badalne par saare albums mein jao. Ek album chhoot gaya to wo purane words dikhata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Caption photo mein rehta hai, note aur cover album mein; copy kiye album ki apni lists hain par photo objects wahi hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`p2` is album mein apna note dikhati hai. `p2` ke chune jaane tak pehli photo cover hai. `p1` album mein pehle se hai."
+            },
+            {
+              "explanation": "Naya caption `trip` mein aur uski copy `old` mein dikhta hai; `best` ab bhi apna note dikhata hai. `trip` se photo nikalne par `old` waisa hi rehta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek photo paanch albums mein hai. Uska caption, ek album ka note aur cover kahan rehte hain?",
+        "back": "Caption photo mein, isliye badlaav har album dekhta hai. Note ek album mein ek photo ka hai aur cover album ka, isliye dono album mein rehte hain."
+      }
+    }
+  }
+}

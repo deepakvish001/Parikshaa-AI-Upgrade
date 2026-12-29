@@ -1,0 +1,403 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-bus-parent-hears-children",
+  "version": 1,
+  "title": "Event Bus Where Parents Hear Children",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "event-bus"
+    ],
+    "patterns": [
+      "observer",
+      "publish-subscribe"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own commands, rules and tests; the common idea of a bus that delivers events by their type.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d7",
+      "module": "Event bus and plug-ins",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. The next `q` lines hold one command each:\n\n- `bus b`: work with bus `1` or `2` from now on (at the start it is `1`)\n- `type name parent`: call `addType`\n- `on type name`: subscribe the program's handler with that name; the same name is always the same object\n- `once type name`: subscribe a new handler object that ends its own subscription at its first event\n- `off id`: call `unsubscribe`\n- `emit type text`: publish an event",
+  "output_format": "- `type` and `off`: `ok` for true, `no` for false.\n- `on` and `once`: the number returned.\n- `emit`: each handler called prints `name type text` with the event's own type; then comes a line with the number returned.",
+  "constraints": "- `1 ≤ q ≤ 1000`\n- `1 ≤ id ≤ 1000`\n- `names and texts: 1 to 12 of a-z, 0-9, _ and -, a letter first`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 2,
+      "note": "which bus"
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An event that nobody hears gives 0. At least one line is printed."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-one-step-up.py"
+      },
+      "expect": "WA",
+      "why": "Looks at the event's type and its parent, and forgets that the parent has a parent too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-calls-while-walking.py"
+      },
+      "expect": "WA",
+      "why": "Calls the handlers while it walks over the live list, so a handler that leaves makes the next one be skipped."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-once-for-each-subscription.py"
+      },
+      "expect": "WA",
+      "why": "Calls a handler for every subscription it holds, so one event reaches the same object twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-list-for-all-buses.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the subscriptions on the class, so the second bus calls handlers of the first."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\ntype order -\ntype paid order\non order asha\non paid ravi\nemit paid tea\nemit order milk\n",
+          "expected": "ok\nok\n1\n2\nravi paid tea\nasha paid tea\n2\nasha order milk\n1\n",
+          "explanation": "An event of type `paid` goes to Ravi first and then up to Asha, who hears all of `order`. An event of type `order` does not go down to Ravi."
+        },
+        {
+          "input": "9\ntype order -\ntype paid order\ntype upi paid\nonce upi guest\non upi asha\non order asha\nemit upi one\nemit upi two\noff 1\n",
+          "expected": "ok\nok\nok\n1\n2\n3\nguest upi one\nasha upi one\n2\nasha upi two\n1\nno\n",
+          "explanation": "The guest leaves during the first event, and Asha still gets it. She subscribed twice and is called once. Subscription 1 has already ended."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nemit rain now\n",
+          "note": "an event of an unknown type"
+        },
+        {
+          "input": "2\ntype rain -\nemit rain now\n",
+          "note": "a type that nobody hears"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\ntype a -\ntype b a\ntype c b\ntype d c\non a asha\nemit d low\nemit a high\n",
+          "note": "the top of a chain of four hears the lowest"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\ntype paid order\ntype order -\ntype order -\ntype paid order\ntype order paid\nemit paid x\n",
+          "note": "refused types: known name, unknown parent"
+        },
+        {
+          "input": "5\non order asha\ntype order -\non order asha\noff 2\noff 1\n",
+          "note": "an unknown type uses up no number"
+        },
+        {
+          "input": "9\ntype order -\non order asha\nbus 2\nemit order x\ntype order -\nemit order y\non order ravi\nbus 1\nemit order z\n",
+          "note": "two buses, the same names"
+        },
+        {
+          "input": "7\ntype order -\nonce order g1\nonce order g2\non order asha\nemit order x\nemit order y\noff 2\n",
+          "note": "two guests one after the other, both leave"
+        },
+        {
+          "input": "8\ntype order -\non order asha\non order ravi\non order asha\nemit order x\noff 1\nemit order y\noff 1\n",
+          "note": "the same handler twice on one type, one of the two ends"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "once"
+        ],
+        [
+          4,
+          60,
+          "one"
+        ],
+        [
+          5,
+          80,
+          "mix"
+        ],
+        [
+          6,
+          100,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          1000,
+          "large"
+        ],
+        [
+          12,
+          1000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "once"
+        ],
+        [
+          22,
+          400,
+          "deep"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The bus needs two facts about a type: who its parent is, and who subscribed to it. Keep both by the type's name.",
+    "To find everyone who hears an event, walk from its type to the parent, again and again, until nothing is above.",
+    "Build the whole list of handlers first, leaving out objects that are already in it. Only then start to call."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s) for a publish, s subscriptions",
+      "space": "O(s)",
+      "summary": "Keep one list of all subscriptions and ask each one, for every event, if its type lies above the event's type."
+    },
+    {
+      "name": "optimal",
+      "time": "O(d + h) for a publish, d types on the way up, h subscriptions there",
+      "space": "O(types + subscriptions)",
+      "summary": "Subscriptions are kept by type, and a publish walks up the parents, collects the handlers once each, then calls them."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "An event bus must let a parent type hear its children. How does a publish find its handlers, and when does it start calling them?",
+    "back": "It walks from the event's type up through the parents and collects each handler object once. Only when that list is complete does it call, so a handler may leave in the middle."
+  },
+  "related": [
+    "lld-bus-priority-stop-fail",
+    "lld-plugin-slot-never-empty",
+    "lld-outbox-after-the-save"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Event bus jisme parent apne bachchon ko sunta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein ek-ek command hai:\n\n- `bus b`: ab se bus `1` ya `2` ke saath kaam karo (shuru mein `1` hai)\n- `type name parent`: `addType` call karo\n- `on type name`: program ka us naam wala handler subscribe karo; ek naam hamesha ek hi object hai\n- `once type name`: ek naya handler object subscribe karo jo apne pehle event par apni subscription khatam kar deta hai\n- `off id`: `unsubscribe` call karo\n- `emit type text`: event publish karo",
+      "output_format": "- `type` aur `off`: true par `ok`, false par `no`.\n- `on` aur `once`: jo number return hua.\n- `emit`: call hua har handler `name type text` print karta hai, event ke apne type ke saath; phir ek line mein return hua number.",
+      "constraints": "- `1 ≤ q ≤ 1000`\n- `1 ≤ id ≤ 1000`\n- `names and texts: 1 to 12 of a-z, 0-9, _ and -, a letter first`",
+      "statement_rules": {
+        "output_when_empty": "Jis event ko koi nahi sunta uska jawab 0 hai. Kam se kam ek line print hoti hai."
+      },
+      "hints": [
+        "Bus ko ek type ke baare mein do baatein chahiye: uska parent kaun hai, aur usko kisne subscribe kiya. Dono ko type ke naam se rakho.",
+        "Event kaun kaun sunta hai ye jaanne ke liye uske type se parent, phir uske parent par jaate raho, jab tak upar kuch na bache.",
+        "Pehle handlers ki poori list banao, jo object usme pehle se hai use chhod kar. Uske baad hi call karna shuru karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saari subscriptions ki ek list rakho aur har event par har ek se poocho ki uska type event ke type ke upar hai ya nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Subscriptions type ke hisaab se rakhi jaati hain, aur publish parents par upar jaata hai, har handler ko ek baar chunta hai, phir call karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`paid` type ka event pehle Ravi ko milta hai, phir upar Asha ko, jo poora `order` sunti hai. `order` type ka event neeche Ravi tak nahi jaata."
+            },
+            {
+              "explanation": "Guest pehle event ke dauran hi chala jaata hai, phir bhi Asha ko event milta hai. Usne do baar subscribe kiya hai aur ek baar call hoti hai. Subscription 1 pehle hi khatam hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Event bus mein parent type ko apne bachchon ke event sunne hain. Publish apne handlers kaise dhoondhta hai, aur call kab shuru karta hai?",
+        "back": "Event ke type se parents par upar jaata hai aur har handler object ko ek baar chunta hai. List poori hone ke baad hi call karta hai, isliye handler beech mein ja sakta hai."
+      }
+    }
+  }
+}

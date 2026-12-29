@@ -1,0 +1,393 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-house-builds-its-rooms",
+  "version": 1,
+  "title": "A House That Builds Its Own Rooms",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "oop",
+      "composition"
+    ],
+    "patterns": [
+      "composition",
+      "object-lifetime"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own houses, visitor, rules and tests; the common idea that a whole makes its parts and ends them.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d1",
+      "module": "Composition",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command; `h` is `a` or `b`:\n\n- `add h name length width`, `remove h name`, `area h`: call the house\n- `widen h name metres`: take the room from the house and widen it\n- `down h`: pull the house down\n- `enter h name`: the visitor takes this room and holds on to it\n- `look`: the visitor looks at the room",
+  "output_format": "One line for every command except `down`:\n\n- `add`, `remove`: `yes` or `no`\n- `area`: the number\n- `widen`, `enter`: the area of the room, or `none` when the house has no such room (the visitor then keeps the room from before)\n- `look`: `standing` or `gone`, or `nowhere` when the visitor has not entered a room yet",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ length, width, metres ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "length",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "width",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "metres",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A house with no rooms has area 0. At least one command prints a line."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-forgets-the-rooms.py"
+      },
+      "expect": "WA",
+      "why": "Empties its list but never pulls the rooms down, so whoever holds one still finds it standing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-list-for-all-houses.py"
+      },
+      "expect": "WA",
+      "why": "The list of rooms belongs to the class and not to one house, so both houses share their rooms."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-area-counted-when-added.py"
+      },
+      "expect": "WA",
+      "why": "Adds the area up when a room is made, so a room that is widened later is counted with its old size."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nadd a kitchen 3 4\nadd a hall 5 6\nadd a hall 2 2\narea a\nenter a hall\nlook\nremove a hall\nlook\n",
+          "expected": "yes\nyes\nno\n42\n30\nstanding\nyes\ngone\n",
+          "explanation": "The house has 12 + 30 = 42. A second hall is refused. The visitor stands in the hall; when the house removes it, the same room is gone."
+        },
+        {
+          "input": "10\nlook\nadd a study 2 5\nadd b study 3 3\nenter a study\nwiden a study 1\narea a\narea b\ndown a\nlook\narea a\n",
+          "expected": "nowhere\nyes\nyes\n10\n12\n12\n9\ngone\n0\n",
+          "explanation": "Each house has a study of its own. Widening the one in `a` makes 2 × 6 = 12 there and leaves `b` at 9. When `a` is pulled down, its study is gone too."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\narea a\n",
+          "note": "an empty house"
+        },
+        {
+          "input": "1\nlook\n",
+          "note": "the visitor has not gone anywhere"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nadd b hall 100 100\nwiden b hall 100\narea b\narea a\n",
+          "note": "the largest room, widened by the most"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nadd a bath 2 2\nenter a bath\nremove a bath\nadd a bath 3 3\nlook\nenter a bath\nlook\n",
+          "note": "a new room with the old name does not bring the old one back"
+        },
+        {
+          "input": "6\ndown a\nadd a hall 2 3\ndown a\ndown a\nadd a hall 4 5\narea a\n",
+          "note": "pulling an empty house down, then building again"
+        },
+        {
+          "input": "6\nremove a hall\nwiden a hall 3\nenter a hall\nadd b hall 1 1\nenter a hall\nlook\n",
+          "note": "rooms that are not there"
+        },
+        {
+          "input": "6\nadd a hall 2 2\nadd b hall 3 3\nenter b hall\ndown a\nlook\narea b\n",
+          "note": "house b stands when a goes down"
+        },
+        {
+          "input": "6\nadd a hall 2 2\nenter a hall\nenter a bath\nlook\ndown a\nlook\n",
+          "note": "entering a missing room keeps the old one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          "few"
+        ],
+        [
+          2,
+          40,
+          "few"
+        ],
+        [
+          3,
+          60,
+          "mix"
+        ],
+        [
+          4,
+          100,
+          "few"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "few"
+        ],
+        [
+          22,
+          600,
+          "few"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Who calls the constructor of `Room`? Only the house does, so only the house has to end it.",
+    "Keep the rooms in a list that belongs to one house. Ask each room for its area when `area()` is called.",
+    "Forgetting a room is not enough: somebody may still hold it. Call `pullDown()` on it first."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r) for a command",
+      "space": "O(r)",
+      "summary": "One long list of all rooms of all houses with the house's name beside each. Every question walks over rooms of other houses too."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r) for a command",
+      "space": "O(r)",
+      "summary": "Each house has a list of its own rooms, makes them and pulls them down before it forgets them."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A house makes its rooms itself. What does it owe them when it goes?",
+    "back": "The one who makes the parts also ends them. Pull each room down first, then forget it, because somebody may still hold it."
+  },
+  "related": [
+    "lld-copied-order-own-lines",
+    "lld-computer-parts-that-fit",
+    "lld-car-hides-its-engine"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ghar jo apne kamre khud banata hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai; `h` matlab `a` ya `b`:\n\n- `add h name length width`, `remove h name`, `area h`: ghar ko call karo\n- `widen h name metres`: ghar se kamra lo aur use chauda karo\n- `down h`: ghar gira do\n- `enter h name`: mehmaan ye kamra leta hai aur pakde rakhta hai\n- `look`: mehmaan us kamre ko dekhta hai",
+      "output_format": "`down` ko chhodkar har command ke liye ek line:\n\n- `add`, `remove`: `yes` ya `no`\n- `area`: number\n- `widen`, `enter`: kamre ka area, ya `none` jab ghar mein aisa kamra nahi hai (tab mehmaan ke paas pehle wala kamra hi rehta hai)\n- `look`: `standing` ya `gone`, ya `nowhere` jab mehmaan abhi tak kisi kamre mein nahi gaya",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ length, width, metres ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Bina kamre wale ghar ka area 0 hai. Kam se kam ek command line print karta hai."
+      },
+      "hints": [
+        "`Room` ka constructor kaun call karta hai? Sirf ghar, isliye use khatam bhi ghar ko hi karna hai.",
+        "Kamre ek list mein rakho jo ek hi ghar ki ho. `area()` call hone par har kamre se uska area poocho.",
+        "Kamre ko bhoolna kaafi nahi hai: koi use abhi bhi pakde ho sakta hai. Pehle uspar `pullDown()` call karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare gharon ke saare kamron ki ek lambi list, har ek ke saath ghar ka naam. Har sawaal doosre gharon ke kamron par bhi chalta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har ghar ke paas apne kamron ki list hai, wo unhe banata hai aur bhoolne se pehle girata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ghar mein 12 + 30 = 42 hai. Doosra hall mana ho jaata hai. Mehmaan hall mein hai; jab ghar use hatata hai, wahi kamra gone ho jaata hai."
+            },
+            {
+              "explanation": "Har ghar ka apna study hai. `a` wala chauda karne par wahan 2 × 6 = 12 hota hai aur `b` 9 par rehta hai. `a` girne par uska study bhi gone hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ghar apne kamre khud banata hai. Jab ghar jaaye to kamron ke liye use kya karna hai?",
+        "back": "Jo hisse banata hai, wahi unhe khatam karta hai. Pehle har kamra girao, phir bhoolo, kyunki koi use abhi bhi pakde ho sakta hai."
+      }
+    }
+  }
+}

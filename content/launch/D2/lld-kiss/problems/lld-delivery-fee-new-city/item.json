@@ -1,0 +1,402 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-delivery-fee-new-city",
+  "version": 1,
+  "title": "Delivery Fee Without the Nested Ifs",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "oop",
+      "clean-code",
+      "refactoring"
+    ],
+    "patterns": [
+      "guard-clauses",
+      "table-of-data"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own delivery desk, cities, fees and tests; the common idea of guard clauses in place of nested ifs.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d2",
+      "module": "Keep it simple (KISS)",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command; `desk` is `1` or `2`:\n\n- `open desk name base perKm maxKm freeFrom`: open a city on that desk\n- `fee desk city total km`: ask that desk for a fee",
+  "output_format": "One line for every command: `opened` or `refused` for `open`, the number returned for `fee`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ base, perKm ≤ 100`\n- `1 ≤ maxKm, km ≤ 100`\n- `1 ≤ freeFrom, total ≤ 10000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "total",
+      "type": "int",
+      "min": 1,
+      "max": 10000,
+      "note": "rupees"
+    },
+    {
+      "name": "km",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "base",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "perKm",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one command, and every command prints one line.",
+    "no_answer": "An order that is not delivered has the fee -1."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-free-before-too-far.py"
+      },
+      "expect": "WA",
+      "why": "Checks for a free delivery before the distance, so a large order from too far away gets 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-map-for-all-desks.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the cities on the class, so a city opened on one desk is open on the other too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-opens-over-the-old.py"
+      },
+      "expect": "WA",
+      "why": "Writes the new numbers over a city that is already open, and only then says no."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\nfee 1 pune 200 4\nopen 1 goa 30 6 10 600\nfee 1 goa 300 5\nfee 1 goa 700 5\nfee 1 goa 300 11\n",
+          "expected": "40\nopened\n60\n0\n-1\n",
+          "explanation": "In `pune` 20 + 5 × 4 is 40. After `goa` is open, 30 + 6 × 5 is 60, an order of 700 is free, and 11 km is too far."
+        },
+        {
+          "input": "6\nopen 1 surat 10 2 5 300\nfee 2 surat 200 3\nopen 1 surat 50 9 50 900\nfee 1 surat 200 3\nfee 1 surat 900 6\nfee 2 nashik 98 1\n",
+          "expected": "opened\n-1\nrefused\n16\n-1\n-1\n",
+          "explanation": "`surat` is open on desk 1 only. The second `open` is refused, so the old numbers stay. 6 km is too far for `surat` even with 900 rupees, and 98 is too small an order."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nfee 1 pune 100 1\n",
+          "note": "one fee in a city that is always open"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nfee 1 pune 99 12\nfee 1 pune 98 12\nfee 1 pune 499 12\nfee 1 pune 500 12\nfee 1 pune 500 13\nfee 1 nashik 399 8\nfee 1 nashik 400 8\nfee 1 nashik 400 9\n",
+          "note": "exactly the least order, the free limit and the longest way, and one beside each"
+        },
+        {
+          "input": "4\nopen 1 goa 5 5 5 50\nfee 1 goa 60 2\nfee 1 goa 98 2\nfee 1 goa 99 2\n",
+          "note": "an open city whose free limit is below the least order"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nfee 1 goa 200 3\nopen 1 goa 10 1 9 800\nfee 1 goa 200 3\n",
+          "note": "a city that is not open yet, then open"
+        },
+        {
+          "input": "3\nopen 1 pune 1 1 100 1\nfee 1 pune 200 4\nfee 1 pune 200 50\n",
+          "note": "the first two cities cannot be opened again"
+        },
+        {
+          "input": "4\nopen 1 kochi 10 1 9 800\nopen 2 kochi 90 9 90 900\nfee 1 kochi 200 9\nfee 2 kochi 200 9\n",
+          "note": "the same city on two desks with two sets of numbers"
+        },
+        {
+          "input": "4\nopen 2 indore 7 3 20 1000\nopen 2 indore 1 1 1 1\nfee 2 indore 999 20\nfee 2 indore 1000 20\n",
+          "note": "a refused opening does not touch the city"
+        },
+        {
+          "input": "3\nopen 1 surat 0 0 100 10000\nfee 1 surat 9999 100\nfee 1 surat 99 1\n",
+          "note": "a city with no fee at all"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "open"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          120,
+          "open"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "open"
+        ],
+        [
+          22,
+          600,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which cases end the question at once? Handle them first, one after the other, each with its own return.",
+    "The two cities follow the same rules. Only four numbers are different, so a city can be data.",
+    "Keep the four numbers under the name of the city, inside the desk. `openCity` adds one entry, and `fee` looks one up."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(c) for a question",
+      "space": "O(c)",
+      "summary": "One more nested block for each city. It works for cities known today, but nobody can open one while the program runs."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a question",
+      "space": "O(c)",
+      "summary": "A city is four numbers in a map, and `fee` is a flat list of checks that return at once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A fee sits in ifs inside ifs, one block for each city. What makes it simple?",
+    "back": "Checks that end the question come first, each with its own return. What differs between cities becomes data, so a new city is a new entry."
+  },
+  "related": [
+    "lld-login-guard-two-facts",
+    "lld-seat-groups-one-rule"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Nested ifs ke bina delivery fee",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai; `desk` `1` ya `2` hai:\n\n- `open desk name base perKm maxKm freeFrom`: us desk par shehar kholo\n- `fee desk city total km`: us desk se fee poocho",
+      "output_format": "Har command ke liye ek line: `open` ke liye `opened` ya `refused`, `fee` ke liye jo number return hua.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ base, perKm ≤ 100`\n- `1 ≤ maxKm, km ≤ 100`\n- `1 ≤ freeFrom, total ≤ 10000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek command hoti hai, aur har command ek line print karti hai.",
+        "no_answer": "Jo order deliver nahi hota uski fee -1 hai."
+      },
+      "hints": [
+        "Kaun se case sawaal ko turant khatam kar dete hain? Unhe pehle nipta do, ek ke baad ek, har ek ka apna return.",
+        "Dono shehar ek hi niyam par chalte hain. Sirf chaar number alag hain, isliye shehar data ho sakta hai.",
+        "Chaaron number shehar ke naam ke neeche desk ke andar rakho. `openCity` ek entry jodta hai, `fee` ek dhoondhta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har shehar ke liye ek aur nested block. Aaj ke shehron par chalta hai, par program chalte waqt koi naya nahi khul sakta."
+        },
+        {
+          "name": "optimal",
+          "summary": "Shehar ek map mein chaar number hain, aur `fee` seedhi checks ki list hai jo turant return karti hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`pune` mein 20 + 5 × 4 yaani 40. `goa` khulne ke baad 30 + 6 × 5 yaani 60, 700 ka order free hai, aur 11 km bahut door hai."
+            },
+            {
+              "explanation": "`surat` sirf desk 1 par khula hai. Doosra `open` refuse hota hai, isliye purane number rehte hain. `surat` mein 6 km bahut door hai, 900 rupaye par bhi, aur 98 ka order bahut chhota hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Fee if ke andar if mein padi hai, har shehar ka ek block. Isko simple kya banata hai?",
+        "back": "Jo check sawaal khatam karte hain wo pehle aate hain, har ek apne return ke saath. Shehron mein jo alag hai wo data ban jaata hai, isliye naya shehar bas ek nayi entry hai."
+      }
+    }
+  }
+}

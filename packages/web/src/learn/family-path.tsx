@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { CoursePart, ProblemSummary } from "../practice/client.ts";
 import { Bar, toneAt, toneClass } from "./box.tsx";
-import { fdeStageLook, lookOf, webStageLook, type Look } from "./catalog-look.ts";
+import { fdeStageLook, lldStageLook, lookOf, webStageLook, type Look } from "./catalog-look.ts";
 import type { CourseProblem } from "./course-order.ts";
 import { art } from "./page-head.tsx";
 import { count } from "./page-kit.tsx";
@@ -10,7 +10,7 @@ import { langOf } from "./text-lang.ts";
 import "./family-path.css";
 
 /**
- * The path above the list of ML, Web and FDE Problems: every stage in order with the learner's share of it, and the
+ * The path above the list of ML, Web, FDE and LLD Problems: every stage in order with the learner's share of it, and the
  * chapters of the one that is open. A beginner sees where to start (or where they are); anyone can open any stage: it
  * filters the list, and so does a chapter. A stage or a chapter with no problem on the site yet is named, and says so.
  */
@@ -53,6 +53,7 @@ export interface PathStage {
 
 function lookOfStage(part: CoursePart, at: number): Look {
   if (part.id !== undefined && /^F\d+$/.test(part.id)) return fdeStageLook(part.id);
+  if (part.id !== undefined && /^D\d+$/.test(part.id)) return lldStageLook(part.id);
   if (part.id?.startsWith("W") === true && part.stage !== null) return webStageLook(part.stage);
   return { ...lookOf({ slug: part.track ?? "", group: "ml", codeLang: null }), ...(part.track === undefined ? { tone: toneAt(at) } : {}) };
 }

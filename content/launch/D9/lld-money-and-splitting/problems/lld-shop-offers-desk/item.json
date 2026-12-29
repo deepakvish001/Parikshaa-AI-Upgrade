@@ -1,0 +1,401 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-shop-offers-desk",
+  "version": 1,
+  "title": "Shop Bill with an Offers Desk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "machine-coding",
+      "oop",
+      "design-patterns",
+      "offers-engine"
+    ],
+    "patterns": [
+      "strategy",
+      "open-closed",
+      "interface-segregation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own shop, offers, numbers and tests; the common idea of choosing among offers that all answer one question.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d9",
+      "module": "Money and splitting",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one command. There is one desk.\n\n- `basket name`: the next `put`, `take` and `bill` are about this basket; a name not seen before makes a new one. At the beginning the basket `main` is in use.\n- `put item price count`, `take item count`\n- `free group name item buy free`, `percent group name item p`, `pair group name first second price`: start an offer; the two items of a pair differ\n- `big group name least amount`: start the program's offer; it saves `amount` when `total()` is at least `least`\n- `end name`: end an offer\n- `bill`\n\nAn offer's name is never the name of another running offer.",
+  "output_format": "One line for every `take` and `end`: `yes` for true, `no` for false. One line for every `bill`: its words joined by spaces.",
+  "constraints": "- `1 ≤ q ≤ 1000`\n- `1 ≤ price, least, amount ≤ 100000`\n- `1 ≤ count ≤ 100, 1 ≤ p ≤ 100, 1 ≤ buy, free ≤ 10`\n- names, items and groups: 1 to 12 characters of `a-z`, `0-9`, `_`, `-`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "rupees"
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The bill of an empty basket is `total:0 pay:0`. At least one command prints something.",
+    "ties": "Of equal savings in a group, the offer added first counts."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-knows-three-offers.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the three offer classes it knows, so the program's own offer never saves anything."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-remembers-the-saving.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the saving of the first bill inside the desk, so another basket gets the wrong one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shows-the-uncut-saving.py"
+      },
+      "expect": "WA",
+      "why": "Stops the payment at 0 but writes the full saving on the bill, so the bill does not add up."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-offer-wins-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Lets a later offer with the same saving take the place of the first one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nput soap 30 5\nput pen 10 2\nfree daily three-two soap 2 1\npercent daily soap-ten soap 10\npercent stationery pens-half pen 50\nbill\n",
+          "expected": "total:170 three-two:30 pens-half:10 pay:130\n",
+          "explanation": "In the group `daily` one free soap saves 30 and 10 % of 150 saves 15, so only the first counts. The group `stationery` adds 10. 170 − 30 − 10 = 130."
+        },
+        {
+          "input": "10\nput tea 40 1\nput cup 50 1\npair combo tea-time tea cup 60\nbig a-first festive 80 70\nbill\nbasket ravi\nput tea 40 2\nbill\nend festive\nbill\n",
+          "expected": "total:90 festive:70 tea-time:20 pay:0\ntotal:80 festive:70 pay:10\nyes\ntotal:80 pay:80\n",
+          "explanation": "The group `a-first` comes first and takes 70. The pair would save 30, but only 20 is left, so it is cut. Ravi's basket has no cup and gets no pair."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nbill\n",
+          "note": "an empty basket and no offers"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nfree g buy-two soap 2 1\nput soap 10 2\nbill\nput soap 10 1\nbill\nput soap 10 3\nbill\n",
+          "note": "one unit less than a full set, then exactly one and two sets"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nput soap 20 5\npercent g ten soap 10\nbig g flat 1 10\nbill\nend ten\nbill\npercent g ten soap 10\nbill\nend nobody\n",
+          "note": "equal savings: the first one added counts, also after an end"
+        },
+        {
+          "input": "9\nput rice 10 3\nput rice 20 1\nbill\npair g meal rice milk 5\nput milk 10 1\ntake rice 5\ntake rice 4\nbill\ntake rice 1\n",
+          "note": "a new price holds for all units, and taking everything leaves price 0"
+        },
+        {
+          "input": "5\nput rice 10 2\nput milk 10 2\npair g meal rice milk 20\npair h feast milk rice 25\nbill\n",
+          "note": "a pair that is not cheaper saves nothing"
+        },
+        {
+          "input": "7\nput pen 10 3\npercent a all pen 100\nbig b flat 1 5\nbill\nend all\nbill\nend all\n",
+          "note": "nothing left to pay: later groups do not show"
+        },
+        {
+          "input": "11\nbig g flat 50 7\npercent g pens pen 30\nput pen 10 1\nbill\nbasket two\nput pen 10 9\nbill\nbasket main\nbill\nbasket two\nbill\n",
+          "note": "one desk, two baskets in turn, each asked twice"
+        },
+        {
+          "input": "6\nput soap 10 10\nbig zeta last 1 60\nbig beta mid 1 30\nbig alpha first 1 50\nbill\nbill\n",
+          "note": "groups in alphabetical order, not in the order of adding"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          "own"
+        ],
+        [
+          4,
+          120,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          1000,
+          "large"
+        ],
+        [
+          12,
+          1000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "own"
+        ],
+        [
+          22,
+          700,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "An offer answers one question about a basket. Which other offers are running is not its business.",
+    "Choosing inside a group and adding over the groups is the desk's work. Keep for each group a list of offers in the order of adding.",
+    "Work out every saving at the time of the bill. Keep what is left to pay in one variable, and cut each group's best saving to it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(f) for a bill with f offers",
+      "space": "O(f + i) for i items",
+      "summary": "The desk keeps the numbers of every offer and works each kind out itself with a chain of ifs. The program's own offer finds no branch there."
+    },
+    {
+      "name": "optimal",
+      "time": "O(f) for a bill with f offers",
+      "space": "O(f + i) for i items",
+      "summary": "Offers answer with a saving, the desk only compares, cuts and adds. Offers see the basket through a view that cannot change it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Many offers run at once and some exclude each other. What does an offer decide, and what does the desk decide?",
+    "back": "An offer says only what it alone would save on this basket. The desk picks the best of each group, cuts it to what is left and adds up."
+  },
+  "related": [
+    "lld-shared-expenses-book",
+    "lld-wallet-with-limits"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Offers desk wala dukaan ka bill",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek mein ek command hai. Desk ek hi hai.\n\n- `basket name`: agle `put`, `take` aur `bill` is basket ke baare mein hain; pehle na dekha hua naam naya basket banata hai. Shuru mein `main` basket istemal mein hai.\n- `put item price count`, `take item count`\n- `free group name item buy free`, `percent group name item p`, `pair group name first second price`: offer shuru karo; pair ke dono items alag hain\n- `big group name least amount`: program ka offer shuru karo; `total()` kam se kam `least` ho to ye `amount` bachata hai\n- `end name`: offer band karo\n- `bill`\n\nOffer ka naam kabhi kisi doosre chalte offer ka naam nahi hota.",
+      "output_format": "Har `take` aur `end` ke liye ek line: true par `yes`, false par `no`. Har `bill` ke liye ek line: uske words ek space se jude hue.",
+      "constraints": "- `1 ≤ q ≤ 1000`\n- `1 ≤ price, least, amount ≤ 100000`\n- `1 ≤ count ≤ 100, 1 ≤ p ≤ 100, 1 ≤ buy, free ≤ 10`\n- naam, items aur groups: `a-z`, `0-9`, `_`, `-` ke 1 se 12 characters",
+      "statement_rules": {
+        "output_when_empty": "Khaali basket ka bill `total:0 pay:0` hai. Kam se kam ek command kuch print karta hai.",
+        "ties": "Ek group mein savings barabar hon to pehle joda gaya offer ginta hai."
+      },
+      "hints": [
+        "Offer basket ke baare mein ek sawaal ka jawab deta hai. Aur kaun se offers chal rahe hain, ye uska kaam nahi.",
+        "Group ke andar chunna aur groups par jodna desk ka kaam hai. Har group ke liye offers ki list rakho, jodne ke kram mein.",
+        "Har saving bill banate waqt nikalo. Jitna dena baaki hai use ek variable mein rakho, aur har group ki sabse badi saving ko usi tak kaato."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Desk har offer ke number rakhta hai aur ifs ki chain se har kism khud nikalta hai. Program ke apne offer ke liye wahan koi branch nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Offers saving batate hain, desk sirf milata, kaatta aur jodta hai. Offers basket ko aise view se dekhte hain jo use badal nahi sakta."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`daily` group mein ek muft soap 30 bachata hai aur 150 ka 10 % 15 bachata hai, isliye sirf pehla ginta hai. `stationery` group 10 aur jodta hai. 170 − 30 − 10 = 130."
+            },
+            {
+              "explanation": "`a-first` group pehle aata hai aur 70 kam karta hai. Pair 30 bachata, par sirf 20 bacha hai, isliye wo kat jaata hai. Ravi ke basket mein cup nahi hai, isliye pair nahi milta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kai offers ek saath chal rahe hain aur kuch ek doosre ke saath nahi lagte. Offer kya tay karta hai, aur desk kya?",
+        "back": "Offer sirf batata hai ki wo akela is basket par kitna bachata. Desk har group ka sabse achha chunta hai, use bache hue tak kaatta hai aur jodta hai."
+      }
+    }
+  }
+}

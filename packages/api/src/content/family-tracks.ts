@@ -1625,5 +1625,346 @@ export const FAMILY_TRACKS: Readonly<Record<OwnFamily, readonly FamilyTrack[]>> 
         }
       ]
     }
+  ],
+  "lld": [
+    {
+      "folder": "D0",
+      "slug": "lld-d0",
+      "prefix": "lld-",
+      "title": "OOP foundations",
+      "title_hg": "OOP ki neev",
+      "chapters": [
+        {
+          "title": "Classes and objects",
+          "title_hg": "Classes aur objects"
+        },
+        {
+          "title": "State and enums",
+          "title_hg": "State aur enums"
+        },
+        {
+          "title": "Encapsulation",
+          "title_hg": "Encapsulation"
+        },
+        {
+          "title": "Abstraction",
+          "title_hg": "Abstraction"
+        },
+        {
+          "title": "Interfaces",
+          "title_hg": "Interfaces"
+        },
+        {
+          "title": "Inheritance",
+          "title_hg": "Inheritance"
+        },
+        {
+          "title": "Polymorphism",
+          "title_hg": "Polymorphism"
+        }
+      ]
+    },
+    {
+      "folder": "D1",
+      "slug": "lld-d1",
+      "prefix": "lld-",
+      "title": "How classes relate",
+      "title_hg": "Classes ke rishte",
+      "chapters": [
+        {
+          "title": "Association",
+          "title_hg": "Association"
+        },
+        {
+          "title": "Aggregation",
+          "title_hg": "Aggregation"
+        },
+        {
+          "title": "Composition",
+          "title_hg": "Composition"
+        },
+        {
+          "title": "Dependency",
+          "title_hg": "Dependency"
+        }
+      ]
+    },
+    {
+      "folder": "D2",
+      "slug": "lld-d2",
+      "prefix": "lld-",
+      "title": "Clean design: refactor it",
+      "title_hg": "Saaf design: code sudharo",
+      "chapters": [
+        {
+          "title": "Do not repeat yourself (DRY)",
+          "title_hg": "Do not repeat yourself (DRY)"
+        },
+        {
+          "title": "Keep it simple (KISS)",
+          "title_hg": "Keep it simple (KISS)"
+        },
+        {
+          "title": "Only what is needed (YAGNI)",
+          "title_hg": "Sirf jitna chahiye (YAGNI)"
+        },
+        {
+          "title": "Law of Demeter",
+          "title_hg": "Law of Demeter"
+        },
+        {
+          "title": "Separation of concerns",
+          "title_hg": "Separation of concerns"
+        },
+        {
+          "title": "Coupling and cohesion",
+          "title_hg": "Coupling aur cohesion"
+        }
+      ]
+    },
+    {
+      "folder": "D3",
+      "slug": "lld-d3",
+      "prefix": "lld-",
+      "title": "SOLID",
+      "title_hg": "SOLID",
+      "chapters": [
+        {
+          "title": "Single responsibility",
+          "title_hg": "Single responsibility"
+        },
+        {
+          "title": "Open/closed",
+          "title_hg": "Open/closed"
+        },
+        {
+          "title": "Liskov substitution",
+          "title_hg": "Liskov substitution"
+        },
+        {
+          "title": "Interface segregation",
+          "title_hg": "Interface segregation"
+        },
+        {
+          "title": "Dependency inversion",
+          "title_hg": "Dependency inversion"
+        }
+      ]
+    },
+    {
+      "folder": "D4",
+      "slug": "lld-d4",
+      "prefix": "lld-",
+      "title": "Creational patterns",
+      "title_hg": "Object banane ke patterns",
+      "chapters": [
+        {
+          "title": "Singleton",
+          "title_hg": "Singleton"
+        },
+        {
+          "title": "Builder",
+          "title_hg": "Builder"
+        },
+        {
+          "title": "Factory method",
+          "title_hg": "Factory method"
+        },
+        {
+          "title": "Abstract factory",
+          "title_hg": "Abstract factory"
+        },
+        {
+          "title": "Prototype",
+          "title_hg": "Prototype"
+        }
+      ]
+    },
+    {
+      "folder": "D5",
+      "slug": "lld-d5",
+      "prefix": "lld-",
+      "title": "Structural patterns",
+      "title_hg": "Jodne ke patterns",
+      "chapters": [
+        {
+          "title": "Adapter",
+          "title_hg": "Adapter"
+        },
+        {
+          "title": "Decorator",
+          "title_hg": "Decorator"
+        },
+        {
+          "title": "Facade",
+          "title_hg": "Facade"
+        },
+        {
+          "title": "Composite",
+          "title_hg": "Composite"
+        },
+        {
+          "title": "Proxy",
+          "title_hg": "Proxy"
+        },
+        {
+          "title": "Bridge",
+          "title_hg": "Bridge"
+        },
+        {
+          "title": "Flyweight",
+          "title_hg": "Flyweight"
+        }
+      ]
+    },
+    {
+      "folder": "D6",
+      "slug": "lld-d6",
+      "prefix": "lld-",
+      "title": "Behavioural patterns",
+      "title_hg": "Vyavhaar ke patterns",
+      "chapters": [
+        {
+          "title": "Strategy",
+          "title_hg": "Strategy"
+        },
+        {
+          "title": "Observer",
+          "title_hg": "Observer"
+        },
+        {
+          "title": "State pattern",
+          "title_hg": "State pattern"
+        },
+        {
+          "title": "Command",
+          "title_hg": "Command"
+        },
+        {
+          "title": "Template method",
+          "title_hg": "Template method"
+        },
+        {
+          "title": "Iterator",
+          "title_hg": "Iterator"
+        },
+        {
+          "title": "Chain of responsibility",
+          "title_hg": "Chain of responsibility"
+        },
+        {
+          "title": "Mediator",
+          "title_hg": "Mediator"
+        },
+        {
+          "title": "Memento",
+          "title_hg": "Memento"
+        },
+        {
+          "title": "Visitor",
+          "title_hg": "Visitor"
+        },
+        {
+          "title": "Interpreter",
+          "title_hg": "Interpreter"
+        }
+      ]
+    },
+    {
+      "folder": "D7",
+      "slug": "lld-d7",
+      "prefix": "lld-",
+      "title": "Patterns in today's code",
+      "title_hg": "Aaj ke code ke patterns",
+      "chapters": [
+        {
+          "title": "Dependency injection",
+          "title_hg": "Dependency injection"
+        },
+        {
+          "title": "Repository and unit of work",
+          "title_hg": "Repository aur unit of work"
+        },
+        {
+          "title": "Rules as objects (specification)",
+          "title_hg": "Rules bhi objects (specification)"
+        },
+        {
+          "title": "Event bus and plug-ins",
+          "title_hg": "Event bus aur plug-ins"
+        }
+      ]
+    },
+    {
+      "folder": "D8",
+      "slug": "lld-d8",
+      "prefix": "lld-",
+      "title": "Thread-safe design",
+      "title_hg": "Kai threads me sahi design",
+      "chapters": [
+        {
+          "title": "Safe shared state",
+          "title_hg": "Safe shared state"
+        },
+        {
+          "title": "Queues and pools",
+          "title_hg": "Queues aur pools"
+        },
+        {
+          "title": "Two people, one seat",
+          "title_hg": "Do log, ek seat"
+        }
+      ]
+    },
+    {
+      "folder": "D9",
+      "slug": "lld-d9",
+      "prefix": "lld-",
+      "title": "Machine coding: whole small systems",
+      "title_hg": "Machine coding: poore chhote system",
+      "chapters": [
+        {
+          "title": "Machines and lifts",
+          "title_hg": "Machines aur lifts"
+        },
+        {
+          "title": "Booking and seats",
+          "title_hg": "Booking aur seats"
+        },
+        {
+          "title": "Money and splitting",
+          "title_hg": "Paisa aur hisaab"
+        },
+        {
+          "title": "Boards and games",
+          "title_hg": "Boards aur games"
+        },
+        {
+          "title": "Stores and limits",
+          "title_hg": "Stores aur limits"
+        }
+      ]
+    },
+    {
+      "folder": "D10",
+      "slug": "lld-d10",
+      "prefix": "lld-",
+      "title": "The interview, end to end",
+      "title_hg": "Interview, shuru se ant tak",
+      "chapters": [
+        {
+          "title": "Requirements and class diagrams",
+          "title_hg": "Requirements aur class diagrams"
+        },
+        {
+          "title": "The requirement changed",
+          "title_hg": "Requirement badal gayi"
+        },
+        {
+          "title": "90-minute rounds",
+          "title_hg": "90 minute ke round"
+        }
+      ]
+    }
   ]
 };

@@ -1,0 +1,373 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-seat-holds-run-out",
+  "version": 1,
+  "title": "Seat Holds That Run Out",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "oop",
+      "concurrency",
+      "thread-safety"
+    ],
+    "patterns": [
+      "mutex",
+      "dependency-injection"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hold rules, clock, commands and tests; the common idea of a reservation that ends at a given time.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d8",
+      "module": "Two people, one seat",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one command. At the start there is a desk with the seat `a1` and 5 minutes, and the clock shows 0.\n\n- `desk minutes seats...`: a new desk with these seats; the clock goes on\n- `at t`: the clock now shows minute `t`\n- `hold seat person`, `pay seat person`, `release seat person`, `state seat`, `count`: call the method\n- `race seat person n`: at the same time this person pays for the seat and `n` new guests try to hold it, each in a thread of its own\n\nThe person `last` is the guest who got the hold in the latest race that had one.",
+  "output_format": "`yes` or `no` for `hold`, `pay` and `release`; the word for `state`; the number for `count`. For `race`: `paid yes held h` or `paid no held h`, where `h` is how many guests heard `true`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ minutes ≤ 1000, 1 to 12 seats at a desk`\n- `0 ≤ t ≤ 1000000, t never gets smaller`\n- `2 ≤ n ≤ 5, at most 10 race commands`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "minutes",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "how long a hold runs"
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 0,
+      "max": 1000000,
+      "note": "minute on the clock"
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 5,
+      "note": "guests in one race"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Before any hold every seat is free. At least one command prints something."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-looks-then-holds.cpp"
+      },
+      "expect": "WA",
+      "why": "Copies the seat under the lock, judges it outside and locks again to write, so several guests hold one seat."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-minute-too-long.cpp"
+      },
+      "expect": "WA",
+      "why": "Lets a hold run in the minute in which it is already over."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-pays-after-the-end.cpp"
+      },
+      "expect": "WA",
+      "why": "Asks only whose name is on the seat when paying, so a hold that is over can still be paid."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-renews-the-hold.cpp"
+      },
+      "expect": "WA",
+      "why": "Moves the end when the same person holds again, so one person can keep a seat for ever without paying."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\ndesk 5 a1 a2\nhold a1 meera\nhold a1 ravi\nat 4\npay a1 meera\nstate a1\ncount\nstate a9\n",
+          "expected": "yes\nno\nyes\nsold\n1\nunknown\n",
+          "explanation": "Meera's hold runs from minute 0 to minute 4, so she can still pay at 4. Then `a1` is sold and only `a2` is free."
+        },
+        {
+          "input": "10\nhold a1 meera\nat 3\nhold a1 meera\nrace a1 ravi 2\nat 5\nstate a1\nrace a1 meera 3\nat 9\npay a1 last\nstate a1\n",
+          "expected": "yes\nyes\npaid no held 0\nfree\npaid no held 1\nyes\nsold\n",
+          "explanation": "Holding again at minute 3 does not move the end, so at minute 5 the seat is free. Meera's payment comes too late, and one of three guests gets a new hold. It runs until minute 9, and the guest pays in time."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nrace a1 meera 2\n",
+          "note": "a free seat and one race"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\ndesk 1 a1 a2\nhold a1 meera\npay a1 meera\nhold a2 ravi\nat 1\npay a2 ravi\nstate a2\nrelease a2 ravi\ncount\n",
+          "note": "the last minute of a hold, and the minute after it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nhold a1 meera\nat 4\nrace a1 meera 5\nat 100\nstate a1\n",
+          "note": "the owner pays while others wait for the seat"
+        },
+        {
+          "input": "8\nhold a1 meera\nat 5\nhold a1 ravi\nrelease a1 meera\npay a1 meera\nstate a1\npay a1 ravi\nstate a1\n",
+          "note": "an old holder cannot touch the new holder's seat"
+        },
+        {
+          "input": "8\nhold a1 meera\nat 2\nhold a1 meera\nat 4\nhold a1 meera\nat 5\nhold a1 ravi\nstate a1\n",
+          "note": "holding again and again does not keep the seat"
+        },
+        {
+          "input": "6\nhold a1 meera\nat 7\npay a1 meera\ncount\nhold a1 meera\npay a1 meera\n",
+          "note": "nobody took the seat, but the hold is over"
+        },
+        {
+          "input": "5\nhold a1 tara\nrelease a1 tara\nrace a1 tara 4\nrelease a1 last\ncount\n",
+          "note": "a released seat goes to one guest"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          "race"
+        ],
+        [
+          3,
+          60,
+          "race"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          "race"
+        ],
+        [
+          22,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Nobody has to clear a hold at the minute it ends. When does it matter that it is over?",
+    "Keep for each seat who holds it, until which minute, and whether it is sold. One private function can then say if a hold still runs at minute `t`.",
+    "In every method take the lock, read the clock once, judge the seat with that one minute, and write before the lock is let go."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s) for every call",
+      "space": "O(s)",
+      "summary": "Sweep all seats before each call and clear the holds that are over. It works under a lock, but every small question pays for the whole hall."
+    },
+    {
+      "name": "optimal",
+      "time": "O(log s) for a call, O(s) for freeCount",
+      "space": "O(s)",
+      "summary": "Each seat remembers the end of its hold; whoever looks at the seat compares that end with the clock, under one lock."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A seat is held for some minutes. Who frees it when the time is over?",
+    "back": "Nobody has to. The seat keeps the end of its hold, and whoever looks at it compares that end with the clock under the lock."
+  },
+  "related": [
+    "lld-seat-map-one-winner",
+    "lld-group-booking-all-or-none",
+    "lld-one-key-one-booking"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Seat hold jo apne aap khatam ho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek mein ek command hai. Shuru mein ek desk hai jisme seat `a1` aur 5 minute hain, aur clock 0 dikhata hai.\n\n- `desk minutes seats...`: in seats ke saath naya desk; clock chalta rehta hai\n- `at t`: clock ab minute `t` dikhata hai\n- `hold seat person`, `pay seat person`, `release seat person`, `state seat`, `count`: method call karo\n- `race seat person n`: ek hi waqt par ye insaan seat ka pay karta hai aur `n` naye guest use hold karne ki koshish karte hain, har ek apne thread mein\n\n`last` naam ka insaan wo guest hai jise us aakhri race mein hold mila jisme kisi ko mila tha.",
+      "output_format": "`hold`, `pay` aur `release` ke liye `yes` ya `no`; `state` ke liye shabd; `count` ke liye number. `race` ke liye `paid yes held h` ya `paid no held h`, jahan `h` un guests ki ginti hai jinhe `true` mila.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ minutes ≤ 1000, 1 to 12 seats at a desk`\n- `0 ≤ t ≤ 1000000, t never gets smaller`\n- `2 ≤ n ≤ 5, at most 10 race commands`",
+      "statement_rules": {
+        "output_when_empty": "Kisi hold se pehle har seat khaali hai. Kam se kam ek command kuch chhapta hai."
+      },
+      "hints": [
+        "Hold jis minute khatam ho, usi waqt use hatana zaroori nahi. Uska khatam hona kab maayne rakhta hai?",
+        "Har seat ke liye rakho ki kiske paas hai, kis minute tak, aur sold hai ya nahi. Phir ek private function bata sakta hai ki minute `t` par hold chal raha hai ya nahi.",
+        "Har method mein lock lo, clock ek baar padho, usi minute se seat ko jaancho, aur lock chhodne se pehle likho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har call se pehle saari seats dekh kar khatam hue hold hatao. Lock ke andar chalta hai, par har chhota sawaal poore hall ka kaam karwata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har seat apne hold ka ant yaad rakhti hai; jo bhi seat dekhta hai wo ek lock ke andar us ant ko clock se milata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Meera ka hold minute 0 se minute 4 tak chalta hai, isliye wo 4 par bhi pay kar sakti hai. Phir `a1` sold hai aur sirf `a2` khaali hai."
+            },
+            {
+              "explanation": "Minute 3 par dobara hold karne se ant aage nahi badhta, isliye minute 5 par seat khaali hai. Meera ka payment der se aata hai, aur teen mein se ek guest ko naya hold milta hai. Wo minute 9 tak chalta hai, aur guest waqt par pay karta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Seat kuch minute ke liye held hai. Time khatam hone par use kaun khaali karta hai?",
+        "back": "Kisi ko karna nahi padta. Seat apne hold ka ant yaad rakhti hai, aur jo bhi use dekhta hai wo lock ke andar us ant ko clock se milata hai."
+      }
+    }
+  }
+}

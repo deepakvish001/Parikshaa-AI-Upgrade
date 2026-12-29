@@ -210,6 +210,7 @@ export function earlyReads(site: string, pathname: string, search: string, signe
     case "ml":
     case "web":
     case "fde":
+    case "lld":
       return [`/problems?family=${head}&${lang}`, ...shell, ...(signedIn ? ["/lists"] : [])];
     case "practice":
     case "sql":

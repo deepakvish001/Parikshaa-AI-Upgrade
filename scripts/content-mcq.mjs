@@ -38,12 +38,12 @@ export function topic(slug) {
   for (const track of CURRICULUM.tracks)
     for (const section of track.sections)
       for (const t of section.topics) if (t.slug === slug) return { ...t, section: t.section ?? section.id, prefix: section.prefix, folder: track.folder, track };
-  // A chapter of choice questions in a language track (FDE Problems): its questions stand in the track, in order.
+  // A chapter of choice questions in a language track (FDE and LLD Problems): its questions stand in the track, in order.
   for (const track of LANGUAGE.tracks)
     for (const module of track.modules)
       for (const [at, c] of (module.chapters ?? []).entries())
         if (c.slug === slug && c.language === "mcq")
-          return { slug, title: c.title, title_hg: c.title_hg, questions: c.problems, cover: c.cover.join("; "), section: track.family, prefix: track.prefix, folder: join(track.folder, c.slug, "problems"), track, module: module.title, base: at * 100 };
+          return { slug, title: c.title, title_hg: c.title_hg, questions: c.problems, cover: c.cover.join("; "), section: track.family === "lld" ? "cs-lld" : track.family, prefix: track.prefix, folder: join(track.folder, c.slug, "problems"), track, module: module.title, base: at * 100 };
   return bad(`no topic ${slug} in mcq-tracks.json, and no chapter of choice questions of that name in language-tracks.json`);
 }
 
@@ -187,7 +187,7 @@ export function item(q, t) {
     difficulty: k.level,
     section: t.section,
     topic: t.slug,
-    tags: { topics: t.module === undefined ? [t.slug] : [t.track.folder === "F0" ? "customer-work" : "cases"], patterns: k.patterns.split(",").map((x) => x.trim()) },
+    tags: { topics: t.module === undefined ? [t.slug] : [t.track.family === "lld" ? "design-patterns" : t.track.folder === "F0" ? "customer-work" : "cases"], patterns: k.patterns.split(",").map((x) => x.trim()) },
     authoring: { author: "Parikshaa content team", generated_with: "ai+human", originality: "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.", review: { state: "self-checked" } },
     ...(t.module === undefined ? {} : { placement: [{ track: t.track.slug, module: t.module, position: t.base + q.at }] }),
     kind: "mcq",

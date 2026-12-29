@@ -1,0 +1,393 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-weather-only-what-changed",
+  "version": 1,
+  "title": "Weather Station That Pushes Only Changes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "weather"
+    ],
+    "patterns": [
+      "observer",
+      "defensive-copy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own weather station, rules, readings and tests; the common idea of pushing to each observer only the part it asked for.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "Observer",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command, `k` being the number of parts that follow:\n\n- `screen name`, `tape name`: make a display with a new name\n- `subscribe name k part ... part`, `unsubscribe name k part ... part`\n- `measure k part value ... part value`\n- `show name`: ask a screen for `lines()`",
+  "output_format": "For `measure`: the number returned, then for each tape that was told `name[part=value,...]`, in the order of the calls. For `show`: the lines joined by spaces, or `-` when there are none. The other commands print nothing.",
+  "constraints": "- `1 ≤ q ≤ 2000, 1 ≤ k ≤ 6`\n- `0 ≤ value ≤ 1000`\n- names and parts are 1 to 12 characters from `a-z`, `0-9`, `_`, `-`; the parts in one command are different\n- each name is made once, before it is used; `show` is only for a screen",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A screen that was never told anything prints -, and a measurement that reaches nobody prints 0. At least one command prints something."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-list-for-everybody.py"
+      },
+      "expect": "WA",
+      "why": "Hands the same list to displays that ask for the same parts, so one that empties it leaves nothing for the next."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-remembers-only-the-last-time.py"
+      },
+      "expect": "WA",
+      "why": "Replaces its memory with the newest measurement, so a part that was left out once looks new the next time."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sends-what-did-not-change.py"
+      },
+      "expect": "WA",
+      "why": "When one asked part has changed, sends all the asked parts of the measurement, also those that are the same as before."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-call-for-each-part.py"
+      },
+      "expect": "WA",
+      "why": "Calls update once for each changed part, so a display is told several times in one measurement."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\ntape roof\nscreen hall\nsubscribe hall 2 temp wind\nsubscribe roof 1 wind\nmeasure 2 wind 5 rain 1\nmeasure 1 temp 30\nmeasure 1 wind 7\nshow hall\n",
+          "expected": "2 roof[wind=5]\n1\n2 roof[wind=7]\ntemp=30 wind=7\n",
+          "explanation": "Both asked for wind. Rain changed too, but nobody asked for it. Temp reaches the hall alone."
+        },
+        {
+          "input": "11\ntape a\ntape b\nsubscribe a 2 wind temp\nsubscribe b 2 temp wind\nmeasure 2 wind 5 temp 30\nmeasure 2 wind 5 temp 31\nmeasure 2 wind 5 temp 31\nunsubscribe a 2 wind temp\nmeasure 1 wind 6\nsubscribe a 1 wind\nmeasure 1 wind 7\n",
+          "expected": "2 a[temp=30,wind=5] b[temp=30,wind=5]\n2 a[temp=31] b[temp=31]\n0\n1 b[wind=6]\n2 b[wind=7] a[wind=7]\n",
+          "explanation": "Only temp changed in the second measurement, and nothing in the third. Tape a had no parts left, so it stands behind b when it comes back."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nmeasure 1 temp 0\n",
+          "note": "nobody is there"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\ntape a\nsubscribe a 1 rain\nmeasure 1 rain 0\nmeasure 1 rain 0\nmeasure 1 rain 1\nmeasure 1 rain 0\n",
+          "note": "the value 0 is a value like any other, and it can be the same"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\ntape a\nmeasure 1 temp 20\nsubscribe a 1 temp\nmeasure 1 temp 20\nmeasure 1 temp 21\nunsubscribe a 1 wind\n",
+          "note": "a reading nobody asked for is still remembered"
+        },
+        {
+          "input": "9\ntape a\ntape b\nsubscribe a 2 x y\nsubscribe b 1 x\nunsubscribe a 1 y\nsubscribe a 1 z\nmeasure 3 z 1 y 1 x 1\nunsubscribe a 2 x z\nmeasure 3 z 2 y 2 x 2\n",
+          "note": "leaving some parts keeps the place in the order"
+        },
+        {
+          "input": "6\ntape a\nsubscribe a 2 x y\nmeasure 1 x 1\nmeasure 1 y 1\nmeasure 2 y 1 x 1\nmeasure 2 y 1 x 2\n",
+          "note": "parts measured in turn keep their old values"
+        },
+        {
+          "input": "8\nscreen s\nshow s\nsubscribe s 2 wind temp\nmeasure 2 wind 3 temp 4\nunsubscribe s 2 temp wind\nmeasure 2 wind 8 temp 9\nshow s\nshow s\n",
+          "note": "a screen that was told nothing, and one that left keeps its lines"
+        },
+        {
+          "input": "5\ntape a\nsubscribe a 2 x y\nsubscribe a 1 x\nmeasure 2 y 5 x 5\nmeasure 2 y 6 x 5\n",
+          "note": "subscribing twice to the same part means one change"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "few"
+        ],
+        [
+          2,
+          60,
+          "few"
+        ],
+        [
+          3,
+          60,
+          "mix"
+        ],
+        [
+          4,
+          100,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "few"
+        ],
+        [
+          22,
+          600,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two questions are mixed in `measure`: which parts changed, and who asked for them. Answer the first one once, for all displays.",
+    "For each display keep its own set of parts. What it gets is the changed parts that are in that set.",
+    "Compare with the old readings before you store the new ones, and store values, not the map you were given."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(d · p) for a measurement",
+      "space": "O(d · p)",
+      "summary": "Send every display all the readings each time and let it look for what is new. Every display then needs the same comparing code."
+    },
+    {
+      "name": "optimal",
+      "time": "O(d · k + k log k) for a measurement of k parts",
+      "space": "O(d · p)",
+      "summary": "The station finds the changes once, and for each display picks those in its own set of parts, in one call with a fresh list."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Many displays each want some of the readings. How does the station avoid sending them everything?",
+    "back": "It keeps a set of wanted parts for each display, finds the changes once, and gives each display one call with a fresh list of the parts in both."
+  },
+  "related": [
+    "lld-newsletter-who-got-what",
+    "lld-price-alerts-own-limit",
+    "lld-channel-round-is-fixed"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Weather station jo sirf badla hua hissa bheje",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai, `k` aage aane wale parts ki ginti hai:\n\n- `screen name`, `tape name`: naye naam ka display banao\n- `subscribe name k part ... part`, `unsubscribe name k part ... part`\n- `measure k part value ... part value`\n- `show name`: screen se `lines()` maango",
+      "output_format": "`measure` ke liye: jo number return hua, phir har us tape ke liye jise bataya gaya `name[part=value,...]`, calls ke kram mein. `show` ke liye: lines ke beech space, ya koi na ho to `-`. Baaki commands kuch print nahi karte.",
+      "constraints": "- `1 ≤ q ≤ 2000, 1 ≤ k ≤ 6`\n- `0 ≤ value ≤ 1000`\n- naam aur parts 1 se 12 characters ke hain, `a-z`, `0-9`, `_`, `-` se; ek command ke parts alag alag hote hain\n- har naam ek baar banta hai, istemal se pehle; `show` sirf screen ke liye hai",
+      "statement_rules": {
+        "output_when_empty": "Jis screen ko kabhi kuch nahi bataya gaya wo - print karti hai, aur jo naap kisi tak na pahunche wo 0. Kam se kam ek command kuch print karta hai."
+      },
+      "hints": [
+        "`measure` mein do sawaal mile hue hain: kaunse parts badle, aur unhe kisne maanga. Pehle ka jawab ek hi baar nikalo, sab displays ke liye.",
+        "Har display ke liye uske parts ka apna set rakho. Use wahi badle hue parts milte hain jo us set mein hain.",
+        "Nayi readings rakhne se pehle purani se milao, aur values rakho, wo map nahi jo tumhe diya gaya."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har baar har display ko saari readings bhejo aur use khud dhoondhne do ki naya kya hai. Tab har display mein tulna ka wahi code chahiye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Station badlaav ek baar nikaalta hai, aur har display ke liye uske apne parts ke set wale chunta hai, ek call mein, nayi list ke saath."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Wind dono ne maanga hai. Rain bhi badla, par use kisi ne nahi maanga. Temp sirf hall ko milta hai."
+            },
+            {
+              "explanation": "Doosri naap mein sirf temp badla, teesri mein kuch nahi. Tape a ke paas koi part nahi bacha tha, isliye wapas aane par wo b ke peeche hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kai displays ko alag alag readings chahiye. Station sabko sab kuch bhejne se kaise bache?",
+        "back": "Har display ke maange hue parts ka set rakhta hai, badlaav ek baar nikaalta hai, aur har display ko ek call mein nayi list deta hai jisme dono mein aane wale parts hain."
+      }
+    }
+  }
+}

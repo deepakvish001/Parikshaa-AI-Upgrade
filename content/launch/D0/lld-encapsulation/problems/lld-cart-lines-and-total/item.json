@@ -1,0 +1,407 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-cart-lines-and-total",
+  "version": 1,
+  "title": "Cart Whose Total Always Matches Its Lines",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "oop",
+      "clean-code",
+      "encapsulation"
+    ],
+    "patterns": [
+      "encapsulation",
+      "class-invariant",
+      "defensive-copy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own kirana cart, rules, numbers and tests; the common idea of a total that must agree with the lines it is made of.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d0",
+      "module": "Encapsulation",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `add name price quantity`, `change name quantity`, `remove name`, `total`: call the method\n- `lines`: call `lines()`, print the list, and keep it as the program's own list\n- `edit i quantity`: the program sets the quantity of the `i`-th line of its own list, counted from `1`; nothing happens when the list is shorter\n- `empty`: the program deletes everything from its own list\n- `mine`: print the program's own list, which is empty at the beginning",
+  "output_format": "One line for each command except `edit` and `empty`: `yes` or `no` for `add`, `change` and `remove`; the number for `total`; for `lines` and `mine` each line as `name:price:quantity`, joined by spaces, or `-` for an empty list.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ price ≤ 100000`\n- `1 ≤ quantity ≤ 30` in `add`; `0 ≤ quantity ≤ 30` in `change` and `edit`\n- `1 ≤ i ≤ 40`; at most 40 different names",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "rupees for one piece"
+    },
+    {
+      "name": "quantity",
+      "type": "int",
+      "min": 0,
+      "max": 30,
+      "note": "pieces"
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 1,
+      "max": 40,
+      "note": "place in the program's own list"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty cart has total 0, and an empty list is printed as `-`. At least one command prints something."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-half-a-copy.py"
+      },
+      "expect": "WA",
+      "why": "Copies the list but puts the cart's own Line objects in it, so an edit of a line reaches the cart."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-running-total.py"
+      },
+      "expect": "WA",
+      "why": "Keeps a second number for the total and forgets that a new price also counts for the pieces already there."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-price-before-check.py"
+      },
+      "expect": "WA",
+      "why": "Sets the new price before it looks at the limit, so a refused call has changed the line."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-line-of-nothing.py"
+      },
+      "expect": "WA",
+      "why": "Treats a change to 0 like any other number and leaves a line with no pieces in the cart."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nadd rice 50 2\nadd tea 10 3\ntotal\nchange tea 5\ntotal\nlines\nremove rice\ntotal\n",
+          "expected": "yes\nyes\n130\nyes\n150\nrice:50:2 tea:10:5\nyes\n50\n",
+          "explanation": "2 pieces at 50 and 3 at 10 make 130. With 5 of tea it is 150. Without rice only the tea is left, 50."
+        },
+        {
+          "input": "10\nadd tea 10 4\nadd tea 12 2\ntotal\nlines\nedit 1 1\nmine\nlines\nadd tea 5 15\ntotal\nchange soap 1\n",
+          "expected": "yes\nyes\n72\ntea:12:6\ntea:12:1\ntea:12:6\nno\n72\nno\n",
+          "explanation": "All 6 pieces cost 12 now, so the total is 72. The program's edit changes only its own list. 6 and 15 pieces are more than 20, so that call is refused and the price stays 12. There is no soap."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\ntotal\n",
+          "note": "an empty cart"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nadd tea 3 20\nadd tea 4 1\ntotal\nchange tea 21\nchange tea 20\nadd dal 5 21\nlines\ntotal\n",
+          "note": "exactly 20 pieces, and one more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nadd tea 3 2\nadd dal 5 1\nchange tea 0\nlines\nremove tea\nadd tea 4 1\nlines\ntotal\n",
+          "note": "changed to 0, then added again: a new line at the end"
+        },
+        {
+          "input": "5\nadd tea 3 15\nadd tea 9 6\ntotal\nadd tea 9 5\ntotal\n",
+          "note": "a refused add leaves the old price"
+        },
+        {
+          "input": "7\nadd tea 100 3\nadd tea 1 1\ntotal\nchange tea 2\ntotal\nremove tea\ntotal\n",
+          "note": "a new price counts for the old pieces, also downwards"
+        },
+        {
+          "input": "10\nadd tea 3 2\nadd dal 5 4\nlines\nedit 2 0\nedit 1 30\nedit 3 7\ntotal\nempty\nmine\nlines\n",
+          "note": "the given list is emptied and its lines edited"
+        },
+        {
+          "input": "8\nadd tea 3 2\nlines\nchange tea 9\nmine\nadd tea 7 1\nmine\nremove tea\nmine\n",
+          "note": "an earlier list does not follow the cart"
+        },
+        {
+          "input": "7\nchange tea 0\nremove tea\nadd tea 3 1\nremove tea\nremove tea\nchange tea 3\ntotal\n",
+          "note": "unknown names are refused"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          90,
+          "mix"
+        ],
+        [
+          4,
+          140,
+          "mix"
+        ],
+        [
+          5,
+          250,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          600,
+          "mix"
+        ],
+        [
+          22,
+          1500,
+          "large"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "How many places in your class know what the goods cost? If there are two, every method has to keep both right.",
+    "Work the total out from the lines when it is asked. In each method check for a refusal before you change the first field.",
+    "A new list with the same `Line` objects in it is only half a copy. `lines()` needs a new `Line` for each one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for total, O(n) for the rest",
+      "space": "O(n)",
+      "summary": "Keep a running total beside the lines and correct it in each method. One missed case, such as a new price, and the two disagree for good."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) for a call, n the number of lines",
+      "space": "O(n), and O(n) for each list given out",
+      "summary": "The lines are the only truth: the total is worked out from them, and only copies of them leave the cart."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A cart has lines and a total. How do you make sure the two never disagree?",
+    "back": "Store only the lines and work the total out from them. Let no method, and no `Line` object you hand out, change a line behind the cart's back."
+  },
+  "related": [
+    "lld-class-register-copy",
+    "lld-timetable-copied-in",
+    "lld-savings-account-floor"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Cart jiska total hamesha uski lines se milta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `add name price quantity`, `change name quantity`, `remove name`, `total`: wo method call karo\n- `lines`: `lines()` call karo, list chhapo, aur use program ki apni list bana lo\n- `edit i quantity`: program apni list ki `i`-vi line ki quantity badalta hai, `1` se ginkar; list chhoti ho to kuch nahi hota\n- `empty`: program apni list se sab kuch hata deta hai\n- `mine`: program ki apni list chhapo, jo shuru mein khaali hai",
+      "output_format": "`edit` aur `empty` ko chhodkar har command ke liye ek line: `add`, `change` aur `remove` ke liye `yes` ya `no`; `total` ke liye number; `lines` aur `mine` ke liye har line `name:price:quantity` jaisi, space se judi, ya khaali list ke liye `-`.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ price ≤ 100000`\n- `1 ≤ quantity ≤ 30`, `add` mein; `0 ≤ quantity ≤ 30`, `change` aur `edit` mein\n- `1 ≤ i ≤ 40`; alag alag naam zyada se zyada 40",
+      "statement_rules": {
+        "output_when_empty": "Khaali cart ka total 0 hota hai, aur khaali list `-` chhapti hai. Kam se kam ek command kuch chhapta hai."
+      },
+      "hints": [
+        "Tumhari class mein kitni jagah saamaan ka daam pata hai? Do hon to har method ko dono sahi rakhne padenge.",
+        "Total ko poochhne par lines se nikalo. Har method mein pehla field badalne se pehle dekho ki call mana to nahi.",
+        "Nayi list jisme wahi `Line` objects hon, aadhi copy hai. `lines()` ko har ek ke liye nayi `Line` chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Lines ke paas ek chalta hua total rakho aur har method mein use theek karo. Ek case chhoota, jaise naya daam, to dono hamesha ke liye alag."
+        },
+        {
+          "name": "optimal",
+          "summary": "Lines hi ek sach hain: total unhi se nikalta hai, aur cart se bahar sirf unki copies jaati hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "50 wale 2 aur 10 wale 3 pieces se 130 banta hai. Tea 5 ho to 150. Rice hata to sirf tea bachti hai, 50."
+            },
+            {
+              "explanation": "Ab saare 6 pieces 12 ke hain, isliye total 72 hai. Program ka edit sirf uski apni list badalta hai. 6 aur 15 pieces milkar 20 se zyada hain, isliye call mana hai aur daam 12 hi rehta hai. Soap hai hi nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Cart ke paas lines aur total hain. Ye kaise pakka karein ki dono kabhi alag na hon?",
+        "back": "Sirf lines rakho aur total unse nikalo. Koi method, ya tumhara diya koi `Line` object, cart ke peeche se line na badal sake."
+      }
+    }
+  }
+}

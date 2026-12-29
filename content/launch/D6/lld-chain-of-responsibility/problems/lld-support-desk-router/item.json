@@ -1,0 +1,415 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-support-desk-router",
+  "version": 1,
+  "title": "Support Desk Router with a Last Resort",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "machine-coding",
+      "support-desk"
+    ],
+    "patterns": [
+      "chain-of-responsibility",
+      "dependency-injection"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own support desk, hours, loads, commands and tests; the common idea of handlers in a row with a last one that takes the rest.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "Chain of responsibility",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "There is one router; its waiting desk is called `rest`. The clock starts at 9. The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `agent name from to limit topic ...`: a new agent with 1 to 4 topics, added to the router\n- `robot name n`: the program's own desk, added to the router; it takes tickets of weight 1 while it holds fewer than `n`\n- `time hour`: set the clock\n- `route id topic weight`, `close id`, `retry`: call the router\n- `waiting`: the ids in `rest`\n- `load name`: ask an agent\n- `offers name`: the ids that this robot was offered since the last `offers` for it",
+  "output_format": "One line for every `route`, `close`, `retry`, `waiting`, `load` and `offers`: the word or number returned. A list is joined by single spaces, and is `-` when it is empty.",
+  "constraints": "- `1 ≤ q ≤ 500`\n- `0 ≤ from, to, hour ≤ 23`\n- `1 ≤ weight, n ≤ 9`\n- `1 ≤ limit ≤ 100`\n- at most 20 agents and robots, all names different",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "hour",
+      "type": "int",
+      "min": 0,
+      "max": 23
+    },
+    {
+      "name": "weight",
+      "type": "int",
+      "min": 1,
+      "max": 9
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty list prints `-`. A router without desks sends every ticket to `rest`. At least one line is always printed.",
+    "ties": "When several desks could take a ticket, the one that was added first takes it."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-callers-list.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the caller's list of topics, so every agent ends up with the topics of the newest one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hour-read-once.py"
+      },
+      "expect": "WA",
+      "why": "Reads the clock when the agent is made, so a later hour never changes who is at work."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-known-desks.py"
+      },
+      "expect": "WA",
+      "why": "Offers tickets only to desks of the class Agent, so the program's robot is never asked."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-holder-after-retry.py"
+      },
+      "expect": "WA",
+      "why": "Does not note the new desk after a retry, so closing the ticket asks the waiting desk and the load stays."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-night-shift-forgotten.py"
+      },
+      "expect": "WA",
+      "why": "Treats every shift as one inside a day, so an agent from 22 to 6 is never at work."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nagent asha 9 17 5 card login\nroute t1 card 3\nroute t2 login 3\nroute t3 bus 1\nload asha\nclose t1\nclose t9\nwaiting\n",
+          "expected": "asha\nrest\nrest\n3\nasha\nnone\nt2 t3\n",
+          "explanation": "Asha takes `t1`. With `t2` her load would be 6, over 5, and `bus` is not her topic, so both wait. Closing `t1` does not move the waiting tickets by itself."
+        },
+        {
+          "input": "16\nagent asha 9 17 5 card\nagent noor 22 6 9 card bus\nrobot bot 1\nroute t1 card 4\nroute t2 card 4\nroute t3 mess 1\nroute t4 bus 1\noffers bot\ntime 23\nretry\nwaiting\nroute t2 bus 1\nclose t2\nclose t3\nroute t2 card 6\nload noor\n",
+          "expected": "asha\nrest\nbot\nrest\nt2 t3 t4\nt2 t4\n-\nagain\nnoor\nbot\nnoor\n7\n",
+          "explanation": "At 9 Noor is not at work, so `t2` waits. The robot takes `t3`, and then it is full. At 23 Noor is at work and `retry` gives her `t2` and `t4`. `t2` is still open, so it is refused as `again`. After closing, its id can be used for a new ticket, and Noor holds 1 and 6."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nroute t1 card 1\nwaiting\nclose t1\nwaiting\n",
+          "note": "no desk but the last one"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "12\nagent a 9 12 4 card\nroute t1 card 3\nroute t2 card 2\nroute t3 card 1\nclose t1\ntime 11\nroute t4 card 3\nclose t4\ntime 12\nroute t5 card 1\nload a\nwaiting\n",
+          "note": "the first hour, the last hour, the hour of leaving, and exactly the limit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "13\nagent n 22 6 9 card\nagent d 5 5 9 bus\ntime 22\nroute t1 card 1\ntime 0\nroute t2 card 1\ntime 5\nroute t3 card 1\nroute t4 bus 1\ntime 6\nroute t5 card 1\nroute t6 bus 1\nwaiting\n",
+          "note": "a shift over midnight, and one for the whole day"
+        },
+        {
+          "input": "7\nagent a 0 0 9 card\nagent b 0 0 9 bus\nroute t1 card 1\nroute t2 bus 1\nroute t3 mess 1\nload a\nload b\n",
+          "note": "each agent keeps the own topics"
+        },
+        {
+          "input": "9\nroute t1 card 1\nroute t2 card 1\nroute t3 bus 1\nroute t4 card 9\nroute t5 card 1\nagent a 0 0 3 card\nretry\nwaiting\nload a\n",
+          "note": "a retry takes neighbours in the list and keeps the order of the rest"
+        },
+        {
+          "input": "7\nroute t1 card 5\nagent a 0 0 5 card\nretry\nroute t1 card 5\nclose t1\nload a\nroute t2 card 5\n",
+          "note": "a ticket taken by a retry is closed at its new desk"
+        },
+        {
+          "input": "9\nagent a 0 0 2 card\nrobot r 2\nroute t1 card 1\nroute t2 bus 1\nroute t1 bus 1\noffers r\nroute t3 card 9\noffers r\noffers r\n",
+          "note": "nobody is asked for an open id, and nobody after the taker"
+        },
+        {
+          "input": "10\nrobot r 1\nrobot s 1\nroute t1 card 2\nroute t2 card 1\nroute t3 card 3\nroute t4 card 1\noffers s\nretry\noffers r\noffers s\n",
+          "note": "a retry offers every waiting ticket once to each desk"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          "night"
+        ],
+        [
+          3,
+          50,
+          "robot"
+        ],
+        [
+          4,
+          80,
+          "full"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          500,
+          "large"
+        ],
+        [
+          12,
+          500,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "night"
+        ],
+        [
+          22,
+          400,
+          "robot"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Who knows whether an agent can take a ticket? Only the agent. The router needs nothing but the answer of `offer`.",
+    "Let the router remember for each open id which desk holds it. That answers `again` and `close` without asking anybody else.",
+    "In `retry` walk over a copy of the waiting tickets. Offer each one to the row without the waiting desk; when it is taken, finish it at `waiting` and note the new holder."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(d) for a ticket, with d desks",
+      "space": "O(t) for t open tickets",
+      "summary": "The router itself checks topics, hours and loads with an if for each kind of desk. Every new kind of desk opens the router again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(d) for a ticket, O(w · d) for a retry over w waiting tickets",
+      "space": "O(t) for t open tickets",
+      "summary": "Each desk decides about itself in one call, the router only keeps the order and who holds what."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Tickets go to the first desk that can take them. What should the router know about topics, hours and loads?",
+    "back": "Nothing. Each desk answers one call: taken or not. The router keeps the order, who holds which ticket, and a last desk that never refuses."
+  },
+  "related": [
+    "lld-expense-goes-up",
+    "lld-log-writers-in-chain",
+    "lld-request-filters-pipeline"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Support desk router jisme aakhri desk baaki sab leta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Ek hi router hai; uske waiting desk ka naam `rest` hai. Ghadi 9 se shuru hoti hai. Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `agent name from to limit topic ...`: 1 se 4 topics wala naya agent, router mein joda hua\n- `robot name n`: program ka apna desk, router mein joda hua; wo weight 1 ke tickets leta hai jab tak uske paas `n` se kam hon\n- `time hour`: ghadi set karo\n- `route id topic weight`, `close id`, `retry`: router ko call karo\n- `waiting`: `rest` ki ids\n- `load name`: agent se poocho\n- `offers name`: is robot ko pichhle `offers` ke baad jo ids offer hui",
+      "output_format": "Har `route`, `close`, `retry`, `waiting`, `load` aur `offers` ke liye ek line: jo shabd ya number return hua. List ek ek space se judi hoti hai, aur khaali ho to `-` hoti hai.",
+      "constraints": "- `1 ≤ q ≤ 500`\n- `0 ≤ from, to, hour ≤ 23`\n- `1 ≤ weight, n ≤ 9`\n- `1 ≤ limit ≤ 100`\n- agents aur robots milakar 20 tak, sab naam alag",
+      "statement_rules": {
+        "output_when_empty": "Khaali list ke liye `-` chhapta hai. Bina desks wala router har ticket `rest` ko deta hai. Kam se kam ek line hamesha chhapti hai.",
+        "ties": "Kai desks ticket le sakte hon to wo leta hai jo pehle joda gaya."
+      },
+      "hints": [
+        "Agent ticket le sakta hai ya nahi, ye kaun jaanta hai? Sirf agent. Router ko `offer` ke jawab ke siva kuch nahi chahiye.",
+        "Router har khuli id ke liye yaad rakhe ki wo kis desk ke paas hai. Isse `again` aur `close` ka jawab kisi aur se pooche bina mil jaata hai.",
+        "`retry` mein waiting tickets ki copy par chalo. Har ek ko waiting desk ke bina baaki line ko offer karo; koi le le to use `waiting` par finish karo aur naya desk likh lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Router khud har kism ke desk ke liye if lagakar topics, hours aur loads dekhta hai. Desk ki har nayi kism par router phir kholna padta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har desk apne baare mein ek hi call mein tay karta hai, router sirf kram aur kaun kya rakhta hai yaad rakhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Asha `t1` leti hai. `t2` ke saath uska load 6 hota, 5 se zyada, aur `bus` uska topic nahi hai, isliye dono wait karte hain. `t1` band karne se waiting tickets apne aap nahi hilte."
+            },
+            {
+              "explanation": "9 baje Noor kaam par nahi hai, isliye `t2` wait karta hai. Robot `t3` leta hai, aur phir bhar jaata hai. 23 baje Noor kaam par hai aur `retry` use `t2` aur `t4` deta hai. `t2` abhi khula hai, isliye jawab `again` hai. Band hone ke baad uski id naye ticket ke liye chal jaati hai, aur Noor ke paas 1 aur 6 hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ticket us pehle desk ko milta hai jo use le sakta hai. Router ko topics, hours aur loads ke baare mein kya pata hona chahiye?",
+        "back": "Kuch nahi. Har desk ek call ka jawab deta hai: liya ya nahi. Router kram rakhta hai, kaunsa ticket kiske paas hai, aur ek aakhri desk jo kabhi mana nahi karta."
+      }
+    }
+  }
+}

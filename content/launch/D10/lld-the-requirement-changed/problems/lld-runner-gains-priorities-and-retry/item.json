@@ -1,0 +1,394 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-runner-gains-priorities-and-retry",
+  "version": 1,
+  "title": "Job Runner Gains Priorities, Retry and Pause",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "machine-coding",
+      "changing-requirements"
+    ],
+    "patterns": [
+      "strategy",
+      "state",
+      "dependency-injection"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own school server's job runner, rules, numbers and tests; the common interview step of adding priorities, retries and pauses to a runner that already works.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d10",
+      "module": "The requirement changed",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command; the first one is `runner`.\n\n- `runner`: a new runner\n- `plan name fixed times wait`, `plan name doubling times first`: make one of your plans\n- `plan name zigzag last`: makes the program's plan, which waits 1 tick after odd attempts and 3 after even ones, and gives up after attempt `last`\n- `job id priority plan fails`: submits a job whose first `fails` attempts fail\n- `chain id priority plan next`: submits a job that succeeds at once and, while it runs, submits the job `next` with the same priority and plan, which also succeeds at once\n- `tick`, `pause id`, `resume id`, `pauseall`, `resumeall`, `state id`, `ready`",
+  "output_format": "For `tick` the returned id and then the attempt that the job was given, or `-` when nothing ran. For `state` the word, for `ready` the ids joined by spaces (`-` when none). For `runner` and `plan` nothing, for all others `yes` or `no`.",
+  "constraints": "- `1 ≤ q ≤ 1000`\n- `1 ≤ priority ≤ 9`\n- `0 ≤ times, fails ≤ 10, 1 ≤ last ≤ 10`\n- `0 ≤ wait ≤ 20, 1 ≤ first ≤ 5`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "priority",
+      "type": "int",
+      "min": 1,
+      "max": 9
+    },
+    {
+      "name": "fails",
+      "type": "int",
+      "min": 0,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "`ready` prints `-` when no job is ready. A plan is always made before a job names it."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plan-counts-for-itself.py"
+      },
+      "expect": "WA",
+      "why": "The plan doubles a number that it keeps, so two jobs with the same plan make each other wait longer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-retry-goes-to-the-back.py"
+      },
+      "expect": "WA",
+      "why": "Puts a failed job at the end of the line, so it loses its place among jobs of the same priority."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pause-all-marks-every-job.py"
+      },
+      "expect": "WA",
+      "why": "Stops the runner by pausing every job, so starting it again also resumes the jobs that were paused one by one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-clock-stops-with-the-runner.py"
+      },
+      "expect": "WA",
+      "why": "Does not move the clock while the runner is stopped, so waiting jobs come back too late."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "12\nrunner\nplan calm fixed 2 1\njob mail 3 calm 1\njob bake 5 calm 0\nready\ntick\ntick\nstate mail\ntick\nstate mail\ntick\nstate mail\n",
+          "expected": "yes\nyes\nbake mail\nbake 1\nmail 1\nwaiting\n-\nready\nmail 2\ndone\n",
+          "explanation": "The higher priority runs first. The first attempt of `mail` fails at clock 2 and the plan says wait 1, so it can run again from clock 4. Its second attempt succeeds."
+        },
+        {
+          "input": "19\nrunner\nplan grow doubling 1 2\nchain pack 4 grow send\njob wash 4 grow 5\ntick\nready\npause wash\npauseall\ntick\nresumeall\ntick\nstate wash\nresume wash\ntick\ntick\ntick\ntick\nstate wash\npause wash\n",
+          "expected": "yes\nyes\npack 1\nwash send\nyes\nyes\n-\nyes\nsend 1\npaused\nyes\nwash 1\n-\n-\nwash 2\nfailed\nno\n",
+          "explanation": "`pack` submits `send` while it runs. `wash` came earlier, but it is paused, and it stays paused after `resumeall`. It fails at clock 4, waits 2 ticks and fails again at clock 7; the plan allows one retry only."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nrunner\ntick\nready\nstate mail\npause mail\nresume mail\nresumeall\npauseall\n",
+          "note": "a runner with nothing to do"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "14\nrunner\nplan none fixed 0 5\nplan now fixed 1 0\nplan own zigzag 2\njob a 1 none 1\njob b 1 now 10\njob c 1 own 10\ntick\ntick\ntick\ntick\ntick\ntick\nready\n",
+          "note": "a plan with no retries, one with wait 0, and the last attempt of the program's own plan"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "13\nrunner\nplan grow doubling 3 1\njob a 2 grow 10\njob b 1 grow 10\ntick\ntick\ntick\ntick\ntick\ntick\ntick\ntick\nstate b\n",
+          "note": "two jobs share one doubling plan and wait the same"
+        },
+        {
+          "input": "8\nrunner\nplan now fixed 3 0\njob a 5 now 2\njob b 5 now 0\ntick\nready\ntick\ntick\n",
+          "note": "a retry keeps its place before a job that was submitted later"
+        },
+        {
+          "input": "14\nrunner\nplan calm fixed 3 2\njob a 1 calm 2\ntick\npause a\ntick\ntick\nresume a\ntick\npauseall\ntick\ntick\nresumeall\ntick\n",
+          "note": "the waiting time goes on while the job is paused and while the runner is stopped"
+        },
+        {
+          "input": "12\nrunner\nplan calm fixed 1 1\njob a 9 calm 0\npause a\npauseall\njob b 1 calm 0\nready\npauseall\nresumeall\nresumeall\ntick\nstate a\n",
+          "note": "a job paused before the runner stops stays paused, one submitted while it is stopped runs"
+        },
+        {
+          "input": "11\nrunner\nplan calm fixed 1 1\njob a 1 calm 0\ntick\njob a 1 calm 0\nchain b 1 calm a\ntick\ntick\nstate a\nresume a\npause b\n",
+          "note": "an id is used once for all, also by a job that a chain wants to submit"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "retry"
+        ],
+        [
+          4,
+          80,
+          "pause"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          1000,
+          "mix"
+        ],
+        [
+          12,
+          1000,
+          "pause"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "retry"
+        ],
+        [
+          22,
+          400,
+          "pause"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which facts belong to one job, which to the plan, and which to the runner? The number of attempts is not a fact about the plan.",
+    "A stopped runner and a paused job are two switches in two places. Neither has to change the other.",
+    "Give each job an object with its attempts, its pause and the clock from which it can run. Both `tick()` and `ready()` pick from the same sorted line, one for the clock now, one for the next."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(j) for a tick",
+      "space": "O(j)",
+      "summary": "Keep one list for each condition: ready, waiting, paused, and paused while waiting. Every command then moves jobs between lists, and each new rule adds more lists."
+    },
+    {
+      "name": "optimal",
+      "time": "O(j log j) for a tick, with j jobs",
+      "space": "O(j)",
+      "summary": "Each job's object knows whether it can run at a given clock, the plan only answers how long to wait, and the runner picks the first."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Many jobs share one retry plan. Where does the number of failed attempts live?",
+    "back": "In the object of each job. The plan only answers a question about a number it is given, so it holds no state and can serve everybody."
+  },
+  "related": [
+    "lld-notifier-gains-quiet-hours",
+    "lld-board-gains-camel-and-undo"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Job runner mein priority, retry aur pause judte hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai; pehli command `runner` hoti hai.\n\n- `runner`: naya runner\n- `plan name fixed times wait`, `plan name doubling times first`: tumhara ek plan banate hain\n- `plan name zigzag last`: program ka plan banata hai, jo odd attempts ke baad 1 tick aur even ke baad 3 rukta hai, aur attempt `last` ke baad chhod deta hai\n- `job id priority plan fails`: aisa job submit karta hai jiske pehle `fails` attempts fail hote hain\n- `chain id priority plan next`: aisa job submit karta hai jo turant safal hota hai aur chalte waqt `next` job ko usi priority aur plan ke saath submit karta hai, jo bhi turant safal hota hai\n- `tick`, `pause id`, `resume id`, `pauseall`, `resumeall`, `state id`, `ready`",
+      "output_format": "`tick` ke liye return hui id aur phir wo attempt jo job ko mila, ya `-` jab kuch na chala. `state` ke liye word, `ready` ke liye ids beech mein space ke saath (`-` jab koi na ho). `runner` aur `plan` ke liye kuch nahi, baaki sab ke liye `yes` ya `no`.",
+      "constraints": "- `1 ≤ q ≤ 1000`\n- `1 ≤ priority ≤ 9`\n- `0 ≤ times, fails ≤ 10, 1 ≤ last ≤ 10`\n- `0 ≤ wait ≤ 20, 1 ≤ first ≤ 5`",
+      "statement_rules": {
+        "output_when_empty": "Jab koi job ready na ho to `ready` `-` print karta hai. Plan hamesha us job se pehle banta hai jo uska naam leta hai."
+      },
+      "hints": [
+        "Kaunsi baat ek job ki hai, kaunsi plan ki, aur kaunsi runner ki? Attempts ki ginti plan ki baat nahi hai.",
+        "Ruka hua runner aur paused job do switches hain, do alag jagah. Kisi ko doosre ko badalna nahi padta.",
+        "Har job ko ek object do jisme uske attempts, uska pause aur wo clock ho jab se wo chal sakta hai. `tick()` aur `ready()` dono ek hi sorted line se chunte hain, ek abhi ki clock ke liye, ek agli ke liye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har haalat ke liye ek list rakho: ready, waiting, paused, aur waiting mein paused. Tab har command jobs ko lists ke beech ghumati hai, aur har naya niyam aur lists jodta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har job ka object jaanta hai ki kisi clock par wo chal sakta hai ya nahi, plan sirf batata hai kitna rukna hai, aur runner pehla chunta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Badi priority pehle chalti hai. `mail` ka pehla attempt clock 2 par fail hota hai aur plan 1 wait kehta hai, isliye wo clock 4 se phir chal sakta hai. Doosra attempt safal hota hai."
+            },
+            {
+              "explanation": "`pack` chalte waqt `send` submit karta hai. `wash` pehle aaya tha, par wo paused hai, aur `resumeall` ke baad bhi paused rehta hai. Wo clock 4 par fail hota hai, 2 ticks rukta hai aur clock 7 par phir fail hota hai; plan sirf ek retry deta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kai jobs ek hi retry plan baant rahe hain. Fail hue attempts ki ginti kahan rahegi?",
+        "back": "Har job ke apne object mein. Plan sirf diye gaye number ke baare mein jawab deta hai, isliye uske paas koi state nahi aur wo sabke kaam aa sakta hai."
+      }
+    }
+  }
+}

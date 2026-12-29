@@ -1,0 +1,382 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-channel-round-is-fixed",
+  "version": 1,
+  "title": "Channel Where Listeners Leave Mid-Round",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "events"
+    ],
+    "patterns": [
+      "observer",
+      "snapshot",
+      "event-queue"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own channel, rules, scripts and tests; the common question of changing a list of observers while they are being told.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "Observer",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `actor name`: make the program's own listener with a new name; it writes down what it hears\n- `once name inner`: make a `OnceListener` with a new name around the actor `inner`\n- `act name message join x`, `act name message leave x`, `act name message say m`: when the actor `name` next hears `message`, it writes it down and then calls the channel like this. An act is done once and is then forgotten; several acts for one message are done in the order given.\n- `join name`, `leave name`, `say message`, `size`: call the channel",
+  "output_format": "For `join` and `leave`: `yes` for true, `no` for false. For `size`: the number. For `say`: everything the actors wrote until it returned, each as `name:message`, in order, or `-` when nothing was heard. The other commands print nothing.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- names and messages are 1 to 12 characters from `a-z`, `0-9`, `_`, `-`\n- each name is made once, before it is used in any command, also inside an act; at most 20 listeners are made",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A message that no actor hears prints -, and an empty channel has size 0. At least one command prints something."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walks-the-live-list.py"
+      },
+      "expect": "WA",
+      "why": "Loops over the real list, so a listener that leaves makes the loop jump over the next one, and a new one hears the old message."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-skips-who-just-left.py"
+      },
+      "expect": "WA",
+      "why": "Walks over a copy but asks again whether each one is still in, so whoever left in the middle misses a message of a round that was fixed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-round-inside-a-round.py"
+      },
+      "expect": "WA",
+      "why": "Tells a message at once even while another is being told, so later listeners hear the second message before the first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-list-fixed-when-said.py"
+      },
+      "expect": "WA",
+      "why": "Copies the list when say is called and not when the round starts, so a waiting message goes to an old list."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\nactor asha\nactor ravi\njoin asha\njoin ravi\nact ravi hello leave ravi\nact ravi hello say bye\nsay hello\nsize\nsay again\n",
+          "expected": "yes\nyes\nasha:hello ravi:hello asha:bye\n1\nasha:again\n",
+          "explanation": "Ravi hears hello, leaves and says bye. Bye waits until the round of hello has ended; then only asha is in."
+        },
+        {
+          "input": "12\nactor a\nactor b\nactor c\nonce o a\njoin a\njoin b\njoin o\nact a hi leave b\nact a hi join c\nact a hi say yo\nsay hi\nsize\n",
+          "expected": "yes\nyes\nyes\na:hi b:hi a:hi a:yo c:yo\n2\n",
+          "explanation": "The round of hi is fixed as a, b, o. So b still hears it, and c does not. The once listener passes hi on to a and is gone. When yo starts, a and c are in."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nsay hi\nsize\n",
+          "note": "nobody listens"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nactor a\njoin a\nact a x leave a\nsay x\nsay x\nsize\n",
+          "note": "the only listener leaves while being told"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nactor a\nactor b\njoin a\njoin b\nact a x leave a\nsay x\nsay x\nsize\n",
+          "note": "the first one leaves: the second must not be jumped over"
+        },
+        {
+          "input": "9\nactor a\nactor b\njoin a\njoin b\nact a x leave a\nact a x join a\nsay x\nsay y\nsize\n",
+          "note": "a listener joins itself again in the middle and goes to the end"
+        },
+        {
+          "input": "9\nactor a\nactor b\njoin a\njoin b\nact a x say y\nact b x say z\nact a y say w\nsay x\nsize\n",
+          "note": "two messages wait, in the order they were said"
+        },
+        {
+          "input": "8\nactor a\nonce o a\njoin o\nsay x\nsay y\njoin o\nsay z\nsize\n",
+          "note": "a once listener that joins again passes on one more message"
+        },
+        {
+          "input": "9\nactor a\nactor b\nactor c\njoin a\njoin b\nact a x say y\nact b x leave a\nact b x join c\nsay x\n",
+          "note": "somebody leaves before the waiting message is told"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "few"
+        ],
+        [
+          2,
+          60,
+          "few"
+        ],
+        [
+          3,
+          60,
+          "mix"
+        ],
+        [
+          4,
+          100,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "few"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "few"
+        ],
+        [
+          22,
+          600,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What happens to a loop over a list when a call inside the loop takes something out of that list?",
+    "Let `join` and `leave` work on the real list, and let a round walk over a copy that is made when the round starts.",
+    "`say` puts its message into a queue. If a round is already running, that is all it does; the running `say` empties the queue."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(l) for a round",
+      "space": "O(l)",
+      "summary": "Loop over the list itself and call hear. It is right until a listener joins, leaves or speaks inside the call."
+    },
+    {
+      "name": "optimal",
+      "time": "O(l) for a round",
+      "space": "O(l + waiting messages)",
+      "summary": "A round walks over a copy of the list made at its start, and a queue makes sure that one round ends before the next begins."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A listener leaves, joins or speaks while it is being told. How do you keep the round clean?",
+    "back": "Walk over a copy of the list made when the round starts, and put new messages into a queue that the running call empties round by round."
+  },
+  "related": [
+    "lld-newsletter-who-got-what",
+    "lld-weather-only-what-changed",
+    "lld-sheet-cells-watch-each-other"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Channel jisme sunne wale beech round mein nikalte hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `actor name`: naye naam ka program ka apna listener banao; wo jo sunta hai likh leta hai\n- `once name inner`: naye naam ka `OnceListener` banao, actor `inner` ke upar\n- `act name message join x`, `act name message leave x`, `act name message say m`: actor `name` agli baar `message` sune to use likhta hai aur phir channel ko aise call karta hai. Act ek baar hota hai aur phir bhula diya jaata hai; ek message ke kai acts diye hue kram mein hote hain.\n- `join name`, `leave name`, `say message`, `size`: channel ko call karo",
+      "output_format": "`join` aur `leave` ke liye: true par `yes`, false par `no`. `size` ke liye: number. `say` ke liye: uske lautne tak actors ne jo likha, har ek `name:message` jaisa, kram se, ya kisi ne kuch na suna ho to `-`. Baaki commands kuch print nahi karte.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- naam aur messages 1 se 12 characters ke hain, `a-z`, `0-9`, `_`, `-` se\n- har naam ek baar banta hai, kisi bhi command mein istemal se pehle, act ke andar bhi; zyada se zyada 20 listeners bante hain",
+      "statement_rules": {
+        "output_when_empty": "Jo message koi actor na sune uske liye - print hota hai, aur khaali channel ka size 0 hai. Kam se kam ek command kuch print karta hai."
+      },
+      "hints": [
+        "List par loop chal raha ho aur loop ke andar ka call usi list se kuch nikaal de, to kya hota hai?",
+        "`join` aur `leave` asli list par kaam karein, aur round us copy par chale jo round shuru hote waqt banti hai.",
+        "`say` apna message queue mein daalta hai. Koi round pehle se chal raha ho to bas itna hi; chalta hua `say` queue khaali karta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Seedhe list par loop chalao aur hear call karo. Tab tak sahi hai jab tak koi listener call ke andar join, leave ya say na kare."
+        },
+        {
+          "name": "optimal",
+          "summary": "Round shuru hote waqt bani list ki copy par chalta hai, aur queue pakka karti hai ki ek round khatm ho tabhi agla shuru ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ravi hello sunta hai, leave karta hai aur bye bolta hai. Bye tab tak rukta hai jab tak hello ka round khatm na ho; tab sirf asha andar hai."
+            },
+            {
+              "explanation": "Hi ka round a, b, o par tay hai. Isliye b use phir bhi sunta hai, aur c nahi. Once listener hi ko a tak pahunchakar chala jaata hai. Yo shuru hone par a aur c andar hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Listener ko bataya ja raha hai aur wo usi waqt leave, join ya say karta hai. Round ko saaf kaise rakhein?",
+        "back": "Round shuru hote waqt bani list ki copy par chalo, aur naye messages queue mein daalo, jise chalta hua call round dar round khaali karta hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,380 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-hospital-queue-desk",
+  "version": 1,
+  "title": "Hospital Queue Desk with Emergencies",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "oop",
+      "machine-coding",
+      "clean-code",
+      "queue"
+    ],
+    "patterns": [
+      "single-responsibility",
+      "observer"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hospital, rules, numbers and tests; the common idea of a token queue in which some people go first.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d10",
+      "module": "90-minute rounds",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one command. The program has two hospitals, each with a desk and a board of its own; the first is open at the beginning.\n\n- `hospital k`: go to hospital `k` (`1` or `2`); prints nothing\n- `dept name`, `arrive department patient`, `emergency patient`, `move patient department`, `leave patient`, `next department`, `waiting department`: call the desk\n- `board`: what this hospital's board was shown since the last `board`",
+  "output_format": "One line for every command except `hospital`: `yes` or `no` for true or false, the token or `none`, a list joined by spaces, `-` when it is empty. `board` prints `department:token` for each call of `show`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ k ≤ 2`\n- names: 1 to 12 characters of `a-z`, `0-9`, `_`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 2
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty list is printed as a single dash. At least one command prints a line.",
+    "ties": "Emergencies go by the time they became one in this department, others by the time they came to it."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-count-for-all-desks.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the last number of a department name in a class variable, so the second hospital goes on where the first one stopped."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-move-forgets-the-emergency.py"
+      },
+      "expect": "WA",
+      "why": "Builds a move from leaving and arriving, so an emergency becomes an ordinary patient in the new department."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-newest-emergency-first.py"
+      },
+      "expect": "WA",
+      "why": "Puts a new emergency in front of the whole line, so the one who became an emergency last is called first."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "11\ndept eye\ndept bone\narrive eye asha\narrive eye ravi\narrive bone meena\narrive bone asha\nemergency ravi\nwaiting eye\nnext eye\nmove asha bone\nboard\n",
+          "expected": "yes\nyes\neye-1\neye-2\nbone-1\nnone\nyes\neye-2 eye-1\neye-2\nbone-2\neye:eye-2\n",
+          "explanation": "Asha already waits for `eye`, so `bone` refuses her and its number 2 stays free. Ravi is an emergency and is called first. Then Asha moves and gets `bone-2`."
+        },
+        {
+          "input": "14\ndept eye\ndept bone\narrive eye asha\narrive eye ravi\narrive bone meena\nemergency meena\nemergency asha\nmove meena eye\nwaiting eye\nnext bone\nhospital 2\ndept eye\narrive eye asha\nboard\n",
+          "expected": "yes\nyes\neye-1\neye-2\nbone-1\nyes\nyes\neye-3\neye-1 eye-3 eye-2\nnone\nyes\neye-1\n-\n",
+          "explanation": "Meena stays an emergency after the move, behind Asha who was one in `eye` before her. The second hospital has its own patients, numbers and board."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nnext eye\nboard\n",
+          "note": "a call in a hospital without departments"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\ndept eye\narrive eye asha\nnext eye\nnext eye\nleave asha\narrive eye asha\nwaiting eye\nboard\n",
+          "note": "one patient: called, gone, back with a new token"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\ndept eye\ndept eye\narrive skin asha\narrive eye asha\narrive eye asha\nmove asha eye\nmove asha skin\narrive eye ravi\nwaiting eye\n",
+          "note": "refused calls use up no number"
+        },
+        {
+          "input": "11\ndept eye\narrive eye a\narrive eye b\narrive eye c\narrive eye d\nemergency c\nemergency a\nemergency d\nemergency c\nwaiting eye\nnext eye\n",
+          "note": "three emergencies keep the order in which they became one"
+        },
+        {
+          "input": "10\ndept eye\ndept bone\narrive eye a\narrive eye b\nemergency a\nemergency b\nmove a bone\nmove a eye\nwaiting eye\nwaiting bone\n",
+          "note": "an emergency moves there and back"
+        },
+        {
+          "input": "9\ndept eye\narrive eye a\narrive eye b\nemergency b\nleave b\narrive eye b\nwaiting eye\nemergency b\nwaiting eye\n",
+          "note": "an emergency who left comes back as an ordinary patient"
+        },
+        {
+          "input": "12\ndept eye\narrive eye a\narrive eye b\nhospital 2\ndept eye\narrive eye b\nnext eye\nhospital 1\nnext eye\nboard\nhospital 2\nboard\n",
+          "note": "the same names in two hospitals"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          "two"
+        ],
+        [
+          4,
+          100,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          600,
+          "two"
+        ],
+        [
+          22,
+          1200,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two things have a life of their own here: the desk of the whole hospital and one department. Which of them knows the next number?",
+    "Let a department keep two lines, one for emergencies and one for the others. The order of calling is the first line and then the second.",
+    "The desk remembers in which department each patient waits. A move is then: take out of one department, remember if it was an emergency, join the other."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) for a call",
+      "space": "O(n)",
+      "summary": "One long list of patients with a department and a flag in each entry, sorted again for every question. It works, but numbers, order and the board are all mixed in one class."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) for a call",
+      "space": "O(n)",
+      "summary": "A department owns its numbers and its two lines; the desk only knows who waits where and tells the board."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A hospital desk gives tokens and calls patients of many departments. Which class owns the token numbers and the order?",
+    "back": "The department. It has its own count and its own two lines. The desk only knows who waits where, and tells the board."
+  },
+  "related": [
+    "lld-task-board-with-search",
+    "lld-food-delivery-dispatcher"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Emergency wala hospital queue desk",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek mein ek command hai. Program ke paas do hospital hain, har ek ka apna desk aur apna board; shuru mein pehla khula hai.\n\n- `hospital k`: hospital `k` par jao (`1` ya `2`); kuch print nahi hota\n- `dept name`, `arrive department patient`, `emergency patient`, `move patient department`, `leave patient`, `next department`, `waiting department`: desk ko call karo\n- `board`: pichhle `board` ke baad is hospital ke board ne kya dikhaya",
+      "output_format": "`hospital` ko chhodkar har command ke liye ek line: true ya false ke liye `yes` ya `no`, token ya `none`, list spaces se judi hui, khaali ho to `-`. `board` har `show` call ke liye `department:token` print karta hai.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ k ≤ 2`\n- naam: `a-z`, `0-9`, `_` ke 1 se 12 characters",
+      "statement_rules": {
+        "output_when_empty": "Khaali list ki jagah ek dash print hota hai. Kam se kam ek command line print karta hai.",
+        "ties": "Emergency us waqt ke kram se jaate hain jab wo is department mein emergency bane, baaki aane ke kram se."
+      },
+      "hints": [
+        "Yahan do cheezon ki apni zindagi hai: poore hospital ka desk aur ek department. Agla number inme se kaun jaanta hai?",
+        "Department ko do line rakhne do, ek emergencies ki aur ek baaki ki. Bulane ka kram pehli line, phir doosri line hai.",
+        "Desk yaad rakhta hai ki kaun sa patient kis department mein hai. Tab move matlab: ek department se nikalo, yaad rakho ki emergency tha ya nahi, doosre mein jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Patients ki ek lambi list jisme har entry mein department aur flag ho, har sawaal par phir se sort. Chalta hai, par number, kram aur board sab ek hi class mein mil jaate hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Department apne number aur apni do line khud rakhta hai; desk sirf jaanta hai ki kaun kahan hai aur board ko batata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Asha pehle se `eye` mein wait kar rahi hai, isliye `bone` mana karta hai aur uska number 2 bacha rehta hai. Ravi emergency hai aur pehle bulaya jaata hai. Phir Asha move hoti hai aur `bone-2` paati hai."
+            },
+            {
+              "explanation": "Move ke baad bhi Meena emergency hai, Asha ke peeche, jo `eye` mein usse pehle emergency thi. Doosre hospital ke apne patients, number aur board hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Hospital desk kai departments ke token deta hai aur patients bulata hai. Token ke number aur kram kis class ke hain?",
+        "back": "Department ke. Uski apni ginti aur apni do line hain. Desk sirf jaanta hai ki kaun kahan wait kar raha hai, aur board ko batata hai."
+      }
+    }
+  }
+}

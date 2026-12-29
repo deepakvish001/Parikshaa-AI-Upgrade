@@ -1,0 +1,390 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-electricity-tariff-kinds",
+  "version": 1,
+  "title": "Electricity Meter with Any Tariff",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "oop",
+      "polymorphism",
+      "clean-code"
+    ],
+    "patterns": [
+      "polymorphism",
+      "replace-conditional"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own electricity office, tariffs, code and tests; the common idea of replacing a switch on the kind by one method in each class.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d0",
+      "module": "Polymorphism",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. A tariff and a meter get a new name each time.\n\n- `slab name limit low high`, `flat name fixed rate`, `night name dayRate nightRate`, `solar name free rate`: make a tariff; `solar` is the program's own: the first `free` day units cost nothing, every other unit costs `rate`\n- `meter name tariff`, `use meter day night`, `switch meter tariff`\n- `due meter`: ask the meter",
+  "output_format": "One line for every `due`: the number returned, in paise.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ day, night ≤ 1000`\n- `1 ≤ limit, low, high, fixed, rate, dayRate, nightRate, free ≤ 5000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "day",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "night",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "rate",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A meter with no units owes what its tariff says for 0 units, which is not always 0. At least one due is asked."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-switch-on-the-class-stays.py"
+      },
+      "expect": "WA",
+      "why": "The meter still asks for the class and has no branch for a tariff it does not know."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-units-by-the-new-tariff.py"
+      },
+      "expect": "WA",
+      "why": "Only changes the tariff, so the units used before the switch are charged again by the new one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tariff-counts-the-units.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the units in the tariff object, so meters that share a tariff pay for one another."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nslab home-rate 100 300 500\nflat shop-rate 2000 400\nmeter flat7 home-rate\nmeter shop shop-rate\nuse flat7 90 30\ndue flat7\ndue shop\n",
+          "expected": "40000\n2000\n",
+          "explanation": "Flat 7 used 120 units: 100 at 300 paise and 20 at 500. The shop used nothing and still owes the fixed 2000."
+        },
+        {
+          "input": "8\nsolar roof 10 200\nnight cool 500 100\nmeter hostel cool\nuse hostel 4 10\nswitch hostel roof\ndue hostel\nuse hostel 15 2\ndue hostel\n",
+          "expected": "3000\n4400\n",
+          "explanation": "The first stretch costs 4 · 500 + 10 · 100 = 3000 and stays so after the switch. In the second stretch 10 of the 15 day units are free, and 5 + 2 units cost 1400."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nflat a 7 5\nmeter m a\ndue m\n",
+          "note": "a flat tariff with no units"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nslab s 10 2 9\nmeter m s\nuse m 4 6\ndue m\nuse m 0 1\ndue m\n",
+          "note": "exactly at the slab's limit and one unit over it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nslab s 5 1 10\nmeter a s\nmeter b s\nuse a 5 0\nuse b 3 3\ndue a\ndue b\n",
+          "note": "two meters share one tariff object"
+        },
+        {
+          "input": "7\nslab s 5 1 10\nmeter a s\nuse a 5 0\nswitch a s\nuse a 5 0\ndue a\ndue a\n",
+          "note": "a switch to the same tariff starts the slab again"
+        },
+        {
+          "input": "6\nflat f 50 1\nmeter a f\nuse a 1 1\nswitch a f\nswitch a f\ndue a\n",
+          "note": "each stretch of a flat tariff pays the fixed part"
+        },
+        {
+          "input": "5\nsolar r 3 10\nmeter a r\nuse a 3 0\nuse a 1 1\ndue a\n",
+          "note": "only the program's tariff"
+        },
+        {
+          "input": "10\nnight n 4 1\nflat f 6 2\nmeter a n\nuse a 2 2\nswitch a f\nuse a 1 0\nswitch a n\ndue a\nuse a 0 5\ndue a\n",
+          "note": "there and back again"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "own"
+        ],
+        [
+          4,
+          100,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "own"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "own"
+        ],
+        [
+          22,
+          500,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one branch of `due()` at a time. Whose numbers does it use? Move it there.",
+    "After that `due()` is one call. The only question left is what a meter must remember about the time before a switch.",
+    "At a switch work out the cost of the units so far, add it to a sum, and set both counters to 0. `due()` is that sum plus the cost of the present stretch."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s) for a question after s switches",
+      "space": "O(s)",
+      "summary": "Leave the switch on the class in `Meter`, add a branch for solar, and keep a list of all readings with their tariffs."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for each call",
+      "space": "O(1) for a meter",
+      "summary": "Every tariff works out its own cost; the meter keeps the closed sum, two counters and the present tariff."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A method has one branch for each class it may be given. How do you get rid of the switch?",
+    "back": "Move each branch into the class it asks about, under one common method. The switch becomes a single call, and a new class brings its own branch along."
+  },
+  "related": [
+    "lld-bill-any-discount",
+    "lld-notices-of-many-kinds",
+    "lld-pieces-list-own-moves"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bijli ka meter kisi bhi tariff ke saath",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. Har tariff aur har meter ko har baar naya naam milta hai.\n\n- `slab name limit low high`, `flat name fixed rate`, `night name dayRate nightRate`, `solar name free rate`: tariff banao; `solar` program ka apna hai: pehle `free` day units muft, baaki har unit ka `rate`\n- `meter name tariff`, `use meter day night`, `switch meter tariff`\n- `due meter`: meter se poocho",
+      "output_format": "Har `due` ke liye ek line: jo number return hua, paise mein.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ day, night ≤ 1000`\n- `1 ≤ limit, low, high, fixed, rate, dayRate, nightRate, free ≤ 5000`",
+      "statement_rules": {
+        "output_when_empty": "Bina units wala meter wahi dega jo uska tariff 0 units ka batata hai, aur wo hamesha 0 nahi hota. Kam se kam ek due poochha jaata hai."
+      },
+      "hints": [
+        "`due()` ki ek ek branch lo. Wo kiske numbers use karti hai? Use wahin le jao.",
+        "Uske baad `due()` ek call hai. Bas ye sawaal bachta hai ki switch se pehle ke samay ka meter kya yaad rakhe.",
+        "Switch par ab tak ke units ka daam nikalo, ek sum mein jodo, aur dono counters 0 karo. `due()` wo sum aur abhi ke hisse ka daam hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "`Meter` mein class wala switch rehne do, solar ki ek branch jodo, aur saari readings ki list unke tariff ke saath rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har tariff apna daam khud nikalta hai; meter band hisson ka sum, do counters aur abhi ka tariff rakhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Flat 7 ne 120 units use kiye: 100 ka 300 paise aur 20 ka 500. Shop ne kuch use nahi kiya, phir bhi fixed 2000 dena hai."
+            },
+            {
+              "explanation": "Pehla hissa 4 · 500 + 10 · 100 = 3000 ka hai aur switch ke baad bhi utna hi rehta hai. Doosre hisse mein 15 mein se 10 day units muft hain, aur 5 + 2 units 1400 ke hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek method mein har class ke liye ek branch hai. Is switch se kaise chhutkara mile?",
+        "back": "Har branch ko usi class mein le jao jiske baare mein wo poochti hai, ek saanjhe method ke naam se. Switch ek call ban jaata hai, aur nayi class apni branch saath laati hai."
+      }
+    }
+  }
+}

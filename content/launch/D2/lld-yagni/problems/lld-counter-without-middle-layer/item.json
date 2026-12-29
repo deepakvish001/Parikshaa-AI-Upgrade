@@ -1,0 +1,393 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-counter-without-middle-layer",
+  "version": 1,
+  "title": "Shop Counter without the Middle Layer",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "clean-code",
+      "oop",
+      "yagni"
+    ],
+    "patterns": [
+      "yagni",
+      "remove-middle-man"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own counters, shelves, rules and tests; the common idea of removing classes that only pass calls on.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d2",
+      "module": "Only what is needed (YAGNI)",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. There are two stocks, `a` and `b`, both empty, and two counters, `1` and `2`, both working with stock `a`. Each of the next `q` lines is one command:\n\n- `put stock item n`: the program itself sets the count of an item, which is known from then on\n- `left counter item`, `sell counter item n`, `restock counter item n`: call a counter\n- `use counter stock`: call `useStock`\n- `calls stock`: ask how often `count` and `change` were called on this stock so far",
+  "output_format": "One line for each `left`, `sell` and `restock` (what was returned) and each `calls` (the two numbers with a space between them).",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ n ≤ 1000 for put, 1 ≤ n ≤ 1000 for sell and restock`\n- `item: 1 to 12 characters of a-z, 0-9, _ and -`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 1000,
+      "note": "pieces"
+    },
+    {
+      "name": "item",
+      "type": "string",
+      "min": 1,
+      "max": 12
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An item that no stock command named is unknown; left answers 0 for it. At least one question is asked."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-loses-the-limit.py"
+      },
+      "expect": "WA",
+      "why": "Throws the middle layer away together with the one rule that lived in it, the limit of 10."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-remembers-the-count.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the counts it has seen, so goods sold at the other counter are still there for this one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-the-stock-twice.py"
+      },
+      "expect": "WA",
+      "why": "Asks the stock once if the item is known and once more if enough is there, so each sale pays for two questions."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-minus-one-gets-out.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that the middle layer turned an unknown item into 0."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nput a soap 8\nput b soap 3\nsell 1 soap 2\nleft 1 soap\nuse 1 b\nleft 1 soap\n",
+          "expected": "sold\n6\n3\n",
+          "explanation": "Counter 1 sells two of the eight pieces in stock `a`. After `use 1 b` it works with stock `b`, where three are left."
+        },
+        {
+          "input": "9\nput a oil 20\nsell 1 oil 11\ncalls a\nsell 2 oil 10\nleft 1 oil\nsell 1 oil 10\nsell 1 oil 1\nleft 2 salt\ncalls a\n",
+          "expected": "limit\n0 0\nsold\n10\nsold\nshort\n0\n5 2\n",
+          "explanation": "Eleven is over the limit, and the stock hears nothing of it. After that five calls ask for one count each, and the two sales make two changes. `salt` is unknown, so `left` answers 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nleft 1 soap\n",
+          "note": "nothing is known yet"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nput a oil 20\nsell 1 oil 10\nsell 1 oil 11\nsell 1 oil 10\nsell 1 oil 1\nrestock 1 oil 11\nleft 1 oil\n",
+          "note": "exactly the limit and one over it, exactly all of the goods"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nsell 1 soap 11\ncalls a\nsell 1 soap 10\ncalls a\n",
+          "note": "the limit is checked before anything else, also for an unknown item"
+        },
+        {
+          "input": "6\nput a dal 9\nleft 1 dal\nsell 2 dal 4\nleft 1 dal\nsell 1 dal 6\nleft 2 dal\n",
+          "note": "the other counter sells in between"
+        },
+        {
+          "input": "6\nput a salt 0\nsell 1 salt 1\nrestock 1 salt 5\nleft 1 salt\nrestock 1 pen 5\ncalls a\n",
+          "note": "an item with 0 pieces is known"
+        },
+        {
+          "input": "8\nput a dal 5\nput b dal 7\nuse 1 b\nsell 1 dal 7\nleft 1 dal\nleft 2 dal\ncalls a\ncalls b\n",
+          "note": "one counter moves, the other stays"
+        },
+        {
+          "input": "8\nput a dal 5\nleft 1 dal\nuse 1 b\nleft 1 dal\nput a dal 6\nuse 1 a\nleft 1 dal\ncalls a\n",
+          "note": "there and back again, and the program changes the stock itself"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "pair"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "pair"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "many"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "pair"
+        ],
+        [
+          22,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Follow one `sell` through the three classes. Write down which lines decide something and which only pass the call on.",
+    "Two small rules live in the middle: the limit of 10, and 0 for an unknown item. They need a new home before the layers go.",
+    "Ask `count` once and keep the answer in a local variable. It tells you both whether the item is known and whether enough is there."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a call",
+      "space": "O(1)",
+      "summary": "Keep the layers and give each of them a useStock and a combined question of its own. Every new need then means the same edit in three classes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a call",
+      "space": "O(1)",
+      "summary": "The counter holds the one reference to the stock and the two rules of the middle. Each call asks the count once and decides."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Two classes in the middle only pass calls on. What do you check before you remove them?",
+    "back": "Read each method: does one of them decide something, a limit or a changed answer? Move that rule to a neighbour first. Then join the ends and compare what the callers see."
+  },
+  "related": [
+    "lld-file-saver-two-options",
+    "lld-seating-chart-not-matrix"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Beech ki layer ke bina shop counter",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Do stocks hain, `a` aur `b`, dono khaali, aur do counters, `1` aur `2`, dono stock `a` ke saath. Agli `q` lines mein har ek mein ek command hai:\n\n- `put stock item n`: program khud item ka count rakhta hai, aur tab se item known hai\n- `left counter item`, `sell counter item n`, `restock counter item n`: counter ko call karo\n- `use counter stock`: `useStock` call karo\n- `calls stock`: poocho ki is stock par ab tak `count` aur `change` kitni baar call hue",
+      "output_format": "Har `left`, `sell` aur `restock` (jo return hua) aur har `calls` (do numbers, beech mein space) ke liye ek line.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ n ≤ 1000 for put, 1 ≤ n ≤ 1000 for sell and restock`\n- `item: 1 to 12 characters of a-z, 0-9, _ and -`",
+      "statement_rules": {
+        "output_when_empty": "Jis item ka naam stock ne nahi suna wo unknown hai; left uske liye 0 deta hai. Kam se kam ek sawaal poochha jaata hai."
+      },
+      "hints": [
+        "Ek `sell` ke peeche teeno classes mein jao. Likho ki kaun si lines kuch tay karti hain aur kaun si bas call aage badhati hain.",
+        "Beech mein do chhote niyam rehte hain: 10 ki limit, aur unknown item ke liye 0. Layers hatne se pehle unhe naya ghar chahiye.",
+        "`count` ek baar poocho aur jawab local variable mein rakho. Usi se pata chalta hai ki item known hai ya nahi, aur kaafi hai ya nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Layers rakho aur har ek ko apna useStock aur ek mila hua sawaal do. Phir har nayi zaroorat matlab teen classes mein wahi badlaav."
+        },
+        {
+          "name": "optimal",
+          "summary": "Counter ke paas stock ka akela reference aur beech ke dono niyam hain. Har call count ek baar poochti hai aur faisla karti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Counter 1 stock `a` ke aath mein se do bechta hai. `use 1 b` ke baad wo stock `b` ke saath kaam karta hai, jahan teen bache hain."
+            },
+            {
+              "explanation": "Gyarah limit se upar hai, aur stock ko pata bhi nahi chalta. Uske baad paanch calls ek ek count poochti hain, aur do sales se do changes hote hain. `salt` unknown hai, isliye `left` 0 deta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Beech ki do classes calls ko bas aage badhati hain. Unhe hatane se pehle kya dekhoge?",
+        "back": "Har method padho: kya koi kuch tay karta hai, koi limit ya badla hua jawab? Pehle wo niyam padosi class mein le jao. Phir dono sire jodo aur dekho callers ko kya dikhta hai."
+      }
+    }
+  }
+}

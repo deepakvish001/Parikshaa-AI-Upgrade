@@ -1,0 +1,395 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-warehouse-pick-and-return",
+  "version": 1,
+  "title": "Warehouse: Racks, Picks and Returns",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "oop",
+      "machine-coding",
+      "clean-code"
+    ],
+    "patterns": [
+      "machine-coding",
+      "open-closed"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own warehouse, rules, numbers and tests; the common machine-coding idea of stock that is promised before it is taken.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d10",
+      "module": "90-minute rounds",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `house nearest`, `house fullest`, `house emptiest`: a new warehouse with one of the program's walks; always the first command\n- `rack name room steps`: `addRack(name, room)`; only the program's `nearest` walk knows the `steps`\n- `put item quantity`\n- `available item`, `damaged item`, `show rack`\n- `reserve order item quantity`, `pick order`, `cancel order`\n- `back order item quantity good`, `back order item quantity bad`: calls `takeBack`",
+  "output_format": "One line for every command except `house`: what the method returned, with `yes` for true and `no` for false. A list is printed on one line with spaces, `-` when it is empty.",
+  "constraints": "- `1 ≤ q ≤ 500`\n- `1 ≤ room, quantity ≤ 1000`\n- `1 ≤ steps ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "room",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "pieces"
+    },
+    {
+      "name": "quantity",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty list is printed as -. At least one command prints a line.",
+    "ties": "On equal ranks the rack that was added first comes first."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walk-never-asked.py"
+      },
+      "expect": "WA",
+      "why": "Picks from the racks in the order of adding and never asks the walk it was given."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stores-what-fits.py"
+      },
+      "expect": "WA",
+      "why": "Fills the racks before it knows that everything fits, so a refused delivery leaves pieces behind."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-each-return-alone.py"
+      },
+      "expect": "WA",
+      "why": "Compares each return with what was picked and forgets the returns before it, so pieces come back twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-damaged-back-on-sale.py"
+      },
+      "expect": "WA",
+      "why": "Puts damaged pieces on a rack as well, so they are promised to the next order."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "11\nhouse nearest\nrack a 10 2\nrack b 10 9\nput rice 14\nreserve o1 rice 6\navailable rice\nreserve o2 rice 9\npick o1\nshow a\nback o1 rice 2 good\navailable rice\n",
+          "expected": "yes\nyes\na:10 b:4\nyes\n8\nno\na:rice:6\nrice:4\nok\n10\n",
+          "explanation": "Six of the 14 pieces are promised, so 8 are available and 9 are refused. Rack `a` is nearer, so all six come from it. Two good pieces go back."
+        },
+        {
+          "input": "12\nhouse nearest\nrack a 6 9\nrack b 5 2\nput rice 8\nreserve k rice 5\npick k\nput oil 9\nput oil 8\nback k rice 1 good\nback k rice 5 bad\ndamaged rice\nback k rice 1 bad\n",
+          "expected": "yes\nyes\na:6 b:2\nyes\nb:rice:2 a:rice:3\n-\na:3 b:5\nfull\nok\n5\nmany\n",
+          "explanation": "Rack `b` is nearer and is emptied first. Nine pieces of oil do not fit into 8 free places, so none is stored. A refused return does not count, so all five may still come back damaged; a sixth may not."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nhouse fullest\nput rice 1\n",
+          "note": "no rack at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "13\nhouse emptiest\nrack a 3 1\nrack b 4 1\nput tea 7\nput tea 1\nreserve o tea 7\navailable tea\nreserve o tea 1\npick o\nback o tea 7 good\nback o tea 1 good\nshow a\nshow b\n",
+          "note": "exactly the free room, exactly what is available, exactly what was picked"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\nhouse nearest\nrack a 5 1\nrack b 9 2\nput oil 5\nput rice 3\nreserve o oil 2\npick o\nput rice 4\nshow a\nshow b\n",
+          "note": "racks that already hold the item are filled first"
+        },
+        {
+          "input": "12\nhouse fullest\nrack z 5 1\nrack a 5 1\nrack m 3 1\nput soap 13\nreserve o soap 6\npick o\nreserve p soap 3\npick p\nshow z\nshow a\nshow m\n",
+          "note": "equal ranks: the rack added first; ranks are taken before any piece moves"
+        },
+        {
+          "input": "10\nhouse nearest\nrack a 20 1\nput tea 5\nput oil 5\nreserve o tea 1\nreserve o oil 2\nreserve o tea 3\npick o\npick o\nreserve o tea 1\n",
+          "note": "items in the order of the first reserve, and two reserves for one item add up"
+        },
+        {
+          "input": "12\nhouse nearest\nrack a 9 1\nput tea 5\nreserve o tea 5\ncancel o\navailable tea\ncancel o\nreserve p tea 6\ncancel p\nback o tea 1 good\nreserve o tea 2\npick o\n",
+          "note": "a cancelled order frees its pieces and its name; a refused reserve opens nothing"
+        },
+        {
+          "input": "13\nhouse nearest\nrack a 9 1\nrack a 5 3\nput tea 5\nreserve o tea 5\nback o tea 1 bad\npick o\nback o tea 2 bad\nback o oil 1 bad\nshow a\navailable tea\nshow x\ndamaged oil\n",
+          "note": "damaged pieces never go back on a rack, and unknown names"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          "mix"
+        ],
+        [
+          2,
+          80,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          "tight"
+        ],
+        [
+          4,
+          100,
+          "tight"
+        ],
+        [
+          5,
+          120,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          500,
+          "large"
+        ],
+        [
+          12,
+          500,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "tight"
+        ],
+        [
+          22,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A promise is a number for an item, not a place on a rack. When does the rack have to be chosen?",
+    "Let a rack know only its room and its goods, and an order only what it was promised and what came back. The warehouse joins them.",
+    "`takeBack` with good pieces is `putAway` once more. Check the limit first, then put away, and write the return down only if that worked."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r + o) for a call",
+      "space": "O(r + o)",
+      "summary": "Tie every reserved piece to a rack at once. Later goods and returns then change nothing in the plan, and the walk is asked too early."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r log r + o) for a call",
+      "space": "O(r + o)",
+      "summary": "Count promises by order and item, and choose racks only while picking, in the order that the walk gives."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "An order reserves 6 pieces today and is picked tomorrow. When should the rack be chosen?",
+    "back": "While picking. A reservation is only a count for an order and an item. The racks are chosen from what is on them at that moment, in the order the walk gives."
+  },
+  "related": [
+    "lld-hostel-mess-month",
+    "lld-station-platform-manager"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Warehouse: rack, picking aur returns",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `house nearest`, `house fullest`, `house emptiest`: program ke kisi walk ke saath naya warehouse; hamesha pehli command\n- `rack name room steps`: `addRack(name, room)`; `steps` sirf program ka `nearest` walk jaanta hai\n- `put item quantity`\n- `available item`, `damaged item`, `show rack`\n- `reserve order item quantity`, `pick order`, `cancel order`\n- `back order item quantity good`, `back order item quantity bad`: `takeBack` call karta hai",
+      "output_format": "`house` ke siva har command ke liye ek line: method ne jo return kiya, true ke liye `yes` aur false ke liye `no`. List ek line mein spaces ke saath chhapti hai, khaali ho to `-`.",
+      "constraints": "- `1 ≤ q ≤ 500`\n- `1 ≤ room, quantity ≤ 1000`\n- `1 ≤ steps ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Khaali list - chhapti hai. Kam se kam ek command ek line chhapti hai.",
+        "ties": "Barabar rank par wo rack pehle aata hai jo pehle juda tha."
+      },
+      "hints": [
+        "Reserve karna item ka ek number hai, rack par koi jagah nahi. Rack ko chunna kab zaroori hai?",
+        "Rack sirf apni jagah aur saamaan jaane, order sirf ye ki kya reserve hua aur kya wapas aaya. Warehouse dono ko jodta hai.",
+        "Achhe piece ka `takeBack` dobara `putAway` hi hai. Pehle limit dekho, phir rakho, aur return tabhi likho jab rakhna safal ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har reserve piece ko turant ek rack se baandh do. Phir baad ka saamaan aur returns plan mein kuch nahi badalte, aur walk se bahut jaldi poochha jaata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Reserve ko order aur item se gino, aur rack sirf pick karte waqt chuno, us kram mein jo walk deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "14 mein se chhe piece reserve hain, isliye 8 available hain aur 9 mana ho jaata hai. Rack `a` paas hai, isliye chhe wahin se aate hain. Do achhe piece wapas jaate hain."
+            },
+            {
+              "explanation": "Rack `b` paas hai aur pehle khaali hota hai. Tel ke nau piece 8 khaali jagah mein nahi aate, isliye ek bhi nahi rakha jaata. Mana hua return nahi ginta, isliye paanchon kharab piece wapas aa sakte hain; chhatha nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek order aaj 6 piece reserve karta hai aur kal pick hota hai. Rack kab chunna chahiye?",
+        "back": "Pick karte waqt. Reserve sirf order aur item ki ek ginti hai. Racks us waqt ke saamaan se chune jaate hain, us kram mein jo walk deta hai."
+      }
+    }
+  }
+}

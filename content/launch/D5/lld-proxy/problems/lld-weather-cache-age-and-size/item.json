@@ -1,0 +1,433 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-weather-cache-age-and-size",
+  "version": 1,
+  "title": "Weather Cache with Age and Size Limits",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "caching"
+    ],
+    "patterns": [
+      "proxy",
+      "cache",
+      "least-recently-used"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own weather station, its failures, rules and tests; the common idea of a caching stand-in with limits on age and size.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d5",
+      "module": "Proxy",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. The minute is 0 at the beginning, and all caches stand in front of one station.\n\n- `cache name maxAge maxSize`: a new `CachedWeather`. If the name is taken, the new one takes its place\n- `ask name city`, `forget name city`, `cities name`: use the cache `name`\n- `temp city t`: from now on it is `t` degrees in the city; before that it is 0\n- `tick n`: `n` minutes pass\n- `down`, `up`: the station goes out of order, or works again\n- `log`: the cities for which the station was called since the last `log`",
+  "output_format": "One line for every `ask`, `forget`, `cities` and `log`. When it works, the station answers `city:t`. `forget` prints `yes` or `no`. `cities` and `log` print names joined by spaces, or `-` when there is none.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ maxAge ≤ 1000`\n- `1 ≤ maxSize ≤ 50`\n- `0 ≤ t ≤ 50, 1 ≤ n ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "maxAge",
+      "type": "int",
+      "min": 0,
+      "max": 1000,
+      "note": "minutes"
+    },
+    {
+      "name": "maxSize",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 0,
+      "max": 50,
+      "note": "degrees"
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "minutes"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty list of cities is printed as `-`. At least one question is asked.",
+    "ties": "The order of the calls decides, not the minute, so two calls in one minute are never equal."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-use-makes-it-younger.py"
+      },
+      "expect": "WA",
+      "why": "Sets the time anew whenever a kept answer is used, so a city asked for often is never fetched again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-in-first-out.py"
+      },
+      "expect": "WA",
+      "why": "Does not move a city when a kept answer is used, so the city fetched first leaves although it was asked for just now."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-failure.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the word down like any other answer, so the city stays down after the station works again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-answers-stay.py"
+      },
+      "expect": "WA",
+      "why": "Always throws out the city asked for longest ago and never the answers that are too old, so dead answers fill the cache."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-room-before-the-reply.py"
+      },
+      "expect": "WA",
+      "why": "Makes room before it knows the reply, so a station that is down still pushes a good answer out."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\ncache home 10 2\ntemp pune 30\nask home pune\ntemp pune 33\ntick 10\nask home pune\nask home goa\ncities home\nlog\n",
+          "expected": "pune:30\npune:30\ngoa:0\npune goa\npune goa\n",
+          "explanation": "After 10 minutes the answer for pune has age 10, which is still allowed, so the old 30 is returned. The station was called once for each city."
+        },
+        {
+          "input": "15\ncache home 5 2\nask home pune\nask home goa\nask home pune\nask home agra\ncities home\ntick 6\ntemp pune 40\ndown\nask home pune\nask home goa\nup\nask home pune\ncities home\nlog\n",
+          "expected": "pune:0\ngoa:0\npune:0\nagra:0\npune agra\npune:0\ndown\npune:40\nagra pune\npune goa agra pune goa pune\n",
+          "explanation": "agra needs room, and goa was asked for longest ago, so goa leaves. While the station is down, pune gets its old answer and goa gets down. When it works again, pune is fetched anew."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\ncache home 5 1\ncities home\nforget home goa\nlog\n",
+          "note": "an empty cache"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\ncache home 4 3\nask home goa\ntick 4\nask home goa\ntick 1\ntemp goa 21\nask home goa\nlog\n",
+          "note": "age exactly maxAge, and one minute more"
+        },
+        {
+          "input": "7\ncache home 0 1\nask home leh\nask home leh\ntick 1\ntemp leh 3\nask home leh\nlog\n",
+          "note": "maxAge 0 keeps an answer for its own minute only"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\ncache home 5 2\nask home goa\ntick 3\nask home goa\ntick 3\ntemp goa 9\nask home goa\ncities home\nlog\n",
+          "note": "using an answer does not make it younger"
+        },
+        {
+          "input": "9\ncache home 5 3\nask home goa\nask home pune\ntick 6\nask home agra\ncities home\nask home leh\ncities home\nlog\n",
+          "note": "all answers that are too old leave together"
+        },
+        {
+          "input": "12\ncache home 5 2\nask home goa\ntick 3\nask home pune\ntick 1\nask home goa\ncities home\ntick 2\nask home agra\ncities home\nask home pune\nlog\n",
+          "note": "only the answers that are too old leave, not the city asked for longest ago"
+        },
+        {
+          "input": "9\ncache home 5 1\nask home goa\ndown\nask home pune\ncities home\nup\nask home pune\ncities home\nlog\n",
+          "note": "down pushes nothing out and is not kept"
+        },
+        {
+          "input": "12\ncache home 2 2\nask home goa\nask home pune\ntick 3\ndown\nask home goa\ncities home\ntick 50\nask home goa\nup\ncities home\nlog\n",
+          "note": "an old answer used while the station is down moves to the end"
+        },
+        {
+          "input": "10\ncache home 9 2\ncache farm 9 2\nask home goa\nask farm goa\nforget home goa\nforget home goa\ncities home\ncities farm\nask home goa\nlog\n",
+          "note": "forget, and two caches in front of one station"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "fresh"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "fresh"
+        ],
+        [
+          6,
+          300,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          600,
+          "mix"
+        ],
+        [
+          22,
+          600,
+          "fresh"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Each kept answer has two times that must not be mixed: when it was fetched, and when its city was last asked for.",
+    "The order of the last calls needs no clock. Keep the answers in a list or an ordered map and move a city to the end when it is asked for.",
+    "Call the station before you change anything in the cache. Only a reply that is kept may push others out."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s) for a call, with s kept answers",
+      "space": "O(s)",
+      "summary": "Give each answer a number for its last call and search all of them for the smallest when room is needed. Right, but there is a counter more to keep true."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a kept answer, O(s) when room is made",
+      "space": "O(s)",
+      "summary": "Keep the answers in the order of the last call, each with the minute of its fetch; the order says who leaves, the minute says who is too old."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A cache has a limit on age and a limit on size. Which two times does an entry need, and what does a hit change?",
+    "back": "The minute of the fetch decides about its age; the order of the last calls decides who leaves. A hit changes only the order, never the minute."
+  },
+  "related": [
+    "lld-picture-loads-on-show",
+    "lld-question-service-daily-limit",
+    "lld-remote-store-batches-in-order"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Umar aur size ki limit wala weather cache",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. Shuru mein minute 0 hai, aur saare caches ek hi station ke aage khade hain.\n\n- `cache name maxAge maxSize`: ek naya `CachedWeather`. Naam pehle se ho to naya uski jagah leta hai\n- `ask name city`, `forget name city`, `cities name`: cache `name` ko istemal karo\n- `temp city t`: ab se city mein `t` degree hai; usse pehle 0\n- `tick n`: `n` minute guzarte hain\n- `down`, `up`: station kharab hota hai, ya phir se chalta hai\n- `log`: pichhle `log` ke baad station ko kin cities ke liye call hui",
+      "output_format": "Har `ask`, `forget`, `cities` aur `log` ke liye ek line. Chalta ho to station `city:t` kehta hai. `forget` par `yes` ya `no`. `cities` aur `log` par naam space se jude hue, ya koi na ho to `-`.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ maxAge ≤ 1000`\n- `1 ≤ maxSize ≤ 50`\n- `0 ≤ t ≤ 50, 1 ≤ n ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Cities ki khaali list `-` chhapti hai. Kam se kam ek sawaal poochha jaata hai.",
+        "ties": "Calls ka kram tay karta hai, minute nahi, isliye ek hi minute ki do calls kabhi barabar nahi hoti."
+      },
+      "hints": [
+        "Har rakhe hue jawab ke do waqt hain jo milne nahi chahiye: wo kab laaya gaya, aur uski city ko aakhri baar kab poocha gaya.",
+        "Aakhri calls ke kram ke liye clock nahi chahiye. Jawab ek list ya kram wale map mein rakho aur poochhi gayi city ko ant mein le jao.",
+        "Cache mein kuch badalne se pehle station ko call karo. Sirf rakha jaane wala jawab hi doosron ko nikaal sakta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har jawab ko uski aakhri call ka number do aur jagah chahiye to sabme sabse chhota dhoondho. Sahi hai, par ek aur counter sambhalna padta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Jawab aakhri call ke kram mein rakho, har ek ke saath laane ka minute; kram batata hai kaun niklega, minute batata hai kaun zyada purana hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "10 minute baad pune ke jawab ki umar 10 hai, jo abhi allowed hai, isliye purana 30 milta hai. Station ko har city ke liye ek call hui."
+            },
+            {
+              "explanation": "agra ko jagah chahiye, aur goa sabse pehle poocha gaya tha, isliye goa nikalta hai. Station down hai to pune ko purana jawab milta hai aur goa ko down. Phir chalne par pune ka naya jawab aata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Cache mein umar ki limit hai aur size ki bhi. Entry ko kaun se do waqt chahiye, aur hit kya badalta hai?",
+        "back": "Laane ka minute umar tay karta hai; aakhri calls ka kram tay karta hai kaun niklega. Hit sirf kram badalta hai, minute kabhi nahi."
+      }
+    }
+  }
+}

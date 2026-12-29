@@ -1,0 +1,385 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-floor-tile-estimate",
+  "version": 1,
+  "title": "Floor Estimate for Tiles of Any Shape",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "oop",
+      "abstraction"
+    ],
+    "patterns": [
+      "abstraction",
+      "polymorphism"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own tile shop, shapes, rules and tests; the common idea of an abstract area that every shape works out for itself.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d0",
+      "module": "Abstraction",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `new`: start a new estimate (one is open at the beginning)\n- `square side count`, `rect length width count`: add tiles\n- `corner side cut count`: add the program's own tiles, squares of `side` without a square of `cut`\n- `area`: ask for `totalArea()`\n- `cost price`: ask for `cost(price)`",
+  "output_format": "One line for every `area` and `cost`: the number returned.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ side, length, width ≤ 300`\n- `1 ≤ cut < side`\n- `1 ≤ count ≤ 1000, 1 ≤ price ≤ 5000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "side",
+      "type": "int",
+      "min": 1,
+      "max": 300,
+      "note": "centimetres"
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "rupees for a square metre"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty estimate has area 0 and cost 0. At least one question is asked."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-which-shape.py"
+      },
+      "expect": "WA",
+      "why": "Picks a formula by the class of the tile, so a shape it does not know adds nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rounds-to-metres-first.py"
+      },
+      "expect": "WA",
+      "why": "Rounds the area up to whole square metres before it uses the price, so small floors cost too much."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\nsquare 50 4\nrect 100 50 2\narea\ncost 300\n",
+          "expected": "20000\n600\n",
+          "explanation": "Four squares of 2500 and two rectangles of 5000 make 20000 square centimetres. That is 2 square metres, at 300 rupees each."
+        },
+        {
+          "input": "7\ncorner 60 20 5\narea\ncost 100\nsquare 10 1\ncost 99\nnew\ncost 500\n",
+          "expected": "16000\n160\n160\n0\n",
+          "explanation": "A corner tile has 3600 − 400 = 3200. After the small square the area is 16100, and at 99 rupees the cost 159.39 is rounded up to 160. The new estimate is empty."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\narea\ncost 5000\n",
+          "note": "an empty estimate"
+        },
+        {
+          "input": "2\nsquare 1 1\ncost 1\n",
+          "note": "the smallest tile costs one rupee"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nsquare 100 1\ncost 7\nsquare 1 1\ncost 7\narea\n",
+          "note": "exactly one square metre, then one square centimetre more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nrect 300 300 1000\nsquare 300 1000\narea\ncost 5000\n",
+          "note": "the largest tiles and the largest price"
+        },
+        {
+          "input": "3\ncorner 2 1 1\narea\ncost 5000\n",
+          "note": "only the program's shape"
+        },
+        {
+          "input": "4\nsquare 5 1\nrect 5 5 1\nsquare 5 2\ncost 100\n",
+          "note": "many small tiles, rounded once"
+        },
+        {
+          "input": "5\nsquare 10 10\nnew\nrect 1 2 3\narea\ncost 5000\n",
+          "note": "a new estimate forgets the old one"
+        },
+        {
+          "input": "6\nsquare 7 2\narea\nrect 3 7 2\narea\ncorner 9 8 1\narea\n",
+          "note": "questions between the tiles"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          "tiny"
+        ],
+        [
+          2,
+          40,
+          "tiny"
+        ],
+        [
+          3,
+          60,
+          "mix"
+        ],
+        [
+          4,
+          80,
+          "own"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "own"
+        ],
+        [
+          22,
+          400,
+          "tiny"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does `Estimate` need from a tile? One number, and `area()` gives it.",
+    "When tiles are added, ask the tile for its area at once and keep only a running total.",
+    "The cost is the total area times the price, divided by 10000 and rounded up. With whole numbers, add 9999 before you divide."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) for a question",
+      "space": "O(n)",
+      "summary": "Keep the sides of every tile in the estimate and choose the formula with an if for each shape. The third shape has no formula there."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a command",
+      "space": "O(1)",
+      "summary": "Each tile works out its own area behind one method; the estimate keeps only the sum and rounds once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "An estimate must add up floor tiles of shapes nobody has drawn yet. What should it know about a tile?",
+    "back": "Only the abstract method `area()`. The sides and the formula stay inside each shape, so a new shape needs no change in the estimate."
+  },
+  "related": [
+    "lld-report-common-frame",
+    "lld-player-any-track"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har shape ki tiles ka farsh estimate",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `new`: naya estimate shuru karo (shuru mein ek khula hota hai)\n- `square side count`, `rect length width count`: tiles jodo\n- `corner side cut count`: program ki apni tiles jodo, `side` ka square jisme `cut` ka square nahi hai\n- `area`: `totalArea()` poocho\n- `cost price`: `cost(price)` poocho",
+      "output_format": "Har `area` aur `cost` ke liye ek line: jo number return hua.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ side, length, width ≤ 300`\n- `1 ≤ cut < side`\n- `1 ≤ count ≤ 1000, 1 ≤ price ≤ 5000`",
+      "statement_rules": {
+        "output_when_empty": "Khaali estimate ka area 0 aur cost 0 hota hai. Kam se kam ek sawaal poochha jaata hai."
+      },
+      "hints": [
+        "`Estimate` ko tile se kya chahiye? Ek number, aur wo `area()` deta hai.",
+        "Tiles judte waqt tile se turant uska area pooch lo aur sirf chalta hua total rakho.",
+        "Cost matlab kul area guna price, 10000 se bhaag, upar round. Poore numbers mein bhaag dene se pehle 9999 jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har tile ki sides estimate mein rakho aur har shape ke liye if se formula chuno. Teesri shape ka formula wahan hai hi nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har tile apna area ek method ke peeche khud nikalti hai; estimate sirf jod rakhta hai aur ek baar round karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "2500 ke chaar square aur 5000 ke do rectangle milkar 20000 square centimetre bante hain. Ye 2 square metre hai, har ek 300 rupaye ka."
+            },
+            {
+              "explanation": "Ek corner tile ka area 3600 − 400 = 3200 hai. Chhote square ke baad area 16100 hai, aur 99 rupaye par 159.39 upar round hokar 160 banta hai. Naya estimate khaali hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Estimate ko aisi shapes ki tiles jodni hain jo abhi kisi ne banayi nahi. Use tile ke baare mein kya pata hona chahiye?",
+        "back": "Sirf abstract method `area()`. Sides aur formula har shape ke andar rehte hain, isliye nayi shape par estimate mein kuch nahi badalta."
+      }
+    }
+  }
+}

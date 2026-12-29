@@ -42,7 +42,7 @@ import { addDays } from "./prep-plan.js";
 /** The screen a catalog hit opens on. */
 const CATALOG_SCREEN: Readonly<Record<SearchCourseHit["kind"], LearnScreenId>> = { course: "courses", sheet: "sheet", roadmap: "roadmap" };
 /** Said beside a topic that opens one of these pages: the same topic may be in DSA Problems too. */
-const PAGE_NAME = { ml: "ML Problems", web: "Web Problems", fde: "FDE Problems" } as const;
+const PAGE_NAME = { ml: "ML Problems", web: "Web Problems", fde: "FDE Problems", lld: "LLD Problems" } as const;
 /** How far back a company's reported problems are counted (as its card on the practice page). */
 export const SEARCH_COMPANY_DAYS = 180;
 

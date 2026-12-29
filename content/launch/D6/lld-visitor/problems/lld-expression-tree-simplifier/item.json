@@ -1,0 +1,402 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-expression-tree-simplifier",
+  "version": 1,
+  "title": "Simplify Arithmetic by Rebuilding the Tree",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "visitor"
+    ],
+    "patterns": [
+      "visitor",
+      "rebuilding-visitor",
+      "template-method"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own expressions, rules, numbers and tests; the common idea of a visitor that returns a new tree and leaves the old one alone.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "Visitor",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. `s`, `a` and `b` are names of saved expressions; saving under an old name replaces what it held.\n\n- `num s value`, `var s name`: save a new `Num` or `Var` as `s`\n- `add s a b`, `mul s a b`: save a new `Add` or `Mul` of the expressions `a` and `b` as `s`\n- `show s`: print it\n- `simplify s`, `replace s name a`, `raise s step`: send the visitor into `s` and print the result, which is not saved. `replace` puts in the expression `a`, `raise` makes every number larger by `step`.\n- `try s name value`: put `Num(value)` in for that name, then simplify the result, and print it",
+  "output_format": "One line for every `show`, `simplify`, `replace`, `raise` and `try`: the expression, with brackets around every sum and product, like `((x+2)*y)`. All but `show` add a space and a word: `same` when the result is the very object saved as `s`, otherwise `new`.",
+  "constraints": "- `2 ≤ q ≤ 500`\n- `0 ≤ value ≤ 20, 1 ≤ step ≤ 5`\n- a saved expression has at most `10` numbers and names in it",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 500
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": 0,
+      "max": 20
+    },
+    {
+      "name": "step",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every name in a command was saved before, so there is no empty expression. At least one line is printed. Results stay below 10^14."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-a-new-node.py"
+      },
+      "expect": "WA",
+      "why": "Makes a new node for every sum and product, so an expression without any change does not come back as the same object."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-writes-into-the-old-tree.py"
+      },
+      "expect": "WA",
+      "why": "Puts the results into the node it got, which changes the saved expression and every other one that uses that node."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-a-plain-rebuild-goes-down.py"
+      },
+      "expect": "WA",
+      "why": "Sends a new `Rebuild` into the sides instead of itself, so a class that extends it is never called below a product."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-before-the-sides-are-done.py"
+      },
+      "expect": "WA",
+      "why": "Checks the sides as they were before the visit, so a side that only became 0 or 1 on the way is missed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nvar x x\nnum zero 0\nnum two 2\nadd a x zero\nmul b a two\nsimplify b\nraise two 3\nshow b\n",
+          "expected": "(x*2) new\n5 new\n((x+0)*2)\n",
+          "explanation": "`(x+0)` becomes `x`, so the product needs a new node. The saved expression `b` has not changed."
+        },
+        {
+          "input": "11\nvar x x\nnum one 1\nadd a x one\nmul b a a\nsimplify b\nreplace b x a\nreplace b y a\nraise b 4\ntry b x 0\ntry b x 6\nshow b\n",
+          "expected": "((x+1)*(x+1)) same\n(((x+1)+1)*((x+1)+1)) new\n((x+1)*(x+1)) same\n((x+5)*(x+5)) new\n1 new\n49 new\n((x+1)*(x+1))\n",
+          "explanation": "There is nothing to simplify and no `y`, so the same object comes back twice. The `x` that `replace` puts in is not replaced again. With `x` as 0 both sides become 1, with 6 they become 7."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nnum a 0\nvar b x\nsimplify a\nsimplify b\nreplace b x b\nreplace b x a\nraise a 1\nraise b 1\n",
+          "note": "a single number and a single name"
+        },
+        {
+          "input": "2\nnum a 20\nshow a\n",
+          "note": "show alone"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nnum a 20\nmul b a a\nmul c b b\nmul d c c\nmul e d b\nsimplify e\nraise e 5\nshow e\n",
+          "note": "ten numbers, the largest product"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nnum zero 0\nvar x x\nvar y y\nmul a x zero\nadd b a a\nmul c y b\nsimplify c\nadd d y b\nsimplify d\n",
+          "note": "a zero that appears only after the inner side is done"
+        },
+        {
+          "input": "8\nnum one 1\nnum zero 0\nvar x x\nadd a zero one\nmul b a x\nsimplify b\nmul c x a\nsimplify c\n",
+          "note": "a one that appears only after the inner side is done"
+        },
+        {
+          "input": "10\nvar x x\nnum one 1\nadd part x one\nmul a part x\nadd b x part\nraise a 2\nreplace b x one\nshow a\nshow b\nshow part\n",
+          "note": "two expressions use one part, and neither is changed"
+        },
+        {
+          "input": "7\nvar x x\nnum two 2\nadd a x two\nadd b a two\nsimplify b\nmul c b two\nsimplify c\n",
+          "note": "numbers with a name between them are not brought together"
+        },
+        {
+          "input": "6\nvar x x\nvar y y\nmul a x y\nreplace a x a\nreplace a y x\nreplace a x x\n",
+          "note": "replace a name by an expression with the same name"
+        },
+        {
+          "input": "8\nvar x x\nvar y y\nnum zero 0\nmul a x y\nadd b y zero\nadd c a b\nsimplify c\ntry c x 1\n",
+          "note": "only one side changes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "plain"
+        ],
+        [
+          4,
+          90,
+          "plain"
+        ],
+        [
+          5,
+          120,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          500,
+          "large"
+        ],
+        [
+          12,
+          500,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "plain"
+        ],
+        [
+          22,
+          300,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`Rebuild` should pass itself on, not a new `Rebuild`. Then a class that changes one method is called at every depth.",
+    "Compare the two results with `left` and `right` as objects, not by their text. Only when one differs is a new node needed.",
+    "Split a visit in two: send the visitor into both sides, then join the results in a method of its own. `Simplify` needs to change only the joining."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) for a question",
+      "space": "O(n)",
+      "summary": "Copy the whole expression each time and write the walk again in every visitor. The answers look right, but nothing is shared and `same` never comes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) for a question",
+      "space": "O(n)",
+      "summary": "One base class walks the tree and joins the results; a visitor writes only the step that differs, and unchanged parts are reused."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Several visitors turn a tree into a new tree. Each changes one small thing. How do you write the walk only once?",
+    "back": "In a base visitor that passes itself on and joins the results. It returns the old node when both sides came back the same, so unchanged parts are shared."
+  },
+  "related": [
+    "lld-document-outline-visitor",
+    "lld-inbox-search-and-export",
+    "lld-cart-visitors-tax-weight"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tree dobara banakar arithmetic simplify karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. `s`, `a` aur `b` save kiye expressions ke naam hain; purane naam par save karne se pehle wala hat jaata hai.\n\n- `num s value`, `var s name`: naya `Num` ya `Var` `s` naam se save karo\n- `add s a b`, `mul s a b`: `a` aur `b` expressions ka naya `Add` ya `Mul` `s` naam se save karo\n- `show s`: use print karo\n- `simplify s`, `replace s name a`, `raise s step`: visitor ko `s` mein bhejo aur result print karo, jo save nahi hota. `replace` expression `a` rakhta hai, `raise` har number ko `step` se badhata hai.\n- `try s name value`: us naam ki jagah `Num(value)` rakho, phir result ko simplify karo, aur print karo",
+      "output_format": "Har `show`, `simplify`, `replace`, `raise` aur `try` ke liye ek line: expression, har sum aur product ke around brackets ke saath, jaise `((x+2)*y)`. `show` ko chhodkar sab ek space aur ek word jodte hain: result wahi object ho jo `s` naam se save hai to `same`, warna `new`.",
+      "constraints": "- `2 ≤ q ≤ 500`\n- `0 ≤ value ≤ 20, 1 ≤ step ≤ 5`\n- save kiye expression mein zyada se zyada `10` numbers aur names hote hain",
+      "statement_rules": {
+        "output_when_empty": "Command ka har naam pehle save ho chuka hota hai, isliye khaali expression nahi hota. Kam se kam ek line print hoti hai. Results 10^14 se neeche rehte hain."
+      },
+      "hints": [
+        "`Rebuild` ko khud ko aage bhejna chahiye, naya `Rebuild` nahi. Tab jo class ek method badalti hai, wo har gehraai par call hoti hai.",
+        "Dono results ko `left` aur `right` se object ki tarah milao, text se nahi. Naya node tabhi chahiye jab koi ek alag ho.",
+        "Visit ko do hisson mein baanto: visitor ko dono sides mein bhejo, phir results ko ek alag method mein jodo. `Simplify` ko sirf jodna badalna hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har baar poora expression copy karo aur har visitor mein walk phir se likho. Jawab sahi dikhte hain, par kuch share nahi hota aur `same` kabhi nahi aata."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek base class tree par chalti hai aur results jodti hai; visitor sirf wo step likhta hai jo alag hai, aur na badle hue hisse phir istemal hote hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`(x+0)` `x` ban jaata hai, isliye product ko naya node chahiye. Save kiya hua `b` nahi badla."
+            },
+            {
+              "explanation": "Simplify karne ko kuch nahi aur `y` hai nahi, isliye do baar wahi object lautta hai. `replace` jo `x` rakhta hai wo dobara replace nahi hota. `x` ko 0 lo to dono sides 1 bante hain, 6 lo to 7."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kai visitors tree se naya tree banate hain. Har ek ek chhoti cheez badalta hai. Walk sirf ek baar kaise likhoge?",
+        "back": "Base visitor mein, jo khud ko aage bhejta hai aur results jodta hai. Dono sides wahi laute to purana node return karta hai, isliye na badle hisse share hote hain."
+      }
+    }
+  }
+}

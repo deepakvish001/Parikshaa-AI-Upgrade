@@ -1,0 +1,407 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-timetable-copied-in",
+  "version": 1,
+  "title": "Timetable Built from a List Still Changing",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "oop",
+      "clean-code",
+      "encapsulation"
+    ],
+    "patterns": [
+      "encapsulation",
+      "defensive-copy",
+      "immutable-object"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own school timetable, rules, numbers and tests; the common idea of a constructor that checks and copies what it is given.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d0",
+      "module": "Encapsulation",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The program has a draft, a list of periods that is empty at the beginning, and a timetable, at first built from an empty list. The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `put subject start end`: add a period at the end of the draft\n- `edit i start end`: change the times of the `i`-th period of the draft, counted from `1`\n- `drop i`: delete the `i`-th period of the draft\n- `draft`: print the draft\n- `build`: build a new `Timetable` from the draft; if it throws the error, the old timetable stays\n- `at minute`, `busy`: ask the timetable\n- `periods`: call `periods()` and print the list\n- `smudge i start end`: call `periods()` and change the times of the `i`-th period of the list it gave\n\n`edit`, `drop` and `smudge` do nothing when the list is shorter than `i`.",
+  "output_format": "One line for each `build` (`ok` or `error`), `at` and `busy` (the answer), `draft` and `periods` (each period as `subject:start-end`, joined by spaces, or `-` for an empty list).",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ start, end, minute ≤ 1440`\n- `1 ≤ i ≤ 60`; the draft never has more than 60 periods",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "start",
+      "type": "int",
+      "min": 0,
+      "max": 1440,
+      "note": "minutes"
+    },
+    {
+      "name": "end",
+      "type": "int",
+      "min": 0,
+      "max": 1440,
+      "note": "minutes"
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 1,
+      "max": 60,
+      "note": "place in a list"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A timetable from an empty list is `free` at every minute, busy 0, and its list is printed as `-`. At least one command prints something."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-copies-only-the-list.py"
+      },
+      "expect": "WA",
+      "why": "Copies the list but keeps the caller's Period objects, so an edit in the draft moves the timetable."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sorts-the-draft.py"
+      },
+      "expect": "WA",
+      "why": "Sorts the list it was given before it copies, so the caller finds its draft in another order."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hands-out-its-own.py"
+      },
+      "expect": "WA",
+      "why": "Copies on the way in but gives its own Period objects out, so the reader can move them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-copies-too-late.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the caller's list and copies it only at the first question, when the draft may have changed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nput art 540 580\nput maths 600 660\nbuild\nat 540\nat 580\nat 659\nbusy\nperiods\n",
+          "expected": "ok\nart\nfree\nmaths\n100\nart:540-580 maths:600-660\n",
+          "explanation": "Art covers 540 to 579, so minute 580 is free. 659 is the last minute of maths. 40 and 60 minutes make 100."
+        },
+        {
+          "input": "12\nput maths 600 660\nput art 540 600\nbuild\ndraft\nedit 1 0 10\nsmudge 1 5 6\ndrop 2\nperiods\nedit 1 10 10\nbuild\nat 600\ndraft\n",
+          "expected": "ok\nmaths:600-660 art:540-600\nart:540-600 maths:600-660\nerror\nmaths\nmaths:10-10\n",
+          "explanation": "Art ends where maths starts, so the list is fine, and the draft keeps its order. Later edits touch only the draft or the list given out. A period from 10 to 10 is an error, so the old timetable stays and has maths at 600."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nbusy\n",
+          "note": "the timetable of an empty list"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nput a 0 100\nput b 99 1440\nbuild\nedit 2 100 1440\nbuild\nat 0\nat 99\nat 100\nat 1440\n",
+          "note": "one shared minute, then none; the ends of the day"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nput a 10 20\nbuild\nedit 1 30 40\nat 10\nat 30\nperiods\n",
+          "note": "an edit in the draft after the building"
+        },
+        {
+          "input": "9\nput a 10 20\nput b 20 30\nbuild\ndrop 1\nput c 40 60\nbusy\nperiods\ndraft\nat 45\n",
+          "note": "the draft grows and shrinks after the building"
+        },
+        {
+          "input": "9\nput a 50 60\nput b 10 20\nput c 55 58\nbuild\ndraft\ndrop 3\nbuild\ndraft\nperiods\n",
+          "note": "the draft keeps its order, also when the building fails"
+        },
+        {
+          "input": "7\nput a 10 20\nput b 30 40\nbuild\nsmudge 1 0 1440\nsmudge 2 5 5\nperiods\nat 25\n",
+          "note": "periods given out are edited"
+        },
+        {
+          "input": "10\nput a 30 20\nbuild\nedit 1 20 90\nput b 40 50\nbuild\nbusy\nedit 2 90 95\nbuild\nbusy\nperiods\n",
+          "note": "start after end, and an inner period"
+        },
+        {
+          "input": "9\nput a 10 20\nput a 20 30\nbuild\ndrop 3\nedit 5 1 2\nsmudge 9 1 2\ndraft\nperiods\nbusy\n",
+          "note": "the same subject twice, and commands past the end of a list"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "few"
+        ],
+        [
+          2,
+          50,
+          "few"
+        ],
+        [
+          3,
+          60,
+          "mix"
+        ],
+        [
+          4,
+          90,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          600,
+          "few"
+        ],
+        [
+          22,
+          1500,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "After the constructor has run, who still holds the list, and who still holds each `Period` in it?",
+    "Copy first: a new list with a new `Period` for each one. Sort and check that copy, not what the caller gave.",
+    "In a sorted list only neighbours can overlap: the next `start` must not be below the `end` before it. On the way out copy again."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) to build, O(n) or more for a question",
+      "space": "O(1)",
+      "summary": "Keep the list that was given and check it at each question. The plan then changes whenever its maker scribbles in the draft."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n) to build, O(n) for a question",
+      "space": "O(n)",
+      "summary": "The constructor copies list and periods, sorts and checks the copy, and from then on the object only answers."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A constructor gets a list of objects and must check it. In which order do you copy and check?",
+    "back": "Copy the list and its objects first, then sort and check the copy, then keep it. The caller's list is not touched, and later edits do not reach yours."
+  },
+  "related": [
+    "lld-class-register-copy",
+    "lld-cart-lines-and-total",
+    "lld-use-once-voucher"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Badalti hui list se bana timetable",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Program ke paas ek draft hai, periods ki list jo shuru mein khaali hai, aur ek timetable, jo pehle khaali list se bana hai. Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `put subject start end`: draft ke aakhir mein period jodo\n- `edit i start end`: draft ke `i`-ve period ka samay badlo, `1` se ginkar\n- `drop i`: draft ka `i`-va period hatao\n- `draft`: draft chhapo\n- `build`: draft se naya `Timetable` banao; error throw ho to purana timetable rehta hai\n- `at minute`, `busy`: timetable se poocho\n- `periods`: `periods()` call karo aur list chhapo\n- `smudge i start end`: `periods()` call karo aur mili hui list ke `i`-ve period ka samay badlo\n\nList `i` se chhoti ho to `edit`, `drop` aur `smudge` kuch nahi karte.",
+      "output_format": "Har `build` (`ok` ya `error`), `at` aur `busy` (jawab), `draft` aur `periods` (har period `subject:start-end` jaisa, space se juda, ya khaali list ke liye `-`) ke liye ek line.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ start, end, minute ≤ 1440`\n- `1 ≤ i ≤ 60`; draft mein kabhi 60 se zyada periods nahi hote",
+      "statement_rules": {
+        "output_when_empty": "Khaali list se bana timetable har minute par `free` hai, busy 0 hai, aur uski list `-` chhapti hai. Kam se kam ek command kuch chhapta hai."
+      },
+      "hints": [
+        "Constructor chalne ke baad list kiske paas ab bhi hai, aur uske har `Period` tak kaun pahunch sakta hai?",
+        "Pehle copy: nayi list, har ek ke liye naya `Period`. Usi copy ko sort karo aur jaancho, caller ki di hui cheez ko nahi.",
+        "Sort ki hui list mein sirf padosi takra sakte hain: agla `start` pichhle `end` se neeche na ho. Bahar dete waqt phir copy karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Jo list mili wahi rakho aur har sawaal par jaancho. Tab draft mein likhte hi plan bhi badal jaata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Constructor list aur periods dono ki copy banata hai, copy ko sort karke jaanchta hai, aur uske baad object sirf jawab deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Art 540 se 579 tak hai, isliye minute 580 free hai. 659 maths ka aakhri minute hai. 40 aur 60 minutes se 100 bante hain."
+            },
+            {
+              "explanation": "Art wahin khatam hota hai jahan maths shuru hota hai, isliye list theek hai, aur draft ka kram wahi rehta hai. Baad ke edits sirf draft ya di hui list ko chhoote hain. 10 se 10 ka period error hai, isliye purana timetable rehta hai aur 600 par maths hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Constructor ko objects ki list milti hai aur use jaanchna hai. Copy aur jaanch kis kram mein karoge?",
+        "back": "Pehle list aur uske objects ki copy, phir copy ko sort karke jaancho, phir use rakho. Caller ki list ko chhuo mat, aur baad ke edits tumhari tak nahi pahunchte."
+      }
+    }
+  }
+}

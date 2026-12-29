@@ -1,0 +1,378 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-parking-ticket-given-clock",
+  "version": 1,
+  "title": "Parking Ticket with a Clock Passed In",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "oop",
+      "clean-code",
+      "dependency-injection"
+    ],
+    "patterns": [
+      "dependency-injection",
+      "fake-clock"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own car park, prices, limits and tests; the common idea of passing the clock in so that time can be set in a test.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d1",
+      "module": "Dependency",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "Both clocks show `0` at the start. The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `tick clock minutes`: move the clock `gate` or `tower` on\n- `enter clock`: make a ticket with this clock; the tickets are numbered `1`, `2`, `3`, … in the order they are made\n- `fee id`, `pay id`, `leave id`: call the ticket with this number, which exists",
+  "output_format": "One line for every `fee`, `pay` and `leave`: the number, or `yes` or `no` for `leave`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ minutes ≤ 5000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "minutes",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A ticket that has just been made has fee 0. At least one ticket is asked."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-clock-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the clock in the class, so a new ticket gives its clock to all the older ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-paying-nothing-gives-more-time.py"
+      },
+      "expect": "WA",
+      "why": "Marks a payment also when nothing is due, so the ten minutes can be started again and again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-starts-again-after-paying.py"
+      },
+      "expect": "WA",
+      "why": "Treats the time after a payment as a new stay, so hours are counted from the payment and not from coming in."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nenter gate\ntick gate 70\nfee 1\nleave 1\npay 1\ntick gate 10\nleave 1\nfee 1\n",
+          "expected": "40\nno\n40\nyes\n0\n",
+          "explanation": "70 minutes are two started hours, so 40. The car may leave only after paying, and 10 minutes after that is still in time."
+        },
+        {
+          "input": "11\nenter gate\ntick tower 500\nenter tower\ntick gate 50\npay 1\nfee 2\ntick gate 11\nfee 1\npay 1\ntick tower 16\nfee 2\n",
+          "expected": "20\n0\n20\n20\n20\n",
+          "explanation": "Ticket 1 pays 20 for 50 minutes. 11 minutes later the stay is 61 minutes, the price is 40, and 20 is left to pay. Ticket 2 only follows the tower clock."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nenter tower\nfee 1\n",
+          "note": "a ticket that has just been made"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nenter gate\ntick gate 15\nfee 1\ntick gate 1\nfee 1\ntick gate 44\nfee 1\ntick gate 1\nfee 1\n",
+          "note": "15 and 16 minutes, 60 and 61"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nenter gate\ntick gate 1439\nfee 1\ntick gate 1\nfee 1\ntick gate 1\nfee 1\n",
+          "note": "a full day, and one minute more"
+        },
+        {
+          "input": "9\nenter gate\ntick gate 55\npay 1\ntick gate 9\npay 1\ntick gate 2\nfee 1\npay 1\nleave 1\n",
+          "note": "paying nothing does not give new time"
+        },
+        {
+          "input": "8\nenter gate\nleave 1\ntick gate 300\nfee 1\npay 1\nleave 1\nenter gate\nfee 2\n",
+          "note": "after the car is out"
+        },
+        {
+          "input": "9\nenter gate\ntick gate 100\nenter tower\ntick tower 20\nfee 1\nfee 2\ntick gate 25\nfee 1\nfee 2\n",
+          "note": "two tickets on two clocks"
+        },
+        {
+          "input": "8\nenter tower\ntick tower 20\npay 1\ntick tower 30\nfee 1\nleave 1\nleave 1\nfee 1\n",
+          "note": "late after paying, but still in the paid hour"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          "pay"
+        ],
+        [
+          3,
+          60,
+          "mix"
+        ],
+        [
+          4,
+          100,
+          "days"
+        ],
+        [
+          5,
+          200,
+          "pay"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "mix"
+        ],
+        [
+          12,
+          2000,
+          "days"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "pay"
+        ],
+        [
+          22,
+          800,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Where does the ticket get the time from? Keep the clock itself in a field, not only the time it showed.",
+    "The ticket must remember four things besides the clock: when the car came in, how much was paid, when the last payment was, and whether the car is out.",
+    "Write one private method that gives the amount due at a time. `fee`, `pay` and `leave` all read the clock once and use it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a call",
+      "space": "O(1) for a ticket",
+      "summary": "Read the computer's own clock inside the ticket. The rules may be right, but to see the fee of a second day somebody must wait for a day."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a call",
+      "space": "O(1) for a ticket",
+      "summary": "The ticket keeps the clock it was given and asks it at each call. One private method holds the whole price rule."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A class must know the time. How do you make its rules easy to test?",
+    "back": "Pass a clock in and ask it for the time. In real use it is the computer's clock, in a test one that you set by hand."
+  },
+  "related": [
+    "lld-bill-given-tax-table",
+    "lld-lucky-draw-given-random",
+    "lld-notifier-any-sender"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Parking ticket jise clock bahar se milta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Shuru mein dono clocks `0` dikhate hain. Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `tick clock minutes`: clock `gate` ya `tower` ko aage badhao\n- `enter clock`: is clock ke saath ticket banao; tickets ke number banne ke kram mein `1`, `2`, `3`, … hain\n- `fee id`, `pay id`, `leave id`: is number wale ticket ko call karo, jo maujood hai",
+      "output_format": "Har `fee`, `pay` aur `leave` ke liye ek line: number, ya `leave` ke liye `yes` ya `no`.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ minutes ≤ 5000`",
+      "statement_rules": {
+        "output_when_empty": "Abhi bane ticket ki fee 0 hoti hai. Kam se kam ek ticket se kuch poocha jaata hai."
+      },
+      "hints": [
+        "Ticket ko time kahan se milta hai? Clock ko hi field mein rakho, sirf uska dikhaya time nahi.",
+        "Clock ke alawa ticket ko chaar baatein yaad rakhni hain: gaadi kab aayi, kitna diya gaya, aakhri payment kab hua, aur gaadi bahar hai ya nahi.",
+        "Ek private method likho jo kisi time par baaki paisa bataye. `fee`, `pay` aur `leave` teeno clock ek baar padhkar use karein."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ticket ke andar computer ka apna clock padho. Niyam sahi ho sakte hain, par doosre din ki fee dekhne ke liye ek din rukna padega."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ticket diya hua clock rakhta hai aur har call par usi se poochta hai. Daam ka poora niyam ek private method mein hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "70 minutes matlab do shuru hue ghante, isliye 40. Payment ke baad hi gaadi ja sakti hai, aur uske 10 minutes baad bhi time hai."
+            },
+            {
+              "explanation": "Ticket 1 50 minutes ke 20 deta hai. 11 minutes baad rukna 61 minutes ka hai, daam 40 hai, aur 20 dena baaki hai. Ticket 2 sirf tower clock ke hisaab se chalta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek class ko time jaanna hai. Uske niyam test karna aasaan kaise banaoge?",
+        "back": "Clock bahar se do aur time usi se poocho. Asli use mein wo computer ka clock hai, test mein wo jo tum haath se chalate ho."
+      }
+    }
+  }
+}

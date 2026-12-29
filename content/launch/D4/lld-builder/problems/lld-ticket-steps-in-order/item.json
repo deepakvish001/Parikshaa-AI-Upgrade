@@ -1,0 +1,379 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-ticket-steps-in-order",
+  "version": 1,
+  "title": "Ticket Steps in a Forced Order",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns"
+    ],
+    "patterns": [
+      "staged-builder",
+      "immutable-object",
+      "fluent-interface"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own train ticket, steps, words and tests; the common idea of one type for each stage of a builder.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d4",
+      "module": "Builder",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. `s` and `t` are places where a step is kept: `a` to `f`, each with a new `FromStep` at the start. They may be the same place.\n\n- `start t`: put a new `FromStep` into `t`\n- `leave s t city`, `go s t city`, `day s t number`, `seat s t kind`, `meal s t kind`, `passenger s t name`: call that method on the step in `s` and keep the returned step in `t`\n- `ticket s`: call `build()` on the step in `s` and show the ticket",
+  "output_format": "One line for every `ticket`: the text of `show()`. When the step in `s` does not have the method, the program prints `not-now`; when your method refuses, it prints `refused`. In both cases `t` stays as it was. A step that works prints nothing.",
+  "constraints": "- `1 ≤ q ≤ 500`\n- `1 ≤ number ≤ 366`\n- `1 ≤ length of a city, kind or name ≤ 12`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "number",
+      "type": "int",
+      "min": 1,
+      "max": 366,
+      "note": "the day"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A ticket without names shows a dash. At least one ticket is asked for."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-option-changes-itself.py"
+      },
+      "expect": "WA",
+      "why": "The options write into their own step and return it, so two tickets from one kept step get mixed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-steps-inherit-from-each-other.py"
+      },
+      "expect": "WA",
+      "why": "Makes each later step a child of the first, so a call from an earlier stage is still there."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-checked-too-late.py"
+      },
+      "expect": "WA",
+      "why": "Looks at the two cities only in build, so the wrong city is accepted when it is given."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nleave a a pune\ngo a a goa\nday a a 12\npassenger a a asha\nseat a a chair\nticket a\nticket b\n",
+          "expected": "pune goa day 12 seat chair meal none for asha\nnot-now\n",
+          "explanation": "Place `a` goes through all the stages. Place `b` still holds a `FromStep`, which has no `build()`."
+        },
+        {
+          "input": "11\nleave a b pune\ngo b c pune\ngo b c goa\ngo b d surat\nleave b a delhi\nday c c 5\nday d d 6\npassenger c e ravi\nticket c\nticket e\nticket d\n",
+          "expected": "refused\nnot-now\npune goa day 5 seat sleeper meal none for -\npune goa day 5 seat sleeper meal none for ravi\npune surat day 6 seat sleeper meal none for -\n",
+          "explanation": "Leaving and arriving in pune is refused at once. Two trips go on from the step in `b`. Naming ravi makes a new step in `e`, and the step in `c` has no names still."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nticket a\n",
+          "note": "nothing was said yet"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nleave a a pune\ngo a a goa\nticket a\nday a a 366\nticket a\nticket b\n",
+          "note": "one call before the ticket, and the ticket with only the forced parts"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nseat a b ac\nleave a a pune\npassenger a b asha\nleave a b goa\ngo a a goa\ngo a b surat\nmeal a b veg\nleave a b surat\nticket b\n",
+          "note": "every option call is out of turn on every early step"
+        },
+        {
+          "input": "11\nleave a a pune\ngo a a goa\nday a a 40\npassenger a b asha\npassenger a c ravi\nseat a d ac\npassenger b b john\nticket a\nticket b\nticket c\nticket d\n",
+          "note": "two families of tickets from one kept option step"
+        },
+        {
+          "input": "7\nleave a a pune\nleave b b delhi\ngo a b pune\ngo b b pune\nday b b 9\ngo a a pune\nticket b\n",
+          "note": "a refused step leaves both places as they were"
+        },
+        {
+          "input": "9\nleave a a surat\ngo a a goa\nday a a 1\nseat a a ac\nmeal a a veg\nseat a a chair\npassenger a a asha\npassenger a a asha\nticket a\n",
+          "note": "the last seat and meal count, names are added"
+        },
+        {
+          "input": "6\nleave a a pune\ngo a a goa\nday a a 3\nstart a\nticket a\nleave a a goa\n",
+          "note": "starting again"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          "mix"
+        ],
+        [
+          2,
+          80,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          "order"
+        ],
+        [
+          4,
+          120,
+          "order"
+        ],
+        [
+          5,
+          160,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          500,
+          "mix"
+        ],
+        [
+          12,
+          500,
+          "order"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "order"
+        ],
+        [
+          22,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does each step know? `ToStep` one city, `DateStep` two cities, `OptionStep` all the rest. Hand it over in the constructor.",
+    "If a method only makes a new object and never writes to a field of its own step, a kept step cannot change.",
+    "`passenger` needs a new list: the old names and one more. Adding to the old list would change the step you came from."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a step",
+      "space": "O(1) for a step",
+      "summary": "One builder with all methods and a check in each: has the city been given yet? Every wrong order is noticed only while the program runs."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) for a step with n names",
+      "space": "O(n) for a step",
+      "summary": "One small unchangeable class for each stage, whose methods return the class of the next stage."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A builder has parts that must come in one order. How can a wrong order become impossible instead of an error?",
+    "back": "Give each stage its own class with only the calls allowed there, each returning the class of the next stage. build() exists only on the last one."
+  },
+  "related": [
+    "lld-email-step-by-step",
+    "lld-thali-with-defaults",
+    "lld-reusable-report-query"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ticket ke steps ek tay kram mein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. `s` aur `t` wo jagah hain jahan step rakha jaata hai: `a` se `f`, shuru mein har ek mein naya `FromStep` hai. Dono ek hi jagah ho sakte hain.\n\n- `start t`: `t` mein naya `FromStep` rakho\n- `leave s t city`, `go s t city`, `day s t number`, `seat s t kind`, `meal s t kind`, `passenger s t name`: `s` ke step par wo method call karo aur return hua step `t` mein rakho\n- `ticket s`: `s` ke step par `build()` call karo aur ticket dikhao",
+      "output_format": "Har `ticket` ke liye ek line: `show()` ka text. Jab `s` ke step ke paas wo method nahi hota, program `not-now` print karta hai; jab tumhara method mana karta hai, `refused` print hota hai. Dono mein `t` jaisa tha waisa rehta hai. Jo step chal jaata hai wo kuch print nahi karta.",
+      "constraints": "- `1 ≤ q ≤ 500`\n- `1 ≤ number ≤ 366`\n- `1 ≤ length of a city, kind or name ≤ 12`",
+      "statement_rules": {
+        "output_when_empty": "Bina naam wala ticket dash dikhata hai. Kam se kam ek ticket maanga jaata hai."
+      },
+      "hints": [
+        "Har step kya jaanta hai? `ToStep` ek city, `DateStep` do cities, `OptionStep` baaki sab. Use constructor mein aage do.",
+        "Agar method sirf naya object banata hai aur apne step ke field mein kabhi nahi likhta, to rakha hua step badal nahi sakta.",
+        "`passenger` ko nayi list chahiye: purane naam aur ek aur. Purani list mein jodna us step ko badal deta hai jahan se tum aaye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek hi builder jisme saare methods hon aur har ek mein jaanch: kya city di ja chuki hai? Har galat kram tabhi pakda jaata hai jab program chal raha ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har stage ke liye ek chhoti na badalne wali class, jiske methods agle stage ki class return karte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Jagah `a` saare stages se guzarti hai. Jagah `b` mein abhi bhi `FromStep` hai, jiske paas `build()` nahi hai."
+            },
+            {
+              "explanation": "pune se pune turant mana hota hai. `b` ke step se do safar aage badhte hain. ravi ka naam `e` mein naya step banata hai, aur `c` ke step mein abhi bhi koi naam nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Builder ke kuch hisse ek hi kram mein aane chahiye. Galat kram ko error ke bajaye namumkin kaise banayein?",
+        "back": "Har stage ko apni class do jisme sirf wahan chalne wali calls hon, aur har ek agle stage ki class return kare. build() sirf aakhri par hota hai."
+      }
+    }
+  }
+}

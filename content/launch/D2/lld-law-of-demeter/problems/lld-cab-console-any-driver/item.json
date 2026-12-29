@@ -1,0 +1,400 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-cab-console-any-driver",
+  "version": 1,
+  "title": "Cab Console for Every Kind of Driver",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "oop",
+      "clean-code",
+      "law-of-demeter"
+    ],
+    "patterns": [
+      "law-of-demeter",
+      "tell-dont-ask"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own cab office, rules, numbers and tests; the common idea of asking an object to pay instead of opening its wallet.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d2",
+      "module": "Law of Demeter",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `driver name card cash`: a new `CardDriver`\n- `fleet name account`: a new `FleetDriver` of the program\n- `fee name amount`: `collect` from this driver\n- `left name`: ask the driver\n- `asked name`: how often `pay` was called on this fleet driver\n- `collected`, `refused`: ask the console\n\nA name is made once, before it is used.",
+  "output_format": "One line for every `fee` (`paid` or `refused`) and for every question (the number returned).",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ card, cash, account ≤ 100000`\n- `1 ≤ amount ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "card",
+      "type": "int",
+      "min": 0,
+      "max": 100000,
+      "note": "rupees"
+    },
+    {
+      "name": "cash",
+      "type": "int",
+      "min": 0,
+      "max": 100000,
+      "note": "rupees"
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "rupees"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Before any fee, collected and refused are both 0. At least one line is printed."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-its-own-driver.py"
+      },
+      "expect": "WA",
+      "why": "Takes a fee only from the class it knows, so a fleet driver is always refused."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-console-decides-by-left.py"
+      },
+      "expect": "WA",
+      "why": "Looks at the money left and decides outside, so a fee that neither card nor cash can pay alone counts as paid."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-splits-the-fee.py"
+      },
+      "expect": "WA",
+      "why": "Empties the card and takes the rest from the cash, though a fee is never split."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\ndriver ravi 100 60\nfee ravi 80\nfee ravi 50\nfee ravi 40\nleft ravi\ncollected\nrefused\n",
+          "expected": "paid\npaid\nrefused\n30\n130\n1\n",
+          "explanation": "The card pays 80 and has 20 left. The fee of 50 comes from the cash, which has 10 left. Neither can pay 40 alone, so it is refused and 20 + 10 = 30 stays."
+        },
+        {
+          "input": "8\nfleet meena 90\ndriver arun 30 30\nfee meena 60\nfee meena 60\nfee arun 50\nasked meena\ncollected\nrefused\n",
+          "expected": "paid\nrefused\nrefused\n2\n60\n2\n",
+          "explanation": "The fleet account pays 60 once and then has only 30. Arun has 60 rupees in all, but 50 is in neither place. The console called `pay` on Meena twice, once a fee."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\ncollected\nrefused\n",
+          "note": "nothing collected yet"
+        },
+        {
+          "input": "2\nfleet a 5\nfee a 5\n",
+          "note": "one fleet driver, one fee"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\ndriver a 10 7\nfee a 10\nfee a 7\nfee a 1\nleft a\ncollected\n",
+          "note": "exactly the card, exactly the cash, then nothing"
+        },
+        {
+          "input": "4\ndriver a 9 10\nfee a 11\nfee a 10\nleft a\n",
+          "note": "one rupee more than the larger part"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\ndriver a 5 50\nfee a 20\nfee a 5\nleft a\ncollected\n",
+          "note": "the cash pays while the card keeps its money"
+        },
+        {
+          "input": "4\ndriver a 50 50\nfee a 100\nrefused\nleft a\n",
+          "note": "card and cash together would be enough"
+        },
+        {
+          "input": "5\nfleet f 10\nfee f 11\nfee f 4\nasked f\nleft f\n",
+          "note": "a fleet driver is asked once a fee, also when it refuses"
+        },
+        {
+          "input": "4\ndriver a 0 0\nfee a 1\nrefused\ncollected\n",
+          "note": "a driver with no money"
+        },
+        {
+          "input": "6\ndriver a 20 0\ndriver b 0 20\nfee a 15\nfee b 15\nleft a\nleft b\n",
+          "note": "two drivers do not share money"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          "tight"
+        ],
+        [
+          3,
+          60,
+          "fleet"
+        ],
+        [
+          4,
+          80,
+          "tight"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "tight"
+        ],
+        [
+          22,
+          500,
+          "fleet"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does the console need from a driver? Only one thing: was the fee paid or not.",
+    "The rule \"card first, then cash\" is about the driver's own money, so it belongs in `CardDriver`.",
+    "In `collect` keep the answer of `pay`, count with it, and return it. Do not look at `left()` there."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a command",
+      "space": "O(1)",
+      "summary": "The console opens each kind of driver with its own branch and moves the money by itself. Every new kind means opening the console again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a command",
+      "space": "O(1)",
+      "summary": "The driver decides how it pays, behind one method; the console only counts the answers."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A console opens the driver's wallet, then the card, then takes the money. What should it do instead?",
+    "back": "Tell the driver to pay and use the answer. How the driver keeps the money is the driver's own business."
+  },
+  "related": [
+    "lld-order-finds-delivery-zone",
+    "lld-shipping-desk-tells-parcel"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har tarah ke driver ke liye cab console",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `driver name card cash`: naya `CardDriver`\n- `fleet name account`: program ka naya `FleetDriver`\n- `fee name amount`: is driver se `collect`\n- `left name`: driver se poocho\n- `asked name`: is fleet driver par `pay` kitni baar call hua\n- `collected`, `refused`: console se poocho\n\nNaam ek hi baar banta hai, istemal se pehle.",
+      "output_format": "Har `fee` ke liye ek line (`paid` ya `refused`) aur har sawaal ke liye ek line (jo number return hua).",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ card, cash, account ≤ 100000`\n- `1 ≤ amount ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Kisi bhi fee se pehle collected aur refused dono 0 hain. Kam se kam ek line print hoti hai."
+      },
+      "hints": [
+        "Console ko driver se kya chahiye? Sirf ek baat: fee mili ya nahi.",
+        "\"Pehle card, phir cash\" driver ke apne paise ka niyam hai, isliye wo `CardDriver` mein rahega.",
+        "`collect` mein `pay` ka jawab rakho, usi se ginti karo aur wahi return karo. Wahan `left()` mat dekho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Console har kism ke driver ko apni alag branch se kholta hai aur paisa khud kaatta hai. Har nayi kism par console phir se kholna padta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Driver ek method ke peeche khud tay karta hai ki kaise dega; console sirf jawab ginta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Card 80 deta hai aur 20 bachta hai. 50 ki fee cash se jaati hai, jisme 10 bachta hai. 40 koi akela nahi de sakta, isliye refused, aur 20 + 10 = 30 bacha rehta hai."
+            },
+            {
+              "explanation": "Fleet account ek baar 60 deta hai, phir usme sirf 30 hai. Arun ke paas kul 60 rupaye hain, par 50 kisi ek jagah nahi. Console ne Meena par `pay` do baar call kiya, har fee par ek baar."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Console driver ka wallet kholta hai, phir card, phir paisa kaatta hai. Uski jagah kya karna chahiye?",
+        "back": "Driver ko pay karne ko kaho aur uska jawab istemal karo. Driver paisa kaise rakhta hai, ye driver ka apna maamla hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,398 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-three-lifetimes",
+  "version": 1,
+  "title": "Parts with Three Lifetimes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "dependency-injection"
+    ],
+    "patterns": [
+      "dependency-injection",
+      "object-lifetime",
+      "container"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own container, words for the lifetimes, commands and tests; the common idea of one object for all, one for each request or a new one each time.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d7",
+      "module": "Dependency injection",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `put name lifetime k need1 … needk`: put a maker that asks for its `k` needs in this order and then makes the part; the lifetime is `single`, `request` or `fresh`\n- `open r`: open a request and call it `r`; a name used before now means the new request\n- `get r name`, `close r`\n- `new`: go on with a new, empty container and no requests",
+  "output_format": "The program numbers the parts from 1 as they are made. It prints for you:\n\n- `get`: the part as `name#number`, with its needs in brackets, such as `page#3(user#1,db#2)`; `nothing` for null\n- `close`: a line `close name#number` for each part closed, then `done`",
+  "constraints": "- `1 ≤ q ≤ 2000, 0 ≤ k ≤ 3`\n- At most 8 different part names appear in a test. A container gets each name at most once.\n- The needs of a part are different names that were put before it. A `single` part needs only `single` parts.\n- Only names that were put are asked for, only in requests that were opened.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 3
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 12
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one `get` or `close` is given."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-closes-in-order-of-making.py"
+      },
+      "expect": "WA",
+      "why": "Closes the part made first at first, so a need is closed while the part that uses it is still open."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-single-only-in-its-request.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the single parts in the request too, so each request makes its own."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-request-parts-in-the-container.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the request parts with the container, so two open requests share them and one closes the parts of the other."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-closed-but-still-used.py"
+      },
+      "expect": "WA",
+      "why": "Closes the parts but not the request, so a later get makes parts that nobody closes."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nput db single 0\nput user request 1 db\nput page fresh 1 user\nopen r1\nget r1 page\nget r1 page\nclose r1\nget r1 db\n",
+          "expected": "page#3(user#2(db#1))\npage#4(user#2(db#1))\nclose user#2\ndone\nnothing\n",
+          "explanation": "The first question makes db, user and page. The second makes only a new page, because this request already has its user. Closing ends the user alone, and the closed request gives nothing more."
+        },
+        {
+          "input": "10\nput db single 0\nput cart request 0\nput bill request 2 db cart\nopen r1\nopen r2\nget r1 bill\nget r2 bill\nget r1 cart\nclose r1\nget r2 cart\n",
+          "expected": "bill#3(db#1,cart#2)\nbill#5(db#1,cart#4)\ncart#2\nclose bill#3\nclose cart#2\ndone\ncart#4\n",
+          "explanation": "Both requests share db 1, and each has a cart of its own. The bill was made after the cart, so it is closed first. The second request does not notice."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nopen r1\nclose r1\n",
+          "note": "a request that made nothing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nput user request 0\nopen r1\nget r1 user\nclose r1\nclose r1\n",
+          "note": "closing twice closes nothing again"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nput db single 0\nopen r1\nget r1 db\nclose r1\nopen r2\nget r2 db\nclose r2\n",
+          "note": "a single made in a closed request lives on"
+        },
+        {
+          "input": "6\nput stamp fresh 0\nput bill request 1 stamp\nput page request 2 stamp bill\nopen r1\nget r1 page\nget r1 stamp\n",
+          "note": "a fresh part is new for each part that needs it"
+        },
+        {
+          "input": "8\nput a1 request 0\nput a2 request 1 a1\nput a3 request 1 a2\nopen r1\nget r1 a3\nget r1 a1\nclose r1\nget r1 a3\n",
+          "note": "an outer part asked first is still closed first"
+        },
+        {
+          "input": "8\nput db single 0\nopen r1\nget r1 db\nnew\nput db single 0\nopen r1\nget r1 db\nclose r1\n",
+          "note": "a new container starts with nothing kept"
+        },
+        {
+          "input": "8\nput cart request 0\nopen r1\nget r1 cart\nopen r1\nget r1 cart\nclose r1\nopen r1\nget r1 cart\n",
+          "note": "a request name is used again"
+        },
+        {
+          "input": "5\nopen r1\nput cart request 0\nget r1 cart\nclose r1\nget r1 cart\n",
+          "note": "a part put in after the request was opened"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          25,
+          "few"
+        ],
+        [
+          2,
+          40,
+          "few"
+        ],
+        [
+          3,
+          60,
+          "mix"
+        ],
+        [
+          4,
+          80,
+          "few"
+        ],
+        [
+          5,
+          150,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "mix"
+        ],
+        [
+          12,
+          1200,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "few"
+        ],
+        [
+          22,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The three lifetimes differ in one question: where is the finished part kept?",
+    "`single` parts are kept with the container, `request` parts with the request, `fresh` parts nowhere.",
+    "Add a `request` part to a list after its maker has returned. `close()` walks this list backwards."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m) for a get",
+      "space": "O(n)",
+      "summary": "Every class decides for itself how long it lives, one with a static field, one with a parameter handed on. Nobody can change a lifetime in one place."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m) for a get that makes m parts",
+      "space": "O(n) for the container and for each request",
+      "summary": "One get for all; the lifetime only chooses the place where the finished part is kept."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "One container, three lifetimes: single, request, fresh. What is the only difference between them?",
+    "back": "Where the finished part is kept. With the container, with the request, or nowhere. Whoever keeps it for a request also closes it, last made first."
+  },
+  "related": [
+    "lld-tiny-named-makers",
+    "lld-fare-wiring-replaced",
+    "lld-wiring-checked-first"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Teen tarah ki umar wale parts",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `put name lifetime k need1 … needk`: aisa maker daalo jo apni `k` zarooratein isi kram mein maangta hai aur phir part banata hai; lifetime `single`, `request` ya `fresh` hai\n- `open r`: request kholo aur use `r` kaho; pehle istemal hua naam ab nayi request ka hai\n- `get r name`, `close r`\n- `new`: naye, khaali container ke saath aage badho, bina kisi request ke",
+      "output_format": "Program parts ko bante waqt 1 se number deta hai. Wo tumhare liye print karta hai:\n\n- `get`: part `name#number` ki tarah, zarooratein bracket mein, jaise `page#3(user#1,db#2)`; null ke liye `nothing`\n- `close`: har close hue part ke liye ek line `close name#number`, phir `done`",
+      "constraints": "- `1 ≤ q ≤ 2000, 0 ≤ k ≤ 3`\n- Ek test mein parts ke zyada se zyada 8 alag naam aate hain. Ek container mein har naam zyada se zyada ek baar daala jaata hai.\n- Part ki zarooratein alag alag naam hain jo usse pehle daale gaye. `single` part ko sirf `single` parts chahiye hote hain.\n- Sirf wahi naam maange jaate hain jo daale gaye, aur sirf khuli gayi requests mein.",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek `get` ya `close` hoti hai."
+      },
+      "hints": [
+        "Teeno lifetimes mein ek hi sawaal ka fark hai: bana hua part kahan rakha jaata hai?",
+        "`single` parts container ke paas, `request` parts request ke paas, `fresh` parts kahin nahi.",
+        "`request` part ko list mein tab jodo jab uska maker return kar chuka ho. `close()` is list par ulta chalta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har class khud tay karti hai ki kitna jiye, koi static field se, koi aage diye gaye parameter se. Lifetime ek jagah se badli nahi ja sakti."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sabke liye ek get; lifetime sirf wo jagah chunti hai jahan bana hua part rakha jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla sawaal db, user aur page banata hai. Doosra sirf naya page banata hai, kyunki is request ke paas apna user hai. Close karne par sirf user close hota hai, aur band request phir kuch nahi deti."
+            },
+            {
+              "explanation": "Dono requests db 1 share karti hain, aur har ek ka apna cart hai. Bill cart ke baad bana, isliye pehle close hota hai. Doosri request ko pata bhi nahi chalta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek container, teen lifetimes: single, request, fresh. Unme akela fark kya hai?",
+        "back": "Bana hua part kahan rakha jaata hai. Container ke paas, request ke paas, ya kahin nahi. Jo request ke liye rakhta hai wahi close bhi karta hai, sabse baad wala pehle."
+      }
+    }
+  }
+}

@@ -1,0 +1,378 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-editor-plug-in-commands",
+  "version": 1,
+  "title": "Text Editor with Plug-In Commands",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "plug-ins"
+    ],
+    "patterns": [
+      "interface",
+      "registry",
+      "open-closed"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own small editor, rules, words and tests; the common idea of a registry of commands behind one interface.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d0",
+      "module": "Interfaces",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one command:\n\n- `new`: a new editor (one is open at the beginning)\n- `plug kind`: install a new object: your `append` or `cut`, or the program's `reverse` (turns the text round) or `stamp` (adds the number of times this object was run: 1, 2, ...)\n- `tag name`: install the program's `Tag` under this name; it puts its name before the text\n- `unplug name`: remove a command\n- `run k name1 word1 ... namek wordk`: run a list of `k` steps\n- `text`, `names`, `unknown`: ask the editor; the program then empties the list it got",
+  "output_format": "One line each: `plug` and `tag` print `added` or `taken`, `unplug` prints `removed` or `absent`, `run` prints `done` or `unknown`. `text` prints the text. `names` and `unknown` print names with single spaces. An empty text or list is `-`.",
+  "constraints": "- `1 ≤ q ≤ 600`\n- `1 ≤ k ≤ 5`\n- `every name and word has 1 to 8 letters from a-z and 0-9`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 600
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A new editor has an empty text and two empty lists, all printed as \"-\"."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tries-and-takes-back.py"
+      },
+      "expect": "WA",
+      "why": "Runs the steps until a name is missing and then puts the old text back, but the commands that ran remember it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hands-out-its-own-list.py"
+      },
+      "expect": "WA",
+      "why": "Returns the editor's own list of unknown names, so the program empties it from outside."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-one-replaces-the-old.py"
+      },
+      "expect": "WA",
+      "why": "Lets a second command of the same name take the place of the first, so the count of the old stamp is lost."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nplug append\nplug reverse\nrun 2 append abc reverse x\ntext\nrun 1 cut b\nunknown\nnames\n",
+          "expected": "added\nadded\ndone\ncba\nunknown\ncut\nappend reverse\n",
+          "explanation": "The two steps make `abc` and turn it round. Nobody has installed `cut` yet, so that run is refused and the name is noted."
+        },
+        {
+          "input": "10\nplug stamp\nplug append\nrun 3 stamp x bold y append z\nunknown\nunknown\nrun 1 stamp x\ntext\ntag bold\nunknown\nplug stamp\n",
+          "expected": "added\nadded\nunknown\nbold\nbold\ndone\n1\nadded\n-\ntaken\n",
+          "explanation": "`bold` is missing, so not even the stamp before it runs; its first run comes later and adds 1. Emptying the printed list does not change the editor. When `bold` is installed, it is unknown no more."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\ntext\nnames\nunknown\n",
+          "note": "a new editor"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nplug cut\nplug append\nrun 1 append abcab\nrun 1 cut zz\ntext\nrun 1 cut cab\ntext\nrun 1 cut ab\ntext\n",
+          "note": "cut in the middle, with a word that is not there, and at the very start"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nrun 5 zed a ab b zed c bold d ab e\nunknown\ntext\nnames\n",
+          "note": "all missing names of one list, one of them twice"
+        },
+        {
+          "input": "9\nrun 2 ab 1 zed 1\nunknown\ntag ab\nunknown\nunplug ab\nunknown\nrun 1 ab 1\nunknown\nunplug ab\n",
+          "note": "a name is missed, installed, removed and missed again"
+        },
+        {
+          "input": "7\nplug stamp\nrun 2 stamp a stamp a\nplug stamp\nrun 1 stamp a\ntext\ntag stamp\nrun 1 stamp a\n",
+          "note": "the second command of a name does not replace the first"
+        },
+        {
+          "input": "8\nplug stamp\nplug append\nrun 1 append ab\nrun 3 stamp x append c zed x\ntext\nrun 1 stamp x\ntext\nunknown\n",
+          "note": "the unknown step stands last"
+        },
+        {
+          "input": "8\nplug append\nrun 2 append ab zed x\nnew\nnames\nunknown\ntext\nplug append\nrun 1 append q\n",
+          "note": "an old editor is not touched by a new one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "stamp"
+        ],
+        [
+          4,
+          80,
+          "long"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          600,
+          "long"
+        ],
+        [
+          12,
+          600,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "stamp"
+        ],
+        [
+          22,
+          500,
+          "stamp"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The editor needs a way from a name to an object. It should not know a single name by itself.",
+    "`Stamp` remembers each run. So you cannot try the steps and take the text back afterwards.",
+    "Walk over the steps twice: first only look up names and note the missing ones, then run."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k) steps for a run",
+      "space": "O(n)",
+      "summary": "A `run` with an if for each name of a command. It cannot learn a name that comes only while the program runs."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k) steps for a run",
+      "space": "O(n)",
+      "summary": "A map from names to `EditorCommand` objects; a run first looks up every name and only then runs the objects."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How does an editor run commands that are added while it is running?",
+    "back": "It keeps a map from names to objects of one interface. It looks up every name first, and runs the objects only when all are there."
+  },
+  "related": [
+    "lld-form-with-any-rules",
+    "lld-hub-asks-what-vehicles-do"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Plug-in commands wala text editor",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek mein ek command hai:\n\n- `new`: naya editor (shuru mein ek khula hota hai)\n- `plug kind`: naya object install karo: tumhara `append` ya `cut`, ya program ka `reverse` (text ulta karta hai) ya `stamp` (ye object kitni baar chala wo number jodta hai: 1, 2, ...)\n- `tag name`: program ka `Tag` is naam se install karo; wo text se pehle apna naam lagata hai\n- `unplug name`: command hatao\n- `run k name1 word1 ... namek wordk`: `k` steps ki list chalao\n- `text`, `names`, `unknown`: editor se poocho; program phir mili hui list khaali kar deta hai",
+      "output_format": "Har ek ki ek line: `plug` aur `tag` `added` ya `taken` chhaapte hain, `unplug` `removed` ya `absent`, `run` `done` ya `unknown`. `text` text chhaapta hai. `names` aur `unknown` naam chhaapte hain, beech mein ek space. Khaali text ya list `-` hai.",
+      "constraints": "- `1 ≤ q ≤ 600`\n- `1 ≤ k ≤ 5`\n- `every name and word has 1 to 8 letters from a-z and 0-9`",
+      "statement_rules": {
+        "output_when_empty": "Naye editor ka text khaali hota hai aur dono lists khaali, sab \"-\" chhapte hain."
+      },
+      "hints": [
+        "Editor ko naam se object tak pahunchne ka raasta chahiye. Use khud ek bhi naam pata nahi hona chahiye.",
+        "`Stamp` har run yaad rakhta hai. Isliye steps chalakar baad mein text wapas nahi le sakte.",
+        "Steps par do baar chalo: pehle sirf naam dhoondo aur gayab wale likho, phir chalao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Aisa `run` jisme har command ke naam ka if ho. Jo naam program chalte waqt aaye use wo seekh nahi sakta."
+        },
+        {
+          "name": "optimal",
+          "summary": "Naam se `EditorCommand` object tak ek map; run pehle har naam dhoondta hai aur uske baad hi objects chalata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do steps `abc` banate hain aur use ulta karte hain. `cut` abhi kisi ne install nahi kiya, isliye wo run mana hota hai aur naam likh liya jaata hai."
+            },
+            {
+              "explanation": "`bold` gayab hai, isliye usse pehle ka stamp bhi nahi chalta; uska pehla run baad mein aata hai aur 1 jodta hai. Chhapi hui list khaali karne se editor nahi badalta. `bold` install hote hi wo unknown nahi rehta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Editor aise commands kaise chalata hai jo uske chalte waqt jode jaate hain?",
+        "back": "Wo naam se ek interface ke objects tak ka map rakhta hai. Pehle har naam dhoondta hai, aur objects tabhi chalata hai jab sab mil jaayein."
+      }
+    }
+  }
+}

@@ -1,0 +1,403 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-old-gateway-clean-payments",
+  "version": 1,
+  "title": "Clean Payments over an Old Gateway",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "adapter"
+    ],
+    "patterns": [
+      "adapter",
+      "encapsulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own shops, codes, rules and tests; the common idea of hiding an old payment class behind a clean method.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d5",
+      "module": "Adapter",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `shop name balance`: a new gateway whose customer has `balance` rupees, and a new `GatewayPayments` on it; the same name again starts anew\n- `pay name order rupees`: prints the word\n- `busy name times`: the next `times` calls of this gateway return `91`\n- `fault name`: the next call that is not busy returns `05`\n- `collected name`: prints the rupees\n- `log name`: prints the calls this gateway got since its last `log`",
+  "output_format": "One line for every `pay`, `collected` and `log`. A `log` line holds the calls as `amount:order`, with spaces between them, or `-` when there were none.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ balance ≤ 1000000, 0 ≤ rupees ≤ 200000`\n- `1 ≤ times ≤ 5`\n- names and orders have 1 to 12 characters from `[a-z0-9_-]`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "balance",
+      "type": "int",
+      "min": 0,
+      "max": 1000000,
+      "note": "rupees"
+    },
+    {
+      "name": "rupees",
+      "type": "int",
+      "min": 0,
+      "max": 200000
+    },
+    {
+      "name": "times",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one line is printed. A shop is always made before it is used."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-sum-for-all-shops.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the collected rupees on the class, so all shops share one sum."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-code-leaks-out.py"
+      },
+      "expect": "WA",
+      "why": "Hands a code it does not know to the caller instead of the word failed, so the old class leaks out."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gives-up-when-busy.py"
+      },
+      "expect": "WA",
+      "why": "Takes the first busy answer as final and never calls again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-before-the-answer.py"
+      },
+      "expect": "WA",
+      "why": "Adds the rupees for every payment tried, also when the order was paid before."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nshop tea 300\npay tea o1 125\npay tea o2 200\npay tea o3 0\npay tea o2 175\ncollected tea\n",
+          "expected": "paid\nno-money\nbad-amount\npaid\n300\n",
+          "explanation": "125 of the 300 rupees are taken, so 200 is too much and 175 still fits. Only the two paid orders count: 125 + 175 = 300."
+        },
+        {
+          "input": "11\nshop tea 500\nshop books 90\nbusy tea 2\npay tea o1 125\nlog tea\nbusy tea 4\npay tea o2 50\nfault books\npay books o1 40\npay tea o1 125\ncollected books\n",
+          "expected": "paid\n00012500:o1 00012500:o1 00012500:o1\ntry-later\nfailed\nalready-paid\n0\n",
+          "explanation": "Two busy answers are followed by a paid one, three calls in all. Then the gateway is busy four times: three calls give `try-later`, and one busy answer is left. The next `pay` on books meets the code 05, which is no known code. The last payment of tea uses up the fourth busy answer, asks again and hears that o1 was paid before."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nshop tea 10\ncollected tea\n",
+          "note": "a new shop has collected nothing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nshop tea 1000000\npay tea o1 1\npay tea o2 99999\npay tea o3 100000\npay tea o4 0\nlog tea\n",
+          "note": "the smallest and the largest amount, and one past each"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nshop tea 100\npay tea o1 0\nlog tea\ncollected tea\n",
+          "note": "an amount refused by us never reaches the gateway"
+        },
+        {
+          "input": "6\nshop tea 100\nbusy tea 3\npay tea o1 60\npay tea o1 60\ncollected tea\nlog tea\n",
+          "note": "exactly three busy answers, then a fourth try from the next pay"
+        },
+        {
+          "input": "5\nshop tea 1000\npay tea o1 60\npay tea o1 60\ncollected tea\nlog tea\n",
+          "note": "the same order twice counts once"
+        },
+        {
+          "input": "7\nshop tea 100\nshop books 100\npay tea o1 30\npay books o1 45\ncollected tea\ncollected books\nlog books\n",
+          "note": "two shops keep their own sums"
+        },
+        {
+          "input": "6\nshop tea 100\nfault tea\npay tea o1 70\ncollected tea\npay tea o1 70\ncollected tea\n",
+          "note": "a fault pays nothing, and the order can be tried again"
+        },
+        {
+          "input": "6\nshop tea 100\npay tea o1 100\nshop tea 50\ncollected tea\npay tea o1 50\nlog tea\n",
+          "note": "a shop opened again starts anew"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "one"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          "mix"
+        ],
+        [
+          4,
+          100,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "rich"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "rich"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "mix"
+        ],
+        [
+          22,
+          400,
+          "one"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Go through what differs between the two sides: the unit, the form of the amount, the order of the two values, the answer.",
+    "Keep the codes and their words in one table. A code that is not in it is `failed`.",
+    "Loop at most three times and stop at the first code that is not `91`. Add to the sum only on `00`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a payment",
+      "space": "O(1)",
+      "summary": "Every place that takes money calls the old class itself, makes the 8 digits and compares codes. Each place forgets another rule."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a payment",
+      "space": "O(1)",
+      "summary": "One class changes rupees to the old form, repeats busy calls and turns codes to words; nobody else sees a code."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "An old class wants paise as 8 digits and answers with codes. How do you stop that from spreading through the program?",
+    "back": "One adapter class holds it. It alone knows the unit, the form and the codes; the program sees rupees and plain words."
+  },
+  "related": [
+    "lld-celsius-from-fahrenheit-probe",
+    "lld-two-vendors-one-notifier"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Purane gateway ke upar saaf payment",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `shop name balance`: naya gateway jiske customer ke paas `balance` rupaye hain, aur us par naya `GatewayPayments`; wahi naam dobara aaye to sab naya shuru hota hai\n- `pay name order rupees`: shabd print karta hai\n- `busy name times`: is gateway ke agle `times` calls `91` dete hain\n- `fault name`: agla call jo busy nahi hai `05` deta hai\n- `collected name`: rupaye print karta hai\n- `log name`: pichhle `log` ke baad is gateway ko mile calls print karta hai",
+      "output_format": "Har `pay`, `collected` aur `log` ke liye ek line. `log` ki line mein calls `amount:order` ki tarah hote hain, beech mein space, ya `-` jab koi call nahi tha.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ balance ≤ 1000000, 0 ≤ rupees ≤ 200000`\n- `1 ≤ times ≤ 5`\n- naam aur order 1 se 12 characters ke hain, `[a-z0-9_-]` mein se",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek line print hoti hai. Shop hamesha istemal se pehle banti hai."
+      },
+      "hints": [
+        "Dono taraf ka farak ek ek karke dekho: unit, rakam ka roop, do values ka kram, jawab.",
+        "Codes aur unke shabd ek table mein rakho. Jo code usme nahi, wo `failed` hai.",
+        "Zyada se zyada teen baar loop chalao aur pehle aise code par ruko jo `91` nahi. Sum mein sirf `00` par jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Paisa lene wali har jagah purani class ko khud call kare, 8 digits banaye aur codes mile. Har jagah koi alag niyam bhool jaati hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek class rupaye ko purane roop mein badalti hai, busy call dohrati hai aur code ko shabd banati hai; code kisi aur ko nahi dikhta."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "300 mein se 125 rupaye liye gaye, isliye 200 zyada hai aur 175 abhi aa jaata hai. Sirf do paid orders gine jaate hain: 125 + 175 = 300."
+            },
+            {
+              "explanation": "Do busy jawab ke baad paid aata hai, kul teen calls. Phir gateway chaar baar busy hai: teen calls par `try-later`, aur ek busy jawab bachta hai. Books par agla `pay` code 05 paata hai, jo koi jaana hua code nahi. Tea ka aakhri payment chautha busy jawab khatam karta hai, phir poochta hai aur sunta hai ki o1 pehle hi pay ho chuka."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Purani class ko paise 8 digits mein chahiye aur wo code mein jawab deti hai. Ye poore program mein phailne se kaise roken?",
+        "back": "Ek adapter class use rakhti hai. Unit, roop aur codes sirf wahi jaanti hai; program ko rupaye aur saade shabd dikhte hain."
+      }
+    }
+  }
+}

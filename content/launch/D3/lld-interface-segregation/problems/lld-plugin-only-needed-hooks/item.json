@@ -1,0 +1,394 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-plugin-only-needed-hooks",
+  "version": 1,
+  "title": "Plug-ins with Only the Hooks They Need",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "solid",
+      "oop",
+      "plugins"
+    ],
+    "patterns": [
+      "interface-segregation",
+      "role-interfaces",
+      "life-cycle-hooks"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own text editor, plug-ins, rules and tests; the common idea of optional life cycle hooks.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d3",
+      "module": "Interface segregation",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command for one host:\n\n- `greeter name`, `counter name`, `door name`, `mirror name`: make a plug-in and `add` it\n- `start`, `save file`, `stop`\n- `hooks name`: which hooks does the plug-in with this name have? It has been added before.",
+  "output_format": "First the lines that the hooks write during the command: `Door` writes `<name> opened` and `<name> closed`, `Mirror` writes `<name> copied <file>`. Then one line from the program: `added` or `taken` for a new plug-in, `ok` or `no` for `start`, `save` and `stop`, and for `hooks` those of the words `start save stop` that it has.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `name, file: 1 to 12 characters of a-z, 0-9`\n- `at most 40 different names`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "file",
+      "type": "string",
+      "min": 1,
+      "max": 12
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every command prints at least one line. A host without plug-ins still answers ok or no."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-hook-in-greeter.py"
+      },
+      "expect": "WA",
+      "why": "Gives the greeter an empty stop hook, so it says that it listens to something it does not care about."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-late-plugin-never-starts.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that a plug-in added to a running host has missed the start."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-in-order-of-adding.py"
+      },
+      "expect": "WA",
+      "why": "Stops the plug-ins in the order of adding, though the last one that came must go first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-role-only.py"
+      },
+      "expect": "WA",
+      "why": "Puts a plug-in into one list only, as if a plug-in could play just one role."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\ngreeter asha\ncounter tally\nstart\nsave notes\nsave letter\nstop\nstop\n",
+          "expected": "added\nadded\nasha hello\nok\nok\nok\ntally saved 2\nok\nno\n",
+          "explanation": "Only `asha` listens to the start, only `tally` to the saves and the stop. The second stop is refused, because the host is no longer running."
+        },
+        {
+          "input": "9\ndoor gate\nstart\ncounter tally\ngreeter asha\nmirror gate\nsave notes\nstop\nhooks asha\nhooks tally\n",
+          "expected": "added\ngate opened\nok\nadded\nasha hello\nadded\ntaken\nok\ntally saved 1\ngate closed\nok\nstart\nsave stop\n",
+          "explanation": "`asha` comes to a running host and is greeted into work at once. The name `gate` is taken, so no mirror is added. At the stop `tally`, who came later, is called before `gate`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nstop\n",
+          "note": "a host without plug-ins"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nstart\nstart\nsave a\nstop\nstop\nsave a\n",
+          "note": "start and stop of an empty host, twice each"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\ncounter c\nstart\nsave a\nsave b\nstop\nstart\nsave a\nstop\nhooks c\n",
+          "note": "the count begins at 0 again after a stop"
+        },
+        {
+          "input": "6\ndoor a\ncounter b\ndoor c\nstart\nsave x\nstop\n",
+          "note": "three plug-ins with a stop hook leave in reverse order"
+        },
+        {
+          "input": "6\ncounter c\nsave x\nstart\nsave y\nstop\nsave z\n",
+          "note": "saves before the start are not counted"
+        },
+        {
+          "input": "5\nstart\nmirror a\ngreeter a\nsave x\nhooks a\n",
+          "note": "a taken name does not start the new plug-in"
+        },
+        {
+          "input": "7\nstart\ngreeter a\ndoor b\nstart\nstop\nstart\nhooks b\n",
+          "note": "a late plug-in starts once, and again at the next start"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          "long"
+        ],
+        [
+          4,
+          60,
+          "mix"
+        ],
+        [
+          5,
+          100,
+          "many"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "many"
+        ],
+        [
+          12,
+          2000,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "mix"
+        ],
+        [
+          22,
+          400,
+          "many"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What must every plug-in have? Only a name. Everything else is a role that it may or may not play.",
+    "When a plug-in is added, look which hook interfaces it has and put it in the matching lists.",
+    "`stop()` walks its list from the end. An `add` on a running host calls the start hook of that one plug-in only."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(p) for an event",
+      "space": "O(p)",
+      "summary": "One wide plug-in class with an empty body for each hook. The host can call everything on everyone, but every plug-in must be a child of that class."
+    },
+    {
+      "name": "optimal",
+      "time": "O(h) for an event, h listeners of that hook",
+      "space": "O(p)",
+      "summary": "One interface for each hook and one list for each hook; the host sorts a plug-in into lists by the roles it plays."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A plug-in cares about one event out of three. How does the host call it without empty methods in the plug-in?",
+    "back": "One small interface for each event and one list for each in the host. On adding, the host looks at the roles that the plug-in plays, never at its class."
+  },
+  "related": [
+    "lld-office-machine-roles",
+    "lld-smart-home-small-roles",
+    "lld-report-store-two-faces"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Plug-ins jo sirf apne kaam ke hooks sunte hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek hi host ke liye ek command hai:\n\n- `greeter name`, `counter name`, `door name`, `mirror name`: plug-in banao aur use `add` karo\n- `start`, `save file`, `stop`\n- `hooks name`: is naam ke plug-in ke paas kaun se hooks hain? Wo pehle add ho chuka hota hai.",
+      "output_format": "Pehle wo lines jo command ke dauraan hooks likhte hain: `Door` `<name> opened` aur `<name> closed` likhta hai, `Mirror` `<name> copied <file>` likhta hai. Phir program ki ek line: naye plug-in ke liye `added` ya `taken`, `start`, `save` aur `stop` ke liye `ok` ya `no`, aur `hooks` ke liye `start save stop` mein se wo shabd jo uske paas hain.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `name, file: 1 to 12 characters of a-z, 0-9`\n- `at most 40 different names`",
+      "statement_rules": {
+        "output_when_empty": "Har command kam se kam ek line chhapti hai. Bina plug-in wala host bhi ok ya no jawab deta hai."
+      },
+      "hints": [
+        "Har plug-in ke paas kya hona zaroori hai? Sirf naam. Baaki sab role hain jo wo nibhaye ya na nibhaye.",
+        "Plug-in add hote waqt dekho ki uske paas kaun se hook interface hain aur use un lists mein daalo.",
+        "`stop()` apni list par ant se chalta hai. Running host par `add` sirf usi ek plug-in ka start hook call karta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek chaudi plug-in class jisme har hook ki khaali body ho. Host sab par sab kuch call kar sakta hai, par har plug-in ko us class ka bachcha hona padta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har hook ka ek interface aur har hook ki ek list; host plug-in ko uske roles ke hisaab se lists mein daalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Start sirf `asha` sunta hai, saves aur stop sirf `tally`. Doosra stop mana ho jaata hai, kyunki host ab running nahi hai."
+            },
+            {
+              "explanation": "`asha` running host par aata hai, isliye uska start hook usi waqt call hota hai. `gate` naam pehle se hai, isliye mirror add nahi hota. Stop par baad mein aaya `tally` `gate` se pehle call hota hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek plug-in ko teen mein se ek hi event chahiye. Host use kaise call kare ki plug-in mein khaali methods na hon?",
+        "back": "Har event ka ek chhota interface aur host mein har ek ki ek list. Add hote waqt host dekhta hai ki plug-in kaun se role nibhata hai, uski class kabhi nahi."
+      }
+    }
+  }
+}

@@ -1,0 +1,385 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-chat-room-of-strangers",
+  "version": 1,
+  "title": "Chat Room Where Members Never Meet",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "messaging"
+    ],
+    "patterns": [
+      "mediator",
+      "encapsulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own rooms, bots, words and tests; the common idea that people in a chat know the room and not each other.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "Mediator",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Rooms `a` and `b` are your `ChatRoom`s, `tap` is the program's own room, which writes down each call. Each of the next `q` lines is one command:\n\n- `user name room`, `bot name room`: make a new member and join it to the room\n- `join name`, `leave name`: the member joins its room again, or leaves it\n- `say name text`, `tell name to text`: only for users\n- `inbox name`: only for users",
+  "output_format": "One line for each command: `yes` or `no` for true and false, the number for `say`, the messages joined by spaces for `inbox` (`-` when empty). Before that line come the program's own lines: `bot hears from text` with the bot's name for each message a bot receives, and `tap` with the call for each call of the room `tap`. That room answers `9` and `yes`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `at most 60 members, all names different`\n- `name, to, text: 1 to 12 of a-z, 0-9, _ and -`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "min": 1,
+      "max": 12
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty inbox is printed as -. There is always at least one command.",
+    "ties": "Members receive in the order in which they joined; who comes back is last."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walks-the-live-list.py"
+      },
+      "expect": "WA",
+      "why": "Walks through the room's own list while a bot leaves it, so the member after that bot is skipped."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gives-its-inbox-away.py"
+      },
+      "expect": "WA",
+      "why": "Returns the user's own list, so the program empties the inbox when it clears what it got."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-list-for-all-rooms.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the members in one list for the whole class, so a word said in one room is heard in the other."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nuser asha a\nuser ravi a\nuser meera a\nsay asha hi\ntell ravi asha ok\ntell ravi zoya ok\ninbox asha\n",
+          "expected": "yes\nyes\nyes\n2\nyes\nno\nravi:ok\n",
+          "explanation": "`hi` reaches ravi and meera, so 2. The whisper reaches asha. Nobody in the room is called zoya, so the answer is `no`. asha did not hear her own `hi`."
+        },
+        {
+          "input": "10\nuser asha a\nbot robo a\nuser ravi a\nsay asha ping\nsay ravi bye\ninbox asha\nsay asha hi\nuser tara tap\nsay tara hi\ninbox ravi\n",
+          "expected": "yes\nyes\nyes\nrobo hears asha ping\n2\nrobo hears ravi bye\n2\nrobo:pong ravi:bye\n1\ntap join tara\nyes\ntap broadcast tara hi\n9\nasha:ping asha:hi\n",
+          "explanation": "robo answers `ping` with a whisper to asha. On `bye` it leaves, but asha still gets the word, and the answer counts both. After that only ravi hears asha. tara talks to the program's room."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nuser asha a\nsay asha hi\ninbox asha\n",
+          "note": "one user alone"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "12\nuser asha a\nbot one a\nbot two a\nsay asha hi\nleave one\nsay asha hi\njoin one\njoin one\nsay asha hi\nleave one\nleave one\ninbox asha\n",
+          "note": "leaving, coming back last, joining twice"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nuser asha a\nbot one a\nbot two a\nuser ravi a\nsay asha bye\ninbox ravi\nsay asha hi\n",
+          "note": "the member after a leaving bot must still hear"
+        },
+        {
+          "input": "8\nuser asha a\nuser ravi b\nuser dev b\nsay asha hi\nsay ravi hi\ntell asha ravi psst\ninbox asha\ninbox dev\n",
+          "note": "two rooms are separate"
+        },
+        {
+          "input": "7\nuser asha a\nuser ravi a\nleave asha\nsay asha hi\ntell asha ravi hi\ntell ravi asha hi\ninbox ravi\n",
+          "note": "a sender who has left"
+        },
+        {
+          "input": "7\nuser asha a\nuser ravi a\nsay asha one\ninbox ravi\nleave ravi\nsay asha two\ninbox ravi\n",
+          "note": "the inbox stays when it was read, and when its owner leaves"
+        },
+        {
+          "input": "6\nuser asha a\nbot robo a\ntell asha asha hi\ntell asha robo ping\ntell asha robo bye\ninbox asha\n",
+          "note": "whispers to oneself and to bots"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "bots"
+        ],
+        [
+          4,
+          80,
+          "bots"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "large"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "bots"
+        ],
+        [
+          22,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What is the least a `User` must know to send a word? One object: its room.",
+    "Let the room keep the members in order of joining. `say` and `tell` only pass the user's own name and the text on.",
+    "A bot may leave while you walk through the members. Walk through a copy made when the broadcast begins."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m) for a message",
+      "space": "O(m²)",
+      "summary": "Every user keeps a list of all other users and calls them. Each join and each leave must then change the list of everybody."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m) for a message",
+      "space": "O(m)",
+      "summary": "Only the room knows who is there; a user knows the room, and a message goes user, room, members."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Everybody in a chat room must be able to talk to everybody. Who holds the list of people?",
+    "back": "Only the room. A member knows the room and nothing else, so joining and leaving change one list, and new kinds of members fit in."
+  },
+  "related": [
+    "lld-form-fields-that-switch",
+    "lld-airfield-tower-one-runway"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chat room jahan members ek doosre ko nahi jaante",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Room `a` aur `b` tumhare `ChatRoom` hain, `tap` program ka apna room hai jo har call likh leta hai. Agli `q` lines mein har ek mein ek command hai:\n\n- `user name room`, `bot name room`: naya member banao aur use room mein join karo\n- `join name`, `leave name`: member apne room mein phir aata hai, ya nikalta hai\n- `say name text`, `tell name to text`: sirf users ke liye\n- `inbox name`: sirf users ke liye",
+      "output_format": "Har command ke liye ek line: true aur false ke liye `yes` ya `no`, `say` ke liye number, `inbox` ke liye messages space se jude hue (khaali ho to `-`). Us line se pehle program ki apni lines aati hain: bot ko mile har message par `bot hears from text`, bot ke naam ke saath, aur room `tap` ki har call par `tap` aur wo call. Wo room `9` aur `yes` jawab deta hai.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `at most 60 members, all names different`\n- `name, to, text: 1 to 12 of a-z, 0-9, _ and -`",
+      "statement_rules": {
+        "output_when_empty": "Khaali inbox - chhapta hai. Kam se kam ek command hamesha hoti hai.",
+        "ties": "Members ko join hone ke kram mein milta hai; jo wapas aaya wo sabse aakhri hai."
+      },
+      "hints": [
+        "Ek baat bhejne ke liye `User` ko kam se kam kya pata hona chahiye? Ek object: uska room.",
+        "Room members ko join hone ke kram mein rakhe. `say` aur `tell` sirf user ka apna naam aur text aage dete hain.",
+        "Jab tum members par chal rahe ho tab bot nikal sakta hai. Broadcast shuru hote waqt bani copy par chalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har user baaki sab users ki list rakhe aur unhe call kare. Tab har join aur har leave par sabki list badalni padti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Kaun andar hai ye sirf room jaanta hai; user room ko jaanta hai, aur message user, room, members ke raaste jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`hi` ravi aur meera tak jaata hai, isliye 2. Whisper asha tak jaata hai. Room mein zoya naam ka koi nahi, isliye `no`. asha ne apna `hi` khud nahi suna."
+            },
+            {
+              "explanation": "robo `ping` ka jawab asha ko whisper karke deta hai. `bye` par wo nikal jaata hai, phir bhi asha ko message milta hai aur ginti mein dono hain. Uske baad asha ko sirf ravi sunta hai. tara program ke room se baat karti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Chat room mein har koi har kisi se baat kar sake. Logon ki list kiske paas hai?",
+        "back": "Sirf room ke paas. Member sirf room ko jaanta hai, isliye join aur leave ek hi list badalte hain, aur naye tarah ke members bhi fit ho jaate hain."
+      }
+    }
+  }
+}

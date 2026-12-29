@@ -68,9 +68,9 @@ describe("the pure parts", () => {
 });
 
 describe("whose order a problem was opened from", () => {
-  it("is its page's: the course's, ML's or the web's, kept through signing in", () => {
-    expect([coursePath("two-sum"), coursePath("ml-dot-product"), coursePath("web-login-form")]).toEqual(["problems/two-sum?order=course", "problems/ml-dot-product?order=ml", "problems/web-login-form?order=web"]);
-    expect(["?order=course", "?order=ml", "?order=web", "?order=other", ""].map(orderFamily)).toEqual(["dsa", "ml", "web", null, null]);
+  it("is its page's: the course's, or its family's, kept through signing in", () => {
+    expect([coursePath("two-sum"), coursePath("ml-dot-product"), coursePath("web-login-form"), coursePath("lld-parking-lot")]).toEqual(["problems/two-sum?order=course", "problems/ml-dot-product?order=ml", "problems/web-login-form?order=web", "problems/lld-parking-lot?order=lld"]);
+    expect(["?order=course", "?order=ml", "?order=web", "?order=fde", "?order=lld", "?order=other", ""].map(orderFamily)).toEqual(["dsa", "ml", "web", "fde", "lld", null, null]);
     expect(problemReturnPath("ml-dot-product", "?order=ml")).toBe("problems/ml-dot-product?order=ml");
   });
 });
