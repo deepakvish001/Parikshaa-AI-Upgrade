@@ -1,6 +1,6 @@
 import { orgId as toOrgId } from "@parikshaa/core";
 import type { HireApplicationStore, IdentityStore, OutboxItem, RoundKind } from "@parikshaa/store";
-import type { ItemOutcome, Mailer } from "./delivery.js";
+import { ist, type ItemOutcome, type Mailer } from "./delivery.js";
 import { HELD_FOR_MS } from "./hire-apply.js";
 
 /**
@@ -132,6 +132,33 @@ export class HireMessages {
           `Your other applications, and new jobs, are at ${portal}.`,
         ];
         break;
+      case "mail_test":
+      case "mail_test_extended":
+      case "mail_test_nudge":
+      case "mail_test_closing": {
+        const test = facts.round?.test ?? null;
+        if (facts.status !== "active" || test === null || facts.round!.id !== item.subject["roundId"]) return { skip: "The application has moved on since" };
+        if (facts.round!.status !== "invited") return { skip: "The test has been opened, or has closed" };
+        // Given more days since, or closed while the mail waited: this one speaks of another time.
+        if (Date.parse(test.closesAt) <= this.#now()) return { skip: "The test has closed" };
+        if (item.subject["closesAt"] !== undefined && item.subject["closesAt"] !== test.closesAt) return { skip: "The test closes at another time now" };
+        const until = ist(test.closesAt);
+        const closing = item.purpose === "mail_test_closing";
+        subject = closing ? `Your test closes ${until}: ${job} at ${org.name}` : item.purpose === "mail_test_extended" ? `More time for your test: ${job} at ${org.name}` : `Your test is ready: ${job} at ${org.name}`;
+        lines = [
+          `Hello ${facts.name},`,
+          "",
+          closing
+            ? `You have not opened your online test for ${job} at ${org.name} yet. It closes ${until}.`
+            : item.purpose === "mail_test_extended"
+              ? `${org.name} has given you more time for your online test for ${job}. It is now open until ${until}.`
+              : `${org.name} has sent you an online test for ${job}. It is open until ${until}.`,
+          `It takes ${test.minutes} minutes in one sitting. Use a laptop or computer with a camera, and keep your phone and a photo ID near you.`,
+          "",
+          `Sign in at ${portal} with this email address and open it from your application. There is no link to share: the test opens only for you.`,
+        ];
+        break;
+      }
       case "mail_message":
         if (facts.message === null) return { skip: "The message is gone" };
         if (facts.status === "withdrawn") return { skip: "The candidate withdrew" };

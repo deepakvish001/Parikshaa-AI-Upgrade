@@ -41,6 +41,11 @@ export const DEFAULT_ROUNDS: readonly RoundFields[] = [
   { kind: "offer", title: "Offer", config: {} },
 ];
 
+/** Whether a candidate may use AI in a round (M3), as the company says it before they apply. */
+export const AI_RULES = ["off", "limited", "allowed"] as const;
+export type AiRule = (typeof AI_RULES)[number];
+export const aiRuleOf = (config: Readonly<Record<string, unknown>>): AiRule | null => AI_RULES.find((r) => r === config["aiRule"]) ?? null;
+
 /** Until verified (S18): open jobs, applications per job. */
 export const UNVERIFIED_LIMITS = { openJobs: 2, applicants: 100 } as const;
 const MAX_QUESTIONS = 10;
@@ -310,6 +315,7 @@ export function roundProblems(rounds: readonly { readonly kind: RoundKind; reado
     const c = r.config;
     // Tell the candidate by mail when they reach this round (P20).
     if (c["sendOnMove"] !== undefined && typeof c["sendOnMove"] !== "boolean") problems.push(`Round ${n + 1}: sendOnMove is true or false.`);
+    if (c["aiRule"] !== undefined && aiRuleOf(c) === null) problems.push(`Round ${n + 1}: aiRule is off, limited or allowed.`);
     const number = (key: string, min: number, max: number) => {
       const v = c[key];
       if (v !== undefined && (typeof v !== "number" || !Number.isFinite(v) || v < min || v > max)) problems.push(`Round ${n + 1}: ${key} must be between ${min} and ${max}.`);

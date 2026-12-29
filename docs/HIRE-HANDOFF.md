@@ -98,7 +98,7 @@ saare factor lagao ki final bachcha achha hi ho." Learn (user platform), college
 4. ✅ **(session 2)** H2a (Jobs), neeche ki checklist.
 5. ✅ **(session 2)** H2b (Apply + portal), neeche ki checklist. HIRE-V2 §10 me B6–B11.
 6. ✅ **(session 3 + 4)** H2c (Pipeline), neeche ki checklist. HIRE-V2 §10 me B12–B17.
-7. ✅ **(session 6, 29 Dec)** H2d aur H3. **AB AGLA: H4a** (test round; critique-fit "Splits" + mock M2, M3). Purana text: H2d kadam 2 (Privacy + import): checklist neeche (session 5, 18 Oct; kadam 1 ✅). Detail: H2d me:
+7. ✅ **(session 6, 29 Dec)** H2d, H3, H4a. **AB AGLA: H4b** (AI interview aur live interview round; critique-fit "Splits", F11–F13, P10, aur mock M2 ka `final_check` round). Purana text: H2d kadam 2 (Privacy + import): checklist neeche (session 5, 18 Oct; kadam 1 ✅). Detail: H2d me:
    `HireErasure.eraseApplication(orgId, appId, reason)` (S3: PII columns NULL, files delete, screening `result` NULL,
    integrity reasons → codes, `hire_events.detail` blank (column grant ya SECURITY DEFINER), offer note NULL, links
    delete; har org ka apna transaction; full-DB text search me kuch na mile), candidate account delete ka hook (H1a
@@ -326,6 +326,9 @@ har kadam: code + tests → `WIP(H2d)` commit → push → `[x]`; aadha ho to `[
 
 **H3 ✅ (session 6, 29 Dec):** `hire-screening-store.ts`, `hire-screen.ts`, `hire-screen-routes.ts`; B21, B22. Baaki sirf P16 ka naap (owner).
 
+**H4a ✅ (session 6, 29 Dec):** `hire-test-store.ts`, `hire-tests.ts`, `hire-test-routes.ts`; B23, B24. `HireTests.listener` webhooks ke saath attempt ke events sunta hai.
+Portal ka `test` khaana (kab tak, kitne minute) web (H9b) ke "Take the test" ke liye taiyaar hai; web ko `InviteGate` ka wahi flow candidate token se chalana hoga.
+
 Agle slice (H2…) ki checklist usi slice ko shuru karte waqt yahan likho, isi shakal me:
 migration → store + tests → service + tests → routes + wiring + openapi → UI + budget (agar ho) → check → tracker + handoff → push.
 
@@ -423,7 +426,7 @@ for r in $(snaps); do echo "== $r"; git show "$r":.claude/live/state.md; done   
 
 ## 10. Log (naya upar)
 
-- 29 Dec 2026 (session 6, `session_01MiRzQ99yWQ479zZLV4F8bQ`): owner ne mock final kiya, backend shuru. Branch `deepakvish001/dreamy-hawking-mp87m2`, PR [#222](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/222). H2d kadam 2–6 aur H3 bane. Agla: H4a.
+- 29 Dec 2026 (session 6, `session_01MiRzQ99yWQ479zZLV4F8bQ`): owner ne mock final kiya, backend shuru. Branch `deepakvish001/dreamy-hawking-mp87m2`, PR [#222](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/222). H2d kadam 2–6, H3 aur H4a bane. Agla: H4b.
 - 29 Dec 2026: owner ne Hire dobara shuru kiya, pehle design. Mock v1 bana ([hire/mock-v1](hire/mock-v1/README.md), tracker 186), v7 roop me. Mock HIRE-V2 se yahan alag hai, owner ki haan par HIRE-V2 me jodna: rounds me **AI interview** aur **final check** alag, ek login Learn aur Jobs ka (aaj `candidate_accounts` alag hai), har round aur sawaal par AI ka niyam, live interview ka video apne andar (LiveKit) third eye ke saath, desktop secure app (pehle Safe Exam Browser). Code nahi badla; agla code H2d kadam 2.
 
 - 18 Oct 2026 (session 5): Owner ke kehne par Learn vs takeUforward ka plan (`docs/LEARN-TUF-GAP.md`, tracker row 121 +

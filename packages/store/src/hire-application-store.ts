@@ -100,7 +100,16 @@ export interface PortalApplication {
   readonly createdAt: string;
   readonly decidedAt: string | null;
   readonly job: { readonly title: string; readonly publicCode: string | null; readonly location: string; readonly status: string; readonly noteToCandidates: string };
-  readonly rounds: readonly { readonly id: string; readonly kind: RoundKind; readonly title: string; readonly position: number; readonly status: RoundResultStatus | null }[];
+  /** `config` and `detail` are the round's and its result's, for the service to pick what the candidate may see from. */
+  readonly rounds: readonly {
+    readonly id: string;
+    readonly kind: RoundKind;
+    readonly title: string;
+    readonly position: number;
+    readonly config: Readonly<Record<string, unknown>>;
+    readonly status: RoundResultStatus | null;
+    readonly detail: Readonly<Record<string, unknown>>;
+  }[];
   /** The timeline as the candidate may see it: only events written for them. `text`: a message's, opened (P14). */
   readonly events: readonly { readonly at: string; readonly kind: string; readonly roundId: string | null; readonly text: string | null }[];
 }
@@ -115,7 +124,14 @@ export interface ApplicationMailFacts {
   /** When it was rejected or withdrawn: a rejection mail goes only for the rejection it was written for (H2c). */
   readonly decidedAt: string | null;
   /** The round it is in now. */
-  readonly round: { readonly id: string; readonly kind: RoundKind; readonly title: string } | null;
+  readonly round: {
+    readonly id: string;
+    readonly kind: RoundKind;
+    readonly title: string;
+    /** Its result there, and for a test when it closes and how long it is. */
+    readonly status: RoundResultStatus | null;
+    readonly test: { readonly closesAt: string; readonly minutes: number } | null;
+  } | null;
   readonly job: {
     readonly title: string;
     readonly publicCode: string | null;
@@ -129,6 +145,7 @@ export interface ApplicationMailFacts {
 
 const iso = (d: string | Date) => new Date(d).toISOString();
 const isoOrNull = (d: string | Date | null) => (d === null ? null : iso(d));
+const json = <T>(value: T | string): T => (typeof value === "string" ? (JSON.parse(value) as T) : value);
 const isUnique = (error: unknown) => (error as { code?: string }).code === "23505";
 const DAY = 86_400_000;
 
@@ -340,12 +357,12 @@ export class HireApplicationStore {
         `SELECT id, title, public_code, location, status, note_to_candidates FROM hire_jobs WHERE org_id = $1 AND id = ANY($2)`,
         [orgId, jobIds],
       ),
-      rounds: await tx.query<{ id: string; job_id: string; kind: RoundKind; title: string; position: number }>(
-        `SELECT id, job_id, kind, title, position FROM hire_rounds WHERE org_id = $1 AND job_id = ANY($2) ORDER BY position`,
+      rounds: await tx.query<{ id: string; job_id: string; kind: RoundKind; title: string; position: number; config: Record<string, unknown> | string }>(
+        `SELECT id, job_id, kind, title, position, config FROM hire_rounds WHERE org_id = $1 AND job_id = ANY($2) ORDER BY position`,
         [orgId, jobIds],
       ),
-      results: await tx.query<{ application_id: string; round_id: string; status: RoundResultStatus }>(
-        `SELECT application_id, round_id, status FROM hire_round_results WHERE org_id = $1 AND application_id = ANY($2)`,
+      results: await tx.query<{ application_id: string; round_id: string; status: RoundResultStatus; detail: Record<string, unknown> | string }>(
+        `SELECT application_id, round_id, status, detail FROM hire_round_results WHERE org_id = $1 AND application_id = ANY($2)`,
         [orgId, ids],
       ),
     }));
@@ -363,13 +380,10 @@ export class HireApplicationStore {
         job: { title: job.title, publicCode: job.public_code, location: job.location, status: job.status, noteToCandidates: job.note_to_candidates },
         rounds: theirs.rounds
           .filter((r) => r.job_id === a.job_id)
-          .map((r) => ({
-            id: r.id,
-            kind: r.kind,
-            title: r.title,
-            position: r.position,
-            status: theirs.results.find((x) => x.application_id === a.id && x.round_id === r.id)?.status ?? null,
-          })),
+          .map((r) => {
+            const result = theirs.results.find((x) => x.application_id === a.id && x.round_id === r.id);
+            return { id: r.id, kind: r.kind, title: r.title, position: r.position, config: json(r.config), status: result?.status ?? null, detail: json(result?.detail ?? {}) };
+          }),
         events: own.events
           .filter((e) => e.application_id === a.id)
           .map((e) => ({ at: iso(e.at), kind: e.kind, roundId: e.round_id, text: e.kind === "message" ? this.#messageText(orgId, a.id, e.id, e.detail) : null })),
@@ -426,22 +440,26 @@ export class HireApplicationStore {
         round_id: string | null;
         round_kind: RoundKind | null;
         round_title: string | null;
+        round_status: RoundResultStatus | null;
+        round_detail: Record<string, unknown> | string | null;
         title: string;
         public_code: string | null;
         contact_email: string | null;
         note_to_candidates: string;
         rejection_line: string;
       }>(
-        `SELECT a.id, a.name, a.email, a.status, a.status_reason, a.decided_at, r.id AS round_id, r.kind AS round_kind, r.title AS round_title,
+        `SELECT a.id, a.name, a.email, a.status, a.status_reason, a.decided_at, r.id AS round_id, r.kind AS round_kind, r.title AS round_title, x.status AS round_status, x.detail AS round_detail,
                 j.title, j.public_code, j.contact_email, j.note_to_candidates, j.rejection_line
            FROM hire_applications a
            JOIN hire_jobs j ON j.org_id = a.org_id AND j.id = a.job_id
            LEFT JOIN hire_rounds r ON r.org_id = a.org_id AND r.id = a.round_id
+           LEFT JOIN hire_round_results x ON x.org_id = a.org_id AND x.application_id = a.id AND x.round_id = a.round_id
           WHERE a.org_id = $1 AND a.id = $2 AND a.erased_at IS NULL`,
         [orgId, applicationId],
       );
       const r = rows[0];
       if (r === undefined) return null;
+      const detail = json(r.round_detail ?? {}) as { readonly closesAt?: string; readonly minutes?: number };
       const message =
         options.messageId === undefined
           ? []
@@ -456,7 +474,13 @@ export class HireApplicationStore {
         status: r.status,
         statusReason: r.status_reason,
         decidedAt: isoOrNull(r.decided_at),
-        round: r.round_id === null ? null : { id: r.round_id, kind: r.round_kind!, title: r.round_title! },
+        round: r.round_id === null ? null : {
+                id: r.round_id,
+                kind: r.round_kind!,
+                title: r.round_title!,
+                status: r.round_status,
+                test: detail.closesAt === undefined || detail.minutes === undefined ? null : { closesAt: detail.closesAt, minutes: detail.minutes },
+              },
         job: { title: r.title, publicCode: r.public_code, contactEmail: r.contact_email, noteToCandidates: r.note_to_candidates, rejectionLine: r.rejection_line },
         message: message[0] === undefined ? null : this.#messageText(orgId, r.id, message[0].id, message[0].detail),
       };

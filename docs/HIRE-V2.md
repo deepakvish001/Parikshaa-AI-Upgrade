@@ -589,6 +589,14 @@ item there is ADOPTED unless listed under "Not adopted / changed" below. Builder
   The reading is sealed. College names are taken out with the other personal details.
 - B22 (H3, F8) Readings are outbox items with a purpose of their own (`hire_screen`), taken by a loop of their own, two at once;
   the mail worker leaves them. Reading on arrival needs the server's `HIRE_AUTO_SCREEN=on` (P16) as well as the job's own switch.
+- B23 (H4a, the mock) A job's test has no link. Its invitation says which application it is for (`source.hire`), and opens only
+  through `/candidate/applications/{id}/test`, signed in; the open redeem route refuses it (`use_hire_portal`), staff cannot
+  resend it or export a link, and the mail says to sign in at `/my`. This replaces §2's "invite code" and F10's changes to the
+  worker: Hire writes its own mails (ready, closing 24 h and 3 h before, more time, a nudge at most once an hour).
+- B24 (H4a) Whoever has this very test from another job is not sent it again: the result is taken (`reuse`) or it is sat again for a
+  reason (`retake`, a marked reference `~2`…). A round's result is written from the attempt as it stands, whatever event said so;
+  a round a person has decided keeps the decision. An erased application's tests go with it; one still being written goes when its
+  time is over, and one another application stands on waits for that.
 - Migration numbers moved on: H2b took 0072, so H4b's `no_show` and H5b's room signals take the next free numbers.
 
 ### After the owner's mock (29 Dec 2026, binding for the slices below)

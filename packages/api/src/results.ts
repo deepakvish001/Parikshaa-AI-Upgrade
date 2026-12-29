@@ -442,6 +442,16 @@ export class ResultsService {
     return this.#report(orgId, attemptId, refuseContestFile);
   }
 
+  /** One attempt's result, for Hire's round (docs/HIRE-V2.md §10 P15). Null if it has not started, or its record does not hold. */
+  async attemptResult(orgId: OrgId, attemptId: AttemptId): Promise<AttemptResult | null> {
+    const scope = staffScope(orgId);
+    const entries = await this.#store.load(scope, attemptId);
+    const first = entries[0];
+    if (first === undefined || first.event.type !== "attempt_started") return null;
+    const definition = await this.#store.loadExam(scope, first.event.examId);
+    return definition === null ? null : resultOf(entries, definition);
+  }
+
   async #report(orgId: OrgId, attemptId: AttemptId, rule: (definition: Exam) => void): Promise<CandidateReport> {
     const scope = staffScope(orgId);
     const entries = await this.#store.load(scope, attemptId);

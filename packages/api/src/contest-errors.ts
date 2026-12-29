@@ -34,6 +34,7 @@ export const CONTEST_ATTEMPT_STATUS: Readonly<Record<string, 403 | 409 | 423 | 4
   contest_paused: 423,
   use_contest_route: 409,
   use_contest_entry: 409,
+  use_hire_portal: 409,
   managed_by_contest: 409,
   not_for_contests: 409,
   judging: 409,

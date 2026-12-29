@@ -9,6 +9,8 @@ import { HirePipeline } from "../hire-pipeline.js";
 import { HireInvitations } from "../hire-invites.js";
 import { HirePrivacy } from "../hire-privacy.js";
 import { HireScreening } from "../hire-screen.js";
+import { HireTests } from "../hire-tests.js";
+import type { EventListener } from "../webhooks.js";
 import { Onboarding, type SignupPolicy } from "../onboarding.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { PGlite } from "@electric-sql/pglite";
@@ -21,6 +23,7 @@ import {
   HirePipelineStore,
   HirePrivacyStore,
   HireScreeningStore,
+  HireTestStore,
   OutboxStore,
   HireStore,
   InvigilationStore,
@@ -200,6 +203,7 @@ export interface Wiring {
   readonly contentUploads: ContentUploads;
   /** Hire's readings and its sweep: a test runs their loops itself. */
   readonly hireScreening: HireScreening;
+  readonly hireTests: HireTests;
   readonly hirePrivacy: HirePrivacy;
   /** A proctored contest's services as the server has them (contest-wiring.ts): a test can tick their sweep. */
   readonly contests: ContestServices;
@@ -366,7 +370,9 @@ export async function wire(
     ...(options.now === undefined ? {} : { now: options.now }),
   });
   invitations.arrangements = accommodations;
+  const attemptListeners: EventListener[] = [];
   const integrations = buildIntegrations({
+    listeners: attemptListeners,
     sql,
     store,
     invitationStore,
@@ -533,6 +539,7 @@ export async function wire(
     identity,
     privacy: new PrivacyStore(sql),
     recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail),
+    eraseTests: (orgId) => hireTests.eraseLeft(orgId),
     ...(options.now === undefined ? {} : { now: options.now }),
   });
   const hireScreeningStore = new HireScreeningStore(sql, new DataKeys(DATA_KEY).records("hire"));
@@ -545,6 +552,19 @@ export async function wire(
     outbox: new OutboxStore(sql),
     ...(options.now === undefined ? {} : { now: options.now }),
   });
+  const hireTests: HireTests = new HireTests({
+    store: new HireTestStore(sql, new DataKeys(DATA_KEY).records("hire")),
+    jobs: hireStore,
+    invitations,
+    invitationStore,
+    results,
+    billing: new BillingStore(sql),
+    identity,
+    recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail),
+    eraseAttempt: (orgId, attemptId) => privacy.eraseForHire(orgId, attemptId),
+    ...(options.now === undefined ? {} : { now: options.now }),
+  });
+  attemptListeners.push(hireTests.listener);
   const hireMessages = new HireMessages({
     applications: hireApplicationStore,
     identity,
@@ -660,6 +680,7 @@ export async function wire(
     }),
     hirePrivacy,
     hireScreening,
+    hireTests,
     hireInvitations: new HireInvitations({
       jobs: hireStore,
       store: hirePrivacyStore,
@@ -741,6 +762,7 @@ export async function wire(
     results,
     rechecks,
     hireScreening,
+    hireTests,
     hirePrivacy,
     handlers: { ...integrations.handlers, staff_email: (item) =>
       item.purpose === "password_reset" || item.purpose === "staff_invite" ? security.resetMail(item) : item.purpose === "results_file" ? results.mail(item) : onboarding.mail(item), learner_email: (item) => (LearnerReset.owns(item) ? learnerReset.mail(item) : item.purpose === "reminder" ? prepEngage.reminderMail(item) : item.purpose === "plan_late" ? prepEngage.lateMail(item) : item.purpose === "learn_notice" ? learnLanes.notices.deliver(item) : practiceIdentity.verificationMail(item)), student: (item) => studentMessages.deliver(item), interview: (item) => (item.purpose.startsWith("ai_") ? aiInterviews.deliver(item) : interviews.deliver(item)),

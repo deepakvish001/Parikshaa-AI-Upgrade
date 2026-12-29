@@ -25,3 +25,8 @@ END $$;
 -- What the hourly sweep looks for: decided applications, and invitations nobody took up.
 CREATE INDEX hire_applications_decided_idx ON hire_applications (org_id, decided_at) WHERE erased_at IS NULL AND decided_at IS NOT NULL;
 CREATE INDEX hire_applications_invited_idx ON hire_applications (org_id, created_at) WHERE status = 'invited';
+
+-- A test sent for an application says so in its invitation (B23): how erasing
+-- the application finds every test it had, a retaken one's earlier ones too.
+CREATE INDEX invitations_hire_idx ON invitations (org_id, (source ->> 'hire')) WHERE source ? 'hire';
+CREATE INDEX hire_round_results_invitation_idx ON hire_round_results (org_id, invitation_id) WHERE invitation_id IS NOT NULL;

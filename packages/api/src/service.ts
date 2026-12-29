@@ -107,6 +107,8 @@ export class AttemptError extends Error {
       | "contest_paused"
       | "managed_by_contest"
       | "use_contest_entry"
+      // A company's test for an applicant, opened outside their own sign-in (docs/HIRE-V2.md §10 B23):
+      | "use_hire_portal"
       | "judging"
       | "judge_budget_spent"
       | "not_for_contests",
