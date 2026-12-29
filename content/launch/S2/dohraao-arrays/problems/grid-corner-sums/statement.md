@@ -1,11 +1,9 @@
-Gurpreet's family farms fields near Amritsar. Each field is split into a grid of `n` rows and `m` columns of **plots**, and each plot has a number: the kilograms of wheat it gave this year.
+**For each of `t` fields, print the total wheat of its corner plots.**
 
-Every field has a **boundary stone** at each of its corners. The **corner plots**, the plots that touch a stone, are cut first, and their wheat goes to the village langar.
+A field is a grid of `n` rows and `m` columns of plots, each with a number (kg of wheat). The **corner plots** are those at the 4 corners.
 
-You get `t` fields. **For each field, print the total wheat of its corner plots.**
+Each plot counts **once**. A field of 1 row has only two corner plots, its two ends; so does 1 column. A 1 × 1 field has one plot, the only corner. Any bigger field has four.
 
-Each plot counts **once**. A field of 1 row has only two corner plots: its two ends. A field of 1 column also has two. A field of 1 × 1 has one plot, and it is the only corner plot. Any bigger field has four.
+Totals can be bigger than `2^31 - 1`.
 
-The totals can be bigger than `2^31 - 1`.
-
-The starter code gives only the skeleton. You write the reading, the solving and the printing.
+The starter gives only the skeleton: you write the reading, solving and printing.

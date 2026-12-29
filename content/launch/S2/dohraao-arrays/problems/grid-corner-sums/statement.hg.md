@@ -1,11 +1,9 @@
-Gurpreet ka parivaar Amritsar ke paas khet jot-ta hai. Har khet `n` rows aur `m` columns ke **plots** ki grid me banta hai, aur har plot par ek number hai: is saal usne kitne kilogram gehun diye.
+**`t` khet me har ek ke corner plots ka total gehun print karo.**
 
-Har khet ke har kone par ek **boundary stone** hai. **Kone ke plots**, yaani wo plots jo stone ko chhoote hain, sabse pehle kaate jaate hain, aur unka gehun gaon ke langar me jaata hai.
+Khet `n` rows aur `m` columns ke plots ki grid hai, har plot par ek number (kg gehun). **Corner plots** chaaron kono wale hain.
 
-Tumhe `t` khet milte hain. **Har khet ke liye uske kone ke plots ka kul gehun print karo.**
-
-Har plot **ek baar** gina jaata hai. 1 row wale khet me sirf do kone ke plots hain: uske do sire. 1 column wale khet me bhi do hain. 1 × 1 khet me ek hi plot hai, aur wahi akela kone ka plot hai. Isse bade har khet me chaar hain.
+Har plot **ek baar** gina jaata hai. 1 row wale khet me sirf do corner plots hain, dono sire; 1 column me bhi. 1 × 1 me ek hi plot, wahi corner. Isse bade me chaar.
 
 Totals `2^31 - 1` se bade ho sakte hain.
 
-Starter code sirf dhaancha deta hai. Padhna, hal karna aur print karna tum likhte ho.
+Starter sirf dhaancha deta hai: padhna, solve aur print tum likho.
