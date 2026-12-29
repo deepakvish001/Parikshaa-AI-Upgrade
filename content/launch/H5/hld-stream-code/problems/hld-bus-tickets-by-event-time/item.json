@@ -1,0 +1,428 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-bus-tickets-by-event-time",
+  "version": 1,
+  "title": "Bus Tickets Counted by Time of Sale",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "system-design",
+      "stream-processing",
+      "event-time"
+    ],
+    "patterns": [
+      "tumbling-window",
+      "watermark"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of event-time windows closed by a watermark over several inputs.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h5",
+      "module": "Stream pieces in code",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `feeds size late`. Every other line is `sale <feed> <route> <time>` or `close <feed>`. These lines are numbered from 1. A feed closes at most once and sends nothing after that.",
+  "output_format": "For line number `i`: `<i> late` if `add` returned `False`, then for each item of `final()` a line `<i> final <start> <route> <count>`. If there is neither, nothing is printed for this line.",
+  "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ feeds ≤ 20`, `1 ≤ size ≤ 3600`, `0 ≤ late ≤ 3600`\n- `1 ≤ route ≤ 999`, `0 ≤ time ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "feeds",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 3600
+    },
+    {
+      "name": "late",
+      "type": "int",
+      "min": 0,
+      "max": 3600
+    },
+    {
+      "name": "route",
+      "type": "int",
+      "min": 1,
+      "max": 999
+    },
+    {
+      "name": "time",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no sale is late and no window becomes final, the output is empty.",
+    "ties": "Windows that become final together are sorted by start, then by route as a number."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-newest-sale-of-any-feed.py"
+      },
+      "expect": "WA",
+      "why": "Takes the newest sale of all feeds for the mark, so one fast depot makes windows final while a slow depot still sends for them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-refuses-every-old-sale.py"
+      },
+      "expect": "WA",
+      "why": "Refuses each sale older than the mark, although its window is still open and could count it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-opens-a-final-window-again.py"
+      },
+      "expect": "WA",
+      "why": "Counts late sales too, so a window that was already given out comes a second time with a small wrong count."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-silent-feed.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out a feed that has sent nothing yet, so windows become final before its first sales arrive."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-closed-feed-holds-the-mark.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the last time of a closed feed in the mark, so windows wait for a depot that will never send again."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\n2 10 3\nsale 0 5 4\nsale 1 5 12\nsale 0 5 13\nsale 1 7 8\nsale 1 5 15\nsale 0 5 9\nclose 0\nclose 1\n",
+          "expected": "5 final 0 5 1\n5 final 0 7 1\n6 late\n8 final 10 5 3\n",
+          "explanation": "After line 3 the mark is 12 - 3 = 9, so the sale at 8 in line 4 still counts: its window ends at 10. After line 5 the mark is 13 - 3 = 10 and window 0 is final. The sale at 9 comes too late."
+        },
+        {
+          "input": "9\n3 60 0\nsale 0 2 10\nsale 1 2 130\nsale 0 11 60\nsale 0 2 59\nsale 2 11 61\nclose 0\nclose 2\nclose 1\n",
+          "expected": "5 final 0 2 2\n7 final 60 11 2\n8 final 120 2 1\n",
+          "explanation": "Until line 5 feed 2 has sent nothing, so there is no mark. Then the mark is 60, from feed 0. When feeds 0 and 2 are closed, only feed 1 counts and the mark jumps to 130."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 10 0\nsale 0 1 5\n",
+          "note": "one sale, and its window stays open"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\n1 10 5\nsale 0 1 0\nsale 0 1 14\nsale 0 1 9\nsale 0 1 15\nsale 0 1 9\nsale 0 1 10\n",
+          "note": "the mark one second before the end of the window, and exactly at it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\n1 100 0\nsale 0 3 90\nsale 0 3 5\nsale 0 3 99\nsale 0 3 0\nsale 0 3 100\nsale 0 3 99\n",
+          "note": "older than the mark by far, but the window is still open"
+        },
+        {
+          "input": "8\n3 10 2\nsale 0 4 5\nsale 1 4 40\nsale 0 4 31\nclose 2\nsale 0 4 9\nclose 0\nclose 1\n",
+          "note": "closing the silent feed lets everything go"
+        },
+        {
+          "input": "10\n2 5 0\nsale 0 12 1\nsale 0 2 2\nsale 0 101 3\nsale 0 7 16\nsale 0 2 17\nsale 0 12 1\nsale 1 9 30\nclose 0\nclose 1\n",
+          "note": "many windows at once, routes in order of number, an empty window between"
+        },
+        {
+          "input": "11\n2 10 1\nsale 1 8 5\nsale 0 8 100\nsale 0 8 200\nsale 1 8 9\nsale 1 8 10\nsale 1 8 11\nsale 1 8 9\nclose 1\nsale 0 8 150\nclose 0\n",
+          "note": "a slow depot behind a fast one"
+        },
+        {
+          "input": "7\n1 10 0\nsale 0 6 3\nsale 0 6 25\nsale 0 6 4\nsale 0 7 11\nsale 0 7 20\nclose 0\n",
+          "note": "a sale that comes after its window was given out must not bring it back"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          2,
+          10,
+          3,
+          "lag"
+        ],
+        [
+          2,
+          60,
+          3,
+          10,
+          5,
+          "silent"
+        ],
+        [
+          3,
+          60,
+          1,
+          7,
+          4,
+          "slow"
+        ],
+        [
+          4,
+          80,
+          4,
+          20,
+          0,
+          "lag"
+        ],
+        [
+          5,
+          80,
+          3,
+          5,
+          12,
+          "silent"
+        ],
+        [
+          6,
+          100,
+          2,
+          15,
+          6,
+          "lag"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2000,
+          5,
+          600,
+          120,
+          "silent"
+        ],
+        [
+          8,
+          2000,
+          20,
+          60,
+          300,
+          "lag"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1200,
+          3,
+          100,
+          40,
+          "silent"
+        ],
+        [
+          10,
+          1200,
+          4,
+          50,
+          100,
+          "slow"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the largest time of each feed beside every line of sample 1, and the mark next to them. Which feed holds it back?",
+    "You need three things: the largest time of each open feed, the counts of the windows that are not final, and one method that works out the mark.",
+    "Which windows were final before needs no list of its own: the mark never goes back, so comparing the end of the window with it is enough."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per line, O(q²) in all",
+      "space": "O(q)",
+      "summary": "Keep all lines. After each one work out the mark again from the whole history and count the windows that were not yet printed."
+    },
+    {
+      "name": "optimal",
+      "time": "O(feeds + open windows) per line",
+      "space": "O(feeds + open windows)",
+      "summary": "The largest time of each open feed, and counts only for windows that are not final. A window leaves the memory at the moment it is printed."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "With several inputs, when is a window by event time final?",
+    "back": "When its end is at or below the watermark: the smallest of the inputs' newest times, minus the time you allow for late events."
+  },
+  "related": [
+    "hld-bills-join-payments",
+    "hld-parcel-scans-two-readers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bus tickets ki ginti bikri ke samay se",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `feeds size late` hai. Baaki har line `sale <feed> <route> <time>` ya `close <feed>` hai. In lines ke number 1 se shuru hote hain. Feed zyada se zyada ek baar close hoti hai aur uske baad kuch nahi bhejti.",
+      "output_format": "Line number `i` ke liye: `<i> late` agar `add` ne `False` lautaya, phir `final()` ki har cheez ke liye ek line `<i> final <start> <route> <count>`. Dono na hon to is line ke liye kuch print nahi hota.",
+      "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ feeds ≤ 20`, `1 ≤ size ≤ 3600`, `0 ≤ late ≤ 3600`\n- `1 ≤ route ≤ 999`, `0 ≤ time ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi bikri late nahi aur koi window final nahi hoti, to output khaali hai.",
+        "ties": "Ek saath final hone wali windows start se sorted hain, phir route se, number ki tarah."
+      },
+      "hints": [
+        "Sample 1 ki har line ke saath har feed ka sabse bada time likho, aur uske paas mark. Kaunsi feed use rok rahi hai?",
+        "Teen cheezein chahiye: har open feed ka sabse bada time, un windows ki ginti jo final nahi hain, aur ek method jo mark nikaale.",
+        "Kaunsi windows pehle final ho chuki hain, iski alag list nahi chahiye: mark kabhi peeche nahi jaata, isliye window ke ant ko usse milana kaafi hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saari lines rakho. Har line ke baad poori history se mark phir nikaalo aur un windows ko gino jo abhi print nahi hui."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har open feed ka sabse bada time, aur ginti sirf un windows ki jo final nahi hain. Window print hote hi memory se nikal jaati hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Line 3 ke baad mark 12 - 3 = 9 hai, isliye line 4 ki 8 wali bikri abhi ginti me aati hai: uski window 10 par khatam hoti hai. Line 5 ke baad mark 13 - 3 = 10 hai aur window 0 final hai. 9 wali bikri der se aayi."
+            },
+            {
+              "explanation": "Line 5 tak feed 2 ne kuch nahi bheja, isliye koi mark nahi hai. Phir mark 60 hai, feed 0 se. Feeds 0 aur 2 ke close hone par sirf feed 1 ginti me hai aur mark 130 par pahunch jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kai inputs hon, to event time ki window kab final hoti hai?",
+        "back": "Jab uska ant watermark par ya usse pehle ho: har input ke sabse naye time me se sabse chhota, minus late events ke liye diya gaya samay."
+      }
+    }
+  }
+}

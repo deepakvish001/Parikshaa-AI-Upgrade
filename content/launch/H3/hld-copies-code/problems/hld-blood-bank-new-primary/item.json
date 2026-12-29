@@ -1,0 +1,390 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-blood-bank-new-primary",
+  "version": 1,
+  "title": "Blood Bank Register Gets a New Primary",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "system-design",
+      "replication",
+      "failure"
+    ],
+    "patterns": [
+      "failover",
+      "log-comparison"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of a failover that compares logs by term and length.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h3",
+      "module": "Copies and shards in code",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line holds the names of the servers. Every other line is `write <item>` (each item is written once), `copy <name> <n>`, `crash <name>`, `back <name>` or `log`. Only a server that is up crashes, and only one that is down comes back. The program skips a `copy` when there is no primary, or when the server is down or is the primary itself.",
+  "output_format": "One line for each command. `write` prints `taken` or `refused`. `copy` prints `<name> drops` and the items, or `skipped`. `crash` and `back` print `<name> down` or `<name> up`, and after a promotion also `, primary <winner>, lost` and the items. `log` prints `log` and the items. An empty list is printed as `-`, and no winner as `none`.",
+  "constraints": "- `2 ≤ q ≤ 1001`\n- 1 to 9 servers\n- `1 ≤ n ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 1001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty list is printed as a single `-`.",
+    "ties": "Equal last term and equal length go to the server named earlier.",
+    "no_answer": "With no server up there is no primary, printed as `none` with nothing lost."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-longest-log-wins.py"
+      },
+      "expect": "WA",
+      "why": "Looks at the length alone, so an old primary that came back with a dead tail beats a shorter log with newer writes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-dead-tail.py"
+      },
+      "expect": "WA",
+      "why": "A server that came back just adds the primary's next writes after its own end, so its log holds writes that the primary never had."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lost-by-length.py"
+      },
+      "expect": "WA",
+      "why": "Takes the lost writes to be what lies beyond the length of the winner's log, which is wrong as soon as the two logs part earlier."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-server-up.py"
+      },
+      "expect": "WA",
+      "why": "Promotes the next server in the list that is up, however far behind it is, and loses writes that another server still has."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-term-again.py"
+      },
+      "expect": "WA",
+      "why": "Does not raise the term at a promotion, so new writes look as old as the dead ones and a stale server can win again."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "13\nMain North South\nwrite a1\nwrite a2\nwrite a3\ncopy South 1\ncopy North 2\ncrash Main\nwrite b1\ncopy South 5\nback Main\ncopy Main 1\ncopy South 1\nlog\n",
+          "expected": "taken\ntaken\ntaken\nSouth drops -\nNorth drops -\nMain down, primary North, lost a3\ntaken\nSouth drops -\nMain up\nMain drops a3\nSouth drops -\nlog a1 a2 b1\n",
+          "explanation": "`North` has 2 writes and `South` 1, so `North` becomes primary, and `a3` is nowhere but on the disk of `Main`. When `Main` is back, its first `copy` keeps `a1 a2`, drops `a3` and takes `b1`."
+        },
+        {
+          "input": "18\nMain North South\nwrite a1\nwrite a2\nwrite a3\ncopy North 1\ncrash Main\nwrite b1\ncopy South 2\nback Main\ncrash North\ncopy Main 4\ncrash South\ncrash Main\nwrite c1\nlog\nback North\nback Main\nlog\n",
+          "expected": "taken\ntaken\ntaken\nNorth drops -\nMain down, primary North, lost a2 a3\ntaken\nSouth drops -\nMain up\nNorth down, primary South, lost -\nMain drops a2 a3\nSouth down, primary Main, lost -\nMain down, primary none, lost -\nrefused\nlog -\nNorth up, primary North, lost -\nMain up\nlog a1 b1\n",
+          "explanation": "When `North` crashes, `Main` has 3 writes, but the last is of term 1. `South` has only 2, and its last write `b1` is of term 2, so `South` wins. Later all servers are down; the first one back is primary at once."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nSolo\nwrite a1\n",
+          "note": "one server and one write"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nMain North South\nwrite a1\nwrite a2\ncopy South 2\ncopy North 2\ncrash Main\nlog\ncrash North\nlog\n",
+          "note": "a perfect tie goes to the earlier name; a copy of exactly what is there"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nMain North\nwrite a1\ncrash North\ncopy North 1\ncopy Main 1\nback North\ncopy North 1\nlog\n",
+          "note": "a replica crashes and nobody is promoted; copies that are skipped"
+        },
+        {
+          "input": "8\nSolo\nwrite a1\ncrash Solo\nwrite a2\nback Solo\nwrite a3\ncrash Solo\nlog\n",
+          "note": "the only server goes and comes: it is its own successor and loses nothing"
+        },
+        {
+          "input": "11\nMain North\nwrite a1\nwrite a2\ncopy North 1\ncrash North\ncrash Main\nback North\nwrite b1\nback Main\ncopy Main 1\nlog\n",
+          "note": "all down, and a server that is behind comes back first"
+        },
+        {
+          "input": "14\nMain North South\nwrite a1\nwrite a2\ncopy North 1\ncopy South 1\ncrash Main\nwrite b1\nwrite b2\ncrash North\nback Main\ncrash South\nlog\ncopy South 1\nwrite c1\n",
+          "note": "the logs part early, so lost is not a matter of length"
+        },
+        {
+          "input": "14\nMain North South\nwrite a1\nwrite a2\nwrite a3\nwrite a4\ncrash Main\nwrite b1\ncopy South 1\nback Main\ncrash North\nlog\ncopy Main 1\ncrash South\nlog\n",
+          "note": "a long dead tail against one newer write; the empty log is last"
+        },
+        {
+          "input": "12\nMain North South\nwrite a1\nwrite a2\ncrash Main\nback Main\ncrash North\nlog\nwrite c1\ncopy South 3\ncrash Main\nlog\nwrite d1\n",
+          "note": "dead writes live again when no newer write was copied"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          3,
+          "storm"
+        ],
+        [
+          2,
+          40,
+          3,
+          "tail"
+        ],
+        [
+          3,
+          50,
+          4,
+          "storm"
+        ],
+        [
+          4,
+          60,
+          3,
+          "tail"
+        ],
+        [
+          5,
+          60,
+          2,
+          "storm"
+        ],
+        [
+          6,
+          80,
+          5,
+          "tail"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          1000,
+          5,
+          "storm"
+        ],
+        [
+          8,
+          1000,
+          9,
+          "calm"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1000,
+          3,
+          "tail"
+        ],
+        [
+          10,
+          1000,
+          4,
+          "tail"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "An old primary comes back with three writes nobody else has. Its log is long. Why must it not win over a short log with newer writes?",
+    "Store each write as a pair of term and item. Then the last pair and the length say how advanced a log is.",
+    "Dropping and losing ask the same question: how long is the common beginning of two logs? Write that once. And remember the last primary's log after it has crashed."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per command",
+      "space": "O(q)",
+      "summary": "Draw all writes ever taken as a tree, where each write points to the one before it, and let a server be a pointer to its last write."
+    },
+    {
+      "name": "optimal",
+      "time": "O(length of the log) per copy or promotion",
+      "space": "O(servers × log)",
+      "summary": "One helper finds the common beginning of two logs; the largest pair of last term and length picks the winner."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Which replica should become primary, and what is lost?",
+    "back": "The live one whose last write has the newest term; if equal, the longest log. Lost is what the old primary's log holds beyond the beginning both share."
+  },
+  "related": [
+    "hld-khata-reads-own-entries",
+    "hld-cylinder-bookings-on-the-move"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Blood bank register ka naya primary",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line me servers ke naam hain. Baaki har line `write <item>` (har item ek hi baar likha jaata hai), `copy <name> <n>`, `crash <name>`, `back <name>` ya `log` hai. Sirf up server crash hota hai, aur sirf down server back aata hai. Program `copy` ko chhod deta hai jab koi primary na ho, ya server down ho ya khud primary ho.",
+      "output_format": "Har command ke liye ek line. `write` print karta hai `taken` ya `refused`. `copy` print karta hai `<name> drops` aur items, ya `skipped`. `crash` aur `back` print karte hain `<name> down` ya `<name> up`, aur promotion ke baad saath me `, primary <winner>, lost` aur items. `log` print karta hai `log` aur items. Khaali list `-` print hoti hai, aur winner na ho to `none`.",
+      "constraints": "- `2 ≤ q ≤ 1001`\n- 1 se 9 servers\n- `1 ≤ n ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Khaali list ek akele `-` ki tarah print hoti hai.",
+        "ties": "Aakhri term aur lambai dono barabar hon to pehle naam wala server.",
+        "no_answer": "Koi server up na ho to primary nahi hai; `none` print hota hai aur kuch lost nahi."
+      },
+      "hints": [
+        "Purana primary teen aise writes ke saath laut-ta hai jo kisi aur ke paas nahi. Uska log lamba hai. Naye writes wale chhote log se use kyun nahi jeetna chahiye?",
+        "Har write ko term aur item ke pair ki tarah rakho. Tab aakhri pair aur lambai batate hain ki log kitna advanced hai.",
+        "Drop aur lost ka sawaal ek hi hai: do logs ka common shuruaati hissa kitna lamba hai? Use ek baar likho. Aur crash ke baad bhi pichhle primary ka log yaad rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ab tak ke saare writes ka tree banao, jisme har write apne se pehle wale ko point kare, aur har server apne aakhri write ka pointer ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek helper do logs ka common shuruaati hissa nikaalta hai; aakhri term aur lambai ka sabse bada pair winner chunta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`North` ke paas 2 writes hain aur `South` ke paas 1, isliye `North` primary banta hai, aur `a3` sirf `Main` ki disk par hai. `Main` wapas aata hai to uska pehla `copy` `a1 a2` rakhta hai, `a3` drop karta hai aur `b1` leta hai."
+            },
+            {
+              "explanation": "`North` crash hota hai tab `Main` ke paas 3 writes hain, par aakhri write term 1 ka hai. `South` ke paas sirf 2 hain, aur uska aakhri write `b1` term 2 ka hai, isliye `South` jeetta hai. Baad me saare servers down hain; jo pehle wapas aata hai wo turant primary banta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kaunsa replica primary bane, aur kya khoya?",
+        "back": "Wo zinda replica jiske aakhri write ka term sabse naya hai; barabar ho to sabse lamba log. Khoya wo hai jo purane primary ke log me common shuruaati hisse ke baad hai."
+      }
+    }
+  }
+}

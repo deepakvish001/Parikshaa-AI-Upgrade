@@ -1,0 +1,412 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-cylinder-bookings-on-the-move",
+  "version": 1,
+  "title": "Move Cylinder Bookings While People Book",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "system-design",
+      "sharding",
+      "migration"
+    ],
+    "patterns": [
+      "online-migration",
+      "tombstones",
+      "versioning"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of an online shard move with copy, catch-up and switch.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h3",
+      "module": "Copies and shards in code",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. Then, one a line:\n\n- `put <key> <value>` or `del <key>`: a change, at the server that is in charge.\n- `start`: the move begins (once, before the lines below).\n- `read <n>`: the old server reads the next `n` rows in order of keys, after the last key it read. This is the next page: 1, 2, 3 and so on. A page with fewer than `n` rows ends the copy.\n- `land <page>`: a page that was read reaches the new server.\n- `send <number>`: the message of a change made between `start` and the switch arrives.\n- `switch`: try to switch.\n- `show`: print the rows of the server that is in charge.",
+  "output_format": "For `switch`: `copy not done` if the copy has not ended or a page has never landed (your class is not asked); else `missing` and the numbers, and the old server goes on; else `switched`. For `show`: the rows as `<key>=<value>` with a space between them, or `-`.",
+  "constraints": "- `1 ≤ q ≤ 3000`\n- `1 ≤ key ≤ 10^6`, `1 ≤ value ≤ 99`\n- `1 ≤ n ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 3000,
+      "note": "lines after the first"
+    },
+    {
+      "name": "key",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": 1,
+      "max": 99
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A server without rows shows `-`.",
+    "ties": "Two arrivals with the same number are the same change."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-delete-forgets-the-key.py"
+      },
+      "expect": "WA",
+      "why": "On a delete it removes the key and all memory of it, so a page or an old put that lands later brings the row back."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-arrival-wins.py"
+      },
+      "expect": "WA",
+      "why": "Believes whatever arrives last, so an old page or a late message overwrites a newer value."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-gaps-are-missing.py"
+      },
+      "expect": "WA",
+      "why": "Looks for gaps below the largest number that arrived, so lost messages at the very end are not noticed and the switch loses them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-page-counts-as-message.py"
+      },
+      "expect": "WA",
+      "why": "Takes a number seen in a page as arrived, so the list of missing changes is shorter than the rule says."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "16\nput 1 2\nput 2 1\nput 3 4\nstart\nread 2\nland 1\nput 1 5\ndel 2\nsend 4\nread 2\nswitch\nland 2\nswitch\nsend 5\nswitch\nshow\n",
+          "expected": "copy not done\nmissing 5\nswitched\n1=5 3=4\n",
+          "explanation": "`start` is 3. Page 1 holds keys 1 and 2, page 2 only key 3, which ends the copy. The first `switch` finds page 2 still on the way. At the second, change 5 (`del 2`) has not arrived."
+        },
+        {
+          "input": "17\nput 7 1\nput 8 2\nstart\nread 5\ndel 7\nput 8 6\nput 8 3\nsend 3\nland 1\nsend 5\nswitch\nsend 4\nswitch\ndel 8\nput 9 1\nsend 4\nshow\n",
+          "expected": "missing 4\nswitched\n9=1\n",
+          "explanation": "The delete of key 7 arrives before the page that still holds it, and must win. For key 8, change 5 arrives before 4. After the switch, key 8 is deleted, and a second copy of change 4 must not bring it back."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nshow\n",
+          "note": "nothing but a look at an empty old server"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nput 5 5\nstart\nread 1\nland 1\nswitch\nread 1\nland 2\nswitch\nshow\n",
+          "note": "an empty shard moves; a page exactly full does not end the copy"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\nput 1 1\nstart\nread 9\nland 1\nput 2 2\nput 3 3\ndel 1\nsend 2\nswitch\nshow\n",
+          "note": "the last changes never arrived"
+        },
+        {
+          "input": "13\nput 1 1\nstart\nread 9\nland 1\nput 2 2\nput 1 7\nsend 2\nswitch\nshow\nsend 3\nswitch\nland 1\nshow\n",
+          "note": "the last message is lost and only that one"
+        },
+        {
+          "input": "11\nput 1 1\nput 2 1\nstart\nput 1 9\nread 5\nland 1\nswitch\nsend 3\nswitch\nshow\nland 1\n",
+          "note": "a page shows change 3 before its message comes; the message is still missing"
+        },
+        {
+          "input": "14\nput 4 1\nstart\nread 3\ndel 4\nput 4 2\nsend 3\nsend 2\nland 1\nswitch\nshow\ndel 4\nsend 3\nland 1\nshow\n",
+          "note": "deleted, booked again, and the page is older than both"
+        },
+        {
+          "input": "12\nput 6 1\nstart\ndel 6\nput 6 8\nsend 2\nread 4\nland 1\nswitch\nsend 3\nsend 2\nswitch\nshow\n",
+          "note": "an old delete arrives first, then the page with the newer row"
+        },
+        {
+          "input": "14\nput 10 1\nput 20 1\nstart\nread 1\nput 5 3\ndel 99\nread 1\nread 1\nland 3\nland 1\nland 2\nsend 3\nsend 4\nswitch\n",
+          "note": "a key behind the reader is only in its message; a delete of nothing"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          5,
+          4,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          4,
+          5,
+          2,
+          "deletes"
+        ],
+        [
+          3,
+          40,
+          8,
+          8,
+          3,
+          "mix"
+        ],
+        [
+          4,
+          50,
+          3,
+          3,
+          1,
+          "deletes"
+        ],
+        [
+          5,
+          60,
+          6,
+          6,
+          2,
+          "deletes"
+        ],
+        [
+          6,
+          60,
+          10,
+          10,
+          4,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2200,
+          300,
+          300,
+          20,
+          "mix"
+        ],
+        [
+          8,
+          2200,
+          2000,
+          600,
+          50,
+          "deletes"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1500,
+          40,
+          60,
+          5,
+          "deletes"
+        ],
+        [
+          10,
+          2000,
+          15,
+          20,
+          3,
+          "deletes"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A page is read, then a key in it is deleted, then the delete arrives, then the page lands. What must your class still know at that moment?",
+    "For one key, many pieces of news can arrive in any order. Which one is right, and how can you see it from the news alone?",
+    "Remember a delete as a kind of value, with its number. Keep the list of numbers that arrived apart from the rows."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per question",
+      "space": "O(q)",
+      "summary": "Write down everything that ever arrives and search the whole pile for the newest news of each key when somebody asks."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per row or message; rows() sorts",
+      "space": "O(keys + changes)",
+      "summary": "For each key keep the news with the largest number, deletes too; beside it keep the set of numbers that arrived."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "While a shard moves, how do you stop an old page from bringing back a deleted row?",
+    "back": "Give every change a number, let the largest number win for each key, and remember deletes too, with their number."
+  },
+  "related": [
+    "hld-blood-bank-new-primary",
+    "hld-ration-cards-two-copies"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Booking chalu rakhte hue cylinder shard hatao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Phir har line me ek:\n\n- `put <key> <value>` ya `del <key>`: ek change, us server par jo abhi kaam sambhaal raha hai.\n- `start`: move shuru hota hai (ek baar, neeche ki lines se pehle).\n- `read <n>`: purana server apni aakhri padhi key ke baad ki agli `n` rows padhta hai, keys ke kram me. Ye agla page hai: 1, 2, 3 aur aage. `n` se kam rows wala page copy khatam karta hai.\n- `land <page>`: padha hua page naye server tak pahunchta hai.\n- `send <number>`: `start` aur switch ke beech hue change ka message aata hai.\n- `switch`: switch ki koshish.\n- `show`: jo server kaam sambhaal raha hai uski rows print karo.",
+      "output_format": "`switch` ke liye: `copy not done` agar copy khatam nahi hui ya koi page kabhi land nahi hua (tumhari class se nahi poocha jaata); warna `missing` aur numbers, aur purana server chalta rehta hai; warna `switched`. `show` ke liye: rows `<key>=<value>` ke roop me, beech me space, ya `-`.",
+      "constraints": "- `1 ≤ q ≤ 3000`\n- `1 ≤ key ≤ 10^6`, `1 ≤ value ≤ 99`\n- `1 ≤ n ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Bina rows wala server `-` dikhata hai.",
+        "ties": "Ek hi number wali do cheezein ek hi change hain."
+      },
+      "hints": [
+        "Ek page padha gaya, phir uski ek key delete hui, phir delete ka message aaya, phir page land hua. Us pal tumhari class ko kya yaad hona chahiye?",
+        "Ek key ke baare me kai khabrein kisi bhi kram me aa sakti hain. Sahi kaunsi hai, aur sirf khabar dekh kar ye kaise pata chale?",
+        "Delete ko bhi ek tarah ki value maan kar uske number ke saath yaad rakho. Jo numbers aa chuke unki list rows se alag rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Jo kuch bhi aaye sab likh lo, aur koi pooche tab har key ki sabse nayi khabar poore dher me dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har key ke liye sabse bade number wali khabar rakho, delete bhi; uske saath aaye hue numbers ka set rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`start` 3 hai. Page 1 me keys 1 aur 2 hain, page 2 me sirf key 3, jo copy khatam karta hai. Pehle `switch` par page 2 raaste me hai. Doosre par change 5 (`del 2`) nahi aaya hai."
+            },
+            {
+              "explanation": "Key 7 ka delete us page se pehle aata hai jisme wo key abhi hai, aur use jeetna chahiye. Key 8 ke liye change 5, 4 se pehle aata hai. Switch ke baad key 8 delete hoti hai, aur change 4 ki doosri copy use wapas nahi la sakti."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Shard move ke dauraan purana page delete hui row wapas na laaye, ye kaise rokein?",
+        "back": "Har change ko number do, har key par sabse bada number jeete, aur delete ko bhi uske number ke saath yaad rakho."
+      }
+    }
+  }
+}

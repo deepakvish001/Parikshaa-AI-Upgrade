@@ -1,0 +1,417 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-toppers-page-from-districts",
+  "version": 1,
+  "title": "Toppers Page From Every District",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "system-design",
+      "sharding",
+      "heap"
+    ],
+    "patterns": [
+      "scatter-gather",
+      "k-way-merge"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of a scatter-gather top k with a lazy merge.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h3",
+      "module": "Copies and shards in code",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `s`, the number of shards. Each of the next `s` lines holds the rows of one shard as `<name>:<marks>` with a space between them, or `-` for a shard with no rows. Every line after that is `page <k>`.",
+  "output_format": "For each page, a line with its rows as `<name>:<marks>` with a space between them, or `-` for an empty page; then a line `moved <total>` with all rows moved since the start.",
+  "constraints": "- `3 ≤ q ≤ 400`\n- `1 ≤ s ≤ 200`\n- At most 300 rows in a shard, at most 6000 in all\n- `0 ≤ marks ≤ 1000`, `1 ≤ k ≤ 6000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 3,
+      "max": 400,
+      "note": "lines after the first"
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "marks",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 6000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A page with no rows prints `-` and then the line with the rows moved.",
+    "ties": "Equal marks go by the shard's place in the list, then by the order inside the shard."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-refills-at-once.py"
+      },
+      "expect": "WA",
+      "why": "Asks the shard for its next row right after giving one out, so each page moves a row that nobody may ever want."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-between-pages.py"
+      },
+      "expect": "WA",
+      "why": "Starts each page with an empty heap, so rows that were moved but not shown yet are lost from the list."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-k-from-every-shard.py"
+      },
+      "expect": "WA",
+      "why": "Fetches a whole page from every shard, which gives the right rows but moves many times more than needed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ties-by-name.py"
+      },
+      "expect": "WA",
+      "why": "Orders equal marks by the name instead of the shard, so the list is not the one that was promised."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\n3\nAsha:91 Binu:84 Charu:80\nDev:88 Ela:87 Farhan:60\nGita:79\npage 2\npage 2\npage 5\n",
+          "expected": "Asha:91 Dev:88\nmoved 4\nEla:87 Binu:84\nmoved 6\nCharu:80 Gita:79 Farhan:60\nmoved 7\n",
+          "explanation": "The first rows of 3 shards move. `Asha` is best; before the second place is sure, `Binu` must move too, which makes 4. `Ela` is not asked for until the second page wants a row."
+        },
+        {
+          "input": "9\n3\nHari:70 Indu:70\n-\nJaya:70 Kabir:65\npage 1\npage 1\npage 1\npage 3\npage 1\n",
+          "expected": "Hari:70\nmoved 2\nIndu:70\nmoved 3\nJaya:70\nmoved 3\nKabir:65\nmoved 4\n-\nmoved 4\n",
+          "explanation": "The empty shard moves nothing. All three have 70: the first shard goes first, in its own order, then the third. For the third page the first shard answers `None`, which costs no row."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1\nAsha:0\npage 1\n",
+          "note": "one shard, one row, one page"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n2\nAsha:5 Binu:4\nCharu:3\npage 3\npage 1\n",
+          "note": "k is exactly the number of rows, then nothing is left"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n2\n-\n-\npage 1\npage 4\n",
+          "note": "no rows anywhere"
+        },
+        {
+          "input": "6\n2\nAsha:9\nBinu:8 Charu:7\npage 1\npage 1\npage 1\n",
+          "note": "the last row of a page empties its shard"
+        },
+        {
+          "input": "8\n4\nAsha:99 Binu:98 Charu:97 Dev:96 Ela:95\nFarhan:10 Gita:9\nHari:8 Indu:7\nJaya:6\npage 3\npage 1\npage 9\n",
+          "note": "one shard holds all toppers, the others move one row each"
+        },
+        {
+          "input": "7\n3\nZoya:50 Yash:50\nXena:50\nAsha:50 Binu:50\npage 2\npage 2\npage 2\n",
+          "note": "all marks equal, names against the order of the shards"
+        },
+        {
+          "input": "8\n2\nAsha:9 Charu:7 Ela:5\nBinu:8 Dev:6\npage 1\npage 1\npage 1\npage 1\npage 1\n",
+          "note": "page after page of one row"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          4,
+          9,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          5,
+          3,
+          5,
+          4,
+          "mix"
+        ],
+        [
+          3,
+          5,
+          3,
+          20,
+          6,
+          2,
+          "mix"
+        ],
+        [
+          4,
+          4,
+          8,
+          100,
+          4,
+          5,
+          "one"
+        ],
+        [
+          5,
+          6,
+          6,
+          2,
+          8,
+          3,
+          "mix"
+        ],
+        [
+          6,
+          1,
+          9,
+          5,
+          6,
+          3,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          200,
+          40,
+          1000,
+          150,
+          20,
+          "mix"
+        ],
+        [
+          8,
+          60,
+          100,
+          300,
+          80,
+          60,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          100,
+          300,
+          1000,
+          120,
+          3,
+          "one"
+        ],
+        [
+          10,
+          150,
+          40,
+          12,
+          200,
+          2,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "To name the very best row of the state, how many rows must you have seen from each shard?",
+    "After you give out a row of one shard, only one thing is unknown: the next row of that same shard.",
+    "Do you need that next row now, or only when somebody wants one more row? Remember the debt and pay it later."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(N log N) per page, N rows in all",
+      "space": "O(N)",
+      "summary": "Look at all rows at once, sort them, and count by a rule what had to move. It is no answer for a real system, where the rows are far away."
+    },
+    {
+      "name": "optimal",
+      "time": "O(log s) per row given out",
+      "space": "O(s)",
+      "summary": "Keep one waiting row for each shard in a heap, and ask a shard again only when its waiting row is gone and another row is wanted."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you get the top k from many sorted shards with the fewest rows moved?",
+    "back": "Hold one row from each shard, give out the best, and ask only that row's shard again, and only when one more row is really wanted."
+  },
+  "related": [
+    "hld-khata-reads-own-entries",
+    "hld-ration-cards-two-copies"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har district se toppers ka page",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `s` hai, shards ki ginti. Agli `s` lines me har line ek shard ki rows `<name>:<marks>` ke roop me rakhti hai, beech me space, ya khaali shard ke liye `-`. Uske baad har line `page <k>` hai.",
+      "output_format": "Har page ke liye ek line me uski rows `<name>:<marks>` ke roop me, beech me space, ya khaali page ke liye `-`; phir ek line `moved <total>`, shuru se ab tak move hui saari rows.",
+      "constraints": "- `3 ≤ q ≤ 400`\n- `1 ≤ s ≤ 200`\n- Ek shard me zyada se zyada 300 rows, sab milakar zyada se zyada 6000\n- `0 ≤ marks ≤ 1000`, `1 ≤ k ≤ 6000`",
+      "statement_rules": {
+        "output_when_empty": "Bina rows wala page `-` print karta hai aur phir move hui rows ki line.",
+        "ties": "Barabar marks par list me shard ki jagah, phir shard ke andar ka kram."
+      },
+      "hints": [
+        "State ki sabse achhi row batane ke liye har shard se kitni rows dekhni zaroori hain?",
+        "Kisi shard ki row dene ke baad sirf ek cheez pata nahi: usi shard ki agli row.",
+        "Kya wo agli row abhi chahiye, ya tab jab koi ek aur row maange? Udhaar yaad rakho aur baad me chukao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saari rows ek saath dekho, sort karo, aur niyam se gino ki kitni move honi thi. Asli system me ye jawab nahi hai, kyunki rows door padi hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Heap me har shard ki ek row intezaar me rakho, aur shard se tabhi dobara maango jab uski row ja chuki ho aur ek aur row chahiye ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "3 shards ki pehli rows move hoti hain. `Asha` sabse achhi hai; doosri jagah pakki hone se pehle `Binu` ko bhi move hona padta hai, yaani 4. `Ela` tab tak nahi maangi jaati jab tak doosre page ko row na chahiye."
+            },
+            {
+              "explanation": "Khaali shard kuch move nahi karta. Teeno ke 70 hain: pehla shard pehle, apne kram me, phir teesra. Teesre page ke liye pehla shard `None` kehta hai, jisme koi row nahi lagti."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kai sorted shards se top k kam se kam rows move karke kaise nikaalein?",
+        "back": "Har shard ki ek row haath me rakho, sabse achhi do, aur sirf usi row ke shard se phir maango, wo bhi tab jab sach me ek aur row chahiye."
+      }
+    }
+  }
+}

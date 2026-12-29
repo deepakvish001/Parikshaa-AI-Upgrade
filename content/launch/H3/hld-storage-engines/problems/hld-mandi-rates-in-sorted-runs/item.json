@@ -1,0 +1,398 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-mandi-rates-in-sorted-runs",
+  "version": 1,
+  "title": "Mandi Rates in Files That Never Change",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "system-design",
+      "storage-engine",
+      "lsm-tree"
+    ],
+    "patterns": [
+      "lsm-tree",
+      "memtable",
+      "sorted-runs"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the well-known idea of a memtable that is flushed to sorted runs.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h3",
+      "module": "Inside a storage engine",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `limit`. Every other line is `put <crop> <rate>` or `get <crop>`.",
+  "output_format": "For each `get` one line: the rate, or `none`, and the number of looks this `get` made. If you write a run that is not sorted, the program prints `run not sorted`.",
+  "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ limit ≤ 100`, `1 ≤ rate ≤ 10^6`\n- `crop` has 1 to 10 small letters",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "rate",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "crop",
+      "type": "string",
+      "min": 1,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If there is no get line, nothing is printed.",
+    "ties": "Crops are compared as Python compares strings. The first and the last crop of a run belong to it, so a crop equal to one of them is looked up."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-oldest-run-first.py"
+      },
+      "expect": "WA",
+      "why": "Reads the runs in the order they were written, so a crop with a new rate is answered with the oldest one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-into-every-run.py"
+      },
+      "expect": "WA",
+      "why": "Goes on after the crop has been found and looks into all older runs too, which costs a slow read for each."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-flushes-by-puts.py"
+      },
+      "expect": "WA",
+      "why": "Counts puts and not different crops, so a crop whose rate changes often fills the table alone and makes many small runs."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-ends.py"
+      },
+      "expect": "WA",
+      "why": "Looks into each run even when the crop lies outside its first and last name, so a crop that nobody sells costs a look in every run."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "11\n2\nput tomato 30\nput onion 25\nput potato 18\nget potato\nput potato 20\nput tomato 35\nget tomato\nget onion\nget pea\nget rice\n",
+          "expected": "18 0\n35 1\n25 1\nnone 1\nnone 2\n",
+          "explanation": "Run 0 holds `onion` and `tomato`. The second `potato` replaces the first in memory; then `tomato` fills the table and run 1 holds `potato` and `tomato`. `onion` and `pea` come before `potato`, so run 1 is skipped for them."
+        },
+        {
+          "input": "7\n1\nput dal 90\nput dal 95\nput rice 40\nget dal\nget rice\nget bajra\n",
+          "expected": "95 1\n40 1\nnone 0\n",
+          "explanation": "With `limit` 1 every put is a run. For `dal` run 2 (only `rice`) is skipped and run 1 answers. `bajra` lies outside all three runs."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n5\nget rice\n",
+          "note": "nothing was ever put"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\n3\nput rice 40\nput dal 90\nget dal\nput maize 22\nget dal\nget rice\n",
+          "note": "one crop before the table is full, and exactly full"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n2\nput rice 40\nput rice 41\nput rice 42\nget rice\nput dal 90\nget rice\nget dal\n",
+          "note": "the same crop many times does not fill the table"
+        },
+        {
+          "input": "9\n2\nput rice 40\nput dal 90\nput rice 45\nput dal 91\nput rice 50\nget rice\nget dal\nget maize\n",
+          "note": "the newest rate is in memory, older ones in two runs"
+        },
+        {
+          "input": "10\n2\nput maize 20\nput onion 30\nput arhar 99\nput wheat 27\nput bajra 21\nput urad 80\nget maize\nget onion\nget pea\n",
+          "note": "a crop only in the oldest run, inside the ends of the newer ones"
+        },
+        {
+          "input": "7\n2\nput jeera 200\nput lemon 60\nget ajwain\nget wheat\nget jeera\nget lemon\n",
+          "note": "before the first and after the last crop of all runs"
+        },
+        {
+          "input": "10\n3\nput methi 15\nput chana 55\nput ginger 70\nput methi 16\nput moong 88\nput lemon 61\nget methi\nget chana\nget lemons\n",
+          "note": "the first and the last crop of a run belong to it"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          2,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          3,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          50,
+          2,
+          10,
+          "wave"
+        ],
+        [
+          4,
+          60,
+          3,
+          12,
+          "hot"
+        ],
+        [
+          5,
+          60,
+          4,
+          9,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          1,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2000,
+          5,
+          200,
+          "mix"
+        ],
+        [
+          8,
+          2000,
+          40,
+          400,
+          "wave"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1500,
+          3,
+          25,
+          "hot"
+        ],
+        [
+          10,
+          1800,
+          6,
+          60,
+          "wave"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "In sample 1 `tomato` lies in two runs with two rates. Which of the runs may answer, and why is the other one still there?",
+    "The table is full by the number of different crops, not by the number of puts.",
+    "Keep a list of pairs, first and last crop, one for each run. Walk over it from its end."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per question",
+      "space": "O(q)",
+      "summary": "Keep the history of all puts and cut it into runs again for every question. Right, but each question pays for the whole day."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per put besides the flush, O(runs) per get",
+      "space": "O(limit + runs)",
+      "summary": "A dictionary for the memory table and one pair of names for each run. Get walks from the newest run to the oldest and stops at the first hit."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In which order does an LSM store look for a key, and when does it stop?",
+    "back": "First the memory table, then the runs from the newest to the oldest. It stops at the first hit, because every older value has been replaced."
+  },
+  "related": [
+    "hld-skip-parcel-file-reads",
+    "hld-hostel-rooms-level-merge"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mandi ke rate un files me jo badalti nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `limit` hai. Baaki har line `put <crop> <rate>` ya `get <crop>` hai.",
+      "output_format": "Har `get` ke liye ek line: rate, ya `none`, aur is `get` ne kitne looks kiye. Agar tum aisa run likho jo sorted nahi hai, to program `run not sorted` print karta hai.",
+      "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ limit ≤ 100`, `1 ≤ rate ≤ 10^6`\n- `crop` me 1 se 10 chhote letters hain",
+      "statement_rules": {
+        "output_when_empty": "Agar koi get line nahi hai, to kuch print nahi hota.",
+        "ties": "Crops waise hi compare hote hain jaise Python strings ko karta hai. Run ka pehla aur aakhri crop usi ke hain, isliye unke barabar wale crop ke liye look hota hai."
+      },
+      "hints": [
+        "Sample 1 me `tomato` do runs me do rates ke saath hai. Kaunsa run jawab de sakta hai, aur doosra ab bhi wahan kyun hai?",
+        "Table alag crops ki ginti se bharti hai, puts ki ginti se nahi.",
+        "Har run ke liye pehle aur aakhri crop ka ek pair, aisi ek list rakho. Us par ant se chalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare puts ki history rakho aur har sawaal par use phir se runs me kaato. Sahi hai, par har sawaal poore din ka daam deta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Memory table ke liye ek dictionary aur har run ke liye naamon ka ek pair. Get sabse naye run se purane tak chalta hai aur pehli baar milte hi ruk jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Run 0 me `onion` aur `tomato` hain. Doosra `potato` memory me pehle ki jagah leta hai; phir `tomato` table bhar deta hai aur run 1 me `potato` aur `tomato` hain. `onion` aur `pea` `potato` se pehle aate hain, isliye unke liye run 1 chhoda jaata hai."
+            },
+            {
+              "explanation": "`limit` 1 ke saath har put ek run hai. `dal` ke liye run 2 (sirf `rice`) chhoda jaata hai aur run 1 jawab deta hai. `bajra` teeno runs ke bahar hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "LSM store key ko kis kram me dhoondhta hai, aur kab rukta hai?",
+        "back": "Pehle memory table, phir runs sabse naye se sabse purane tak. Pehli baar milte hi rukta hai, kyunki har purani value badli ja chuki hai."
+      }
+    }
+  }
+}

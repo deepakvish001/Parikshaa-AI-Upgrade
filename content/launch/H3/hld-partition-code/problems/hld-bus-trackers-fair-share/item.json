@@ -1,0 +1,410 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-bus-trackers-fair-share",
+  "version": 1,
+  "title": "No Server Takes Too Many Buses",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "system-design",
+      "hashing",
+      "load-balancing"
+    ],
+    "patterns": [
+      "consistent-hashing",
+      "bounded-load"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of consistent hashing with bounded loads.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h3",
+      "module": "Spreading keys in code",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `size points extra`. Every other line is `up <name>`, `down <name>`, `connect <bus>` or `close <bus>`. The first of them is an `up`. Only a server that is up goes down, never the last one, and only a server that is not up comes up.",
+  "output_format": "For `connect`, the bus and its server. For `down`, a line `<bus> -> <server>` for each tuple, then `moved <m>`, the number of tuples. `up` and `close` print nothing.",
+  "constraints": "- `2 ≤ q ≤ 2001`\n- `size` is `101`, `503` or `1013`\n- `1 ≤ points ≤ 20`, `0 ≤ extra ≤ 100`, at most 20 different server names\n- A server name or a bus has 1 to 8 lowercase letters or digits.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 101,
+      "max": 1013
+    },
+    {
+      "name": "points",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "extra",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When there is no connect and no down, nothing is printed.",
+    "ties": "Points on one position are met in alphabetical order of their servers."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cap-without-the-new-bus.py"
+      },
+      "expect": "WA",
+      "why": "Works out the cap from the buses that are there already and leaves out the one being placed, so the cap grows one bus too late."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-full-goes-to-the-emptiest.py"
+      },
+      "expect": "WA",
+      "why": "When the first server is full it takes the server with the fewest buses instead of the next one on the circle, so a bus cannot be found again by walking."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-place-never-freed.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the bus on `close` but not its place in the server's count, so servers look full with buses that went home long ago."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-failure-ignores-the-cap.py"
+      },
+      "expect": "WA",
+      "why": "After a failure every bus goes to the next server on the circle without looking at the cap, so the neighbour is flooded and may fail next."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-lost-buses-counted-at-once.py"
+      },
+      "expect": "WA",
+      "why": "Places the buses of a dead server while the others of them still count as connected, so the cap is too high for the first ones."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "16\n101 1 50\nup mor\nup hans\nup titar\nconnect r3\nconnect r28\nconnect r33\nconnect r34\nconnect r15\nclose r3\nconnect r17\ndown hans\nup hans\nconnect r14\nconnect r8\nconnect r33\n",
+          "expected": "r3 hans\nr28 mor\nr33 hans\nr34 mor\nr15 titar\nr17 titar\nr33 -> mor\nmoved 1\nr14 titar\nr8 hans\nr33 mor\n",
+          "explanation": "The points are `hans` 6, `mor` 51, `titar` 68, and `r3`, `r28`, `r33`, `r34` all lie before 6. For `r28`, `K` is 2 and the cap 1, so `hans` is full and `mor` takes it. For `r33` the cap is 2 and `hans` has room; for `r34` it is still 2. For `r14` the cap is 3: `mor`, the first one met, holds 3 and is full, so `titar` takes it. `hans` is back and empty, so it takes `r8`."
+        },
+        {
+          "input": "12\n101 2 0\nup sarus\nup hans\nconnect r1\nconnect r4\nconnect r26\nconnect r29\nclose r4\nconnect r8\ndown sarus\nup sarus\nconnect r21\n",
+          "expected": "r1 hans\nr4 sarus\nr26 hans\nr29 sarus\nr8 sarus\nr29 -> hans\nr8 -> hans\nmoved 2\nr21 sarus\n",
+          "explanation": "`hans` stands at 6 and 91, `sarus` at 57 and 91. On 91 `hans` is met first. With `extra` 0 the caps for the first four buses are 1, 1, 2, 2, so they go to the two servers in turn. When only `hans` is up, the cap is `K` itself. `r21` at 92 is met by 6 first, but `hans` holds 4 and the cap is 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n101 1 0\nup mor\nconnect r1\n",
+          "note": "one server, one bus"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "11\n101 1 100\nup hans\nup mor\nconnect r3\nconnect r28\nconnect r33\nconnect r34\nconnect r11\nconnect r6\nconnect r9\nconnect r10\n",
+          "note": "the cap is exactly a whole number, and one bus later it is not"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "15\n101 1 0\nup hans\nconnect r3\nconnect r28\nconnect r33\nconnect r34\nup mor\nconnect r11\nclose r3\nconnect r3\nconnect r7\nconnect r8\nclose r28\nclose r33\nconnect r16\n",
+          "note": "a server above the later cap keeps its buses and takes no new one"
+        },
+        {
+          "input": "10\n101 1 0\nup hans\nup mor\nconnect r3\nconnect r28\nclose r3\nconnect r33\nclose r99\nconnect r34\nconnect r28\n",
+          "note": "a closed bus frees its place at once"
+        },
+        {
+          "input": "19\n101 1 20\nup hans\nup mor\nup titar\nup maina\nconnect r34\nconnect r3\nconnect r33\nconnect r28\nconnect r5\nconnect r7\nconnect r15\nconnect r17\ndown mor\nup mor\nconnect r9\ndown hans\ndown titar\nup hans\n",
+          "note": "the buses of a dead server go again in the order in which they were placed"
+        },
+        {
+          "input": "12\n101 3 0\nup koel\nup tota\nconnect r8\nconnect r11\nconnect r16\nconnect r3\nconnect r24\nconnect r35\ndown koel\nup koel\nconnect r28\n",
+          "note": "the walk goes over the end of the circle, twice past the same server"
+        },
+        {
+          "input": "9\n503 4 25\nup baaz\nup koel\nup tota\ndown tota\nconnect a\nconnect b\ndown koel\nconnect a\n",
+          "note": "a server without buses goes down"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          25,
+          101,
+          1,
+          25,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          101,
+          2,
+          0,
+          "mix"
+        ],
+        [
+          3,
+          50,
+          101,
+          3,
+          50,
+          "churn"
+        ],
+        [
+          4,
+          60,
+          503,
+          4,
+          10,
+          "churn"
+        ],
+        [
+          5,
+          60,
+          101,
+          2,
+          20,
+          "calm"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          6,
+          2000,
+          1013,
+          20,
+          25,
+          "big",
+          "nobrute"
+        ],
+        [
+          7,
+          2000,
+          1013,
+          10,
+          5,
+          "calm",
+          "nobrute"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          8,
+          600,
+          101,
+          4,
+          0,
+          "churn"
+        ],
+        [
+          9,
+          900,
+          503,
+          3,
+          30,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write down the cap before each `connect` of sample 1. Does the bus itself count in it?",
+    "Rounding up needs no decimals: for whole numbers `a` and `b`, `(a + b - 1) // b` is `a / b` rounded up.",
+    "A walk begins at the first point that is not before the bus and may go over the end of the list. For `down`, take out all its buses first, then use the same method as `connect` for each."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(size + K · N) per bus",
+      "space": "O(K + size)",
+      "summary": "Keep one list of (bus, server) in order of placing, count loads by reading it, and step over the circle position by position. Right, but each new bus reads the whole list many times."
+    },
+    {
+      "name": "optimal",
+      "time": "O(log p + p) at worst per bus, for p points",
+      "space": "O(K + p)",
+      "summary": "A sorted list of (position, name), a dict from bus to server in order of placing, and a count for each server. Binary search gives the start of the walk, and the count answers at once whether there is room."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does bounded load add to a consistent hash ring?",
+    "back": "A cap for each server, a little above the average. A key goes on along the ring to the first server below the cap, so a crowded piece of the ring cannot flood one server."
+  },
+  "related": [
+    "hld-milk-orders-find-server",
+    "hld-khata-accounts-that-move"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kisi server par zyada buses nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `size points extra` hai. Baaki har line `up <name>`, `down <name>`, `connect <bus>` ya `close <bus>` hai. Unme pehli `up` hai. Sirf chalu server down hota hai, aakhri bacha hua kabhi nahi, aur sirf wahi server up hota hai jo chalu nahi hai.",
+      "output_format": "`connect` ke liye bus aur uska server. `down` ke liye har tuple ki ek line `<bus> -> <server>`, phir `moved <m>`, yaani tuples ki ginti. `up` aur `close` kuch print nahi karte.",
+      "constraints": "- `2 ≤ q ≤ 2001`\n- `size` `101`, `503` ya `1013` hai\n- `1 ≤ points ≤ 20`, `0 ≤ extra ≤ 100`, zyada se zyada 20 alag server names\n- Server name ya bus me 1 se 8 lowercase letters ya digits hote hain.",
+      "statement_rules": {
+        "output_when_empty": "Koi connect aur koi down na ho to kuch print nahi hota.",
+        "ties": "Ek position ke points apne servers ke alphabetical order me milte hain."
+      },
+      "hints": [
+        "Sample 1 ke har `connect` se pehle ka cap likho. Kya khud wo bus usme gini jaati hai?",
+        "Upar round karne ke liye decimals nahi chahiye: poore numbers `a` aur `b` ke liye `(a + b - 1) // b` hi `a / b` ka upar round kiya hua number hai.",
+        "Chalna us pehle point se shuru hota hai jo bus se pehle nahi hai, aur list ke ant ke paar ja sakta hai. `down` ke liye pehle uski saari buses nikaalo, phir har ek ke liye wahi method lagao jo `connect` me hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Jagah milne ke kram me (bus, server) ki ek list rakho, use padh kar load gino, aur circle par ek ek position chalo. Sahi hai, par har nayi bus poori list ko kai baar padhti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "(position, name) ki sorted list, bus se server ka dict jagah milne ke kram me, aur har server ki ginti. Binary search chalne ki shuruaat deta hai, aur ginti turant batati hai ki jagah hai ya nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Points hain `hans` 6, `mor` 51, `titar` 68, aur `r3`, `r28`, `r33`, `r34` sab 6 se pehle hain. `r28` par `K` 2 hai aur cap 1, isliye `hans` bhara hai aur `mor` use leta hai. `r33` par cap 2 hai aur `hans` me jagah hai; `r34` par bhi cap 2 hi hai. `r14` par cap 3 hai: sabse pehle mila `mor` 3 rakhta hai aur bhara hai, isliye `titar` use leta hai. `hans` khaali laut aaya hai, isliye `r8` wo leta hai."
+            },
+            {
+              "explanation": "`hans` 6 aur 91 par khada hai, `sarus` 57 aur 91 par. 91 par `hans` pehle milta hai. `extra` 0 par pehli chaar buses ke caps 1, 1, 2, 2 hain, isliye wo baari baari dono servers par jaati hain. Jab sirf `hans` chalu hai, cap khud `K` hai. 92 wali `r21` ko pehle 6 milta hai, par `hans` ke paas 4 hain aur cap 3 hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Bounded load consistent hash ring me kya jodta hai?",
+        "back": "Har server ke liye ek cap, average se thoda upar. Key ring par aage badhti hai jab tak cap se neeche wala server na mile, isliye ring ka bheed wala tukda ek server ko nahi duba sakta."
+      }
+    }
+  }
+}

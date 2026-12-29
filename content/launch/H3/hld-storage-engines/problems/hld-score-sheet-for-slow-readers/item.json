@@ -1,0 +1,413 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-score-sheet-for-slow-readers",
+  "version": 1,
+  "title": "A Score Sheet That Slow Readers Can Trust",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "system-design",
+      "storage-engine",
+      "concurrency-control"
+    ],
+    "patterns": [
+      "mvcc",
+      "snapshot-isolation",
+      "garbage-collection"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, cleaning rule, numbers and tests; the well-known idea of multi-version storage with snapshots.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h3",
+      "module": "Inside a storage engine",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. Each line is `save` followed by one or more `<player>=<score>`, or `open <reader>`, `read <reader> <player>`, `close <reader>` or `kept <player>`. The program keeps the ticket of each reader.",
+  "output_format": "For each `read`, the score or `none`. For each `kept`, the player's name and then each version as `<number>:<score>`, or `-` if there is none.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- At most `50` players, at most `100` readers open at once\n- `0 ≤ score ≤ 1000`\n- Names of players and readers have 1 to 8 small letters or digits",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "lines after the first"
+    },
+    {
+      "name": "score",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "player",
+      "type": "string",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "reader",
+      "type": "string",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If there is no read and no kept line, nothing is printed.",
+    "no_answer": "A read of a player who had no version at the reader's open prints none.",
+    "ties": "A save with the same score as before still makes a new version. A reader's name can be opened again after its close; this is a new reader. Read and close always name an open reader."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-all-since-oldest-reader.py"
+      },
+      "expect": "WA",
+      "why": "Keeps every version from the oldest open reader on, so one slow reader makes the sheet hold hundreds of scores nobody sees."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-close-ends-all-twins.py"
+      },
+      "expect": "WA",
+      "why": "Keeps each open number only once, so when one of two readers with the same view leaves, the other loses his versions."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cleans-only-at-save.py"
+      },
+      "expect": "WA",
+      "why": "Cleans a player only when he is saved again, so after a reader leaves the versions kept for him stay for ever for a player who is out."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cleans-when-all-have-left.py"
+      },
+      "expect": "WA",
+      "why": "Throws nothing away while any reader is open, so with readers coming and going all day nothing is ever cleaned."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-readers.py"
+      },
+      "expect": "WA",
+      "why": "Keeps only the newest score of each player, so a reader who opened earlier finds nothing or a score from after his open."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "13\nsave ram=4 dev=0\nopen radio\nsave ram=10\nsave ram=11\nread radio ram\nkept ram\nopen tv\nsave ram=15\nkept ram\nclose radio\nkept ram\nread tv dev\nkept dev\n",
+          "expected": "4\nram 1:4 3:11\nram 1:4 3:11 4:15\nram 3:11 4:15\n0\ndev 1:0\n",
+          "explanation": "`radio` sees save 1. Version 2 of `ram` is gone as soon as save 3 comes: it is not the newest and nobody sees it. When `radio` leaves, version 1 goes too; `tv` still needs version 3."
+        },
+        {
+          "input": "13\nopen papa\nsave sita=7\nopen bunty\nopen pinky\nread papa sita\nsave sita=9\nclose bunty\nkept sita\nread pinky sita\nclose pinky\nkept sita\nclose papa\nkept om\n",
+          "expected": "none\nsita 1:7 2:9\n7\nsita 2:9\nom -\n",
+          "explanation": "`papa` opened before the first save and sees nobody. `bunty` and `pinky` see the same version, so it stays when only `bunty` leaves and goes when `pinky` leaves."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nkept ram\n",
+          "note": "a player nobody has saved"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\nsave om=1\nopen a\nsave om=2\nopen b\nsave om=3\nread a om\nread b om\nkept om\nclose a\nkept om\n",
+          "note": "a reader who opens right after a save, and one right before it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "12\nsave om=1\nopen a\nsave om=2\nopen b\nsave om=3\nopen c\nsave om=4\nkept om\nclose b\nkept om\nread a om\nread c om\n",
+          "note": "the middle version goes at a close although an older and a newer reader stay"
+        },
+        {
+          "input": "6\nsave dev=5\nsave dev=6\nsave dev=6\nkept dev\nsave dev=7\nkept dev\n",
+          "note": "without readers only the newest stays"
+        },
+        {
+          "input": "9\nsave ram=1 dev=1 om=1\nopen a\nsave ram=2 dev=2\nclose a\nkept ram\nkept dev\nkept om\nopen a\nread a ram\n",
+          "note": "a close cleans the players who are not saved again"
+        },
+        {
+          "input": "11\nsave ram=8\nsave dev=1\nsave dev=2\nopen a\nsave ram=9\nsave ram=10\nkept ram\nread a ram\nkept dev\nclose a\nkept ram\n",
+          "note": "saves of other players do not touch a version, and a reader opened much later sees it"
+        },
+        {
+          "input": "11\nsave om=3\nopen a\nsave om=4\nclose a\nopen a\nsave om=5\nread a om\nkept om\nsave om=6\nkept om\nread a om\n",
+          "note": "the same reader's name comes again"
+        },
+        {
+          "input": "12\nsave om=3\nopen a\nopen b\nopen c\nsave om=9\nclose b\nkept om\nclose a\nread c om\nkept om\nclose c\nkept om\n",
+          "note": "three readers with one view leave one after the other"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          2,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          2,
+          4,
+          "twins"
+        ],
+        [
+          3,
+          50,
+          3,
+          4,
+          "busy"
+        ],
+        [
+          4,
+          60,
+          3,
+          5,
+          "mix"
+        ],
+        [
+          5,
+          60,
+          2,
+          4,
+          "slow"
+        ],
+        [
+          6,
+          60,
+          2,
+          6,
+          "twins"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          1990,
+          40,
+          100,
+          "busy"
+        ],
+        [
+          8,
+          1990,
+          8,
+          60,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1200,
+          4,
+          6,
+          "slow"
+        ],
+        [
+          10,
+          1500,
+          5,
+          20,
+          "twins"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Each version is seen from its own save up to just before the player's next version. Which readers opened in this span?",
+    "A save can make only the version useless that was the newest until now. A close can make one version of any player useless.",
+    "Two readers can have opened after the same save. Count them, or keep the number twice, so that the first close does not clean for both."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(all versions * readers) per question",
+      "space": "O(all versions)",
+      "summary": "Never throw anything away. For each question about kept versions, work out from the full history what every open reader sees."
+    },
+    {
+      "name": "optimal",
+      "time": "O(versions kept * log readers) per close",
+      "space": "O(versions that somebody sees)",
+      "summary": "Keep the open numbers sorted. A version lives if it is the newest, or if an open number lies from its own number up to just before the next version's."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Which old versions must a store with snapshot readers keep?",
+    "back": "For each key the newest one, and those that an open reader sees. All others can go, also one between two needed versions. A close can free versions as well as a write."
+  },
+  "related": [
+    "hld-hostel-rooms-level-merge",
+    "hld-udhaar-log-after-crash"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Score sheet jis par dheeme readers bharosa kar sakein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Har line `save` aur uske baad ek ya zyada `<player>=<score>` hai, ya `open <reader>`, `read <reader> <player>`, `close <reader>` ya `kept <player>`. Har reader ka ticket program rakhta hai.",
+      "output_format": "Har `read` ke liye score ya `none`. Har `kept` ke liye player ka naam aur phir har version `<number>:<score>` ki tarah, ya `-` agar koi nahi.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- Zyada se zyada `50` players, ek samay me zyada se zyada `100` khule readers\n- `0 ≤ score ≤ 1000`\n- Players aur readers ke naam me 1 se 8 chhote letters ya digits hain",
+      "statement_rules": {
+        "output_when_empty": "Agar koi read ya kept line nahi hai, to kuch print nahi hota.",
+        "no_answer": "Jis player ka reader ke open par koi version nahi tha, uska read none print karta hai.",
+        "ties": "Pehle jaisa hi score save karne par bhi naya version banta hai. Reader ka naam close ke baad phir open ho sakta hai; wo naya reader hai. Read aur close hamesha khule reader ka naam lete hain."
+      },
+      "hints": [
+        "Har version apne save se player ke agle version se theek pehle tak dikhta hai. Is beech kin readers ne open kiya?",
+        "Save sirf us version ko bekaar kar sakta hai jo ab tak sabse naya tha. Close kisi bhi player ka ek version bekaar kar sakta hai.",
+        "Do readers ek hi save ke baad open kar sakte hain. Unhe gino, ya number do baar rakho, taaki pehla close dono ke liye safaai na kar de."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Kabhi kuch mat phenko. Kept versions ke har sawaal par poori history se nikaalo ki har khula reader kya dekhta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Khule numbers ko sorted rakho. Version tab jeeta hai jab wo sabse naya ho, ya koi khula number uske apne number se agle version ke number se theek pehle tak ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`radio` save 1 dekhta hai. `ram` ka version 2 save 3 aate hi chala jaata hai: wo sabse naya nahi hai aur use koi nahi dekhta. `radio` ke jaane par version 1 bhi jaata hai; `tv` ko version 3 ab bhi chahiye."
+            },
+            {
+              "explanation": "`papa` ne pehle save se pehle open kiya aur use koi nahi dikhta. `bunty` aur `pinky` same version dekhte hain, isliye sirf `bunty` ke jaane par wo rehta hai aur `pinky` ke jaane par jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Snapshot readers wale store ko kaunse purane versions rakhne hain?",
+        "back": "Har key ka sabse naya, aur wo jo koi khula reader dekhta hai. Baaki sab ja sakte hain, do zaroori versions ke beech wala bhi. Write ki tarah close bhi versions ko khaali karta hai."
+      }
+    }
+  }
+}

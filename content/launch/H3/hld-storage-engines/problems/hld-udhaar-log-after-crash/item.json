@@ -1,0 +1,407 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-udhaar-log-after-crash",
+  "version": 1,
+  "title": "The Udhaar Book After a Power Cut",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "system-design",
+      "storage-engine",
+      "durability"
+    ],
+    "patterns": [
+      "write-ahead-log",
+      "crash-recovery"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, record format, numbers and tests; the well-known idea of a write-ahead log with commit records.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h3",
+      "module": "Inside a storage engine",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. Each line is `add <bill> <name> <amount>`, `done <bill>`, `owes <name>` or `crash <keep>`. At a `crash`, only the first `keep` characters of the last record are on the disk, and all of it if it is not longer than `keep`. If no record was written since the start or the last crash, the disk loses nothing.",
+  "output_format": "For each `owes`, the number. For each `crash`, `restart <records>`: how many records the disk holds after your new object has been made.",
+  "constraints": "- `1 ≤ q ≤ 3000`, with at most `100` crashes\n- `1 ≤ bill ≤ 10^6`, `-10^5 ≤ amount ≤ 10^5`\n- `1 ≤ keep ≤ 100`\n- `name` has 1 to 10 small letters",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 3000,
+      "note": "lines after the first"
+    },
+    {
+      "name": "bill",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "min": -100000,
+      "max": 100000
+    },
+    {
+      "name": "keep",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If there is no owes and no crash line, nothing is printed.",
+    "ties": "Several bills can be open at once. A done line always names a bill that is open and has at least one line. A bill's number never comes back after its done or after a crash."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-what-it-can-read.py"
+      },
+      "expect": "WA",
+      "why": "Takes a torn record as good whenever its words can still be read, so half of a done record completes another bill."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-leaves-the-torn-record.py"
+      },
+      "expect": "WA",
+      "why": "Skips the torn record in memory but leaves it on the disk, and the next start stops at it and loses the bills written after it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-recovery-forgets-commit.py"
+      },
+      "expect": "WA",
+      "why": "Counts every line it finds on the disk at a start, so a bill that was cut off in the middle is charged to the customer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-open-bills.py"
+      },
+      "expect": "WA",
+      "why": "Adds a line to the total at once and not when its bill is done, so an open bill already shows up in the answer."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10\nadd 1 ravi 120\nadd 12 meena 50\ndone 12\nowes meena\nowes ravi\nadd 13 meena 30\ndone 13\ncrash 8\nowes meena\nowes ravi\n",
+          "expected": "50\n0\nrestart 4\n50\n0\n",
+          "explanation": "Bill `1` is still open, so `ravi` owes 0. The power goes while `7:done 13` is written, and `7:done 1` is on the disk: 6 characters, not 7. It is torn and must not complete bill `1`."
+        },
+        {
+          "input": "9\nadd 1 asha 200\ndone 1\ncrash 99\nadd 2 asha -80\ncrash 5\nadd 3 asha -50\ndone 3\ncrash 20\nowes asha\n",
+          "expected": "restart 2\nrestart 2\nrestart 4\n150\n",
+          "explanation": "The first crash loses nothing. The second tears the record of bill `2`, which is cut off, so the two records of bill `3` stand right after the good ones. The third loses nothing: `6:done 3` has only 8 characters."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nowes ravi\n",
+          "note": "nobody has bought anything"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\nadd 1 om 40\ndone 1\ncrash 7\nowes om\nadd 2 om 25\ndone 2\ncrash 8\nowes om\ncrash 1\nowes om\n",
+          "note": "one character short, and exactly the whole record"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nadd 1 om 40\ndone 1\nadd 2 om 7\ncrash 1\nowes om\nadd 3 om 1\ncrash 3\nowes om\n",
+          "note": "only the length, or a part of it, is on the disk"
+        },
+        {
+          "input": "7\ncrash 5\nadd 4 jo 10\ndone 4\ncrash 50\ncrash 1\ncrash 2\nowes jo\n",
+          "note": "a crash before anything was written, and two in a row"
+        },
+        {
+          "input": "10\nadd 5 asha 60\ncrash 9\nadd 6 asha 70\ndone 6\nowes asha\ncrash 100\nowes asha\nadd 7 asha -20\ncrash 100\nowes asha\n",
+          "note": "after a torn record the shop goes on, then the power goes again"
+        },
+        {
+          "input": "8\nadd 8 ravi 500\nadd 8 ravi 12345\ndone 8\nowes ravi\nadd 9 ravi 777\ncrash 14\nowes ravi\nowes om\n",
+          "note": "a cut in the amount: a smaller amount must not be read"
+        },
+        {
+          "input": "9\nadd 2 om 5\nadd 21 om 100\nadd 2 jo 6\ndone 21\nowes om\ndone 2\nowes om\ncrash 60\nowes jo\n",
+          "note": "two bills open at once, done in the other order"
+        },
+        {
+          "input": "9\nadd 4 jo 15\nadd 45 om 30\nadd 45 jo 1\ndone 45\ncrash 8\nowes jo\nowes om\ncrash 100\nowes jo\n",
+          "note": "half of a done record names another open bill"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          3,
+          12,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          3,
+          15,
+          "mix"
+        ],
+        [
+          3,
+          50,
+          4,
+          10,
+          "mix"
+        ],
+        [
+          4,
+          60,
+          3,
+          20,
+          "mix"
+        ],
+        [
+          5,
+          60,
+          5,
+          8,
+          "big"
+        ],
+        [
+          6,
+          60,
+          2,
+          15,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2900,
+          8,
+          3,
+          "big"
+        ],
+        [
+          8,
+          2900,
+          6,
+          1,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1500,
+          4,
+          8,
+          "mix"
+        ],
+        [
+          10,
+          2000,
+          8,
+          5,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does `7:done 13` look like when its last character is missing? Whose bill would it complete?",
+    "The lines of a bill have to wait somewhere until its `done` comes, both in the running shop and when you read the disk.",
+    "Let one method play the text of a record into memory. Use it after each append and for every whole record at the start."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per question",
+      "space": "O(q)",
+      "summary": "Keep the list of records the disk would hold, and for each question look for the complete bills and add up their lines. Right, but slow for each customer who asks."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per call, O(records) at a start",
+      "space": "O(records)",
+      "summary": "Append the record, then play it into memory. A start plays the whole records again, in order, and cuts the torn one off."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does a write-ahead log do with the records it finds after a crash?",
+    "back": "It plays the whole records in order, cuts a torn last record off (length or checksum does not fit), and counts a transaction only if its commit record is whole."
+  },
+  "related": [
+    "hld-skip-parcel-file-reads",
+    "hld-score-sheet-for-slow-readers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bijli jaane ke baad udhaar ki kitaab",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Har line `add <bill> <name> <amount>`, `done <bill>`, `owes <name>` ya `crash <keep>` hai. `crash` par aakhri record ke sirf pehle `keep` characters disk par hote hain, aur record `keep` se lamba na ho to poora. Agar shuru se ya pichhle crash ke baad koi record nahi likha gaya, to disk kuch nahi khoti.",
+      "output_format": "Har `owes` ke liye number. Har `crash` ke liye `restart <records>`: tumhara naya object banne ke baad disk par kitne records hain.",
+      "constraints": "- `1 ≤ q ≤ 3000`, zyada se zyada `100` crashes\n- `1 ≤ bill ≤ 10^6`, `-10^5 ≤ amount ≤ 10^5`\n- `1 ≤ keep ≤ 100`\n- `name` me 1 se 10 chhote letters hain",
+      "statement_rules": {
+        "output_when_empty": "Agar koi owes ya crash line nahi hai, to kuch print nahi hota.",
+        "ties": "Kai bills ek saath khule ho sakte hain. Done line hamesha aise bill ki hoti hai jo khula hai aur jisme kam se kam ek line hai. Bill ka number uske done ke baad ya crash ke baad phir nahi aata."
+      },
+      "hints": [
+        "`7:done 13` ka aakhri character gayab ho to wo kaisa dikhega? Wo kiska bill poora kar dega?",
+        "Bill ki lines ko uske `done` tak kahin rukna hai, chalti shop me bhi aur disk padhte samay bhi.",
+        "Ek method record ke text ko memory me chalaye. Use har append ke baad, aur shuru me har poore record ke liye istemaal karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Disk par jo records honge unki list rakho, aur har sawaal par poore bills dhoondh kar unki lines jodo. Sahi hai, par har poochne wale customer ke liye dheema."
+        },
+        {
+          "name": "optimal",
+          "summary": "Record append karo, phir use memory me chalao. Start poore records ko kram se phir chalata hai aur phata hua kaat deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Bill `1` abhi khula hai, isliye `ravi` par 0. `7:done 13` likhte samay bijli jaati hai aur disk par `7:done 1` hai: 6 characters, 7 nahi. Ye phata hai aur isse bill `1` poora nahi hona chahiye."
+            },
+            {
+              "explanation": "Pehla crash kuch nahi khota. Doosra bill `2` ka record phaadta hai, jo kaat diya jaata hai, isliye bill `3` ke dono records theek ache records ke baad hain. Teesra kuch nahi khota: `6:done 3` me sirf 8 characters hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Crash ke baad write-ahead log apne records ke saath kya karta hai?",
+        "back": "Poore records ko kram se chalata hai, aakhri phate record ko kaat deta hai (length ya checksum nahi milta), aur transaction ko tabhi ginta hai jab uska commit record poora ho."
+      }
+    }
+  }
+}

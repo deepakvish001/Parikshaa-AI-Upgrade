@@ -1,0 +1,433 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-bills-join-payments",
+  "version": 1,
+  "title": "Match Shop Bills with Late Payments",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "system-design",
+      "stream-processing",
+      "joins"
+    ],
+    "patterns": [
+      "stream-join",
+      "watermark",
+      "state-expiry"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of joining two streams within a time interval with bounded state.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h5",
+      "module": "Stream pieces in code",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `before after late`. Every other line is one event: `bill <time> <phone> <name>` or `pay <time> <phone> <name>`. All names are different.",
+  "output_format": "For each event one line: `<name> late` if it was refused, otherwise `<name> pairs <names> held <h>`, with `-` in place of the names for an empty list, and `h` from `held()`.",
+  "constraints": "- `2 ≤ q ≤ 3001`\n- `0 ≤ before, after, late ≤ 3600`\n- `0 ≤ time ≤ 10^6`\n- `phone`: 1 to 10 digits; `name`: 1 to 8 lower-case letters or digits",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 3001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "before",
+      "type": "int",
+      "min": 0,
+      "max": 3600
+    },
+    {
+      "name": "after",
+      "type": "int",
+      "min": 0,
+      "max": 3600
+    },
+    {
+      "name": "late",
+      "type": "int",
+      "min": 0,
+      "max": 3600
+    },
+    {
+      "name": "time",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one event.",
+    "ties": "Partners with the same time stand in the order in which they arrived."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-limit-for-both-kinds.py"
+      },
+      "expect": "WA",
+      "why": "Keeps payments as long as bills, by `after`, although a payment can only wait `before` seconds for its bill."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-forgets.py"
+      },
+      "expect": "WA",
+      "why": "Forgets nothing, so the pairs are right but the memory grows with every event of the day."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-one-phone-only.py"
+      },
+      "expect": "WA",
+      "why": "Cleans up only the lists of the phone that just came in, so a customer who never returns stays in memory for ever."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-by-the-newest-time.py"
+      },
+      "expect": "WA",
+      "why": "Forgets by the newest time without `late`, so an allowed late event no longer finds its partner."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-paired-means-done.py"
+      },
+      "expect": "WA",
+      "why": "Throws an event away after its first pair, though a second payment for the same bill must be paired too."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\n2 10 3\nbill 100 981 b1\npay 105 981 p1\npay 99 981 p2\npay 103 981 p3\nbill 107 981 b2\npay 112 742 p4\npay 117 981 p5\n",
+          "expected": "b1 pairs - held 1\np1 pairs b1 held 2\np2 late\np3 pairs b1 held 3\nb2 pairs p1 held 4\np4 pairs - held 3\np5 pairs b2 held 3\n",
+          "explanation": "After `p1` the mark is 105 - 3 = 102, so `p2` at 99 is refused. After `p4` it is 109: `p1` and `p3` could only pair with bills up to 107 and 105 and are forgotten, while `b1` can wait for payments up to 110. `p5` is exactly 10 after `b2`."
+        },
+        {
+          "input": "7\n5 5 10\npay 20 77 p1\npay 18 77 p2\npay 20 77 p3\nbill 19 77 b1\nbill 19 88 b2\npay 40 88 p4\n",
+          "expected": "p1 pairs - held 1\np2 pairs - held 2\np3 pairs - held 3\nb1 pairs p2 p1 p3 held 4\nb2 pairs - held 5\np4 pairs - held 1\n",
+          "explanation": "`b1` finds three payments: `p2` has the smallest time, and `p1` came before `p3`. `p4` lifts the mark to 30, and nobody from before can pair with an event of 30 or later."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n0 0 0\npay 0 5 a\n",
+          "note": "one event"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n3 7 20\nbill 50 1 b1\npay 47 1 p1\npay 46 1 p2\npay 57 1 p3\npay 58 1 p4\n",
+          "note": "both ends of the interval count, one second more does not"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n2 5 0\nbill 10 111 b1\npay 10 222 p1\nbill 12 333 b2\nbill 13 333 b3\nbill 15 333 b4\nbill 16 333 b5\nbill 30 333 b6\n",
+          "note": "a customer who never comes back must be forgotten too"
+        },
+        {
+          "input": "8\n1 50 4\npay 100 6 p1\nbill 100 7 b1\npay 105 8 p2\npay 106 8 p3\nbill 102 6 b2\npay 148 7 p4\npay 160 9 p5\n",
+          "note": "a payment waits a shorter time than a bill"
+        },
+        {
+          "input": "7\n40 2 5\nbill 100 6 b1\npay 100 6 p1\nbill 108 7 b2\nbill 135 6 b3\npay 131 7 p2\nbill 150 6 b4\n",
+          "note": "a payment waits a longer time than a bill"
+        },
+        {
+          "input": "7\n0 4 30\nbill 60 5 b1\npay 90 6 p1\npay 64 5 p2\npay 60 5 p3\npay 65 5 p4\npay 59 5 p5\n",
+          "note": "an allowed late event still finds an old partner"
+        },
+        {
+          "input": "8\n0 0 0\nbill 7 1 b1\npay 7 1 p1\npay 7 1 p2\nbill 7 1 b2\npay 8 1 p3\nbill 7 1 b3\nbill 8 1 b4\n",
+          "note": "everything at the same moment, no room on either side"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          2,
+          3,
+          8,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          3,
+          6,
+          2,
+          5,
+          "jump"
+        ],
+        [
+          3,
+          60,
+          4,
+          2,
+          12,
+          0,
+          "once"
+        ],
+        [
+          4,
+          80,
+          3,
+          5,
+          9,
+          10,
+          "mix"
+        ],
+        [
+          5,
+          90,
+          5,
+          0,
+          7,
+          6,
+          "once"
+        ],
+        [
+          6,
+          90,
+          2,
+          10,
+          1,
+          3,
+          "jump"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          3000,
+          40,
+          30,
+          300,
+          60,
+          "jump"
+        ],
+        [
+          8,
+          3000,
+          300,
+          600,
+          60,
+          900,
+          "once"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          2000,
+          5,
+          1,
+          40,
+          20,
+          "mix"
+        ],
+        [
+          10,
+          2000,
+          60,
+          50,
+          5,
+          15,
+          "once"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take `before` 2 and `after` 10. Up to which payment time can a bill of 100 still find a partner? And up to which bill time can a payment of 100?",
+    "When an event comes in, you can already work out the last moment at which it is useful. It is not the same sum for both kinds.",
+    "Keep the events in lists by kind and phone, to find partners. Keep them also in a heap by their last useful moment, to forget them when the mark passes it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per event, O(q²) in all",
+      "space": "O(q)",
+      "summary": "Never forget anything. For each event look at all accepted ones, once for the partners and once to count which could still be useful."
+    },
+    {
+      "name": "optimal",
+      "time": "O(log q + events of the same phone) per event",
+      "space": "O(events that can still pair)",
+      "summary": "Lists by kind and phone find the partners. A heap ordered by the last useful moment says whom to forget, whatever phone the next event has."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When may a join of two streams forget an event?",
+    "back": "When the watermark has passed the last time at which a partner could still have. That moment is different for each side if the window is."
+  },
+  "related": [
+    "hld-bus-tickets-by-event-time",
+    "hld-coupons-once-after-crash"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dukaan ke bill aur late payments ka mel",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `before after late` hai. Baaki har line ek event hai: `bill <time> <phone> <name>` ya `pay <time> <phone> <name>`. Saare naam alag hain.",
+      "output_format": "Har event ke liye ek line: refused ho to `<name> late`, warna `<name> pairs <names> held <h>`, khaali list par naamon ki jagah `-`, aur `h` `held()` se.",
+      "constraints": "- `2 ≤ q ≤ 3001`\n- `0 ≤ before, after, late ≤ 3600`\n- `0 ≤ time ≤ 10^6`\n- `phone`: 1 se 10 digits; `name`: 1 se 8 chhote letters ya digits",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek event hamesha hota hai.",
+        "ties": "Ek hi samay wale partners us kram me hain jisme wo aaye."
+      },
+      "hints": [
+        "`before` 2 aur `after` 10 lo. 100 wale bill ko kis payment time tak partner mil sakta hai? Aur 100 wale payment ko kis bill time tak?",
+        "Event ke aate hi tum nikaal sakte ho ki wo aakhri kis pal tak kaam ka hai. Dono kinds ke liye hisaab ek jaisa nahi hai.",
+        "Events ko kind aur phone ke hisaab se lists me rakho, partner dhoondhne ke liye. Unhe aakhri kaam ke pal ke hisaab se ek heap me bhi rakho, taaki mark aage nikle to bhool sako."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Kabhi kuch mat bhoolo. Har event par saare accepted events dekho, ek baar partners ke liye aur ek baar ye ginne ke liye ki kaun abhi kaam ka hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Kind aur phone ke hisaab se lists partner dhoondhti hain. Aakhri kaam ke pal se sorted heap batata hai kise bhoolna hai, agla event kisi bhi phone ka ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`p1` ke baad mark 105 - 3 = 102 hai, isliye 99 wala `p2` refused hai. `p4` ke baad wo 109 hai: `p1` aur `p3` sirf 107 aur 105 tak ke bills se pair ban sakte the, isliye bhula diye gaye, jabki `b1` 110 tak ke payments ka intezaar kar sakta hai. `p5` theek `b2` ke 10 baad hai."
+            },
+            {
+              "explanation": "`b1` ko teen payments milte hain: `p2` ka samay sabse chhota hai, aur `p1` `p3` se pehle aaya. `p4` mark ko 30 tak le jaata hai, aur pehle walon me se koi 30 ya uske baad ke event se pair nahi ban sakta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Do streams ka join kisi event ko kab bhool sakta hai?",
+        "back": "Jab watermark us aakhri samay se aage nikal jaaye jo kisi partner ka ho sakta tha. Window dono taraf alag ho to ye pal bhi har side ka alag hai."
+      }
+    }
+  }
+}

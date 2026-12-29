@@ -1,0 +1,360 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-fee-receipts-change-partition",
+  "version": 1,
+  "title": "Fee Receipts When a Partition Is Added",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "system-design",
+      "hashing",
+      "partitions"
+    ],
+    "patterns": [
+      "hash-partitioning",
+      "modulo"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of hash modulo the number of partitions.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h3",
+      "module": "Spreading keys in code",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `count`, the number of partitions at the start. Every other line is `put <key>`, `resize <count>` or `loads`.",
+  "output_format": "For `put`, the key and its partition. For `resize`, a line `<key> <old> -> <new>` for each tuple, then `moved <m> of <k>`, where `k` is the number of stored receipts. For `loads`, the word `loads` and the numbers.",
+  "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ count ≤ 50`\n- A key has 1 to 8 lowercase letters or digits.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A resize with no stored receipts prints only the line moved 0 of 0.",
+    "ties": "Moved receipts are listed in the order in which they were first put."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-from-the-old-partition.py"
+      },
+      "expect": "WA",
+      "why": "Takes the old partition number modulo the new count instead of the key's code, so after a growth nothing ever moves and the new partitions stay empty."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-count-forgotten.py"
+      },
+      "expect": "FAIL",
+      "why": "Moves the stored receipts but keeps the old count for later puts, so readers and writers look in different partitions."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-new-partition-filled.py"
+      },
+      "expect": "WA",
+      "why": "Believes that a new partition only takes its share and that nothing moves between the old ones; plain modulo mixes all of them."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "11\n3\nput f1\nput f2\nput f3\nput f4\nput f5\nloads\nresize 4\nloads\nput f6\nput f1\n",
+          "expected": "f1 1\nf2 1\nf3 0\nf4 0\nf5 2\nloads 2 2 1\nf1 1 -> 3\nf3 0 -> 2\nf4 0 -> 1\nf5 2 -> 3\nmoved 4 of 5\nloads 0 2 1 2\nf6 3\nf1 3\n",
+          "explanation": "The codes of `f1` to `f5` are 1987, 4477, 2334, 5505 and 4055. With 3 partitions the remainders are 1, 1, 0, 0, 2; with 4 they are 3, 1, 2, 1, 3. So 4 of 5 receipts move, though the new partition 3 gets only 2 of them."
+        },
+        {
+          "input": "10\n2\nresize 5\nput f7\nput f8\nput f7\nput f9\nresize 5\nresize 1\nloads\nresize 2\n",
+          "expected": "moved 0 of 0\nf7 3\nf8 2\nf7 3\nf9 0\nmoved 0 of 3\nf7 3 -> 0\nf8 2 -> 0\nmoved 2 of 3\nloads 3\nmoved 0 of 3\n",
+          "explanation": "The first `resize` finds nothing stored. The second `put f7` changes nothing. A `resize` to the same count moves nobody, and with 1 partition everything lands in partition 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1\nput a\n",
+          "note": "one receipt, one partition"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\n1\nput f1\nput f2\nput f3\nresize 50\nloads\nresize 1\nloads\nput f3\n",
+          "note": "from the least count to the largest and back"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n4\nloads\nresize 7\nloads\n",
+          "note": "nothing stored"
+        },
+        {
+          "input": "8\n2\nput f3\nput f1\nput f2\nput f3\nresize 3\nresize 7\nput f3\n",
+          "note": "a second put keeps the first place in the order"
+        },
+        {
+          "input": "8\n2\nput f1\nresize 9\nput f2\nput f3\nput f4\nloads\nresize 10\n",
+          "note": "later puts must use the new count"
+        },
+        {
+          "input": "10\n6\nput f1\nput f2\nput f3\nput f4\nput f5\nput f6\nresize 4\nloads\nresize 3\n",
+          "note": "the count shrinks: receipts of the lost partitions go home by their code"
+        },
+        {
+          "input": "10\n3\nput f7\nput f8\nput f9\nput f10\nput f11\nput f12\nloads\nresize 6\nloads\n",
+          "note": "doubling: a receipt stays or goes exactly 3 further"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          25,
+          3,
+          "busy"
+        ],
+        [
+          2,
+          40,
+          2,
+          "busy"
+        ],
+        [
+          3,
+          40,
+          5,
+          "busy"
+        ],
+        [
+          4,
+          60,
+          8,
+          "busy"
+        ],
+        [
+          5,
+          60,
+          1,
+          "busy"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          6,
+          2000,
+          10,
+          "calm"
+        ],
+        [
+          7,
+          2000,
+          7,
+          "calm"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          8,
+          1500,
+          16,
+          "calm"
+        ],
+        [
+          9,
+          1200,
+          49,
+          "calm"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A receipt's partition depends on two things only: its code and the present count.",
+    "Remember where each receipt is now. After a change of the count, work out where it should be and compare.",
+    "A Python dict keeps the order in which keys were first added, also when a value is changed later."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k) per call",
+      "space": "O(k)",
+      "summary": "Keep only a list of keys and work out every partition number again whenever somebody asks. Right, but each put searches the whole list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for put, O(k) for resize",
+      "space": "O(k)",
+      "summary": "A dict from key to partition. A resize works out each partition again from the code, and reports the keys whose number has changed."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Keys live on partition `code % count`. What happens when `count` grows from 10 to 11?",
+    "back": "Most keys, about 10 of 11, change their partition, although the new partition needs only about 1 of 11."
+  },
+  "related": [
+    "hld-milk-orders-find-server",
+    "hld-khata-accounts-that-move"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Partition badhne par fee receipts",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `count` hai, shuru me partitions ki ginti. Baaki har line `put <key>`, `resize <count>` ya `loads` hai.",
+      "output_format": "`put` ke liye key aur uska partition. `resize` ke liye har tuple ki ek line `<key> <old> -> <new>`, phir `moved <m> of <k>`, jahan `k` rakhi hui receipts ki ginti hai. `loads` ke liye shabd `loads` aur wo numbers.",
+      "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ count ≤ 50`\n- Key me 1 se 8 lowercase letters ya digits hote hain.",
+      "statement_rules": {
+        "output_when_empty": "Koi receipt na ho to resize sirf line moved 0 of 0 print karta hai.",
+        "ties": "Jagah badalne wali receipts usi kram me aati hain jisme wo pehli baar put hui thi."
+      },
+      "hints": [
+        "Receipt ka partition sirf do cheezon par tika hai: uska code aur abhi ka count.",
+        "Yaad rakho ki har receipt abhi kahan hai. Count badalne ke baad nikalo ki use kahan hona chahiye, aur dono ko milao.",
+        "Python ka dict wahi kram rakhta hai jisme keys pehli baar aayi thi, chahe value baad me badal jaaye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sirf keys ki list rakho aur jab bhi koi pooche, har partition number phir se nikalo. Sahi hai, par har put poori list me dhoondhta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Key se partition ka ek dict. Resize har partition ko code se phir nikalta hai, aur un keys ko batata hai jinka number badla."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`f1` se `f5` ke codes 1987, 4477, 2334, 5505 aur 4055 hain. 3 partitions par remainders 1, 1, 0, 0, 2 hain; 4 par 3, 1, 2, 1, 3. Isliye 5 me se 4 receipts jagah badalti hain, jabki naye partition 3 ko unme se sirf 2 milti hain."
+            },
+            {
+              "explanation": "Pehle `resize` ko kuch rakha hua nahi milta. Doosra `put f7` kuch nahi badalta. Usi count par `resize` kisi ko nahi hilata, aur 1 partition par sab kuch partition 0 me aata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Keys partition `code % count` par rehti hain. `count` 10 se 11 ho jaaye to kya hota hai?",
+        "back": "Zyada tar keys, lagbhag 11 me se 10, apna partition badalti hain, jabki naye partition ko lagbhag 11 me se 1 hi chahiye."
+      }
+    }
+  }
+}

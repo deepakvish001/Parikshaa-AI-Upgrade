@@ -1,0 +1,455 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-leaf-photos-and-the-worker-pool",
+  "version": 1,
+  "title": "Leaf Photos and a Changing Worker Pool",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "system-design",
+      "queues",
+      "autoscaling"
+    ],
+    "patterns": [
+      "priority-queue",
+      "aging",
+      "autoscaling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known ideas of priority with aging and of a worker pool sized by its backlog.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h5",
+      "module": "Queue pieces in code",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `step per low high rest`. Every other line is one of these:\n\n- `add <now> <name> <urgency>`\n- `tick <now>`\n- `done <now> <j>` or `crash <now> <j>`: it is about the `j`-th of the photos that workers hold now, counted from 1 in the order they were handed out. If workers hold fewer than `j` photos, the program skips the line.",
+  "output_format": "For each `tick`, a line with the size and then the names handed out, or the size and `-` when there are none.",
+  "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ step ≤ 1000`, `1 ≤ per ≤ 100`, `1 ≤ low ≤ high ≤ 50`, `1 ≤ rest ≤ 1000`\n- `0 ≤ now ≤ 10^6`, `0 ≤ urgency ≤ 9`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "step",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "seconds of waiting that are worth 1 urgency"
+    },
+    {
+      "name": "per",
+      "type": "int",
+      "min": 1,
+      "max": 100,
+      "note": "waiting photos for one worker"
+    },
+    {
+      "name": "low",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "high",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "rest",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "seconds after a growth without shrinking"
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "urgency",
+      "type": "int",
+      "min": 0,
+      "max": 9
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no line is a `tick`, nothing is printed.",
+    "ties": "Several lines may have the same time; they happen in the order given."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-urgency-without-age.py"
+      },
+      "expect": "WA",
+      "why": "Orders by urgency alone, so a photo of low urgency waits for ever while urgent ones keep coming."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-crash-makes-it-young.py"
+      },
+      "expect": "WA",
+      "why": "Gives a photo from a dead worker a new arrival time, so the farmer who had bad luck starts waiting from zero."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-removes-busy-workers.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the pool straight to the wanted size, though some of those workers are in the middle of a photo."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shrinks-at-once.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the rest after a growth, so the pool jumps up and down with each small wave of photos."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shrinks-before-handing-out.py"
+      },
+      "expect": "WA",
+      "why": "Sends idle workers away first and hands out photos afterwards, so photos wait although somebody was free to take them."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "13\n10 2 1 3 20\nadd 0 a 1\nadd 0 b 5\nadd 1 c 4\ntick 1\nadd 30 d 3\ntick 30\ndone 31 1\ntick 31\ndone 32 2\ncrash 33 1\ntick 33\ndone 34 1\n",
+          "expected": "2 b c\n2 -\n2 a\n1 c\n",
+          "explanation": "At 1, 3 photos wait, so `want` is 2 and the pool grows. At 30 both workers are busy, so nobody can leave. At 31 the score of `a` is 1 + 3 = 4, and `d` has 3. At 33 the worker of `c` is dead and the size is 1; `c` scores 4 + 3 = 7, counted from its first arrival."
+        },
+        {
+          "input": "12\n5 1 1 3 10\nadd 0 x 2\nadd 0 y 2\nadd 0 z 0\ntick 0\ndone 4 1\ntick 4\ntick 10\ndone 12 1\ndone 12 1\nadd 12 w 0\ntick 12\n",
+          "expected": "3 x y z\n3 -\n2 -\n1 w\n",
+          "explanation": "At 4 one worker is idle and `want` is 1, but only 4 seconds have passed since the growth at 0. At 10 the rest is over: the idle worker leaves, the two busy ones stay. At 12 both are idle; one gets `w`, the other leaves."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 1 1 1 1\ntick 0\n",
+          "note": "nothing waits, the pool stays at low"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n100 1 1 2 7\nadd 3 a 0\nadd 3 b 0\ntick 3\ndone 4 1\ndone 4 1\ntick 9\ntick 10\n",
+          "note": "one second before the rest is over, and exactly at its end"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\n10 5 1 1 5\nadd 0 a 0\nadd 0 b 9\ntick 0\nadd 9 c 1\ntick 9\ndone 9 1\ntick 10\ndone 19 1\ntick 20\n",
+          "note": "one second decides whether the older photo has caught up; on a tie the first added goes"
+        },
+        {
+          "input": "10\n10 9 1 1 5\nadd 0 k 9\ntick 0\nadd 3 a 2\nadd 9 b 3\ntick 12\ndone 13 1\ntick 13\ndone 14 1\ntick 14\n",
+          "note": "a whole step counts for one photo and not yet for the other, though both waited nearly as long"
+        },
+        {
+          "input": "13\n50 4 2 5 6\nadd 0 a 1\nadd 0 b 1\ntick 0\ncrash 8 1\ncrash 8 1\ntick 8\nadd 9 c 1\ndone 9 1\ndone 9 1\ntick 9\ntick 14\ntick 20\n",
+          "note": "all workers die: the next tick grows the pool back, and that growth starts the rest anew"
+        },
+        {
+          "input": "12\n3 1 1 2 4\nadd 0 a 0\nadd 0 b 1\nadd 0 c 2\nadd 0 d 3\ntick 0\ndone 1 5\ndone 5 2\ntick 5\ndone 9 1\ndone 9 1\ntick 9\n",
+          "note": "more photos than the largest pool can take"
+        },
+        {
+          "input": "13\n10 2 1 4 2\nadd 0 a 0\nadd 0 b 0\nadd 0 c 0\nadd 0 d 0\nadd 0 e 0\ntick 0\ndone 5 1\ndone 5 1\ndone 5 1\ntick 5\ndone 6 1\ntick 6\n",
+          "note": "the rest is over and 3 workers are idle: 2 photos go out first, then only the third worker leaves"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          5,
+          2,
+          1,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          3,
+          1,
+          1,
+          3,
+          5,
+          "urgent"
+        ],
+        [
+          3,
+          60,
+          8,
+          3,
+          2,
+          5,
+          10,
+          "mix"
+        ],
+        [
+          4,
+          80,
+          4,
+          2,
+          1,
+          6,
+          8,
+          "slow"
+        ],
+        [
+          5,
+          80,
+          2,
+          1,
+          2,
+          4,
+          4,
+          "urgent"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          6,
+          2000,
+          30,
+          5,
+          2,
+          20,
+          40,
+          "mix"
+        ],
+        [
+          7,
+          2000,
+          200,
+          20,
+          1,
+          50,
+          500,
+          "urgent"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          8,
+          1500,
+          6,
+          2,
+          1,
+          8,
+          12,
+          "urgent"
+        ],
+        [
+          9,
+          1500,
+          10,
+          3,
+          1,
+          5,
+          15,
+          "slow"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep the size of the pool and the photos that are held. The number of idle workers follows from these two.",
+    "Do the 3 steps in their order. If a worker is idle and a photo waits, which of the two steps, 2 or 3, may have that worker first?",
+    "A score changes while a photo waits, and `floor` can change the order of 2 photos. Work out the scores at the tick, not at the `add`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n log n) per tick",
+      "space": "O(n)",
+      "summary": "Model every worker as a slot in a list, and sort all waiting photos anew for each tick. Right and easy to check, with much repeated sorting."
+    },
+    {
+      "name": "optimal",
+      "time": "O(waiting photos) for each photo handed out",
+      "space": "O(photos in the system)",
+      "summary": "The size, the time of the last growth, the waiting photos and the held ones are the whole state. Each tick is 3 short steps with one `want`."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why does a priority queue need aging?",
+    "back": "Without it, new urgent work can keep low work waiting for ever. With aging each waiting time step raises the score, so every message gets its turn in the end."
+  },
+  "related": [
+    "hld-fair-line-for-lecture-videos",
+    "hld-lease-for-lab-reports",
+    "hld-retry-then-park-admit-cards"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Patton ki photos aur badalta worker pool",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `step per low high rest` hai. Baaki har line inme se ek hai:\n\n- `add <now> <name> <urgency>`\n- `tick <now>`\n- `done <now> <j>` ya `crash <now> <j>`: ye un photos me se `j` number wali ke baare me hai jo abhi workers ke paas hain, 1 se gin kar, jis kram me wo di gayi thi. Workers ke paas `j` se kam photos hon to program line chhod deta hai.",
+      "output_format": "Har `tick` ke liye ek line: size aur phir di gayi photos ke naam, ya koi na ho to size aur `-`.",
+      "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ step ≤ 1000`, `1 ≤ per ≤ 100`, `1 ≤ low ≤ high ≤ 50`, `1 ≤ rest ≤ 1000`\n- `0 ≤ now ≤ 10^6`, `0 ≤ urgency ≤ 9`",
+      "statement_rules": {
+        "output_when_empty": "Jab koi line `tick` nahi hai, kuch print nahi hota.",
+        "ties": "Kai lines ka samay ek ho sakta hai; wo diye hue kram me hoti hain."
+      },
+      "hints": [
+        "Pool ka size aur workers ke paas wali photos rakho. Idle workers ki ginti inhi se nikalti hai.",
+        "3 steps apne order me karo. Koi worker idle hai aur koi photo wait kar rahi hai, to step 2 aur 3 me se us worker par pehla haq kiska hai?",
+        "Photo ke wait karte hue score badalta hai, aur `floor` 2 photos ka order bhi badal sakta hai. Score tick par nikalo, `add` par nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har worker ko list ka ek slot maano, aur har tick par saari waiting photos phir se sort karo. Sahi aur jaanchne me aasaan, par sorting baar baar hoti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Size, aakhri growth ka samay, waiting photos aur workers ke paas wali photos, bas yahi state hai. Har tick ek hi `want` ke saath 3 chhote steps hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "1 par 3 photos wait kar rahi hain, isliye `want` 2 hai aur pool badhta hai. 30 par dono workers busy hain, isliye koi nahi hat sakta. 31 par `a` ka score 1 + 3 = 4 hai, aur `d` ka 3. 33 par `c` ka worker mar chuka hai aur size 1 hai; `c` ka score 4 + 3 = 7 hai, pehle arrival se gin kar."
+            },
+            {
+              "explanation": "4 par ek worker idle hai aur `want` 1 hai, par 0 wali growth ko sirf 4 seconds hue hain. 10 par rest poora hua: idle worker jaata hai, dono busy workers rehte hain. 12 par dono idle hain; ek ko `w` milti hai, doosra jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Priority queue ko aging kyun chahiye?",
+        "back": "Iske bina naya urgent kaam kam urgency wale kaam ko hamesha rok sakta hai. Aging me intezaar ka har step score badhata hai, isliye har message ka turn aakhir me aata hai."
+      }
+    }
+  }
+}

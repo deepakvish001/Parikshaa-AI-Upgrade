@@ -1,0 +1,15 @@
+**Ek class `Worker` likho jo messages ke log se hostel mess ke coupon balance rakhe, is tarah ki har message ka asar theek ek baar ho, chahe worker bure pal par crash ho jaaye.**
+
+Program `Worker(log, store)` banata hai aur `run()` call karta hai, jise log ke ant tak saare messages nipta kar lautna hai. Crash me program worker ko uski poori yaaddasht ke saath phenk deta hai, naya `Worker(log, store)` banata hai aur `run()` phir call karta hai. Sirf store bachta hai.
+
+- `log.read(offset)` us `offset` ka message lautata hai (pehla 0 hai), ya aakhri ke baad `None`. Message `(desk, number, "add", student, n)` ya `(desk, number, "give", giver, taker, n)` hota hai.
+- `store.load(name)` wo poora number lautata hai jo `name` par saved hai, aur kuch na ho to 0.
+- `store.save(changes)` zyada se zyada 4 naamon ka dict leta hai, unke naye poore numbers ke saath. Wo sabko ek saath save karta hai ya, crash me, kisi ko nahi.
+
+Message ke niyam:
+
+- **Repeat:** har desk apne messages ko 1, 2, 3 aur aise hi aage number deta hai, par kisi message ko log me dobara bhi likh sakta hai. Jis message ka number us desk ke kisi nipte hue message ke number se bada nahi hai, wo kuch nahi badalta.
+- **`add`** student ka balance `n` badhata hai.
+- **`give`** `n` coupons giver se taker ko deta hai. Agar giver ke paas `n` se kam hain, to koi balance nahi badalta aur message refused gina jaata hai.
+
+Har balance student ke naam par save karo aur refused messages ki ginti `#refused` par. Tumhare baaki saare naam `#` se shuru hone chahiye.
