@@ -35,7 +35,8 @@ const STATUS = { not_found: 404, invalid: 422, limit: 429, conflict: 409, unavai
 
 const workMode = z.enum(["onsite", "hybrid", "remote"]);
 const employment = z.enum(["full_time", "internship", "contract"]);
-const companyView = z.object({ name: z.string(), publicId: z.string(), verified: z.boolean().describe("Parikshaa has checked this employer."), line: z.string().describe("The company's own line for candidates; empty without one, or until it is verified."), logo: z.string().nullable().describe("The logo's address under the API; null without one, or until the company is verified.") });
+const companyView = z.object({ name: z.string(), publicId: z.string(), verified: z.boolean().describe("Parikshaa has checked this employer."), line: z.string().describe("The company's own line for candidates; empty without one, or until it is verified."), logo: z.string().nullable().describe("The logo's address under the API; null without one, or until the company is verified."), city: z.string().describe("Empty until the company says, and until it is verified."), people: z.number().int().nullable().describe("About how many work there; null as `city` is empty.") });
+const shownPay = z.object({ minLpa: z.number().nullable(), maxLpa: z.number().nullable() }).nullable().describe("Null when the company does not show it.");
 const contact = z.object({ name: z.string(), email: z.string() });
 
 const notice = z.object({
@@ -60,7 +61,7 @@ const publicJob = z.object({
   employment,
   expMin: z.number().int(),
   expMax: z.number().int().nullable(),
-  ctc: z.object({ minLpa: z.number().nullable(), maxLpa: z.number().nullable() }).nullable().describe("Null when the company does not show it."),
+  ctc: shownPay,
   openings: z.number().int(),
   applyBy: z.string().nullable().describe("The last day to apply (YYYY-MM-DD), until 23:59 India time."),
   skillsMust: z.array(z.string()).readonly(),
@@ -88,6 +89,7 @@ const careers = z.object({
         employment,
         expMin: z.number().int(),
         expMax: z.number().int().nullable(),
+        ctc: shownPay,
         publishedAt: z.string().nullable(),
       }),
     )
@@ -114,7 +116,7 @@ const foundJob = z.object({
   employment,
   expMin: z.number().int(),
   expMax: z.number().int().nullable(),
-  ctc: z.object({ minLpa: z.number().nullable(), maxLpa: z.number().nullable() }).nullable().describe("Null when the company does not show it."),
+  ctc: shownPay,
   openings: z.number().int(),
   skills: z.array(z.string()).readonly(),
   applyBy: z.string().nullable(),

@@ -336,6 +336,7 @@ describe("settings", () => {
   it("turns one's morning mail off, and shortens how long applications are kept", async () => {
     let on = true;
     const { calls, container } = openHiring("?hire=settings", {
+      "GET /hire/settings/place": { city: "", people: null, address: null, mayChoose: false },
       "GET /hire/settings": { keepDays: 180, ownKeepDays: null, company: { line: "", replyTo: null, rejectionLine: "", videoDays: null, logoAt: null } },
       "GET /hire/morning-mail": () => ({ on }),
       "PUT /hire/morning-mail": () => ({ on: (on = false) }),
@@ -356,6 +357,7 @@ describe("settings", () => {
   it("keeps the company's words, sending each form with the rest as it stands", async () => {
     const said = { line: "We pay shops before breakfast.", replyTo: "hire@tarang.example", rejectionLine: "", videoDays: null };
     const { calls, container } = openHiring("?hire=settings", {
+      "GET /hire/settings/place": { city: "", people: null, address: null, mayChoose: false },
       "GET /hire/settings": { keepDays: 180, ownKeepDays: null, company: { ...said, logoAt: null } },
       "GET /hire/morning-mail": { on: true },
       "PUT /hire/settings/company": ({ body }: { body: unknown }) => ({ keepDays: 180, ownKeepDays: null, company: { ...(body as object), logoAt: null } }),

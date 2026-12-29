@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 /**
- * The audit log's words for each action (actions.ts), loaded once, when a page first shows audit entries: Home's
+ * The audit log's words for each action (actions.ts, and Hire's in hire-actions.ts), loaded once, when a page first shows audit entries: Home's
  * recent activity and the audit log. Until they arrive an action reads as its own name in words ("exam saved"), and
  * the page draws again with the phrase ("saved an exam").
  */
@@ -14,9 +14,9 @@ export const describeAction = (action: string): string => words?.[action] ?? act
 
 /** Loads the phrases (once; again after a failed load). */
 export function loadActionWords(): Promise<void> {
-  loading ??= import("./actions.ts").then(
-    (m) => {
-      words = m.ACTIONS;
+  loading ??= Promise.all([import("./actions.ts"), import("./hire-actions.ts")]).then(
+    ([rest, hire]) => {
+      words = { ...rest.ACTIONS, ...hire.HIRE_ACTIONS };
     },
     () => {
       loading = null;

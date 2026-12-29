@@ -166,6 +166,25 @@ export function registerHireOperatorRoutes(
     },
   );
 
+  routes.post(
+    "/operator/hire/companies/:publicId/address",
+    {
+      schema: {
+        tags: TAGS,
+        summary: "Change a company's careers address",
+        description: "When it asks: it picks one itself only once. The address before still opens its page, and is never given to another company.",
+        security: SECURED,
+        params: companyParams,
+        body: z.object({ address: z.string().max(100), reason: why }).strict(),
+        response: { 200: z.object({ address: z.string() }), ...refusals },
+      },
+    },
+    async (request, reply) => {
+      const out = await as(request, reply, (actor) => hire.readdress(actor, request.params.publicId, request.body.address, request.body.reason));
+      if (out !== undefined) return reply.send(out);
+    },
+  );
+
   // --- jobs ------------------------------------------------------------------------------------------
 
   routes.get(

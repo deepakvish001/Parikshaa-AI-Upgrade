@@ -1,7 +1,8 @@
 import type { OrgId } from "@parikshaa/core";
-import type { BlindIndex, CandidateStore, HireFacts, HireOperatorStore, HireStore, HireWeek, IdentityStore, JobFacts, JobReportReason, JobReports, Organisation, Verification } from "@parikshaa/store";
+import type { BlindIndex, CandidateStore, HireFacts, HireOperatorStore, HirePlaceStore, HireStore, HireWeek, IdentityStore, JobFacts, JobReportReason, JobReports, Organisation, Verification } from "@parikshaa/store";
 import type { Candidates } from "./candidates.js";
 import { newPublicCode } from "./hire.js";
+import { readAddress } from "./hire-place.js";
 import { OperatorRefused, type OperatorService } from "./operator.js";
 import type { ExamService } from "./service.js";
 import type { Actor } from "./staff-auth.js";
@@ -54,6 +55,7 @@ export interface HireOperatorOptions {
   readonly store: HireOperatorStore;
   readonly operator: OperatorService;
   readonly identity: IdentityStore;
+  readonly places: Pick<HirePlaceStore, "move">;
   readonly jobs: HireStore;
   readonly accounts: CandidateStore;
   readonly candidates: Pick<Candidates, "signOutEverywhere" | "eraseFor">;
@@ -147,6 +149,18 @@ export class HireOperator {
     await this.#o.store.verify(org.id, actor.id, null, new Date(this.#now()));
     await this.#audit(actor, org, ["org.unverified", "operator.company_unverified"], org.publicId, { reason: why });
     return this.#company((await this.#o.identity.getOrganisation(org.id))!);
+  }
+
+  /** Give a company another careers address, which it asked for. The one before still opens its page. */
+  async readdress(actor: Actor, publicId: string, typed: string, reason: string): Promise<{ readonly address: string }> {
+    await this.#o.operator.check(actor);
+    const why = HireOperator.#why(reason);
+    const org = await this.#find(publicId);
+    const read = readAddress(typed);
+    if ("problem" in read) throw new OperatorRefused("invalid", read.problem);
+    if (!(await this.#o.places.move(org.id, read.address, new Date(this.#now())))) throw new OperatorRefused("invalid", "Another company has this address");
+    await this.#audit(actor, org, ["hire.address_changed", "operator.address_changed"], org.publicId, { address: read.address, reason: why });
+    return read;
   }
 
   #job(org: Organisation, job: JobFacts): OperatorJob {

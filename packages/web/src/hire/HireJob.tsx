@@ -1,7 +1,7 @@
 import type { PublicJob, RoundKind } from "./client.ts";
 import type { IconName } from "./icons.tsx";
 import { useInvited } from "./invited.ts";
-import { JobFacts, JobMissing, Verified } from "./job-parts.tsx";
+import { JobFacts, JobMissing, Verified, placeOf } from "./job-parts.tsx";
 import { JobText } from "./JobText.tsx";
 import { Box, ButtonLink, Lines, Link, Loading, Mono, Note, Tag, Tile } from "./kit.tsx";
 import { useApplications, useJob } from "./queries.ts";
@@ -24,6 +24,7 @@ function Job({ job }: { readonly job: PublicJob }) {
   const applied = useApplied(job);
   const invited = useInvited(job);
   const { company } = job;
+  const place = placeOf(company);
   // Someone invited is not held to the last day or the limit (B18).
   const late = job.notAccepting === "past_apply_by" || job.notAccepting === "full";
   const takes = job.accepting || (invited && late);
@@ -42,6 +43,7 @@ function Job({ job }: { readonly job: PublicJob }) {
               </Link>
               {job.department === "" ? "" : `, ${job.department}`}
             </p>
+            {place === null ? null : <p className="hj-mut">{place}</p>}
           </div>
           <Verified company={company} />
         </div>

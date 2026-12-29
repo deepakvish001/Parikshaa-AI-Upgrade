@@ -9,6 +9,7 @@ import {
   type FindJobs,
   type FoundJob,
   type HireApplicationStore,
+  type HirePlaceStore,
   type HirePrivacyStore,
   type HireStore,
   type IdentityStore,
@@ -78,6 +79,9 @@ export interface PublicCompany {
   readonly name: string;
   readonly publicId: string;
   readonly verified: boolean;
+  /** Where it is and about how many it is, in its own words: empty and null until it says, and until it is verified (S18). */
+  readonly city: string;
+  readonly people: number | null;
   /** Its own line for candidates; empty without one, or until it is verified. */
   readonly line: string;
   /** The logo's address under the API, moving on when the logo does; null without one. */
@@ -125,6 +129,8 @@ export interface CareersPage {
     readonly employment: Job["employment"];
     readonly expMin: number;
     readonly expMax: number | null;
+    /** Only where the company shows it, as on the job's own page. */
+    readonly ctc: PublicJob["ctc"];
     readonly publishedAt: string | null;
   }[];
 }
@@ -184,6 +190,7 @@ export interface HireApplicationsOptions {
   readonly accounts: CandidateStore;
   readonly identity: IdentityStore;
   readonly privacy: PrivacyStore;
+  readonly place: Pick<HirePlaceStore, "place" | "companyAt">;
   /** The company's own period for applications (F4). */
   readonly retention: Pick<HirePrivacyStore, "keepDays" | "company" | "logo">;
   readonly keys: DataKeys;
@@ -285,8 +292,8 @@ export class HireApplications {
 
   /** Its own words and logo are shown once Parikshaa has verified it, as its words in mails are (S18). */
   async #publicCompany(org: Organisation): Promise<PublicCompany> {
-    const said = org.verified === null ? null : await this.#o.retention.company(org.id);
-    return { name: org.name, publicId: org.publicId, verified: org.verified !== null, line: said?.line ?? "", logo: said?.logoAt == null ? null : `/hire/public/careers/${org.publicId}/logo?v=${Date.parse(said.logoAt)}` };
+    const [said, place] = org.verified === null ? [null, null] : await Promise.all([this.#o.retention.company(org.id), this.#o.place.place(org.id)]);
+    return { name: org.name, publicId: org.publicId, verified: org.verified !== null, line: said?.line ?? "", logo: said?.logoAt == null ? null : `/hire/public/careers/${org.publicId}/logo?v=${Date.parse(said.logoAt)}`, city: place?.city ?? "", people: place?.people ?? null };
   }
 
   async logo(publicId: string): Promise<{ readonly mime: string; readonly bytes: Uint8Array }> {
@@ -400,8 +407,9 @@ export class HireApplications {
     return { jobs: found.slice(0, FOUND_PER_PAGE), more: found.length > FOUND_PER_PAGE };
   }
 
-  async careers(publicId: string): Promise<CareersPage> {
-    const org = await this.#company(publicId);
+  /** `at`: the company's ID, or an address it picked, now or before. */
+  async careers(at: string): Promise<CareersPage> {
+    const org = await this.#company((await this.#o.place.companyAt(at.toLowerCase())) ?? at);
     const jobs = await this.#o.jobs.openJobList(org.id);
     return {
       company: await this.#publicCompany(org),
@@ -416,6 +424,7 @@ export class HireApplications {
           employment: j.employment,
           expMin: j.expMin,
           expMax: j.expMax,
+          ctc: j.showCtc ? { minLpa: j.ctcMinLpa, maxLpa: j.ctcMaxLpa } : null,
           publishedAt: j.publishedAt,
         })),
     };

@@ -147,7 +147,9 @@ function body(schema: Schema | undefined, name = "", application = ids["applicat
   if (/At$/.test(name) || s.format === "date-time") return new Date(AT + 3 * 60 * MINUTE).toISOString();
   if (/On$|Date$/.test(name) || s.format === "date") return "2027-01-05";
   if (name === "code") return "123456";
-  if (name === "email" || name === "replyTo") return EMAIL;
+  if (name === "email") return EMAIL;
+  // The company's own address, not the applicant's.
+  if (name === "replyTo") return "jobs@beta.test";
   if (name === "applicationId") return application;
   return "x".repeat(Math.max(s.minLength ?? 1, 3));
 }
@@ -228,7 +230,7 @@ const QUERY: Readonly<Record<string, () => string>> = {
   "/hire/jobs/{jobId}/compare": () => `?ids=${ids["application"]},${ids["otherApplication"]}`,
 };
 /** Their own company's, or their own: nothing here is of the applicant. */
-const OWN = ["GET /hire/jobs", "GET /hire/home", "GET /hire/settings", "GET /hire/applications", "GET /hire/morning-mail", "PUT /hire/morning-mail"];
+const OWN = ["GET /hire/jobs", "GET /hire/home", "GET /hire/settings", "GET /hire/settings/place", "GET /hire/applications", "GET /hire/morning-mail", "PUT /hire/morning-mail"];
 /** Said to anyone of a company, and empty but for who may see them. */
 const EMPTY = ["GET /hire/applications/{applicationId}/recordings"];
 
@@ -267,7 +269,7 @@ describe("an applicant, and everyone with no business with them", () => {
   }, 120_000);
 
   it("is not found by another company, whose own pages stay its own", async () => {
-    const routes = STAFF.filter((r) => !(r.method === "POST" && r.url === "/hire/jobs") && !(r.method === "PUT" && r.url.startsWith("/hire/settings")));
+    const routes = STAFF.filter((r) => !(r.method === "POST" && r.url === "/hire/jobs") && !(r.method !== "GET" && r.url.startsWith("/hire/settings")));
     const { answered, wrong } = await askAll("beta", routes);
     expect(wrong).toEqual([]);
     expect(answered.filter((r) => !OWN.includes(r) && !EMPTY.includes(r))).toEqual([]);

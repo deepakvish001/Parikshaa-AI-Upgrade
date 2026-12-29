@@ -458,6 +458,15 @@ export interface RecordingSetting {
 
 const at = encodeURIComponent;
 
+/** Where the company is, about how many it is, and the short address of its careers page. */
+export interface CompanyPlace {
+  readonly city: string;
+  readonly people: number | null;
+  readonly address: string | null;
+  /** It has no address, and Parikshaa has verified it. */
+  readonly mayChoose: boolean;
+}
+
 export class HireApi {
   readonly #client: Pick<ConsoleClient, "request" | "download">;
 
@@ -668,6 +677,15 @@ export class HireApi {
   }
   saveSettings(keepDays: number | null): Promise<HireSettings> {
     return this.#send("PUT", "/settings", { keepDays });
+  }
+  place(): Promise<CompanyPlace> {
+    return this.#get("/settings/place");
+  }
+  savePlace(said: Pick<CompanyPlace, "city" | "people">): Promise<CompanyPlace> {
+    return this.#send("PUT", "/settings/place", said);
+  }
+  chooseAddress(address: string): Promise<CompanyPlace> {
+    return this.#send("POST", "/settings/address", { address });
   }
   saveCompany(said: CompanySaid): Promise<HireSettings> {
     return this.#send("PUT", "/settings/company", { line: said.line, replyTo: said.replyTo, rejectionLine: said.rejectionLine, videoDays: said.videoDays });

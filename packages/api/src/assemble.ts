@@ -5,7 +5,7 @@ import type { CodeRunner } from "@parikshaa/runner";
 import type { JudgeOptions } from "./judge-queue.js";
 import { attemptId, examId, orgId, type OrgId } from "@parikshaa/core";
 import { BillingStore, DataKeys, IdentityStore, ProctorStore, InvigilationStore, InvitationStore, LedgerStore, OutboxStore, PracticeStore, PrepCampusStore, ClassStore, PrepCommunityStore, PrepEngageStore, PrepPlusStore, PrepStore, LearnSettingsStore, LearnAnnouncementStore, LearnCatalogStore, LearnSearchStore, LearnCountsStore, PrivacyStore, QuestionBank, QuestionMedia, ReportStore, FeedbackStore, LabStore, RecheckStore, MarkingStore, PlacementStore, SeatStore, ShortlistStore, InterviewStore, AiInterviewStore,
-  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, staffScope, LibraryStore, QuestionDraftStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, HirePrivacyStore, HireScreeningStore, HireTestStore, HireInterviewStore, LiveVideoStore, HireRoomStore, SafeBrowserStore, HireOfferStore, HireIntegrityStore, HireLearnStore, HireQuestionStore, HireReportStore, HireOperatorStore, ContentStore, ContentMediaStore, type BlobStore, type SqlExecutor } from "@parikshaa/store";
+  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, staffScope, LibraryStore, QuestionDraftStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, HirePrivacyStore, HirePlaceStore, HireScreeningStore, HireTestStore, HireInterviewStore, LiveVideoStore, HireRoomStore, SafeBrowserStore, HireOfferStore, HireIntegrityStore, HireLearnStore, HireQuestionStore, HireReportStore, HireOperatorStore, ContentStore, ContentMediaStore, type BlobStore, type SqlExecutor } from "@parikshaa/store";
 import { MediaEncoder } from "./content-media-encode.js";
 import { ContentUploads } from "./content-uploads.js";
 import { TestSets } from "./test-sets.js";
@@ -85,6 +85,7 @@ import { HireMessages } from "./hire-messages.js";
 import { HirePipeline } from "./hire-pipeline.js";
 import { HireInvitations } from "./hire-invites.js";
 import { HirePrivacy } from "./hire-privacy.js";
+import { HirePlace } from "./hire-place.js";
 import { HireScreening } from "./hire-screen.js";
 import { testPrivacy } from "./hire-proctoring.js";
 import { HireTests, unread } from "./hire-tests.js";
@@ -410,7 +411,8 @@ export function assemble(o: AssembleOptions): {
   const candidates = new Candidates({ store: candidateStore, keys, mailer: o.mailer ?? null, eraseApplications: (account) => hirePrivacy.eraseCandidate(account) });
   const hireInvitations = new HireInvitations({ jobs: hireStore, store: hirePrivacyStore, identity, keys, recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail) });
   const hireApplicationStore = new HireApplicationStore(o.sql, keys.records("hire"), { blobs: o.blobs ?? null });
-  const hireApplications = new HireApplications({ settled: (orgId, id) => hireIntegrity.heard(orgId, id), 
+  const hirePlaceStore = new HirePlaceStore(o.sql);
+  const hireApplications = new HireApplications({ place: hirePlaceStore, settled: (orgId, id) => hireIntegrity.heard(orgId, id), 
     jobs: hireStore,
     applications: hireApplicationStore,
     accounts: candidateStore,
@@ -564,6 +566,7 @@ export function assemble(o: AssembleOptions): {
   });
   const hireChecks: HireChecks = new HireChecks({ store: hireIntegrityStore, outbox: new OutboxStore(o.sql), identity, proxy: () => proxy, results, heard: hireIntegrity.heard });
   const hireOperator = new HireOperator({
+    places: hirePlaceStore,
     store: new HireOperatorStore(o.sql, keys.records("hire")),
     operator,
     identity,
@@ -733,6 +736,7 @@ export function assemble(o: AssembleOptions): {
     liveVideo,
     hireRooms,
     jobTest: (orgId, attemptId) => invitationStore.ofJob(staffScope(orgId), attemptId),
+    hirePlace: new HirePlace({ store: hirePlaceStore, identity, recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail) }),
     hireOffers: { offers: hireOffers, mornings: hireStaffMail },
     hireIntegrity,
     hireQuestions,

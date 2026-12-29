@@ -17,6 +17,9 @@ export interface Company {
   readonly name: string;
   readonly publicId: string;
   readonly verified: boolean;
+  /** Where it is and about how many it is, in its own words; empty and null until it says. */
+  readonly city: string;
+  readonly people: number | null;
   /** Its own line for candidates, and its logo's address under the API; only where the page shows them. */
   readonly line?: string;
   readonly logo?: string | null;
@@ -75,6 +78,8 @@ export interface CareersJob {
   readonly employment: Employment;
   readonly expMin: number;
   readonly expMax: number | null;
+  /** Null where the company does not show it. */
+  readonly ctc: PublicJob["ctc"];
   readonly publishedAt: string | null;
 }
 export interface Careers {
@@ -85,7 +90,6 @@ export interface Careers {
 /** A job in "Find a job": nothing its own page does not say. */
 export interface FoundJob extends CareersJob {
   readonly company: { readonly name: string; readonly publicId: string };
-  readonly ctc: PublicJob["ctc"];
   readonly openings: number;
   readonly skills: readonly string[];
   readonly applyBy: string | null;
@@ -207,7 +211,7 @@ export interface MyApplication {
 }
 export interface Invitation {
   readonly id: string;
-  readonly company: Company;
+  readonly company: Pick<Company, "name" | "publicId" | "verified">;
   readonly job: { readonly title: string; readonly code: string };
   readonly invitedAt: string;
 }
