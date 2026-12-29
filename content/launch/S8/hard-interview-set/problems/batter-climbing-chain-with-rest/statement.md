@@ -1,12 +1,10 @@
-A league shows a highlights reel of one batter. She played `n` matches and scored `score[i]` runs in match `i`.
+**Find the largest number of matches you can pick from an array `score`, under the two rules below.** `score[i]` is the runs in match `i`, for `n` matches.
 
-The reel picks some matches in their original order. Between two picks next to each other in the reel:
+Picks keep their original order. For two picks next to each other:
 
 - the later match number must be at least `G` more than the earlier one;
 - the later score must be **higher** than the earlier score, but by **at most** `D` runs.
 
-A reel with one match is always allowed.
-
-**Find the largest number of matches the reel can have.**
+Picking just one match is always allowed.
 
 Write the function `longestClimb(score, G, D)` (in Python and C: `longest_climb`).

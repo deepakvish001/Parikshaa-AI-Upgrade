@@ -1,7 +1,8 @@
-A heart monitor saved `n` pulse readings, one after another. A **window** is any group of neighbouring readings, from one reading to all of them. The **swing** of a window is its largest reading minus its smallest.
+**Find the `k`-th smallest swing over all windows of `n` pulse readings.**
 
-A doctor writes down the swing of **every** window, then sorts the list from small to large. Equal values stay as separate entries.
+- A **window** is any group of neighbouring readings, from one reading to all of them.
+- The **swing** of a window is its largest reading minus its smallest.
 
-**Find the `k`-th number in the sorted list.**
+Take the swing of **every** window and sort the list from small to large. Equal values stay as separate entries. The answer is the `k`-th number in that list.
 
 Write the function `kthSwing(pulse, k)` (in Python and C: `kth_swing`).
