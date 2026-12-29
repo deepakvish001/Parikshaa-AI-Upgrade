@@ -1,0 +1,107 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-board-ten-oclock-rush",
+  "version": 1,
+  "title": "Servers for ten o'clock on result day",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-scope-traps",
+  "tags": {
+    "topics": [
+      "system-design",
+      "capacity",
+      "estimation"
+    ],
+    "patterns": [
+      "peak-load"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h0",
+      "module": "Scope traps in real briefs",
+      "position": 3
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-board-exam-tender",
+    "title": "Hall slips and results: the tender note",
+    "text": "A state school board wants one web service for its Class 10 exam.\n\n- **Users:** 900,000 students.\n- **State rule:** student data stays in data centres inside the state.\n- **Budget:** 40 lakh rupees for the build and 12 months of running.\n- **Deadline:** one handover, 16 weeks from now. Nothing can be added later that year.\n- **Team:** 4 developers, 40 hours a week each, 500 rupees an hour.\n- **Result day:** results open at 10:00. Last year each was opened 4 times that day on average; half of all openings came evenly over the first 10 minutes, the rest slowly until midnight. One server safely answers 500 openings a second.\n- **Rechecks:** about 9,000 marks change in the next weeks, some more than once. An officer types in the new mark; once a year the auditor traces every change to its officer.\n\nThe whole team builds one part at a time:\n\n| Part | Weeks | Without it |\n|---|---|---|\n| Loading seats and marks | 2 | nothing works |\n| Hall slip page | 2 | 900,000 students get none |\n| Result page | 2 | no results online |\n| Automatic seat planner | 5 | 40 clerks use last year's spreadsheet |\n| Results by SMS | 2 | 150,000 students without internet get none on result day |\n| Online recheck form | 2 | 20,000 students use paper forms |"
+  },
+  "stem": "Result day this year follows last year's pattern, with the same number of students. How many servers does the result page need, at least, so that every opening is answered at once, all day long? Leave spare servers aside.",
+  "options": [
+    "1 server, for a load of about 42 openings a second",
+    "6 servers, for a load of about 3,000 openings a second",
+    "2 servers, for a load of about 750 openings a second",
+    "12 servers, for a load of about 6,000 openings a second"
+  ],
+  "correct": 1,
+  "explanation": "1. Openings in the day: 900,000 × 4 = 3,600,000.\n2. Half of them come in the first 10 minutes: 1,800,000 in 600 s, which is **3,000 a second**.\n3. One server answers 500 a second: 3,000 ÷ 500 = **6 servers**.\n\nThe average of the day is 3,600,000 ÷ 86,400, about 42 a second. One server would look like plenty. But at 10:00 it would answer 500 and leave 2,500 more waiting every second. The average is true and still useless here, because no minute of the day looks like it: the start is 72 times as busy, and the rest of the day is quieter than the average.\n\nSo size for the busiest stretch the note describes, and take care which openings fall inside it.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "this is the average over 86,400 s; the first 10 minutes are 72 times as busy"
+    },
+    {
+      "option": 2,
+      "mistake": "counts each result as opened once, but the note says 4 times on average"
+    },
+    {
+      "option": 3,
+      "mistake": "puts the whole day's openings into the first 10 minutes, but only half come then"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json\narrivals = {\"rush\": (900000 * 4 // 2, 600), \"rest\": (900000 * 4 // 2, 86400 - 600)}\nneed = 0\nfor count, seconds in arrivals.values():\n    s = 1\n    while s * 500 * seconds < count:\n        s += 1\n    need = max(need, s)\noptions = {\n    6: \"6 servers, for a load of about 3,000 openings a second\",\n    1: \"1 server, for a load of about 42 openings a second\",\n    2: \"2 servers, for a load of about 750 openings a second\",\n    12: \"12 servers, for a load of about 6,000 openings a second\",\n}\nprint(json.dumps({\"answer\": options[need]}))\n",
+  "revision_card": {
+    "front": "When does a daily average mislead?",
+    "back": "When much of the day's load comes in a few minutes. Size for the load per second in those minutes."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Result ke din 10 baje ke servers",
+      "stem": "Is saal result ka din pichhle saal jaisa hi hai, aur students bhi utne hi hain. Result page ko kam se kam kitne servers chahiye, taaki poore din har opening ka jawab turant mile? Spare servers ko abhi alag rakho.",
+      "passage": {
+        "id": "hld-board-exam-tender",
+        "title": "Hall slip aur result: tender note",
+        "text": "Ek rajya ka school board apne Class 10 exam ke liye ek web service chahta hai.\n\n- **Users:** 900,000 students.\n- **Rajya ka niyam:** student ka data sirf rajya ke andar ke data centres me rakha ja sakta hai.\n- **Budget:** build aur 12 mahine chalane ke liye 40 lakh rupaye.\n- **Deadline:** ek hi handover, aaj se 16 hafte baad. Us saal baad me kuch joda nahi ja sakta.\n- **Team:** 4 developers, har ek hafte me 40 ghante, 500 rupaye ghanta.\n- **Result ka din:** result 10:00 baje khulte hain. Pichhle saal us din har result ausatan 4 baar khola gaya, aur saari openings me se aadhi pehle 10 minute me barabar raftaar se aayin, baaki aaraam se aadhi raat tak. Ek server aaram se 500 openings per second sambhalta hai.\n- **Recheck:** agle hafton me kareeb 9,000 marks badalte hain, kuch ek se zyada baar. Officer naya mark type karta hai, aur saal me ek baar auditor har badlav ko us officer tak trace karta hai jisne wo kiya.\n\nPoori team ek waqt me ek hi hissa banati hai:\n\n| Hissa | Hafte | Iske bina |\n|---|---|---|\n| Seats aur marks load karna | 2 | kuch nahi chalta |\n| Hall slip page | 2 | 900,000 students ko slip nahi milti |\n| Result page | 2 | online result nahi |\n| Automatic seat planner | 5 | 40 clerks pichhle saal ki spreadsheet chalate hain |\n| SMS se result | 2 | bina internet wale 150,000 students ko result ke din result nahi milta |\n| Online recheck form | 2 | 20,000 students paper form bharte hain |"
+      },
+      "options": [
+        "1 server, kareeb 42 openings per second ke load ke liye",
+        "6 servers, kareeb 3,000 openings per second ke load ke liye",
+        "2 servers, kareeb 750 openings per second ke load ke liye",
+        "12 servers, kareeb 6,000 openings per second ke load ke liye"
+      ],
+      "explanation": "1. Din ki openings: 900,000 × 4 = 3,600,000.\n2. Inme se aadhi pehle 10 minute me aati hain: 600 s me 1,800,000, yaani **3,000 per second**.\n3. Ek server 500 per second sambhalta hai: 3,000 ÷ 500 = **6 servers**.\n\nDin ka average 3,600,000 ÷ 86,400 hai, kareeb 42 per second. Lagega ki 1 server bahut hai. Par 10:00 baje wo 500 ka jawab dega aur har second 2,500 aur log line me lagte jaayenge. Average sahi hai, phir bhi yahan bekaar hai, kyunki din ka koi minute waisa nahi hota: shuruaat me load 72 guna hai, aur baaki din average se bhi kam.\n\nIsliye size us sabse busy waqt ke hisaab se rakho jo note me likha hai, aur dhyan se dekho ki usme kitni openings aati hain.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "ye 86,400 s ka average hai; pehle 10 minute me load iska 72 guna hota hai"
+        },
+        {
+          "option": 2,
+          "mistake": "har result ko ek hi baar khula gina, jabki note me ausatan 4 baar likha hai"
+        },
+        {
+          "option": 3,
+          "mistake": "poore din ki openings pehle 10 minute me daal di, jabki tab sirf aadhi aati hain"
+        }
+      ],
+      "revision_card": {
+        "front": "Din ka average kab dhokha deta hai?",
+        "back": "Jab din ka bada hissa kuch hi minute me aata hai. Size un minutes ke per second load se karo."
+      }
+    }
+  }
+}

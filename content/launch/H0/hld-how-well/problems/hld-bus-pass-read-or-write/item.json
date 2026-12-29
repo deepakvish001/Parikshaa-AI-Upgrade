@@ -1,0 +1,107 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-bus-pass-read-or-write",
+  "version": 1,
+  "title": "What the busiest hour is made of",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sd-hld",
+  "topic": "hld-how-well",
+  "tags": {
+    "topics": [
+      "system-design",
+      "requirements",
+      "workload"
+    ],
+    "patterns": [
+      "read-write-ratio"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h0",
+      "module": "How well it must do it",
+      "position": 1
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-kovai-bus-pass",
+    "title": "Bus passes on the phone",
+    "text": "A Coimbatore city bus undertaking sells a ₹1,000 monthly pass on the phone. Server calls on a working day:\n\n```text\nHour         Buy or renew   Scan      Balance view\n8 to 9 am    2,000          90,000    6,000\n1 to 2 pm    1,000          20,000    4,000\nWhole day    10,000         500,000   70,000\n```\n\n- **Buy or renew** stores the payment and the new end date. Some people tap Pay twice within seconds; the server refuses the second tap if it finds the first payment. Last year a double charge took 7 days to refund, and the undertaking has promised that nobody will be charged twice again. A refused renewal means a ₹20 ticket for that ride.\n- **Scan:** the conductor's machine asks for the end date over the mobile network and shows green or red. Rides are unlimited, so none is stored. A wrong green loses a ₹20 fare; a wrong red makes a paid-up passenger buy a ₹20 ticket. A wait above 0.5 s stops the boarding queue.\n- Many people renew at the stop and are scanned seconds later.\n- **Balance view** shows the days left and when it was updated. People plan their week with it.\n- With no answer, conductors read the end date by eye. Buses then run late: a loss of ₹500 a minute at most."
+  },
+  "stem": "Count a call as a write if it changes stored data, and as a read if it does not. What kind of load does the server carry from 8 to 9 am?",
+  "options": [
+    "Write-heavy, about 15 writes for each read",
+    "Balanced, about 1 read for each write",
+    "Read-heavy, about 48 reads for each write",
+    "Read-heavy, about 3 reads for each write"
+  ],
+  "correct": 2,
+  "explanation": "Go feature by feature and ask what changes in storage.\n\n- Buy or renew stores a payment and a date: 2,000 writes.\n- A scan asks for an end date and stores nothing: 90,000 reads.\n- Balance view only shows: 6,000 reads.\n\nReads are 90,000 + 6,000 = 96,000. Against 2,000 writes that is 96,000 / 2,000 = **48 to 1**, so read-heavy.\n\nThe trap is the word \"scan\". It sounds like marking an entry, and in a pass with a fixed number of rides it would be a write, because the count must go down. The load would then turn into about 15 writes for each read. One line of the brief, unlimited rides, decides which system you are building. That is why you ask what each action stores before you count anything.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "counted every scan as a stored ride (92,000 to 6,000), but rides are unlimited and none is stored"
+    },
+    {
+      "option": 1,
+      "mistake": "counted a scan as a read and also as a write (96,000 to 92,000); a scan only asks for the end date"
+    },
+    {
+      "option": 3,
+      "mistake": "set only the balance view against renewals (6,000 to 2,000) and left the 90,000 scans out"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\nrenew, scan, view = 2000, 90000, 6000\nstores = {\"renew\": True, \"scan\": False, \"view\": False}\ncalls = {\"renew\": renew, \"scan\": scan, \"view\": view}\nw = sum(n for k, n in calls.items() if stores[k])\nr = sum(calls.values()) - w\nassert r > w\nprint(json.dumps({\"answer\": \"Read-heavy, about %d reads for each write\" % round(r / w)}))\n",
+  "revision_card": {
+    "front": "How do you tell read-heavy from write-heavy?",
+    "back": "Ask what each action stores, then add up its calls in the busy hour. The name of the action can mislead."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse busy ghanta kis cheez se bana hai",
+      "stem": "Jo call stored data badalti hai use write gino, jo nahi badalti use read. Subah 8 se 9 baje server par kis tarah ka load hai?",
+      "passage": {
+        "id": "hld-kovai-bus-pass",
+        "title": "Phone par bus pass",
+        "text": "Coimbatore ki ek city bus sanstha phone par ₹1,000 ka monthly pass bechti hai. Ek working day me uske server par calls:\n\n```text\nHour         Buy or renew   Scan      Balance view\n8 to 9 am    2,000          90,000    6,000\n1 to 2 pm    1,000          20,000    4,000\nWhole day    10,000         500,000   70,000\n```\n\n- **Buy or renew** payment aur nayi end date store karta hai. Kuch log kuch hi seconds me Pay dobara daba dete hain; pehla payment mil jaaye to server doosra tap mana kar deta hai. Pichhle saal double charge ka refund 7 din me aata tha, aur undertaking ne vaada kiya hai ki ab kisi se do baar paise nahi katenge. Renewal mana hua to us ride ke liye ₹20 ka ticket.\n- **Scan:** conductor ki machine mobile network se pass ki end date poochti hai aur green ya red dikhati hai. Rides unlimited hain, isliye koi ride store nahi hoti. Galat green me ₹20 ka kiraya jaata hai; galat red me pass wale ko bhi ₹20 ka ticket lena padta hai. Machine 0.5 s se zyada ruke to chadhne ki line ruk jaati hai.\n- Kaafi log stop par hi renew karte hain aur kuch seconds baad scan hote hain.\n- **Balance view** bache hue din dikhata hai, saath me last update ka time. Log isse hafte ka plan banate hain.\n- Jawab na aaye to conductor end date aankh se padhte hain. Tab buses late hoti hain: zyada se zyada ₹500 har minute ka nuksaan."
+      },
+      "options": [
+        "Write-heavy, har read par lagbhag 15 writes",
+        "Balanced, har write par lagbhag 1 read",
+        "Read-heavy, har write par lagbhag 48 reads",
+        "Read-heavy, har write par lagbhag 3 reads"
+      ],
+      "explanation": "Har feature par poocho ki storage me kya badla.\n\n- Buy or renew payment aur date store karta hai: 2,000 writes.\n- Scan end date poochta hai aur kuch store nahi karta: 90,000 reads.\n- Balance view sirf dikhata hai: 6,000 reads.\n\nReads hue 90,000 + 6,000 = 96,000. 2,000 writes ke saamne ye 96,000 / 2,000 = **48 to 1** hai, yaani read-heavy.\n\nDhokha \"scan\" shabd me hai. Lagta hai jaise entry lag rahi ho, aur ginti ki rides wale pass me ye sach me write hota, kyunki ginti ghatani padti. Tab load har read par lagbhag 15 writes ban jaata. Brief ki ek line, unlimited rides, tay karti hai ki tum kaunsa system bana rahe ho. Isliye ginne se pehle poocho ki har kaam kya store karta hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "har scan ko stored ride gin liya (92,000 aur 6,000), par rides unlimited hain aur koi store nahi hoti"
+        },
+        {
+          "option": 1,
+          "mistake": "scan ko read bhi gina aur write bhi (96,000 aur 92,000); scan sirf end date poochta hai"
+        },
+        {
+          "option": 3,
+          "mistake": "sirf balance view ko renewals ke saamne rakha (6,000 aur 2,000) aur 90,000 scans chhod diye"
+        }
+      ],
+      "revision_card": {
+        "front": "Read-heavy hai ya write-heavy, kaise pata chale?",
+        "back": "Poocho har kaam kya store karta hai, phir busy ghante ki calls jodo. Kaam ka naam dhokha de sakta hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-homework-page-calls-after-cache",
+  "version": 1,
+  "title": "Homework page calls that reach the API",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-requests-per-second",
+  "tags": {
+    "topics": [
+      "system-design",
+      "capacity-estimation",
+      "caching"
+    ],
+    "patterns": [
+      "estimation",
+      "client-cache"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h1",
+      "module": "Requests per second",
+      "position": 5
+    }
+  ],
+  "kind": "numeric",
+  "stem": "Find the average requests per second at the API of a school homework app between 8 pm and 9 pm. In that hour 90,000 pupils, each on their own phone, view the homework page 4 times each.\n\n- One page view makes 11 calls.\n- For 5 of them, the phone keeps the answer after the first view and does not ask the API again in that hour. The other 6 go to the API at every view.\n- At 8 pm every phone's cache is empty.\n\nRound to the nearest whole number.",
+  "answer": 725,
+  "tolerance": 14.5,
+  "unit": "requests per second",
+  "explanation": "Follow one phone through the hour.\n\n1. First view: the cache is empty, so all 11 calls go out.\n2. The next 3 views: only 6 calls each, 3 × 6 = 18.\n3. One phone: 11 + 18 = 29 calls.\n4. All phones: 90,000 × 29 = 2,610,000 calls in the hour.\n5. Per second: 2,610,000 / 3,600 = **725**.\n\nWithout the cache each phone would send 4 × 11 = 44 calls, and the API would see 1,100 per second. So the cache removes about a third of the load.\n\nIt does not remove everything it could answer: the first view must still fill it. Forgetting this gives 600. That gap matters most when people view a page only once or twice, because then the first view is most of the traffic.\n\n**If you got another number**\n\n- 1,100: sent all 11 calls to the API at every view, as if the phone kept nothing\n- 600: left out the 5 calls at the first view too, though the cache is empty then\n- 100: counted page views, not the calls that each view makes",
+  "time_target_sec": 150,
+  "solver": "import json\nsent = 0\nkept = set()\nfor view in range(4):\n    for call in range(11):\n        if call in kept:\n            continue\n        sent += 1\n        if call < 5:\n            kept.add(call)\nprint(json.dumps({\"answer\": sent * 90000 / 3600}))\n",
+  "revision_card": {
+    "front": "A phone caches some calls of a page: what does the API still get?",
+    "back": "All calls at the first view, then only the calls that are not kept."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Homework page ki API tak pahunchi calls",
+      "stem": "Ek school homework app ke API par raat 8 baje se 9 baje ke beech average kitni requests per second aati hain, ye nikalo. Us ghante me 90,000 bachche apne-apne phone par homework page kholte hain, aur har bachcha use 4 baar dekhta hai.\n\n- Ek page view 11 calls karta hai.\n- Inme se 5 ka jawab phone pehle view ke baad apne paas rakh leta hai aur us ghante me API se dobara nahi poochta. Baaki 6 har view par API tak jaati hain.\n- 8 baje har phone ka cache khaali hota hai.\n\nJawab sabse paas ke poore number tak round karo.",
+      "unit": "requests per second",
+      "explanation": "Ek phone ke saath poora ghanta chalo.\n\n1. Pehla view: cache khaali hai, isliye saari 11 calls jaati hain.\n2. Agle 3 views: har ek me sirf 6 calls, 3 × 6 = 18.\n3. Ek phone: 11 + 18 = 29 calls.\n4. Saare phone: 90,000 × 29 = 2,610,000 calls us ghante me.\n5. Per second: 2,610,000 / 3,600 = **725**.\n\nCache na hota to har phone 4 × 11 = 44 calls bhejta, aur API par 1,100 per second aati. Yaani cache lagbhag ek tihai load hata deta hai.\n\nPar pehla view use bharne ke liye API tak jaata hi hai. Ye bhool jao to 600 aata hai. Ye farak tab sabse zyada dikhta hai jab log page ek ya do baar hi dekhte hain, kyunki tab zyada traffic pehle view ka hi hota hai.\n\n**Agar tumhara number alag aaya**\n\n- 1,100: har view par saari 11 calls API ko bhej di, jaise phone kuch rakhta hi na ho\n- 600: 5 calls pehle view par bhi hata di, jabki tab cache khaali hota hai\n- 100: page views gin liye, har view ki calls nahi",
+      "revision_card": {
+        "front": "Phone page ki kuch calls cache karta hai: API ko phir bhi kya milta hai?",
+        "back": "Pehle view par saari calls, uske baad sirf wo jo rakhi nahi jaati."
+      }
+    }
+  }
+}
