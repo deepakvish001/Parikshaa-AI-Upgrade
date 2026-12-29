@@ -1,6 +1,6 @@
 # Data Labs: browser me notebook, kadam-kadam project (plan, 29 Dec 2026)
 
-**Status: DL0 (mock) ban gaya**, 29 Dec 2026 ([mock-v7](mock-v7/README.md), page `#labs`). Aage badhne ko owner ki haan chahiye; product me abhi koi code nahi. Tracker row 196.
+**Status: DL0 (mock) ban gaya**, 29 Dec 2026 ([mock-v7](mock-v7/README.md), page `#labs`). Aage badhne ko owner ki haan chahiye; product me abhi koi code nahi. Tracker row 198.
 
 Owner ne DataWars ke 4 screenshot diye (dashboard, project, notebook, track ka popup) aur poochha: kya aise lab hamare
 platform par ban sakte hain, aur kya iska plan maujooda plan me jud sakta hai. **Dono ka jawab haan.** Labs ka bada plan

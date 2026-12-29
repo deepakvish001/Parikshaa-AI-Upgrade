@@ -4,7 +4,9 @@ Status: **saatvaan daur taiyaar; look Dots chuna gaya, owner ki haan ka intezaar
 
 Chalana: `cd docs/learn && python3 -m http.server 8127`, phir `http://localhost:8127/mock-v7/index.html`. Jaanch: `node docs/learn/mock-v7/tools/test.mjs` (port 8127; 907 jaanch, kareeb 30 second). Data dobara: `python3 docs/learn/mock-v7/tools/build-data.py`. Naya icon likha ho to: `node docs/learn/mock-v7/tools/build-icons.mjs`.
 
-## Aathvaan daur: Labs (owner, 29 Dec: "Mock shuru karo"; tracker 196, plan [DATA-LABS.md](../DATA-LABS.md) DL0)
+## Aathvaan daur: Labs (owner, 29 Dec: "Mock shuru karo"; tracker 198, plan [DATA-LABS.md](../DATA-LABS.md) DL0)
+Owner ka link: <https://claude.ai/artifact/1r5F5Z5JijSLrMgTPFKPxi> (sirf Labs ki screen). "Parikshaa design v7" wale link par PR #226 (Projects) ka naya mock hai, isliye use nahi chheda; dono PR jud jaayein to ek saath wahin jaayega.
+
 Side bar me **Labs**. Teen screen:
 | Page | Kya |
 |---|---|

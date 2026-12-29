@@ -5,7 +5,7 @@ specialisation tracks (AI/ML, data, cloud, security). Har learner ka apna **live
 progress apne aap track ho, taaki seekhna hands-on ho. Ye plan [LEARN-TUF-GAP.md](LEARN-TUF-GAP.md) ke F8/F9
 (L19) ka poora roop hai. Abhi sirf plan hai, build Hire ke baad ya owner jab kahe. Tracker me plan row 122.
 
-**29 Dec 2026:** data wale labs (E0) ka apna plan ban gaya: [learn/DATA-LABS.md](learn/DATA-LABS.md), row 196. P0 ke 3 data lab
+**29 Dec 2026:** data wale labs (E0) ka apna plan ban gaya: [learn/DATA-LABS.md](learn/DATA-LABS.md), row 198. P0 ke 3 data lab
 wahin se banenge, aur uska lab engine (DL2) yahan ke E1 projects bhi chalayega.
 
 ## 1. Bazaar me ye kaise hota hai (research)
