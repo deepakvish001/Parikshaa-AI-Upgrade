@@ -274,7 +274,7 @@ export class AiInterviewService {
     return found;
   }
 
-  /** The same, to say something of it: an applicant's is for who decides on them. */
+  /** The same, to say something of it or call it off: an applicant's is for who decides on them. */
   async #judge(actor: Actor, id: string): Promise<AiInterview> {
     const interview = await this.#reach(actor, id);
     if (interview.hireApplication !== null && !can(actor, "hire:decide")) throw new Forbidden("hire:decide");
@@ -289,8 +289,7 @@ export class AiInterviewService {
 
   async cancel(actor: Actor, id: string): Promise<StaffView> {
     if (!can(actor, "exam:write")) throw new Forbidden("exam:write");
-    const interview = await this.#store.get(actor.orgId, id);
-    if (interview === null) throw new AttemptError("not_found", "No such interview");
+    const interview = await this.#judge(actor, id);
     if (interview.status === "done" || interview.status === "cancelled") throw new AttemptError("invalid_state", "The interview has already ended");
     await this.#store.update(actor.orgId, id, { from: interview.status, status: "cancelled", endedAt: new Date(this.#now()).toISOString() });
     await this.#exams.recordAudit(actor, "ai_interview.cancelled", id);

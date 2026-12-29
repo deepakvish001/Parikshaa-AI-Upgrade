@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { TEST_LEVEL_POLICIES, attemptId, candidateId, examId, orgId, type Exam } from "@parikshaa/core";
@@ -87,5 +88,19 @@ describe("a shared Learn record", () => {
     await store.share("c-1", A, "app", "l-1", new Date(T));
     await as(staff("org-a"), `UPDATE hire_applications SET status = 'withdrawn' WHERE id = 'app'`);
     expect(await store.sharedWith(A, "app")).toBeNull();
+  });
+});
+
+describe("how to reach an applicant (0138)", () => {
+  it("is taken out of the tests sent before, and stays with everyone an exam invited itself", async () => {
+    await db.exec(`INSERT INTO exams (org_id, id, title, definition) VALUES ('org-a', 'x', 'X', '{}');
+      INSERT INTO invitations (org_id, id, exam_id, candidate_ref, name, email, phone, opens_at, closes_at, source) VALUES
+        ('org-a', 'job', 'x', 'A1', 'Asha', 'asha@example.com', '98', '${T}', '2026-12-30T06:00:00Z', '{"hire": "app"}'),
+        ('org-a', 'exam', 'x', 'R1', 'Ravi', 'ravi@example.com', '97', '${T}', '2026-12-30T06:00:00Z', NULL);`);
+    await db.exec(await readFile(new URL("../migrations/0138_hire_test_contact.sql", import.meta.url), "utf8"));
+    expect(await sql.query(`SELECT id, name, email, phone FROM invitations ORDER BY id`)).toEqual([
+      { id: "exam", name: "Ravi", email: "ravi@example.com", phone: "97" },
+      { id: "job", name: "Asha", email: null, phone: null },
+    ]);
   });
 });

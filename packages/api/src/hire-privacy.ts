@@ -2,6 +2,7 @@ import { type OrgId, orgId as toOrgId } from "@parikshaa/core";
 import { invitedBefore, staffScope, type CandidateAccount, type CandidateStore, type ErasedReason, type HireCompany, type HirePrivacyStore, type IdentityStore, type PrivacyStore } from "@parikshaa/store";
 import { inspectPicture } from "./content-media-inspect.js";
 import { HireRefused } from "./hire.js";
+import { withoutHidden } from "./picture-clean.js";
 import { Forbidden } from "./service.js";
 import { can, type Actor, type Permission } from "./staff-auth.js";
 
@@ -46,7 +47,7 @@ export interface CompanyInput {
   readonly rejectionLine: string;
   readonly videoDays: number | null;
 }
-export const COMPANY_LIMITS = { line: 200, rejectionLine: 500, logoBytes: 100 * 1024, logoSide: 256 } as const;
+export const COMPANY_LIMITS = { line: 200, rejectionLine: 500, logoBytes: 100 * 1024, logoSide: 256, logoMostSide: 2048 } as const;
 
 export interface HirePrivacyOptions {
   readonly store: HirePrivacyStore;
@@ -97,7 +98,7 @@ export class HirePrivacy {
     return this.settings(actor);
   }
 
-  /** A square picture, read from its bytes and not its name. Null takes the logo away. */
+  /** A square picture, read from its bytes and not its name, kept without what is hidden in it: anyone may open it. Null takes the logo away. */
   async setLogo(actor: Actor, bytes: Uint8Array | null): Promise<HireSettings> {
     this.#require(actor, "hire:manage");
     if (bytes === null) await this.#o.store.setLogo(actor.orgId, null, new Date(this.#now()));
@@ -109,7 +110,9 @@ export class HirePrivacy {
       const { width, height, mime } = read.header;
       if (mime !== "image/png" && mime !== "image/jpeg" && mime !== "image/webp") throw wrong("Choose a PNG, JPEG or WebP picture");
       if (Math.min(width, height) < COMPANY_LIMITS.logoSide || Math.abs(width - height) > 0.02 * Math.max(width, height)) throw wrong(`Choose a square logo, at least ${COMPANY_LIMITS.logoSide} px a side: this is ${width} × ${height}`);
-      await this.#o.store.setLogo(actor.orgId, { mime, bytes }, new Date(this.#now()));
+      // A small file can still open into a very large picture, on every candidate's phone.
+      if (Math.max(width, height) > COMPANY_LIMITS.logoMostSide) throw wrong(`Choose a logo of at most ${COMPANY_LIMITS.logoMostSide} px a side: this is ${width} × ${height}`);
+      await this.#o.store.setLogo(actor.orgId, { mime, bytes: withoutHidden(bytes) }, new Date(this.#now()));
     }
     await this.#o.recordAudit(actor, "hire.logo_saved", actor.orgId, { removed: bytes === null });
     return this.settings(actor);

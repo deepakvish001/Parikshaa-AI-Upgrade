@@ -2,9 +2,10 @@ import { readFileSync } from "node:fs";
 import type { PGlite } from "@electric-sql/pglite";
 import type { FastifyInstance } from "fastify";
 import { strToU8, zipSync } from "fflate";
+import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { MemoryBlobs, pgliteExecutor, type SqlExecutor } from "@parikshaa/store";
-import type { EmailMessage } from "./delivery.js";
+import { MemoryBlobs, OutboxStore, pgliteExecutor, type SqlExecutor } from "@parikshaa/store";
+import { DeliveryWorker, type EmailMessage } from "./delivery.js";
 import { fakeModel } from "./fake-model.js";
 import { FakeLiveVideo } from "./live-video-provider.js";
 import { addOrganisation, addStaff, bearer, freshDatabase, signIn, wire } from "./testing/harness.js";
@@ -22,7 +23,10 @@ const EMAIL = "ashalata@example.com";
 const PHONE = "9876501234";
 const RESUME = "kohinoorledger";
 const ANSWER = "narrowgaugerailway";
-const SECRETS = [NAME, EMAIL, PHONE, RESUME, ANSWER];
+/** What they wrote in the test. */
+const WRITTEN = "monsooninterval";
+const SECRETS = [NAME, EMAIL, PHONE, RESUME, ANSWER, WRITTEN];
+const jpeg = (n: number) => Buffer.from([0xff, 0xd8, 0xff, 0xe0, ...Array<number>(200).fill(n)]);
 
 type Method = "GET" | "POST" | "PUT" | "DELETE";
 interface Schema {
@@ -108,6 +112,23 @@ async function apply(token: string, of: string, code: string): Promise<string> {
   return (await ok(token, "POST", "/candidate/applications", { company: of, code, noticeHash: page.notice.hash, adult: true, answers: { built: ANSWER } })).id;
 }
 
+/** A test sent, opened with its photos taken, answered and handed in. */
+async function sat(token: string, jobId: string, applicationId: string, written: string, shade: number): Promise<{ readonly attemptId: string; readonly photoId: string }> {
+  expect((await ok(tokens["owner"]!, "POST", `/hire/jobs/${jobId}/applications/send-test`, { ids: [applicationId] })).done).toEqual([applicationId]);
+  const door = `/candidate/applications/${applicationId}/test`;
+  const { notice } = await ok(token, "GET", door);
+  const attempt = await ok(token, "POST", door, { camera: true, ...(notice === null ? {} : { consent: { noticeVersion: notice.version, noticeHash: notice.hash } }) });
+  const url = (n: number) => `data:image/jpeg;base64,${jpeg(n).toString("base64")}`;
+  await ok(attempt.token, "POST", "/attempts/me/identity", { selfie: url(shade), id: url(shade + 1) });
+  await ok(attempt.token, "POST", "/attempts/me/answers", { questionId: "q1", answer: written });
+  await ok(attempt.token, "POST", "/attempts/me/submit");
+  // Told to Hire, as the delivery worker does.
+  const worker = new DeliveryWorker({ outbox: new OutboxStore(sql), handlers: { webhook: wiring.handlers.webhook }, now: () => Date.now() + 3_600_000 } as unknown as ConstructorParameters<typeof DeliveryWorker>[0]);
+  while ((await worker.tick()) > 0);
+  const [photo] = await asOwner<{ id: string }>(`SELECT id FROM proctor_media WHERE attempt_id = $1 AND kind = 'selfie'`, [attempt.attemptId]);
+  return { attemptId: attempt.attemptId, photoId: photo!.id };
+}
+
 /** What a stranger might send: the least the route takes, with the ids of someone else's things in it. */
 function body(schema: Schema | undefined, name = "", application = ids["application"]): unknown {
   if (schema === undefined) return undefined;
@@ -117,7 +138,7 @@ function body(schema: Schema | undefined, name = "", application = ids["applicat
   if (s.const !== undefined) return s.const;
   if (s.enum !== undefined) return s.enum[0];
   const type = [s.type].flat()[0];
-  if (type === "object" || s.properties !== undefined) return Object.fromEntries((s.required ?? []).map((k) => [k, body(s.properties?.[k], k, application)]));
+  if (type === "object" || s.properties !== undefined) return Object.fromEntries([...(s.required ?? []), ...(s.properties?.["cancel"] === undefined ? [] : ["cancel"])].map((k) => [k, body(s.properties?.[k], k, application)]));
   if (type === "array") return name === "ids" ? [application] : Array.from({ length: s.minItems ?? 0 }, () => body(s.items, name, application));
   if (name === "days") return 14;
   if (type === "integer" || type === "number") return Math.max(s.minimum ?? 0, (s.exclusiveMinimum ?? -1) + 1, 1);
@@ -126,13 +147,13 @@ function body(schema: Schema | undefined, name = "", application = ids["applicat
   if (/At$/.test(name) || s.format === "date-time") return new Date(AT + 3 * 60 * MINUTE).toISOString();
   if (/On$|Date$/.test(name) || s.format === "date") return "2027-01-05";
   if (name === "code") return "123456";
-  if (name === "email") return EMAIL;
+  if (name === "email" || name === "replyTo") return EMAIL;
   if (name === "applicationId") return application;
   return "x".repeat(Math.max(s.minLength ?? 1, 3));
 }
 const fill = (url: string, over: Record<string, string> = {}) =>
   url.replace(/\{(\w+)\}/g, (_, key: string) => {
-    const id = over[key] ?? { jobId: ids["job"], applicationId: ids["application"], interviewId: ids["interview"], recordingId: ids["recording"], publicId: company, draftId: ids["job"], photoId: ids["job"], questionId: "built", n: "1" }[key];
+    const id = over[key] ?? { jobId: ids["job"], applicationId: ids["application"], interviewId: ids["interview"], recordingId: ids["recording"], publicId: company, draftId: ids["job"], questionId: "built", n: "1", userId: ids["reviewer"], attemptId: ids["attempt"], photoId: ids["photo"] }[key];
     if (id === undefined) throw new Error(`No id for {${key}} in ${url}: give this test one`);
     return id;
   });
@@ -177,6 +198,13 @@ beforeAll(async () => {
   const asked = await ok(tokens["owner"]!, "POST", `/hire/jobs/${byAi.id}/applications/send-ai-interview`, { ids: [ids["aiApplication"]] });
   expect(asked.done, JSON.stringify(asked)).toEqual([ids["aiApplication"]]);
   ids["otherApplication"] = await apply(tokens["stranger"], company, theirs.code);
+  await ok(tokens["owner"]!, "POST", "/exams", { id: "go", title: "Go test", questions: [{ id: "q1", kind: "short", stem: "Binary search?", maxScore: 4, rubric: [{ id: "r1", description: "Halves", weight: 1 }], expectedPoints: ["halves"] }], policy: { durationMs: 3_600_000, allowRevision: true, vivaTriggerRatio: 0.99 } });
+  const testing = { kind: "assessment", title: "Test", config: { examId: "go", daysToComplete: 5, proctoring: "secure" } };
+  const byTest = await job(tokens["owner"]!, "Go engineer", [ids["manager"]!], testing);
+  const theirTest = await job(tokens["owner"]!, "Rust engineer", [ids["other"]!], testing);
+  Object.assign(ids, { testJob: byTest.id, testApplication: await apply(tokens["candidate"], company, byTest.code), strangerTestApplication: await apply(tokens["stranger"], company, theirTest.code) });
+  const [hers, his] = [await sat(tokens["candidate"], byTest.id, ids["testApplication"]!, WRITTEN, 1), await sat(tokens["stranger"], theirTest.id, ids["strangerTestApplication"]!, "Something else", 7)];
+  Object.assign(ids, { attempt: hers.attemptId, photo: hers.photoId, strangerAttempt: his.attemptId, strangerPhoto: his.photoId });
   ids["interview"] = (await ok(tokens["owner"]!, "POST", `/hire/jobs/${mine.id}/applications/${ids["application"]}/interview`, { scheduledAt: new Date(AT).toISOString(), evenIfBusy: true })).interviewId;
   await ok(tokens["owner"]!, "PUT", `/hire/jobs/${mine.id}/interview-recording`, { record: true, keepDays: 10 });
   const video = `/candidate/applications/${ids["application"]}/interview/video`;
@@ -239,7 +267,7 @@ describe("an applicant, and everyone with no business with them", () => {
   }, 120_000);
 
   it("is not found by another company, whose own pages stay its own", async () => {
-    const routes = STAFF.filter((r) => !(r.method === "POST" && r.url === "/hire/jobs") && !(r.method === "PUT" && r.url === "/hire/settings"));
+    const routes = STAFF.filter((r) => !(r.method === "POST" && r.url === "/hire/jobs") && !(r.method === "PUT" && r.url.startsWith("/hire/settings")));
     const { answered, wrong } = await askAll("beta", routes);
     expect(wrong).toEqual([]);
     expect(answered.filter((r) => !OWN.includes(r) && !EMPTY.includes(r))).toEqual([]);
@@ -248,6 +276,7 @@ describe("an applicant, and everyone with no business with them", () => {
   it.each([
     ["by its own address", () => ({})],
     ["through a job of theirs", () => ({ jobId: ids["otherJob"]! })],
+    ["by their test", () => ({ jobId: ids["testJob"]!, applicationId: ids["testApplication"]! })],
     ["in an AI interview", () => ({ jobId: ids["aiJob"]!, applicationId: ids["aiApplication"]! })],
   ])("is not found by a hiring manager of another job, %s", async (_, over) => {
     const at = over();
@@ -258,6 +287,80 @@ describe("an applicant, and everyone with no business with them", () => {
     // Their own job's pages, which have nobody of this one.
     const theirs = ["GET /hire/jobs/{jobId}", "GET /hire/jobs/{jobId}/applications", "GET /hire/jobs/{jobId}/report", "GET /hire/jobs/{jobId}/interview-recording", "POST /hire/jobs/{jobId}/invitations/import", "POST /hire/jobs/{jobId}/applications/screen"];
     expect(answered.filter((r) => !OWN.includes(r) && !EMPTY.includes(r) && !("jobId" in at && at.jobId === ids["otherJob"] && theirs.includes(r)))).toEqual([]);
+  }, 120_000);
+
+  it("has a test, with its answers and photos, that opens for those who decide on them and nobody else", async () => {
+    const test = (application = "testApplication", attempt = "attempt") => `/hire/applications/${ids[application]}/tests/${ids[attempt]}`;
+    for (const who of ["owner", "reviewer", "manager"]) {
+      const read = await call(tokens[who]!, "GET", test());
+      expect(read.statusCode, `${who} ${read.payload.slice(0, 200)}`).toBe(200);
+      expect(read.payload).toContain(WRITTEN);
+      const photo = await call(tokens[who]!, "GET", `${test()}/photos/${ids["photo"]}`);
+      expect([photo.statusCode, photo.headers["content-type"], photo.headers["cache-control"]], who).toEqual([200, "image/jpeg", expect.stringContaining("private")]);
+      expect(photo.rawPayload.equals(jpeg(1))).toBe(true);
+    }
+    const TESTS = STAFF.filter((r) => r.url.includes("/tests/{attemptId}"));
+    expect(TESTS).toHaveLength(2);
+    const at = { applicationId: ids["testApplication"]! };
+    for (const who of [null, "beta", "other", "viewer", "key", "invigilator", "candidate", "stranger"]) expect(await askAll(who, TESTS, at), String(who)).toEqual({ answered: [], wrong: [] });
+
+    // Another's test, asked for through an application one may read; and another's photo, through a test one may read.
+    for (const [who, url] of [
+      ["owner", test("testApplication", "strangerAttempt")],
+      ["manager", test("testApplication", "strangerAttempt")],
+      ["manager", `${test("testApplication", "strangerAttempt")}/photos/${ids["strangerPhoto"]}`],
+      ["manager", `${test()}/photos/${ids["strangerPhoto"]}`],
+      ["owner", `${test()}/photos/${ids["strangerPhoto"]}`],
+      ["other", test("strangerTestApplication", "attempt")],
+      ["other", `${test("strangerTestApplication", "attempt")}/photos/${ids["photo"]}`],
+      ["other", `${test("strangerTestApplication", "strangerAttempt")}/photos/${ids["photo"]}`],
+      // The final check's papers open at that round only, and with its own photos.
+      ["manager", `/hire/applications/${ids["testApplication"]}/final-check`],
+      ["manager", `/hire/applications/${ids["testApplication"]}/final-check/photos/${ids["photo"]}`],
+      ["owner", `/hire/applications/${ids["testApplication"]}/final-check/photos/${ids["strangerPhoto"]}`],
+    ] as const) {
+      const r = await call(tokens[who]!, "GET", url);
+      expect([404, 409], `${who} ${url}: ${r.statusCode} ${r.payload.slice(0, 120)}`).toContain(r.statusCode);
+    }
+  }, 120_000);
+
+  it("sees the company's logo, which only those who run its hiring set, and which says nothing but itself", async () => {
+    const square = (side: number) => sharp({ create: { width: side, height: side, channels: 3, background: "#1f57f5" } });
+    const set = (who: string | null, picture: Buffer | string | null) => call(who === null ? null : tokens[who]!, "PUT", "/hire/settings/logo", { logo: typeof picture === "string" || picture === null ? picture : picture.toString("base64") });
+    const shown = () => call(null, "GET", `/hire/public/careers/${company}/logo`);
+    const place = "Koramangala workshop";
+    const photo = await square(300).withExif({ IFD0: { ImageDescription: place } }).jpeg().toBuffer();
+    for (const who of [null, "reviewer", "viewer", "manager", "invigilator", "candidate"]) expect([401, 403], String(who)).toContain((await set(who, photo)).statusCode);
+    expect((await shown()).statusCode).toBe(404);
+    // Not a picture, a picture with something after it, not square, too small, and one that opens far larger than its file.
+    const page = Buffer.from("<html><script>alert(1)</script></html>");
+    for (const wrong of [page, Buffer.from("<svg xmlns='http://www.w3.org/2000/svg' onload='alert(1)'/>"), Buffer.concat([await square(300).png().toBuffer(), page]), Buffer.alloc(0), await square(100).png().toBuffer(), await square(4096).png({ palette: true }).toBuffer()]) {
+      const r = await set("owner", wrong);
+      expect(r.statusCode, r.payload.slice(0, 200)).toBe(422);
+    }
+    expect((await shown()).statusCode).toBe(404);
+
+    expect((await set("owner", Buffer.concat([photo, page]))).statusCode).toBe(200);
+    const logo = await shown();
+    expect([logo.statusCode, logo.headers["content-type"], logo.headers["x-content-type-options"], logo.headers["content-security-policy"]]).toEqual([200, "image/jpeg", "nosniff", "default-src 'none'"]);
+    expect([photo.includes(place), logo.rawPayload.includes(place), logo.rawPayload.includes("script")]).toEqual([true, false, false]);
+    expect((await sharp(logo.rawPayload).metadata()).width).toBe(300);
+    // Another company's own setting reaches this one's page in no way.
+    expect((await set("beta", null)).statusCode).toBe(200);
+    expect((await shown()).statusCode).toBe(200);
+    await asOwner(`UPDATE organisations SET suspended_at = now(), suspended_reason = 'test' WHERE id = 'acme'`);
+    expect((await shown()).statusCode).toBe(404);
+    await asOwner(`UPDATE organisations SET suspended_at = NULL, suspended_reason = NULL WHERE id = 'acme'`);
+  }, 60_000);
+
+  it("has interviews that those outside them neither change nor score", async () => {
+    const acts = routesFor("staffAuth", /^\/(ai-)?interviews\//).filter((r) => r.method !== "GET");
+    expect(acts.length).toBeGreaterThan(6);
+    for (const id of [ids["interview"]!, ids["aiInterview"]!])
+      for (const who of ["beta", "other", "viewer", "key", "invigilator", "candidate", null]) {
+        const { wrong } = await askAll(who, acts, { id });
+        expect(wrong.filter((w) => !/: 400 /.test(w)), String(who)).toEqual([]);
+      }
   }, 120_000);
 
   it("is a name and marks to a viewer and to an integration's key, which change nothing", async () => {
@@ -278,10 +381,11 @@ describe("an applicant, and everyone with no business with them", () => {
     const others = routesFor("staffAuth", /^\/(?!hire\/|operator|practice|content|contest|bank|library)/).filter((r) => r.method === "GET");
     const wrong: string[] = [];
     for (const who of ["viewer", "key", "invigilator", "other", "beta"])
-      for (const id of [ids["interview"]!, ids["aiInterview"]!, ids["application"]!]) {
+      for (const id of [ids["interview"]!, ids["aiInterview"]!, ids["application"]!, ids["attempt"]!, "go"]) {
         for (const { url } of others) {
           const r = await call(tokens[who]!, "GET", url.replace(/\{\w+\}/g, id));
-          for (const words of SECRETS.filter((x) => x !== NAME || who === "beta" || who === "other")) if (r.payload.includes(words)) wrong.push(`${who} GET ${url} says ${words}`);
+          // Who may read an exam's attempts reads their answers there, by name; how to reach them is Hire's.
+          for (const words of who === "beta" || who === "other" ? SECRETS : SECRETS.filter((x) => x !== NAME && x !== WRITTEN)) if (r.payload.includes(words)) wrong.push(`${who} GET ${url} says ${words}`);
         }
       }
     expect([...new Set(wrong)]).toEqual([]);
@@ -306,7 +410,7 @@ describe("an applicant, and everyone with no business with them", () => {
     // Links and codes given out before stop too.
     expect((await call(null, "GET", watch)).statusCode).toBe(404);
     expect((await call(null, "POST", "/interview-phone/pass", { phone })).statusCode).toBe(404);
-    for (const who of ["owner", "reviewer", "manager", "viewer", "key"]) expect(await askAll(who, STAFF), who).toEqual({ answered: [], wrong: [] });
+    for (const who of ["owner", "reviewer", "manager", "viewer", "key"]) expect(await askAll(who, STAFF, { applicationId: ids["testApplication"]! }), who).toEqual({ answered: [], wrong: [] });
     const { answered } = await askAll("candidate", MINE);
     expect(answered).toEqual(["GET /candidate/applications/{applicationId}", "POST /candidate/applications/{applicationId}/withdraw", "GET /candidate/applications/{applicationId}/recordings", "DELETE /candidate/applications/{applicationId}/recordings"]);
   }, 120_000);
