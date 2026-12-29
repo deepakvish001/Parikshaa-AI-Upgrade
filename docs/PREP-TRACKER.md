@@ -325,6 +325,7 @@ Seedhi baat: blueprint ka **core loop** (aaj ka plan → kaam → atakne par Sah
 
 | Sawaal | Faisla | Kab |
 |---|---|---|
+| Studio me React / Vue / Angular ka chunav (GreatFrontEnd jaisa) | **Abhi nahi: ek sawaal ek hi stack me.** Neeche ki patti stack batati hai aur doosre stage par le jaati hai; jhootha switch nahi. Har stack ke liye alag starter, hal, galat hal aur judge ki jaanch chahiye, aur Vue, Angular, Svelte ke compiler | 29 Dec 2026 |
 | FDE ke case kaise jaanche jaayein | **Ek customer brief par 3–5 linked choice sawaal**, jo judge aaj hi jaanch sakta hai. Khula likha jawab aur AI customer se baat baad me: uska roz ka kharcha hai aur number bharose layak nahi | 29 Dec 2026 |
 | Web course ke folder ka number (W0–W12) | **Wahi rahenge.** Pehle socha tha import se pehle sab naye number lenge taaki "Internet kaise chalta hai" (W10) pehle aaye. Zaroorat nahi: page `language-tracks.json` ke kram se banta hai, wahan internet pehle hi hai, aur learner ko number kahin nahi dikhta | 28 Dec 2026 |
 | Har check ka apna naya database | **Haan, har check par naya process** (kareeb 0.4 s), ek database khaali karke dobara nahi: dheema par sachcha | 28 Dec 2026 |
