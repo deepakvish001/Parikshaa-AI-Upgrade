@@ -1,6 +1,6 @@
-School ke sports day me ek bachcha kai events me hissa le sakta hai. Par ye page sirf ek hi chunne deta hai: `Kho-kho` chuno, to `Long jump` hat jaata hai. **`index.html` me form ko aise badlo ki bachcha jitne chahe utne events chun sake, aur parents ki haan bhi jodo.**
+**`index.html` me aisa karo ki bachcha jitne chahe utne events chun sake, aur parents ki haan bhi jodo.** Abhi `Kho-kho` chunne par `Long jump` hat jaata hai.
 
-**Events.** Har event ek checkbox hai, `name="event"` ke saath, aur har ek ki apni value hai:
+**Events.** Har event ek checkbox hai, `name="event"` aur apni value ke saath:
 
 | Label | Value |
 |---|---|
@@ -10,11 +10,11 @@ School ke sports day me ek bachcha kai events me hissa le sakta hai. Par ye page
 | `Sack race` | `sack-race` |
 | `Tug of war` | `tug-of-war` |
 
-- Paanchon ek hi `<fieldset>` me hain, aur uske `<legend>` me `Choose your events` likha hai.
-- Rassi poori class kheenchti hai, isliye page khulte hi `Tug of war` par tick hota hai. Bachcha use hata sakta hai. Aur kisi par tick nahi hota.
+- Paanchon ek `<fieldset>` me hain, aur uske `<legend>` me `Choose your events` likha hai.
+- Page khulte hi `Tug of war` par tick hota hai, aur bachcha use hata sakta hai. Aur kisi par tick nahi.
 
-**Parents ki haan.** `My parents have said yes` wali line ek aur checkbox ka label ban jaati hai, jiska `name="consent"` hai aur value `yes`. Ye koi event nahi hai, isliye ye `<fieldset>` ke baad aata hai, uske andar nahi.
+**Parents ki haan.** `My parents have said yes` wali line ek aur checkbox ka label banti hai, `name="consent"` aur value `yes` ke saath. Ye event nahi hai, isliye `<fieldset>` ke baad aata hai, andar nahi.
 
-Label par click karne se uske box par tick lagta hai. Order wahi rakho. `style.css` aur `flags.svg` taiyaar hain; `track`, `lane` aur `promise` classes se look aata hai.
+Label par click se box tick hota hai. Order wahi rakho. `style.css` aur `flags.svg` tayyar hain; `track`, `lane` aur `promise` classes se look aata hai.
 
-Example: ek bachcha `Long jump` aur `Sack race` par tick karta hai. `Tug of war` ko milakar ab teen events par tick hai, aur teenon bheje jaate hain.
+Example: ek bachcha `Long jump` aur `Sack race` par tick karta hai. `Tug of war` ko milakar teenon bheje jaate hain.

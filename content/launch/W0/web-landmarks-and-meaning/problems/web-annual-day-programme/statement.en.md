@@ -1,4 +1,4 @@
-The school secretary typed the Annual Day notes in `notes.txt`. Today the page only shows that text. **Write the whole page in `index.html`** in place of the `<pre>`. `style.css` styles plain elements: no classes needed. Use every fact and the words of the notes.
+**Write the whole page in `index.html`** in place of the `<pre>`, using every fact and the words of `notes.txt`. `style.css` styles plain elements: no classes needed.
 
 - **The page** is in English. Its tab says `Annual Day 2027 | Nandan Vidyalaya`.
 - **Three landmarks:** the page's header with the school's name, the main part, and the page's footer with the contact. Programme, list and questions are in the main part; title and day there or in the header.
