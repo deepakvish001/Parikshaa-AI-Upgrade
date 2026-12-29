@@ -1,6 +1,4 @@
-Film set par `t` editors ka crew clips render karta hai. Assistant kaam deta rehta hai, aur pack-up ke waqt counter band kar deta hai.
-
-**Class `CrewPool` likho**, haath se bana thread pool (`ExecutorService` ya koi aur bana banaya pool nahi):
+**Class `CrewPool` likho**, `t` workers ka haath se bana thread pool (`ExecutorService` ya koi aur bana banaya pool nahi):
 
 - `CrewPool(int t)` `t` worker threads start karta hai. Saare jobs yahi `t` threads karte hain.
 - `boolean submit(Runnable job)`: job ko ek queue ke peeche daalta hai aur `true` deta hai. `shutdown()` ke baad kuch nahi leta aur `false` deta hai.

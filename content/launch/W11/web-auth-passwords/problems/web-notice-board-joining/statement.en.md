@@ -1,4 +1,4 @@
-People join the society's notice board with an email and a password. Today it refuses good passwords, and one person has joined three times by writing the same email in three ways. **Change the two routes in `members.js`** to keep these rules.
+**Change the two routes in `members.js` so that joining and login follow these password and email rules.** Today good passwords are refused, and one person has joined three times with one email written three ways.
 
 | Request | Body | Answer |
 |---|---|---|

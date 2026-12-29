@@ -1,6 +1,6 @@
-Each child of a class has a card with `stars` and `points`. Every 100 points turn into one star at once, so after any change a card has fewer than 100 points.
+**Write three functions** for cards of stars and points. Every 100 points turn into one star at once, so after any change a card has fewer than 100 points.
 
-**The type is `typedef struct { int stars; int points; } Card;`. Write three functions:**
+**The type is `typedef struct { int stars; int points; } Card;`.**
 
 - `void award(Card *c, int p)` adds `p` points **to the card** that `c` points to.
 - `Card preview(Card c, int p)` returns how the card would look after `p` points. The real card stays as it was.

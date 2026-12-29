@@ -1,4 +1,4 @@
-A scorer writes down the balls of several overs. A commentator may look at an over but **must not change it**.
+Build a class for one over of balls, which a reader can look at but **must not change**.
 
 **Write the class `Over`.** A new over has no balls. It has:
 

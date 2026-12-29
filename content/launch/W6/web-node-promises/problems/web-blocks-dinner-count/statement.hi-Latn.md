@@ -1,4 +1,4 @@
-Khana banane se pehle Raju Sarayu hostel ke har block se poochhte hain ki kitni plates chahiye. Program ek block ko phone karta hai, rukta hai, aur tab jaakar agle ko karta hai. **`count.js` ko aise badlo ki wo saare blocks ko ek saath phone kare.**
+**`count.js` ko badlo taaki wo saare blocks ko ek hi saath phone kare** aur pooche ki har ek ko dinner ki kitni plates chahiye. Aaj wo ek block ko phone karta hai, rukta hai, tab agle ko karta hai.
 
 ```
 node count.js

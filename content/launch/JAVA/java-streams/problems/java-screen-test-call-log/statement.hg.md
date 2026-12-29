@@ -1,8 +1,6 @@
-Ek film set par actors line mein khade hain aur har ek ka ek score hai. Assistant usi line par `q` auditions chalata hai. Har audition pehle `k` aise scores chunta hai jo kam se kam `low` hain, aur apne kaam ka **log** likhta hai.
+`static List<Integer> audition(List<Integer> scores, int kind, int low, int k, List<String> log)` likho: kam se kam `low` wale pehle `k` scores chuno, kaam ka **log** likhte hue, aur chune scores lautaao. Usi queue par `q` aise auditions chalte hain.
 
-**Method `audition` likho.** `static List<Integer> audition(List<Integer> scores, int kind, int low, int k, List<String> log)` chune hue scores return karta hai.
+- **Kind 1:** front se chalo. Score `s` dekhne par `see s`; `s >= low` ho to `call s`. `k` call hote hi ruko; uske baad kisi ko nahi dekha jaata.
+- **Kind 2:** pehle poori queue badhte order mein chahiye, to har score ka `see s`, queue order mein, kisi call se pehle. Phir sorted scores par chalo aur har `s >= low` ka `call s`, `k` call hone tak.
 
-- **Kind 1:** line ko aage se dekho. Jab score `s` dekha jaaye to `see s` add karo. Agar `s >= low` hai to `call s` add karo. `k` actors call hote hi ruk jao. Uske baad kisi ko nahi dekhna.
-- **Kind 2:** assistant ko pehle poori line score ke badhte order mein chahiye. Isliye har score ka `see s`, line ke order mein, kisi bhi call se pehle aata hai. Phir sorted scores par chalo aur har `s >= low` ke liye `call s` add karo, jab tak `k` call na ho jaayein.
-
-Agar `k` se kam scores qualify karte hain to sabko call karo. Program pehle log aur phir chune hue scores print karta hai.
+`k` se kam qualify karein to sabko bulao. Program log, phir chune scores print karta hai.

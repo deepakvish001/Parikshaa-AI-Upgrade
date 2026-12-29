@@ -1,6 +1,4 @@
-Ek post office mein har parcel ki ek slip hoti hai, ek simple object. Front counter ke clerks use kharab nahi kar sakne chahiye.
-
-**`guardSlip(slip, rules)` likho.** Ye `slip` ka ek view return karta hai. View se padhne par wahi milta hai jo `slip` mein abhi hai. `rules` ek object hai: slip ke har allowed field ke liye `rules[name]` `{ min, max }` hai.
+**`guardSlip(slip, rules)` likho.** Ye `slip`, ek simple object, ka view return karta hai. View se padhne par wahi milta hai jo `slip` mein abhi hai. `rules` ek object hai: slip ke har allowed field ke liye `rules[name]` `{ min, max }` hai.
 
 View se write, `view[name] = value`, is order mein check hota hai:
 

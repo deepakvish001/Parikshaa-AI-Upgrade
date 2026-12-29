@@ -1,9 +1,9 @@
-Rohan plays for Kaveri Cricket Club and cannot use a mouse. On this page he presses Tab eleven times, through two menus, before the first team sheet. His friend Zoya listens to the same page: her screen reader finds two menus and cannot tell them apart. **Change `index.html`** so that both get there quickly.
+**Change `index.html`** so that keyboard and screen reader users get to the content quickly. Now Tab is pressed eleven times before the first team sheet, and the two menus sound the same.
 
-1. **Skip the menus.** The first Tab on the page reaches a new link, `Skip to fixtures`. Give it `class="skip"`: the styles keep such a link out of sight and show it while it has the focus. Enter on it takes the user to the `<main>`: the **next** Tab reaches "Team sheet, 3 January".
-2. **Two names.** For a screen reader, the menu on top has the name `Main menu` and the menu with the five teams has the name `Teams`. The reader adds the word "navigation" itself, so keep it out of the names.
-3. **Where am I?** This is the page "Fixtures". A screen reader says "current page" at that link in the main menu, and at no other. The styles then give the link a light background; you need no class for it.
+1. **Skip the menus.** The first Tab on the page reaches a new link, `Skip to fixtures`. Give it `class="skip"`: the styles hide such a link and show it while it has focus. Enter on it takes the user to the `<main>`: the **next** Tab reaches "Team sheet, 3 January".
+2. **Two names.** For a screen reader, the top menu is named `Main menu` and the menu with the five teams is named `Teams`. The reader adds "navigation" itself, so keep it out of the names.
+3. **Current page.** This page is "Fixtures". A screen reader says "current page" at that link in the main menu, and at no other. The styles then give the link a light background; no class is needed.
 
-All other texts and links stay the same.
+All other texts and links stay.
 
-**Example.** Rohan opens the page and presses Tab, Enter, Tab. The focus is on "Team sheet, 3 January": three keys, not 12.
+**Example.** Open the page and press Tab, Enter, Tab. The focus is on "Team sheet, 3 January": three keys, not 12.

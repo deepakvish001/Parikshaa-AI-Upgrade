@@ -69,6 +69,17 @@ describe("the Vercel routes", () => {
     }
   });
 
+  it("hand a learner's page and its cards to the API, kept by nobody, with the exam app's policy (no script but ours), whether or not a site is at the root", () => {
+    for (const on of [routes, vercelConfig(API, { rootSite: true, noindex: true }).routes])
+      for (const path of ["/u/asha-r", "/u/asha-r/card.png", "/u/Asha"]) {
+        const got = route(on, path, FILES);
+        expect(got, path).toMatchObject({ dest: `${API}/api${path}`, afterFiles: false, headers: { "x-vercel-enable-rewrite-caching": "0", "content-security-policy": pagePolicy("/") } });
+        expect(on.find((r) => r.dest === `${API}/api/$1` && new RegExp(r.src!).test(path))!.transforms).toHaveLength(1);
+      }
+    // Not a prefix match: these stay the app's.
+    for (const path of ["/u", "/users/asha", "/practice/nit/u/asha"]) expect(route(routes, path, FILES).dest, path).toBe("/index.html");
+  });
+
   it("serve built files, and each client's shell for its deep links", () => {
     expect(route(routes, "/assets/app-1a2b.js", FILES).dest).toBe("/assets/app-1a2b.js");
     expect(route(routes, "/console/assets/console-9f.js", FILES).dest).toBe("/console/assets/console-9f.js");

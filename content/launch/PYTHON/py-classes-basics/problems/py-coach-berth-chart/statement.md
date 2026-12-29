@@ -1,6 +1,6 @@
-A train has two coaches, `A` and `B`. Each coach has a chart of the berths that are booked. A berth is a whole number.
+Write a class that holds the booked berths of a coach and behaves like a container.
 
-**Write the class `BerthChart`.** A new chart is empty. It must have:
+**Write the class `BerthChart`.** A new chart is empty. A berth is a whole number. It must have:
 
 - `book(b)`: book berth `b`. Return `True`, or `False` if it was booked already.
 - `cancel(b)`: free berth `b`. Return `True`, or `False` if it was not booked.
@@ -8,7 +8,7 @@ A train has two coaches, `A` and `B`. Each coach has a chart of the berths that 
 - `b in chart`: whether berth `b` is booked.
 - `chart[i]`: the booked berth at position `i` when the booked berths stand **from the smallest number to the largest**. Positions start at `0`. A negative `i` counts from the end, so `chart[-1]` is the largest. If there is no such position, raise `IndexError`.
 
-The program around the class is written for you. It runs `q` commands, each on coach `A` or `B`:
+The program runs `q` commands, each on coach `A` or `B`:
 
 - `book c b` and `cancel c b` print `yes` or `no`.
 - `has c b` prints `yes` or `no`.

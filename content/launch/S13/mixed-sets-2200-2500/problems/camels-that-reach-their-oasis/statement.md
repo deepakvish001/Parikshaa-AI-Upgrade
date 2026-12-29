@@ -1,9 +1,7 @@
-The desert has `n` oases. All roads lead to the big oasis `1`: from every other oasis `v` exactly one road goes on, to oasis `p_v`.
+**Find the largest total number of camels that can go, within the water limit of every oasis.** There are `n` oases in a tree rooted at oasis `1`: from every other oasis `v` one road goes on to oasis `p_v`.
 
-There are `m` caravans. Caravan `i` starts at oasis `s_i`, follows the roads towards oasis `1`, and stops at oasis `e_i`, which is on its way (it can be `s_i` itself). It owns `g_i` camels. Every camel that goes drinks at every oasis of its trip, **the first and the last one too**.
+There are `m` caravans. Caravan `i` starts at `s_i`, follows the roads towards `1` and stops at `e_i` on the way (it may equal `s_i`). It owns `g_i` camels. Every camel that goes drinks at every oasis of its trip, **the first and last included**.
 
-Oasis `v` has water for at most `c_v` camels in all. The caravans travel in one season, so the camels of all caravans that visit `v` count together, whatever the hour.
+Oasis `v` has water for at most `c_v` camels in all, counting every caravan that visits it. Each caravan may leave any number of camels at home.
 
-Before the season starts, each caravan may leave any number of its camels at home. **Find the largest total number of camels that can go.**
-
-Write the function `mostCamels(n, parent, cap, m, start, stop, size)` (in Python and C: `most_camels`) that returns this number.
+Write `mostCamels(n, parent, cap, m, start, stop, size)` (in Python and C: `most_camels`) that returns this number.

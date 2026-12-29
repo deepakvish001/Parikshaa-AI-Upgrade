@@ -1,4 +1,4 @@
-Ravi's book stall has a small program. Now Meena opens a stall beside his, and one server runs both. `stall.js` still thinks there is one stall in the world. **Change `makeStall` in `stall.js`** so that each call makes a new stall of its own.
+**Change `makeStall` in `stall.js`** so that each call makes a new book stall of its own, because one server now runs two stalls. Today `stall.js` thinks there is only one.
 
 `makeStall({ name, books, today, tell })` returns an Express app with the routes below:
 

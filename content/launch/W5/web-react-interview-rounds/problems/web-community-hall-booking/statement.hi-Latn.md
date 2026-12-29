@@ -1,4 +1,4 @@
-Shanti Nagar ka hall steps me book hota hai, aur kaun se steps aayenge ye answers par depend karta hai. **`booking.tsx` aur `rules.ts` me ye booking likho.** Baaki sab fixed hai: `hall.ts` me steps hain, unke fields, prices aur error texts ke saath, `step-field.tsx` ek field dikhata hai.
+**`booking.tsx` aur `rules.ts` me hall booking likho**, jiske steps answers par depend karte hain. Fixed: `hall.ts` (steps, fields, prices, error texts), `step-field.tsx` (ek field).
 
 **Raasta**
 

@@ -1,4 +1,4 @@
-A station has `n` ticket counters, numbered `1` to `n`. `S` passengers are standing in the queues. A **crowd picture** says how many people stand at each counter. Counters are different from each other, but the passengers are not: only the numbers matter. So a picture is a list of `n` non-negative integers with sum `S`.
+There are `n` ticket counters, numbered `1` to `n`, and `S` passengers in their queues. A **crowd picture** says how many people stand at each counter. Counters are different from each other, but the passengers are not: only the numbers matter. So a picture is a list of `n` non-negative integers with sum `S`.
 
 In every picture, look at the **longest queue**: the largest of the `n` numbers.
 

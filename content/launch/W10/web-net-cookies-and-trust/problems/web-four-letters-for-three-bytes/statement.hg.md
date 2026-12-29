@@ -1,4 +1,4 @@
-School ki ghanti ek chhota notice dikha sakti hai, par uska purana cable sirf 64 saade letters aur sign `=` le jaata hai. Notice mein spaces, `₹` ya Hindi letters ho sakte hain. Isliye uske bytes pehle ek doosre roop mein likhe jaate hain. Is roop ka naam **Base64** hai.
+**Do functions `toCode(bytes)` aur `fromCode(code)` likho, jo bytes ko Base64 me encode aur wapas decode karein.** Base64 kisi bhi bytes (spaces, `₹`, Hindi letters) ko sirf 64 saade letters aur sign `=` se likhta hai.
 
 Byte 0 se 255 tak ka number hai, yaani 8 bits. Bytes ko Base64 mein aise likhte hain:
 
@@ -17,6 +17,6 @@ Byte 0 se 255 tak ka number hai, yaani 8 bits. Bytes ko Base64 mein aise likhte 
 
 Isliye code ki length hamesha 4 se divide hoti hai, aur zero bytes ka code khaali hota hai.
 
-**Do functions likho.** `toCode(bytes)` ko 0 se 255 tak ke numbers ka array milta hai aur wo code ko string mein return karta hai. `fromCode(code)` ko ek sahi code milta hai aur wo uske bytes ka array return karta hai.
+`toCode(bytes)` ko 0 se 255 tak ke numbers ka array milta hai aur wo code string me return karta hai. `fromCode(code)` ko ek sahi code milta hai aur wo uske bytes ka array return karta hai.
 
 Aas paas ka program text ko UTF-8 bytes mein badalta hai aur wapas bhi, isliye tum sirf numbers ke saath kaam karte ho. Wo `Buffer`, `btoa` aur `atob` hata deta hai: code haath se banao.

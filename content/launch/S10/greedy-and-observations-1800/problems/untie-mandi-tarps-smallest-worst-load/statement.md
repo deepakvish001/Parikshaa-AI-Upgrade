@@ -1,7 +1,9 @@
-A vegetable mandi has `n` stalls. There are `m` shade sheets, and sheet `j` is tied between two stalls `u` and `v`. It weighs `w`. Stall `i` also has `h[i]` kilos of its own unsold vegetables.
+Choose the order of closing stalls so that the heaviest load carried by any one owner is smallest.
 
-At night the stalls close **one at a time**, in an order that you choose. The owner of the closing stall must carry her own `h[i]` kilos, plus **every sheet that is still tied to her stall**. She takes those sheets away, so the owner at the other end does not carry them later.
+There are `n` stalls and `m` shade sheets. Sheet `j` is tied between stalls `u` and `v` and weighs `w`. Stall `i` also has `h[i]` kilos of its own vegetables.
 
-**Choose the order so that the heaviest load carried by any single owner is as small as possible. Print that load.**
+Stalls close **one at a time**. The owner of the closing stall carries their own `h[i]` kilos, plus **every sheet still tied to the stall**. Those sheets are taken away, so the owner at the other end does not carry them later.
+
+**Print the smallest possible heaviest load.**
 
 Write the function `worstLoad(h, sheets)` (in Python and C: `worst_load`).

@@ -1,15 +1,17 @@
-Ek studio purani photos theek karne ke liye model train karta hai. Har training photo apne din `t` tak kharab ki jaati hai, aur kam noise wale aasaan din mushkil dinon ko daba dete hain. Studio ko sab dinon ke liye ek barabar ka niyam chahiye.
+Diffusion batch ki har photo ka Min-SNR weight nikaalo, us model ke liye jo noise, saaf photo ya velocity predict karta hai.
 
-**Schedule.** Kul `T` din hain. Chhote shift $s$ (`shift`) ke saath
+**`fair_loss(T, shift, top, cap, kind, days, guess, truth)` likho.** `days` integer array `(N,)` hai; `guess` aur `truth` `(N, D)` hain.
+
+**Schedule**, chhote shift $s$ (`shift`) ke saath, $t = 1, \ldots, T$ ke liye:
 
 $$f(t) = \cos^2\left(\frac{t/T + s}{1 + s} \cdot \frac{\pi}{2}\right), \quad \beta_t = \min\left(1 - \frac{f(t)}{f(t-1)},\ \text{top}\right)$$
 
-jahan $t = 1, \ldots, T$. Din $t$ par saaf photo ka bacha hua share $\bar\alpha_t = (1-\beta_1)(1-\beta_2) \cdots (1-\beta_t)$ hai. Us din ka signal-to-noise ratio ye hai:
+$\bar\alpha_t = (1-\beta_1)(1-\beta_2) \cdots (1-\beta_t)$, aur
 
 $$\text{SNR}_t = \frac{\bar\alpha_t}{1 - \bar\alpha_t}$$
 
-**Niyam.** Ek photo ka loss uske **saaf photo** wale andaze ke mean squared error ka $\min(\text{SNR}_t, \gamma)$ guna hai; $\gamma$ yaani `cap`. Mean photo ke `D` numbers par hai. Batch ka loss uski `N` photos par seedha mean hai.
+**Rule.** Ek photo ka loss $\min(\text{SNR}_t, \gamma)$ guna uske **saaf photo** guess ka mean squared error hai (uske `D` numbers par); $\gamma$ = `cap`. Batch loss `N` photos ka seedha mean hai.
 
-Par model kisi aur roop mein bhi jawab de sakta hai. $c$ saaf photo hai aur $e$ noise, to kharab photo $x = \sqrt{\bar\alpha_t}\, c + \sqrt{1 - \bar\alpha_t}\, e$ hai, aur `kind` batata hai ki model kiska andaza lagata hai: `0` noise $e$, `1` saaf photo $c$, `2` velocity $v = \sqrt{\bar\alpha_t}\, e - \sqrt{1 - \bar\alpha_t}\, c$. $x$ pata hota hai, isliye aisa har andaza saaf photo ka bhi andaza hai. Aapko sirf **`kind` wale roop mein** andaze aur sahi values milte hain, `x` nahi. Har photo ka wo weight nikaalo jisse is roop ke mean squared error ko guna karne par loss wahi aaye jo niyam mein hai.
+Saaf photo $c$ aur noise $e$ ke saath $x = \sqrt{\bar\alpha_t}\, c + \sqrt{1 - \bar\alpha_t}\, e$. `kind` batata hai `guess` aur `truth` mein kya hai: `0` noise $e$, `1` saaf $c$, `2` velocity $v = \sqrt{\bar\alpha_t}\, e - \sqrt{1 - \bar\alpha_t}\, c$. `x` nahi diya jaata. Wo weight nikaalo jisse har photo ka **isi form** wala mean squared error multiply karne par rule wala loss mile.
 
-**`fair_loss(T, shift, top, cap, kind, days, guess, truth)` likho.** `days` `(N,)` shape ka integer array hai; `guess` aur `truth` ka shape `(N, D)` hai. `N` weights ka array aur batch ka loss return karo. Inputs ko mat badalna.
+**`N` weights ka array aur batch loss return karo.** Inputs ko mat badalna.

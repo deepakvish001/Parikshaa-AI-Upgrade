@@ -1,4 +1,4 @@
-The mela at Phoolpur has two gates. Somebody has written a greeting for them in `gates.jsx`, and the East gate even uses it. Still nobody sees it: there is an empty place under the name of the gate. **Make the greeting show at the East gate, then use it at the West gate too, in `gates.jsx`.** The other files are fixed.
+**In `gates.jsx`, make the greeting show at the East gate, then use it at the West gate too.** It is written and the East gate even uses it, but nobody sees it. The other files are fixed.
 
 A component is used like a tag: `<Card />` puts on the page what the function `Card` returns. The `/` closes the tag at once, as there is nothing inside it.
 

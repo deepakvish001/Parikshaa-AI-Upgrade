@@ -1,6 +1,4 @@
-Dabba late ho to log Annapurna Tiffins ko phone karte hain, aur Prajakta ko sainkdon requests me se unki request dhoondhni padti hai. Ab har request ka ek number hoga jo phone karne wala padh kar bata sake.
-
-**`server.js` me har request ko uska number do**, ek text jo kisi doosri request ko na mile. Wo dikhta kaisa hai, ye aap tay karo.
+**`server.js` me har request ko uska number do**, ek text jo kisi aur request ko na mile, taaki caller use padh kar suna sake. Wo kaisa dikhe, tum tay karo.
 
 - **Har jawab** me wo header `X-Request-Id` me hota hai, us `400` me bhi jo Express khud bhejta hai jab body ka JSON toota ho.
 - **Neeche wale JSON** me wahi text `requestId` me hota hai.

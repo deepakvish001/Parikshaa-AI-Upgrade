@@ -1,7 +1,10 @@
-A village grows from the temple house. From a house, at most two lanes go on, a left lane and a right lane, and each leads to one more house. A house from which no lane goes on is a **lane end**.
+Find the total amount a porter is paid for carrying water cans to every lane end of a binary tree of houses.
 
-In summer a porter carries water cans from the temple house to every lane end, one trip for each. Left lanes are steep. For **each can**, he charges 1 rupee for **every left lane** on the way from the temple house to that lane end. Right lanes are free. Houses that are not lane ends need no cans.
+- From a house go at most a left lane and a right lane, each to one more house.
+- A house with no lane going on is a **lane end**. The number there is the cans it needs.
+- **Each can** costs 1 rupee for **every left lane** on the way from the top house to that lane end. Right lanes are free.
+- Other houses need no cans.
 
-**Find the total amount the porter is paid.** The number at a lane end is the number of cans it needs.
+**Return the total in rupees.**
 
-Write the function `porterBill(root)` (in Python and C: `porter_bill`) that returns the total in rupees. `root` is the top node; the tree is already built for you from the input.
+Write the function `porterBill(root)` (in Python and C: `porter_bill`) that returns it. `root` is the top node; the tree is already built for you from the input.

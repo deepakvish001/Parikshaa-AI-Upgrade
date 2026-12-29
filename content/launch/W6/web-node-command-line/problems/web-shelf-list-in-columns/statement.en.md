@@ -1,4 +1,4 @@
-The reading room pins its book list to the wall. Each line of the file is a book: title, author, copies, pages, with `;` between. **Finish `shelf.js`** so that `node shelf.js books.txt` prints this on standard output:
+**Finish `shelf.js`** so that `node shelf.js books.txt` prints a book list on standard output. Each line of the file is a book: title, author, copies, pages, with `;` between.
 
 ```
 Title         Author            Copies  Pages

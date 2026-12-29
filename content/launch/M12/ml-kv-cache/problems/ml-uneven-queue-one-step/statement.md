@@ -1,6 +1,6 @@
-A server answers `b` chats at the same time (here simulated on the CPU). Their prompts have different lengths, and some answers end earlier than others. All chats share one cache that was reserved once: `K` and `V`, both of shape `(b, T, d)`. In row `r` only the first `lens[r]` slots hold real keys and values. **All other slots hold junk** from older chats.
+Do one decoding step for a batch of chats with different lengths that share one reserved cache.
 
-In one step every active chat gets one new token, a vector of length `d`. For an active row $r$ with new vector $x_r$:
+There are `b` chats. `K` and `V` both have shape `(b, T, d)`. In row `r` only the first `lens[r]` slots hold real keys and values; **all other slots hold junk**. For an **active** row $r$ with new vector $x_r$ (length `d`):
 
 1. Compute the row vectors $q = x_r W_q$, $k = x_r W_k$, $v = x_r W_v$.
 2. Write $k$ and $v$ into slot `lens[r]` of row $r$ of `K` and `V`, then raise `lens[r]` by 1.

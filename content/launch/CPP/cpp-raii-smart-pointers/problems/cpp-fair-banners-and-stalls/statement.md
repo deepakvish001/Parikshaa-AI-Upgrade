@@ -1,14 +1,12 @@
-A Diwali fair has `n` places for stalls and `m` sponsors. Every stall shows the banner of one sponsor, and **all stalls of a sponsor share one banner**. A banner is destroyed as soon as nobody holds it. If the sponsor is wanted again later, a **new** banner is made, with a new serial number and total `0`.
+Write the class `Fair`, where **all stalls of a sponsor share one banner**. A banner is destroyed as soon as nobody holds it; if the sponsor is wanted again, a **new** banner is made, with a new serial and total `0`.
 
-`Banner` and `Stall` are given. `Banner(int serial)` has `serial` and `long long total`. `Stall(shared_ptr<Banner>)` has `banner` and `long long sales`.
+Given: `Banner(int serial)` with `serial` and `long long total`; `Stall(shared_ptr<Banner>)` with `banner` and `long long sales`. The fair owns stalls with `unique_ptr<Stall>`.
 
-**Write the class `Fair`.** The fair owns its stalls with `unique_ptr<Stall>`.
+- `Fair(int n, int m)`: `n` places, all empty, and `m` sponsors.
+- `bool open(int p, int s)`: open a stall of sponsor `s` at place `p`; `false` if taken. New banners get serials `1, 2, 3, ...` in order of making.
+- `long long close(int p)`: remove the stall at `p` and return its sales, or `-1` if empty.
+- `bool shift(int p, int r)`: move from `p` to `r`, only if `p` is taken and `r` empty.
+- `bool sell(int p, int v)`: add `v` to the stall's sales and its banner's total; `false` if empty.
+- `shared_ptr<Banner> banner(int s)`: the living banner of `s`, or an empty pointer. It never makes one.
 
-- `Fair(int n, int m)`: all places are empty.
-- `bool open(int p, int s)` opens a stall of sponsor `s` at place `p`. It returns `false` if the place is taken. New banners get serials `1, 2, 3, ...` in the order they are made.
-- `long long close(int p)` removes the stall at `p` and returns its sales, or `-1` if the place is empty.
-- `bool shift(int p, int r)` moves the stall from `p` to `r`, only if `p` is taken and `r` is empty.
-- `bool sell(int p, int v)` adds `v` to the sales of the stall at `p` and to the total of its banner; `false` if the place is empty.
-- `shared_ptr<Banner> banner(int s)` gives the living banner of sponsor `s`, or an empty pointer. It never makes one.
-
-The program also has a photographer who can hold one banner, which keeps it alive.
+A photographer in the program can hold one banner, which keeps it alive.

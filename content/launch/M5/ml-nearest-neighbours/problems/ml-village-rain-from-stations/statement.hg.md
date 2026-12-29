@@ -1,11 +1,11 @@
-Ek zile mein `n` weather stations hain. Har station ki jagah `d` poore numbers se di gayi hai (jaise kitne kilometre east, kitne north aur height), aur uske paas aaj ki `p` readings hain (baarish, temperature, hawa waghera). `m` gaon aise hain jahan station nahi hai.
+Har gaon ki readings ka andaaza uske **`k` sabse paas wale stations ki readings ke mean** se lagao.
 
-Gaon ka anumaan uske **`k` sabse paas ke stations ki readings ka mean** hai. $N(v)$ in $k$ stations ka set hai aur $y_{ic}$ station $i$ ki reading $c$:
+$N(v)$ in $k$ stations ka set hai aur $y_{ic}$ station $i$ ki reading $c$:
 
 $$\hat y_{vc} = \frac{1}{k} \sum_{i \in N(v)} y_{ic}$$
 
-Paas hona jagahon ke beech ki Euclidean distance se tay hota hai. Do stations gaon se barabar door hon, to **chhote index** wala zyada paas maana jaata hai.
+Paas hona jagahon ke beech Euclidean doori se tay hota hai. Do stations barabar door hon to **chhota index** zyada paas mana jaata hai.
 
-**`village_weather(S, Y, V, k)` likho.** `S` shape `(n, d)` ka integer array hai, stations ki jagah; `Y` shape `(n, p)` ka float array, unki readings; aur `V` shape `(m, d)` ka integer array, gaon ki jagah. Shape `(m, p)` ka array return karo: har gaon ki ek row, har reading ka ek column. Inputs ko mat badalna.
+**`village_weather(S, Y, V, k)` likho.** `S` `(n, d)` shape mein stations ki jagahon ka integer array hai, `Y` `(n, p)` shape mein unki readings ka float array (rain, temperature wagairah), aur `V` `(m, d)` shape mein gaon ki jagahon ka integer array. **`(m, p)` shape ka array return karo**: har gaon ki row, har reading ka column. Inputs mat badalna.
 
-Gaon aur station ke das lakh pairs ho sakte hain, isliye NumPy se saare gaon ek saath karwao.
+Gaon aur station ke das lakh jode ho sakte hain, isliye NumPy se saare gaon par ek saath kaam karwao.

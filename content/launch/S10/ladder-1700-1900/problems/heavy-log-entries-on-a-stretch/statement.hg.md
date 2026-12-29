@@ -1,7 +1,9 @@
-Loading belt par `n` bags ek line me rakhe hain, number `1` se `n`. Bag `i` flight `f[i]` ka hai aur uska wazan `w[i]` hai.
+Har range ke liye wo bags gino jo us range me apni flight ke har pehle wale bag se bhaari hain.
 
-Ek shift me loader sirf bags `l` se `r` uthata hai, left se right ek ek karke. Wo kisi bag ko apne register me tab likhta hai jab wo is shift me **usi flight ke pehle uthaye har bag se strictly bhaari** ho. Isliye shift me har flight ka pehla bag hamesha likha jaata hai. Bag `l` se pehle kisi aur ke uthaye bags nahi gine jaate.
+`n` bags ek line me hain, `1` se `n` numbered. Bag `i` flight `f[i]` ka hai aur wazan `w[i]` hai.
 
-**Har `q` shifts `l r` ke liye batao ki wo register me kitne bags likhta hai.**
+Ek shift sirf bags `l` se `r` tak leti hai, left se right ek-ek karke. Bag log me tab likha jaata hai jab wo is shift me **usi flight ke ab tak liye har bag se strictly bhaari** ho. To shift me har flight ka pehla bag hamesha likha jaata hai. `l` se pehle wale bags nahi ginte.
 
-Function `heavyLog(flight, weight, queries)` likho (Python aur C me: `heavy_log`) jo har shift ke liye ek number lautaye.
+**`q` shifts `l r` me se har ek ke liye likhe gaye bags ki ginti lautao.**
+
+Function `heavyLog(flight, weight, queries)` likho (Python aur C me: `heavy_log`).

@@ -1,8 +1,6 @@
-A speed camera stands on the highway near the Sunrise Public School gate. Every vehicle that passes it is checked. If a vehicle goes **faster than the speed limit**, the camera rings an alarm in the traffic police booth.
+You get the speeds of vehicles for several days, and a speed limit. A vehicle going **faster than the speed limit** rings an alarm. **For every day, print how many times the alarm rang that day.**
 
-Havaldar Pinto wants to know, for every day, **how many times the alarm rang that day**.
-
-The camera software is already written around three pieces:
+The code is already written around three pieces:
 
 - a **global counter** `rings`, which every function can see;
 - `newDay()`, called at the start of every day: it must set `rings` back to `0`;

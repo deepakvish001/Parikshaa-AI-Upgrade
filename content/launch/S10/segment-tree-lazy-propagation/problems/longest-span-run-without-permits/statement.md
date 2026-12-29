@@ -1,4 +1,6 @@
-A power line is made of `n` spans in a row. Repair crews work under **permits**. A permit covers all spans from `l` to `r`, and many permits may cover the same span. A span is **free** when no open permit covers it. At the start no permit is open.
+As permits open and close, find the longest run of free spans inside `l..r`.
+
+A line has `n` spans in a row. A **permit** covers all spans from `l` to `r`, and many permits may cover the same span. A span is **free** when no open permit covers it. At the start none is open.
 
 `q` entries arrive:
 

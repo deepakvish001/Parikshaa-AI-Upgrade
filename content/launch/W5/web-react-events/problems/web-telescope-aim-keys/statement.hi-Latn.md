@@ -1,4 +1,4 @@
-Kausani ki pahaadi par school ka telescope motor se ghoomta hai. Dial bana hua hai, par keys use hilati nahi. **`aim-panel.jsx` ke component `AimPanel` me arrow keys ko chalao.** Baaki files fixed hain.
+**`aim-panel.jsx` ke component `AimPanel` me arrow keys ko chalao.** Inse telescope ghoomta hai; dial bana hua hai, par keys use hilati nahi. Baaki files fixed hain.
 
 `AimPanel` ko `aim` milta hai, yaani wo jagah jahan nishana hai, aur `onMove`. `onMove(across, up)` ko batao ki kitna chalna hai: `onMove(1, 0)` ek kadam right hai, `onMove(0, -1)` ek kadam down. Page nishane ko har taraf 20 ke andar rakhta hai.
 

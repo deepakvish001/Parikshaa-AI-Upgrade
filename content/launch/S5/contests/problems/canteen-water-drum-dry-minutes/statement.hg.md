@@ -1,9 +1,9 @@
-Canteen me peene ka paani ek drum me rehta hai jisme zyada se zyada `C` litre aata hai. Din minute `0` par **bhare** drum se shuru hota hai aur minute `T` par khatam hota hai.
+Paani ka drum kitne minute khaali rehta hai, aur kitna litre girta hai, ye nikaalo.
 
-Din bhar students paani lete hain, har minute theek `1` litre, jab tak drum me paani hai. Jis minute drum khaali hai wo **dry minute** hai: kisi ko paani nahi milta, aur wo litre baad me bhi nahi liya jaata.
+Drum me zyada se zyada `C` litre aata hai. Din minute `0` par **bhare** drum se shuru hokar minute `T` par khatam hota hai. Jab tak paani hai, har minute theek `1` litre liya jaata hai. Khaali drum wala minute **dry minute** hai, aur wo litre baad me nahi liya jaata.
 
-Paani wala `n` baar aata hai. Visit `i` minute `t[i]` par hai, aur wo ek saath `v[i]` litre daalta hai. Jo paani drum me nahi aata wo farsh par **gir** jaata hai. Visits bill book me kisi bhi kram me likhe hain, aur do visits ek hi minute par ho sakte hain.
+`n` baar paani bhara jaata hai. Bharai `i` minute `t[i]` par `v[i]` litre ek saath daalti hai; jo nahi samaata wo **gir** jaata hai. Bharaiyan kisi tay order me nahi likhi, aur do ek hi minute par ho sakti hain.
 
-**Batao ki din me kitne dry minutes the, aur kitne litre paani gira.**
+**Dry minutes ki ginti aur gire litre lautao.**
 
-Function `drumDay(C, T, n, t, v)` likho (Python aur C me: `drum_day`) jo ye do numbers lautaye.
+Function `drumDay(C, T, n, t, v)` likho (Python aur C me: `drum_day`).

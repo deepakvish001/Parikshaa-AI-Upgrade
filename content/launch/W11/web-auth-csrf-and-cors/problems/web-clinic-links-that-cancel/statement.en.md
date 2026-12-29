@@ -1,6 +1,6 @@
-Some patients found their appointment cancelled, though they had pressed nothing. On this site an ordinary **link** cancels, and another link logs out. Mail programs and other people's pages can open an address without asking the patient, and the patient's cookie may go along.
+**Repair `routes.js` so that opening a link never cancels an appointment or logs out; only a button does.** Today an ordinary **link** does both, and mail programs and other people's pages can open an address without asking the patient.
 
-**Repair `routes.js`.** The reminder mails we have sent hold these addresses, so they must still open:
+The reminder mails we have sent hold these addresses, so they must still open:
 
 | Address | `GET` and `HEAD` | `POST` |
 |---|---|---|

@@ -1,11 +1,9 @@
-Ek lambe SMS mein sainkdon words hote hain, aur har class mein har word ka ek chhota chance hota hai. In sab chances ka product us sabse chhote number se bhi bahut neeche hota hai jo float mein aa sakta hai, isliye seedha product har class ke liye `0` ban jaata hai.
+Har class ka hissa nikaalo jab chances ke products float ke liye bahut chhote hon (seedha product har class ke liye `0` ban jaata hai).
 
-Tumhe har class $c$ ka prior $\pi_c$ milta hai (padhne se pehle ka chance) aur chances ki table $q_{c,j}$, har class $c$ aur har word ki jagah $j$ ke liye ek. Class $c$ ka weight $W_c$ hai $\pi_c$ guna uski row ke saare chances. Uska hissa hai
+Tumhe har class $c$ ka prior $\pi_c$ (padhne se pehle ka chance) aur har class $c$ aur word jagah $j$ ke chances $q_{c,j}$ milte hain. Class $c$ ka weight $W_c$, $\pi_c$ guna uski row ke saare chances hai. Uska hissa hai
 
 $$r_c = \frac{W_c}{\sum_{k} W_k}$$
 
-**`class_shares(prior, P)` likho.** `prior` ki shape `(K,)` hai aur `P` ki `(K, F)`. `K` hisse aur total weight ka natural log, $\log \sum_{k} W_k$, return karo. Dono tab bhi sahi hone chahiye jab har $W_c$ float ke liye bahut chhota ho.
+**`class_shares(prior, P)` likho.** `prior` ka shape `(K,)` aur `P` ka `(K, F)` hai. **`K` hisse aur total weight ka natural log**, $\log \sum_{k} W_k$, **return karo**. Har $W_c$ float ke liye bahut chhota ho tab bhi dono sahi hone chahiye.
 
-Koi prior ya chance theek `0` ho sakta hai. Tab us class ka weight 0 aur hissa 0 hai. Agar **har** class ka weight 0 ho, to hisson ki jagah priors waise ke waise return karo aur log ki jagah `-inf`. Inputs ko mat badalna.
-
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+Prior ya chance theek `0` ho sakta hai. Tab us class ka weight 0 aur hissa 0. **Har** class ka weight 0 ho to priors ko bina badle hisse ke roop mein, aur log ki jagah `-inf` return karo. Inputs mat badalna.

@@ -1,12 +1,10 @@
-Kota ke Dussehra mele me har visitor ko ek token milta hai jis par number `n` hota hai. Prize stall ka ek ajeeb niyam hai: **prizes par sirf prime numbers hote hain**. Visitor ko wo prize milta hai jiska number **`n` ke sabse paas ka prime** ho.
+**`t` numbers `n` me har ek ke liye `n` ke sabse paas ka prime print karo; tie par chhota.**
 
-Agar `n` khud prime hai, to visitor ko prize `n` milta hai. Agar do primes barabar paas hon, ek `n` ke neeche aur ek upar, to visitor ko **chhota** wala milta hai. Jaise, token 4, 3 aur 5 dono se 1 door hai, isliye use prize 3 milta hai.
-
-Tumhe `t` visitors milte hain. **Har visitor ke liye `n` ke sabse paas ka prime number print karo; tie par chhota prime print karo.**
+`n` prime ho to jawab `n`. Token 4, 3 aur 5 dono se 1 door hai, to jawab 3.
 
 Do functions likho:
 
-- `isPrime(n)` true lautata hai agar `n` prime hai, warna false;
-- `nearestPrime(n)` sabse paas ka prime lautata hai, aur ye `isPrime` ka use kare.
+- `isPrime(n)` `n` prime ho to true, warna false return karta hai;
+- `nearestPrime(n)` `isPrime` se sabse paas ka prime return karta hai.
 
-Prime wo number hai jo 1 se bada ho aur jiske divisors sirf 1 aur wo khud hon, isliye 0 aur 1 prime nahi hain. Token 1 ke neeche koi prime nahi, aur uska prize 2 hai. Tokens `10^9` tak jaate hain, isliye `isPrime` ko square root par rukna chahiye. Jawab `10^9` se thoda bada ho sakta hai: token `1000000000` ko prize `1000000007` milta hai.
+Prime 1 se bada hota hai aur divisors sirf 1 aur khud, to 0 aur 1 prime nahi. 1 ke neeche koi prime nahi, to jawab 2. `n` `10^9` tak hai, to `isPrime` square root par ruke. Jawab `10^9` se thoda bada ho sakta hai: `1000000000` se `1000000007`.

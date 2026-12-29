@@ -1,6 +1,4 @@
-Ramdin joote usi order me theek karta hai jisme wo aaye. Har card par wo ek note likhta hai, jaise `Use black thread`. Par jab pehla pair ho jaata hai aur line se nikalta hai, uske notes galat jooton ke neeche aa jaate hain. Karke dekho: Brown sandals ke liye note likho, phir **First pair done** dabao.
-
-**`repair-line.jsx` me component `RepairLine` ko theek karo.** Baaki files fixed hain. `RepairLine` ko prop `pairs` milta hai, jo ek array hai. Har pair ki apni `id` hai. `PairCard` ek card aur uska note field banata hai.
+**`repair-line.jsx` me component `RepairLine` ko theek karo.** Mochi har joote ke card par note likhta hai, par pehla pair line se nikalte hi notes galat jooton ke neeche aa jaate hain. Karke dekho: Brown sandals ke liye note likho, phir **First pair done** dabao. Baaki files fixed hain. `RepairLine` ko prop `pairs` milta hai, jo ek array hai. Har pair ki apni `id` hai. `PairCard` ek card aur uska note field banata hai.
 
 - Har pair ka ek `li` dikhao, array ke hi order me, aur uske andar uska `PairCard`.
 - Note apne hi pair ke saath rehta hai, jab pehla pair jaaye tab bhi, aur jab peeche naya pair aaye tab bhi.

@@ -1,6 +1,4 @@
-A bus company receives ticket requests as lines of text that **should** be JSON. Many are wrong.
-
-**Write the function `readTicket(text)`.** It returns a new object `{ name, seat, fare }`, or throws an `Error` with one of these messages. Check in this order and stop at the first failure:
+**Write the function `readTicket(text)`.** `text` **should** be JSON, but many lines are wrong. It returns a new object `{ name, seat, fare }`, or throws an `Error` with one of these messages. Check in this order and stop at the first failure:
 
 1. `bad json`: the text is not valid JSON.
 2. `not an object`: the value is not an object (`null`, arrays, numbers, strings and booleans are not).

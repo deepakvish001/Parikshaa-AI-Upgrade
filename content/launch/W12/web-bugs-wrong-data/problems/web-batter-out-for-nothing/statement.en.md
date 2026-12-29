@@ -1,10 +1,10 @@
-> **From: Meenal, scorer, Shivaji Ground**
->
+**Fix: 0 and empty values are not saved; the order breaks.**
+
 > Rohan Pawar was out for 0 this afternoon, bowled Kulkarni. I chose him, typed 0 and "b Kulkarni" and pressed **Save**. The remark came, but the scorecard still says "Yet to bat". Then I emptied Sahil's remark, "Check with the umpire". I pressed Save, and the old remark is back. Other scores and remarks change as they should.
 >
 > **And from Vikas, announcer:** each time somebody opens **Top scorers**, the batting order on the scorecard is mixed up the next time it loads, for everyone. It stays so until we restart the server.
 
-**Find out why and repair it.** There is more than one thing to find.
+There is more than one thing to find.
 
 How it should work:
 

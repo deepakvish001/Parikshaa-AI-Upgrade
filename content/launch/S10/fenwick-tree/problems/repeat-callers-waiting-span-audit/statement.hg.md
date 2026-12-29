@@ -1,7 +1,8 @@
-Bijli board ka complaint desk har phone call ek register me likhta hai. Register ki entry `i` me us ghar ka number hai jisne call kiya. Ek ghar kai baar call kar sakta hai.
+Call register ke har hisse ke liye jodo ki har ghar kitni der tak call karta raha.
 
-Ek officer register ke ek hisse ka audit karta hai, entry `l` se entry `r` tak. Is hisse me jo bhi ghar aata hai, uska **span** hai: (hisse me uske aakhri call ki position) minus (hisse me uske pehle call ki position). Jis ghar ka hisse me ek hi call hai, uska span `0` hai.
+- Register ki entry `i` me call karne wale ghar ka number hai. Ek ghar kai baar call kar sakta hai.
+- Audit entries `l` se `r` dekhta hai. Wahan ghar ka **span** hai: us hisse me uski aakhri call ki position minus pehli call ki position. Ek call wale ghar ka span `0`.
 
-**Har audit ke liye, hisse ke saare gharon ke span ka sum nikalo.**
+**Har audit ke liye us hisse ke saare gharon ke spans ka sum batao.**
 
-Function `waitingSpan(n, log, asks)` likho (Python aur C me: `waiting_span`) jo audits ke kram me jawab lautaye.
+Function `waitingSpan(n, log, asks)` likho (Python aur C me: `waiting_span`) jo jawab audits ke kram me lautaye.

@@ -1,11 +1,9 @@
-A city has `n` traffic signals. In every cycle signal `i` turns green once, at a whole second `x[i]` from `0` to `K`. The engineers choose these seconds.
+**Choose green seconds `x[1], ..., x[n]`, each from `0` to `K`, so that all signal costs plus all link costs are as small as possible, and print that sum.**
 
-Each signal has its own costs: if signal `i` turns green at second `x`, the waiting cars there cost the city `cost[i][x]` rupees. These numbers follow no pattern: a later second may be cheaper or more expensive.
+Signal `i` turning green at second `x` costs `cost[i][x]`. These numbers follow no pattern: a later second may be cheaper or dearer.
 
-There are also `m` links. A link `i j d w` says that the cars that leave signal `i` need signal `j` to be green by second `x[i] + d`. If signal `j` turns green later than that, the city pays `w` rupees for every second of the delay. In other words, the link costs `w · max(0, x[j] - x[i] - d)`. If signal `j` is green in time, the link costs nothing.
+There are `m` links. A link `i j d w` wants signal `j` green by second `x[i] + d`. It costs `w` rupees for every second of delay, that is `w · max(0, x[j] - x[i] - d)`. In time, it costs nothing.
 
-The number `d` may be negative: then signal `j` should be green before signal `i`.
+`d` may be negative: then `j` should be green before `i`.
 
-**Choose the seconds `x[1], ..., x[n]` so that the sum of all signal costs and all link costs is as small as possible, and print that sum.**
-
-Write the function `cheapestTiming(n, K, cost, links)` (in Python and C: `cheapest_timing`) that returns the smallest sum.
+Write `cheapestTiming(n, K, cost, links)` (in Python and C: `cheapest_timing`) that returns the smallest sum.

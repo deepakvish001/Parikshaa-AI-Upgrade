@@ -1,21 +1,21 @@
-Ek gaon apna mela board par plan karta hai, har din ka ek column. **`script.js` likho.** `work.js` se `days` milte hain, apne `cards` ke saath. Har card template `#card` se draw karo; uske chaar buttons ko `Up: Paint the gate` jaise naam milte hain. Select `#who` sirf ek insaan ke cards dikhata hai (`by`).
+**Har din ke column wale board ke liye `script.js` likho.** `work.js` `days` aur unke `cards` deta hai. Har card `#card` se draw karo; chaar buttons ke naam jaise `Up: Paint the gate`. `#who` select sirf ek insaan (`by`) ke cards dikhata hai.
 
 **Moves**
 
-- `Up` card ko **upar ke sabse paas wale dikhte card ke theek pehle** rakhta hai, `Down` neeche ke sabse paas wale ke theek baad. Baaki apna order rakhte hain.
-- `Earlier` aur `Later` use pehle ya baad wale din ke bilkul aakhir me rakhte hain.
-- Kisi din me uske `room` se zyada cards kabhi nahi hote, chhupe hue mila kar.
-- Jo move ho nahi sakta wo kuch nahi badalta. `#note` kehta hai `Thursday is full`, ya `Cannot go further` agar aisa din ya dikhta card nahi hai.
+- `Up` card ko **upar ke sabse paas dikhte card ke theek pehle**, `Down` neeche wale ke theek baad. Baaki ka order wahi.
+- `Earlier`/`Later` pehle/baad wale din ke bilkul aakhir me.
+- Din me `room` se zyada cards nahi, chhupe bhi gine.
+- Jo move na ho wo kuch na badle. `#note` `Thursday is full`, ya `Cannot go further` (aisa din ya dikhta card nahi).
 
-Har din ka **`.count`** dikhte aur saare batata hai: `2 of 5`.
+Har din ka **`.count`** dikhte aur kul: `2 of 5`.
 
-**`#undo`** har press par ek move wapas leta hai, sabse naye se bilkul pehle tak. Har card theek wahin hota hai jahan tha, `#who` abhi kuch bhi kahe. Mana hue moves nahi gine jaate. Koi na bacha ho to `#note` kehta hai `Nothing to undo`.
+**`#undo`** har press par ek move wapas, naye se pehle tak. Har card theek purani jagah, `#who` kuch bhi ho. Mana hue moves nahi gine. Kuch na bache to `#note` `Nothing to undo`.
 
 **Focus**
 
-- Move ke baad, hua ho ya mana: usi card ka wahi button.
-- Undo ke baad: wo button jisne wo move kiya tha, ya `#undo` agar wo abhi nahi dikhta.
+- Move ke baad (hua ya mana): usi card ka wahi button.
+- Undo ke baad: us move wala button, na dikhe to `#undo`.
 
-Jo move ya undo chal gaya uske baad `#note` khaali hai. Koi button disabled nahi hota.
+Chale hue move/undo ke baad `#note` khaali. Koi button disabled nahi.
 
-**Example.** Friday me hain tents (Raju), lights, wheel, plots (Raju), tanks. Sirf Raju ke cards dikh rahe hon to plots par `Up` se milta hai plots, tents, lights, wheel, tanks.
+**Example.** Friday: tents (Raju), lights, wheel, plots (Raju), tanks. Sirf Raju dikhe to plots par `Up`: plots, tents, lights, wheel, tanks.

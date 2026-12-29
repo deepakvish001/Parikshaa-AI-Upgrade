@@ -1,4 +1,4 @@
-`n` wrestlers sleep in a long hostel hall with beds `1` to `n` in one row. Every morning the warden moves all of them by the same chart: whoever slept in bed `i` sleeps in bed `p[i]` the next night. The chart `p` contains every bed number exactly once.
+`n` wrestlers sleep in beds `1` to `n` in one row. Every morning all of them move by the same chart `p`: whoever slept in bed `i` sleeps in bed `p[i]` the next night. The chart contains every bed number exactly once.
 
 Two wrestlers are **neighbours** on a night if their beds have numbers that differ by `1`.
 

@@ -1,6 +1,4 @@
-At the Surajkund craft mela, a stall cuts **name tags** out of clear acrylic. The letters are printed in capitals, and a tag hangs in front of a mirror so that visitors can read it from both sides.
-
-The stall owner sorts the tags into three boxes:
+You get some name tags, each a word in capital letters. Put each tag in one of three groups:
 
 - a tag is **MIRROR** when it reads the same backwards **and** every letter looks the same in a mirror. The letters that look the same in a mirror are `A H I M O T U V W X Y`;
 - a tag is **PALINDROME** when it reads the same backwards, but at least one of its letters does not look the same in a mirror;

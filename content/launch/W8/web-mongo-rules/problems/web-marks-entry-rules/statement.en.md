@@ -1,4 +1,4 @@
-Two programs write into the school's marks: the page where teachers type, and an old import script that nobody dares to touch. The script has already saved 140 marks out of 100. So the collection itself must refuse what is wrong.
+**Finish the three functions in `rules.js`** so that the collection `marks` itself refuses wrong entries. A teachers' page and an old import script both write into it, and the script has already saved 140 marks out of 100.
 
 One entry of the collection `marks`:
 
@@ -15,7 +15,7 @@ One entry of the collection `marks`:
 | `marks` | a whole number, 0 to 100 |
 | `max` | a whole number, 1 to 100 |
 
-**Finish the three functions in `rules.js`:**
+The three functions:
 
 - `makeRules(db)` runs at every start and gives these rules to the collection. The collection is there already, and old wrong entries in it stay.
 - `checkEntry(entry)` is for the page only: `{error, field: "marks"}` with your own words when `marks` is above `max`, else `null`.

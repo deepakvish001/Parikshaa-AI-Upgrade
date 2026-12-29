@@ -1,7 +1,9 @@
-Honeycomb ki ek strip me `n` cells ek line me hain. Cell `i` me `a[i]` boond shahad hai.
+Shahad ki kam se kam kitni boondein daalni padengi ki cells ki strip poori khaali ho sake, wo batao.
 
-Madhumakkhiyan strip ko sirf jodi me khaali karti hain: ek **sip** me do **padosi** cells par baithi do bees ek hi saath ek-ek boond leti hain. Sip tabhi ho sakta hai jab dono cells me boond bachi ho.
+- Strip me `n` cells ek line me hain. Cell `i` me `a[i]` boondein hain.
+- Ek **sip** me do **padosi** cells par baithi do bees ek hi saath ek-ek boond leti hain.
+- Sip tabhi ho sakta hai jab dono cells me boond bachi ho.
 
-Pehle sip se pehle keeper kisi bhi cell me boondein daal sakta hai. Use aisi strip chahiye jo sips se poori khaali ho sake. **Batao use kam se kam kitni boondein daalni padengi.**
+Pehle sip se pehle tum kisi bhi cell me boondein daal sakte ho.
 
-Function `dropsToAdd(n, a)` likho (Python aur C me: `drops_to_add`) jo ye number lautaye.
+Function `dropsToAdd(n, a)` likho (Python aur C me: `drops_to_add`). **Daalne wali boondon ki sabse chhoti ginti return karo.**

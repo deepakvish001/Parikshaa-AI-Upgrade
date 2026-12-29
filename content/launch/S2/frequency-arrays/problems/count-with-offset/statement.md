@@ -1,6 +1,4 @@
-For the science fair in Shimla, Kabir built a small sensor that he left on a window all week. Every few minutes it saves one reading: a whole number from `-1000` to `1000`. Many readings are **negative**.
-
-Now he wants a neat table for his chart: **every different reading that appeared, and how many times it appeared, from the smallest reading to the largest.**
+You get sensor readings, whole numbers from `-1000` to `1000`, and many are **negative**. Print **every different reading that appeared, and how many times it appeared, from the smallest reading to the largest.**
 
 You get the `n` readings. Print one line for each different reading: the reading and its count.
 

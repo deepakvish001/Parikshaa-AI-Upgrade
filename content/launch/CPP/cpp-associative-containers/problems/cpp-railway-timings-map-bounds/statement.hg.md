@@ -1,4 +1,4 @@
-Ek chhota railway station time board rakhta hai. Har departure ka ek time `t` (number, bada matlab baad mein) aur ek train number hai. Ek time par **zyada se zyada ek train** hai.
+Station ka time board rakho. Har departure ka ek time `t` (number, bada matlab baad mein) aur train number hai. Ek time par **zyada se zyada ek train** hai.
 
 **Class `Timetable` likho** jisme ye functions hon:
 

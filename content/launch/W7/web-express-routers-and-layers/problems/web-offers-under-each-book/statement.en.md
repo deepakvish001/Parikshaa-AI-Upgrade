@@ -1,4 +1,4 @@
-At the second-hand book market a buyer can make an offer on a book: "₹80 for that one?" `server.js` serves the books at `/books`, and `GET /books/:bookId` works. **Write the routes for offers in `offers.js`, and in `books.js` put them under each book.**
+**Write the routes for offers in `offers.js`, and in `books.js` put them under each book.** A buyer at a second-hand book market makes a price offer on a book. `server.js` serves the books at `/books`, and `GET /books/:bookId` works.
 
 `:b` is the book's id, `:o` the offer's:
 

@@ -1,8 +1,4 @@
-Every Saturday night, the boys of Kaveri hostel play a word game called **Swar aur Vyanjan**. One player shouts a word, and the scorer writes it on the whiteboard, sometimes in small letters, sometimes in capitals, sometimes mixed, like `Idli` or `SKY`. A team gets points for every **vowel** and loses points for every **consonant**, so the scorer must count both.
-
-The vowels are `a`, `e`, `i`, `o` and `u`, **small or capital**. Every other letter is a consonant, and that includes **`y`**: here `y` and `Y` are consonants.
-
-You get `t` words. **For each word, print the number of vowels and the number of consonants.**
+You get `t` words, in small letters, capitals or mixed, like `Idli` or `SKY`. **For each word, print the number of vowels and the number of consonants.** The vowels are `a`, `e`, `i`, `o` and `u`, **small or capital**. Every other letter is a consonant, and that includes **`y`**: here `y` and `Y` are consonants.
 
 Write two functions:
 

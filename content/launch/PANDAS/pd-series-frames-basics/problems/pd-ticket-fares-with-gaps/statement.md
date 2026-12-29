@@ -1,8 +1,10 @@
-A bus conductor types the day's sheet as CSV `text` with the header `route,tickets,fare`. `route` is a route code such as `007` or `040`. `tickets` is a whole number. `fare` is rupees for one ticket, but when he does not know it he leaves it empty or writes `-`, `?` or `NA`.
+Read a bus ticket sheet and work out the money per route.
 
-**Write `collect(text)`** that returns a DataFrame with the rows in the same order and the columns `route`, `fare` and `amount`:
-- `route` is the code **exactly as written**, with its leading zeros;
-- `fare` is a number, or missing (`NaN`) when it is not known;
-- `amount` is `tickets × fare`, and missing when the fare is missing. A fare of `0.00` is a free ride: it is known.
+`text` is CSV with the header `route,tickets,fare`. `route` is a code such as `007` or `040`, `tickets` a whole number, `fare` rupees for one ticket. An unknown fare is empty or `-`, `?` or `NA`.
 
-The program prints `route fare amount` for each row, money with two decimals and a missing value as `NaN`, then `TOTAL` and the sum of the known amounts.
+**Write `collect(text)`** that **returns a DataFrame**, rows in the same order, columns `route`, `fare`, `amount`:
+- `route` is the code **exactly as written**, with leading zeros;
+- `fare` is a number, or `NaN` when unknown;
+- `amount` is `tickets × fare`, missing when the fare is missing. A fare of `0.00` is a free ride: it is known.
+
+The program prints `route fare amount` per row (two decimals, `NaN` for missing), then `TOTAL` and the sum of known amounts.

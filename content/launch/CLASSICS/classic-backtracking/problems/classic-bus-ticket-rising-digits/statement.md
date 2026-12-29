@@ -1,4 +1,4 @@
-A conductor on the Kota bus likes a ticket number only if its digits **never fall** when read from left to right, like `1224` or `999`. For each passenger, he has a limit `n` and wants the **largest liked number that is not above `n`**.
+Given a limit `n`, find the **largest number not above `n`** whose digits **never fall** when read from left to right, like `1224` or `999`.
 
 **Answer `t` such limits.** A number has no leading zero.
 

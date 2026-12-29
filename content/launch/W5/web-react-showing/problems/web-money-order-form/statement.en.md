@@ -1,4 +1,4 @@
-The money order form at the hill post office has two parts that not everybody needs: a message, and a secret word for the postman. Today both are always open. **Change `OrderForm` in `order-form.jsx` so that each part is there only when the person wants it.** The file `post-counter.jsx` is given; you need not read it.
+**Change `OrderForm` in `order-form.jsx` so that each of two optional parts is there only when the person wants it.** A money order form has a message and a secret word for the postman, both now always open. The file `post-counter.jsx` is given; you need not read it.
 
 Your component gets two props that are true or false. The button and the tick box already change them. Keep all labels, names and classes.
 

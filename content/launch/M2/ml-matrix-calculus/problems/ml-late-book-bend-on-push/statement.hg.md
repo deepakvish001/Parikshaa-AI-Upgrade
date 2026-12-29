@@ -1,17 +1,19 @@
-Ek library andaza lagati hai ki kaunsi kitaabein der se lautengi. Record $i$ mein `d` numbers $x_i$ hain aur ek label $y_i$, jo der ke liye `1` hai aur time par ke liye `-1`. Wahi record $c_i$ baar dekha gaya ($c_i$ 0 bhi ho sakta hai). Weights $w$ ke saath loss hai
+Weighted logistic loss, uska gradient, aur `V` ki har disha ke liye Hessian-vector product lautao.
+
+Record $i$ me `d` numbers $x_i$, label $y_i$ (`1` ya `-1`) aur ginti $c_i$ (0 ho sakti hai) hai. Weights $w$ ke saath:
 
 $$F(w) = \frac{\sum_i c_i \log\left(1 + e^{-y_i \, x_i \cdot w}\right)}{\sum_i c_i} + \frac{\lambda}{2} \|w\|^2$$
 
-Log natural wala hai. $g(w)$ $F$ ka slope hai: `d` numbers, har weight ke liye ek. Training ka ek samajhdaar step ye bhi jaanna chahta hai ki slope khud kaise badalta hai. Agar weights disha $v$ mein hilna shuru karein, to slope itna badalna shuru karta hai
+Natural log. $g(w)$ $F$ ka gradient hai. Disha $v$ ke liye:
 
 $$h(v) = \lim_{\epsilon \to 0} \frac{g(w + \epsilon v) - g(w)}{\epsilon}$$
 
-aur ye bhi `d` numbers hain.
+**`loss_slope_bend(X, y, c, w, V, lam)` likho.** `X` `(n, d)`, `y` aur `c` `(n,)`, `w` `(d,)`, `V` `(k, d)` har row ek disha; `lam` $\lambda$ hai.
 
-**`loss_slope_bend(X, y, c, w, V, lam)` likho.** Shapes hain `X` `(n, d)`, `y` aur `c` `(n,)`, `w` `(d,)` aur `V` `(k, d)`, jiski har row mein ek disha hai; `lam` hi $\lambda$ hai. Teen cheezein return karo:
+**Teen cheezein return karo:**
 
 - number $F(w)$;
-- slope $g(w)$, shape `(d,)`;
-- `(k, d)` shape ka array jiski row $r$, `V` ki row $r$ ke liye $h(v)$ hai.
+- gradient $g(w)$, shape `(d,)`;
+- shape `(k, d)` ka array jiski row $r$ `V` ki row $r$ ka $h(v)$ hai.
 
-Exact formulas lagao, chhota $\epsilon$ nahi. Products $x_i \cdot w$ hazaaron mein ho sakte hain, 0 ke dono taraf. Ek test mein `d` 12000 hai, doosre mein `n` 12000: us size ki ek square table ko hi 1.15 GB chahiye, tumhari memory se zyada. Inputs ko mat badalna.
+Exact formulas use karo, chhota $\epsilon$ nahi. $x_i \cdot w$ hazaaron me ho sakta hai, 0 ke dono taraf. Ek test me `d` 12000 hai, doosre me `n` 12000: utne size ki square table ko 1.15 GB chahiye, memory se zyada. Inputs ko mat badalna.

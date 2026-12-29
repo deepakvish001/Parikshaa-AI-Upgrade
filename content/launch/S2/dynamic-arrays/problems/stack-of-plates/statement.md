@@ -1,6 +1,4 @@
-In the hostel mess at Dehradun, clean plates are kept in one tall stack. Every plate has a number painted on its back. The helper puts a washed plate **on top** of the stack, and a student always takes the plate **from the top**.
-
-You get `q` operations, in order:
+Run a stack of numbered plates. A plate is always added **on top** and taken **from the top**. You get `q` operations, in order:
 
 - `push x`: plate `x` is put on top of the stack.
 - `pop`: the top plate is taken. Print its number. If the stack is empty, print `EMPTY`.

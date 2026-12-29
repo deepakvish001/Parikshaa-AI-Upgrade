@@ -1,4 +1,4 @@
-Three people wrote the prize money API of a sports meet, one route each: three kinds of names, three ways to write an amount, and an unknown prize answered with `200`. **Rewrite the answers in `server.js`** so that a caller learns one form and knows them all. `ledger.js` gives the clerk's rows from `ledger.json`; you cannot change either. The server listens on `process.env.PORT`.
+**Rewrite the answers in `server.js`** of a prize money API so that every route uses one form. Today each route has its own names and its own way to write an amount, and an unknown prize gets `200`. `ledger.js` gives the clerk's rows from `ledger.json`; you cannot change either. The server listens on `process.env.PORT`.
 
 | Address | `data` in the answer |
 |---|---|

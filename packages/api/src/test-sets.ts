@@ -193,6 +193,19 @@ export class TestSets {
     return loading;
   }
 
+  /**
+   * Whether a set's object is in storage still, without fetching it: for one read and checked before (an object never
+   * changes under its name). False when that is not known for sure: `load` then says.
+   */
+  async there(orgId: OrgId, ref: StoredTests): Promise<boolean> {
+    if (this.#blobs?.has === undefined) return false;
+    try {
+      return await this.#blobs.has(testsKey(orgId, ref.sha256));
+    } catch {
+      return false;
+    }
+  }
+
   async #fetch(key: string, ref: StoredTests): Promise<readonly CodeTest[]> {
     if (this.#blobs === null) throw new TestsUnavailable("This problem's tests are kept in storage, and no test storage is configured on this server");
     if (!Number.isInteger(ref.bytes) || ref.bytes < 1) throw new TestsUnavailable(`The stored tests ${key} have no size`);

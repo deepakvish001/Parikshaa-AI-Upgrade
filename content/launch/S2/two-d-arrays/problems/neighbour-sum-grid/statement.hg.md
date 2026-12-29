@@ -1,6 +1,4 @@
-Rampur gaon me panchayat khet ke plots ka ek map rakhti hai, ek grid jisme `n` rows aur `m` columns hain. Har cell me is season ek plot ka **munafa** hai. Jis plot ka nuksaan hua, uska munafa **negative** hai.
-
-Panchayat dekhna chahti hai ki har plot ke **aas-paas** ki zameen ne kaisa kiya. Har plot ke liye unhe **uske neighbours ke munafe ka sum** chahiye: wo plots jo theek uske upar, neeche, left aur right hain. Plot khud apne sum ka hissa **nahi** hai. Kinare wale plot ke neighbours kam hote hain, aur map ke bahar ki jagah kuch nahi jodti.
+Tumhe `n` rows aur `m` columns ka grid milta hai. Har cell me ek plot ka **profit** hai, aur loss **negative** hai. Har plot ke liye uske **padosiyon ke profits ka sum** nikaalo: upar, neeche, left aur right wale plots. Plot khud apne sum me **nahi** ginta. Edge wale plot ke padosi kam hote hain, aur map ke bahar ki jagah kuch nahi jodti.
 
 **Usi size ka ek naya grid print karo jisme har cell me uske neighbours ka sum ho.**
 

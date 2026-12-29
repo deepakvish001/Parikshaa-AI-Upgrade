@@ -1,4 +1,4 @@
-Gaon ke buzurgon ne apni kahaniyan tape par sunayi thi. Ek diya hua program, `copy-tapes.js`, unhe library ke naye computer par copy karta hai. **`report.js` poora karo**: wo `copy-tapes.js` ko ek baar start karta hai, jo wo likhta hai use padhta hai, aur end me batata hai ki shelf par kis-kis ki aawaaz hai. `copy-tapes.js` aur uski `box.json` read-only hain.
+**`report.js` poora karo**: wo `copy-tapes.js` ko ek baar chalata hai, jo wo likhta hai use padhta hai, aur aakhir me batata hai ki library ki shelf par kis-kis ki awaaz hai. `copy-tapes.js` purani tapes computer par copy karta hai; wo aur uska `box.json` read-only hain.
 
 `copy-tapes.js` har tape ke liye standard output par ek line likhta hai: `copied` ya `skipped`, tape ka number, aur aawaaz kiski hai.
 

@@ -1,17 +1,16 @@
-Dadar station par Ganpat kaka ka dabba kona ab poori line ka central sorting point ban gaya hai. Niyam ab bhi **pehle aao, pehle pao** hai, aur wo ab bhi intezaar karte dabbe do gehre crates me rakhte hain jo sirf upar se khulte hain:
+Do stacks, **A** aur **B**, me rakhi queue chalao, jab dabbe bade batches me aate-jaate hain.
 
-- naye dabbe hamesha **crate A ke upar** jaate hain;
-- dabba **crate B ke upar** se diya jaata hai;
-- jab dabba chahiye aur **crate B khaali** hai, to wo pehle crate A ka **har** dabba, upar se, crate B par le jaate hain. Le jaaya gaya har dabba **1 move** hai. Phir sabse purana dabba B ke upar hai. Jab tak crate B me dabbe hain, crate A ko chhua nahi jaata.
+- Naye dabbe **A ke upar** jaate hain, aur dabba **B ke upar** se diya jaata hai.
+- Jab dabba chahiye aur **B khaali** ho, to pehle A ka **har** dabba, upar wala pehle, B par le jao. Har dabba le jaana **1 move** hai. Jab tak B me dabbe hain, A ko nahi chhoote.
 
-Dabbon ke number aane ke kram me `1, 2, 3, ...` hain. Trains unhe bahut badi khep me laati hain, to commands ye hain:
+Dabbe aane ke order me `1, 2, 3, ...` numbered hain. Commands:
 
 - `+ k`: `k` naye dabbe aate hain, ek ke baad ek;
-- `- k`: `k` sabse purane dabbe diye jaate hain, ek ke baad ek. Hamesha kam se kam `k` dabbe intezaar me hote hain;
-- `?`: ek delivery boy sabse purane intezaar karte dabbe ka number poochhta hai. Use padhne ke liye wo crate B ke upar hona chahiye, to agar B khaali hai, pehle crate A le jaaya jaata hai (wo moves ginte hain). Agar koi dabba intezaar me nahi, to jawab `EMPTY` hai aur kuch move nahi hota.
+- `- k`: `k` sabse purane dabbe diye jaate hain, ek ke baad ek. Kam se kam `k` hamesha wait me hote hain;
+- `?`: sabse purane waiting dabbe ka number poochha jaata hai. Wo B ke upar hona chahiye, to B khaali ho to pehle A se le jao (wo moves ginte hain). Koi dabba wait me na ho to jawab `EMPTY` hai aur kuch move nahi hota.
 
-**Har `?` ke liye sabse purane intezaar karte dabbe ka number print karo, ya `EMPTY`. Aakhri command ke baad do numbers print karo: kul moves, aur kisi ek command ke dauraan hue sabse zyada moves.**
+**Har `?` ke liye sabse purane waiting dabbe ka number ya `EMPTY` print karo. Aakhri command ke baad do numbers print karo: kul moves, aur kisi ek command me hue sabse zyada moves.**
 
-Functions `addDabbas(k)`, `removeDabbas(k)` aur `peekOldest()` likho (Python aur C me: `add_dabbas`, `remove_dabbas`, `peek_oldest`). Jab koi dabba intezaar me na ho to `peekOldest()` `-1` lautata hai.
+Functions `addDabbas(k)`, `removeDabbas(k)` aur `peekOldest()` likho (Python aur C me: `add_dabbas`, `remove_dabbas`, `peek_oldest`). Koi dabba wait me na ho to `peekOldest()` `-1` lautata hai.
 
-`k` `10^9` ho sakta hai, to dabbon ko ek-ek karke move karna bahut slow hai. Tumhe sirf ye jaanna hai ki har crate me **kitne** dabbe hain. Totals `2^31` paar kar sakte hain: 64-bit integers lo.
+`k` `10^9` ho sakta hai, to ek-ek dabba move karna bahut dheema hai: bas ye jaanna hai ki har stack me **kitne** hain. Totals `2^31` se aage ja sakte hain: 64-bit integers use karo.

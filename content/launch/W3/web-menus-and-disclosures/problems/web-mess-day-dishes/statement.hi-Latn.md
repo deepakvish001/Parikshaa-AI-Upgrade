@@ -1,24 +1,24 @@
-Mess apna poora hafta ek page par rakhta hai. Ek waqt par ek hi din khula hona chahiye, par Meera leave form bharne se pehle do dinon ko saath dekhna chahti hai. Isliye din ko pin kar sakte hain. **`script.js` likho.** HTML aur CSS pakke hain.
+**`script.js` likho** taaki ek waqt ek hi din khula ho, pinned dinon ko chhodkar. HTML, CSS pakke.
 
-Har `.day` me din ke naam wala `.toggle` button hai, ek `.dishes` hissa hai, aur usi hisse ke andar `.pin` button hai. HTML me `Monday` khula hai; script wahin se shuru hoti hai.
+Har `.day` me din naam wala `.toggle`, `.dishes`, aur andar `.pin`. HTML me `Monday` khula; wahin se shuru.
 
-**Din ke naam wala button**
+**Din button**
 
-- **Band** din par: wo din khulta hai. Baaki har khula din band hota hai, par **pin kiya hua** din khula rehta hai.
-- **Khule** din par: sirf wahi din band hota hai, chahe wo pin ho. Band hone par pin hat jaata hai, isliye dobara khulne par din pin nahi hota.
+- **Band** din: khule. Baaki khule band, par **pinned** rahein.
+- **Khule** din: sirf wo band, pinned ho tab bhi. Band hone par pin hate, dobara khulne par pinned nahi.
 
-**`Pin` button**
+**`Pin`**
 
-- Ye din ko pin karta hai, aur agla click pin hata deta hai.
-- Us waqt kuch khulta ya band nahi hota. Jis din ka pin hata, wo agla koi din khulne par band hota hai, baaki dinon ki tarah.
+- Pin kare; agla click unpin.
+- Tab kuch khule/band nahi. Unpinned din agla din khulne par band, baaki jaise.
 
-**Page kya kehta hai**
+**Page kya kahe**
 
 | | Haan | Nahi |
 |---|---|---|
-| Din khula hai? `.toggle` par `aria-expanded` | `"true"` | `"false"`, aur `.dishes` par `hidden` |
-| Pin hai? `.pin` par `aria-pressed` | `"true"` | `"false"` |
+| Din khula? `.toggle` `aria-expanded` | `"true"` | `"false"`, `.dishes` `hidden` |
+| Pinned? `.pin` `aria-pressed` | `"true"` | `"false"` |
 
-Kai din pin ho sakte hain, aur ye sab baar-baar chalta hai.
+Kai din pinned ho sakte hain, sab baar baar chale.
 
-**Example.** Monday pin karo, Tuesday kholo: dono khule hain. Friday kholo: Tuesday band hota hai, Monday aur Friday khule hain.
+**Example.** Monday pin, Tuesday kholo: dono khule. Friday kholo: Tuesday band, Monday aur Friday khule.

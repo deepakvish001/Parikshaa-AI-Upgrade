@@ -1,4 +1,4 @@
-Ek housing society ki app har visitor ko ek pass deti hai: teen parts ka ek lamba text, jinke beech me dot hota hai. Committee jaanna chahti hai ki usme kya likha hai, aur kahin wo zaroorat se zyada to nahi bolta. **`read.js` ke dono functions likho.**
+**`read.js` ke dono functions likho: ek pass ka header aur payload padhe, ek usme pade private fields ki list de.** Pass teen parts ka ek lamba text hai, beech me dot.
 
 Teen parts hain: header, payload aur signature. Pehle do JSON objects hain, jo UTF-8 me aur phir base64url (letters, digits, `-` aur `_`) me likhe hain.
 

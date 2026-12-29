@@ -1,4 +1,4 @@
-Ek mandi ka server rate lists bhejta hai. Phone apni **own** cache mein copy rakh sakta hai. Traders ka office sabke liye ek **shared** cache mein copies rakhta hai. Server har list ke saath header `Cache-Control` mein batata hai ki cache kya kar sakti hai.
+**`checkCopy(place, age, passed, control)` likho: `Cache-Control` header se tay karo ki cache ki hui rate list use ho sakti hai ya nahi.** Phone apni **own** cache me copy rakhta hai; office sabke liye **shared** cache me.
 
 Uski value mein **directives** hote hain, beech mein comma; comma se pehle aur baad mein ek ek space ho sakta hai. Directive ek naam hai, ya naam, `=` aur value: `no-cache`, `max-age=60`. Naam mein bade aur chhote letters ka matlab ek hi hai.
 

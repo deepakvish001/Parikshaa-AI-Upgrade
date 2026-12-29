@@ -1,6 +1,4 @@
-Hostel ke store mein `stock` blankets hain. Students kuch blankets maangte hain, aur warden ka program galat request ko mana kare, par band na ho.
-
-**Do functions likho.**
+Do functions likho jo `stock` se blankets dete hain aur galat request ko exception throw aur catch karke mana karte hain.
 
 `int giveBlankets(int stock, int ask)` `ask` blankets dene ke baad bache blankets return karta hai. Ye throw karta hai:
 - `std::invalid_argument`, message `count must be positive`, jab `ask` 0 ya usse kam ho;

@@ -1,6 +1,6 @@
-A hospital counter prints a slip when a patient goes home. It gets the moment of admission and the moment of leaving, each as `dd/mm/yyyy HH:MM` (24-hour clock).
+Print a discharge slip from the moment of admission and the moment of leaving, each as `dd/mm/yyyy HH:MM` (24-hour clock).
 
-**Write the function `slip(admit, leave)`** that returns one line with these parts, separated by single spaces:
+**Write the function `slip(admit, leave)`** that **returns** one line with these parts, separated by single spaces:
 
 1. the leaving date as `yyyy-mm-dd`;
 2. its weekday as `Mon`, `Tue`, `Wed`, `Thu`, `Fri`, `Sat` or `Sun`;

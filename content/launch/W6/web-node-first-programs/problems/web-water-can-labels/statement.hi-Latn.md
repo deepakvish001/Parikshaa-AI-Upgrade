@@ -1,4 +1,4 @@
-Bhola har paani ke can par label chipkaate hain. Labels ka code hostel ke web page se copy hua tha, aur program ban kar wo error ke saath ruk jaata hai. **`heading.js` aur `cards.js` theek karo** taaki `node labels.js` bilkul ye print kare:
+**`heading.js` aur `cards.js` theek karo** taaki `node labels.js` hostel ke paani ke cans ke labels print kare. Code web page se copy hua tha, aur program ban kar error ke saath ruk jaata hai. Ye bilkul print hona chahiye:
 
 ```
 Water cans, block D

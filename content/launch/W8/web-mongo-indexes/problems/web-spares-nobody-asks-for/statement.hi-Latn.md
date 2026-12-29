@@ -1,4 +1,4 @@
-Saalon me repair shop ke har aadmi ne ek index joda, aur kisi ne hataya nahi. Har naya job un sab me likhna padta hai. **`spares.js` poora karo**, jo batata hai ki kaun se indexes hatane hain.
+**`spares.js` poora karo**, jo repair shop ke database ke wo indexes batata hai jinhe hata dena chahiye. Har naya job un sab me likhna padta hai.
 
 ```
 node tidy.js jobs 2026-03-31T09:00:00+05:30

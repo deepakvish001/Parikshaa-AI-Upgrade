@@ -1,6 +1,6 @@
-A station cloakroom has `n` lockers in a row. Locker `i` shows the code `a[i]`, a non-negative integer.
+There are `n` lockers in a row, and locker `i` shows the code `a[i]`, a non-negative integer.
 
-The attendant has one button under every locker except the first and the last one. Pressing the button under locker `i` (`2 ≤ i ≤ n − 1`) changes its two neighbours:
+Every locker except the first and the last one has a button. Pressing the button under locker `i` (`2 ≤ i ≤ n − 1`) changes its two neighbours:
 
 - `a[i−1]` becomes `a[i−1] XOR a[i]`;
 - `a[i+1]` becomes `a[i+1] XOR a[i]`.

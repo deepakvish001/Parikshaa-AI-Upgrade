@@ -1,7 +1,9 @@
-A phone company has `n` phones. Phone `i` forwards every call to phone `f_i`, which may be `i` itself. Forwarding takes exactly one second.
+Count the calls that are on the same phone as a given call at a given second.
 
-At second `0`, one call starts on **every** phone, `n` calls in all. After each second, every call has moved from its phone to the phone that one forwards to. Calls never end and never disturb each other, so one phone can hold many calls.
+- There are `n` phones. Phone `i` forwards every call to phone `f_i`, which may be `i` itself.
+- At second `0` one call starts on **every** phone. Every second, every call moves to the phone that its current phone forwards to.
+- Calls never end and never disturb each other, so one phone can hold many calls.
 
-You get `q` questions. Each has a phone `u` and a time `t`: look at the call that **started on phone `u`**. At second `t`, **how many calls are on the same phone as this call**, counting the call itself?
+You get `q` questions, each with a phone `u` and a time `t`. Take the call that **started on phone `u`**. **At second `t`, how many calls are on the same phone as it**, counting itself?
 
 Write the function `sharedRings(forward, queries)` (in Python and C: `shared_rings`) that returns the answers in order.

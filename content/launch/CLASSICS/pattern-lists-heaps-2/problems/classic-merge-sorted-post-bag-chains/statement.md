@@ -1,4 +1,4 @@
-A post office has `k` bags. The parcels of each bag are tied into a **chain** (a linked list), sorted by PIN code from small to large. Some chains may be empty.
+Join `k` sorted chains of parcels into one sorted chain. Each chain is a linked list sorted by PIN code from small to large. Some chains may be empty.
 
 Every parcel is a node with two fields: `pin` and `next` (the following parcel). You get the first node of each chain.
 

@@ -1,9 +1,7 @@
-A straight lane gets **one water tap**. House $i$ stands at position $b_i$ and fetches $w_i$ buckets a day, so a tap at $x$ costs this house $w_i |x - b_i|$ steps of carrying.
+Place one water tap on a line to minimise the carrying cost of all houses plus a digging cost.
 
-The main pipe ends at position $a$. The farther the tap is from it, the more the digging costs, and this grows with the square of the distance. The number $c$ says how strong this is.
+**Write `tap_spot(b, w, a, c)`.** `b` and `w` are 1-D float arrays of length `n`, in no special order: house $i$ is at $b_i$ and carries $w_i$ buckets. The main pipe ends at $a$, and $c$ is above 0, so $c > 0$.
 
 $$\text{cost}(x) = \sum_{i=1}^{n} w_i |x - b_i| + \frac{c}{2} (x - a)^2$$
 
-**Write `tap_spot(b, w, a, c)`.** `b` and `w` are 1-D float arrays of length `n`, in no special order. Return the place `x` with the smallest cost, and that cost. The tap may stand **at any real position**, also between two houses or outside all of them. Two houses may share a position.
-
-Since $c$ is above 0, there is always exactly one best place. Do not change the inputs.
+**Return the place `x` with the smallest cost, and that cost.** The tap may be **at any real position**, including between or outside all houses. Houses may share a position. There is always exactly one best place. Do not change the inputs.

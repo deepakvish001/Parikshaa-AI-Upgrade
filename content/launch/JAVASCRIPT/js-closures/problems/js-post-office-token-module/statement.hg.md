@@ -1,6 +1,4 @@
-Ek post office mein kai parcel counters hain. Saare counters token number **ek hi machine** se lete hain, aur har counter parcels ki **apni** queue rakhta hai. Bahar ka koi na machine badal sake na queue.
-
-**Value `PostOffice` banao** (ek module), do functions ke saath:
+**Value `PostOffice` banao** (ek module) un parcel counters ke liye jo **ek hi token machine** share karte hain, par har counter **apni** queue rakhta hai. Isme do functions hain:
 
 - `PostOffice.openCounter(cap)` naya counter return karta hai jismein functions `book`, `send` aur `load` hain.
 - `PostOffice.issued()` batata hai ki ab tak saare counters milakar kitne tokens diye gaye.
@@ -11,4 +9,4 @@ Counter aise chalta hai:
 - `send()`: sabse purana wait karta parcel hatao aur uska token return karo, ya `-1` agar koi wait nahi kar raha.
 - `load()`: is counter par wait kar rahe parcels ka total weight return karo.
 
-Aas paas ka program functions ko unke objects se nikaal kar akela bulata hai, jaise `const book = counter.book; book(5)`. Wo objects par apni properties bhi likhta hai (jaise `queue` ya `count`). Dono se koi answer nahi badalna chahiye.
+Bahar ka koi na machine badal sake na queue. Program functions ko unke objects se nikaal kar akela bulata hai, jaise `const book = counter.book; book(5)`. Wo objects par apni properties bhi likhta hai (jaise `queue` ya `count`). Dono se koi answer nahi badalna chahiye.

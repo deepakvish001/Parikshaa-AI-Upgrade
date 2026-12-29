@@ -1,4 +1,4 @@
-The hostel mess puts out a box, and everyone writes a dish for Sunday lunch on a slip. Now the page counts `NaN` votes and the sweet costs `₹undefined`. **Repair `votes.ts`: the price list `sweetCost`, the type `Counts`, and the functions `tally` and `winner`.**
+**Repair `votes.ts`: the price list `sweetCost`, the type `Counts`, and the functions `tally` and `winner`.** They count the slips on which people wrote a dish for Sunday lunch. Now the page counts `NaN` votes and the sweet costs `₹undefined`.
 
 `Record` describes an object by its keys and its values:
 

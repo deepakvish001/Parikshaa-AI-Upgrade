@@ -1,6 +1,4 @@
-Lalitha aunty's sweet shop stacks laddoos in a triangle on the counter: the top row has 1 laddoo, the next row has 2, and so on. A stack with `k` rows has `T(k) = 1 + 2 + ... + k` laddoos. Each new row adds `k` laddoos, so `T(k) = T(k − 1) + k`, and `T(0) = 0`.
-
-She wants a price card for every stack size from 1 row up to `n` rows. **Print `T(1), T(2), ..., T(n)` on one line, separated by single spaces.**
+The `k`-th triangle number is `T(k) = 1 + 2 + ... + k`. So `T(k) = T(k − 1) + k`, and `T(0) = 0`. For example, a triangle stack of laddoos has 1 on top, the next row has 2, and so on. **Given `n`, print `T(1), T(2), ..., T(n)` on one line, separated by single spaces.**
 
 Write it as **one** recursive function `triangle(k)` that returns `T(k)`:
 

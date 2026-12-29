@@ -1,10 +1,9 @@
-Ek train (rake) mein `c` coaches hain. Har coach mein passengers ki umar seat ke order mein hai; kuch coaches khaali hain. Ticket checker ko passengers se ek ek karke milna hai, coach dar coach.
+`Rake implements Iterable<Integer>` likho, jo `c` coaches ke passengers ko coach dar coach ek-ek karke chale. `Rake(int[][] coaches)` mein har coach ke passengers ki ages seat order mein; kuch coaches khaali.
 
-**Class `Rake` likho jo `Iterable<Integer>` implement kare.** Uska constructor `Rake(int[][] coaches)` hai. `iterator()` ki har call ek naya walker deti hai jo pehle passenger se shuru hota hai aur apne aap chalta hai. `hasNext()` use aage nahi badhata. Koi na bacha ho to `next()` ko `NoSuchElementException` throw karna hai.
+Har `iterator()` call naya walker deti hai jo pehle passenger se shuru aur apne aap chalta hai. `hasNext()` use na hilaaye. Koi na bache to `next()` `NoSuchElementException` throw kare.
 
-Class ke aas paas ka program likha hua hai. Wo ye commands chalata hai:
+Program chalata hai:
+- `F k`: naya walker `k` tak ages print karta hai. Pehle khatam ho to program `next()` ek baar aur call karke `END` print karta hai.
+- `T k`: do naye walkers `a` aur `b`. `k` rounds mein har baar `a` ek passenger aur phir `b` do leta hai. Khaali walker `-` deta hai.
 
-- `F k`: naya walker `k` tak umar print karta hai. Pehle khatam ho jaaye to program ek baar aur `next()` call karta hai aur `END` print karta hai.
-- `T k`: do naye walkers, `a` aur `b`. `k` rounds mein har baar `a` ek passenger leta hai aur phir `b` do. Jiske paas koi nahi bacha wo `-` deta hai.
-
-Ant mein rake par `for`-each loop passengers ki ginti aur umar ka sum print karta hai.
+Ant mein `for`-each loop passengers ki ginti aur ages ka sum print karta hai.

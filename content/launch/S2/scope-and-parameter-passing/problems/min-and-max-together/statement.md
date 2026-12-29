@@ -1,8 +1,4 @@
-Kavya keeps the accounts of the food stalls at the Pushkar fair. For every stall she has written down the profit of each day in rupees. On a bad day a stall loses money, so a profit can be **zero or negative**.
-
-For every stall she wants two numbers: the **worst day** and the **best day**.
-
-You get `t` stalls. **For each stall, print its smallest profit and its biggest profit.**
+You get `t` stalls, each with its daily profits in rupees. A profit can be **zero or negative**. **For each stall, print its smallest profit and its biggest profit.**
 
 Write one function that gives back **both answers at once**:
 

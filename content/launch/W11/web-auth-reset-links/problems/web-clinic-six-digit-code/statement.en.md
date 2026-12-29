@@ -1,4 +1,4 @@
-In the clinic's waiting room stands a tablet. A patient types a phone number, gets six digits by SMS, and is signed in. A code is short, so it needs strict rules, and today it has none. **Repair `codes.js`**; every other file is given.
+**Repair `codes.js`, which signs a patient in with six digits sent by SMS.** A code is short, so it needs strict rules, and today it has none. Every other file is given.
 
 | Request | Body | Answer |
 |---|---|---|

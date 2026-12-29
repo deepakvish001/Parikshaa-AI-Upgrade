@@ -1,4 +1,4 @@
-A temple office gives numbered tokens. Its machine counts in base `b` (digits `0` to `b - 1`), but one digit `d` is broken and is never printed. So the tokens are all **positive** numbers whose base `b` form has no digit `d`, in increasing order. No token has a leading zero.
+Find the `k`-th positive number, in base `b`, that does not use the digit `d`. The digits are `0` to `b - 1`. The tokens are all **positive** numbers whose base `b` form has no digit `d`, in increasing order. No token has a leading zero.
 
 **Find the `k`-th token, written in base `b`.**
 

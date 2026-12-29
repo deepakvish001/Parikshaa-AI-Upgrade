@@ -1,4 +1,4 @@
-School ki nayi chhat ke liye log line me khade hain. Volunteer likhti hai, haath ke note dekhti hai aur likhti jaati hai. Book pehle se sahi hai, par har naam se pehle use mouse pakadna padta hai. **`entry-form.jsx` badlo** taaki focus wahan jaaye jahan use aage likhna hai. Baaki files fixed hain. Labels, texts aur buttons waise hi rakho.
+**`entry-form.jsx` badlo** taaki donation form me focus wahan jaaye jahan volunteer ko aage likhna hai. Book pehle se sahi hai, par har naam se pehle mouse pakadna padta hai. Baaki files fixed hain. Labels, texts aur buttons waise hi rakho.
 
 - **Sahi entry ke baad** dono fields khaali hain, jaise abhi, aur focus **Name** me hai. Ye **Add** par click ke liye bhi hai aur kisi bhi field me Enter ke liye bhi.
 - **Galat amount ke baad** message dikhta hai, jaise abhi. Focus **Amount in rupees** me hai aur uska poora text select hai, isliye agla digit uski jagah le leta hai. Ye har baar hota hai, tab bhi jab amount lagataar do baar galat ho. Khaali amount bhi galat hai.

@@ -1,6 +1,6 @@
-People read this page in the hall by day, under a lamp in the evening, and in bed at night. They should choose their light once, not at every visit. **Write `script.js`** so that the page remembers it.
+**Write `script.js`** so that the page remembers the reader's light.
 
-The page has three radio buttons, **Day**, **Lamp** and **Night**, with the values `day`, `lamp` and `night`. The CSS already has the colours for all three.
+The page has three radio buttons, **Day**, **Lamp** and **Night**, with values `day`, `lamp` and `night`. The CSS has the colours.
 
 **When a reader chooses a light:**
 
@@ -10,7 +10,7 @@ The page has three radio buttons, **Day**, **Lamp** and **Night**, with the valu
 **When the page opens:**
 
 - The saved light is set: the `data-theme` of `<html>` **and** the chosen radio button.
-- If nothing is saved, the light is `day`. Opening the page saves nothing by itself.
+- With nothing saved, the light is `day`. Opening the page saves nothing by itself.
 
 In Studio's preview, saved things last only until the page is opened again. Submit really leaves through the link "Hall rules" and comes back.
 

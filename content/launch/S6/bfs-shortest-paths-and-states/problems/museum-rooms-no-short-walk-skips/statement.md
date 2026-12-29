@@ -1,5 +1,9 @@
-A museum has `n` rooms and `m` two-way doors. Visitors enter at room `1` and leave at room `n`, and a visitor in a hurry always takes a **shortest walk**: one that uses the fewest doors. There may be many such walks.
+**Find all the rooms that every shortest walk from room `1` to room `n` passes through, in the order a visitor reaches them.**
 
-The guide wants to put posters only in rooms that **every** shortest walk passes through. **Find all these rooms, in the order a visitor reaches them.** Rooms `1` and `n` count too. If room `n` cannot be reached, the answer is `-1`.
+- There are `n` rooms and `m` two-way doors.
+- A **shortest walk** uses the fewest doors. There may be many such walks.
+- Rooms `1` and `n` count too.
 
-Write the function `mustPass(n, doors)` (in Python and C: `must_pass`) that returns the list of these rooms, or an empty list if room `n` cannot be reached.
+If room `n` cannot be reached, the answer is `-1`.
+
+Write `mustPass(n, doors)` (in Python and C: `must_pass`) that returns the list of these rooms, or an empty list if room `n` cannot be reached.

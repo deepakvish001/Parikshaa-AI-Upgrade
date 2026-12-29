@@ -1,8 +1,6 @@
-Meera ka school trek club Uttarakhand me ek jheel ke paas camp kar raha hai. Teacher unhe area ka ek map deti hain, ek grid jisme `n` rows aur `m` columns hain. Har cell me us jagah ki **height** hai, jo jheel ke level se naapi gayi hai. Jo jagah jheel se neeche hai, uski height **negative** hai.
+Tumhe `n` rows aur `m` columns ka grid milta hai. Har cell me us jagah ki lake se **height** hai, aur lake se neeche wali jagah **negative** hai.
 
-Club har **peak** par ek chhota jhanda lagana chahta hai. Ek cell peak hai jab uski height uske har neighbour ki height se **strictly badi** ho. Ek cell ke neighbours wo cells hain jo theek uske upar, neeche, left aur right hain. Map ke kinare wale cells ke neighbours kam hote hain: corner ke 2, baaki kinare wale cells ke 3. Map ke bahar ki jagah bilkul nahi ginti.
-
-**Map me kitne peaks hain?**
+Cell **peak** tab hai jab uski height har padosi se **strictly badi** ho. Padosi upar, neeche, left aur right ke cells hain. Edge cells ke padosi kam hote hain: kone ke 2, baaki edge cells ke 3. Map ke bahar ki jagah nahi ginti.
 
 Function `countPeaks(g)` likho. Ye grid `g` leta hai aur peaks ki ginti lautata hai. Uske aas-paas ka program input padhta hai aur tumhare function ka lautaya number print karta hai.
 

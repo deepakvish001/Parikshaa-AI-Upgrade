@@ -1,4 +1,4 @@
-Nehru Park pool ka register do batches ke liye haath se likha gaya tha. Ab `batches.ts` me chaar hain, alag limits aur ages ke saath. **`register.tsx` aur `batch-card.tsx` ko phir se banao taaki `batches` ke har batch ko apna card mile, usi order me.** Baaki files fixed hain. Aaj ke do cards markup dikhate hain: uske labels, classes aur button ke naam rakho, aur ids bhi, aage batch ki `id` ke saath, jaise `little-in`.
+**`register.tsx` aur `batch-card.tsx` ko phir se banao taaki `batches` ke har batch ko apna card mile, usi order me.** Pool register do batches ke liye haath se likha gaya tha; ab `batches.ts` me chaar hain, alag limits aur ages ke saath. Baaki files fixed hain. Aaj ke do cards markup dikhate hain: uske labels, classes aur button ke naam rakho, aur ids bhi, aage batch ki `id` ke saath, jaise `little-in`.
 
 **Ek card me**
 

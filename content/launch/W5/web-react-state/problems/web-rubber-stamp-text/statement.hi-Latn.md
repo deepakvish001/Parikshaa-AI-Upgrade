@@ -1,4 +1,4 @@
-Kamal bhai rubber stamp banate hain, aur log paise dene se pehle stamp dekhna chahte hain. Desk bani hui hai, par field aur stamp ek doosre ko jaante hi nahi. **`stamp-desk.jsx` me component `StampDesk` ko chalao.** Baaki files fixed hain. Label `Words on the stamp` aur id `stamp` waise hi rakho.
+**`stamp-desk.jsx` me component `StampDesk` ko chalao**: jo likho wo rubber stamp par capitals me dikhe, aur sirf kuch characters allowed hain. Baaki files fixed hain. Label `Words on the stamp` aur id `stamp` waise hi rakho.
 
 - Har key ke saath `#stamp` field ke shabd capital letters me dikhata hai. Field khud chhote letters ko chhota hi rakhta hai.
 - Field me sirf English ke letters `a` se `z`, digits aur spaces jaate hain, zyada se zyada **12 characters**. Aur kuch field me kabhi nahi dikhta. Ye rule tumhare liye `allowed.js` me likha hua hai: `keepAllowed("Ravi@Tea")` se `"RaviTea"` milta hai.

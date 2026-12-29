@@ -1,12 +1,10 @@
-Post office ke sorting room mein do tables hain, `1` aur `2`. Har table par chitthiyon ka ek dher hai. Nayi chitthi **sabse upar** rakhi jaati hai, aur sirf upar wali chitthi uthayi ja sakti hai.
+Class `MailPile` likho: chitthiyon ka ek dher jahan sirf **upar** se rakh aur le sakte hain.
 
-**Ek dher ke liye class `MailPile` likho**, in methods ke saath:
+- `void push(String name)`: chitthi upar rakho.
+- `String pop()`: upar wali hata kar naam do, khaali ho to `"-"`.
+- `String top()`: bina hataaye upar wala naam, ya `"-"`.
+- `String moveTo(MailPile other)`: is dher ki upar wali chitthi `other` par rakho aur naam do. Ye dher khaali ho to `"-"` do aur kuch mat badlo.
+- `String listing()`: saare naam **upar se neeche**, ek space se alag, ya `"-"`.
+- `int size()`: chitthiyon ki ginti.
 
-- `void push(String name)` chitthi ko upar rakhta hai.
-- `String pop()` upar wali chitthi hata kar uska naam return karta hai, ya dher khaali ho to `"-"`.
-- `String top()` upar wali chitthi ka naam bina hataye return karta hai, ya `"-"`.
-- `String moveTo(MailPile other)` is dher ki upar wali chitthi uthata hai, `other` ke upar rakhta hai aur uska naam return karta hai. Agar ye dher khaali ho to `"-"` return karta hai aur kuch nahi badalta.
-- `String listing()` saare naam **upar se neeche** ek ek space ke saath return karta hai, ya `"-"`.
-- `int size()` chitthiyon ki ginti return karta hai.
-
-Class ke aas paas ka program likha hua hai. Wo do dher banata hai aur tumhare methods call karta hai.
+Program tables `1` aur `2` ke liye do dher banata hai.

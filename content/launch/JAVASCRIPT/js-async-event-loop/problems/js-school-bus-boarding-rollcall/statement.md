@@ -1,6 +1,4 @@
-Children board a school bus. Each child has a name and some bags, and they all board **at the same time**.
-
-**Write the async function `boardBus(name, bags, log)`.** It does this:
+**Write the async function `boardBus(name, bags, log)`** for a child boarding a school bus with some bags. It does this:
 
 1. At once, at the moment of the call, it writes `log(name + " steps in")`.
 2. For every bag `i` from 1 to `bags`: it pauses with one `await null`, then writes `log(name + " bag " + i)`.

@@ -1,4 +1,4 @@
-Scorer kai overs ki balls likhta hai. Commentator over dekh sakta hai par **use badal nahi sakta**.
+Ek over ki balls ki class banao, jise reader dekh sake par **badal na sake**.
 
 **Class `Over` likho.** Naye over mein koi ball nahi hoti. Usme hai:
 

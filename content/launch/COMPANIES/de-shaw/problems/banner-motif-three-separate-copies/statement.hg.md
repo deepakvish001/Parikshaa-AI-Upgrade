@@ -1,12 +1,12 @@
-Ek darzi ke paas tyohaar ka lamba banner hai. Wo letters ki ek row hai, string `s`, har patch ka ek letter.
+Tumhe string `s` di gayi hai (banner, har patch ka ek letter). Sabse lamba block dhoondho jo **teen baar aaye, aur copies me koi patch saanjha na ho**.
 
-Wo patches ke ek block ko banner ka **motif** banana chahta hai. Length `L` ka motif **teen baar aana chahiye, aur teeno copies me koi patch saanjha na ho**:
+Length `L` ke liye:
 
 - pehli copy pehle `L` patches hain,
 - aakhri copy aakhri `L` patches hain,
 - beech wali copy poori tarah in dono ke beech me ho.
 
-Beech wali copy baaki dono ko chhoo sakti hai, par unke upar nahi chadh sakti.
+Beech wali copy baaki dono ko chhoo sakti hai, par overlap nahi kar sakti.
 
 **Sabse badi possible `L` batao, aur wo sabse left jagah jahan se beech wali copy shuru ho sakti hai** (positions 1 se shuru). Agar koi `L ≥ 1` nahi chalta, to jawab `0 0` hai.
 

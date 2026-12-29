@@ -1,4 +1,4 @@
-Two bells hang at the door of the hill temple, and a board counts how often they ring. The bells and their ropes are drawn, but nothing happens when you pull. **Make the component `BellRope` in `bell-rope.jsx` ring its bell.** The other files are fixed.
+**Make the component `BellRope` in `bell-rope.jsx` ring its bell.** Two bells hang at a temple door and a board counts the rings, but nothing happens when you press a button. The other files are fixed.
 
 `BellRope` gets two props:
 

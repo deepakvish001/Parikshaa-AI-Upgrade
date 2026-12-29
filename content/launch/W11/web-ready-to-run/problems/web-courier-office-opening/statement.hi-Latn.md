@@ -1,4 +1,4 @@
-Hamara Ratnagiri office Monday ko khulta hai. Uska server Meera ke laptop par chalta hai, bas itna hi. **Aapke paas 30 minute hain: `server.js` ko taiyar karo.** `/ready` ko chhod kar uske routes sahi jawab dete hain. Aap `express` use kar sakte hain.
+**`server.js` ko live hone ke liye taiyaar karo: checked settings, ready ka jawab, logs, saaf band hona aur uncaught errors.** Tumhare paas 30 minute hain. `/ready` chhod kar uske routes sahi jawab dete hain. `express` use kar sakte ho.
 
 **Settings.** Kuch bhi kholne se pehle jaancho.
 

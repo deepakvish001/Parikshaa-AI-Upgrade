@@ -1,13 +1,13 @@
-Ek photo lab har print ko `d` numbers se batati hai, har ink ka ek: wo ink saade grey se kitni upar (positive) ya neeche (negative) gayi. Ek hi photo ke halke aur gehre print ka **mix** same hota hai, bas ek ke numbers doosre ke numbers ke kuch guna hote hain.
+2-D array ki har row ko lambai 1 par scale karo, disha wahi rakhte hue.
 
-Print ko ek teer $x$ samjho jo zero se shuru hota hai. Sirf mix compare karne ke liye har teer ko kaat kar ya kheench kar lambai 1 ka karo aur direction wahi rakho. Aise teer ko **unit vector** kehte hain:
+Print me `d` numbers hain, har ink ka ek, positive ya negative. Ek hi photo ke halke aur gehre print ka **mix** same hota hai, isliye unhe **unit vectors** ke roop me compare karte hain:
 
 $$\|x\| = \sqrt{x_1^2 + x_2^2 + \ldots + x_d^2} \qquad u = \frac{x}{\|x\|}$$
 
-Yahan $\|x\|$ teer $x$ ki lambai hai, $x_j$ ink $j$ ka number hai, aur $u$ is print ka jawab hai.
+Yahan $\|x\|$ row $x$ ki lambai hai, $x_j$ ink $j$ ka number, aur $u$ is row ka jawab.
 
-Saada grey print poora zero hota hai. Uski koi direction nahi, isliye uski row **poori zero hi rehti hai**. Teer kitna bhi chhota ho, agar wo poora zero nahi hai to uski lambai 1 honi chahiye.
+Poori zero wali row ki koi disha nahi, to wo **zeros hi rehti hai**. Baaki har row, kitni bhi chhoti ho, lambai 1 ke saath nikalni chahiye.
 
-**`cut_to_one(prints)` likho.** `prints` 2-D float array hai jisme `n` rows aur `d` columns hain, **har row mein ek print**. Usi shape ka array return karo jisme har row ki lambai 1 ho. Input ko mat badalna.
+**`cut_to_one(prints)` likho.** `prints` `n` rows aur `d` columns wala 2-D float array hai, **har row ek print**.
 
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+**Same shape ka array return karo jisme har row ki lambai 1 ho.** Input ko mat badalna. Aas paas ka program cases padhta hai aur results print karta hai.

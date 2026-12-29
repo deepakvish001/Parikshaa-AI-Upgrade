@@ -1,14 +1,14 @@
-Ek farm office apne yield tree mein sirf kuch hi leaves rakh sakta hai, isliye ye maayne rakhta hai ki agli kaunsi leaf khule. Har leaf apne kheton ki mean yield batati hai, aur tree ka **error** saare kheton par $(y_i - \text{leaf ka mean})^2$ ka sum hai, jahan $y_i$ khet `i` ki yield hai. Leaf kholne ka matlab hai use uske sabse achhe cut par do mein kaatna. Us cut ka **gain** ye hai ki error kitna gira.
+Kam leaves wala regression tree do styles mein ugao, aur batao kaunse leaves khule.
 
-Function `best_cut(X, y, rows, low)` diya hua hai. Integer array `rows` ke kheton ke liye wo `(gain, feature, threshold)` return karta hai; dono nayi leaves ko kam se kam `low` khet milte hain. Agar kisi cut ka gain `1e-9` se upar nahi, to wo `(0.0, -1, 0.0)` return karta hai.
+Tree ki **error** saari rows par $(y_i - \text{mean of its leaf})^2$ ka jod hai. Leaf kholne ka matlab use best cut par do mein kaatna; **gain** error kitni giri.
 
-Tree ek leaf se shuru hota hai, node `0`, jismein saare khet hain. Har khuli leaf se do naye nodes bante hain. Unhe agle do khaali numbers milte hain, pehle left wale ko (`X[i, feature] <= threshold`), phir right wale ko. Do styles hain:
+`best_cut(X, y, rows, low)` diya hai. Ye integer array `rows` wali rows ke liye `(gain, feature, threshold)` deta hai; dono naye leaves ko kam se kam `low` rows. Kisi cut ka gain `1e-9` se upar na ho to `(0.0, -1, 0.0)`.
 
-- `"richest"`: hamesha poore tree mein **sabse bade gain** wali leaf kholo. Sabse bade gain se `1e-9` se kam farq wale gains barabar maane jaate hain: sabse chhota node number kholo.
-- `"level"`: leaves ko upar se **level dar level** kholo, aur ek level ke andar left se right.
+Tree ek leaf, node `0`, se shuru hota hai jisme saari rows hain. Khula leaf do naye nodes banata hai agle do khaali numbers ke saath, pehle left (`X[i, feature] <= threshold`), phir right.
 
-Jis leaf ka koi cut nahi, wo kabhi nahi khulti; style baaki leaves ke saath aage badhta hai. Badhna tab rukta hai jab tree mein `budget` leaves ho jaayein, chahe level ke beech mein, ya jab koi leaf khul na sake.
+- `"richest"`: poore tree mein **sabse bade gain** wala leaf hamesha kholo. Sabse bade se `1e-9` se kam farak wale gains barabar: sabse chhota node number kholo.
+- `"level"`: leaves ko upar se **level by level** kholo, level ke andar left se right.
 
-**`grow(X, y, budget, low, style)` likho.** `X` ka shape `(n, d)` hai. `(opened, place)` return karo: khule nodes ke numbers ki list, kholne ke kram mein, aur ek integer array jismein har khet ki aakhri leaf ka number ho. Inputs ko mat badalna.
+Bina cut wala leaf kabhi nahi khulta. Ugna tab khatam jab tree mein `budget` leaves hon, level ke beech mein bhi, ya koi leaf na khul sake.
 
-Function ke aas paas ka program har case par dono styles chalata hai aur result print karta hai.
+**`grow(X, y, budget, low, style)` likho.** `X` ka shape `(n, d)` hai. **`(opened, place)` return karo**: khule node numbers ki list kram mein, aur har row ke final leaf ka number wala integer array. Inputs mat badalna.

@@ -1,4 +1,4 @@
-Rebuild the sampler below from its text. It walks from pure noise to clean points in a handful of steps, and the steps are not equally long.
+Build the diffusion sampler described below: from pure noise to clean points in a few unequal steps.
 
 ### Setup
 

@@ -1,4 +1,4 @@
-Nadipur Gazette ke front page par reader ek reading size chun sakta hai, par koi text uske saath nahi badalta. Picker aur texts ke beech ke components fixed hain: wo aage kuch nahi dete. **`reading.tsx`, `size-picker.tsx` aur `print-text.tsx` badlo** taaki choice har text tak pahunche. `Reading` pehle se poore page ke bahar lipta hai, `main.tsx` dekho.
+**`reading.tsx`, `size-picker.tsx` aur `print-text.tsx` badlo** taaki newspaper page par chuna reading size har text tak pahunche. Picker aur texts ke beech ke fixed components aage kuch nahi dete. `Reading` pehle se poore page ke bahar lipta hai, `main.tsx` dekho.
 
 - **Har text** jo `PrintText` dikhata hai, chahe article ho, caption ho ya quote, classes `print` aur apna kind rakhta hai. Uspar chune hue size ki class bhi hoti hai: `size-small`, `size-normal` ya `size-large`. Shuru me `size-normal` hai.
 - **Open lines** on ho to har text par class `open-lines` bhi hoti hai. Shuru me ye off hai.

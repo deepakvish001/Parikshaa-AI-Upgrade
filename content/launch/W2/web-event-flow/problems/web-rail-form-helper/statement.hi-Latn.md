@@ -1,19 +1,19 @@
-Hilti hui berth par log railway ke complaint form me bhool jaate hain ki kahan the. **`script.js` likho** taaki wo jagah dikhe aur usi part me madad mile.
+**`script.js` likho** taaki railway complaint form dikhaye ki user kis part me hai aur us part ki help de.
 
-Locked page me teen parts hain, `#journey`, `#trouble` aur `#person`. Har ek `<fieldset class="part">` me uske fields hain, ek `.help` text, aur do chhote texts, `.state` aur `.visits`.
+Locked page me teen parts `#journey`, `#trouble`, `#person`. Har `<fieldset class="part">` me fields, `.help`, `.state`, `.visits`.
 
-**Jab focus bahar se kisi part me aata hai**
+**Jab focus bahar se part me aaye**
 
-- Part ko class `here` milti hai, aur uske `.help` se `hidden` hat jaata hai.
-- `.visits` ginta hai: `Visits: 1`, agli baar `Visits: 2`. Har part ki ginti alag hai.
+- Part ko class `here`, `.help` se `hidden` hate.
+- `.visits` gine: `Visits: 1`, phir `Visits: 2`. Har part alag.
 
-**Jab tak focus usi part ke andar ghoomta hai**, kuch nahi badalta. `Where is my PNR?` bhi kisi field ki tarah apne part ka hai.
+**Usi part ke andar focus ghoome** to kuch na badle. `Where is my PNR?` bhi apne part ka hai.
 
-**Jab focus part se nikalta hai**
+**Jab focus part chhode**
 
-- Class `here` hat jaati hai, aur `.help` par phir se `hidden` hota hai.
-- `.state` kehta hai `Finished`, ya `Not finished` agar koi `required` field khaali hai ya usme sirf spaces hain. Usse pehle wo `Not started` kehta hai.
+- `here` hate, `.help` par phir `hidden`.
+- `.state` `Finished`, ya `Not finished` agar koi `required` field khaali ya sirf spaces. Usse pehle `Not started`.
 
-Khaali jagah ya saade text par click se focus har field se hatta hai, yaani part se bhi.
+Khaali jagah ya saade text par click focus har field se hata deta hai, part se bhi.
 
-**Example.** `PNR number` me click karo, phir `Coach and berth` me: pehla part kehta hai `Visits: 1` aur abhi bhi `Not started`. Ab `Your name` me click karo: pehla part kehta hai `Not finished`, uski help gayi, aur teesre ki dikhti hai.
+**Example.** `PNR number`, phir `Coach and berth`: pehla part `Visits: 1`, `Not started` hi. Ab `Your name`: pehla `Not finished`, help gayi, teesre ki dikhti hai.

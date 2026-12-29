@@ -1,4 +1,4 @@
-A long text has `n` tokens, up to 20000. To save work, each token looks only at **itself and the `w - 1` tokens before it**. Near the start of the text there are fewer tokens to look at, and then it uses only those that exist.
+Compute attention where each token looks only at **itself and the `w - 1` tokens before it**. A text has `n` tokens, up to 20000. Near the start there are fewer tokens to look at, and then only those that exist are used.
 
 `Q` and `K` have shape `(n, d)` and `V` has shape `(n, p)`. For token $i$ let $B_i$ be the positions $j$ with $\max(0, i - w + 1) \le j \le i$. Then
 

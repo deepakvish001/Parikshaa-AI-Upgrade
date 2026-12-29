@@ -1,6 +1,9 @@
-An IT helpdesk is moving to new software. Every old ticket number `x` becomes `x + k`. The old server does this addition in columns, from the last digit to the first, just as we do by hand. A column **carries** if its two digits plus the carry coming in make `10` or more. The missing digits of a shorter number are zeros.
+Count the numbers in a range for which adding `k` never makes a long run of carries.
 
-The server hangs if **more than `c` columns in a row** carry. A ticket is **safe** if adding `k` to it never makes such a run.
+- Every old ticket number `x` becomes `x + k`.
+- The addition is done in columns, from the last digit to the first, as by hand.
+- A column **carries** if its two digits plus the incoming carry make `10` or more. Missing digits of the shorter number are zeros.
+- A ticket is **safe** if adding `k` never makes **more than `c` columns in a row** carry.
 
 **Count the safe tickets with numbers from `l` to `r`**, both included.
 

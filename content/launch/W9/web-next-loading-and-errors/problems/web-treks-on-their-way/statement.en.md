@@ -1,14 +1,12 @@
-The page `/treks` waits for a list from the office. Whoever clicks **See the treks** stays on the old page for a while and clicks again, because nothing seems to happen.
+**Write `app/treks/loading.tsx`, what a visitor sees while the trek list is loading.** The page `app/treks/page.tsx` is ready; your loading view must have the same shape. Today a visitor who clicks **See the treks** seems to stay on the old page and clicks again.
 
-**Write `app/treks/loading.tsx`**, the picture that a visitor sees while the treks are on their way. The page itself, `app/treks/page.tsx`, is ready. Look at it: your picture should have the same shape.
-
-While the page waits, it shows:
+While the page waits it shows:
 
 - The heading `Treks`, as the finished page does.
 - Under it the text `Loading treks…`.
-- A grey list: an element with the class `board`, and in it **four** elements with the class `trek`. In each of them stands one element with the class `bar`. The styles are ready. The club has four treks each season.
+- A grey list: an element with the class `board`, holding **four** elements with the class `trek`. Each holds one element with the class `bar`. The styles are ready. The club has four treks each season.
 
-Nothing on the page may jump when the treks come. The grey list must be exactly as high as the real one, 318 px, on a laptop and on a phone. The classes see to that, if the rows are like the real ones.
+Nothing may jump when the treks arrive: the grey list must be exactly as high as the real one, 318 px, on laptop and phone. The classes do that if the rows are like the real ones.
 
 When the treks are there, the grey rows and `Loading treks…` are gone.
 

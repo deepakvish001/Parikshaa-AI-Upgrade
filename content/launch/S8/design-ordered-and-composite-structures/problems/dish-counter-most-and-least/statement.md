@@ -1,8 +1,10 @@
-A cloud kitchen counts the open orders of every dish. Each dish has a number. Only dishes with at least one open order are **on the board**.
+Keep order counts per dish and give the most and least ordered dish, all in constant time.
+
+Each dish has a number. Only dishes with at least one open order are **on the board**.
 
 - `order(dish)`: the dish gets one more order. Return its new count.
 - `cancel(dish)`: the dish loses one order, if it has any. Return its new count.
-- `drop(dish)`: the dish is sold out. Remove all its orders. Return how many it had.
+- `drop(dish)`: remove all its orders. Return how many it had.
 - `hottest()`: the dish with the most orders.
 - `coldest()`: the dish on the board with the fewest orders.
 

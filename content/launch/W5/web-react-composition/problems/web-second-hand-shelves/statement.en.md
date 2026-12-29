@@ -1,4 +1,4 @@
-At a second-hand market one part, `Shelf`, does the work for every shelf. The page, `market.jsx`, says how a thing looks: books are cards, cycles are rows. Now everything is still packed. **Write `Shelf` in `shelf.jsx`.** The other files are fixed.
+**Write `Shelf` in `shelf.jsx`**: one searchable, selectable list for every kind of thing. The page, `market.jsx`, says how a thing looks: books are cards, cycles are rows. The other files are fixed.
 
 - **The page gives** `label` for the search field, `items` (each with its own `id`), `textOf(item)` for the text to search in, and a function as children.
 - **For each thing in sight** `Shelf` calls `children(item, { chosen, choose })` and puts the answer in an `li` of the `ul` with the class `shelf-list`.

@@ -1,4 +1,4 @@
-A very long platform has `n` lamps in a row, numbered `1` to `n`. All lamps are off at the start of a night. The lamp man presses switches one at a time. Pressing the switch of lamp `x` turns it on if it is off, and off if it is on.
+`n` lamps stand in a line, numbered `1` to `n`, all off at the start. Switches are pressed one at a time. Pressing the switch of lamp `x` turns it on if it is off, and off if it is on.
 
 A **lit patch** is a longest run of neighbouring lamps that are all on.
 

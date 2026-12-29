@@ -32,11 +32,15 @@ import { RunnerUnavailable, type CodeRunner } from "@parikshaa/runner";
  * without a key (a practice contest's) each take a turn of their own, in the
  * order they came, as before.
  *
+ * A fourth lane, `proof`, is the questions made on a learner's accepted code (code-questions.ts), which can always wait:
+ * one program at a time on the learners' runner, only while no learner's program waits, and while it leaves them a free
+ * slot (when there is more than one). It goes before content's, and is never counted in what a learner is told of the queue.
+ *
  * The queue is in this process. Several API servers each keep their own, so
  * the runner sees at most `concurrency` (and the content lane's own) from each.
  */
 
-export type JudgeLane = "contest" | "practice" | "content";
+export type JudgeLane = "contest" | "practice" | "content" | "proof";
 
 /** How the content lane queues: the upload's gates. */
 export interface ContentLaneOptions {
@@ -129,6 +133,9 @@ export function judgeSettingsFromEnv(env: Readonly<Record<string, string | undef
   };
 }
 
+/** The proof lane's: how many may wait, and how long. Turned away, they are asked for again later. */
+export const PROOF_LANE_DEFAULTS = { maxWaiting: 200, waitMs: 5 * 60_000 } as const;
+
 /** The judge had no room: the queue was full, or the wait ran out. */
 export class JudgeBusy extends RunnerUnavailable {
   constructor(readonly reason: "queue_full" | "waited_too_long") {
@@ -151,6 +158,14 @@ export class ContentLaneBusy extends RunnerUnavailable {
           : "No code runner is set up for content checks",
     );
     this.name = "ContentLaneBusy";
+  }
+}
+
+/** The proof lane had no room: its caller asks again later. No learner is told the judge is busy for it. */
+export class ProofLaneBusy extends RunnerUnavailable {
+  constructor() {
+    super("The judge has no room for questions just now");
+    this.name = "ProofLaneBusy";
   }
 }
 
@@ -241,12 +256,13 @@ export class JudgeQueue {
   readonly #contentMaxWaiting: number;
   readonly #contentWaitMs: number;
   readonly #contest = new RoundRobin();
-  readonly #lanes: Record<"practice" | "content", Waiting[]> = { practice: [], content: [] };
+  readonly #lanes: Record<"practice" | "content" | "proof", Waiting[]> = { practice: [], content: [], proof: [] };
   /** Keys given to programs without one: each its own turn. */
   #anonymous = 0;
   /** Slots in use on the learners' runner: theirs, and content's when it shares it. */
   #running = 0;
   #contentRunning = 0;
+  #proofRunning = false;
   #served = { contest: 0, practice: 0, content: 0 };
   #refused = 0;
   #contentRefused = 0;
@@ -294,6 +310,7 @@ export class JudgeQueue {
    */
   async run(request: Parameters<CodeRunner["run"]>[0], lane: JudgeLane, key?: string): ReturnType<CodeRunner["run"]> {
     if (lane === "content") return this.#runContent(request);
+    if (lane === "proof") return this.#runProof(request);
     const contestKey = lane === "contest" ? (key === undefined ? `\u0000${(this.#anonymous += 1)}` : `k:${key}`) : null;
     await this.#turn(lane, contestKey);
     this.#served[lane] += 1;
@@ -321,6 +338,29 @@ export class JudgeQueue {
       if (this.#contentRunner === null) this.#running -= 1;
       this.#next();
     }
+  }
+
+  async #runProof(request: Parameters<CodeRunner["run"]>[0]): ReturnType<CodeRunner["run"]> {
+    if (this.#lanes.proof.length === 0 && this.#proofRoom()) this.#startProof();
+    else if (this.#lanes.proof.length >= PROOF_LANE_DEFAULTS.maxWaiting) throw new ProofLaneBusy();
+    else await this.#wait("proof", PROOF_LANE_DEFAULTS.waitMs, () => new ProofLaneBusy());
+    try {
+      return await this.#runner.run(request);
+    } finally {
+      this.#proofRunning = false;
+      this.#running -= 1;
+      this.#next();
+    }
+  }
+
+  /** Whether a proof program may start now: none running, nobody waiting, and a slot left for the next learner. */
+  #proofRoom(): boolean {
+    return !this.#proofRunning && this.#free() && (this.#concurrency === 1 || this.#running + 1 < this.#concurrency);
+  }
+
+  #startProof(): void {
+    this.#proofRunning = true;
+    this.#running += 1;
   }
 
   /**
@@ -412,7 +452,7 @@ export class JudgeQueue {
   }
 
   /** Wait in a lane until `#next` starts it, or give up after `waitMs`. */
-  #wait(lane: "practice" | "content", waitMs: number, refuse: () => Error): Promise<void> {
+  #wait(lane: "practice" | "content" | "proof", waitMs: number, refuse: () => Error): Promise<void> {
     return new Promise<void>((resolve, reject) => {
       const waiting: Waiting = {
         start: () => {
@@ -444,7 +484,11 @@ export class JudgeQueue {
       if (waiting.key !== undefined) this.#contest.running.set(waiting.key, (this.#contest.running.get(waiting.key) ?? 0) + 1);
       waiting.start();
     }
-    // Then content, in whatever room is left.
+    // Then the questions on accepted code, and content, in whatever room is left.
+    if (this.#lanes.proof.length > 0 && this.#proofRoom()) {
+      this.#startProof();
+      this.#lanes.proof.shift()!.start();
+    }
     while (this.#lanes.content.length > 0 && this.#contentRoom()) {
       this.#startContent();
       this.#lanes.content.shift()!.start();

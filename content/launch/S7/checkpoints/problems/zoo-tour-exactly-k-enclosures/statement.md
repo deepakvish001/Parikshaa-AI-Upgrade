@@ -1,7 +1,11 @@
-A zoo has `n` enclosures joined by paths, so that there is exactly one way between any two. The gate is at enclosure `1`. Enclosure `i` gives `joy[i]` points when visited. Every enclosure `i > 1` has one path to enclosure `parent[i]`, the next one towards the gate, and that path is `len[i]` metres long.
+Choose a tour of exactly `k` enclosures from the gate and back with the largest score.
 
-A tour starts at the gate, visits **exactly `k` different enclosures** (the gate counts as one) and walks back to the gate. To reach an enclosure the visitor must pass through, and so visit, every enclosure on the way. Each path used is walked **twice**, out and back, and every metre walked costs `1` point.
+- `n` enclosures form a tree with the gate at enclosure `1`.
+- Enclosure `i` gives `joy[i]` points. Each `i > 1` has a path of `len[i]` metres to `parent[i]`, towards the gate.
+- A tour starts at the gate, visits **exactly `k` different enclosures** (the gate counts) and returns to the gate.
+- Every enclosure on the way to another is visited too.
+- Each used path is walked **twice**, and every metre walked costs `1` point.
 
-**Find the largest score: total joy of the visited enclosures minus the metres walked.** It may be negative.
+**Return the largest score: total joy minus metres walked.** It may be negative.
 
 Write the function `bestTour(k, parent, length, joy)` (in Python and C: `best_tour`) that returns this score.

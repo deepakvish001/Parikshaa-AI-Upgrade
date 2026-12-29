@@ -1,13 +1,13 @@
-Farhan sir uploads his lectures over a slow line. The bar shows each step. A listener wants to know too, but not eight times. **Write `script.js`.** The other files are fixed, and both live regions are in the HTML.
+**Write `script.js`** so that the lecture upload draws every step but tells a screen reader only a few. The other files are fixed; both live regions are in the HTML.
 
-**The upload.** `startUpload(name, report)` comes from `upload.js`. After each part it calls `report({ percent, state })`. Here a click on `Send next part` sends one part. `What is heard` lists what a screen reader would say.
+`startUpload(name, report)` comes from `upload.js`. After each part it calls `report({ percent, state })`. Here a click on `Send next part` sends one part. `What is heard` lists what a screen reader would say.
 
 **A click on `Upload`** starts the recording chosen in `#lecture`:
 
 - `#bar` goes to `0`, `#percent` to `0%`, and `#trouble` is emptied.
 - `#said` says `Uploading Physics lecture 4`, with the chosen name.
 
-**Each report** sets the `value` of `#bar` and the text of `#percent`, like `40%`. What is said:
+**Each report** sets the `value` of `#bar` and the text of `#percent`, like `40%`.
 
 | `state` | What is said |
 |---|---|

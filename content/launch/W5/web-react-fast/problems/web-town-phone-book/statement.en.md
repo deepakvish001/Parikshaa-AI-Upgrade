@@ -1,6 +1,4 @@
-The phone book of Sitapuri works, but on an old phone the letters come slowly: each one waits until the long list of names is ready.
-
-**Change `phone-book.tsx` so that the letters never wait for the list.** All other files are fixed. Keep `NameField`, `NameList`, the texts, ids and labels.
+**Change `phone-book.tsx` so that the typed letters never wait for the list.** On an old phone each letter of this phone book waits until the long list of names is ready. All other files are fixed. Keep `NameField`, `NameList`, the texts, ids and labels.
 
 - **A letter first.** While somebody writes, a new letter is on the page before the list for it is.
 - **An old list is marked.** While the list is still the one for older letters, `#results` has `aria-busy="true"` and looks pale. At all other times it has `aria-busy="false"`.

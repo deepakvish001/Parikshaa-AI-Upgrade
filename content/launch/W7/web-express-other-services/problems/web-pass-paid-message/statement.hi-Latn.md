@@ -1,4 +1,4 @@
-Hyderabad me log bus pass ka paisa phone se dete hain. Phir payment company hamare server ko batati hai. **`payments.js` me `POST /payments/events` likho**, usi router par jo wahan hai. Aap `express` use kar sakte hain. `server.js` taiyaar hai: wo `process.env.PORT` par sunta hai, usme `GET /passes/:no` hai, aur `POST /company/send` se checks company ka role nibhate hain.
+**`payments.js` me `POST /payments/events` likho**, jo router wahan hai usi par: ye payment company ka wo message leta hai ki bus pass ka paisa aa gaya. `express` use kar sakte ho. `server.js` taiyaar hai: `process.env.PORT` par sunta hai, `GET /passes/:no` rakhta hai, aur checks `POST /company/send` se company ban sakte hain.
 
 ```json
 {"id": "evt_501", "type": "pass.paid", "data": {"pass": "HYD-2041", "days": 30}}

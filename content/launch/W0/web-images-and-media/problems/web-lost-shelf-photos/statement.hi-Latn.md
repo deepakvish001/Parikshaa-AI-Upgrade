@@ -1,6 +1,6 @@
-Hostel me chhooti hui cheezein ek shelf par rakhi hain, aur page har cheez ki photo dikhata hai. Photo ke neeche sirf tag number hai. Jo student photo dekh nahi sakta, use kaam ki koi baat sunai nahi deti. **`index.html` me har `<img>` ko aisa `alt` do ki uska maalik keh sake "ye mera hai".**
+**`index.html` me har `<img>` ko aisa `alt` do ki uska maalik keh sake "ye mera hai".** Photo ke neeche sirf tag number hai.
 
-Ise apne shabdon me, chhota sa likho. Usme ye shabd hone chahiye, kisi bhi order me:
+Har ek ke liye apna chhota sa phrase likho. Usme ye shabd hone chahiye, kisi bhi order me:
 
 | Tag | `alt` ke shabd |
 |---|---|
@@ -12,8 +12,8 @@ Ise apne shabdon me, chhota sa likho. Usme ye shabd hone chahiye, kisi bhi order
 Niyam:
 
 - Seedhe cheez se shuru karo, `Photo of`, `Picture of` ya `Image of` se nahi.
-- `alt` me `cap.svg` jaisa file ka naam na ho.
-- Har `alt` sirf apni picture ke baare me bataye.
-- Baaki page jaisa hai waisa hi rehne do.
+- `alt` me `cap.svg` jaisa file name na ho.
+- Har `alt` sirf apni picture ke baare me ho.
+- Baaki page waisa hi rehne do.
 
-Example: khoyi hui paani ki bottle ke liye `alt="Green water bottle with a cricket sticker"` achha hai. `alt="Bottle"` kam hai, kyunki bottle to das students ke paas hai.
+Example: khoyi hui water bottle ke liye `alt="Green water bottle with a cricket sticker"` achha hai. `alt="Bottle"` kam hai, kyunki bottle to das students ke paas hai.

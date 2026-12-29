@@ -1,4 +1,4 @@
-At the college quiz two teams share one keyboard, and the host decides when a key counts. **Put `listen` in `buzzer.ts` right.** The other files are fixed; `board.ts` has the three functions you need.
+**Put `listen` in `buzzer.ts` right**: a quiz buzzer where two teams share one keyboard. The other files are fixed; `board.ts` has the three functions you need.
 
 - **Start** opens the buzzers: `say("Buzzers open")`.
 - While they are open, the first key of a team wins. Kaveri has `a` and `s`, Narmada has `k` and `l`. That team gets **one** point, the line says `Kaveri was first`, and the buzzers are closed until the next Start.

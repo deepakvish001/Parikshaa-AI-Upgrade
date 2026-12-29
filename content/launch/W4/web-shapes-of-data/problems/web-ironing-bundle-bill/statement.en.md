@@ -1,6 +1,6 @@
-Suthra Ironing keeps two slips: the bundle as the customer brought it, and the bill. Making the bill spoils the first slip. Tick **Back by evening** a few times and watch the rates climb. **Repair `bundle.ts` so that nothing in it changes the bundle it is given.** The other files are fixed.
+**Repair `bundle.ts` so that nothing in it changes the bundle it is given.** Making the bill now spoils the customer's slip: tick **Back by evening** a few times and watch.
 
-`readonly` lets the compiler look out for you. Before a field it says: read it, never set it. Before a list type it says: no `sort`, no `push`, no new item in this list.
+`readonly` lets the compiler watch for you. Before a field it says: read it, never set it. Before a list type it says: no `sort`, no `push`, no new item in this list.
 
 ```ts
 type Book = { readonly title: string };

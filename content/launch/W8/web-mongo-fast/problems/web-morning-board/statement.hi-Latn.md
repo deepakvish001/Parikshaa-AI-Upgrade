@@ -1,4 +1,4 @@
-Har subah repair shop ki ek screen us din ke jobs dikhati hai. Board sahi hai, par khulne me bahut der lagti hai. **`board.js` dobara likho** taaki wo database se kam maange. Jawab wahi rehna chahiye.
+**`board.js` dobara likho** taaki repair shop ke din ke jobs wala board database se kam maange. Jawab waisa hi rahe; abhi use aane me bahut der lagti hai.
 
 `GET /board?day=2026-03-04`
 

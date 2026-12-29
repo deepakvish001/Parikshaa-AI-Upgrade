@@ -1,4 +1,4 @@
-A dam's gate takes one keeper at a time, yet tonight two read the same order and both turn the wheel. **Mend `workAtGate(gate, keeper, work)` in `gates.js`** so that this cannot happen.
+**Mend `workAtGate(gate, keeper, work)` in `gates.js`** so that only one keeper can have a dam's gate at a time. Now two read the same order and both turn the wheel.
 
 **The gate is free:** the keeper has it from the moment of the call. Then
 

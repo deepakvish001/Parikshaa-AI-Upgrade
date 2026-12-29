@@ -1,6 +1,4 @@
-A post office keeps one slip for every registered letter. The first decision written on a slip is final. A decision may also say "take whatever that other office says", and then the slip is already decided even though the answer has not arrived.
-
-**Write `makeSlip()`.** It returns an object with:
+**Write `makeSlip()`**, a slip whose first decision is final, even if that decision is "follow another promise" and the answer has not arrived. It returns an object with:
 
 - `promise`: the promise of the slip.
 - `resolve(x)`: `x` is a number or a promise. A number fulfils `promise` with it. A promise makes `promise` follow it.

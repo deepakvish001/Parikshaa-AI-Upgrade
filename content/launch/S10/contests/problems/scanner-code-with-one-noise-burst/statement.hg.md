@@ -1,7 +1,8 @@
-Sorting belt ke upar laga scanner ek lambi reading `t` likhta hai. Usme `m` letters ka parcel code `p` aana chahiye, par kabhi kabhi **code ke beech me** scanner par shor aa jaata hai.
+`t` ke wo substrings gino jo code `p` ke andar noise ka ek block daalne se bante hain.
 
-Substring `t[a..b]` **noisy read** hai agar wo `p` se aise ban sake: `p` ko pehle hisse aur aakhri hisse me kaato, **dono khaali nahi**, aur unke beech `g` letters ka shor daalo, jahan `1 ≤ g ≤ G`. Shor me koi bhi letters ho sakte hain.
+- `t` ek lambi reading hai aur `p` `m` letters ka code.
+- Substring `t[a..b]` **noisy read** hai agar aise ban sake: `p` ko pehle aur aakhri hisse me kaato, **dono non-empty**, aur beech me noise ke `g` letters daalo, `1 ≤ g ≤ G`. Noise ke letters kuch bhi ho sakte hain.
 
-**Positions ke aise jodon `(a, b)` ko gino jinke liye `t[a..b]` noisy read hai.** Ek substring ek hi baar gina jaata hai, chahe kai cuts use samjha dein. Alag positions par same strings alag gine jaate hain.
+**Aise pairs `(a, b)` gino jinke liye `t[a..b]` noisy read hai.** Substring ek hi baar gina jaata hai, chahe kai cuts use samjhayein. Alag positions ki same strings alag gini jaati hain.
 
 Function `countNoisy(t, p, G)` likho (Python aur C me: `count_noisy`) jo ye ginti lautaye.

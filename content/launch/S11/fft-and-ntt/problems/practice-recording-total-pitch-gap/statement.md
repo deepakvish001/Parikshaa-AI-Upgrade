@@ -1,6 +1,6 @@
-Meera learns a raga. Her teacher has a long recording of `n` notes, and each note has a pitch from `1` to `10`. Meera has practised a short phrase of `m` notes.
+A recording has `n` notes, each with a pitch from `1` to `10`. A short phrase has `m` notes.
 
-She may lay the phrase on the recording so that it starts at note `s` and covers the notes `s, s+1, ..., s+m-1`. The **gap** of this start is the sum, over all `m` places, of `|recording pitch − phrase pitch|`.
+The phrase may be laid on the recording so that it starts at note `s` and covers notes `s, s+1, ..., s+m-1`. The **gap** of this start is the sum, over all `m` places, of `|recording pitch − phrase pitch|`.
 
 **Find the gap of every start `s = 1, 2, ..., n−m+1`.**
 

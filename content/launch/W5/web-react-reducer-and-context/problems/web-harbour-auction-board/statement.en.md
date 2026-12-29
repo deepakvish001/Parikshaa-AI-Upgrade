@@ -1,4 +1,4 @@
-At the harbour, fish is sold lot by lot. The page takes every bid, and one click draws all its parts again. **Change `auction.tsx`** so that the auction is right and only the parts that need it are drawn. Keep the three exported names; the other files are fixed.
+**Change `auction.tsx`** so that a fish auction is right and only the parts that need it are drawn. The page takes every bid, and one click draws all its parts again. Keep the three exported names; the other files are fixed.
 
 **The rules.** A bid counts only if
 

@@ -1,4 +1,4 @@
-A Navratri fair has `n` stalls, numbered `1` to `n`. Each stall hangs one lantern, and its colour is a lowercase letter: stall `i` has the colour `s[i]`. There are `m` one-way lanes between stalls.
+Find the walk in a one-way graph that sees one colour the most times. There are `n` stalls, numbered `1` to `n`. Stall `i` has a lantern with the colour `s[i]`, a lowercase letter. There are `m` one-way lanes between stalls.
 
 A **walk** starts at any stall, follows lanes in their direction, and may stop at any stall. Its score is the number of lanterns of the colour it saw most often. A lantern is counted every time its stall is visited.
 

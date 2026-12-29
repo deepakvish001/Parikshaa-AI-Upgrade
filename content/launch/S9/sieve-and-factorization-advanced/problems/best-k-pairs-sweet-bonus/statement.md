@@ -1,6 +1,6 @@
-At a sweet fair there are `n` halwais. Halwai `i` has made `a_i` pedas. Any **two different halwais** can set up a shared stall: they pack all their pedas into boxes of one common size, with nothing left over, and they use the largest size possible. So the pair `(i, j)` has box size `gcd(a_i, a_j)`, and earns that many rupees of bonus.
+There are `n` halwais (sweet makers), and halwai `i` has made `a_i` pedas. Any **two different halwais** form a pair. The pair `(i, j)` has box size `gcd(a_i, a_j)`, and earns that many rupees of bonus.
 
-The organiser pays the bonus to only `K` pairs: the `K` pairs with the **largest** box sizes. Pairs are counted by halwais, not by numbers: two pairs with the same numbers of pedas are still two different pairs, and each pair is counted once.
+The bonus is paid to only `K` pairs: the `K` pairs with the **largest** box sizes. Pairs are counted by halwais, not by numbers: two pairs with the same numbers of pedas are still two different pairs, and each pair is counted once.
 
 **Find the total bonus paid.**
 

@@ -1,6 +1,4 @@
-Club ka app trek leaders ko `/api/leaders` wali API se leta hai, aur wo chalta hai. Home page par bhi wahi leaders dikhne chahiye. Jisne page likha, uske laptop par dikhte the. Asli site par page kabhi nahi khulta: wahan site kisi aur address par chalti hai, aur `localhost:3000` par koi jawab nahi deta.
-
-**Home page ko khulne layak banao**, site kahin bhi chale. Tum `app/page.tsx`, `app/api/leaders/route.ts` aur `lib/leaders.ts` badal sakte ho. Office ka roster `lib/roster.ts` ke `readRoster()` se aata hai, jo taiyaar hai.
+**Trek leaders wala home page khulne layak banao, site kahin bhi chale.** Wo author ke laptop par chalta hai, par asli site par `localhost:3000` par koi jawab nahi deta. `/api/leaders` wali API chalti hai, aur club ka app use leta hai. Tum `app/page.tsx`, `app/api/leaders/route.ts` aur `lib/leaders.ts` badal sakte ho. Roster `lib/roster.ts` ke `readRoster()` se aata hai, jo taiyaar hai.
 
 - Page par har leader ka ek `<li>` hai, jaise `Tashi Dorje (Upper Kheri), 67 treks`.
 - `GET /api/leaders` waise hi jawab deta rahe jaise aaj deta hai: `{"name", "village", "treks"}` ki list.

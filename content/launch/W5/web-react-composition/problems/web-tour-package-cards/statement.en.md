@@ -1,4 +1,4 @@
-A tour office shows trips and rooms as cards. The page, `tours.jsx`, puts `Package` cards inside a `PackageGroup`, some deeper, in a box with a heading. **Write `package-group.jsx` and `package.jsx`** so that each group is one choice. The other files are fixed.
+**Write `package-group.jsx` and `package.jsx`** so that each group of trip or room cards is one choice. The page, `tours.jsx`, puts `Package` cards inside a `PackageGroup`, some deeper, in a box with a heading. The other files are fixed.
 
 `group-context.js` gives you `GroupContext`. `<GroupContext value={…}>` shares a value with every part inside, however deep; `useContext(GroupContext)` reads it there.
 

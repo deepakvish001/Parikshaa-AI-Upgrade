@@ -1,17 +1,19 @@
-Ek lab ke paas chhota network hai jo January ke aasmaan ki photos mein patang dhoondta hai. Jo unit har photo par 0 deta hai wo **dead** hai: memory leta hai aur kuch nahi seekhta. Saari photos ek saath memory mein nahi aati, isliye ek tool unhe batches mein padhta hai aur batata hai ki har layer ka kitna hissa dead hai. Use ek junior engineer ne likha hai, aur tum uska review kar rahe ho.
+Us tool mein **bug dhoondho** jo batata hai ki har ReLU layer ke kitne units dead hain (har input par 0 dete hain). Data ek saath memory mein nahi aata, isliye batches mein padha jaata hai.
 
-`layers` jodon `(W, b)` ki list hai. Jis layer mein $p$ inputs aur $q$ units hain, uske `W` ka shape $(p, q)$ hai aur `b` ka $(q,)$. Numbers ki row $h$ layer se aise guzarti hai
+`layers` `(W, b)` pairs ki list hai. $p$ inputs aur $q$ units wali layer mein `W` ka shape $(p, q)$ aur `b` ka $(q,)$ hai. Ek row $h$ layer se aise guzarti hai:
 
 $$h \leftarrow \max(0, \; h W + b)$$
 
-har unit ke liye alag, aur result agli layer mein jaata hai. `batches` 2-D arrays ki list hai, har photo ki ek row; alag batches mein rows ki ginti alag ho sakti hai. `dead_shares(batches, layers)` ko ye **karna chahiye**:
+unit by unit, aur result agli layer mein jaata hai. `batches` 2-D arrays ki list hai, har input ki ek row; batches mein rows ki ginti alag ho sakti hai.
 
-- Har batch ki har row ko saari layers se guzaaro.
-- Unit tab dead hai jab poore data set ki **saari** rows par, sab batches mila kar, uska output 0 ho.
-- Har layer ke liye uske dead units ki ginti ko uske units ki ginti se divide karke return karo.
+**`dead_shares(batches, layers)` ko:**
 
-Ek list return karo jisme har layer ka ek share ho. Inputs ko mat badalna.
+- har batch ki har row saari layers se guzaarni hai;
+- unit ko dead tab maanna hai jab poore data set ki **saari** rows par, saare batches milakar, uska output 0 ho;
+- har layer ke liye dead units ki ginti, units ki ginti se divide karke, return karni hai.
 
-**Logon ko kya dikhta hai.** Wahi network aur wahi photos, par batch size badalne se report badal jaati hai. Saari photos ek hi batch mein hon to shares ek dheemi jaanch se milte hain. Ek-ek photo ke batches par tool kehta hai ki lagbhag sab kuch dead hai, jabki network patang bahut achhe se dhoondta hai.
+Inputs ko mat badalna.
 
-Program chalta hai. **Galti dhoondo aur `dead_shares` ko theek karo.**
+**Log kya dekhte hain.** Same network aur data par batch size badalne se report badal jaati hai. Sab ek batch mein ho to shares sahi hain. Ek row ke batches mein tool kehta hai lagbhag sab dead hai, jabki network bahut achha chalta hai.
+
+**Dhoondho kya galat hai aur `dead_shares` theek karo.**

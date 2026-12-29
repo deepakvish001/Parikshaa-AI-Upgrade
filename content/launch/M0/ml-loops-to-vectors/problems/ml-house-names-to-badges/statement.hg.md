@@ -1,15 +1,15 @@
-Sports day par school mein `k` houses hain, jinke number `0` se `k - 1` tak hain. Har bachcha ek house mein hai. Jis naye bachche ka abhi koi house nahi, uske liye `-1` likha hai.
+House numbers ke array ko one-hot table me badlo.
 
-Computer model ko house number maatra ki tarah nahi padhna chahiye: house 3, house 1 ka "teen guna" nahi hai. Isliye har bachche ko **`k` jagah wali row** dete hain, har house ki ek jagah. Bachche ke apne house ki jagah 1 hota hai, aur baaki sab jagah 0.
+`k` houses hain, `0` se `k - 1` tak. Jis bachche ka abhi house nahi, use `-1` likha hai. Model house 3, maan lo, ko house 1 ka "teen guna" na samjhe, isliye har bachche ko **`k` jagahon ki row** milti hai: uske house par 1, baaki sab par 0. Aisi row **one-hot** kehlati hai.
 
-`k = 4` ho to house `2` banta hai `0 0 1 0`. Aisi row ko **one-hot** kehte hain: sirf ek jagah "on" hai. House `-1` wale bachche ki row mein sirf zero hote hain.
+`k = 4` me house `2` `0 0 1 0` banta hai. House `-1` wale bachche ki row me sirf zeros hain.
 
 $$B_{ij} = 1 \text{ if } h_i = j, \text{ otherwise } B_{ij} = 0$$
 
-Yahan $h_i$ bachche $i$ ka house hai, aur $B_{ij}$ table ki row $i$ aur column $j$ ka number hai.
+Yahan $h_i$ bachche $i$ ka house hai, aur $B_{ij}$ row $i$, column $j$ ka number.
 
-**Naya idea: arrays se indexing.** `T[r, c]` mein whole numbers ke do arrays de sakte ho. Tab iska matlab hai cells `(r[0], c[0])`, `(r[1], c[1])` aur aage, sab ek saath. Isliye `T[np.array([0, 1]), np.array([5, 3])] = 9` sirf do cells mein 9 likhta hai: row 0, column 5 aur row 1, column 3.
+**Naya idea: arrays se indexing.** `T[r, c]` do poore numbers ke arrays le sakta hai, matlab cells `(r[0], c[0])`, `(r[1], c[1])` waghera ek saath. To `T[np.array([0, 1]), np.array([5, 3])] = 9` sirf do cells me 9 likhta hai: row 0, column 5 aur row 1, column 3.
 
-**`badge_table(houses, k)` likho.** `houses` `n` whole numbers ka array hai aur `k` houses ki ginti. 0 aur 1 ki table return karo, jiska shape `(n, k)` hai. Kisi house mein ek bhi bachcha na ho, ye ho sakta hai; uska column table mein rehta hai.
+**`badge_table(houses, k)` likho.** `houses` `n` poore numbers ka array hai aur `k` houses ki ginti.
 
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+**0 aur 1 ki table return karo, shape `(n, k)`.** Jis house me koi bachcha nahi, uska column bhi rehta hai. Aas paas ka program cases padhta hai aur results print karta hai.

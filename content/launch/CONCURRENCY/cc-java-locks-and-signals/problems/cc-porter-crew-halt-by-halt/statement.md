@@ -1,6 +1,4 @@
-A parcel train stops at `h` halts. The same `p` porters, each a thread of its own, travel with it. At every halt each porter loads some bags and reports the number. A porter must not start the next halt until **everyone** has finished this one.
-
-**Write the class `PorterCrew`.**
+**Write the class `PorterCrew`**, a barrier for `p` porter threads that travel through `h` halts. At every halt each porter loads some bags and reports the number. A porter must not start the next halt until **everyone** has finished this one.
 
 - `PorterCrew(int porters, Note note)`
 - `void load(int porter, int bags) throws Exception`: porter `porter` (from `1` to `p`) has loaded `bags` bags at the current halt. The call returns only after all `p` porters have called `load` for this halt.

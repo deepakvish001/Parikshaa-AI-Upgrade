@@ -1,4 +1,4 @@
-Parivaar ka ek hissa Puri train se jaata hai, doosra bus se. Page `PeopleGroup` ko do baar dikhata hai, par har ek me ek hi insaan hai aur labels kuch nahi karte. **`people-group.jsx` me ise chalao.** Baaki files fixed hain. Classes, texts aur buttons ke naam waise hi rakho.
+**`people-group.jsx` me `PeopleGroup` chalao**: logon ki list, rows jodo aur hatao. Page ise do baar dikhata hai (train, bus), par har ek me ek hi insaan aur bekaar labels. Baaki files fixed hain. Classes, texts aur buttons ke naam rakho.
 
 - Har group ek khaali insaan se shuru hota hai. **Add a person** ant me ek aur jodta hai.
 - Har insaan ek group hai jiska naam `Person 1`, `Person 2` waghairah hai, aur usme ek text field **Name** aur ek number field **Age** hai.

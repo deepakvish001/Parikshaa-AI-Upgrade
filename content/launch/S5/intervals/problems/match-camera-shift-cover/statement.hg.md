@@ -1,11 +1,9 @@
-Raipur ka inter-school cricket final local cable channel par live dikhaya ja raha hai. Match minute `0` se minute `T` tak chalta hai. Beech ke har pal par kam se kam ek camera chalna chahiye.
+Ek match minute `0` se minute `T` tak chalta hai. Har student ek tay shift me film kar sakta hai. Kam se kam kitne students chahiye taaki match ke har pal koi camera chal raha ho, wo nikaalo.
 
-School ke media club me `n` students hain jo camera pakad sakte hain. Student `i` ek **shift** `[l, r)` ke liye free hai: minute `l` se minute `r` tak. Minute `r` par student chala jaata hai. Jo student chuna jaata hai wo poori shift film karta hai.
+Student `i` ek **shift** `[l, r)` me free hai: minute `l` se minute `r` tak, aur minute `r` par chala jaata hai. Chuna gaya student poori shift film karta hai.
 
-Agar ek shift minute `r` par khatam hoti hai aur doosri usi minute `r` par shuru hoti hai, to handover smooth hai: koi pal bina camera ke nahi rehta. Par agar agli shift 1 minute bhi der se shuru ho, to us minute me koi film nahi karta.
+Ek shift minute `r` par khatam ho aur doosri usi minute `r` par shuru ho, to koi gap nahi. Agli shift 1 minute bhi der se shuru ho, to us minute me koi film nahi karta. Shift minute `T` ke baad bhi khatam ho sakti hai. Kai students ki shift ek jaisi ho sakti hai.
 
-Koi shift minute `T` ke baad tak chal sakti hai; ye theek hai. Kai students ki shift ek jaisi ho sakti hai.
+**Har match ke liye, kam se kam kitne students chunne honge taaki minute `0` se minute `T` tak har pal camera ho, wo print karo. Kisi bhi chunaav se na ho sake to `-1` print karo.**
 
-**Har match ke liye sabse kam students print karo jinhe chunne par minute `0` se minute `T` tak ke har pal par camera ho. Agar students ka koi bhi chunaav ye nahi kar sakta, to `-1` print karo.**
-
-Function `fewestCameras(shifts, T)` likho (Python aur C me: `fewest_cameras`) jo ek match ke liye ye number lautaye. Har chune gaye camera ke liye saari shifts dobara check karna bahut dheema hai jab `5 · 10^4` shifts hon.
+`fewestCameras(shifts, T)` function likho (Python aur C me: `fewest_cameras`) jo ek match ka ye number lautaaye. `5 · 10^4` shifts hon to har camera chunte waqt saari shifts dobara check karna bahut slow hai.

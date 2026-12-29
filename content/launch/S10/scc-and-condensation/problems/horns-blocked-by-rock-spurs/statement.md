@@ -1,9 +1,11 @@
-`n` villages sit on the slopes of a deep valley. Every village has a long horn. Normally the horn of village `u` is heard in every other village `v`. But rock spurs block `m` directions: for a listed pair `u v`, village `v` **cannot hear** the horn of `u` directly. The pair works one way only: `v` may still be heard at `u`.
+Count the groups of villages that can message each other when almost every pair is connected.
 
-A village that hears a message blows its own horn to pass it on. So a message can travel through many villages.
+There are `n` villages. Normally the horn of village `u` is heard in every other village `v`. But `m` directions are blocked: for a listed pair `u v`, village `v` **cannot hear** `u` directly. The pair works one way only: `v` may still be heard at `u`.
 
-Two villages are **partners** if a message can go from each of them to the other. A **party** is a largest possible set of villages in which every two are partners. A village with no partner is a party of its own. A **herald** is a village whose message reaches every village. Sometimes there is no herald.
+A village that hears a message blows its own horn, so a message can travel through many villages.
 
-**Find the number of parties, the number of heralds, and the size of the biggest party.**
+Two villages are **partners** if a message can go from each of them to the other. A **party** is a largest possible set in which every two are partners; a village with no partner is its own party. A **herald** is a village whose message reaches every village. Sometimes there is none.
 
-Write the function `hornGroups(n, blocked)` (in Python and C: `horn_groups`) that returns these three numbers.
+**Return the number of parties, the number of heralds, and the size of the biggest party.**
+
+Write the function `hornGroups(n, blocked)` (in Python and C: `horn_groups`).

@@ -1,6 +1,4 @@
-Hospital ward mein patients call button kai baar dabaate hain. Nurse ki bell ek bed ke **presses ke ek burst par ek baar** bajni chahiye, har press par nahi.
-
-**`makeBell(wait, maxWait, setTimer, clearTimer, ring)` likho.** Ye teen functions wala object return karta hai:
+**`makeBell(wait, maxWait, setTimer, clearTimer, ring)` likho**, taaki nurse ki bell ek bed ke **presses ke ek burst par ek baar** baje, har press par nahi. Ye teen functions wala object return karta hai:
 
 - `press(bed)`: is bed se ek press. Agar bed wait nahi kar raha, to naya burst shuru hota hai.
 - `cancel(bed)`: is bed ka burst bhool jao, bina ring ke. Agar bed wait nahi kar raha, to kuch mat karo.

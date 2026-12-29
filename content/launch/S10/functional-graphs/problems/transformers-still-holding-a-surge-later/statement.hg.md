@@ -1,7 +1,9 @@
-Board ke `n` transformer wale network par toofan aata hai. Transformer `i` ke paas jo bhi hai wo use transformer `to[i]` ko bhej deta hai (ye khud `i` bhi ho sakta hai).
+Diye gaye minute par kitne transformers ke paas surge hai, gino.
 
-Minute `0` par **har** transformer me ek surge hai. Har minute saare surge ek saath chalte hain, har ek apne transformer `i` se `to[i]` par. Ek hi transformer par pahunche surge jud kar ek ho jaate hain.
+- `n` transformers; transformer `i` apna sab kuch `to[i]` ko bhejta hai (khud ko bhi ho sakta hai).
+- Minute `0` par **har** transformer ke paas surge hai.
+- Har minute saare surges ek saath `i` se `to[i]` jaate hain. Ek transformer par pahunchne wale surges ek ban jaate hain.
 
-Tumhe `q` sawaal milte hain. **Har number `k` ke liye batao ki minute `k` par kitne transformers me surge hai.**
+`q` sawaal hain. **Har `k` ke liye batao minute `k` par kitne transformers ke paas surge hai.**
 
-Function `liveTransformers(n, to, ks)` likho (Python aur C me: `live_transformers`) jo har sawaal ka jawab usi kram me lautaye.
+Function `liveTransformers(n, to, ks)` likho (Python aur C me: `live_transformers`) jo har sawaal ka ek jawab kram me lautaye.

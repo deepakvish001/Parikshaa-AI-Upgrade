@@ -1,4 +1,4 @@
-Mysuru ki bus app din ki saari trips ek saath load karti hai. 2G phone par isme bahut der lagti hai. **`smaller.js` me `sendSmaller(req, res, { type, body })` likho.** Taiyaar `server.js` ka har route isi se jawab deta hai. `type` matlab `Content-Type`, `body` ek text hai, ya photo ke liye Buffer.
+**`smaller.js` me `sendSmaller(req, res, { type, body })` likho**, jo bade text jawab ko pack karta hai taaki slow phones par jaldi load hon. Taiyaar `server.js` ka har route isi se jawab deta hai. `type` `Content-Type` hai, `body` ek text, ya photo ke liye Buffer.
 
 Body ko **gzip** se pack karke bhejo jab teeno baatein sahi hon:
 
@@ -19,4 +19,4 @@ Phone ko kya milta hai ye dekhne ke liye `GET /seen?path=/timetable&accept=gzip`
 {"status": 200, "encoding": "gzip", "vary": "accept-encoding", "sameBody": true}
 ```
 
-aur kuch aur fields, jinme `bytesSent` bhi hai. Server `process.env.PORT` par sunta hai. Aap `express` aur Node ke apne modules use kar sakte hain.
+aur kuch aur fields, jinme `bytesSent` bhi hai. Server `process.env.PORT` par sunta hai. Tum `express` aur Node ke apne modules use kar sakte ho.

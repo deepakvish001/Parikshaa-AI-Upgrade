@@ -1,6 +1,4 @@
-Post office mein clerk aur postman ke beech ek shelf hai jisme **ek hi chitthi** aati hai.
-
-**Class `Shelf` likho** jisme do methods hon, dono shelf par hi `wait` aur `notify` ya `notifyAll` use karein:
+**Class `Shelf` likho**, jisme **ek hi chitthi** aati hai, do methods ke saath; dono shelf par hi `wait` aur `notify` ya `notifyAll` use karein:
 
 - `synchronized void put(String letter) throws InterruptedException`: jab tak shelf bhara hai, ruko. Phir chitthi rakho.
 - `synchronized String take() throws InterruptedException`: jab tak shelf khali hai, ruko. Phir chitthi uthao aur return karo.

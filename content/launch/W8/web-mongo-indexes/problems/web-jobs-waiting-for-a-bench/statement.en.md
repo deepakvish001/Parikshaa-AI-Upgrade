@@ -1,4 +1,4 @@
-A technician at bench B-2 is free for 45 minutes and asks: which jobs can I finish now? The screen shows the **10 that have waited longest**. Its question stands in `queue.js` and is right:
+**Change `prepare(db)` in `indexes.js`** so that the question "which waiting jobs can this bench finish now?" costs little. The screen shows the **10 that have waited longest**. The question stands in `queue.js` and is right:
 
 ```js
 jobs.find({ bench, status: "waiting", minutes: { $lte: minutes } }).sort({ takenOn: 1 }).limit(10)

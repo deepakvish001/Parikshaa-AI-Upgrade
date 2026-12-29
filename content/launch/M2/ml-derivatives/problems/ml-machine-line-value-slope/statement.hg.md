@@ -1,14 +1,14 @@
-Kuch chhoti machines ek line mein khadi hain. Number `x` pehli machine mein jaata hai, uska result doosri mein, aur aise hi aage. Aakhri result hi jawab $y$ hai.
+`x` ko operations ki chain se guzaaro aur result aur uska derivative dono lautao.
 
-Agar machine mein aane wala number $z$ hai, to machine ye deti hai:
+Step me $z$ aaye to:
 
 - `add c`: $z + c$
 - `scale c`: $c \cdot z$
-- `power c`: $z^c$, jahan `c` 0 se 4 tak ka whole number hai, aur har $z$ ke liye $z^0 = 1$, 0 ke liye bhi
+- `power c`: $z^c$, `c` 0 se 4 tak poora number, aur har $z$ ke liye $z^0 = 1$, 0 ke liye bhi
 - `exp`: $e^z$
-- `log`: $z$ ka natural logarithm (base $e$)
-- `tanh`: $\tanh(z)$, jiski $z$ par slope $1 - \tanh(z)^2$ hai
+- `log`: $z$ ka natural log
+- `tanh`: $\tanh(z)$, slope $1 - \tanh(z)^2$
 
-**`line_value_slope(steps, x)` likho.** `steps` line ke kram mein `(name, c)` jodon ki list hai. `exp`, `log` aur `tanh` ke liye number `c` 0 hai aur uska koi matlab nahi. `x` shape `(m,)` ka `float64` array hai; har entry line se alag alag guzarti hai.
+**`line_value_slope(steps, x)` likho.** `steps` order me `(name, c)` pairs ki list hai. `exp`, `log`, `tanh` me `c` 0 hai aur uska koi matlab nahi. `x` shape `(m,)` ka `float64` array hai; har entry alag guzarti hai.
 
-Shape `(m,)` ke do arrays return karo: jawab $y$, aur slopes $\frac{dy}{dx}$, jo batati hain ki pehla number badalne par aakhri result kitni tezi se badalta hai. Ek bhi machine na ho to $y = x$ aur slope 1 hai. `x` ko mat badalna.
+**Shape `(m,)` ke do arrays return karo:** results $y$ aur slopes $\frac{dy}{dx}$. Koi step na ho to $y = x$ aur slope 1. `x` ko mat badalna.

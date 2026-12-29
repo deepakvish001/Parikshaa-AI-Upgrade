@@ -1,7 +1,5 @@
-A class teacher typed the register of a test in a hurry. Most entries are marks, but some are words such as `AB`, or typing mistakes such as `4o`.
+Write `static String readMark(String word)`: if `word` is a whole number that fits in an `int`, return `mark ` followed by the number; otherwise return `skip ` followed by the word exactly as it is.
 
-**Write the method `static String readMark(String word)`.** If `word` is a whole number that fits in an `int`, return `mark ` followed by the number. Otherwise return `skip ` followed by the word exactly as it is.
+A whole number is an optional `+` or `-` sign followed by digits. Print the number the normal way, so `007` gives `mark 7`. A negative mark is a penalty and is valid. Entries can be words like `AB` or typos like `4o`.
 
-A whole number is an optional `+` or `-` sign followed by digits. The number is printed in the normal way, so `007` gives `mark 7`. A negative mark is a penalty and is valid.
-
-The program around the method reads the entries, prints your answer for each one and then prints the total of all the marks.
+The program prints your answer for each entry and then the total of all marks.

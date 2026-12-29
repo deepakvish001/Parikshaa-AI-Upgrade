@@ -1,7 +1,7 @@
-A telegraph office in the hills runs on a battery. In the morning the battery holds `s` units. The day is a row of `a + b` slots:
+A battery holds `s` units in the morning. The day is a row of `a + b` slots:
 
 - in `a` of the slots the clerk **cranks** the generator, and the battery gains `1` unit;
-- in the other `b` slots she **sends** a telegram, and the battery loses `k` units.
+- in the other `b` slots the clerk **sends** a telegram, and the battery loses `k` units.
 
 A telegram can be sent only if the battery has at least `k` units at that moment, so the battery never drops below zero. It has no upper limit.
 

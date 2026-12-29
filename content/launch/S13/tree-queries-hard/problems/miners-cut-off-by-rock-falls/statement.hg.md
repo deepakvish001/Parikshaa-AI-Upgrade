@@ -1,13 +1,16 @@
-Ek mine me `n` caves hain. Cave `1` mine ke muh par hai, aur baaki har cave kisi purani cave se khodi gayi, dono ke beech ek tunnel hai. To kisi bhi do caves ke beech theek ek raasta hai. Har cave me ek miner baitha hai.
+Tree paths band aur saaf hote hain; gino kitne miners cave `v` tak aa sakte hain.
 
-Shuru me saari tunnels khuli hain. Phir ek ke baad ek `q` cheezein hoti hain:
+- `n` caves hain. Cave `1` mine ke muh par hai, baaki har cave ki tunnel us purani cave tak hai jisse wo khodi gayi. Do caves ke beech ek hi raasta hai.
+- Har cave me ek miner baitha hai. Shuru me saari tunnels khuli hain.
 
-- `1 u v`: patthar girte hain. Iske baad `u` se `v` ke raaste ki **har** tunnel band hai, wo bhi jo pehle khuli thi.
-- `2 u v`: ek team `u` se `v` ka raasta saaf karti hai. Iske baad us raaste ki **har** tunnel khuli hai, chahe wahan kitni bhi baar patthar gire hon.
-- `3 v`: jo miners ab bhi cave `v` tak chal kar aa sakte hain, wo wahan milte hain. Miner band tunnel se nahi nikal sakta.
+Phir `q` cheezein hoti hain:
 
-Kind `1` aur `2` me baaki tunnels waisi hi rehti hain. Agar `u = v` hai, to raaste me koi tunnel nahi aur kuch nahi badalta.
+- `1 u v`: patthar girte hain. `u` se `v` ke raaste ki **har** tunnel ab band hai.
+- `2 u v`: team `u` se `v` ka raasta saaf karti hai. Uski **har** tunnel khuli hai, patthar kitni bhi baar gire hon.
+- `3 v`: jo miners cave `v` tak chal sakte hain, wahan milte hain. Band tunnel paar nahi hoti.
 
-**Kind `3` ki har line ke liye batao ki kitne miners cave `v` tak aa sakte hain**, cave `v` ke miner ko milakar. Meeting ke baad sab miners apni apni cave me laut jaate hain.
+Kind `1` aur `2` baaki tunnels nahi badalte. `u = v` ho to raaste me tunnel nahi, kuch nahi badalta.
 
-Function `minersTogether(n, p, ops)` likho (Python aur C me: `miners_together`) jo jawab kram se lautaye.
+**Kind `3` ki har line ke liye lautao ki kitne miners cave `v` tak aa sakte hain**, `v` ke miner ko milakar. Baad me sab apni cave laut jaate hain.
+
+`minersTogether(n, p, ops)` likho (Python aur C me: `miners_together`) jo jawab kram se lautaye.

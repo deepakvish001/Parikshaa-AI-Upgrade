@@ -1,6 +1,4 @@
-It is board exam week at Shri Ram Vidyalaya. Mr. Dsouza makes the seating chart of the exam hall. The hall has `n` rows of benches, and each row has `m` seats. In each seat he writes the **roll number** of the student who sits there. An empty seat gets a `0`.
-
-The invigilator, Mrs. Bhatt, does not walk along the rows. She walks **down the columns**, from the front bench to the back bench, checking admit cards. So she wants a new chart where **each line is one column** of the old chart.
+You get a seating chart: a grid with `n` rows and `m` columns. Each cell holds the **roll number** of the student in that seat, and an empty seat is `0`. Make a new chart where **each line is one column** of the old chart.
 
 **Print the chart turned this way: line `c` is column `c` of the old chart, from the front row to the back row.** If the old chart has `n` rows and `m` columns, the new one has `m` rows and `n` columns.
 

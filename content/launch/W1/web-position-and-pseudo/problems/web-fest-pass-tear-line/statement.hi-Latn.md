@@ -1,19 +1,19 @@
-Tarang fest ek pass chhaapta hai jiska stub guard phaad leta hai. Web wala pass bhi waisa hi dikhna chahiye: do hisse, ek dashed line, aur line ke dono siron par ek gol notch. **`style.css` me CSS likho.** HTML pakka hai: `.ticket` me `.ticket-main` aur `.stub` hain.
+**`style.css` me stub wala pass banao.** HTML pakka hai: `.ticket` me `.ticket-main` aur `.stub`.
 
-**520 px aur usse zyada par**
+**520 px se upar**
 
-- `.stub` `.ticket-main` ke right me khada hai. Dono ticket jitne oonche hain.
-- `.stub` `160px` chauda hai, border milakar. Baaki jagah `.ticket-main` leta hai.
-- Tear line `.stub` ka left border hai: `2px dashed #b79ccd`.
+- `.stub` `.ticket-main` ke right me, dono ticket jitne oonche.
+- `.stub` `160px` chauda, border milakar. Baaki `.ticket-main`.
+- Tear line `.stub` ka left border: `2px dashed #b79ccd`.
 
-**Notches** hain `.stub::before` aur `.stub::after`. Dono gol hain, `24px` chaude aur `24px` oonche, page ke rang `#f4eefa` me. Dono absolute se rakhe hain, `.stub` se naap kar, taaki unka centre tear line ke beech par aur ticket ke kinare par aaye:
+**Notches** `.stub::before` aur `.stub::after`. Dono `24px` x `24px` circle, page colour `#f4eefa`, `.stub` se absolute, taaki centre tear line ke beech aur ticket ke kinare par ho:
 
-- `::before` upar wale sire par: `top: -12px`
-- `::after` neeche wale sire par: `bottom: -12px`
+- `::before` upar: `top: -12px`
+- `::after` neeche: `bottom: -12px`
 - dono: `left: -13px`
 
-**520 px se kam par**
+**520 px se kam**
 
-- `.stub` `.ticket-main` ke neeche hai, aur dono ticket jitne chaude hain.
-- Tear line ab `.stub` ka **top** border hai, usi style me. Left border ab nahi hai.
-- Notches nayi line ke do siron par chale jaate hain: dono par `top: -13px`, `::before` par `left: -12px`, aur `::after` par `right: -12px`.
+- `.stub` `.ticket-main` ke neeche, dono ticket jitne chaude.
+- Tear line ab `.stub` ka **top** border, usi style me. Left border nahi.
+- Notches nayi line ke dono siron par: dono `top: -13px`, `::before` `left: -12px`, `::after` `right: -12px`.

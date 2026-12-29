@@ -1,4 +1,4 @@
-Dadi aaj raat ki kahani tablet par padhti hain, bade letters me ya night paper par. Page chalta hai, par tools par har tap saare 8 paragraphs phir se draw karta hai. Upar ki patti unhe `Paragraphs drawn` me ginti hai. **`reading-page.tsx` badlo taaki tools se koi paragraph draw na ho.** Baaki files fixed hain.
+**`reading-page.tsx` badlo taaki tools se koi paragraph draw na ho.** Kahani ke page par letter size ya night paper wale tools ka har tap saare 8 paragraphs phir draw karta hai; upar ki patti unhe `Paragraphs drawn` me ginti hai. Baaki files fixed hain.
 
 - **Smaller letters**, **Larger letters** aur **Night paper** se `Paragraphs drawn` waisa hi rehta hai.
 - **Khula hua meaning khula rehta hai** jab size ya paper badalta hai. Jo button dabaya tha, focus usi par rehta hai.

@@ -1,11 +1,11 @@
-Customers may ask for an extra portion of sabzi with their lunch. Yesterday one person took nine of bhindi, and others got none. Now each sabzi has a limit, written in `server.js`, which you cannot change:
+Customers may ask for an extra portion of sabzi, and each sabzi has a limit per customer, written in `server.js`, which you cannot change:
 
 ```js
 app.post("/extra/bhindi", portions({ max: 2, of: "bhindi" }), serve("bhindi"));
 app.post("/extra/usal", portions({ of: "usal" }), serve("usal"));
 ```
 
-But `portions` lets everyone through. **In `portions.js`, write `portions({ max, of })`.** It returns a function that Express runs before the route. Each customer, known by the header `X-Customer`, gets through at most `max` times.
+Today `portions` lets everyone through. **In `portions.js`, write `portions({ max, of })`.** It returns a function that Express runs before the route. Each customer, known by the header `X-Customer`, gets through at most `max` times.
 
 | Request | Status | Answer |
 |---|---|---|

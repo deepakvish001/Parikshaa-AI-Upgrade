@@ -1,4 +1,4 @@
-In Cuttack, customers book a pickup on a web page. One address may have two pickups waiting. Since Monday a city gateway stands before our server. It speaks `https` with the customer and plain `http` with us. Now the third customer each morning hears "Two pickups from you are waiting already", and the links in the answers do not open. **Mend `server.js`.**
+**Mend `server.js` so that it works behind a gateway as well as without one.** The gateway speaks `https` with the customer and plain `http` with us. Since it came, the third customer each morning hears "Two pickups from you are waiting already", and the links in the answers do not open.
 
 **Two settings.** Neither says anything about the other.
 

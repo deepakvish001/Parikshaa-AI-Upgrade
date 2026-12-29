@@ -1,4 +1,4 @@
-Every hour of a bad run eats the budget, so a small program should read the log and name the fault. Step `i` (from 1 to `n`) has a training loss and a validation loss. Both are written in thousandths as whole numbers, so `2350` means 2.350. A loss that was not a number is written as `-1`.
+Read a training run's loss log and name its fault: diverged, overfits, flat or learning. Step `i` (from 1 to `n`) has a training loss and a validation loss, both in thousandths as whole numbers, so `2350` means 2.350. A loss that was not a number is written as `-1`.
 
 One step is noisy, so we look at sums over a window of the last `w` steps. For $i \ge w$:
 

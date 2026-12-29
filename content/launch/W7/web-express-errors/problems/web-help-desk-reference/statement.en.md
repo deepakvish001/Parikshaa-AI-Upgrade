@@ -1,4 +1,4 @@
-Parents ask the help desk's API about water points, doctors and buses. When something breaks, their phone shows a stack trace with our folder names, and our log stays empty. **Rewrite the error handler in `server.js`.** The routes in `help-desk.js` are ready; some things behind them are broken. The server listens on `process.env.PORT`.
+**Rewrite the error handler in `server.js`** so that callers never see inside details, and every fault can be found in the log. Today a fault shows a stack trace with folder names, and the log stays empty. The routes in `help-desk.js` are ready; some things behind them are broken. The server listens on `process.env.PORT`.
 
 **A refusal** is an error with a `status` from 400 to 499. The caller gets it and `{"error": "<its message>"}`, and nothing is written to the log.
 

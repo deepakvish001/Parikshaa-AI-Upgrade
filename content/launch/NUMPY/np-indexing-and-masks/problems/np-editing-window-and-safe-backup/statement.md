@@ -1,6 +1,4 @@
-On a film set, `reel[i]` is the brightness of frame `i`. The editor wants to work on frames `l` to `r` (numbered from 1, both included), and the director wants a backup of the same frames as they were before.
-
-**Write the function `open_window(reel, l, r)`** that returns two 1-D arrays `(window, backup)`, each holding frames `l` to `r`:
+**Write the function `open_window(reel, l, r)`** that returns two 1-D arrays `(window, backup)`, each holding frames `l` to `r` of `reel`, where `reel[i]` is frame `i` (numbered from 1, both ends included):
 
 - `window` must be connected to `reel`: a change made in `window` must appear in `reel`;
 - `backup` must be independent: no later change to `reel` or `window` may reach it.

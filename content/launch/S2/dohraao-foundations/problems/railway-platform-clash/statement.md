@@ -1,9 +1,7 @@
-Itarsi Junction is one of the busiest stations in central India. The station master, Mr. Dubey, has the timetable of the day: for every train, the time it **arrives** and the time it **departs**, both written as `HH:MM` on a 24-hour clock. Every train arrives and departs on the same day, and it departs after it arrives.
-
-A train stands at the station **from its arrival minute up to, but not including, its departure minute**. So a train that arrives at `10:00` and departs at `10:30` is there at `10:00`, `10:01`, ..., `10:29`, and not at `10:30`. If one train departs at `10:30` and another arrives at `10:30`, they are **not** at the station at the same minute.
-
-Each train needs its own platform while it stands at the station. Mr. Dubey wants to know how many platforms the timetable needs.
-
 **Print the largest number of trains that are at the station at the same minute.**
 
-The starter code gives only the skeleton. You write the reading, the solving and the printing.
+Each train has an arrival and a departure time `HH:MM` (24-hour), on the same day, departure after arrival. It stands there **from its arrival minute up to, but not including, its departure minute**: arriving `10:00` and leaving `10:30` means `10:00`, `10:01`, ..., `10:29`. A train leaving at `10:30` and one arriving at `10:30` are **not** there together.
+
+(That number is the platforms the timetable needs.)
+
+The starter gives only the skeleton: you write the reading, solving and printing.

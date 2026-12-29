@@ -1,6 +1,4 @@
-Raipur ka bijli office ek market ki gali ke har meter ka ek bill chhaapta hai: dukaanein, aata chakki aur kuch chhoti factories. Clerk Ramesh ke paas har meter ki reading hai: kitne units use hue.
-
-Office **slabs** me paisa leta hai:
+Tumhe har meter ke use hue units milte hain. **Har meter ka bill print karo.** Units par **slabs** me charge lagta hai:
 
 - **pehle 100 units** **3 rupaye** prati unit;
 - **agle 200 units** (unit 101 se unit 300 tak) **5 rupaye** prati unit;
@@ -8,8 +6,6 @@ Office **slabs** me paisa leta hai:
 - iske upar, har meter **50 rupaye ka fixed charge** deta hai.
 
 Har rate sirf **apne slab ke andar ke units** ke liye hai. To 180 units ka bill `3 × 100 + 5 × 80 + 50 = 750` hai, `5 × 180 + 50` nahi.
-
-**Har meter ka bill print karo.**
 
 Do functions likho:
 

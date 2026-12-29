@@ -1,10 +1,10 @@
-Ek workshop me `n` machines hain, jo ek ke baad ek chalu ki jaati hain. Uska breaker ek **heat** level rakhta hai, `0` se `c - 1` tak ka whole number.
+Updates ke saath, heat `h` se shuru karke machines `l` se `r` chalane par breaker kitni baar trip karta hai, ye nikaalo.
 
-Jab machine `i` chalu hoti hai, heat me `w[i]` judta hai. **Agar heat `c` ya usse zyada ho jaaye, to breaker trip karta hai. Trip ke baad heat theek `0` hoti hai**; bacha hua hissa kho jaata hai. Workshop wala turant reset karke agli machine chalu karta hai.
+Breaker ki **heat** `0` se `c - 1` tak ka poora number hai. `n` me se machine `i` chalu karne par `w[i]` judta hai. **Heat `c` ya zyada ho jaaye to breaker trip karta hai. Trip ke baad heat theek `0`**; extra hissa gaya. Use turant reset karte hain aur agli machine chalti hai.
 
-Tumhe `q` events kram se milte hain:
+`q` events hain, kram se:
 
 - `1 i x`: ab `w[i] = x`.
-- `2 l r h`: heat `h` hai, aur machines `l, l+1, ..., r` isi order me chalu hoti hain. **Print karo ki breaker kitni baar trip karta hai aur aakhir me heat kitni hai.**
+- `2 l r h`: heat `h` hai, aur machines `l, l+1, ..., r` isi kram me chalu hoti hain. **Trips ki ginti aur aakhri heat print karo.**
 
-Sawaal se kuch nahi badalta. Function `breakerRuns(c, w, events)` likho (Python aur C me: `breaker_runs`) jo har type 2 event ke liye ek pair (trips, heat) lautaye.
+Sawaal kuch nahi badalta. Function `breakerRuns(c, w, events)` likho (Python aur C me: `breaker_runs`) jo har type 2 event ka ek pair (trips, heat) lautaye.

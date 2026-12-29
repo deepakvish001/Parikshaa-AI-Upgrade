@@ -1,4 +1,4 @@
-The hospital's night roll is a list of places. A place can hold a staff member, a token number, a written name, something else, or nothing (`null`). Each gets points:
+Write the class `Ledger`, which gives points to a list of places holding anything, or `null`.
 
 | what is in the place | points |
 |---|---|
@@ -12,6 +12,6 @@ The hospital's night roll is a list of places. A place can hold a staff member, 
 | `null` | `0` |
 | any other object | `1` |
 
-The classes `Nurse` (field `int nights`), `SeniorNurse extends Nurse` (field `int juniors`), `Doctor` (fields `boolean onCall`, `int surgeries`) and `Porter` are written for you.
+Written: `Nurse` (`int nights`), `SeniorNurse extends Nurse` (`int juniors`), `Doctor` (`boolean onCall`, `int surgeries`) and `Porter`.
 
-**Write the class `Ledger`:** `Ledger(Object[] places)`, `static long points(Object o)`, `long of(int i)` (points of place `i`, numbered from 1), `void replace(int i, Object o)` and `long total()` (the sum over all places).
+`Ledger(Object[] places)`, `static long points(Object o)`, `long of(int i)` (points of place `i`, from 1), `void replace(int i, Object o)` and `long total()` (sum over all places).

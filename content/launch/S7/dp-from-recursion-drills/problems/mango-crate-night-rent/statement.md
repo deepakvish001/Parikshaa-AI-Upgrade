@@ -1,7 +1,11 @@
-Farida trades mango crates at the market for `n` days. On day `i` the price of one crate is `p_i`, the same for buying and selling.
+Trade crates over `n` days for the largest total profit.
 
-She can hold **at most one** crate. On a day she may buy a crate if she has none, or sell the one she has. A crate kept overnight goes to a cold room, which charges `rent` rupees for **every night**. The market also takes `fee` rupees from **every sale**. She starts with no crate, and a crate left at the end earns nothing. She has enough money to buy at any price.
+- On day `i` one crate costs `p_i`, the same for buying and selling.
+- Hold **at most one** crate. On a day, buy if you have none, or sell the one you have.
+- A crate kept overnight costs `rent` rupees for **every night**.
+- **Every sale** costs a `fee` of rupees.
+- You start with no crate, and a crate left at the end earns nothing. You have enough money at any price.
 
-**Find the largest total profit:** money from sales, minus money for buying, minus rent and fees.
+**Return the largest total profit:** sales minus buying, rent and fees.
 
 Write the function `bestProfit(prices, rent, fee)` (in Python and C: `best_profit`) that returns it.

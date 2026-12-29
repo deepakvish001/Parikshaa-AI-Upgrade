@@ -1,5 +1,5 @@
-Kabir ek game khelta hai jisme `n` levels hain. Wo har level ka score usi order me likhta hai jisme usne khela. **Drop** tab hota hai jab kisi level ka score usse theek pehle wale level ke score se kam ho. Drop ka size dono scores ka difference hai.
+**Level scores ki list me kitne drops hain aur sabse bada drop kitna hai, batao.**
 
-**Batao kitne drops hain aur sabse bada drop kitna hai.**
+`n` scores khelne ke order me hain. **Drop** tab hai jab score theek pehle wale se kam ho; uska size difference hai.
 
-Function `biggestDrop(n, score)` likho (Python aur C me: `biggest_drop`) jo ye do numbers lautaye.
+`biggestDrop(n, score)` likho (Python aur C me: `biggest_drop`) jo ye do numbers return kare.

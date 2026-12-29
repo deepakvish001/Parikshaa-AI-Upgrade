@@ -1,13 +1,13 @@
-`P` sheds train the same model of `N` weights. Adam needs two extra notes for every weight, and it is a waste to keep all of them in every shed. So the weights are cut into `P` slices in order, and shed `p` keeps the notes of slice `p` only. When `N` does not divide evenly, the first `N mod P` slices are one longer. A slice may be empty.
+Train across `P` machines (**sheds**) where each keeps the Adam notes for only its slice of the `N` weights.
 
-In step $k = 1, 2, \ldots, K$ every shed has its own gradient for **all** `N` weights. Then:
+The weights are cut into `P` slices in order, and shed `p` keeps the notes of slice `p` only. When `N` does not divide evenly, the first `N mod P` slices are one longer. A slice may be empty. In step $k = 1, 2, \ldots, K$ every shed has its own gradient for **all** `N` weights. Then:
 
 1. Shed `p` collects slice `p` of every shed's gradient and takes the plain mean over the `P` sheds.
 2. The sheds find the length $G$ of the **whole** mean gradient. If $G$ is larger than `clip`, the mean gradient is multiplied by $\text{clip} / G$.
-3. Shed `p` updates its own slice with the scaled gradient $g$, by the rule below.
+3. Shed `p` updates its own slice with the scaled gradient $g$, by the Adam rule below.
 4. Every shed gets all new slices of `w`.
 
-The rule of step 3 is Adam; the notes $m$ and $v$ start at 0:
+Adam, with notes $m$ and $v$ starting at 0:
 
 $$m = \beta_1 m + (1 - \beta_1) g, \quad v = \beta_2 v + (1 - \beta_2) g^2$$
 

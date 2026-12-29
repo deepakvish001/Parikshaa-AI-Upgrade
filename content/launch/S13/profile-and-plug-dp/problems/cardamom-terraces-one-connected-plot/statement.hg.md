@@ -1,9 +1,7 @@
-Idukki ki pahaadiyon me lambi seedhiyon par ilaichi ugti hai. Zameen `n` rows aur sirf `m` columns ki ek strip hai. Har cell **free** (`.`) hai ya **chattaan** (`#`).
+**Free cells ke alag connected plots gino, modulo `10^9 + 7`.** Zameen me `n` rows aur sirf `m` columns hain; har cell **free** (`.`) ya **rock** (`#`).
 
-Chattaanein dohrati hain. `p` rows ka ek pattern diya hai, aur zameen yahi pattern baar baar hai: zameen ki row `i` (`0` se) pattern ki row `i mod p` jaisi dikhti hai. Zameen me theek `n` rows hain, isliye pattern ki aakhri copy beech me kat sakti hai.
+Rocks `p` rows ka pattern dohraate hain: zameen ki row `i` (`0` se) pattern ki row `i mod p` jaisi. Theek `n` rows hain, to aakhri copy kat sakti hai.
 
-Ek trader ek **plot** kiraye par lena chahta hai: ek ya zyada free cells ka set jo connected ho. Connected matlab plot ke kisi bhi cell se kisi bhi doosre tak plot ke un cells se ja sakte ho jinki side common hai. Plot ka shape kuch bhi ho sakta hai. Wo zameen par kahin bhi ho sakta hai, aur pehli ya aakhri row ko chhoona zaroori nahi.
+**Plot** ek ya zyada free cells hain jo common sides se connected hon. Shape kuch bhi, kahin bhi, pehli ya aakhri row chhoona zaroori nahi. Koi cell ek me ho doosre me nahi to plots alag.
 
-**Alag alag plots gino, modulo `10^9 + 7`.** Do plots alag hain jab koi cell ek me hai aur doosre me nahi.
-
-Function `plotCount(n, m, p, pattern)` likho (Python aur C me: `plot_count`) jo ye ginti lautaye.
+`plotCount(n, m, p, pattern)` likho (Python aur C me: `plot_count`) jo ye ginti lautaye.

@@ -1,6 +1,4 @@
-A group of friends in a Bhopal hostel eat together at the mess, and at the end of the term the mess sends one bill of `T` rupees for the whole group. There are `n` friends, and they always line up by roll number.
-
-They share the bill like this:
+You get a bill of `T` rupees and `n` friends, who line up by roll number. Split the bill in whole rupees like this:
 
 - Every friend pays the same **base share**: `T / n` rupees, rounded down.
 - The rupees that are left over, `T % n` of them, go **one each** to the first friends in roll number order. So the first `T % n` friends pay **1 rupee more** than the rest.

@@ -1,4 +1,4 @@
-Asha aaji jab bhi phone par bhajan book kholti hain, akshar phir bahut chhote hote hain aur page chamakta hai. **`song-book.jsx` me aisa karo ki nayi book waise hi khule jaise pichhli chhodi gayi thi.** Baaki files fixed hain. Labels, classes aur id `song` waise hi rakho.
+**`song-book.jsx` me aisa karo ki nayi book waise hi khule jaise pichhli chhodi gayi thi**: wahi letter size aur wahi night page. Abhi dono bhool jaate hain. Baaki files fixed hain. Labels, classes aur id `song` waise hi rakho.
 
 Buttons aur tick chalte hain: `#song` par class `small`, `normal` ya `large` hoti hai, aur **Night page** tick ho to `night` bhi.
 

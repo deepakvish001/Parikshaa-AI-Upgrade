@@ -1,12 +1,13 @@
-Ek mine me `n` caves hain. Cave `1` mine ke muh par hai, aur baaki har cave kisi purani cave se khodi gayi hai, dono ke beech ek tunnel hai. Rescue crew ek tunnel theek 1 minute me paar karti hai.
+Har alarm ke liye wo sabse chhota minute batao jab bulayi gayi saari crews ek cave me saath ho sakti hain.
 
-Crew `i` cave `i` me rukti hai. Use ready hone me `a_i` minutes lagte hain, aur uske baad hi wo chalna shuru kar sakti hai. Jis crew ko chalna nahi hai, wo `a_i` minutes baad apni jagah par taiyaar hai.
+- `n` caves hain. Cave `1` mine ke muh par hai, aur baaki har cave se us purani cave tak tunnel hai jisse wo khodi gayi. Ek tunnel paar karne me theek 1 minute lagta hai.
+- Crew `i` cave `i` me rukti hai. Use ready hone me `a_i` minute lagte hain, tabhi wo chal sakti hai. Jise chalna nahi, wo `a_i` minute baad apni jagah taiyaar hai.
 
-`q` cheezein ek ke baad ek hoti hain:
+Phir `q` cheezein hoti hain:
 
-- `1 i y`: ab se crew `i` ko ready hone me `y` minutes lagte hain.
-- `2 l r`: ek alarm crews `l, l + 1, ..., r` ko bulata hai. Minute 0 par ye sab ready hona shuru karti hain. Unhe mine ki ek cave me milna hai. Chief **koi bhi** cave chun sakta hai, aisi crew ki bhi jise bulaya nahi gaya.
+- `1 i y`: ab se crew `i` ko ready hone me `y` minute lagte hain.
+- `2 l r`: ek alarm crews `l, l + 1, ..., r` ko bulata hai. Minute 0 par sab ready hona shuru karti hain. Unhe ek cave me milna hai. Chief **koi bhi** cave chun sakta hai, aisi crew ki bhi jise bulaya nahi gaya.
 
-**Har alarm ke liye sabse chhota minute batao jab bulayi gayi saari crews ek cave me saath ho sakti hain.** Alarm se kuch nahi badalta: alarm ke baad har crew apni cave me wapas hoti hai.
+**Har alarm ka sabse chhota minute lautao.** Alarm se kuch nahi badalta: baad me har crew apni cave me wapas hoti hai.
 
-Function `earliestMeeting(n, p, a, ops)` likho (Python aur C me: `earliest_meeting`) jo answers order me lautaye.
+`earliestMeeting(n, p, a, ops)` likho (Python aur C me: `earliest_meeting`) jo answers order me lautaye.

@@ -1,4 +1,4 @@
-A small railway station keeps a time board. Each departure has a time `t` (a number, larger means later) and a train number. At one time there is **at most one train**.
+Keep a station time board. Each departure has a time `t` (a number, larger means later) and a train number. At one time there is **at most one train**.
 
 **Write the class `Timetable`** with these functions:
 

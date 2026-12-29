@@ -1,6 +1,4 @@
-Festival mein stage host ek **source** se messages padhta hai. `source.next()` `{ value, done }` ka promise deta hai, jo der se aa sakta hai, kabhi na aaye, ya reject ho. `source.return()` source ko batata hai ki ab koi nahi poochega.
-
-**`async function* untilQuiet(source, ms, clock)` likho.** Ye source ki values ek ek karke yield karta hai.
+**`async function* untilQuiet(source, ms, clock)` likho**, jo source ki values ek ek karke yield kare aur source zyada der chup rahe to ruk jaaye. `source.next()` `{ value, done }` ka promise deta hai, jo der se aa sakta hai, kabhi na aaye, ya reject ho. `source.return()` source ko batata hai ki ab koi nahi poochega.
 
 - `source.next()` tabhi poochho jab tumhara reader tumse value maange, pehle kabhi nahi.
 - Agar jawab **is baar poochne** ke `ms` ke andar na aaye, to normal khatam ho jao. Theek `ms` par aaya jawab time par hai. Reader value ko jitni der rakhe, wo nahi ginta.

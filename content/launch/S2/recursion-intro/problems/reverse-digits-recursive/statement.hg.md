@@ -1,6 +1,4 @@
-Class 6 me Bunty aur uske doston ka numbers ke liye ek secret code hai: **digits ulte kram me likho**. Aakhri digit pehle aata hai, phir usse pehle wala, aur aise hi, aur **har digit rakha jaata hai**, zero bhi. To 2026 `6202` banta hai, aur 1200 `0021` banta hai (aakhir ke do zero aage aa jaate hain, aur bane rehte hain).
-
-Tumhe `t` numbers milte hain. **Har number `n` ke liye uske digits ulte kram me, text ki tarah, print karo.**
+Tumhe `t` numbers milte hain. **Har number `n` ke digits ulte order me text ki tarah print karo.** **Har digit rehta hai**, zeros bhi. To 2026 ka `6202` aur 1200 ka `0021` hota hai.
 
 Isse ek recursive function se likho, bina loop ke:
 

@@ -74,6 +74,7 @@ export * from "./learn-stage-tests-store.js";
 export * from "./learn-aptitude-store.js";
 export * from "./learn-ide-store.js";
 export * from "./learn-ai-work-store.js";
+export * from "./learn-proof-store.js";
 export * from "./learn-public-store.js";
 export * from "./learn-notice-store.js";
 export * from "./learner-data.js";

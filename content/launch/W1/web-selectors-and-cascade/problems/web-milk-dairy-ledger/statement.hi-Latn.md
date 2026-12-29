@@ -1,19 +1,17 @@
-Gaon ki dairy do sheets rakhti hai, morning aur evening. Roz ek row judti hai, isliye kisi row ki class nahi hai. **`style.css` me elements ko unki jagah se chuno.**
+**`style.css` me elements ko unki jagah se chuno.** Kisi row ki class nahi, kyunki roz ek row judti hai.
 
-Jagah ek colon ke baad likhi jaati hai:
-
-- `li:first-child` wo `li` hai jo apne parent ka pehla child hai; `li:last-child` aakhri wala.
-- `li:nth-child(4)` chautha child hai, `li:nth-child(4n)` har chautha: 4, 8, 12, …
-- `li:nth-of-type(4)` sirf `li` elements ginta hai aur baaki har tag ko chhod deta hai.
+- `li:first-child` wo `li` jo parent ka pehla child; `li:last-child` aakhri.
+- `li:nth-child(4)` chautha child, `li:nth-child(4n)` har chautha: 4, 8, 12, …
+- `li:nth-of-type(4)` sirf `li` ginta hai, baaki tags chhodta hai.
 
 **Har `.ledger` table ki body rows me:**
 
-- Tanker har teesre din aata hai. Row 3, 6, 9 aur aage ke `tr` ko `background-color: rgb(207, 230, 243)` milta hai.
-- Sabse nayi row (hamesha aakhri) ko `font-weight: 700` milta hai.
-- Din, yaani har row ka pehla `td`, use `color: rgb(20, 83, 125)` milta hai.
+- Tanker har teesre din. Rows 3, 6, 9 aur aage ke `tr` ko `background-color: rgb(207, 230, 243)`.
+- Sabse nayi (aakhri) row ko `font-weight: 700`.
+- Din, yaani har row ka pehla `td`, ko `color: rgb(20, 83, 125)`.
 
-Gehri head row waisi hi rehti hai.
+Gehri head row wahi.
 
-**Har `.member` card me:** doosra `p` baaki paisa hai. Use `color: rgb(168, 50, 30)` aur `font-weight: 700` milta hai. Kuch cards me naam ke baad ek tag (`span`) bhi hai.
+**Har `.member` card me:** doosra `p` baaki paisa hai. Use `color: rgb(168, 50, 30)` aur `font-weight: 700`. Kuch cards me naam ke baad `span` tag bhi.
 
-"Add a day" button dono sheets ke ant me ek row jodta hai, aur rules tab bhi sahi rehne chahiye. Example: morning me 8 rows hain aur row 8 bold hai. Ek click ke baad row 9 bold aur tanker wale rang ki hai, aur row 8 saadi.
+"Add a day" dono sheets ke ant me row jodta hai, rules tab bhi sahi rahen. Example: morning me 8 rows, row 8 bold. Ek click ke baad row 9 bold aur tanker rang ki, row 8 saadi.

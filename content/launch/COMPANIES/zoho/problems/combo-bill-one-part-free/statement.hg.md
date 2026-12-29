@@ -1,11 +1,9 @@
-Ek mithai ki dukaan har order ek **slip** par likhti hai, ek line me bina space ke.
+Order ek **slip** hai, ek line bina space ke. **Batao customer kitna paisa dega.**
 
-- Slip ek ya zyada **parts** hoti hai jo `+` se jude hote hain.
+- Slip ek ya zyada **parts** hai jo `+` se jude hain.
 - Part ek **item** hai, ya `k*item`, yaani us item ki `k` copies.
-- Item ya to ek price (poora number) hai, ya ek **combo**: `( )` ke andar likhi poori slip.
-
-**Offer:** agar kisi combo ke andar seedhe **3 ya zyada** parts hain, to uska sabse sasta part free hai. Part ka price uske `k` ke baad, aur uske andar ke saare offers ke baad liya jaata hai. Sirf ek part free hota hai, chahe kai parts barabar sasti hon. 1 ya 2 parts wale combo par koi offer nahi. Poori slip khud combo nahi hai, to us par offer nahi lagta.
-
-**Batao customer kitna paisa dega.**
+- Item ek price (poora number) hai, ya ek **combo**: `( )` ke andar likhi poori slip.
+- Combo ke andar seedhe **3 ya zyada** parts hon to sabse sasta part free. Part ka price uske `k` ke baad aur andar ke saare offers ke baad liya jaata hai. Sirf ek part free, chahe kai barabar sasti hon.
+- 1 ya 2 parts wale combo par offer nahi. Poori slip combo nahi hai, us par bhi nahi.
 
 Function `billTotal(slip)` likho (Python aur C me: `bill_total`).

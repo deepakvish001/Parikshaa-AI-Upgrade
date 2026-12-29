@@ -1,7 +1,9 @@
-Ek mele ke maidan me `n` signboard hain. Un par `m` teer paint kiye hain, aur har teer ek signboard `u` se signboard `v` tak le jaata hai. Signboard par khada visitor uska koi bhi ek teer chun kar us par chalta hai. Jis signboard par koi teer nahi, wahan se visitor aage nahi chal sakta. Teer usi signboard par wapas bhi aa sakta hai.
+Har sawaal ke liye theek `k` teer ke baad visitor jin signboard par ho sakta hai unhe gino.
 
-Tumhe `q` sawaal milte hain. Sawaal `i` kehta hai: visitor signboard `s` se shuru karta hai aur **theek** `k` teer follow karta hai.
+- `n` signboard aur `m` teer hain. Har teer signboard `u` se `v` tak. Teer usi board par bhi laut sakta hai.
+- Visitor apne board ka koi ek teer chun kar chalta hai. Teer na ho to aage nahi.
+- `q` sawaal: `s` se shuru karke **theek** `k` teer.
 
-**Har sawaal ke liye batao ki aakhir me visitor kitne alag signboard par ho sakta hai.** Agar theek `k` teer wala koi raasta nahi hai, to jawab `0` hai.
+**Har sawaal ke liye batao visitor kitne alag signboard par ho sakta hai.** Theek `k` teer wala raasta na ho to `0`.
 
 Function `afterArrows(n, arrows, questions)` likho (Python aur C me: `after_arrows`) jo jawab kram se lautaye.

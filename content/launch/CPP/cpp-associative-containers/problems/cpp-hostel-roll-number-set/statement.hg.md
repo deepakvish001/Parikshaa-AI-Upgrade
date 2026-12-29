@@ -1,4 +1,4 @@
-Raat ko hostel ka har student register mein apna roll number likhta hai. Kuch bhool jaate hain ki sign kar chuke hain aur dobara sign kar dete hain. Warden ko har roll number **ek hi baar** chahiye, sabse chhote se sabse bade tak.
+Night register ke har roll number ko **ek hi baar**, chhote se bade order mein lautao. Student ek se zyada baar sign kar sakte hain.
 
 **Function `presentList` likho.** `presentList(signs)` register ki saari entries leta hai, jis order mein wo likhi gayi thin, aur ek `set<int>` return karta hai jismein register ka har roll number ho.
 

@@ -1,16 +1,16 @@
-Hostel ke warden ne paani ka ek notice banaya. Do block sirf isliye table hain ki wo saaf dikhte the, aur timings, jo sach me table hain, list ki tarah type hui hain. **`index.html` me har block ko wo element do jo uski baat par jachta hai.** Styles taiyaar hain.
+**`index.html` me har block ko uski baat par jachne wala element do.** Abhi do blocks sirf dikhne ke liye table hain, aur asli table list ki tarah type hua hai. Styles tayyar hain.
 
-Har block se do sawaal poocho:
+Har block se poocho:
 
-1. Kya ek baat dhoondhne ke liye **do** shabd chahiye, jaise din aur din ka hissa? Tab wo `<table>` hai.
-2. Agar nahi, to kya order badalne se kaam bigdega? Tab wo `<ol>` hai. Koi bhi order chale, to `<ul>`.
+1. Kya ek baat dhoondhne ko **do** shabd chahiye, jaise din aur din ka hissa? Tab `<table>`.
+2. Nahi to, kya order badalne se kaam bigdega? Tab `<ol>`. Koi bhi order chale to `<ul>`.
 
 Niyam:
 
-- Aakhir me page par ek `<table>`, ek `<ol>` aur ek `<ul>` hai, har ek usi `<section>` me jahan uska block abhi hai (`ready`, `steps`, `water`). Headings rehti hain.
-- List me har cheez ya kadam ek `<li>` hai, unhi shabdon ke saath. Koi dash ya number type mat karo.
-- Table ka `<caption>` hai `Hours with water`. Uski pehli row `Day`, `Morning`, `Afternoon`, `Evening` hai, sab `<th>`, `scope="col"` ke saath.
-- Phir har din ki ek row, notice wale order me. Din ek `<th>` hai, `scope="row"` ke saath.
-- Baaki nau cell `<td>` hain. Unme sirf ghante hain, ya `No water`.
+- Aakhir me ek `<table>`, ek `<ol>` aur ek `<ul>`, har ek apne abhi wale `<section>` me (`ready`, `steps`, `water`). Headings wahi.
+- List me har cheez ya step ek `<li>` hai, unhi shabdon me. Dash ya number type mat karo.
+- Table ka `<caption>` `Hours with water` hai. Pehli row `Day`, `Morning`, `Afternoon`, `Evening`, sab `<th>`, `scope="col"`.
+- Phir har din ki ek row, notice ke order me. Din `<th>` hai, `scope="row"`.
+- Baaki nau cells `<td>`. Unme sirf hours, ya `No water`.
 
-Example: Thursday ki row aise padhi jaati hai: `Thursday`, `6 to 8`, `1 to 2`, `7 to 9`.
+Example: Thursday ki row: `Thursday`, `6 to 8`, `1 to 2`, `7 to 9`.

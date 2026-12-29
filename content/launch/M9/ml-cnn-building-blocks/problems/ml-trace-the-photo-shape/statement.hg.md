@@ -1,18 +1,16 @@
-Ek mandi camera aur ek chhote network se aam ki grading karti hai. Kisi ne layers ki list haath se type ki, aur program ek lambe error ke saath ruk jaata hai. Kuch bhi chalane se pehle, list mein photo ke **shape** ke peeche peeche chalo.
+Photo ke shape ko layers ki list mein follow karo aur pehli layer dhoondho jo chal nahi sakti.
 
-Photo ka shape shuru mein $(C, H, W)$ hai: channels, rows, columns. Numbers ki seedhi list ka shape $(n)$ hai. Layer chaar tarah ki hoti hai:
+Photo $(C, H, W)$ se shuru hoti hai: channels, rows, columns. Flat list $(n)$ hai. Layers:
 
-- `conv c_in c_out k s p`: $k \times k$ kernel, stride $s$, aur **har** taraf $p$ khaali rows ya columns. Ise teen axes aur theek `c_in` channels chahiye. Naya shape $(c_{out}, H', W')$ hai.
-- `pool k s`: $k \times k$ window, stride $s$, koi padding nahi. Ise teen axes chahiye aur channels wahi rehte hain.
-- `flatten`: $(C, H, W)$ ko $(C \cdot H \cdot W)$ banata hai. Ise teen axes chahiye.
-- `dense n_in n_out`: ise theek `n_in` numbers ki seedhi list chahiye aur ye $(n_{out})$ deta hai.
+- `conv c_in c_out k s p`: $k \times k$ kernel, stride $s$, **har** taraf $p$ khaali rows ya columns. Teen axes aur theek `c_in` channels chahiye. Naya shape $(c_{out}, H', W')$.
+- `pool k s`: $k \times k$ window, stride $s$, padding nahi. Teen axes chahiye, channels wahi.
+- `flatten`: $(C, H, W)$ se $(C \cdot H \cdot W)$. Teen axes chahiye.
+- `dense n_in n_out`: theek `n_in` numbers ki flat list chahiye, $(n_{out})$ deti hai.
 
-`conv` aur `pool` (jahan $p = 0$) mein har side ka ek hi rule hai, neeche round karke:
+`conv` aur `pool` (jahan $p = 0$) ke liye, neeche round:
 
 $$H' = \left⌊\frac{H + 2p - k}{s} \right⌋ + 1$$
 
-Window kam se kam ek baar aani chahiye: $H + 2p \ge k$, aur $W$ ke liye bhi yahi. Jab layer ki koi zaroorat poori na ho, to wo **kaam nahi kar sakti**.
+Window kam se kam ek baar fit hona chahiye: $H + 2p \ge k$, aur $W$ ke liye bhi. Koi zaroorat poori na ho to layer **chal nahi sakti**.
 
-**`trace_shapes(shape, layers)` likho.** `shape` ek tuple `(C, H, W)` hai. `layers` tuples ki list hai, jaise `("conv", 3, 8, 5, 1, 2)`, `("pool", 2, 2)`, `("flatten",)` aur `("dense", 200, 10)`. Do cheezein return karo: har us layer ke baad ke shapes (tuples) ki list jo chali, aur pehli layer ka number jo kaam nahi kar sakti, ginti 1 se, ya `0` jab sab chalein. Usi layer par ruk jao.
-
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+**`trace_shapes(shape, layers)` likho.** `shape` `(C, H, W)` hai. `layers` tuples ki list hai jaise `("conv", 3, 8, 5, 1, 2)`, `("pool", 2, 2)`, `("flatten",)`, `("dense", 200, 10)`. Har chal gayi layer ke baad ke shapes ki list, aur pehli na chal sakne wali layer ka number (1 se), ya sab chalein to `0`, return karo. Us layer par ruko.

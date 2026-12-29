@@ -1,7 +1,9 @@
-Ek lottery me tickets `1` se `N` tak hain, aur ek lucky number `k` hai. Ticket ka maalik ticket ke **koi bhi digits kaat sakta hai**, ya koi nahi. Bache hue digits apne order me rehte hain aur ek number ki tarah padhe jaate hain.
+1 se `N` tak ke wo numbers gino jinke digits hata kar `k` ka positive multiple ban sakta hai.
 
-Ticket **lucky** hai agar maalik aisa **positive** number bana sake jo `k` se divisible ho. `0` ya `00` jaisa result positive nahi hai aur count nahi hota. `05` jaisa result 5 padha jaata hai.
+- Number ke **koi bhi digits kaat** sakte ho, ya koi nahi. Bache digits apna order rakhte hain aur number ki tarah padhe jaate hain.
+- Number **lucky** hai agar is tarah `k` se divide hone wala **positive** number ban sake.
+- `0` ya `00` positive nahi, count nahi hota. `05` ko 5 padhte hain.
 
-**1 se N tak kitne tickets lucky hain?**
+**1 se `N` tak kitne numbers lucky hain?**
 
 Function `countLucky(n, k)` likho (Python aur C me: `count_lucky`).

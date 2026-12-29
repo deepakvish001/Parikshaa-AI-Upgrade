@@ -1,7 +1,6 @@
-A college has `n` students and `b` buses on one festival morning. Some students change buses on the way, so a student may ride several of them. The list of each student says which buses they rode, and no bus is written twice in one list.
+There are `n` students and `b` buses, and each student has a list of the buses they rode. **Find the sum, over all pairs of students, of the number of buses that both rode.**
 
-For every **pair** of students, we can count the buses that **both** of them rode. A pair is 2 different students, and it is counted once.
-
-**Find the sum of this count over all pairs of students.**
+- A student may ride several buses. No bus is written twice in one list.
+- A pair is 2 different students, counted once.
 
 Write the function `sharedRides(b, rides)` (in Python and C: `shared_rides`) that returns the sum. Here `rides` is the bus numbers of all the lists, one list after another.

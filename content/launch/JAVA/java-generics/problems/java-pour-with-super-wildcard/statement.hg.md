@@ -1,6 +1,8 @@
-Ek bus depot mein khadi gaadiyon ki paanch lines hain. Har line ka ek type hai:
+`static <T> int shift(Deque<? extends T> from, Deque<? super T> to, int k)` likho: vehicles ek-ek karke `from` ke **front** se `to` ke **back** par le jao. `k` ke baad ruko, ya `from` khaali ho to pehle. Kitne le gaye wo lautaao.
 
-| number | line | kya rakhti hai |
+`AcBus extends Bus`, aur `Bus extends Vehicle`. Vehicle us line mein ja sakta hai jo uski line ka type rakh sake.
+
+| number | line | rakhti hai |
 |---|---|---|
 | `0` | AC gate | `AcBus` |
 | `1` | ordinary gate | `Bus` |
@@ -8,12 +10,4 @@ Ek bus depot mein khadi gaadiyon ki paanch lines hain. Har line ka ek type hai:
 | `3` | bus bay | `Bus` |
 | `4` | open ground | `Vehicle` |
 
-`AcBus extends Bus`, aur `Bus extends Vehicle`. Gaadi us line mein ja sakti hai jo uski line ka type rakh sake.
-
-**Generic method `shift` likho:**
-
-`static <T> int shift(Deque<? extends T> from, Deque<? super T> to, int k)`
-
-Ye `from` ke **aage** se ek ek gaadi uthata hai aur use `to` ke **peeche** lagata hai. Ye `k` gaadiyon ke baad rukta hai, ya pehle hi agar `from` khaali ho jaaye. Return karta hai ki kitni gaadiyan shift hui.
-
-Program paanchon lines banata hai, aane wali buses jodta hai, aur sirf allowed pairs ke liye `shift` call karta hai, jaise AC shed se open ground.
+Program lines banata hai, aane wali buses jodta hai, aur `shift` sirf allowed pairs par call karta hai, jaise AC shed se open ground.

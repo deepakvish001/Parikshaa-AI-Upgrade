@@ -1,4 +1,4 @@
-A transformer block has two steps, and each step adds its result back to its input. Between the steps the numbers are cleaned by a **layer norm**. The same three parts can stand in two orders, and the two give different models.
+Run the same transformer block in two orders: **post-norm** (clean after adding) and **pre-norm** (clean before the step).
 
 The table $x$ has one word per row, shape `(T, d)`. The steps are:
 
@@ -19,6 +19,6 @@ $$x \leftarrow N_1(x + \text{mix}(x)) \qquad x \leftarrow N_2(x + \text{think}(x
 
 $$x \leftarrow x + \text{mix}(N_1(x)) \qquad x \leftarrow x + \text{think}(N_2(x))$$
 
-**Write `two_orders(x, M, W1, W2, gain, shift, eps, times)`.** The arrays are float64: `x` `(T, d)`, `M` `(T, T)`, `W1` `(d, h)`, `W2` `(h, d)`, `gain` and `shift` `(2, d)`, whose row 0 belongs to $N_1$ and row 1 to $N_2$. Start from `x` and send it through the same block `times` times in the order *after*; then start from `x` again and do the same in the order *before*. Return the two final tables in this order, each of shape `(T, d)`. Do not change the inputs.
+**Write `two_orders(x, M, W1, W2, gain, shift, eps, times)`.** The arrays are float64: `x` `(T, d)`, `M` `(T, T)`, `W1` `(d, h)`, `W2` `(h, d)`, `gain` and `shift` `(2, d)`, whose row 0 belongs to $N_1$ and row 1 to $N_2$. Start from `x` and send it through the same block `times` times in the order *after*; then start from `x` again and do the same in the order *before*. **Return the two final tables** in this order, each of shape `(T, d)`. Do not change the inputs.
 
 The program around your function reads the cases and prints the results.

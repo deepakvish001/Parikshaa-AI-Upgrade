@@ -1,6 +1,8 @@
-Ek khet rectangle hai jiske corners `(0, 0)` aur `(W, H)` hain. Usme `n` purane boundary posts khade hain. Surveyors ek naya **square** plot mark karna chahte hain.
+Ek khet `(0, 0)` aur `(W, H)` corners wala rectangle hai, jisme `n` posts khade hain. Ek **square** plot mark karo.
 
-Plot khet ke andar ho aur uski sides khet ki sides ke parallel hon. **Koi purana post plot ke strictly andar nahi hona chahiye.** Posts uske kinaron ya corners par ho sakte hain. Plot kahin bhi rakha ja sakta hai, sirf whole-number points par nahi.
+- Plot khet ke andar ho, sides khet ki sides ke parallel.
+- **Koi post plot ke strictly andar nahi hona chahiye.** Posts kinaron ya corners par ho sakte hain.
+- Plot kahin bhi rakha ja sakta hai, sirf whole-number points par nahi.
 
 **Sabse bada whole number `s` batao jiske liye side `s` wala plot mark ho sake.**
 

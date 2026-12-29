@@ -1,6 +1,6 @@
-The hostel mess prints a small slip for every order. The slip has three boxes, each closed by a `|`.
+Print an order slip with three boxes of fixed width.
 
-**Write the function `token_slip(room, dish, rate)`** that returns the slip as one string:
+**Write the function `token_slip(room, dish, rate)`** that **returns the slip** as one string:
 
 - the room number, **centred** in `7` places, empty places filled with `*`
 - the dish name, on the **left** of `12` places, filled with `.`

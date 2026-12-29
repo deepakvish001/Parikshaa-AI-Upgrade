@@ -1,6 +1,4 @@
-College ki library apne study rooms ek page par dikhati hai. Rooms server par padhe jaate hain, `lib/rooms.ts` ke `getRooms()` se. Phir reader browser me list chhoti karta hai.
-
-`app/page.tsx` aur `components/room-finder.tsx` poora karo:
+**`app/page.tsx` aur `components/room-finder.tsx` poora karo taaki readers study rooms ki list filter kar sakein.** Rooms server par `lib/rooms.ts` ke `getRooms()` se padhe jaate hain; filter browser me hota hai.
 
 - Har room ek `<li>` hai, `getRooms()` ke order me, aise likha hua: `Ganga: floor 1, 4 seats, free`. Jo room khaali nahi hai uske end me `taken` aata hai.
 - **Room name** label wala text field wahi rooms rakhta hai jinke naam me likhe hue letters hain. Capital aur small letters ek hi maane jaate hain, aur kinaare ke spaces nahi ginte.

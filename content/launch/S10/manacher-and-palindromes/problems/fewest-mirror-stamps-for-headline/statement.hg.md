@@ -1,7 +1,9 @@
-Printing press ko khaali strip par headline `s` chhapni hai. Wo sirf **mirror stamps** se kaam karta hai: ek stamp saath-saath wale letters ka aisa block chhapta hai jo aage aur peeche se same padha jaata hai. Aise kisi bhi text ka stamp ban sakta hai, par uski width **zyada se zyada `w` letters** ho sakti hai.
+Text `s` chhaapne ke liye zyada se zyada `w` letters chaude palindrome stamps ki sabse kam stampings nikaalo.
 
-Stamps overlap kar sakte hain. Do baar chhapa letter saaf rehta hai agar dono baar wahi letter aaye, isliye har stamp jahan bhi lage wahan headline se match hona chahiye. Har letter chhapna zaroori hai.
+**Mirror stamp** saath wale letters ka wo block chhaapta hai jo aage-peeche se same padhta hai. Aise kisi bhi text ka stamp ban sakta hai, **`w` letters chaudai tak**.
 
-**Poori headline chhapne ke liye sabse kam kitni baar stamp lagana padega, batao.**
+Stamps overlap kar sakte hain. Do baar chhapa letter tabhi saaf rehta hai jab dono baar same letter ho, to har stamp jahan bhi lage `s` se match hona chahiye. Har letter chhapna chahiye.
 
-Function `fewestStamps(s, w)` likho (Python aur C me: `fewest_stamps`) jo ye number lautaye.
+**Stampings ki sabse chhoti ginti lautao.**
+
+Function `fewestStamps(s, w)` likho (Python aur C me: `fewest_stamps`).

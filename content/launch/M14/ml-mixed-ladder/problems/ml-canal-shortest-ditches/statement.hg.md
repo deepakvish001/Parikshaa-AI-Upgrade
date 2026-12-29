@@ -1,10 +1,10 @@
-Ek seedhi nahar point `a` se point `b` tak jaati hai aur dono par khatam ho jaati hai. Uske aas paas khet hain. Har khet nahar tak ek seedhi naali khodta hai, aur har naali jitni ho sake utni chhoti honi chahiye. Naali nahar se kahin bhi mil sakti hai, dono siron par bhi, par unke aage nahi.
+Kai kheton ke liye canal (ek line segment) tak sabse chhoti seedhi naali nikaalo.
 
-**`shortest_ditches(a, b, farms)` likho.** `a` aur `b` shape `(2,)` ke float arrays hain. `farms` ka shape `(n, 2)` hai, har row mein ek khet, pehle x phir y. Do cheezein return karo:
+**`shortest_ditches(a, b, farms)` likho.** `a`, `b` float arrays `(2,)` canal ke sire; `farms` `(n, 2)`, har row ek khet, pehle x phir y. Naali canal par kahin bhi mil sakti hai, siron samet, unke aage nahi. Lambai aam $\sqrt{(x_1 - x_2)^2 + (y_1 - y_2)^2}$ hai.
 
-- shape `(n, 2)` ka array: har khet ke liye, usi kram mein, wo point jahan uski naali nahar se milti hai;
-- ek number: saari naaliyon ki kul lambai.
+**Do cheezein return karo:**
 
-$(x_1, y_1)$ se $(x_2, y_2)$ tak ki lambai wahi aam $\sqrt{(x_1 - x_2)^2 + (y_1 - y_2)^2}$ hai. Agar `a` aur `b` ek hi point hain, to nahar bas ek kuan hai aur har naali wahin jaati hai. Jo khet nahar par hi hai, uski naali ki lambai 0 hai. Sabse chhoti naali hamesha ek hi hoti hai.
+- `(n, 2)` array: har khet ke liye, usi order mein, wo point jahan naali canal se milti hai;
+- saari naaliyon ki kul lambai.
 
-Inputs ko mat badalna. Function ke aas paas ka program cases padhta hai aur result print karta hai.
+`a` aur `b` same hon to canal sirf ek point hai aur har naali wahin jaati hai. Canal par wale khet ki lambai 0. Sabse chhoti naali hamesha theek ek hoti hai. Inputs ko mat badalna.

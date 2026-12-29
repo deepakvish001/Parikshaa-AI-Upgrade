@@ -1,14 +1,10 @@
-Ek mine me `n` caves hain, number `1` se `n` tak, aur `m` one-way tunnels. Tunnel `i` cave `u[i]` se neeche cave `v[i]` tak jaati hai, jahan `u[i] < v[i]`, aur uski hardness `w[i]` hai. Wahi do caves kai tunnels se jude ho sakte hain.
+**`q` sawaalon `(c, k)` ka jawab do: cave `c` ki best route list me `k`-th number kya hai?** `n` caves aur `m` one-way tunnels hain. Tunnel `i` `u[i]` se `v[i]` jaati hai, `u[i] < v[i]`, hardness `w[i]`. Same caves ke beech kai tunnels ho sakti hain.
 
-Ek digging robot cave `1` se shuru karke neeche ek target cave tak jaata hai. Uske paas **ek dynamite** hai. Wo apne route ki **zyada se zyada ek** tunnel ko uda kar khol sakta hai. Wo tunnel phir nahi ginti. Route ki baaki saari tunnels apni hardness ke saath ginti hain.
+Route cave `1` se shuru hota hai. Uski **zyada se zyada ek** tunnel udaayi ja sakti hai, aur wo nahi ginti. Route ki **list** gini tunnels ki hardness hai, sabse hard pehle. Do lists ki pehli alag position dekho:
 
-Ek route ki **list** me uski saari gini jaane wali tunnels ki hardness hoti hai, sabse hard se sabse soft tak sorted. Do lists compare karne ke liye pehli position dekho jahan wo alag hain:
+- dono me number ho to chhota number behtar;
+- ek list khatam ho chuki ho to chhoti list behtar.
 
-- agar dono me wahan number hai, to chhote number wali list behtar hai;
-- agar ek list wahan khatm ho chuki hai, to wo chhoti list behtar hai.
+Har cave saare routes aur dynamite use me se best list leta hai. Usme `k` se kam numbers hon to `0`. `c` tak pahunch na ho to `-1`. Cave `1` ki list khaali.
 
-Har cave ke liye robot wo route aur dynamite ka wo use leta hai jisse sabse behtar list bane.
-
-**`q` sawaalon `(c, k)` ka jawab do: cave `c` ki sabse behtar list me `k`-th number kya hai?** Agar us list me `k` se kam numbers hain, to jawab `0` hai. Agar cave `1` se cave `c` tak pahunch nahi sakte, to jawab `-1` hai. Cave `1` ki sabse behtar list khaali hai.
-
-Function `kthHardest(n, tunnels, questions)` likho (Python aur C me: `kth_hardest`) jo jawab order me lautaye.
+`kthHardest(n, tunnels, questions)` likho (Python aur C me: `kth_hardest`) jo order me jawab lautaye.

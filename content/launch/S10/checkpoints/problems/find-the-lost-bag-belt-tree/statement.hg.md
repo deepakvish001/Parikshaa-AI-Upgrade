@@ -1,9 +1,11 @@
-Ek khoya hua bag belt area me kahin hai. Area me `n` junctions hain jo ek tree ki tarah jude hain. Junction `1` baggage office hai, aur baaki har junction `i` ek belt se junction `p[i]` se latakta hai. Us belt par chalne me `len[i]` seconds lagte hain, dono taraf.
+Search ka aisa order chuno ki found times ka weighted sum sabse chhota ho.
 
-Junction `i` ko check karne me `check[i]` seconds lagte hain. Purane records ke hisaab se sab cases me se `weight[i]` cases me bag junction `i` par milta hai.
+- `n` junctions ek tree hain. Junction `1` office hai. Har doosra junction `i` `p[i]` se ek belt se latakta hai jis par chalne me `len[i]` seconds, dono taraf.
+- Junction `i` check karne me `check[i]` seconds. Bag wahan `weight[i]` cases me milta hai.
+- Tracer second 0 par office se shuru karti hai. **Junction par pehli baar pahunchte hi pehle use check karti hai.**
+- `p[i]` se `i` utarne ke baad wapas tabhi chadh sakti hai jab `i` aur neeche sab check ho jaaye. Har junction par belts ka kram wo chunti hai.
+- `found[i]` wo second hai jab junction `i` ka check khatam ho.
 
-Ek tracer second 0 par office se shuru karti hai. **Kisi junction par pehli baar pahunchte hi wo kuch aur karne se pehle use check karti hai.** Airport ka ek niyam aur hai: agar wo belt se `p[i]` se `i` ki taraf utarti hai, to wapas tabhi chadh sakti hai jab `i` aur uske neeche latke saare junctions check ho jayein. Har junction par belts ka kram wo khud chunti hai.
-
-Junction `i` ka **found time** `found[i]` wo second hai jab uska check khatam hota hai. **Saare junctions par `weight[i] × found[i]` ke sum ki sabse chhoti possible value batao.**
+**Saare junctions par `weight[i] × found[i]` ke sum ki sabse chhoti value batao.**
 
 Function `leastTotal(n, weight, check, parent, len)` likho (Python aur C me: `least_total`).

@@ -1,7 +1,5 @@
-Meena ke paas `n` bus tickets ka ek bundle hai. Har ticket ek hi direction me ek ride ke liye hai, ek stop se doosre stop tak. Wo `depot` naam ke stop se shuru karti hai aur **har ticket theek ek baar** use karna chahti hai, ek ride ke baad doosri. Ek stop par wo kai baar aa sakti hai. Do tickets bilkul same ho sakte hain, aur dono use karne hain.
+**`n` one-way tickets me se har ek ko theek ek baar use karne wala safar `n + 1` stops ki list me batao, `depot` naam ke stop se shuru karke. Agar kai safar chalte hain, to alphabetically pehla wala do.**
 
-**Safar ko `n + 1` stops ki list ke roop me batao. Agar kai safar saare tickets use karte hain, to alphabetically pehla wala do:** safaron ko stop by stop compare karo, aur jahan wo pehli baar alag hon, wahan alphabetically chhote stop name wala pehle aata hai.
-
-Tickets se aisa kam se kam ek safar hamesha banta hai.
+Safaron ko stop by stop compare karo: jahan wo pehli baar alag hon, wahan alphabetically chhote stop name wala pehle aata hai. Ek stop par kai baar aa sakte hain. Do tickets bilkul same ho sakte hain, aur dono use karne hain. Tickets se aisa kam se kam ek safar hamesha banta hai.
 
 Function `planTrip(tickets)` likho (Python aur C me: `plan_trip`) jo stops ko kram me lautaye.

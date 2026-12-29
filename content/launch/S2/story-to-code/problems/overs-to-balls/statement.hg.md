@@ -1,8 +1,6 @@
-Meena Chennai me apne cricket club ki scorebook rakhti hai. Season ke ant me use **club ke kul overs** chahiye, isliye wo apni book ka har spell jodti hai.
+Tumhe kai bowling spells milte hain aur **total overs** nikaalne hain. Ek over me **6 balls** hoti hain. Spell `overs.balls` me likha jaata hai: `3.4` matlab 3 poore overs aur 4 balls, yaani 22 balls. Balls wala hissa hamesha 0 se 5 hota hai, kyunki 6 balls se agla over ban jaata hai. To `3.4` decimal number 3.4 **nahi** hai: `0.4 + 0.4` 8 balls hain, yaani `1.2`, `0.8` nahi.
 
-Cricket me ek over me **6 balls** hoti hain. Spell `overs.balls` ki tarah likha jaata hai: `3.4` ka matlab 3 poore overs aur 4 balls aur, yaani 22 balls. Balls wala hissa hamesha 0 se 5 hota hai, kyunki 6 balls se agla over ban jaata hai. To `3.4` decimal number 3.4 **nahi** hai: `0.4 + 0.4` 8 balls hai, jo `1.2` hai, `0.8` nahi.
-
-Input me har spell do integers `o b` ki tarah diya hai. **Saare spells ka total usi `overs.balls` roop me print karo.**
+Input me har spell do integers `o b` hai. **Saare spells ka total isi `overs.balls` form me print karo.**
 
 Isse do functions se likho:
 

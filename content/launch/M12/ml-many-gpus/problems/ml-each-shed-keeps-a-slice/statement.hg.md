@@ -1,20 +1,20 @@
-`P` sheds ek hi model ko train karte hain jisme `N` weights hain. Adam ko har weight ke liye do extra notes chahiye, aur unhe har shed mein pura rakhna barbaadi hai. Isliye weights ko kram se `P` slices mein kaata jaata hai, aur shed `p` sirf slice `p` ke notes rakhta hai. `N` barabar na bante to pehli `N mod P` slices ek zyada lambi hoti hain. Slice khaali bhi ho sakti hai.
+`P` machines (**sheds**) par training karo jahan har ek `N` weights ke sirf apne slice ke Adam notes rakhta hai.
 
-Step $k = 1, 2, \ldots, K$ mein har shed ke paas **saare** `N` weights ka apna gradient hai. Phir:
+Weights order me `P` slices me kate hain, aur shed `p` sirf slice `p` ke notes rakhta hai. `N` barabar na bate to pehle `N mod P` slices ek lambe hain. Slice khaali bhi ho sakta hai. Step $k = 1, 2, \ldots, K$ me har shed ke paas **saare** `N` weights ka apna gradient hai. Phir:
 
-1. Shed `p` har shed ke gradient ki slice `p` jama karta hai aur `P` sheds ka seedha mean leta hai.
-2. Sheds **poore** mean gradient ki length $G$ nikaalte hain. $G$ agar `clip` se bada hai, to mean gradient ko $\text{clip} / G$ se guna kiya jaata hai.
-3. Shed `p` scaled gradient $g$ se apni slice update karta hai, neeche wale rule se.
-4. Har shed ko `w` ki saari nayi slices milti hain.
+1. Shed `p` har shed ke gradient ka slice `p` ikattha karke `P` sheds par saada mean leta hai.
+2. Sheds **poore** mean gradient ki length $G$ nikaalte hain. $G$, `clip` se badi ho to mean gradient $\text{clip} / G$ se guna hota hai.
+3. Shed `p` apne slice ko scaled gradient $g$ se neeche wale Adam rule se update karta hai.
+4. Har shed ko `w` ke saare naye slices milte hain.
 
-Step 3 ka rule Adam hai; notes $m$ aur $v$ 0 se shuru hote hain:
+Adam, notes $m$ aur $v$ 0 se shuru:
 
 $$m = \beta_1 m + (1 - \beta_1) g, \quad v = \beta_2 v + (1 - \beta_2) g^2$$
 
 $$w = w - \eta \cdot \frac{m / (1 - \beta_1^k)}{\sqrt{v / (1 - \beta_2^k)} + \epsilon}$$
 
-Numbers seedhe shed se shed jaate hain, kabhi teesre ke raaste nahi. Ek step mein shed `p` bhejta hai: har doosre shed ko, apne gradient ki us shed wali slice; har doosre shed ko, step 2 ke liye **ek** number; aur har doosre shed ko, `w` ki apni nayi slice.
+Numbers seedhe shed se shed jaate hain, teesre se kabhi nahi. Ek step me shed `p` bhejta hai: har doosre shed ko apne gradient ka uska slice; har doosre shed ko step 2 ka **ek** number; aur har doosre shed ko `w` ka apna naya slice.
 
-**`train_in_slices(w, grads, lr, b1, b2, eps, clip)` likho.** `w` ka shape `(N,)` hai aur `grads` ka shape `(K, P, N)`. Yahan `lr` $\eta$ hai, `b1` $\beta_1$, `b2` $\beta_2$ aur `eps` $\epsilon$. Chaar cheezein return karo: aakhri weights; scaling se pehle ki `K` lengths $G$; har shed ke liye, wo $m$ aur $v$ ke kul kitne numbers rakhta hai; har shed ke liye, wo ek step mein kitne numbers bhejta hai. Inputs ko mat badalna.
+**`train_in_slices(w, grads, lr, b1, b2, eps, clip)` likho.** `w` ki shape `(N,)` aur `grads` ki `(K, P, N)` hai. `lr` $\eta$, `b1` $\beta_1$, `b2` $\beta_2$ aur `eps` $\epsilon$ hai. Chaar cheezein return karo: aakhri weights; scaling se pehle ki `K` lengths $G$; har shed ke liye wo kul kitne $m$ aur $v$ numbers rakhta hai; har shed ek step me kitne numbers bhejta hai. Inputs ko mat badalna.
 
 Function ke aas paas ka program cases padhta hai aur result print karta hai.

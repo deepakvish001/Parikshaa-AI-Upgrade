@@ -1,6 +1,4 @@
-A hostel mess keeps, for each of `n` students, which of the days `1` to `60` the student ate there. At the start nobody has eaten.
-
-**Write the class `Register`, which keeps one `bitset<60>` per student.**
+Write the class `Register`, which keeps one `bitset<60>` per student: on which of the days `1` to `60` the student ate at the mess. At the start nobody has eaten.
 
 - `Register(int n)`
 - `void mark(int s, int day)` and `void unmark(int s, int day)` set the day to eaten or not eaten.
@@ -11,4 +9,4 @@ A hostel mess keeps, for each of `n` students, which of the days `1` to `60` the
 - `bool full(int s)` tells if `s` ate on all 60 days.
 - `string show(int s)` gives 60 characters, `1` or `0`, with **day 1 first**.
 
-The program that reads the commands is written for you.
+The command-reading program is written.

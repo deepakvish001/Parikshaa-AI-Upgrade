@@ -1,4 +1,4 @@
-Sports day par gate par do boards lagte hain: kabaddi me sabse zyada points kiske, aur kaunse stall ne sabse zyada rupaye ki bikri ki. Dono ke liye ek hi function hai. **`leaders.ts` me `leaders` likho.** Baaki files fixed hain; `main.ts` padho ki use kaise bulaya jaata hai.
+**`leaders.ts` me `leaders` likho**: do leaderboards ke liye ek generic function, raiders ke kabaddi points aur stalls ki rupaye me bikri. Baaki files fixed hain; `main.ts` padho ki use kaise bulaya jaata hai.
 
 `leaders(items, score, places)` aage wale items deta hai, sabse bada score pehle:
 

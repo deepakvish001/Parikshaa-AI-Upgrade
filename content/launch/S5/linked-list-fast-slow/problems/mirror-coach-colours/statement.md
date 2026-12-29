@@ -1,16 +1,14 @@
-For the Holi special, Sitapur loco shed paints every coach of a train in one colour. Each colour has a code. The shed calls a train a **mirror train** if its colour codes read the same from the engine to the guard van as from the guard van to the engine.
+A train is a linked list of `n` coaches numbered `1` to `n`. Coach `i` has colour code `val[i]` and is coupled to coach `nxt[i]`; the first coach is `h`, and the last has `nxt = 0`. It is a **mirror train** if its codes read the same from the front and from the back.
 
-The train is a linked list. There are `n` coaches, numbered `1` to `n`. Coach `i` has the colour code `val[i]`, and it is coupled to coach `nxt[i]` behind it. The engine pulls coach `h`, the first coach. The last coach has `nxt = 0`. Every coach is on the train exactly once, but the numbers are in no special order.
+**For each train, print `YES` if it is a mirror train and `NO` otherwise. On the next line, print the colour codes from the first coach to the last.**
 
-**For each train, print `YES` if it is a mirror train and `NO` otherwise. Then, on the next line, print the colour codes of the train from the first coach to the last, separated by spaces.**
+The second line checks that your work left the train as it was. You may change the links while checking, using only a few variables, but restore them, then walk the train again from `h`.
 
-The second line is a check. The shed's rule is that you may re-couple coaches while you check, using only a few variables, but the train must leave exactly as it came. So after your check, walk the train again from coach `h` and print what you see.
-
-The coaches are nodes kept in arrays: `val[i]` is the value of node `i`, `nxt[i]` is its `next`, and `0` plays the role of `nullptr` / `null`. You may walk the arrays, or build real nodes with pointers (C++) or references (Java).
+The coaches are nodes in arrays: `val[i]` is the value of node `i`, `nxt[i]` is its `next`, and `0` plays the role of `nullptr` / `null`. You may walk the arrays or build real nodes.
 
 Write two functions:
 
-- `reverseChain(nxt, start)` (in Python and C: `reverse_chain`) reverses the chain that starts at coach `start` and ends at `0`, and returns its new first coach;
-- `isMirror(val, nxt, head)` (in Python and C: `is_mirror`) returns whether the train is a mirror train, and leaves `nxt` exactly as it was.
+- `reverseChain(nxt, start)` (in Python and C: `reverse_chain`) reverses the chain that starts at `start` and ends at `0`, and returns its new first coach;
+- `isMirror(val, nxt, head)` (in Python and C: `is_mirror`) says whether the train is a mirror train, and leaves `nxt` exactly as it was.
 
-The idea: find the middle with a slow and a fast pointer, reverse the second half, compare the two halves, then reverse the second half back. A train of one coach is a mirror train.
+Idea: find the middle with a slow and a fast pointer, reverse the second half, compare the halves, then reverse it back. One coach is a mirror train.

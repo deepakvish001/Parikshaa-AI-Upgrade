@@ -1,8 +1,8 @@
-On a phone the banner of the Devkoti Hill Train is a thin strip, and the train in it is as small as an ant. The bridge picture has another problem: phones and big screens get the same file. **In `index.html`, let the browser take the right file for each of the two pictures.**
+**In `index.html`, let the browser take the right file for each of the two pictures.**
 
 **The banner** (class `banner`) needs another drawing on a phone:
 
-- Put the `<img>` inside a `<picture>`. The `<img>` stays as it is: `banner-wide.svg` and its `alt`.
+- Put the `<img>` inside a `<picture>`. The `<img>` stays: `banner-wide.svg` and its `alt`.
 - Up to and including 600 px of screen width, `banner-tall.svg` is shown. Write the condition in `media` on a `<source>`.
 
 **The bridge** (class `view`) is one drawing in three files. Its `src` stays `bridge-800.svg`.

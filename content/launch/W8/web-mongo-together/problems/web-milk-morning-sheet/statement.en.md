@@ -1,6 +1,4 @@
-Every morning the centres send their sheet to the office. The line is bad, so a centre often sends the same sheet again, sometimes while the first one is still on its way.
-
-**Put `saveSheet(centre, lines)` in `sheets.js` right.** The other files are read-only; in `db.js` each call to the database takes 20 ms.
+**Put `saveSheet(centre, lines)` in `sheets.js` right**, so a milk centre's sheet sent twice is stored once. The line is bad, so this happens often, even while the first copy is still on its way. Other files are read-only; in `db.js` each call takes 20 ms.
 
 **`POST /sheets`** takes a sheet of up to 500 lines and answers `200`:
 

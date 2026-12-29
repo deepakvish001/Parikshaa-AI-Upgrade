@@ -1,4 +1,4 @@
-Ek cyber cafe mein har machine par uske IPv4 address ka sticker hai, jaise `192.168.1.20`. Kuch stickers purane hain, aur jo ladka unhe list mein type karta hai wo galtiyan karta hai. Use batao ki kaunse texts sahi address hain.
+**`isPlainAddress(text)` likho. Wo `192.168.1.20` jaise sahi IPv4 address ke liye `true` aur baaki har text ke liye `false` return karta hai.**
 
 Text **sahi address** hai jab ye sab sach ho:
 
@@ -8,7 +8,5 @@ Text **sahi address** hai jab ye sab sach ho:
 - Kisi part ke aage extra `0` nahi hai. Akela `0` theek hai; `00` aur `07` nahi.
 
 Poora text isi roop mein hona chahiye. Kahin bhi space ho to wo galat hai. Text khaali bhi ho sakta hai, aur wo sahi address nahi hai.
-
-**`isPlainAddress(text)` likho.** Wo sahi address ke liye `true` aur baaki har text ke liye `false` return karta hai.
 
 Function ke aas paas ka program texts padhta hai, unke aas paas ke double quotes hataata hai, aur `yes` ya `no` print karta hai. Stickers aur settings mein address isi saade roop mein likha jaata hai. Kuch programs address likhne ke doosre tareeke bhi maante hain; yahan wo galat hain.

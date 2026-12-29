@@ -1,12 +1,12 @@
-Before a cricket camp, each of `n` players writes down a jersey number. Every player picks one of the numbers $1, 2, \dots, d$, all equally likely, without looking at what the others wrote. The organiser fears a **match**: two or more players with the same number.
+Return the chance that at least two of `n` players pick the same number out of `d`, and its reciprocal.
 
-Let $p$ be the chance that there is at least one match among the `n` players.
+Each player picks a jersey number from $1, 2, \dots, d$, all equally likely and independently. $p$ is the chance of at least one **match** (any two players, not only the first with another).
 
-**Write `shared_jersey(n, d)`.** `n` and `d` are whole numbers. Return two floats:
+**Write `shared_jersey(n, d)`.** `n` and `d` are whole numbers.
 
-1. the chance $p$;
-2. $\frac{1}{p}$, which says "one camp in how many has a match". If a match is impossible ($p = 0$), return `0.0` here.
+**Return two floats:**
 
-Any two players may match, not only the first player with someone else. `d` can be very large, and then $p$ is tiny; the second number must still be right. `n` can also be larger than `d`.
+1. $p$;
+2. $\frac{1}{p}$ ("one camp in how many has a match"), or `0.0` when a match is impossible ($p = 0$).
 
-The program around your function reads the cases and prints the results.
+`d` can be very large, making $p$ tiny; the second number must still be right. `n` can be larger than `d`. The surrounding program reads the cases and prints the results.

@@ -1,4 +1,4 @@
-The post office prints a slip for every parcel, and the printer wants each character in its place.
+Return the text of a parcel slip, with every character in its exact place.
 
 **Write `static String slip(String name, String city, int grams)`.** For `name` = `Asha`, `city` = `Agra`, `grams` = `250` it returns these `9` lines, and **every line, also the last one, ends with a newline**:
 

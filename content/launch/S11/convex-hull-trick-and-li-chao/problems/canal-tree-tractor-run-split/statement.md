@@ -1,8 +1,8 @@
-A canal starts at junction `1`, the headworks, and branches like a tree into `n` junctions. Junction `i > 1` is fed by junction `parent[i]`, and `parent[i] < i`. Every junction must be desilted.
+A canal starts at junction `1` and branches like a tree into `n` junctions. Junction `i > 1` is fed by `parent[i]`, and `parent[i] < i`.
 
-The work is split into **runs**. A run starts at some junction `v` (its top) and keeps going **downstream**, into one branch at a time, until it stops at a junction `u` (its bottom). It covers every junction on the way, both ends included, and `u` may be `v` itself. A run may stop before the canal ends. **Every junction must be in exactly one run.**
+The work is split into **runs**. A run starts at a junction `v` (its top) and goes **downstream**, into one branch at a time, until it stops at a junction `u` (its bottom), which may be `v` itself. It covers every junction on the way, both ends included, and may stop before the canal ends. **Every junction must be in exactly one run.**
 
-The canal gate at the top decides how long the tractor works: `w[v]` hours. The tractor comes from the shed at the bottom, which charges a fee `g[u]` and `s[u]` rupees per hour. So one run costs
+One run costs `g[u] + s[u] * w[v]`: `w[v]` is the hours at the top, `g[u]` the fee and `s[u]` the rupees per hour at the bottom.
 
 `g[u] + s[u] * w[v]`
 

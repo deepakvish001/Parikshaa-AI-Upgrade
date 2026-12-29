@@ -1,17 +1,21 @@
-Many models draw random numbers that move together. They keep a symmetric positive definite table $A$ of shape `(n, n)` and split it as
+Given weights on the Cholesky factor of `A`, return the weighted sum and its symmetric gradient with respect to `A`.
+
+$A$ is symmetric positive definite, `(n, n)`, with
 
 $$A = L L^\top$$
 
-where $L$ is lower triangular (0 above the diagonal) with a diagonal above 0. There is exactly one such $L$. The rest of the model uses $L$, and it reports how much it cares about each cell of $L$: a table $W$. So the value we watch is
+where $L$ is lower triangular (0 above the diagonal) with positive diagonal (exactly one such $L$). The value is
 
 $$f(A) = \sum_{i \ge j} W_{ij} \, L_{ij}$$
 
-Only the cells of `W` on and below the diagonal count. The cells above it hold leftovers of an earlier step: ignore them.
+Only cells of `W` on and below the diagonal count; ignore those above.
 
-Now we need the slope of $f$ for the table $A$ itself. $A$ must stay symmetric, so it may move only by symmetric tables $D$. The slope is the one **symmetric** table $S$ for which
+$A$ must stay symmetric, so it moves only by symmetric $D$. The slope is the one **symmetric** $S$ with
 
 $$f(A + \epsilon D) = f(A) + \epsilon \sum_{i,j} S_{ij} D_{ij} + (\text{terms with } \epsilon^2 \text{ and higher})$$
 
-for every symmetric $D$. The sum goes over all `n * n` cells, so a cell off the diagonal and its mirror cell each carry half of their common effect.
+for every symmetric $D$. The sum is over all `n * n` cells, so an off-diagonal cell and its mirror each carry half of their common effect.
 
-**Write `value_and_slope(A, W)`.** Return the number $f(A)$ and the table $S$, a float array of shape `(n, n)`. Do not change the inputs. `n` goes up to 200: there are 20100 ways to nudge $A$, so making $L$ again for each of them is too slow. NumPy is available, SciPy is not.
+**Write `value_and_slope(A, W)`.** **Return the number $f(A)$ and the float array $S$ of shape `(n, n)`.** Do not change the inputs.
+
+`n` goes up to 200: there are 20100 ways to nudge $A$, so recomputing $L$ for each is too slow. NumPy is available, SciPy is not.

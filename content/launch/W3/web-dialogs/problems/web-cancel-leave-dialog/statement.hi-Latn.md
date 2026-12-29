@@ -1,20 +1,20 @@
-Hostel ke leave page par ek galat tap poori trip cancel kar sakta hai. Page ko pehle poochhna chahiye. `<dialog id="confirm">` HTML me pehle se hai. **`script.js` likho.** HTML aur CSS pakke hain.
+**`script.js` likho** taaki leave cancel karne se pehle page poochhe. `<dialog id="confirm">` HTML me hai. HTML, CSS pakke.
 
 **Khulna**
 
-- `Cancel leave` button par click dialog ko **modal** ki tarah kholta hai: peeche ka page use nahi ho sakta.
-- `#confirm-what` us leave ka naam dikhata hai, jaise `Goa trip`.
-- Focus `Keep it` (`#keep`) par jaata hai, jo safe jawab hai. Dhyaan do, HTML me `Yes, cancel it` pehle aata hai.
+- `Cancel leave` button click se dialog **modal** khule: peeche ka page use na ho.
+- `#confirm-what` me us leave ka naam, jaise `Goa trip`.
+- Focus `Keep it` (`#keep`) par, safe jawab. HTML me `Yes, cancel it` pehle aata hai.
 
-**`Keep it`, ya `Escape` key**
+**`Keep it` ya `Escape`**
 
-- Dialog band ho jaata hai aur kuch cancel nahi hota.
-- Focus usi `Cancel leave` button par wapas jaata hai jisne dialog khola tha.
+- Dialog band, kuch cancel nahi.
+- Focus usi `Cancel leave` button par jisne khola.
 
 **`Yes, cancel it`** (`#yes`)
 
-- Dialog band hota hai, aur us leave ka `<li>` hat jaata hai. Baaki leaves rehti hain.
-- `#left` batata hai kitni bachi: `2 leaves planned`, `1 leave planned`, ya `No leave planned`.
-- Dialog kholne wala button ab nahi raha, isliye focus heading `#title` par jaata hai. Isi ke liye us par `tabindex="-1"` hai.
+- Dialog band, us leave ka `<li>` hate. Baaki rahein.
+- `#left`: `2 leaves planned`, `1 leave planned`, ya `No leave planned`.
+- Kholne wala button gaya, to focus `#title` heading par (`tabindex="-1"`).
 
-Ye sab ek hi page par baar-baar chalna chahiye, us haalat me bhi jab kisi doosri leave ke liye `Keep it` chuna gaya ho.
+Sab baar baar chale, kisi doosri leave par `Keep it` ke baad bhi.

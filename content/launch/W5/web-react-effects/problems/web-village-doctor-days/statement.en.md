@@ -1,4 +1,4 @@
-You pick a village, and the page rings there to ask when a doctor sits. Some villages answer late, so the page often shows the wrong one. **Repair the component `DoctorDays` in `doctor-days.tsx`.** The other files are fixed. Keep the labels, the id `status` and the class `day`.
+**Repair the component `DoctorDays` in `doctor-days.tsx`.** You pick a village, and the page calls there to ask when a doctor sits. Some villages answer late, so the page often shows the wrong one. The other files are fixed. Keep the labels, the id `status` and the class `day`.
 
 Only the **newest call** counts. `#status` always speaks of the village that is picked now:
 

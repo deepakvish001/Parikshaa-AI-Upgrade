@@ -1,11 +1,15 @@
-Ek photo printing shop mein taiyaar syaahi ki ek shelf hai. Scanner har syaahi ko, aur photo ke har dot ko, unhi `d` channels mein naapta hai, har channel 0 se 255 tak ka poora number. Har dot us syaahi se chhapta hai jiske numbers uske apne numbers ke sabse paas hain.
+Har dot ke liye seedhi doori se sabse paas wali ink dhundo.
 
-Dot $q$ aur syaahi $x$ ki doori seedhi wali hai, jahan $j$ channels par chalta hai:
+Inks aur photo dots same `d` channels me naape jaate hain, 0 se 255 tak poore numbers. Dot $q$ aur ink $x$ ke liye, $j$ channels par:
 
 $$\text{dist}(q, x) = \sqrt{\sum_{j} (q_j - x_j)^2}$$
 
-**`closest_ink(inks, dots)` likho.** `inks` ka shape `(k, d)` hai aur `dots` ka shape `(q, d)`. Dono `uint8` type ke arrays hain, jaise scanner deta hai. `q` lambai ke do 1-D arrays return karo: har dot ke liye sabse paas ki syaahi ka row number (0 se ginti) aur us tak ki doori. Agar kai syaahi barabar paas hon, to **sabse chhota** row number lo. Inputs ko mat badalna.
+**`closest_ink(inks, dots)` likho.** `inks` ki shape `(k, d)` aur `dots` ki `(q, d)` hai, dono `uint8` type ke.
 
-Function ke aas paas ka program cases padhta hai aur result print karta hai. Agar tumne koi input badla, to wo `the inputs were changed` line bhi print karta hai, aur jawab galat hai.
+**Lambai `q` ke do 1-D arrays return karo:** har dot ki sabse paas ink ka row number (0 se) aur uski doori. Kai inks barabar paas hon to **sabse chhota** row number lo.
 
-Har dot, har syaahi aur har channel par plain Python ka loop bade tests ke liye bahut dheema hai. Saare farq ka float array, `q` by `k` by `d`, 1 GB se zyada le sakta hai, aur judge 512 MB deta hai.
+- Inputs ko mat badalna; warna program `the inputs were changed` print karta hai aur jawab galat hai.
+- Har dot, ink aur channel par seedha Python loop bahut dheema hai.
+- Saare differences ka float array, `q` by `k` by `d`, 1 GB se zyada le sakta hai; judge 512 MB deta hai.
+
+Aas paas ka program cases padhta hai aur results print karta hai.

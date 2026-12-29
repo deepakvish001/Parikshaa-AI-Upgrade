@@ -1,4 +1,4 @@
-The links on this scholarship page say `click here`, `read more`, `here` and `this link`. A person who cannot see the screen often lets a program read out only the links. "Here, here, read more" tells them nothing. **In `index.html`, give every link words that make sense alone.** Each `href` stays as it is.
+**In `index.html`, give every link words that make sense alone.** Now they say `click here`, `read more`, `here` and `this link`. Each `href` stays.
 
 | Step | Old words | New words of the link |
 |---|---|---|
@@ -9,10 +9,8 @@ The links on this scholarship page say `click here`, `read more`, `here` and `th
 
 Two links need more attributes:
 
-- **Step 3 saves a file.** The attribute `download` tells the browser to save `papers.txt`, not show it. Its value is the name of the saved file: `scholarship-papers.txt`.
-- **Step 4 goes to another site.** `target="_blank"` opens the page in a new tab, so the form stays open. Add `rel="noopener"` too: the new page then cannot control the tab it came from.
-
-On another page it looks like this:
+- **Step 3 saves a file.** `download` tells the browser to save `papers.txt`, not show it. Its value is the name of the saved file: `scholarship-papers.txt`.
+- **Step 4 goes to another site.** `target="_blank"` opens it in a new tab, so the form stays open. Add `rel="noopener"` too: the new page then cannot control the tab it came from.
 
 ```html
 <a href="https://example.com/" target="_blank" rel="noopener">Train times (opens in a new tab)</a>

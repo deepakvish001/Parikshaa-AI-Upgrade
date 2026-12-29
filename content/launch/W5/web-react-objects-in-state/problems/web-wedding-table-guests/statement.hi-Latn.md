@@ -1,4 +1,4 @@
-Shaadi me do din bache hain aur ghar wale ab bhi mehmaanon ki jagah badal rahe hain. Page par abhi kisi ko hilaya nahi ja sakta. **`seating.jsx` me component `Seating` ko chalao.** Baaki files fixed hain. Texts aur ids waise hi rakho: `line`, aur `guests-lotus`, `seats-lotus` waghairah.
+**`seating.jsx` me component `Seating` ko chalao**: seating plan jisme mehmaan shaadi ki tables ke beech hilaye jaate hain. Abhi kisi ko hilaya nahi ja sakta. Baaki files fixed hain. Texts aur ids waise hi rakho: `line`, aur `guests-lotus`, `seats-lotus` waghairah.
 
 - **Mehmaan ka naam** us mehmaan ko chunta hai: `aria-pressed="true"`, ek waqt me zyada se zyada ek. Doosra click use chhod deta hai.
 - **Move here** chune hue mehmaan ko is table par laata hai, wahan baithe logon ke peeche. Ye disabled hota hai jab koi chuna na ho, jab mehmaan pehle se yahin ho, aur jab saari seats bhari hon. **No table yet** ki koi limit nahi.

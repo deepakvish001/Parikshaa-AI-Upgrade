@@ -1,5 +1,7 @@
-Ek caterer ko `n` khaane ke pots do van me shaadi tak le jaane hain. Pot `i` ka weight `w[i]` kg hai. Har pot theek ek van me jata hai. Dono van me ek jaisa chhota rack hai, isliye **dono van me pots ki ginti me zyada se zyada 1 ka farak ho sakta hai**.
+Pots ko lagbhag barabar ginti me do van me aise bharo ki weight ka antar sabse kam ho.
 
-**Ye niyam maante hue dono van ke total weight ka antar jitna ho sake utna chhota rakho, aur wo antar batao.**
+`n` pots hain, pot `i` ka weight `w[i]` kg hai. Har pot theek ek van me jaata hai. **Dono van me pots ki ginti me zyada se zyada 1 ka farak ho sakta hai.**
+
+**Ye niyam maante hue dono van ke total weight ka sabse chhota antar return karo.**
 
 Function `vanGap(n, w)` likho (Python aur C me: `van_gap`) jo use lautaye.

@@ -1,4 +1,4 @@
-The ticket machine at Vyttila bus hub in Kochi runs a small Node program. No package may be put on it, so it needs its own runner. **Write `createRunner()` in `runner.js`**, with Node alone. `server.js` shows how it is used and listens on `process.env.PORT`; you cannot change it.
+**Write `createRunner()` in `runner.js`**, with Node alone: your own small runner of functions for a ticket machine that may not have packages. `server.js` shows how it is used and listens on `process.env.PORT`; you cannot change it.
 
 `createRunner()` gives a function `runner(req, res, next)`, for `http.createServer` or for the `use` of another runner. It has:
 

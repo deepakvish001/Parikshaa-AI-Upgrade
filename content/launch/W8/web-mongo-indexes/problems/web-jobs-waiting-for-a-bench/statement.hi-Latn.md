@@ -1,4 +1,4 @@
-Bench B-2 ka technician 45 minute free hai aur poochta hai: abhi kaun se jobs poore kar sakta hoon? Screen wo **10 jobs dikhati hai jo sabse zyada der se wait kar rahe hain**. Uska sawaal `queue.js` me hai aur sahi hai:
+**`indexes.js` me `prepare(db)` badlo** taaki ye sawaal sasta ho: "ye bench abhi kaunse waiting jobs poore kar sakti hai?" Screen **10 sabse purane intezaar wale** jobs dikhati hai. Sawaal `queue.js` me hai aur sahi hai:
 
 ```js
 jobs.find({ bench, status: "waiting", minutes: { $lte: minutes } }).sort({ takenOn: 1 }).limit(10)

@@ -1,4 +1,4 @@
-When a parcel arrives broken, the office in Madurai takes a claim, and the staff pay it. `app.js` is right. What happens when all goes well is tested already; what the office **refuses** is not. **Add tests to `app-test.js`** so that it stays green on every right `app.js`, and is red when one of the refusals is wrong.
+**Add tests to `app-test.js` so that it stays green on every right `app.js`, and is red when a refusal is wrong.** The office takes claims for broken parcels, and staff pay them. `app.js` is right. The success paths are tested already; the **refusals** are not.
 
 | Request | Who | Answer |
 |---|---|---|

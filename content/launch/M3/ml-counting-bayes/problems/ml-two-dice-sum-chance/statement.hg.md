@@ -1,13 +1,11 @@
-Train do ghante late hai, isliye kuch dost do ajeeb dice se board game khel rahe hain. Pehle dice ke faces par 1 se `a` tak ke numbers hain, doosre par 1 se `b` tak. Har dice par har face aane ka chance barabar hai, aur ek dice ka doosre par koi asar nahi hota.
+`a` aur `b` faces wale do dice ka sum `s` ya zyada hone ka chance lautao.
 
-Ek **outcome** ek pair hai (pehle dice ka number, doosre dice ka number). Kul $a \cdot b$ outcomes hain, aur sab ka chance barabar hai. Isliye kisi bhi event $E$ ka chance hai
+Pehla die 1 se `a`, doosra 1 se `b` dikhata hai, saare faces barabar aur independent. **Outcome** ek pair hai; $a \cdot b$ outcomes barabar likely hain, to
 
 $$P(E) = \frac{\text{number of outcomes in } E}{\text{number of all outcomes}}$$
 
-Player tab aage badhta hai jab dono numbers ka sum **kam se kam** `s` ho.
+**`reach_chance(a, b, s)` likho.** Teen poore numbers.
 
-**`reach_chance(a, b, s)` likho.** Ise teen whole numbers milte hain aur ye 0 se 1 tak ka chance return karta hai ki sum `s` ya usse zyada ho.
+**Sum `s` ya zyada hone ka chance, 0 se 1 tak, return karo.**
 
-Pair mein jagah ka farq padta hai: do aam dice ke saath (2, 5) aur (5, 2) do alag outcomes hain. Agar `s` itna chhota hai ki har pair wahan pahunch jaata hai, to jawab 1 hai. Agar koi pair nahi pahunchta, to jawab 0 hai.
-
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+Pairs jagah se gine jaate hain: (2, 5) aur (5, 2) alag outcomes hain. `s` itna chhota ho ki har pair pahunche to jawab 1; koi na pahunche to 0. Aas paas ka program cases padhta hai aur results print karta hai.

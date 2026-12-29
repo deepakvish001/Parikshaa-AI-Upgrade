@@ -1,4 +1,4 @@
-Ek college canteen coupon book rakhti hai. Kisi naam ka account **tabhi banta hai jab us naam se coupons khareede jaayein**. Kisi naam ke baare mein poochhne se, ya coupon use karne ki koshish se, kabhi account nahi banna chahiye. Coupons zero ho jaayein tab bhi account book mein rehta hai.
+Naam ka account **tabhi banta hai jab us naam se coupons khareede jaayein**; poochne ya use karne ki koshish se kabhi nahi. Coupons zero hon tab bhi account rehta hai.
 
 **Class `CouponBook` likho** jismein ye functions hon.
 - `void buy(const string& name, int k)` `name` mein `k` coupons jodta hai, account na ho to bana kar.

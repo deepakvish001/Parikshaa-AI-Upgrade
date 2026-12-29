@@ -1,4 +1,4 @@
-Salma ke paas teen washing machines hain aur saat bags. Program saare bags ek saath daal deta hai, jo koi laundry nahi kar sakti. **`laundry.js` me `washAll(bags, wash, machines)` likho** taaki machines theek se baantkar chalein.
+**`laundry.js` me `washAll(bags, wash, machines)` likho** taaki saare kapdon ke bags sirf `machines` washing machines me dhulein. Aaj program saare bags ek saath daal deta hai.
 
 ```
 node evening.js 3

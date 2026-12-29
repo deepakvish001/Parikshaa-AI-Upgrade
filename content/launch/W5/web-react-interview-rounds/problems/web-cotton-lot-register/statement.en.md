@@ -1,4 +1,4 @@
-47 lots of cotton came to the yard this week. The register shows ten of them, and nothing on it works yet. **Make it work in `register.tsx` and `lot-table.tsx`.** The other files are fixed. Keep the markup, labels, ids and classes.
+**Make the register of cotton lots work in `register.tsx` and `lot-table.tsx`**: it has 47 lots, shows ten of them, and nothing on it works yet. The other files are fixed. Keep the markup, labels, ids and classes.
 
 **Which lots**
 

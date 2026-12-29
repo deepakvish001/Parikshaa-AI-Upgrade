@@ -1,7 +1,7 @@
-Ek ward me `n` machines hain. Machine `i` har `a[i]` second par beep karti hai, aur second `0` par sabne saath beep kiya tha. Ward ka **pattern** har `L` second me dohrata hai, jahan `L` wo sabse chhota positive samay hai jab saari machines phir saath beep karti hain.
+**Wo machine batao jise band karne se `L / L'` sabse bada ho.** Kai machines se wahi value mile to sabse chhota number lo.
 
-Night nurse **theek ek** machine band kar sakti hai. Naya pattern har `L'` second me dohrata hai, aur `L / L'` batata hai ki wo kitne guna chhota hua.
-
-**Wo machine batao jisse `L / L'` sabse bada ho.** Agar kai machines se wahi value milti hai, to sabse chhote number wali lo.
+- `n` machines hain. Machine `i` har `a[i]` second par beep karti hai, aur second `0` par sabne saath beep kiya tha.
+- `L` wo sabse chhota positive samay hai jab saari machines phir saath beep karti hain.
+- **Theek ek** machine band hoti hai. `L'` bachi machines ke liye wahi samay hai.
 
 Function `bestSwitch(n, a)` likho (Python aur C me: `best_switch`) jo machine ka number (1 se) aur value `L / L'` lautaye.

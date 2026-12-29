@@ -1,11 +1,9 @@
-Fest ka banner kapde ki ek lambi patti hai jo ek line me barabar squares se bani hai.
+Modi hui patti me chhed kiye jaate hain. Kholne par `j`-va chhed kahan hai, ye nikaalo.
 
-Decoration team use `k` baar aadha modti hai. Har baar ek aadha hissa doosre ke theek upar aata hai. Saare folds ke baad mudi hui gaddi `w` squares lambi hai, jo left se `1` se `w` tak number hain.
+Barabar squares ki patti `k` baar aadhi modi jaati hai, har baar ek aadha theek doosre ke upar. Modi hui gaddi `w` squares lambi hai, left se `1` se `w` tak. Poori gaddi me `m` alag squares `p[1], ..., p[m]` par chhed kiye jaate hain. Phir patti seedhi kholi jaati hai.
 
-Phir wo poori gaddi me `m` alag squares `p[1], ..., p[m]` par chhed karte hain. Har chhed saari layers ke aar-paar jaata hai. Uske baad banner wapas poora khol diya jaata hai.
+Khuli patti me `w * 2^k` squares hain, `1` se numbered; sabse left ke `w` squares gaddi ke squares wale order me hi hain.
 
-Khule banner me `w * 2^k` squares hain, left se `1` se number. Unme se sabse left ke `w` squares usi order me hain jis order me gaddi ke squares the.
+**`q` numbers `j` me se har ek ke liye, khuli patti ke left se gine `j`-ve chhed ka square do.**
 
-**`q` numbers `j` me se har ek ke liye, khule banner me left se `j`-we chhed ka square nikalo.**
-
-Function `holePositions` likho. Use `w`, `k`, array `p` aur array `j` milte hain aur wo har `j` ke liye ek square number return karta hai.
+Function `holePositions` likho jise `w`, `k`, array `p` aur array `j` milte hain aur har `j` ke liye ek square number lautaye.

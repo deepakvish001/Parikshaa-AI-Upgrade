@@ -1,4 +1,4 @@
-In a street cricket match the umpire sometimes adds runs and sometimes takes runs back as a correction. A team total must **never go below zero**.
+Build a scoreboard whose total takes additions and corrections but **never goes below zero**.
 
 **Write the class `Scoreboard`.** A new scoreboard shows `0` runs. It has:
 

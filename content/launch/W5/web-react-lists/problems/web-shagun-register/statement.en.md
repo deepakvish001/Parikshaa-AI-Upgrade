@@ -1,4 +1,4 @@
-After the wedding the family sits with the shagun envelopes and thanks everyone. The filters can be set, but the list does not listen. **Change `register.jsx`, `filters.jsx` and `envelope-row.jsx`** so that they work together. The other files are fixed. Keep the texts, the labels, the class `name` and the id `summary`.
+**Change `register.jsx`, `filters.jsx` and `envelope-row.jsx`** so that the filters of a wedding gift register work with its list. Now the filters can be set, but the list does not listen. The other files are fixed. Keep the texts, the labels, the class `name` and the id `summary`.
 
 - An envelope is shown when it fits **all three** filters:
   - **Name**: the name contains the text. Capital or small letters do not matter, nor do spaces at the ends. Empty fits everyone.

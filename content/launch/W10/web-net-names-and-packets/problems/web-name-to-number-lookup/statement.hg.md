@@ -1,4 +1,4 @@
-Ek market ki dukaanon ke internet par naam hain. Computer ko `192.0.2.10` jaisa **address** chahiye, isliye wo naam ko **DNS** mein dhoondhta hai, jo internet ki naam wali kitaab hai. Yahan do tarah ke records kaam aate hain:
+**Function `answerNames(records, names)` likho: DNS records ki list me har pooche naam ko dhoondho.** **DNS** me address `192.0.2.10` jaisa hota hai. Do records kaam ke hain:
 
 - `A name address`: is naam ka address ye hai.
 - `CNAME name othername`: ye naam bas `othername` ka doosra naam hai; jawab wahi hai jahan `othername` le jaata hai. Jis dukaan ko naya naam mila, wo purana naam aise hi rakhti hai.

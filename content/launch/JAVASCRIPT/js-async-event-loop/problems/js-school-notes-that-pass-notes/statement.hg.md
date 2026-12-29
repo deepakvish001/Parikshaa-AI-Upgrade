@@ -1,6 +1,4 @@
-Ek school mein ek note se aur notes nikal sakte hain. Har note ek object `{ kind, text, next }` hai, jahan `next` notes ka array hai.
-
-**Function `deliver(note, log)` likho.** Ye ek note ki delivery ka intezaam karta hai:
+**Function `deliver(note, log)` likho.** Ye ek note ki delivery ka intezaam karta hai. Note ek object `{ kind, text, next }` hai, jahan `next` notes ka array hai.
 
 - `kind` `"now"` hai: note turant, isi call ke andar deliver hota hai.
 - `kind` `"soon"` hai: note ek microtask mein deliver hota hai (`queueMicrotask` ya ek `.then`).

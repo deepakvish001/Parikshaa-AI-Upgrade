@@ -1,6 +1,11 @@
-A district has `n` villages and `m` damaged roads. Each road has one quote: its repair cost `c` and who will do the work. If `t = 0` it is the panchayat's own crew, and if `t = 1` it is a private contractor.
+Choose roads that connect all `n` villages at the smallest total cost, using as few private contractors as possible.
 
-The district wants every village to be reachable from every other village. First, the **total cost must be as small as possible**. Second, among all plans with that smallest cost, it wants the **fewest roads done by private contractors**.
+There are `m` damaged roads. Each has one quote:
+
+- its repair cost `c`;
+- `t`: `t = 0` means the panchayat's own crew does it, `t = 1` means a private contractor.
+
+Every village must be reachable from every other village. First, the **total cost must be as small as possible**. Second, among all plans with that cost, take the **fewest private roads**.
 
 **Find that total cost and that number of private roads.** If the villages cannot all be connected, the answer is `-1`.
 

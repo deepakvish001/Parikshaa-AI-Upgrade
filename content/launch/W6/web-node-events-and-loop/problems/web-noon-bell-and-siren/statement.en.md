@@ -1,4 +1,4 @@
-At noon the weather post reads a file of river slips, and the noon bell is already set. **Write `handleSlips(slips, desk)` in `siren.js`** so that everything sounds in the right order.
+**Write `handleSlips(slips, desk)` in `siren.js`** so that sirens for high rivers all sound, in the right order, before a noon bell that is already set.
 
 `slips` is a list of `{ post, level, red }`. A river is **high** when its `level` is at or above `red`. `desk` has two functions:
 

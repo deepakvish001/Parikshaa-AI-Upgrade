@@ -1,7 +1,9 @@
-Ek aircraft din me `n` flights ek ke baad ek udata hai, jinke number udne ke kram me `1` se `n` hain. Flight `j` aur flight `j+1` ke beech zameen par schedule me `b_j` spare minutes hain.
+Har sawaal ke liye batao kitni flights late hoti hain aur unke total late minutes.
 
-Agar flight `j` `x` minute late hai, to flight `j+1` `max(0, x - b_j)` minute late hoti hai: spare time delay ko kha jaata hai.
+- Ek aircraft `n` flights udata hai, `1` se `n` kram me. Flight `j` aur `j+1` ke beech `b_j` spare minutes.
+- Flight `j` `x` minute late ho to flight `j+1` `max(0, x - b_j)` minute late.
+- `q` alag sawaal: saari flights time par, sirf flight `i` `d` minute late.
 
-Planner `q` alag "agar aisa ho" sawal puchta hai. Har sawal me saari flights time par hain, bas flight `i` `d` minute late ho jaati hai. **Har sawal ke liye batao ki kitni flights late hain (1 minute ya zyada), aur unke late minutes ka total kya hai.** Flight `i` khud bhi gini jaati hai. `i` se pehle wali flights late nahi hain. Ek sawal agle sawal ko nahi badalta.
+**Har ek ke liye late flights (1 minute ya zyada) ki ginti aur total late minutes batao**, flight `i` samet. Usse pehle wali flights late nahi.
 
-Function `knockOn(n, buffer, queries)` likho (Python aur C me: `knock_on`) jo har sawal ke liye ye do numbers lautaye.
+Function `knockOn(n, buffer, queries)` likho (Python aur C me: `knock_on`) jo har sawaal ke do numbers lautaye.

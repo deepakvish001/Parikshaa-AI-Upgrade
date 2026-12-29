@@ -1,5 +1,9 @@
-Ek gaon ke grid me `n` poles hain. Pole `1` substation hai. Baaki har pole `i` ko pole `parent[i]` se ek line se bijli milti hai. Use line `i` kehte hain. Line `i` tootne par pole `i` aur usse aage bijli lene wale saare poles dark ho jaate hain. Baaki poles me bijli rehti hai.
+Har report ke liye wo lines gino jo wahi ek tooti line ho sakti hain.
 
-Control room ko report milti hai: kuch poles **dark** hain aur kuch **lit**. Wo maanta hai ki theek ek line tooti hai, par kaunsi, pata nahi. Report galat bhi ho sakti hai, jisse koi line fit na ho. **Har report ke liye un lines ko gino jo tooti ho sakti hain**, yaani jinke tootne par har dark report wala pole dark ho aur har lit report wala pole lit rahe.
+`n` poles ek tree hain. Pole `1` substation hai. Har doosre pole `i` ko pole `parent[i]` se ek line se bijli milti hai; use line `i` kahte hain. Line `i` toote to pole `i` aur uske through bijli lene wale saare poles andhere me. Baaki sab roshan.
 
-Reports ek doosre se alag hain. Function `suspectLines(n, parent, reports)` likho (Python aur C me: `suspect_lines`) jo har report ke liye ek count lautaye.
+Report me kuch **dark** poles aur kuch **lit** poles hote hain. Maana jaata hai ki theek ek line tooti hai. Report galat ho sakti hai, to koi line fit na ho.
+
+**Un lines ki ginti lautao jinke liye report ka har dark pole dark ho aur har lit pole lit.** Reports alag-alag hain.
+
+Function `suspectLines(n, parent, reports)` likho (Python aur C me: `suspect_lines`) jo har report ki ek ginti lautaye.

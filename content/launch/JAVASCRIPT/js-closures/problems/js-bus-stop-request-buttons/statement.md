@@ -1,5 +1,3 @@
-A bus has `n` seats. The passenger on seat `i` has told the conductor where they get down. Every seat gets its own request button.
-
 **Write the function `makeButtons(stops)`.** `stops` is an array of `n` words; `stops[i]` is the stop of seat `i + 1`. Return an array of `n` functions. The function at index `i`, when called, returns the text `seat stop times`:
 
 - `seat` is `i + 1`,

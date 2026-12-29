@@ -1,6 +1,8 @@
-An elephant marches past `n` stations in order. Its body holds at most `C` litres of water. Station `i` has a value `a[i]`: reaching it, the elephant's water changes by `a[i]`. A positive value is a water hole (water above `C` is lost), and a negative value is a dry stretch that uses water up.
+Find where a walk first runs out of water, while station values keep changing.
 
-The elephant **collapses** at a station if its water drops **below 0** there. Exactly 0 is still fine.
+- There are `n` stations in order. The elephant holds at most `C` litres. Reaching station `i`, its water changes by `a[i]`.
+- A positive value adds water (anything above `C` is lost). A negative value uses water up.
+- The elephant **collapses** at a station if its water drops **below 0** there. Exactly 0 is fine.
 
 You get `q` operations, in order:
 

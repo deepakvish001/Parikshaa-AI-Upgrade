@@ -1,10 +1,12 @@
-Ek bead lab me `m` jars hain. Jar `j` me `b[j]` beads hain, aur saare jars me milakar `n` beads hain. Beads chhaantne wali arm kharab hai: wo kabhi rukti nahi aur chhaantti bhi nahi. Har second wo ek move karti hai:
+**Saari `n` beads ek hi jar me aane tak ke expected moves batao, modulo `998244353`.** `m` jars hain; jar `j` me `b[j]` beads, kul `n`.
 
-- wo `n` beads me se ek uthati hai, har bead ki probability barabar, `1/n`, aur
-- wo is bead ko ek jar me daal deti hai. Chaude jars me bead zyada girti hai: jar `j` ki probability `w[j] / (w[1] + ... + w[m])` hai, pehle jo bhi hua ho. Ye wahi jar bhi ho sakta hai jisse bead uthayi thi.
+Har second ek arm ek move karti hai:
 
-Jaise hi **saari `n` beads ek hi jar me** hoti hain, arm band kar di jaati hai. Kaun sa jar hai, isse fark nahi padta.
+- `n` beads me se ek uthati hai, har ek ki probability `1/n`, aur
+- use jar `j` me `w[j] / (w[1] + ... + w[m])` probability se daalti hai, pehle se independent. Ye wahi jar bhi ho sakta hai.
 
-**Arm band hone tak moves ki expected ginti batao, modulo `998244353`.** Expected value lowest terms me ek fraction `X/Y` hai; `X · Y^(-1) mod 998244353` print karo, jahan `Y^(-1)`, `Y` ka inverse hai modulo `998244353`. Saare tests me ye inverse hota hai.
+**Saari `n` beads ek jar me** aate hi arm ruk jaati hai, jar koi bhi ho.
 
-Function `expectedMoves(width, beads)` likho (Python aur C me: `expected_moves`) jo ye number lautaye.
+Expected value `X/Y` (lowest terms) ke liye `X · Y^(-1) mod 998244353` print karo, jahan `Y^(-1)`, `Y` ka inverse modulo `998244353` hai. Saare tests me ye hota hai.
+
+`expectedMoves(width, beads)` likho (Python aur C me: `expected_moves`) jo ye number lautaye.

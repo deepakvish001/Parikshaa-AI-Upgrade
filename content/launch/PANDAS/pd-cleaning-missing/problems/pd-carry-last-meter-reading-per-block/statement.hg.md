@@ -1,7 +1,5 @@
-Har hostel block ka apna paani ka meter hai. Ek ladka ghoom kar ek saanjha log likhta hai, purani line pehle: `block` aur uske meter ki `reading`. Alag blocks ki lines mili-juli hoti hain. Kabhi wo block to likhta hai par reading bhool jaata hai (`NaN`).
+**`fill_readings(df)` likho. `df` me `block` (text) aur `reading` (number) columns hain. Bhari hui readings ko list ya Series me lautao, log ki har line ke liye ek, log ke hi order me.**
 
-Bhooli hui reading ko **usi block ke liye pehle likhi gayi aakhri reading** maana jaata hai. Agar us block ki pehle koi reading nahi, to wo missing hi rehti hai.
-
-**`fill_readings(df)` likho. `df` mein `block` (text) aur `reading` (number) columns hain. Bhari hui readings ko list ya Series mein lautao, log ki har line ke liye ek, log ke hi order mein.**
+Log me purani line pehle hai, aur alag blocks ki lines mili-juli hain. Missing reading (`NaN`) ko **usi block ke liye pehle likhi aakhri reading** maana jaata hai. Us block ki pehle koi reading nahi to wo missing hi rehti hai.
 
 Diya hua program missing value ko `NaN` print karta hai.

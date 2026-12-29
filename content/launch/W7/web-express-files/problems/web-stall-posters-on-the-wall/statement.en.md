@@ -1,4 +1,4 @@
-The Sunday book market puts its posters on a small site. The list of stalls is done; the posters are handed out in a way that gives away far too much. **Finish `server.js`.**
+**Finish `server.js`** of a book market's small site so that it hands out only what is public. Today the posters are served in a way that gives away far too much.
 
 Everything in the folder `public/` is meant for visitors. Nothing beside it is: `sellers.json` holds the sellers' phone numbers. All these files are given and read-only.
 

@@ -1,17 +1,15 @@
-Coal mine se wagons ki train me nikalta hai. Yard master **plans** likhta hai: plan front se back tak wagons ki ek row hai. Plan `0` khaali train hai.
+**Saved train plans ke har type `6` sawaal ka jawab do.** Plan front se back tak wagons ki row hai. Plan `0` khaali hai.
 
-Har order ek purana plan `p` leta hai aur usse ek naya plan banata hai. Naye plan ko agla khaali number milta hai: pehla naya plan `1`, phir `2`, aur aise hi aage. Purana plan waisa hi rehta hai aur dobara use ho sakta hai.
+Har order purana plan `p` lekar naya banata hai, number `1`, `2` aise. Purane plans rehte hain aur dobara use hote hain.
 
-- `1 p x`: front par `x` kg ka wagon jodo.
-- `2 p x`: back par `x` kg ka wagon jodo.
-- `3 p`: front wala wagon hatao.
-- `4 p`: back wala wagon hatao.
-- `5 p`: train ko ghuma do, yaani wagons ka order ulta ho jaata hai.
+- `1 p x`: front par `x` kg wagon jodo.
+- `2 p x`: back par `x` kg wagon jodo.
+- `3 p`: front wagon hatao.
+- `4 p`: back wagon hatao.
+- `5 p`: wagons ka order ulta karo.
 
-Orders ke beech me sawaal hain. Sawaal se koi naya plan nahi banta.
+Sawaal naya plan nahi banata, kuch nahi badalta:
 
-- `6 p w`: lift kul `w` kg utha sakti hai. Plan `p` ke wagons ek ek karke usme jaate hain, hamesha bache hue me sabse halka wagon, jab tak agla wagon load ko `w` se zyada na kar de. Kitne wagons upar jaate hain?
+- `6 p w`: lift `w` kg uthati hai. Plan `p` ke wagons ek ek karke, hamesha bacha sabse halka, jab tak agla load ko `w` se upar na kare. Kitne upar jaate hain?
 
-**Har sawaal ka jawab do.** Sawaal kuch nahi badalta: plan ke saare wagons wahi rehte hain.
-
-Function `answerCage(kind, plan, value)` likho (Python aur C me: `answer_cage`) jo jawab lautaye. `value` me `x` ya `w` hai, aur kind `3`, `4` aur `5` ke liye `0`.
+`answerCage(kind, plan, value)` likho (Python aur C me: `answer_cage`) jo jawab lautaye. `value` me `x` ya `w`, aur kinds `3`, `4`, `5` ke liye `0`.

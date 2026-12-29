@@ -1,6 +1,6 @@
-The town library puts a colour sticker on the spine of every book: `R`, `G`, `B` or `Y`. One long shelf is written down as a string `s`, one letter for each book, from left to right.
+List every block of `k` neighbouring letters that occurs at two or more places. A shelf is a string `s` of the letters `R`, `G`, `B` and `Y`.
 
-A **run** is the string of exactly `k` neighbouring letters. The librarian wants to know which runs occur at **two or more starting places**. Two places may overlap.
+A **run** is the string of exactly `k` neighbouring letters. Find the runs that occur at **two or more starting places**. Two places may overlap.
 
 **List every such run once, in the order in which the runs first appear on the shelf.**
 

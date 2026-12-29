@@ -1,23 +1,24 @@
-Ek photo shop purani photos ko `T` dinon ke liye trained noise model se theek karti hai. Har din par model se poochna dheema hai, aur customer intezaar kar raha hai. Isliye hum use sirf `K` dinon par poochte hain aur baaki par se kood jaate hain.
+Diffusion model ke din `T` se photos restore karo, sirf `K` dinon par model chalakar (noise knob wala DDIM).
 
-**Din.** Stops ye hain
+**`few_steps(x, A, c, share, K, eta, noise)` likho.** `x` `(N, D)`: din `T` ki photos. `A` `(D, D)`, `c` `(D,)`. `share` `(T,)`: `share[0]` din 1 ka hai. `eta` `(N,)`, 0 se 1. `noise` `(K, N, D)`: `noise[0]` pehle jump ka, `noise[1]` doosre ka, aur aage.
+
+**Din.** Stops hain
 
 $$d_j = \left\lceil \frac{j \cdot T}{K} \right\rceil, \quad j = K, K-1, \ldots, 1$$
 
-($\lceil \cdot \rceil$ whole number tak upar round karta hai). Yaani pehla stop day `T` hai. Aakhri stop $d_1$ ke baad saaf photo aati hai, jo day 0 hai.
+($\lceil \cdot \rceil$ upar round karta hai.) $d_1$ ke baad din 0, saaf photo. $s_t$ din $t$ ke baad bacha share hai; $s_0 = 1$.
 
-**Ek chhalaang.** Day $t$ ke baad photo ki strength ka bacha share $s_t$ hai, aur $s_0 = 1$. Chhalaang day $a$ se pehle ke kisi day $b$ par jaati hai, day $a$ ki photos $x$ ke saath:
+Din $a$ se pehle din $b$ tak **ek jump**, photos $x$ ke liye:
 
-- Model noise ka andaaza lagata hai, $e = \text{guess}(x, a)$. Agar andaaza sahi hai to saaf photo ye hai
+- $e = \text{guess}(x, a)$, noise guess. Starter ka `guess_noise(x, day, T, A, c)` `x @ A + day / T * c` deta hai; `day` asli din hai.
+- Clean guess (clip nahi):
 
 $$g = \frac{x - \sqrt{1 - s_a} \cdot e}{\sqrt{s_a}}$$
 
-- Har photo ka apna knob $\eta$ hai, 0 se 1 tak, jo kehta hai ki uske noise ka kitna hissa naya banega. Naye hisse ka failaav ye hai
+- Naye noise ka spread:
 
 $$\sigma = \eta \cdot \sqrt{\frac{1 - s_b}{1 - s_a}} \cdot \sqrt{1 - \frac{s_a}{s_b}}$$
 
-- Day $b$ ki photo teen hisson se banti hai: $\sqrt{s_b}$ guna clean guess, **purane noise guess** $e$ **ka koi multiple**, aur $\sigma$ guna naya noise $z$. Purane aur naye noise ka milakar variance theek $1 - s_b$ hona chahiye, jaisa day $b$ ki har photo mein hota hai. Dono independent hain, aur $e$ aur $z$ dono variance 1 ka noise maane jaate hain. Wo multiple nikaalo; wo negative nahi hai.
+- Nayi photo = $\sqrt{s_b}\, g$ + $e$ ka **ek non-negative multiple** + $\sigma z$, jahan $z$ fresh noise hai. Multiple aisa chuno ki purane aur naye noise ka milkar variance theek $1 - s_b$ ho ($e$ aur $z$ independent, variance 1).
 
-Yahan clean guess ko clip nahi karte. Model starter mein taiyaar hai: `guess_noise(x, day, T, A, c)` return karta hai `x @ A + day / T * c`, jahan `day` photo ka asli din hai.
-
-**`few_steps(x, A, c, share, K, eta, noise)` likho.** `x` ki shape `(N, D)` hai, day `T` ki photos. `A` ki shape `(D, D)` hai, `c` ki `(D,)`. `share` ki shape `(T,)` hai, aur `share[0]` day 1 ka hai. `eta` ki shape `(N,)` hai. `noise` ki shape `(K, N, D)` hai: `noise[0]` pehli chhalaang ka naya noise hai, `noise[1]` doosri ka, aur aise hi aage. Saaf photos return karo, shape `(N, D)`. Inputs ko mat badalna.
+**Saaf photos `(N, D)` return karo.** Inputs ko mat badalna.

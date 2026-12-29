@@ -1,6 +1,4 @@
-Hostel mess kitchen mein `w` cooks ki fixed team hai. Orders aate hain aur ek line mein tab tak wait karte hain jab tak koi cook free na ho. Har order par naya cook rakhna mana hai.
-
-**Class `KitchenCrew` likho**, kisi bane banaye executor ya pool ke bina.
+**Class `KitchenCrew` likho**, theek `w` threads ka pool jo ek line mein wait karti jobs chalaye, kisi bane banaye executor ya pool ke bina.
 
 - `new KitchenCrew(w)` apne theek `w` threads start karta hai.
 - `void submit(Runnable job)` job ko line ke ant mein daalta hai aur **turant** laut aata hai. Wo job khud kabhi nahi chalata.

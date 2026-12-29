@@ -1,7 +1,7 @@
-Ek district ko apne `n` gaon sadak se jodne hain. Uske paas `m` quotes hain; quote `u v c` ka matlab `u` aur `v` ke beech two-way sadak `c` lakh rupaye me. District quoted sadkon ka wo sabse sasta set chunta hai jo har gaon ko jod de.
+**Har der se aaye offer ko akele jodne par saare gaon jodne ka sabse sasta total kitna kam ho jayega, batao.** Jo offer kaam na aaye wo `0` bachata hai.
 
-Kaam shuru hone se pehle `q` contractors der se offers bhejte hain, usi roop me `u v c`. District **har offer ko akele** dekhta hai: agar sirf ye ek offer quotes me jud jaye, to **sabse sasta total kitna kam ho jayega?**
+- `n` gaon aur `m` quotes hain. Quote `u v c` matlab `u` aur `v` ke beech two-way sadak `c` lakh rupaye me.
+- District quoted sadkon ka wo sabse sasta set chunta hai jo har gaon ko jod de.
+- Phir `q` late offers aate hain, usi roop me `u v c`. Har ek akela quotes me joda jaata hai.
 
-**Har offer ke liye jawab do.** Jo offer kaam na aaye wo `0` bachata hai.
-
-Function `offerSavings(n, quotes, offers)` likho (Python aur C me: `offer_savings`) jo bachat kram se lautaye.
+`offerSavings(n, quotes, offers)` likho (Python aur C me: `offer_savings`) jo bachat order se lautaye.

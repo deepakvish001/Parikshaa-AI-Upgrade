@@ -1,6 +1,6 @@
-Ek workshop me `n` pipe ke tukde ek row me pade hain. Tukde `i` ki length `len[i]` hai. Gaon ko **theek `m` pipe strings** chahiye, har naye borewell ke liye ek. Pipes par numbered threads hain, isliye ek string row ke **padosi** tukdon se, usi kram me, banni chahiye. Har tukda use hota hai.
+`n` pipe ke tukde ek row me hain, tukde `i` ki length `len[i]` hai. **Theek `m` pipe strings** chahiye. String row ke **padosi** tukdon se, usi kram me banti hai, aur har tukda use hota hai.
 
-Ek weld do padosi hisson ko ek bana deta hai. Uska kharcha naye hisse ki **total length** hai. Sirf ek tukde wali string ko koi weld nahi chahiye.
+Ek weld do padosi hisson ko ek banata hai. Uska kharcha naye hisse ki **total length** hai. Sirf ek tukde wali string ko weld nahi chahiye.
 
 Tum chunte ho ki kaunse tukde kis string me jaayen aur welds kis kram me hon. **Welding ka sabse chhota total kharcha nikaalo.**
 

@@ -1,14 +1,16 @@
-Archive memory mein shuffle karne ke liye bahut bada hai, isliye pages ek stream ki tarah padhe jaate hain aur `B` slots ke ek **buffer** mein milaaye jaate hain. Stream mein `n` pages hain, padhne ke kram mein `0` se `n - 1` tak numbered. Output ki jagah bhi `0` se gini jaati hain.
+Jab `n` pages ki stream `B` slots ke **buffer** se shuffle hoti hai to page kahan pahunchta hai: place `p` tak bheje jaane ki chance, aur uski expected place.
 
-1. Pehle $\min(n, B)$ pages buffer mein rakho.
-2. Har agle page ke liye, kram se: buffer ka ek slot chuno, har slot barabar chance se, baaki sab se independent; uska page agli output jagah par bhejo; naya page us slot mein rakho.
-3. Stream khatam hone par buffer mein bache pages ek uniformly random kram mein bhejo.
+Pages padhne ke order me `0` se `n - 1` numbered hain, output places bhi `0` se.
 
-Page `i` aur jagah `p` ke liye theek theek nikalo:
+1. Pehle $\min(n, B)$ pages buffer me daalo.
+2. Har aage ke page ke liye, order me: buffer ka ek slot chuno, har slot same chance se, baaki sab se independent; uska page agli output place par bhejo; naya page us slot me daalo.
+3. Stream khatam hone par buffer me bache pages uniformly random order me bhejo.
 
-- chance ki page `i` **zyada se zyada** `p` jagah par bheja jaata hai;
-- page `i` ki **expected** jagah.
+Page `i` aur place `p` ke liye exact nikaalo:
 
-Dono ka closed form hai. $n$ aur $B$ $10^{15}$ tak jaate hain, isliye steps mein chalna mumkin nahi, aur $(1 - 1/B)^k$ jaisi power dhyaan se nikalni hogi.
+- chance ki page `i` **zyada se zyada** `p` wali place par jaaye;
+- page `i` ki **expected** place.
 
-**`where_it_lands(n, B, i, p)` likho.** `n` aur `B` poore numbers hain; `i` aur `p` same lambai ke 1-D `int64` arrays hain. Do 1-D float arrays return karo: chances aur expected jagah, har pair `(i[k], p[k])` ke liye ek.
+Dono ka closed form hai. $n$ aur $B$ $10^{15}$ tak jaate hain, isliye steps chalna mumkin nahi, aur $(1 - 1/B)^k$ jaisi power dhyan se nikaalni padti hai.
+
+**`where_it_lands(n, B, i, p)` likho.** `n` aur `B` whole numbers hain; `i` aur `p` same length ke 1-D `int64` arrays. **Do 1-D float arrays return karo:** chances aur expected places, har pair `(i[k], p[k])` ka ek.

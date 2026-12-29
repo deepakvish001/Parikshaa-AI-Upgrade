@@ -1,6 +1,8 @@
-Library do files rakhti hai. **Members** file mein `id name` wali lines hain; har id ek hi baar aati hai. **Loans** file mein `id book` wali lines hain, bahar gayi har kitaab ki ek. Member ke paas kai kitaabein ho sakti hain ya ek bhi nahi. Kuch purani loan lines mein aisi id hai jo ab members file mein nahi.
+**Function `loan_list` likho** jo members file ko loans file se jode.
 
-**Function `loan_list` likho.** `loan_list members_file loans_file` print karta hai:
+`loan_list members_file loans_file`: **members** file mein `id name` wali lines hain, har id ek hi baar. **Loans** file mein `id book` wali lines hain, bahar gayi har kitaab ki ek. Member ke paas kai kitaabein ho sakti hain ya ek bhi nahi. Kuch loan lines mein aisi id hai jo members file mein nahi.
+
+Print karo:
 
 - member ke paas wali har kitaab ke liye `id name book` line;
 - jis member ke paas koi kitaab nahi uske liye `id name -` line;

@@ -1,9 +1,9 @@
-Class `Book` likhi hui hai. Usmein public members `int pages` aur `int torn` hain, aur ek static counter `Book::copies` jo har `Book` copy hone par badhta hai.
+`Book` par teen functions likho, har ek **utni hi copy kare jitni uske kaam ko chahiye**.
 
-**Teen functions likho.** Har ek ko utni hi copy karni hai jitni uske kaam ko chahiye.
+`Book` likhi hui hai: public members `int pages` aur `int torn`, aur static counter `Book::copies` jo `Book` ki har copy par badhta hai.
 
-- `void repair(..., int k)`: asli book ke `k` tak phate pages jodo. `torn` `k` se ghatta hai, par 0 se neeche nahi.
-- `int trial(..., int k)`: batao ki `k` pages jodne ke baad kitne phate pages bachenge, **asli book badle bina**. Ise book ki apni copy par kaam karna hai, isliye ye theek ek copy banata hai.
-- `bool worse(...)`: do books milne par batao ki pehli mein doosri se zyada phate pages hain ya nahi. Ye kuch nahi badalta aur koi copy nahi banata.
+- `void repair(..., int k)`: asli book ke `k` tak phate pages theek karo. `torn` `k` ghate, par 0 se neeche nahi.
+- `int trial(..., int k)`: `k` pages theek karne par kitne phate bachenge, **asli book badle bina**. Apni copy par kaam karo, yaani theek ek copy.
+- `bool worse(...)`: batao pehli book mein doosri se zyada phate pages hain ya nahi. Kuch mat badlo, copy mat banao.
 
-Parameter types khud chuno; starter wale sirf placeholders hain. Program `repair(book, k)`, `trial(book, k)` aur `worse(a, b)` call karta hai, aur har request ke baad jawab aur `Book::copies` print karta hai.
+Parameter types khud chuno; starter wale sirf placeholders hain. Program `repair(book, k)`, `trial(book, k)` aur `worse(a, b)` call karke har ek ke baad answer aur `Book::copies` print karta hai.

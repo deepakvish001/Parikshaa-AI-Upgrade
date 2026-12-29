@@ -1,14 +1,10 @@
-Chemist Ira ek crystal ugati hai, ek baar me ek layer. Uski laboratory me `k` types ki layers hain, yaani pehle `k` lowercase letters. Pehli `i` layers ke baad crystal string `s[1..i]` hai.
+**Har layer ke baad saari just-missing strings ke models ke liye kul beads batao.** `k` layer types hain, pehle `k` lowercase letters. `i` layers ke baad crystal `s[1..i]` hai.
 
-Ek string crystal me **aati hai** agar kuch lagataar layers ke types theek yahi hain, isi kram me. `k` letters ki ek non-empty string **just missing** hai agar
+String **aati hai** agar lagaataar layers ke types theek wahi kram me hon. `k` letters ki non-empty string **just missing** hai agar
 
-- wo crystal me nahi aati, par
-- uske lagataar letters se bani har chhoti non-empty string crystal me aati hai.
+- wo nahi aati, par
+- uske lagaataar letters ki har chhoti non-empty string aati hai.
 
-Isliye jo single letter crystal me abhi tak nahi hai, wo bhi just missing hai, kyunki uska koi chhota hissa hota hi nahi.
+To jo akela letter abhi crystal me nahi, wo bhi just missing. Har alag string ka ek model; length `x` ko `x` beads. Har baar ginti zero se.
 
-Ira har alag just-missing string ka ek bead model banati hai. Length `x` ki string ko `x` beads chahiye.
-
-**Har layer ke baad batao ki us waqt ke saare models ke liye milkar kitne beads chahiye.** Wo har baar zero se shuru karti hai: purane models dobara use nahi hote.
-
-Function `missingBeads(k, s)` likho (Python aur C me: `missing_beads`) jo `n` numbers kram se lautaye.
+`missingBeads(k, s)` likho (Python aur C me: `missing_beads`) jo `n` numbers kram se lautaye.

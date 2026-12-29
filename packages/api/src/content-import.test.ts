@@ -266,9 +266,8 @@ describe("the text-only path (lane 2A)", () => {
     expect(problem.editorial).toContain("A paragraph the writer added");
     expect((problem.question as { tests?: unknown[] }).tests?.length).toBeGreaterThanOrEqual(15);
     const text = formatReport(report);
-    expect(text).toContain(`PASS dsa-problem ${slugs[0]} v`);
-    expect(text).toContain("(text only: the version before's runner gates stand, the runner ran nothing), live");
-    expect(text).toMatch(/S0: 57 items: 10 passed \(10 text only\), 47 skipped \(same version\), 0 failed; 57 live/);
+    expect(text).toContain(`PASS (words only) dsa-problem ${slugs[0]} v`);
+    expect(text).toMatch(/S0: 57 items: 10 passed \(10 words only\), 47 skipped \(same version\), 0 failed; 57 live/);
     // STAGING-FINISH §4 2A: ten text-only versions in under five minutes. Here, without a network, in seconds.
     expect(took).toBeLessThan(60_000);
   });

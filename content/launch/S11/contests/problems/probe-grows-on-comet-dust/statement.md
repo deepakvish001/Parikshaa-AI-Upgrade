@@ -1,6 +1,6 @@
-A comet has left `n` pieces of rock in a line. Piece `i` has mass `a_i`. A space agency plans `q` separate missions, and no mission changes the pieces for another one.
+`n` pieces of rock lie in a line; piece `i` has mass `a_i`. There are `q` separate missions, and no mission changes the pieces for another.
 
-A mission is given by `l`, `r` and `m`: a probe of mass `m` works on the pieces `l … r` only. It may catch a piece **whose mass is not larger than the probe's present mass**. The piece then joins the probe, and the probe's mass grows by the mass of the piece. The pieces can be caught in any order, each at most once.
+A mission is `l`, `r` and `m`: a probe of mass `m` works on pieces `l … r` only. It may catch a piece **whose mass is not larger than the probe's present mass**. The piece then joins the probe, adding its mass. Pieces can be caught in any order, each at most once.
 
 **For every mission, find the largest mass the probe can reach, and how many pieces it has caught then.**
 

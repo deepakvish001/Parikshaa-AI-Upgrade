@@ -1,12 +1,5 @@
-Jaipur ki Sharma Sweets me Meena shaadi ke orders ke liye laddoo pack karti hai. Ek order `n` laddoo wale ek bade box me aata hai. Meena ek niyam se boxes todti hai:
+`n` laddoo ka box ek rule se toot-ta hai: **1 se zyada** laddoo wale box ko **do naye boxes** me daalte hain, `floor(n / 2)` aur `ceil(n / 2)` wale; theek **1** wala box nahi toot-ta. Ye tab tak chalta hai jab tak har box me 1 ho. Yaani 3 ke box se 1 aur 2, phir 2 se 1 aur 1: kul 5 boxes.
 
-- **1 se zyada** laddoo wala box **do naye boxes** me khaali hota hai: ek me `floor(n / 2)` laddoo aur doosre me `ceil(n / 2)`;
-- theek **1** laddoo wala box toda nahi jaata. Wo taiyaar hai.
+**`t` orders me se har `n` ke liye print karo ki kul kitne boxes bante hain, pehla bhi gin kar** (`n = 1` par `1`).
 
-Wo tab tak chalti rehti hai jab tak har box me 1 laddoo na ho. Jaise, 3 ka box 1 aur 2 ke boxes banta hai, aur 2 ka box do boxes banta hai, har ek me 1. Kul milakar 1 + 2 + 2 = 5 boxes.
-
-Tumhe `t` orders milte hain. **Har `n` ke liye print karo ki kul kitne boxes kabhi bane, pehla box bhi gin kar.**
-
-Ek function `countBoxes(n)` likho (Python aur C me: `count_boxes`) jo ye number lautaye. Agar `n = 1` hai, to jawab `1` hai: pehla box hi akela box hai.
-
-Ise recursion ki tarah socho: `countBoxes(n) = 1 + countBoxes(a) + countBoxes(b)`, jahan `a` aur `b` do hisse hain. Par `n` `2 · 10^9` tak ho sakta hai, aur har box ek-ek karke todna bahut dheema hai. Tez tareeka dhoondho. Jawab `2147483647` paar kar sakta hai, isliye 64-bit number lo (C++ aur C me `long long`, Java me `long`).
+`countBoxes(n)` function likho (Python aur C me: `count_boxes`). Ye recursion hai, `countBoxes(n) = 1 + countBoxes(a) + countBoxes(b)`, `a` aur `b` dono halves, par `n` `2 · 10^9` tak ho sakta hai aur har box ek ek todna bahut slow hai. Tez tareeka dhoondo. Jawab `2147483647` paar kar sakta hai: 64-bit number use karo (C++ aur C me `long long`, Java me `long`).

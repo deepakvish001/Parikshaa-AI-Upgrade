@@ -1,7 +1,10 @@
-There are `n` villages joined by `m` two-way hill roads. The map may be in several pieces. Some villages have a clinic: the string `clinic` has `C` at position `i` if village `i` has one, and `.` if not.
+Find every village whose closing separates two other clinic villages.
 
-When a village is **snowed in**, nobody can enter it or pass through it. A village is **risky** if snowing it in leaves two **other** clinic villages that could reach each other before, but cannot any more.
+- There are `n` villages and `m` two-way roads. The map may be in several pieces.
+- The string `clinic` has `C` at position `i` if village `i` has a clinic, else `.`.
+- A **snowed in** village cannot be entered or passed through.
+- A village is **risky** if closing it leaves two **other** clinic villages, which could reach each other before, unable to now. It may or may not have a clinic itself.
 
-**Find all risky villages, in increasing order.** A risky village may or may not have a clinic itself.
+**List all risky villages in increasing order.**
 
 Write the function `splittingVillages(n, clinic, roads)` (in Python and C: `splitting_villages`). Position `1` of the string is its first character.

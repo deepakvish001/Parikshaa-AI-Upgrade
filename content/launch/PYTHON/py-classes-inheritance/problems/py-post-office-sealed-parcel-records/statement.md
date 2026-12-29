@@ -1,4 +1,4 @@
-A post office keeps a record for every parcel that reaches the counter. Once written, a record must never change.
+Write a parcel record class that can be compared and put in a set, and never changes once made.
 
 **Write `Parcel` as a data class**, made as `Parcel(day, weight, code, note)`.
 
@@ -7,4 +7,4 @@ A post office keeps a record for every parcel that reaches the counter. Once wri
 - Setting a field of a made record must raise an error.
 - Records must work inside a `set`.
 
-The program around the class is written for you. It also uses `dataclasses.replace` to make a changed copy.
+The program around the class also uses `dataclasses.replace` to make a changed copy.

@@ -1,8 +1,8 @@
-In a word game the computer builds a sentence word by word. The words are the numbers 0 to `V - 1`. Word `0` is the **end word**: it finishes a sentence.
+Build the best sentence word by word with beam search over a table of next-word log-chances.
 
-`table` has shape `(V, V)`. `table[a, b]` is the log-chance of word `b` right after word `a`. Nothing follows the end word, so row `0` is used for something else: it holds the log-chances of the **first** word. The total of a sentence is the sum of the log-chances of its words, the end word included.
+The words are the numbers 0 to `V - 1`. Word `0` is the **end word**: it finishes a sentence. `table` has shape `(V, V)`. `table[a, b]` is the log-chance of word `b` right after word `a`. Nothing follows the end word, so row `0` holds the log-chances of the **first** word. The total of a sentence is the sum of the log-chances of its words, the end word included.
 
-Trying every sentence is hopeless, so only a few stay alive. At the start one empty sentence is alive. A step works like this.
+At the start one empty sentence is alive. A step works like this.
 
 1. Every live sentence is extended by every word, the end word too. All these are the candidates.
 2. The `width` candidates with the highest totals stay (all of them if there are fewer). They are ranked by falling total. With equal totals, the one that comes from the live sentence with the better rank goes first; from the same live sentence, the smaller word goes first.

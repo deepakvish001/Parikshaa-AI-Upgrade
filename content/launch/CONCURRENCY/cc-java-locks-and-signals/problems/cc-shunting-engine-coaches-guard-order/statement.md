@@ -1,8 +1,4 @@
-A shunting yard makes up `t` trains, one after another. Train `i` is one engine, then `c[i]` coaches, then one guard van. A train may have no coach at all.
-
-Three threads do the work. One thread only places engines, one only places coaches, one only places guard vans. They may start in any order.
-
-**Write the class `Shunting`.**
+**Write the class `Shunting`** so that three threads print `t` trains in order. Train `i` is one engine, then `c[i]` coaches, then one guard van; a train may have no coach. One thread only places engines, one only coaches, one only guard vans, and they may start in any order.
 
 - `Shunting(int[] coaches)`: `coaches[i]` is the number of coaches of train `i`.
 - `void engine(Runnable place)`: called `t` times by the engine thread.

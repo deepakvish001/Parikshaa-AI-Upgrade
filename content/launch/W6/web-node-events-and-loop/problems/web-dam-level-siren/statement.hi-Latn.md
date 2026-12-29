@@ -1,4 +1,4 @@
-Dam ka gauge jo dekhta hai pukaarta hai, aur pehre wale jawab dete hain. **`watch.js` me `setWatch(dam)` likho.** `dam` Node ke `node:events` ka ek `EventEmitter` hai: `main.js` har dam ke liye ek banata hai, use ek baar `setWatch` ko deta hai, aur phir `day.txt` ke events bhejta hai.
+**`watch.js` me `setWatch(dam)` likho**, jo dam ke gauge ki pukaar ka jawab deta hai. `dam` Node ke `node:events` ka ek `EventEmitter` hai: `main.js` har dam ke liye ek banata hai, use ek baar `setWatch` ko deta hai, aur phir `day.txt` ke events bhejta hai.
 
 | Event, apni value ke saath | Kya hota hai |
 |---|---|

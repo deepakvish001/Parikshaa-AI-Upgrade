@@ -1,6 +1,4 @@
-Every visitor of the handloom fair's site gets a lucky thread, such as `NGP-482913`. At the fair they look for it on the big loom. The page has two faults. The number that comes with the page is not the one that people see a moment later: the browser reports an error and changes it. And a buyer read `1:00 pm` for a show that starts at half past six.
-
-**Repair the page.** You may change `app/page.tsx` and `components/lucky-ticket.tsx`.
+**Repair the page**; you may change `app/page.tsx` and `components/lucky-ticket.tsx`. Each visitor gets a lucky thread, such as `NGP-482913`. There are two faults. The number that comes with the page changes a moment later, and the browser reports an error. And a buyer read `1:00 pm` for a show that starts at half past six.
 
 - The thread is already in the HTML that the server sends. It stays the same when the page wakes in the browser, and nothing throws an error.
 - Every visit gets a thread of its own, drawn by `drawThread()`. Two visitors must not get the same page.

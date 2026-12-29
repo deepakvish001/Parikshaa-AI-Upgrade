@@ -1,4 +1,4 @@
-Chaar dost raat ki bus se Indore ja rahe hain. Desk ne do tickets likhe hain, aur Meena ka galat hai: use ₹45025 dene hain aur wo blanket mil raha hai jo usne maanga hi nahi. **`tickets.jsx` me uska ticket theek karo, jo do nahi hain unhe jodo, aur total theek karo.** Components `Ticket` aur `Total` diye hue hain; tumhe bas props dene hain.
+**`tickets.jsx` me Meena ka ticket theek karo, jo do nahi hain unhe jodo, aur total theek karo.** Isme raat ki bus ke tickets hain; Meena ko abhi ₹45025 dene pad rahe hain aur bin maanga blanket mil raha hai. Components `Ticket` aur `Total` diye hue hain; tumhe bas props dene hain.
 
 Prop kaise likha hai, isi se tay hota hai ki kya pahunchega:
 

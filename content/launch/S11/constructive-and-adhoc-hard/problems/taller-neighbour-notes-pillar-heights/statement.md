@@ -1,7 +1,8 @@
-A row of `n` pillars stands on a tiled floor. Their heights are `1, 2, ..., n` in some order, each height used once.
+Find a row of heights whose notes are exactly `b_i`, or say that there is none.
 
-A surveyor visited every pillar, but for pillar `i` he did not note its own height. He noted `b_i`, the height of the **taller of its neighbours**, pillars `i-1` and `i+1`. The first and the last pillar have one neighbour only, so there he noted that neighbour's height.
+- `n` pillars stand in a row with heights `1, 2, ..., n` in some order, each used once.
+- For pillar `i`, `b_i` is the height of the **taller of its neighbours**, pillars `i-1` and `i+1`. The first and last pillar have one neighbour, so there it is that neighbour's height.
 
-**Find a row of heights that gives exactly these notes, or say that there is none.** Any matching row is accepted.
+Any matching row is accepted.
 
-Write the function `restoreHeights(b)` (in Python and C: `restore_heights`) that returns the heights from left to right, or an empty list (in C: `NULL`) if the notes are wrong.
+Write the function `restoreHeights(b)` (in Python and C: `restore_heights`). **Return the heights from left to right, or an empty list (in C: `NULL`) if the notes are wrong.**

@@ -1,6 +1,4 @@
-For Diwali, the colony hangs lamps on a frame shaped like a binary tree. Node `1` is the top. Every node has a number on its lamp. The electrician wants one wire around the **outline** of the frame.
-
-**Return the lamp numbers on the outline, in this order, and use each node only once.**
+**Return the lamp numbers on the outline of a binary tree, in this order, and use each node only once.** Node `1` is the top.
 
 1. The top node.
 2. The **left edge**, from top to bottom. It starts at the left child of the top. From each node it goes to the left child, or to the right child if there is no left child. Leaves are not part of this edge.

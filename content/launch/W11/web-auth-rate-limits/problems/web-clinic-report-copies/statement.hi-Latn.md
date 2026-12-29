@@ -1,4 +1,4 @@
-Clinic ke records room me ek purana computer lab reports ki copies banata hai, har caller ke liye ek minute me 5. Par limiter ghadi ke minute se ginta hai: `10:00:55` par paanch copies aur `10:01:00` par paanch aur, dono nikal jaati hain. **`limiter.js` theek karo.**
+**`limiter.js` theek karo taaki caller ko kisi bhi 60 seconds me zyada se zyada 5 copies milein.** Abhi wo ghadi ke minute se ginta hai: `10:00:55` par paanch aur `10:01:00` par paanch aur, dono nikal jaati hain.
 
 **`POST /copies`** `{"report": "R-204"}`, header `Authorization: Key asha-19`:
 

@@ -1,4 +1,4 @@
-A chat app learns word vectors. From its chats come true pairs: a **centre** word and a word seen **near** it. For each true pair we also draw `k` **false** words. One training step should raise the score of the true pair and lower the scores of the false ones.
+Do one training step of skip-gram with negative sampling: raise the score of each true (**centre**, **near**) word pair and lower the scores of `k` **false** words drawn for it.
 
 There are $V$ words, numbered from 0. Row $a_i$ of table `A` is word $i$ as a centre, row $c_i$ of table `C` is word $i$ as a neighbour. Both tables are $V \times d$.
 

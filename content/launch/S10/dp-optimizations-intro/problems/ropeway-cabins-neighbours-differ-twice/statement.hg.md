@@ -1,7 +1,8 @@
-Ek ropeway line me `n` stations hain. District ko har station ke liye ek cabin kharidna hai. Station `i` ke paas `count[i]` offers hain. Har offer ek cabin hai jiska paint `colour`, motor `maker` aur `cost` hai.
+Har station ke liye ek cabin offer sabse kam total kharche me chuno.
 
-Safety aur aasaan repair ke liye do padosi stations ke cabins ke **colour alag aur maker bhi alag** hone chahiye. Jo stations padosi nahi hain unme kuch bhi repeat ho sakta hai.
+- `n` stations hain. Station `i` ke paas `count[i]` offers hain, har ek me paint `colour`, motor `maker` aur `cost`.
+- Do padosi stations ke cabins ke **colour alag aur maker bhi alag** hone chahiye. Baaki stations kuch bhi repeat kar sakte hain.
 
-**Har station par ek offer chunne ka sabse chhota total cost batao.** Agar ye ho hi nahi sakta, to `-1` print karo.
+**Har station par ek offer ka sabse kam total kharcha batao**, ya na ho sake to `-1` print karo.
 
-Function `cheapestLine(n, count, colour, maker, cost)` likho (Python aur C me: `cheapest_line`). Saare stations ke offers lists `colour`, `maker` aur `cost` me ek ke baad ek aate hain: pehle pehle station ke `count[0]` offers, phir agle ke.
+Function `cheapestLine(n, count, colour, maker, cost)` likho (Python aur C me: `cheapest_line`). `colour`, `maker` aur `cost` me offers ek ke baad ek hain: pehle station ke `count[0]` offers, phir agle ke.

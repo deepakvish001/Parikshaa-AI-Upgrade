@@ -1,7 +1,10 @@
-Airport city me `n` junctions aur `m` two-way service roads hain. Har junction se har doosre junction tak ja sakte hain. Har junction ek **kitchen** (`K`), ek **aircraft stand** (`S`) ya saada crossing (`.`) hai. Do junctions ke beech ek se zyada road ho sakti hain.
+Wo road batao jiske band hone se sabse zyada kitchen-stand pairs cut off hote hain.
 
-Ek kitchen aur ek stand **cut off** hain agar unke beech koi path nahi bachta. Kal theek ek road repair ke liye band hogi.
+- `n` junctions aur `m` two-way roads hain, sab connected. Do junctions ke beech ek se zyada road ho sakti hai.
+- Har junction kitchen (`K`), aircraft stand (`S`) ya saada crossing (`.`) hai.
+- Kitchen aur stand **cut off** hain agar unke beech koi path na bache.
+- Theek ek road band hoti hai.
 
-**Wo road batao jiske band hone se sabse zyada (kitchen, stand) pairs cut off hote hain, aur wo ginti bhi.** Agar kai roads ki ginti same ho, to sabse chhota road number lo. Agar kisi bhi closure se koi pair cut off nahi hota, to jawab `0 0` hai.
+**Sabse zyada (kitchen, stand) pairs cut off karne wali road aur wo ginti batao.** Barabari me chhota road number. Koi pair cut off na ho to `0 0`.
 
 Function `worstRoad(n, kind, u, v)` likho (Python aur C me: `worst_road`) jo road number aur pairs ki ginti lautaye.

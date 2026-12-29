@@ -1,6 +1,6 @@
-Farida sells books at a counter that speaks HTTP and a till that sends plain text. Both sell from one shelf, by the same rules. **Write `sell(lines)` in `service.js` and finish `routes.js`.**
+**Write `sell(lines)` in `service.js` and finish `routes.js`.** A counter (HTTP) and a till (plain text) sell books from one shelf by the same rules.
 
-`sell` gets a list of `{bookId, copies}`, takes the books from the shelf, saves the sale and returns it. `till.js` calls it too, so it knows nothing of requests. For a broken rule it throws an error with a `code`, the highest in this table:
+`sell` gets a list of `{bookId, copies}`, takes the books off the shelf, saves and returns the sale. `till.js` calls it too, so it knows nothing of requests. A broken rule throws an error with a `code`, the highest in this table:
 
 | `code` | When | Status |
 |---|---|---|
@@ -25,4 +25,4 @@ gives `201` and `{"id": 1, "lines": [...], "total": 330}`, the lines as they cam
 - `store.js` can fail too. The counter then answers `500` and `{"error": "trouble"}`, nothing of the store's error.
 - After a sale that did not happen, every copy is back on the shelf.
 
-All other files are read-only; `server.js` listens on `process.env.PORT`. Every line is an object. You may import `express`.
+Other files are read-only; `server.js` listens on `process.env.PORT`. Every line is an object. You may import `express`.

@@ -1,9 +1,7 @@
-Kannur ke ek masala vyapari ke paas ek line me dalchini ke `n` bore hain. Bore `i` ka wazan `weight[i]` kg hai. Khaali bore ka wazan `0` kg hai, par wo bhi saath jaata hai.
+**Boron ko theek `k` gaadiyon par laadne ki sabse kam kul ghisaai, aur aisa ek load batao.** `n` bore ek line me, bora `i` `weight[i]` kg; khaali bora `0` kg ka hai par saath jaata hai.
 
-Wo boron ko **theek** `k` gaadiyon par laadta hai. Line `k` hisson me kaati jaati hai, aur har hissa ek gaadi par jaata hai: pehla hissa gaadi `1` par, agla hissa gaadi `2` par, aise hi aage. Boron ka kram kabhi nahi badalta. Balance ke liye har gaadi par kam se kam `least` bore hone chahiye.
+Line kram se `k` hisson me kat-ti hai: pehla gaadi `1` par, agla gaadi `2` par, aise hi. Har gaadi par kam se kam `least` bore.
 
-Jis gaadi par kul `s` kg ka load hai, uske pahiye `s · s` units ghiste hain.
+Kul `s` kg load wali gaadi `s · s` units ghisti hai.
 
-**Sabse kam kul ghisaai batao, aur gaadiyan laadne ka ek tareeka jisme itni hi ghisaai ho.**
-
-Function `loadCarts(n, k, least, weight)` likho (Python aur C me: `load_carts`) jo ghisaai aur har gaadi ke boron ki ginti lautaye.
+`loadCarts(n, k, least, weight)` likho (Python aur C me: `load_carts`) jo ghisaai aur har gaadi ke boron ki ginti lautaye.

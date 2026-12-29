@@ -1,6 +1,6 @@
-A team wants money for a bigger model: "At this size it suddenly learned to solve sums!" But the same runs also give a second number, the share of single **tokens** the model gets right, and that one grows smoothly.
+Check whether a sudden jump in a model's skill comes from the metric: exact-answer accuracy of length `k` against per-token accuracy.
 
-The model was trained at `n` sizes $N_1 < N_2 < \ldots < N_n$. At size $N_i$ a token is right with probability $p_i$. An answer of $k$ tokens counts only when **all** its tokens are right, and we take them as independent:
+A model was trained at `n` sizes $N_1 < N_2 < \ldots < N_n$. At size $N_i$ a token is right with probability $p_i$. An answer of $k$ tokens counts only when **all** its tokens are right, taken as independent:
 
 $$A_k(i) = p_i^{k}$$
 

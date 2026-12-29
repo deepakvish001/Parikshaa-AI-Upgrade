@@ -1,6 +1,6 @@
-The board at a railway station shows one message for each train. The message depends on the delay `d` in minutes. A negative `d` means the train came early.
+**Write the Bash function `train_status`** that prints the status message for a train's delay `d` in minutes. A negative `d` means the train came early.
 
-**Write the Bash function `train_status`.** It gets `d` as `$1` and prints one line:
+It gets `d` as `$1` and prints one line:
 
 - `EARLY` if `d` is below `0`
 - `ON TIME` if `d` is `0`

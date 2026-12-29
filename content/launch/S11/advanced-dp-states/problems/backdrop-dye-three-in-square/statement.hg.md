@@ -1,6 +1,6 @@
-Ek stage crew kapde ke squares se bana backdrop dye karta hai, jisme `h` rows aur `w` columns hain. `k` dyes hain, aur har square ko theek ek dye milta hai. Koi dye kitni bhi baar lag sakta hai, ya bilkul nahi.
+Ek backdrop kapde ke squares se bana hai, jisme `h` rows aur `w` columns hain. `k` dyes hain, aur har square ko theek ek dye milta hai. Koi dye kitni bhi baar lag sakta hai, ya bilkul nahi.
 
-Designer ke do rules hain:
+Do rules hain:
 
 1. Jin do squares ki side common hai, unke dyes **alag** hone chahiye.
 2. Squares ke har `2 × 2` block me **zyada se zyada teen** alag dyes dikh sakte hain.

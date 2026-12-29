@@ -1,15 +1,15 @@
-Ek cold store fruit ke har lot ko andar rakhne se pehle `d` readings se jaanchta hai. Ek hafte baad maalik ko pata chalta hai ki lot kharaab hua (`1`) ya theek raha (`0`). Naye lots ke liye use kharaab hone ka **chance** chahiye.
+Missing values se bhari readings se har naye fruit lot ke kharaab hone ka **chance** predict karo.
 
-Sheets question marks se bhari hain: kai columns mein ek tihaai ya usse zyada readings gaayab hain, aur shaayad hi kisi lot ki row poori hai. Koi column upar se neeche tak poora khaali bhi ho sakta hai. Clerk kehta hai: "Kabhi meter vyast tha. Kabhi maine fruit dekha aur zaroorat nahi samjhi. Kabhi reading ajeeb lagi to chhod di." Kaunsa column kaisa hai, kisi ko nahi pata.
+**`spoil_chance(train, label, fresh)` likho.** `train` `(n, d)` float array hai, missing reading ke liye `nan`; `label` mein `n` values 0 ya 1: `1` kharaab, `0` theek. `fresh` `(m, d)` usi tarah ka. 0 se 1 tak `m` chances return karo. Inputs ko mat badalna.
 
-Maalik ke bhatije ne har column ke question marks ki jagah us column ka mean rakha aur ek theek-thaak model train kiya. Uske chances kharaab nikle, aur zyada data se bhi fayda nahi hua.
+Data ke baare mein:
 
-**`spoil_chance(train, label, fresh)` likho.** `train` ek `(n, d)` float array hai jismein question mark ki jagah `nan` hai, `label` mein `n` values 0 ya 1 hain, aur `fresh` waisa hi `(m, d)` array hai. 0 se 1 ke beech `m` chances return karo. Inputs ko mat badalna.
+- Kai columns mein ek tihai ya zyada readings gayab hain, shayad hi kisi lot ki poori row hai, aur koi column poora khaali ho sakta hai.
+- Clerk kehta hai: "Kabhi meter busy tha. Kabhi maine phal dekha aur zaroorat nahi samjhi. Kabhi reading ajeeb lagi aur maine chhod di." Kaunsa column kya hai koi nahi jaanta.
+- Column mean se bharke ek theek model train karne par chances kharaab aaye, aur zyada data se farak nahi pada.
 
-Chance $p$ ko pehle $[0.001,\ 0.999]$ ke andar laaya jaata hai. Har naye lot ka sach $y$ ho, to case ka loss natural logarithm ke saath ye hai:
+Chance $p$ pehle $[0.001,\ 0.999]$ mein laaya jaata hai. Sach $y$ aur natural log ke saath:
 
 $$L = -\frac{1}{m} \sum_{i=1}^{m} \left( y_i \log p_i + (1 - y_i) \log (1 - p_i) \right)$$
 
-**Bar: file ke cases par $L$ ka mean zyada se zyada `0.38`.** Har lot ke liye 0.5 bolne par lagbhag 0.69 lagta hai. Koi bhi tareeka chalega, aur tumhara output dikhaye gaye output jaisa hona zaroori nahi. Har case ek alag store hai, apne columns aur apne clerk ke saath.
-
-Function ke aas paas ka program cases padhta hai aur tumhare chances print karta hai.
+**Bar: file ke cases par $L$ ka mean zyada se zyada `0.38`.** Har lot ko 0.5 kehne ki cost lagbhag 0.69 hai. Koi bhi method chalega; output dikhaye jaisa hona zaroori nahi. Har case alag store hai, apne columns aur clerk ke saath.

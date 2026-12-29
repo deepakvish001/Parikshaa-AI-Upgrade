@@ -1,6 +1,6 @@
-Sharma Kirana Store har saamaan ko ek kaagaz ke card par likhta hai. Dukaan band hote hi program sab bhool jaata hai; **database** nahi bhoolta. MongoDB **documents** rakhta hai, jo bilkul JavaScript ke objects jaise dikhte hain, aur ek jaise documents ek **collection** me saath rehte hain.
+**`add.js` poora karo** taaki wo dukaan ka ek item card ki tarah database me save kare. Program band hote hi sab bhool jaata hai; **database** nahi bhoolta. MongoDB **documents** rakhta hai, jo JavaScript objects jaise dikhte hain, aur ek jaise documents ek **collection** me rehte hain.
 
-**`add.js` poora karo**, taaki ye command collection `products` me ek card daal de:
+Ye command collection `products` me ek card daal de:
 
 ```
 node add.js "Toor dal 1 kg" 168 24

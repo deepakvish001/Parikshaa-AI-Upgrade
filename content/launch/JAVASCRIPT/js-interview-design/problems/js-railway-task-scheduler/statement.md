@@ -1,6 +1,5 @@
-The signal cabin of a small railway station plans its jobs on a clock of its own. The clock starts at `0` and moves only when you are told to run it.
+**Write the class `Scheduler`**, which runs tasks on its own clock. The clock starts at `0` and moves only in `runUntil`.
 
-**Write the class `Scheduler`:**
 - `now()` gives the time of the clock.
 - `schedule(id, delay, priority, fn)` plans `fn` for the time `now() + delay`. If a task with the same `id` is still waiting, the new one **replaces** it.
 - `cancel(id)` removes the waiting task with that `id` and returns `true`; if none is waiting it returns `false`.

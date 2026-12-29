@@ -1,10 +1,10 @@
-Ek newspaper press agle `n` dinon ka plan banata hai. Din `i` par readers ko theek `a[i]` copies chahiye. Press tay karta hai ki kitni copies `h[i]` chaape, jo 0 ya usse badi poori ginti hai.
+`n` dino me har din kitni copies chhaapni hain, aise chuno ki total nuksaan sabse kam ho.
 
-- Din `i` par har **kam** copy se `s[i]` rupaye ka nuksaan hota hai.
-- Din `i` par har **extra** copy se `e[i]` rupaye barbaad hote hain.
+- Din `i` par readers ko theek `a[i]` copies chahiye. Tum `h[i]` copies chhaapte ho, 0 ya zyada poora number.
+- Din `i` par har **kam** copy `s[i]` rupaye ka nuksaan. Har **extra** copy `e[i]` rupaye barbaad.
+- Ek din se agle din print run zyada se zyada `up` **badh** aur zyada se zyada `down` **ghat** sakta hai. Pehla din koi bhi number.
+- Copies agle din nahi le jaayi jaati.
 
-Machines apni speed jaldi nahi badal sakti. Ek din se agle din me print run **zyada se zyada `up`** copies **badh** sakta hai aur **zyada se zyada `down`** copies **ghat** sakta hai. Pehle din koi bhi ginti ho sakti hai. Copies agle din ke liye nahi bachti.
-
-**Saare `n` dinon ka sabse chhota total nuksaan batao.**
+**Saare `n` dino ka sabse kam total nuksaan batao.**
 
 Function `smallestLoss(n, up, down, a, s, e)` likho (Python aur C me: `smallest_loss`) jo ye nuksaan lautaye.

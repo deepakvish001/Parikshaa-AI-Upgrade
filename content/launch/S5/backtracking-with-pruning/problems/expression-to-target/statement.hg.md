@@ -1,17 +1,17 @@
-Pune ke ek school ke Ganit Mela me, Ms. Iyer "Hit the Number" naam ka stall chalaati hain. Har card par digits ki ek line `s` aur ek target `T` hai. Do padosi digits ke beech tum `+` likh sakte ho, `-` likh sakte ho, ya kuch nahi likh sakte. Kuch na likhne se digits judkar ek bada number ban jaate hain. Jaise, `105` ban sakta hai `10-5`, `1+0+5` ya `105`.
+`s` ke digits ke beech `+`, `-` ya kuch nahi lagane ke wo saare tareeke list karo jinki value `T` ho.
 
-Digits apne kram me rehte hain. Pehle digit se pehle koi sign nahi hai, to pehla number kabhi negative nahi hota. Koi number `0` se shuru nahi ho sakta jab tak wo sirf `0` na ho: `1+0+5` theek hai, par `1+05` allowed nahi.
+Kuch na likhne se digits ek number ban jaate hain: `105` se `10-5`, `1+0+5` ya `105` ban sakta hai. Digits apne order me rehte hain. Pehle digit se pehle koi sign nahi. Number `0` se shuru nahi ho sakta jab tak wo sirf `0` na ho: `1+0+5` theek hai, `1+05` nahi.
 
-**Har card ke liye, har wo expression print karo jiski value `T` hai, aur phir ye ki kitne hain.**
+**Har card ke liye `T` value wala har expression print karo, phir unki ginti.**
 
-Expressions ko is tay kram me print karo. Gaps ko baayen se daayen dekho. Har gap par choices ka kram hai **kuch nahi, phir `+`, phir `-`**. Ek expression doosre se pehle aata hai agar, pehle gap par jahan dono alag hain, usme pehle wali choice ho. (To `10-5` `1+0+5` se pehle aata hai, kyunki pehle gap par "kuch nahi" `+` se pehle aata hai.)
+Order: gaps ko left se right compare karo; har gap par choices ka rank **kuch nahi, phir `+`, phir `-`** hai. Pehle alag gap par pehle choice wala expression pehle aata hai. To `10-5`, `1+0+5` se pehle hai.
 
-Agar koi expression kaam nahi karta, to us card ke liye sirf `0` print karo.
+Koi na chale to us card ke liye sirf `0` print karo.
 
-Ise ek recursive function `build(i, done, last, ...)` se likho. Ye digit `i` se pehle wala gap tay karta hai:
+Recursive function `build(i, done, last, ...)` likho, jo digit `i` se pehle wala gap tay kare:
 
-- `done` un numbers ka sum hai jo poore ho chuke hain;
-- `last` wo number hai jo abhi likha ja raha hai, **apne sign ke saath** (`1-23` me `1-2` padhne ke baad, `last` `-2` hai);
-- kuch na likhne se `last` ek digit lamba hota hai; `+` ya `-` `last` ko `done` me jodta hai aur naya number shuru karta hai.
+- `done` khatam ho chuke numbers ka jod hai;
+- `last` abhi likha ja raha number hai, **sign ke saath** (`1-23` me `1-2` padhne ke baad `last` `-2` hai);
+- kuch na likhne se `last` ek digit lamba hota hai; `+` ya `-` `last` ko `done` me jodkar naya number shuru karta hai.
 
-Jab koi branch `T` tak pahunch hi na sake, to use jaldi rok do (editorial ek surakshit test dikhata hai). `findExpressions(s, T)` likho (Python aur C me: `find_expressions`) jo search shuru karta hai aur expressions ko kram me lautata hai.
+Jab branch `T` tak nahi pahunch sakti to jaldi ruk jao (safe test editorial me hai). `findExpressions(s, T)` likho (Python aur C me: `find_expressions`) jo search shuru kare aur expressions order me lautaye.

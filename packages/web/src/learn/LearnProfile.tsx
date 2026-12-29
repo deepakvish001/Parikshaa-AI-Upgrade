@@ -13,6 +13,7 @@ import type { LanePageProps } from "./lane-pages.tsx";
 import { Face, RatingLine, SolvedLately, SolvedRing } from "./own-parts.tsx";
 import { PageHead } from "./page-head.tsx";
 import { Year } from "./profile-heat.tsx";
+import { ToProfilePage, useProfilePath } from "./profile-page-link.tsx";
 import { screenOn } from "./screen-on.ts";
 import { count, LinkMark, monthOf, Nothing, Pen, pending, PlusMark } from "./space-parts.tsx";
 
@@ -20,6 +21,7 @@ import "@parikshaa/brand/engage.css";
 import "./learn-badges.css";
 import "./learn-profile.css";
 
+const ShareCard = lazy(() => import("./profile-share.tsx").then((m) => ({ default: m.ProfileShare })));
 const Editor = lazy(() => import("./profile-edit.tsx").then((m) => ({ default: m.ProfileEditor })));
 
 /**
@@ -55,12 +57,20 @@ function Own({ p }: { readonly p: MyProfile }) {
   const { href } = useLearn();
   const [editing, setEditing] = useState<Editing | null>(null);
   const { open } = p;
+  const [sharing, setSharing] = useState(false);
+  const page = open.on ? (open.page ?? null) : null;
   const address = `profile/${open.username ?? ""}`;
   return (
     <div className="vk-stack lpr-page">
       {online ? null : <Offline />}
       {open.closedByStaff === null ? null : <p className="lds-note">Our team closed your profile to others: {open.closedByStaff}</p>}
       {open.under18 ? <p className="lds-note">You told a contest that you are under 18, so your profile stays private.</p> : null}
+      {open.was == null || open.username === null ? null : (
+        <p className="lds-note">
+          Your username is now {open.username}. {open.was} was in use on another site too, and a username is one person&apos;s everywhere. Links you shared before still open your profile, and you can choose another username at any time.
+        </p>
+      )}
+      {open.on && open.noticeOld ? <p className="lds-note">Your page can now show your contests and what you have proved. Others see neither until you open Sharing and save.</p> : null}
       <Whole
         p={p}
         username={open.on ? open.username : null}
@@ -73,7 +83,7 @@ function Own({ p }: { readonly p: MyProfile }) {
               <span>
                 {open.on ? (
                   <>
-                    Anyone with its address can open your profile: <ScreenLink to={address}>{`${window.location.host}${href(address)}`}</ScreenLink>. {count(open.views, "view", "views")} so far.
+                    Anyone with its address can open your profile: {page === null ? <ScreenLink to={address}>{`${window.location.host}${href(address)}`}</ScreenLink> : <a href={page}>{`${window.location.host}${page}`}</a>}. {count(open.views, "view", "views")} so far.
                   </>
                 ) : (
                   "Only you can see this page"
@@ -90,10 +100,28 @@ function Own({ p }: { readonly p: MyProfile }) {
                   {open.on ? "Sharing" : "Share"}
                 </button>
               ) : null}
+              {page === null ? null : (
+                <button type="button" className="ln-btn ln-btn-pri" aria-haspopup="dialog" disabled={!online} onClick={() => setSharing(true)}>
+                  Share card
+                </button>
+              )}
             </div>
           </>
         }
       />
+      {!sharing || page === null ? null : (
+        <Suspense fallback={null}>
+          <ShareCard
+            name={p.name}
+            page={page}
+            onClose={() => setSharing(false)}
+            onSettings={() => {
+              setSharing(false);
+              setEditing("open");
+            }}
+          />
+        </Suspense>
+      )}
       {editing === null ? null : (
         <Suspense fallback={null}>
           <Editor key={editing} what={editing} p={p} onClose={() => setEditing(null)} />
@@ -114,7 +142,16 @@ function useNoIndex() {
   }, []);
 }
 
+/** Another learner's: on its own page where it has one; else here, as before. */
 function Theirs({ username }: { readonly username: string }) {
+  const { client } = useLearnData();
+  const { site } = useLearn();
+  const to = useProfilePath(client, site, username, useSettings().features.profilePage);
+  if (to === undefined) return null;
+  return to === null ? <TheirsHere username={username} /> : <ToProfilePage to={to} />;
+}
+
+function TheirsHere({ username }: { readonly username: string }) {
   useNoIndex();
   const query = useOpenProfile(username);
   const online = useOnline();
@@ -276,7 +313,7 @@ function FillIn({ empty, of, edit }: { readonly empty: readonly Written[]; reado
 }
 
 type Written = "projects" | "skills" | "work" | "education" | "coding" | "social" | "other";
-const isWritten = (id: ProfileSectionId): id is Written => !["consistency", "badges", "progress", "topics"].includes(id);
+const isWritten = (id: ProfileSectionId): id is Written => !["proof", "contests", "consistency", "badges", "progress", "topics"].includes(id);
 const FILL: Readonly<Record<Written, string>> = {
   projects: "Add a project",
   skills: "Add your skills",

@@ -1,4 +1,4 @@
-Watchman ke log me chaar tarah ki entries hain: `visitor`, `delivery`, `vehicle` aur uska apna `note`. `log.ts` visitor ko ab bhi guest kehta hai, isliye us button par koi nahi milta. **`log.ts` theek karo.** Baaki files fixed hain.
+**`log.ts` theek karo**, watchman ke log ka filter. Log me `visitor`, `delivery`, `vehicle` aur `note` hain, par ye visitor ko ab bhi guest kehta hai. Baaki files fixed hain.
 
 - `FilterKind` `Entry` ka har kind hai, bas `note` nahi. Ise `Entry` se lo, `|` se jode naamon se nahi.
 - `kinds` buttons ki list hai: `visitor`, `delivery`, `vehicle`, isi order me.

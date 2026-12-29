@@ -1,8 +1,10 @@
-A village charging station has `n` batteries in a rack. Battery `i` can hold `cap[i]` units. All are empty at the start. `q` visits follow:
+Simulate pouring charge into batteries from position `p`, and emptying ranges of them.
 
-- `1 p k`: a van arrives with `k` units. It starts at battery `p` and moves to the right. At each battery it pours until the battery is full or the van has nothing left. It stops when it has nothing left or the rack ends.
-- `2 l r`: batteries `l` to `r` are sent to the village. Report the total charge inside them. They come back empty.
+`n` batteries stand in a rack. Battery `i` can hold `cap[i]` units. All start empty. `q` visits follow:
 
-**For a visit of type 1, print the last battery that received any charge and the units still left in the van. For a visit of type 2, print the total charge.**
+- `1 p k`: `k` units are poured starting at battery `p`, moving right. Each battery is filled until full or nothing is left. It stops when nothing is left or the rack ends.
+- `2 l r`: batteries `l` to `r` are taken away. Report the total charge inside them. They come back empty.
+
+**For type 1, print the last battery that received any charge and the units still left. For type 2, print the total charge.**
 
 Write the function `chargeRack(n, cap, ops)` (in Python and C: `charge_rack`) that returns one entry per visit.

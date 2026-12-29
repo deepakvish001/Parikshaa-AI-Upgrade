@@ -1,18 +1,14 @@
-Two flocks of birds sit in a field. Before we decide to treat them as one flock, we ask how far apart they are. There are four common answers.
+Compute four common distances between two clusters of birds.
 
-Flock $A$ has $n$ birds and flock $B$ has $m$ birds. $d(a, b)$ is the ordinary straight-line distance between bird $a$ and bird $b$.
+Flock $A$ has $n$ birds, flock $B$ has $m$, and $d(a, b)$ is the straight-line distance between birds $a$ and $b$.
 
-- **single**: the smallest $d(a, b)$ over all pairs with $a$ in $A$ and $b$ in $B$
-- **complete**: the largest $d(a, b)$ over all those pairs
+- **single**: the smallest $d(a, b)$ over all pairs with $a$ in $A$, $b$ in $B$
+- **complete**: the largest $d(a, b)$ over those pairs
 - **average**: the mean of $d(a, b)$ over all $n \cdot m$ pairs
-- **Ward**: how much the total squared spread grows when the flocks become one
-
-For Ward, let $\bar{a}$ and $\bar{b}$ be the mean points of the flocks. The growth is
+- **Ward**: how much the total squared spread grows when the flocks become one; with $\bar{a}$, $\bar{b}$ the mean points,
 
 $$\text{ward} = \frac{n \cdot m}{n + m} \cdot \|\bar{a} - \bar{b}\|^2$$
 
 No square root is taken of it.
 
-**Write `four_gaps(A, B)`.** `A` has shape `(n, d)` and `B` has shape `(m, d)`: one row for each bird, one column for each coordinate. Return the four numbers in the order single, complete, average, Ward. Do not change the inputs.
-
-The program around your function reads the cases and prints the results.
+**Write `four_gaps(A, B)`.** `A` has shape `(n, d)` and `B` shape `(m, d)`: a row per bird, a column per coordinate. **Return the four numbers** in the order single, complete, average, Ward. Do not change the inputs.

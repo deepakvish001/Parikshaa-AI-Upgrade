@@ -1,9 +1,10 @@
-Dorje Kalpa bazaar ka porter hai. `n` parcels hain, `n` pahadi gaon ke liye ek-ek. Wo ek baar me ek delivery karta hai: bazaar se gaon tak paidal jaata hai aur wapas aata hai.
+Porter zyada se zyada kitne parcels de sakta hai, aur utne dekar kitna stamina bach sakta hai, batao.
 
-Din ki shuruaat me uske paas `start` units stamina hai, aur wo kabhi `cap` se zyada nahi rakh sakta. Gaon `i` ke liye nikalne ko kam se kam `need[i]` units chahiye. Trip me theek `need[i]` units kharch hote hain, aur phir gaon wale use `food[i]` units ka khana dete hain. Jo `cap` se upar jaata hai wo bekaar ho jaata hai.
+- `n` parcels hain, `n` gaon ke liye ek-ek. Har delivery bazaar se ek aana-jaana hai.
+- Porter ke paas shuru me `start` units stamina hai, aur `cap` se zyada kabhi nahi.
+- Gaon `i` ke liye nikalne ko kam se kam `need[i]` units chahiye. Trip me theek `need[i]` kharch hote hain, phir gaon `food[i]` units khilata hai. `cap` se upar wala bekaar.
+- Gaon kisi bhi order me, har ek zyada se zyada ek baar, aur kabhi bhi ruk sakta hai.
 
-Wo gaon kisi bhi order me chun sakta hai, har gaon me zyada se zyada ek baar jaata hai, aur kabhi bhi ruk sakta hai.
-
-**Batao wo zyada se zyada kitne parcels de sakta hai. Utne parcels dene ke sab tareekon me, aakhir me uske paas zyada se zyada kitna stamina bach sakta hai, ye bhi batao.**
+**Sabse zyada parcels ki ginti batao. Utne dene ke sab tareekon me aakhir ka sabse zyada stamina bhi batao.**
 
 Function `bestRound(cap, start, need, food)` likho (Python aur C me: `best_round`) jo ye do numbers lautaye.

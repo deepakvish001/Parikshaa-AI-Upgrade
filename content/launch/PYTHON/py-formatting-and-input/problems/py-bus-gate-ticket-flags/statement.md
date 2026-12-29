@@ -1,6 +1,6 @@
-A special bus takes fans to a cricket match. At the gate, a machine writes two flags for every rider, as text: `ticket` (`1` if the rider has one) and `child` (`1` if the rider is a child). Each flag is `1` or `0`.
+Make a report from two text flags per rider: `ticket` (`1` if the rider has one) and `child` (`1` if the rider is a child). Each flag is `1` or `0`.
 
-**Write the function `gate_report(rows)`.** `rows` is a list of pairs `(ticket, child)`, and both items are strings. Return three things:
+**Write the function `gate_report(rows)`.** `rows` is a list of pairs `(ticket, child)`, and both items are strings. **Return three things:**
 
 1. the number of riders with a ticket;
 2. the total fine: a grown-up without a ticket pays `50`, a child without a ticket pays `20`;

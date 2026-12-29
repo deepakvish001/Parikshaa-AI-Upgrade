@@ -1,18 +1,16 @@
-Kaveri ki mithai ki dukaan cheeni ki ek reading `x` ko chhote chhote steps ki chain se quality mark mein badalti hai. Har step ek number leta hai aur ek number deta hai. Step $i$ ke baad ka number $v_i$ hai, jahan $v_0 = x$ hai aur aakhri mark $y = v_k$ hai.
+`x` par ek-number wale operations ki chain chalao, aur har stage par output ka slope nikaalo.
 
-Har step ka ek naam aur ek number `c` hai (jahan step ko zaroorat nahi, wahan ye 0 hai). Yahan $v$ wo number hai jo step mein jaata hai:
+Step $i$ ke baad number $v_i$ hai, $v_0 = x$ aur output $y = v_k$. Step ka ek naam aur number `c` hai (na lage to 0); $v$ usme aane wala number:
 
 - `add`: $v + c$
 - `times`: $c \cdot v$
 - `square`: $v^2$
-- `relu`: $\max(0, v)$, aur theek 0 par iska slope 0 hai
+- `relu`: $\max(0, v)$, theek 0 par slope 0
 - `sigmoid`: $\frac{1}{1 + e^{-v}}$
 - `exp`: $e^v$
 
-**Stage $i$ par mark ka slope** batata hai ki $v_i$ zara sa hile to $y$ uska kitna guna hilta hai, jab sirf stage $i$ ke baad ke steps asar lete hain:
+**Stage $i$ ka slope** hai
 
 $$g_i = \frac{\partial y}{\partial v_i}$$
 
-**`chain_slopes(x, steps)` likho.** `steps` pairs `(name, c)` ki list hai. Do cheezein return karo: mark $y$, aur list $g_0, g_1, \ldots, g_k$ jisme `k + 1` slopes hain, input se lekar khud mark tak.
-
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+**`chain_slopes(x, steps)` likho.** `steps` pairs `(name, c)` ki list hai. **Output $y$ aur list** $g_0, g_1, \ldots, g_k$ (`k + 1` slopes, input se output tak) **return karo**.

@@ -1,6 +1,4 @@
-Nagpur ka sorting hub ek hi server ki teen copies chalata hai. Aage khada gateway har copy se baar-baar do sawaal poochta hai. `/health` fail ho to wo **us copy ko band karke naye sire se start karta hai**. `/ready` na kahe to wo **us copy ko abhi kaam nahi bhejta** aur thodi der me phir poochta hai.
-
-Kal raat database ek minute ke liye chala gaya. Teenon copies baar-baar naye sire se start hui, par ek bhi nahi uthi. **`server.js` theek karo.** `/belts` pehle se sahi hai.
+**`server.js` theek karo taaki `/health` aur `/ready` alag sawaalon ka jawab dein.** Gateway har copy se dono baar-baar poochta hai. `/health` fail ho to wo **us copy ko band karke naye sire se start karta hai**. `/ready` na kahe to **us copy ko abhi kaam nahi bhejta** aur thodi der me phir poochta hai. Kal raat database ek minute gaya, saari copies baar-baar restart hui aur koi nahi uthi. `/belts` pehle se sahi hai.
 
 | Request | Sawaal | Haan | Na |
 |---|---|---|---|

@@ -1,6 +1,4 @@
-Ek dukaan bill ke templates banati hai. Template ki kuch entries pehle se bhari hoti hain, kuch **khaali** hoti hain aur bill banate waqt bharti hain. Khaali jagah ek special value `HOLE` hai, jo program ne pehle se banayi hai.
-
-**Function `partial(fn, ...preset)` likho.** Ye ek naya function lautata hai. Jab us function ko `later` arguments ke saath call kiya jaaye:
+**Function `partial(fn, ...preset)` likho.** Ye ek naya function lautata hai. `preset` ki kuch entries khaali hoti hain: special value `HOLE`, jo program ne pehle se banayi hai. Jab naye function ko `later` arguments ke saath call kiya jaaye:
 
 - `preset` ka har `HOLE`, left se right, `later` ki agli bina use hui value se badalta hai.
 - Jis `HOLE` ke liye koi value na bache, wo `undefined` ban jaata hai.

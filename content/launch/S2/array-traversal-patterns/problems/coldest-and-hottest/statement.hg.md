@@ -1,11 +1,11 @@
-Ishita Pune ke ek college lab me ek naye temperature sensor ki testing kar rahi hai. Sensor degrees nahi bhejta. Wo raw readings bhejta hai: -1000000000 se 1000000000 tak ke poore numbers, jahan badi reading ka matlab zyada garam. Ek test me usne `n` readings bheji.
+**`n` readings me sabse chhoti aur sabse badi, array par ek hi walk me dhoondo.**
 
-Uske guide ko test ki range chahiye: **sabse thandi (sabse chhoti) reading kya thi, aur sabse garam (sabse badi) kya thi?**
+Readings -1000000000 se 1000000000 tak ke poore numbers hain; badi matlab zyada garam.
 
-Ek function `coldestAndHottest` likho jo array par **ek hi walk** me **dono** jawab dhoondhe:
+Ek function `coldestAndHottest` likho jo **dono** dhoondhe:
 
-- C++ me `coldestAndHottest(a, lo, hi)` ko `lo` aur `hi` reference parameters (`long long&`) ki tarah milte hain, aur ye jawab unme rakhta hai.
-- Java aur JavaScript me `coldestAndHottest(a)` ek chhota array `{lo, hi}` lautata hai.
-- Python me `coldest_and_hottest(a)` pair `(lo, hi)` lautata hai. C me `coldest_and_hottest` unhe do pointers ke zariye likhta hai.
+- C++ me `coldestAndHottest(a, lo, hi)` `lo` aur `hi` ko reference parameters (`long long&`) ki tarah leta hai aur jawab unme rakhta hai.
+- Java aur JavaScript me `coldestAndHottest(a)` chhota array `{lo, hi}` return karta hai.
+- Python me `coldest_and_hottest(a)` pair `(lo, hi)` return karta hai. C me `coldest_and_hottest` unhe do pointers se likhta hai.
 
-Baaki program `lo` aur `hi` ek line me, beech me ek space ke saath, print karta hai. Hamesha kam se kam 1 reading hoti hai. Agar sirf 1 hai, to wahi sabse thandi bhi hai aur sabse garam bhi.
+Aas-paas ka program `lo` aur `hi` ek line me, ek space ke saath print karta hai. Kam se kam 1 reading hoti hai; sirf 1 ho to wahi dono hai.

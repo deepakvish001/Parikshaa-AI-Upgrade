@@ -1,4 +1,4 @@
-Ek cricket club apna practice match over by over score karta hai. Har over ko board par **apne alag thread** se jodna hai.
+Har cricket over ko scoreboard par **apne alag thread** se jodo, aur us thread ke khatam hone tak ruko.
 
 **Class `OverJob` aur method `playOnThread` likho.**
 

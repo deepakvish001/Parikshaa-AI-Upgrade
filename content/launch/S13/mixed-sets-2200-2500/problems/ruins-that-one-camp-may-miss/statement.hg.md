@@ -1,9 +1,7 @@
-Dunes ke neeche `n` khandhar hain. Wo `n - 1` surangon se jude hain, aur har khandhar se har doosre khandhar tak surangon se chal kar ja sakte hain.
+**`q` raaton me se har ek ke liye safe ruins gino.** `n` ruins `n - 1` tunnels se jude hain, aur har ruin se har doosre tak ja sakte hain.
 
-`q` raaton ke liye explorers camps plan karte hain. Ek raat wo `k` alag khandharon me rukte hain. Har camp ki apni pahunch hai: khandhar `c_i` ka camp har us khandhar par madad kar sakta hai jo `c_i` se zyada se zyada `r_i` surangein door hai. Uska apna khandhar `0` surangein door hai.
+Ek raat me `k` camps alag ruins par hote hain. Ruin `c_i` ka camp har us ruin par madad kar sakta hai jo zyada se zyada `r_i` tunnels door ho (apna ruin `0` tunnels door).
 
-Ek camp so sakta hai. Isliye koi khandhar us raat **safe** hai agar `k` camps me se zyada se zyada ek wahan madad **nahi** kar sakta. Yaani kam se kam `k - 1` camps us khandhar par madad kar sakte hain.
+Ruin **safe** hai agar `k` camps me se zyada se zyada ek wahan madad **nahi** kar sakta, yaani kam se kam `k - 1` kar sakte hain. Raatein independent hain.
 
-**Har raat ke liye safe khandhar gino.** Raatein ek doosre par asar nahi daalti.
-
-Function `safeRuins(n, tunnels, nights)` likho (Python aur C me: `safe_ruins`) jo `q` jawab lautaye.
+`safeRuins(n, tunnels, nights)` likho (Python aur C me: `safe_ruins`) jo `q` jawab lautaye.

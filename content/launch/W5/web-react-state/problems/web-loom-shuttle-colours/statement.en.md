@@ -1,4 +1,4 @@
-A weaver puts one thread on each shuttle. On this page a click on `Red` turns the whole loom red. **Change `loom.jsx` so that every shuttle keeps its own thread.** The other files are fixed. `Loom` gets the list `shuttles`, each with an `id` and a `name`. Keep the class `thread`, the shuttles in the order of the list, and the buttons `Red`, `Indigo` and `Gold` in each.
+**Change `loom.jsx` so that every shuttle of a loom keeps its own thread colour.** Now a click on `Red` turns the whole loom red. The other files are fixed. `Loom` gets the list `shuttles`, each with an `id` and a `name`. Keep the class `thread`, the shuttles in the order of the list, and the buttons `Red`, `Indigo` and `Gold` in each.
 
 - At the start each shuttle's `.thread` says `No thread`.
 - A click on a colour changes only the shuttle it stands in: its `.thread` says the colour, for example `Red`. The others stay as they are.

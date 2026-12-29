@@ -1,4 +1,4 @@
-Page ek jetty se ferry ki khaali seats poochta hai, aur jawab aane me time lagta hai. Page ka state sirf ek list hai, isliye khaali list ka matlab ek saath "abhi ruko", "jawab nahi aaya" aur "aaj ferry nahi" sab hai. **`state.ts` me type `State` naye sire se likho, aur `view` aur `load` theek karo.** Baaki files fixed hain.
+**`state.ts` me type `State` naye sire se likho, aur `view` aur `load` theek karo.** Page jetty se ferry ki khaali seats poochhta hai, par uska state sirf ek list hai, isliye khaali list ka matlab ek saath "abhi ruko", "jawab nahi aaya" aur "aaj ferry nahi" hai. Baaki files fixed hain.
 
 Har `State` me `jetty` hai aur ek field `step`:
 

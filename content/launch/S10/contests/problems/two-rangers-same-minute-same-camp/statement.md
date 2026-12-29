@@ -1,7 +1,9 @@
-A forest has `n` camps and `m` one-way trails. Two different camps are in the same **zone** if you can walk from each of them to the other. Every trail takes exactly one minute.
+Count the camp pairs from which two walkers moving together can end up at the same camp.
 
-Two rangers start a night duty at two different camps `u` and `v` of the same zone. Every minute **both** must walk along one trail; neither may wait, and neither may step on a camp outside their zone. They may choose their trails as they like, together.
+- `n` camps and `m` one-way trails. Two camps are in the same **zone** if you can walk from each to the other. Every trail takes one minute.
+- Two rangers start at two different camps `u` and `v` of the same zone.
+- Every minute **both** walk one trail. Neither may wait or leave the zone. They may choose their trails as they like, together.
 
-**Count the unordered pairs of camps `{u, v}` of a common zone from which the two rangers can be at the same camp at the same minute.**
+**Count the unordered pairs `{u, v}` of a common zone from which the two can be at the same camp at the same minute.**
 
 Write the function `countPairs(n, trails)` (in Python and C: `count_pairs`) that returns the count.

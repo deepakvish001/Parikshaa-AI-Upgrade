@@ -1,6 +1,4 @@
-Hospital ka server aaj ki waiting list pages `0, 1, 2, ...` mein rakhta hai. Doctor utne hi patients bulata hai jitne ka time ho.
-
-**`async function* waitingList(getPage)` likho.** `getPage(i)` `{ names, more }` ka promise deta hai: page `i` ke names bulane ke order mein, aur kya agla page hai.
+**`async function* waitingList(getPage)` likho**, jo pages wali list se patient names yield kare. `getPage(i)` `{ names, more }` ka promise deta hai: page `i` (pages `0, 1, 2, ...` hain) ke names bulane ke order mein, aur kya agla page hai.
 
 - Names ek ek karke yield karo, page ke baad page.
 - Page **tabhi maango jab usme se naam chahiye ho**: page `i + 1` tabhi fetch ho jab reader page `i` se zyada naam maange.

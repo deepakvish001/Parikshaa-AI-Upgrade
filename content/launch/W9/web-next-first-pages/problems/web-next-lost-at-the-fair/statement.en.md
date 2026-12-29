@@ -1,6 +1,4 @@
-Someone printed a wrong address on the leaflets of the handloom fair. Hundreds of people now open pages that do not exist, and they see only a dry "404" with no way on.
-
-In Next.js, a file `not-found.tsx` directly in the folder `app` is what people see at **every address that has no page**. It exports a component, just as a page does, and the layout stands around it. The server still answers with status 404, "not found", so that search engines do not list the address.
+**Make `app/not-found.tsx`** so that a wrong address shows a helpful page instead of a dry "404". In Next.js, this file, directly in the folder `app`, is what people see at **every address that has no page**. It exports a component, just as a page does, and the layout stands around it. The server still answers with status 404, "not found", so that search engines do not list the address.
 
 **Make `app/not-found.tsx`.** It shows, in a `<main>`:
 

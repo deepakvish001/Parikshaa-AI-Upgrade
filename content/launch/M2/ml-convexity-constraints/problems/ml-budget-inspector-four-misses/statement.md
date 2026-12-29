@@ -1,25 +1,20 @@
-A town plans its budget `x`, a row of `d` numbers. The cost to make small is
+Repair `inspect(Q, q, A, b, E, f, X, U, V)` so that it measures the four KKT misses of each proposal correctly.
+
+We minimise the cost
 
 $$\frac{1}{2} x^\top Q x + q^\top x$$
 
-There are `m` limits, $A x \le b$, and `p` exact rules, $E x = f$. The cost is a bowl, so it never bends down. `Q` need not be symmetric.
+with `m` limits $A x \le b$ and `p` exact rules $E x = f$. `Q` need not be symmetric. Each of `K` proposals is a row `x`, a price per limit (`u`, `m` numbers) and a price per exact rule (`v`, `p` numbers). Its four misses:
 
-A solver hands in `K` proposals. A proposal is a row `x`, a price for each limit (`u`, `m` numbers) and a price for each exact rule (`v`, `p` numbers). The inspector measures four misses for each proposal:
+- **rules**: the largest amount any limit or exact rule is broken (exact rules in either direction), 0 if none.
+- **sign**: the size of the most negative limit price, 0 if none. Exact rule prices may have any sign.
+- **slack**: a limit not used up must have price 0; the miss is the largest size of price times $(Ax - b)$ over the limits.
+- **slope**: the largest size of an entry of the slope in `x` of $\frac{1}{2} x^\top Q x + q^\top x + u^\top (Ax - b) + v^\top (Ex - f)$.
 
-- **rules**: the largest amount by which any limit or exact rule is broken, 0 if none is broken. An exact rule can be broken in both directions.
-- **sign**: a limit's price must not be negative. The miss is the size of the most negative one, 0 if there is none. The price of an exact rule may have any sign.
-- **slack**: a limit that is not used up must have price 0. The miss is the largest size of price times $(Ax - b)$ over the limits.
-- **slope**: the largest size of an entry of the slope, with respect to `x`, of $\frac{1}{2} x^\top Q x + q^\top x + u^\top (Ax - b) + v^\top (Ex - f)$.
+If all four are 0, `x` is best. A miss **fails** when above `0.0000001`.
 
-If all four are 0, then `x` is a best budget. A miss **fails** when it is above `0.0000001`.
+The starter's bugs: it errors with no exact rule or no limit; a perfect proposal is never `best`; spending too little on an exact rule passes, and room under every limit gives a negative miss; a negative exact price is refused; slack misses 2 and 3 are reported as 5; the slope miss is wrong when `Q` is not symmetric, even with no limits.
 
-The starter holds a finished inspector, but its answers are wrong. The town saw this:
+**Repair `inspect(Q, q, A, b, E, f, X, U, V)`.** Shapes: `(d, d)`, `(d,)`, `(m, d)`, `(m,)`, `(p, d)`, `(p,)`, `(K, d)`, `(K, m)`, `(K, p)`; `m` or `p` can be 0.
 
-- it stops with an error when there is no exact rule or no limit;
-- a perfect proposal is never called `best`;
-- a budget that spends too little on an exact rule passes the first check, and one with room under every limit gets a negative miss;
-- a proposal is refused because an exact rule has a negative price;
-- two limits with slack misses 2 and 3 are reported as 5;
-- when `Q` is not symmetric, the slope miss is wrong even with no limits.
-
-**Repair `inspect(Q, q, A, b, E, f, X, U, V)`.** The shapes are `(d, d)`, `(d,)`, `(m, d)`, `(m,)`, `(p, d)`, `(p,)`, `(K, d)`, `(K, m)` and `(K, p)`; `m` or `p` can be 0. Return `misses`, a float array of shape `(K, 4)` in the order above, and `first`, an integer array of shape `(K,)`: the position (0 to 3) of the first miss that fails, or 4 if none fails. Do not change the inputs.
+**Return `misses`, a float array of shape `(K, 4)` in the order above, and `first`, an integer array of shape `(K,)`:** the position (0 to 3) of the first failing miss, or 4 if none. Do not change the inputs.

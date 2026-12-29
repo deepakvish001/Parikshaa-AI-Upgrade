@@ -1,7 +1,9 @@
-Ek temple ki ghadi ke gol dial par `m` nishaan hain, `0` se `m − 1` tak. Nishaan `0` sabse upar hai. Sui nishaan `0` se shuru hoti hai, aur ghanti ke har strike par `v` nishaan aage koodti hai. `k` strikes ke baad wo nishaan `(k·v) mod m` par hoti hai.
+Wo pehla jump nikaalo jiske baad sui dial ke top ke paas ho.
 
-Nishaan `q` **upar ke paas** hai agar wo nishaan `0` se zyada se zyada `w` nishaan door ho, kisi bhi taraf se ginne par: `min(q, m − q) ≤ w`.
+- Dial par marks `0` se `m − 1` hain, `0` top par.
+- Sui `0` se shuru hoti hai aur har strike par `v` marks aage jump karti hai. `k` strikes ke baad wo `(k·v) mod m` par hai.
+- Mark `q` **top ke paas** hai agar wo `0` se, kisi bhi taraf se, zyada se zyada `w` marks door ho: `min(q, m − q) ≤ w`.
 
-**Wo pehla strike `k ≥ 1` batao jiske baad sui upar ke paas ho, aur us waqt ka nishaan bhi.**
+**Wo pehla strike `k ≥ 1` batao jiske baad sui top ke paas ho, aur tab wo kis mark par hai.**
 
-Function `nearTop(m, v, w)` likho (Python aur C me: `near_top`). Kai alag cases hain.
+Function `nearTop(m, v, w)` likho (Python aur C me: `near_top`). Kai independent cases hain.

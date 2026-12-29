@@ -1,4 +1,4 @@
-Ek mess mein `k` lines hain. Roll number wala student kisi ek line ke **peeche** lagta hai. Cook ek baar mein ek student ko khana deta hai: wo sirf lines ke **aage** khade students ko dekhta hai aur **sabse chhote roll number** wale ko leta hai. Peeche wale students tab tak serve nahi ho sakte jab tak aage na aa jaayein, chahe unka number kitna bhi chhota ho.
+`k` queues hain. Student kisi line ke **peeche** lagta hai. Cook sirf har line ke **aage** wale ko dekhta hai aur **sabse chhote roll number** wale ko khana deta hai; peeche wale aage aane tak wait karte hain.
 
 **Class `MessHall` likho:**
 - `MessHall(int k)` `k` khali lines banata hai, number 1 se `k`.

@@ -1,4 +1,4 @@
-The village library's old catalogue can only be searched by a program from 2009, `old-search.js`. Now readers search from their phones. **Write `search(text)` in `catalogue.js`**: it runs the old program for the reader's text. All other files are read-only; the server listens on `process.env.PORT`.
+**Write `search(text)` in `catalogue.js`**: it runs a library's old search program from 2009, `old-search.js`, for the text a reader typed. All other files are read-only; the server listens on `process.env.PORT`.
 
 `search` returns a promise of a list, one element for each line that the program printed. If the program failed, the promise is rejected.
 

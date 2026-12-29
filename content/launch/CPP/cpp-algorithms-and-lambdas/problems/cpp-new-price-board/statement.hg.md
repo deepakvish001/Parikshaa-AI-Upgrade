@@ -1,4 +1,4 @@
-Dukaan mein `n` items hain. Har ek ka purana daam aur rupayon mein badlaav hai, jo negative bhi ho sakta hai. Uske baad `p` percent tax judta hai.
+`n` items ke liye **do functions likho**: har item ka purana daam aur rupayon mein badlaav (negative bhi), phir `p` percent tax.
 
 **Do functions likho.**
 `vector<int> newPrices(const vector<int>& old, const vector<int>& change)` har item ke liye `old + change` deta hai, par **`1` se kam kabhi nahi**.

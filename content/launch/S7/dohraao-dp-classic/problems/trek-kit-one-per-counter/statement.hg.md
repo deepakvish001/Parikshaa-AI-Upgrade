@@ -1,7 +1,9 @@
-Trek se pehle Imran ek dukaan se saamaan kiraaye par leta hai jisme `c` counters hain. Ek counter par jackets, dusre par jute, teesre par tents, aur aise hi. Har item ka kiraya `p` hai aur comfort score `h`.
+Har counter se ek item lekar sabse zyada total comfort batao.
 
-Trek leader ka niyam: use **har counter se theek ek item** lena hai. Total kiraya zyada se zyada `B` rupaye ho sakta hai.
+- Dukaan me `c` counters hain. Har item ka kiraya `p` aur comfort score `h` hai.
+- **Har counter se theek ek item** lena hai.
+- Total kiraya zyada se zyada `B` rupaye.
 
-**Batao use zyada se zyada total comfort kitna mil sakta hai.** Agar sabse sasta chunaav bhi `B` se mehnga hai, to jawab `-1` hai.
+**Sabse zyada total comfort lautao. Sabse sasta chunaav bhi `B` se mehnga ho to `-1`.**
 
 Function `chooseKit(B, counters)` likho (Python aur C me: `choose_kit`) jo ye number lautaye.

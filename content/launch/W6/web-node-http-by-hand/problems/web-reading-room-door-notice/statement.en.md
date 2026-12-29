@@ -1,4 +1,4 @@
-The village reading room has a notice on its door. Now people want to read it from home, in a browser. **Finish `server.js`** so that everyone who asks gets the notice. Its words are in `notice.js`, which you cannot change.
+**Finish `server.js`** so that everyone who asks, in a browser, gets the reading room's notice. Its words are in `notice.js`, which you cannot change.
 
 A **server** is a program that does not end: it waits, and answers whoever asks. These parts are written already:
 

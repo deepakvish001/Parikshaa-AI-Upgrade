@@ -1,5 +1,3 @@
-Ek khet par chhoti machines hain. Har ek ek number leti hai aur naya number deti hai. Kisan machines ko jodkar **lines** banata hai, aur bani hui line aage kisi line mein machine ki tarah lag sakti hai.
-
 **Functions `pipe(...fns)` aur `compose(...fns)` likho.** Dono kitne bhi one-number functions lete hain, zero bhi, aur ek number wala **ek naya function** lautate hain:
 
 - `pipe(f, g, h)(x)` pehle `f` chalata hai: ye `h(g(f(x)))` hai.

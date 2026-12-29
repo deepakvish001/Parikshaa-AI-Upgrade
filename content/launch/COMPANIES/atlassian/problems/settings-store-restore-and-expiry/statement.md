@@ -1,4 +1,4 @@
-An app keeps settings: each key is a number with a value. It runs `q` commands, numbered `1` to `q`. The **state** is the set of stored settings; before command 1 it is empty. State `i` means the state just after command `i`, and state `0` is the empty one.
+Run a key-value store in which values expire and any earlier state can be restored. It runs `q` commands, numbered `1` to `q`. The **state** is the set of stored settings; before command 1 it is empty. State `i` means the state just after command `i`, and state `0` is the empty one.
 
 - `SET k v t`: command `i` stores value `v` for key `k`, replacing any old one. It is **alive** at commands `i` up to `i + t - 1`, and expired from command `i + t` on.
 - `RESTORE x`: the state becomes exactly state `x`, where `x < i`.

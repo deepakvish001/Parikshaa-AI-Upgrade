@@ -1,4 +1,4 @@
-Lehar Pool sells visit cards. Asha Rao bought `10` visits and used `3`, yet the page says `10` are left. Any file could also change her card. **Repair the class `PoolCard` in `card.ts`.** The other files are fixed.
+**Repair the class `PoolCard` in `card.ts`.** It is a swimming pool visit card: Asha Rao bought `10` visits and used `3`, yet the page says `10` are left, and any file could change the card. The other files are fixed.
 
 ```ts
 class Bus {

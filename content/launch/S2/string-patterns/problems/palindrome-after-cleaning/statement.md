@@ -1,10 +1,6 @@
-Every Sunday, the local FM station runs a quiz called **Ulta Pulta**. Listeners send lines that read the same from both ends, and the host, RJ Meenal, reads the best ones on air. Many lines are not perfect: they have spaces, commas, capital letters and even numbers. RJ Meenal has a rule for checking them.
+You get `t` lines. A line passes when this holds: **keep only the letters and the digits, treat a capital and its small letter as the same, and then the line reads the same from left to right and from right to left.** **For each line, print `YES` if it passes and `NO` if it does not.**
 
-**Keep only the letters and the digits. Treat a capital and its small letter as the same. Then the line must read the same from left to right and from right to left.**
-
-So `Top spot!` is fine: it becomes `topspot`. But `Rotor 2` is not: it becomes `rotor2`, and the `2` has no partner.
-
-You get `t` lines. **For each line, print `YES` if it passes the rule and `NO` if it does not.**
+For example, `Top spot!` is fine: it becomes `topspot`. But `Rotor 2` is not: it becomes `rotor2`, and the `2` has no partner.
 
 Write the function `isCleanPalindrome(line)`. It gets one whole line and returns true or false. The program around it reads the lines and prints `YES` or `NO`.
 

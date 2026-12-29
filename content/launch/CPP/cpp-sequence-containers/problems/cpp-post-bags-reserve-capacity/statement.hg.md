@@ -1,13 +1,11 @@
-Ek gaon ka post office chitthiyan bags mein bharta hai. Har bag mein zyaada se zyaada `room` chitthiyan aati hain. Nayi chitthi aakhri bag mein jaati hai; wo bag bhara ho, ya koi bag na ho, to naya bag shuru hota hai.
+Class `PostOffice` likho, jo letters ko bags mein daale, har bag mein zyada se zyada `room`. Naya letter aakhri bag mein; wo bhara ho ya bag na ho to naya bag.
 
-Clerks office ki har chitthi ka pointer rakhte hain, isliye **jo chitthi bag mein aa chuki hai wo kabhi copy ya move nahi honi chahiye**. Type `Letter` har copy aur har move ginta hai.
-
-**Class `PostOffice` likho**, jisme ye hon:
+Clerks har letter ka pointer rakhte hain, to **bag mein pada letter kabhi copy ya move na ho**. Type `Letter` har copy aur move ginta hai.
 
 - `PostOffice(int room)`
-- `Letter* add(int stamp)`: is stamp wali nayi `Letter` office mein daalta hai aur uska address return karta hai. Use banane mein koi `Letter` copy ya move nahi honi chahiye, nayi wali bhi nahi.
-- `void takeLast()`: sabse nayi chitthi hatata hai. Jo bag khali ho jaaye use phenk diya jaata hai. Koi chitthi na ho to kuch mat karo.
-- `int stampAt(int b, int k) const`: bag `b` ki chitthi `k` ka stamp, dono ki ginti `1` se, ya `-1` agar aisi chitthi nahi hai.
+- `Letter* add(int stamp)`: is stamp wala naya `Letter` office mein daalo aur uska address lautaao. Banane mein koi `Letter` copy ya move na ho, naya bhi nahi.
+- `void takeLast()`: sabse naya letter hatao. Khaali hua bag phenk do. Letter na ho to kuch nahi.
+- `int stampAt(int b, int k) const`: bag `b` ke letter `k` ka stamp, dono `1` se, na ho to `-1`.
 - `int bagCount() const`: bags ki ginti.
 
-Class ke aas paas ka program likha hua hai. Ant mein wo clerks ke pointers se saare stamps jodta hai, par sirf tab jab kuch copy ya move na hua ho.
+Ant mein program pointers se stamps jodta hai, par tabhi jab kuch copy ya move na hua ho.

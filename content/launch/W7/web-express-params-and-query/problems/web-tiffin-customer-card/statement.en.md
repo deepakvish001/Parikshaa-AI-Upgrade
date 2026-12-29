@@ -1,6 +1,4 @@
-Annapurna Tiffins cooks for some flats in Pune. The kitchen's tablet shows one customer's card: how many rotis, which area. The list at `GET /customers` works. The address of one card, `GET /customers/:id`, always answers `200` with nothing in it, even for a customer who is on the list.
-
-**In `server.js`, repair `GET /customers/:id`.** The customers are in `customers.js`, which you cannot change.
+**In `server.js`, repair `GET /customers/:id`.** Today it always answers `200` with nothing in it, even for a customer who is on the list. The customers are in `customers.js`, which you cannot change.
 
 | Request | Status | Answer |
 |---|---|---|

@@ -1,10 +1,12 @@
-Farhan ki typing machine me `q` macros hain, number `1` se `q`. Har macro do me se ek tarah ka hai:
+Gino ki macro `q` se bane page me word `p` kitni baar aata hai.
 
-- `L x`: macro ek chhota letter `x` type karta hai.
-- `C i j`: macro pehle poora macro `i` aur phir poora macro `j` type karta hai. Dono ke number chhote hain. `i` aur `j` barabar ho sakte hain.
+`q` macros hain, `1` se `q` numbered, do tarah ke:
 
-Farhan khaali page par macro `q` ek baar dabata hai. Page itna lamba ho sakta hai ki store nahi ho sakta.
+- `L x`: macro ek small letter `x` type karta hai.
+- `C i j`: macro pehle macro `i` ka poora aur phir macro `j` ka poora type karta hai. Dono ke numbers chhote hain. `i` aur `j` barabar ho sakte hain.
 
-**Gino ki page par word `p` kitni jagah aata hai, modulo `1000000007`.** Appearances letters share kar sakti hain.
+Macro `q` khaali page par ek baar chalta hai. Page itna lamba ho sakta hai ki store na ho sake. Appearances letters share kar sakti hain.
 
-Function `countInPage(q, kind, left, right, p)` likho (Python aur C me: `count_in_page`). Macro `v` (1 se `q`) ke liye: `kind[v]` `L` ya `C` hai; `L` me `left[v]` letter ka number hai (`a` 0 hai); `C` me `left[v]` aur `right[v]` dono macros hain.
+**Ginti modulo `1000000007` lautao.**
+
+Function `countInPage(q, kind, left, right, p)` likho (Python aur C me: `count_in_page`). Macro `v` (1 se `q`) ke liye: `kind[v]` `L` ya `C` hai; `L` ke liye `left[v]` letter ka number hai (`a` 0 hai); `C` ke liye `left[v]` aur `right[v]` do macros hain.

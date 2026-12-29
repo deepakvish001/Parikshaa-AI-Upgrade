@@ -1,4 +1,4 @@
-Sarayu hostel ki saari fee slips ek hi drawer me aati hain. Meera Nair chahti hain ki har shaam wo month ke hisaab se rakh di jaayein. **`tidy.js` me `putAway(folder)` likho.** Read-only `drawer.js` apne pehle run me `slips.json` se folder `drawer` bharta hai, tumhare function ko await karta hai, aur wahan ki har file uske text ke saath print karta hai:
+**`tidy.js` me `putAway(folder)` likho**, jo fee slips ko month ke hisaab se rakhta hai. Read-only `drawer.js` apne pehle run me `slips.json` se folder `drawer` bharta hai, tumhare function ko await karta hai, aur wahan ki har file uske text ke saath print karta hai:
 
 ```
 node drawer.js

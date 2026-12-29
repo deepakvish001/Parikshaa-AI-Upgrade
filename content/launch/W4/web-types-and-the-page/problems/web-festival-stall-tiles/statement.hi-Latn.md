@@ -1,4 +1,4 @@
-Mele me chhe stalls par baithkar kuch banaya ja sakta hai. Page `stalls.ts` ke data se har stall ka ek tile banata hai. **`tile.ts` me function `tile` poora karo.** Baaki files fixed hain.
+**`tile.ts` me function `tile` poora karo.** Ye `stalls.ts` ke data se mele ke ek stall ka tile banata hai. Baaki files fixed hain.
 
 Tile ek `li` hai jiski class `tile` hai. Uske andar, isi kram me:
 

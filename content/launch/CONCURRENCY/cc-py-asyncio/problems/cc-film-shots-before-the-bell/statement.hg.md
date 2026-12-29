@@ -1,6 +1,4 @@
-Ek film unit ko `n` shots lene hain, numbers `0` se `n-1` tak, aur uske paas `k` cameras hain. Roshni jaate hi koi bell bajata hai: `bell` naam ka `asyncio.Event` set ho jaata hai.
-
-**`async def shoot(n, k, take, bell)` likho** jo har shot ke liye ek entry wali list return kare.
+**`async def shoot(n, k, take, bell)` likho** jo `0` se `n-1` tak ke shots `k` cameras se chalaye aur har shot ke liye ek entry wali list return kare. `bell` ek `asyncio.Event` hai.
 
 - `await take(i)` shot `i` leta hai. Ek saath **zyada se zyada `k`** takes chalte hain; shots apne numbers ke order mein shuru hote hain, har ek camera khaali hote hi.
 - Take number return kare to wahi entry hai. Wo `Spoiled` raise kare to entry `"spoiled"` hai, aur baaki shots chalte rehte hain.

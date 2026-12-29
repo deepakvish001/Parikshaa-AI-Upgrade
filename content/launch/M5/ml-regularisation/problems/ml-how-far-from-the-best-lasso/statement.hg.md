@@ -1,23 +1,19 @@
-Ek company model ke bane banaye weights bechti hai aur kehti hai: "Ye lagbhag sabse achhe hain." Wo kaise bane, tum nahi dekh sakte, aur dobara training mein poori raat lagegi. Par achha certificate ek pal mein jaancha ja sakta hai.
+Diye gaye Lasso weights ke liye, bina training ke, certificate nikaalo ki unka cost best se kitna door ho sakta hai.
 
-$n$ rows aur price $\lambda > 0$ ke liye weights $w$ ki cost ye hai:
+$n$ rows aur price $\lambda > 0$ ke liye weights $w$ ka cost hai
 
 $$C(w) = \frac{1}{2n} \|y - Xw\|^2 + \lambda \sum_{j=1}^{d} |w_j|$$
 
-$n$ numbers wala vector $u$ **allowed** hai agar $X$ ke **har** column $x_j$ ke liye $|x_j \cdot u| \le n \lambda$ ho. Allowed $u$ ke liye maano
+$n$ numbers wala vector $u$ **allowed** hai agar $X$ ke **har** column $x_j$ ke liye $|x_j \cdot u| \le n \lambda$. Allowed $u$ ke liye
 
 $$B(u) = \frac{1}{n} \, y \cdot u - \frac{1}{2n} \|u\|^2$$
 
-Kaam ki baat ye hai: har allowed $u$ aur **saare** weights $w'$ ke liye $B(u) \le C(w')$, sabse achhe weights ke liye bhi. Isliye agar tumhe aisa allowed $u$ mile jiska $B(u)$, $C(w)$ ke paas ho, to $w$ sabse achhi cost ke paas hai, use kisi ne bhi banaya ho.
+Tab har allowed $u$ aur **saare** weights $w'$, best wale bhi, ke liye $B(u) \le C(w')$. Leftover $r = y - Xw$ lo aur uske saare multiples $u = cr$ dekho, koi bhi real $c$, negative bhi.
 
-Dhoondhne ki achhi jagah bacha hua $r = y - Xw$ hai. Par $r$ khud aksar allowed nahi hota, isliye uske saare multiples dekho: $u = cr$, jahan $c$ koi bhi real number hai, negative bhi.
+**`certify(X, y, lam, W)` likho.** `X` ka shape `(n, d)`, `y` ka `(n,)`, `W` ka `(m, d)`: har row weights ka ek offer. **`(m, 3)` shape ka array return karo**, har offer ke liye:
 
-**`certify(X, y, lam, W)` likho.** `X` ki shape `(n, d)` hai, `y` ki shape `(n,)`, aur `W` ki shape `(m, d)`: har row weights ka ek offer hai. Shape `(m, 3)` ka array return karo, har offer ke teen numbers ke saath:
-
-- uski cost $C(w)$,
-- uska bound: un saare $c$ par **sabse bada** $B(cr)$ jinke liye $cr$ allowed hai,
+- uska cost $C(w)$,
+- uska bound: un saare $c$ par jinke liye $cr$ allowed hai, **sabse bada** $B(cr)$,
 - uska gap: cost minus bound.
 
-Agar $\|r\|^2 \le 0.000000000001$ ho, to bache hue ko 0 maano; tab bound 0 hai. Inputs ko mat badalna.
-
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+$\|r\|^2 \le 0.000000000001$ ho to leftover ko 0 maano; tab bound 0 hai. Inputs mat badalna.

@@ -1,9 +1,8 @@
-Ek kirana shop chalu bill ko prices ke `vector<int>` mein rakhti hai, har item ek price, counter par rakhne ke kram mein.
+Bill par do functions likho; bill prices ka `vector<int>` hai, items counter par rakhe jaane ke order mein.
 
-**Do functions likho.**
-- `int cancelPrice(vector<int>& bill, int p)` har wo item hataata hai jiska price theek `p` hai.
-- `int dropCheaper(vector<int>& bill, int m)` har wo item hataata hai jiska price `m` **se kam** hai.
+- `int cancelPrice(vector<int>& bill, int p)`: har wo item hatao jiski price theek `p` ho.
+- `int dropCheaper(vector<int>& bill, int m)`: har wo item hatao jiski price `m` se **kam** ho.
 
-Dono baaki items ko usi kram mein rakhte hain, vector ko chhota karte hain, aur return karte hain ki kitne items hate.
+Dono baaki items ka order rakhte hain, vector chhota karte hain, aur kitne items hate wo lautaate hain.
 
-Unke aas paas ka program items jodta hai aur inhe call karta hai. Har call ke baad wo print karta hai: kitne hate, kitne bache, unka total aur aakhri item. Ant mein poora bill print hota hai.
+Program items jodta hai aur inhe call karta hai. Har call ke baad wo hataaye items ki ginti, bache items, unka total aur aakhri item print karta hai. Ant mein poora bill.

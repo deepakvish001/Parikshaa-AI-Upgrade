@@ -1,9 +1,10 @@
-A food delivery app has `n` orders in the order they arrived. Order `i` is cooked by kitchen `c[i]`.
+Cut a list of orders into batches so that the profit is as large as possible.
 
-The app cuts the whole list into **batches**. A batch is a group of orders that are next to each other. Every order belongs to exactly one batch, and a batch has at most `L` orders.
+- `n` orders are in arrival order. Order `i` is cooked by kitchen `c[i]`.
+- A **batch** is a group of neighbouring orders. Every order is in exactly one batch, and a batch has at most `L` orders.
+- A kitchen gives a **combo** in a batch if **exactly `k`** orders of that batch are its orders. Fewer or more gives nothing.
+- Each combo earns `R` rupees, and each batch costs `F` rupees. The same kitchen can give combos in several batches.
 
-A kitchen gives a **combo** in a batch if **exactly `k`** of the orders in that batch are its orders. Fewer than `k`, or more than `k`, gives nothing. Each combo earns `R` rupees, and each batch costs `F` rupees for its rider. The same kitchen can give a combo in several batches.
+**Return the largest total profit (combo money minus batch costs).** It can be negative.
 
-**Choose the batches so that the total profit (combo money minus rider costs) is as large as possible.** The profit can be negative.
-
-Write the function `bestProfit(n, k, L, R, F, c)` (in Python and C: `best_profit`) that returns this profit.
+Write the function `bestProfit(n, k, L, R, F, c)` (in Python and C: `best_profit`).

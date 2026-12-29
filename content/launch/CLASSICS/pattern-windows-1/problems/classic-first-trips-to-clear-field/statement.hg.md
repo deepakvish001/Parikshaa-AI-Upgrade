@@ -1,4 +1,4 @@
-Baisakhi paas hai, aur Harpreet ke khet me kati hui gehu ki `n` rows hain. Row `i` me `h[i]` gatthe hain. Tractor ke paas `q` chakkaron ki ek tay list hai, aur wo **diye gaye kram me** hi hote hain.
+Shuru ke kam se kam kitne operations se har row zero ho sakti hai, batao. Khet me kati hui gehu ki `n` rows hain, aur row `i` me `h[i]` gatthe. Tractor ke `q` chakkaron ki ek tay list hai, jo **diye gaye kram me** hi hote hain.
 
 Chakkar `j` rows `l` se `r` tak jaata hai. In me se har row se wo `0` se `v` tak koi bhi ginti me gatthe utha sakta hai. Har row ke liye ginti alag ho sakti hai.
 

@@ -1,6 +1,4 @@
-Handloom fair ke parchon par galat address chhap gaya. Ab sainkdon log aise pages kholte hain jo hain hi nahi, aur unhe bas ek sookha "404" dikhta hai, aage ka koi raasta nahi.
-
-Next.js me folder `app` ke seedhe andar rakhi file `not-found.tsx` **har us address par** dikhti hai **jiska koi page nahi**. Wo page ki tarah hi ek component export karti hai, aur layout uske chaaron taraf rehta hai. Server ab bhi status 404 deta hai, yaani "not found", taaki search engines us address ko list na karein.
+**`app/not-found.tsx` banao** taaki galat address par sookha "404" nahi, madad wala page dikhe. Next.js me ye file, seedhe `app` folder me, **har us address par dikhti hai jiska page nahi**. Ye page jaisa component export karti hai, aur layout uske aas-paas rehta hai. Server ab bhi status 404 deta hai, taaki search engine use list na karein.
 
 **`app/not-found.tsx` banao.** Wo ek `<main>` me ye dikhaye:
 

@@ -1,6 +1,4 @@
-A festival has a generator that gives `units` units of power. Each stall job needs `size` units while it runs.
-
-**Write `function runStalls(jobs, units)`.** Each job is `{ size, run }`, and `run()` starts it and returns a promise. A broken job may also `throw` straight away inside `run()`.
+**Write `function runStalls(jobs, units)`**, which runs async jobs while never using more than `units` units of power. Each job is `{ size, run }`: it needs `size` units while it runs, and `run()` starts it and returns a promise. A broken job may also `throw` straight away inside `run()`.
 
 - Jobs start **strictly in the given order**. The next job starts as soon as enough units are free. A smaller job behind it must not jump ahead.
 - Never use more than `units` units at once. A job frees its units when its promise settles, well or badly. A job that throws uses none.

@@ -87,7 +87,9 @@ if (requireStorage && testBlobs === null) {
   );
 }
 
-const sql = connect(database, { max: 2 });
+/** Items looked at and published at once: a words-only one needs no runner, so it waits on the database alone. The runner still gets `inFlight` at a time. */
+const LANES = 6;
+const sql = connect(database, { max: LANES + 1 });
 try {
   const practice = new PracticeStore(sql);
   const { actor, audit } = await importSetup({ practice, ledger: new LedgerStore(sql), org: options.org, site: options.site, commit });
@@ -113,6 +115,7 @@ try {
     run: (request) => runner.run(request),
     tests,
     inFlight: gateRunner.inFlight,
+    lanes: LANES,
     onError: (error) => process.stderr.write(`the import's worker stopped: ${(error as Error).message}\n`),
     log: (line) => process.stderr.write(`the import's worker: ${line}\n`),
   });

@@ -1,6 +1,4 @@
-Annapurna Tiffins Pune ke kuch flats ke liye khana banata hai. Kitchen ka tablet ek customer ka card dikhata hai: kitni roti, kaun sa area. `GET /customers` wali list chal rahi hai. Ek card ka address, `GET /customers/:id`, hamesha `200` deta hai aur andar kuch nahi hota, us customer ke liye bhi jo list me hai.
-
-**`server.js` me `GET /customers/:id` theek karo.** Customers `customers.js` me hain, use aap badal nahi sakte.
+**`server.js` me `GET /customers/:id` theek karo.** Abhi ye hamesha `200` aur khaali jawab deta hai, list wale customer ke liye bhi. Customers `customers.js` me hain, use badal nahi sakte.
 
 | Request | Status | Jawab |
 |---|---|---|

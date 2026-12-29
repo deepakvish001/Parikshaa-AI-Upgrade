@@ -1,8 +1,8 @@
-Mess counter par ek tray hai jisme 2 rows aur 3 columns, yaani 6 khaane hain. Usme `1` se `5` tak number wale paanch coupon aur ek khaali khaana hai, jise `0` likhte hain.
+2 rows aur 3 columns wali sliding puzzle ko solve karne ke kam se kam slides nikaalo. Usme `1` se `5` tak ke tiles aur ek khaali khaana hai, jise `0` likhte hain.
 
-Ek **slide** me khaali khaane ke bagal wala coupon (upar, neeche, left ya right) usme khisak jaata hai. Uska purana khaana khaali ho jaata hai.
+Ek **slide** me khaali khaane ke bagal wala tile (upar, neeche, left ya right) usme khisak jaata hai. Uska purana khaana khaali ho jaata hai.
 
-Cook chahta hai ki tray aisi dikhe:
+Target ye hai:
 
 ```
 1 2 3

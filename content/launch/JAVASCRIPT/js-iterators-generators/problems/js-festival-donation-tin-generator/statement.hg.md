@@ -1,6 +1,4 @@
-Mela committee `m` chanda dabbe rakhti hai. Har dabbe ka rupaye mein ek goal hai aur apna alag total.
-
-**Generator function `donationTin(goal)` likho.** Program usse sirf `next(value)` se baat karta hai:
+**Generator function `donationTin(goal)` likho**, rupaye ke goal wala chanda dabba. Program usse sirf `next(value)` se baat karta hai:
 
 - Pehla `next` dabba shuru karta hai. Wo total, `0`, yield karta hai. Is pehli call mein di gayi value ka koi matlab nahi.
 - Baad ka har `next(x)`, `x > 0` ho to `x` rupaye ka chanda jodta hai. `x = 0` ho to dabbe mein bacha sabse naya chanda wapas nikalta hai; koi na ho to kuch nahi badalta.

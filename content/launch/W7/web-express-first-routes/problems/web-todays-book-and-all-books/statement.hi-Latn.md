@@ -1,4 +1,4 @@
-Library ka register online hai, aur gate par ek chhoti screen aaj ki book dikhati hai. Par screen khaali rehti hai: `GET /books/today` ka jawab `404` aur "No such book" hai, jabki uska route file me hai. **`server.js` theek karo aur poora karo** taaki chaaron address jawab dein:
+**Library ka `server.js` theek aur poora karo** taaki chaaron address jawab dein. Abhi `GET /books/today` `404` aur "No such book" deta hai, jabki file me uska route hai.
 
 | Request | Status | Jawab |
 |---|---|---|
@@ -13,8 +13,8 @@ Library ka register online hai, aur gate par ek chhoti screen aaj ki book dikhat
 {"number": 14, "title": "Gitanjali", "author": "Rabindranath Tagore"}
 ```
 
-- File ka ek route aapke liye naya hai: `app.get("/books/:number", ...)`. `:number` us jagah **kisi bhi ek word** ke liye hai, aur `req.params.number` wahi word hai, text me.
+- File ka ek route tumhare liye naya hai: `app.get("/books/:number", ...)`. `:number` us jagah **kisi bhi ek word** ke liye hai, aur `req.params.number` wahi word hai, text me.
 - Jo number kisi book ka nahi, jaise `/books/99`, use `404` aur `{"error": "No such book"}` milta hai. Wahan koi aur word ho, jaise `/books/tomorrow`, to bhi yahi.
-- `books` aur `todaysNumber` `books.js` se aate hain, jise aap badal nahi sakte. Librarian use badalti hai: doosri books, har subah doosra number. Aaj ka number register me hamesha hota hai.
+- `books` aur `todaysNumber` `books.js` se aate hain, jise tum badal nahi sakte. Librarian use badalti hai: doosri books, har subah doosra number. Aaj ka number register me hamesha hota hai.
 
 Server `express` use karta hai aur `process.env.PORT` par sunta hai.

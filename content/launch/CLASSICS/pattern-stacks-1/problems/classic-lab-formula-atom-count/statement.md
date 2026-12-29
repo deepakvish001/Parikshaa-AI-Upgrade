@@ -1,6 +1,5 @@
-Sister Mary works in a hospital lab. Every bottle there has a label with a chemical formula, and she needs the number of atoms of each element in it.
+Count the atoms of each element in a chemical formula. The formula is made of these parts:
 
-The formula is made of these parts:
 - An **element name**: one capital letter, then up to two small letters, such as `O`, `Na` or `Uue`.
 - A **count**: a number written right after an element name. No number means `1`.
 - A **group**: a part inside round brackets `( )`, which may hold elements and more groups. A number right after the closing bracket multiplies everything inside the group. No number means `1`.

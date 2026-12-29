@@ -1,8 +1,9 @@
-A small airfield lights its runway only when it has to. Tonight `n` planes will land, all between `18:00` in the evening and `05:59` the next morning. Each landing time is written as `HH:MM`. The list is **not** in any order.
+Find the smallest bill for keeping the lamps on for all landings.
 
-For a plane that lands at minute `T`, the lamps must be on for the whole `d` minutes that start at `T`. The lamps are off before the night begins and must be off at the end.
-
-Lamps that are on cost `1` rupee for every minute. Every time they are switched from off to on, it costs `w` rupees more. The keeper may keep them on even when no plane needs them.
+- `n` planes land, all between `18:00` in the evening and `05:59` the next morning. Each time is `HH:MM`, in **no** particular order.
+- For a plane landing at minute `T`, the lamps must be on for the whole `d` minutes starting at `T`.
+- Lamps are off before the night and must be off at the end.
+- Lamps on cost `1` rupee per minute. Each switch from off to on costs `w` rupees more. They may stay on even when not needed.
 
 **Find the smallest total bill for the night.**
 

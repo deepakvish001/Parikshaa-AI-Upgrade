@@ -1,4 +1,4 @@
-At Meera and Joseph's wedding each side kept its own register. Meera's side wrote one line for each guest, Joseph's side one line for each family. The gate needs one list. **Write the three functions in `gate.ts`.** The other files are fixed.
+**Write the three functions in `gate.ts`**, which make one list from two wedding registers: one has a line for each guest, the other a line for each family. The other files are fixed.
 
 Open `registers.ts` first. An `Entry` is a `Guest` or a `Family`, and no field says which one it is. A guest entry always has the key `phone`, even when nothing is noted there.
 

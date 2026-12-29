@@ -1,6 +1,4 @@
-Every bag in the school gets a tag. You get the class number `cls`, the section letter `sec` and the roll number `roll`.
-
-**Print two lines:** first the short code, then the same details in words.
+**Print two lines** for a bag tag from the class number `cls`, the section letter `sec` and the roll number `roll`: first the short code, then the same details in words.
 
 ```text
 <cls>-<sec>/<roll>

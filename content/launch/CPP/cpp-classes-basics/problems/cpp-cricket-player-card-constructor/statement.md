@@ -1,6 +1,4 @@
-A cricket club makes a card for every player. A new player starts with nothing. A player who joins from another club brings an old record.
-
-**Write the class `PlayerCard`** with two constructors:
+**Write the class `PlayerCard`** with two constructors, for a new player and for one who brings an old record:
 
 - `PlayerCard(string name, int jersey)`: a new player with `0` matches and `0` runs.
 - `PlayerCard(string name, int jersey, int matches, int runs)`: a player with an old record.

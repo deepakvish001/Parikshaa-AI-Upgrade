@@ -1,20 +1,18 @@
-A photo is a table of small coloured dots called **pixels**. It has `H` rows (its height) and `W` columns (its width). Every pixel holds `C` whole numbers from 0 to 255, called **channels**:
+Turn a flat strip of pixel numbers back into an image and find each channel's mean.
 
-- `C = 1`: a grey photo. 0 is black and 255 is white.
-- `C = 3`: a colour photo. The numbers say how much red, green and blue light the pixel has.
-- `C = 4`: colour and one more number, for how solid the pixel is.
+A photo is an array `(H, W, C)`: row, column, channel. A pixel's `C` numbers are whole, from 0 to 255, and called channels:
 
-In NumPy such a photo is an array of shape `(H, W, C)`: row first, then column, then channel. So `grid[2, 5]` is the pixel in row 2, column 5, and `grid[2, 5, 0]` is its red. All counting starts at 0.
+- `C = 1`: grey (0 black, 255 white);
+- `C = 3`: colour (red, green, blue);
+- `C = 4`: colour and one more number, how solid the pixel is.
 
-An old camera at a village photo studio sends a photo as one long strip of numbers. It sends row 0 from left to right, then row 1, and so on. For each pixel it sends all its channels together before the next pixel. So a colour strip goes R, G, B, R, G, B, ...
+ `grid[2, 5]` is the pixel in row 2, column 5, and `grid[2, 5, 0]` its red. Counting starts at 0.
 
-**Write `strip_to_grid(strip, H, W)`.** `strip` is a 1-D `uint8` array (whole numbers from 0 to 255). Its length is $H \cdot W \cdot C$, but nobody tells you `C`: find it. Return two things:
+The strip sends row 0 from left to right, then row 1, and so on. All channels of a pixel come together, so a colour strip goes R, G, B, R, G, B, ...
 
-1. `grid`, the photo as an array of shape `(H, W, C)`;
-2. `means`, a 1-D float array of length `C`: the mean of each channel over all pixels.
+**Write `strip_to_grid(strip, H, W)`.** `strip` is a 1-D `uint8` array of length $H \cdot W \cdot C$; you have to find `C`. Return:
+
+1. `grid`, the photo, `(H, W, C)`;
+2. `means`, a 1-D float array of length `C`: the mean of each channel over all pixels,
 
 $$\text{means}_k = \frac{1}{H \cdot W} \sum_{r} \sum_{c} \text{grid}_{r,c,k}$$
-
-Here $r$ is the row, $c$ the column and $k$ the channel.
-
-The program around your function reads the cases. It prints the shape of your `grid`, your `means`, and one pixel of your `grid`.

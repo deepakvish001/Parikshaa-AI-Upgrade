@@ -1,4 +1,4 @@
-A pharmacy packs `n` strips into cartons. The strips come on a belt, and strip `i` holds medicine number `c`. Each carton takes a block of **neighbouring** strips, and every strip goes into exactly one carton.
+`n` strips come on a belt, and strip `i` holds medicine number `c`. Each carton takes a block of **neighbouring** strips, and every strip goes into exactly one carton.
 
 A carton is allowed only if:
 - it has **at least** `L` strips, and

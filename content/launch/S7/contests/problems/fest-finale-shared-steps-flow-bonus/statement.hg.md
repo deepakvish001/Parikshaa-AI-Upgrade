@@ -1,14 +1,11 @@
-Do hostel dance teams milkar college fest ka aakhri dance karengi. Har team ke paas steps ki ek practice list hai, jo small letters ki string hai: ek letter yaani ek step. Pehli team ki list `a` hai aur doosri team ki list `b`.
+Aisi step list chuno jo dono teams apni list se bana sakein aur jiska score sabse bada ho.
 
-Finale steps ki ek nayi list hai jise dono teams apni list se kuch steps **kaat kar** (shayad ek bhi nahi) bana sakein, bache steps ka kram badle bina.
+- Pehli team ki list `a` hai, doosri ki `b`. Ek letter ek step.
+- Finale wo list hai jo dono kuch steps **kaat kar** (shayad ek bhi nahi) bana sakein, kram badle bina.
+- Finale ke har step ka `1` point.
+- Finale ke do padosi steps **flow** banate hain agar `a` **aur** `b` dono me unke beech kuch nahi kaata gaya. Har flow ke `d` extra points.
+- Letter kai baar aa sakta hai, to wo copies rakho jinse score sabse zyada ho.
 
-Judges score aise dete hain:
-
-- finale ke har step ka `1` point;
-- finale me ek ke baad ek aane wale do steps ek **flow** banate hain agar list `a` **aur** list `b`, dono me unke beech kuch nahi kaata gaya. Har flow ke `d` extra points.
-
-Ek letter list me kai baar aa sakta hai, to farak padta hai ki team kaunsi copy rakhti hai. Wo copies rakho jinse score sabse zyada bane.
-
-**Batao finale ko zyada se zyada kitna score mil sakta hai.**
+**Sabse bada score lautao.**
 
 Function `bestShow(a, b, d)` likho (Python aur C me: `best_show`) jo ye number lautaye.

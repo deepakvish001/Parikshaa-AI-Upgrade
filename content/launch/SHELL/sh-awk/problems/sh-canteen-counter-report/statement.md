@@ -1,6 +1,8 @@
-The college canteen has several counters. Every bill is a line `counter item amount`. A negative amount is a refund.
+**Write the function `report`** that prints a summary of bills for each canteen counter.
 
-**Write the function `report`.** It gets one file name, `$1`, with the bills. For every counter print one line:
+It gets one file name, `$1`. Every line of the file is a bill `counter item amount`. A negative amount is a refund.
+
+For every counter print one line:
 
 `counter bills=B net=N top=ITEM:A`
 

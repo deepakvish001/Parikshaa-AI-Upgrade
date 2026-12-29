@@ -1,4 +1,4 @@
-The pour book of the Panchganga milk cooperative knows only member numbers. Each pour is one document in the collection `pours`:
+**Finish `poursOf(day)` in `reports.js`**, which lists a day's milk pours with the members' names. Each pour is one document in the collection `pours`:
 
 ```json
 { "_id": 2, "member": 21, "day": "2026-12-01", "litres": 3 }
@@ -10,7 +10,7 @@ The names are in the collection `members`, where `_id` is the member number:
 { "_id": 21, "name": "Anil Kamble", "village": "Murgud" }
 ```
 
-The clerk wants to read out the pours of a day with their names. **Finish `poursOf(day)` in `reports.js`.** It gives back a pipeline: a list of stages. `server.js` runs it on `pours` and sends what comes out; you cannot change that file.
+It gives back a pipeline: a list of stages. `server.js` runs it on `pours` and sends what comes out; you cannot change that file.
 
 **`GET /pours?day=2026-12-01`** answers `200` and a list with one document for each pour of that day, the smallest pour number first:
 

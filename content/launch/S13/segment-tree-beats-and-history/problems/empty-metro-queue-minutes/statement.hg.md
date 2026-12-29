@@ -1,17 +1,15 @@
-Kanpur ki ek metro line me `n` stations hain. Har station ke security gate par ek queue hai. Pehle minute se pehle station `i` par `a_i` log khade hain.
+**Har sawaal `p s e` ke liye wo minute `j`, `s ≤ j ≤ e`, gino jinke baad station `p` ki queue khaali ho.** `n` stations hain; minute 1 se pehle station `i` par `a_i` log.
 
-Din me `m` minute hain, ek ke baad ek. Minute `j` ko `l_j`, `r_j` aur `v_j` batate hain, aur wo `l_j` se `r_j` tak har station ki queue badalta hai:
+`m` me se minute `j`, jise `l_j`, `r_j`, `v_j` batate hain, sirf stations `l_j` se `r_j` badalta hai:
 
-- Agar `v_j > 0`, to in sab queues me `v_j` log judte hain.
-- Agar `v_j < 0`, to gates har queue se `|v_j|` tak log andar jaane dete hain. Jis queue me kam log hain wo khaali ho jaati hai. Queue kabhi `0` se neeche nahi jaati.
-- Agar `v_j = 0`, to kuch nahi badalta.
+- `v_j > 0`: har queue me `v_j` log judte hain;
+- `v_j < 0`: har queue se `|v_j|` tak log nikalte hain, `0` se neeche nahi;
+- `v_j = 0`: kuch nahi.
 
-Baaki sab stations ki queue us minute me waisi hi rehti hai.
+Plan `w` minute ka hai aur `d` baar chalta hai, to `m = w · d`, aur `j > w` ke liye minute `j`, minute `j - w` jaisa. Queues aage chalti rehti hain.
 
-Gates `w` minute ke ek plan par chalte hain, aur plan bina ruke `d` baar chalta hai. To `m = w · d`, aur `j > w` ke liye minute `j` ke `l`, `r` aur `v` wahi hain jo minute `j - w` ke hain. Queues jahan hain wahin se aage chalti hain.
+Na chhooe gaye minute bhi gine jaate hain agar queue khaali ho. Saare sawaal ek hi din ke hain, jo `s > 1` par bhi `a_i` se shuru hota hai.
 
-Manager `k` sawaal poochta hai. **Sawaal `p s e` ke liye wo minute `j` gino jinme `s ≤ j ≤ e` hai aur jinke baad station `p` ki queue khaali hai.** Jo minute station `p` ko nahi chhoota wo bhi gina jaata hai agar uske baad queue khaali hai. Saare sawaal usi ek din ke baare me hain, aur din hamesha `a_i` logon se shuru hota hai, `s > 1` ho tab bhi.
+`c` me se har line `p s e` `h` stations par poochi jaati hai, `p` par, phir `p+1`, `p+h-1` tak, to `k = c · h`; lists bahar ka code banata hai.
 
-Manager `c` lines `p s e` likhta hai. Har line unhi minutes ke saath `h` padosi stations par poochi jaati hai, pehle `p` par, phir `p+1` par, `p+h-1` tak. To `k = c · h`. Aapke function ke bahar ka code saare `m` minutes aur saare `k` sawaalon ki list pehle se bana deta hai.
-
-Function `emptyMinutes(people, minutes, questions)` likho (Python aur C me: `empty_minutes`) jo jawab sawaalon ke kram me lautaye.
+`emptyMinutes(people, minutes, questions)` likho (Python aur C me: `empty_minutes`) jo order me jawab lautaye.

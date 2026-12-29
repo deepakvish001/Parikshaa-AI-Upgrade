@@ -1,4 +1,4 @@
-A hospital has `n` beds, all `FREE` at the start. A bed is in one of four states, and each state has a charge for one hour:
+Write the enum `BedState` and the class `Ward` for `n` hospital beds, all `FREE` at the start.
 
 | state | charge per hour | allowed events |
 |---|---|---|
@@ -7,8 +7,8 @@ A hospital has `n` beds, all `FREE` at the start. A bed is in one of four states
 | `OCCUPIED` | 120 | `d` (discharge) to `CLEANING` |
 | `CLEANING` | 10 | `c` (cleaned) to `FREE` |
 
-An event that is not allowed in the bed's state changes nothing.
+An event not allowed in the bed's state changes nothing.
 
-**Write the enum `BedState`** with those four constants, a method `int rate()` and a method `BedState next(char event)`. **Write the class `Ward`** too: `Ward(int n)`, `void event(int bed, char e)`, `void pass(int bed, int hours)` (the bed's bill grows by `hours` times the charge of its present state), `String show(int bed)` returning `STATE bill`, and `String summary()` returning two numbers: the total bill of all beds and the number of beds that are `OCCUPIED` now.
+`BedState` has those four constants, `int rate()` and `BedState next(char event)`. `Ward` has `Ward(int n)`, `void event(int bed, char e)`, `void pass(int bed, int hours)` (the bed's bill grows by `hours` times its present state's charge), `String show(int bed)` returning `STATE bill`, and `String summary()` returning the total bill of all beds and the number of beds `OCCUPIED` now.
 
-`main` is written for you.
+`main` is written.

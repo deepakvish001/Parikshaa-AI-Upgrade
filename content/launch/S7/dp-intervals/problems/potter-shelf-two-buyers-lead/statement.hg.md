@@ -1,7 +1,9 @@
-Ek kumhaar shelf par ek row me `n` ghade rakhta hai. Ghade `i` ki keemat `v[i]` hai. Lata aur Gopal baari baari se khareedte hain, aur Lata pehle chalti hai. Har baari me khareedaar row ke **left sire ya right sire se ek ghada** leta hai. Ye tab tak chalta hai jab tak shelf khali na ho.
+Do player row ke siron se baari baari cheezein lete hain; pehle player ki lead nikaalo.
 
-Dono ko saari keemat pata hai. Har ek chahta hai ki uska total doosre ke total se jitna ho sake aage rahe, aur dono sabse achha khelte hain.
+`n` ghade ek row me hain, ghade `i` ki keemat `v[i]` hai. Lata aur Gopal baari baari khareedte hain, Lata pehle. Har baari me khareedaar **left sire ya right sire se ek ghada** leta hai, jab tak shelf khali na ho.
 
-**Ant me Lata ka total minus Gopal ka total batao.** Ye number zero ya negative bhi ho sakta hai.
+Dono ko saari keemat pata hai. Har ek apne total ko doosre ke total se jitna ho sake aage rakhna chahta hai, aur dono best khelte hain.
+
+**Ant me Lata ka total minus Gopal ka total return karo.** Ye number zero ya negative bhi ho sakta hai.
 
 Function `potLead(v)` likho (Python aur C me: `pot_lead`) jo ise lautaye.

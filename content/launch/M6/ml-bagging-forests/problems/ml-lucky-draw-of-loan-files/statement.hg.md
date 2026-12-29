@@ -1,14 +1,12 @@
-Ek loan desk ke paas `n` purani files hain, number 0 se shuru. Use `T` trees train karne hain, aur har tree apne alag dher se seekhega. Ek dher ke liye clerk `m` baar file number nikaalta hai, aur har baar number **wapas** daal deta hai. Isliye ek file dher mein do ya zyada baar ho sakti hai, aur kuch files usme hoti hi nahi.
+Random forest ke bootstrap samples ka hisaab do. 0 se numbered `n` files aur `T` trees hain; har tree **replacement ke saath** `m` baar file nikalta hai.
 
-Draws diye hue hain. **`draw_report(draws, n)` likho**, jahan `draws` ek integer array hai jiska shape `(T, m)` hai. Chaar cheezein return karo:
+**`draw_report(draws, n)` likho**, jahan `draws` `(T, m)` shape ka integer array hai. **Chaar cheezein return karo:**
 
-- `counts`, `(T, n)` shape ka integer array: har tree ne har file kitni baar nikaali.
-- `share`, har tree ke liye ek value: uske dher mein **alag alag** files ki ginti, `n` se divide karke.
-- `missed`, har file ke liye ek integer: kitne trees ne use kabhi nahi nikaala.
-- `chance`, ek number: `m` draws ke dher mein ek di hui file ke hone ka chance, jab har draw barabari ka ho.
+- `counts`, `(T, n)` shape ka integer array: har tree ne har file kitni baar nikali.
+- `share`, har tree ki ek value: uske dher mein **alag** files ki ginti bhaag `n`.
+- `missed`, har file ka ek integer: kitne trees ne use kabhi nahi nikala.
+- `chance`, ek number: `m` fair draws wale dher mein ek di hui file hone ka chance.
 
 $$\text{chance} = 1 - \left(1 - \frac{1}{n}\right)^{m}$$
 
-Yahan $n$ files ki ginti hai aur $m$ ek tree ke draws ki ginti; dono alag ho sakte hain. `draws` ko mat badalna, aur koshish karo ki draws par Python loop na chale.
-
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+$n$ files ki ginti hai aur $m$ ek tree ke draws; dono alag ho sakte hain. `draws` mat badalna, aur draws par Python loop ke bina karne ki koshish karo.

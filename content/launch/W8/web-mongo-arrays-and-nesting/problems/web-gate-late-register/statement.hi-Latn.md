@@ -1,10 +1,8 @@
-Ghanti baj chuki hai, aur school ke gate par kai monitors khade hain, har ek ke paas phone hai. Har late student ke liye unme se koi ek class ka button dabata hai. Ek document ek din hai:
+**`register.js` ke teen functions poore karo** jo har class ke late students ginte hain, jab kai monitors ek saath button dabate hain. `days` collection hai. Ek document ek din hai:
 
 ```json
 {"_id": "2026-07-14", "rows": [{"cls": "7B", "late": 3}, {"cls": "6A", "late": 1}]}
 ```
-
-**`register.js` me teenon functions poore karo.** `days` collection hai.
 
 | Function | Kya karta hai | Kiska promise |
 |---|---|---|

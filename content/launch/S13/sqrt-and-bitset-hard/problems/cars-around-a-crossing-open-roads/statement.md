@@ -1,13 +1,11 @@
-A city has `n` crossings and `m` two-way roads. Each road joins two different crossings, and no two roads join the same pair. The roads are numbered from `1` to `m`. In the morning all roads are open and no car stands at any crossing.
+**Answer each query `2 u`: the total number of cars at crossings joined to `u` by an open road.** A city has `n` crossings and `m` two-way roads, numbered `1` to `m`; no two roads join the same pair. At first all roads are open and there are no cars.
 
-`q` events come one after another:
+`q` events:
 
-- `1 v x`: the signal at crossing `v` turns green. Along **every open road** at `v`, `x` new cars drive to the crossing at its other end and stop there. Nothing is added at `v` itself.
-- `2 u`: the police ask how many cars stand **in total** at the crossings joined to `u` by an open road. The cars at `u` itself are not counted.
-- `3 i`: road `i` switches: an open road closes, a closed road opens again.
+- `1 v x`: along **every open road** at `v`, `x` new cars drive to the other end and stay. Nothing is added at `v`.
+- `2 u`: the query; cars at `u` are not counted.
+- `3 i`: road `i` switches between open and closed.
 
-Cars never leave: when a road closes, the cars that came over it stay where they are. When a road opens, no car moves because of that.
+Cars never leave: closing or opening a road moves none.
 
-**Answer every question of the police.** Each answer is about the cars and the open roads at that moment.
-
-Write the function `carsAround(n, roads, events)` (in Python and C: `cars_around`) that returns the answers in order.
+Write `carsAround(n, roads, events)` (in Python and C: `cars_around`) that returns the answers in order.

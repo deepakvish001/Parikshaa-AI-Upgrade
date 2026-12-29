@@ -1,11 +1,9 @@
-Itarsi railway yard me shunting team har rake ko nikalne se pehle check karti hai. Rake coaches ki ek line hai jo ek ke peeche ek jude hote hain, engine ke paas se shuru. Har coach par ek code likha hai, aur yard log sirf ye batata hai ki har coach ke **theek peeche** kaunsa coach juda hai. Coaches `1` se `n` tak numbered hain, par numbers sirf label hain: rake kisi bhi kram me ho sakti hai.
+Coaches ki rake engine ke paas se shuru hone wali linked list hai. **Har rake se middle coach hatao aur bache coaches ke codes engine se ant tak print karo, ya kuch na bache to `empty`.**
 
-`h` engine ke paas wala coach hai. Har coach `i` ke liye, `next[i]` wo coach hai jo `i` ke theek peeche juda hai, ya `0` agar `i` aakhri hai.
+Coaches `1` se `n` numbered hain (sirf labels). Engine ke paas wala coach place 1 par hai, uske peechhe wala place 2 par, aur aage isi tarah. `h` engine ke paas wala coach hai, aur `next[i]` coach `i` ke theek peechhe wala, ya `0` agar `i` aakhri hai.
 
-Aaj wheel inspector har rake ka **beech** wala coach pit line par bhejna chahte hain. Engine se jagahein gino: coach `h` jagah 1 par hai, uske peeche wala jagah 2 par, aur aise hi aage. Odd ginti ke coaches me ek beech hota hai. Even ginti me do hote hain, aur inspector **pehla** lete hain, jo engine ke paas hai. Team us coach ko alag karti hai aur uske aage wale coach ko uske peeche wale coach se jod deti hai.
+Coaches even hon to do middle hote hain: **pehla** wala lo, jo engine ke paas hai. Yaani hataya coach place `(n + 1) / 2` (integer division) par hai.
 
-**Har rake ke liye, bache hue coaches ke codes print karo, engine se end tak. Agar koi coach na bache, to `empty` print karo.**
+`deleteMiddle(nxt, head)` function likho jo use **sirf `next` links badal kar** hataaye aur uske baad engine ke paas wala coach lautaaye (koi na ho to `0`). List par **ek hi baar** chalo, `O(1)` extra memory me. Asli nodes bana sakte ho, ya arrays par hi kaam karo; array wale tareeke me index pointer ka aur `0`, `nullptr` / `null` ka kaam karta hai.
 
-Ek function `deleteMiddle(nxt, head)` likho jo beech ka coach **sirf `next` links badal kar** hataye aur uske baad engine ke paas wala coach lautaye (`0` agar koi nahi). Rake par **ek baar** chalo aur `O(1)` extra memory use karo. Tum pointers ya references ke saath asli nodes bana sakte ho, ya input jaise arrays deta hai unhi par kaam kar sakte ho; array wale tareeke me ek index pointer ka kaam karta hai aur `0` `nullptr` / `null` ka.
-
-> **Note:** Hataya gaya coach jagah `(n + 1) / 2` (integer division) par hai. `n = 2` ke liye ye jagah 1 hai: engine ke paas wala coach khud jaata hai, aur jawab doosre coach se shuru hota hai.
+> **Note:** `n = 2` par engine ke paas wala coach hi hat-ta hai, aur jawab doosre coach se shuru hota hai.

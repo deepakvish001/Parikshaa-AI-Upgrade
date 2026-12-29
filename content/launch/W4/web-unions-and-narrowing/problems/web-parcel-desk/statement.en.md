@@ -1,4 +1,4 @@
-The gate of Tapti Hostel notes every parcel. A parcel is on a shelf, taken, or sent back, and each of the three has its own facts. **Write the function `line` in `line.ts`**, which gives the text for one parcel. The other files are fixed.
+**Write the function `line` in `line.ts`**, which gives the text for one parcel at a hostel gate. A parcel is on a shelf, taken, or sent back, and each has its own facts. The other files are fixed.
 
 The type `Parcel` is in `parcels.ts`: open it first. Its field `kind` says which of the three it is.
 

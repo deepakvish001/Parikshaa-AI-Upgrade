@@ -1,4 +1,4 @@
-A detector answers with a fixed number of guesses for each picture. Its decoder has several layers, and **every** layer gives a full set of guesses that is trained. Build the training signal of the whole decoder: the pairs, the losses and the gradient that flows back.
+Build the training signal of a detector's whole decoder: pairs, losses and gradient, for **every** layer.
 
 ### Setup
 

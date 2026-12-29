@@ -1,8 +1,6 @@
-Lucknow ke ek board exam centre me `h` exam halls hain, 1 se numbered, aur har hall me theek `s` seats hain, wo bhi 1 se numbered. Students ke roll numbers `1, 2, ..., h · s` hain.
+`h` exam halls hain, 1 se numbered, aur har hall me theek `s` seats, wo bhi 1 se numbered. Students ke roll numbers `1, 2, ..., h · s` hain. Seats **hall by hall** bharti hain: roll 1 se `s` hall 1 me (roll 1 seat 1 par, roll 2 seat 2 par, aise hi), agle `s` roll numbers hall 2 me, aur aise aage.
 
-Seats **hall-dar-hall** bharti hain: roll number 1 se `s` tak hall 1 me baithte hain (roll 1 seat 1 par, roll 2 seat 2 par, aur aise hi), agle `s` roll numbers hall 2 me, aur aise hi jab tak aakhri hall bhar na jaaye.
-
-Exam ki subah students apna roll number lekar help desk par aate hain. **Har roll number ke liye hall aur seat print karo.**
+**Poochhe gaye har roll number ke liye hall aur seat print karo.**
 
 Isse do functions se likho:
 

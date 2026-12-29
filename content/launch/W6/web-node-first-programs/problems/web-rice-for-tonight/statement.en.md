@@ -1,4 +1,4 @@
-Raju cooks rice for the students of Sarayu hostel, and for the guests who stay that night. The numbers are different every evening, so they are not written in the program. They are given when it starts:
+**Write `rice.js`**, which works out the plates and rice for tonight from two numbers given when it starts:
 
 ```
 node rice.js 84 12

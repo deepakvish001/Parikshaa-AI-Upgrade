@@ -1,6 +1,6 @@
-Teller ke drawer me `0` se `c` rupaye tak aa sakte hain. Customers tay order me aate hain. Customer `i` paisa `a[i]` se badalta hai: positive value deposit hai, negative value withdrawal.
+Ek drawer me `0` se `c` rupaye tak aa sakte hain. Customer `i` paisa `a[i]` se badalta hai: positive deposit, negative withdrawal.
 
-Har customer ke baad, agar drawer me `c` se zyada ho jaata, to teller **extra paisa vault me le jaata hai**. Agar `0` se kam ho jaata, to **kam pada paisa vault se laata hai**. Dono haalat me drawer `0..c` ke andar rehta hai, aur jitna paisa dhoya gaya wo gina jaata hai.
+Har customer ke baad, agar drawer me `c` se zyada ho jaata, to **extra paisa vault me jaata hai**. Agar `0` se kam ho jaata, to **kam pada paisa vault se aata hai**. Dono haalat me drawer `0..c` ke andar rehta hai, aur jitna paisa dhoya gaya wo gina jaata hai.
 
 **Shift** lagataar customers ka koi bhi non-empty block hai. Har shift khaali drawer se shuru hoti hai.
 

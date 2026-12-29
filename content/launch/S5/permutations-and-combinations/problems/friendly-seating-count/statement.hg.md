@@ -1,16 +1,13 @@
-Jaipur ki Class 10 ki Anjali ke `n` doston ka group farewell photo ke liye ek lambi bench par baith raha hai. Photographer ka ek niyam hai: photo tabhi achhi lagti hai jab **bagal-bagal** baithe har do doston ki height me **zyada se zyada** `d` centimetre ka farak ho. Dost `i` `h_i` centimetre lamba hai.
+`n` dost ek bench par row me baithte hain; dost `i` ki height `h_i` cm hai. **Sabko aise bithane ke tareeke gino ki har do padosiyon ki height me zyada se zyada `d` ka fark ho.**
 
-**Saare `n` doston ko ek line me bithane ke kitne tareeke hain taaki har do padosiyon ki height ka farak zyada se zyada `d` ho?**
+- Ye row hai, circle nahi: dono sire wale padosi nahi.
+- Dost **alag log** hain, chahe height same ho. Kisi seat par alag dost ho to do seatings alag hain.
+- Theek `d` ka fark chalta hai. Koi seating na ho sake to `0` print karo.
 
-- Dost ek **line** me baithte hain, mez ke charon taraf nahi: dono siron ke dost padosi nahi hain.
-- Dost **alag log** hain, chahe do ki height same ho. Do tareeke alag hain agar kisi seat par alag dost baitha ho.
-- Theek `d` ka farak allowed hai.
-- Agar koi tareeka kaam nahi karta, to jawab `0` hai.
+Recursive function `countSeatings(h, d, used, last, placed)` likho (Python aur C me: `count_seatings`) jo seats left se right bhare:
 
-Ek recursive function `countSeatings(h, d, used, last, placed)` likho (Python aur C me: `count_seatings`) jo seats left se right bharta hai:
+- `used[i]`: dost `i` baitha hai ya nahi; `last`: pichhli seat wala dost (koi nahi to `−1`); `placed`: bhari hui seats;
+- saari `n` seats bhar jaayein to 1 lautaao;
+- warna har unused dost ko agli seat par try karo, **sirf** tab jab wo pehli seat ho ya `last` se height ka fark zyada se zyada `d` ho. Ye check **bithate waqt** karo, ant me nahi.
 
-- `used[i]` batata hai ki dost `i` pehle se baitha hai ya nahi, `last` pichhli seat ka dost hai (`−1` agar abhi koi nahi baitha), aur `placed` bhari hui seats ki ginti hai;
-- base case hai "saari `n` seats bhar gayi": ye ek tareeka hai, 1 lautao;
-- warna agli seat me har unused dost try karo, par **sirf** tab jab seat pehli ho ya `last` ke saath height ka farak zyada se zyada `d` ho. Ise **dost ko bithate waqt** check karo, aakhir me nahi.
-
-Zyada se zyada 11 dost hain, aur tests vaada karte hain ki zyada se zyada 300000 dostana adhoori lines hain (pehli kuch seats ki lines jahan ab tak har padosi jodi `d` ke andar hai): bithate waqt check karna tez hai, sirf poori lines check karna nahi.
+Zyada se zyada 11 dost aur 300000 friendly adhoori rows hain: bithate waqt check karna tez hai, sirf poori row check karna nahi.

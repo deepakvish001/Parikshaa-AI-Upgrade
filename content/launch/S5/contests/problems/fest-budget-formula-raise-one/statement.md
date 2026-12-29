@@ -1,7 +1,7 @@
-The treasurer of the college fest wrote the whole budget as one formula with whole numbers, `+`, `*` and round brackets. `*` is done before `+`, as usual. For example `(4+9)*2+3*5` means 41 rupees.
+Find which single number of a formula, raised by `1`, increases the total the most.
 
-The dean allows the treasurer to **raise exactly one number of the formula by `1`**. All other numbers stay as they are.
+The formula has whole numbers, `+`, `*` and round brackets, with `*` done before `+`. For example `(4+9)*2+3*5` is 41. You raise **exactly one number by `1`**; the others stay.
 
-**Find the largest possible increase of the total, and which number gives it.** Numbers are counted from the left, starting at `1`. If several numbers give the same largest increase, take the leftmost one.
+**Return the largest possible increase and the position of the number.** Numbers are counted from the left, starting at `1`. If several give the same largest increase, take the leftmost.
 
-Write the function `bestRaise(s)` (in Python and C: `best_raise`) that returns the increase and the position.
+Write the function `bestRaise(s)` (in Python and C: `best_raise`).

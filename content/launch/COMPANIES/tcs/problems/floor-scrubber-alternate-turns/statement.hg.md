@@ -1,14 +1,12 @@
-Ek cleaning machine godown ke floor par kaam karti hai. Floor `r` rows aur `c` columns ka grid hai. Cell khali `.` hoti hai ya usme boxes ka dher `#` hota hai. Machine upar-baayein cell se shuru karti hai, jo hamesha khali hai, aur uska muh **right** ki taraf hota hai. Jis cell par wo khadi hoti hai use saaf karti hai, aur saaf cell me dobara kabhi nahi jaati.
+Ek machine `r` rows aur `c` columns ke grid par kaam karti hai; cell khali `.` ya band `#` hoti hai. Wo upar-baayein cell (hamesha khali) se muh **right** karke shuru karti hai. Jis cell par khadi ho use saaf karti hai aur saaf cell me dobara nahi jaati. **Batao kitni cells saaf hui, aur wo kis row aur column par rukti hai.**
 
-Har step par wo ye karti hai:
+Har step par:
 
-1. Agar seedha aage wali cell floor ke andar, khali aur bina saaf ki hai, to wahan chali jaati hai.
-2. Warna wo apni **preferred side** ki taraf 90 degree mudti hai aur ek cell chalti hai, agar us cell me ja sakti ho.
-3. Warna doosri side mudkar ek cell chalti hai, agar us cell me ja sakti ho.
+1. Seedha aage wali cell floor ke andar, khali aur bina saaf ki ho, to wahan jaati hai.
+2. Warna **preferred side** ki taraf 90 degree mudkar ek cell chalti hai, agar wahan ja sakti ho.
+3. Warna doosri side mudkar ek cell chalti hai, agar wahan ja sakti ho.
 4. Dono side band hon to ruk jaati hai.
 
-Shuru me preferred side **right** hai. Har turn ke baad preferred side **us side ka ulta** ho jaati hai jidhar wo abhi mudi. Seedhe chalne se ye nahi badalti. Machine kabhi ulta nahi mudti.
-
-**Batao kitni cells saaf hui, aur machine kis row aur column par rukti hai.**
+Shuru me preferred side **right** hai. Har turn ke baad wo **abhi mudi side ka ulta** ho jaati hai. Seedhe chalne se nahi badalti. Machine kabhi ulta nahi mudti.
 
 Function `scrub(floor)` likho jo ye teen numbers lautaye. Rows aur columns 1 se gine jaate hain.

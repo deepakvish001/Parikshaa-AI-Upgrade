@@ -1,7 +1,9 @@
-A village's water pipes form a tree. It starts at one top point, and from every point at most one pipe goes to a left point and at most one to a right point. At each point the survey has written how many litres an hour a **borewell** there would give.
+Choose points of a binary tree for borewells so that the total litres an hour is as large as possible.
 
-Borewells that are too close drain each other. Any two chosen points must be **at least 3 pipes apart**, counting along the pipes, up and down.
+- The tree starts at one top point. From every point at most one pipe goes to a left point and at most one to a right point.
+- Each point has the litres an hour a **borewell** there would give.
+- Any two chosen points must be **at least 3 pipes apart**, counting along the pipes, up and down.
 
-**Find the largest total litres an hour from the chosen borewells.**
+**Return the largest total litres an hour.**
 
 Write the function `mostWater(root)` (in Python and C: `most_water`) that returns this total. `root` is the top point; the tree is already built for you from the input.

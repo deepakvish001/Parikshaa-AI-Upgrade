@@ -1,7 +1,8 @@
-A medicine shop has `n` parcels to send out. Parcel `i` weighs `weight[i]` grams. One delivery bag can carry parcels of total weight at most `cap` grams.
+**Find the fewest delivery bags needed to send all `n` parcels.**
 
-Some medicines must not travel together. You get `m` pairs `a b`: parcels `a` and `b` must go in **different** bags.
-
-**Find the fewest bags needed to send all parcels.** Every parcel goes in exactly one bag. No parcel is heavier than `cap`.
+- Parcel `i` weighs `weight[i]` grams. No parcel is heavier than `cap`.
+- One bag can carry parcels of total weight at most `cap` grams.
+- You get `m` pairs `a b`: parcels `a` and `b` must go in **different** bags.
+- Every parcel goes in exactly one bag.
 
 Write the function `fewestBags(weight, cap, pairs)` (in Python and C: `fewest_bags`).

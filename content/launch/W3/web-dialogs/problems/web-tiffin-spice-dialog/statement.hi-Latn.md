@@ -1,21 +1,21 @@
-Kal chaar tiffin jaayenge, aur har ek ka apna spice hai. Ek hi dialog, `#spice`, sabke liye poochhta hai. **`script.js` likho.** HTML aur CSS pakke hain.
+**`script.js` likho** taaki ek dialog `#spice` chaaron tiffins me se kisi ka spice set kare. HTML, CSS pakke.
 
 **Khulna**
 
-- `Change` button par click dialog ko **modal** ki tarah kholta hai: peeche ka page use nahi ho sakta.
-- `#spice-for` batata hai ki tiffin kiska hai, jaise `For Nani`.
-- Is tiffin ka jo level **abhi** hai, uske button ko `aria-pressed="true"` aur focus milta hai. Baaki do levels par `aria-pressed="false"` hota hai.
+- `Change` click dialog **modal** khole.
+- `#spice-for` batata hai kiska, jaise `For Nani`.
+- Is tiffin ke abhi ke level wale button par `aria-pressed="true"` aur focus. Baaki do `aria-pressed="false"`.
 
-**Jawab mila: `Mild`, `Medium` ya `Hot`**
+**Jawab: `Mild`, `Medium`, `Hot`**
 
-- Dialog band hota hai, aur is tiffin ke `.spice` me chuna hua shabd aata hai. Koi doosra tiffin nahi badalta.
+- Dialog band, is tiffin ke `.spice` me chuna word. Doosre na badlein.
 
-**Jawab nahi mila: `Not now`** (`#not-now`) **ya `Escape` key**
+**Jawab nahi: `Not now`** (`#not-now`) **ya `Escape`**
 
-- Dialog band hota hai, aur koi tiffin nahi badalta. Tab bhi, jab pehle kisi dialog me jawab diya ja chuka ho.
+- Dialog band, koi tiffin na badle, pehle jawab mila ho tab bhi.
 
-Har baar band hone ke baad focus usi `Change` button par hota hai jisne dialog khola tha. Ye sab ek hi page par baar-baar chalna chahiye.
+Har band ke baad focus kholne wale `Change` button par. Sab baar baar chale.
 
-Buttons `<form method="dialog">` ke andar hain, isliye har button dialog ko pehle se band karta hai. Jawab page tak kaise pahunche, ye tum tay karo.
+Buttons `<form method="dialog">` me hain, to khud band karte hain. Jawab page tak kaise pahunche, tum tay karo.
 
-**Example.** Ravi ka `Medium` hai. Uska `Change` dabao aur `Hot` chuno: Ravi ka `Hot` ho gaya. Phir Nani ka `Change` dabao aur `Not now` chuno: Nani ka ab bhi `Mild` hai.
+**Example.** Ravi `Medium`. Uska `Change`, `Hot`: Ravi `Hot`. Phir Nani ka `Change`, `Not now`: Nani ab bhi `Mild`.

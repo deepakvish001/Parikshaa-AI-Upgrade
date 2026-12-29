@@ -1,4 +1,4 @@
-The courier office in Bengaluru writes each booking as one line of text: the id, the name, the pin code and the weight.
+**Finish `slip-test.js`: test the whole object and whole list that `slip.js` returns.** A booking is a line of text:
 
 ```text
 BK204 | Asha Nair | 560001 | 1250

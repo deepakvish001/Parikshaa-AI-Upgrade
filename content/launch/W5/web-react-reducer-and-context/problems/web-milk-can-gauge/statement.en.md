@@ -1,4 +1,4 @@
-A dairy counter has two milk cans. The buttons already work: each tells what happened, but nothing answers yet. **Write `nextCan(can, action)` in `next-can.ts`.** The page calls it with the can as it is and with one action, and shows the can that it returns. The types are in `can.ts`.
+**Write `nextCan(can, action)` in `next-can.ts`**: the reducer for a dairy's milk can. The buttons already send what happened, but nothing answers yet. The page calls it with the can as it is and with one action, and shows the can that it returns. The types are in `can.ts`.
 
 - **`{ type: "poured", litres: 5 }`**: the litres go into the can, but never above `holds`. `last` becomes `Poured 5 L`. When not all fits, the can is filled up and the rest is named: `Poured 8 L, 4 L did not fit`.
 - **`{ type: "sold", litres: 2 }`**: the litres leave the can, but never below `0`. `last` becomes `Sold 2 L`. When there is too little, all that is left is sold: `Sold 6 L, 2 L short`. `soldToday` grows by the litres really handed over.

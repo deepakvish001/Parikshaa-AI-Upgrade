@@ -1,9 +1,9 @@
-Chandpura shehar me chaar stops wali heritage walk hoti hai, har stop par ek picture ke saath. Par pictures poore size me dikhti hain: phone par page se bahar nikal jaati hain, laptop par text me ghus jaati hain. **`style.css` me pictures ko theek karo.** HTML aur chaaron pictures pakki hain. Har `img` ek `.photo` me hai, caption uske neeche hai, aur `.photo` apne column jitna chauda hai.
+**`style.css` me chaaron pictures ko theek karo.** HTML aur pictures pakki hain. Har `img` ek `.photo` me hai, neeche caption, aur `.photo` column jitna chauda.
 
-- Jo picture apne column se chaudi hai, wo theek `.photo` jitni chaudi hone tak chhoti hoti hai.
-- Picture har size par apna shape rakhti hai. Na dabti hai, na khinchti hai, na katti hai.
-- Picture kabhi apne size se badi nahi dikhti. Jagah zyada ho to baaki khaali rehti hai.
-- Caption apni picture ke neeche rehta hai, aur page kabhi sideways scroll nahi karta, 320 px se upar kisi bhi width par.
+- Column se chaudi picture theek `.photo` jitni hone tak chhoti ho.
+- Har size par shape wahi. Na dabe, na khinche, na kate.
+- Picture apne size se badi kabhi na ho. Extra jagah khaali.
+- Caption picture ke neeche. 320 px se upar sideways scroll nahi.
 
 | Picture | Apna size |
 |---|---|
@@ -12,4 +12,4 @@ Chandpura shehar me chaar stops wali heritage walk hoti hai, har stop par ek pic
 | banyan | 520 × 390 |
 | purana coin | 180 × 180 |
 
-Example: 375 px chaude phone par column 343 px ka hai. Tab fort gate 343 px chauda aur lagbhag 429 px ooncha hai. Coin tab bhi 180 × 180 hai, wahan bhi aur har doosri screen par bhi.
+Example: 375 px phone par column 343 px. Fort gate 343 px chauda, lagbhag 429 px ooncha. Coin har screen par 180 × 180.

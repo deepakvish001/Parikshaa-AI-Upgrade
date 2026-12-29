@@ -1,9 +1,9 @@
-An explorer walks by the stars from camp `1` to camp `n`. There are `m` trails. Each joins two different camps, can be walked both ways, and has a fixed time. Two camps may be joined by several trails.
+**Find the smallest time `X` within which you can always reach camp `n` from camp `1`, whatever the storm does, or `-1`.** There are `m` trails. Each joins two different camps, goes both ways and has a fixed time. Two camps may have several trails.
 
-A storm is in the air. It can bury **at most one** trail, at any moment before or during the journey, or never. A buried trail stays buried and cannot be walked any more. The storm never buries a trail while the explorer is on it.
+The storm can bury **at most one** trail, at any moment before or during the journey, or never. It stays buried. It never buries a trail while you are on it.
 
-The explorer knows the map, but not the plans of the storm. As long as he stands at a camp (also at the start), he sees which trails of **that** camp are buried. About other trails he learns nothing. Then he chooses where to go next. Waiting does not help him.
+You know the map but not the storm's plan. While you stand at a camp (also at the start) you see which trails of **that** camp are buried, and nothing about others. Then you choose where to go. Waiting does not help.
 
-**Find the smallest time `X` such that he can always reach camp `n` within time `X`, whatever the storm does.** If the storm can stop him from ever arriving, print `-1`.
+If the storm can stop you from ever arriving, print `-1`.
 
-Write the function `safeTime(n, m, trails)` (in Python and C: `safe_time`) that returns `X` or `-1`.
+Write `safeTime(n, m, trails)` (in Python and C: `safe_time`) that returns `X` or `-1`.

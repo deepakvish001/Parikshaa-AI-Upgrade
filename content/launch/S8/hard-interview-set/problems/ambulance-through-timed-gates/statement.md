@@ -1,9 +1,10 @@
-A city has `n` junctions and `m` two-way roads. An ambulance starts at junction `1` at minute `0` and must reach the hospital at junction `n`.
+**Find the earliest minute at which an ambulance reaches junction `n`, starting at junction `1` at minute `0`.** If it never can, print `-1`.
 
-Crossing road `i` takes `w` minutes. The road has a gate that repeats a cycle: **open** for `g` minutes, then **closed** for `r` minutes. The first open period begins at minute `0`.
+The city has `n` junctions and `m` two-way roads. Each road has:
 
-The ambulance may enter a road at minute `x` only if the **whole** crossing fits inside one open period: with `c = g + r`, that means `(x mod c) + w ≤ g`. It may wait at a junction for as long as it likes.
+- `w`: the minutes needed to cross it;
+- a gate that repeats a cycle: **open** for `g` minutes, then **closed** for `r` minutes. The first open period begins at minute `0`.
 
-**Find the earliest minute at which the ambulance reaches junction `n`.** If it never can, print `-1`.
+The ambulance may enter a road at minute `x` only if the **whole** crossing fits inside one open period: with `c = g + r`, that means `(x mod c) + w ≤ g`. It may wait at a junction as long as it likes.
 
 Write the function `earliestArrival(n, roads)` (in Python and C: `earliest_arrival`).

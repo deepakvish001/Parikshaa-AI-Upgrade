@@ -1,4 +1,4 @@
-Harish Joshi of Deodar House, Binsar, pastes travel agents' lists of guests into this page on the office computer:
+**Fix why some guest lists hang or crash the site; other answers stay.** The owner pastes them in:
 
 > Most lists go in well. But with some the wheel turns for ever. Last week a list had Alok Sah in "Rhododendron". We have no such room.
 >
@@ -12,5 +12,3 @@ Harish Joshi of Deodar House, Binsar, pastes travel agents' lists of guests into
 - Good rows go into the book, whatever the others are like. `GET /api/bookings` shows the book.
 
 `Deodar`, `Burans` and `Attic` are kinds of room, enough of each. Fixed files: `rooms.js`, the data, the style sheet.
-
-**Find the cause and repair it; every other answer must stay as it is.**

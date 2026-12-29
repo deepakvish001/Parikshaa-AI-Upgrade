@@ -1,6 +1,4 @@
-The electricity office in Raipur prints one bill for each meter in a market lane: shops, flour mills and a few small factories. Ramesh, the clerk, has the reading of every meter: the number of units used.
-
-The office charges in **slabs**:
+You get the units used by every meter. **Print the bill of every meter.** The units are charged in **slabs**:
 
 - the **first 100 units** cost **3 rupees** each;
 - the **next 200 units** (unit 101 to unit 300) cost **5 rupees** each;
@@ -8,8 +6,6 @@ The office charges in **slabs**:
 - on top of that, every meter pays a **fixed charge of 50 rupees**.
 
 Each rate is only for the units **inside its own slab**. So 180 units cost `3 × 100 + 5 × 80 + 50 = 750`, not `5 × 180 + 50`.
-
-**Print the bill of every meter.**
 
 Write two functions:
 

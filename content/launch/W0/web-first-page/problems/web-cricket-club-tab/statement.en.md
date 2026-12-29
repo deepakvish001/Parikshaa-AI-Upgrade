@@ -1,9 +1,9 @@
-The Gully Stars page has a line at the top that nobody needs there. It was meant for the browser's **tab**: the small label at the very top of the browser window. The tab now shows only a file name.
+**In `index.html`, move the tab's words into `<title>` and set the page language.**
 
 An HTML file has two parts inside `<html>`:
 
-- `<body>`: everything people see on the page.
-- `<head>`: facts about the page, for the browser. The words for the tab go here, in `<title>`:
+- `<body>`: everything people see.
+- `<head>`: facts about the page, for the browser. The tab (the small label at the top of the window) takes its words from `<title>` here:
 
 ```html
 <head>
@@ -11,13 +11,13 @@ An HTML file has two parts inside `<html>`:
 </head>
 ```
 
-A title is plain words, with no other tags inside. It also names the page in bookmarks and search results.
+A title is plain words with no tags inside.
 
-**Do two things in `index.html`:**
+Do two things:
 
 - **Move the line.** Take `Sunday match - Gully Stars` out of the `<body>`, with its `<p>` tags. Write the same words in one `<title>` in the `<head>`.
-- **Say the language.** Give the opening `<html>` tag the attribute `lang="en"`; `en` is the short code for English. Now a screen reader, a program that reads pages aloud, picks an English voice, and the browser knows when to offer a translation.
+- **Say the language.** Give the opening `<html>` tag the attribute `lang="en"`; `en` means English. Screen readers (programs that read pages aloud) and translation use it.
 
 Leave the heading and the three match lines alone.
 
-You cannot see your real tab here, so `tab.js` draws one on the page. At the end the drawn tab shows `Sunday match - Gully Stars`, and the strip under it says `Language: English`.
+`tab.js` draws a tab on the page. At the end it shows `Sunday match - Gully Stars`, and the strip under it says `Language: English`.

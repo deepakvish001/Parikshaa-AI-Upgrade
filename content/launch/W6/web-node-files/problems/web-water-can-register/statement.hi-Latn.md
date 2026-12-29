@@ -1,4 +1,4 @@
-Bhola likhte hain ki Sarayu hostel ke har block ne paani ke kitne cans liye. Ab register ek program rakhta hai. **`cans.js` poora karo.** Teen runs, ek ke baad ek:
+**`cans.js` poora karo**, jo register rakhta hai ki har hostel block ne paani ke kitne cans liye. Teen runs, ek ke baad ek:
 
 ```
 node cans.js A 3

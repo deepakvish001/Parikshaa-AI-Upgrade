@@ -1,4 +1,4 @@
-Checking a question against every stored vector is slow. This section builds a graph in which every point keeps only a few links, yet a walk along the links reaches the right corner quickly. Build it as described.
+Build a nearest-neighbour graph in which each point keeps only a few links, and search it by walking them. Follow the method below.
 
 ### Setup
 

@@ -1,9 +1,7 @@
-Ek gotakhor ek chhoti reef par ghoomti hai, jo `r` rows aur `c` columns ki grid hai. `#` wala cell nukila coral hai jisme wo nahi ja sakti. Baaki har cell me ek digit hai: wahan pade pearls ki ginti.
+Boat tak jaate hue gotakhor zyada se zyada kitne moti utha sakti hai, ye nikaalo.
 
-Gotakhor **upar baayein** wale cell se shuru karti hai aur use **neeche daayein** wale cell par khatam karna hai, jahan boat khadi hai. Ek move me wo side se judey cell (upar, neeche, left ya right) me tairti hai. Wo **zyada se zyada `t` moves** le sakti hai. Wo ek cell me do baar nahi jaati, aur boat wale cell par pahunchte hi dive khatam ho jaati hai.
+Reef `r` rows aur `c` columns ki grid hai. `#` coral hai jisme nahi ja sakte; har doosre cell me ek digit hai, uske motiyon ki ginti. Gotakhor **top left** cell se shuru karti hai aur **bottom right** cell par khatam karna zaroori hai. Ek move side share karne wale cell me jaata hai. **Zyada se zyada `t` moves** hain, koi cell do baar nahi, aur boat cell par pahunchte hi dive khatam. Raaste ke har cell ke moti ginte hain, pehle aur aakhri ke bhi.
 
-Raaste ke har cell ke pearls wo utha leti hai, pehle aur aakhri cell ke bhi.
+**Sabse zyada motiyon ki ginti lautao, ya `t` moves me boat tak na pahunch sake to `-1`.**
 
-**Wo boat tak zyada se zyada kitne pearls la sakti hai, ye batao.** Agar `t` moves me boat tak nahi pahunch sakti, to jawab `-1` hai.
-
-Function `mostPearls(reef, t)` likho (Python aur C me: `most_pearls`), jisme `reef` rows ki list hai, jo ye number lautaye.
+Function `mostPearls(reef, t)` likho (Python aur C me: `most_pearls`), jahan `reef` rows ki list hai.

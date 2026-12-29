@@ -1,4 +1,4 @@
-From the weather post at Dhauli a small radio carries each bulletin down to the valley. It counts bytes, not letters, and takes no bulletin that has more bytes than its limit. **Write two functions in `bulletin.js`.**
+**Write two functions in `bulletin.js`.** A small radio carries weather bulletins. It counts bytes, not letters, and takes no bulletin that has more bytes than its limit.
 
 **`measure(text, limit)`** returns an object with three fields:
 

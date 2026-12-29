@@ -60,6 +60,7 @@ export const EXPORT_TABLES: readonly ExportTable[] = [
   { key: "reminder", table: "prep_reminders", columns: `t.enabled, t.hour, t.updated_at`, order: "t.updated_at DESC" },
   { key: "targetCompanies", table: "prep_targets", columns: `c.name AS company, t.created_at`, join: `LEFT JOIN prep_companies c ON c.org_id = t.org_id AND c.id = t.company_id`, order: "t.created_at DESC" },
   { key: "profile", table: "prep_profiles", columns: `t.username, t.public, t.bio, t.updated_at`, order: "t.updated_at DESC" },
+  { key: "usernames", table: "prep_usernames", columns: `t.username, t.taken_at, t.left_at`, order: "t.taken_at DESC" },
   { key: "interviewExperiences", table: "prep_experiences", columns: `c.name AS company, t.role, t.interviewed, t.verdict, t.rounds, t.tips, t.author_name, t.status, t.created_at`, join: `LEFT JOIN prep_companies c ON c.org_id = t.org_id AND c.id = t.company_id`, order: "t.created_at DESC" },
   { key: "experienceVotes", table: "prep_experience_votes", columns: `t.experience_id AS experience, t.created_at`, order: "t.created_at DESC" },
   { key: "experienceFlags", table: "prep_experience_flags", columns: `t.experience_id AS experience, t.reason, t.note, t.created_at`, order: "t.created_at DESC" },

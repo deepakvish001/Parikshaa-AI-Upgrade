@@ -1,10 +1,10 @@
-Chai ka khet `n` rows aur `m` columns ki kyaariyon ka grid hai. Jin do kyaariyon ki side common hai, unke beech Meera raaste ka ek **piece** bana sakti hai. Har piece ki ek value hai: kuch nazaaron ke liye tourist paise dete hain, aur kuch pieces kamaai se zyada kharcha karte hain, isliye value negative bhi ho sakti hai.
+**Khet ko rectangles me kaatne wale path pieces ki sabse badi total value batao.** Khet me kyaariyon ki `n` rows aur `m` columns hain. Side share karne wali do kyaariyon ke beech ek path **piece** bana sakte ho, jiski value negative bhi ho sakti hai.
 
-Bane hue pieces khet ko **plots** me kaatte hain: do kyaariyan ek hi plot me hain agar tum side se side chalte hue, koi bana hua piece paar kiye bina, ek se doosri tak ja sakte ho. Khet ka kinaara plots ko bahar se hamesha band rakhta hai. Plan ko do niyam maanne hain.
+Bane pieces khet ko **plots** me kaatte hain: bina piece paar kiye side se side pahunchne wali kyaariyan. Khet ka kinaara hamesha band rakhta hai.
 
-- Har plot kyaariyon ka poora rectangle hai.
-- Har bane hue piece ke dono taraf alag plots hain, yaani koi raasta plot ke beech me khatam nahi hota.
+- Har plot poora rectangle ho.
+- Har bane piece ke dono taraf alag plots hon.
 
-**Bane hue pieces ki sabse badi total value batao.** Kuch na banana bhi chalega: tab poora khet ek plot hai aur total `0` hai.
+Kuch na banana bhi chalta hai: ek plot, total `0`.
 
-Function `bestPaths(n, m, side, below)` likho (Python aur C me: `best_paths`) jo ye total lautaye. `side[i][j]` row `i` ki kyaari `j` aur `j + 1` ke beech wale piece ki value hai, aur `below[i][j]` row `i` ki kyaari `j` aur row `i + 1` ki kyaari `j` ke beech wale piece ki value hai (sab `0` se).
+`bestPaths(n, m, side, below)` likho (Python aur C me: `best_paths`) jo ye total lautaye. `side[i][j]` row `i` ki kyaari `j` aur `j + 1` ke beech ke piece ki value, `below[i][j]` row `i` aur row `i + 1` ki kyaari `j` ke beech ki (sab `0` se).

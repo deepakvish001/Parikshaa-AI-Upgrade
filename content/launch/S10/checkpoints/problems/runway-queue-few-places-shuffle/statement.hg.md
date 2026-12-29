@@ -1,9 +1,10 @@
-`n` planes ek runway ka intezaar kar rahe hain. Unke number queue me lagne ke kram me `1` se `n` hain. Plane `i` minute `r_i` se taiyaar hai aur uska type `t_i` hai, `1` se `c` tak.
+Planes ka order thoda badal kar aakhri take-off jitna ho sake jaldi karo.
 
-Type `x` ke plane ke udne ke baad agla plane, jiska type `y` hai, kam se kam `sep[x][y]` minute baad hi ud sakta hai. Sirf theek pehle wala plane matter karta hai. Plane taiyaar hone se pehle bhi nahi ud sakta. Pehla plane taiyaar hote hi ud sakta hai.
+- `n` planes queue order me `1` se `n`. Plane `i` minute `r_i` se taiyaar, type `t_i` (`1` se `c`).
+- Type `x` ke baad type `y` wala kam se kam `sep[x][y]` minute baad udega. Sirf theek pehle wala matter karta hai.
+- Taiyaar hone se pehle nahi ud sakta. Pehla plane taiyaar hote hi.
+- Plane `i` **zyada se zyada `a` jagah aage aur `b` peeche**: `p`-th udne par `i - a ≤ p ≤ i + b`.
 
-Tower kram badal sakta hai, par thoda hi. Plane `i` **zyada se zyada `a` jagah aage aur zyada se zyada `b` jagah peeche** ja sakta hai: agar wo `p`-th udta hai, to `i - a ≤ p ≤ i + b`.
-
-**Aakhri take-off ka sabse chhota possible minute batao.** Take-off me khud koi time nahi lagta, aur queue wala kram hamesha allowed hai.
+**Aakhri take-off ka sabse chhota minute batao.** Take-off me time nahi lagta.
 
 Function `lastTakeoff(a, b, sep, ready, type)` likho (Python aur C me: `last_takeoff`) jo ye minute lautaye.

@@ -426,9 +426,9 @@ test.describe("content/launch/S0, imported as staging imports it", () => {
     await expect(page.getByRole("link", { name: "Hello with braces (Java)", exact: true })).toHaveCount(0);
 
     // A problem opens in the workspace beside the editor, in C++.
-    await page.getByRole("link", { name: "Namaste board at the school gate", exact: true }).click();
+    await page.getByRole("link", { name: "Greet a Visitor by Name", exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`/practice/${site}/problems/namaste-board\\?course=cpp$`));
-    await expect(page.getByRole("heading", { level: 1, name: "Namaste board at the school gate" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Greet a Visitor by Name" })).toBeVisible();
     await expect(page.getByRole("textbox", { name: "Your code" })).toBeVisible();
     await expect(page.getByRole("combobox", { name: "Language" })).toHaveValue("cpp");
 
@@ -447,7 +447,7 @@ test.describe("content/launch/S0, imported as staging imports it", () => {
     expect(javaLesson.text).not.toContain("Example 1 in C++");
     expect(javaLesson.text).toContain("Example 1 in Java");
     await readOrPractise(page, "Practise");
-    await page.getByRole("link", { name: "Namaste board at the school gate", exact: true }).click();
+    await page.getByRole("link", { name: "Greet a Visitor by Name", exact: true }).click();
     await expect(page.getByRole("combobox", { name: "Language" })).toHaveValue("java");
   });
 });

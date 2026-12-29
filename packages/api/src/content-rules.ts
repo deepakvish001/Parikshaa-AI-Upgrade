@@ -645,15 +645,24 @@ export interface TextDoc {
 /**
  * The texts a bundle is checked against, indexed by shingle, so each item is
  * compared only with documents that share a phrase with it.
+ *
+ * With `asked` (the shingles of every text that will be looked up), it keeps no other: the answers are the same, and
+ * the site's 8,668 problems in two languages do not fill the memory at every stage of an import.
  */
 export class TextIndex {
-  readonly #docs: TextDoc[] = [];
+  readonly #docs: { readonly label: string; readonly key: string; readonly size: number }[] = [];
   readonly #by = new Map<string, number[]>();
+  readonly #asked: ReadonlySet<string> | null;
+
+  constructor(asked: ReadonlySet<string> | null = null) {
+    this.#asked = asked;
+  }
 
   add(doc: TextDoc): void {
     if (doc.shingles.size < MIN_SHINGLES) return;
-    const n = this.#docs.push(doc) - 1;
+    const n = this.#docs.push({ label: doc.label, key: doc.key, size: doc.shingles.size }) - 1;
     for (const s of doc.shingles) {
+      if (this.#asked !== null && !this.#asked.has(s)) continue;
       const list = this.#by.get(s);
       if (list === undefined) this.#by.set(s, [n]);
       else list.push(n);
@@ -669,7 +678,7 @@ export class TextIndex {
     for (const [n, common] of shared) {
       const other = this.#docs[n]!;
       if (other.key === doc.key) continue;
-      const similarity = common / (doc.shingles.size + other.shingles.size - common);
+      const similarity = common / (doc.shingles.size + other.size - common);
       if (similarity >= SIMILAR_AT && (best === null || similarity > best.similarity)) best = { label: other.label, similarity };
     }
     return best;

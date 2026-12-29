@@ -1,7 +1,13 @@
-A straight water channel runs across a big garden. It goes through the points `A` and `B` and continues without end in both directions. A peacock starts at point `P1` and walks in straight steps to `P2`, then to `P3`, and so on up to `Pn`.
+Count how many times a walking path changes sides of an endless straight line.
 
-**Count how many times the peacock moves from one side of the channel to the other.**
+The line is a water channel through the points `A` and `B`, going on without end both ways. A peacock starts at `P1` and walks in straight steps to `P2`, then `P3`, and so on up to `Pn`.
 
-Only a real change of side counts. If the peacock steps onto the channel and goes back to the side it came from, that is not a change. If it walks along the channel for a while and then leaves on the other side, that is one change. Points on the channel belong to no side, so nothing is counted before the peacock has been on some side.
+Only a real change of side counts:
 
-Write the function `countCrossings(ax, ay, bx, by, x, y)` (in Python and C: `count_crossings`) that returns this count. `x[i]` and `y[i]` are the `i`-th point of the walk.
+- Stepping onto the channel and going back to the side it came from is not a change.
+- Walking along the channel for a while and then leaving on the other side is one change.
+- Points on the channel belong to no side, so nothing is counted before the peacock has been on some side.
+
+**Return the number of changes.**
+
+Write the function `countCrossings(ax, ay, bx, by, x, y)` (in Python and C: `count_crossings`). `x[i]` and `y[i]` are the `i`-th point of the walk.

@@ -1,14 +1,14 @@
-College ka office fee receipt bhejne me thoda waqt leta hai. Jab tak wo aaye, kaagaz apne poore size ka hona chahiye, aur jahan text aayega wahan grey lines. **`skeleton.css` likho**; HTML, script aur poori receipt ka look diya hua hai. Intezaar ke waqt `#receipt` par `aria-busy="true"` hai; phir script texts bharti hai aur use `"false"` kar deti hai.
+**`skeleton.css` likho** taaki load hote waqt receipt apne poore size ki ho, grey lines ke saath. HTML, script aur poori receipt ka look diya hai. Intezaar me `#receipt` par `aria-busy="true"`; phir script texts bharkar `"false"` karta hai.
 
-**Jab tak `aria-busy` `"true"` hai,** har `.value`:
+**Jab `aria-busy` `"true"` ho,** har `.value`:
 
-- ka background `rgb(221, 228, 217)` hai;
-- apne poore text jitna ooncha hai: `24px`, par `#address` `48px` aur `#total` `40px`;
-- par `color: transparent` hai, kyunki wahan purana text ho sakta hai;
-- ke upar roshni ki patti chalti hai: uska `::after`, `transform` se chalta hua, `@keyframes shine` ke saath, ek chakkar `1.5s` ka, bina ruke. Line use `overflow: hidden` se kaat deti hai.
+- background `rgb(221, 228, 217)`;
+- apne text jitna ooncha: `24px`, par `#address` `48px` aur `#total` `40px`;
+- `color: transparent`, kyunki purana text ho sakta hai;
+- upar roshni ki patti: uska `::after`, `transform` se chalta, `@keyframes shine`, `1.5s` ek chakkar, bina ruke. Line `overflow: hidden` se kaate.
 
-**Jab wo `"false"` hai,** isme se kuch nahi bachta: na grey, na chamak, aur har text apne rang me.
+**`"false"` hone par** kuch nahi bachta: na grey, na shine, har text apne rang me.
 
-**Kuch nahi uchhalta.** Kainchi wali dashed line wahin fixed hai jahan poori receipt khatam hoti hai. Uske neeche ka hissa, `#below`, theek wahin se shuru hota hai, pehle bhi aur baad me bhi, phone par bhi.
+**Kuch na uchhle.** Kainchi wali dashed line poori receipt ke ant par fixed hai. Neeche ka `#below` wahin se shuru ho, pehle bhi baad bhi, phone par bhi.
 
-**Example.** Page chhe grey lines ke saath khulta hai. "Let the office answer" dabao: Asha Kulkarni ki receipt aa gayi, aur button hila nahi. "Ask for the next receipt" dabao: grey lines wapas, aur `₹18,450` nahi dikhta.
+**Example.** Page chhah grey lines se khulta hai. "Let the office answer" dabao: receipt aa gayi, button nahi hila. "Ask for the next receipt": grey lines wapas, `₹18,450` nahi dikhta.

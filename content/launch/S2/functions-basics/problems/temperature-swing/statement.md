@@ -1,8 +1,4 @@
-Tenzin runs the weather club at her school in Shimla. Every winter day, the club collects hourly temperature readings from small hill stations around the state. In the high villages it is often below zero all day, so a reading can be **negative**.
-
-For each station, Tenzin wants the **swing** of the day: the **highest reading minus the lowest reading**.
-
-You get `t` stations. For each station you get `n` readings on one line. **For each station, print its swing.**
+You get `t` stations. For each station you get `n` temperature readings on one line, and readings can be **negative**. **For each station, print its swing: the highest reading minus the lowest reading.**
 
 Some things to keep in mind:
 

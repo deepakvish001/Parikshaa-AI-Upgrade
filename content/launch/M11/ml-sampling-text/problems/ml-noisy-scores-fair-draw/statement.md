@@ -1,4 +1,4 @@
-In a word game each round needs `k` **different** words, drawn by luck but with good words more often. The host has a trick: shake every score by a random amount, then simply take the highest ones. If the shaking is of the right kind, the first word of a round comes out exactly as often as its softmax chance says.
+Draw `k` **different** words per round with the Gumbel-top-k trick: add a random shake to every score and take the highest.
 
 For a word with score $s_i$ and a random number $u_i$ with $0 \le u_i < 1$, the shaken score is
 
@@ -10,6 +10,6 @@ A round takes the `k` words with the highest $v_i$, the highest first. Among equ
 
 To see if the draw is fair, compare for each word the **share of rounds** in which it came first with its softmax chance $\exp(s_i) / \sum_j \exp(s_j)$. The **gap** is the largest absolute difference over all words.
 
-**Write `noisy_draws(scores, u, k)`.** `scores` has shape `(n,)`, `u` has shape `(d, n)` with one row for each round. Return an integer array of shape `(d, k)` with the drawn ids (ids start at 0), and the gap. Do not change the inputs.
+**Write `noisy_draws(scores, u, k)`.** `scores` has shape `(n,)`, `u` has shape `(d, n)` with one row for each round. **Return** an integer array of shape `(d, k)` with the drawn ids (ids start at 0), and the gap. Do not change the inputs.
 
 The program around your function reads the cases and prints the results.

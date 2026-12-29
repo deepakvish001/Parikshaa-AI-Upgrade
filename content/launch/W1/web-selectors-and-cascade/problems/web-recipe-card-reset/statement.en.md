@@ -1,4 +1,4 @@
-Every family card has its own ink and lettering. The locked `base.css` ends with an office kit that gives all links, buttons and quotes one look, and it spoils the cards. **In `style.css`, put four things right in every `.recipe` card, also one added later.**
+**In `style.css`, put four things right in every `.recipe` card, also one added later.** The locked `base.css` ends with a kit that gives all links, buttons and quotes one look.
 
 - **Links in a card** have the colour of the words around them. They stay underlined.
 - **Buttons in a card** have the card's text colour, font family and font size.
@@ -7,10 +7,10 @@ Every family card has its own ink and lettering. The locked `base.css` ends with
 
 Links and buttons outside a card keep the kit's look.
 
-**What you need.** Three words that any property accepts as its value:
+**What you need.** Three values any property accepts:
 
 - `inherit`: take the parent's value.
 - `initial`: take the value CSS starts with.
-- `unset`: properties that flow down from parent to child by nature (text colour, font) act as `inherit`; the others (border, padding, background) act as `initial`.
+- `unset`: properties that flow down from parent to child by nature (text colour, font) act as `inherit`; others (border, padding, background) as `initial`.
 
-**Example.** In Nani's card the link "long soak" turns `rgb(122, 30, 22)`, like the sentence it is in.
+**Example.** In Nani's card the link "long soak" turns `rgb(122, 30, 22)`, like its sentence.

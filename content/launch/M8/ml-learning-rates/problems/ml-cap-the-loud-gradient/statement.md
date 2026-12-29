@@ -1,19 +1,19 @@
-Now and then one batch gives a huge gradient, and one step ruins hours of training. Two caps are in use. The gradients of a model come as a list `grads` of arrays, one per layer, with different shapes.
+Clip a list of gradient arrays in two ways, and measure how much the first way turns the gradient.
 
-**Cap each number.** Every number $g$ goes to the nearest value between $-\text{wall}$ and $\text{wall}$. So a 7 with wall 2 becomes 2, a -7 becomes -2, and a 1 stays 1.
+The gradients come as a list `grads` of arrays, one per layer, with different shapes.
 
-**Cap the length.** Read all numbers of **all** arrays as one long vector. Its length is
+**Clip each number.** Every number $g$ goes to the nearest value between $-\text{wall}$ and $\text{wall}$. So 7 with wall 2 becomes 2, -7 becomes -2, and 1 stays 1.
+
+**Clip the length.** Read all numbers of **all** arrays as one long vector, with length
 
 $$\text{norm} = \sqrt{\sum g^2}$$
 
-If the norm is larger than `limit`, multiply every number by $\text{limit} / \text{norm}$, the same factor for all arrays. If not, every number stays as it is. Nothing is added to the norm.
+If the norm is larger than `limit`, multiply every number by $\text{limit} / \text{norm}$, the same factor for all arrays. Otherwise numbers stay as they are. Nothing is added to the norm.
 
-One of the two caps can turn the gradient to another direction. Measure it for the first cap: with $g$ all old numbers and $h$ the numbers after the wall, both as one long vector,
+**The turn.** With $g$ all old numbers and $h$ the numbers after clipping by value, each as one long vector:
 
 $$\cos = \frac{\sum g \cdot h}{\|g\| \cdot \|h\|}$$
 
 A cosine of 1 means the same direction. If all gradients are zero, the cosine is 1 by rule, and both results are zeros.
 
-**Write `cap_both_ways(grads, wall, limit)`.** Return three things: the list after the wall, the list after the length cap, and the cosine. Both lists hold new float arrays with the same shapes in the same order. The arrays in `grads` must **not change**.
-
-The program around your function reads the cases, checks shapes and inputs, and prints the results.
+**Write `cap_both_ways(grads, wall, limit)`.** Return: the list after clipping by value, the list after clipping by length, and the cosine. Both lists hold new float arrays with the same shapes in the same order. The arrays in `grads` must **not change**.

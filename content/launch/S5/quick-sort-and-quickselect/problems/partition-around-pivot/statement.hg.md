@@ -1,15 +1,11 @@
-Shanti Niketan school me sports day hai, aur PT teacher Rawat sir ek game ke liye `n` students ki line laga rahe hain. Har student ke haath me ek card hai jis par ek number likha hai. Line aage se, card `a[0]`, peeche tak, card `a[n-1]`, jaati hai.
+`n` students line me cards `a[0]`, `a[1]`, ..., `a[n-1]` pakde khade hain, aage se peechhe. Number `x` ke hisaab se line badlo:
 
-Rawat sir ek number `x` pukaarte hain. Phir line badalti hai:
+- **`x` se chhote** cards aage wale hisse me;
+- **`x` ke barabar** cards beech me;
+- **`x` se bade** cards peechhe.
 
-- jiska card **`x` se chhota** hai, wo line ke aage wale hisse me aata hai;
-- jiska card **`x` ke barabar** hai, wo beech wale hisse me khada hota hai;
-- jiska card **`x` se bada** hai, wo peeche wale hisse me jaata hai.
+Har hisse ke andar purana order rehta hai (**stable** split). `x` kai cards par, ek par, ya kisi par nahi ho sakta, aur koi hissa khaali ho sakta hai.
 
-Koi apne hisse ke kisi student se aage nahi nikalta. Har hisse ke andar students wahi kram rakhte hain jo purani line me tha. Ise **stable** split kehte hain.
+**Nayi line print karo, phir teeno hisson ke students ki ginti.**
 
-Number `x` bas pukaara jaata hai. Wo kai cards par ho sakta hai, ek card par, ya kisi card par nahi. Agar kisi hisse me koi nahi, to wo khaali hai.
-
-**Nayi line print karo, aur phir teeno hisson me students ki ginti.**
-
-Ek function `stableThreeWay(a, x, cnt)` likho (Python aur C me: `stable_three_way`) jo nayi line lautaye aur `cnt` me teeno sizes bhare. Python me jodi `(res, cnt)` lautao. C me function `n` bhi leta hai aur nayi line ek array `res` me likhta hai. Extra arrays use kar sakte ho; in place kaam karna zaroori nahi.
+`stableThreeWay(a, x, cnt)` function likho (Python aur C me: `stable_three_way`) jo nayi line lautaaye aur `cnt` me teeno size bhare. Python me `(res, cnt)` return karo. C me ye `n` bhi leta hai aur array `res` me likhta hai. Extra arrays use kar sakte ho.

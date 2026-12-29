@@ -1,6 +1,5 @@
-Ek chhote railway station ka signal cabin apne kaam apni ghadi par plan karta hai. Ghadi `0` se shuru hoti hai aur tabhi chalti hai jab tumhe chalane ko kaha jaaye.
+**Class `Scheduler` likho**, jo apni ghadi par tasks chalaye. Ghadi `0` se shuru hoti hai aur sirf `runUntil` mein chalti hai.
 
-**Class `Scheduler` likho:**
 - `now()` ghadi ka time deta hai.
 - `schedule(id, delay, priority, fn)` `fn` ko time `now() + delay` ke liye rakhta hai. Agar usi `id` wala task abhi waiting hai, to naya use **replace** karta hai.
 - `cancel(id)` us `id` ka waiting task hataata hai aur `true` deta hai; koi waiting nahi to `false`.

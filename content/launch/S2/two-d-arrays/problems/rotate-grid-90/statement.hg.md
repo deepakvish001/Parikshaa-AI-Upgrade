@@ -1,8 +1,4 @@
-Riya ne Republic Day parade ki photo apne phone se li, par usne phone tircha pakda tha. Gallery me photo karvat le kar padi hai: jo upar hona chahiye wo baayein taraf hai. Ise theek karne ke liye photo ko **90 degree daayein ghumana** hai (clockwise).
-
-Photo pixels ka ek grid hai jisme `n` rows aur `m` columns hain. Cell `g[r][c]` ek pixel ki brightness hai, `0` (kaala) se `255` (safed) tak.
-
-Jab photo ko daayein ghumate ho, to uski shakal badal jaati hai. `n` rows aur `m` columns wali photo **`m` rows aur `n` columns** wali photo ban jaati hai. Neeche-baayein wala pixel upar-baayein kone me jaata hai, aur upar-baayein wala pixel upar-daayein kone me.
+Tumhe photo `n` rows aur `m` columns ke pixels ke grid ke roop me milti hai. Cell `g[r][c]` ek pixel ki brightness hai, `0` (black) se `255` (white) tak. **Photo ko 90 degrees right** (clockwise) **ghumao.**
 
 **Ghumane ke baad photo print karo.**
 

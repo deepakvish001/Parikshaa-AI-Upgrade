@@ -1,15 +1,15 @@
-Ek beej ki dukaan har beej ke liye kuch whole numbers likhti hai, jaise paani aur garmi, aur ye bhi ki wo ugaa (`1`) ya nahi (`-1`). Use ek simple rule chahiye jo in numbers se andaza lagaye.
+Thode poore numbers se ye guess karne ke liye perceptron train karo ki beej uga (`1`) ya nahi (`-1`).
 
-Rule har number ke liye ek weight rakhta hai, $w$, aur ek bias $b$. Sab 0 se shuru hote hain. Beej $x$ ka score hai
+Rule mein har number ka ek weight $w$ aur ek bias $b$ hai, sab 0 se shuru. Beej $x$ ka score hai
 
 $$s = w \cdot x + b$$
 
-Positive score ka andaza `1` hai aur negative score ka `-1`. Andaza tabhi sahi hai jab $y \cdot s > 0$ ho, jahan $y$ sachcha label hai. Isliye theek 0 score **hamesha galti** hai.
+Positive score `1` guess karta hai aur negative `-1`. Guess tabhi sahi hai jab $y \cdot s > 0$, $y$ asli label. To theek 0 score **hamesha galti** hai.
 
-Beej ek ek karke dikhaye jaate hain, pehli row se aakhri tak. Sahi andaze ke baad kuch nahi badalta. Galti ke baad rule turant badalta hai, agla beej dikhane se pehle:
+Beej pehli row se aakhri tak dikhaye jaate hain. Sahi guess par kuch nahi badalta. Galti par rule turant badalta hai, agle beej se pehle:
 
 $$w_{\text{new}} = w + y\,x, \qquad b_{\text{new}} = b + y$$
 
-Saari rows par ek baar chalna ek pass hai. Training pehle aise pass ke baad rukti hai jisme koi galti na ho, ya `passes` passes ke baad, jo bhi pehle aaye.
+Saari rows par ek chakkar ek pass hai. Training bina galti wale pehle pass ke baad, ya `passes` passes ke baad, jo pehle aaye, khatam hoti hai.
 
-**`learn_from_mistakes(X, y, passes)` likho.** `X` integer array hai, shape `(n, d)`, aur `y` ka shape `(n,)` hai. `w`, `b` aur ek list return karo jisme har kiye gaye pass ki galtiyon ki ginti ho. Bina galti wala aakhri pass bhi list mein 0 ban kar aata hai. Inputs ko mat badalna.
+**`learn_from_mistakes(X, y, passes)` likho.** `X` `(n, d)` shape ka integer array hai, `y` ka `(n,)`. **`w`, `b` aur ek list return karo** jisme kiye gaye har pass ki galtiyon ki ginti ho. Bina galti wala aakhri pass bhi list mein 0 ke roop mein hota hai. Inputs mat badalna.

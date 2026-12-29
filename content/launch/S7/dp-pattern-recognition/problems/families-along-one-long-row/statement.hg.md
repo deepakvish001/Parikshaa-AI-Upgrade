@@ -1,11 +1,13 @@
-Shaadi ke hall me `1` se `n` tak numbered kursiyon ki ek kataar hai. `m` mehmaan ek tay kram me aate hain, aur unhe left se right usi kram me baithna hai. Mehmaan `i` family `family[i]` ka hai aur use kursi `want[i]` pasand hai.
+Guests ko unke order me kursiyon par aise bithao ki pasand wali kursi se doori sabse kam ho.
 
-Kram me aas-paas ke do mehmaanon ke liye niyam:
+`1` se `n` tak numbered kursiyan hain aur `m` guests ek tay order me, jinhe left se right usi order me baithna hai. Guest `i` family `family[i]` ka hai aur use kursi `want[i]` pasand hai.
+
+Order me aas-paas ke do guests ke liye:
 - same family: doosra **theek agli kursi** par baithta hai;
 - alag family: un dono ke beech **kam se kam ek khaali kursi** rehti hai.
 
-Kursi `c` par baithe mehmaan ko `|c − want[i]|` ki pareshani hoti hai.
+Kursi `c` par baithe guest ko `|c − want[i]|` ki pareshani hoti hai. Kai guests ek hi kursi chah sakte hain.
 
-**Sabse kam kul pareshani batao.** Kai mehmaan ek hi kursi chah sakte hain.
+**Sabse kam kul pareshani return karo.** Guests ko bithana namumkin ho to `-1` lautao.
 
-Function `seatGuests(n, family, want)` likho (Python aur C me: `seat_guests`). Mehmaanon ko bithana namumkin ho to `-1` lautao.
+Function `seatGuests(n, family, want)` likho (Python aur C me: `seat_guests`).

@@ -1,4 +1,4 @@
-On the site of the handloom fair, a box "My notes" stands above every page. Visitors complain: "I click Halls in the menu and my notes are gone!"
+**Make the notes stay when a visitor walks through a fair's site.** A box "My notes" stands above every page, and clicking a menu link empties it.
 
 An ordinary `<a>` makes the browser throw the whole page away and load the next one from the start. The box is new too, so it is empty. Next.js has a link of its own for this: `import Link from "next/link"`, then `<Link href="/halls">Halls</Link>`. It changes only the page. What the layout holds stays on the screen.
 

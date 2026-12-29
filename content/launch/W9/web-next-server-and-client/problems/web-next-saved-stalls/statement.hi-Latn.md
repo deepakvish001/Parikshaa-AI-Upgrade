@@ -1,8 +1,6 @@
-Handloom fair me log pehle ghoomte hain, kharidte baad me hain. Page par ek press se stall save ho jaata hai. Par page dobara kholo to wo sab bhool jaata hai.
+**`components/stall-saver.tsx` poora karo taaki page dobara kholne par bhi saved stalls rahein.** Unhe browser ke `localStorage` me rakho: ek chhota store jo page band hone par bhi rehta hai.
 
-Saved stalls ko browser ke `localStorage` me rakho: ek chhota store jo page band hone par bhi rehta hai. Wo **sirf browser me** hota hai. Client component do baar banta hai, pehle server par HTML ke liye, phir browser me. Browser me uska pehla roop server jaisa hi hona chahiye, warna React error deta hai.
-
-**`components/stall-saver.tsx` poora karo.**
+`localStorage` **sirf browser me** hota hai. Client component do baar banta hai, pehle server par HTML ke liye, phir browser me. Browser me uska pehla roop server jaisa hi hona chahiye, warna React error deta hai.
 
 - `Save stall 11` dabane par stall save hota hai, agli baar dabane par hat jaata hai. Button par `aria-pressed` hai, `true` ya `false`, aur upar ki line ginti hai: `Saved: 1`. Ye pehle se chalta hai.
 - Page dobara khulne par saved stalls pehle ki tarah pressed hon aur gine jaayein. Jo stall hata diya tha, wo hata hi rahe.

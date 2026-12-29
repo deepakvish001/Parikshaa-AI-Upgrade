@@ -1,6 +1,6 @@
-Ek blood camp me `n` volunteers hain. Volunteer `i` village `village[i]` se aata hai aur ghar par language `lang[i]` bolta hai.
+`n` volunteers hain. Volunteer `i` village `village[i]` se aata hai aur ghar par language `lang[i]` bolta hai.
 
-Organiser do volunteers ko welcome desk par bhejna chahta hai. Zyada logon tak pahunchne ke liye dono **alag villages** se hone chahiye aur **alag languages** bhi bolne chahiye.
+Do volunteers ko desk par bhejna hai. Dono **alag villages** se hone chahiye aur **alag languages** bhi bolne chahiye.
 
 **Batao kitni volunteer jodiyan bheji ja sakti hain.** Jodi matlab do alag volunteers, aur unka order matter nahi karta.
 

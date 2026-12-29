@@ -1,6 +1,4 @@
-Everyone in the repair shop writes remarks on a job: "chip ordered", "customer called". Most jobs get three, some get sixty, and nothing limits them. The old program keeps all of them inside the job, so the board on the wall, which shows only the last three, loads every word ever written.
-
-**Rewrite `remarks.js`**; `server.js` and `db.js` are ready. A document in `jobs` holds the **last three** remarks, newest first, and how many there are in all:
+**Rewrite `remarks.js`** so that a job's board does not load every remark ever written; `server.js` and `db.js` are ready. A document in `jobs` holds the **last three** remarks, newest first, and how many there are in all:
 
 ```json
 {"_id": "J-214", "gadget": "Bajaj mixer", "remarkCount": 2,

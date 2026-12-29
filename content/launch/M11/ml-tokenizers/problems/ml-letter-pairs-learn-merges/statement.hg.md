@@ -1,13 +1,13 @@
-Chitthiyan chhaantne wale office ko apni ek chhoti vocabulary chahiye. Wo akele symbols se shuru karta hai aur text khud batata hai ki kaunse padosi milkar ek **token** banen (token matlab aisa tukda jiska apna number ho).
+BPE se chhoti vocabulary seekho: sabse zyada milne wale padosi pair ko baar baar jodkar naya **token** banao.
 
-Uske paas words ki list hai. Word $i$ symbols ki ek row hai, 0 se 255 tak ke poore numbers, aur wo `weights[i]` baar dikha. Ye kaam zyada se zyada `k` baar karo:
+Words ki ek list hai. Word $i$ symbols ki row hai, 0 se 255 tak ke whole numbers, aur wo `weights[i]` baar dikha. `k` baar tak dohrao:
 
-1. Word ke andar padosiyon ke har pair $(a, b)$ ka **count** nikalo: jahan bhi $a$ theek $b$ se pehle khada hai, wo jagah us word ka weight jodti hai. Jagah ek doosre par chadh sakti hain: `7 7 7` mein pair $(7, 7)$ ki do jagah hain. Koi pair ek word se doosre word mein nahi jaata.
-2. Sabse bade count wala pair lo. Barabar ho to chhota $a$ lo, aur phir chhota $b$.
-3. Use agla khaali number do: pehle join ko 256, phir 257, 258 aur aage. Har word mein baayein se daayein jao aur pair ki jagah naya number rakho. Jo symbol abhi use ho gaya wo dobara use nahi hota, isliye `7 7 7` ban jaata hai `256 7`.
+1. Word ke andar har padosi pair $(a, b)$ ki **count** nikaalo: jahan $a$ theek $b$ se pehle hai, har jagah us word ka weight judta hai. Jagahen overlap kar sakti hain: `7 7 7` me pair $(7, 7)$ ki do jagahen hain. Koi pair ek word se agle me nahi jaata.
+2. Sabse badi count wala pair lo. Tie par chhota $a$, phir chhota $b$.
+3. Use agla khaali number do: pehli joining ke liye 256, phir 257, 258 aur aage. Har word me baayein se daayein pair ko naye number se badlo. Abhi use hua symbol dobara use nahi hota, to `7 7 7` `256 7` banta hai.
 
-Agar kisi word mein do tokens bache hi nahi, to pehle ruk jao.
+Jab kisi word me do tokens na bachein, pehle hi ruk jao.
 
-**`learn_joins(words, weights, k)` likho.** `words` alag alag lambai ke 1-D `int64` arrays ki list hai aur `weights` ek `int64` array hai, har word ka ek number. Do cheezein return karo: shape `(r, 3)` ka integer array, jisme har join ki ek row `a, b, count` usi kram mein ho jisme join bane (count wahi jo step 1 mein mila), aur ant mein poore text ke tokens ki ginti, har word apne weight ke saath. Koi join na ho sake to array ki shape `(0, 3)` hai. Inputs ko mat badalna.
+**`learn_joins(words, weights, k)` likho.** `words` alag lengths ke 1-D `int64` arrays ki list hai aur `weights` har word ke ek number wala `int64` array. **Do cheezein return karo:** `(r, 3)` shape ka integer array jisme har joining ki ek row `a, b, count` us order me ho jisme hui (count step 1 wala), aur ant me poore text ke tokens ki ginti, har word apne weight ke saath. Koi joining mumkin na ho to array ki shape `(0, 3)` hai. Inputs ko mat badalna.
 
 Function ke aas paas ka program cases padhta hai aur result print karta hai.

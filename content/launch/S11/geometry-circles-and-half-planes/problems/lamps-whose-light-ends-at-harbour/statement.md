@@ -1,6 +1,6 @@
-A harbour is at the point `(0, 0)`. Around it stand `n` lighthouses, lighthouse `i` at the point `(x_i, y_i)`. The keeper has tuned each lamp so that its light **ends exactly at the harbour**: lamp `i` lights every point whose distance from `(x_i, y_i)` is at most the distance from `(x_i, y_i)` to the harbour.
+A harbour is at `(0, 0)`, with `n` lighthouses, lighthouse `i` at `(x_i, y_i)`. Lamp `i` lights every point whose distance from `(x_i, y_i)` is at most the distance from `(x_i, y_i)` to the harbour.
 
-There are `q` nights. On one night, the lamps `l, l+1, ..., r` are switched on and all others are off. A fishing boat wants to wait at a point that is lit by **every** switched-on lamp. The harbour itself is always such a point.
+There are `q` nights. On one night the lamps `l, l+1, ..., r` are on and all others off. A boat wants a point lit by **every** switched-on lamp; the harbour is always one.
 
 **For each night, find the largest possible distance between the harbour and such a point.**
 

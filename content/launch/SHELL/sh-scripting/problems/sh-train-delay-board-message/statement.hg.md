@@ -1,6 +1,6 @@
-Railway station ka board har train ke liye ek message dikhata hai. Message delay `d` (minutes) par depend karta hai. Negative `d` matlab train jaldi aa gayi.
+**Bash function `train_status` likho** jo train ke delay `d` (minutes) ka status message print kare. Negative `d` matlab train jaldi aa gayi.
 
-**Bash function `train_status` likho.** Use `d` `$1` mein milta hai aur wo ek line print karta hai:
+Use `d` `$1` mein milta hai aur wo ek line print karta hai:
 
 - `EARLY` agar `d`, `0` se kam hai
 - `ON TIME` agar `d`, `0` hai

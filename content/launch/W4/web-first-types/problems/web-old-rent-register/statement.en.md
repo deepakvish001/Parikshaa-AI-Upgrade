@@ -1,6 +1,6 @@
-The rents of Shanti Niwas come from an old computer: some entries are numbers, some are texts, some are neither. Room 2 is asked for `₹145050`, and no error says why. **Correct `readable` and `amount` in `amount.ts`**; the other files are fixed.
+**Correct `readable` and `amount` in `amount.ts`.** They read rent entries from an old computer: some are numbers, some texts, some neither. Room 2 is asked for `₹145050`, and no error says why. The other files are fixed.
 
-`any` switches the compiler off. `unknown` also takes every value, but you may not use it until you have asked what it is:
+`any` switches the compiler off. `unknown` also takes every value, but you may not use it until you have checked what it is:
 
 ```ts
 function shout(x: unknown): string {

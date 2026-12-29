@@ -1,6 +1,4 @@
-Annapurna Tiffins ke har steel dabbe ke dhakkan par ek number paint kiya hua hai. Koi dabba wapas na aaye to Sunita counter par uska number type karke dekhti hai ki wo kiske paas hai. Galti se `12a` type ho jaye to server "No such dabba" bolta hai, aur wo aisa dabba dhoondhne lagti hai jo kabhi khoya hi nahi.
-
-**`server.js` me `GET /dabbas/:number` badlo**, taaki galat type kiye number ko apna alag jawab mile. Dabbe `dabbas.js` me hain, use aap badal nahi sakte.
+**`server.js` me `GET /dabbas/:number` badlo** taaki galat type kiya number, jaise `12a`, "No such dabba" ki jagah apna alag jawab paaye. Dabbas `dabbas.js` me hain, use badal nahi sakte.
 
 | Address ka number | Status | Jawab |
 |---|---|---|

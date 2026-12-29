@@ -1,9 +1,9 @@
-Airport me `n` shuttle stops hain jo `n - 1` do-tarfa sadkon se jude hain, isliye kinhi bhi do stops ke beech theek ek raasta hai. Har sadak ki ek length metres me hai.
+Har trip ke liye batao shuttle ko raaste me kam se kam kitni baar charge karna padega.
 
-Ek electric shuttle full battery par zyada se zyada `r` metres chal sakti hai. Wo sirf stop par charge ho sakti hai, aur charge karne se battery poori bhar jaati hai. Koi bhi ek sadak `r` se lambi nahi hai.
+- `n` stops aur `n - 1` do-tarfa sadkein, to kinhi do stops ke beech ek hi raasta. Har sadak ki length metre me.
+- Full battery par zyada se zyada `r` metre. Charge sirf stop par, poori battery. Koi sadak `r` se lambi nahi.
+- `q` trips. Har ek stop `a` se full battery ke saath stop `b` tak.
 
-Tumhe `q` trips milti hain. Har trip me shuttle stop `a` se full battery ke saath chalti hai aur stop `b` tak ka raasta tay karti hai.
+**Har trip ke liye kam se kam charges batao.**
 
-**Har trip ke liye batao ki raaste me shuttle ko kam se kam kitni baar charge karna padega.**
-
-Function `chargeCounts(n, r, parent, length, queries)` likho (Python aur C me: `charge_counts`) jo har trip ke liye ek number lautaye.
+Function `chargeCounts(n, r, parent, length, queries)` likho (Python aur C me: `charge_counts`) jo har trip ka ek number lautaye.

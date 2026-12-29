@@ -1,15 +1,19 @@
-Ek kisaan ne khambon ki grid par apne khet ki height naapi hai. `H[i, j]` khambe ki row `i` aur column `j` par height hai. Ek **column** aage jaane par tum `dx` metre **east** jaate ho. Ek **row** aage jaane par `dy` metre **north** (row 0 dakshini kinara hai). Dono dooriyan alag ho sakti hain.
+Grid ki heights se har point par east aur north slopes nikaalo aur sabse steep point dhundo.
 
-In heights se use har khambe par east aur north ka slope chahiye:
+`H[i, j]` row `i`, column `j` ki height hai. Ek column aage `dx` metres **east**; ek row aage `dy` metres **north** (row 0 south kinara).
 
-- Jis khambe ke us disha mein **dono** taraf padosi hain: agle khambe ki height minus pichhle khambe ki height, un dono ke beech ki doori se divide karke.
-- Jo khamba row ya column ke **kinare** par hai: yahi hisaab khud us khambe aur uske iklaute padosi ke saath.
-- Agar khet mein us disha mein ek hi khamba hai: slope `0` hai.
+Kisi disha ki slope:
 
-Khambe ki **steepness** uske gradient ki length hai:
+- **dono** taraf padosi ho to: agli height minus pichhli, unke beech ki doori se divide;
+- row ya column ke **end** par: wahi point khud aur uske eklaute padosi ke saath;
+- us disha me ek hi point ho to `0`.
+
+**Steepness** hai
 
 $$s = \sqrt{g_x^2 + g_y^2}$$
 
-**`field_slopes(H, dx, dy)` likho.** `H` shape `(r, c)` ka float array hai. Chaar cheezein return karo: `gx`, east slopes, aur `gy`, north slopes, dono shape `(r, c)` ke float arrays; phir sabse steep khambe ki row aur column. Jin steepness values mein `0.000000001` se kam farq ho wo barabar maani jaati hain; barabar walon mein sabse chhoti row lo, phir sabse chhota column. Inputs ko mat badalna.
+**`field_slopes(H, dx, dy)` likho.** `H` shape `(r, c)` ka float array hai.
 
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+**Chaar cheezein return karo:** `gx` (east slopes) aur `gy` (north slopes), shape `(r, c)` ke float arrays, phir sabse steep point ki row aur column. `0.000000001` se kam farak wali steepness barabar; sabse chhoti row, phir sabse chhota column lo. Inputs ko mat badalna.
+
+Aas paas ka program cases padhta hai aur results print karta hai.

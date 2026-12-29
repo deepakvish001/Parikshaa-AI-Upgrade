@@ -1,4 +1,4 @@
-The desk of a railway yard gets questions as lines of JSON and replies in JSON. **Write the function `answer(query)`**. The key `op` says what is asked; the reply repeats `op` and adds:
+Answer queries that come as lines of JSON, replying in JSON. **Write the function `answer(query)`**. The key `op` says what is asked; the reply repeats `op` and adds:
 
 - `yard`: `tiles` square tiles are laid as the biggest full square. Give `side` and the tiles `left`.
 - `stack`: `bags` mail bags are stacked with 1 in the top row, 2 in the next, and so on. Give the number of full `rows` and the bags `left`.

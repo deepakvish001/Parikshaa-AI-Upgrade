@@ -1,7 +1,7 @@
-Ek submarine `n` moves ka log likhti hai. Move `i` uski height ko `change[i]` metre badalta hai: positive number matlab upar gayi, negative number matlab neeche gayi.
+Moves ke wo hisse gino jinke baad submarine pehle se neeche ho.
 
-**Stretch** log me ek ke saath ek lage hue ek ya zyada moves ka group hai. Stretch **sinking** kehlata hai agar uske saare moves ke baad submarine pehle se **strictly neeche** ho. Yaani usme changes ka sum 0 se kam ho.
+Log me `n` moves hain. Move `i` height ko `change[i]` metre badalta hai: positive upar, negative neeche. **Stretch** saath-saath wale ek ya zyada moves hain. Wo **sinking** hai jab uske changes ka jod 0 se kam ho.
 
-**Sinking stretches gino.** Do stretches alag hain agar unka shuru ya aakhri move alag ho, chahe unke numbers ek jaise dikhen.
+**Sinking stretches ki ginti lautao.** Do stretches alag hain agar wo alag move par shuru ya khatam hon, chahe numbers same dikhein.
 
-Function `sinkingStretches(change)` likho (Python aur C me: `sinking_stretches`) jo ye ginti lautaye. Ginti badi ho sakti hai, to C++, Java aur C me 64-bit type lo.
+Function `sinkingStretches(change)` likho (Python aur C me: `sinking_stretches`). Ginti badi ho sakti hai, to C++, Java aur C me 64-bit type use karo.

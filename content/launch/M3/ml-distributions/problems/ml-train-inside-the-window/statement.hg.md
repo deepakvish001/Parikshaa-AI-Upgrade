@@ -1,10 +1,11 @@
-Ek train minute $a$ aur minute $b$ ke beech kabhi bhi aati hai ($a < b$), aur is window ka koi hissa doosre se zyada sambhav nahi hai. Minute timetable ke samay se gine jaate hain, isliye negative minute ka matlab hai pehle aana.
+Minute `a` aur `b` ke beech uniformly aane wali train ke liye mean, variance, density aur CDF lautao.
 
-Samay kuch gini chuni values ki list nahi hai, isliye hum har ek pal ko alag chance nahi dete. Hum window ke upar ek seedhi, barabar oonchai ki line kheenchte hain. **Density** yahi oonchai hai, aur line ke neeche ka area hi chance hai:
+Window $a < b$, timetable ke hisaab se minutes (negative matlab jaldi).
 
-- Poora area 1 hona chahiye, isliye window ke andar, **dono sire shaamil**, density $\frac{1}{b - a}$ hai. Bahar 0 hai.
-- $F(x)$ wo chance hai ki train minute $x$ tak aa chuki hai: $x$ ke baayein ka area. $a$ tak ye 0 hai aur $b$ se aage 1.
+- **Density** window ke andar, **dono ends samet**, $\frac{1}{b - a}$, bahar 0, to poora area 1.
+- $F(x)$, $x$ tak train aa jaane ka chance, $a$ tak 0 aur $b$ se aage 1.
+- Mean window ka beech; variance $\frac{(b - a)^2}{12}$.
 
-Aane ke minute ka mean window ka beech hai. Uska variance $\frac{(b - a)^2}{12}$ hai; ise aise hi use karo.
+**`window_facts(a, b, x)` likho.** `a`, `b` floats; `x` 1-D float array.
 
-**`window_facts(a, b, x)` likho.** `a` aur `b` floats hain aur `x` minutes ka 1-D float array hai. Chaar cheezein isi kram mein return karo: mean, variance, `x` ki har jagah par density ka array, aur `x` ki har jagah par $F$ ka array. `x` ko mat badalna.
+**Chaar cheezein return karo: mean, variance, har `x` par density ka array, aur har `x` par $F$ ka array.** `x` ko mat badalna.

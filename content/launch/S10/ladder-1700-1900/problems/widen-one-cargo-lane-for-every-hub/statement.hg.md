@@ -1,9 +1,11 @@
-`n` airports `n − 1` cargo lanes se aise jude hain ki kisi bhi do ke beech theek ek raasta hai. Airport `v` par `a[v]` crates pade hain. Lane `i` `u` aur `v` ko jodti hai aur raat me zyada se zyada `c` crates le ja sakti hai.
+Har airport ko hub maan kar nikaalo ki ek lane chauda karne par wahan zyada se zyada kitna cargo pahunch sakta hai.
 
-Ek airport ko **hub** chuna jaata hai. Saara cargo hub ki taraf jaata hai. Airport apne crates aur hub se door wale airports se aaye crates ikattha karta hai, aur utne aage bhejta hai jitne agli lane le ja sake. Baaki wahin reh jaate hain. Hub ka total uske apne crates plus us tak pahunche saare crates hain.
+`n` airports `n − 1` lanes se jude hain, kinhi do ke beech theek ek raasta. Airport `v` par `a[v]` crates hain. Lane `i` `u` aur `v` ko jodta hai aur raat me zyada se zyada `c` crates le ja sakta hai.
 
-Raat shuru hone se pehle ground crew **ek lane chaudi** kar sakta hai (ya koi nahi): phir wo lane kitne bhi crates le ja sakti hai.
+Saara cargo hub ki taraf jaata hai. Airport apne crates aur hub se door wale airports se aaye crates jama karta hai, aur utne aage bhejta hai jitne agla lane le sake. Baaki reh jaate hain. Hub ka total uske apne crates aur pahunchne wale saare crates hain.
 
-**Har airport ko hub maan kar batao ki use zyada se zyada kitna total mil sakta hai.** Har hub ek alag raat hai, aur lane ka chunaav bhi alag.
+Raat se pehle **ek lane** (ya koi nahi) chauda ho sakta hai: phir wo kitne bhi crates le jaata hai.
 
-Function `bestArrivals(a, lanes)` likho (Python aur C me: `best_arrivals`) jo hubs `1` se `n` ke liye `n` numbers lautaye.
+**Har hub ke liye sabse bada total lautao.** Har hub alag raat hai, lane ka chunav alag.
+
+Function `bestArrivals(a, lanes)` likho (Python aur C me: `best_arrivals`) jo hubs `1` se `n` ke `n` numbers lautaye.

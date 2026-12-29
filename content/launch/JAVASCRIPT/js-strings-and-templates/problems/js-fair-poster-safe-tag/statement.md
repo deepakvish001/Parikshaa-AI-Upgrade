@@ -1,5 +1,3 @@
-The fair committee builds its web posters with template literals. Stall owners type their own names, so a `<` or a `&` from them must not change the page.
-
 **Write the tag function `safe`, used as ``safe`...${value}...` ``, that returns the finished string.**
 
 - The literal parts of the template stay **exactly** as they are.

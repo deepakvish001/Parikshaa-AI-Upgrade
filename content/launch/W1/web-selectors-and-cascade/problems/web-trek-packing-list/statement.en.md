@@ -1,11 +1,9 @@
-Twelve friends share one packing list, but it is hard to read: lists inside lists, all in one colour. The HTML is fixed. What sets the tags apart is **where they stand**:
+**Write four rules in `style.css`** for the trek packing list, which has lists inside lists. The HTML is fixed; what sets tags apart is **where they stand**:
 
 - `A B`: every B inside A, at any depth
 - `A > B`: a B directly inside A
 - `A + B`: a B right after A, with the same parent
 - `A ~ B`: every B later than A, with the same parent
-
-**Write four rules in `style.css`:**
 
 | Who | Property | Value |
 |---|---|---|

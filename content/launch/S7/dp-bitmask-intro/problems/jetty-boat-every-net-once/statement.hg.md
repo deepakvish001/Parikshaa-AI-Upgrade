@@ -1,5 +1,10 @@
-Salim ki naav jetty, yaani point `0`, par bandhi hai. Usne points `1` se `n` par `n` jaal daale hain. Paani ke bahaav ki wajah se point `a` se `b` ka samay, `t[a][b]`, wapas aane ke samay ke barabar ho, ye zaroori nahi. Wo jetty se jaalon tak jaata hai aur har jaal theek ek baar uthata hai. Kharidaar ka jahaaz use aakhri jaal par hi milta hai, isliye wo wapas **nahi** aata.
+Jetty se shuru karke har jaal theek ek baar uthane ka sabse kam safar ka samay batao.
 
-**Saare jaal uthane me lagne wala sabse kam kul safar ka samay batao.**
+- Naav jetty, point `0`, se shuru hoti hai. `n` jaal points `1` se `n` par hain.
+- Point `a` se `b` ka samay `t[a][b]` hai. Wapsi ka samay alag ho sakta hai.
+- Har jaal theek ek baar uthana hai.
+- Safar aakhri jaal par khatam. Naav wapas **nahi** aati.
+
+**Sabse kam total samay lautao.**
 
 Function `shortestTrip(n, t)` likho (Python aur C me: `shortest_trip`).

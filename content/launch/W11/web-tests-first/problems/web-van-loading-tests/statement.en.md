@@ -1,4 +1,4 @@
-`load.js` decides which parcels go with the evening van from Madurai and which wait for the morning. It is given and right. `loadVan(parcels)` takes a list such as `[{ id: "P1", kilos: 40 }, { id: "P2", kilos: 12 }]`, with whole kilos, and gives exactly `{ goes: ["P1", "P2"], waits: [] }`.
+**Finish `load-test.js`: test every rule of `loadVan(parcels)`.** It picks which parcels go in the van and which wait, and is right. It takes `[{ id: "P1", kilos: 40 }, { id: "P2", kilos: 12 }]`, whole kilos, and gives exactly `{ goes: ["P1", "P2"], waits: [] }`.
 
 **Its rules**
 

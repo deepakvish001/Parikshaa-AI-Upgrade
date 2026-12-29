@@ -1,9 +1,7 @@
-Ek warden ne `n` din tak har subah ek island ke heron gine. Diary bheeg gayi, isliye day `i` ke liye bas itna pata hai ki count `l[i]` se `r[i]` tak koi poora number tha.
+Diary aur do limits se mel khaane wali daily counts ki saari lists me se sabse chhote arrivals nikalo.
 
-Ek subah se agli subah tak count **zyada se zyada `x` badh** sakta hai (naye heron aate hain) ya **zyada se zyada `y` ghat** sakta hai (heron ud jaate hain). Wo same bhi reh sakta hai.
+- `n` dinon me day `i` ke liye diary bas itna kehti hai ki heron count `l[i]` se `r[i]` tak ka poora number tha.
+- Ek subah se agli subah tak count **zyada se zyada `x` badh** sakta hai ya **zyada se zyada `y` ghat** sakta hai. Same bhi reh sakta hai.
+- Counts ki list ke **arrivals** uske saare badhne ka jod hai. Ghatne se kuch nahi judta.
 
-Counts ki ek poori list ke **arrivals** uske saare badhne ka jod hai. Ghatne se kuch nahi judta.
-
-**Jitni bhi lists diary aur dono limits se mel khaati hain, unme sabse chhote arrivals nikalo.** Agar koi list mel nahi khaati, to jawab `-1` hai.
-
-Function `fewestArrivals(n, x, y, low, high)` likho (Python aur C me: `fewest_arrivals`).
+Function `fewestArrivals(n, x, y, low, high)` likho (Python aur C me: `fewest_arrivals`). **Sabse chhote arrivals return karo, ya `-1` agar koi list mel nahi khaati.**

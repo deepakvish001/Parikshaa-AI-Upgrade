@@ -1,4 +1,4 @@
-The counter page of a cyber cafe uses one part, `Action`, for everything you can press. Right now it draws only the words. **Write `Action` in `action.jsx`.** The other files are fixed; `counter.jsx` shows every use.
+**Write `Action` in `action.jsx`**: one component for everything you can press, link or button. Right now it draws only the words. The other files are fixed; `counter.jsx` shows every use.
 
 - **Link or button.** With an `href` it is an `a`. Without one, or when `href` is `undefined`, it is a `button`.
 - **A button has the type `button`** unless the page gives another `type`: only Send to the printer sends the form. A link gets no `type`.

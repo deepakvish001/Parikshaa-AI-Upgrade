@@ -1,5 +1,3 @@
-Diwali se pehle ek mithai ki dukaan phone par order leti hai. Ek order ko `k` numbers chahiye, par caller unhe tukdon mein dete hain: ek baar mein zero, ek ya kai.
-
 **Function `curry(fn)` likho.** Maano `k = fn.length`, yaani `fn` ke parameters ki ginti. `curry(fn)` ek function lautata hai jo kai calls mein arguments jama karta hai:
 
 - Ek call kitne bhi arguments de sakti hai, zero bhi.

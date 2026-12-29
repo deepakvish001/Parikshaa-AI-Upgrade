@@ -1,6 +1,4 @@
-A hostel mess has `k` counters. Each counter is one thread, and every time it hands out some plates it adds them to **one shared total**.
-
-The total lives in a `Store` with two calls: `int read()` gives the stored number, `void write(int v)` replaces it.
+`k` counter threads add plates to **one shared total**. The total lives in a `Store` with two calls: `int read()` gives the stored number, `void write(int v)` replaces it.
 
 **Write the class `TokenCounter`.**
 
@@ -10,4 +8,4 @@ The total lives in a `Store` with two calls: `int read()` gives the stored numbe
 
 Guard the store with the `Mutex` given to you. It works like `std::mutex` (`lock`, `unlock`), so `lock_guard<Mutex>` works with it.
 
-The program around the class is written for you: it starts the `k` threads, joins them and prints `total()`.
+The program around the class starts the `k` threads, joins them and prints `total()`.

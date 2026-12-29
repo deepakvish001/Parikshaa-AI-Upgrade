@@ -1,4 +1,4 @@
-A donor types a name, a mobile number and a blood group. One digit is missing, the page says nothing, and all the fields are empty again. Make the form a patient one, in `components/donor-form.tsx` and `app/actions.ts`.
+**Make a donor form in `components/donor-form.tsx` and `app/actions.ts`** show errors without losing what was typed. Today one missing digit empties all the fields and says nothing.
 
 **The rules**, checked on the server. All broken rules are shown at once, each under its field:
 

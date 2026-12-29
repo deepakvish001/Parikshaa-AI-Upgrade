@@ -1,4 +1,4 @@
-A school has a gate register for each of `k` days. Each register lists the roll numbers that entered that day, **sorted from small to large**. A child who went out and came back is written again, so a roll number may repeat inside one register.
+Find every number that appears in all of `k` sorted lists. Each list is the gate register of one day: the roll numbers that entered, **sorted from small to large**. A roll number may repeat inside one register.
 
 **Find every roll number that appears in all `k` registers.** Report each one only once, in increasing order.
 

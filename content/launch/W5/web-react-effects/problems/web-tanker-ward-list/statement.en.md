@@ -1,4 +1,4 @@
-This page tells people when the water tanker comes. The list is right. But look at the panel **Tanker office**: each answer makes the page ring the office again, for ever. **Repair the component `TankerList` in `tanker-list.tsx`** so that it calls only when there is something new to ask. The other files are fixed. Keep the labels, the class `street` and the texts.
+**Repair the component `TankerList` in `tanker-list.tsx`** so that it calls the tanker office only when there is something new to ask. The list is right, but in the panel **Tanker office** each answer makes the page ring again, for ever. The other files are fixed. Keep the labels, the class `street` and the texts.
 
 - When the page opens, it calls the office **once**.
 - Each change of **Ward** or **Big tankers only** makes **one** more call, also when you return to a choice you had before. The list then shows the answer.

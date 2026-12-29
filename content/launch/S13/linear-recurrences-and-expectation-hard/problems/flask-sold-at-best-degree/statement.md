@@ -1,9 +1,11 @@
-Meera has a flask of liquid on an old heater. Its temperature is a whole number of degrees from `0` to `n`. In one minute it goes up by 1 or down by 1, each with probability `1/2`, whatever happened before.
+**For each of `q` starting degrees, find the largest expected profit (sale price minus all gas paid) that a plan can reach.**
 
-- At degree `i` she can sell the flask at once for `a[i]` rupees. Then the story ends. If `a[i] = -1`, nobody buys at this degree, and she has to wait.
-- If she waits at degree `i`, she first pays `c[i]` rupees for the gas of this minute.
-- At degree `0` and at degree `n` she must sell at once. These two degrees always have a price.
+A flask's temperature is a whole degree from `0` to `n`. In one minute it goes up 1 or down 1, each with probability `1/2`, independent of the past.
 
-Before every minute she knows the temperature and can choose freely: sell now or wait. **For each of `q` starting degrees, find the largest expected profit (price minus all the gas she paid) that a plan can reach.** A profit can be negative. It is always a fraction; print it in lowest terms.
+- At degree `i` you may sell at once for `a[i]` rupees, which ends it. If `a[i] = -1`, nobody buys there and you must wait.
+- To wait at degree `i`, you first pay `c[i]` rupees for this minute's gas.
+- At degrees `0` and `n` you must sell at once. Both always have a price.
 
-Write the function `bestPlans(price, cost, starts)` (in Python and C: `best_plans`) that returns the fractions.
+Before every minute you know the temperature and choose: sell or wait. A profit can be negative. It is always a fraction; print it in lowest terms.
+
+Write `bestPlans(price, cost, starts)` (in Python and C: `best_plans`) that returns the fractions.

@@ -1,9 +1,9 @@
-School lab mein `n` seats hain. Ek seat par zyada se zyada ek microscope kit hoti hai, aur ek kit theek ek jagah par hoti hai.
+Class `LabBench` likho, jahan ek seat par zyada se zyada ek microscope kit ho aur kit theek ek jagah ho.
 
-**Class `LabBench` likho.** Program tumhe `struct Kit { int id; }` deta hai, jo `Kit(id)` se banti hai; `Kit::alive` maujood kits ginta hai. Tumhari class ye deti hai:
+Diya hua: `struct Kit { int id; }`, `Kit(id)` se banta hai; `Kit::alive` maujood kits ginta hai.
 
 - `LabBench(int n)`: seats `1` se `n`, sab khaali.
-- `void give(int seat, int id)`: seat par nayi kit. Wahan jo kit thi wo destroy ho jaati hai.
-- `void shift(int from, int to)`: `from` ki kit `to` par jaati hai; `to` ki purani kit destroy hoti hai. **Agar `from` khaali hai ya `from == to`, to kuch nahi hota.**
-- `std::unique_ptr<Kit> takeOut(int seat)`: kit caller ko de deta hai aur seat khaali chhodta hai. Khaali seat khaali pointer deti hai.
-- `int at(int seat) const`: wahan ki kit ki id, ya `-1`.
+- `void give(int seat, int id)`: seat par nayi kit. Wahan wali destroy.
+- `void shift(int from, int to)`: `from` ki kit `to` par; `to` ki purani kit destroy. **`from` khaali ho ya `from == to` ho to kuch nahi hota.**
+- `std::unique_ptr<Kit> takeOut(int seat)`: kit caller ko do aur seat khaali karo. Khaali seat par khaali pointer.
+- `int at(int seat) const`: wahan wali kit ki id, ya `-1`.

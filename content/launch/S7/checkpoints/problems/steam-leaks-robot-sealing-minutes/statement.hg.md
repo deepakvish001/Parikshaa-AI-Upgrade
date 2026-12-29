@@ -1,7 +1,10 @@
-Factory ke ek lambe steam pipe me `n` leaks hain. Leak `i` position `pos[i]` metre par hai aur jab tak band na ho, **har minute** `loss[i]` litre steam gavata hai.
+Robot ke leak repairs ka aisa kram batao ki total steam nuksaan sabse kam ho.
 
-Ek repair robot position `start` se shuru karta hai. Wo kisi bhi taraf 1 metre prati minute chalta hai. Leak band karne ke liye use us par khada hokar theek **1 minute** kaam karna padta hai; us minute me bhi leak steam gavata hai. Ek safety rule hai: robot **pehli baar** kisi khule leak par pahunche to aage badhne se pehle use band karna hi padta hai. Wo khule leak ko paar karke nahi ja sakta.
+- Pipe me `n` leaks hain. Leak `i` position `pos[i]` metre par hai aur band hone tak **har minute** `loss[i]` litre gavata hai.
+- Robot `start` se shuru karta hai aur kisi bhi taraf 1 metre prati minute chalta hai.
+- Leak band karne ke liye us par khada hokar theek **1 minute** kaam karta hai. Us minute me bhi steam jaati hai.
+- **Pehli baar** kisi khule leak par pahunche to aage badhne se pehle use band karna hi padta hai. Khule leak ko paar nahi kar sakta.
 
-**Sab leaks band hone tak sabse kam total steam nuksaan batao.**
+**Saare leaks band hone tak sabse kam total nuksaan lautao.**
 
 Function `leastSteam(start, pos, loss)` likho (Python aur C me: `least_steam`) jo ye total lautaye.

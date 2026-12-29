@@ -1,8 +1,4 @@
-Kavya roz city bus se college jaati hai, aur wo purane bus pass jama karti hai. Wo pass ko **lucky** kehti hai jab uska number ek **mirror number** ho: baayen se daayen aur daayen se baayen ek jaisa padha jaaye. Jaise 4554 aur 7 mirror numbers hain, par 4550 nahi.
-
-Kavya ke paas `t` pass numbers hain. **Har ek ke liye `YES` print karo agar wo mirror number hai, aur `NO` agar nahi.**
-
-Kuch baatein yaad rakho:
+**Mirror number** wo hai jo left se right aur right se left same padha jaaye. Jaise 4554 aur 7 mirror numbers hain, par 4550 nahi. Tumhe `t` numbers milte hain. **Har ek ke liye `YES` print karo agar wo mirror number hai, warna `NO`.**
 
 - Number 0 mirror number hai. Har ek-digit wala number mirror number hai.
 - Number bina aage ke zeros ke likha jaata hai. To 10 ulta padho to 01 hai, jo bas number 1 hai, aur 10 mirror number **nahi** hai.

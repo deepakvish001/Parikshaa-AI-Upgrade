@@ -1,4 +1,4 @@
-A hospital passes patient charts between desks. A chart can be **photocopied** (both desks then have their own) or **handed over** (the readings travel, the old chart stays behind empty).
+Build a patient chart class that can be **photocopied** (both sides then have their own) or **handed over** (the readings travel and the old chart stays behind empty).
 
 A class `Stamp` is written for you. It holds the ward number, `stamp.ward`. Copying a `Stamp` prints `stamp copied`. Moving a `Stamp` prints `stamp moved` and leaves ward `0` in the old one.
 

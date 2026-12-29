@@ -1,3 +1,4 @@
+import { ToProfilePage, useProfilePath } from "../learn/profile-page-link.tsx";
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Award, Building2, CircleCheck, Crown, Download, Flag, Lock, MessageSquareText, PartyPopper, Plus, Share2, ThumbsUp, Trophy, UserRound } from "lucide-react";
@@ -785,8 +786,14 @@ export function StoriesPage({ client, learner, site }: Context) {
   );
 }
 
-/** A learner's public profile, as anyone sees it. */
-export function ProfilePage({ client, nav, site, username }: Context & { readonly username: string }) {
+/** A learner's public profile: on its own page where it has one; else here, as before. */
+export function ProfilePage(props: Context & { readonly username: string }) {
+  const to = useProfilePath(props.client, props.site, props.username);
+  if (to === undefined) return <Loading />;
+  return to === null ? <ProfileHere {...props} /> : <ToProfilePage to={to} />;
+}
+
+function ProfileHere({ client, nav, site, username }: Context & { readonly username: string }) {
   const c = useCommunityText();
   const when = useWhen();
   const profile = useQuery({ queryKey: key(site, "public-profile", username), queryFn: () => client.publicProfile(username), retry: false });

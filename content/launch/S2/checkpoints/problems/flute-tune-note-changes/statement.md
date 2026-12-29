@@ -1,7 +1,5 @@
-Meera writes her flute tune as a string `s` of small letters, one letter for each beat. The letter is the note played in that beat.
+**Count how many beats of a tune have a different note from the beat just before.**
 
-Her fingers move only when a beat has a **different** note from the beat just before it.
+The tune is a string `s` of small letters, one letter (the note) per beat.
 
-**Count how many times her fingers move.**
-
-Write the function `noteChanges(s)` (in Python and C: `note_changes`) that returns this count.
+Write `noteChanges(s)` (in Python and C: `note_changes`), which returns this count.

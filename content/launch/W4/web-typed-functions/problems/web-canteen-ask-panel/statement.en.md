@@ -1,4 +1,4 @@
-On the canteen page a button asks something first, in the page and not with `window.confirm`. **Write `ask` in `ask.ts`**, with one name and two ways to call it:
+**Write `ask` in `ask.ts`**: an in-page dialog (not `window.confirm`) with one name and two ways to call it (function overloads):
 
 - `ask(question)` gives `Promise<boolean>`. Its buttons are `Yes` and `No`.
 - `ask(question, choices)` gives `Promise<string | null>`. One button for each choice, then `Close`, which gives `null`.

@@ -1,6 +1,6 @@
-A travel desk has a new helper but does not want to try it on real people yet. It has `E` logged trips of the **old** helper. How good would the **new** one have been on them?
+Estimate how good a **new** helper would have been from the logged trips of the **old** one (off-policy evaluation).
 
-A trip is a row of steps. At step $t$ (from 0) the log has the situation `state`, the tool the old helper chose (`action`), the chance `logged` with which it chose that tool, and the points `reward` for the step. The new helper is a table: `policy[s, a]` is its chance to choose tool `a` in situation `s`.
+A trip is a row of steps. At step $t$ (from 0) the log has the situation `state`, the tool the old helper chose (`action`), the chance `logged` with which it chose that tool, and the points `reward` for the step. The new helper is a table: `policy[s, a]` is its chance to choose tool `a` in situation `s`. There are `E` trips.
 
 **Weights.** For trip $i$ the product up to step $t$ is
 
@@ -18,6 +18,6 @@ $$N_t = \frac{(\sum_i w_{i,t})^2}{\sum_i w_{i,t}^2}$$
 
 Here $r_{i,t}$ is the reward of trip $i$ at step $t$, and all sums over $i$ go over all `E` trips. If all weights of a step are exactly 0, the step adds 0 to $V$ and its $N_t$ is 0.
 
-**Write `score_new(policy, lens, state, action, logged, reward, gamma, clip)`.** `lens` has the length of each trip; the four step arrays are flat, one trip after another. Return three numbers: the old helper's own score (the plain mean over the trips of $\sum_t \gamma^t r_{i,t}$), $V$, and the smallest $N_t$ over the steps $0$ to $T-1$. Do not change the inputs.
+**Write `score_new(policy, lens, state, action, logged, reward, gamma, clip)`.** `lens` has the length of each trip; the four step arrays are flat, one trip after another. **Return three numbers:** the old helper's own score (the plain mean over the trips of $\sum_t \gamma^t r_{i,t}$), $V$, and the smallest $N_t$ over the steps $0$ to $T-1$. Do not change the inputs.
 
 The numbers are exact in the sense of the formulas: a weight like $10^{-400}$ is small but not 0, and it can still decide a step.

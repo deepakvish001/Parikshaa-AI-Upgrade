@@ -1,6 +1,6 @@
-A counter has a list of `n` booking codes. All codes have the same length `k` and use capital letters `A-Z` and digits `0-9`.
+You have a list of `n` codes. All have the same length `k` and use capital letters `A-Z` and digits `0-9`.
 
-The clerk can turn one code into another by a **typing slip**. A slip is one of these two:
+One code can turn into another by a **typing slip**, which is one of these two:
 
 - change **exactly one** character into a different character, or
 - swap **two neighbouring** characters that are different.

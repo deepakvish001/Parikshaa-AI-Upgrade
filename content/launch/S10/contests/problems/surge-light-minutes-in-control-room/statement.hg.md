@@ -1,7 +1,10 @@
-Ek food delivery control room me ek laal **surge light** hai. Minute `m` ke liye light un orders ko dekhti hai jo minutes `m - w + 1, ..., m` me aaye (pichhle `w` minutes). Minute `m` me wo tabhi jalti hai jab aise kam se kam `k` orders hon.
+Nikaalo ki surge light kitne minute jali, aur kitne alag stretches me.
 
-Tumhe din ke har order ka minute milta hai, non-decreasing order me. Ek hi minute me kai orders aa sakte hain. Aakhri order ke baad bhi light chalti rehti hai, jab tak window me orders kam na pad jaayein.
+Har minute `m` par light minutes `m - w + 1, ..., m` (pichhle `w` minute) ke orders dekhti hai. Wo minute `m` par theek tab jalti hai jab aise kam se kam `k` orders hon.
 
-**Batao light kul kitne minutes jali, aur kitne alag stretches me jali.** Stretch matlab lagataar minutes ka sabse lamba tukda jisme light on rahi.
+- Har order ka minute non-decreasing order me diya hai. Kai orders ek minute me ho sakte hain.
+- Aakhri order ke baad bhi light chalti rehti hai, jab tak window me kam na pad jaayein.
+
+**Light jalne ke kul minute aur alag stretches ki ginti batao.** Stretch lagataar jalte minutes ka sabse lamba run hai.
 
 Function `surgeReport(times, w, k)` likho (Python aur C me: `surge_report`) jo ye do numbers lautaye.

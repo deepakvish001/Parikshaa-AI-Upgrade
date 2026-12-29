@@ -1,7 +1,9 @@
-Ek training jungle me `n` camp aur `m` pagdandiyan hain. Har pagdandi do camps ko jodti hai, dono taraf chali ja sakti hai, aur uski ek **difficulty** `w` hai.
+Wo ordered camp pairs gino jinke beech aisa walk hai jisme har trail pichhli se mushkil ho.
 
-Scout ek **trek** banata hai: camp `u` se chalkar ek ya zyada pagdandiyan chalkar camp `v` pahunchta hai. Badge ke liye **har pagdandi us pagdandi se strictly zyada mushkil honi chahiye jo usne usse theek pehle chali thi**. Wo kisi camp se ek se zyada baar guzar sakta hai.
+- `n` camps aur `m` trails hain. Har trail do camps jodti hai, dono taraf chalti hai aur uski difficulty `w` hai.
+- **Trek** camp `u` se shuru hokar ek ya zyada trails se camp `v` tak jaata hai.
+- **Har trail usse thik pehle wali se strictly zyada mushkil honi chahiye.** Camp ek se zyada baar aa sakta hai.
 
-**Aise ordered pairs `(u, v)` gino jinme `u ≠ v` ho aur `u` se `v` tak aisa trek maujood ho.** Har pair ek hi baar gina jaata hai, chahe kitne bhi trek hon.
+**`u ≠ v` wale un ordered pairs `(u, v)` ko gino jinke liye `u` se `v` tak aisa trek hai.** Har pair ek hi baar gina jaata hai.
 
 Function `countTreks(n, trails)` likho (Python aur C me: `count_treks`) jo ye number lautaye.

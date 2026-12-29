@@ -1,10 +1,8 @@
-Toy maker Harish ne lamps ka ek board banaya hai jisme `R` rows aur `C` columns hain. Har lamp jala hua (`1`) ya bujha hua (`0`) hai. Board me do button hain.
+**Lamps ki strips flip karke batao ki ant me kam se kam kitne lamps jale reh sakte hain.** Board me `R` rows aur `C` columns hain, har lamp jala (`1`) ya bujha (`0`) hai. Do buttons hain:
 
-- Pehla button ek row me saath-saath khade kisi bhi `a` lamps ko flip karta hai.
-- Doosra button ek column me upar-neeche khade kisi bhi `b` lamps ko flip karta hai.
+- Pehla ek row me saath-saath wale koi bhi `a` lamps flip karta hai.
+- Doosra ek column me upar-neeche wale koi bhi `b` lamps flip karta hai.
 
-Strip poori board ke andar honi chahiye. Lamp flip karne ka matlab: jala lamp bujh jaata hai aur bujha lamp jal jaata hai. Har baar strip ki jagah Harish chunta hai, aur wo button jitni baar chahe, kisi bhi kram me daba sakta hai.
+Strip poori board ke andar ho. Flip karne se jala lamp bujhta hai aur bujha jalta hai. Strip har baar tum chunte ho, aur buttons kitni bhi baar, kisi bhi kram me daba sakte ho.
 
-**Ant me kam se kam kitne lamps jale reh sakte hain, wo number batao.**
-
-Function `fewestLit(a, b, board)` likho (Python aur C me: `fewest_lit`) jo ye number lautaye.
+`fewestLit(a, b, board)` likho (Python aur C me: `fewest_lit`) jo ye number lautaye.

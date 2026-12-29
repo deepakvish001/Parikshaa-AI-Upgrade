@@ -1,4 +1,4 @@
-Hostel pichhle saal River Road par aa gaya. Warden Meera Nair ki chitthiyan ab bhi purane pate ke saath jaati hain. **`office/letter.js` poora karo.**
+**`office/letter.js` poora karo**: wo sahi address ke saath hostel ka letter print kare, kisi bhi folder se shuru ho.
 
 ```
 node office/letter.js bhola "Please bring 6 cans on Monday."

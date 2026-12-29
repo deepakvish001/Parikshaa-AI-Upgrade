@@ -1,7 +1,9 @@
-Bhola ek signboard paint karta hai jiska text `s` hai, `n` chhote letters, ek line me `n` dabbon me.
+Prefix stamp ki wo length chuno jisse text `s` sabse kam total kharch me ban jaaye.
 
-Wo **ek** rubber stamp banwa sakta hai jis par `s` ke pehle `L` letters hon. Banwane ka kharcha stamp ke har letter par `a` rupaye hai. Phir wo use muft me, jitni baar chahe, kisi bhi `L` lagataar dabbon par laga sakta hai jahan text theek stamp wala text hai. Stamp wali jagahen overlap kar sakti hain. Jo dabba kisi stamp se nahi dhakta use haath se paint karna padta hai, `b` rupaye per dabba. Wo koi stamp na banwaye (`L = 0`) aur sab paint kare, ye bhi theek hai.
+`s` me `n` small letters hain, `n` boxes ki line me. Tum **ek** rubber stamp bana sakte ho jisme `s` ke pehle `L` letters hon. Banane ka kharch stamp ke har letter ke `a` rupaye hai.
 
-**Sabse kam total kharcha batao, aur wo stamp length `L` bhi.** Agar kai lengths sabse kam kharcha deti hain, to sabse chhoti length lo.
+Phir use free me jitni baar chaaho kinhi bhi `L` saath wale boxes par laga sakte ho jahan text theek stamp jaisa hai. Lagi jagahein overlap kar sakti hain. Jo box kisi stamp se dhaka nahi, use haath se paint karna padta hai, `b` rupaye per box. Stamp na banana (`L = 0`) aur sab paint karna bhi allowed hai.
 
-Function `cheapestStamp(s, a, b)` likho (Python aur C me: `cheapest_stamp`) jo kharcha aur `L` lautaye.
+**Sabse kam total kharch aur use dene wali `L` lautao.** Kai lengths de sakti hon to sabse chhoti lo.
+
+Function `cheapestStamp(s, a, b)` likho (Python aur C me: `cheapest_stamp`) jo kharch aur `L` lautaye.

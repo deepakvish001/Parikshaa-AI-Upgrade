@@ -1,4 +1,4 @@
-A small network with `L` layers has to be stored in few bits. Some layers bear this well, others spoil the answer. We may keep `m` layers exact. Which ones?
+Find which layers of a small network suffer most from quantisation, keep `m` of them exact, and measure the error.
 
 The input `X` has one example in each row. With $H_0 = X$, layer $l$ does
 
@@ -12,9 +12,7 @@ $$\mathrm{scale} = \frac{\max |W_l|}{\mathrm{top}}$$
 
 $$W_l \to \mathrm{scale} \cdot \text{round}(W_l / \mathrm{scale})$$
 
-A matrix of zeros stays as it is.
-
-The **error** of a changed network is the mean of the squared difference between its answer and the exact answer, over all rows and all columns of the answer. Do three steps:
+A matrix of zeros stays as it is. The **error** of a changed network is the mean of the squared difference between its answer and the exact answer, over all rows and columns of the answer. Do three steps:
 
 1. for each layer, quantise **only this layer** and find the error;
 2. choose `m` layers to keep exact: again and again take the layer with the largest error among those not yet chosen. Errors less than `0.000000001` below that largest one count as equal to it, and then the layer nearest to the input is taken;

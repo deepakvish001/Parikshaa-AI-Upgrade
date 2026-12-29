@@ -1,7 +1,9 @@
-Ek printing press bahut lamba banner chhapti hai. Operator use letter letter type nahi karta. Wo `m` **runs** type karta hai: har run ek letter aur ek number hai, matlab "ye letter itni baar chhapo". Saath wale do runs ke letters hamesha alag hote hain.
+Runs me di gayi bahut lambi string ke palindrome substrings gino, aur sabse lamba nikaalo.
 
-Chhape hue banner ka **mirror piece** padosi letters ka wo block hai jo dono siron se same padha jaata hai. Alag jagah ke pieces alag gine jaate hain.
+String `m` **runs** me di gayi hai: har run ek letter aur ek number hai, matlab "ye letter itni baar". Do saath wale runs ke letters hamesha alag hote hain.
 
-**Banner ke mirror pieces ki ginti aur sabse lambe piece ki length batao.**
+**Mirror piece** poori string ke saath wale letters ka wo block hai jo dono taraf se same padhta hai. Alag jagah ke pieces alag ginte hain.
 
-Function `bannerMirrors(letters, lengths)` likho (Python aur C me: `banner_mirrors`) jo dono lautaye.
+**Mirror pieces ki ginti aur sabse lambe ki length lautao.**
+
+Function `bannerMirrors(letters, lengths)` likho (Python aur C me: `banner_mirrors`).

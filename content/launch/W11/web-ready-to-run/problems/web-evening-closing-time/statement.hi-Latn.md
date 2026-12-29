@@ -1,4 +1,4 @@
-Har shaam label desk ke server ko `SIGTERM` signal se rukne ko kaha jaata hai, aur printer se aadha label nikalta hai. **`closing.js` me `closeWhenTold(server, database, limitMs)` poora karo.** Ise server ke sunne se pehle ek baar call kiya jaata hai.
+**`closing.js` me `closeWhenTold(server, database, limitMs)` poora karo taaki server band karne se koi request aadhi na kate.** Ise server ke sunne se pehle ek baar call karte hain.
 
 Program ko `SIGTERM` ya `SIGINT` (Ctrl+C) mile to:
 

@@ -1,6 +1,4 @@
-A festival kitchen has `m` big vessels, numbered `0` to `m-1`. There are `k` cooks. Each cook has a slip that lists the **2 or 3 vessels** needed for one dish, in the order the head halwai happened to write them. A vessel can be in only one cook's hands.
-
-**Write the method `static void shoot(Vessel[] vessels, int[] need, Runnable dish)`.** It takes every vessel listed in `need` with `vessels[i].take()`, runs `dish.run()` once, and gives every one of those vessels back with `vessels[i].put()`.
+**Write the method `static void shoot(Vessel[] vessels, int[] need, Runnable dish)`.** It takes every vessel listed in `need` with `vessels[i].take()`, runs `dish.run()` once, and gives every one of those vessels back with `vessels[i].put()`. There are `m` vessels, `0` to `m-1`, and `k` cooks; a cook's `need` lists **2 or 3 vessels** in any order, and a vessel can be in only one cook's hands.
 
 The rules:
 

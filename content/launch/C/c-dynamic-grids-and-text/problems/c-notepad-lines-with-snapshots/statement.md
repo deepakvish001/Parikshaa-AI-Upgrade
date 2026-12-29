@@ -1,11 +1,13 @@
-The festival desk writes its announcements in a small notepad. The text is a list of lines, and both the list and every line can grow. At any moment the whole text can be saved, and any saved state can be brought back later, **as often as wanted**.
+Write functions for a notepad whose text can be edited, saved and brought back.
+
+The text is a list of lines, and both the list and every line can grow. A saved state can be restored **as often as wanted**.
 
 ```c
 typedef struct { char *s; int len; int cap; } Line;
 typedef struct { Line *lines; int n; int cap; } Text;
 ```
 
-**Write these functions.** A text starts as `{NULL, 0, 0}`. Positions count from 0 and are always valid. Every `Line.s` must be a normal string ending in a zero byte.
+A text starts as `{NULL, 0, 0}`. Positions count from 0 and are always valid. Every `Line.s` must be a normal string ending in a zero byte.
 
 - `void insertLine(Text *t, int at, const char *word)` puts a new line holding `word` before position `at` (`at` may equal `n`).
 - `void appendWord(Text *t, int at, const char *word)` adds the letters of `word` at the end of line `at`.

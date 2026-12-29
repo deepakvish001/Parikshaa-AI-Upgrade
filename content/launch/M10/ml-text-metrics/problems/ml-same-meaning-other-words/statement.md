@@ -1,4 +1,4 @@
-A bus station says each announcement again in simpler words. `the coach departs shortly` and `our bus leaves soon` share no word, but passengers marked them as nearly the same. We build a score that sees this from word vectors, and then test whether it follows the passengers' marks.
+Score how close in meaning each pair of texts is, using word vectors, then check the scores against people's marks with a correlation. `the coach departs shortly` and `our bus leaves soon` share no word, but passengers marked them as nearly the same.
 
 There are $V$ words, numbered from 0, and word $w$ has the vector `vectors[w]` of length $d$. There are $M$ pairs of texts: an original and a simpler version, both lists of word numbers.
 

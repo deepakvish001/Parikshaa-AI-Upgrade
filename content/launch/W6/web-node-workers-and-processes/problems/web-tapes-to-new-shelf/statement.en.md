@@ -1,4 +1,4 @@
-The village elders told their stories on tape. A given program, `copy-tapes.js`, copies them to the library's new computer. **Finish `report.js`**: it starts `copy-tapes.js` once, reads what it writes, and at the end says whose voices are on the shelf. `copy-tapes.js` and its `box.json` are read-only.
+**Finish `report.js`**: it starts `copy-tapes.js` once, reads what it writes, and at the end says whose voices are on the library's shelf. `copy-tapes.js` copies old voice tapes to the computer; it and its `box.json` are read-only.
 
 `copy-tapes.js` writes a line on standard output for each tape: `copied` or `skipped`, the tape's number, and whose voice it is.
 

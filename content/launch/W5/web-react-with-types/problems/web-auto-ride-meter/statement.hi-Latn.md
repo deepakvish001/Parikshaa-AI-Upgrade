@@ -1,4 +1,4 @@
-Auto free hai, ride par hai, halt par ruka hai, ya paise ka intezaar kar raha hai. **`meter.ts` me types `Ride` aur `Action` aur function `meter` likho.** Baaki files fixed hain.
+**`meter.ts` me types `Ride`, `Action` aur function `meter` likho.** Auto free, ride par, ruka hua, ya paise ke intezaar me hota hai. Baaki files fixed.
 
 Abhi `Ride` ka har fact missing ho sakta hai, aur page `NaN` km dikhata hai. Har `kind` ko uske apne facts do, sab zaroori:
 

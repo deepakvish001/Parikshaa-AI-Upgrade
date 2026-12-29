@@ -1,4 +1,4 @@
-Ramzan sells clay pots at a three-day fair. Each evening he wants one table: what went, and what it brought in. **Write the component `FairEarnings` in `fair-earnings.jsx`.** The other files are fixed. The buttons above the table choose the day, and your component gets that day's name as `day` and its list as `sales`.
+**Write the component `FairEarnings` in `fair-earnings.jsx`**: one table for a potter's day at a fair, what was sold and what it brought in. The other files are fixed. The buttons above the table choose the day, and your component gets that day's name as `day` and its list as `sales`.
 
 - The `caption` is the day. The head has Item, Price, Sold, Earned, as now.
 - The body (`tbody`) has **one row for each sale**, in the order of the list. The item is a row heading, `<th scope="row">`. Then come three cells: `₹5`, `120` and `₹600`. Earned is price times sold. An item with 0 sold keeps its row and shows `₹0`.

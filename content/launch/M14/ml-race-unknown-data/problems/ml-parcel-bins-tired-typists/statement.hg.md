@@ -1,19 +1,17 @@
-Ek post office parcels ko teen bins mein baantta hai, `0`, `1` aur `2`. Machines ne har parcel ko naapa, aur thake hue typists ne uska bin type kiya. **Naye parcels ke liye sahi bin batao.** Model tum khud banaoge.
+Purane parcels ke, aksar galat type hue bins se seekh kar **naye parcels ka sahi bin (`0`, `1` ya `2`) batao**.
 
-Office apne data ke baare mein ye jaanta hai:
+**`sort_parcels(old, typed, new)` likho.** `old` `(n, d)` floats, `typed` `n` type kiye bins, `new` `(q, d)`. 0 se 2 tak `q` whole numbers return karo. Inputs ko mat badalna. Model tum banao.
 
-- Ek bin ke parcels ek jaise dikhte hain: naap mein har bin **ek dher** hai. Dher thode se ek doosre par chadhte hain, aur teeno ki shape ek jaisi hai aur parcels lagbhag barabar.
-- Naap alag alag units mein hain, aur kuch naap saath saath chalte hain.
-- **Lagbhag teen mein se ek type kiya bin galat hai**, aur galtiyan barabar nahi banti: kuch bins mein baaki se bahut zyada hain. Kaunse aur kitni, ye kisi ne nahi likha.
-- Naye parcels par tumhe **sahi** bin se jaancha jaata hai, us se nahi jo typist likhta.
-- Pehle wala program sabse paas ke purane parcels se vote karwata tha. Wo 70 percent ke aas paas hi raha, bahut zyada parcels dene par bhi.
+Data ke baare mein:
 
-Score ek test file ke saare cases ke saare naye parcels par nikalta hai:
+- Har bin measurements mein **ek dher** hai. Dher thoda overlap karte hain, sabki shape same aur parcels lagbhag barabar.
+- Measurements ki units alag hain, aur kuch saath-saath hilte hain.
+- **Lagbhag har teen mein ek type kiya bin galat**, barabar nahi: kuch bins ko bahut zyada. Kaunse aur kitna, likha nahi.
+- Naye parcels **sahi** bin se jaanche jaate hain, type kiye se nahi.
+- Sabse paas wale purane parcels ka vote 70 percent ke aas-paas ruka, zyada parcels se bhi.
+
+File ke saare naye parcels par:
 
 $$\text{score} = \frac{\#\{\text{new parcels with the right bin}\}}{\#\{\text{new parcels}\}}$$
 
-Jawab tab pass hota hai jab $\text{score} \ge 0.84$.
-
-**`sort_parcels(old, typed, new)` likho.** `old` shape `(n, d)` ka float array hai, `typed` mein `n` type kiye bins hain, aur `new` ki shape `(q, d)` hai. 0 se 2 tak ke `q` whole numbers return karo. Inputs ko mat badalna.
-
-Function ke aas paas ka program cases padhta hai aur tumhare jawab print karta hai.
+$\text{score} \ge 0.84$ par pass.

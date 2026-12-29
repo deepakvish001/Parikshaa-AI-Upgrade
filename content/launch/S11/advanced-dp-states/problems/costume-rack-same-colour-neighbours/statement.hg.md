@@ -1,4 +1,4 @@
-Ek drama troupe ke costume room me `m` rang ke costumes hain. Rang `i` ke `a[i]` costumes hain. Ek hi rang ke costumes bilkul ek jaise dikhte hain. Sabko ek hi rail par ek row me taangna hai.
+`m` rang ke costumes hain, rang `i` ke `a[i]`. Ek hi rang ke costumes bilkul ek jaise dikhte hain. Sabko ek hi row me taangna hai.
 
 **Twin pair** matlab do padosi costumes jinka rang same ho. Jaise red, red, red, blue wali row me do twin pairs hain.
 

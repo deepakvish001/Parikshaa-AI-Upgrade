@@ -1,7 +1,9 @@
-Vault engineers ek strong room ke neeche ka floor check kar rahe hain. Floor par `n` marks hain, har ek ki height pata nahi (whole number, negative bhi ho sakti hai). Unke paas `m` reports hain. Report `j` hai `a b d`: "mark `b` ki height minus mark `a` ki height `d` hai".
+Har wo report dhoondo jise akele hatane par baaki saari reports aapas me mel khaayein.
 
-Reports aapas me takra sakti hain. Chief engineer **theek ek report** hatakar baaki rakhna chahta hai.
+- Floor par `n` marks hain, har ek ki height pata nahi (whole number, negative bhi ho sakti hai).
+- `m` reports hain. Report `j` hai `a b d`: "mark `b` ki height minus mark `a` ki height `d` hai". Reports aapas me takra sakti hain.
+- **Theek ek report** hatayi jaati hai aur baaki rakhi jaati hain.
 
-**Har wo report `j` dhoondo ki sirf report `j` ko hatane par heights ka koi set baaki saari reports se mel kha jaye.**
+Report `j` tab chalti hai jab sirf use hatane par heights ka koi set baaki saari reports se mel khaaye.
 
-Function `suspects(n, a, b, d)` likho jo in reports ke numbers badhte order me lautaye. Reports `1` se numbered hain.
+Function `suspects(n, a, b, d)` likho. **In reports ke numbers badhte order me return karo.** Reports `1` se numbered hain.

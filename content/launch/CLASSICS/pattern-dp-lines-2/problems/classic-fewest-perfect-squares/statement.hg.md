@@ -1,4 +1,6 @@
-Sonpur gaon apna chowk pakka kar raha hai. Farsh ko theek `n` square feet area chahiye. Patthar wala sirf **square slabs bechta hai jinki side poora number ho**: 1 × 1, 2 × 2, 3 × 3 aur aage, har size jitne chaho utne. Slab kaate nahi ja sakte, aur sirf unka total area matter karta hai.
+Theek `n` square feet area ko kam se kam square slabs se banao.
+
+Sirf **square slabs hain jinki side poora number hai**: 1 × 1, 2 × 2, 3 × 3 aur aage, har size jitne chaho utne. Slab kaate nahi ja sakte, aur sirf unka total area matter karta hai.
 
 **Sabse kam kitne slabs ka area jodkar theek `n` banta hai, wo batao.**
 

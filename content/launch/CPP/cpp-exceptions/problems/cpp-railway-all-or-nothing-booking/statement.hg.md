@@ -1,6 +1,7 @@
-Railway coach mein seats `1` se `n` tak hain. Uska chart `n` characters ki string hai: free seat ke liye `.`, warna passenger ka capital letter. Ek family ek request mein kai seats book ya cancel karti hai. Request **poori ho ya bilkul na ho**, beech mein kuch bhi bigde.
+Class `Chart` likho, jo ek request mein kai train seats book ya cancel kare, aur request **poori ho ya bilkul na ho**.
 
-**Class `Chart` likho:**
+Coach mein seats `1` se `n` tak hain. Chart `n` characters ki string hai: free seat ke liye `.`, warna passenger ka capital letter.
+
 - `Chart(int n)`: saari seats free;
 - `const string& seats() const`: chart;
 - `int sold() const`: li hui seats ki ginti;
@@ -14,4 +15,4 @@ Dono list ko order mein chalte hain. Har entry ke liye:
 
 Kuch bhi throw ho to chart aur `sold()` bilkul request se pehle jaise hone chahiye, aur exception bina badle caller tak pahunchni chahiye. Jo tickets print ho chuke wo print hi rehte hain; printer unhe ginta hai.
 
-Class ke aas paas ka program likha hua hai. Wo printer ko chuni hui call par jam karata hai, aur har request ke baad result, chart, biki seats aur ab tak print hue tickets print karta hai.
+Baaki likha hua hai: wo printer ko chuni hui call par jam karata hai aur har request ke baad result, chart, biki seats aur print hue tickets print karta hai.

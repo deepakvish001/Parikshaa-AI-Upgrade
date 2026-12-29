@@ -1,9 +1,3 @@
-At the college fest, `n` students stand in one line for the march-past. Student `i` wears a badge with the number `a[i]`.
+**Find the smallest number the board can show.** Write the function `smallestBoard(k, a)` (in Python and C: `smallest_board`) that returns this number.
 
-The line must be cut into **exactly `k` teams**. A team is one or more students who stand next to each other, and every student is in one team.
-
-The **code** of a team is the XOR of the badge numbers in it. A score board then shows one number: the bitwise **OR** of the `k` team codes. So a bit of the board is lit if it is `1` in **at least one** code.
-
-**Find the smallest number the board can show.**
-
-Write the function `smallestBoard(k, a)` (in Python and C: `smallest_board`) that returns this number.
+`n` students stand in a line, and student `i` has badge number `a[i]`. Cut the line into **exactly `k` teams**: each team is one or more neighbouring students, and every student is in one team. A team's **code** is the XOR of its badge numbers. The board shows the bitwise **OR** of the `k` codes, so a bit is lit if it is `1` in **at least one** code.

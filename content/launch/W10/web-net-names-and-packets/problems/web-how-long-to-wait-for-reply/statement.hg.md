@@ -1,4 +1,4 @@
-Tum ek pahadi gaon mein chitthiyan bhejte ho aur jawab ka intezaar karte ho. Kitni der baad kaho ki "chitthi kho gayi" aur dobara likho? Kam ruke to chitthiyan barbaad, zyada ruke to din barbaad. **TCP** sender ko har packet ke saath yahi chinta hai. Wo intezaar ka time jawabon se seekhta hai.
+**Class `WaitTimer` likho, jo jawabon ke time se seekhe ki TCP sender ko jawab ka kitna intezaar karna chahiye.**
 
 Timer teen numbers rakhta hai, milliseconds mein:
 
@@ -18,6 +18,6 @@ Events teen tarah ke hain.
 
 **`timeout`**: jawab time par nahi aaya. `rto` double hota hai, par `60000` se upar kabhi nahi jaata. `srtt` aur `rttvar` waise hi rehte hain.
 
-**Class `WaitTimer` likho.** Usme `reply(ms, sentAgain)` hai, jahan `again` ke liye `sentAgain` `true` hota hai, phir `timeout()`, aur `wait()`, jo abhi ka `rto` return karta hai. Kuch bhi round mat karo.
+Usme `reply(ms, sentAgain)` hai, jahan `again` ke liye `sentAgain` `true` hota hai, phir `timeout()`, aur `wait()`, jo abhi ka `rto` return karta hai. Kuch bhi round mat karo.
 
 Do baatein humne chhodi hain: sender ki ghadi kitni baareek chalti hai, aur connection kholne ka ek khaas rule. Class ke aas paas ka program events chalata hai aur har ek ke baad `wait()` print karta hai.

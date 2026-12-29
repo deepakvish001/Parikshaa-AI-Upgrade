@@ -1,17 +1,15 @@
-Judge Farida Merchant in Kota uses a small network to turn a dancer's measurements into shares for the prizes. The program in the editor is meant to do this, but it is broken.
+Repair a two-layer forward pass that must give prize shares for every size.
 
-`X` has shape `(n, d)`, one row per dancer. The hidden layer has `W1` of shape `(d, h)` and `b1` of shape `(h,)`. The output layer has `W2` of shape `(h, c)` and `b2` of shape `(c,)`. The rule is
+`X` `(n, d)`, hidden layer `W1` `(d, h)`, `b1` `(h,)`, output layer `W2` `(h, c)`, `b2` `(c,)`:
 
 $$A = \text{ReLU}(X W_1 + b_1), \quad Z = A W_2 + b_2$$
 
-**ReLU** keeps a positive number and turns a negative one into 0. Here $A$ is the table of hidden values and $Z$ the table of prize scores. The share of prize $k$ for dancer $i$ is
+**ReLU** keeps a positive number and makes a negative one 0.
 
 $$P_{ik} = \frac{\exp(Z_{ik})}{\sum_{j} \exp(Z_{ij})}$$
 
 where $j$ runs over all `c` prizes.
 
-What people see: with one dancer and one hidden unit the answers are right. With other sizes the program sometimes stops with an error. Sometimes it prints numbers without any error, but they are wrong.
+With one row and one hidden unit the answers are right. With other sizes the program sometimes stops with an error, sometimes prints wrong numbers without any error.
 
-**Repair `dance_shares(X, W1, b1, W2, b2)`** so that it returns the table $P$ of shape `(n, c)` for every size. Do not change the inputs.
-
-The program around your function reads the cases and prints the results.
+**Repair `dance_shares(X, W1, b1, W2, b2)`** so that it **returns the table $P$** of shape `(n, c)` for every size. Do not change the inputs.

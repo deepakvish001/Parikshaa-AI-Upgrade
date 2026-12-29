@@ -1,4 +1,4 @@
-A stall at the village fair hangs `n` balloons in a row. Balloon `i` has the colour `colour[i]`.
+Pop all the balloons in a row in the order that gives the most points. There are `n` balloons, and balloon `i` has the colour `colour[i]`.
 
 In one turn you choose some **neighbouring balloons of the same colour** and pop them. If you pop `k` balloons in one turn, you get `k × k` points. Then the row closes up, so the balloons on both sides of the gap become neighbours. You continue until no balloon is left.
 

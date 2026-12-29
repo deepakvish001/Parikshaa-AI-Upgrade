@@ -1,6 +1,4 @@
-Theek hua mixer test bench par ghanton chalta hai, aur ek meter **har das second** me uska temperature bhejta hai. Purana program har reading ka ek document likhta hai. Ek bench ke din me 8,640 ho jaate hain, aur din ke ghante dikhane wale page ko sab padhne padte hain.
-
-**`readings.js` dobara likho** taaki `hours` me har bench ke **har ghante ka ek document** ho, aur kahin aur kuch na likha jaaye. `server.js`, `db.js` aur `clock.js` taiyaar hain.
+**`readings.js` dobara likho** taaki test bench ki temperature readings, jo **har das second** aati hain, `hours` me har bench ke **har ghante ke ek document** me rahein, aur kahin kuch na likha jaaye. `server.js`, `db.js`, `clock.js` taiyaar hain. Purana program ek bench ke din me 8,640 documents likhta hai.
 
 ```json
 {"_id": "B2 2026-03-04T10", "bench": "B2", "hour": "2026-03-04T10",

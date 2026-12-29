@@ -1,7 +1,10 @@
-Ek engineer ke paas aadhe bane pul par `n` platforms aur unke beech `m` one-way legs ka map hai. Leg `i` platform `a[i]` se platform `b[i]` tak jaati hai, `len[i]` metre lambi hai, aur `steep[i]` steep leg (seedhi) ke liye `1` aur flat ke liye `0` hai. In legs par chal kar koi chhode hue platform par kabhi wapas nahi aata.
+Platform `1` se platform `n` tak ka sabse chhota allowed route aur us lambai wale routes ki ginti batao.
 
-Mazdooron ke paas bhaari auzaar hain, isliye route me **do steep legs ek ke turant baad doosri kabhi nahi** honi chahiye.
+- `n` platforms aur `m` one-way legs hain. Leg `i` `a[i]` se `b[i]` jaati hai, `len[i]` metre lambi, `steep[i]` steep ke liye `1` aur flat ke liye `0`.
+- Chhode hue platform par koi wapas nahi aata.
+- Route me **do steep legs ek ke turant baad doosri kabhi nahi**.
+- Do routes alag hain agar legs ki list alag ho.
 
-**Platform `1` se platform `n` tak ke allowed routes me sabse chhoti lambai batao aur us lambai wale routes ki ginti, modulo `1000000007`.** Do routes alag hain agar unki legs ki list alag hai.
+**Sabse chhoti lambai aur aise routes ki ginti modulo `1000000007` lautao.** Koi allowed route na ho to lambai `-1` aur ginti `0`.
 
-Function `shortestWalk(n, a, b, len, steep)` likho (Python aur C me: `shortest_walk`) jo lambai aur ginti lautaye. Koi allowed route na ho to lambai `-1` aur ginti `0` hai.
+Function `shortestWalk(n, a, b, len, steep)` likho (Python aur C me: `shortest_walk`).

@@ -1,7 +1,10 @@
-A sniffer dog checks a row of `n` bags, numbered `1` to `n`. At second `0` the dog is at bag `s` and faces bag `n`. Every second it moves to the next bag in the direction it faces. **At bag `n` it turns back towards bag `1`, and at bag `1` it turns towards bag `n` again**, without waiting. It never stops. If `n = 1`, the dog stays at the only bag.
+For each question, find the second at which the dog sniffs bag `p` for the `k`-th time.
 
-The dog **sniffs** the bag it is at, once at every second `0, 1, 2, ...`.
+- There are `n` bags numbered `1` to `n`. At second `0` the dog is at bag `s`, facing bag `n`.
+- Each second it moves to the next bag in its direction. **At bag `n` it turns towards bag `1`, and at bag `1` towards bag `n`**, without waiting. If `n = 1`, it stays.
+- It sniffs the bag it is at, once at every second `0, 1, 2, ...`.
+- There are `q` separate questions, each with its own `n`, `s`, `p` and `k`.
 
-You are asked `q` separate questions, each with its own `n`, `s`, `p` and `k`. **At which second does the dog sniff bag `p` for the `k`-th time?**
+**At which second does it sniff bag `p` for the `k`-th time?**
 
-Write the function `sniffTimes(queries)` (in Python and C: `sniff_times`) that returns the answer to every question.
+Write the function `sniffTimes(queries)` (in Python and C: `sniff_times`) that returns every answer.

@@ -1,4 +1,4 @@
-Har shaam Bhola Sarayu hostel ke blocks me paani ke bhare hue cans ginte hain. Program har block ka number poochta hai, par print kuch aur hi karta hai. **`evening.js` poora karo.**
+**`evening.js` poora karo**: wo type kiye gaye har block ke bhare paani ke cans aur unka total print karta hai. Aaj wo kuch aur hi print karta hai.
 
 ```
 node evening.js A C D

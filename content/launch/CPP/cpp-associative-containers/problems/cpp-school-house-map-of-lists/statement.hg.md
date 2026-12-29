@@ -1,4 +1,4 @@
-Ek school sports day ke liye students ko houses mein baantta hai. Naya house kabhi bhi ban sakta hai, bas koi student usme join kare. Jis house mein **ek bhi student nahi, wo house hai hi nahi**.
+Students ko houses mein rakho: naya house bas student ke join karne se banta hai, aur jis house mein **ek bhi student nahi wo hai hi nahi**.
 
 **Class `Houses` likho** jisme chaar functions hon:
 

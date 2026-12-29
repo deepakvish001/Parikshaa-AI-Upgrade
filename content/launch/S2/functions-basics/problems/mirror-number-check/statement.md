@@ -1,8 +1,4 @@
-Kavya travels to college every day by city bus, and she collects old bus passes. She calls a pass **lucky** when its number is a **mirror number**: it reads the same from left to right and from right to left. For example, 4554 and 7 are mirror numbers, but 4550 is not.
-
-Kavya has `t` pass numbers. **For each one, print `YES` if it is a mirror number, and `NO` if it is not.**
-
-Some things to keep in mind:
+A **mirror number** reads the same from left to right and from right to left. For example, 4554 and 7 are mirror numbers, but 4550 is not. You get `t` numbers. **For each one, print `YES` if it is a mirror number, and `NO` if it is not.**
 
 - The number 0 is a mirror number. Every one-digit number is a mirror number.
 - A number is written without leading zeros. So 10 read backwards is 01, which is just the number 1, and 10 is **not** a mirror number.

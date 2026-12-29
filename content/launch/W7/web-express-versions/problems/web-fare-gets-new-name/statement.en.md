@@ -1,4 +1,4 @@
-Kochi's fare API sends `fare`, in rupees. It becomes `farePaise`, in paise. Not all apps can change on one day, so there are two steps. **Write both in `server.js`.** `STEP` in the environment is `1` or `2`; without it, `1`. You cannot change `fares.js`, which keeps the fares.
+**Write both steps in `server.js`** that move a fare API from `fare`, in rupees, to `farePaise`, in paise, because not all apps can change on one day. `STEP` in the environment is `1` or `2`; without it, `1`. You cannot change `fares.js`, which keeps the fares.
 
 **Step 1: both names**
 

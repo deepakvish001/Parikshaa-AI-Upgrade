@@ -1,4 +1,4 @@
-Cricket ground par chaar log pass lene aaye hain. Pass ke teen types haath se copy hue the, aur ab aapas me mel nahi khaate, isliye har front `undefined` se shuru hota hai. **`passes.ts` theek karo: chaaron types, phir functions `front` aur `join`.** Type `Gate` aur function `back` sahi hain.
+**`passes.ts` theek karo: chaaron types, phir functions `front` aur `join`.** Ye cricket ground ke pass banate hain. Pass ke teen types haath se copy hue the aur ab mel nahi khaate, isliye har front `undefined` se shuru hota hai. Type `Gate` aur function `back` sahi hain.
 
 `interface` ek object ki shape batata hai, jaise `type` batata hai. Ek se doosra ban sakta hai:
 

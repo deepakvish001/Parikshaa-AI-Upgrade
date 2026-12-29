@@ -1,5 +1,10 @@
-A new bridge has a ramp with `n` railing posts in a row. Post `i` now has height `a[i]`. In the finished ramp, **each post must be at least `g` higher than the post before it**. The builder may recut a post to **any whole height**, even a negative one (measured from the deck mark). Some posts are already set in concrete: `f[i] = 1` means post `i` **cannot be changed**.
+Change as few values as possible so that each is at least `g` more than the one before, with some values fixed.
 
-**Find the smallest number of posts to recut. If it cannot be done, print -1.**
+There are `n` railing posts in a row, and post `i` has height `a[i]`. In the finished row, **each post must be at least `g` higher than the post before it**.
+
+- You may recut a post to **any whole height**, even a negative one.
+- If `f[i] = 1`, post `i` **cannot be changed**.
+
+**Return the smallest number of posts to recut. If it cannot be done, print -1.**
 
 Write the function `fewestRecuts(n, g, a, f)` (in Python and C: `fewest_recuts`) that returns the answer.

@@ -1,4 +1,4 @@
-Phaltan bus depot par clerk buses ke board ke paas baithkar announcement likhta hai. Page chalta hai, par har letter par board ki saari 12 rows phir se draw hoti hain. Upar ki patti unhe ginti hai: jo row draw hoti hai wo `Rows drawn` me ek jodti hai. **`depot.tsx` badlo taaki announcement likhne se koi row draw na ho.** Baaki files fixed hain.
+**`depot.tsx` badlo taaki announcement likhne se koi row draw na ho.** Abhi har letter bus board ki saari 12 rows phir draw karta hai; upar ki patti har draw hui row ke liye `Rows drawn` me ek jodti hai. Baaki files fixed hain.
 
 - **Likhte waqt** preview aur bache hue letters har letter ke saath badalte hain, aur `Rows drawn` waisa hi rehta hai. **Late buses only** on ho tab bhi.
 - **Read out** bhi koi row draw nahi karta.

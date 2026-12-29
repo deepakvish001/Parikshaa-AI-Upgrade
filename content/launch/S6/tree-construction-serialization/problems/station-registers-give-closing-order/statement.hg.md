@@ -1,12 +1,11 @@
-Ek branch line ek head station se shuru hoti hai. Har station se aage zyada se zyada do lines jaati hain: ek **left** line aur ek **right** line. Har station ka apna code `1` se `n` tak hai.
+Stations ke binary tree ke do register se station codes closing order me print karo.
 
-Line ka map kho gaya hai, par do register bache hain.
+Har station se aage zyada se zyada ek **left** aur ek **right** line hai. Codes `1` se `n` hain, har ek ek baar.
 
-- **Opening register** pehle station likhta hai, phir uski left line ka sab kuch, phir right line ka sab kuch.
-- **Track register** pehle left line ka sab kuch likhta hai, phir station, phir right line ka sab kuch.
+- **Opening register** pehle station, phir left line ka sab, phir right line ka sab likhta hai.
+- **Track register** left line ka sab, phir station, phir right line ka sab likhta hai.
+- Closing order: pehle left line ka sab, phir right line ka sab, aur **uske baad hi station khud**.
 
-Sardiyon me closing alag tarah hoti hai: pehle left line ka sab kuch band hota hai, phir right line ka sab kuch, aur **uske baad hi station khud**.
-
-**Station codes closing order me print karo.**
+**Station codes closing order me lautao.**
 
 Function `closingOrder(opening, track)` likho (Python aur C me: `closing_order`).

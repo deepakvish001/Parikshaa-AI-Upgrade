@@ -1,16 +1,16 @@
-Kochi ki ek cab app trip ka time guess karna seekhti hai. Baadh ki wajah se kuch trips mein ghante lagte hain, aur squared miss mein wahi kuch trips poori training par raaj karti hain. Isliye team ek naram loss use karti hai: miss $r = p - y$ (guess minus truth) aur limit $\delta > 0$ (delta) ke liye
+Huber loss theek karo, jo squared loss se naram loss hai. Miss $r = p - y$ (guess minus sach) aur limit $\delta > 0$ (delta) ke liye:
 
 $$H_\delta(r) = \frac{1}{2} r^2 \quad \text{if } |r| \le \delta$$
 
 $$H_\delta(r) = \delta \cdot \left(|r| - \frac{\delta}{2}\right) \quad \text{if } |r| > \delta$$
 
-Chhote miss square hote hain, bade miss seedhi line par badhte hain, aur dono hisse bina uchhaal ke milte hain.
+Chhoti miss square hoti hai, badi seedhi line par badhti hai, aur dono hisse bina uchhaal ke milte hain.
 
-Team ko har limit ke liye do numbers chahiye: $n$ trips par **mean loss**, aur **slope**, yaani guess $p$ ke hisaab se $H_\delta(r)$ ke derivative ka trips par mean. Positive slope ka matlab hai ki guess kam karne se loss ghatega.
+Har limit ke liye $n$ trips ka **mean loss** chahiye, aur **slope**: guess $p$ ke hisaab se $H_\delta(r)$ ke derivative ka trips par mean. Positive slope matlab guess neeche karne se loss ghatega.
 
-Editor mein rakha program **toota hua** hai. Team ne do baatein dekhi:
+Editor wala program **kharab** hai:
 
-- ek guess dheere dheere truth se door jaaye, to $|r| = \delta$ par loss achanak upar uchhalta hai;
-- jab zyadatar guess bahut **kam** hote hain, to training unhe aur neeche dhakelti hai.
+- jab ek guess dheere-dheere sach se door jaata hai, loss $|r| = \delta$ par achanak uchhal jaata hai;
+- jab zyada tar guesses bahut **kam** hain, training unhe aur neeche dhakelti hai.
 
-**`gentle_loss(guess, truth, deltas)` ko theek karo.** `guess` aur `truth` `n` lambai ke 1-D float arrays hain, `deltas` 1-D float array hai. `deltas` jitne lambe do 1-D arrays return karo: mean loss aur slopes. Inputs ko mat badalna. Toota program sample 1 mein hi fail hota hai.
+**`gentle_loss(guess, truth, deltas)` theek karo.** `guess` aur `truth` `n` lambai ke 1-D float arrays hain, `deltas` 1-D float array. `deltas` jitne lambe **do 1-D arrays return karo**: mean losses aur slopes. Inputs mat badalna. Kharab program sample 1 par hi fail hota hai.

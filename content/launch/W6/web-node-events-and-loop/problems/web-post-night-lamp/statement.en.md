@@ -1,4 +1,4 @@
-At the weather post a lamp blinks for the night bus, and a heartbeat tells the valley that the post is awake. **Write `lamp.js`** with two functions.
+**Write `lamp.js`** with two functions: a blinking lamp that can be started and stopped, and a heartbeat that does not keep the program alive.
 
 **`createLamp(everyMs, blink)`** gives an object with two methods. A new lamp is dark.
 

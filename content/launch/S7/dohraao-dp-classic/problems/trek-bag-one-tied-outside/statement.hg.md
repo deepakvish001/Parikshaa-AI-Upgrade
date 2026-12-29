@@ -1,7 +1,9 @@
-Meera trek ke liye packing kar rahi hai. Uske bag ke andar zyada se zyada `W` gram aa sakte hain. `n` cheezein hain. Cheez `i` ka wazan `w[i]` gram hai aur uska fayda `v[i]` points. Har cheez zyada se zyada ek baar le sakte hain.
+Bag aur ek bahar wali strap ke saath cheezein aise chuno ki total fayda sabse zyada ho.
 
-Bag par **ek bahar wali strap** bhi hai. Wo wahan **zyada se zyada ek** cheez baandh sakti hai. Cheez tabhi baandhi ja sakti hai jab uska wazan `T` gram se zyada na ho, aur bandhi cheez `W` gram me **nahi gini jaati**.
+- Bag ke andar zyada se zyada `W` gram.
+- `n` cheezein hain. Cheez `i` `w[i]` gram ki hai aur `v[i]` points deti hai. Har ek zyada se zyada ek baar.
+- Strap par **zyada se zyada ek** cheez. Uska wazan `T` gram se zyada na ho, aur wo `W` gram me **nahi gini jaati**.
 
-**Wo jo kuch le jaati hai uska sabse zyada total fayda batao.** Agar kuch bhi nahi le ja sakti, to jawab `0` hai.
+**Sabse zyada total points lautao. Kuch na le ja sakein to `0`.**
 
 Function `bestUse(W, T, w, v)` likho (Python aur C me: `best_use`) jo ye number lautaye.

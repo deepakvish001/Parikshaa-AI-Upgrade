@@ -1,4 +1,4 @@
-Ek detector har picture ke liye tay ginti ke guesses deta hai. Uske decoder mein kai layers hain, aur **har** layer guesses ka poora set deti hai jise train kiya jaata hai. Poore decoder ka training signal banao: jodiyan, losses aur wapas behne wala gradient.
+Detector ke poore decoder ka training signal banao: **har** layer ke liye jodiyan, losses aur gradient.
 
 ### Setup
 

@@ -1,4 +1,4 @@
-Ek school me Saturday ko clubs hote hain. Student ek club me ho sakta hai, kai me, ya kisi me nahi. Clubs sambhalne wale teacher ke page par teen searches hain, aur teeno abhi poore school ko de deti hain.
+**`clubs.js` ke teen functions poore karo** jo students ko unke school clubs se dhoondhte hain. `students` collection hai.
 
 Har student ek document hai. `clubs` **naamon ki list** hai, us kram me jisme student ne join kiya. Wo hamesha hoti hai, par khaali ho sakti hai:
 
@@ -6,7 +6,7 @@ Har student ek document hai. `clubs` **naamon ki list** hai, us kram me jisme st
 {"_id": 5, "name": "Gurpreet Sandhu", "clubs": ["Kho-kho", "Chess", "Drama"]}
 ```
 
-**`clubs.js` me teen functions poore karo.** `students` collection hai. Har function documents ki list ka promise return karta hai.
+Har function documents ki list ka promise return karta hai.
 
 - `inClub(students, club)`: jo is club me hain.
 - `inAllOf(students, clubs)`: jo in clubs me se **har ek** me hain. Kram nahi dekha jaata, aur wo doosre clubs me bhi ho sakte hain. `clubs` me kam se kam ek naam hota hai.

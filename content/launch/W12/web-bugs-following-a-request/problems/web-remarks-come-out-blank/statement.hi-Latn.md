@@ -1,8 +1,8 @@
-> **Farhan, science teacher, Sharma Classes se**
->
+**Theek karo: remarks bina words save.** Din `2026-11-10` hai.
+
 > Tuesday 10 November, evening batch ke baad: main roll 7 chunta hoon, "Homework not done" likhta hoon, **Call the parents** par tick karta hoon aur **Save remark** dabata hoon. Page kehta hai "Saved for roll 7", aur list me sabse upar nayi line aati hai jisme date aur roll number hai, aur kuch nahi. Na words, na tick. Maine dobara likha, chhota karke: doosri khaali line. Peter ka Monday wala remark, jis din diary is server par aayi, ab bhi apne words ke saath hai. Office me Lata isi page par marks likhti hai, aur wo sahi aate hain.
 
-**Pata lagao kyun, aur theek karo.** Yahan din `2026-11-10` hai.
+Yahan din `2026-11-10` hai.
 
 Kaise chalna chahiye:
 

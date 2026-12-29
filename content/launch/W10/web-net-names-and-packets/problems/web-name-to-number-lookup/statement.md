@@ -1,4 +1,4 @@
-The shops of a market have names on the internet. A computer needs an **address** such as `192.0.2.10`, so it looks the name up in the **DNS**, the internet's name book. Two kinds of records matter here:
+**Write the function `answerNames(records, names)`: look up each asked name in a list of **DNS** records.** An address looks like `192.0.2.10`. Two records matter:
 
 - `A name address`: the name has this address.
 - `CNAME name othername`: the name is only another name for `othername`; the answer is whatever `othername` leads to. A shop that got a new name keeps its old one this way.

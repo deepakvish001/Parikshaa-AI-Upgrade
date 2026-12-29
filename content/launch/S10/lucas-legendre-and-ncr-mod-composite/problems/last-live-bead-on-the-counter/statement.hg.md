@@ -1,7 +1,7 @@
-Ek mandir me ginti motiyon wale frame par hoti hai jo base `b` me chalta hai: har chhad par `0` se `b − 1` tak ka ek digit hota hai. Koi number likhne ke liye pujari use base `b` me likhta hai.
+Har `(n, k)` ke liye nikaalo ki base `b` me `C(n, k)` ke ant me kitne zeros hain, aur unse theek pehle wala digit.
 
-Likhne wala number `C(n, k)` hai, yaani `n` cheezon me se `k` chunne ke tareeke. Iske aakhir me aksar kai zeros hote hain.
+`C(n, k)` `n` me se `k` cheezein chunne ke tareeke hain. Wo base `b` me likha jaata hai, jahan har digit `0` se `b − 1` tak hai.
 
-**Har sawaal ke liye batao ki base `b` me `C(n, k)` ke aakhir me kitne zeros hain, aur un zeros se theek pehle wala digit kya hai.**
+**Har pair ke liye zeros ki ginti `z` aur digit `d` lautao.** Base `b` saare sawaalon me same hai, aur uska prime hona zaroori nahi.
 
-Function `lastBeads(b, queries)` likho (Python aur C me: `last_beads`) jo har pair `(n, k)` ke liye zeros ki ginti `z` aur digit `d` lautaye. Base `b` saare sawaalon ke liye ek hi hai, aur uska prime hona zaroori nahi.
+Function `lastBeads(b, queries)` likho (Python aur C me: `last_beads`).

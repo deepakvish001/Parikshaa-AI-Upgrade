@@ -1,8 +1,8 @@
 {
   "schema": "parikshaa.content/sql-problem@1",
   "slug": "sql-warehouse-demand-record-days",
-  "version": 1,
-  "title": "Warehouse: every time demand broke its record",
+  "version": 2,
+  "title": "Days an Item's Demand Beat Its All-Time Record",
   "tier": "public",
   "text_language": "en",
   "difficulty": "hard",
@@ -37,7 +37,7 @@
     }
   ],
   "dialect": "sqlite",
-  "stem": "A warehouse planner raises the safety stock of an item **only on the days its demand beats its own all-time record**. The old report compares every day with all earlier days through a self join and no longer finishes in time. Write it so it does.\n\n**Table**\n\n`picks`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `pick_id` | INTEGER, primary key | |\n| `sku` | TEXT, not null | Item code |\n| `picked_on` | TEXT, not null | ISO date |\n| `units` | INTEGER | Units picked, negative for a return to shelf; **NULL if the scanner failed** |\n\nThere are several picks per item per day. The **demand** of an item on a day is the sum of its non-NULL `units` that day. A day with no row, or whose picks are all NULL, has no demand and is ignored.\n\nA day is a **record day** if its demand is **strictly greater** than the demand of every earlier day of the same `sku`. The first day with a demand is always a record day; equalling the record is not breaking it.\n\n**Task:** return one row per record day: `sku`, `record_day`, `units` (that day's demand), `previous_units` (the demand of the record it broke) and `days_stood` (calendar days from that earlier record day to this one). Both are NULL for an item's first record day. Sort by `sku`, then `record_day`.",
+  "stem": "List the days on which each item's demand **beat its own all-time record**. A self join that compares every day with all earlier days is too slow here: write it so it finishes in time.\n\n**Table**\n\n`picks`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `pick_id` | INTEGER, primary key | |\n| `sku` | TEXT, not null | Item code |\n| `picked_on` | TEXT, not null | ISO date |\n| `units` | INTEGER | Units picked, negative for a return to shelf; **NULL if the scanner failed** |\n\nThere are several picks per item per day. The **demand** of an item on a day is the sum of its non-NULL `units` that day. A day with no row, or whose picks are all NULL, has no demand and is ignored.\n\nA day is a **record day** if its demand is **strictly greater** than the demand of every earlier day of the same `sku`. The first day with a demand is always a record day; equalling the record is not breaking it.\n\n**Task:** return one row per record day: `sku`, `record_day`, `units` (that day's demand), `previous_units` (the demand of the record it broke) and `days_stood` (calendar days from that earlier record day to this one). Both are NULL for an item's first record day. Sort by `sku`, then `record_day`.",
   "schema_sql": "CREATE TABLE picks (\n  pick_id INTEGER PRIMARY KEY,\n  sku TEXT NOT NULL,\n  picked_on TEXT NOT NULL,\n  units INTEGER\n);",
   "datasets": [
     {
@@ -201,8 +201,8 @@
   },
   "translations": {
     "hi-Latn": {
-      "title": "Warehouse: demand ne record kab-kab toda",
-      "stem": "Warehouse planner kisi item ka safety stock **sirf un dinon par badhata hai jab uski demand apna hi ab tak ka record todti hai**. Purani report self join se har din ko saare pehle dinon se compare karti hai aur ab time par khatam nahi hoti. Aisi likho ki ho.\n\n**Table**\n\n`picks`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `pick_id` | INTEGER, primary key | |\n| `sku` | TEXT, not null | Item code |\n| `picked_on` | TEXT, not null | ISO date |\n| `units` | INTEGER | Uthaye gaye units, shelf par wapsi ho to negative; **scanner fail hua to NULL** |\n\nEk item ke ek din mein kai picks hote hain. Kisi din item ki **demand** us din ke non-NULL `units` ka sum hai. Jis din koi row nahi, ya saare picks NULL hain, us din koi demand nahi aur woh ignore hota hai.\n\nDin **record day** hai agar uski demand usi `sku` ke har pehle din ki demand se **strictly zyada** hai. Demand wala pehla din hamesha record day hai; record ki barabari karna todna nahi hai.\n\n**Task:** har record day ki ek row do: `sku`, `record_day`, `units` (us din ki demand), `previous_units` (jo record toota uski demand) aur `days_stood` (us pichhle record day se is din tak calendar days). Item ke pehle record day par dono NULL hain. `sku`, phir `record_day` se sort karo.",
+      "title": "Jab Item ki Demand Ne Record Toda",
+      "stem": "Wo din nikaalo jab har item ki demand ne **apna all-time record toda**. Har din ko pichhle saare dino se self join karna yahan bahut slow hai: aise likho ki time par chale.\n\n**Table**\n\n`picks`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `pick_id` | INTEGER, primary key | |\n| `sku` | TEXT, not null | Item code |\n| `picked_on` | TEXT, not null | ISO date |\n| `units` | INTEGER | Uthaye gaye units, shelf par wapsi ho to negative; **scanner fail hua to NULL** |\n\nEk item ke ek din mein kai picks hote hain. Kisi din item ki **demand** us din ke non-NULL `units` ka sum hai. Jis din koi row nahi, ya saare picks NULL hain, us din koi demand nahi aur woh ignore hota hai.\n\nDin **record day** hai agar uski demand usi `sku` ke har pehle din ki demand se **strictly zyada** hai. Demand wala pehla din hamesha record day hai; record ki barabari karna todna nahi hai.\n\n**Task:** har record day ki ek row do: `sku`, `record_day`, `units` (us din ki demand), `previous_units` (jo record toota uski demand) aur `days_stood` (us pichhle record day se is din tak calendar days). Item ke pehle record day par dono NULL hain. `sku`, phir `record_day` se sort karo.",
       "hints": [
         "Pehle har item ke har din ki ek row banao. Sirf NULL scans wale din ka kya hona chahiye?",
         "Window ab tak ki sabse badi demand saath le ja sakta hai: `MAX(units)` frame `ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING` ke saath.",

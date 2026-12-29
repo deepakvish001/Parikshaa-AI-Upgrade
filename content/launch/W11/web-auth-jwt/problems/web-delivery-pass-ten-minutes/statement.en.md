@@ -1,4 +1,4 @@
-At the gate of a housing society, everybody who brings a delivery gets a pass on their phone, and the lift reads it. Last week somebody rode up with a pass from January. **Change `pass.js`, so that a pass is good for ten minutes and no longer.**
+**Change `pass.js` so that a delivery pass is good for ten minutes and no longer.** Last week somebody used one from January.
 
 `givePass` makes the pass, `checkPass` returns what stands in a good one, or an error. `server.js` uses both:
 

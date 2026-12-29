@@ -1,5 +1,3 @@
-Before Diwali a sweet shop takes orders by phone. An order needs `k` numbers, but callers give them in pieces: none, one or several at a time.
-
 **Write the function `curry(fn)`.** Let `k = fn.length`, the number of parameters of `fn`. `curry(fn)` returns a function that collects arguments over several calls:
 
 - A call may pass any number of arguments, also none.

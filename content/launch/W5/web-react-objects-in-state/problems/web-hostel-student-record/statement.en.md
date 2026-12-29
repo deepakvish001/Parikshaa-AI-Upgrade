@@ -1,4 +1,4 @@
-The hostel office changes a student's record as a draft first, and the saved record stands beside it. So far nobody can type into it. **Make the component `StudentRecord` in `student-record.jsx` work.** The other files are fixed. Keep the ids `letter` and `saved`, the labels and the names of the buttons.
+**Make the component `StudentRecord` in `student-record.jsx` work**: a student's record is changed as a draft first, and the saved record stands beside it. So far nobody can type into it. The other files are fixed. Keep the ids `letter` and `saved`, the labels and the names of the buttons.
 
 - **The draft.** It starts equal to the record in `student.js`. The fields Room, Guardian, Phone, City and PIN code show the draft, and each change goes into the draft at once. All that you did not change stays as it was. The ready component `Field` calls `onText` with the new text.
 - `#letter` always says where letters go for the draft, in the form that `letterTo` gives.

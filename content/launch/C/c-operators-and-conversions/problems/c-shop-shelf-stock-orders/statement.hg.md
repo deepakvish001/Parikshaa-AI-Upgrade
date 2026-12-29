@@ -1,6 +1,5 @@
-Ek wholesale dukaan shelf par rakhe sabun ki ginti `unsigned int` `have` mein rakhti hai. Har order ek `int` `order` hai. Positive order bars le jaata hai. Negative order return hai aur `-order` bars wapas rakhta hai.
+Dukaan ke stock `unsigned int` `have` aur order `int` `order` ke liye **do functions likho**. Positive order bars le jaata hai. Negative order return hai aur `-order` bars wapas rakhta hai.
 
-**Do functions likho.**
 - `compare_order(have, order)` `-1` return karta hai agar `order` `have` se chhota hai, `0` agar barabar hai aur `1` agar bada hai. Asli values compare karo: return har us stock se chhota hai jo zero ya zyada hai.
 - `after_order(have, order)` `have - order` ki asli value `long long` mein return karta hai. Wo negative ho sakti hai.
 

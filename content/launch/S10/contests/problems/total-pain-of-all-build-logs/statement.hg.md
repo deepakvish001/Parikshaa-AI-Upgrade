@@ -1,7 +1,9 @@
-Ek build server har din ek letter likhta hai: `P` (build pass hua) ya `F` (fail hua). `n` dino ka log aise `n` letters ki string hai. Team kabhi `k` se zyada failed din lagataar nahi hone deti, isliye sirf is niyam wale logs **possible** hain.
+Length `n` ki saari allowed pass/fail strings par `f * f` ka jod nikaalo.
 
-Kisi log ka **pain** `f * f` hai, jahan `f` us log me `F` dino ki total ginti hai.
+- Log `n` letters ki string hai: `P` (pass) ya `F` (fail).
+- Log **possible** tabhi hai jab usme kabhi `k` se zyada `F` lagataar na aayein.
+- Log ka **pain** `f * f` hai, jahan `f` usme `F` ki kul ginti hai.
 
-**Length `n` ke saare possible logs ke pain ka sum nikalo, modulo `1000000007`.**
+**Length `n` ke saare possible logs ke pain ka sum modulo `1000000007` nikaalo.**
 
 Function `releasePain(n, k)` likho (Python aur C me: `release_pain`) jo ye sum lautaye.

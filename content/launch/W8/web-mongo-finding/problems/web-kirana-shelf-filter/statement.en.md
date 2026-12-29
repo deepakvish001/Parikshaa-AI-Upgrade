@@ -1,6 +1,4 @@
-Sharma Kirana Store now has a web page with boxes to tick: dal, rice, only what is there, up to 100 rupees. Each tick becomes a part of the address, and customers tick what they like.
-
-**Write `makeFilter(query)` in `filter.js`.** It returns the filter object for `products.find`. `server.js` is ready and calls it for `GET /products?category=dal&category=rice&max=100`.
+**Write `makeFilter(query)` in `filter.js`**, which turns the boxes ticked on a shop's web page into a filter. It returns the filter object for `products.find`. `server.js` is ready and calls it for `GET /products?category=dal&category=rice&max=100`.
 
 | In the address | Keeps |
 |---|---|

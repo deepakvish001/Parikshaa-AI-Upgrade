@@ -1,11 +1,9 @@
-Jodhpur me Rathore parivaar ki purani haveli ki chhat sapaat patthar ki hai. Ye `r` rows aur `c` columns ke square tiles ka grid hai, aur tiles barabar nahi hain: tile `(i, j)` `h[i][j]` units ooncha hai. Saalon ki marammat ke baad kuch tiles neeche hain, kuch oonche, aur jab monsoon aata hai, to poori chhat par paani ke gaddhe ban jaate hain.
+Chhat `r` rows aur `c` columns ke tiles ki grid hai; tile `(i, j)` ki height `h[i][j]` hai. Itni baarish hoti hai ki aur paani ruk hi nahi sakta.
 
-Dadaji jaanna chahte hain ki chhat kitna paani rakh sakti hai, taaki naye drains plan kar sakein. Socho ki bahut der tak baarish hoti hai, jab tak aur paani ruk na sake. Paani in niyamon se chalta hai:
+- Paani un tiles ke beech behta hai jinki **side** judi ho, sirf kona nahi.
+- Wo chhat se sirf **bahari kinare** se gir sakta hai (pehli ya aakhri row ya column).
+- Isliye tile par paani us sabse neeche level tak rukta hai jis par use bahar ka raasta mil sake. Kinare ki tile par paani nahi rukta.
 
-- Tile ka paani us tile par beh sakta hai jo uske saath ek **side** share karta hai (upar, neeche, baayein ya daayein). Jo tiles sirf kone par milte hain, wo **jude nahi** hain.
-- Paani chhat se sirf **bahari kinare** se beh sakta hai: pehli ya aakhri row, ya pehle ya aakhri column ke tile se.
-- To tile par paani kisi level tak khada rehta hai, aur wo level wo sabse neechi oonchai hai jis par paani ko chhat se nikalne ka raasta phir bhi mil jaata. Kinare ka tile kabhi paani nahi rakhta.
+Water level `L` aur height `h` wali tile par `L > h` ho to `L − h` units rukte hain. **Har chhat ke liye ruka kul paani aur paani wali tiles ki ginti print karo.**
 
-**Har chhat ke liye print karo ki kul kitna paani us par rukta hai, aur kitne tiles kuch paani rakhte hain.** Level `L` aur oonchai `h` wala tile `L − h` units paani rakhta hai jab `L > h`.
-
-Kul `t` chhatein (test cases) hain. Function `trappedWater(h)` likho (Python aur C me: `trapped_water`) jo ek chhat ke do numbers lautaye. Ek chhat me `10^5` tiles ho sakte hain, isliye chhat ko baar-baar tab tak bharna jab tak kuch na badle, bahut dheema hai. Kul paani `2147483647` paar kar sakta hai: 64-bit integers lo.
+`t` chhatein hain. `trappedWater(h)` function likho (Python aur C me: `trapped_water`) jo ek chhat ke dono numbers lautaaye. Chhat me `10^5` tiles ho sakti hain, isliye kuch na badalne tak baar baar bharna bahut slow hai. Total `2147483647` paar kar sakta hai: 64-bit integers use karo.

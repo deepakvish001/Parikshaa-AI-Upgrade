@@ -1,5 +1,3 @@
-Class teacher ek text file mein attendance likhti hain. Wo apne liye notes aur khaali jagah bhi chhod deti hain.
-
 **Function `real_lines` likho.** Wo standard input se file padhe aur sirf real lines print kare, usi order mein aur bina badle.
 
 Ek line real **nahi** hai agar:

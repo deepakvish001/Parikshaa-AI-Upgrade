@@ -1,4 +1,4 @@
-At the flower market the rates change through the day. A buyer picks a flower and looks only at the big green panel. An old rate there costs money. **Make the component `FlowerRates` in `flower-rates.jsx` work.** The other files are fixed. Keep the ids `flowers` and `picked`, and one button for each flower with its name and rate.
+**Make the component `FlowerRates` in `flower-rates.jsx` work**: pick a flower, and a big panel shows its rate of now, also after the rates change. The other files are fixed. Keep the ids `flowers` and `picked`, and one button for each flower with its name and rate.
 
 The component is given `flowers`, the list of now. Each flower has an `id`, a `name` and a `rate`. The button Next rates hands down a new list. A flower keeps its `id`, but its rate and its place in the list can change, and it can be sold out.
 

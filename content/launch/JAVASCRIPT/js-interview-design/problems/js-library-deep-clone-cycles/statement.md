@@ -1,6 +1,4 @@
-The school library keeps its catalogue in memory as values that point to each other: plain objects, arrays, `Map`s, `Set`s and objects of the class `Card`. The librarian wants a spare copy to try changes on. The real catalogue must never change.
-
-**Write `deepClone(value)`** and return a full copy.
+**Write `deepClone(value)`** and return a full copy. `value` is made of plain objects, arrays, `Map`s, `Set`s and objects of the class `Card`, which may point to each other. The original must never change.
 
 - Numbers stay as they are. Every object, array, `Map` and `Set` reachable from `value` gets exactly one new copy.
 - What was shared stays shared: if two places held the same array, the two places in the copy hold the same new array. Loops (a value that leads back to itself) must work too.

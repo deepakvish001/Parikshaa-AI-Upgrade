@@ -1,4 +1,4 @@
-Sunday stall par tum likhte ho ki kis dish ki kitni plates chahiye. Abhi har row apna number apne paas rakhti hai, isliye kuch joda nahi ja sakta. **`stall.tsx` aur `dish-row.tsx` badlo** taaki stall ko poora order pata ho. Baaki files fixed hain. Labels, classes aur id `total` waise hi rakho.
+**`stall.tsx` aur `dish-row.tsx` badlo** taaki stall page ko poora order pata ho. Tum har dish ki plates likhte ho, par har row apna number apne paas rakhti hai, isliye kuch joda nahi ja sakta. Baaki files fixed hain. Labels, classes aur id `total` waise hi rakho.
 
 - **Rows ka order.** Plates wali dishes pehle, baaki unke baad. Dono groups ke andar dishes `menu` jaise order me rehti hain. Ye likhte-likhte hota hai.
 - **Field tumhara hi rehta hai.** Jab tum `12` jaisa number likhte ho, row upar jaati hai aur focus usi dish ke field me rehta hai.

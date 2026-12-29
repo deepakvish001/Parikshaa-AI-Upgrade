@@ -1,9 +1,9 @@
-Hostel team net practice ke liye ek line me khadi hai. Line ek string `line` hai: `0` matlab left-hand batter aur `1` matlab right-hand batter.
+Free rotation aur kam se kam badlav se `0` aur `1` ki string ko alternate banao. String `line` me `0` left-hand batter aur `1` right-hand batter hai.
 
-Coach chahta hai ki haath **alternate** hon: line me koi do padosi ek jaise na hon. Wo do kaam kar sakta hai, kisi bhi kram me aur jitni baar chahe:
+Koi do padosi ek jaise na hon. Tum kisi bhi kram me aur jitni baar chaho:
 
-- Aage wale player ko line ke peeche bhej do. Ye free hai.
-- Kisi ek player ki jagah doosre haath wala substitute le aao. Iska cost `1` hai.
+- Aage wale player ko line ke peeche bhej sakte ho. Ye free hai.
+- Kisi ek player ki jagah doosre haath wala substitute la sakte ho. Iska cost `1` hai.
 
 **Line ko alternate banane ka sabse kam total cost batao.** Pehla aur aakhri player padosi nahi mane jaate.
 

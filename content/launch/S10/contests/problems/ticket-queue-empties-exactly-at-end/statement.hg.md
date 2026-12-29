@@ -1,10 +1,12 @@
-Ek delivery app ka refund desk apni night shift `s` pending tickets ke saath shuru karta hai. Phir **events** ek-ek karke hote hain. Har event do me se ek tarah ka hai:
+Wo event sequences gino jinme ticket queue theek `n`-ve event ke baad pehli baar khaali hoti hai.
+
+Shift `s` pending tickets se shuru hoti hai. Har event do me se ek hai:
 
 - **batch**: theek `k` naye tickets aate hain;
-- **close**: desk theek ek ticket band karta hai.
+- **close**: theek ek ticket close hota hai.
 
-Shift **us pehle pal** khatam hoti hai jab koi ticket pending nahi rehta. Shift ka log uske events ka kram hai.
+Shift **us pehle pal khatam hoti hai jab koi ticket pending nahi**.
 
-**Wo alag logs gino jinme shift theek `n`-ve event ke baad khatam hoti hai.** Do logs alag hain agar kisi position par ek me batch aur doosre me close ho. Ginti bahut badi ho sakti hai, to use modulo `M` do. Dhyan rahe, `M` ka prime hona zaroori nahi.
+**Wo alag logs gino jinme shift theek `n`-ve event ke baad khatam ho**, modulo `M`. `M` ka prime hona zaroori nahi. Logs alag hain agar kisi position par ek me batch aur doosre me close ho.
 
-Tumhe kai cases milte hain jinka `M` ek hi hai. Function `countLogs(cases, M)` likho (Python aur C me: `count_logs`) jo har case `(n, s, k)` ka ek jawab lautaye.
+Same `M` wale kai cases hain. Function `countLogs(cases, M)` likho (Python aur C me: `count_logs`) jo har case `(n, s, k)` ka ek jawab lautaye.

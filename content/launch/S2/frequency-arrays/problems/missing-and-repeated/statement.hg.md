@@ -1,8 +1,6 @@
-Lucknow ke ek school ke exam hall me `n` students maths ka paper dete hain, aur unke roll numbers `1` se `n` tak hain. Exam ke baad Mr. Tiwari har answer sheet par likha roll number padhte hain.
+Tumhe `n` roll numbers milte hain jo `1` se `n` tak, har ek ek baar, hone chahiye. Par **ek roll number do baar** hai aur **ek gayab** hai. Baaki har number theek ek baar hai.
 
-Kuch gadbad hai. Ek student ne apne roll number ki jagah ek classmate ka roll number likh diya. To **ek roll number do baar aata hai**, aur **ek roll number gayab hai**. Baaki har roll number theek ek baar aata hai.
-
-**Do baar aane wala roll number aur gayab roll number dhoondho.**
+**Do baar aane wala aur gayab roll number dhoondo.**
 
 Function `repeatedAndMissing(a)` likho. Ise sheets se `n` roll numbers ka array `a` milta hai aur ye do numbers lautata hai: pehle dohraaya hua, phir gayab wala. Input padhne aur dono numbers isi kram me print karne wala code pehle se likha hai.
 

@@ -1,5 +1,7 @@
-A swimming meet has `n` heats, one after another. Meera may swim in some of them. Swimming heat `i` earns her `p_i` points, but it tires her: she must then **skip the next `r_i` heats**. The rules also allow her **at most `k` heats** in the whole meet.
+Choose at most `k` heats for the largest points, when each chosen heat forces you to skip some after it.
 
-**Find the largest total of points she can earn.**
+There are `n` heats, one after another. Swimming heat `i` earns `p_i` points, but you must then **skip the next `r_i` heats**. You may swim **at most `k` heats** in the whole meet.
+
+**Return the largest total of points you can earn.**
 
 Write the function `bestPoints(p, r, k)` (in Python and C: `best_points`) that returns this total.

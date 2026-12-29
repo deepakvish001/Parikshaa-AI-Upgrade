@@ -1,6 +1,6 @@
-Dukaan apni deewar par licence lagati hai. Us par ek office ka sign hai. Shayad aap us office ko nahi jaante, par uske paas apna ek kaagaz hai jis par usse upar ke office ka sign hai, aur aise hi aage, jab tak koi aisa office na aaye jis par aapko pehle se bharosa hai. Jab aap `https` page kholte ho, browser server ko aise hi check karta hai. In kaagazon ko **certificates** kehte hain.
+**`checkShop(host, now, licence, papers, trusted)` likho, jo licence ko waise check kare jaise browser server ki certificate chain `https` page par check karta hai.** Licence par ek office ka sign hai; us office ke kaagaz par upar ke office ka sign hai, aur aise hi aage, trusted office tak.
 
-Aapko milta hai: jis host par jaana hai uska naam, aaj ka day number `now`, dukaan ka licence, office papers ka ek dher aur un offices ke naam jin par aapko bharosa hai.
+Tumhe milta hai: host ka naam, aaj ka day number `now`, licence, office papers ka dher aur trusted offices ke naam.
 
 - **Licence** par pehla aur aakhri din hai, sign karne wale office ka naam, aur host ke naamon ki ek list.
 - **Office paper** par office ka apna naam hai, sign karne wale office ka naam, pehla aur aakhri din, "kya ye office doosron ko sign kar sakta hai?" ke liye `yes` ya `no`, aur ek **limit**: ek number, ya `-` matlab koi limit nahi.
@@ -19,7 +19,7 @@ Dher kisi kram mein nahi hai. Ek office ke kai papers ho sakte hain, alag office
 
 Trusted office ko paper nahi chahiye: uska naam hi kaafi hai. Chain ki lambai licence aur uske office papers ki ginti hai.
 
-**`checkShop(host, now, licence, papers, trusted)` likho.** In texts mein se pehla return karo jo sach hai:
+In texts me se pehla return karo jo sach hai:
 
 1. `wrong name`: licence ka koi naam host par fit nahi hota.
 2. `wrong date`: licence aaj valid nahi hai.

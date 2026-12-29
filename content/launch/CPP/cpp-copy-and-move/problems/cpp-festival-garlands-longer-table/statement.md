@@ -1,4 +1,4 @@
-For a festival, garlands lie in a row on a table. When the table gets too small, all garlands go to a longer one. In the program the row is a `vector<Garland>`, and nobody wants a garland **copied** just because the table changed.
+Build a class that owns an array, so that a growing `vector` moves its objects and never copies them. In the program, festival garlands lie in a `vector<Garland>`.
 
 **Write the class `Garland`**, which owns an array of flower colours made with `new int[len]`:
 - `Garland(int len, int colour)` makes `len` flowers of that colour.

@@ -1,6 +1,4 @@
-A new customer picks what she wants: Jain food, at most 3000 rupees a month, brought to Hadapsar. The page puts her choices into the address. The server looks at `veg` only, and gets even that wrong: `veg=false` shows the vegetarian plans.
-
-**In `server.js`, change `GET /plans`** so that it knows four filters. The plans are in `plans.js`, which you cannot change.
+**In `server.js`, change `GET /plans`** so that it knows four filters for tiffin plans. Today it looks at `veg` only, and gets even that wrong: `veg=false` shows the vegetarian plans. The plans are in `plans.js`, which you cannot change.
 
 | Filter | A good value | Keeps the plans |
 |---|---|---|

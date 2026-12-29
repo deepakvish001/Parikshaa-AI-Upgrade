@@ -1,12 +1,12 @@
-Ek housing society ki purani lift ki cable ghisi hui ho sakti hai. Aisa kam hota hai. Kai chhote alarm lift par nazar rakhte hain, aur koi bhi perfect nahi hai: cable ghisi ho tab bhi alarm chup reh sakta hai, aur cable theek ho tab bhi baj sakta hai.
+Har alarm reading, ghanti ho ya khamoshi, ke baad lift cable ghisi hone ka chance update karo.
 
-Kisi bhi reading se pehle cable ghisi hone ka chance `start` hai. Alarm number `j` ke liye, ginti 0 se:
+**`fault_chances(start, hit, false, which, rang)` likho.** `start` ke alawa sab 1-D arrays. Kisi reading se pehle cable ghisi hone ka chance `start` hai. Alarm `j` (0 se) ke liye:
 
-- `hit[j]` wo chance hai ki wo ek reading mein baje **jab cable ghisi ho**;
-- `false[j]` wo chance hai ki wo ek reading mein baje **jab cable theek ho**.
+- `hit[j]`: **ghisi** ho to ek reading mein bajne ka chance;
+- `false[j]`: **theek** ho to ek reading mein bajne ka chance.
 
-Readings ek ke baad ek aati hain. Reading `i` alarm `which[i]` ki hai, aur `rang[i]` bajne par 1 aur khamoshi par 0 hai. Ek hi alarm kai baar padha ja sakta hai. Is dauraan cable nahi badalti, aur uski haalat pata ho to koi reading doosri par nirbhar nahi karti.
+Reading `i` alarm `which[i]` ki hai, aur `rang[i]` ghanti par 1, khamoshi par 0. Ek alarm kai baar padha ja sakta hai. Cable nahi badalti, aur uski haalat pata ho to readings independent hain.
 
-**`fault_chances(start, hit, false, which, rang)` likho.** `start` ke alawa sab 1-D arrays hain. 1-D array return karo, har reading ka ek number: cable ghisi hone ka chance, jab **is reading tak ki saari readings, ise milakar,** pata hain.
+**Har reading ka ek number wali 1-D array return karo:** **is reading tak ki saari readings** dekhte hue cable ghisi hone ka chance.
 
-Readings hazaaron ho sakti hain, aur ghantiyon ki lambi kataar ke baad khamoshi ki lambi kataar aa sakti hai. Inputs ko mat badalna. Function ke aas paas ka program cases padhta hai aur result print karta hai.
+Hazaaron readings ho sakti hain, aur ghantiyon ki lambi line ke baad khamoshiyon ki lambi line aa sakti hai. Inputs ko mat badalna.

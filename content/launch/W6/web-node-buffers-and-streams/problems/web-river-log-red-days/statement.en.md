@@ -1,4 +1,4 @@
-A gauge below the dam notes the river every 10 seconds. After the rains the engineers want to know the longest time without one good day. **Write `longestRed(file)` in `red-days.js`.** It gives a promise of `{ days, from }`: the length of the longest run of red days, and its first day as text.
+**Write `longestRed(file)` in `red-days.js`.** It reads the log of a river gauge, noted every 10 seconds, and gives a promise of `{ days, from }`: the length of the longest run of red days, and its first day as text.
 
 **The log**
 

@@ -1,11 +1,7 @@
-Rajasthan ke ek gaon ke panchayat daftar ka purana phone messages ko **SMS parts** me bhejta hai. Ek part me zyada se zyada **160 characters** aate hain. Lamba message kai parts me kata jaata hai, aur phone kabhi shabd nahi todta: jo shabd fit nahi hota, wo agle part ki shuruaat me jaata hai.
+**Har message ke liye print karo ki kitne SMS parts chahiye.**
 
-Phone parts ko **greedy** tareeke se bharta hai: wo shabdon ko kram se abhi wale part me rakhta hai, do shabdon ke beech **ek space** ke saath, jab tak part zyada se zyada 160 characters ka rahe. Jab agla shabd (apne jodne wale space ke saath) part ko 160 se lamba bana de, to wo shabd **naya part** shuru karta hai. Do parts ke beech ka space bheja nahi jaata, isliye wo gina nahi jaata.
+Ek part me zyada se zyada **160 characters**, aur shabd kabhi nahi tootta. Parts **greedy** bharte hain: shabd order me abhi wale part me, do shabdon ke beech **ek space**, jab tak part 160 tak rahe. Agla shabd (space ke saath) 160 paar kare to wo **naya part** shuru karta hai. Parts ke beech ka space na bheja jaata hai na gina. **Theek 160** ka part allowed hai.
 
-**Theek 160** characters ka part allowed hai.
+Har message ek poori line hai: shabd **single spaces** se alag, shuru ya end me space nahi, aur koi shabd 160 se lamba nahi.
 
-**Har message ke liye print karo ki use kitne SMS parts chahiye.**
-
-Har message ek poori line hai. Ise line ki tarah padho: iske shabd **single spaces** se alag hain, aur line space se shuru ya khatam nahi hoti. Shabd matlab bina space ke characters ka koi bhi samooh, aur koi shabd 160 characters se lamba nahi hai.
-
-Starter code sirf dhaancha deta hai. Padhna, hal karna aur print karna tum likhte ho.
+Starter sirf dhaancha deta hai: padhna, solve aur print tum likho.

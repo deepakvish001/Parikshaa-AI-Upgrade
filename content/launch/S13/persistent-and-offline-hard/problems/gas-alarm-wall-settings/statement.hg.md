@@ -1,12 +1,10 @@
-Ek coal mine me `r` levels hain, level `1` sabse upar hai. Har level par `c` gas alarms hain, west se east tak number `1` se `c`. Level `i` ka alarm `j` gas ke `a[i][j]` units par set hai.
+**Alarm settings ke grid ko sabse kam kharche me aise badlo ki rows aur columns kabhi na ghatein.** Mine me `r` levels hain, level `1` upar, har ek par `c` alarms west se east `1` se `c`. Level `i` ka alarm `j` `a[i][j]` par set hai.
 
-Naya safety rule chahta hai ki settings order me hon:
+Dono rules sahi hon:
 
-- ek level par, west se east, koi setting apne se pehle wali se chhoti na ho;
-- seedha neeche, koi setting upar wale level ke usi number wale alarm ki setting se chhoti na ho.
+- ek level par, west se east, koi setting pichhli se chhoti na ho;
+- seedha neeche, koi setting upar wale level ke same number se chhoti na ho.
 
-Alarm ko kisi bhi whole number par set kar sakte ho. Level `i` ke alarm `j` ko 1 unit upar ya neeche karne ka kharcha `w[i][j]` rupaye hai, yaani `a` se `b` karne ka kharcha `w[i][j] · |a - b|` hai.
+Koi bhi whole number set kar sakte ho. Level `i` ke alarm `j` ko 1 unit upar ya neeche karne ka `w[i][j]` rupaye, yaani `a` se `b` ka kharcha `w[i][j] · |a - b|`.
 
-**Sabse kam kul kharcha batao jiske baad dono rules har jagah sahi hon.**
-
-Function `leastCost(r, c, a, w)` likho (Python aur C me: `least_cost`) jo ye kharcha lautaye.
+`leastCost(r, c, a, w)` likho (Python aur C me: `least_cost`) jo ye kharcha lautaye.

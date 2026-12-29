@@ -1,7 +1,9 @@
-Ek chhote newspaper ke paas `n` advertisements ek tay order me ruke hain. Advertisement `i` shop `a[i]` ka hai.
+List ko editions me aise kaato ki zyada se zyada shops kisi edition me theek do baar aayein.
 
-Editor is list ko editions me kaat-ta hai. Har edition paas-paas ke advertisements ka group leta hai, aur har advertisement theek ek edition me jaata hai. Shop kisi edition me **khush** hai agar us edition me uske **theek do** advertisements hon. Har aise (edition, shop) pair par newspaper ko ek bonus point milta hai.
+- `n` advertisements tay order me hain. Advertisement `i` shop `a[i]` ka hai.
+- Har edition padosi advertisements ka group leta hai, aur har advertisement theek ek edition me.
+- Shop **edition me happy** hai agar uske **theek do** advertisements us edition me hon. Aisa har (edition, shop) pair ek bonus point deta hai.
 
-**List ko kaatne ke saare tarikon me sabse zyada total bonus points nikaalo.**
+**Kaatne ke saare tareekon me sabse bade total bonus points batao.**
 
 Function `maxPairs(n, a)` likho (Python aur C me: `max_pairs`) jo ye number lautaye.

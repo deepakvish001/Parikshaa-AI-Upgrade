@@ -1,11 +1,9 @@
-A wholesaler finds bills with the shop's name torn off. Every shopkeeper spells in his own way, so she compares each torn bill with the old bills of every shop. She has a program for this. **Long bills always go to the first shop**, whoever wrote them. Some short ones do too, for a reason of its own. There is more than one fault.
+Repair `whose_bills(old, new, alpha)`, which tells which shop wrote a torn bill using a character bigram model. Long bills always go to the first shop, some short ones too for another reason. There is more than one fault.
 
-A bill is a word of small letters and `-`, which makes `V = 27` symbols. Each bill also has a start mark in front of it, which is not a symbol of its own. For one shop, $N(a, b)$ counts how often symbol $b$ came **right after** $a$ in its old bills, where $a$ may be the start mark. Every bill is counted alone: its last symbol has nothing after it. The shop's chance to write $b$ after $a$ is
+**What it should do.** `old` has one list of old bills per shop, `new` the torn bills, `alpha` > 0. A bill is a word of small letters and `-`: `V = 27` symbols. Each bill has a start mark in front, which is not a symbol. For one shop, $N(a, b)$ counts how often $b$ came **right after** $a$ (with $a$ possibly the start mark); bills are counted one at a time, so the last symbol has nothing after it.
 
 $$P(b \mid a) = \frac{N(a, b) + \alpha}{\sum_{b'} N(a, b') + \alpha V}$$
 
-The chance of a whole bill is the product of these chances over all its symbols, the first one after the start mark included. The shop with the largest chance is taken as the writer.
+A bill's chance is the product over all its symbols, the first after the start mark included. The writer is the shop with the largest chance.
 
-**Repair `whose_bills(old, new, alpha)`.** `old` is a list with one list of old bills a shop, `new` is a list of torn bills, and `alpha` is a float above 0. For each torn bill, in order, return the pair of the shop's number (counted from 0) and the **natural logarithm** of the bill's chance at that shop. If the logarithms of several shops differ from the best by at most `0.000000001`, take the smallest number among them, and return its logarithm.
-
-The starter holds the whole broken program.
+**For each torn bill return (shop number from 0, natural log of the chance at that shop).** Logs within `0.000000001` of the best: smallest shop number, with its logarithm.

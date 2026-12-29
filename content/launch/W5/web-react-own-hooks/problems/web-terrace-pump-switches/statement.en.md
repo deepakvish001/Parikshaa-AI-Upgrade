@@ -1,6 +1,4 @@
-The terrace of a housing society has three switches. The water pump keeps its on or off itself, and it works. The tank light and the lift room fan already call a hook named `useSwitch`, but that hook is an empty shell, so their buttons do nothing.
-
-**Write `useSwitch` in `use-switch.js`, and use it in `water-pump.jsx` too**, in place of the state there. The other files are fixed. Keep the texts, ids and classes of the pump.
+**Write `useSwitch` in `use-switch.js`, and use it in `water-pump.jsx` too**, in place of the state there. The tank light and the fan already call this hook, but it is an empty shell, so their buttons do nothing; the water pump keeps its own state and works. The other files are fixed. Keep the texts, ids and classes of the pump.
 
 `const { on, flip, turnOff } = useSwitch(startsOn)`
 

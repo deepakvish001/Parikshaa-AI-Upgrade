@@ -1,7 +1,10 @@
-Ek gaon mandir wale ghar se basta hai. Har ghar se zyada se zyada do galiyan aage jaati hain, ek left gali aur ek right gali, aur har gali ek aur ghar tak jaati hai. Jis ghar se koi gali aage nahi jaati wo **gali ka aakhri ghar** hai.
+Gharon ke binary tree me har lane end tak paani ke cans pahunchane ke liye porter ko milne wala total paisa batao.
 
-Garmi me ek porter mandir wale ghar se har aakhri ghar tak paani ke cans le jaata hai, har ghar ka alag chakkar. Left galiyan chadhai wali hain. **Har can** par wo mandir wale ghar se us aakhri ghar tak ke raaste ki **har left gali** ka 1 rupaya leta hai. Right galiyan free hain. Jo ghar aakhri nahi, unhe cans nahi chahiye.
+- Har ghar se zyada se zyada ek left gali aur ek right gali aage jaati hai, har ek ek aur ghar tak.
+- Jis ghar se koi gali aage nahi jaati wo **lane end** hai. Uska number utne cans hai jitne use chahiye.
+- **Har can** par upar wale ghar se us lane end tak ki **har left gali** ka 1 rupaya lagta hai. Right galiyan free hain.
+- Doosre gharon ko cans nahi chahiye.
 
-**Batao porter ko kul kitne rupaye milte hain.** Aakhri ghar par likha number utne cans hai jitne use chahiye.
+**Total rupaye lautao.**
 
-Function `porterBill(root)` likho (Python aur C me: `porter_bill`) jo total rupaye lautaye. `root` sabse upar wala node hai; input se tree pehle hi bana diya gaya hai.
+Function `porterBill(root)` likho (Python aur C me: `porter_bill`) jo ye total lautaye. `root` sabse upar wala node hai; input se tree pehle hi bana diya gaya hai.

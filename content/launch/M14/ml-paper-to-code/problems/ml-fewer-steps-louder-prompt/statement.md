@@ -1,4 +1,4 @@
-An image model turns noise into a picture in a few steps. Pushing the prompt harder gives clearer pictures, but the pixel values run out of their range. The section below, written for this problem, has a cure. Build it from the text.
+Build the image sampler below: it pushes the prompt harder without letting pixel values leave their range.
 
 ### Setup
 

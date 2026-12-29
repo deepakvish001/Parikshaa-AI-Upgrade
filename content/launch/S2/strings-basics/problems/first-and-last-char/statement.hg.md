@@ -1,6 +1,4 @@
-Saraswati Vidya Mandir me librarian Meena ma'am har nayi kitaab ko ek **code word** deti hain, jaise `kavita` ya `bus42`. Kitaab ki spine par wo ek chhota label lagati hain jisme teen cheezein hoti hain: code word ka **pehla character**, **aakhri character**, aur uski **length** (usme kitne characters hain).
-
-Aaj `t` nayi kitaabein aayi hain. **Har code word ke liye uska pehla character, aakhri character aur length print karo**, single spaces ke saath.
+Tumhe `t` code words milte hain, jaise `kavita` ya `bus42`. **Har ek ka pehla character, aakhri character aur length** (kitne characters hain) single spaces ke saath print karo.
 
 Do chhote functions likho:
 

@@ -1,4 +1,4 @@
-A dam's gauge calls out what it sees, and those on watch answer. **Write `setWatch(dam)` in `watch.js`.** `dam` is an `EventEmitter` from Node's `node:events`: `main.js` makes one for each dam, gives it to `setWatch` once, and then sends the events of `day.txt`.
+**Write `setWatch(dam)` in `watch.js`**, which answers what a dam's gauge calls out. `dam` is an `EventEmitter` from Node's `node:events`: `main.js` makes one for each dam, gives it to `setWatch` once, and then sends the events of `day.txt`.
 
 | Event, with its value | What happens |
 |---|---|

@@ -1,6 +1,4 @@
-Ek helper program gaon ke naatak ki seats book karta hai. Pehli shaam booking server par bahut bheed hai. Jo helper turant phir pooche, wo haalat aur bigaadta hai, isliye hamara helper har failure ke baad thoda zyada rukta hai.
-
-**`knockAgain(method, plan, send)` likho.**
+**`knockAgain(method, plan, send)` likho, jo fail hui request ko har failure ke baad zyada ruk kar dobara bheje.**
 
 - `send(time)` us time par request bhejta hai, time **milliseconds** mein hai. Jawab usi millisecond mein aata hai, `{ status, after }` ke roop mein. `status` HTTP status hai, ya `0` jab koi jawab aaya hi nahi. `after` `Retry-After` header ke **seconds** hai, ya `null` jab wo header nahi hai. Yahan ye sirf `429` aur `503` ke saath aata hai.
 - `plan` hai `{ base, cap, tries, last, percent }`.

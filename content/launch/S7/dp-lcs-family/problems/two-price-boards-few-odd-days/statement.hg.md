@@ -1,5 +1,7 @@
-Do sabzi mandiyan note karti hain ki tamatar ka daam har din kaise badla, har din ek letter: `u` matlab upar, `d` matlab neeche, `s` matlab wahi. Ek vyapari pehli mandi ke kuch lagaataar din aur doosri mandi ke **utni hi length** ke lagaataar din chunta hai. Dono hisse alag din se shuru ho sakte hain. Phir wo unhe din ba din milaata hai.
+Dono strings se barabar length ke do sabse lambe hisse dhoondho jo zyada se zyada `k` dino par alag hon.
 
-**Sabse badi length batao jisme dono hisse zyada se zyada `k` dino par alag hon.** Length `0` bhi ho sakti hai.
+Strings `a` aur `b` batati hain ki do mandiyon me daam kaise badla, har din ek letter: `u` matlab upar, `d` matlab neeche, `s` matlab wahi. Pehli se kuch lagataar din aur doosri se **utni hi length** ke lagataar din chunte ho. Dono hisse alag din se shuru ho sakte hain, aur din ba din milaaye jaate hain.
+
+**Wo sabse badi length return karo jisme dono hisse zyada se zyada `k` dino par alag hon.** Length `0` bhi ho sakti hai.
 
 Function `almostSame(a, b, k)` likho (Python aur C me: `almost_same`).

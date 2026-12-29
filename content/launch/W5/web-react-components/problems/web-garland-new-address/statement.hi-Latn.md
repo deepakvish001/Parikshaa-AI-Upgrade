@@ -1,4 +1,4 @@
-Phool Ghar ke order form me tum chunte ho ki garlands kahan jaayenge. Jagah list me na ho, to `New address` ek chhota panel khole jisme uska apna form ho. **`place-field.tsx` aur `address-panel.tsx` likho.** Baaki files fixed hain. Id `place`, labels aur buttons ke text waise hi rakho.
+**`place-field.tsx` aur `address-panel.tsx` likho**: garland ke order form me `New address` ek chhota panel kholta hai jiska apna form hai, nayi delivery jagah jodne ke liye. Baaki files fixed hain. Id `place`, labels aur buttons ke text waise hi rakho.
 
 - **Uski jagah.** HTML me form ke andar form nahi ho sakta. Isliye panel `index.html` ke `<div id="layer">` me hota hai, jabki `PlaceField` order form ke andar hai.
 - **Khulna.** Panel ka role `dialog` aur naam `New address` hai, `aria-labelledby` ya `aria-label` se. Field `Address` khaali hota hai aur focus usme hota hai.

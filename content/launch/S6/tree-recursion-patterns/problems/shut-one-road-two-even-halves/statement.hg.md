@@ -1,7 +1,9 @@
-Kuch gaon sadkon se jude hain jo ek tree banati hain. District town sabse upar hai, aur har gaon se zyada se zyada do sadkein neeche jaati hain, ek left aur ek right. Gaon ki value wahan rehne walon ki ginti hai.
+Gaon ke binary tree ki ek sadak aise band karo ki dono groups ke logon ka farak sabse kam ho.
 
-Baadh ke time theek **ek** sadak band karni hai. Isse gaon do groups me bat jaate hain.
+- Har gaon se zyada se zyada ek left aur ek right sadak neeche jaati hai.
+- Gaon ki value wahan rehne walon ki ginti hai.
+- Theek **ek** sadak band karni hai. Isse do groups bante hain.
 
-**Aisi sadak chuno ki dono groups ke kul logon ka farak sabse kam ho, aur wo farak print karo.**
+**Dono totals ka sabse chhota possible farak print karo.**
 
 Function `smallestGap(root)` likho (Python aur C me: `smallest_gap`) jo ye farak lautaye. `root` sabse upar wala gaon hai; input se tree pehle hi bana diya gaya hai.

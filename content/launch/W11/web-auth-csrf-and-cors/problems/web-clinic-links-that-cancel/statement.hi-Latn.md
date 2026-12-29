@@ -1,6 +1,6 @@
-Kuch patients ka appointment bina kuch dabaye cancel mila. Is site par ek seedha **link** cancel karta hai, ek aur link logout. Mail program aur doosron ke page bina pooche address khol sakte hain, aur patient ki cookie saath ja sakti hai.
+**`routes.js` theek karo taaki link kholne se appointment cancel ya logout kabhi na ho; sirf button se ho.** Abhi ek seedha **link** dono karta hai, aur mail programs aur doosron ke pages bina pooche address khol sakte hain.
 
-**`routes.js` theek karo.** Hamare reminder mail me yahi address hain, isliye ye khulne chahiye:
+Hamare bheje reminder mails me yahi addresses hain, isliye ye khulne chahiye:
 
 | Address | `GET` aur `HEAD` | `POST` |
 |---|---|---|

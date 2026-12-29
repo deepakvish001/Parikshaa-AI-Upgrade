@@ -1,8 +1,6 @@
 *You have 30 minutes. Think aloud.*
 
-The owner of a repair shop opens one page each morning. In the first year it was quick. Today it is slow, and with every month a little slower. The numbers on it are right.
-
-Find out why and mend it. You may change **`page.js`** and **`indexes.js`**; the rest is given. `prepare()` in `indexes.js` runs at every start.
+**Find out why a repair shop owner's page is slow, and mend it.** It gets a little slower every month, though its numbers are right. You may change **`page.js`** and **`indexes.js`**; the rest is given. `prepare()` in `indexes.js` runs at every start.
 
 `GET /owner?day=2026-03-14`, with its lists cut short:
 

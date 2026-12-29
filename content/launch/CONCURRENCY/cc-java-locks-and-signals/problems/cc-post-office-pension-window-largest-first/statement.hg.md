@@ -1,6 +1,4 @@
-Post office ki ek window pension deti hai. Uske drawer mein shuru mein `c` rupaye hain. Har customer ek amount maangta hai aur tab tak rukta hai jab tak paisa mil na sake. Kabhi kabhi van aur cash laati hai.
-
-**Class `Window` likho**, `Window(int cash, Ledger ledger)` ke saath, window par hi `synchronized`, `wait` aur `notifyAll` use karke.
+**Class `Window` likho**, `Window(int cash, Ledger ledger)` ke saath, window par hi `synchronized`, `wait` aur `notifyAll` se. Drawer mein shuru mein `c` rupaye hain, har customer thread apna amount milne tak rukta hai, aur van kabhi kabhi aur cash laati hai.
 
 - `void withdraw(int id, int amount) throws InterruptedException` tab tak rukta hai jab tak customer `id` ko paisa mil sakta ho, drawer se `amount` nikaalta hai aur `ledger.paid(id)` call karta hai, sab window ko pakde hue.
 - `void deposit(int x)` drawer mein `x` jodta hai.

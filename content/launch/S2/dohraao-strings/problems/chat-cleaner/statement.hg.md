@@ -1,6 +1,4 @@
-Jaipur ke ek school ke parents group me ek chat bot hai jo har message notice board par save karta hai. Messages gadbad me aate hain: log space bar kai baar dabate hain, aur kuch log zaroori dikhne ke liye **CAPITALS** me likhte hain.
-
-Message save karne se pehle bot use saaf karta hai:
+Tumhe ek chat message milta hai. Use saaf karke print karo.
 
 - do words ke beech har **spaces ki run** **ek space** ban jaati hai;
 - har **capital letter** chhota letter ban jaata hai;

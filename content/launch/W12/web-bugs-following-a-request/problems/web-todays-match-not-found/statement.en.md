@@ -1,8 +1,8 @@
-> **From: Joseph, gate 1, Shivaji Ground**
->
+**Fix: at gate 1, today's lost.** Day: `clock.js`, `2026-11-08`.
+
 > Sunday 8 November, 8:40 in the morning, people are coming in. The big screen at the gate should show today's match: Shivaji Cricket Club against Deolali Union, 9:30. Instead it says "No match with this number", and the line **Next** below says the same. I never typed a number, the screen opens by itself. The match is there: it stands in the fixtures list under the board, and when I press it, the board shows it. The screen in the pavilion asks the same addresses and has the same trouble, so please keep them.
 
-**Find out why and repair it.** The ground's day comes from `clock.js`; here it is set to `2026-11-08`.
+The ground's day comes from `clock.js`; here it is set to `2026-11-08`.
 
 How it should work:
 

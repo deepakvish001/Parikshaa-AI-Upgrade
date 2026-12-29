@@ -1,6 +1,4 @@
-Sharma Kirana Store keeps its stock in a notebook. Every item has a short **code** (like `RICE` or `DAL2`) and a **quantity**. Through the day, Sharma uncle writes updates: a code and a change, `+5` when a sack arrives and `-3` when a customer buys three packets.
-
-You get `n` items, then `m` updates. Each item is one record with two fields: a code and a quantity.
+You get `n` items, then `m` updates. Each item is one record with two fields: a **code** (like `RICE` or `DAL2`) and a **quantity**. Each update is a code and a change, such as `+5` or `-3`.
 
 **Apply the updates in order, then print every item's code and final quantity, in the input order.**
 

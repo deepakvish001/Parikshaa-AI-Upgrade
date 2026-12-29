@@ -1,5 +1,5 @@
-Ek toy shop me ek chhota game hai. Paise dene ke baad shopkeeper tumhara bill number `n` dekhta hai. Tumhara **lucky gap** number ke sabse bade digit me se sabse chhota digit ghata kar milta hai.
+Bill number `n` ka **lucky gap** nikaalo: uska sabse bada digit minus sabse chhota digit.
 
-Jaise `4072` ke digits 4, 0, 7 aur 2 hain. Sabse bada 7 aur sabse chhota 0 hai, to gap 7 hai.
+Jaise, `4072` ke digits 4, 0, 7 aur 2 hain. Sabse chhota digit 0 hai aur sabse bada 7, to gap 7 hai.
 
-**Bill number ka lucky gap print karo.**
+**Lucky gap print karo.**

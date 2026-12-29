@@ -1,8 +1,4 @@
-Annapurna Tiffins ke har steel ke dhakkan (lid) par ek printed label lagta hai. Kitchen ka label printer ab wahi jawab leta hai jis par kitchen ki mohar ho: header `X-Kitchen`, jiski value `Annapurna` hai.
-
-Rohan ne kaam shuru kiya. Usne `server.js` me sabse upar ek function rakha jo har request ko dekhta hai, aur jo request kuch badalti hai use log me likhta hai. Tab se lists to khulti hain, par jo bhi "Printed" dabata hai wo rukta hi reh jaata hai: request log me dikhti hai, aur **uska jawab kabhi nahi aata**.
-
-**`server.js` me Rohan ka function theek karo aur poora karo**, taaki har request ko phir se jawab mile aur har jawab par mohar ho.
+Rohan ne `server.js` ke upar ek function lagaya jo badlaav wali requests log me likhta hai. Tab se lists to khulti hain, par "Printed" dabane wala intezaar hi karta rehta hai: request ko **kabhi jawab nahi milta**.
 
 | Request | Status | Jawab |
 |---|---|---|
@@ -20,4 +16,4 @@ Routes pehle bhi sahi the, aur ab bhi sahi hain. Paanchon jawab par mohar hoti h
 {"number": 9, "name": "Anil Kulkarni", "building": "Sai Krupa", "printed": false}
 ```
 
-Lids `lids.js` me hain, use aap badal nahi sakte. Server `process.env.PORT` par sunta hai.
+Lids `lids.js` me hain, use tum badal nahi sakte. Server `process.env.PORT` par sunta hai.

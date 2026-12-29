@@ -1,7 +1,3 @@
-DPS Bhopal ke saalaana fest ke liye art club ne chhote aksharon ka ek lamba banner `s` paint kiya. Fest ke baad woh use dobara use karna chahte hain: banner se kuch akshar kaatenge, **unka left-se-right kram bacha kar**, aur unhe ek line me chipka kar apne food stall ka code banayenge.
+Tumhe small letters ki string `s` di hai. Kuch letters **unka left-to-right order rakhte hue** kaat kar aisa code banao jisme **`s` ka har letter theek ek baar** ho. **Har string ke liye dictionary order me sabse pehla code print karo.**
 
-Code me **banner me aane wala har akshar, theek ek baar** hona chahiye. Aise saare codes me se club woh chahta hai jo **dictionary order me sabse pehle** aaye.
-
-**Har banner ke liye woh code print karo.**
-
-Function `stallCode(s)` (Python me: `stall_code`, C me: `stall_code(s, out)`, jo code `out` me likhta hai) likho jo ek banner ka code lautaye. Kaate gaye aksharon ko banner wala kram bachana hai; unhe aage-peeche nahi kar sakte. `2 · 10^5` aksharon ke banner par kaatne ka har tareeka aazmana bahut hi dheema hai.
+`stallCode(s)` function likho (Python me: `stall_code`, C me: `stall_code(s, out)`, jo code `out` me likhta hai) jo ek banner ka code lautaaye. Letters aage peechhe nahi kar sakte. `2 · 10^5` letters ke liye kaatne ka har tareeka try karna bahut slow hai.

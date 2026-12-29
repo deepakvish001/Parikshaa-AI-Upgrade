@@ -1,6 +1,6 @@
-At the inter-hostel cricket meet, `r` teams play, and every team has `c` players. Each team hands in one sheet with the points of its players, written **from smallest to largest**. The sheets are not arranged in any way among themselves: a later team may have far smaller points than an earlier one.
+Find the median of all values in a grid whose every row is sorted. `r` teams have `c` players each, and each team's row lists its players' points **from smallest to largest**. The rows are not arranged in any way among themselves.
 
-The total number of players, `r × c`, is **odd**. The referee wants the **median** of all the points together: the value that would stand exactly in the middle if all `r × c` points were written in one sorted line.
+The total number of players, `r × c`, is **odd**. The **median** is the value that would stand exactly in the middle if all `r × c` points were written in one sorted line.
 
 **Find that median.** Equal points are counted as many times as they appear.
 

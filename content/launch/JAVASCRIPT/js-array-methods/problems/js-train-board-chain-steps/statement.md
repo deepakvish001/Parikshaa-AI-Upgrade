@@ -1,6 +1,6 @@
-A railway control room builds many views of one list of trains. A train is an object `{ name, platform, delay }`. A view is made from an earlier view by one more step, and **the earlier view must stay as it was**, because other views are built from it too.
+**Write the function `chain(items)`**, which builds views of a list of trains, step by step. A train is an object `{ name, platform, delay }`. Each step makes a new view, and **the earlier view must stay as it was**, because other views are built from it too.
 
-**Write the function `chain(items)`.** It returns an object with these methods:
+`chain(items)` returns an object with these methods:
 - `where(test)`: a new view keeping the items for which `test(item, index)` is true.
 - `change(fn)`: a new view holding `fn(item, index)` in place of every item.
 - `sortedBy(key)`: a new view ordered by the number `key(item)`, smallest first; equal numbers keep their order.

@@ -1,4 +1,4 @@
-Collector office me teen desks hain, aur har desk apne papers server se maangti hai. Abhi ek kharab answer poora page khaali kar deta hai. **`desk-boundary.tsx` aur `desk.tsx` badlo** taaki desk akeli fail ho. React me sirf class hi apne children ka throw pakad sakti hai. Ids, headings aur labels waise hi rakho.
+**`desk-boundary.tsx` aur `desk.tsx` badlo** taaki server se papers maangne wali teen desks me se har ek akeli fail ho. Abhi ek kharab answer poora page khaali kar deta hai. React me sirf class hi apne children ka throw pakad sakti hai. Ids, headings aur labels waise hi rakho.
 
 - **Waiting.** Papers aane tak desk `Opening the desk…` dikhati hai.
 - **Failed.** Answer me error hai, ya ek toota paper hai jisse `PaperRows` throw karta hai. Dono me sirf wahi desk `Licences could not be opened.` (apna naam) `role="alert"` ke saath dikhati hai, aur ek button **Try again**.

@@ -1,4 +1,4 @@
-A team has a fixed budget. Before it rents one machine it wants four numbers for a planned decoder, worked out on paper.
+Work out four numbers for a planned decoder, on paper, before renting a machine.
 
 **The model.** It has `V` words, width `d`, `L` equal layers, `h` query heads and `g` key-value heads. One head has width $k = d / h$. No matrix has a bias.
 

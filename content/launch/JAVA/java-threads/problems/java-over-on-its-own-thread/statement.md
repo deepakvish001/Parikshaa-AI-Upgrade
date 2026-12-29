@@ -1,4 +1,4 @@
-A cricket club scores its practice match over by over. Each over must be added to the board **on a thread of its own**.
+Add each cricket over to a scoreboard **on a thread of its own**, and wait for that thread to finish.
 
 **Write the class `OverJob` and the method `playOnThread`.**
 

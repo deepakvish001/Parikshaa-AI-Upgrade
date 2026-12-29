@@ -14,6 +14,7 @@ import { SOCIAL_ROUTES } from "./fixtures-social.ts";
 import { SPACE_ROUTES } from "./fixtures-space.ts";
 import { TOOLS_ROUTES } from "./fixtures-tools.ts";
 import { AI_WORK_ROUTES } from "./fixtures-ai-work.ts";
+import { PROOF_ROUTES } from "./fixtures-proof.ts";
 import { LAUNCH_COURSE_ROUTES } from "./fixtures-courses.ts";
 import { CATALOG, CATALOG_HG, COUNTS_BELOW, COURSE_DETAIL, HUB, PREDICT_ANSWER, PROBLEM_EXTRAS, PROBLEM_EXTRAS_HG, PROGRESS, SEARCH, SHEET, SOLUTIONS, TOPICS } from "./fixtures-tp1.ts";
 
@@ -248,6 +249,7 @@ export function fakeApi(): FakeApi {
       ...CONTESTS_ROUTES,
       ...TOOLS_ROUTES,
       ...AI_WORK_ROUTES,
+      ...PROOF_ROUTES,
       ...PUBLIC_ROUTES,
       // ---- TP1 L2a ----
       // Every launch course's page with its stages (fixtures-courses.ts), as a site with no catalog of its own serves

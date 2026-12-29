@@ -1,6 +1,4 @@
-When a dabba is late, people phone Annapurna Tiffins, and Prajakta has to find their request among hundreds. Now each request gets a number that the caller can read out.
-
-**In `server.js`, give every request its number**, a text that no other request gets. How it looks is up to you.
+**In `server.js`, give every request its number**, a text that no other request gets, so that a caller can read it out. How it looks is up to you.
 
 - **Every answer** has it in the header `X-Request-Id`, also the `400` that Express itself sends when a body is broken JSON.
 - **The JSON below** has the same text as `requestId`.

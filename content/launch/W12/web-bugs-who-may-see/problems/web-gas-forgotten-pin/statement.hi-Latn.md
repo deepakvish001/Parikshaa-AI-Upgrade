@@ -1,4 +1,4 @@
-Annapurna Gas, Satna ke Shri Verma ne do shikayat bheji:
+**Theek karo purana reset link aur unsafe redirect; baaki jawab waise.**
 
 > Ramadhar Shukla (ST-20418) pin bhool gaye, 6:05 pm par hamara SMS aaya aur naya pin chuna. 6:20 par pote ne **wahi SMS** khola aur ek aur pin rakh diya. Shukla ji apne account me nahi ja paaye!
 >
@@ -12,5 +12,3 @@ Annapurna Gas, Satna ke Shri Verma ne do shikayat bheji:
 - `POST /api/signin` `{"consumer", "pin", "next"}` `200` aur `goTo` deta hai, jahan page aage jaata hai: `next` jaisa aaya waisa, agar hamari site ka path hai (`/?month=2026-09`), warna `/`. Galat pin: `401`.
 
 Try: `ST-20418` pin `4186`, `ST-20733` pin `7302`. Fixed files: `sms.js` (SMS company ki jagah), `clock.js`, style sheet.
-
-**Wajah dhundho aur use theek karo; baaki har jawab waisa hi rehna chahiye.**

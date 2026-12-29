@@ -1,8 +1,8 @@
-At the district kabaddi final each stand has a turnstile with two buttons, in and out. Press one now: nothing is counted, and an error appears in the console.
+**Rewrite `gate.ts` so that all three methods still work when they are handed over as callbacks.** They count people at a stadium turnstile. Press a button now: nothing is counted, and an error appears in the console. The other files are fixed.
 
-`main.ts` takes the methods off the gate and hands them over: `onPress(button, north.enter)`. Later `onPress` calls that function on its own, with no gate before a dot. Its type says so: `(this: void) => void`.
+`main.ts` takes the methods off the gate: `onPress(button, north.enter)`. Later `onPress` calls that function on its own, with no gate before a dot. Its type says so: `(this: void) => void`.
 
-**Rewrite `gate.ts` so that all three methods still work when they are handed over.** The other files are fixed. `makeGate(places)` gives a gate for one stand:
+`makeGate(places)` gives a gate for one stand:
 
 - `enter()`: one person goes in. If the stand is full, nobody goes in and one more is turned away.
 - `leave()`: one person comes out. With nobody inside, nothing changes.

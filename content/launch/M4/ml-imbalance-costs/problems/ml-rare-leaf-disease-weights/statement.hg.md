@@ -1,13 +1,11 @@
-Nashik ke paas ek farm office tamatar ki pattiyon ki photos ko `k` kinds mein baant-ta hai, jinke number `0` se `k - 1` hain. Healthy pattiyan bahut hain aur kuch bimariyan rare hain, isliye galtiyon ki seedhi ginti us bimari ko mushkil se dekhti hai jo hamesha chhoot jaati hai.
+Har patti-bimari ki kind ko ek **weight** do taaki rare kinds bhi aam kinds jitni gini jaayein, phir galtiyon ka weighted share nikaalo. Kinds `0` se `k - 1` tak numbered hain.
 
-Office har kind ko ek **weight** deta hai. Maano $n$ photos ki ginti hai, $n_c$ un photos ki ginti jinka sahi kind $c$ hai, aur $P$ un kinds ki ginti jo truth mein **kam se kam ek baar** aate hain. Tab
+$n$ photos ki ginti hai, $n_c$ un photos ki jinki asli kind $c$ hai, aur $P$ un kinds ki jo truth mein **kam se kam ek baar** aati hain. Phir
 
 $$w_c = \frac{n}{P \cdot n_c}$$
 
-Jo kind truth mein kabhi nahi aata, uska weight `0` hai.
+Jo kind truth mein kabhi nahi aati uska weight `0` hai.
 
-Har photo apne **sahi** kind ka weight rakhti hai. **Weighted share of mistakes** yaani galat baanti gayi photos ka kul weight, divided by saari photos ka kul weight.
+Har photo apni **asli** kind ka weight rakhti hai. **Galtiyon ka weighted share** galat chhaanti photos ka total weight bhaag saari photos ka total weight hai.
 
-**`fair_mistakes(truth, guess, k)` likho.** `truth` aur `guess` barabar lambai ke 1-D whole-number arrays hain. Do cheezein return karo: `k` weights ka array, aur weighted share of mistakes. Guess aisa kind bhi ho sakta hai jo truth mein kabhi nahi hai. Inputs ko mat badalna.
-
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+**`fair_mistakes(truth, guess, k)` likho.** `truth` aur `guess` barabar lambai ke 1-D whole-number arrays hain. **Do cheezein return karo:** `k` weights ka array, aur galtiyon ka weighted share. Guess aisi kind bhi ho sakti hai jo truth mein kabhi nahi. Inputs mat badalna.

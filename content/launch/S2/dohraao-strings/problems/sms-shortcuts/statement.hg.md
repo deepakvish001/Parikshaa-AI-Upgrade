@@ -1,6 +1,4 @@
-Kochi me Meera ki naani ke paas naya phone hai, aur unke pote-potiyan unhe `gm` aur `tc` jaise **shortcuts** se bhare messages bhejte hain. To Meera ek chhota helper likhti hai. Usme `k` shortcuts ki list hai, har ek ke saath uska **full form**, jaise `gm good-morning`.
-
-Phir ek message aata hai: lowercase words ki ek line, words ke beech single space. Helper ko message dobara print karna hai, par har wo word jo **theek** ek shortcut hai, uske full form se badal jaata hai.
+Tumhe `k` shortcuts milte hain, har ek apne **full form** ke saath, jaise `gm good-morning`. Phir ek message milta hai: lowercase words ki ek line, beech me ek space. Message dobara print karo, aur har wo word jo **bilkul** shortcut hai use full form se badlo.
 
 Shortcut sirf **poore word** ke roop me ginta hai. Word `gmail`, `gmail` hi rehta hai, chahe wo `gm` se shuru hota ho. Jo word bas milta-julta lage, jaise shortcut `brb` ke liye `brbb`, wo bhi waisa hi rehta hai.
 

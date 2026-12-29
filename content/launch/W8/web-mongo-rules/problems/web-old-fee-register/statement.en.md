@@ -1,4 +1,4 @@
-The fee window gets new rules, but many old receipts in its register break them. **In `register.js`, write both functions; `server.js` is ready.**
+**In `register.js`, write `prepare(db)` and `brokenReceipts(db)`**, which put new rules on a school's fee receipts although many old ones break them. `server.js` is ready.
 
 A good receipt has these four fields. `receiptNo` belongs to one receipt only, and `amount` is whole rupees, 1 or more. The others are texts.
 

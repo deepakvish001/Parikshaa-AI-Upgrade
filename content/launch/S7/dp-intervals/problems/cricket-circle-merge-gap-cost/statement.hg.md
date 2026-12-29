@@ -1,9 +1,13 @@
-Cricket practice me `n` chhote player groups ek **circle** me khade hain. Group `i` ki total strength `a[i]` hai. Group `1`, group `n` ke bagal me khada hai.
+Circle me khade groups ko sabse kam total mehnat me ek group banao.
 
-Coach unhe step by step jodta hai. Ek step me wo circle me **ek doosre ke bagal wale do group** jodta hai. Naya group unki jagah khada hota hai aur uski strength dono ka jod hai. Is step me dono strengths ke **fark** jitni mehnat lagti hai (bada minus chhota).
+`n` groups ek **circle** me hain. Group `i` ki total strength `a[i]` hai, aur group `1`, group `n` ke bagal me khada hai.
 
-Coach tab tak chalta hai jab tak sirf ek group na bache.
+- Ek step me tum circle me **ek doosre ke bagal wale do group** jodte ho.
+- Naya group unki jagah khada hota hai aur uski strength dono ka jod hai.
+- Is step me dono strengths ke **fark** jitni mehnat lagti hai (bada minus chhota).
 
-**Sabse kam total mehnat batao.** Jodne ka kram tum chunte ho.
+Tab tak jodte ho jab tak sirf ek group na bache. Jodne ka order tum chunte ho.
+
+**Sabse kam total mehnat return karo.**
 
 Function `leastEffort(a)` likho (Python aur C me: `least_effort`) jo ye lautaye.

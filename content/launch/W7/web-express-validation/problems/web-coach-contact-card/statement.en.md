@@ -1,4 +1,4 @@
-Coaches fill in a contact card on their phones, and phones like to add a space or a capital letter. Good cards are refused, and coaches who leave a box empty cannot send one at all. **Mend `POST /coaches` in `server.js`.**
+**Mend `POST /coaches` in `server.js`**, which saves a coach's contact card. Today good cards are refused over a space or a capital letter, and coaches who leave a box empty cannot send one.
 
 First tidy: cut the spaces at both ends of `name`, `email`, `sport` and `assistant`, and turn `email` and `sport` into small letters. **Then** check, and save what is tidied.
 

@@ -1,6 +1,4 @@
-At the handloom fair, buyers lay cloths side by side before they choose. The site should offer this too.
-
-**Build the compare tray** in `components/compare-tray.tsx` and `components/compare-button.tsx`, and use both in `app/page.tsx` and `app/layout.tsx`.
+**Build the compare tray** in `components/compare-tray.tsx` and `components/compare-button.tsx`, and use both in `app/page.tsx` and `app/layout.tsx`. Buyers use it to see cloths side by side.
 
 - Each cloth gets a button like `Compare Muga silk`, with `aria-pressed`. A press puts it into the tray, the next takes it out.
 - The tray stands under every page: an `<h2>` `Compare tray`, and for each cloth, in the order of choosing, an `<li>` with name, price as on the page and button `Remove Muga silk`. Empty, it says `Nothing to compare yet`.

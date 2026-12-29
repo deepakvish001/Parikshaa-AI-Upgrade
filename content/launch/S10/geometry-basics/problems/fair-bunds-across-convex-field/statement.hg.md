@@ -1,7 +1,9 @@
-Do bhai apne pitaji ka khet baantna chahte hain. Khet ek convex polygon hai jiske `n` corner patthar hain, us kram me diye gaye jisme khet ke chaaron taraf chalne par milte hain. Koi teen patthar ek seedhi line par nahi hain.
+Convex polygon ke wo diagonals gino jo dono taraf kaafi area chhodte hain.
 
-Wo ek patthar se doosre aise patthar tak seedhi medh (mitti ki nichi deewar) banayenge jo uska **padosi nahi** hai. Medh khet ko do hisson me kaat-ti hai. Batwara tabhi sahi hai jab **har hisse ke area ka double kam se kam `m`** ho.
+Polygon ek khet hai jiske `n` corner patthar khet ke chaaron taraf ke kram me diye gaye hain. Koi teen patthar ek seedhi line par nahi hain.
 
-**Sahi batwara dene wali medhein gino.** Patthar A se B ki medh aur B se A ki medh ek hi hai.
+Medh (mitti ki nichi deewar) ek patthar se doosre aise patthar tak seedhi line hai jo uska **padosi nahi** hai. Wo khet ko do hisson me kaat-ti hai. Medh tabhi sahi hai jab **har hisse ke area ka double kam se kam `m`** ho.
 
-Function `countBunds(m, x, y)` likho (Python aur C me: `count_bunds`) jo ginti lautaye. Patthar `i` point `(x[i], y[i])` par hai.
+Patthar A se B ki medh aur B se A ki medh ek hi hai. **Sahi medhon ki ginti lautao.**
+
+Function `countBunds(m, x, y)` likho (Python aur C me: `count_bunds`). Patthar `i` point `(x[i], y[i])` par hai.

@@ -1,6 +1,4 @@
-The college library shows its study rooms on a page. The rooms are read on the server, by `getRooms()` in `lib/rooms.ts`. Readers then narrow the list in the browser.
-
-Finish `app/page.tsx` and `components/room-finder.tsx`:
+**Finish `app/page.tsx` and `components/room-finder.tsx` so that readers can filter the list of study rooms.** The rooms are read on the server, by `getRooms()` in `lib/rooms.ts`; the filtering happens in the browser.
 
 - Every room is one `<li>`, in the order of `getRooms()`, written like `Ganga: floor 1, 4 seats, free`. A room that is not free ends with `taken`.
 - A text field with the label **Room name** keeps the rooms whose name has the typed letters. Capital and small letters are the same, and spaces at the ends do not count.

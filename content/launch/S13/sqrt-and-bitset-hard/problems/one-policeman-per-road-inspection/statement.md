@@ -1,9 +1,7 @@
-A city has `n` crossings and `m` roads. Every road joins two different crossings. The roads are numbered from `1` to `m` in the order they were built. Two crossings may be joined by more than one road.
+**For each of `q` visits `l r`, find the smallest total cost of policemen, or `-1`.** A city has `n` crossings and `m` roads, numbered `1` to `m`; two crossings may have several roads.
 
-A minister plans `q` visits. On one visit he drives only on the roads with numbers from `l` to `r`. Each of these roads needs a policeman at **exactly one** of its two ends. With no policeman nobody watches the road, and with one at both ends they quarrel.
+On a visit only roads `l` to `r` matter. Each needs a policeman at **exactly one** of its two ends. A policeman at a crossing watches every road meeting there, and costs `w_i` for crossing `i`. Other roads have no rule.
 
-One policeman stands at a crossing and watches every road that meets there. Crossing `i` costs `w_i` rupees for a visit if a policeman stands there. Roads outside `l` to `r` have no rule on this visit.
+Visits are separate, each starting with no policemen.
 
-**For each visit, find the smallest total cost, or say that it cannot be done.** The visits are separate: each one starts with no policemen.
-
-Write the function `guardCosts(n, pay, roads, visits)` (in Python and C: `guard_costs`) that returns the answers in order.
+Write `guardCosts(n, pay, roads, visits)` (in Python and C: `guard_costs`) that returns the answers in order.

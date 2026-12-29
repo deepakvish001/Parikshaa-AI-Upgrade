@@ -1,4 +1,4 @@
-A ration office has moved. A notice on its door says "now at the school", and the school has a notice too. Web servers do the same: some answers say "ask there instead", and the browser goes on by itself. Play the browser.
+**Write `followAll(table, requests)`: play the browser, follow each request's redirects and return the request that got the final answer.**
 
 **Addresses** are full: `http://` or `https://`, a host with maybe a port, then a path that begins with `/`. The part before that path is the **origin** (`https://a.test`, `http://b.test:81`). Two origins are the same only when these texts are equal. All addresses are written in one fixed way, so equal texts mean equal addresses.
 

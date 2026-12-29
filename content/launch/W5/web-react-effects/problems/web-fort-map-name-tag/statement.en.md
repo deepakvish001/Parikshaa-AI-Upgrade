@@ -1,4 +1,4 @@
-Visitors follow a guide through Kesargarh fort. At each gate a tag on the map tells its name. Now the tag often sticks out of the map. **Make the component `NameTag` in `name-tag.tsx` find the right place for the tag.** The other files are fixed. Keep the class `tag` and both texts.
+**Make the component `NameTag` in `name-tag.tsx` find the right place for a gate's name tag on a map.** Now the tag often sticks out of the map. The other files are fixed. Keep the class `tag` and both texts.
 
 `NameTag` gets the `gate`. Its `x` and `y` are percent of the map. `GAP` (12 px) and `EDGE` (8 px) are in `fort.ts`.
 

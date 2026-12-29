@@ -1,8 +1,7 @@
-Hostel mess mein `m` fridge hain. Har ek ka meter temperature ki readings ek ek karke leta hai aur batata hai ki haal ki readings mein kitna fark hai.
+Function object `SpreadMeter` likho, jo ek-ek temperature reading leta hai aur batata hai ki haal ki readings kitni door hain.
 
-**Function object `SpreadMeter` likho** jismein ye members hon:
-- `SpreadMeter(int k)`: aisa meter jo aakhri `k` readings dekhta hai.
-- `long long operator()(int x)`: reading `x` leta hai aur aakhri `k` readings mein sabse badi minus sabse chhoti return karta hai (jab tak `k` se kam hain, sabhi ki).
-- `int operator()() const`: is meter ne kitni readings li hain.
+- `SpreadMeter(int k)`: aakhri `k` readings dekhta hai.
+- `long long operator()(int x)`: reading `x` lo aur aakhri `k` readings ka sabse bada minus sabse chhota lautaao (`k` se kam hon to sabka).
+- `int operator()() const`: is meter ne kitni readings li.
 
-Meters kuch bhi share nahi karte. Meter ki copy usi readings se aage chalti hai, apne dam par.
+`m` meters hain aur wo kuch share nahi karte. Meter ki copy unhi readings se aage apne aap chalti hai.

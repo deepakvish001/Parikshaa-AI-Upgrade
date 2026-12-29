@@ -1,4 +1,4 @@
-At the school's Friday quiz two teams share one keyboard. The host opens a question, and the team that presses its key first may answer. The page does not hear the keys yet. **In `quiz-buzzer.jsx`, make the two keys buzz.** The other files are fixed. Keep the button and the ids `state` and `buzzes`.
+**In `quiz-buzzer.jsx`, make two keys buzz**: two quiz teams share a keyboard, and the team that presses its key first may answer. The page does not hear the keys yet. The other files are fixed. Keep the button and the ids `state` and `buzzes`.
 
 - While a question is open, the key `A` buzzes for Team Lotus and `L` for Team Banyan. Small and capital letters count the same.
 - The keys work **wherever the focus is**.

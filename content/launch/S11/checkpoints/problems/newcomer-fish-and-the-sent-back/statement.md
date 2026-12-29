@@ -1,9 +1,9 @@
-An aquarium has `k` tanks, numbered `0` to `k - 1`. Tank `j` has room for `c[j]` fish.
+For each question, find the smallest number of fish that must be sent back.
 
-The fish arrive in `g` groups. A group is given as `mask amount`: it has `amount` fish, and each of them can live in tank `j` only if bit `j` of `mask` is `1`. Fish of one group may go to different tanks.
+- There are `k` tanks, numbered `0` to `k - 1`. Tank `j` has room for `c[j]` fish.
+- There are `g` groups of fish, each given as `mask amount`: `amount` fish, each able to live in tank `j` only if bit `j` of `mask` is `1`. Fish of one group may go to different tanks.
+- A question `m t` asks: if `t` more fish with mask `m` arrive besides the `g` groups, what is the smallest number that must be sent back so that all others get a place?
 
-Then come `q` questions. A question `m t` asks: **if, besides the `g` groups, `t` more fish with mask `m` arrive, what is the smallest number of fish that must be sent back** so that all the others can be given a place? The fish may be placed in any way, and any fish, old or new, may be the one sent back.
+Fish may be placed in any way, and any fish, old or new, may be the one sent back. The `q` questions are independent.
 
-The questions are independent: the newcomers of one question are not there in the next.
-
-Write the function `sentBack(c, groups, questions)` (in Python and C: `sent_back`) that returns the `q` answers.
+Write the function `sentBack(c, groups, questions)` (in Python and C: `sent_back`). **Return the `q` answers.**

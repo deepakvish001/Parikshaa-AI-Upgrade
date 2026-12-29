@@ -1,17 +1,9 @@
-Kota ke ek boys hostel ke mess me rotiyan tawe se batches me nikalti hain, aur har batch counter par ek line me tab tak rukta hai jab tak use serve na kiya jaaye. Sabse purana batch hamesha pehle serve hota hai. Mess manager Gupta ji rotiyon ko barabar size ki plates me pack karna chahte hain, isliye wo baar-baar poochhte hain: **sabse badi plate ka size kya hai jo abhi ruke har batch ko poora baant de?** Ye line ke saare batch sizes ka greatest common divisor (gcd) hai.
+Roti ke batch queue me hain, sabse purana pehle serve hota hai. `q` commands process karo:
 
-`q` commands hain, har line par ek:
+- `+ x`: `x` ka batch peechhe judta hai;
+- `-`: sabse purana batch nikalta hai. Uska size print karo, ya `EMPTY`;
+- `?`: line ke saare batch sizes ka gcd print karo, ya khaali ho to `0`.
 
-- `+ x`: `x` rotiyon ka naya batch line ke peeche judta hai.
-- `-`: sabse purana batch serve hokar jaata hai. Uska size print karo, ya `EMPTY` agar line khaali hai.
-- `?`: line ke saare batch sizes ka gcd print karo, ya `0` agar line khaali hai.
+**Har `-` aur `?` ka jawab print karo.**
 
-**Commands ko kram se chalao aur har `-` aur `?` ka jawab print karo.**
-
-Line lambi ho sakti hai aur Gupta ji aksar poochhte hain, isliye har `?` par poori line chalna bahut dheema hai. Line ko **do stacks se bani queue** ki tarah banao jo gcds bhi rakhe, aur teen functions likho:
-
-- `pushBatch(x)` peeche ek batch jodta hai;
-- `popBatch()` sabse purana batch hata kar uska size lautata hai, ya line khaali ho to `-1`;
-- `lineGcd()` poori line ka gcd lautata hai, ya khaali ho to `0`.
-
-Python aur C me naam `push_batch`, `pop_batch` aur `line_gcd` hain.
+Har `?` par poori line chalna bahut slow hai. **Do stacks se bani queue** banao jo gcd bhi rakhein, teen functions ke saath: `pushBatch(x)` peechhe jodta hai; `popBatch()` sabse purana batch nikaal kar uska size, ya `-1`, deta hai; `lineGcd()` line ka gcd, ya `0`. Python aur C me naam `push_batch`, `pop_batch` aur `line_gcd` hain.

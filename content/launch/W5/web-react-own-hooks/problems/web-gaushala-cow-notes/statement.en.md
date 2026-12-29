@@ -1,4 +1,4 @@
-A gaushala keeps a note, a tick and the feed for each cow. The page is ready, but its hook `useSaved` forgets everything and mixes up the cows. **Write `useSaved` in `use-saved.ts`.** The other files are fixed.
+**Write `useSaved` in `use-saved.ts`**: a `localStorage` hook for a cowshed page's notes, ticks and feed, which it now forgets and mixes up. Other files are fixed.
 
 `const [value, setValue] = useSaved(key, first)`
 

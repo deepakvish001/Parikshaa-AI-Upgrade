@@ -1,6 +1,4 @@
-Ek poultry farm mein `k` egg belts hain. Har belt ek iterable hai jo ande ka weight deti hai; kuch belts kabhi khatam nahi hoti, aur kuch jam ho sakti hain. Ek packer baari baari har belt se ek anda leta hai.
-
-**Generator function `roundRobin(belts)` likho.**
+**Generator function `roundRobin(belts)` likho**, jo baari baari har belt se ek ande ka weight le. Har belt ek iterable hai; kuch kabhi khatam nahi hoti, aur kuch jam ho sakti hain.
 
 - Shuru hote hi wo har belt ko, diye gaye order mein, kholta hai (`belt[Symbol.iterator]()`).
 - Phir wo belts par order mein baar baar ghoomta hai aur har ek se ek anda yield karta hai. Jo belt done kahe wo hata di jaati hai. Koi belt na bache to wo khatam.

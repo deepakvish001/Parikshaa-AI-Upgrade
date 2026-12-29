@@ -1,4 +1,4 @@
-Kochi ke Vyttila bus hub ki ticket machine par ek chhota Node program chalta hai. Us par koi package nahi daal sakte, isliye use apna runner chahiye. **`runner.js` me `createRunner()` likho**, sirf Node se. `server.js` dikhata hai ki wo kaise use hota hai, aur `process.env.PORT` par sunta hai; use aap badal nahi sakte.
+**`runner.js` me `createRunner()` likho**, sirf Node se: ticket machine ke liye apna chhota function runner, kyunki us par koi package nahi lag sakta. `server.js` dikhata hai ki ye kaise use hota hai aur `process.env.PORT` par sunta hai; use badal nahi sakte.
 
 `createRunner()` ek function `runner(req, res, next)` deta hai, jo `http.createServer` me ya kisi doosre runner ke `use` me jaata hai. Uske paas ye hain:
 

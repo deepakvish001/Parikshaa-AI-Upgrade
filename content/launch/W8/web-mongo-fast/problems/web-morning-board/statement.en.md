@@ -1,4 +1,4 @@
-Every morning a screen in the repair shop shows the day's jobs. The board is right, but it takes ages to come up. **Rewrite `board.js`** so that it asks the database for less. The answer must stay the same.
+**Rewrite `board.js`** so that a repair shop's board of the day's jobs asks the database for less. The answer must stay the same; today it takes ages to come up.
 
 `GET /board?day=2026-03-04`
 

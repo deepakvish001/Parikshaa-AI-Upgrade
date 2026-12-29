@@ -1,7 +1,9 @@
-Ek market me dukaano ke `n` signboard hain. Diwali par committee inme se theek **teen** board par lights ka ek loop lagana chahti hai. Sirf `m` jode itne paas hain ki unke beech taar lag sake, isliye chune hue teeno boards ke teeno jode us list me hone chahiye.
+Teen sabse saste signboard dhoondo jinke teeno jode taar se jud sakte hon.
 
-Signboard `i` ko loop me lene ka kharcha `cost[i]` rupaye hai. Taar muft hain.
+- `n` signboard aur `m` jode hain jinke beech taar lag sakta hai.
+- Signboard `i` lene ka kharcha `cost[i]` rupaye. Taar muft.
+- Loop me theek **teen** board, aur unke teeno jode list me hone chahiye.
 
-**Aise teen signboard ka sabse kam total kharcha batao jo loop bana sakein.** Agar koi bhi teen board aisa nahi kar sakte, to jawab `-1` hai.
+**Aise teen boards ka sabse kam total kharcha batao.** Na hon to jawab `-1` hai.
 
 Function `cheapestLoop(cost, pairs)` likho (Python aur C me: `cheapest_loop`) jo ye kharcha lautaye.

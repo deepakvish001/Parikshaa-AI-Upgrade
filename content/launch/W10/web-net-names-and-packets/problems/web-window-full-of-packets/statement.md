@@ -1,4 +1,4 @@
-At a village well, buckets go along a line of people to a tank. The man at the well does not wait for each bucket to be reported: several may be on their way at once, but never more than a fixed number. A computer sends **packets** the same way, and that number is its **window**.
+**Write `runWindow(n, w, d, limit, lost)`: simulate a sender that keeps at most `w` packets on their way, resends lost ones, and report when all have arrived.** `w` is the sender's **window**.
 
 A sender has the packets `1` to `n` for a receiver. Time runs in ticks `0, 1, 2, …`.
 

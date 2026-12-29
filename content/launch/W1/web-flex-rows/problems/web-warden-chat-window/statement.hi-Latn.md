@@ -1,19 +1,19 @@
-Ritika aur warden ki chat ek lamba page hai, aur likhne wala box bahut neeche hai. Ise asli chat window banao. **`style.css` me layout likho.** HTML aur `chat.js` pakke hain.
+**`style.css` me page ko asli chat window banao.** HTML aur `chat.js` pakke hain.
 
 **Window**
 
-- `.chat` bilkul screen jitni oonchi hai: `.chat-head` sabse upar, `.composer` sabse neeche, aur beech ki saari jagah me `.talk`.
-- `.talk` me `.pinned` hamesha dikhta hai aur sirf `.messages` scroll hota hai. Page khud kabhi scroll nahi karta.
-- Jo messages dikh rahe hain unka `.day` label `.messages` ke upar rehta hai, uske kinare se `8px` par.
+- `.chat` bilkul screen jitni oonchi: `.chat-head` upar, `.composer` neeche, beech ki saari jagah me `.talk`.
+- `.talk` me `.pinned` hamesha dikhe aur sirf `.messages` scroll ho. Page kabhi scroll na kare.
+- Dikh rahe messages ka `.day` label `.messages` ke upar rahe, kinare se `8px`.
 
 **Messages**
 
-- `.msg` apne words jitna chauda hai, zyada se zyada `.messages` ki padding ke andar ki jagah ka `80%`. Wo left par hai, aur `.msg.mine` right par.
-- Lamba link bhi apne message ke andar hi tootta hai. `320px` aur usse badi screen par kuch bhi sideways scroll nahi karta.
+- `.msg` shabdon jitna chauda, zyada se zyada `.messages` ki padding ke andar ki jagah ka `80%`. Left me, aur `.msg.mine` right me.
+- Lamba link bhi message ke andar toote. `320px` se upar sideways scroll nahi.
 
 **Composer**
 
-- `.attach`, `.field` aur `.send` ek row me hain, beech me `8px`. Buttons `44px` chaude rehte hain aur baaki jagah `.field` leta hai.
-- Type karne par `chat.js` field ko lamba karta hai, 4 lines tak. Teenon ke neeche wale kinare ek line me rehte hain, aur jagah messages dete hain.
+- `.attach`, `.field`, `.send` ek row me, `8px` door. Buttons `44px` chaude; baaki `.field` ka.
+- Type karne par `chat.js` field ko 4 lines tak lamba karta hai. Teeno ke neeche wale kinare ek line me, aur jagah messages dete hain.
 
-Jaise: `1024px` x `768px` par window `768px` oonchi hai, aur aakhri message, `Noted!`, composer ke upar hai. Keyboard se Monday wale link par jao: sirf messages khisakte hain, aur `Monday, 3 August` upar rehta hai.
+Jaise: `1024px` x `768px` par window `768px` oonchi, aakhri message `Noted!` composer ke upar. Keyboard se Monday wale link par jao: sirf messages khiskein, aur `Monday, 3 August` upar.

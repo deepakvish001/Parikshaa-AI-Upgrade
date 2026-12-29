@@ -1,7 +1,8 @@
-Ek bade bazaar me `n` signboard hain, `1` se `n` tak numbered. Un par `m` one-way teer paint hain. Har teer ek signboard se **bade** number wale signboard tak jaata hai, isliye koi gol ghoom nahi sakta. Grahak sirf teeron par chalta hai.
+Har sawaal ke liye batao ki board `a` par khada grahak teer follow karke board `b` tak pahunch sakta hai ya nahi.
 
-Tumhe `q` sawaal milte hain, har ek me do signboard `a` aur `b`: **kya `a` par khada grahak `b` tak pahunch sakta hai**, zero ya zyada teer follow karke?
+- `n` board `1` se `n` tak numbered hain, aur `m` one-way teer. Har teer **bade** number wale board par jaata hai, to koi gol chakkar nahi.
+- `q` sawaal hain, har ek me board `a` aur `b`. Zero ya zyada teer follow kar sakte ho.
 
-Function `canWalk(n, arrows, questions)` likho (Python aur C me: `can_walk`). Wo `q` characters ki string lautata hai: `i`-wa character `1` hai agar sawaal `i` ka jawab haan hai, aur `0` agar nahi.
+Function `canWalk(n, arrows, questions)` likho (Python aur C me: `can_walk`). Wo `q` characters ki string lautaye: `i`-wa `1` hai agar sawaal `i` ka jawab haan, warna `0`.
 
 Memory limit chhoti hai, **128 MB**.

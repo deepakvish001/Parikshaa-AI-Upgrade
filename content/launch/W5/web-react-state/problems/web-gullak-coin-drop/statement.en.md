@@ -1,4 +1,4 @@
-Pinky drops coins into her clay gullak. Its neck is narrow: a coin sticks there and counts only when it falls in. When several coins are stuck, some get lost in the count. **Make the component `Gullak` in `gullak.jsx` count every coin.** The other files are fixed. `fall(landed)` from `fall.js` puts one coin into the neck and calls `landed` when it falls in. Keep the ids and the words on the buttons.
+**Make the component `Gullak` in `gullak.jsx` count every coin.** Coins fall into a piggy bank later, and when several are on the way, some get lost in the count. The other files are fixed. `fall(landed)` from `fall.js` puts one coin into the neck and calls `landed` when it falls in. Keep the ids and the words on the buttons.
 
 - `#saved` shows the rupees inside, like `₹8`.
 - `#coins` shows how many coins are inside: `0 coins`, `1 coin`, `3 coins`. It moves together with the rupees.

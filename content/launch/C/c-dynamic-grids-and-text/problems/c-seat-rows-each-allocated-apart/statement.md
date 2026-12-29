@@ -1,6 +1,6 @@
-A school sets up `r` rows of `c` seats for sports day. Each seat holds the chest number of the child sitting there, or `0` if it is empty. The organisers move and replace whole rows, so **every row must be its own block of memory**.
+Write four functions for `r` rows of `c` seats, where **every row is its own block of memory**.
 
-**Write these four functions.**
+Each seat holds the chest number of the child sitting there, or `0` if it is empty.
 
 - `int **make_seats(int r, int c)`: allocate an array of `r` row pointers, then allocate each row separately with `c` seats, all `0`. Return the array.
 - `void swap_rows(int **seats, int c, int a, int b)`: rows `a` and `b` exchange their places.

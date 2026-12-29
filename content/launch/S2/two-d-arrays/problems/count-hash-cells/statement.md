@@ -1,6 +1,4 @@
-Gopal Kaka has a mango orchard near Ratnagiri. The orchard is a grid of plots with `n` rows, and each row has `m` plots. On his map, a plot with a mango tree is drawn as `#`, and an empty plot is drawn as `.`.
-
-Before the season, the buyer from the market asks him two things:
+You get a map with `n` rows, each of `m` plots. A plot with a mango tree is `#`, and an empty plot is `.`. Find two things:
 
 1. **How many mango trees are there in all?**
 2. **Which row has the most trees?** Rows are counted from 1, from the top of the map.

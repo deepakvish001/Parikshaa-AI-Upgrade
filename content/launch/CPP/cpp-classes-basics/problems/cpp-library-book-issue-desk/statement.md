@@ -1,4 +1,4 @@
-A college has two libraries, each with its own issue desk. Both start with the same stock, but **each desk keeps its own records**. There are `b` books (numbered from 1) with some copies each, and `m` members (numbered from 1). A member may hold at most `3` books, and never two copies of the same book.
+Build a library issue desk. There are `b` books (numbered from 1) with some copies each, and `m` members (numbered from 1). A member may hold at most `3` books, and never two copies of the same book. A college has two such desks with the same starting stock, and **each keeps its own records**.
 
 **Write the class `Desk`** (add your own classes for a book and a member if you like):
 

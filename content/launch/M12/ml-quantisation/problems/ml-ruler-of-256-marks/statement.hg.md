@@ -1,19 +1,19 @@
-Model ka har number 4 bytes leta hai. Memory bachane ke liye hum numbers par **256 nishaan wala ruler** rakhte hain, aur har number ke liye sirf uska sabse paas wala nishaan store karte hain: 0 se 255 tak ka ek whole number, jo ek byte mein aa jaata hai.
+Numbers ko **256 nishaan wale ruler** se 8 bits me quantise karo: har number 4 bytes leta hai, iske badle sabse paas wala nishaan rakho, 0 se 255 tak ka whole number, jo ek byte me aata hai.
 
-Ruler data se banta hai. $\mathrm{lo}$ sabse chhoti value hai aur $\mathrm{hi}$ sabse badi, par ruler mein 0 hamesha hona chahiye: agar $\mathrm{lo}$ 0 se upar hai to $\mathrm{lo} = 0$ rakho, aur agar $\mathrm{hi}$ 0 se neeche hai to $\mathrm{hi} = 0$ rakho.
+$\mathrm{lo}$ sabse chhoti value aur $\mathrm{hi}$ sabse badi ho, par ruler me 0 hamesha hona chahiye: $\mathrm{lo}$ 0 se upar ho to $\mathrm{lo} = 0$, aur $\mathrm{hi}$ 0 se neeche ho to $\mathrm{hi} = 0$.
 
 $$\mathrm{scale} = \frac{\mathrm{hi} - \mathrm{lo}}{255}$$
 
 $$\mathrm{zero} = \text{round}(-\mathrm{lo} / \mathrm{scale})$$
 
-**Scale** do nishaanon ke beech ka gap hai. **Zero point**, jise upar $\mathrm{zero}$ likha hai, wo nishaan hai jiska matlab theek 0 hai. Value $x$ ka code ye hai
+**Scale** do nishaanon ke beech ka gap hai. **Zero point** $\mathrm{zero}$ wo nishaan hai jiska matlab theek 0 hai. Value $x$ ka code hai
 
 $$\mathrm{code} = \text{round}(x / \mathrm{scale}) + \mathrm{zero}$$
 
-aur 0 se neeche ka code 0 ban jaata hai, 255 se upar ka code 255. Code ko wapas padhne par milta hai
+0 se neeche ka code 0, 255 se upar ka 255 banta hai. Code wapas padhne par
 
 $$\mathrm{back} = (\mathrm{code} - \mathrm{zero}) \cdot \mathrm{scale}$$
 
-**`ruler_codes(x)` likho.** `x` 1-D float array hai. Chaar cheezein return karo: scale, zero point, codes ka array aur wapas padhi hui values ka array. Agar har value 0 hai, to scale 1 aur zero point 0 lo.
+**`ruler_codes(x)` likho.** `x` 1-D float array hai. Chaar cheezein return karo: scale, zero point, codes ka array aur wapas padhi values ka array. Har value 0 ho to scale 1 aur zero point 0 lo.
 
-`round` sabse paas ke whole number par jaata hai, aur theek aadha ho to even wale par, jaise `np.round` karta hai. Tests mein theek aadha kabhi nahi aata, na codes mein, na zero point mein. `x` ko mat badalna.
+`round` sabse paas wale whole number par jaata hai, aur exact half even wale par, jaise `np.round`. Tests me codes ya zero point me koi exact half nahi. `x` ko mat badalna.

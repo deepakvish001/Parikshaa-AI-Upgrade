@@ -1,4 +1,4 @@
-At the courier counter in Nashik, Sunita puts a parcel on the scale and `charge.js` tells her the price. Before the office changes that file, it wants **tests**: a small program that calls the code and says whether each answer is right.
+**Finish `charge-test.js` with tests for the price of a parcel.** A **test** is a small program that calls the code and says whether each answer is right.
 
 `charge.js` is given and right. `parcelCharge(grams)` takes the weight in whole grams and gives the price in rupees, as a number:
 

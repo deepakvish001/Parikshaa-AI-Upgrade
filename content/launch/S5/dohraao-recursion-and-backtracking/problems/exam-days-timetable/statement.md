@@ -1,14 +1,14 @@
-Arora sir runs a coaching institute in Kota. Every month there is a **test week** of `k` days, numbered `1` to `k`. This month there are `n` test papers, numbered `1` to `n`, and each paper must be held on **exactly one** day.
+Give every test paper an allowed day so that clashing papers are never on the same day.
 
-Two rules make the timetable hard:
+There are `n` papers and `k` days, numbered `1` to `k`. Each paper is held on **exactly one** day.
 
-- **Free days.** The big hall is not free every day for every paper (some days it is booked for other batches). For each paper you get the list of days on which it may be held.
-- **Clashes.** Some pairs of papers are written by the same batch of students. Two papers that clash can **not** be on the same day. Papers that do not clash may share a day; there is no limit on papers per day.
+- For each paper you get the list of days it may be held on.
+- Some pairs **clash** and cannot share a day. Other papers may share; a day has no limit.
 
-Arora sir has set the free days and the clashes so that **exactly one** timetable follows both rules.
+Exactly **one** timetable follows both rules.
 
-**Print that timetable: for each paper, the day it is held on.**
+**Print the day of each paper.**
 
-Write a function `planDays(allowed)` (in Python and C: `plan_days`) that finds the day of every paper. In the code, `allowed[v]` is the set of free days of paper `v`, kept as bits (bit `d - 1` is on when day `d` is free).
+Write `planDays(allowed)` (in Python and C: `plan_days`). In code, `allowed[v]` is the set of free days of paper `v` as bits (bit `d - 1` on when day `d` is free).
 
-There can be up to 120 papers and 4 days, so there are up to `4^120` ways to give each paper a free day. The tests include timetables where a careless search goes wrong at the start and only finds out at the very end.
+With up to 120 papers and 4 days there are up to `4^120` choices, and tests include cases where a careless search goes wrong early and finds out only at the end.

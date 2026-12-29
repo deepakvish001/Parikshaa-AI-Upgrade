@@ -1,9 +1,5 @@
-**Shimla** ke ek school me Kavya har subah school ground ka thermometer padhti hai aur taapmaan apni diary me likhti hai. Sardi me taapmaan **zero se neeche** ja sakta hai, isliye kuch numbers negative hain.
+**Wo din gino jinka temperature theek pichhle din se strictly zyada hai.**
 
-Uski science teacher poochhti hain: "Kitne din **pichhle din se zyada garam** the?"
+`n` subah ke temperature diye hain, kuch **zero se neeche** ho sakte hain. Day 1 se pehle koi din nahi, to wo **kabhi** nahi gina jaata. Pichhle din **jitna hi** temperature wala din nahi ginta. Koi din na badhe to jawab `0`.
 
-**Wo din gino jinka taapmaan unke theek pehle wale din ke taapmaan se strictly zyada hai.**
-
-Din 1 se pehle koi din nahi, isliye din 1 **kabhi** nahi gina jaata. Jis din ka taapmaan pichhle din **jitna hi** hai, wo garam **nahi** hai, isliye wo bhi nahi gina jaata. Agar koi din nahi badhta, to jawab `0` hai.
-
-Function `countRisingDays(a)` likho. Ise taapmaan ka array `a` milta hai, din 1 se din `n` tak, aur ye ginti lautata hai. Baaki program input padhta hai aur tumhare function ka lautaya number print karta hai.
+`countRisingDays(a)` likho. Ise temperature ka array `a`, din 1 se din `n` tak, milta hai aur ye ginti return karta hai. Aas-paas ka program use print karta hai.

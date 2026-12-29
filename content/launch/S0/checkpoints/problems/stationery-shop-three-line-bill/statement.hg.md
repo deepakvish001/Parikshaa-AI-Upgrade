@@ -1,4 +1,4 @@
-Meena `q` notebooks khareedti hai. Har notebook `p` rupaye ki hai. Wo dukaandaar ko `m` rupaye deti hai.
+`q` notebooks, har ek `p` rupaye ki, aur khareedne wala `m` rupaye deta hai.
 
 **Bill teen lines me print karo:**
 
@@ -8,4 +8,4 @@ Paid: <m>
 Change: <change>
 ```
 
-`total` saari notebooks ka daam hai, aur `change` wo paisa hai jo use wapas milta hai. `x` chhota letter x hai. Numbers `p`, `q` aur `m` tumhare liye pehle se read hain.
+`total` saari notebooks ka daam hai, aur `change` wapas milne wala paisa. `x` chhota letter x hai. Numbers `p`, `q` aur `m` tumhare liye pehle se read hain.

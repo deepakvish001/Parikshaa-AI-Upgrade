@@ -1,6 +1,4 @@
-A trek's page tells who else has booked. The trek itself is known at once, but the office takes long to find its sheet of walkers, and until then the visitor looks at nothing. Also, the checkbox does nothing yet.
-
-**Finish `app/treks/[slug]/page.tsx` and `components/company.tsx`.** The data comes from `lib/club.ts`, which is ready.
+**Finish `app/treks/[slug]/page.tsx` and `components/company.tsx` so that a trek's page appears at once while the slow list of walkers follows, and can be filtered.** Today the visitor sees nothing until the office finds the sheet, and the checkbox does nothing. The data comes from `lib/club.ts`, which is ready.
 
 - The name of the trek and the line `3 days, meet at Sarola bridge` are sent **at once**, while the office is still looking. In the place of the list the page then says `Asking the office…`.
 - When the sheet is there, the page shows `3 walkers`, and one `<li>` each: `Ritu Bisht from Sarola`.

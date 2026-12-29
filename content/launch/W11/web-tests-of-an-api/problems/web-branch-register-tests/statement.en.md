@@ -1,4 +1,4 @@
-The courier office in Nagpur keeps a register of its branches in files, so that nothing is lost at night. `register.js` and `app.js` are right. The tests are not: run them **twice** and they turn red, and the office's own register in `data` has changed. **Rewrite `register-test.js`.**
+**Rewrite `register-test.js`.** The office keeps a register of branches in files. `register.js` and `app.js` are right, but the tests turn red when run **twice**, and they change the real register in `data`.
 
 `await openRegister(folder)` opens the register kept in that folder; an empty folder is a register without branches. `createApp(register)` gives the Express app, which your test starts.
 

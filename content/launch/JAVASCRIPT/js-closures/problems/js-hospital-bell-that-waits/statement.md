@@ -1,6 +1,4 @@
-In a hospital ward, patients press the call button many times. The nurse's bell should ring **once for a burst of presses** of one bed, not for every press.
-
-**Write `makeBell(wait, maxWait, setTimer, clearTimer, ring)`.** It returns an object with three functions:
+**Write `makeBell(wait, maxWait, setTimer, clearTimer, ring)`**, so that a nurse's bell rings **once for a burst of presses** of one bed, not for every press. It returns an object with three functions:
 
 - `press(bed)`: a press from this bed. If the bed is not waiting, a new burst starts.
 - `cancel(bed)`: forget the burst of this bed, with no ring. If the bed is not waiting, do nothing.

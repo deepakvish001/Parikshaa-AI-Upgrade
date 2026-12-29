@@ -1,4 +1,4 @@
-Sheela Thomas keeps the guest book of Nilgiri Nest, Coonoor. She writes:
+**Find why a guest's note can run code on the page and be rewritten by another guest, and repair it; every other answer must stay as it is.** The keeper of the guest book writes:
 
 > On Sunday somebody left a note, "Nice stay". Since then, whoever opens the book sees a small broken picture at the top, and the browser's tab says "Free lunch". Their town reads `Pune<img src=x onerror="document.title='Free lunch'">`.
 >
@@ -12,5 +12,3 @@ Sheela Thomas keeps the guest book of Nilgiri Nest, Coonoor. She writes:
 - `/print` is only for the owner, else `403`.
 
 To try: `Room 2` code `fern-26` (Anjali), `Room 3` code `moss-71` (Farhan), `Office` code `tea-1987` (Sheela). Fixed files: the style sheet and both data files.
-
-**Find the cause and repair it; every other answer must stay as it is.**

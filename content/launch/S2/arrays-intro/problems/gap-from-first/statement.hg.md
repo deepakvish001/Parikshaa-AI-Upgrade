@@ -1,11 +1,7 @@
-Meera college jaane ke liye **Pune–Nagpur Express** leti hai. `n` dinon tak wo likhti hai ki train kitne minute late thi. Deri `0` ka matlab train time par aayi. **Negative** deri ka matlab train jaldi aayi: `-3` matlab 3 minute pehle.
+**Har din ke liye us din ki deri minus din 1 ki deri print karo:** `a_i - a_1`.
 
-Uske papa kehte hain: "Har din ko **pehle din** se milao. Haalat behtar hui ya kharab?"
+Deriyan `n` dino me train ke late minutes hain. `0` matlab time par, aur **negative** matlab jaldi: `-3` matlab 3 minute pehle. Positive jawab matlab din 1 se zyada late, negative matlab behtar. Din 1 ka jawab hamesha `0` hai.
 
-**Har din ke liye, us din ki deri me se din 1 ki deri ghata kar print karo.**
+Function `gapFromFirst(a)` likho. Ise array `a` milta hai aur ye usi size ka naya array return karta hai jiske box `i` me `a[i] - a[0]` ho. Aas-paas ka program use ek line me single spaces ke saath print karta hai.
 
-To din `i` ka jawab hai `a_i - a_1`. Positive jawab ka matlab train din 1 se zyada late thi. Negative jawab ka matlab wo din 1 se behtar thi. Din 1 ka apna jawab hamesha `0` hota hai.
-
-Function `gapFromFirst(a)` likho. Ise deriyon ka array `a` milta hai, aur ye usi size ka ek naya array lautata hai jiske box `i` me `a[i] - a[0]` ho. Baaki program input padhta hai aur tumhare function ka lautaya array ek line me, single spaces ke saath, print karta hai.
-
-Hamesha kam se kam 1 din hota hai. Jawab negative, zero ya positive ho sakte hain.
+Kam se kam 1 din hota hai. Jawab negative, zero ya positive ho sakte hain.

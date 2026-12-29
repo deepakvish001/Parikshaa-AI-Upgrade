@@ -1,18 +1,18 @@
-The phone app of a parcel company decides if a parcel needs a hand check. It adds up points from `m` small questions. Question `j` has `k` possible answers, and answer `a` gives `points[j, a]` points, a whole number that may be negative. The score of a parcel is
+A parcel's decision is a sum of points from `m` questions. Ask questions one at a time and stop once the decision can no longer change.
+
+**Write `settle_early(points, start, answers)`.** `points` `(m, k)` integers: answer `a` of question `j` gives `points[j, a]` (may be negative). `start` is a whole number. `answers` `(n, m)`, values 0 to `k - 1`; column `j` is question `j`.
 
 $$S = \text{start} + \sum_{j=0}^{m-1} \text{points}[j, a_j]$$
 
-The decision is `1` (hand check) if $S \ge 0$ and `0` otherwise.
+Decision `1` if $S \ge 0$, else `0`.
 
-Each question costs battery. So the app asks them one by one and **stops as soon as the questions still to come cannot change the decision**, whatever their answers are:
+Stop, whatever the remaining answers (any of the `k` is possible):
 
-- stop with `1` if the score so far plus the **smallest** possible points of every question still to come is at least 0;
-- stop with `0` if the score so far plus the **largest** possible points of every question still to come is below 0.
+- with `1` if score so far plus the **smallest** possible points of all remaining questions is at least 0;
+- with `0` if score so far plus the **largest** possible points of all remaining questions is below 0.
 
-The app checks this before the first question too, so a parcel may need 0 questions. Any of the `k` answers is possible for every question.
+Check this before the first question too, so a parcel may need 0 questions.
 
-The order is the same for all parcels. The **spread** of a question is its largest points minus its smallest. Questions go from the largest spread to the smallest; with equal spread the smaller index goes first.
+Order, same for all parcels: by **spread** (a question's largest minus smallest points), largest first; equal spread: smaller index.
 
-**Write `settle_early(points, start, answers)`.** `points` is an integer array of shape `(m, k)`, `start` a whole number and `answers` an integer array of shape `(n, m)` with values from 0 to `k - 1`; column `j` belongs to question `j`. Return two arrays of length `n`: the decisions, and the number of questions asked for each parcel. Do not change the inputs.
-
-The program around your function reads the cases and prints the results.
+**Return two arrays of length `n`:** the decisions, and the number of questions asked per parcel. Do not change the inputs.

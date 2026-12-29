@@ -1,4 +1,4 @@
-A trip page of Nagpur's airport bus needs two offices: the **seats office** knows what is free, the **news office** what is wrong on the road. **Write `GET /trips/:id` in `server.js`.** It listens on `process.env.PORT`; you may use `express`.
+**Write `GET /trips/:id` in `server.js`**, which builds a bus trip page from two services: the **seats office** knows what is free, the **news office** what is wrong on the road. It listens on `process.env.PORT`; you may use `express`.
 
 `offices.js`, which you cannot change, exports `SEATS_URL` and `NEWS_URL`:
 

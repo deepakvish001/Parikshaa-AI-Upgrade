@@ -1,4 +1,4 @@
-Kabaddi coach chunta hai ki kaun khelega. Rows khiskti hain, par baaki kuch nahi badalta. **`playing-seven.jsx` poora karo.** Baaki files fixed hain; `player-row.jsx` row ke saare buttons dikhata hai. Ids aur classes waise hi rakho.
+**`playing-seven.jsx` poora karo**: kabaddi coach chunta hai ki kaun shuru karega. Rows khiskti hain, par baaki kuch nahi badalta. Baaki files fixed hain; `player-row.jsx` row ke saare buttons dikhata hai. Ids aur classes waise hi rakho.
 
 - **Do groups.** Mat wale players pehle, phir bench, dono `squad` ke order me.
 - **Board.** `#count`, `#roles` aur `#captain` hamesha abhi ka sach batate hain, shuru jaise shabdon me.

@@ -1,6 +1,4 @@
-School me har bag par ek tag lagta hai. Tumhe class number `cls`, section letter `sec` aur roll number `roll` milte hain.
-
-**Do lines print karo:** pehle short code, phir wahi details words me.
+Class number `cls`, section letter `sec` aur roll number `roll` se bag tag ki **do lines print karo**: pehle short code, phir wahi details words me.
 
 ```text
 <cls>-<sec>/<roll>

@@ -1,4 +1,6 @@
-A sweet shop runs a Diwali game on a wall shelf with `R` rows and `C` columns. Each cell holds one sweet, shown by a capital letter, or is empty, shown by `.`. The game goes in rounds:
+Simulate a matching game on a shelf with `R` rows and `C` columns, and return the shelf when it stops.
+
+Each cell holds one sweet, shown by a capital letter, or is empty, shown by `.`. The game goes in rounds:
 
 1. Mark every sweet that lies in a row or a column run of **three or more equal sweets** next to each other. One sweet can belong to a row run and a column run.
 2. Remove all marked sweets **at the same time**.

@@ -1,8 +1,8 @@
-You have `C` flops to train one language model. You may buy more parameters `N` or read more tokens `D`, but training costs about
+Spend `C` training flops on model size `N` and data `D` so that the loss is smallest. Training costs about
 
 $$C = 6 \cdot N \cdot D$$
 
-so more of one means less of the other. Small runs gave this law for the final loss:
+so more of one means less of the other. The final loss follows
 
 $$L(N, D) = E + \frac{A}{N^{\alpha}} + \frac{B}{D^{\beta}}$$
 

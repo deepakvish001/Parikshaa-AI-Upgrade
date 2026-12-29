@@ -1,8 +1,4 @@
-For Diwali, Meera's housing society decorates every balcony with strings of lights. Each balcony has `n` strings, numbered 1 to `n`. **String `i` blinks once every `i` seconds**: string 1 blinks every second, string 2 every 2 seconds, string 3 every 3 seconds, and so on.
-
-At second 0 all the strings blink together. Meera wants to take a photo the next time that happens.
-
-**For each balcony, after how many seconds do all `n` strings blink together again?**
+You get some values of `n`. There are `n` strings of lights, numbered 1 to `n`, and **string `i` blinks once every `i` seconds**: string 1 every second, string 2 every 2 seconds, string 3 every 3 seconds, and so on. At second 0 all of them blink together. **For each `n`, after how many seconds do all `n` strings blink together again?**
 
 That is the smallest number that every one of 1, 2, ..., `n` divides. Write it with three functions:
 

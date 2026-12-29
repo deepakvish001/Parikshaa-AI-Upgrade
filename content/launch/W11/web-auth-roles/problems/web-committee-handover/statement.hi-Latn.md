@@ -1,6 +1,4 @@
-Har saal society ke admins naye logon ko apna role dekar hat jaate hain. Pichhle saal dono admins ne ek hi pal me ek doosre ko nikaal diya, aur naya admin banane wala koi nahi bacha.
-
-**`committee.js` ke teen routes ko aise badlo ki society me hamesha kam se kam ek admin rahe.**
+**`committee.js` ke teen routes badlo taaki society me hamesha kam se kam ek admin rahe**, ek hi pal ki requests me bhi. Ek baar dono admins ne ek doosre ko nikaal diya tha.
 
 | Request | Kaun | Jawab |
 |---|---|---|

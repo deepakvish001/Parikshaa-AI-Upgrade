@@ -1,8 +1,8 @@
-Tehsil office ke ek clerk ki desk par files ek ek karke aati hain. File `i` me `p[i]` pages hain. Clerk bundles ki ek hi gaddi rakhta hai aur ek niyam hamesha maanta hai.
+Bundles ki aisi gaddi simulate karo jisme niyam allow kare to upar ke do staple ho jaate hain. Files ek ek karke aati hain, aur file `i` me `p[i]` pages hain.
 
-1. Wo nayi file ko gaddi ke **upar** ek alag bundle ki tarah rakhta hai.
-2. Phir wo upar ke do bundles dekhta hai. Agar **neeche** wale me upar wale se **zyada pages nahi** hain, aur dono milakar **at most `c` pages** hain (itna uska stapler chhed sakta hai), to wo dono ko staple karke ek bundle bana deta hai.
-3. Staple karne ke baad naye top ke saath step 2 dohrata hai. Wo tab rukta hai jab step 2 allowed na ho, ya sirf ek bundle bacha ho.
+1. Nayi file ko gaddi ke **upar** alag bundle ki tarah rakho.
+2. Upar ke do bundles dekho. Agar **neeche** wale me upar wale se **zyada pages nahi** hain, aur dono milakar **at most `c` pages** hain, to unhe staple karke ek bana do.
+3. Staple ke baad naye top ke saath step 2 dohrao. Tab ruko jab step 2 allowed na ho, ya ek hi bundle bacha ho.
 
 Uske baad hi agli file aati hai.
 

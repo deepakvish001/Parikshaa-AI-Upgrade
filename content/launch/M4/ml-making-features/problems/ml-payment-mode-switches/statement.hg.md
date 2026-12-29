@@ -1,13 +1,14 @@
-Farhan Nashik ki ek kirana dukaan ka billing program likhta hai. Har bill mein do words hain: **payment mode** (jaise `cash` ya `upi`) aur **basket size** (jaise `small` ya `large`). Model sirf numbers padh sakta hai.
+Har bill ke **payment mode** (jaise `cash` ya `upi`) aur **basket size** (jaise `small` ya `large`) ko numbers mein badlo.
 
-Payment modes ka koi kram nahi hota, isliye har mode ko apna ek switch milta hai: bill mein ye mode ho to `1`, nahi to `0`. Basket sizes ka kram hota hai, isliye size ek hi number banta hai, us kram mein uski jagah.
+Modes ka koi kram nahi, isliye har mode ka apna switch: bill mein wo mode hai to `1`, warna `0`. Sizes ka kram hai, isliye size uss kram mein apni jagah ban jaata hai.
 
 **`switch_rows(old_modes, modes, order, sizes)` likho.** Chaaron words ke 1-D arrays hain.
 
-- `old_modes` mein pichhle saal ke bills ke modes hain. Usme har alag mode ko ek switch column milta hai. Columns modes ke **dictionary order** mein hain.
+- `old_modes` mein pichhle saal ke bills ke modes hain. Uske har alag mode ka ek switch column hai. Columns modes ke **dictionary order** mein hain.
 - `modes` aur `sizes` mein har naye bill ke do words hain.
-- `order` mein basket sizes sabse chhote se sabse bade tak hain, har ek ek baar. Pehle ki jagah `0` hai, agle ki `1`, aur aise hi aage.
+- `order` basket sizes chhote se bade tak deta hai, har ek ek baar. Pehle ki jagah `0`, agle ki `1`, aur aage.
 
-Whole numbers ka 2-D array return karo jisme har naye bill ki ek row ho: pehle switches, phir ek aakhri column jisme size ki jagah ho.
+Har naye bill ki ek row wala **poore numbers ka 2-D array return karo**: pehle switches, phir aakhri column mein size ki jagah.
 
-Naye bill mein do cheezein galat ho sakti hain. Jo mode `old_modes` mein nahi hai, wo **koi switch nahi** jalata: sab `0` rehte hain. Jo size `order` mein nahi hai, uski jagah `-1` hai.
+- Jo mode `old_modes` mein nahi, uske liye **koi switch on nahi**: sab `0`.
+- Jo size `order` mein nahi, uski jagah `-1`.

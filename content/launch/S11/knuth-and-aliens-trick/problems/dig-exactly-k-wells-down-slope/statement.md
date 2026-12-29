@@ -1,6 +1,6 @@
-`n` fields lie along a straight sloping road. Field `i` is `x[i]` metres below the hilltop, and `x[i]` grows strictly along the list. Field `i` needs `w[i]` separate hoses of its own.
+`n` fields lie along a sloping road. Field `i` is `x[i]` metres below the hilltop, with `x[i]` strictly growing. Field `i` needs `w[i]` separate hoses.
 
-You must dig **exactly `k` wells**. A well can be dug only beside a field; digging beside field `i` costs `d[i]`. Water only flows **downhill**: a field's hoses must start at one well at the same place or higher up (an earlier or the same field in the list). Each hose costs `1` per metre, and hoses are never shared.
+Dig **exactly `k` wells**, each beside a field; digging beside field `i` costs `d[i]`. Water only flows **downhill**: a field's hoses start at one well at the same place or higher up (an earlier or the same field). Each hose costs `1` per metre, and hoses are never shared.
 
 **Find the smallest total cost** of digging and hoses.
 

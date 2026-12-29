@@ -1,5 +1,5 @@
-Volunteers arrange the school hall for a music programme. The plan has `r` rows, and each row has `c` places. A place with a chair is drawn as `#`.
+Print a hall plan with `r` rows of `c` places each. A place with a chair is `#`.
 
-Place number `k` of **every** row is left empty as a walking path. It is drawn as `.`. Places are numbered from `1` to `c`, left to right.
+Place number `k` of **every** row is an empty walking path, drawn as `.`. Places are numbered from `1` to `c`, left to right.
 
-**Print the plan of the hall.**
+**Print `r` lines of exactly `c` characters, with no spaces.**

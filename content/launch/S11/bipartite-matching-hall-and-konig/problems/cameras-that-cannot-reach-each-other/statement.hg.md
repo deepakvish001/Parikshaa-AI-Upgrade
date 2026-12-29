@@ -1,6 +1,6 @@
-Ek film set `n` kamron ka ghar hai jisme `m` one-way darwaze hain. Darwaza `u v` se aadmi kamre `u` se kamre `v` ja sakta hai, wapas nahi.
+Ek ghar me `n` kamre hain jo `m` one-way darwazon se jude hain. Darwaza `u v` se aadmi kamre `u` se kamre `v` ja sakta hai, wapas nahi.
 
-Director alag-alag kamron me cameras lagana chahta hai. Koi bhi camera operator apne kamre se kitne bhi darwaze paar karke doosre camera wale kamre tak na pahunch sake.
+Alag-alag kamron me cameras lagane hain. Koi bhi camera operator apne kamre se kitne bhi darwaze paar karke doosre camera wale kamre tak na pahunch sake.
 
 **Sabse zyada kitne cameras lag sakte hain, aur aise kamron ka ek set batao.**
 

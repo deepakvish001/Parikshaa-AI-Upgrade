@@ -1,19 +1,19 @@
-Before renting a GPU, a team wants the ledger of a **U-Net** for satellite photos: every size, every crop and the number of parameters. No network is run here; it is all arithmetic.
+Compute every size, crop and the parameter count of a **U-Net**, without running it.
 
-**The network.** The input has `C` channels. There are `D` levels, numbered `0` (top) to `D - 1`. Level `i` works with $B \cdot 2^i$ channels.
+The input has `C` channels. Levels `0` (top) to `D - 1`; level `i` uses $B \cdot 2^i$ channels.
 
-- A **block** is two convolutions, one after the other, each with a `K × K` kernel, stride 1 and `P` zeros of padding on every side. One convolution turns a side $s$ into $s + 2P - K + 1$. The first one changes the number of channels to that of the block, the second keeps it.
-- **Way down.** At levels `0, 1, ..., D - 1`: a block, whose result is stored as the **skip** of that level; then a `2 × 2` max pool with stride 2, which halves each side.
+- A **block** is two `K × K` convolutions, stride 1, `P` zero padding; each turns a side $s$ into $s + 2P - K + 1$. The first changes channels to the block's, the second keeps them.
+- **Down.** At levels `0, 1, ..., D - 1`: a block, stored as that level's **skip**; then a `2 × 2` max pool with stride 2, which halves each side.
 - **Bottom.** One block with $B \cdot 2^D$ channels.
-- **Way up.** At levels `D - 1, ..., 1, 0`: a `2 × 2` transposed convolution with stride 2, which doubles each side and halves the channels. The skip of this level is **cropped at its centre** to the same size and joined to it along the channels. Then a block with $B \cdot 2^i$ channels.
+- **Up.** At levels `D - 1, ..., 1, 0`: a `2 × 2` transposed convolution, stride 2 (doubles sides, halves channels). The skip is **centre cropped** to that size and concatenated. Then a block with $B \cdot 2^i$ channels.
 - **End.** A `1 × 1` convolution to `N` channels.
 
-Every convolution, transposed ones too, has weights and one bias for each output channel:
+Every convolution, transposed too, has one bias per output channel:
 
 $$\text{parameters} = (\text{kernel height} \cdot \text{kernel width} \cdot \text{channels in} + 1) \cdot \text{channels out}$$
 
-Pooling, cropping and joining have none.
+Pooling, cropping, concatenating have none.
 
-**Sizes that do not work.** A side works if every max pool receives an **even** side and every convolution gives a side of at least 1, on the way up as well. If the photo's height does not work, it is made larger to the **smallest height above it that works**. The same is done for the width, on its own.
+**Sizes.** A side works if every max pool gets an **even** side and every convolution gives a side of at least 1, going up too. A height that does not work is grown to the **smallest height above that works**; width likewise, on its own.
 
-**Write `unet_ledger(H, W, C, B, D, K, P, N)`.** Return four things: the pair `(height, width)` that is really used; a list of `D` rows for the levels `0` to `D - 1`, each `(skip height, skip width, rows cropped, columns cropped, channels after joining)`; the pair `(output height, output width)`; and the total number of parameters. "Rows cropped" is the number taken from the top, which is the same as from the bottom; columns likewise, left and right.
+**Write `unet_ledger(H, W, C, B, D, K, P, N)`.** Return: the `(height, width)` really used; `D` rows for levels `0` to `D - 1`, each `(skip height, skip width, rows cropped, columns cropped, channels after joining)`; the `(output height, output width)`; and total parameters. "Rows cropped" counts from the top (same as bottom); columns likewise.

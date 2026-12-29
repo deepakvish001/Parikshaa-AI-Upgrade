@@ -1,6 +1,6 @@
-The school office sends tables as CSV text. Before working on a table, the clerk wants a first look: its size, the kind of every column and its top rows.
+Report the size of a table, the type of each column and its top rows.
 
-**Write the function `first_look(df, k)`.** It returns three things:
+**Write the function `first_look(df, k)`.** **It returns three things:**
 
 1. the pair `(rows, columns)`;
 2. a list with one word for each column, from left to right: `int` for whole numbers, `float` for decimal numbers, `text` for words;

@@ -1,6 +1,4 @@
-The ward of Shivaji Nagar in Pune has just voted for its councillor. There are `m` candidates, with ids 1 to `m`, and `b` polling booths. When counting ends, each booth sends one line to the counting hall: the number of votes each candidate got at that booth.
-
-The returning officer, Mrs Deshpande, needs two results:
+There are `m` candidates, with ids 1 to `m`, and `b` polling booths. Each booth gives the number of votes each candidate got there. Find two things:
 
 - the **overall winner**: the candidate with the **most total votes** over all booths;
 - for **each candidate**, the **number of booths they won**. A candidate wins a booth by getting the most votes at that booth.

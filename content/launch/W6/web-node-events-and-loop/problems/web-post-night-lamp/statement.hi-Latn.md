@@ -1,4 +1,4 @@
-Weather post me raat ki bus ke liye ek lamp blink karta hai, aur ek heartbeat ghaati ko batati hai ki post jaag raha hai. **`lamp.js` likho**, do functions ke saath.
+**`lamp.js` likho**, do functions ke saath: ek blink karne wala lamp jo start aur stop ho, aur ek heartbeat jo program ko zinda na rakhe.
 
 **`createLamp(everyMs, blink)`** do methods wala object deta hai. Naya lamp bujha hota hai.
 

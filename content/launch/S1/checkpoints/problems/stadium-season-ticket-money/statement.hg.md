@@ -1,5 +1,5 @@
-Ek cricket club is season apne ground par `m` match khelta hai. Har match me `s` seats bikti hain, aur har ticket `p` rupaye ka hai.
+Ek club is season me `m` match khelta hai. Har match me `s` seats bikti hain, har ticket `p` rupaye ki hai, aur ground chalane ka kharcha `c` rupaye hai.
 
-Ek match ke liye ground chalane ka kharch `c` rupaye hai. Club jaanna chahta hai ki season ke ant me kitna paisa bachta hai. Agar kharch ticket ke paise se zyada ho, to jawab negative hota hai.
+Jawab poore season ki ticket kamai minus kharcha hai. Kharcha kamai se zyada ho to jawab negative hai.
 
 **Poore season ke baad bacha paisa print karo.**

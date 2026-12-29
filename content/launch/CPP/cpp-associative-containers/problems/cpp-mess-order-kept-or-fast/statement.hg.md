@@ -1,4 +1,4 @@
-Hostel mess likhta hai ki har student par kitne rupaye udhaar hain. Warden book ko names ke dictionary order mein padhta hai, ek baar mein ek student.
+Har student par mess ka kitna udhaar hai, ye rakho, jise names ke dictionary order mein padha ja sake.
 
 **Class `MessBook` likho** in functions ke saath:
 

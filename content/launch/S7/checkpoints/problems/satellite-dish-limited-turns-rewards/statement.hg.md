@@ -1,7 +1,10 @@
-Ek satellite me ek dish hai jo teen planets ki taraf ho sakti hai, number `0`, `1` aur `2`. Wo `n` ghante kaam karti hai. Ghante `i` me agar wo planet `p` ki taraf ho to `g[i][p]` megabytes milte hain.
+Har `n` ghanton me dish kis taraf ho, ye aise chuno ki total data sabse zyada mile.
 
-Pehle ghante se pehle dish planet `0` ki taraf hai. Kisi bhi ghante ke shuru me wo doosre planet ki taraf ghoom sakti hai. Planet `p` aur `q` ke beech ghoomne me `|p - q|` units fuel lagta hai, to `0` se `2` me 2 units. Poore kaam ke liye satellite ke paas `k` units fuel hai aur sab use karna zaroori nahi.
+- Dish planets `0`, `1` aur `2` ki taraf ho sakti hai. Ghante `i` me planet `p` ki taraf ho to `g[i][p]` megabytes milte hain.
+- Pehle ghante se pehle wo planet `0` ki taraf hai. Kisi bhi ghante ke shuru me ghoom sakti hai.
+- `p` se `q` ghoomne me `|p - q|` units fuel lagta hai.
+- Poore kaam ke liye `k` units fuel hai. Sab use karna zaroori nahi.
 
-**Zyada se zyada kitne megabytes mil sakte hain, batao.**
+**Sabse bada total megabytes lautao.**
 
 Function `mostData(k, g)` likho (Python aur C me: `most_data`) jo ye total lautaye.

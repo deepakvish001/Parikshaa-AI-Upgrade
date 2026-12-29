@@ -1,19 +1,19 @@
-Ek post office ke paas har jaane hue gaon ke naam ka seekha hua vector hai. Aaj aisi chitthiyan aayi hain jinke naam usne kabhi nahi dekhe. Naye naam ke **pieces** purane naamon se milte hain, isliye use bhi vector mil sakta hai.
+Kisi bhi gaon ke naam ka vector uski spelling ke **pieces** se banao (fastText style), chahe naam pehle kabhi na dekha ho, aur sabse paas wala known naam dhoondo.
 
-**Pieces.** Naam se pehle `<` aur baad mein `>` lagao. Saath saath wale characters ka har tukda lo jiski length `lo` se `hi` tak ho, dono shaamil, har shuruaat se. Jo tukda do baar aaye wo do baar gina jaata hai. Poora marked naam bhi ek piece hai agar uski length sahi baithe.
+**Pieces.** Naam ke pehle `<` aur baad me `>` lagao. Har start se `lo` se `hi` tak (dono shamil) length wale saath saath ke characters ka har tukda lo. Do baar aaya tukda do baar gina jaata hai. Length theek ho to poora marked naam bhi ek piece hai.
 
-**Buckets.** Har piece ki table `buckets` mein ek row hai, aur table mein $B$ rows hain. Taiyaar function `bucket_of(piece, B)` row number deta hai. Do pieces ki row ek hi ho sakti hai.
+**Buckets.** Har piece table `buckets` ki ek row ka maalik hai, jisme $B$ rows hain. Taiyaar function `bucket_of(piece, B)` row number deta hai. Do pieces ek row share kar sakte hain.
 
-**Naam ka vector.** Maan lo $k$ uske pieces ki ginti hai, $r_1, \ldots, r_k$ unki rows hain aur $o$ naam ka own vector hai.
+**Naam ka vector.** $k$ uske pieces ki ginti, $r_1, \ldots, r_k$ unki rows aur $o$ naam ka apna vector ho.
 
 $$v = \frac{r_1 + \ldots + r_k + o}{k + 1} \quad \text{(known name)} \qquad v = \frac{r_1 + \ldots + r_k}{k} \quad \text{(new name)}$$
 
-Jis naye naam ka $k = 0$ ho, use saare zero milte hain.
+$k = 0$ wale naye naam ko saare zeros milte hain.
 
-**Sabse paas ka naam.** $v$ ko jaane hue naamon ke vectors se milao, jo **isi rule se bane** hon. Cosine lo:
+**Nearest naam.** $v$ ko known naamon ke vectors se compare karo, jo **usi rule se bane hain**. Cosine lo
 
 $$\cos(v, w) = \frac{v \cdot w}{\|v\| \, \|w\|}$$
 
-Kisi ek ki length 0 ho to ye 0 hai. Jaana hua naam khud se kabhi nahi milaya jaata. Jo cosine sabse bade se `0.000000001` ke andar hon wo barabar hain; tab sabse chhoti jagah wala jaana hua naam jeetta hai.
+Koi length 0 ho to ye 0 hai. Known naam ko apne aap se kabhi compare nahi karte. Sabse bade se `0.000000001` ke andar wale cosines barabar hain; tab sabse chhoti jagah wala known naam jeetta hai.
 
-**`read_names(names, own, buckets, lo, hi, queries)` likho.** `names` $V$ alag words ki list hai, `own` $V \times d$ hai, `buckets` $B \times d$ hai, `queries` $Q$ words ki list hai. Chaar arrays return karo: vectors ($Q \times d$), pieces ki ginti, sabse paas ke jaane hue naam ki jagah (0 se) aur uska cosine. Inputs ko mat badalna.
+**`read_names(names, own, buckets, lo, hi, queries)` likho.** `names` $V$ alag shabdon ki list hai, `own` $V \times d$, `buckets` $B \times d$, `queries` $Q$ shabdon ki list. **Chaar arrays return karo:** vectors ($Q \times d$), piece counts, sabse paas wale known naam ki jagah (0 se) aur uska cosine. Inputs ko mat badalna.

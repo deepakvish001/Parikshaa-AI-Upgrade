@@ -1,11 +1,11 @@
-Customers lunch ke saath sabzi ka ek extra portion maang sakte hain. Kal ek hi insaan ne bhindi ke nau le liye, aur baaki logon ko ek bhi nahi mila. Ab har sabzi ki limit hai, jo `server.js` me likhi hai. Use aap badal nahi sakte:
+Customers sabzi ka extra portion maang sakte hain, aur har sabzi ki per customer limit `server.js` me likhi hai, jise badal nahi sakte:
 
 ```js
 app.post("/extra/bhindi", portions({ max: 2, of: "bhindi" }), serve("bhindi"));
 app.post("/extra/usal", portions({ of: "usal" }), serve("usal"));
 ```
 
-Par `portions` sabko jaane deta hai. **`portions.js` me `portions({ max, of })` likho.** Wo ek function return karta hai jise Express route se pehle chalata hai. Har customer, jise header `X-Customer` se pehchante hain, zyada se zyada `max` baar aage jaata hai.
+Abhi `portions` sabko jaane deta hai. **`portions.js` me `portions({ max, of })` likho.** Ye ek function lautata hai jise Express route se pehle chalata hai. Har customer, jo header `X-Customer` se pehchana jaata hai, zyada se zyada `max` baar aage jaata hai.
 
 | Request | Status | Jawab |
 |---|---|---|

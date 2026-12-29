@@ -1,6 +1,4 @@
-Nadipur Today ek nadi kinaare ke town ki chhoti news site hai. Uske front page par nadi ki seedhiyon ki lead story hai, par photo abhi nahi hai.
-
-**Page par do pictures lagao, `app/page.tsx` me.** Dono ke liye `next/image` ka `Image` component use karo. Dono boxes pehle se hain, aur har ek me comment batata hai ki usme kya aana hai.
+**`app/page.tsx` me do pictures lagao.** Dono ke liye `next/image` ka `Image` component use karo. Ye ek chhoti news site ka front page hai, jisme river steps ki lead story hai. Do boxes pehle se hain, har ek ke comment me likha hai ki usme kya aayega.
 
 | | Photo | Drawn line |
 |---|---|---|

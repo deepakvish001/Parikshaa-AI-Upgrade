@@ -1,6 +1,6 @@
-A station desk keeps a waiting list for every train. Each command line is split at the commas and passed to your function as arguments: `handle command train name name ...`. Names may hold spaces.
+**Write the Bash function `handle` and the function `report`** (with any arrays they need) to keep a waiting list for every train.
 
-**Write the Bash function `handle` and the function `report`** (with any arrays they need).
+Each command line is split at the commas and passed as arguments: `handle command train name name ...`. Names may hold spaces.
 
 - `book`: add each name to the end of the train's list, in the given order. A name already on that train's list is skipped. Then print `train size`.
 - `cancel`: remove each name from that train's list; a name not on it is skipped. Then print `train size`.

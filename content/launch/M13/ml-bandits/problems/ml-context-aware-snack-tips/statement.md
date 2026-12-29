@@ -1,17 +1,19 @@
-A delivery robot in a colony suggests one of `K` snacks at every door. At door $t$ it knows `d` numbers about the house, the vector $x_t$ (children, evening or not, how spicy they like it, ...). The house's rating comes on a paper slip, and slips are **late**.
+Run LinUCB: at each door suggest one of `K` snacks from the house's `d` features, while ratings arrive **late**.
 
-**What it knows about one snack.** Take the doors where snack $a$ was suggested **and whose slip has arrived**. With their vectors $x_i$ and ratings $r_i$,
+**Write `tip_run(X, ratings, alpha, ridge, lag)`.** `X` has shape `(T, d)`: the vector $x_t$ of door $t$. `ratings` has shape `(T, K)`: `ratings[t, a]` is what that house would say about snack `a`. Only the rating of the suggested snack is seen.
+
+For snack $a$, over the doors where it was suggested **and whose rating has arrived**:
 
 $$V_a = \rho I + \sum_i x_i x_i^\top, \quad q_a = \sum_i r_i x_i, \quad \theta_a = V_a^{-1} q_a$$
 
-Here $I$ is the `d` by `d` identity matrix and $\rho$ is `ridge`, a positive number. A snack without slips has $V_a = \rho I$ and $q_a = 0$.
+$I$ is the `d` by `d` identity, $\rho$ is `ridge` > 0. With no ratings, $V_a = \rho I$ and $q_a = 0$.
 
-**The choice at door $t$.** Each snack gets the score
+At door $t$ each snack gets
 
 $$U_a = \theta_a^\top x_t + \alpha \sqrt{x_t^\top V_a^{-1} x_t}$$
 
-and the robot suggests the snack with the largest score. Scores that differ by at most `1e-9` are equal, and then the snack with the **smallest number** wins.
+and the largest wins. Scores within `1e-9` are equal; then the **smallest snack number** wins.
 
-**Late slips.** Doors are numbered 1, 2, 3, ... Before it chooses at door $t$, the robot has exactly the slips of doors $1$ to $t - 1 - \text{lag}$. With `lag = 0` it has all earlier ones. Until a slip arrives, its door changes **neither** $V$ **nor** $q$. After the last door, all missing slips arrive.
+**Late ratings.** Doors are numbered 1, 2, 3, … Before choosing at door $t$ you have exactly the ratings of doors $1$ to $t - 1 - \text{lag}$ (with `lag = 0`, all earlier ones). Until then a door changes **neither** $V$ **nor** $q$. After the last door, all missing ratings arrive.
 
-**Write `tip_run(X, ratings, alpha, ridge, lag)`.** `X` has shape `(T, d)` and `ratings` has shape `(T, K)`: `ratings[t, a]` is what the house would say about snack `a`. The robot sees only the rating of the snack it suggested. Return the snack of every door, **counted from 0**, and an array of shape `(K, d)` with the $\theta_a$ after all slips are in. The program around your function adds 1 to the snacks and prints.
+**Return** the snack of every door, **counted from 0**, and an array `(K, d)` with each $\theta_a$ after all ratings are in.

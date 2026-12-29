@@ -1,7 +1,9 @@
-Rail yard ke junctions track ke tukdon se tree ki shakal me jude hain. Entry junction sabse upar hai, aur har junction se zyada se zyada ek tukda left junction ko aur ek right junction ko jaata hai. Junction ka number uska **wear** (ghisav) hai.
+Binary tree me zyada se zyada ek unsafe junction repair karke safe junctions ka sabse bada juda group dhoondo.
 
-Junction **safe** hai agar uska wear zyada se zyada `w` hai. **Group** safe junctions ka aisa set hai jisme kisi do ke beech set se bahar gaye bina ja sakte ho. Team **zyada se zyada ek** unsafe junction **repair** kar sakti hai, jo phir safe maana jaata hai.
+- Junction ka number uska **wear** hai. Wear zyada se zyada `w` ho to wo **safe** hai.
+- **Group** safe junctions ka aisa set hai jisme kisi do ke beech set se bahar gaye bina ja sako.
+- **Zyada se zyada ek** unsafe junction **repair** kar sakte ho, jo phir safe hai.
 
-**Sabse acche repair ke baad sabse bade group me kitne junctions honge, ye batao.**
+**Sabse acche repair ke baad sabse bade group ke junctions ki ginti lautao.**
 
 Function `largestSafeGroup(root, w)` likho (Python aur C me: `largest_safe_group`) jo ye ginti lautaye. `root` entry junction hai; input se tree pehle hi bana diya gaya hai.

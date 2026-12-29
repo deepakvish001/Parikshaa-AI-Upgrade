@@ -1,18 +1,20 @@
-Ek purane radio mein `d` dials hain. Saare dials ki ek setting ek vector $x$ hai. Jin settings par message saaf sunai deta hai, unki density is anupaat mein hai:
+Precision matrix wale Gaussian se Gibbs sampling chalao aur sample mean aur covariance lautao.
+
+Target hai
 
 $$p(x) \propto \exp\left(-\frac{1}{2} (x - \mu)^\top L \, (x - \mu)\right)$$
 
-Yahan $\mu$ sabse achhi setting hai aur $L$ **link table** hai, ek symmetric positive definite `d × d` matrix. Ye covariance matrix ka inverse hai.
+jahan $L$ symmetric positive definite `d × d` matrix hai, yaani inverse covariance.
 
-`c` robots ke paas apna apna radio hai. Wo dials ghuma kar saaf settings mein ghoomte hain. Ek **round** mein robot dial 0 ghumata hai, phir dial 1, aur aise hi dial `d - 1` tak. Jab wo dial $j$ ghumata hai, to nayi value $x_j$ ki us distribution se aati hai jo **is pal us radio ke baaki saare dials ki jagah di hui hone par** banti hai. Is round mein jo dials ghoom chuke hain, wo apni nayi values par khade hain.
-
-Wo distribution normal hai, jiska koi mean $m$ aur koi standard deviation $\sigma$ hai. Dono ko $\mu$ aur $L$ se nikaalo. Tab draw $m + \sigma z$ hai, jahan $z$ input se aata hai.
+`c` chains apna apna vector chalati hain. Ek **round** me chain coordinate 0, phir 1, `d - 1` tak update karti hai: naya $x_j$ baaki saare coordinates ke abhi ke haal par uske normal **conditional** se (is round me update hue apni nayi value par). $\mu$, $L$ se mean $m$ aur sd $\sigma$ nikaalo; draw $m + \sigma z$, $z$ input se.
 
 **`turn_dials(mu, L, x, z, skip)` likho.**
 
-- `mu` ka shape `(d,)` hai, `L` ka shape `(d, d)` hai.
-- `x` ka shape `(c, d)` hai: row `r` robot `r` ki shuruaati setting hai.
-- `z` ka shape `(T, c, d)` hai: `z[i, r, j]` round `i`, robot `r`, dial `j` ka number hai.
-- Pehle `skip` rounds khele jaate hain par gine nahi jaate, kyunki shuruaat kharab ho sakti hai.
+- `mu` `(d,)`, `L` `(d, d)`;
+- `x` `(c, d)`: row `r` me chain `r` ka start;
+- `z` `(T, c, d)`: `z[i, r, j]` round `i`, chain `r`, coordinate `j` ka;
+- pehle `skip` rounds chalte hain par gine nahi jaate.
 
-Har gine hue round ke baad har robot ki setting likho. Isse $N = c \cdot (T - \text{skip})$ settings milti hain. Unka mean, shape `(d,)`, aur us mean ke aas paas unki covariance matrix, shape `(d, d)`, **$N$ se divide karke** return karo. Inputs ko mat badalna.
+Har gine hue round ke baad har chain ko record karo: $N = c \cdot (T - \text{skip})$ points.
+
+**Unka mean `(d,)` aur covariance `(d, d)`, $N$ se divide, return karo.** Inputs ko mat badalna.

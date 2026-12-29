@@ -1,8 +1,8 @@
-A bell tower has endlessly many floors. Floor `1` has the number `a` painted on it. Every higher floor has `a` raised to the number of the floor below: floor `2` has `a^a`, floor `3` has `a^(a^a)`, and so on.
+Find the floor from which a tower of powers of `a` always gives the same value modulo `m`.
 
-Next to each floor hangs a dial with `m` marks, `0` to `m - 1`. It points at the floor's number modulo `m`.
-
-The priest notices that from some floor upwards, all dials point at the same mark.
+- Floor `1` has the number `a`. Every higher floor has `a` raised to the number of the floor below: floor `2` has `a^a`, floor `3` has `a^(a^a)`, and so on, without end.
+- Each floor has a dial with marks `0` to `m - 1`, pointing at the floor's number modulo `m`.
+- From some floor upwards, all dials point at the same mark.
 
 **Find the lowest floor `H` such that every floor from `H` upwards points at the same mark, and that mark.**
 

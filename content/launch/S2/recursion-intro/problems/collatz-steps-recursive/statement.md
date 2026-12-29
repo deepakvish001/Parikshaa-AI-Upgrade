@@ -1,4 +1,4 @@
-In the school maths club, Kavya plays a number game with her friends. Start with a number `n`. In one **step**:
+You get `t` numbers. Count the steps each takes to reach `1`. In one **step**:
 
 - if `n` is even, it becomes `n / 2`;
 - if `n` is odd, it becomes `3n + 1`.

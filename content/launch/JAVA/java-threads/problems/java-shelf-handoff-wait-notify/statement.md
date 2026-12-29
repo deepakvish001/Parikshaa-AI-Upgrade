@@ -1,6 +1,4 @@
-Between the clerk and the postman of a post office there is a shelf that holds **one letter**.
-
-**Write the class `Shelf`** with two methods, both using `wait` and `notify` or `notifyAll` on the shelf itself:
+**Write the class `Shelf`**, which holds **one letter**, with two methods, both using `wait` and `notify` or `notifyAll` on the shelf itself:
 
 - `synchronized void put(String letter) throws InterruptedException`: while the shelf is full, wait. Then place the letter.
 - `synchronized String take() throws InterruptedException`: while the shelf is empty, wait. Then remove the letter and return it.

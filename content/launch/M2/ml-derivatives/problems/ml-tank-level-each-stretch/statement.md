@@ -1,11 +1,11 @@
-Rafiq looks at the hostel's water tank a few times a day. Each time he writes the clock time and the water level. He does not look at equal gaps: sometimes he comes back after 2 minutes, sometimes after 50.
+Return the rate of change between each two neighbouring readings, taken at unequal times.
 
-Between two readings next to each other, the **slope** says how much the level changed for each minute that passed:
+The **slope** of a stretch is
 
 $$\text{slope} = \frac{\text{change in level}}{\text{change in time}}$$
 
-If the level goes from 10 to 14 in 2 minutes, the slope is $4 / 2 = 2$: the level rose 2 units a minute. A falling level has a slope below 0, and a level that stays the same has slope 0.
+From 10 to 14 in 2 minutes the slope is $4 / 2 = 2$. A falling level has a slope below 0, a steady one 0. The gaps between readings are unequal: sometimes 2 minutes, sometimes 50.
 
-**Write `stretch_slopes(times, levels)`.** Both are 1-D float arrays of the same length `n`, and `times` always goes up. Return the `n - 1` slopes in order: first the one from reading 1 to reading 2, then from reading 2 to reading 3, and so on. A list or an array is fine. Do not change the inputs.
+**Write `stretch_slopes(times, levels)`.** Both are 1-D float arrays of length `n`, and `times` always goes up.
 
-The program around your function reads the cases and prints the results.
+**Return the `n - 1` slopes in order:** reading 1 to 2, then 2 to 3, and so on, as a list or array. Do not change the inputs. The surrounding program reads the cases and prints the results.

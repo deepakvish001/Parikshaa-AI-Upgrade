@@ -1,6 +1,4 @@
-At Kendriya Vidyalaya, Lucknow, the class teacher reads the roll call from a printed list. The list writes every student as **SURNAME followed by initials**, like `SHARMA R.K.`.
-
-The office gives her the names the way students typed them on the admission form: a **first name**, maybe a **middle name**, and a **surname**, separated by single spaces. Some students typed in small letters, some in capitals, some in a mix.
+You get full names: a **first name**, maybe a **middle name**, and a **surname**, separated by single spaces. Rewrite each as **SURNAME followed by initials**, like `SHARMA R.K.`. The names may be typed in small letters, capitals or a mix.
 
 For each student, build the roll-call form:
 

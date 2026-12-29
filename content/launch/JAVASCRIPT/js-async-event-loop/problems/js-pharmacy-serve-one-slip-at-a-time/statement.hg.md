@@ -1,6 +1,4 @@
-Hospital ki pharmacy apna stock ek slow register mein rakhti hai. Queue mein `n` parchiyan hain, aur har ek kisi ek medicine ki `qty` strips maangti hai.
-
-**`async function serveQueue(slips, store)` likho.** `slips` ek array hai `{ med, qty }` ka. Register ke do async calls hain:
+**`async function serveQueue(slips, store)` likho**, jo slow stock register ke against medicine ki parchiyan serve kare. `slips` ek array hai `{ med, qty }` ka. Register ke do async calls hain:
 
 - `store.read(med)` bachi hui strips deta hai.
 - `store.write(med, left)` nayi ginti save karta hai.

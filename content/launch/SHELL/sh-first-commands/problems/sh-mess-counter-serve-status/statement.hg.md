@@ -1,11 +1,11 @@
-Mess counter par har student apna naam bolta hai. Do commands tumhare liye taiyaar hain:
+**Function `serve NAME` likho** jo student ke baare mein ek line print kare aur ek status return kare.
+
+Do commands tumhare liye taiyaar hain. Dono kuch print nahi karte:
 
 - `resident NAME` succeed karta hai (status 0) jab `NAME` hostel mein rehta hai, warna fail,
 - `paid NAME` succeed karta hai jab `NAME` fees bharne walon ki list mein hai, warna fail.
 
-Dono kuch print nahi karte. Paid list purani hai: usme hostel chhod chuke students ke naam bhi ho sakte hain.
-
-**Function `serve NAME` likho.** Wo ek line print karta hai aur ek status return karta hai:
+Paid list purani hai: usme hostel chhod chuke students ke naam bhi ho sakte hain.
 
 - resident nahi hai: `NAME: not a resident` print karo, `2` return karo,
 - resident hai par fees nahi bhari: `NAME: pay first` print karo, `1` return karo,

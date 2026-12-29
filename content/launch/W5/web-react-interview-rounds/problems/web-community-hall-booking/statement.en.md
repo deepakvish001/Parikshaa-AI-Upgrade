@@ -1,4 +1,4 @@
-The Shanti Nagar hall is booked in steps, and which steps come depends on the answers. **Write the booking in `booking.tsx` and `rules.ts`.** The rest is fixed: `hall.ts` has the steps with fields, prices and error texts, `step-field.tsx` shows one field.
+**Write the hall booking in `booking.tsx` and `rules.ts`**, in steps that depend on the answers. Fixed: `hall.ts` (steps, fields, prices, error texts), `step-field.tsx` (one field).
 
 **The way**
 

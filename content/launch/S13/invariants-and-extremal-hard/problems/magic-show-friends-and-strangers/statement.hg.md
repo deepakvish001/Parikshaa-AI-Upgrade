@@ -1,9 +1,7 @@
-Ek chess club me `n` members hain. Koi bhi do members ya to **dost** hain ya **ajnabi**; dost pairs diye gaye hain.
+**Kisi bhi `k` members par friendships ulti kar sakte ho; batao ant me kam se kam kitne friend pairs bach sakte hain.** Club me `n` members hain, aur koi bhi do ya **dost** hain ya **ajnabi**.
 
-Club me ek jaadugar aata hai. Ek trick me wo theek `k` members ko stage par bulata hai aur chhadi ghumata hai. Tab stage ke har do members badal jaate hain: dost ajnabi ban jaate hain, aur ajnabi dost ban jaate hain. Jis pair ka koi member stage par nahi hai, wo waisa hi rehta hai.
+Ek trick me theek `k` members chuno. Chune hue har do members badal jaate hain: dost ajnabi, aur ajnabi dost. Jis pair ka koi member chuna nahi gaya, wo waisa hi rehta hai.
 
-Wo kitni bhi tricks kar sakta hai, zero bhi, aur har baar koi bhi `k` members bula sakta hai.
+Kitni bhi tricks, zero bhi, har baar koi bhi `k` members.
 
-**Ant me kam se kam kitne dost pairs bach sakte hain, wo number batao.**
-
-Function `fewestPairs(n, k, pairs)` likho (Python aur C me: `fewest_pairs`) jo ek club ke liye ye number lautaye.
+`fewestPairs(n, k, pairs)` likho (Python aur C me: `fewest_pairs`) jo ek club ke liye ye number lautaye.

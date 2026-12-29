@@ -1,4 +1,4 @@
-Diwali se pehle cooperative apne members ko khaas daam par ghee bechti hai. Aisi ek sale ko *drive* kehte hain, aur usme tins ki ginti tay hoti hai. Ek drive me ek member ka ek hi claim hota hai, 1 se 3 tins ka.
+**`drives.js` me `claim(id, member, tins)` aur `showDrive(id)` dobara likho**, taaki ghee ke tins kabhi zyada na bikein, bijli jaaye tab bhi. Sale ek *drive* hai; usme ek member ka ek claim, 1 se 3 tins.
 
 Shuru me database me ek hi collection hai, `drives`, jisme har drive ka ek document hai aur kuch nahi:
 
@@ -6,7 +6,7 @@ Shuru me database me ek hi collection hai, `drives`, jisme har drive ka ek docum
 { "_id": "diwali", "tins": 10 }
 ```
 
-`tins` total hai. **`drives.js` dobara likho: `claim(id, member, tins)` aur `showDrive(id)`.** Claims kaise rakhne hain ye aap tay karo: nayi fields, nayi collections. Sirf jawab dekhe jaate hain. `server.js` (jo galat input par `400` bhi deta hai) aur `db.js` read-only hain.
+`tins` total hai. Claims kaise rakhne hain ye tum tay karo: nayi fields, nayi collections. Sirf jawab dekhe jaate hain. `server.js` (jo galat input par `400` bhi deta hai) aur `db.js` read-only hain.
 
 **`POST /drives/diwali/claims`**, body `{ "member": 14, "tins": 3 }`. Jo row pehle baithe wahi chalti hai:
 

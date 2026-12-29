@@ -1,4 +1,4 @@
-Ek sprint coach bade maidan me marked points par daud plan karti hai. Wo lambai naapti nahi. Har seedhi daud ki sirf lambai ka **square** pata hai, jo poora number hai.
+Kuch lambaiyon ke sirf **square** pata hain, jo poore numbers hain.
 
 Plan A me do seedhi daudein hain, ek ke baad ek, jinke squares `a` aur `b` hain. Plan B ek seedhi daud hai jiska square `c` hai. To plan A ki lambai `√a + √b` hai aur plan B ki `√c`.
 

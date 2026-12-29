@@ -1,7 +1,7 @@
-There are `n` islands along one straight sea route. Island `i` is at distance `pos[i]` from the lighthouse, and `people[i]` people live on it.
+Choose the island for a supply pier so that the total distance travelled by all people is as small as possible.
 
-The government will build **one** supply pier on one of these islands. Every week, one small boat per person goes from that person's island to the pier. The **total sailing** is the sum, over all people, of the distance between their island and the pier island.
+There are `n` islands on a straight route. Island `i` is at distance `pos[i]` and has `people[i]` people. **One** pier is built on one of the islands, and the **total sailing** is the sum over all people of the distance from their island to the pier.
 
-**Choose the pier's position so that the total sailing is as small as possible.** If several positions give the same smallest total, take the smallest position. Two islands may be at the same position.
+**Return the pier's position and the total sailing, with the total as small as possible.** If several positions tie, take the smallest position. Two islands may be at the same position.
 
-Write the function `bestPier(pos, people)` (in Python and C: `best_pier`) that returns the position and the total sailing.
+Write the function `bestPier(pos, people)` (in Python and C: `best_pier`).

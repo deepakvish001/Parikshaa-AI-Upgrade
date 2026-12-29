@@ -1,6 +1,4 @@
-Every crate that leaves Annapurna Tiffins carries a label with the building and its gate. The kitchen's label page loads the buildings of an area, then opens the `link` of each one. No route answers those links yet. And people name buildings as they like, "Wing A/2" or "50% Tower": there the link itself is broken.
-
-**In `server.js`, repair the `link` and add the address of one building.** The names are in `areas.js`, which you cannot change.
+**In `server.js`, repair the `link` and add the address of one building**, so that a label page can open every building of an area, even one named "Wing A/2" or "50% Tower". The names are in `areas.js`, which you cannot change.
 
 | Request | Status | Answer |
 |---|---|---|

@@ -1,6 +1,4 @@
-Ramesh Bhaiya grows vegetables near Nashik. His field is a grid of plots with `n` rows and `m` columns. For each plot he wrote down this season's **profit** in rupees. A plot that lost money has a negative number.
-
-Next season he wants to plant a hedge of marigold flowers on the **border** of the field: every plot in the first row, the last row, the first column or the last column. Before he decides, he asks: **how much profit did the border plots make this season, in all?**
+You get a grid with `n` rows and `m` columns. Each cell holds a plot's **profit** in rupees, which can be negative. **Find the sum of all plots on the border**: every plot in the first row, the last row, the first column or the last column.
 
 Write the function `borderSum(g)`. It gets the field `g` and returns the sum of all plots on the outer border. The program around it reads the input and prints what your function returns.
 

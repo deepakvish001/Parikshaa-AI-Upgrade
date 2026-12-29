@@ -1,4 +1,4 @@
-Report taiyar hone par lab hamare server ko sign kiya message bhejti hai, aur server file le aata hai. Do galtiyan hain. Saanjha secret code me likha hai, aur wo kisi anjaan tak pahunch gaya. Aur server **kisi bhi** address se file le aata hai, hamari building ki dawa ki almari se bhi. **`signature.js` aur `report-file.js` theek karo.**
+**`signature.js` aur `report-file.js` theek karo.** Report taiyaar hone par lab hamare server ko signed message bhejti hai, aur server file le aata hai. Do galtiyan hain: shared secret code me likha hai, jo ek anjaan tak pahunch gaya, aur server **kisi bhi** address se file le aata hai, hamari building ke andar wale se bhi.
 
 ```json
 {"id": "m-1", "patient": "Asha", "url": "https://files.lab.example/r/blood.txt"}

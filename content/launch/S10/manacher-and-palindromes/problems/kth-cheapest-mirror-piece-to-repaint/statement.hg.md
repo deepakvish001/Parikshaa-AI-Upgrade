@@ -1,7 +1,9 @@
-Raju signboard paint karta hai. Board par ek word `s` hai. Wo har letter ke paise leta hai: letter `a` ka `p_1` rupaye, `b` ka `p_2`, aur aise hi `z` ka `p_26`.
+`s` ke saare palindrome substrings me `k`-th sabse chhoti keemat nikaalo.
 
-**Mirror piece** `s` ke padosi letters ka wo block hai jo dono siron se same padha jaata hai. Piece ka price uske letters ke prices ka total hai. Raju **har** mirror piece ka price likhta hai, jitni jagah wo aata hai utni baar, aur list ko saste se mehenge tak sort karta hai.
+Letter `a` ki keemat `p_1` rupaye, `b` ki `p_2`, aur aise `z` tak, jiski `p_26`.
 
-**Is list ka k-wan price batao.** Agar list me `k` se kam prices hain, to jawab `-1` hai.
+**Mirror piece** `s` ke saath wale letters ka wo block hai jo dono taraf se same padhta hai. Uski keemat uske letters ki total keemat hai. List me **har** mirror piece ki keemat hai, har jagah ke liye ek baar, saste se mehnge sorted.
 
-Function `kthCheapest(s, price, k)` likho (Python aur C me: `kth_cheapest`) jo ye lautaye.
+**List ki k-th keemat lautao**, ya `-1` agar `k` se kam keematein hain.
+
+Function `kthCheapest(s, price, k)` likho (Python aur C me: `kth_cheapest`).

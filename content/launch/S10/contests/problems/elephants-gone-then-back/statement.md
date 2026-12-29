@@ -1,6 +1,8 @@
-A camera trap watches a water hole. For `n` days it records one visit a day: on day `i` the elephant with number `a[i]` came to drink. No other elephant came that day.
+For each span of days, count the elephants that were seen before it and after it but not inside it.
 
-The ranger worries about elephants that go away for a while. For a span of days from `l` to `r`, an elephant is **gone and back** if all three are true:
+For `n` days there is one visit a day: on day `i` only the elephant with number `a[i]` came to drink.
+
+For a span from `l` to `r`, an elephant is **gone and back** if all three are true:
 
 - it came on at least one day before `l`,
 - it did **not** come on any day from `l` to `r`,

@@ -1,5 +1,7 @@
-An airline has `n` airports and `m` one-way flights with net fares, some negative because of cashback. Clever flyers have found round trips whose total is below zero, and they fly them again and again.
+**Find the smallest whole booking fee `x ≥ 0` such that no round trip has a total below zero.**
 
-The airline will add the **same whole booking fee `x ≥ 0` to the fare of every flight**. **Find the smallest `x` such that no round trip has a total below zero.** A total of exactly zero is allowed.
+- There are `n` airports and `m` one-way flights with net fares. Some are negative because of cashback, so some round trips total below zero.
+- The **same** fee `x` is added to the fare of **every** flight.
+- A round trip total of exactly zero is allowed.
 
-Write the function `smallestFee(n, flights)` (in Python and C: `smallest_fee`).
+Write `smallestFee(n, flights)` (in Python and C: `smallest_fee`).

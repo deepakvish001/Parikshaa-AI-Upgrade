@@ -1,6 +1,6 @@
-Sharma Kirana Store me har packet par ek code hota hai. Wo ek achha `_id` hai: `_id` tum khud bhi de sakte ho, aur ek collection ke do documents me ye ek jaisa nahi ho sakta. Code **text** hai: `"0081"` aur `"81"` do alag codes hain.
+**`products` ke liye `code.js` poora karo.** Packet ka code hi `_id` hai; do documents ki `_id` ek nahi ho sakti. Code **text** hai: `"0081"` aur `"81"` alag hain.
 
-**`code.js` poora karo**, collection `products` ke liye. Ek document: `{ _id: "0081", name: "Parle-G 100 g", price: 10 }`, daam rupaye ka number hai.
+Ek document: `{ _id: "0081", name: "Parle-G 100 g", price: 10 }`, daam rupaye ka number hai.
 
 | Command | Case | Print | Exit code |
 |---|---|---|---|

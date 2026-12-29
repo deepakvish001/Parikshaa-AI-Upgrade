@@ -1,7 +1,9 @@
-A bookbinder has a long printed strip. The colours of its squares are given by the string `s`. He cuts the strip into pieces to use them as book borders. **Every piece must be mirrored**: it reads the same from both ends.
+Cut a string into pieces that are all palindromes, at the smallest total cost of cuts.
 
-He can cut only between two neighbouring squares. The paper is not the same everywhere, so a cut after square `i` costs `c[i]`.
+The string `s` gives the colours of the squares of a long strip. **Every piece must be mirrored**: it reads the same from both ends.
 
-**Find the smallest total cost of cuts that makes every piece mirrored.** The number of cuts does not matter, only their total cost.
+You can cut only between two neighbouring squares. A cut after square `i` costs `c[i]`. The number of cuts does not matter, only their total cost.
+
+**Return the smallest total cost of cuts that makes every piece mirrored.**
 
 Write the function `cheapestCuts(s, c)` (in Python and C: `cheapest_cuts`) that returns it.

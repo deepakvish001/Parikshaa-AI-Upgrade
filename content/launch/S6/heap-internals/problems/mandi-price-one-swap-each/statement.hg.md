@@ -1,7 +1,9 @@
-Ek gaon ki mandi me `n` aam bechne wale spot `1` se `n` par khade hain. Spot `i` ke **neeche** wale spot `2i` aur `2i + 1` hain, agar wo `n` se bade na hon.
+**Ek pass ke baad swaps ki ginti aur spot `1` se `n` ke daam batao.**
 
-Supervisor har us spot par ek baar jaata hai jiske neeche koi spot hai. Wo aise sabse bade spot se shuru karke spot `1` tak jaata hai. Kisi spot par wo neeche wale bechne walon ko dekhta hai aur kam daam wale ko leta hai (barabari me spot `2i` wale ko). Agar wo daam uske spot ke daam se **strictly kam** hai, to dono bechne wale jagah badal lete hain. Jo neeche gaya uske peeche wo nahi jaata.
+- `n` bechne wale spot `1` se `n` par hain. Spot `i` ke **neeche** wale spot `2i` aur `2i + 1` hain, agar wo `n` se bade na hon.
+- Jis spot ke neeche koi spot hai un sab par ek baar jao, sabse bade aise spot se spot `1` tak.
+- Spot par neeche wale bechne walon me kam daam wala lo (barabari me spot `2i` wala).
+- Agar uska daam is spot ke daam se **strictly kam** hai, to dono jagah badalte hain.
+- Jo neeche gaya uske peeche nahi jaana.
 
-**Swaps ki ginti aur aakhir me spot `1` se `n` ke daam batao.**
-
-Function `oneRound(price)` likho (Python aur C me: `one_round`) jo list badle aur swaps ki ginti lautaye.
+`oneRound(price)` likho (Python aur C me: `one_round`) jo list badle aur swaps ki ginti lautaye.

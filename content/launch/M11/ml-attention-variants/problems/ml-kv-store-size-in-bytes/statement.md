@@ -1,4 +1,4 @@
-A hostel runs its own chat model on one graphics card. For every token already read, each layer keeps some numbers, so that they are not worked out again. The hostel wants to know **how many bytes this store takes, and how many tokens fit on the card**.
+Work out **how many bytes a chat model's KV cache takes, and how many tokens fit** within a memory limit. For every token already read, each layer keeps some numbers.
 
 The model is a dictionary `m` of whole numbers:
 

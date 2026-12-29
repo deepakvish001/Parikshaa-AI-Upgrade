@@ -1,4 +1,4 @@
-Meera aur Joseph ki shaadi me dono taraf ne apna-apna register rakha. Meera ki taraf har guest ki ek line hai, Joseph ki taraf har family ki ek line. Gate ko ek hi list chahiye. **`gate.ts` ke teeno functions likho.** Baaki files fixed hain.
+**`gate.ts` ke teeno functions likho**, jo shaadi ke do registers se ek list banate hain: ek me har guest ki ek line hai, doosre me har family ki. Baaki files fixed hain.
 
 Pehle `registers.ts` kholo. `Entry` ya to `Guest` hai ya `Family`, aur koi field nahi batata ki kaunsa. Guest entry me key `phone` hamesha hoti hai, chahe wahan kuch likha na ho.
 

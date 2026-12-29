@@ -1,9 +1,7 @@
-Ek nayi mine shaft `n` metre gehri hai. Usme upar se neeche tak, bina khaali jagah ke, steel ki lining lagti hai, **sections** me jo ek ke neeche ek baithte hain. Factory `1` se `k` metre tak ki har poori length ke sections banati hai. `L` metre ka section `price[L]` ka hai, aur har length ke jitne chaho utne khareed sakte ho.
+**`n` metre gehri shaft ki lining ke sections aur joints ka sabse kam total kharcha batao.** Sections bina gap ek ke neeche ek. Har ek ki poori length `1` se `k`; `L` metre ka `price[L]`, kitne bhi khareed sakte ho.
 
-Do pados ke sections ke bolt holes milne chahiye. Isliye **har section ki length apne theek upar wale section ki length ka multiple honi chahiye**. Barabar lengths theek hain. Sabse upar wala section kisi bhi length ka ho sakta hai.
+**Har section ki length theek upar wale ki length ka multiple ho** (barabar theek). Sabse upar wala kisi bhi length ka.
 
-Jahan depth `d` par ek section khatam hota hai aur agla shuru hota hai, wahan ek joint lagta hai. Uska kharcha `rock[d]` hai, kyonki har depth par rock alag hai. Depth `0` par joint nahi hota, aur depth `n` par bhi nahi.
+Depth `d` par ek section khatam aur agla shuru ho to joint `rock[d]` ka. Depth `0` ya `n` par joint nahi. 1 metre ke sections hamesha chalte hain.
 
-**Sections aur joints ka sabse kam total kharcha nikaalo.** 1 metre ke sections hamesha chalte hain, to plan hamesha hota hai.
-
-Function `leastLining(n, k, price, rock)` likho (Python aur C me: `least_lining`) jo ye kharcha lautaye.
+`leastLining(n, k, price, rock)` likho (Python aur C me: `least_lining`) jo ye kharcha lautaye.

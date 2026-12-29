@@ -1,4 +1,4 @@
-College mein do libraries hain, har ek ka apna issue desk. Dono same stock se shuru karte hain, par **har desk apne records alag rakhta hai**. `b` kitabein hain (1 se numbered), har ek ki kuch copies, aur `m` members hain (1 se numbered). Member ke paas zyada se zyada `3` kitabein ho sakti hain, aur ek hi kitab ki do copies kabhi nahi.
+Library ka issue desk banao. `b` kitabein (1 se) hain, har ek ki kuch copies, aur `m` members (1 se). Member ke paas zyada se zyada `3` kitabein, aur ek kitab ki do copies kabhi nahi. College mein same stock wale do desks hain, aur **har ek apne records alag rakhta hai**.
 
 **Class `Desk` likho** (chaho to kitab aur member ke liye apni classes banao):
 

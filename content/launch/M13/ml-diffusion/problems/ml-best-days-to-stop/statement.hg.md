@@ -1,17 +1,19 @@
-Saaf photos mein `D` pixel hain, ek doosre se azaad. Pixel `i` normal hai, mean 0 aur variance $v_i$. Photo $c$ din $0, 1, \ldots, T$ mein kharab hoti jaati hai. Din $t$ par har pixel
+Diffusion sampler din `T` se din 0 tak **theek `K` jumps** mein lautta hai. Rukne ke din aise chuno ki total KL cost sabse kam ho.
+
+Saaf photos mein `D` independent pixels hain; pixel `i` normal hai, mean 0, variance $v_i$. $0, 1, \ldots, T$ ke din $t$ par har pixel hai
 
 $$x_t = \sqrt{\bar\alpha_t}\, c + \sqrt{1 - \bar\alpha_t}\, e$$
 
-hai, jahan $e$ normal hai, mean 0, variance 1. Shares hamesha ghatte hain, $1 > \bar\alpha_0 > \bar\alpha_1 > \ldots > \bar\alpha_T > 0$, isliye din 0 lagbhag saaf hai. Din ek chain banate hain: din $s$ se baad ke din $t$ tak jaana sirf $x_s$ aur naye noise par nirbhar hai.
+jahan $c$ saaf pixel aur $e$ normal hai, mean 0, variance 1. Shares strictly girte hain, $1 > \bar\alpha_0 > \bar\alpha_1 > \ldots > \bar\alpha_T > 0$. Din ek Markov chain banate hain.
 
-Photo theek karne wala din `T` se din 0 tak **theek `K` jumps** mein wapas aata hai. Ek jump din $t$ se kisi bhi pehle ke din $s$ par jaata hai. Jise $c$ pata ho, wo $x_s$ ko har pixel ke liye is normal law se nikaalega:
+Jump din $t$ se kisi pehle din $s$ par jaata hai. $c$ pata ho to $x_s$ is normal law se draw hota hai:
 
 $$\text{mean} = \frac{\sqrt{\bar\alpha_t / \bar\alpha_s}\,(1 - \bar\alpha_s)}{1 - \bar\alpha_t}\, x_t + \frac{\sqrt{\bar\alpha_s}\,(1 - \bar\alpha_t / \bar\alpha_s)}{1 - \bar\alpha_t}\, c$$
 
 $$\text{variance} = \frac{(1 - \bar\alpha_s)(1 - \bar\alpha_t / \bar\alpha_s)}{1 - \bar\alpha_t}$$
 
-Theek karne wale ko $c$ nahi pata. Wo yahi law leta hai, bas $c$ ki jagah $\mathbb{E}[c \mid x_t]$ rakhta hai, yaani un sab saaf photos ka average jo $x_t$ se mel khaati hain.
+Restorer yahi law use karta hai, bas $c$ ki jagah $\mathbb{E}[c \mid x_t]$. Jump ki **cost** pehle law se doosre ka KL divergence hai (natural log), pixels par jod aur saari photos aur noise par average. Plan ki cost uske jumps ka jod hai.
 
-**Ek jump ki cost** pehle law (jise $c$ pata hai) se doosre law tak ka KL divergence hai, natural log ke saath, pixels par sum aur sab photos aur sab noise par average. Plan ki cost uske jumps ka sum hai. Photo ki log-likelihood ke bound ke baaki hisse har plan mein ek jaise hain, isliye sabse sasta plan hi `K` jumps wala sabse achha sampler hai.
+**`best_stops(share, variances, K)` likho.** `share`, shape `(T + 1,)`, mein $\bar\alpha_0, \ldots, \bar\alpha_T$ hain; `variances` ka shape `(D,)` hai.
 
-**`best_stops(share, variances, K)` likho.** `share` ka shape `(T + 1,)` hai aur usmein $\bar\alpha_0, \ldots, \bar\alpha_T$ hain; `variances` ka shape `(D,)` hai. Sabse kam cost aur aise plan ke din return karo, jis kram mein wo aate hain: `K + 1` integers, pehla `T`, aakhri `0`, hamesha ghatte hue. Agar kai plans sabse saste hon, to unmein se **koi bhi** chalega.
+**Sabse kam cost aur aise plan ke din visit ke order mein return karo**: `K + 1` integers, pehla `T`, aakhri `0`, strictly girte hue. Kai plans sabse saste hon to **koi bhi** chalega.

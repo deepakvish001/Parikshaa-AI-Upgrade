@@ -1,9 +1,9 @@
-Gaon ki ek library apni shelf par rakhi kitaabon ka register rakhti hai. Har kitaab ka number `1` se `100000` tak hai. Shuru me register khaali hai. Phir ek ke baad ek `q` lines ka kaam aata hai:
+Badalte hue book numbers ke set me k-th sabse chhota batao. Har kitaab ka number `1` se `100000` tak hai. Shuru me set khaali hai. Phir `q` lines ka kaam aata hai:
 
-- `+ x`: kitaab `x` shelf par rakhi jaati hai. Agar wo pehle se hai, to kuch nahi badalta.
-- `- x`: kitaab `x` hata di jaati hai. Agar wo hai hi nahi, to kuch nahi badalta.
-- `? k`: librarian **abhi shelf par k-th sabse chhota book number** poochta hai. `k = 1` matlab sabse chhota.
+- `+ x`: kitaab `x` jodi jaati hai. Agar pehle se hai, to kuch nahi badalta.
+- `- x`: kitaab `x` hati jaati hai. Agar hai hi nahi, to kuch nahi badalta.
+- `? k`: **abhi maujood k-th sabse chhota book number** poocha jaata hai. `k = 1` matlab sabse chhota.
 
-**Har sawaal ka jawab do. Agar shelf par k se kam kitaabein hain, to jawab -1 hai.**
+**Har sawaal ka jawab do. Agar k se kam kitaabein hain, to jawab -1 hai.**
 
 Function `runRegister(q, kind, num)` likho (Python aur C me: `run_register`) jo `?` lines ke jawab kram se lautaye.

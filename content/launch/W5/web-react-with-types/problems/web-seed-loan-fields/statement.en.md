@@ -1,4 +1,4 @@
-Every input of a seed loan form is a `Field`. So far it knows only its label, so nothing typed reaches the page. **Write `Field` and the type of its props in `field.tsx`.** The other files are fixed. Keep the classes.
+**Write `Field` and the type of its props in `field.tsx`.** Every input of a seed loan form is a `Field`; so far it knows only its label, so nothing typed reaches the page. The other files are fixed. Keep the classes.
 
 **Props of its own**
 

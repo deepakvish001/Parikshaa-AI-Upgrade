@@ -1,13 +1,12 @@
-Control tower ke paas ek radio frequency par `n` flights ki list hai. Flight `k` ka call sign `s_k` hai: 1 se 8 characters, har ek uppercase letter ya digit. Do alag flights ka call sign same ho sakta hai.
+Flights ke wo pairs gino jinke call signs me ek galti ka farak ho.
 
-Ek call sign ko in teen tarah ki ek **galti** se doosre me badla ja sakta hai:
+- `n` flights hain. Flight `k` ka call sign `s_k`: 1 se 8 characters, uppercase letters ya digits. Do flights ka sign same ho sakta hai.
+- Ek **galti** me se koi ek:
+  - theek ek character ko alag character banao;
+  - do alag padosi characters swap karo;
+  - theek ek character gira do (length me 1 ka farak).
+- Pair **risky** hai agar ek galti ek sign ko doosre me badal de. Bilkul same signs risky nahi.
 
-- theek ek character ko kisi alag character me badal do;
-- do padosi characters ko swap karo jo alag hon;
-- theek ek character gira do (to lengths me 1 ka farak hota hai).
+**Risky pairs gino.** Har flight pair ek hi baar, chahe kai galtiyon se jude.
 
-Do flights ek **risky pair** hain agar ek galti ek ke call sign ko doosre ke call sign me badal de. Bilkul same call sign wali do flights risky pair nahi hain (tower unhe alag se sambhalta hai).
-
-**Flights ke risky pairs gino.** Har pair ek hi baar gina jaata hai, chahe unke call signs kai galtiyon se jud sakte hon.
-
-Function `closeCalls(signs)` likho (Python aur C me: `close_calls`) jo risky pairs ki ginti lautaye.
+Function `closeCalls(signs)` likho (Python aur C me: `close_calls`) jo ginti lautaye.

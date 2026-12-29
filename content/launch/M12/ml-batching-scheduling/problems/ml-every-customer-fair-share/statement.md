@@ -1,4 +1,4 @@
-A print shop with one machine serves many customers. One of them brings a hundred thick books at once. If the shop works strictly in order of arrival, everybody else waits all day. A model server that many clients share has the same trouble, so it keeps a **counter** for each client: the service that this client has had so far. All of this is simulated on the CPU.
+Simulate a fair scheduler for a model server shared by many clients, using a **counter** of the service each client has had.
 
 There are `m` clients, numbered 0 to `m − 1`, all with counter 0 at the start. Request i arrives at time `arrive[i]` from client `client[i]`, with `prompt[i]` tokens to read and `out[i]` tokens to write. Reading a token takes `u` ms, writing one takes `v` ms, so the request needs
 
@@ -11,6 +11,6 @@ milliseconds. The server works on **one** request at a time and never breaks off
 
 Requests are given in order of arrival, and those with equal times arrive one after the other in the order of the input. If a request arrives at the very moment the server becomes free, the arrival counts first, then the server chooses.
 
-**Write `fair_turns(m, client, arrive, prompt, out, u, v)`.** Return two whole-number arrays: the start time of every request, and the final counter of every client. Do not change the inputs.
+**Write `fair_turns(m, client, arrive, prompt, out, u, v)`.** **Return two whole-number arrays:** the start time of every request, and the final counter of every client. Do not change the inputs.
 
 The program around your function reads the cases and prints the results.

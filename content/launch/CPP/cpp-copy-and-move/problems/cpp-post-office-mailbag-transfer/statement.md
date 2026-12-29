@@ -1,4 +1,4 @@
-A post office has `k` places for mailbags. A full bag holds `len` letter codes in an array made with `new int[len]`. An **empty bag** holds no array at all.
+Build a mailbag class with correct copy, move and clean-up. A full bag holds `len` letter codes in an array made with `new int[len]`; an **empty bag** holds no array at all. A post office has `k` places for bags.
 
 **Write the class `Mailbag`** with:
 - `Mailbag()`, an empty bag, and `Mailbag(int len, int start)` with codes `start`, `start+1`, ..., `start+len-1`.

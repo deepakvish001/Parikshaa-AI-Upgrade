@@ -1,25 +1,20 @@
-Ek sheher apna budget `x` banata hai, `d` numbers ki ek row. Jo cost chhoti karni hai wo hai
+`inspect(Q, q, A, b, E, f, X, U, V)` ko theek karo taaki wo har proposal ke chaar KKT misses sahi naape.
+
+Ye cost kam karni hai
 
 $$\frac{1}{2} x^\top Q x + q^\top x$$
 
-`m` limits hain, $A x \le b$, aur `p` exact rules hain, $E x = f$. Cost ek katori jaisi hai, wo kahin neeche ki taraf nahi mudti. `Q` ka symmetric hona zaroori nahi.
+`m` limits $A x \le b$ aur `p` exact rules $E x = f$ ke saath. `Q` symmetric hona zaroori nahi. `K` proposals me har ek ek row `x`, har limit ka price (`u`, `m` numbers) aur har exact rule ka price (`v`, `p` numbers) hai. Chaar misses:
 
-Ek solver `K` proposals deta hai. Ek proposal mein row `x`, har limit ki price (`u`, `m` numbers) aur har exact rule ki price (`v`, `p` numbers) hoti hai. Inspector har proposal ke chaar miss naapta hai:
+- **rules**: koi limit ya exact rule sabse zyada kitna toota (exact rule dono disha me), na toota ho to 0.
+- **sign**: sabse negative limit price ka size, koi na ho to 0. Exact rule ke price ka koi bhi sign ho sakta hai.
+- **slack**: jo limit poori use na hui uska price 0 hona chahiye; miss limits par price guna $(Ax - b)$ ka sabse bada size hai.
+- **slope**: $\frac{1}{2} x^\top Q x + q^\top x + u^\top (Ax - b) + v^\top (Ex - f)$ ki `x` wali slope ki sabse badi entry ka size.
 
-- **rules**: koi bhi limit ya exact rule zyada se zyada kitna toota hai, kuch na toota ho to 0. Exact rule dono taraf se toot sakta hai.
-- **sign**: limit ki price negative nahi honi chahiye. Miss sabse negative price ka size hai, aisi koi na ho to 0. Exact rule ki price ka sign kuch bhi ho sakta hai.
-- **slack**: jo limit poori use nahi hui, uski price 0 honi chahiye. Miss sab limits mein price guna $(Ax - b)$ ka sabse bada size hai.
-- **slope**: `x` ke hisaab se $\frac{1}{2} x^\top Q x + q^\top x + u^\top (Ax - b) + v^\top (Ex - f)$ ke slope ki entries ka sabse bada size.
+Chaaron 0 hon to `x` best hai. Miss `0.0000001` se upar ho to **fail**.
 
-Agar chaaron 0 hain, to `x` ek sabse achha budget hai. Miss tab **fail** hota hai jab wo `0.0000001` se upar ho.
+Starter ke bugs: exact rule ya limit na ho to error; perfect proposal kabhi `best` nahi; exact rule par kam kharch pass ho jaata hai, aur har limit me jagah bachi ho to negative miss; negative exact price reject; slack misses 2 aur 3 ko 5 batata hai; `Q` symmetric na ho to slope miss galat, limits ke bina bhi.
 
-Starter mein ek poora inspector hai, par uske jawab galat hain. Sheher ne ye dekha:
+**`inspect(Q, q, A, b, E, f, X, U, V)` theek karo.** Shapes: `(d, d)`, `(d,)`, `(m, d)`, `(m,)`, `(p, d)`, `(p,)`, `(K, d)`, `(K, m)`, `(K, p)`; `m` ya `p` 0 ho sakta hai.
 
-- jab koi exact rule nahi ya koi limit nahi, to wo error dekar ruk jaata hai;
-- bilkul sahi proposal ko bhi wo kabhi `best` nahi kehta;
-- jo budget exact rule par kam kharch karta hai wo pehli jaanch paar kar leta hai, aur jisme har limit ke neeche jagah bachi hai use negative miss milta hai;
-- ek proposal isliye wapas hota hai ki exact rule ki price negative hai;
-- do limits ke slack miss 2 aur 3 hon to wo 5 batata hai;
-- jab `Q` symmetric nahi hota, to bina limits ke bhi slope miss galat aata hai.
-
-**`inspect(Q, q, A, b, E, f, X, U, V)` ko theek karo.** Shapes hain `(d, d)`, `(d,)`, `(m, d)`, `(m,)`, `(p, d)`, `(p,)`, `(K, d)`, `(K, m)` aur `(K, p)`; `m` ya `p` 0 ho sakta hai. `misses` return karo, shape `(K, 4)` ka float array upar wale kram mein, aur `first`, shape `(K,)` ka integer array: pehle fail hone wale miss ki jagah (0 se 3), ya 4 agar koi fail na ho. Inputs ko mat badalna.
+**`misses`, shape `(K, 4)` float array upar wale order me, aur `first`, shape `(K,)` integer array return karo:** pehle fail hone wale miss ki position (0 se 3), koi na ho to 4. Inputs ko mat badalna.

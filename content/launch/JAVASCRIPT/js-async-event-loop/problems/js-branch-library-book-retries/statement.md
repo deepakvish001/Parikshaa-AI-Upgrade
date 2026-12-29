@@ -1,6 +1,4 @@
-A library asks its main branch for a book. The branch may answer, say it is busy, say the book is gone, or stay silent.
-
-**Write `async function askWithRetry(ask, tries, limit, gap, clock)`.** `ask(k)` makes attempt number `k` (from `1`) and returns `{ promise, cancel }`.
+**Write `async function askWithRetry(ask, tries, limit, gap, clock)`**, which asks a library's main branch for a book, with a time limit and retries. `ask(k)` makes attempt number `k` (from `1`) and returns `{ promise, cancel }`.
 
 - An attempt fails if its `promise` rejects, or has not settled within `limit` after it started. An answer at exactly `limit` is in time.
 - When an attempt times out, call its `cancel()` once. Never call it otherwise. A late answer is ignored.

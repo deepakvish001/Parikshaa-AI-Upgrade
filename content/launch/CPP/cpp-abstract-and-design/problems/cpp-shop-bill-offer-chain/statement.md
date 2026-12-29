@@ -1,6 +1,4 @@
-A kirana shop runs offers. Items are numbered, each with a fixed price. Offers are added and removed during the day.
-
-`Line {int item; long long qty;}` and `price` (price of each item) are written for you. **Write the abstract class `Rule`, the rules `FreeUnit(item, k)`, `Percent(p)`, `Flat(m, f)` and the class `Till`.**
+**Write the abstract class `Rule`, the rules `FreeUnit(item, k)`, `Percent(p)`, `Flat(m, f)` and the class `Till`.** Items are numbered, each with a fixed price, and offers are added and removed during the day. `Line {int item; long long qty;}` and `price` (price of each item) are written for you.
 
 A rule works on `due`, the amount still to pay after the rules before it. It takes off at most `due`.
 

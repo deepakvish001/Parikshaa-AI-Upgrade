@@ -1,6 +1,4 @@
-Sharma Kirana Store ke counter par Imran do-teen letters type karta hai, aur screen par tabhi dikh jaana chahiye ki wo kya dhoondh raha hai.
-
-**`suggest.js` me `suggest(products, typed)` likho.** `server.js` taiyaar hai aur `GET /suggest?q=tata` par ise call karta hai. `typed` hamesha text hota hai. Do lists wala object return karo:
+**`suggest.js` me `suggest(products, typed)` likho**, taaki dukaan ke counter par type karte hi items suggest ho jaayein. `server.js` taiyaar hai aur `GET /suggest?q=tata` par ise call karta hai. `typed` hamesha text hota hai. Do lists wala object return karo:
 
 | Field | Usme kya hai |
 |---|---|

@@ -1,4 +1,4 @@
-The primary mirror of a space telescope is made of `n` small segments. Before alignment nobody knows the true height of any segment. A laser gauge has taken `m` readings. A reading `u v d` means: segment `v` stands exactly `d` nanometres higher than segment `u` (a negative `d` means it stands lower). All readings are exact and never contradict each other.
+A mirror has `n` segments of unknown height. There are `m` readings: `u v d` means segment `v` stands exactly `d` nanometres higher than segment `u` (negative `d` means lower). All readings are exact and never contradict each other.
 
 The difference between two segments is **known** if it follows from the readings, directly or through other segments.
 

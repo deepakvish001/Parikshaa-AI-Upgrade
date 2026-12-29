@@ -1,6 +1,4 @@
-At lunchtime the kitchen's tablet is slow, and nobody at Annapurna Tiffins knows which request takes so long. The log has a line for each, `GET /pots`, but it is written when the request comes in. How it ended, and after how long, is not there.
-
-**In `server.js`, change the log.** When the answer to a request is finished, `console.log` writes one line, in place of the old one:
+**In `server.js`, change the log** so that it says how each request ended and how long it took. Today the line, such as `GET /pots`, is written when the request comes in. When the answer to a request is finished, `console.log` writes one line, in place of the old one:
 
 ```
 GET /pots 200 40ms

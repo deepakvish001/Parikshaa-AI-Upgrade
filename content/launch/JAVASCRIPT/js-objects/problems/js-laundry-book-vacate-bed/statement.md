@@ -1,6 +1,4 @@
-The hostel laundry writes beds into an object `book`: the key is the bed number, the value is the number of clothes. A bed can be listed **before** its clothes are counted; its value is then `undefined`.
-
-**Write `runLaundry(book, ops)`.** `book` starts empty. Each op is one of:
+**Write `runLaundry(book, ops)`.** `book` is an object from bed number to number of clothes, and starts empty. A bed can be listed **before** its clothes are counted; its value is then `undefined`. Each op is one of:
 
 - `["list", bed]`: the bed is listed with value `undefined`. A listed bed keeps what it has.
 - `["count", bed, x]`: the bed gets the value `x`, and is listed if it was not.
