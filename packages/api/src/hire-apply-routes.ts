@@ -104,6 +104,7 @@ const applyBody = z
     noticeHash: z.string().max(100),
     adult: z.boolean().describe("I am 18 or older."),
     aiOptOut: z.boolean().default(false).describe("Have a person read my application without AI."),
+    shareLearn: z.boolean().default(false).describe("Show the company my Learn record (GET /candidate/learn says what is in it) until I stop. Does nothing where I have none."),
     deviceReady: z.boolean().nullable().default(null).describe("A laptop with a webcam is available for the test. Never a reason to turn anyone down."),
     source: z.enum(["link", "careers", "referral"]).default("link"),
     sourceTag: z

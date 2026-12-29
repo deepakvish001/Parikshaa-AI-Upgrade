@@ -63,6 +63,7 @@ import {
   type ProblemDraft,
   type ProblemStats,
   type QuestionBank,
+  type SessionOrigin,
   type Submission,
 } from "@parikshaa/store";
 import {
@@ -170,6 +171,11 @@ export interface SignInFrom {
   readonly method: SignInMethod;
   readonly userAgent: string | undefined;
   readonly address: string;
+}
+
+/** How a session came to be: the address shown to be theirs, the session of Jobs it was opened from, and when that ends. */
+export interface SessionHow extends SessionOrigin {
+  readonly until?: number | undefined;
 }
 
 /** The learners' runner when only content has one: their code cannot run. */
@@ -752,8 +758,14 @@ export class PracticeService {
   }
 
   /** A session for a learner already proven to be who they are, by a password or a provider. */
-  sessionFor(learner: Learner, from?: SignInFrom | undefined): Promise<LearnerSession> {
-    return this.#session(learner, from);
+  sessionFor(learner: Learner, from?: SignInFrom | undefined, how: SessionHow = {}): Promise<LearnerSession> {
+    return this.#session(learner, from, undefined, how);
+  }
+
+  /** How the session behind a bearer value came to be; null when there is none. */
+  sessionOrigin(bearer: string): Promise<{ readonly tokenHash: string; readonly proved: boolean; readonly root: string | null; readonly expiresAt: string } | null> {
+    const tokenHash = digest(bearer);
+    return this.#store.sessionOrigin(tokenHash).then((o) => (o === null ? null : { tokenHash, ...o }));
   }
 
   #signIns: ((learner: Learner, tokenHash: string, from: SignInFrom) => Promise<unknown>) | null = null;
@@ -762,13 +774,13 @@ export class PracticeService {
     this.#signIns = told;
   }
 
-  async #session(learner: Learner, from?: SignInFrom | undefined): Promise<LearnerSession>;
+  async #session(learner: Learner, from?: SignInFrom | undefined, passwordHash?: undefined, how?: SessionHow): Promise<LearnerSession>;
   /** Null when `passwordHash`, the one just checked, is no longer the account's. */
   async #session(learner: Learner, from: SignInFrom | undefined, passwordHash: string): Promise<LearnerSession | null>;
-  async #session(learner: Learner, from?: SignInFrom | undefined, passwordHash?: string): Promise<LearnerSession | null> {
+  async #session(learner: Learner, from?: SignInFrom | undefined, passwordHash?: string, how: SessionHow = {}): Promise<LearnerSession | null> {
     const token = `${SESSION_PREFIX}${randomBytes(32).toString("base64url")}`;
-    const expiresAt = new Date(this.#now() + SESSION_TTL_MS);
-    if (!(await this.#store.createSession(learner.id, digest(token), expiresAt, passwordHash))) return null;
+    const expiresAt = new Date(Math.min(this.#now() + SESSION_TTL_MS, how.until ?? Infinity));
+    if (!(await this.#store.createSession(learner.id, digest(token), expiresAt, passwordHash, how))) return null;
     if (from !== undefined) await this.#signIns?.(learner, digest(token), from).catch(() => undefined);
     return { token, expiresAt: expiresAt.toISOString(), learner };
   }
