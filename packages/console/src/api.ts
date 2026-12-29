@@ -313,6 +313,8 @@ export interface BankFilter {
   readonly topic?: string;
   readonly difficulty?: Difficulty;
   readonly q?: string;
+  readonly kind?: Question["kind"];
+  readonly whose?: "yours" | "library";
 }
 
 export type Channel = "email" | "sms" | "whatsapp";
@@ -1391,9 +1393,9 @@ export class ConsoleClient {
 
   // --- the question bank -------------------------------------------------------
 
-  listBank(filter: BankFilter = {}): Promise<{ questions: readonly BankEntry[]; topics: readonly string[] }> {
+  listBank(filter: BankFilter = {}, page?: { readonly limit: number; readonly offset: number }): Promise<{ questions: readonly BankEntry[]; total: number; topics: readonly string[] }> {
     const query = new URLSearchParams(
-      Object.entries(filter).filter((entry): entry is [string, string] => entry[1] !== undefined && entry[1] !== ""),
+      Object.entries({ ...filter, ...(page === undefined ? {} : { limit: String(page.limit), offset: String(page.offset) }) }).filter((entry): entry is [string, string] => entry[1] !== undefined && entry[1] !== ""),
     ).toString();
     return this.#request(`/bank${query === "" ? "" : `?${query}`}`);
   }

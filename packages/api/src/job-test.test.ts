@@ -92,6 +92,20 @@ describe("the role library", () => {
   });
 });
 
+describe("the bank by pages", () => {
+  it("gives each question once, says how many match, and filters by kind and whose", async () => {
+    const page = async (query: string) => (await call("GET", `/bank?${query}`, owner)).json();
+    const first = await page("limit=40");
+    expect(first).toMatchObject({ total: 65 });
+    const second = await page("limit=40&offset=40");
+    expect(new Set([...first.questions, ...second.questions].map((q: { id: string }) => q.id)).size).toBe(65);
+    expect(await page("limit=40&kind=code")).toMatchObject({ total: 0, questions: [] });
+    expect((await page("whose=yours")).total).toBe(65);
+    expect((await page("whose=library")).total).toBe(0);
+    expect((await call("GET", "/bank?limit=1001", owner)).statusCode).toBe(400);
+  });
+});
+
 describe("a draft from a role", () => {
   it("fills each section from the bank, says where it is short, and asks no model", async () => {
     const draft = (await call("POST", "/job-tests/draft", owner, { roleId: "fresher-aptitude" })).json();

@@ -301,10 +301,15 @@ export const bankQuery = z.object({
   difficulty: difficulty.optional(),
   tag: z.string().optional(),
   q: z.string().optional().describe("Matched against the question's text."),
+  kind: z.enum(["mcq", "short", "numeric", "code"]).optional(),
+  whose: z.enum(["yours", "library"]).optional().describe("Those taken from the Parikshaa Library, or the others."),
+  limit: z.coerce.number().int().min(1).max(1000).default(1000),
+  offset: z.coerce.number().int().min(0).default(0),
 });
 
 export const bankListResponse = z.object({
   questions: z.array(bankEntry).readonly(),
+  total: z.number().int().describe("How many match, on every page."),
   topics: z.array(z.string()).readonly(),
 });
 

@@ -23,7 +23,7 @@ const entry = (id: string, stem: string, seen: number): BankEntry => ({ id, ques
 
 function client(overrides: Record<string, unknown> = {}) {
   return {
-    listBank: vi.fn(async () => ({ questions: [entry("q1", "Known by many", 58), entry("q2", "Known by few", 7)], topics: ["Queues", "Indexes"] })),
+    listBank: vi.fn(async () => ({ questions: [entry("q1", "Known by many", 58), entry("q2", "Known by few", 7)], total: 2, topics: ["Queues", "Indexes"] })),
     questionDrafts: vi.fn(async () => ({ drafts: [draft, code], asks: [] })),
     askForDrafts: vi.fn(async () => ask({ status: "waiting" })),
     approveDraft: vi.fn(async () => entry("q3", "x", 0)),
@@ -59,16 +59,31 @@ describe("the Bank, with the AI's drafts", () => {
     expect(within(within(bank).getByText("Known by few").closest("tr")!).getByText("Fresh")).toBeInTheDocument();
   });
 
-  it("shows the company's own questions, or those from Parikshaa", async () => {
-    const taken: BankEntry = { ...entry("q3", "From the Library", 0), source: "library" };
-    show(<BankPanel client={client({ listBank: vi.fn(async () => ({ questions: [entry("q2", "Our own", 7), taken], topics: [] })) })} canWrite />);
-    await screen.findByText("Our own");
+  it("asks for the company's own questions, or those from Parikshaa, a page at a time", async () => {
+    const listBank = vi.fn(async (_filter: object, page: { offset: number }) => ({ questions: [entry(`q${page.offset}`, `Question from ${page.offset}`, 0)], total: 1234, topics: [] }));
+    show(<BankPanel client={client({ listBank })} canWrite />);
+    await screen.findByText("Question from 0");
+    const pages = screen.getByRole("navigation", { name: "Pages of the bank" });
+    expect(pages).toHaveTextContent("1 to 100 of 1234");
+    expect(within(pages).getByRole("button", { name: "Previous" })).toBeDisabled();
+    await user.click(screen.getByRole("checkbox", { name: "Choose “Question from 0”" }));
+    await user.click(within(pages).getByRole("button", { name: "Next" }));
+    expect(await screen.findByText("Question from 100")).toBeInTheDocument();
+    // What was chosen on a page no longer on screen is not acted on.
+    expect(screen.queryByText("1 chosen")).toBeNull();
     await user.selectOptions(screen.getByLabelText("Whose"), "From Parikshaa");
-    expect(screen.queryByText("Our own")).toBeNull();
-    expect(screen.getByText("From the Library")).toBeInTheDocument();
-    await user.selectOptions(screen.getByLabelText("Whose"), "Yours");
-    expect(screen.getByText("Our own")).toBeInTheDocument();
-    expect(screen.queryByText("From the Library")).toBeNull();
+    await waitFor(() => expect(listBank).toHaveBeenLastCalledWith({ whose: "library" }, { limit: 100, offset: 0 }));
+  });
+
+  it("goes back a page when the last one has emptied", async () => {
+    let total = 101;
+    const listBank = vi.fn(async (_filter: object, page: { offset: number }) => ({ questions: page.offset < total ? [entry(`q${page.offset}`, `Question from ${page.offset}`, 0)] : [], total, topics: [] }));
+    show(<BankPanel client={client({ listBank, archiveQuestion: vi.fn(async () => void (total = 100)) })} canWrite />);
+    await user.click(await screen.findByRole("button", { name: "Next" }));
+    await user.click(await screen.findByRole("checkbox", { name: "Choose “Question from 100”" }));
+    await user.click(screen.getByRole("button", { name: "Archive" }));
+    expect(await screen.findByText("Question from 0")).toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Pages of the bank" })).toBeNull();
   });
 
   it("shows a draft whole and approves the revision on screen", async () => {
@@ -185,7 +200,7 @@ describe("a job's test the bank is short for", () => {
     expect(within(fill).getAllByRole("button").map((b) => b.textContent)).toEqual(["Take 2 from the Parikshaa Library", "Draft 7 with AI"]);
     await user.click(within(fill).getByRole("button", { name: "Take 2 from the Parikshaa Library" }));
     expect(c.takeFromLibrary).toHaveBeenCalledWith(["cs-1", "cs-2"]);
-    await waitFor(() => expect(c.jobDraft).toHaveBeenLastCalledWith({ roleId: "java", seniority: "junior", read: { title: "Java test", skills: ["Kafka"], keywords: ["kafka"] } }));
+    await waitFor(() => expect(c.jobDraft).toHaveBeenLastCalledWith({ roleId: "java", seniority: "junior", restAfter: null, read: { title: "Java test", skills: ["Kafka"], keywords: ["kafka"] } }));
     expect(await screen.findByLabelText("Questions from CS fundamentals")).toHaveValue(3);
     expect(screen.getByLabelText("Time (minutes)")).toHaveValue(45);
     expect(screen.queryByRole("list", { name: "Fill what is missing" })).toBeNull();
