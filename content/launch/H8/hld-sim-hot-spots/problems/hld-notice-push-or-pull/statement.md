@@ -1,6 +1,6 @@
 **Design the notice feed of a panchayat app: return up to which size an account's notices are pushed to followers, and how many workers and store nodes to rent.** Write `plan(need)`. It returns `{"line": a, "workers": w, "nodes": n}`, or `None` when no design holds every need.
 
-`users` people follow accounts of wards, villages and districts. `need["groups"]` is a list of `[followers, accounts, posts]`, sizes rising: `accounts` accounts have `followers` followers each, and all of them together post `posts` notices an hour. It is opened `opens` times a second. Exact fractions are used:
+`users` people follow accounts of wards, villages and districts. `need["groups"]` is a list of `[followers, accounts, posts]`, sizes rising: `accounts` accounts have `followers` followers each, and all of them together post `posts` notices an hour. All users together open the app `opens` times a second. Exact fractions are used:
 
 - **Line.** Groups with `followers <= a` are pushed, others pulled.
 - **Push.** A pushed notice is written once for each follower. `pushes` a second is the sum of `followers * posts / 3600` over the pushed groups.

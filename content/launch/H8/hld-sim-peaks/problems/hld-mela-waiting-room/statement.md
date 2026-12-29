@@ -9,7 +9,7 @@ The rush is over before a new server could start, so the number of servers never
 3. **Inside** are all who went in during this minute or the `stay - 1` minutes before it. **Waiting** are those still in the line.
 4. The load of this minute is `inside * inside_calls + waiting * wait_calls` requests: the page of the waiting room asks for news too. Here `inside` is the people inside and `waiting` those in the line.
 
-After the last number of `arrivals` nobody comes. The run ends with the first minute in which both are true: `arrivals` has no later number, and the line is empty after step 2. That minute counts too. A very small `admit` can make the run 30000 minutes long.
+After the last number of `arrivals` nobody comes. The run ends with the first minute in which both are true: `arrivals` has no later number, and the line is empty after step 2. That minute counts too. A very small `admit` can make the run over 30000 minutes long.
 
 A design holds when all four are true:
 

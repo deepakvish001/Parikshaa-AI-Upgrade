@@ -1,6 +1,6 @@
 **Panchayat app ka notice feed design karo: batao kis size tak ke account ke notices uske followers ko push hon, aur kitne workers aur store nodes kiraye par lene hain.** `plan(need)` likho. Wo `{"line": a, "workers": w, "nodes": n}` lautata hai. Agar ek bhi design aisa na ho jo saari zarooratein poori kare, to `None` lautao.
 
-`users` log ward, gaon aur zile ke accounts follow karte hain. `need["groups"]` ek list hai, `[followers, accounts, posts]`, sizes badhte kram me: `accounts` accounts me har ek ke `followers` followers hain, aur group ke saare accounts milkar har ghante `posts` notices daalte hain. App har second `opens` baar khulta hai. Hisaab exact fractions me hai:
+`users` log ward, gaon aur zile ke accounts follow karte hain. `need["groups"]` ek list hai, `[followers, accounts, posts]`, sizes badhte kram me: `accounts` accounts me har ek ke `followers` followers hain, aur group ke saare accounts milkar har ghante `posts` notices daalte hain. Saare users milkar app har second `opens` baar kholte hain. Hisaab exact fractions me hai:
 
 - **Line.** `followers <= a` wale groups push hote hain, baaki pull.
 - **Push.** Push hone wala notice har follower ke liye ek baar likha jaata hai. Har second ke `pushes` push hone wale groups par `followers * posts / 3600` ka jod hai.

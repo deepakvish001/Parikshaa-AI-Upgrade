@@ -11,7 +11,7 @@ Wo ek baar banti hai, `Records(nodes, copies, place)`. `nodes` `N` nodes ki list
 **`read(doc)`**
 
 1. Har home se `get` karo. Most se kam jawab dein to `None` lautao; kuch put nahi hota.
-2. Sabse naya jawab lo, yaani sabse bade version wala. Kisi jawab me document na ho to `(0, None)` lautao.
+2. Sabse naya jawab lo, yaani sabse bade version wala. Agar ek bhi jawab me document nahi hai, yaani kisi bhi home ke paas wo nahi, to `(0, None)` lautao.
 3. **Repair:** ye version aur text har us home par `put` karo jisne purana version ya `None` bataya, aur kisi par nahi.
 4. Un homes ko gino jinhone yahi version bataya tha ya jinke `put` se kuch raise nahi hua. Wo kam se kam most hon to `(version, text)` lautao, warna `None`.
 

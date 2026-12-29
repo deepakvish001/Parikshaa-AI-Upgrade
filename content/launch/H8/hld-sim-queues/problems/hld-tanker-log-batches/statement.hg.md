@@ -5,7 +5,7 @@
 - **Aana.** Har `1000 / rate` ms par ek log aata hai, exact.
 - **Close.** Pehla log time 0 par batch kholta hai. Batch tab close hota hai jab usme `b` logs hon ya `w` ms beet jaayein, jo pehle ho. Theek `w` ms par aaya log bhi usi me hai. Yaani batch me `n = min(b, floor(rate * w / 1000) + 1)` logs hote hain. `n` agar `b` hai to wo `(b - 1) * 1000 / rate` ms baad close hota hai, aur `n` chhota ho to `w` ms baad. Agla log agla batch kholta hai.
 - **Likhna.** Batch storage me ek hi write me jaata hai. Usme `write_ms = fixed_ms + n * log_us / 1000` lagte hain. Writer ke khaali hone ka intezaar nahi gina jaata.
-- **Ginti.** Har second `rate / n` batches aate hain. `busy = (rate / n) * write_ms / (1000 * k)`. Row din me `count * 3600 * rate / n` writes karti hai; row ke ghante khatam hone par jo batch adhoora reh jaaye use nahi ginte.
+- **Ginti.** Har second `rate / n` batches aate hain. `busy = (rate / n) * write_ms / (1000 * k)`. Row din me `count * 3600 * rate / n` writes karti hai; ye ginti exact hai, poora number na ho tab bhi.
 
 `floor` ke siwa upar kuch bhi round nahi hota. Design tab tikta hai jab ye chaaron sach hon:
 

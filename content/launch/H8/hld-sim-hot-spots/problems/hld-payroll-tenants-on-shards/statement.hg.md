@@ -2,7 +2,7 @@
 
 `need["firms"]` sizes ki list hai, 100 payslips ke blocks me. Firm 0 badi firm hai; uska size kuch bhi ho sakta hai. **Baaki har firm me 1, 2, 4, 8 ya 16 blocks hain.** `need["kinds"]` ek list hai, `[blocks, minutes, price]`: is kind ka shard kitne blocks rakh sakta hai, ek block par kitne minutes lagata hai, aur uska daam. Kiraye ke saare shards ek hi kind `k` ke hote hain, ginti 0 se. Simulator aise chalta hai:
 
-- **Pieces.** Firm 0 kai shards par ho sakti hai. `p` shards par wo `p` pieces me baanti jaati hai, har piece `ceil(size / p)` blocks ka. Baaki har firm theek ek shard par hoti hai, poori.
+- **Pieces.** Firm 0 kam se kam 1 shard par hoti hai, zyada par bhi ho sakti hai. `p` shards par wo `p` pieces me baanti jaati hai, har piece `ceil(size / p)` blocks ka. Baaki har firm theek ek shard par hoti hai, poori.
 - **Pay night.** Saare shards minute 0 par shuru karte hain. Har shard apne blocks par ek ke baad ek kaam karta hai, sabse pehle badi firm ka piece.
 - **Merge.** `p` 2 ya zyada ho to uske baad badi firm ke pieces kahin aur jode jaate hain, `p * merge_min` minutes me. `p` = 1 ho to merge nahi hota.
 - **Growth.** Ek saal me `ceil(size / p)` blocks ka har piece uska `grow_giant` percent ho jaata hai, aur baaki har firm `grow_small` percent. Ise round nahi karte.

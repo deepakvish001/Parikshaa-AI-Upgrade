@@ -9,7 +9,7 @@ Naya server shuru hone se pehle hi bheed khatam ho jaati hai, isliye servers poo
 3. **Andar** wo sab hain jo is minute me ya isse pehle ke `stay - 1` minutes me andar gaye. **Waiting** wo hain jo ab bhi line me hain.
 4. Is minute ka load `inside * inside_calls + waiting * wait_calls` requests hai: waiting room ka page bhi baar baar haal poochta hai. Yahan `inside` andar ke log hain aur `waiting` line ke.
 
-`arrivals` ke aakhri number ke baad koi nahi aata. Simulation us pehle minute ke saath rukta hai jisme dono baatein sach hon: `arrivals` me aage koi number na bacha ho, aur step 2 ke baad line khaali ho. Wo minute bhi gina jaata hai. Bahut chhota `admit` ho to simulation 30000 minute tak chal sakta hai.
+`arrivals` ke aakhri number ke baad koi nahi aata. Simulation us pehle minute ke saath rukta hai jisme dono baatein sach hon: `arrivals` me aage koi number na bacha ho, aur step 2 ke baad line khaali ho. Wo minute bhi gina jaata hai. Bahut chhota `admit` ho to simulation 30000 minute se bhi lamba chal sakta hai.
 
 Design tab tikta hai jab ye chaaron sach hon:
 

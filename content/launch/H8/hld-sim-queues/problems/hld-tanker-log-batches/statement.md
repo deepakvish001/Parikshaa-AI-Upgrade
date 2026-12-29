@@ -5,7 +5,7 @@
 - **Arrive.** One log comes every `1000 / rate` ms, exactly.
 - **Close.** The first log opens a batch at time 0. The batch closes when it has `b` logs or when `w` ms have passed, whichever is first. A log that comes exactly at `w` ms is still in it. So a batch has `n = min(b, floor(rate * w / 1000) + 1)` logs. It closes after `(b - 1) * 1000 / rate` ms when `n` is `b`, and after `w` ms when `n` is smaller. The next log opens the next batch.
 - **Write.** A batch goes to storage in one write. It takes `write_ms = fixed_ms + n * log_us / 1000`. Waiting for a writer is ignored.
-- **Count.** `rate / n` batches come every second. `busy = (rate / n) * write_ms / (1000 * k)`. The row makes `count * 3600 * rate / n` writes a day; a batch cut short when the hours of a row end is ignored.
+- **Count.** `rate / n` batches come every second. `busy = (rate / n) * write_ms / (1000 * k)`. The row makes `count * 3600 * rate / n` writes a day; this count is exact, whole or not.
 
 Nothing above is rounded except by the `floor`. A design holds when all four are true:
 

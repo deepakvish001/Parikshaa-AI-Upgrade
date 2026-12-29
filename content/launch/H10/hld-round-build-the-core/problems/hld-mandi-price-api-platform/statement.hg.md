@@ -1,4 +1,4 @@
-**Ek class `Platform` likho jo mandi ke daam ka API bechti hai: keys, limits, metering aur aisa bill jiski lines jodne par poora total mile.**
+**Ek class `Platform` likho jo mandi ke daam ka API bechti hai: keys, limits, metering aur aisa bill jiska jod sahi nikle.**
 
 Wo ek baar banti hai, `Platform(plans, grace)`. `plans` plan ke naam se `fee`, `free`, `price` aur `rate` wala ek dict deta hai. Paisa poore paise me hai; floats mat lo. `now` seconds me hai aur kabhi peeche nahi jaata. Month `now // 2592000` hai, minute `now // 60` hai.
 

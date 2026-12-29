@@ -167,12 +167,12 @@
         {
           "input": "2\n{\"lookups\": 6000, \"desk\": 200, \"writes\": 20, \"write_units\": 3, \"batch_units\": 10, \"apply_ms\": 10, \"limit_ms\": 100, \"machines\": [[2000, 90], [5000, 190]], \"budget\": 550}\n{\"lookups\": 6000, \"desk\": 200, \"writes\": 300, \"write_units\": 3, \"batch_units\": 10, \"apply_ms\": 10, \"limit_ms\": 100, \"machines\": [[2000, 90], [5000, 190]], \"budget\": 800}\n",
           "expected": "{\"machine\": 0, \"replicas\": 5, \"batch_ms\": 30}\nprimary:ok replicas:ok behind:ok cost:ok\n{\"machine\": 1, \"replicas\": 3, \"batch_ms\": 10}\nprimary:ok replicas:ok behind:ok cost:ok\n",
-          "explanation": "First there are few writes: with a batch every 30 ms a small replica has about 1206 units left for lookups, so 5 of them do, for 540. In the second case the writes take 900 units on each machine. A small replica keeps at most 500 for lookups with any `batch_ms` the limit allows, so 12 would be needed. A big one keeps 2100 even with a batch every 10 ms: 3 replicas, 760."
+          "explanation": "First there are few writes: with a batch every 30 ms a small replica has about 1207 units left for lookups, so 5 of them do, for 540. In the second case the writes take 900 units on each machine. A small replica keeps at most 500 for lookups with any `batch_ms` the limit allows, so 12 would be needed. A big one keeps 2100 even with a batch every 10 ms: 3 replicas, 760."
         },
         {
           "input": "2\n{\"lookups\": 6000, \"desk\": 200, \"writes\": 300, \"write_units\": 3, \"batch_units\": 10, \"apply_ms\": 10, \"limit_ms\": 30, \"machines\": [[2000, 90], [5000, 190]], \"budget\": 2090}\n{\"lookups\": 6000, \"desk\": 200, \"writes\": 300, \"write_units\": 3, \"batch_units\": 10, \"apply_ms\": 10, \"limit_ms\": 20, \"machines\": [[2000, 90], [5000, 190]], \"budget\": 100000}\n",
           "expected": "{\"machine\": 1, \"replicas\": 10, \"batch_ms\": 9}\nprimary:ok replicas:ok behind:ok cost:ok\nnull\nno design\n",
-          "explanation": "Within 30 ms a big replica may be only about half busy, and a batch must come every 9 or 10 ms. Then 10 replicas are needed, for 2090. Within 20 ms nothing holds: `batch_ms` must be so small that taking the batches eats up the replica's work, and no money changes that."
+          "explanation": "Within 30 ms a big replica may be only about half busy. At least 10 replicas are needed, for 2090, and with 10 a batch must come every 9 or 10 ms. Within 20 ms nothing holds: `batch_ms` must be so small that taking the batches eats up the replica's work, and no money changes that."
         }
       ]
     },
@@ -389,10 +389,10 @@
           "group": "samples",
           "tests": [
             {
-              "explanation": "Pehle writes kam hain: har 30 ms par batch ho to chhoti replica ke paas lookups ke liye lagbhag 1206 units bachti hain, isliye 5 kaafi hain, daam 540. Doosre case me writes har machine par 900 units lete hain. Chhoti replica ke paas lookups ke liye zyada se zyada 500 units bachti hain, limit ke andar `batch_ms` kuch bhi ho, isliye 12 chahiye hotin. Badi ke paas har 10 ms par batch ke saath bhi 2100 bachti hain: 3 replicas, 760."
+              "explanation": "Pehle writes kam hain: har 30 ms par batch ho to chhoti replica ke paas lookups ke liye lagbhag 1207 units bachti hain, isliye 5 kaafi hain, daam 540. Doosre case me writes har machine par 900 units lete hain. Chhoti replica ke paas lookups ke liye zyada se zyada 500 units bachti hain, limit ke andar `batch_ms` kuch bhi ho, isliye 12 chahiye hotin. Badi ke paas har 10 ms par batch ke saath bhi 2100 bachti hain: 3 replicas, 760."
             },
             {
-              "explanation": "30 ms me badi replica lagbhag aadhi hi busy ho sakti hai, aur batch har 9 ya 10 ms par aana chahiye. Tab 10 replicas chahiye, daam 2090. 20 ms me kuch nahi tikta: `batch_ms` itna chhota rakhna padta hai ki replica ka kaam batches lene me hi chala jaata hai, aur zyada paisa lagane se bhi ye theek nahi hota."
+              "explanation": "30 ms me badi replica lagbhag aadhi hi busy ho sakti hai. Kam se kam 10 replicas chahiye, daam 2090, aur 10 ke saath batch har 9 ya 10 ms par aana chahiye. 20 ms me kuch nahi tikta: `batch_ms` itna chhota rakhna padta hai ki replica ka kaam batches lene me hi chala jaata hai, aur zyada paisa lagane se bhi ye theek nahi hota."
             }
           ]
         }
