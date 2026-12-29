@@ -1,10 +1,10 @@
-A model marks positions by **turning pairs of channels**: channels $2j$ and $2j+1$ of a vector at position $p$ are turned by the angle $p \cdot w_j$, where $w_j = \text{base}^{-2j/d}$:
+Stretch rotary positions for texts longer than training: slow down the slow channel pairs and keep the fast ones.
+
+Channels $2j$ and $2j+1$ of a vector at position $p$ are turned by the angle $p \cdot w_j$, where $w_j = \text{base}^{-2j/d}$:
 
 $$(a, b) \rightarrow (a\cos\theta - b\sin\theta,\ a\sin\theta + b\cos\theta), \quad \theta = p \cdot w_j$$
 
-It was trained on texts of `old_len` tokens. Now it must read texts of `N` tokens. The slow pairs would reach angles they never met in training, so they are slowed down more. The fast pairs, which tell neighbours apart, are kept.
-
-For one text let $s = \max(1, N / \text{old\_len})$ be its **stretch**. Pair $j$ made $r_j = \text{old\_len} \cdot w_j / (2\pi)$ full turns over a training text. Its share of "keep" is
+The model was trained on texts of `old_len` tokens and now reads texts of `N` tokens. For one text let $s = \max(1, N / \text{old\_len})$ be its **stretch**. Pair $j$ made $r_j = \text{old\_len} \cdot w_j / (2\pi)$ full turns over a training text. Its share of "keep" is
 
 $$t_j = \frac{\log(r_j / \text{slow})}{\log(\text{fast} / \text{slow})}, \quad \text{cut to the range 0 to 1}$$
 
