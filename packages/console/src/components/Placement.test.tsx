@@ -148,6 +148,7 @@ describe("a test from a job", () => {
     title: "Java Developer — online test",
     roleId: "java-developer",
     seniority: "junior",
+        restAfter: null,
     source: "model",
     skills: ["Apache Kafka"],
     sections: [
@@ -184,6 +185,7 @@ describe("a test from a job", () => {
         title: "Java Developer — online test",
         durationMinutes: 25,
         cutoffPercent: 60,
+        restAfter: null,
         sections: [{ title: "Java and OOP", questionIds: draft.sections[0]!.pool.map((q) => q.id), pick: 10 }],
       }),
     );
