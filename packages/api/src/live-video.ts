@@ -572,13 +572,15 @@ export class LiveVideoService {
   /**
    * A piece of a recording for a player that has such an address: from `from`
    * to the end of the piece it is in, or to `to`. Whoever it was given to is
-   * looked at again: a role taken away stops it at the next piece.
+   * looked at again: a role taken away, or their company suspended, stops it at the next piece.
    */
   async play(ticket: string, from: number, to: number | null): Promise<{ readonly bytes: Buffer; readonly from: number; readonly total: number } | null> {
     const read = this.#tickets.read("watch", ticket, 3, this.#now());
     if (read === null) return null;
     const [org, id, userId] = read as [string, string, string];
     const orgId = toOrgId(org);
+    const company = await this.#o.identity.getOrganisation(orgId);
+    if (company === null || company.suspended !== null) return null;
     const user = (await this.#o.identity.listUsers(orgId)).find((u) => u.id === userId);
     if (user === undefined || user.disabled) return null;
     let r: RecordingRow;

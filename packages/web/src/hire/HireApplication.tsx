@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useMedia } from "@parikshaa/brand/kit";
-import { useRef, useState } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 import type { MyApplication } from "./client.ts";
 import { useHire } from "./context.tsx";
 import { useFocusAfter } from "./focus.ts";
@@ -8,11 +8,12 @@ import { Icon } from "./icons.tsx";
 import { JobText } from "./JobText.tsx";
 import { Ask, Box, Button, ButtonLink, Lines, Link, Loading, Mono, Nothing, NotLoaded, Note, Refused } from "./kit.tsx";
 import { HireError } from "./client.ts";
+import { Questions } from "./HireQuestions.tsx";
 import { ShareWith } from "./Learn.tsx";
 import { learnKey, mineKey, useApplication, useMe } from "./queries.ts";
 import { hrefs } from "./routes.ts";
 import { useTitle } from "./title.ts";
-import { aiTag, ago, day, plural, standingOf, STEP, type Standing } from "./words.ts";
+import { aiTag, ago, day, plural, standingOf, stepStanding, STEP, type Standing } from "./words.ts";
 
 /**
  * One application: what is theirs to do now, every step, the company's messages, what it can see, and withdrawing
@@ -64,12 +65,13 @@ function Application({ a }: { readonly a: MyApplication }) {
             </ButtonLink>
           )}
         </div>
-        {s.waiting ? <Facts a={a} s={s} /> : null}
+        {s.waiting && s.next !== null ? <Facts a={a} s={s} /> : null}
       </div>
+      {a.questions.length === 0 ? null : <Questions a={a} />}
       <div className="hj-two">
         <div className="hj-stack">
           <Box title="Your steps" bare>
-            <Steps a={a} s={s} />
+            <Steps a={a} s={stepStanding(a)} />
           </Box>
         </div>
         <div className="hj-stack">
@@ -78,25 +80,7 @@ function Application({ a }: { readonly a: MyApplication }) {
               <JobText source={a.noteToCandidates} />
             </Box>
           )}
-          <Box title="Messages">
-            {a.messages.length === 0 ? (
-              <p className="hj-mut">No messages yet. When {a.company.name} writes, it shows here and comes by email.</p>
-            ) : (
-              <>
-                <ol className="hj-messages">
-                  {a.messages.map((m, i) => (
-                    <li key={i}>
-                      <p>{m.text}</p>
-                      <span className="hj-mut">
-                        {a.company.name}, {ago(m.at)}
-                      </span>
-                    </li>
-                  ))}
-                </ol>
-                <p className="hj-mut">To answer, reply to the email the message came with.</p>
-              </>
-            )}
-          </Box>
+          <Messages a={a} />
           <Box title="What they can see" foot={a.canWithdraw ? <Withdraw a={a} /> : undefined}>
             <Lines
               items={[
@@ -115,6 +99,68 @@ function Application({ a }: { readonly a: MyApplication }) {
         </div>
       </div>
     </div>
+  );
+}
+
+const LONGEST = 2000;
+
+/** What they and the company wrote to each other, and a line to write more. */
+function Messages({ a }: { readonly a: MyApplication }) {
+  const { client } = useHire();
+  const queries = useQueryClient();
+  const id = useId();
+  const [text, setText] = useState("");
+  const company = a.company.name;
+  const write = useMutation({
+    mutationFn: () => client.write(a.id, text.trim()),
+    onSuccess: (now) => {
+      setText("");
+      queries.setQueryData([...mineKey, "applications", a.id], now);
+      void queries.invalidateQueries({ queryKey: [...mineKey, "applications"], exact: true });
+    },
+  });
+  const send = (event: FormEvent) => {
+    event.preventDefault();
+    if (text.trim() !== "" && !write.isPending) write.mutate();
+  };
+  return (
+    <Box
+      title="Messages"
+      foot={
+        a.canWrite ? (
+          <form className="hj-write" onSubmit={send}>
+            <div className="hj-field">
+              <label className="hj-vh" htmlFor={id}>
+                Write to {company}
+              </label>
+              <textarea id={id} rows={1} maxLength={LONGEST} placeholder={`Write to ${company}`} value={text} onChange={(e) => setText(e.target.value)} />
+            </div>
+            <Button type="submit" look="primary" busy={write.isPending}>
+              Send
+            </Button>
+          </form>
+        ) : undefined
+      }
+    >
+      {a.messages.length === 0 ? (
+        <p className="hj-mut">{a.canWrite ? `No messages yet. When ${company} writes, it shows here and comes by email.` : "No messages."}</p>
+      ) : (
+        <ol className="hj-messages">
+          {a.messages.map((m, i) => (
+            <li key={i} className={m.by === "me" ? "hj-mine" : undefined}>
+              <p>{m.text}</p>
+              <span className="hj-mut">
+                {m.by === "me" ? "You" : company}, {ago(m.at)}
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
+      {write.isError ? <Refused error={write.error} /> : null}
+      <p className="hj-vh" role="status">
+        {write.isSuccess ? `Sent to ${company}` : ""}
+      </p>
+    </Box>
   );
 }
 

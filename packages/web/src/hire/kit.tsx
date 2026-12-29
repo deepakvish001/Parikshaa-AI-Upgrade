@@ -88,7 +88,8 @@ export function Tile({ icon, tone = 0, small = false }: { readonly icon: IconNam
 }
 
 /** A company's first letter on its colour. Its name is always beside it. */
-export function Mono({ name, id, large = false }: { readonly name: string; readonly id: string; readonly large?: boolean }) {
+export function Mono({ name, id, logo, large = false }: { readonly name: string; readonly id: string; readonly logo?: string | null | undefined; readonly large?: boolean }) {
+  if (logo != null) return <img className={cx("hj-mono hj-logo", large && "hj-mono-l")} src={`/api${logo}`} alt="" />;
   return (
     <span className={cx("hj-mono", `hj-t${toneOf(id)}`, large && "hj-mono-l")} aria-hidden="true">
       {[...name.trim()][0]?.toUpperCase() ?? "?"}

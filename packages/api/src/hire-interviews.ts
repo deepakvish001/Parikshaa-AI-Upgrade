@@ -18,7 +18,7 @@ import {
 import { redactResume, type AiInterviewListener, type AiInterviewService, type RoomView as AiRoomView } from "./ai-interview.js";
 import { HireRefused } from "./hire.js";
 import { MAX_BULK, MIN_REASON, type BulkOutcome } from "./hire-pipeline.js";
-import { LANGUAGES, type InterviewListener, type InterviewService, type RoomView } from "./interviews.js";
+import { HAS_SCORED, LANGUAGES, LAST_ON_PANEL, NOT_ON_PANEL, type InterviewListener, type InterviewService, type RoomView } from "./interviews.js";
 import { AttemptError, Forbidden } from "./service.js";
 import { takesInterviewsOf } from "./interview-reach.js";
 import { can, type Actor, type Permission } from "./staff-auth.js";
@@ -423,6 +423,19 @@ export class HireInterviews {
     await HireInterviews.#booking(() => this.#o.live.noShow(actor, standing.id));
   }
 
+  /** Someone on the panel cannot hold it after all: it goes on with the others. */
+  async takeOffPanel(actor: Actor, jobId: string, applicationId: string, userId: string): Promise<void> {
+    const { standing } = await this.#arranging(actor, jobId, applicationId, {});
+    if (standing === null) throw new HireRefused("conflict", "There is no interview booked", ["not_scheduled"]);
+    const said: Readonly<Record<string, string>> = { [NOT_ON_PANEL]: "not_on_panel", [LAST_ON_PANEL]: "last_on_panel", [HAS_SCORED]: "scored" };
+    try {
+      await this.#o.live.takeOffPanel(actor, standing.id, userId);
+    } catch (error) {
+      if (error instanceof AttemptError && error.code === "invalid_state") throw new HireRefused("conflict", error.message, [said[error.message] ?? "not_scheduled"]);
+      throw error;
+    }
+  }
+
   /** Call off the interview booked, or take back the times offered. */
   async cancel(actor: Actor, jobId: string, applicationId: string): Promise<void> {
     const { standing, a, round } = await this.#arranging(actor, jobId, applicationId, {});
@@ -552,7 +565,7 @@ export class HireInterviews {
 
   // --- what came of it (P15) ------------------------------------------------------------------------
 
-  /** Told of every AI interview; reads it as it stands, so being told twice or late does no harm. A person's scorecard counts before the AI's reading. */
+  /** Told of every AI interview; reads it as it stands, so being told twice or late does no harm. Only a person's scorecard counts. */
   readonly onAi: AiInterviewListener = async (orgId, id, by) => {
     const found = await this.#o.ai.outcome(orgId, id);
     if (found === null || found.interview.hireApplication === null) return;
@@ -576,7 +589,8 @@ export class HireInterviews {
       { aiInterviewId: id },
       {
         status: answers === 0 ? "abandoned" : "done",
-        score: rating === null || answers === 0 ? null : round2(rating * 20),
+        // The AI's marks are shown as its own; they count once a person agrees or gives theirs (B49).
+        score: i.scorecard === null || rating === null || answers === 0 ? null : round2(rating * 20),
         detail: { rating: rating === null ? null : round2(rating), ratedBy: i.scorecard !== null ? "person" : i.assessment !== null ? "ai" : null, recommendation: i.scorecard?.recommendation ?? null, endedAt: i.endedAt, endedBy: i.endedBy, answered, questions: i.questions },
         event: "ai_interview_done",
         by: "candidate",

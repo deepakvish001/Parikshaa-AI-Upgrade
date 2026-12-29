@@ -158,7 +158,9 @@ describe("a job's online test", () => {
     expect(seen.results[0]).toMatchObject({ status: "done", score: 100, detail: { graded: true, voided: false, qualified: true, minutes: 60 } });
     expect(seen.timeline.map((e: { kind: string }) => e.kind)).toEqual(["applied", "test_sent", "test_done"]);
     // Never a mark to the candidate, and nothing here moved them on.
-    expect(JSON.stringify(await mine(asha, id))).not.toMatch(/score|100|qualified/);
+    // Without the ids: a random one may hold any three digits (CI, 29 Dec 2026).
+    const theirs = JSON.stringify(await mine(asha, id)).replace(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/g, "");
+    expect(theirs).not.toMatch(/score|100|qualified/);
     expect(seen.status).toBe("active");
   });
 

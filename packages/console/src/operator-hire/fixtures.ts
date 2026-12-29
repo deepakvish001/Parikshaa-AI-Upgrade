@@ -12,12 +12,18 @@ export const tarang: HireCompany = {
   openJobs: 3,
   heldJobs: 0,
   applications30d: 186,
+  tests30d: 64,
+  inTests: 7,
+  inAiInterviews: 2,
+  plan: { mode: "prepaid", pricePaise: 4000, testsLeft: 412 },
+  aiCapMicroUsd: 50_000_000,
   hired: 5,
   modelCostMicroUsd: 12_340_000,
   verification: { website: "https://tarang.example", workEmailMatches: true, registration: "29ABCDE1234F1Z5", linkedin: null, spokeToOwner: false, note: "Found on the GST site." },
+  place: { city: "Bengaluru", people: 120, address: "tarang", older: [] },
 };
-export const saaras: HireCompany = { ...tarang, publicId: "PKC-SAARAS", name: "Saaras Logistics", verified: null, verification: null, openJobs: 1, heldJobs: 1, applications30d: 12, hired: 0, modelCostMicroUsd: 0 };
-export const kohra: HireCompany = { ...tarang, publicId: "PKC-KOHRA2", name: "Kohra Cloud", suspended: { at: "2026-12-20T06:00:00.000Z", reason: "Tests not paid for" }, openJobs: 0, applications30d: 0, hired: 1 };
+export const saaras: HireCompany = { ...tarang, publicId: "PKC-SAARAS", name: "Saaras Logistics", verified: null, verification: null, place: { city: "", people: null, address: null, older: [] }, openJobs: 1, heldJobs: 1, applications30d: 12, tests30d: 0, inTests: 0, inAiInterviews: 0, plan: { mode: "prepaid", pricePaise: 4000, testsLeft: 0 }, aiCapMicroUsd: null, hired: 0, modelCostMicroUsd: 0 };
+export const kohra: HireCompany = { ...tarang, publicId: "PKC-KOHRA2", name: "Kohra Cloud", suspended: { at: "2026-12-20T06:00:00.000Z", reason: "Tests not paid for" }, openJobs: 0, applications30d: 0, tests30d: 0, inTests: 0, inAiInterviews: 0, plan: { mode: "invoiced", pricePaise: 5000, testsLeft: null }, hired: 1 };
 
 export const held: OperatorJob = {
   id: "job-1",
@@ -67,6 +73,7 @@ export function stub(answers: Readonly<Record<string, Answer>>) {
   const client = {
     request: (path: string, init: RequestInit = {}) => answer(`${init.method ?? "GET"} ${path}`, init.body === undefined ? {} : (JSON.parse(String(init.body)) as Record<string, unknown>)),
     suspendOrg: (id: string, reason: string) => answer(`suspend ${id}`, { reason }),
+    grantOrgCredits: (id: string, credits: number, note: string) => answer(`credits ${id}`, { credits, note }),
     resumeOrg: (id: string) => answer(`resume ${id}`, {}),
     operatorOrgs: () => answer("orgs", {}),
   } as unknown as ConsoleClient;

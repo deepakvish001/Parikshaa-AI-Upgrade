@@ -397,6 +397,16 @@ describe("the final check's papers for a hiring manager (B47)", () => {
     await grade(attemptId);
     const get = (who: string, what = "") => call(staff[who]!, "GET", `/hire/applications/${a}/final-check${what}`);
     expect((await get("manager")).json().problems).toEqual(["not_in_final_check"]);
+    // The test itself is theirs to read as soon as it is sat, by the application and not by the attempt's own address.
+    const read = (who: string, what = "", application = a, attempt = attemptId) => call(staff[who]!, "GET", `/hire/applications/${application}/tests/${attempt}${what}`);
+    const test = await read("manager");
+    expect(test.statusCode, test.payload).toBe(200);
+    expect(test.json()).toMatchObject({ report: { result: { state: "graded" } }, watched: { snapshots: [expect.anything()] }, playback: [], assists: [] });
+    const shot = test.json().watched.snapshots[0].id as string;
+    expect((await read("manager", `/photos/${shot}`)).rawPayload.toString("base64")).toBe(jpeg(5));
+    expect((await read("manager", "/photos/none")).statusCode).toBe(404);
+    for (const who of ["other", "beta"]) for (const what of ["", `/photos/${shot}`]) expect((await read(who, what)).statusCode, `${who} ${what}`).toBe(404);
+    for (const url of ["report", "playback", "proctoring", "review", `proctoring/photos/${shot}`]) expect((await call(staff["manager"]!, "GET", `/attempts/${attemptId}/${url}`)).statusCode, url).toBe(403);
     const early = (await get("owner")).json().test.photos.selfie as string;
     expect((await get("manager", `/photos/${early}`)).statusCode).toBe(409);
 
@@ -415,7 +425,10 @@ describe("the final check's papers for a hiring manager (B47)", () => {
     const ravi = await candidate("ravi@example.com", "9876543211", "Rust");
     const b = await apply(ravi, j.publicCode);
     await act(j.id, "send-test", { ids: [b] });
-    await sit(ravi, b, { selfie: 2 });
+    const hisTest = (await sit(ravi, b, { selfie: 2 })).attemptId;
+    // An attempt is read under its own application alone.
+    expect((await read("manager", "", a, hisTest)).statusCode).toBe(404);
+    expect((await read("manager", "", b, hisTest)).statusCode).toBe(200);
     const his = (await call(staff["owner"]!, "GET", `/hire/applications/${b}/final-check`)).json().test.photos.selfie as string;
     expect((await get("manager", `/photos/${his}`)).statusCode).toBe(404);
     for (const what of ["", `/photos/${photos.selfie}`]) for (const who of ["other", "beta"]) expect((await get(who, what)).statusCode, `${who} ${what}`).toBe(404);

@@ -1,3 +1,4 @@
+import type { Drawing } from "@parikshaa/brand/drawing";
 import type { RoomApi } from "@parikshaa/brand/live-room";
 import type { RoomEntry, RoomLog } from "@parikshaa/brand/room-log";
 import type { Announcement as LearnAnnouncement, AnnouncementDraft, Exam, ExamProblem, LearnConfig, Question, TimelineOp } from "@parikshaa/core/browser";
@@ -564,6 +565,8 @@ export interface AiTurn {
   readonly code: string | null;
   readonly language: string | null;
   readonly at: string;
+  /** What the candidate drew with it. */
+  readonly drawing?: Drawing | null;
   readonly hash: string;
 }
 

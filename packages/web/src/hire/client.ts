@@ -17,6 +17,12 @@ export interface Company {
   readonly name: string;
   readonly publicId: string;
   readonly verified: boolean;
+  /** Where it is and about how many it is, in its own words; empty and null until it says. */
+  readonly city: string;
+  readonly people: number | null;
+  /** Its own line for candidates, and its logo's address under the API; only where the page shows them. */
+  readonly line?: string;
+  readonly logo?: string | null;
 }
 export interface Contact {
   readonly name: string;
@@ -72,6 +78,8 @@ export interface CareersJob {
   readonly employment: Employment;
   readonly expMin: number;
   readonly expMax: number | null;
+  /** Null where the company does not show it. */
+  readonly ctc: PublicJob["ctc"];
   readonly publishedAt: string | null;
 }
 export interface Careers {
@@ -82,7 +90,6 @@ export interface Careers {
 /** A job in "Find a job": nothing its own page does not say. */
 export interface FoundJob extends CareersJob {
   readonly company: { readonly name: string; readonly publicId: string };
-  readonly ctc: PublicJob["ctc"];
   readonly openings: number;
   readonly skills: readonly string[];
   readonly applyBy: string | null;
@@ -195,12 +202,16 @@ export interface MyApplication {
   readonly offer: { readonly state: "open" | "accepted"; readonly expiresOn: string; readonly joiningDate: string | null } | null;
   readonly timeline: readonly { readonly at: string; readonly kind: string }[];
   readonly noteToCandidates: string;
-  readonly messages: readonly { readonly at: string; readonly text: string }[];
+  /** What the company and they wrote to each other, oldest first. */
+  readonly messages: readonly { readonly at: string; readonly by: "me" | "company"; readonly text: string }[];
+  readonly canWrite: boolean;
+  /** What the company asked them. `open`: it can be answered still. */
+  readonly questions: readonly { readonly id: string; readonly question: string; readonly askedAt: string; readonly answerBy: string; readonly answer: string | null; readonly answeredAt: string | null; readonly open: boolean }[];
   readonly canWithdraw: boolean;
 }
 export interface Invitation {
   readonly id: string;
-  readonly company: Company;
+  readonly company: Pick<Company, "name" | "publicId" | "verified">;
   readonly job: { readonly title: string; readonly code: string };
   readonly invitedAt: string;
 }
@@ -320,6 +331,7 @@ export class HireClient {
   applications = async () => (await this.call<{ applications: readonly MyApplication[] }>("GET", "/candidate/applications")).applications;
   application = (id: string) => this.call<MyApplication>("GET", `/candidate/applications/${encodeURIComponent(id)}`);
   apply = (body: ApplyBody) => this.call<{ id: string; status: "active" | "rejected" }>("POST", "/candidate/applications", body);
+  write = (id: string, text: string) => this.call<MyApplication>("POST", `/candidate/applications/${encodeURIComponent(id)}/messages`, { text });
   withdraw = (id: string) => this.call<MyApplication>("POST", `/candidate/applications/${encodeURIComponent(id)}/withdraw`);
   // --- Learn (M1) ------------------------------------------------------------------------------
   joinedLearn = async () => (await this.call<{ site: LearnSite | null }>("GET", "/hire/public/learn")).site;

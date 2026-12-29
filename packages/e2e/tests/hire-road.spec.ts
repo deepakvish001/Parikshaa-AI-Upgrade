@@ -126,7 +126,7 @@ test("a company hires someone, from signing up to hired", async ({ browser, base
   await operatorSignIn(office);
   await office.getByRole("navigation", { name: "Account" }).getByRole("button", { name: "Companies" }).click();
   await office.getByRole("tab", { name: "Hiring companies" }).click();
-  await office.getByLabel("Company or Company ID").fill(company.publicId);
+  await office.getByLabel("Company, Company ID or city").fill(company.publicId);
   await office.getByRole("button", { name: company.name }).click();
   await office.getByRole("textbox", { name: "Website" }).fill("https://tarang.example");
   await office.getByLabel(/GSTIN or CIN/).fill("27AAECT1234F1Z5");
@@ -145,9 +145,21 @@ test("a company hires someone, from signing up to hired", async ({ browser, base
   await expect(home.getByRole("heading", { level: 1, name: "Resume with the team" })).toBeVisible();
   await mail(email, /^Applied: Data analyst/);
 
+  // A question from the application's page; the team answers where it reads it.
+  await home.getByRole("textbox", { name: `Write to ${company.name}` }).fill("Is the test in English?");
+  await home.getByRole("button", { name: "Send", exact: true }).click();
+  await expect(home.getByText("You, today")).toBeVisible();
+
   // The team reads the resume, moves them on and sends the test.
   await desk.reload();
   await openApplicant(desk, "Asha Rao");
+  await desk.getByRole("group", { name: "About Asha Rao" }).getByRole("button", { name: "Messages" }).click();
+  await expect(desk.getByText("Is the test in English?")).toBeVisible();
+  await desk.getByRole("textbox", { name: "Write to Asha" }).fill("Yes, all of it.");
+  await desk.getByRole("button", { name: "Send", exact: true }).click();
+  await mail(email, /^A message from/);
+  await home.reload();
+  await expect(home.getByText("Yes, all of it.")).toBeVisible();
   await desk.getByRole("button", { name: "Move to online test" }).click();
   await desk.getByRole("button", { name: "Send the test" }).click();
   await desk.getByRole("dialog").getByRole("button", { name: "Send the test" }).click();

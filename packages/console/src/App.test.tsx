@@ -2041,6 +2041,14 @@ describe("integrations", () => {
     expect(screen.queryByRole("button", { name: "Integrations" })).toBeNull();
   });
 
+  it("opens an exam's results, where answers are marked by hand, from a ?marking= link", async () => {
+    window.history.replaceState(null, "", "/console/?marking=exam-1");
+    const client = stubClient();
+    renderApp(<App client={client} />);
+    await waitFor(() => expect(client.results).toHaveBeenCalledWith("exam-1"));
+    expect(window.location.search).toBe("");
+  });
+
   it("opens a candidate's report from a ?report= link", async () => {
     window.history.replaceState(null, "", "/console/?report=a2");
     const client = stubClient();
