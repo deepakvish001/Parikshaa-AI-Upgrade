@@ -157,6 +157,7 @@ export interface RoundResult extends RoundState {
   readonly detail: Readonly<Record<string, unknown>>;
   readonly invitedAt: string | null;
   readonly completedAt: string | null;
+  readonly attemptId: string | null;
   readonly decidedBy: string | null;
   readonly decidedAt: string | null;
 }

@@ -17,7 +17,7 @@ afterEach(() => {
 const NOW = new Date("2026-12-29T06:00:00.000Z");
 const clock = () => vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
 
-const result = (roundId: string, patch: Partial<RoundResult> = {}): RoundResult => ({ roundId, status: "pending", score: null, detail: {}, invitedAt: null, completedAt: null, decidedBy: null, decidedAt: null, ...patch });
+const result = (roundId: string, patch: Partial<RoundResult> = {}): RoundResult => ({ roundId, status: "pending", score: null, detail: {}, invitedAt: null, completedAt: null, attemptId: null, decidedBy: null, decidedAt: null, ...patch });
 const at = (roundId: string, r: Partial<RoundResult> = {}, patch: Partial<Application> = {}) => application({ roundId, results: [result(roundId, r)], integrity: { level: "clear", verdict: null }, ...patch });
 const standing = (roundId: string, status: "pending" | "invited" | "done" | "abandoned", patch: Partial<PipelineRow> = {}) => row("dev", "Dev Sharma", { roundId, current: { status, score: null }, ...patch });
 const booked = (patch: Partial<Interview> = {}): Interview => ({

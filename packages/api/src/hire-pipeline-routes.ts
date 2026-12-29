@@ -125,6 +125,7 @@ const applicationView = z.object({
         detail: z.record(z.string(), z.unknown()),
         invitedAt: z.string().nullable(),
         completedAt: z.string().nullable(),
+        attemptId: z.string().nullable().describe("The test's attempt, once it has begun."),
         decidedBy: z.string().nullable(),
         decidedAt: z.string().nullable(),
       }),
