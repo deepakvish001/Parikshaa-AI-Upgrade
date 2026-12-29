@@ -1,7 +1,11 @@
-A brick kiln yard is a grid with `r` rows and `c` columns. Square `(i, j)` holds `yard[i][j]` loose bricks. Raju drives a cart from the top left square to the bottom right square, and picks up all bricks on every square he passes, including both ends.
+Collect the most bricks on a right-and-down grid path that turns at most `k` times.
 
-The cart moves one square **right** or one square **down** at a time. Its handle is stiff. A **turn** happens when one move is right and the next is down, or one is down and the next is right. The first move is not a turn. Raju can manage **at most `k` turns**.
+The grid has `r` rows and `c` columns, and square `(i, j)` holds `yard[i][j]` bricks. A cart goes from the top left square to the bottom right square and picks up all bricks on every square it passes, including both ends.
 
-**Find the largest number of bricks he can collect. If he cannot reach the last square at all, the answer is `-1`.**
+- It moves one square **right** or one square **down** at a time.
+- A **turn** happens when one move is right and the next is down, or one is down and the next is right. The first move is not a turn.
+- There can be **at most `k` turns**.
+
+**Return the largest number of bricks it can collect. If it cannot reach the last square at all, the answer is `-1`.**
 
 Write the function `mostBricks(yard, k)` (in Python and C: `most_bricks`) that returns it.
