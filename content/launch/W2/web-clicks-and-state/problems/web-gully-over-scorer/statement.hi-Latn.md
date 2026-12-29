@@ -1,19 +1,19 @@
-Hamari gali me over chhe balls ka hai, score kisi ko likhna hai. **`script.js` likho** taaki buttons over ka score rakhein aur `Undo` balls wapas le.
+**`script.js` likho** taaki buttons chhe balls ke over ka score rakhen aur `Undo` balls wapas le.
 
-`data.js` ki list `BATTERS` me naam hain. Pehle do shuru karte hain, aur `Ravi` strike par hai: batting wahi karta hai.
+`data.js` ke `BATTERS` me naam. Pehle do shuru karte hain, `Ravi` strike par.
 
-**Har button `.ball`** ek ball jodta hai:
+**Har `.ball` button** ek ball jodta hai:
 
-- `0` se `6`: utne runs. `1` ya `3` ke baad batters jagah badalte hain, doosra strike par aata hai.
-- `Out`: ek wicket. `BATTERS` ka agla naam strike par aata hai.
-- `Wide`: 1 run, par chhe balls me **nahi** ginti. Strike wahi rehti hai.
+- `0` se `6`: utne runs. `1` ya `3` ke baad batters jagah badlein, doosra strike par.
+- `Out`: ek wicket. `BATTERS` ka agla naam strike par.
+- `Wide`: 1 run, par chhe balls me nahi. Strike wahi.
 
 **Board**
 
-- `#score` kehta hai `5 for 1` (runs, phir wickets), `#count` kehta hai `3 of 6 balls`, `#strike` kehta hai `Meena is on strike`.
-- `#log` me har ball ka ek `li` hai, wide ka bhi, apne button ke text ke saath.
-- Chhe gini hui balls ke baad saare `.ball` buttons `disabled` hain. Aur kuch nahi badalta, strike bhi nahi.
+- `#score` `5 for 1` (runs, wickets), `#count` `3 of 6 balls`, `#strike` `Meena is on strike`.
+- `#log` me har ball ka `li`, wide bhi, button ke text ke saath.
+- Chhe gini balls ke baad saare `.ball` `disabled`. Aur kuch nahi badalta.
 
-**`#undo`** aakhri ball aur uska poora asar wapas leta hai: runs, wicket, count, strike. Ye baar-baar chalta hai, shuruaat tak, aur tabhi `disabled` hai jab koi ball na bache.
+**`#undo`** aakhri ball aur uska poora asar wapas: runs, wicket, count, strike. Baar baar, shuru tak. `disabled` sirf jab koi ball na ho.
 
-**Example.** `1`, `Out`, `4`: board kehta hai `5 for 1`, `3 of 6 balls`, `Meena is on strike`. Do baar undo: `1 for 0`, `1 of 6 balls`, `Imran is on strike`.
+**Example.** `1`, `Out`, `4`: `5 for 1`, `3 of 6 balls`, `Meena is on strike`. Do undo: `1 for 0`, `1 of 6 balls`, `Imran is on strike`.

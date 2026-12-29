@@ -1,6 +1,6 @@
-Gas agency der se jawab deti hai, isliye log do baar dabate hain aur do cylinder aa jaate hain. **`script.js` likho** taaki koi booking do baar na jaaye aur har card apna haal bataye.
+**`script.js` likho** taaki koi booking do baar na jaaye aur har card apna haal bataye.
 
-Har `.card` me `data-id`, ek line `.state` aur ek button `.book` hai. `agency.js` tumhe `sendBooking(id, done)` deta hai. Ye ek request bhejta hai. Jawab aane par ye tumhare function `done` ko ek object deta hai: `{ ok: true, number: 4071 }` ya `{ ok: false, reason: "The line is busy" }`. Isme 3 seconds lagte hain, ya upar `Answer now` par ek click.
+Har `.card` me `data-id`, line `.state` aur button `.book`. `agency.js` `sendBooking(id, done)` deta hai, jo ek request bhejta hai. Jawab par tumhara `done` `{ ok: true, number: 4071 }` ya `{ ok: false, reason: "The line is busy" }` ke saath chalta hai. 3 seconds, ya `Answer now` click.
 
 **Card ki chaar states**
 
@@ -11,9 +11,9 @@ Har `.card` me `data-id`, ek line `.state` aur ek button `.book` hai. `agency.js
 | `booked` | `Booked` | `true` | `Booked, number 4071` |
 | `failed` | `Try again` | `false` | `reason` |
 
-- `ready` ya `failed` par click ek request bhejta hai. Card turant `sending` ho jaata hai.
-- `sending` ya `booked` par click kuch nahi karta, kitna bhi tez ho.
-- Har card alag chalta hai: do ek saath `sending` ho sakte hain.
-- Attribute `disabled` mat lagao: button se keyboard focus chala jaayega, jabki use wahin rehna hai.
+- `ready` ya `failed` par click ek request bhejta hai, card turant `sending`.
+- `sending` ya `booked` par click kuch nahi karta.
+- Har card alag: do saath `sending` ho sakte hain.
+- `disabled` attribute mat lagao: keyboard focus button par hi rehna chahiye.
 
-**Example.** School mess ke `Book` par double-click karo: 1 request jaati hai aur `The line is busy` ke saath fail hoti hai. `Try again` doosri bhejta hai, aur card kehta hai `Booked, number 4073`.
+**Example.** School mess ke `Book` par double-click: 1 request jaati hai aur `The line is busy` se fail. `Try again` doosri bhejta hai, card `Booked, number 4073`.

@@ -1,18 +1,18 @@
-Gopal Mithai Ghar apne offers ek chhote box me dikhata hai. **`script.js` likho** taaki `#offer-box` waise khule aur band ho jaise log umeed karte hain.
+**`script.js` likho** taaki `#offer-box` waise khule aur band ho jaise log umeed karte hain.
 
-**Button `Today's offer`** (`#offer-button`) box ko kholta hai, aur khula ho to band karta hai. Khule box par `hidden` nahi, aur button par `aria-expanded="true"`. Band box par `hidden`, aur button par `aria-expanded="false"`.
+**`Today's offer` button** (`#offer-button`) box kholta hai, khula ho to band. Khule box par `hidden` nahi, button par `aria-expanded="true"`. Band par `hidden`, `aria-expanded="false"`.
 
-**Jab tak box khula hai**
+**Box khula ho tab**
 
-- Box ke bahar kahin bhi click use band karta hai.
-- Andar click se wo khula rehta hai, text par bhi aur button `Next offer` par bhi.
-- `Escape` key use band karti hai aur focus `Today's offer` par rakhti hai, focus pehle kahin bhi ho.
+- Bahar kahin click band karta hai.
+- Andar click se khula rahe, text aur `Next offer` par bhi.
+- `Escape` band kare aur `Today's offer` par focus, focus kahin bhi ho.
 
-Jab box band hai, `Escape` se kuch nahi badalta, focus bhi nahi.
+Box band ho to `Escape` kuch na badle, focus bhi nahi.
 
-**Do locked files** bhi page par hain. Pehle unhe padho:
+**Do locked files** pehle padho:
 
-- `offer-card.js` box ko bharti hai. `Next offer` par click hote hi wo box ka sab kuch hatati hai, us button ko bhi, agla offer banati hai, aur focus naye `Next offer` par rakhti hai.
-- `visits.js` page ke saare clicks line `#visits` me ginti hai. Aapki script ke saath bhi har click gina jaaye.
+- `offer-card.js` box bharta hai. `Next offer` click par box ka sab kuch (button bhi) hata kar agla offer banata hai aur naye `Next offer` par focus deta hai.
+- `visits.js` page ke saare clicks `#visits` me ginta hai. Tumhari script ke saath bhi har click gine.
 
-**Example.** `Today's offer` par click karo: box kehta hai `Kaju katli`. `Next offer` par click karo: wo kehta hai `Motichoor laddu` aur khula hi hai. Dukaan ke naam par click karo: box band hai, aur `#visits` kehta hai `Clicks on this page: 3`.
+**Example.** `Today's offer`: `Kaju katli`. `Next offer`: `Motichoor laddu`, khula. Dukaan ke naam par click: band, `#visits` `Clicks on this page: 3`.
