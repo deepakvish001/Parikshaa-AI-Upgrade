@@ -55,6 +55,8 @@ export interface RoundState {
   readonly score: number | null;
   /** An AI interview the AI alone has marked: its marks, which count once a person agrees (B49). */
   readonly aiScore?: number;
+  /** Of a test: written answers that wait for a person to mark them; it has no score until none do. */
+  readonly toMark?: number;
 }
 
 /** One row of the pipeline table. No contact details: those are the drawer's (S22). */
@@ -322,7 +324,7 @@ export class HirePipelineStore {
       decided_at: string | Date | null;
       source: ApplicationSource;
       source_tag: string | null;
-      results: Record<string, { status: RoundResultStatus; score: string | number | null; ai: string | null }> | string;
+      results: Record<string, { status: RoundResultStatus; score: string | number | null; ai: string | null; toMark: number | null }> | string;
       screen_status: "done" | "failed" | "skipped" | null;
       screen_score: number | null;
       recommendation: ScreenRecommendation | null;
@@ -356,7 +358,7 @@ export class HirePipelineStore {
        )
        -- The total comes on a row of its own when the page is past the end (no page rows).
        SELECT t.total, p.*,
-              coalesce((SELECT jsonb_object_agg(r.round_id, jsonb_build_object('status', r.status, 'score', r.score, 'ai', CASE WHEN r.detail->>'ratedBy' = 'ai' THEN r.detail->>'rating' END))
+              coalesce((SELECT jsonb_object_agg(r.round_id, jsonb_build_object('status', r.status, 'score', r.score, 'ai', CASE WHEN r.detail->>'ratedBy' = 'ai' THEN r.detail->>'rating' END, 'toMark', r.detail->'toMark'))
                           FROM hire_round_results r WHERE r.org_id = p.org_id AND r.application_id = p.id), '{}'::jsonb) AS results
          FROM (SELECT count(*)::int AS total FROM shown) t LEFT JOIN page p ON true
         ORDER BY p.created_at, p.id`,
@@ -378,7 +380,7 @@ export class HirePipelineStore {
     return {
       total: rows[0]?.total ?? 0,
       rows: rows.filter((r) => r.id !== null).map((r) => {
-        const results = Object.fromEntries(Object.entries(json(r.results)).map(([round, x]) => [round, { status: x.status, score: num(x.score), ...(x.ai == null ? {} : { aiScore: Math.round(Number(x.ai) * 20) }) }]));
+        const results = Object.fromEntries(Object.entries(json(r.results)).map(([round, x]) => [round, { status: x.status, score: num(x.score), ...(x.ai == null ? {} : { aiScore: Math.round(Number(x.ai) * 20) }), ...(Number(x.toMark ?? 0) > 0 ? { toMark: Number(x.toMark) } : {}) }]));
         return {
           id: r.id,
           jobId: r.job_id,

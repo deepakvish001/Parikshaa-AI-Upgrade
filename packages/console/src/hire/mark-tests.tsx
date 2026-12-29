@@ -11,7 +11,12 @@ import type { Person } from "./pipeline-actions.tsx";
  * limit. What will be read is said first.
  */
 
-const handedIn = (r: RoundResult): boolean => r.attemptId !== null && r.detail["graded"] === false && r.detail["voided"] !== true && !["pending", "invited", "in_progress"].includes(r.status);
+/** Written answers that wait for a person to read them: of someone who asked for no AI. */
+export const toMark = (r: RoundResult | undefined): number => (typeof r?.detail["toMark"] === "number" ? r.detail["toMark"] : 0);
+/** `examId`'s marking page, in the console's own results. */
+export const markingUrl = (examId: string): string => `/console/?marking=${encodeURIComponent(examId)}`;
+
+const handedIn = (r: RoundResult): boolean => toMark(r) === 0 && r.attemptId !== null && r.detail["graded"] === false && r.detail["voided"] !== true && !["pending", "invited", "in_progress"].includes(r.status);
 /** Handed in, and an answer in it has to be read: it is marked when a person asks. */
 export const waitsForPerson = (r: RoundResult): boolean => handedIn(r) && r.detail["marking"] === "person";
 export const marksItself = (r: RoundResult): boolean => handedIn(r) && r.detail["marking"] !== "person";
@@ -40,7 +45,7 @@ export function MarkTests({ people, onDone }: { people: readonly Person[]; onDon
       const all: Application[] = [];
       for (let i = 0; i < ids.length; i += AT_ONCE) all.push(...(await Promise.all(ids.slice(i, i + AT_ONCE).map((id) => api.application(id)))));
       const of = (which: (r: RoundResult) => boolean) => all.flatMap((a) => a.results.filter(which).map((r): Waiting => ({ name: a.name, attemptId: r.attemptId! })));
-      return { waiting: of(waitsForPerson), itself: of(marksItself).length };
+      return { waiting: of(waitsForPerson), noAi: all.filter((a) => a.aiOptOut && a.results.some(waitsForPerson)).length, itself: of(marksItself).length };
     },
   });
   const mark = useAct(
@@ -114,6 +119,7 @@ export function MarkTests({ people, onDone }: { people: readonly Person[]; onDon
               <li key={w.attemptId}>{w.name}</li>
             ))}
           </ul>
+          {(found.data.noAi ?? 0) === 0 ? null : <p className="hr-sub">{found.data.noAi === waiting.length ? "They" : `${plural(found.data.noAi, "candidate")} of these`} asked for no AI: it reads nothing of theirs. What they wrote waits for a person, on the exam's marking page.</p>}
           {itself === 0 ? null : <p className="hr-sub">{plural(itself, "other test is", "other tests are")} marked without you, about 15 minutes after being handed in.</p>}
           <p className="hr-sub">It moves nobody. You can change any mark afterwards, with a reason.</p>
         </>

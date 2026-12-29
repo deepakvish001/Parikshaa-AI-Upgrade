@@ -604,6 +604,20 @@ describe("the test", () => {
     expect(screen.queryByRole("button", { name: "Mark it now" })).toBeNull();
   });
 
+  it("says how many answers wait to be marked by hand, with the way there, and no score that would read as low", async () => {
+    const half = { ...REPORT, exam: { ...REPORT.exam, id: "exam-1" }, result: { ...REPORT.result, percent: 50 } };
+    const { unmount, container } = show({ status: "done", attemptId: "att-1", detail: { graded: false, toMark: 1 } }, { "GET /attempts/att-1/report": half }, { permissions: ["hire:review", "attempt:review", "attempt:grade"] });
+    expect(await screen.findByText("1 answer to mark by hand.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^Mark by hand/ })).toHaveAttribute("href", "/console/?marking=exam-1");
+    expect(screen.queryByText("50%")).toBeNull();
+    expect(screen.queryByText("Handed in, and being marked.")).toBeNull();
+    expect(await violations(container)).toEqual([]);
+    unmount();
+    show({ status: "done", attemptId: "att-1", detail: { graded: false, toMark: 2 } }, { "GET /attempts/att-1/report": half });
+    expect(await screen.findByText("2 answers to mark by hand.")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Mark by hand/ })).toBeNull();
+  });
+
   it("asks for nothing until there is a test to read, or for someone who may not", async () => {
     const first = show({ status: "invited" });
     expect(await screen.findByText("Dev has not taken the test yet. Sent.")).toBeInTheDocument();

@@ -283,6 +283,11 @@ function Talks({ p, r }: { p: Pipeline; r: PipelineRow }) {
     </span>
   );
 }
+/** The test's marks, or how many of its answers wait for one of the team. */
+function Test({ p, r }: { p: Pipeline; r: PipelineRow }) {
+  const waits = p.job.rounds.map((x) => r.rounds[x.id]?.toMark ?? 0).find((n) => n > 0);
+  return waits === undefined ? <Plain value={marksIn(p, r, ["assessment"])} /> : <Tag tone="warn">{waits} to mark</Tag>;
+}
 const Plain = ({ value }: { value: number | null }) => (value === null ? <NotYet /> : <>{Math.round(value)}</>);
 
 function Rows({ p, rows, total, ticked, onTick, onAll }: { p: Pipeline; rows: readonly PipelineRow[]; total: number; ticked: ReadonlySet<string>; onTick?: OnTick; onAll: () => void }) {
@@ -325,7 +330,7 @@ function Rows({ p, rows, total, ticked, onTick, onAll }: { p: Pipeline; rows: re
                 <Plain value={r.screening?.score ?? null} />
               </td>
               <td className={cell({ ...COLUMNS.test, className: "num" })}>
-                <Plain value={marksIn(p, r, ["assessment"])} />
+                <Test p={p} r={r} />
               </td>
               <td className={cell({ ...COLUMNS.talks, className: "num" })}>
                 <Talks p={p} r={r} />
