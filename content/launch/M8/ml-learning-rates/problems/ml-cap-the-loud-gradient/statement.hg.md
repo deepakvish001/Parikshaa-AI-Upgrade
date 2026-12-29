@@ -1,19 +1,19 @@
-Kabhi kabhi ek batch bahut bada gradient deta hai, aur ek step ghanton ki training bigaad deta hai. Do tarah ki rok chalti hai. Model ke gradients `grads` naam ki list mein arrays ban kar aate hain, har layer ka ek, alag alag shapes ke.
+Gradient arrays ki list ko do tareekon se clip karo, aur naapo ki pehla tareeka gradient ko kitna ghumata hai.
 
-**Har number ko roko.** Har number $g$, $-\text{wall}$ aur $\text{wall}$ ke beech ki sabse paas wali value ban jaata hai. To wall 2 ho to 7 ban jaata hai 2, -7 ban jaata hai -2, aur 1 waisa hi 1 rehta hai.
+Gradients `grads` naam ki arrays ki list mein aate hain, har layer ki ek, alag shapes ke saath.
 
-**Lambai ko roko.** **Saare** arrays ke saare numbers ko ek lambe vector ki tarah padho. Uski lambai hai
+**Har number clip karo.** Har number $g$, $-\text{wall}$ aur $\text{wall}$ ke beech ki sabse paas wali value par jaata hai. To wall 2 ke saath 7 badal kar 2 ho jaata hai, -7 badal kar -2, aur 1 waisa hi rehta hai.
+
+**Length clip karo.** **Saari** arrays ke saare numbers ko ek lamba vector maano, jiski length hai
 
 $$\text{norm} = \sqrt{\sum g^2}$$
 
-Agar norm `limit` se bada hai, to har number ko $\text{limit} / \text{norm}$ se multiply karo, saare arrays ke liye wahi factor. Warna har number jaisa hai waisa rahe. Norm mein kuch joda nahi jaata.
+Norm `limit` se bada ho to har number ko $\text{limit} / \text{norm}$ se multiply karo, saari arrays ke liye same factor. Warna numbers waise hi rehte hain. Norm mein kuch nahi jodte.
 
-In dono mein se ek rok gradient ki disha mod sakti hai. Pehli rok ke liye ise naapo: $g$ saare purane numbers hain aur $h$ wall ke baad ke numbers, dono ek lambe vector ki tarah,
+**Ghumaav.** $g$ saare purane numbers aur $h$ value se clip hone ke baad ke numbers, har ek lamba vector:
 
 $$\cos = \frac{\sum g \cdot h}{\|g\| \cdot \|h\|}$$
 
-Cosine 1 ka matlab hai wahi disha. Agar saare gradients zero hain, to niyam se cosine 1 hai, aur dono results zeros hain.
+Cosine 1 matlab same direction. Saare gradients zero hon to rule se cosine 1 hai, aur dono results zeros.
 
-**`cap_both_ways(grads, wall, limit)` likho.** Teen cheezein return karo: wall ke baad ki list, lambai ki rok ke baad ki list, aur cosine. Dono lists mein naye float arrays hon, wahi shapes, wahi kram. `grads` ke arrays **badalne nahi chahiye**.
-
-Function ke aas paas ka program cases padhta hai, shapes aur inputs jaanchta hai, aur result print karta hai.
+**`cap_both_ways(grads, wall, limit)` likho.** Return karo: value se clip ke baad ki list, length se clip ke baad ki list, aur cosine. Dono lists mein same shapes wale naye float arrays same order mein hon. `grads` ke arrays **nahi badalne** chahiye.
