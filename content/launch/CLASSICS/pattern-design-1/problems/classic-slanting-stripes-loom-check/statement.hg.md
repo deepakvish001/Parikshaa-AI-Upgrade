@@ -1,6 +1,8 @@
-Meena ek kapda bunti hai jiska design dhaage ke rangon ka grid hai, jisme `r` rows aur `c` columns hain. Ek **slant line** top row ya left column ke kisi bhi cell se shuru hoti hai aur baar baar ek step neeche aur ek step right jaati hai, jab tak grid se bahar na nikal jaaye.
+`r` rows aur `c` columns wale rang grid me check karo ki har diagonal ek hi rang ka hai.
 
-Design **striped** tab hai jab har slant line par sirf ek hi rang ho. Alag alag slant lines ka rang same ho sakta hai.
+Ek **slant line** top row ya left column ke kisi bhi cell se shuru hoti hai. Wo baar baar ek step neeche aur ek step right jaati hai, jab tak grid se bahar na nikal jaaye.
+
+Design **striped** tab hai jab har slant line par ek hi rang ho. Alag alag slant lines ka rang same ho sakta hai.
 
 **Batao ki design striped hai ya nahi.** Loom design ko upar se ek baar me ek row dikhata hai.
 

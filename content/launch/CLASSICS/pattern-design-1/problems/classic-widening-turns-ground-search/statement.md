@@ -1,4 +1,4 @@
-The school ground is paved with square tiles in `r` rows and `c` columns. Kabir lost a key and starts searching from the tile in row `sr`, column `sc`.
+Walk an outward spiral from a start tile, and list every tile of the ground in the order it is first reached. The ground has `r` rows and `c` columns. Kabir starts at the tile in row `sr`, column `sc`.
 
 He faces right (towards larger columns) and walks in widening turns: 1 step right, 1 step down, 2 steps left, 2 steps up, 3 steps right, 3 steps down, and so on. After every two sides, the side grows by 1 step.
 

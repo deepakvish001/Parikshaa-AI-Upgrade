@@ -1,4 +1,6 @@
-Ek mithai ki dukaan Diwali par `R` rows aur `C` columns wale shelf par ek game chalati hai. Har cell me ek mithai hai, jo capital letter se dikhti hai, ya cell khaali hai, jo `.` se dikhta hai. Game rounds me chalta hai:
+`R` rows aur `C` columns wale shelf par ek matching game simulate karo, aur game rukne par shelf lautao.
+
+Har cell me ek mithai hai, jo capital letter se dikhti hai, ya cell khaali hai, jo `.` se dikhta hai. Game rounds me chalta hai:
 
 1. Har wo mithai mark karo jo kisi row ya column me **teen ya zyada ek jaisi mithaiyon** ki lagataar line me hai. Ek mithai row aur column dono ki line me ho sakti hai.
 2. Saari marked mithaiyan **ek saath** hata do.
