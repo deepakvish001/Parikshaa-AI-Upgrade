@@ -47,6 +47,7 @@ test("an Express server: run, requests of one's own, submit wrong, submit right"
   await write(page, filesOf(DESK, "memory-only"));
   await run(page);
   await expect(page.getByText(ALL)).toBeVisible({ timeout: 60_000 });
+  await page.getByRole("tab", { name: "Requests" }).click();
   const pane = page.locator(".sto-requests");
   await expect(pane.locator(".sto-seen")).toHaveCount(shown(DESK));
   const first = pane.locator(".sto-seen").first().locator("details").first();
@@ -76,6 +77,7 @@ test("a program: run, a run of one's own, submit right", async ({ page }) => {
   await write(page, filesOf(LEDGER));
   await run(page);
   await expect(page.getByText(ALL)).toBeVisible({ timeout: 60_000 });
+  await page.getByRole("tab", { name: "Runs", exact: true }).click();
   const pane = page.locator(".sto-requests");
   await pane.getByRole("textbox", { name: "Arguments" }).fill("no-such-file.txt");
   await pane.getByRole("button", { name: "Start" }).click();
@@ -97,6 +99,7 @@ for (const [name, width, height, dark] of [["laptop-light", 1366, 768, false], [
     await run(page);
     await expect(page.locator(".sto-sum").filter({ hasText: /checks pass here|Every check here passes/ })).toBeVisible({ timeout: 60_000 });
     await pane("Requests");
+    await page.getByRole("tablist", { name: "Requests: open tabs" }).getByRole("tab", { name: "Requests" }).click();
     await page.getByText("Headers and body").click();
     await page.getByRole("button", { name: "Send another before it" }).click();
     await page.locator(".sto-seen summary").first().click();

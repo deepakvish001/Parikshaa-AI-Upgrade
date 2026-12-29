@@ -82,6 +82,7 @@ describe("a problem with a server side in Code Studio", () => {
     expect(sent[0]).toMatchObject({ language: "web" });
     expect(sent[0]).not.toHaveProperty("input");
     expect(screen.getAllByText("GET /seats/9, the status: expected 404, got 200.")).toHaveLength(2);
+    await userEvent.click(screen.getByRole("tab", { name: "Requests" }));
     const seen = (await screen.findByRole("heading", { name: "Lists the seats" })).closest("section")!;
     expect(within(seen).getByText("/seats")).toBeTruthy();
     expect(within(seen).getByText("200")).toBeTruthy();
@@ -145,6 +146,7 @@ describe("a problem with a server side in Code Studio", () => {
     const db = { orders: { count: 301, docs: [{ _id: { $oid: "66f0a1b2c3d4e5f600000101" }, at: { $date: "2026-12-28T10:00:00Z" }, note: '{"$oid":"x"}' }] }, slips: { count: 0, docs: [] } };
     answer = () => ({ body: { compiled: true, results: [result("passed", { seen: [], log: "", db }), result("passed", { seen: [], log: "" })] } });
     await press("Run");
+    await userEvent.click(screen.getByRole("tab", { name: "Requests" }));
     const first = (await screen.findByRole("heading", { name: "Lists the seats" })).closest("section")!;
     const view = within(first).getByText("The database afterwards").closest("details")!;
     expect(view.textContent).toContain("orders 301 in all, the first 1 here");
@@ -163,6 +165,7 @@ describe("a problem with a server side in Code Studio", () => {
     const files = ["server.js", "data/orders.js", "data/orders.json", "routes/orders.js"].map((path) => ({ path, content: "" }));
     api.routes[`GET ${PATH}`] = () => ({ body: problem({ ...SETUP, files }) });
     await open();
+    await userEvent.click(screen.getByRole("tab", { name: "Files" }));
     const list = screen.getByRole("navigation", { name: "Files" });
     expect([...list.querySelectorAll("li")].map((li) => li.className.split(" ")[0] === "sto-folder" ? li.textContent : "-")).toEqual(["-", "data/", "-", "-", "routes/", "-"]);
     for (const name of [/^data\/orders\.js$/, /^data\/orders\.json$/, /^routes\/orders\.js$/]) expect(within(list).getByRole("button", { name })).toBeTruthy();
@@ -173,8 +176,11 @@ describe("a problem with a server side in Code Studio", () => {
     const files = ["app/layout.tsx", "app/page.tsx", "lib/notes.ts"].map((path) => ({ path, content: "" }));
     api.routes[`GET ${PATH}`] = () => ({ body: problem({ runs: "next", entry: "app/page.tsx", allowNew: true, files }) });
     const { container } = renderLearn();
-    const add = await screen.findByRole("button", { name: "New file" }, { timeout: 15_000 });
-    const list = within(screen.getByRole("navigation", { name: "Files" }));
+    const tab = await screen.findByRole("tab", { name: "Files" }, { timeout: 15_000 });
+    await userEvent.click(tab);
+    const add = screen.getByRole("button", { name: "New file" });
+    // Drawn anew each time its tab comes to the front.
+    let list = within(screen.getByRole("navigation", { name: "Files" }));
     const names = () => list.getAllByRole("button").map((b) => b.dataset["path"]).filter((p) => p !== undefined);
     add.focus();
     await userEvent.keyboard("{Enter}");
@@ -190,10 +196,14 @@ describe("a problem with a server side in Code Studio", () => {
     expect(await violations(container)).toEqual([]);
     await userEvent.clear(field());
     await userEvent.keyboard("/app/api/notes/[[id]/route.ts{Enter}");
-    // Beside app/, not after lib/; open, with the focus on it.
+    // Open, with the focus on its tab; in the list, beside app/, not after lib/.
+    const own = screen.getByRole("tab", { name: "app/api/notes/[id]/route.ts" });
+    expect(own.getAttribute("aria-selected")).toBe("true");
+    expect(document.activeElement).toBe(own);
+    await userEvent.click(tab);
+    list = within(screen.getByRole("navigation", { name: "Files" }));
     expect(names()).toEqual(["app/layout.tsx", "app/page.tsx", "app/api/notes/[id]/route.ts", "lib/notes.ts"]);
-    await waitFor(() => expect(document.activeElement).toBe(list.getByRole("button", { name: "app/api/notes/[id]/route.ts" })));
-    expect(screen.getByRole("tab", { name: "app/api/notes/[id]/route.ts" }).getAttribute("aria-selected")).toBe("true");
+    list.getByRole("button", { name: "app/api/notes/[id]/route.ts" }).focus();
     await userEvent.tab();
     expect(document.activeElement!.getAttribute("aria-label")).toBe("Rename app/api/notes/[id]/route.ts");
     await userEvent.keyboard("{Enter}");
@@ -219,6 +229,7 @@ describe("a problem with a server side in Code Studio", () => {
     api.routes[`GET ${PATH}`] = () => ({ body: problem({ runs: "next", entry: "app/page.tsx", allowNew: false, files }) });
     renderLearn();
     expect(await screen.findByText(/Submit builds your site on our server/, {}, { timeout: 15_000 })).toBeTruthy();
+    await userEvent.click(screen.getByRole("tab", { name: "Checks" }));
     expect(screen.getByText(/There is no Run for a Next.js site/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Run" })).toBeNull();
     expect(screen.getByRole("button", { name: "Submit" })).toBeTruthy();
@@ -230,6 +241,7 @@ describe("a problem with a server side in Code Studio", () => {
     const steps = [{ ...exchange("/a", 400, {}), step: 0 }, { ...exchange("/b", 500, {}), step: 2 }, { ...exchange("/c", 200, {}), step: 4 }];
     answer = () => ({ body: { compiled: true, results: [result("passed", { seen: steps.slice(0, 1), log: "x" }), result("wrong_answer", { message: { en: "No.", hg: "Nahi." }, step: 3, seen: steps, log: "TypeError: at server.js:9" })] } });
     await press("Run");
+    await userEvent.click(screen.getByRole("tab", { name: "Requests" }));
     const bad = (await screen.findByRole("heading", { name: "Refuses a seat there is not" })).closest("section")!;
     // The request before the step that failed, and the log.
     expect([...bad.querySelectorAll("details")].map((d) => d.open)).toEqual([false, true, false, true]);

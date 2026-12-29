@@ -122,11 +122,76 @@ test("no name turns the pen's blue under the pointer: a file's, or a tab's of th
     document.body.append(at);
     return getComputedStyle(at).color;
   });
-  for (const one of [...(await page.locator(".sto-file-open").all()), ...(await page.locator(".lw-tab").all())]) {
+  await page.getByRole("tab", { name: "Files" }).click();
+  await page.getByRole("button", { name: "Open a new tab: Problem" }).click();
+  const names = [...(await page.locator(".sto-file-open").all()), ...(await page.locator(".sto-chip").all()), ...(await page.locator('.sto-tab button[role="tab"]').all())];
+  expect(names.length).toBeGreaterThan(20);
+  for (const one of names) {
     await one.hover();
     await page.waitForTimeout(250);
     expect(await one.evaluate((e) => getComputedStyle(e).backgroundColor), await one.innerText()).not.toBe(blue);
   }
+});
+
+test("tabs open where the learner wants them, are dragged between panes, and stay so", async ({ page, browserName }) => {
+  await open(page);
+  const row = (pane: string) => page.getByRole("tablist", { name: `${pane}: open tabs` }).getByRole("tab");
+  await expect(editor(page)).toBeVisible();
+  await page.getByRole("button", { name: "Open a new tab: Code" }).click();
+  await page.getByRole("button", { name: "Console" }).click();
+  await expect(row("Code").last()).toHaveText(/^Console/);
+  await expect(row("Preview")).toHaveCount(2);
+  // Firefox starts no drag from a button; there, as from the keyboard, the pane's own menu moves a tab.
+  if (browserName === "chromium") await row("Preview").filter({ hasText: "Run tests" }).dragTo(row("Problem").first(), { targetPosition: { x: 4, y: 10 } });
+  else {
+    await row("Preview").filter({ hasText: "Run tests" }).click();
+    await page.getByRole("button", { name: "Preview: tab options" }).click();
+    await page.getByRole("menuitem", { name: "Move this tab to Problem" }).click();
+  }
+  await expect(row("Problem").filter({ hasText: "Run tests" })).toHaveAttribute("aria-selected", "true");
+  if (browserName === "chromium") await expect(row("Problem").first()).toHaveText("Run tests");
+  await expect(row("Preview")).toHaveCount(1);
+  // The results stand beside the page they are of.
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(page.locator(".sto-sum")).toContainText(/checks pass here|Every check/, { timeout: 30_000 });
+  await expect(page.locator("iframe[sandbox]").first()).toBeVisible();
+  await page.reload();
+  await expect(row("Problem").filter({ hasText: "Run tests" })).toHaveAttribute("aria-selected", "true");
+  await expect(row("Code").last()).toHaveText(/^Console/);
+});
+
+test("the browser goes to a page of the project by its address and its links, and back", async ({ page }) => {
+  const files = [
+    { path: "index.html", content: `<!doctype html><html lang="en"><head><title>1</title></head><body><h1>One</h1><a href="two.html?from=one">Two</a></body></html>` },
+    { path: "two.html", content: `<!doctype html><html lang="en"><head><title>2</title></head><body><h1>Two</h1></body></html>` },
+  ];
+  const path = `/api/practice/${web.site}/problems/${FORM}`;
+  await page.route((url) => url.pathname === path, async (route) => {
+    const response = await route.fetch();
+    const body = (await response.json()) as { question: { starters: Record<string, string> } };
+    body.question.starters["web"] = JSON.stringify({ entry: "index.html", allowNew: true, files });
+    await route.fulfill({ response, json: body });
+  });
+  await page.route((url) => url.pathname === `${path}/draft`, (route) => route.fulfill({ json: { source: null, updatedAt: null } }));
+  await page.addInitScript(([key, value]) => localStorage.setItem(key!, value!), [`parikshaa.practice.${web.site}.session`, web.token]);
+  await page.goto(`/practice/${web.site}/problems/${FORM}?learn_v2=1&learn_full=1`);
+  const address = page.getByRole("textbox", { name: "Page address" });
+  const shown = page.frameLocator('iframe[title="Preview of your page"]').last().getByRole("heading");
+  await expect(shown).toHaveText("One");
+  await page.frameLocator('iframe[title="Preview of your page"]').last().getByRole("link").click();
+  await expect(shown).toHaveText("Two");
+  await expect(address).toHaveValue("/two.html?from=one");
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await expect(shown).toHaveText("One");
+  await expect(address).toHaveValue("/");
+  await page.getByRole("button", { name: "Forward", exact: true }).click();
+  await expect(shown).toHaveText("Two");
+  await address.fill("/three.html");
+  await address.press("Enter");
+  await expect(page.getByText("This project has no page /three.html.")).toBeVisible();
+  await address.fill("/");
+  await address.press("Enter");
+  await expect(shown).toHaveText("One");
 });
 
 test("a loop that never ends does not take Studio with it, and the page cannot reach ours", async ({ page }) => {
