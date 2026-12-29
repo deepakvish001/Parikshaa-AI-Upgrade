@@ -1,9 +1,5 @@
-A magician lays `n` cards in a row, face up. The numbers on the cards from left to right are `a_1, a_2, ..., a_n`. Several cards may have the same number, and such cards look exactly the same.
+**Decide whether the row `a` can be turned into the row `b` by reversing exactly `k` neighbouring cards at a time.** There are `n` cards with numbers `a_1, a_2, ..., a_n`, and the wanted row is `b_1, b_2, ..., b_n`. Cards with the same number look exactly the same.
 
-He knows only one trick. He puts his hand on **exactly `k` neighbouring cards** and reverses their order. For example, with `k = 3` the row `5 1 2 7` can become `2 1 5 7` or `5 7 2 1`. He can repeat the trick as often as he likes, each time at any place of the row where `k` cards fit. The value `k` never changes.
+For example, with `k = 3` the row `5 1 2 7` can become `2 1 5 7` or `5 7 2 1`. You may repeat this any number of times, at any place where `k` cards fit. `k` never changes. Doing nothing is allowed.
 
-The audience asks for the row `b_1, b_2, ..., b_n`.
-
-**Can the magician turn the row `a` into the row `b`?** Doing nothing is allowed too.
-
-Write the function `canReach(k, a, b)` (in Python and C: `can_reach`) that returns whether it is possible for one show.
+Write `canReach(k, a, b)` (in Python and C: `can_reach`) that returns whether it is possible for one show.

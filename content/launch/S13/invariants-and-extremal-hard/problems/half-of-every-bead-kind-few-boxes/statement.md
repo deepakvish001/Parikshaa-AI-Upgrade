@@ -1,9 +1,9 @@
-A toy maker in Firozabad has `n` closed boxes of beads. There are `d` kinds of beads. Box `i` holds `b_{i,j}` beads of kind `j`.
+**Choose at most `⌊(n + d) / 2⌋` boxes that together hold at least half of all beads of every kind.** There are `n` boxes and `d` kinds. Box `i` holds `b_{i,j}` beads of kind `j`.
 
-He goes to a fair and wants to bring at least half of all his beads **of every kind**: for each kind `j`, the chosen boxes together must hold at least half of all beads of kind `j` in the `n` boxes. (With 7 beads of a kind he needs at least 4 of them, because 3 is less than half.) Boxes stay closed: he takes a whole box or leaves it.
+- For each kind `j`, the chosen boxes must hold at least half of all beads of kind `j` in the `n` boxes. With 7 beads of a kind you need at least 4. That is because 3 is less than half.
+- A box is taken whole or left.
+- `⌊(n + d) / 2⌋` is `(n + d) / 2` rounded down. This many is always enough.
 
-His van has room for at most `⌊(n + d) / 2⌋` boxes, that is, `(n + d) / 2` rounded down. This is always enough, whatever is in the boxes.
+Any such choice is right; it need not be the smallest.
 
-**Find any such choice of boxes.** It does not have to be the smallest one.
-
-Write the function `pickBoxes(boxes, d)` (in Python and C: `pick_boxes`) that returns the numbers of the chosen boxes.
+Write `pickBoxes(boxes, d)` (in Python and C: `pick_boxes`) that returns the numbers of the chosen boxes.
