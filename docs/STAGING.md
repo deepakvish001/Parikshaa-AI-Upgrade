@@ -142,6 +142,11 @@ hon). Ise staging ki site par laane ke liye console me ZIP upload nahi karna pad
 
 Kya hota hai:
 
+**Kai stage ho to ek hi run me** (`stages` me sab ek saath, jaise `F8 F9 F12 F5`), alag-alag run nahi (29 Dec 2026): har run shuru me live rows
+dobara likhta hai aur har stage par poori site ka text padhta hai. Us din lagataar runs se Supabase ki disk ka burst kota khatam hua: import
+`statement timeout` aur `Storage answered 544` par gira, aur site kareeb 40 minute dheemi ya band rahi. Aisa dikhe to import rokiye, pages ki raftaar
+wapas aane dijiye, tab chalaiye. Database us din Nano se **Micro** kiya gaya.
+
 1. Sirf `main` se chalta hai (staging main ka code chalata hai): content pehle merge, phir import. Merge ke baad us
    commit ka *Deploy API (VM)* poora hone dijiye, phir import chalaiye: koi deploy chal raha ho ya line me ho to pehla
    job (`machine-free`, `scripts/content-import-precheck.sh`) import rok deta hai ("a deploy of the API … is running
