@@ -195,15 +195,11 @@ export interface MyApplication {
   readonly offer: { readonly state: "open" | "accepted"; readonly expiresOn: string; readonly joiningDate: string | null } | null;
   readonly timeline: readonly { readonly at: string; readonly kind: string }[];
   readonly noteToCandidates: string;
-<<<<<<< HEAD
-  readonly messages: readonly { readonly at: string; readonly text: string }[];
-  /** What the company asked them. `open`: it can be answered still. */
-  readonly questions: readonly { readonly id: string; readonly question: string; readonly askedAt: string; readonly answerBy: string; readonly answer: string | null; readonly answeredAt: string | null; readonly open: boolean }[];
-=======
   /** What the company and they wrote to each other, oldest first. */
   readonly messages: readonly { readonly at: string; readonly by: "me" | "company"; readonly text: string }[];
   readonly canWrite: boolean;
->>>>>>> origin/claude/hire-l3-candidate
+  /** What the company asked them. `open`: it can be answered still. */
+  readonly questions: readonly { readonly id: string; readonly question: string; readonly askedAt: string; readonly answerBy: string; readonly answer: string | null; readonly answeredAt: string | null; readonly open: boolean }[];
   readonly canWithdraw: boolean;
 }
 export interface Invitation {

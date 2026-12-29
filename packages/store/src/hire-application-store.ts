@@ -110,15 +110,10 @@ export interface PortalApplication {
     readonly status: RoundResultStatus | null;
     readonly detail: Readonly<Record<string, unknown>>;
   }[];
-<<<<<<< HEAD
-  /** The timeline as the candidate may see it: only events written for them. `text`: a message's, opened (P14). */
-  readonly events: readonly { readonly at: string; readonly kind: string; readonly roundId: string | null; readonly text: string | null }[];
-  /** What the company asked them, the oldest first, and what they answered. Never which sign one was about. */
-  readonly questions: readonly { readonly id: string; readonly question: string; readonly askedAt: string; readonly answerBy: string; readonly answer: string | null; readonly answeredAt: string | null }[];
-=======
   /** The timeline as the candidate may see it: only events written for them. `text`: what was written in it, opened (P14). */
   readonly events: readonly { readonly at: string; readonly kind: string; readonly by: "candidate" | "company"; readonly roundId: string | null; readonly text: string | null }[];
->>>>>>> origin/claude/hire-l3-candidate
+  /** What the company asked them, the oldest first, and what they answered. Never which sign one was about. */
+  readonly questions: readonly { readonly id: string; readonly question: string; readonly askedAt: string; readonly answerBy: string; readonly answer: string | null; readonly answeredAt: string | null }[];
 }
 
 /** What a mail about an application needs, read when it is sent. */
@@ -401,8 +396,7 @@ export class HireApplicationStore {
           }),
         events: own.events
           .filter((e) => e.application_id === a.id)
-<<<<<<< HEAD
-          .map((e) => ({ at: iso(e.at), kind: e.kind, roundId: e.round_id, text: e.kind === "message" ? this.#messageText(orgId, a.id, e.id, e.detail) : null })),
+          .map((e) => ({ at: iso(e.at), kind: e.kind, roundId: e.round_id, by: e.by === "candidate" ? "candidate" : "company", text: SAID.has(e.kind) ? this.#messageText(orgId, a.id, e.id, e.detail) : null })),
         questions: theirs.questions
           .filter((q) => q.application_id === a.id)
           .map((q) => ({
@@ -413,9 +407,6 @@ export class HireApplicationStore {
             answer: this.#seal.open(q.answer, HireApplicationStore.aad(orgId, a.id, `answer:${q.id}`)),
             answeredAt: isoOrNull(q.answered_at),
           })),
-=======
-          .map((e) => ({ at: iso(e.at), kind: e.kind, roundId: e.round_id, by: e.by === "candidate" ? "candidate" : "company", text: SAID.has(e.kind) ? this.#messageText(orgId, a.id, e.id, e.detail) : null })),
->>>>>>> origin/claude/hire-l3-candidate
       };
     });
   }

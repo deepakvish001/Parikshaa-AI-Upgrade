@@ -190,11 +190,8 @@ export const application = (over: Partial<MyApplication> = {}): MyApplication =>
   timeline: [{ at: "2026-12-23T06:00:00.000Z", kind: "applied" }],
   noteToCandidates: "",
   messages: [],
-<<<<<<< HEAD
   questions: [],
-=======
   canWrite: true,
->>>>>>> origin/claude/hire-l3-candidate
   canWithdraw: true,
   ...over,
 });

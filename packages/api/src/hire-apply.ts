@@ -158,17 +158,12 @@ export interface MyApplication {
   readonly timeline: readonly { readonly at: string; readonly kind: string }[];
   /** What the company wrote to every applicant of the job (P14). */
   readonly noteToCandidates: string;
-<<<<<<< HEAD
-  /** The company's messages to the candidate about this application (P14), oldest first. Never a note (S4). */
-  readonly messages: readonly { readonly at: string; readonly text: string }[];
-  /** What the company asked me, the oldest first. `open`: it can be answered still. */
-  readonly questions: readonly { readonly id: string; readonly question: string; readonly askedAt: string; readonly answerBy: string; readonly answer: string | null; readonly answeredAt: string | null; readonly open: boolean }[];
-=======
   /** What the company and the candidate wrote to each other about this application (P14), oldest first. Never a note (S4). */
   readonly messages: readonly { readonly at: string; readonly by: "me" | "company"; readonly text: string }[];
   /** Whether the candidate can write to the company now. */
   readonly canWrite: boolean;
->>>>>>> origin/claude/hire-l3-candidate
+  /** What the company asked me, the oldest first. `open`: it can be answered still. */
+  readonly questions: readonly { readonly id: string; readonly question: string; readonly askedAt: string; readonly answerBy: string; readonly answer: string | null; readonly answeredAt: string | null; readonly open: boolean }[];
   readonly canWithdraw: boolean;
 }
 
@@ -654,13 +649,9 @@ export class HireApplications {
       offer: this.#offer(org, a),
       timeline: a.events.filter((_, i) => !unseen.has(i)).map((e) => ({ at: e.at, kind: e.kind })),
       noteToCandidates: a.job.noteToCandidates,
-<<<<<<< HEAD
-      messages: a.events.filter((e) => e.kind === "message").map((e) => ({ at: e.at, text: e.text ?? "" })),
-      questions: a.questions.map((q) => ({ ...q, open: status === "in_progress" && q.answer === null && Date.parse(q.answerBy) > now })),
-=======
       messages: a.events.filter((e) => e.text !== null && e.text !== "").map((e) => ({ at: e.at, by: e.by === "candidate" ? ("me" as const) : ("company" as const), text: e.text! })),
       canWrite: org.suspended === null && (held || a.status === "active" || a.status === "hired"),
->>>>>>> origin/claude/hire-l3-candidate
+      questions: a.questions.map((q) => ({ ...q, open: status === "in_progress" && q.answer === null && Date.parse(q.answerBy) > now })),
       canWithdraw: a.status === "active",
     };
   }
