@@ -582,6 +582,8 @@ export interface AiInterview {
   readonly status: "invited" | "in_progress" | "done" | "cancelled";
   readonly startedAt: string | null;
   readonly endedAt: string | null;
+  /** How it ended, once it has; not kept for older ones. */
+  readonly endedBy?: "questions" | "time" | "candidate" | null;
   /** The model's reading: each criterion 1–5 with the candidate's words as evidence (0 when it gave none). */
   readonly assessment: { readonly criteria: readonly { readonly name: string; readonly score: number; readonly evidence: readonly string[] }[]; readonly summary: string; readonly concerns: readonly string[] } | null;
   readonly scorecard: InterviewScorecard | null;
@@ -595,6 +597,8 @@ export interface AiInterview {
 }
 
 export interface AiInterviewDetail extends AiInterview {
+  /** Of its questions, how many the candidate answered. */
+  readonly answered?: number;
   readonly turns: readonly AiTurn[];
   readonly transcriptIntact: boolean;
 }

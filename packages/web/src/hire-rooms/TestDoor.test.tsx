@@ -292,6 +292,21 @@ describe("on a phone", () => {
     expect(await axeProblems()).toEqual([]);
   });
 
+  it("mails them the link, says where it went, and why not when it does not go", async () => {
+    media(true);
+    const mailLink = vi.fn().mockRejectedValueOnce(new RoomError("server", "too_many", "You have had this mailed a few times today: look in your inbox, or copy the address")).mockResolvedValue({ sentTo: "dev@example.com" });
+    const { client } = open({ mailLink });
+    fireEvent.click(await screen.findByRole("button", { name: "Email me the link" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("look in your inbox, or copy the address.");
+    fireEvent.click(await screen.findByRole("button", { name: "Email me the link" }));
+    expect(await screen.findByText("Sent to dev@example.com. Open that email on the computer.")).toBeVisible();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(client.mailLink).toHaveBeenCalledWith(ID);
+    expect(screen.getByRole("button", { name: "Email it again" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Copy the address" })).toBeVisible();
+    expect(await axeProblems()).toEqual([]);
+  });
+
   it("lets them take one that a phone can", async () => {
     media(true);
     open({ briefing: vi.fn(async () => plain) });

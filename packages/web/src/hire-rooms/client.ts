@@ -118,6 +118,8 @@ export interface RoomsClient {
   ai(id: string): Promise<AiRoomView>;
   startAi(id: string): Promise<AiRoomView>;
   answerAi(id: string, answer: AiAnswer): Promise<AiRoomView>;
+  /** End it now, for good. */
+  finishAi(id: string): Promise<AiRoomView>;
   interview(id: string): Promise<MyInterview>;
   choose(id: string, slot: string): Promise<MyInterview>;
   askAnotherTime(id: string, note: string): Promise<MyInterview>;
@@ -128,6 +130,8 @@ export interface RoomsClient {
   /** Keep the code and run it, for the panel to see too. */
   run(id: string, program: { readonly code: string; readonly language: string; readonly input: string }): Promise<RoomEntry>;
   say(id: string, text: string): Promise<RoomEntry>;
+  /** The link to the application, to the account's own address. */
+  mailLink(id: string): Promise<{ readonly sentTo: string }>;
   briefing(id: string): Promise<Briefing>;
   openTest(id: string, opening: TestOpening): Promise<{ readonly token: string; readonly attemptId: string; readonly resumed: boolean }>;
   /** A way into the test in Safe Exam Browser, good once and for a quarter of an hour. */
@@ -171,6 +175,7 @@ export function roomsOf(client: Pick<HireClient, "fetch" | "stepUp">): RoomsClie
     ai: (id) => json("GET", of(id, "ai-interview")),
     startAi: (id) => json("POST", of(id, "ai-interview/start")),
     answerAi: (id, answer) => json("POST", of(id, "ai-interview/answer"), answer),
+    finishAi: (id) => json("POST", of(id, "ai-interview/finish")),
     interview: (id) => json("GET", of(id, "interview")),
     choose: (id, slot) => json("POST", of(id, "interview/choose"), { slot }),
     askAnotherTime: (id, note) => json("POST", of(id, "interview/ask"), { note }),
@@ -179,6 +184,7 @@ export function roomsOf(client: Pick<HireClient, "fetch" | "stepUp">): RoomsClie
     log: (id, after) => json("GET", of(id, `interview/room/log?after=${after}`)),
     run: (id, program) => json("POST", of(id, "interview/room/run"), program),
     say: (id, text) => json("POST", of(id, "interview/room/messages"), { text }),
+    mailLink: (id) => json("POST", of(id, "mail-link")),
     briefing: (id) => json("GET", of(id, "test")),
     openTest: (id, opening) => json("POST", of(id, "test"), opening),
     safeBrowser: (id) => json("POST", of(id, "test/safe-browser")),

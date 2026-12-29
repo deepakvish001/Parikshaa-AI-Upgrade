@@ -87,6 +87,10 @@ export interface CandidatesOptions {
   readonly newCode?: () => string;
 }
 
+/** "Email me the link" (P12). */
+export const LINK_MAILS_A_DAY = 3;
+
+const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
 
@@ -194,6 +198,22 @@ export class Candidates {
 <p>Enter it to ${what}. It works for 10 minutes, once.</p>
 <p>If you did not ask for it, ignore this email: nothing happens without the code. Parikshaa never asks for this code by phone or chat.</p>`;
     await this.#mail(mailer, { to: email, subject: `${code} is your Parikshaa code`, text, html });
+  }
+
+  /**
+   * Mail a link to the candidate's own address, at most {@link LINK_MAILS_A_DAY} in a day (P12). One that failed counts
+   * too: a mail server that answers late may have sent it.
+   */
+  async mailLink(account: CandidateAccount, message: { readonly subject: string; readonly lines: readonly string[]; readonly url: string }): Promise<void> {
+    if (this.#mailer === null) throw new CandidateRefused("email_not_configured", "Email is not set up here: copy the address instead");
+    if (!(await this.#store.takeLinkMail(account.id, LINK_MAILS_A_DAY, this.#now()))) throw new CandidateRefused("too_many", "You have had this mailed a few times today: look in your inbox, or copy the address");
+    const { lines, url } = message;
+    await this.#mail(this.#mailer, {
+      to: account.email,
+      subject: message.subject.replace(/\s+/g, " "),
+      text: [lines[0]!, "", url, "", ...lines.slice(1)].join("\n"),
+      html: [`<p>${escape(lines[0]!)}</p>`, `<p><a href="${escape(url)}">${escape(url)}</a></p>`, ...lines.slice(1).map((l) => `<p>${escape(l)}</p>`)].join("\n"),
+    });
   }
 
   /** Send within the time allowed (F22): a mail server that hangs must not hold the request. */

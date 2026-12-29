@@ -192,7 +192,7 @@ export default function TestDoor({ application, client: portal, refresh }: RoomP
   if (phone && !onPhone)
     return one(
       <Suspense fallback={<Waiting label="Opening your test…" />}>
-        <OnComputer brief={brief} {...(needsScreen(brief.proctoring) ? {} : { onPhone: () => setOnPhone(true) })}>
+        <OnComputer brief={brief} mail={() => client.mailLink(id)} {...(needsScreen(brief.proctoring) ? {} : { onPhone: () => setOnPhone(true) })}>
           {mine}
         </OnComputer>
       </Suspense>,

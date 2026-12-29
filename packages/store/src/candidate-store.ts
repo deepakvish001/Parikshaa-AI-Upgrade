@@ -347,7 +347,7 @@ export class CandidateStore {
       await tx.query(
         `UPDATE candidate_accounts
             SET email = '', name = NULL, phone = NULL, profile = NULL, resume_text = NULL, resume_file = NULL, resume_key = NULL,
-                resume_name = NULL, resume_type = NULL, resume_sha256 = NULL, resume_at = NULL, warned_at = NULL, erased_at = $2
+                resume_name = NULL, resume_type = NULL, resume_sha256 = NULL, resume_at = NULL, warned_at = NULL, link_mail_day = NULL, link_mails = 0, erased_at = $2
           WHERE id = $1`,
         [id, now],
       );
@@ -359,6 +359,16 @@ export class CandidateStore {
     // The file goes after the row: if deleting it fails, what is left is sealed, and nothing points to it.
     if (erased.key !== null) await this.#blobs?.remove([erased.key]);
     return true;
+  }
+
+  /** Count one more link mailed to them today; false when they had `most` already. */
+  async takeLinkMail(id: string, most: number, now: Date): Promise<boolean> {
+    const rows = await this.#sql.query(
+      `UPDATE candidate_accounts SET link_mails = CASE WHEN link_mail_day = $2::date THEN link_mails + 1 ELSE 1 END, link_mail_day = $2::date
+        WHERE id = $1 AND erased_at IS NULL AND (link_mail_day IS DISTINCT FROM $2::date OR link_mails < $3) RETURNING id`,
+      [id, now.toISOString().slice(0, 10), most],
+    );
+    return rows.length > 0;
   }
 
   // --- sessions -----------------------------------------------------------------

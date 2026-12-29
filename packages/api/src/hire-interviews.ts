@@ -464,6 +464,11 @@ export class HireInterviews {
     return this.#o.ai.answer(await this.#aiCode(account, orgId, applicationId, false), reply, { viaHire: true });
   }
 
+  /** They end it before its time. Asked again, or late, it answers with the interview as it ended. */
+  async finishAi(account: CandidateAccount, orgId: OrgId, applicationId: string): Promise<AiRoomView> {
+    return this.#o.ai.finish(await this.#aiCode(account, orgId, applicationId, true), { viaHire: true });
+  }
+
   /** Their round with people, still to be held, and the interview booked for it. */
   async #myLive(account: CandidateAccount, orgId: OrgId, applicationId: string): Promise<{ readonly a: Interviewee; readonly detail: LiveDetail; readonly interview: Interview | null }> {
     const a = await this.#mine(account, orgId, applicationId);
@@ -544,7 +549,7 @@ export class HireInterviews {
   readonly onAi: AiInterviewListener = async (orgId, id, by) => {
     const found = await this.#o.ai.outcome(orgId, id);
     if (found === null || found.interview.hireApplication === null) return;
-    const { interview: i, answers } = found;
+    const { interview: i, answers, answered } = found;
     const now = new Date(this.#now());
     if (i.status === "invited") return;
     if (i.status === "in_progress") {
@@ -565,7 +570,7 @@ export class HireInterviews {
       {
         status: answers === 0 ? "abandoned" : "done",
         score: rating === null || answers === 0 ? null : round2(rating * 20),
-        detail: { rating: rating === null ? null : round2(rating), ratedBy: i.scorecard !== null ? "person" : i.assessment !== null ? "ai" : null, recommendation: i.scorecard?.recommendation ?? null, endedAt: i.endedAt },
+        detail: { rating: rating === null ? null : round2(rating), ratedBy: i.scorecard !== null ? "person" : i.assessment !== null ? "ai" : null, recommendation: i.scorecard?.recommendation ?? null, endedAt: i.endedAt, endedBy: i.endedBy, answered, questions: i.questions },
         event: "ai_interview_done",
         by: "candidate",
       },

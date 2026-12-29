@@ -12,6 +12,8 @@ import type { SqlExecutor } from "./sql.js";
  */
 
 export type AiInterviewStatus = "invited" | "in_progress" | "done" | "cancelled";
+/** Its questions were done, its time ran out, or the candidate finished it. */
+export type AiInterviewEnd = "questions" | "time" | "candidate";
 export type Seniority = "fresher" | "junior" | "mid" | "senior";
 export type AiRecommendation = "strong_yes" | "yes" | "no" | "strong_no";
 
@@ -45,6 +47,8 @@ export interface AiInterview {
   readonly status: AiInterviewStatus;
   readonly startedAt: string | null;
   readonly endedAt: string | null;
+  /** How it ended; null while it has not, when it was called off, and for those before this was kept. */
+  readonly endedBy: AiInterviewEnd | null;
   readonly assessment: AiAssessment | null;
   readonly scorecard: AiScorecard | null;
   readonly decidedBy: string | null;
@@ -110,7 +114,7 @@ export class TurnTaken extends Error {
 }
 
 const COLUMNS = `id, title, role_id, job, seniority, questions, minutes, candidate_ref, candidate_name, candidate_email, resume, status,
-  started_at, ended_at, assessment, scorecard, decided_by, decided_at, created_by, created_at, hire_application`;
+  started_at, ended_at, assessment, scorecard, decided_by, decided_at, created_by, created_at, hire_application, ended_by`;
 
 interface Row {
   id: string;
@@ -134,6 +138,7 @@ interface Row {
   created_by: string;
   created_at: string | Date;
   hire_application: string | null;
+  ended_by: AiInterviewEnd | null;
 }
 
 const iso = (v: string | Date | null) => (v === null ? null : new Date(v).toISOString());
@@ -164,6 +169,7 @@ export class AiInterviewStore {
       status: r.status,
       startedAt: iso(r.started_at),
       endedAt: iso(r.ended_at),
+      endedBy: r.ended_by,
       assessment: r.assessment,
       scorecard: r.scorecard,
       decidedBy: r.decided_by,
@@ -210,6 +216,7 @@ export class AiInterviewStore {
       readonly status?: AiInterviewStatus;
       readonly startedAt?: string;
       readonly endedAt?: string;
+      readonly endedBy?: AiInterviewEnd;
       readonly assessment?: AiAssessment;
       readonly scorecard?: AiScorecard;
       readonly decidedBy?: string;
@@ -225,7 +232,8 @@ export class AiInterviewStore {
            assessment = COALESCE($6::jsonb, assessment),
            scorecard = COALESCE($7::jsonb, scorecard),
            decided_by = COALESCE($8, decided_by),
-           decided_at = COALESCE($9, decided_at)
+           decided_at = COALESCE($9, decided_at),
+           ended_by = COALESCE($11, ended_by)
          WHERE org_id = $1 AND id = $2 AND ($10::text IS NULL OR status = $10)
          RETURNING ${COLUMNS}`,
         [
@@ -239,6 +247,7 @@ export class AiInterviewStore {
           patch.decidedBy ?? null,
           patch.decidedAt ?? null,
           patch.from ?? null,
+          patch.endedBy ?? null,
         ],
       );
       return rows[0] === undefined ? null : this.#toInterview(orgId, rows[0]);
