@@ -16,6 +16,7 @@ import {
   TrendingUp,
   Trophy,
   BriefcaseBusiness,
+  Handshake,
   KeyRound,
   KeySquare,
   LayoutDashboard,
@@ -72,6 +73,8 @@ const OperatorPanel = lazy(() => import("./components/Operator.tsx").then((m) =>
 const ClassesPanel = lazy(() => import("./components/Classes.tsx").then((m) => ({ default: m.ClassesPanel })));
 const AiInterviewsPanel = lazy(() => import("./components/AiInterviews.tsx").then((m) => ({ default: m.AiInterviewsPanel })));
 const InterviewsPanel = lazy(() => import("./components/Interviews.tsx").then((m) => ({ default: m.InterviewsPanel })));
+/** Hiring (docs/HIRE-V2.md §3): its own pages, address and look, in src/hire. */
+const HireApp = lazy(() => import("./hire/HireApp.tsx").then((m) => ({ default: m.HireApp })));
 const PlacementPanel = lazy(() => import("./components/Placement.tsx").then((m) => ({ default: m.PlacementPanel })));
 const JobTestDrawer = lazy(() => import("./components/JobTest.tsx").then((m) => ({ default: m.JobTestDrawer })));
 const ReportsWaiting = lazy(() => import("./components/ReportsWaiting.tsx").then((m) => ({ default: m.ReportsWaiting })));
@@ -83,7 +86,7 @@ const ContestsPanel = lazy(() => import("./components/Contests.tsx").then((m) =>
 
 /** Each page's own colour in the sidebar (DESIGN-SYSTEM §0, `.ln-tone`), as Learn's screens have theirs. */
 const NAV_TONE: Readonly<Record<string, string>> = {
-  Exams: "orange", "Question bank": "violet", "Parikshaa Library": "teal", Insights: "green", Placement: "gold", Interviews: "pink", "AI interviews": "navy", Classes: "sky",
+  Hiring: "blue", Exams: "orange", "Question bank": "violet", "Parikshaa Library": "teal", Insights: "green", Placement: "gold", Interviews: "pink", "AI interviews": "navy", Classes: "sky",
   Content: "blue", Learners: "green", Commerce: "gold", Community: "pink", Contests: "red", "Practice contests": "orange", AI: "violet", Analytics: "teal", "Site settings": "slate",
   Staff: "green", "API keys": "gold", Spend: "orange", "Audit log": "slate", Integrations: "teal", Privacy: "navy", Billing: "pink", "Sign-in": "violet", Companies: "sky", Account: "slate",
 };
@@ -100,6 +103,7 @@ type View =
   | { readonly name: "practice"; readonly group?: LearnGroup; readonly tab?: PracticeTab }
   | { readonly name: "contests" }
   | { readonly name: "insights" }
+  | { readonly name: "hiring" }
   | { readonly name: "placement" }
   | { readonly name: "interviews" }
   | { readonly name: "ai-interviews" }
@@ -271,6 +275,7 @@ function Console({
   const [view, setView] = useState<View>(() => {
     const query = new URLSearchParams(window.location.search);
     if (query.has("gallery")) return { name: "gallery" };
+    if (query.has("hire")) return { name: "hiring" };
     const report = query.get("report");
     if (report === null || report === "") return { name: "home" };
     window.history.replaceState(null, "", window.location.pathname);
@@ -514,6 +519,7 @@ function Console({
     { view: { name: "bank" }, label: "Question bank", permission: "exam:read_key", group: "assess", icon: Library },
     { view: { name: "library" }, label: "Parikshaa Library", permission: "exam:read_key", group: "assess", icon: BookOpenCheck },
     { view: { name: "insights" }, label: "Insights", permission: "attempt:review", group: "assess", icon: TrendingUp },
+    { view: { name: "hiring" }, label: "Hiring", permission: "hire:review", group: "assess", icon: Handshake },
     { view: { name: "placement" }, label: "Placement", permission: "attempt:review", group: "assess", icon: BriefcaseBusiness },
     { view: { name: "interviews" }, label: "Interviews", permission: "attempt:review", group: "assess", icon: Video },
     { view: { name: "ai-interviews" }, label: "AI interviews", permission: "attempt:review", group: "assess", icon: Bot },
@@ -542,11 +548,11 @@ function Console({
   const section = SECTION_OF[view.name];
   /** The sidebar entry a view is under: for the practice site, its group's too. */
   const isSection = (target: View) => section === target.name && (target.name !== "practice" || (view.name === "practice" && view.group === target.group));
-  // An exam with unsaved changes asks before it is left.
+  // An exam, or a job, with unsaved changes asks before it is left.
   const [editorDirty, setEditorDirty] = useState(false);
   const [leaving, setLeaving] = useState<View | null>(null);
   const go = (next: View) => {
-    if (view.name === "editor" && editorDirty) {
+    if ((view.name === "editor" || view.name === "hiring") && editorDirty) {
       setLeaving(next);
       return;
     }
@@ -569,6 +575,8 @@ function Console({
     </button>
   );
   const visible = tabs.filter((tab) => tab.shown ?? can(tab.permission));
+  // Hiring is what a company came for: it stands first.
+  const companyFirst = me.data?.organisation.kind === "company" && can("hire:review");
   const onExam =
     (view.name === "attempts" ||
       view.name === "questions" ||
@@ -638,8 +646,9 @@ function Console({
           <nav className="side-nav account" aria-label="Account" {...side.tipEvents}>
             {navItem({ name: "home" }, "Home", LayoutDashboard)}
             <p className="nav-group">Assess</p>
+            {companyFirst ? navItem({ name: "hiring" }, "Hiring", Handshake) : null}
             {navItem({ name: "exams" }, "Exams", ClipboardList)}
-            {visible.filter((tab) => tab.group === "assess").map((tab) => navItem(tab.view, tab.label, tab.icon))}
+            {visible.filter((tab) => tab.group === "assess" && !(companyFirst && tab.view.name === "hiring")).map((tab) => navItem(tab.view, tab.label, tab.icon))}
             {visible.some((tab) => tab.group === "learn") ? <p className="nav-group">Learn</p> : null}
             {visible.filter((tab) => tab.group === "learn").map((tab) => navItem(tab.view, tab.label, tab.icon))}
             {visible.some((tab) => tab.group === "org") ? <p className="nav-group">Organisation</p> : null}
@@ -771,6 +780,13 @@ function Console({
 
         <main className="content">
           {me.data?.emailVerified === false && me.data.email !== null && emailVerified !== "done" ? <ConfirmEmail client={client} email={me.data.email} /> : null}
+          {view.name === "hiring" ? (
+            me.data === undefined ? null : (
+              <Suspense fallback={<SkeletonRows rows={5} columns={4} label="Loading hiring…" />}>
+                <HireApp client={client} me={me.data} onDirty={setEditorDirty} />
+              </Suspense>
+            )
+          ) : (
           <PageFrame title={pageTitle(view, examTitle)} note={view.name === "practice" && view.group !== undefined ? PRACTICE_NOTE[view.group] : PAGE_NOTE[view.name]}>
             {view.name === "home" && desk.moderate === "yes" ? (
               <Suspense fallback={null}>
@@ -1140,6 +1156,7 @@ function Console({
               </div>
             ) : null}
           </PageFrame>
+          )}
           {fromJob ? (
             <Suspense fallback={null}>
               <JobTestDrawer
@@ -1156,7 +1173,7 @@ function Console({
           {leaving === null ? null : (
             <Dialog label="Leave without saving?" onClose={() => setLeaving(null)}>
               <h2 className="dialog-title">Leave without saving?</h2>
-              <p className="notice">The changes to this exam have not been saved, and will be lost.</p>
+              <p className="notice">The changes to this {view.name === "hiring" ? "job" : "exam"} have not been saved, and will be lost.</p>
               <div className="dialog-actions">
                 <button type="button" className="quiet" onClick={() => setLeaving(null)}>
                   Keep editing
@@ -1211,6 +1228,7 @@ const SECTION_OF: Record<View["name"], View["name"]> = {
   practice: "practice",
   contests: "contests",
   insights: "insights",
+  hiring: "hiring",
   placement: "placement",
   interviews: "interviews",
   "ai-interviews": "ai-interviews",
@@ -1257,6 +1275,8 @@ function pageTitle(view: View, examTitle: (id: string) => string): string {
       return "Contests";
     case "insights":
       return "Insights";
+    case "hiring":
+      return "Hiring";
     case "placement":
       return "Placement";
     case "interviews":
@@ -1324,6 +1344,7 @@ const PAGE_NOTE: Record<View["name"], string> = {
   practice: "A practice site for your learners: problems from the bank, contests, and their progress. Nothing there is an exam.",
   contests: "Proctored coding contests: set one up, watch it live, review what proctoring recorded, publish the results, and download every detail.",
   insights: "Candidates across every test, lined up by roll number, and the questions worth a second look.",
+  hiring: "Jobs, applicants, tests, interviews and offers.",
   placement: "Your students, entered once, and every company's drive: who is eligible, the test, each round and the offers.",
   interviews: "Interviews with a video call and a shared code editor: watch the candidate type, keep notes, score it.",
   "ai-interviews": "A first round by chat, held by the AI for a role: read the transcript and its evidence, and decide.",
