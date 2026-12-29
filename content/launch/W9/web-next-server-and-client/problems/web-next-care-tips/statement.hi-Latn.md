@@ -1,10 +1,10 @@
-Nagpur Handloom Fair me log baar baar poochte hain: ise dhoyein kaise? Page par har kapde ke neeche ek button hai, par dabane par kuch nahi hota.
+**`components/care-tips.tsx` poora karo taaki har kapde ke neeche ka button uske dhone ke tips dikhaye aur chhupaye.** Abhi dabane par kuch nahi hota. Page taiyaar hai aur component ko ek `name` aur `tips` ki list deta hai.
 
 Next.js me component **server par** chalta hai, jab tak tum kuch aur na kaho. Server HTML banata hai aur bhej deta hai. Component ka code wahin reh jaata hai, isliye browser me click sunne wala ya kuch yaad rakhne wala koi nahi hota: na `onClick`, na `useState`.
 
 Jis file ki pehli line `"use client"` hai, wo alag hai. Uske components browser ko bhi bheje jaate hain, aur wahan click aur state waise hi chalte hain jaise saadhe React me.
 
-**`components/care-tips.tsx` poora karo.** Page taiyaar hai aur ise ek `name` aur `tips` ki list deta hai.
+**Rules**
 
 - Shuru me tips nahi dikhte, aur button par likha hai `Show care tips for Chanderi` (kapde ke apne naam ke saath).
 - Click karne par us kapde ke saare tips dikhte hain, har ek apne `<li>` me. Ab button par likha hai `Hide care tips for Chanderi`.

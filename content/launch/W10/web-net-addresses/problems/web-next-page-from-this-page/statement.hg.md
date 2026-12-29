@@ -1,4 +1,4 @@
-School ki magazine web par hai. Uske pages mein links chhote hote hain, jaise `../cover`. Browser ko aise link se poora address banana hota hai, us page ke address ki madad se jis par link hai.
+**`resolveLink(page, link)` likho, jo `../cover` jaise chhote link ka poora address return kare, us page ke address se jis par link hai.**
 
 **Kaatna.** Page ka address aur link, dono ek hi tarah kaate jaate hain. **Fragment** pehle `#` se shuru hota hai. **Query** usse pehle wale hisse mein pehle `?` se shuru hoti hai. Aage jo bacha wo **path** hai, aur poore address mein scheme (`http` ya `https`), `://` aur host bhi. Query apna `?` aur fragment apna `#` rakhta hai, chahe sign ke baad kuch na ho.
 
@@ -20,4 +20,4 @@ Case 4 ko chhod kar query link ki apni hoti hai, ya nahi hoti. Fragment hamesha 
 
 Baaki saare pieces rehte hain, khaali wale bhi aur `c..` jaise names bhi. Path ka pehla `/` hamesha rehta hai. Query aur fragment kabhi saaf nahi kiye jaate.
 
-**`resolveLink(page, link)` likho**, jo poora address text mein return kare. Aas paas ka program input padhta hai aur print karta hai.
+Aas paas ka program input padhta hai aur print karta hai.

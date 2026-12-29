@@ -1,4 +1,4 @@
-Stalls at a village mela are booked on a web page. When a form is sent, the browser packs all answers into one line of text, like `stall=12&item=toys`. The mela office wants to read them back.
+**Write `valuesOf(text, names)`, which reads back the values that a web form packed into one line**, like `stall=12&item=toys`.
 
 The text is read like this:
 

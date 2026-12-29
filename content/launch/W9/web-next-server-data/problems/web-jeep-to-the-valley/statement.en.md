@@ -1,6 +1,4 @@
-The club's office stands on a hill without a phone line. When someone opens the page of a trek, a jeep carries the page's questions to the valley and brings the answers back. All questions that are asked at the same time go in **one** trip. A question that is asked later needs another trip.
-
-The page of a trek works, but the jeep goes four times for it. **Change `app/treks/[slug]/page.tsx`** so that it goes **twice**.
+**Change `app/treks/[slug]/page.tsx` so that the page of a trek needs only two trips for its data, not four.** A jeep carries the page's questions to the valley and brings the answers. All questions asked at the same time go in **one** trip; a question asked later needs another.
 
 The four questions are in `lib/valley.ts`, which is ready: `trekCalled(slug)`, `leaderOf(leaderId)`, `weatherIn(village)` and `busTo(village)`.
 
