@@ -254,9 +254,10 @@ export class AiInterviewService {
     return { ...interview, link: this.link(actor.orgId, interview.id, interview.hireApplication !== null), answered: 0, turns: [], transcriptIntact: true };
   }
 
-  /** The resume and the address go only to those who may set one up; a viewer reads the interview (F13). */
+  /** The resume and the address go only to those who may set one up; a viewer reads the interview (F13).
+   *  An applicant's go to those who decide on them, as on the applicant's own page. */
   static #seen(actor: Actor, i: AiInterview): AiInterview {
-    return can(actor, "exam:write") ? i : { ...i, resume: null, candidateEmail: null };
+    return can(actor, "exam:write") && (i.hireApplication === null || can(actor, "hire:decide")) ? i : { ...i, resume: null, candidateEmail: null };
   }
 
   async list(actor: Actor): Promise<readonly (AiInterview & { readonly link: string })[]> {

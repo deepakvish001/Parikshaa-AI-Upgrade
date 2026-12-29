@@ -313,6 +313,23 @@ export class HireTestStore {
     );
   }
 
+  /**
+   * What an attempt's applicant said of an AI (S8): that they want people instead, and under which notice they applied.
+   * One attempt can stand for several of their applications (P5): any that asked for people counts. Null: no job's test.
+   */
+  async aiTerms(orgId: OrgId, attemptId: string): Promise<{ readonly peopleOnly: boolean; readonly notices: readonly string[] } | null> {
+    return hireScoped(this.#sql, hireStaff(orgId), async (tx) => {
+      const rows = await tx.query<{ ai_opt_out: boolean; consent_version: string | null }>(
+        `SELECT a.ai_opt_out, a.consent_version FROM invitations i
+           JOIN hire_round_results x ON x.org_id = i.org_id AND x.invitation_id = i.id
+           JOIN hire_applications a ON a.org_id = x.org_id AND a.id = x.application_id
+          WHERE i.org_id = $1 AND i.attempt_id = $2 AND i.source ? 'hire'`,
+        [orgId, attemptId],
+      );
+      return rows.length === 0 ? null : { peopleOnly: rows.some((r) => r.ai_opt_out), notices: rows.map((r) => r.consent_version ?? "") };
+    });
+  }
+
   // --- erasing (S3) -----------------------------------------------------------------------
 
   /**
