@@ -97,7 +97,7 @@ export const profile = (over: Partial<Profile> = {}): Profile => ({
   ...over,
 });
 export const notice = (over: Partial<PublicJob["notice"]> = {}): PublicJob["notice"] => ({
-  version: "hire-2",
+  version: "hire-3",
   en: ["Tarang Systems is hiring for this job and decides who moves forward.", "An AI model may read your resume and answers. A person makes every decision.", "Tarang Systems keeps your application for 180 days after a decision on it; then it is erased."],
   hi: ["Tarang Systems is naukri ke liye bharti kar raha hai aur wahi tay karta hai ki kaun aage badhega.", "Ek AI model aapka resume aur jawab padh sakta hai. Har faisla ek insaan karta hai.", "Tarang Systems faisle ke baad aapki application 180 din rakhta hai, phir use mita diya jaata hai."],
   hash: "notice-1",

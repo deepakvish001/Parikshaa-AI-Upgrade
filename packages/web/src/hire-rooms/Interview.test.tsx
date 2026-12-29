@@ -1,9 +1,10 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { RoomEntry } from "@parikshaa/brand/room-log";
 import type { RoomsClient } from "./client.ts";
 import InterviewTime from "./InterviewTime.tsx";
 import LiveRoom from "./LiveRoom.tsx";
-import { at, axeProblems, broke, HOME, ID, INTERVIEW, JUDGED, LIVE, offline, openRoom, refused, T0 } from "./testing.tsx";
+import { at, axeProblems, broke, HOME, ID, INTERVIEW, JUDGED, LIVE, LOG, MESSAGE, offline, openRoom, refused, RUN, T0 } from "./testing.tsx";
 import { callAddress, CallLink } from "./CallLink.tsx";
 
 /** The interview with people: its time, and its room (docs/HIRE-V2.md §10 P10, B25, B27). */
@@ -88,7 +89,7 @@ describe("its time", () => {
     expect(await screen.findByRole("button", { name: "Open the room" })).toBeDisabled();
     vi.setSystemTime(T0 + 61_000);
     act(() => void vi.advanceTimersByTime(1_000));
-    expect(screen.getByRole("link", { name: "Open the room" })).toHaveAttribute("href", `${HOME}/interview`);
+    expect(await screen.findByRole("link", { name: "Open the room" })).toHaveAttribute("href", `${HOME}/interview`);
   });
 
   it("asks for the photo ID in a final check", async () => {
@@ -105,7 +106,7 @@ describe("its time", () => {
 });
 
 describe("the room", () => {
-  const inside = (over: Partial<Record<keyof RoomsClient, unknown>> = {}) => open(LiveRoom, { interview: vi.fn(async () => booked(0)), room: vi.fn(async () => LIVE), saveCode: vi.fn(async () => ({ savedAt: "" })), ...over });
+  const inside = (over: Partial<Record<keyof RoomsClient, unknown>> = {}) => open(LiveRoom, { interview: vi.fn(async () => booked(0)), room: vi.fn(async () => LIVE), saveCode: vi.fn(async () => ({ savedAt: "" })), log: vi.fn(async () => ({ runs: true, entries: [] })), ...over });
   const box = () => screen.findByRole("textbox", { name: "Shared code" });
   const wait = (ms: number) => act(async () => void (await vi.advanceTimersByTimeAsync(ms)));
 
@@ -207,5 +208,137 @@ describe("the room", () => {
     expect(callAddress("http://meet.example.com")).toBeNull();
     expect(callAddress("")).toBeNull();
     expect(callAddress("https://meet.example.com/a")?.host).toBe("meet.example.com");
+  });
+});
+
+describe("running the code, and the chat", () => {
+  /** The server's list, which a test adds to; it gives what came after what was asked. */
+  const inside = (list: RoomEntry[], over: Partial<Record<keyof RoomsClient, unknown>> = {}) =>
+    open(LiveRoom, {
+      interview: vi.fn(async () => booked(0)),
+      room: vi.fn(async () => ({ ...LIVE, code: "add(1, 2)" })),
+      saveCode: vi.fn(async () => ({ savedAt: "" })),
+      log: vi.fn(async (_: string, after: number) => ({ runs: true, entries: list.filter((e) => e.seq > after) })),
+      ...over,
+    });
+  const wait = (ms: number) => act(async () => void (await vi.advanceTimersByTimeAsync(ms)));
+  const output = () => screen.findByRole("region", { name: "Output" });
+
+  it("runs what is written, with the input given, and shows what it printed", async () => {
+    let answer: (entry: RoomEntry) => void = () => {};
+    const run = vi.fn(async () => new Promise<RoomEntry>((done) => (answer = done)));
+    inside([], { run });
+    const box = within(await output());
+    expect(box.getByRole("status")).toHaveTextContent("Run your code to see what it prints here.");
+    press("Input");
+    fireEvent.change(box.getByRole("textbox", { name: "What your program reads as its input" }), { target: { value: "1 2" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Shared code" }), { target: { value: "add(3, 4)" } });
+    press("Run");
+    expect(run).toHaveBeenCalledWith(ID, { code: "add(3, 4)", language: "javascript", input: "1 2" });
+    // One at a time.
+    press("Running");
+    expect(run).toHaveBeenCalledTimes(1);
+    expect(box.getByRole("status")).toHaveTextContent("Running…");
+    await act(async () => answer(RUN));
+    expect(box.getByRole("status")).toHaveTextContent("It ran. Run by you, 0.04 s");
+    expect(box.getByText("3")).toBeVisible();
+    expect(await axeProblems()).toEqual([]);
+  });
+
+  it("shows what the panel ran, and how it failed", async () => {
+    const list: RoomEntry[] = [];
+    inside(list);
+    await output();
+    list.push({ ...RUN, mine: false, name: "Meghna Bose", run: { ...RUN.run!, input: "5 6", outcome: "failed", output: "", errors: "add is not defined" } });
+    await wait(3_100);
+    expect(within(await output()).getByRole("status")).toHaveTextContent("It stopped with an error. Run by Meghna Bose");
+    expect(screen.getByText("add is not defined")).toBeVisible();
+    expect(screen.getByText("5 6")).toBeVisible();
+    expect(document.body.textContent).not.toMatch(JUDGED);
+  });
+
+  it("says why it did not run, and lets them try again", async () => {
+    const run = vi.fn().mockRejectedValueOnce(refused("too_fast", "That is a lot of runs: wait a few seconds")).mockResolvedValue(RUN);
+    inside([], { run });
+    await output();
+    press("Run");
+    expect(await within(await output()).findByRole("alert")).toHaveTextContent("That is a lot of runs: wait a few seconds.");
+    press("Run");
+    expect(await screen.findByText("3")).toBeVisible();
+    expect(within(await output()).queryByRole("alert")).toBeNull();
+  });
+
+  it("offers no Run where the server runs no code", async () => {
+    inside([], { log: vi.fn(async () => ({ runs: false, entries: [] })) });
+    expect(await screen.findByText("Code cannot be run here. Talk the panel through it.")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Run" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Input" })).toBeNull();
+  });
+
+  it("counts new messages, opens on the field, and gives the button back its focus", async () => {
+    const list: RoomEntry[] = [];
+    inside(list);
+    await output();
+    list.push(MESSAGE, { ...MESSAGE, seq: 2, text: "Ready?" });
+    await wait(3_100);
+    expect(await screen.findByText("New message from Meghna Bose")).toBeInTheDocument();
+    const button = await screen.findByRole("button", { name: "Chat 2 new" });
+    fireEvent.click(button);
+    const field = await screen.findByRole("textbox", { name: "Message" });
+    expect(field).toHaveFocus();
+    expect(screen.getByText(/It is kept with your interview/)).toBeVisible();
+    expect(within(screen.getByRole("log")).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Meghna BoseTake two minutes to read, then talk us through it.", "Meghna BoseReady?"]);
+    expect(await axeProblems()).toEqual([]);
+    fireEvent.keyDown(field, { key: "Escape" });
+    expect(screen.queryByRole("log")).toBeNull();
+    expect(button).toHaveFocus();
+    expect(button).toHaveAccessibleName("Chat");
+  });
+
+  it("tells of what was written before they came in, and of nothing twice after a reload", async () => {
+    const first = inside([MESSAGE]);
+    fireEvent.click(await screen.findByRole("button", { name: "Chat 1 new" }));
+    expect(await screen.findByText(MESSAGE.text!)).toBeVisible();
+    first.unmount();
+    const { client } = inside([MESSAGE]);
+    await waitFor(() => expect(client.log).toHaveBeenCalled());
+    await wait(50);
+    expect(screen.getByRole("button", { name: "Chat" })).toBeVisible();
+  });
+
+  it("sends a message, does not lose one written before it, and keeps the words when it could not", async () => {
+    const list: RoomEntry[] = [];
+    const say = vi.fn().mockRejectedValueOnce(offline()).mockResolvedValue({ ...MESSAGE, seq: 2, mine: true, name: "Dev Sharma", text: "Reading now" });
+    inside(list, { say });
+    await output();
+    press("Chat");
+    const field = await screen.findByRole("textbox", { name: "Message" });
+    press("Send");
+    expect(say).not.toHaveBeenCalled();
+    fireEvent.change(field, { target: { value: "Reading now" } });
+    press("Send");
+    expect(await within(screen.getByRole("complementary", { name: "Chat" })).findByRole("alert")).toHaveTextContent(/Not sent: you are not connected/);
+    expect(field).toHaveValue("Reading now");
+    // Closed and opened again: the words are still there.
+    press("Close the chat");
+    press("Chat");
+    expect(await screen.findByRole("textbox", { name: "Message" })).toHaveValue("Reading now");
+    press("Send");
+    await waitFor(() => expect(screen.getByRole("textbox", { name: "Message" })).toHaveValue(""));
+    // The panel's, written a moment earlier and not read yet, still comes, and stands first.
+    list.push(MESSAGE);
+    await wait(3_100);
+    expect(within(screen.getByRole("log")).getAllByRole("listitem").map((li) => li.querySelector("p")!.textContent)).toEqual([MESSAGE.text, "Reading now"]);
+  });
+
+  it("says when what the panel does is not coming through, and goes on trying", async () => {
+    const log = vi.fn().mockResolvedValueOnce({ runs: true, entries: [] }).mockRejectedValueOnce(offline()).mockResolvedValue(LOG);
+    inside([], { log });
+    await output();
+    await wait(3_100);
+    expect(screen.getByText(/is not coming through/)).toBeVisible();
+    await wait(3_100);
+    expect(screen.queryByText(/is not coming through/)).toBeNull();
+    expect(screen.getByRole("button", { name: "Chat 1 new" })).toBeVisible();
   });
 });

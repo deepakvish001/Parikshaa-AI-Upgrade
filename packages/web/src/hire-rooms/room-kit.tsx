@@ -123,6 +123,7 @@ export function Frame({
   middle,
   right,
   layout = "one",
+  chat = false,
   foot,
   children,
 }: {
@@ -134,6 +135,8 @@ export function Frame({
   readonly right?: ReactNode;
   /** `one`: a single box in the middle. */
   readonly layout?: "one" | "talk" | "live" | "steps";
+  /** With the chat open beside it. */
+  readonly chat?: boolean;
   readonly foot?: ReactNode;
   readonly children: ReactNode;
 }) {
@@ -159,7 +162,7 @@ export function Frame({
           <ThemeButton />
         </div>
       </div>
-      <div className={`hr-in hr-in-${layout}`}>{children}</div>
+      <div className={cx("hr-in", `hr-in-${layout}`, chat && "hr-with-chat")}>{children}</div>
       {foot}
     </div>
   );

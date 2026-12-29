@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import type { RoomEntry, RoomLog } from "@parikshaa/brand/room-log";
 import type { Briefing } from "../api.ts";
 import { HireError, wordsOf, type HireClient } from "../hire/client.ts";
 import type { WayIn } from "../safe-browser/seb.ts";
@@ -122,6 +123,11 @@ export interface RoomsClient {
   askAnotherTime(id: string, note: string): Promise<MyInterview>;
   room(id: string): Promise<LiveRoomView>;
   saveCode(id: string, code: string, language: string): Promise<{ readonly savedAt: string }>;
+  /** What was run and said in the room after this one. */
+  log(id: string, after: number): Promise<RoomLog>;
+  /** Keep the code and run it, for the panel to see too. */
+  run(id: string, program: { readonly code: string; readonly language: string; readonly input: string }): Promise<RoomEntry>;
+  say(id: string, text: string): Promise<RoomEntry>;
   briefing(id: string): Promise<Briefing>;
   openTest(id: string, opening: TestOpening): Promise<{ readonly token: string; readonly attemptId: string; readonly resumed: boolean }>;
   /** A way into the test in Safe Exam Browser, good once and for a quarter of an hour. */
@@ -170,6 +176,9 @@ export function roomsOf(client: Pick<HireClient, "fetch" | "stepUp">): RoomsClie
     askAnotherTime: (id, note) => json("POST", of(id, "interview/ask"), { note }),
     room: (id) => json("GET", of(id, "interview/room")),
     saveCode: (id, code, language) => json("PUT", of(id, "interview/room/code"), { code, language }),
+    log: (id, after) => json("GET", of(id, `interview/room/log?after=${after}`)),
+    run: (id, program) => json("POST", of(id, "interview/room/run"), program),
+    say: (id, text) => json("POST", of(id, "interview/room/messages"), { text }),
     briefing: (id) => json("GET", of(id, "test")),
     openTest: (id, opening) => json("POST", of(id, "test"), opening),
     safeBrowser: (id) => json("POST", of(id, "test/safe-browser")),

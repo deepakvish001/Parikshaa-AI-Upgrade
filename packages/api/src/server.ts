@@ -23,6 +23,8 @@ import { registerHireInterviewRoutes } from "./hire-interview-routes.js";
 import type { HireInterviews } from "./hire-interviews.js";
 import { registerLiveVideoRoutes } from "./live-video-routes.js";
 import type { LiveVideoService } from "./live-video.js";
+import type { HireRooms } from "./hire-rooms.js";
+import { registerHireRoomRoutes } from "./hire-rooms-routes.js";
 import { registerHireOfferRoutes } from "./hire-offer-routes.js";
 import type { HireOffers } from "./hire-offers.js";
 import { registerHireIntegrityRoutes } from "./hire-integrity-routes.js";
@@ -365,6 +367,8 @@ export interface ServerOptions {
   readonly hireInterviews?: HireInterviews;
   /** A live interview's video in our own room (row 106). Needs `hireInterviews`. */
   readonly liveVideo?: LiveVideoService;
+  /** Running the code and the chat in a live interview (docs/HIRE-V2.md §10 B25). Needs `hireInterviews`. */
+  readonly hireRooms?: HireRooms;
   /** Whether an applicant is who they say (H5a). */
   readonly hireIntegrity?: HireIntegrity;
   /** Applicants compared, job reports and the final check's papers (H5b). */
@@ -1816,6 +1820,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       if (options.hireInterviews !== undefined) registerHireInterviewRoutes(routes, { interviews: options.hireInterviews, applications: options.hireApplications, candidates: options.candidates, bearer, staff });
       if (options.liveVideo !== undefined) registerLiveVideoRoutes(routes, { video: options.liveVideo, applications: options.hireApplications, candidates: options.candidates, throttle, bearer, staff });
       if (options.hireLearn !== undefined && options.practice !== undefined) registerHireLearnRoutes(routes, { learn: options.hireLearn, candidates: options.candidates, practice: options.practice, bearer, staff });
+      if (options.hireRooms !== undefined) registerHireRoomRoutes(routes, { rooms: options.hireRooms, applications: options.hireApplications, candidates: options.candidates, bearer, staff });
       if (options.hireOffers !== undefined) registerHireOfferRoutes(routes, { ...options.hireOffers, applications: options.hireApplications, candidates: options.candidates, bearer, staff });
     }
 
