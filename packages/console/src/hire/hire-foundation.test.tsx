@@ -22,6 +22,11 @@ afterEach(() => {
 describe("the client", () => {
   const spec = JSON.parse(readFileSync(join(import.meta.dirname, "../../../../docs/openapi.json"), "utf8")) as { paths: Record<string, Record<string, unknown>> };
 
+  /** Lane L6's own screens call these (live video and recordings), not this client. */
+  const ELSEWHERE = /^\/hire\/(interviews\/|recordings\/|applications\/\{applicationId\}\/recordings$)/;
+  /** On lane L6's branch; not in this one's docs/openapi.json until the lanes are joined. Then take them out. */
+  const JOINING = ["GET /hire/jobs/{jobId}/interview-recording", "PUT /hire/jobs/{jobId}/interview-recording"];
+
   it("has a call for every /hire route of the server, and no other", async () => {
     const made: string[] = [];
     const note = (method: string, path: string) => {
@@ -30,7 +35,7 @@ describe("the client", () => {
     };
     const api = new HireApi({ request: (path, init = {}) => note(init.method ?? "GET", path), download: (path) => note("GET", path) });
     const names = Object.getOwnPropertyNames(HireApi.prototype).filter((n) => n !== "constructor") as (keyof HireApi)[];
-    const jobFirst = new Set<string>(["job", "saveJob", "deleteJob", "closeAndTell", "report", "pipeline", "move", "reject", "screen", "sendTest", "extendTest", "nudgeTest", "sendAiInterview", "extendAiInterview", "compare", "invite", "importPeople"]);
+    const jobFirst = new Set<string>(["job", "saveJob", "deleteJob", "closeAndTell", "report", "recording", "setRecording", "pipeline", "move", "reject", "screen", "sendTest", "extendTest", "nudgeTest", "sendAiInterview", "extendAiInterview", "compare", "invite", "importPeople"]);
     const both = new Set<string>(["testAgain", "bookInterview", "cancelInterview", "offerTimes", "didNotCome"]);
     for (const name of names) {
       const call = (api[name] as (...args: unknown[]) => Promise<unknown>).bind(api);
@@ -38,9 +43,9 @@ describe("the client", () => {
       else if (both.has(name)) await call("JOB", "APP", {}, "why");
       else await call(jobFirst.has(name) ? "JOB" : "APP", ["a", "b"], 3);
     }
-    const served = Object.entries(spec.paths).flatMap(([path, methods]) => (/^\/hire\/(?!public)/.test(path) ? Object.keys(methods).map((m) => `${m.toUpperCase()} ${path}`) : []));
+    const served = Object.entries(spec.paths).flatMap(([path, methods]) => (/^\/hire\/(?!public)/.test(path) && !ELSEWHERE.test(path) ? Object.keys(methods).map((m) => `${m.toUpperCase()} ${path}`) : []));
     expect(served.length).toBeGreaterThan(40);
-    expect([...new Set(made)].sort()).toEqual([...served].sort());
+    expect([...new Set(made)].sort()).toEqual([...new Set([...served, ...JOINING])].sort());
   });
 
   it("keeps the server's sentence and its lines when it refuses, though Hire's lines are plain words", async () => {

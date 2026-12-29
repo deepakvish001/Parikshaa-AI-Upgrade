@@ -2,7 +2,7 @@ import { lazy, Suspense, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, Plus, Settings2, WandSparkles, X } from "lucide-react";
 import type { RoundKind } from "./hire-api.ts";
-import { addRound, HAS_MARKS, isFixed, moveRound, newRound, roundLine, WEIGHTS, weightOf, type DraftRound } from "./job-draft.ts";
+import { addRound, HAS_MARKS, isFixed, moveRound, newRound, roundLine, WATCHING, watchingOf, WEIGHTS, weightOf, type DraftRound } from "./job-draft.ts";
 import { Num, Words } from "./editor-parts.tsx";
 import { Btn, Check, Field, IconBtn, Note, Pick, Tile, useHire, wordsOf } from "./hire-kit.tsx";
 import { ROUND_LOOK, within } from "./hire-words.ts";
@@ -50,6 +50,19 @@ export function RoundsEditor({ rounds, onRounds }: { rounds: readonly DraftRound
                 {WITH_AI.includes(r.kind) ? (
                   <Pick label="AI help" className="hr-rule" value={rule ?? ""} aria-label={`AI help in ${r.title}`} options={rule === undefined ? [["", "Not said"], ...AI_RULES] : AI_RULES} onPick={(v) => change(r.key, { config: { ...r.config, aiRule: v } })} />
                 ) : null}
+                {r.kind === "assessment" ? (
+                  <Pick
+                    label="Watching"
+                    className="hr-rule hr-watching"
+                    aria-label={`Watching in ${r.title}`}
+                    value={watchingOf(r)[0]}
+                    options={WATCHING.map(([level, name]) => [level, name] as const)}
+                    onPick={(level) => {
+                      const { proctoring: _gone, ...rest } = r.config;
+                      change(r.key, { config: level === "" ? rest : { ...rest, proctoring: level } });
+                    }}
+                  />
+                ) : null}
                 <span className="hr-round-tools">
                   {r.kind === "offer" ? null : <IconBtn label={`Settings of ${r.title}`} icon={Settings2} aria-expanded={shown} onClick={() => setOpen(shown ? null : r.key)} />}
                   {fixed ? null : (
@@ -87,6 +100,18 @@ export function RoundsEditor({ rounds, onRounds }: { rounds: readonly DraftRound
           </Btn>
         ))}
       </div>
+      {rounds.some((r) => r.kind === "assessment") ? (
+        <div className="hr-pad hr-line-top hr-levels" role="group" aria-label="How a test is watched">
+          {WATCHING.map(([level, name, does]) => (
+            <p key={level}>
+              <b>{name}</b> {does}
+            </p>
+          ))}
+          <p>
+            <b>Changing it</b> counts for tests sent from then on. Every candidate reads what their test does before it starts, and nothing here turns anyone down.
+          </p>
+        </div>
+      ) : null}
       <div className="hr-pad hr-line-top hr-mut hr-sm">
         <p>
           <b>AI help</b> is what the candidate may use. Off: none. Limited: only where a question says so. Allowed: any. It is on the job page before they apply.
@@ -177,7 +202,7 @@ function TestOf({ examId, exams, error, onExam }: { examId: string; exams: reado
         value={examId}
         options={[["", exams === undefined ? "Loading your tests…" : "Choose a test"], ...(examId !== "" && !known ? [[examId, "The test chosen before"] as const] : []), ...(exams ?? []).map((e) => [e.id, e.title] as const)]}
         onPick={onExam}
-        hint="How it is watched, and its cutoff, are set in the test itself, under Exams."
+        hint="Its questions, time and cutoff are set in the test itself, under Exams."
       />
       {can("exam:write") ? (
         <div>

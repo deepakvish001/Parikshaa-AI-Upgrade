@@ -230,6 +230,51 @@ describe("the job editor", () => {
   });
 });
 
+describe("how a test is watched, and whether interviews are recorded", () => {
+  const recording = "/hire/jobs/job-be/interview-recording";
+  it("names a level in the test's round, says what each does, and takes it out again", async () => {
+    const sent: JobInput[] = [];
+    openHiring("?hire=job-be&page=edit", { ...BASE, "PUT /hire/jobs/job-be": ({ body }: { body: unknown }) => (sent.push(body as JobInput), { ...JOB, rounds: (body as JobInput).rounds!.map((r, position) => ({ ...r, position })) }) });
+    await user.click(await screen.findByRole("button", { name: /Rounds/ }));
+    expect(screen.getAllByLabelText(/^Watching in/)).toHaveLength(1);
+    expect(screen.getByRole("group", { name: "How a test is watched" })).toHaveTextContent(/Maximum Adds their phone as a second camera/);
+    await user.selectOptions(screen.getByLabelText("Watching in Online test"), "Maximum");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(sent[0]?.rounds?.[1]?.config).toEqual({ daysToComplete: 3, examId: "exam-1", aiRule: "limited", proctoring: "maximum" }));
+    await user.selectOptions(screen.getByLabelText("Watching in Online test"), "As the test says");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(sent[1]?.rounds?.[1]?.config).toEqual({ daysToComplete: 3, examId: "exam-1", aiRule: "limited" }));
+    expect(await violations()).toEqual([]);
+  });
+  const last = () => user.click(screen.getByRole("button", { name: /Check and publish/ }));
+  it("turns recording on by itself, then keeps it for fewer days", async () => {
+    let now = { record: false, keepDays: 30, available: true };
+    const { calls } = openHiring("?hire=job-be&page=edit", { ...BASE, [`GET ${recording}`]: () => now, [`PUT ${recording}`]: ({ body }: { body: unknown }) => (now = { ...now, ...(body as object) }) });
+    await screen.findByLabelText("Job title");
+    await last();
+    await user.click(await screen.findByRole("switch", { name: "Interviews may be recorded" }));
+    expect(await screen.findByText("Interviews may be recorded, and are kept 30 days.")).toBeInTheDocument();
+    await user.clear(await screen.findByLabelText("Days a recording is kept"));
+    await user.type(screen.getByLabelText("Days a recording is kept"), "10");
+    await user.click(screen.getByRole("button", { name: "Save the days" }));
+    expect(await screen.findByText("Interviews may be recorded, and are kept 10 days.")).toBeInTheDocument();
+    expect(calls.filter((c) => c.key.startsWith("PUT")).map((c) => c.body)).toEqual([{ record: true, keepDays: 30 }, { record: true, keepDays: 10 }]);
+    expect(await violations()).toEqual([]);
+  });
+  it("cannot be turned on where the server cannot record, and is not there on a server without it", async () => {
+    const { unmount } = openHiring("?hire=job-be&page=edit", { ...BASE, [`GET ${recording}`]: { record: false, keepDays: 30, available: false } });
+    await screen.findByLabelText("Job title");
+    await last();
+    expect(await screen.findByRole("switch", { name: "Interviews may be recorded" })).toBeDisabled();
+    unmount();
+    openHiring("?hire=job-be&page=edit", { ...BASE, [`GET ${recording}`]: () => refusal(404, "not_found", "Route not found") });
+    await screen.findByLabelText("Job title");
+    await last();
+    expect(screen.queryByRole("switch", { name: "Interviews may be recorded" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+});
+
 describe("settings", () => {
   it("turns one's morning mail off, and shortens how long applications are kept", async () => {
     let on = true;

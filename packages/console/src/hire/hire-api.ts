@@ -368,6 +368,14 @@ export interface HireSettings {
   readonly ownKeepDays: number | null;
 }
 
+/** Whether a job's interviews may be recorded. Even then only with the candidate's yes, when someone on the panel begins it. */
+export interface RecordingSetting {
+  readonly record: boolean;
+  readonly keepDays: number;
+  /** The server can record at all. */
+  readonly available: boolean;
+}
+
 const at = encodeURIComponent;
 
 export class HireApi {
@@ -407,6 +415,12 @@ export class HireApi {
   /** Close the job and turn down everyone still going; those with an offer out stay. */
   closeAndTell(id: string, tell = true): Promise<{ readonly rejected: number; readonly offered: number }> {
     return this.#send("POST", `/jobs/${at(id)}/close-and-tell`, { tell });
+  }
+  recording(jobId: string): Promise<RecordingSetting> {
+    return this.#get(`/jobs/${at(jobId)}/interview-recording`);
+  }
+  setRecording(jobId: string, setting: { readonly record: boolean; readonly keepDays: number }): Promise<RecordingSetting> {
+    return this.#send("PUT", `/jobs/${at(jobId)}/interview-recording`, setting);
   }
   report(jobId: string): Promise<JobReport> {
     return this.#get(`/jobs/${at(jobId)}/report`);

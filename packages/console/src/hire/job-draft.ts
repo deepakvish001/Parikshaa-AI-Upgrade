@@ -69,6 +69,18 @@ export function addRound(rounds: readonly DraftRound[], round: DraftRound): read
   return end === -1 ? [...rounds, round] : [...rounds.slice(0, end), round, ...rounds.slice(end)];
 }
 
+/**
+ * How a test is watched (`config.proctoring` of its round; lane L5, core test-levels.ts). None named: as the test itself says.
+ * The words are those of the notice each candidate agrees to.
+ */
+export const WATCHING = [
+  ["", "As the test says", "Whatever the test itself is set to, under Exams"],
+  ["secure", "Secure", "A photo and the ID first, a camera photo every minute, the whole screen shared with no picture of it kept, and how loud the room is"],
+  ["strict", "Strict", "Adds full screen, no pasting from outside, the face checked on their own computer, pictures of the screen, and one device at a time"],
+  ["maximum", "Maximum", "Adds their phone as a second camera, camera photos twice as often, and one screen only. Leaving full screen five times hands the test in"],
+] as const;
+export const watchingOf = (r: Pick<RoundInput, "config">): (typeof WATCHING)[number] => WATCHING.find(([level]) => level === r.config["proctoring"]) ?? WATCHING[0];
+
 /** What a round is, in a line: under its name, and in the summary. */
 export function roundLine(r: Pick<RoundInput, "kind" | "config">, testName?: string): string {
   const n = (key: string) => (typeof r.config[key] === "number" ? (r.config[key] as number) : null);
