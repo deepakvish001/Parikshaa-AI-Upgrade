@@ -96,7 +96,8 @@ describe("the list", () => {
     const config = { ...DEFAULT_LEARN_CONFIG, screens: DEFAULT_LEARN_CONFIG.screens.map((s) => ({ ...s, state: "on" as const })) };
     const ids = (projects: boolean) => navScreens({ ...config, features: { ...config.features, projects } }).filter((s) => s.group === "main").map((s) => s.id);
     expect(ids(false)).not.toContain("build");
-    expect(ids(true)[ids(true).indexOf("fde") + 1]).toBe("build");
+    // Every family's page of problems together, LLD's right after FDE's, and Projects after the last of them.
+    expect(ids(true).slice(ids(true).indexOf("fde"), ids(true).indexOf("build") + 1)).toEqual(["fde", "lld", "build"]);
     at("/build");
     renderLearn();
     expect(await screen.findByRole("link", { name: /Path finder/ })).toBeInTheDocument();

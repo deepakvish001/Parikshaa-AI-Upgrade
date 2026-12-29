@@ -207,7 +207,7 @@ export const navScreens = (config: LearnConfig): readonly LearnScreen[] => {
   return withProjects(config, untouched ? listed.sort((a, b) => place(a) - place(b)) : listed);
 };
 
-const PROBLEM_PAGES: ReadonlySet<string> = new Set(["practice", "ml", "web", "fde"]);
+const PROBLEM_PAGES: ReadonlySet<string> = new Set(Object.values(FAMILY_SCREEN));
 /** With the switch `projects` on, Projects is among what a learner comes for, after the pages of problems (PROJECTS-PLAN.md §12, 1); off, it is under More. */
 function withProjects(config: LearnConfig, screens: readonly LearnScreen[]): readonly LearnScreen[] {
   const build = config.features.projects ? screens.find((s) => s.id === "build") : undefined;
