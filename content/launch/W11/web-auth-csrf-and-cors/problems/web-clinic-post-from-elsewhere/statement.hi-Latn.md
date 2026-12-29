@@ -1,6 +1,6 @@
-Clinic ki site par har badlaav `POST` ya `PUT` se hota hai, aur login cookie `SameSite=Lax` hai. Phir bhi `https://news.clinic.example` ke form se ek appointment cancel ho gaya. Wo page koi aur sambhalta hai. Browser ke liye dono ek hi **site** hain, isliye cookie saath gayi.
+**`guard.js` me `ownPagesOnly` poora karo taaki badlaav (har badlaav `POST` ya `PUT` hai) sirf hamare apne pages se ho.** `https://news.clinic.example` ke form se ek appointment cancel ho gaya; wo page koi aur sambhalta hai. Browser ke liye wo hamari hi **site** hai, isliye `SameSite=Lax` login cookie saath chali gayi.
 
-**`guard.js` me `ownPagesOnly` poora karo.** Ye sabse pehle chalta hai, `/login` se bhi. Ye request ko aage jaane deta hai, ya `403` aur `{"error": "..."}` deta hai, shabd aapke; tab kuch nahi badalta.
+`ownPagesOnly` sabse pehle chalta hai, `/login` se bhi. Ye request ko aage jaane deta hai, ya `403` aur `{"error": "..."}` deta hai, shabd tumhare; tab kuch nahi badalta.
 
 Niyam isi kram me dekho. Jo pehle lagu ho, wahi tay karta hai.
 

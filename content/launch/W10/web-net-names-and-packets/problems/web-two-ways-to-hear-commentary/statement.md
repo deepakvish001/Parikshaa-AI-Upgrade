@@ -1,4 +1,4 @@
-A cricket match is sent to a phone as small pieces, numbered `1`, `2`, `3` and so on, each with one word. On the way pieces can be late, come twice, or get lost. Two apps on the phone listen to the same match:
+**Write the class `Listener`: show what a UDP app and a TCP app each get** when a match arrives as pieces `1`, `2`, `3` and so on, one word each, possibly late, twice or never.
 
 - The **radio app** uses **UDP**. UDP hands over every piece **as it arrives**: it does not wait, does not sort and does not look for copies. A little noise is better than silence.
 - The **text app** uses **TCP**. TCP hands over every piece **once** and **in order**: `1`, then `2`, then `3`. It never goes past a gap. A piece that comes too early is held back until all pieces before it have come. A copy of a piece that is held or was handed over already is thrown away.

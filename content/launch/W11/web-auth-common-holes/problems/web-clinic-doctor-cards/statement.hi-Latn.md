@@ -1,4 +1,4 @@
-Clinic ka web page is API se doctors ki list leta hai. Page naam aur room dikhata hai, isliye kisi ne dhyaan nahi diya ki jawab me poora record hai, salary bhi. Aur kuch fail ho, to error ajnabiyon ko clinic ke andar ki baatein bata deta hai. **`app.js` theek karo**; baaki files di hui hain.
+**`app.js` theek karo taaki API sirf zaroori fields bheje aur errors kuch leak na karein.** Abhi jawab me har doctor ka poora record hai, salary bhi, aur failure ajnabiyon ko andar ki baatein batata hai. Baaki files di hui hain.
 
 **Bahar kya jaata hai**
 

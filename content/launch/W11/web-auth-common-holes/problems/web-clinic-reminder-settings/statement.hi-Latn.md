@@ -1,4 +1,4 @@
-Clinic ke app me patients apne reminders chunte hain. Pichhle hafte do ajeeb baatein hui. Ek patient ne anokha badlav bheja, aur achanak **har** patient reception ki list khol pa raha tha. Phir 40 characters ka galat phone number aaya, aur server ne sabko jawab dena band kar diya. **`settings.js` theek karo**; baaki files di hui hain.
+**`settings.js` theek karo.** Patients app me apne reminders chunte hain. Ek anokhe badlaav se **har** patient reception ki list khol paaya, aur 40 characters ke galat phone number se server ne sabko jawab dena band kar diya. Baaki files di hui hain.
 
 `PATCH /settings` sirf wahi bhejta hai jo badalna hai. Baaki sab waisa hi, gehrai me bhi:
 

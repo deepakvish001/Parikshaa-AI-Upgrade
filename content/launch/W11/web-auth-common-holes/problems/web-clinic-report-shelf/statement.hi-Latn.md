@@ -1,4 +1,4 @@
-Clinic lab reports ko ek shelf par rakhta hai: folder `reports/`, jisme har patient ka ek folder hai. Patients apni chitthiyan bhi wahan rakhte hain. Asha (`p1`) `reports/p1` ka sab kuch padh sakti hai, aur kuch nahi. Par server har naam par bharosa kar leta hai. **`reports.js` theek karo**; baaki files di hui hain.
+**`reports.js` theek karo taaki patient sirf apne folder ki files download kar sake.** Clinic lab reports `reports/` me rakhta hai, har patient ka ek folder; patients chitthiyan bhi wahin rakhte hain. Asha (`p1`) `reports/p1` ka sab padh sakti hai aur kuch nahi, par server har naam par bharosa karta hai. Baaki files di hui hain.
 
 `GET /reports/file?name=<name>` ek file deta hai. Naam poochne wale patient ke folder se gina jaata hai, aur usme folder bhi ho sakte hain: `scans/x-ray..final.txt`. Kaun pooch raha hai, ye `server.js` pata karke `req.patient` me rakh deta hai.
 
