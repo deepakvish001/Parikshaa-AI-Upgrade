@@ -322,15 +322,15 @@ har kadam: code + tests → `WIP(H2d)` commit → push → `[x]`; aadha ho to `[
 - [x] 6. `npm run check` EXIT 0; `npm run openapi`; tracker row 112 (H2 ✅ jab sab ho), §6, §10, §5 "AB AGLA: H3"; push
 
   → ✅ 29 Dec (session 6): 2–6 ho gaye. Badla: claim ka alag route nahi (B18), `keep_days` har application par (B19), settings
-  route, migration 0127 (`hire_erase_events` ab `candidate_id` bhi hataata hai).
+  route, migration 0128 (`hire_erase_events` ab `candidate_id` bhi hataata hai).
 
 **H3 ✅ (session 6, 29 Dec):** `hire-screening-store.ts`, `hire-screen.ts`, `hire-screen-routes.ts`; B21, B22. Baaki sirf P16 ka naap (owner).
 
 **H5a ✅ (session 6, 29 Dec):** `hire-integrity-store.ts`, `hire-integrity.ts` (`signsOf`, `levelOf` pure; `EVENT_REASONS` ek hi table), `hire-integrity-routes.ts` (+test); B34–B36. `HireIntegrity.heard` ko test, interview, AI reading aur apply batate hain (`settled` option); identity review aur viva ke baad "Refresh". Migration nahi lagi. Baaki: lab wale exam me ek hi network normal hai, ye H5b me dekhna.
 
-**H4c ✅ (session 6, 29 Dec):** migration `0129`, `hire-offer-store.ts`, `hire-offers.ts`, `hire-letter.ts`, `hire-staff-mail.ts` (subah ka mail + team ko khabar), `hire-offer-routes.ts` (+test); B30–B33. `HireOffers.tick` aur `HireStaffMail.tick` 5 min wale loop me. Letter ka font sirf English aur Latin akshar likhta hai (`pdf.ts`): Hindi me likha naam "?" banega, ye baaki hai.
+**H4c ✅ (session 6, 29 Dec):** migration `0130`, `hire-offer-store.ts`, `hire-offers.ts`, `hire-letter.ts`, `hire-staff-mail.ts` (subah ka mail + team ko khabar), `hire-offer-routes.ts` (+test); B30–B33. `HireOffers.tick` aur `HireStaffMail.tick` 5 min wale loop me. Letter ka font sirf English aur Latin akshar likhta hai (`pdf.ts`): Hindi me likha naam "?" banega, ye baaki hai.
 
-**H4b ✅ (session 6, 29 Dec):** migration `0128`, `hire-interview-store.ts`, `hire-interviews.ts`, `hire-interview-routes.ts` (+test); B25–B29. `InterviewService` aur `AiInterviewService` ke `listeners` se round ko khabar, `HireInterviews.tick` (5 min) chhooti hui khabar theek karta hai, `eraseLeft` mitaata hai. Console ke interview room me tay criteria, "test wala hi insaan hai?" aur "candidate nahi aaya". Baaki: screens H8/H9, final check me photo saath-saath aur apne code par sawaal (H5), apna video (row 106).
+**H4b ✅ (session 6, 29 Dec):** migration `0129`, `hire-interview-store.ts`, `hire-interviews.ts`, `hire-interview-routes.ts` (+test); B25–B29. `InterviewService` aur `AiInterviewService` ke `listeners` se round ko khabar, `HireInterviews.tick` (5 min) chhooti hui khabar theek karta hai, `eraseLeft` mitaata hai. Console ke interview room me tay criteria, "test wala hi insaan hai?" aur "candidate nahi aaya". Baaki: screens H8/H9, final check me photo saath-saath aur apne code par sawaal (H5), apna video (row 106).
 
 **H4a ✅ (session 6, 29 Dec):** `hire-test-store.ts`, `hire-tests.ts`, `hire-test-routes.ts`; B23, B24. `HireTests.listener` webhooks ke saath attempt ke events sunta hai.
 Portal ka `test` khaana (kab tak, kitne minute) web (H9b) ke "Take the test" ke liye taiyaar hai; web ko `InviteGate` ka wahi flow candidate token se chalana hoga.

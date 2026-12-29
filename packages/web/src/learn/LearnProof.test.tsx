@@ -1,7 +1,7 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ShownCodeQuestion } from "@parikshaa/core/code-questions";
 import type { ProofCheckView } from "@parikshaa/core/proof";
 import { fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
@@ -19,6 +19,8 @@ async function serious(container: Element): Promise<string[]> {
   const result = await axe.run(container, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] }, rules: { "color-contrast": { enabled: false }, "target-size": { enabled: false } } });
   return result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(" ")}`);
 }
+// The page is a chunk of its own: read once here, so that no test waits for it on a busy machine.
+beforeAll(() => import("./LearnProof.tsx"));
 beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();

@@ -684,6 +684,7 @@ export async function wire(
     ...(options.newId === undefined ? {} : { newId: options.newId }),
     // A test reads the board right after the verdict it waited for: computed again at once (5 s still the bound).
     boardChangedMs: 0,
+    learnSettings: (orgId) => learnSettings.config(orgId),
     warn: (line) => app.log.warn(line),
   });
   const learnerReset = new LearnerReset({

@@ -9,7 +9,7 @@ import type { SqlExecutor } from "./sql.js";
 /**
  * Erasing applications, how long they are kept, and people a company invites
  * (docs/HIRE-V2.md §10 S2, S3, S8, S9, F4, P11, B18–B20; H2d, migrations 0074
- * and 0127).
+ * and 0128).
  *
  * An erased application stays as a row, for the job's counts, with everything
  * about the person gone: what they gave, the resume file, what the timeline

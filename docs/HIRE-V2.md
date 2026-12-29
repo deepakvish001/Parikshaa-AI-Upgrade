@@ -579,7 +579,7 @@ item there is ADOPTED unless listed under "Not adopted / changed" below. Builder
 - B18 (H2d) An invitation (P11) is taken up by applying: the same page, notice, resume and rules as anyone, and the invited
   row becomes the application (event `claimed`, source kept). There is no claim route of its own. The person invited is not held
   to the job's last day, its limit or the waiting time after a rejection. Nothing says whether an address has an account.
-- B19 (H2d, 0127) An application keeps the number of days its notice said (`keep_days`). A company that shortens its period
+- B19 (H2d, 0128) An application keeps the number of days its notice said (`keep_days`). A company that shortens its period
   shortens it for all; one that lengthens it does so only for applications made from then on.
 - B20 (H2d) An invitation is open 14 days, then `not_claimed`; it and a withdrawn application are erased 30 days later. An
   active application in a closed job is erased as if decided on the day the job closed. Someone hired (or whose offer is

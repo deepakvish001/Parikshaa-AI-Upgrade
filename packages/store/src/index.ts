@@ -55,6 +55,7 @@ export * from "./media-store.js";
 export * from "./contest-store.js";
 export * from "./contest-live-store.js";
 export * from "./contest-eye-store.js";
+export * from "./contest-checks-store.js";
 export * from "./integrity-store.js";
 export * from "./code-counter-store.js";
 export * from "./export-job-store.js";

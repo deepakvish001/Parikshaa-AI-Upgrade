@@ -1,4 +1,5 @@
 import type {
+  ContestChecks,
   ContestGroup,
   ContestScoring,
   ContestState,
@@ -11,7 +12,7 @@ import type {
   VerdictCode,
 } from "@parikshaa/core";
 import { timingSafeEqual } from "node:crypto";
-import { canMoveContest } from "@parikshaa/core";
+import { anyContestCheck, canMoveContest, contestChecksOf } from "@parikshaa/core";
 import { lifecycleSql, lifecycleState, type Scope } from "./ledger-store.js";
 import type { PracticeScope } from "./practice-store.js";
 import type { SqlExecutor } from "./sql.js";
@@ -54,6 +55,8 @@ export interface ContestSettings {
   readonly appealDays: number;
   readonly mediaKeepDays: number;
   readonly identityReviewTop: number;
+  /** The contest's own checks (migration 0127); absent: every one is off. */
+  readonly checks?: ContestChecks;
 }
 
 /** A contest as staff read it. `updatedAt` is the stamp a change must have seen ({@link ContestStore.update}). */
@@ -406,11 +409,13 @@ const SETTINGS: readonly (readonly [keyof ContestSettings, string])[] = [
   ["appealDays", "appeal_days"],
   ["mediaKeepDays", "media_keep_days"],
   ["identityReviewTop", "identity_review_top"],
+  ["checks", "checks"],
 ];
 
 /** A setting's value as a query parameter. */
 function param(key: keyof ContestSettings, value: unknown): unknown {
   if (key === "eligibility") return JSON.stringify(value);
+  if (key === "checks") return JSON.stringify(value ?? {});
   if (key === "languages") return [...(value as readonly string[])];
   return value;
 }
@@ -419,7 +424,13 @@ function param(key: keyof ContestSettings, value: unknown): unknown {
 const LEARNER_COLUMNS = `id, exam_id, slug, title, description, state, visibility, rated, registration_opens_at, registration_closes_at,
   lobby_minutes, starts_at, ends_at, late_entry_minutes, scoring, penalty_minutes, wrong_penalty_points, freeze_minutes, results,
   feedback, max_submits_per_problem, languages, preset, eligibility->>'kind' AS eligibility_kind, capacity, adults_only, appeal_days,
-  media_keep_days, paused_at, created_at, updated_at, scheduled_at, ended_at, end_reason, results_published_at`;
+  media_keep_days, checks, paused_at, created_at, updated_at, scheduled_at, ended_at, end_reason, results_published_at`;
+
+/** Only when one is on: a contest without them reads as it did before there were any. */
+function checksIn(row: Record<string, unknown>): { readonly checks?: ContestChecks } {
+  const checks = contestChecksOf(json(row["checks"] ?? {}));
+  return anyContestCheck(checks) ? { checks } : {};
+}
 
 function settingsOf(row: Record<string, unknown>, withEligibility: boolean): Omit<ContestSettings, "eligibility" | "identityReviewTop"> & Partial<ContestSettings> {
   return {
@@ -447,6 +458,7 @@ function settingsOf(row: Record<string, unknown>, withEligibility: boolean): Omi
     adultsOnly: row["adults_only"] === true,
     appealDays: num(row["appeal_days"]),
     mediaKeepDays: num(row["media_keep_days"]),
+    ...checksIn(row),
   };
 }
 

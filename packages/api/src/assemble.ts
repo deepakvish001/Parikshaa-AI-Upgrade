@@ -540,6 +540,7 @@ export function assemble(o: AssembleOptions): {
     keys,
     secret: o.secret,
     publicUrl: o.publicUrl,
+    learnSettings: (orgId) => learnSettings.config(orgId),
     warn: (line) => app.log.warn(line),
   });
   const learnerReset = new LearnerReset({

@@ -1,7 +1,8 @@
-import type { OrgId, Timestamp } from "@parikshaa/core";
+import { examId as toExamId, featureOn, type LearnConfig, type OrgId, type Timestamp } from "@parikshaa/core";
 import {
   staffScope,
   CodeCounterStore,
+  ContestChecksStore,
   ContestEyeStore,
   ContestLiveStore,
   ContestStore,
@@ -36,6 +37,9 @@ import type { AttemptSessionLock } from "./server.js";
 import type { ExamService, ServiceOptions } from "./service.js";
 import type { TestSets } from "./test-sets.js";
 import { ContestClocks, ContestService } from "./contest.js";
+import { CodeRounds } from "./contest-code-round.js";
+import { ContestChecksReview } from "./contest-checks.js";
+import { OwnTests } from "./contest-own-tests.js";
 import { ContestMcqService } from "./contest-mcq.js";
 import { ContestExports, EXPORT_SWEEP_MS, exportJobSource, exportPartBytesFromEnv } from "./contest-export.js";
 
@@ -57,6 +61,8 @@ export interface ContestStores {
   readonly exportJobs: ExportJobStore;
   /** C5a: the exam's announcements (0008), which the downloads list as announcements.csv. */
   readonly announcements: InvigilationStore;
+  /** The contest's own checks (0127): what each candidate is given, the hidden sets, the questions about their code. */
+  readonly checks: ContestChecksStore;
 }
 
 export function contestStores(sql: SqlExecutor): ContestStores {
@@ -68,6 +74,7 @@ export function contestStores(sql: SqlExecutor): ContestStores {
     eye: new ContestEyeStore(sql),
     exportJobs: new ExportJobStore(sql),
     announcements: new InvigilationStore(sql),
+    checks: new ContestChecksStore(sql),
   };
 }
 
@@ -130,6 +137,8 @@ export interface ContestBase {
   readonly newId?: () => string;
   /** How soon a board is computed again after a verdict here (ContestServiceOptions.boardChangedMs); tests give 0. */
   readonly boardChangedMs?: number;
+  /** Learn's settings, for the switch the contest's own checks hang on (`contestChecks`). Absent: they stay off. */
+  readonly learnSettings?: (orgId: OrgId) => Promise<Pick<LearnConfig, "features">>;
   /** For what a sweep or a job should tell the operator. */
   readonly warn: (line: string) => void;
 }
@@ -167,6 +176,12 @@ export interface ContestServices {
   // C7: the phone's third eye (contest-eye.ts).
   /** The phone's pairing, photos and events, and the check for a phone gone quiet (`sweep`, for C1b's sweep to call). */
   readonly eye?: EyeService;
+  /** The contest's own checks as staff read them: page codes, what each candidate was given, their answers (contest-checks.ts). */
+  readonly checks?: ContestChecksReview;
+  /** The questions about a candidate's own accepted code; Learn's lanes give it the engine (learn-lanes.ts). */
+  readonly codeRounds?: CodeRounds;
+  /** Hidden tests that differ between candidates, made before the lobby opens: the sweep starts it (contest-own-tests.ts). */
+  readonly ownTests?: OwnTests;
   // ---- contest CB (MCQs) ----
   /** MCQs in a contest: the wizard's list, the practice MCQs to copy, marks, and the candidate's sheet (contest-mcq.ts). */
   readonly mcq?: ContestMcqService;
@@ -200,11 +215,12 @@ export function contestServices(base: ContestBase): ContestServices {
     ...(base.newId === undefined ? {} : { newId: base.newId }),
     ...(base.boardChangedMs === undefined ? {} : { boardChangedMs: base.boardChangedMs }),
     warn: base.warn,
+    checksOn: async (orgId) => ({ on: base.learnSettings !== undefined && featureOn(await base.learnSettings(orgId), "contestChecks"), codeQuestions: services.codeRounds?.ready === true }),
     // C1c: the notice says what this contest's policy records, what happens by itself, and how many people review.
     notice: async (orgId, policy, contest) =>
-      base.privacy.contestNoticeFor(orgId, policy, { mediaKeepDays: contest.mediaKeepDays, minReviewers: await reviewersOf(orgId) }),
+      base.privacy.contestNoticeFor(orgId, policy, { mediaKeepDays: contest.mediaKeepDays, minReviewers: await reviewersOf(orgId), ...(contest.checks === undefined ? {} : { checks: contest.checks }) }),
     guardianNotice: async (orgId, policy, contest) =>
-      base.privacy.guardianNoticeFor(orgId, policy, { mediaKeepDays: contest.mediaKeepDays, minReviewers: await reviewersOf(orgId) }),
+      base.privacy.guardianNoticeFor(orgId, policy, { mediaKeepDays: contest.mediaKeepDays, minReviewers: await reviewersOf(orgId), ...(contest.checks === undefined ? {} : { checks: contest.checks }) }),
     identitiesPending: (orgId, contestId, top) => integrity().identitiesPending(orgId, contestId, top),
     // C1b: the whole contest's pauses for the board's minutes, the session lock's claim at entry, devices released at
     // a disqualification, and late entry as a server event the rules count.
@@ -300,7 +316,7 @@ export function contestServices(base: ContestBase): ContestServices {
     jobs: base.stores.exportJobs,
     source: exportJobSource(base.stores.exportJobs, base.proctor),
     // Lane C5a's tables and each candidate's report, events and code (contest-downloads.ts), for every kind of export.
-    files: withMcqTables(contestExportFiles(exportSource), () => services.mcq), // contest CB: the MCQ tables too
+    files: withChecksTable(withMcqTables(contestExportFiles(exportSource), () => services.mcq), () => services.checks), // contest CB: the MCQ tables too; P3: checks.csv
     identity: base.identity,
     audit: (orgId, entry) => base.ledger.appendAudit(staffScope(orgId), entry),
     keys: base.keys,
@@ -329,10 +345,43 @@ export function contestServices(base: ContestBase): ContestServices {
   });
   // A paired phone gone quiet, or an attempt with none, is timed as third_eye_lost by the contest's sweep (§6.6).
   services.sweep.use(services.eye.sweepHook());
+  // P3: the contest's own checks (docs/learn/PROOF-BUILD.md).
+  const codeRounds = new CodeRounds({ stores: base.stores, exams: base.exams, keys: base.keys, ...(base.now === undefined ? {} : { now: base.now }), warn: base.warn });
+  services.codeRounds = codeRounds;
+  services.checks = new ContestChecksReview({
+    stores: base.stores,
+    audit: (actor, action, target, detail) => base.exams.recordAudit(actor, action, target, detail),
+    questions: (orgId, round) => codeRounds.review(orgId, round),
+    ...(base.now === undefined ? {} : { now: base.now }),
+  });
+  services.ownTests = new OwnTests({
+    store: base.stores.checks,
+    contests: base.stores.contests,
+    exam: (orgId, examId) => base.exams.contestExam(orgId, toExamId(examId)),
+    tests: base.tests,
+    organisations: () => base.identity.organisationIds(),
+    run: base.practice.contentJudging ? (request) => base.practice.judgeRun(request, "content") : null,
+    ...(base.now === undefined ? {} : { now: base.now }),
+    warn: base.warn,
+  });
+  services.sweep.use(services.ownTests.sweepHook());
   // ---- contest CB (MCQs) ----
   services.mcq = new ContestMcqService({ contests: base.stores.contests, exams: base.exams, practiceStore: base.practiceStore, ...(base.now === undefined ? {} : { now: base.now }) });
   // ---- end contest CB ----
   return services;
+}
+
+/** The whole contest's download with checks.csv beside its tables (P3), for a contest that has any of its own checks on. */
+export function withChecksTable<F extends ReturnType<typeof contestExportFiles>>(files: F, checks: () => ContestChecksReview | undefined): F {
+  return {
+    ...files,
+    async tables(orgId, contestId, kind) {
+      const own = await files.tables(orgId, contestId, kind);
+      const service = checks();
+      if (service === undefined || kind !== "everything") return own;
+      return [...own, ...(await service.exportTables(orgId, contestId)).map((t) => ({ path: t.path, compress: true, size: t.data.length, read: async () => t.data }))];
+    },
+  };
 }
 
 /** Lane C5a's export files with the contest's MCQ tables (contest CB) beside its own, for the kinds that carry tables. */

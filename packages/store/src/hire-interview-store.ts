@@ -8,7 +8,7 @@ import type { SqlExecutor } from "./sql.js";
 
 /**
  * A job's interview rounds (docs/HIRE-V2.md §5, §10 P10, B25–B28, M2; H4b,
- * migration 0128): which AI interview, or which interview with people, an
+ * migration 0129): which AI interview, or which interview with people, an
  * application's round stands on, the times it was offered, and what came of
  * it. The interviews themselves are records like any other; this only ties
  * them to the application.

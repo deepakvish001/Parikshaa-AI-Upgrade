@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   CASE_STATES,
+  CODE_QUESTION_KINDS,
   CONTEST_STATES,
   DISPLAY_NAME_MAX,
   DISPLAY_NAME_MIN,
@@ -113,6 +114,14 @@ export const contestGroup = z.object({
   to: z.number().int().min(1),
 });
 
+/** The contest's own checks (core ContestChecks), each off unless turned on. */
+export const contestChecks = z.object({
+  order: z.boolean().describe("Each candidate sees the problems, and each problem's examples, in an order of their own; letters, points and judging are the same for everyone."),
+  watermark: z.boolean().describe("A faint code on the contest's page, each candidate's own, by which staff find whose page a photo shows."),
+  hiddenNumbers: z.boolean().describe("A problem that has a generator is judged on hidden tests that differ between candidates, of the same number, kind and size, made and checked before the lobby opens."),
+  codeQuestions: z.boolean().describe("After finishing, two short questions about the candidate's own accepted code: for a reviewer to read, never a score."),
+});
+
 const labSettings = z.object({
   networks: z.array(z.string().max(64)).max(50).readonly().describe("IP addresses and CIDR ranges candidates may take it from; empty means anywhere."),
   startTogether: z.boolean().describe("Candidates wait at the start until an invigilator starts the sitting."),
@@ -169,6 +178,7 @@ const settingsInput = z.object({
   appealDays: z.number().int().min(3).max(30),
   mediaKeepDays: z.number().int().min(30).max(365).describe("Photos and screen pictures are deleted this many days after results are published."),
   identityReviewTop: z.number().int().min(0).max(100_000).describe("Before results are published, a person reviews the identity of this many from the top, and of anyone with a high case."),
+  checks: contestChecks.describe("The contest's own checks. One is turned on only while Learn settings has them on (409 checks_off), and none changes once the lobby has opened (409 problems_locked)."),
 });
 
 /**
@@ -217,6 +227,10 @@ const staffProblem = z.object({
   testCount: z.number().int().describe("How many tests it has; their content is read on the problem's own page (content:read)."),
   hinglish: z.boolean().describe("It has a Hinglish statement."),
   position: z.number().int(),
+  ownTests: z
+    .object({ state: z.enum(["waiting", "making", "ready", "none"]), sets: z.number().int(), reason: z.string().nullable() })
+    .optional()
+    .describe("With hiddenNumbers on: how far its other sets of hidden tests have come, how many are ready, and why there are none or fewer."),
 });
 
 const registrationCounts = z.object({
@@ -240,6 +254,7 @@ export const contestResponse = settingsInput
     lab: labSettings,
     pausedAt: isoNullable.describe("Set while the whole contest is paused."),
     lobbyOpensAt: iso,
+    checks: contestChecks.optional(),
     problems: z.array(staffProblem).readonly(),
     registrations: registrationCounts,
     checklist: z.array(checklistItem).readonly().describe("What scheduling needs, item by item; all ok before it may be scheduled."),
@@ -1085,6 +1100,48 @@ export const learnerResultResponse = z.object({
     })
     .nullable()
     .describe("The contest's MCQs (null when it has none): marked apart from the board's rank; the key and marks once the results are published."),
+  codeQuestions: z.boolean().optional().describe("This contest asks two questions on their own accepted code (GET .../code-questions)."),
+});
+
+// --- questions on their own accepted code (docs/learn/PROOF-BUILD.md, P3) --------------------------------------------------------
+
+export const codeRoundResponse = z
+  .object({
+    state: z
+      .enum(["off", "finish_first", "making", "ready", "open", "done", "none", "closed"])
+      .describe("off: this contest asks none, or their attempt does not count; finish_first: their contest is still running; making: ask again in a moment; ready: they may open them; open: the clock runs; done: answered, or their time ran out; none: no fair question could be made of their code; closed: too late to begin."),
+    now: iso,
+    closesAt: isoNullable.describe("Until when they may be opened: an hour after the contest's end, or after their own."),
+    questions: z.number().int(),
+    minutes: z.number().int().describe("How long they have once they open them."),
+    dueAt: isoNullable.describe("When their time is over, while open."),
+    asked: z
+      .array(
+        z.object({
+          letter,
+          title: z.string(),
+          language: z.string(),
+          source: z.string().describe("Their own accepted code."),
+          question: z.object({
+            kind: z.enum(CODE_QUESTION_KINDS),
+            inputs: z.array(z.string()).readonly().describe("What the code is given; for `change`, the choices."),
+            line: z.number().int().nullable(),
+            change: z.object({ from: z.string(), to: z.string() }).nullable(),
+            variable: z.string().nullable(),
+          }),
+          review: z
+            .object({ given: z.array(z.string()).readonly().nullable(), answer: z.array(z.string()).readonly(), right: z.boolean() })
+            .nullable()
+            .describe("What they answered and what the code does: only once the contest's results are published."),
+        }),
+      )
+      .readonly()
+      .describe("The questions while they are open, and again once the results are published; else empty."),
+  })
+  .describe("Two questions on their own accepted code. They change no score and no rank: a reviewer may read the answers.");
+
+export const codeRoundAnswerBody = z.object({
+  answers: z.array(z.array(z.string().max(2000)).max(8)).max(10).describe("One for each question, in order: one text for each input it is asked of; for `change`, the choice's place from 0, as text."),
 });
 
 // --- a learner's integrity cases (§5.2 #63-#66) -------------------------------------------------------------------------------
@@ -1156,6 +1213,7 @@ const standing = z.object({
 
 export const contestAttemptResponse = z.object({
   attemptId: z.string(),
+  mark: z.string().optional().describe("The faint code this candidate's page carries, when the contest has it on."),
   state: attemptState,
   contest: z.object({
     slug: z.string(),
@@ -1175,7 +1233,7 @@ export const contestAttemptResponse = z.object({
   started: z.boolean(),
   paused: z.boolean(),
   frozen: z.boolean(),
-  problems: z.array(attemptProblem).readonly(),
+  problems: z.array(attemptProblem).readonly().describe("In this candidate's own order when the contest gives each one theirs; a problem's letter is the same for everyone."),
   standing: standing.nullable(),
   warnings: z.array(candidateWarning).readonly(),
   eye: eyeStatus.nullable(),

@@ -8,7 +8,7 @@ import type { SqlExecutor } from "./sql.js";
 
 /**
  * Offers, and what follows one (docs/HIRE-V2.md §10 S13, P13, P17, B30–B33;
- * H4c, migration 0129): sent once at a time, answered once, over at the end of
+ * H4c, migration 0130): sent once at a time, answered once, over at the end of
  * its last day in India; then hired, and joined or not.
  */
 

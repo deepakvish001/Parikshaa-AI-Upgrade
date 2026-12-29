@@ -106,6 +106,54 @@ export interface ContestSettings {
   readonly appealDays: number;
   readonly mediaKeepDays: number;
   readonly identityReviewTop: number;
+  readonly checks?: ContestChecks;
+}
+
+/** The contest's own checks (docs/learn/PROOF-BUILD.md, P3), each off unless turned on. */
+export interface ContestChecks {
+  readonly order: boolean;
+  readonly watermark: boolean;
+  readonly hiddenNumbers: boolean;
+  readonly codeQuestions: boolean;
+}
+/** Which of them the wizard may offer: Learn's settings, and what the server can do. */
+export interface ContestChecksAllowed {
+  readonly on: boolean;
+  readonly codeQuestions: boolean;
+}
+
+/** The questions about a candidate's own code: how far they came, never a score. */
+export interface CodeRound {
+  readonly state: "not_asked" | "making" | "ready" | "open" | "answered" | "expired" | "none";
+  readonly asked: number;
+  readonly correct: number | null;
+  readonly startedAt: string | null;
+  readonly finishedAt: string | null;
+}
+export interface ChecksOverview {
+  readonly checks: ContestChecks;
+  readonly problems: readonly {
+    readonly letter: string;
+    readonly state: "waiting" | "making" | "ready" | "none";
+    readonly sets: readonly { readonly set: number; readonly bytes: number; readonly ownBytes: number; readonly times: readonly { readonly language: string; readonly ownMs: number; readonly ms: number }[] }[];
+    readonly reason: string | null;
+  }[];
+  readonly candidates: readonly { readonly attemptId: string; readonly displayName: string; readonly learnerName: string; readonly mark: string | null; readonly questions: CodeRound }[];
+}
+export interface CodeFound {
+  readonly code: string;
+  readonly matches: readonly { readonly attemptId: string; readonly displayName: string; readonly learnerName: string; readonly learnerEmail: string; readonly mark: string; readonly off: number }[];
+}
+export interface CandidateChecks {
+  readonly attemptId: string;
+  readonly checks: ContestChecks;
+  readonly mark: string | null;
+  readonly letters: readonly string[] | null;
+  readonly examples: readonly { readonly letter: string; readonly order: readonly number[] }[];
+  readonly sets: readonly { readonly letter: string; readonly set: number }[];
+  readonly questions: CodeRound & {
+    readonly items: readonly { readonly letter: string; readonly prompt: string; readonly code: string | null; readonly inputs: readonly string[]; readonly expected: string; readonly answer: string | null; readonly right: boolean }[] | null;
+  };
 }
 
 /** A new contest: the rest takes its default. Times with their offset ("2027-01-10T10:00:00+05:30"). */
@@ -136,6 +184,8 @@ export interface StaffProblem {
   readonly testCount: number;
   readonly hinglish: boolean;
   readonly position: number;
+  /** With different hidden tests on: how far they have come for this problem. */
+  readonly ownTests?: { readonly state: "waiting" | "making" | "ready" | "none"; readonly sets: number; readonly reason: string | null };
 }
 
 export interface RegistrationCounts {
@@ -872,6 +922,22 @@ export class ContestApi {
 
   // ---- contest CB (MCQs) ----
   /** The contest's MCQs, key and all, and whether the lobby has fixed them. */
+  /** Which of a contest's own checks the wizard may offer (P3). */
+  checksAllowed(): Promise<ContestChecksAllowed> {
+    return this.#client.request<ContestChecksAllowed>("/contests/checks-allowed");
+  }
+  /** The contest's own checks as a reviewer reads them. */
+  checks(contestId: string): Promise<ChecksOverview> {
+    return this.#client.request<ChecksOverview>(this.#path(contestId, "/checks"));
+  }
+  /** Whose page a photo shows, by the code on it. */
+  findByCode(contestId: string, code: string): Promise<CodeFound> {
+    return this.#client.request<CodeFound>(this.#path(contestId, `/checks/find?code=${encodeURIComponent(code)}`));
+  }
+  /** What one candidate was given, and what they answered about their own code. */
+  candidateChecks(contestId: string, attemptId: string): Promise<CandidateChecks> {
+    return this.#client.request<CandidateChecks>(this.#path(contestId, `/checks/candidates/${encodeURIComponent(attemptId)}`));
+  }
   mcqs(contestId: string): Promise<McqList> {
     return this.#client.request<McqList>(this.#path(contestId, "/mcqs"));
   }

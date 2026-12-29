@@ -626,6 +626,8 @@ export class LedgerStore {
     await tx.query(`DELETE FROM contest_warnings WHERE org_id = $1 AND attempt_id = $2`, params);
     await tx.query(`DELETE FROM contest_clarifications WHERE org_id = $1 AND attempt_id = $2`, params);
     await tx.query(`DELETE FROM proctor_event_counts WHERE org_id = $1 AND attempt_id = $2`, params);
+    // What they answered about their own code (0127): how many were right stays, as the scores do.
+    await tx.query(`UPDATE contest_code_rounds SET sealed = NULL WHERE org_id = $1 AND attempt_id = $2`, params);
     const contests = await tx.query<{ contest_id: string }>(
       `UPDATE contest_registrations SET display_name = ${erasedNameSql("contest_registrations")}
         WHERE org_id = $1 AND attempt_id = $2 RETURNING contest_id`,
