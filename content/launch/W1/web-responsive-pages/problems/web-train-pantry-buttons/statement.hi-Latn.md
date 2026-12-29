@@ -1,13 +1,13 @@
-Chalti train me kisi ka haath sthir nahi rehta. Pantry ke order page par plus, minus aur remove buttons sirf 24 px ke hain, aur yatri chai badhane ki jagah hata dete hain. **`style.css` me inhe angoothe se dabane layak banao.** HTML pakka hai.
+**`style.css` me chhote buttons ko angoothe se dabane layak banao.** HTML pakka hai. Abhi plus, minus aur remove sirf 24 px ke hain.
 
-`.icon-btn` buttons `.controls` me hain, har khaane ke liye ek row. Menu ke page links `.pages a` ek row me `.pages ul` ke andar hain. In sabke liye, har screen width par:
+`.icon-btn` buttons `.controls` me, har khaane ki ek row. Page links `.pages a` `.pages ul` me ek row me. Sab par, har width par:
 
-- Har button aur har link kam se kam `44px` chauda aur kam se kam `44px` ooncha hai.
-- Ek row me do padosiyon ke beech kam se kam `8px` jagah hai, number `.qty` ke paas bhi.
-- Andar ka icon bada nahi hota: har `svg` `16px` by `16px` hi rehta hai.
-- Icon, ya page link ka number, apne button ke beech me hai.
-- Koi row nahi tootti aur page kabhi sideways scroll nahi karta, 320 px se upar kisi bhi width par. 320 px par paanch page links ko 288 px milte hain.
+- Har button aur link kam se kam `44px` chauda aur `44px` ooncha.
+- Row me padosiyon ke beech kam se kam `8px`, number `.qty` ke paas bhi.
+- Icon bada na ho: har `svg` `16px` x `16px`.
+- Icon, ya page link ka number, button ke beech me.
+- Koi row na toote aur 320 px se upar sideways scroll nahi. 320 px par paanch page links 288 px baant-te hain.
 
-Checks ye size 320, 375 aur 1024 px par naapte hain. Wo mouse pointer use karte hain, touch nahi.
+Checks ye size 320, 375 aur 1024 px par naapte hain, mouse pointer se, touch nahi.
 
-Example: Veg thali ka minus button 24 × 24 se 44 × 44 ho jaata hai, aur uski chhoti line ab bhi 16 px chaudi hai, beech me.
+Example: Veg thali ka minus button 24 × 24 se 44 × 44 hota hai, aur uski line 16 px ki hi, beech me.
