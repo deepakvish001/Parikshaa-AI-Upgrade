@@ -1,6 +1,6 @@
 Entry aur exit ke log se wo member dhoondho jisne kul sabse zyada minute andar bitaye.
 
-Lines time ke order me hain. `I t id` matlab member `id` minute `t` par andar aaya, aur `O t id` matlab minute `t` par bahar gaya. Library minute `close` par band hoti hai.
+Lines time ke order me hain. `I t id` matlab member `id` minute `t` par andar aaya, aur `O t id` matlab member `id` minute `t` par bahar gaya. Library minute `close` par band hoti hai.
 
 Ye galtiyan ignore karni hain:
 
