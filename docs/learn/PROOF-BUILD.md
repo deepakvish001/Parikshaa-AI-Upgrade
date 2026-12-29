@@ -76,4 +76,7 @@ solutions, limits, checker, generators, starters, seed) hash me bilkul barabar h
 | P2 | `session_01MiRzQ5vLeRRg7R5B8EaZnB` |
 | P3 | `session_01MiRzQ5xBmFnhmzd77SaZCu` |
 | P4 | `session_01MiRzQ7uJgNhQfNvqHw2ij4` |
-| N01 · N02 · N07 · N22 (pehle namoona) | `session_01MiRzQ8sVKyqGvWMLisXdgL` · `session_01MiRzQ7iZXhyZ129Lr32cAt` · `session_01MiRzQ8Ga7CmEoAv5mChdWv` · `session_01MiRzQ94gHBEnhKRX41HMGk` |
+
+Naam wali lanes (`session_01MiRzQ` + neeche ka hissa; branch `claude/words-nXX`): N01 `8sVKyqGvWMLisXdgL` · N02 `7iZXhyZ129Lr32cAt` · N03 `94gWyc1P1ZDsUZkPg` · N04 `67bJriUpwmZhFLjXM` · N05 `6LLHCGhCro3bxTHKF` · N06 `87LEWkDZpudUXw7i8` · N07 `8Ga7CmEoAv5mChdWv` · N08 `87PTKAkB8JtBy4H3p` · N09 `7nUBHzcMvc7rVmqS7` · N10 `63CtjfwpaosFLk4PE` · N11 `8et3jbaAzBG812SpS` · N12 `7UPEWEukW72ZCHQ8B` · N13 `7HmWv54RemHVnMyu9` · N14 `8XFQxSfPucFawhsiZ` · N15 `8n3eKR3EiDvwhv8uN` · N16 `8CKckT6SgQZti5af6` · N17 `5NKJGbztK8u961UTy` · N18 `5ZT2dwpAVQaQnDQrY` · N19 `56KP2nKp2dtwqhheu` · N20 `51RSmR2SS1gxg16Qh` · N21 `7kfX3nG5DWGcrs4Ve` · N22 `94gHBEnhKRX41HMGk` · N23 `6VQy8X61Z4V9Hfio6` · N24 `73MbgiHrqwMkrsq8A` · N25 `81fB3PFaE3j6CT6zn` · N26 `73ehR7X3NB1Bd6KbJ` · N27 `8DqA12FEWfPr6fEfY` · N28 `6gFajTbKUuTL7nVNg` · N29 `56GfSj4yNYnQsV64Q` · N30 `6FqAGWtfsvD7ov19c` · N31 `9898CYZ2FS2VTnpvx` · N32 `5A66Pd9mhBdAkXQ9J` · N33 `8XnAPgQzSbf39DMow` · N34 `7ktvFr7pv8C8pXxC5` · N35 `7Jc87rFAh9s9PneEZ` · N36 `74b1hzcq6Pj6SajoS` · N37 `5GTLUadZAq2cFkUni` · N38 `5DwGfsxSE62EeNHWp` · N39 `6Dj9NgVub7n7gw4qA` · N40 `58hGMxiGGnzBa9hLG`.
+
+Ek saath itne hi session chalte hain: N25 se N40 ban chuke hain par ruke hue; jaise koi khatam ho, us session ko ek message bhejne se shuru hota hai.
