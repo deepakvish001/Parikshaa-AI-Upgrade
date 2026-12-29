@@ -1,3 +1,4 @@
+import type { WayIn } from "./safe-browser/seb.ts";
 import type { CandidateLedger, CandidateState } from "@parikshaa/api";
 import type { AiRule, ProctoringPolicy, TestLevel } from "@parikshaa/core/browser";
 import type { TimelineOp } from "./code-timeline.ts";
@@ -290,6 +291,11 @@ export class ParikshaaClient {
 
   state(): Promise<CandidateState> {
     return this.#request<CandidateState>("/attempts/me");
+  }
+
+  /** The way into this attempt in Safe Exam Browser, where its test asks for that. */
+  safeBrowser(): Promise<WayIn> {
+    return this.#request("/attempts/me/safe-browser", { method: "POST" });
   }
 
   ledger(): Promise<CandidateLedger> {
