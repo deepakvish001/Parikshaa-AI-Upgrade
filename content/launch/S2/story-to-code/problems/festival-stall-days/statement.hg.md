@@ -1,10 +1,4 @@
-Asha Jaipur ke Diwali mela me `n` din tak chaat ka stall lagati hai. Har shaam wo apni notebook me do numbers likhti hai: us din ka **cost** (stall ka kiraya, tel, aaloo, helper ki mazdoori) aur usne kitna **kamaya**. Ek din ka **profit** `earned − cost` hai. Dheeme din profit **negative** hota hai, aur jis din sirf kharcha nikle us din wo **theek 0** hota hai.
-
-Mela khatam hone par uska bhai teen sawaal poochhta hai:
-
-- Saare `n` dinon ka **total profit kya hai**? Ye negative bhi ho sakta hai.
-- **Sabse achha din kaunsa tha**: sabse bade profit wala din? Agar kai dinon ka profit sabse bada aur barabar ho, to unme se **pehla** batao. Din 1 se gine jaate hain.
-- **Profit dinon ki sabse lambi run kitni hai**: **lagatar** sabse zyada kitne din profit **0 se bada** raha? Profit 0 wala din profit day nahi hai, isliye wo run tod deta hai. Agar kisi din profit nahi hua, to jawab 0 hai.
+Tumhe ek stall ke `n` dino me har din ka **cost** aur **earnings** milta hai. Din ka **profit** `earned − cost` hai. Wo **negative** ya **theek 0** ho sakta hai. Teen sawaalon ke jawab do:
 
 Isse chaar functions se likho:
 

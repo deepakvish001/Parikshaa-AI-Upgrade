@@ -1,6 +1,4 @@
-Pune ke Shivaji Nagar ward ne abhi apne councillor ke liye vote diya hai. `m` candidates hain, ids 1 se `m` tak, aur `b` polling booths hain. Ginti khatam hone par har booth counting hall ko ek line bhejta hai: us booth par har candidate ko kitne votes mile.
-
-Returning officer, Mrs Deshpande, ko do results chahiye:
+`1` se `m` tak ids wale `m` candidates aur `b` polling booths hain. Har booth batata hai ki har candidate ko wahan kitne votes mile. Do cheezein nikaalo:
 
 - **overall winner**: wo candidate jise saare booths me milakar **sabse zyada total votes** mile;
 - **har candidate** ke liye, usne **kitne booths jeete**. Candidate booth tab jeetta hai jab use us booth par sabse zyada votes milein.

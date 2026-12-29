@@ -1,6 +1,4 @@
-It is board exam week at Sunrise Public School. In Hall 3, Mr. Dsouza writes the seating plan bench by bench: one line per bench, with the names of the students on it from the **window side**. Benches are not all full, so one bench can have 1 name and the next can have 5. He types fast, so there can be **more than one space** between two names, and spaces at the start or the end of a line.
-
-For the attendance sheet he needs the plan **by seat** instead: first everyone in seat 1 of every bench, then everyone in seat 2, and so on.
+In Hall 3, you get some lines, one per bench, with the names on that bench from the window side. One bench can have 1 name and the next 5. There can be **more than one space** between two names, and spaces at the start or end of a line. Print the names **by seat** instead: first everyone in seat 1 of every bench, then seat 2, and so on.
 
 Let `m` be the largest number of names on one bench. **Print `m` lines: line `j` has the `j`-th name of every bench that has one, in bench order, with one space between two names.** A bench with fewer than `j` names is simply skipped on line `j`.
 

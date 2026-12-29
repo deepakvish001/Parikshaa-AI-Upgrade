@@ -1,6 +1,6 @@
-Farhan Nagpur ke ek railway station ki enquiry khidki par kaam karta hai. Passengers use apne sleeper ticket ka berth number dikhate hain aur do baatein poochhte hain: berth kis tarah ki hai, aur theek saamne kaunsi berth hai.
+Tumhe sleeper coach ke `q` berth numbers milte hain. Har ek ka type aur uske theek saamne wali berth nikaalo.
 
-Sleeper coach me **72 berths** hain, 1 se 72 tak numbered. Ye **8 ke 9 blocks** me aati hain: berths 1 se 8, phir 9 se 16, aur aise hi. Har block ke andar types hamesha isi kram me hain:
+Coach me **72 berths** hain, 1 se 72 tak, **8-8 ke 9 blocks** me: 1 se 8, phir 9 se 16, aise aage. Har block ke andar types hamesha is order me hain:
 
 `LB, MB, UB, LB, MB, UB, SL, SU`
 

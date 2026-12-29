@@ -1,6 +1,4 @@
-Bhopal ke ek hostel me kuch dost mess me saath khaana khaate hain, aur term ke ant me mess poore group ka `T` rupaye ka ek bill bhejta hai. Group me `n` dost hain, aur wo hamesha roll number ke kram me line lagate hain.
-
-Wo bill aise baant'te hain:
+Tumhe `T` rupees ka ek bill aur `n` friends milte hain, jo roll number ke order me khade hain. Bill ko poore rupees me aise baanto:
 
 - Har dost ek jaisa **base share** deta hai: `T / n` rupaye, neeche round karke.
 - Jo rupaye bachte hain, yaani `T % n`, wo roll number ke kram me pehle doston ko **ek-ek** milte hain. To pehle `T % n` dost baaki se **1 rupaya zyada** dete hain.
