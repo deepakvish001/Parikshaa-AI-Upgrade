@@ -7,8 +7,10 @@
 // --- the profile ----------------------------------------------------------------------------------------
 
 /** The profile's sections, in the order a site starts with. Main column first, then the side column. */
-export const PROFILE_SECTION_IDS = ["consistency", "badges", "projects", "progress", "topics", "skills", "work", "education", "coding", "social", "other"] as const;
+export const PROFILE_SECTION_IDS = ["proof", "consistency", "contests", "badges", "projects", "progress", "topics", "skills", "work", "education", "coding", "social", "other"] as const;
 export type ProfileSectionId = (typeof PROFILE_SECTION_IDS)[number];
+/** Shown to others only once the owner agreed to the words that name them (version 2 of the notice), and only on `/u/<username>`. */
+export const PROFILE_PAGE_SECTIONS: readonly ProfileSectionId[] = ["proof", "contests"];
 /** Which column a section stands in. */
 export const PROFILE_MAIN: readonly ProfileSectionId[] = ["consistency", "badges", "projects"];
 
@@ -54,14 +56,16 @@ export interface ProfileBody {
   readonly other: readonly ProfileLink[];
   /** Sections the learner keeps from others when their profile is open. */
   readonly keptBack: readonly ProfileSectionId[];
+  /** A search engine may list the open page. Off until the learner says so. */
+  readonly listed: boolean;
 }
 
 export const PROFILE_LIMITS = { headline: 80, about: 400, skills: 30, skill: 30, projects: 8, work: 10, education: 6, links: 8, name: 100, what: 400, url: 300, label: 40, tech: 8 } as const;
 
-export const EMPTY_PROFILE: ProfileBody = { headline: "", about: "", cover: "paper", skills: [], projects: [], work: [], education: [], coding: [], social: [], other: [], keptBack: [] };
+export const EMPTY_PROFILE: ProfileBody = { headline: "", about: "", cover: "paper", skills: [], projects: [], work: [], education: [], coding: [], social: [], other: [], keptBack: [], listed: false };
 
 /** The words a learner agrees to when they open their profile; a new version asks again. */
-export const PROFILE_NOTICE_VERSION = 1;
+export const PROFILE_NOTICE_VERSION = 2;
 
 const record = (value: unknown): Readonly<Record<string, unknown>> => (typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Readonly<Record<string, unknown>>) : {});
 const list = (value: unknown): readonly unknown[] => (Array.isArray(value) ? value : []);
@@ -140,6 +144,7 @@ export function normalizeProfile(input: unknown): ProfileBody {
     social: links(r["social"]),
     other: links(r["other"]),
     keptBack: PROFILE_SECTION_IDS.filter((id) => list(r["keptBack"]).includes(id)),
+    listed: r["listed"] === true,
   };
 }
 

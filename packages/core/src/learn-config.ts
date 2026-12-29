@@ -100,6 +100,7 @@ export const LEARN_FEATURE_IDS = [
   "taskBar",
   // ---- Lane D ----
   "publicProfile",
+  "profilePage",
   "smartLists",
   // ---- Lane E ----
   "reportProblem",

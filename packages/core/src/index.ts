@@ -54,6 +54,7 @@ export * from "./learn-planner.js";
 export * from "./plan-ask.js";
 // ---- Lane D ----
 export * from "./learn-space.js";
+export * from "./usernames.js";
 // ---- Lane E ----
 export * from "./learn-account.js";
 // ---- Lane F ----

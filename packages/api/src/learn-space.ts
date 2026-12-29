@@ -7,6 +7,9 @@ import {
   normalizeSmartRule,
   normalizeSpaceSettings,
   PROFILE_NOTICE_VERSION,
+  PROFILE_PAGE_SECTIONS,
+  usernameChosenOk,
+  usernameReserved,
   smartPick,
   type CompanyWindow,
   type LearnConfig,
@@ -55,9 +58,26 @@ const BOOKMARKS = "Bookmarks";
 export const MAX_LISTS = 30;
 /** The most a company's page puts in a list at once. */
 const COMPANY_LIST = 100;
-/** A username that may be an address of Learn's: no `_`, unlike the older pages (LANE_ROUTE, web screens.ts). */
-const USERNAME = /^[a-z0-9][a-z0-9-]{2,29}$/;
-const RESERVED = new Set(["admin", "administrator", "staff", "support", "help", "moderator", "owner", "parikshaa", "official", "team", "root", "system", "null", "undefined", "me", "edit", "settings"]);
+/**
+ * What a learner has shown they can do, as others may see it (docs/learn/PROOF-BUILD.md P2 `proofOf`): how many of their
+ * solves are verified, and the Pramaan Score with the days it stood at. Null: nothing to show, and the part is not there.
+ */
+export interface ShownProof {
+  readonly verified: number;
+  readonly solved: number;
+  readonly score: number | null;
+  readonly history: readonly { readonly at: string; readonly score: number }[];
+}
+export type ProofOf = (orgId: OrgId, learnerId: string) => Promise<ShownProof | null>;
+
+/** What the profile's own page tells apart: DSA, SQL, web and ML problems. */
+export type SolvedKind = "dsa" | "sql" | "web" | "ml";
+type Levels = Readonly<Record<"easy" | "medium" | "hard", { solved: number; of: number }>>;
+const noLevels = (): Levels => ({ easy: { solved: 0, of: 0 }, medium: { solved: 0, of: 0 }, hard: { solved: 0, of: 0 } });
+const kindOf = (p: ProblemBrief): SolvedKind => {
+  const family = familyOf(p.slug);
+  return family === "dsa" && (p.languages.includes("sql") || p.language === "sql") ? "sql" : family;
+};
 
 /** The site's one source of streaks and badges (lane A's, learn-badges.ts), as the profile reads it. */
 export type ProfileBadges = Pick<LearnBadges, "earned"> & { readonly streak: Pick<LearnBadges["streak"], "shown"> };
@@ -119,6 +139,7 @@ export class LearnSpace implements LaneService {
   #seen: { day: string; keys: Set<string> } = { day: "", keys: new Set() };
 
   readonly #badges: ProfileBadges;
+  #proofOf: ProofOf = () => Promise.resolve(null);
 
   constructor(base: LaneBase, badges: ProfileBadges) {
     this.base = base;
@@ -397,6 +418,11 @@ export class LearnSpace implements LaneService {
     return { intro: settings.posts.intro, ...found };
   }
 
+  /** Where the proof on a profile comes from, once there is a service that has it. */
+  useProof(proofOf: ProofOf): void {
+    this.#proofOf = proofOf;
+  }
+
   async deleteExperience(site: PracticeSite, learner: Learner, id: string): Promise<void> {
     if (!(await this.store.deleteExperience(site.orgId, learner.id, id))) throw new PracticeError("not_found", "Only a write-up of yours that is not published can be deleted; on a published one, take your name off");
   }
@@ -425,12 +451,16 @@ export class LearnSpace implements LaneService {
     ]);
     const totals = { ...activityTotals(days), bestRun: badges.longest, currentRun: badges.current };
     const solvedIds = new Set(standing.flatMap((s) => (s.solved ? [s.problemId] : [])));
-    const levels = { easy: { solved: 0, of: 0 }, medium: { solved: 0, of: 0 }, hard: { solved: 0, of: 0 } };
+    const levels = noLevels();
+    const kinds: Record<SolvedKind, Levels> = { dsa: noLevels(), sql: noLevels(), web: noLevels(), ml: noLevels() };
     const topics = new Map<string, { solved: number; of: number }>();
     for (const p of pool.code) {
       const has = solvedIds.has(p.id);
       levels[p.difficulty].of++;
       if (has) levels[p.difficulty].solved++;
+      const kind = kinds[kindOf(p)][p.difficulty];
+      kind.of++;
+      if (has) kind.solved++;
       for (const tag of topicsToRead(p, patternsOfTags(p.tags, patterns))) {
         const t = topics.get(tag) ?? { solved: 0, of: 0 };
         topics.set(tag, { solved: t.solved + (has ? 1 : 0), of: t.of + 1 });
@@ -443,6 +473,7 @@ export class LearnSpace implements LaneService {
       years: [...years],
       totals,
       levels,
+      kinds,
       topics: [...topics].map(([tag, t]) => ({ tag, ...t })).sort((a, b) => b.solved - a.solved || b.of - a.of || a.tag.localeCompare(b.tag)).slice(0, 40),
       badges: badges.earned.filter((b) => !visitor || b.writeUps === null || b.writeUps <= named).map(({ id, title, line, art, tone }) => ({ id, title, line, art, tone })),
     };
@@ -468,14 +499,14 @@ export class LearnSpace implements LaneService {
     return { current, longest, earned: await this.#badges.earned(orgId, learnerId) };
   }
 
-  /** The sections staff show, without the badges while Achievements is off. */
+  /** The sections staff show, without the badges while Achievements is off, and what only the profile's own page has while that is off. */
   #shown(settings: SpaceSettings, config: LearnConfig): ProfileSectionId[] {
     const badges = config.screens.some((s) => s.id === "achievements" && s.state === "on");
-    return settings.profile.sections.filter((s) => s.on && (s.id !== "badges" || badges)).map((s) => s.id);
+    return settings.profile.sections.filter((s) => s.on && (s.id !== "badges" || badges) && (config.features.profilePage || !PROFILE_PAGE_SECTIONS.includes(s.id))).map((s) => s.id);
   }
 
   async profile(site: PracticeSite, learner: Learner) {
-    const [under18, stored, record, settings, account, config] = await Promise.all([this.store.saidUnder18(site.orgId, learner.id), this.store.profile(site.orgId, learner.id), this.#record(site.orgId, learner.id), this.settings(site.orgId), this.base.community.myProfile(site, learner), this.base.settings(site.orgId)]);
+    const [name, under18, stored, record, settings, account, config] = await Promise.all([this.base.community.usernameState(site.orgId, learner.id), this.store.saidUnder18(site.orgId, learner.id), this.store.profile(site.orgId, learner.id), this.#record(site.orgId, learner.id), this.settings(site.orgId), this.base.community.myProfile(site, learner), this.base.settings(site.orgId)]);
     return {
       name: learner.name,
       joinedAt: learner.createdAt,
@@ -483,12 +514,16 @@ export class LearnSpace implements LaneService {
       sections: this.#shown(settings, config),
       body: stored === null ? EMPTY_PROFILE : normalizeProfile(stored.body),
       ...record,
-      open: this.#open(stored, account.username, config.features.publicProfile, under18),
+      open: this.#open(stored, account.username, config, under18, name),
     };
   }
 
-  #open(stored: StoredProfile | null, username: string | null, allowed: boolean, under18: boolean) {
+  #open(stored: StoredProfile | null, username: string | null, config: LearnConfig, under18: boolean, name: { readonly changesFrom: string | null; readonly was: string | null }) {
+    const { publicProfile: allowed, profilePage } = config.features;
     return {
+      ...name,
+      /** The profile's own page, where the site has them; else its address is Learn's. */
+      page: allowed && profilePage && username !== null ? `/u/${username}` : null,
       /** Staff let learners open their profiles on this site. */
       allowed,
       on: (stored?.public ?? false) && !under18,
@@ -498,7 +533,7 @@ export class LearnSpace implements LaneService {
       views: stored?.views ?? 0,
       closedByStaff: stored === null || stored.hiddenAt === null ? null : stored.hiddenReason || "Hidden by the site's team",
       /** The words were changed since the learner agreed. */
-      noticeOld: stored !== null && stored.public && stored.noticeVersion < PROFILE_NOTICE_VERSION,
+      noticeOld: profilePage && stored !== null && stored.public && stored.noticeVersion < PROFILE_NOTICE_VERSION,
     };
   }
 
@@ -507,33 +542,41 @@ export class LearnSpace implements LaneService {
   }
 
   /** Opens the profile to anyone with its address, or closes it. Closing also closes the older pages' one. */
-  async setOpen(site: PracticeSite, learner: Learner, input: { readonly on: false } | { readonly on: true; readonly username: string; readonly adult: true }) {
+  async setOpen(site: PracticeSite, learner: Learner, input: { readonly on: false } | { readonly on: true; readonly username: string; readonly adult: true; /** The version of the words the learner read; a client from before the second sends none. */ readonly notice?: number | undefined }) {
     const account = await this.base.community.myProfile(site, learner);
     if (!input.on) {
       const stored = await this.store.setOpen(site.orgId, learner.id, null, new Date(this.base.now()));
       if (account.username !== null && account.public) await this.base.community.saveProfile(site, learner, { username: account.username, public: false, bio: account.bio });
-      return this.#open(stored, account.username, (await this.base.settings(site.orgId)).features.publicProfile, await this.store.saidUnder18(site.orgId, learner.id));
+      return this.#open(stored, account.username, await this.base.settings(site.orgId), await this.store.saidUnder18(site.orgId, learner.id), await this.base.community.usernameState(site.orgId, learner.id));
     }
     const username = input.username.trim().toLowerCase();
-    if (!USERNAME.test(username)) throw new PracticeError("invalid", "A username is 3 to 30 small letters, digits and -, starting with a letter or digit");
-    if (RESERVED.has(username)) throw new PracticeError("slug_taken", "That username is taken");
+    if (!usernameChosenOk(username)) throw new PracticeError("invalid", "A username is 3 to 30 small letters, digits and -, starting with a letter or digit");
+    if (usernameReserved(username) && username !== account.username) throw new PracticeError("slug_taken", "That username is taken");
     if (await this.store.saidUnder18(site.orgId, learner.id)) throw new PracticeError("invalid", "You told a contest that you are under 18, so your profile stays private");
     // The name first: if it is taken, nothing is opened.
     await this.base.community.saveProfile(site, learner, { username, public: account.public, bio: account.bio });
-    return this.#open(await this.store.setOpen(site.orgId, learner.id, { notice: PROFILE_NOTICE_VERSION }, new Date(this.base.now())), username, true, false);
+    const stored = await this.store.setOpen(site.orgId, learner.id, { notice: Math.min(input.notice ?? 1, PROFILE_NOTICE_VERSION) }, new Date(this.base.now()));
+    return this.#open(stored, username, await this.base.settings(site.orgId), false, await this.base.community.usernameState(site.orgId, learner.id));
   }
 
   /** An open profile, as anyone with its address sees it: only the sections the site shows and its owner did not keep back. */
   async publicProfile(site: PracticeSite, username: string, reader: { readonly learner: Learner | null; readonly ip: string }) {
     const stored = await this.store.openProfile(site.orgId, username.toLowerCase());
     if (stored === null) throw new PracticeError("not_found", "No such profile");
-    const [record, settings, config] = await Promise.all([this.#record(site.orgId, stored.learnerId, true), this.settings(site.orgId), this.base.settings(site.orgId)]);
-    const body = normalizeProfile(stored.body);
-    const sections = this.#shown(settings, config).filter((id) => !body.keptBack.includes(id));
-    const shows = (id: ProfileSectionId) => sections.includes(id);
+    const view = await this.view(site.orgId, stored);
     if (reader.learner?.id !== stored.learnerId && this.#firstToday(stored.learnerId, reader.learner?.id ?? reader.ip)) await this.store.addView(site.orgId, stored.learnerId);
+    return { username: username.toLowerCase(), ...view };
+  }
+
+  /** What an open profile shows, on any page of it: what its owner keeps back, and what staff do not show, is left out here. */
+  async view(orgId: OrgId, stored: StoredProfile & { readonly name: string; readonly joinedAt: string }, record?: Awaited<ReturnType<LearnSpace["recordOf"]>>) {
+    const [got, settings, config] = await Promise.all([record ?? this.recordOf(orgId, stored.learnerId), this.settings(orgId), this.base.settings(orgId)]);
+    record = got;
+    const body = normalizeProfile(stored.body);
+    // What the first notice did not name waits until its owner agrees to the second.
+    const sections = this.#shown(settings, config).filter((id) => !body.keptBack.includes(id) && (stored.noticeVersion >= 2 || !PROFILE_PAGE_SECTIONS.includes(id)));
+    const shows = (id: ProfileSectionId) => sections.includes(id);
     return {
-      username: username.toLowerCase(),
       name: stored.name,
       joinedAt: stored.joinedAt,
       sections,
@@ -543,6 +586,7 @@ export class LearnSpace implements LaneService {
       years: shows("consistency") ? record.years : [],
       totals: shows("consistency") ? record.totals : null,
       levels: shows("progress") ? record.levels : null,
+      kinds: shows("progress") ? record.kinds : null,
       topics: shows("topics") ? record.topics : [],
       badges: shows("badges") ? record.badges : [],
       body: {
@@ -557,8 +601,30 @@ export class LearnSpace implements LaneService {
         social: shows("social") ? body.social : [],
         other: shows("other") ? body.other : [],
         keptBack: [],
+        listed: body.listed,
       } satisfies ProfileBody,
     };
+  }
+
+  /** An open profile's numbers, as others may see them. */
+  recordOf(orgId: OrgId, learnerId: string) {
+    return this.#record(orgId, learnerId, true);
+  }
+  /** What only the profile's own page has: the contests and the proof, of a learner who shows them. */
+  async pageParts(orgId: OrgId, learnerId: string) {
+    const [contests, proof] = await Promise.all([
+      this.base.community.contestsOf(orgId, learnerId),
+      // The proof is another service's: without it the page still opens, without that part.
+      this.#proofOf(orgId, learnerId).catch((error: unknown) => {
+        this.base.warn(`Learn space: a profile's proof was not read (${error instanceof Error ? error.name : typeof error})`);
+        return null;
+      }),
+    ]);
+    return { contests, proof };
+  }
+  /** Counts a reader once a day. */
+  async countView(orgId: OrgId, learnerId: string, reader: string): Promise<void> {
+    if (this.#firstToday(learnerId, reader)) await this.store.addView(orgId, learnerId);
   }
 
   /** Whether this reader is new to the profile today, on this server. */

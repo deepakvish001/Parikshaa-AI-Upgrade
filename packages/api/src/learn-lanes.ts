@@ -20,6 +20,8 @@ import { LearnPlanner } from "./learn-planner.js";
 import { LearnPotd } from "./learn-potd.js";
 import { registerLearnPlannerRoutes } from "./learn-planner-routes.js";
 import { LearnPublic } from "./learn-public.js";
+import { ProfilePages } from "./learn-profile-page.js";
+import { registerProfilePageRoutes } from "./learn-profile-page-routes.js";
 import { registerLearnPublicRoutes } from "./learn-public-routes.js";
 import { LearnSocial } from "./learn-social.js";
 import { registerLearnSocialRoutes } from "./learn-social-routes.js";
@@ -44,6 +46,7 @@ export interface LearnLanes {
   readonly aptitude: LearnAptitude;
   readonly ide: LearnIde;
   readonly public: LearnPublic;
+  readonly profilePages: ProfilePages;
   readonly notices: LearnNotices;
   readonly stageTests: LearnStageTests;
   readonly aiWork: LearnAiWork;
@@ -66,6 +69,7 @@ export function createLearnLanes(base: LaneBase): LearnLanes {
   const aptitude = new LearnAptitude(base);
   const ide = new LearnIde(base);
   const pages = new LearnPublic(base, { contests });
+  const profilePages = new ProfilePages(base, space, pages);
   const notices = new LearnNotices(base);
   const stageTests = new LearnStageTests(base, badges.streak);
   const potd = new LearnPotd(base);
@@ -95,6 +99,7 @@ export function createLearnLanes(base: LaneBase): LearnLanes {
     aptitude,
     ide,
     public: pages,
+    profilePages,
     notices,
     stageTests,
     aiWork,
@@ -124,6 +129,7 @@ export function registerLearnLaneRoutes(routes: LaneRoutes, lanes: LearnLanes, d
   registerLearnAptitudeRoutes(routes, all, lanes.aptitude);
   registerLearnIdeRoutes(routes, all, lanes.ide);
   registerLearnPublicRoutes(routes, all, lanes.public);
+  registerProfilePageRoutes(routes, all, lanes.profilePages);
   registerLearnNoticeRoutes(routes, all, lanes.notices);
   registerLearnStageTestsRoutes(routes, all, lanes.stageTests);
   registerLearnAiWorkRoutes(routes, all, lanes.aiWork);
