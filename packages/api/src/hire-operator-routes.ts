@@ -91,7 +91,7 @@ export function registerHireOperatorRoutes(
       return await fn(actor);
     } catch (error) {
       if (!(error instanceof OperatorRefused)) throw error;
-      const status = { not_found: 404, operator_needs_2fa: 403, email_taken: 409, invalid: 422 }[error.code];
+      const status = { not_found: 404, nobody: 404, operator_needs_2fa: 403, email_taken: 409, invalid: 422 }[error.code];
       await reply.code(status as 404).send(error.code === "not_found" ? { error: "not_found" } : { error: error.code, message: error.message });
       return undefined;
     }

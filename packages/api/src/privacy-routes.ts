@@ -43,6 +43,14 @@ export const noticeSchema = z.object({
   collected: z.array(z.string()).readonly(),
   rights: z.array(z.string()).readonly(),
   translations: z.object({ hi: z.object({ collected: z.array(z.string()).readonly(), rights: z.array(z.string()).readonly() }) }),
+  test: z
+    .object({
+      lines: z.array(z.string()).readonly(),
+      automatic: z.array(z.string()).readonly().describe("What happens by itself."),
+      hi: z.object({ lines: z.array(z.string()).readonly(), automatic: z.array(z.string()).readonly() }),
+    })
+    .optional()
+    .describe("How a job's test is watched, line by line, English and Hindi: everything its level does. Agreeing names this notice's hash."),
 });
 
 const settingsBody = z.object({

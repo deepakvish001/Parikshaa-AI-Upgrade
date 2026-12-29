@@ -12,6 +12,7 @@ import {
   type PipelineRow,
   type RejectReason,
   type RoundKind,
+  type RoundResultStatus,
   type Screening,
   type ScreenRecommendation,
 } from "@parikshaa/store";
@@ -49,6 +50,8 @@ export const MAX_TEXT = 2000;
 
 export interface HirePipelineOptions {
   readonly jobs: HireStore;
+  /** The jobs this actor sees (`Hire.jobs`). */
+  readonly list: (actor: Actor) => Promise<readonly { readonly id: string; readonly title: string }[]>;
   readonly pipeline: HirePipelineStore;
   readonly screenings: Pick<HireScreeningStore, "screening">;
   readonly identity: IdentityStore;
@@ -92,6 +95,31 @@ export interface PipelineView extends Omit<Pipeline, "rows"> {
     readonly reviewSlaDays: number;
     readonly rounds: readonly { readonly id: string; readonly kind: RoundKind; readonly title: string; readonly position: number }[];
   };
+}
+
+/** What an application waits for the company to do: read it, send its test or look at it, and so on. `signs`: cheating signs nobody has looked at. */
+export const ASKS = ["read", "send_test", "test", "send_interview", "interview", "signs", "review", "offer"] as const;
+export type Ask = (typeof ASKS)[number];
+export interface Waiting {
+  readonly ask: Ask;
+  readonly n: number;
+  /** The round where most of them stand; null for `signs`, which may be in any. */
+  readonly roundId: string | null;
+}
+export interface HireHome {
+  /** The jobs where something waits, those with the most first. */
+  readonly jobs: readonly { readonly id: string; readonly title: string; readonly waiting: number; readonly asks: readonly Waiting[] }[];
+}
+
+/** What those who stand in this round with this result wait for; null when it is the candidate's turn. */
+export function askOf(kind: RoundKind, status: RoundResultStatus | null): Exclude<Ask, "signs"> | null {
+  if (kind === "screen") return "read";
+  if (kind === "review") return "review";
+  if (status === "invited" || (status === "in_progress" && kind !== "offer")) return null;
+  if (kind === "offer") return "offer";
+  const over = status === "done" || status === "abandoned";
+  if (kind === "assessment") return over ? "test" : "send_test";
+  return over ? "interview" : "send_interview";
 }
 
 /** One application for the drawer, as this actor may see it (S22). */
@@ -207,6 +235,33 @@ export class HirePipeline {
   }
 
   // --- reading ------------------------------------------------------------------
+
+  /** What waits for the company, over the jobs this actor sees. */
+  async home(actor: Actor): Promise<HireHome> {
+    this.#require(actor, "hire:review");
+    const [jobs, standings] = await Promise.all([this.#o.list(actor), this.#o.pipeline.standings(actor.orgId)]);
+    const found = jobs.flatMap((job) => {
+      const asks = new Map<Ask, { n: number; most: number; roundId: string | null }>();
+      const add = (ask: Ask, n: number, roundId: string | null) => {
+        if (n === 0) return;
+        const so = asks.get(ask) ?? { n: 0, most: 0, roundId: null };
+        asks.set(ask, { n: so.n + n, ...(n > so.most ? { most: n, roundId } : { most: so.most, roundId: so.roundId }) });
+      };
+      let waiting = 0;
+      for (const s of standings) {
+        if (s.jobId !== job.id) continue;
+        const ask = askOf(s.kind, s.status);
+        if (ask !== null) {
+          waiting += s.n;
+          add(ask, s.n, s.roundId);
+        }
+        add("signs", s.signs, null);
+      }
+      if (asks.size === 0) return [];
+      return [{ id: job.id, title: job.title, waiting, asks: ASKS.flatMap((ask) => (asks.has(ask) ? [{ ask, n: asks.get(ask)!.n, roundId: asks.get(ask)!.roundId }] : [])) }];
+    });
+    return { jobs: found.sort((a, b) => b.waiting - a.waiting) };
+  }
 
   async pipeline(actor: Actor, jobId: string, filter: PipelineFilter): Promise<PipelineView> {
     this.#require(actor, "hire:review");

@@ -51,10 +51,13 @@ async function candidate(email: string, name = "Asha Rao") {
   await app.inject({ method: "POST", url: "/candidate/code", payload: { email } });
   const { token } = (await app.inject({ method: "POST", url: "/candidate/verify", payload: { email, code: code(email), keep: false } })).json() as { token: string };
   expect((await as(token, "PUT", "/candidate/profile", { name, phone: "9876543210", details: { headline: "Payments" } })).statusCode).toBe(200);
-  const docx = zipSync({
-    "[Content_Types].xml": strToU8('<Types><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'),
-    "word/document.xml": strToU8("<w:document><w:body><w:p><w:r><w:t>Go, SQL and Kafka for three years at a payments company in Pune.</w:t></w:r></w:p></w:body></w:document>"),
-  });
+  const docx = zipSync(
+    {
+      "[Content_Types].xml": strToU8('<Types><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'),
+      "word/document.xml": strToU8("<w:document><w:body><w:p><w:r><w:t>Go, SQL and Kafka for three years at a payments company in Pune.</w:t></w:r></w:p></w:body></w:document>"),
+    },
+    { mtime: new Date(2026, 0, 1) }, // The same words are the same file, whenever they are packed.
+  );
   const up = await as(token, "PUT", "/candidate/resume", { name: "cv.docx", file: Buffer.from(docx).toString("base64") });
   expect(up.statusCode, up.payload).toBe(200);
   return token;

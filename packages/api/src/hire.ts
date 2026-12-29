@@ -1,5 +1,5 @@
 import { randomInt } from "node:crypto";
-import type { OrgId } from "@parikshaa/core";
+import { aiRuleNamed, testLevelOf, type AiRule, type OrgId, type TestLevel } from "@parikshaa/core";
 import { PublicCodeTaken, type HireStore, type IdentityStore, type Job, type JobFields, type JobSummary, type RoundFields, type RoundKind, type ScreeningQuestion } from "@parikshaa/store";
 import { Forbidden } from "./service.js";
 import { can, type Actor, type Permission } from "./staff-auth.js";
@@ -42,9 +42,9 @@ export const DEFAULT_ROUNDS: readonly RoundFields[] = [
 ];
 
 /** Whether a candidate may use AI in a round (M3), as the company says it before they apply. */
-export const AI_RULES = ["off", "limited", "allowed"] as const;
-export type AiRule = (typeof AI_RULES)[number];
-export const aiRuleOf = (config: Readonly<Record<string, unknown>>): AiRule | null => AI_RULES.find((r) => r === config["aiRule"]) ?? null;
+export const aiRuleOf = (config: Readonly<Record<string, unknown>>): AiRule | null => aiRuleNamed(config["aiRule"]);
+/** How strictly a test round is watched (M4); null: as its exam says. */
+export const levelOf = (round: { readonly kind: RoundKind; readonly config: Readonly<Record<string, unknown>> }): TestLevel | null => (round.kind === "assessment" ? testLevelOf(round.config["proctoring"]) : null);
 
 /** Until verified (S18): open jobs, applications per job. */
 export const UNVERIFIED_LIMITS = { openJobs: 2, applicants: 100 } as const;
@@ -329,6 +329,7 @@ export function roundProblems(rounds: readonly { readonly kind: RoundKind; reado
     if (r.kind === "assessment") {
       number("daysToComplete", 1, 14);
       number("passPercent", 0, 100);
+      if (c["proctoring"] !== undefined && testLevelOf(c["proctoring"]) === null) problems.push(`Round ${n + 1}: proctoring is secure, strict or maximum.`);
     }
     if (r.kind === "ai_interview") {
       number("questions", 2, 8);

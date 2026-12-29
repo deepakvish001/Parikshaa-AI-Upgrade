@@ -40,6 +40,7 @@ import {
   type LedgerEntry,
   type OrgId,
   type ProbeTarget,
+  type RoundRules,
   type QuestionId,
   type QuestionScore,
   type Timestamp,
@@ -411,6 +412,16 @@ export class ExamService {
     return (await this.#store.spendSince(scope, monthStart(this.#now()))) < cap;
   }
 
+  /** Whether the organisation may spend on the model this month: for saying no before queuing work that would be refused. */
+  withinSpend(orgId: OrgId): Promise<boolean> {
+    return this.#withinBudget(staffScope(orgId));
+  }
+
+  /** Whether there is a runner to run code on. */
+  get runsCode(): boolean {
+    return this.#runner !== null;
+  }
+
   /**
    * A model call staff asked for outside any attempt — drafting a test from a
    * job description. Refused once the month's
@@ -420,7 +431,7 @@ export class ExamService {
   async authoring<T>(
     actor: Actor,
     run: (client: Anthropic, model: string) => Promise<{ readonly result: T; readonly usage: ReportedUsage }>,
-    options: { readonly permission?: Permission; readonly route?: "author" | "grade" | "assess" } = {},
+    options: { readonly permission?: Permission; readonly route?: "author" | "grade" | "assess" | "drafts" } = {},
   ): Promise<T> {
     const scope = this.#require(actor, options.permission ?? "exam:write");
     if (!(await this.#withinBudget(scope))) throw new SpendCapReached();
@@ -508,6 +519,16 @@ export class ExamService {
    * reveal scores mid-exam and turn the assessment into a feedback loop for
    * defeating it.
    */
+  /** Whether an attempt is still being sat. */
+  async isOpen(orgId: OrgId, attemptId: AttemptId): Promise<boolean> {
+    return (await this.#context(candidateOf({ orgId, attemptId }), attemptId)).projection.attempt.state === "in_progress";
+  }
+
+  /** Whose attempt it is, as its first entry says: to issue its token again (safe-browser.ts). */
+  async candidateOf(orgId: OrgId, attemptId: AttemptId): Promise<CandidateId> {
+    return (await this.#context(candidateOf({ orgId, attemptId }), attemptId)).projection.attempt.candidateId;
+  }
+
   async candidateLedger(access: CandidateAccess): Promise<CandidateLedger> {
     const { record, projection } = await this.#context(candidateOf(access), access.attemptId);
     const sealed = projection.attempt.state !== "in_progress";
@@ -641,7 +662,7 @@ export class ExamService {
     if (first === undefined || first.event.type !== "attempt_started") {
       throw new AttemptError("invalid_state", "Ledger does not open with attempt_started");
     }
-    const definition = await this.#store.loadExam(scope, first.event.examId);
+    const definition = await this.#store.loadExamFor(scope, first.event.examId, id);
     if (definition === null) {
       throw new AttemptError("not_found", `No such exam: ${first.event.examId}`);
     }
@@ -919,8 +940,14 @@ export class ExamService {
       await this.#meter?.refund(actor.orgId, id);
       throw error;
     }
+    await this.#countSeen(scope, exam, id);
     await this.#audit(actor, "attempt.started", id, { examId });
     return id;
+  }
+
+  /** One more person was given these bank questions (H6). A count for authors: a start never fails for it. */
+  async #countSeen(scope: Scope, exam: Exam, attemptId: AttemptId): Promise<void> {
+    await this.#store.countSeen(scope, exam.id, resolvePaper(exam, attemptId)).catch(() => undefined);
   }
 
   /**
@@ -943,7 +970,9 @@ export class ExamService {
     /** The privacy notice the candidate agreed to before starting, if they were asked. */
     consent?: { readonly noticeVersion: number; readonly noticeHash: string },
     /** Compensatory time set for this candidate beforehand (CL62): in the ledger from the start, with who set it. */
-    extra?: { readonly extraMs: number; readonly reason: string; readonly decidedBy: { readonly userId: string; readonly name: string } } | null,
+    extra?: ExtraAtStart | readonly ExtraAtStart[] | null,
+    /** What a job's round asks of this attempt (docs/HIRE-V2.md §10 M3, M4): kept with it before it starts. */
+    rules?: RoundRules | null,
   ): Promise<void> {
     const scope = staffScope(orgId);
     const exam = loaded ?? (await this.#store.loadExam(scope, examId));
@@ -955,6 +984,7 @@ export class ExamService {
     // Idempotent, so that a redemption can finish a start an earlier one began
     // and did not complete: the invitation already names this attempt.
     await this.#store.ensureAttempt(scope, attemptId, examId, candidateId);
+    if (rules != null) await this.#store.setRoundRules(scope, attemptId, rules);
     let started = true;
     try {
       await this.#store.append(
@@ -986,7 +1016,10 @@ export class ExamService {
         });
     }
     if (!started) return;
-    if (extra != null) await this.#store.append(scope, attemptId, { type: "time_extended", attemptId, extraMs: extra.extraMs, reason: extra.reason, decidedBy: extra.decidedBy });
+    await this.#countSeen(scope, exam, attemptId);
+    for (const e of extra == null ? [] : Array.isArray(extra) ? (extra as readonly ExtraAtStart[]) : [extra as ExtraAtStart]) {
+      await this.#store.append(scope, attemptId, { type: "time_extended", attemptId, extraMs: e.extraMs, reason: e.reason, decidedBy: e.decidedBy });
+    }
     // The audit log is append-only and outlives an erasure, so it names the
     // invitation and the attempt, never the candidate.
     await this.#store.appendAudit(scope, {
@@ -2322,6 +2355,13 @@ export interface UsageSummary extends UsageReport {
   readonly monthStartedAt: string;
   readonly spentThisMonthMicroUsd: number;
   readonly monthlyCapMicroUsd: number | null;
+}
+
+/** Time an attempt starts with, beyond its exam's: how much, why, and who set it. */
+export interface ExtraAtStart {
+  readonly extraMs: number;
+  readonly reason: string;
+  readonly decidedBy: { readonly userId: string; readonly name: string };
 }
 
 export interface CandidateState {

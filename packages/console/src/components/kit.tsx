@@ -10,6 +10,9 @@ import { Menu, type MenuItem } from "@parikshaa/brand/ui";
  * Styles are in `styles.css` under "the console kit".
  */
 
+/** For a lazy page that draws a layer over the document (src/hire): taken from here, react-dom stays in the entry's own chunk. */
+export { createPortal };
+
 // --- the page header -----------------------------------------------------------
 
 interface Slots {

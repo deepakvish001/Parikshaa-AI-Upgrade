@@ -76,6 +76,12 @@ export function validateQuestion(question: Question, at: string): ExamProblem[] 
     });
   }
 
+  if (question.aiRule !== undefined && !["off", "limited", "allowed"].includes(question.aiRule)) {
+    problems.push({ path: `${at}.aiRule`, message: "AI on a question is off, limited or allowed." });
+  } else if (question.aiRule === "off" && question.kind === "code" && question.aiAssist === true) {
+    problems.push({ path: `${at}.aiRule`, message: "This question offers the AI assistant: say AI is limited or allowed, or take the assistant away." });
+  }
+
   const weights = question.rubric.map((c) => c.weight);
   if (weights.some((w) => !Number.isFinite(w) || w <= 0)) {
     problems.push({ path: `${at}.rubric`, message: "Every rubric criterion needs a weight greater than zero." });

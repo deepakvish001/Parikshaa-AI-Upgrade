@@ -128,13 +128,25 @@ export interface GuardianNotice {
   readonly hiLatn: readonly string[];
 }
 
-type Lines = { readonly en: string; readonly hi: string };
+export type Lines = { readonly en: string; readonly hi: string };
 type GuardianLines = Lines & { readonly hiLatn: string };
 
 /** The microphone (policy.audio): its loudness is measured on the device; no sound is recorded or sent (core domain.ts). */
-const AUDIO: Lines = {
+export const AUDIO: Lines = {
   en: "Your microphone: how loud it is around you is measured on your own device. No sound is recorded or sent; only that speech or noise was heard, and when, is kept for a reviewer.",
   hi: "आपका माइक्रोफ़ोन: आपके आस-पास कितनी आवाज़ है, यह आपके अपने डिवाइस पर मापा जाता है। कोई आवाज़ रिकॉर्ड या भेजी नहीं जाती; सिर्फ़ यह कि बोलना या शोर सुना गया, और कब, समीक्षक के लिए रखा जाता है।",
+};
+
+/** The face check (policy.faceCheck). */
+export const FACE_CHECK: Lines = {
+  en: "Your camera's picture is checked on your own device for no face, more than one face, or a face turned away. When it finds one, a camera photo is taken and kept for a reviewer, with what it found and when.",
+  hi: "आपके कैमरे की तस्वीर आपके अपने डिवाइस पर जाँची जाती है: कोई चेहरा नहीं, एक से ज़्यादा चेहरे, या चेहरा दूसरी ओर। ऐसा मिलने पर कैमरे की एक फ़ोटो ली जाती है और समीक्षक के लिए रखी जाती है, साथ में क्या मिला और कब।",
+};
+
+/** Keys, menus and pastes refused. */
+export const BLOCKED: Lines = {
+  en: "Which keys and menus were blocked (copy, paste from outside, right-click, print, developer tools), and when.",
+  hi: "कौन-सी कुंजियाँ और मेनू रोके गए (कॉपी, बाहर से पेस्ट, राइट-क्लिक, प्रिंट, डेवलपर टूल), और कब।",
 };
 
 /** An erased account's contest data waits for the contest's review (§7.5; integrity-store erasableSql). */
@@ -178,10 +190,7 @@ export function contestLines(policy: ProctoringPolicy, contest: NoticeContest): 
     });
   }
   if (policy.faceCheck === true) {
-    lines.push({
-      en: "Your camera's picture is checked on your own device for no face, more than one face, or a face turned away. When it finds one, a camera photo is taken and kept for a reviewer, with what it found and when.",
-      hi: "आपके कैमरे की तस्वीर आपके अपने डिवाइस पर जाँची जाती है: कोई चेहरा नहीं, एक से ज़्यादा चेहरे, या चेहरा दूसरी ओर। ऐसा मिलने पर कैमरे की एक फ़ोटो ली जाती है और समीक्षक के लिए रखी जाती है, साथ में क्या मिला और कब।",
-    });
+    lines.push(FACE_CHECK);
   }
   const eye = policy.thirdEye ?? null;
   if (eye !== null) {
@@ -193,10 +202,7 @@ export function contestLines(policy: ProctoringPolicy, contest: NoticeContest): 
   }
   if (policy.audio === true) lines.push(AUDIO);
   if (policy.blockKeys === true || policy.clipboard === "block_outside" || policy.devtools === true) {
-    lines.push({
-      en: "Which keys and menus were blocked (copy, paste from outside, right-click, print, developer tools), and when.",
-      hi: "कौन-सी कुंजियाँ और मेनू रोके गए (कॉपी, बाहर से पेस्ट, राइट-क्लिक, प्रिंट, डेवलपर टूल), और कब।",
-    });
+    lines.push(BLOCKED);
   }
   lines.push({
     en: "Your network address and your browser's name, kept locked with your other data and shown only to the reviewers, so the contest runs on one device at a time and a reviewer can see where it was taken from.",
@@ -563,7 +569,7 @@ export class PrivacyService {
     const first = opened[0]?.event;
     if (first === undefined || first.type !== "attempt_started") throw new AttemptError("not_found", "No such attempt");
     const [exam, invitation, org] = await Promise.all([
-      this.#o.store.loadExam(scope, first.examId),
+      this.#o.store.loadExamFor(scope, first.examId, access.attemptId),
       this.#o.invitations.byAttempt(scope, access.attemptId),
       this.#o.identity.getOrganisation(access.orgId),
     ]);

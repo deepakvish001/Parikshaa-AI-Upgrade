@@ -1,0 +1,330 @@
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { Interview } from "../api.ts";
+import { INTEGRITY } from "./decide-fixtures.ts";
+import type { Application, Offer, PipelineRow, RoundResult } from "./hire-api.ts";
+import { application, JOB, openHiring, pipelineOf, refusal, row, summary, violations, type Routes } from "./hire-fixtures.tsx";
+import { rupees } from "./offer-panel.tsx";
+import { dateIn, fromField, toField } from "./when.ts";
+
+/** Interviews with people, the final check and offers (lane L2), each from its page over every job. */
+
+afterEach(() => {
+  vi.useRealTimers();
+  window.history.replaceState(null, "", "/");
+});
+const NOW = new Date("2026-12-29T06:00:00.000Z");
+const clock = () => vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
+
+const result = (roundId: string, patch: Partial<RoundResult> = {}): RoundResult => ({ roundId, status: "pending", score: null, detail: {}, invitedAt: null, completedAt: null, decidedBy: null, decidedAt: null, ...patch });
+const at = (roundId: string, r: Partial<RoundResult> = {}, patch: Partial<Application> = {}) => application({ roundId, results: [result(roundId, r)], integrity: { level: "clear", verdict: null }, ...patch });
+const standing = (roundId: string, status: "pending" | "invited" | "done" | "abandoned", patch: Partial<PipelineRow> = {}) => row("dev", "Dev Sharma", { roundId, current: { status, score: null }, ...patch });
+const booked = (patch: Partial<Interview> = {}): Interview => ({
+  id: "i1",
+  title: "Backend engineer: Live interview",
+  candidateRef: "ADEV",
+  candidateName: "Dev Sharma",
+  candidateEmail: null,
+  interviewer: "Nisha Rao",
+  scheduledAt: "2026-12-30T05:30:00.000Z",
+  minutes: 60,
+  meetingUrl: "https://meet.example/x",
+  problem: "",
+  language: "python",
+  code: "",
+  codeUpdatedAt: null,
+  notes: "",
+  scorecard: null,
+  status: "scheduled",
+  link: "",
+  criteria: ["Problem solving", "Testing"],
+  checkPerson: false,
+  hireApplication: "dev",
+  panel: [{ userId: "u-nisha", name: "Nisha Rao", scored: false }, { userId: "u-farid", name: "Farid Khan", scored: false }],
+  scores: [],
+  ...patch,
+});
+const STAFF = [
+  { id: "u-nisha", name: "Nisha Rao", email: "", role: "owner", disabled: false },
+  { id: "u-farid", name: "Farid Khan", email: "", role: "author", disabled: false },
+  { id: "u-gone", name: "Old Staff", email: "", role: "author", disabled: true },
+];
+
+/** `openHiring` with the two more of the console's client these pages use. */
+function open(page: "interviews" | "offers", rows: readonly PipelineRow[], a: Application | (() => Application), routes: Routes = {}, me = {}) {
+  const view = openHiring(
+    `?hire=${page}`,
+    {
+      "GET /hire/jobs": { jobs: [summary()] },
+      "GET /hire/jobs/job-be": JOB,
+      "GET /hire/jobs/job-be/applications": ({ path }: { path: string }) => pipelineOf(rows.filter((r) => path.includes(`round=${r.roundId}`))),
+      "GET /hire/applications/dev": a,
+      "GET /interviews": [],
+      "GET /staff": STAFF,
+      ...routes,
+    },
+    me,
+  );
+  return { ...view, user: userEvent.setup(), sent: () => view.calls.filter((c) => !c.key.startsWith("GET")) };
+}
+
+describe("times", () => {
+  it("are India's, whatever the computer's zone", () => {
+    expect(new Date(fromField("2026-12-31T11:00")).toISOString()).toBe("2026-12-31T05:30:00.000Z");
+    expect(toField("2026-12-31T05:30:00.000Z")).toBe("2026-12-31T11:00");
+    expect(dateIn(0, Date.parse("2026-12-29T19:00:00Z"))).toBe("2026-12-30");
+  });
+});
+
+describe("arranging an interview", () => {
+  it("groups people by what comes next, and offers times to one", async () => {
+    clock();
+    const { user, sent } = open("interviews", [standing("r4", "pending"), row("aanya", "Aanya Iyer", { roundId: "r5", current: { status: "done", score: 88 } }), row("gone", "Meera Patil", { roundId: "r4", status: "rejected" })], at("r4"), { "POST /hire/jobs/job-be/applications/dev/interview/offer": { ok: true } });
+    expect(await screen.findByRole("region", { name: "Held, waiting for your decision" })).toHaveTextContent("Aanya IyerFinal check. Backend engineer88 marks");
+    expect(screen.queryByText("Meera Patil")).toBeNull();
+    expect(await violations()).toEqual([]);
+    await user.click(screen.getByRole("button", { name: "Arrange: Dev Sharma" }));
+    expect(screen.getByRole("heading", { level: 1, name: "Dev Sharma" })).toHaveFocus();
+    await user.click(await screen.findByRole("button", { name: "Offer times" }));
+    const ask = screen.getByRole("dialog", { name: "Offer times to Dev Sharma" });
+    expect(await within(ask).findByRole("checkbox", { name: "Nisha Rao (you)" })).toBeChecked();
+    expect(within(ask).queryByText("Old Staff")).toBeNull();
+    await user.click(within(ask).getByRole("checkbox", { name: "Farid Khan" }));
+    await user.click(within(ask).getByRole("button", { name: "Take out time 3" }));
+    expect(await violations()).toEqual([]);
+    await user.click(within(ask).getByRole("button", { name: "Send times" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(sent()).toMatchObject([{ body: { slots: ["2026-12-31T11:00:00+05:30", "2027-01-01T11:00:00+05:30"], minutes: 60, panel: ["u-nisha", "u-farid"] } }]);
+    await user.click(screen.getByRole("button", { name: "All interviews" }));
+    expect(await screen.findByRole("button", { name: "Arrange: Dev Sharma" })).toHaveFocus();
+  });
+
+  it("books over another interview only when that is meant", async () => {
+    clock();
+    let tries = 0;
+    const { user, sent } = open("interviews", [standing("r4", "pending")], at("r4"), {
+      "POST /hire/jobs/job-be/applications/dev/interview": () => (tries++ === 0 ? refusal(409, "conflict", "Someone on the panel has another interview then", ["panel_busy"]) : { interviewId: "i1", scheduledAt: "", minutes: 60 }),
+    });
+    await user.click(await screen.findByRole("button", { name: "Arrange: Dev Sharma" }));
+    await user.click(await screen.findByRole("button", { name: "Book a time" }));
+    await user.click(screen.getByRole("button", { name: "Book it" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Someone on the panel has another interview then");
+    await user.click(screen.getByRole("button", { name: "Book it anyway" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(sent().map((c) => (c.body as { evenIfBusy?: boolean }).evenIfBusy)).toEqual([undefined, true]);
+  });
+
+  it("shows what they wrote when no time suited, and takes the times back", async () => {
+    const asked = at(
+      "r4",
+      { status: "invited", detail: { offer: { slots: ["2026-12-30T05:30:00.000Z", "2026-12-31T05:30:00.000Z"], minutes: 60, at: "" }, askedAt: "2026-12-29T05:00:00.000Z" } },
+      { timeline: [{ id: "e", at: "", kind: "interview_asked", roundId: "r4", by: "candidate", text: "I have an exam both days", candidateVisible: true }] },
+    );
+    const { user, sent } = open("interviews", [standing("r4", "invited")], asked, { "DELETE /hire/jobs/job-be/applications/dev/interview": { ok: true } });
+    await user.click(await screen.findByRole("button", { name: "Open: Dev Sharma" }));
+    expect(await screen.findByText(/I have an exam both days/)).toBeInTheDocument();
+    expect(screen.getByText("Wed, 30 Dec, 11:00 am")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Take the times back" }));
+    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Take them back" }));
+    await waitFor(() => expect(sent().map((c) => c.key)).toEqual(["DELETE /hire/jobs/job-be/applications/dev/interview"]));
+  });
+
+  it("moves one that is booked, says they did not come only once it has begun, and keeps its panel", async () => {
+    clock();
+    const b = booked({ scheduledAt: "2026-12-29T05:30:00.000Z" });
+    const { user, sent } = open("interviews", [standing("r4", "invited")], at("r4", { status: "invited", detail: { scheduledAt: b.scheduledAt, minutes: 60 } }), {
+      "GET /interviews": [b, booked({ id: "other", hireApplication: null })],
+      "POST /hire/jobs/job-be/applications/dev/interview": { interviewId: "i1", scheduledAt: "", minutes: 60 },
+      "POST /hire/jobs/job-be/applications/dev/interview/no-show": { ok: true },
+    });
+    const today = await screen.findByRole("region", { name: "Today" });
+    expect(today).toHaveTextContent("11:00 amDSDev SharmaLive interview with Nisha Rao, Farid Khan. Backend engineerTo score");
+    await user.click(within(today).getByRole("button", { name: "Open: Dev Sharma" }));
+    expect(await screen.findByRole("link", { name: "Join the video call" })).toHaveAttribute("href", "https://meet.example/x");
+    await user.click(screen.getByRole("button", { name: "Move it" }));
+    const ask = screen.getByRole("dialog", { name: "Move Dev Sharma's interview" });
+    expect(within(ask).getByLabelText("Date and time")).toHaveValue("2026-12-29T11:00");
+    expect(ask).toHaveTextContent("The panel, the video call and the problem stay as they are.");
+    await user.click(within(ask).getByRole("button", { name: "Move it" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(sent()[0]!.body).toEqual({ minutes: 60, scheduledAt: "2026-12-29T11:00:00+05:30" });
+    await user.click(screen.getByRole("button", { name: "They did not come" }));
+    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "They did not come" }));
+    await waitFor(() => expect(sent().at(-1)!.key).toMatch(/no-show$/));
+  });
+
+  it("lets someone who may not arrange look, and asks for no interviews on their behalf", async () => {
+    const { user, calls } = open("interviews", [standing("r4", "pending")], at("r4"), {}, { permissions: ["hire:review", "hire:decide"] });
+    await user.click(await screen.findByRole("button", { name: "Arrange: Dev Sharma" }));
+    expect(await screen.findByText(/Arranging needs an account that decides on applicants and scores interviews/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Offer times" })).toBeNull();
+    expect(calls.some((c) => c.key === "GET /interviews")).toBe(false);
+  });
+});
+
+describe("holding it", () => {
+  const live = (roundId: string) => at(roundId, { status: "invited", detail: { scheduledAt: "2026-12-30T05:30:00.000Z", minutes: 15 } });
+  const check = {
+    name: "Dev Sharma",
+    ref: "ADEV",
+    test: { attemptId: "att-1", photos: { selfie: "p1", id: null, during: ["p2"] }, code: [{ question: "Settle the shops in turn", language: "javascript", source: "return -1;", score: 33, max: 35 }], followUps: [{ question: "Why the last position?", reply: null }] },
+  };
+
+  it("in a final check, has the test's photos and their own code, and asks if it is the same person", async () => {
+    const photoUrl = vi.fn((_: string, id: string) => (id === "p2" ? Promise.reject(new Error("gone")) : Promise.resolve("blob:one")));
+    const { user, calls } = open("interviews", [standing("r5", "invited")], live("r5"), {
+      "GET /interviews": [booked({ checkPerson: true, criteria: ["Explains their code"], panel: [{ userId: "u-nisha", name: "Nisha Rao", scored: false }] })],
+      "GET /hire/applications/dev/final-check": check,
+      photoUrl,
+      "POST /interviews/i1/scorecard": booked({ status: "done" }),
+    });
+    await user.click(await screen.findByRole("button", { name: "Open: Dev Sharma" }));
+    expect(await screen.findByRole("img", { name: "Dev Sharma: online test, before it began" })).toHaveAttribute("src", "blob:one");
+    expect(photoUrl.mock.calls).toEqual([["att-1", "p1"], ["att-1", "p2"]]);
+    expect(await screen.findByText("Could not be opened")).toBeInTheDocument();
+    expect(screen.getByText("Photo ID").closest("li")).toHaveTextContent("Not taken");
+    expect(screen.getByRole("group", { name: "Their code 1" })).toHaveTextContent("return -1;");
+    expect(screen.getByText("Not answered in the test.")).toBeInTheDocument();
+    expect(await violations()).toEqual([]);
+    const card = screen.getByRole("region", { name: "Your scorecard" });
+    const save = within(card).getByRole("button", { name: "Save" });
+    await user.click(within(card).getByRole("button", { name: "Explains their code: 4 of 5" }));
+    await user.click(within(card).getByRole("button", { name: "Yes" }));
+    // Without a word on who came, it is not whole.
+    expect(save).toBeDisabled();
+    await user.click(within(card).getByRole("button", { name: "Not sure" }));
+    await user.click(save);
+    await waitFor(() => expect(calls.find((c) => c.key === "POST /interviews/i1/scorecard")!.body).toEqual({ criteria: [{ name: "Explains their code", score: 4 }], recommendation: "yes", summary: "", samePerson: "unsure" }));
+  });
+
+  it("shows each member's marks beside the panel's, and gives no card to someone not on it", async () => {
+    const card = (score: number, recommendation: "yes" | "no", summary = "") => ({ criteria: [{ name: "Testing", score }], recommendation, summary });
+    const done = booked({
+      id: "i0",
+      status: "done",
+      scorecard: { criteria: [{ name: "Testing", score: 3.5 }], recommendation: "yes", summary: "", samePerson: "yes" },
+      scores: [
+        { userId: "u-nisha", name: "Nisha Rao", scorecard: card(3, "yes", "Quick to fix it."), scoredAt: "" },
+        { userId: "u-farid", name: "Farid Khan", scorecard: card(4, "yes"), scoredAt: "" },
+      ],
+    });
+    const { user } = open("interviews", [standing("r5", "invited")], live("r5"), {
+      "GET /interviews": [booked({ panel: [{ userId: "u-farid", name: "Farid Khan", scored: false }] }), done],
+      "GET /hire/applications/dev/final-check": { name: "Dev Sharma", ref: "ADEV", test: null },
+    });
+    await user.click(await screen.findByRole("button", { name: "Open: Dev Sharma" }));
+    const marks = await screen.findByRole("row", { name: /^Testing/ });
+    expect(within(marks).getAllByRole("cell").map((c) => c.textContent)).toEqual(["Testing", "3 of 5", "4 of 5", "3.5"]);
+    expect(screen.getByText('"Quick to fix it." Nisha Rao')).toBeInTheDocument();
+    expect(await screen.findByText("There is no test of theirs to compare with. Ask to see a photo ID.")).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Your scorecard" })).toBeNull();
+  });
+});
+
+describe("offers", () => {
+  const offer = (patch: Partial<Offer> = {}): Offer => ({
+    id: "o1", title: "Backend engineer", ctcLpa: 17, fixedLpa: 15, variableLpa: 2, joiningDate: "2027-02-01", location: "Bengaluru", expiresOn: "2027-01-05", note: "", status: "sent", respondedAt: null, declineReason: null, createdBy: "Nisha Rao", createdAt: "2026-12-29T05:00:00.000Z", openings: 1, filled: 0, ...patch,
+  });
+  const none = refusal(404, "not_found", "No offer has been made to them");
+
+  it("writes pay in rupees, the Indian way", () => {
+    expect([rupees(17), rupees(8.55), rupees(120)]).toEqual(["₹17,00,000", "₹8,55,000", "₹1,20,00,000"]);
+  });
+
+  it("is read once more before it goes, since it cannot be changed after; a refusal stays beside it", async () => {
+    clock();
+    let made: Offer | null = null;
+    let refuse = true;
+    const { user, sent } = open("offers", [standing("r6", "pending")], at("r6"), {
+      "GET /hire/applications/dev/offer": () => made ?? none,
+      "POST /hire/applications/dev/offer": () => (refuse ? refusal(409, "conflict", "This job has a final check: hold it first, so that someone has said this is who sat the test", ["final_check_needed"]) : (made = offer())),
+    });
+    await user.click(await screen.findByRole("button", { name: "Make an offer: Dev Sharma" }));
+    await user.type(await screen.findByLabelText("Pay a year, all included, in lakh"), "17");
+    expect(screen.getByText("₹17,00,000 a year")).toBeInTheDocument();
+    expect(screen.getByLabelText("Last day to answer")).toHaveValue("2027-01-05");
+    await user.type(screen.getByLabelText("Fixed part, in lakh"), "15");
+    expect(await violations()).toEqual([]);
+    await user.click(screen.getByRole("button", { name: "Send offer" }));
+    expect(sent()).toEqual([]);
+    const ask = screen.getByRole("dialog", { name: "Send this offer to Dev Sharma?" });
+    expect(ask).toHaveTextContent("Pay a year₹17,00,000Fixed₹15,00,000");
+    await user.click(within(ask).getByRole("button", { name: "Send offer" }));
+    expect(await within(ask).findByRole("alert")).toHaveTextContent("hold it first, so that someone has said this is who sat the test");
+    refuse = false;
+    await user.click(within(ask).getByRole("button", { name: "Send offer" }));
+    expect(await screen.findByText("Waiting for an answer")).toBeInTheDocument();
+    expect(sent()[1]!.body).toEqual({ title: "Backend engineer", ctcLpa: 17, fixedLpa: 15, variableLpa: null, joiningDate: null, location: "Bengaluru", expiresOn: "2027-01-05", note: "" });
+    expect(screen.queryByRole("button", { name: "Send offer" })).toBeNull();
+  });
+
+  it("warns of a sign nobody has looked at", async () => {
+    const { user } = open("offers", [standing("r6", "pending")], at("r6", {}, { integrity: { level: "review", verdict: null } }), { "GET /hire/applications/dev/offer": none });
+    await user.click(await screen.findByRole("button", { name: "Make an offer: Dev Sharma" }));
+    expect(await screen.findByRole("link", { name: "Look at the signs" })).toHaveAttribute("href", "?hire=job-be&application=dev&page=case");
+  });
+
+  it("is withdrawn after a question, and says why one was declined", async () => {
+    let now = offer();
+    const { user, sent } = open("offers", [standing("r6", "invited")], at("r6", { status: "invited" }), { "GET /hire/applications/dev/offer": () => now, "POST /hire/applications/dev/offer/withdraw": () => (now = offer({ status: "declined", declineReason: "ctc" })) });
+    await user.click(await screen.findByRole("button", { name: "Open: Dev Sharma" }));
+    await user.click(await screen.findByRole("button", { name: "Withdraw" }));
+    await user.click(within(screen.getByRole("dialog", { name: "Withdraw the offer to Dev Sharma?" })).getByRole("button", { name: "Withdraw" }));
+    expect(await screen.findByText("They declined for: pay.")).toBeInTheDocument();
+    expect(sent().map((c) => c.key)).toEqual(["POST /hire/applications/dev/offer/withdraw"]);
+    expect(screen.getByRole("region", { name: "Another offer for Dev Sharma" })).toBeInTheDocument();
+  });
+
+  it("marks someone hired, then joined from their day on, and closes a full job", async () => {
+    clock();
+    let a = at("r6", { status: "passed" });
+    let o = offer({ status: "accepted", respondedAt: "2026-12-28T05:00:00.000Z", joiningDate: "2026-12-30" });
+    const { user, sent } = open("offers", [standing("r6", "done")], () => a, {
+      "GET /hire/applications/dev/offer": () => o,
+      "POST /hire/applications/dev/outcome": () => {
+        a = { ...a, status: "hired" };
+        return (o = { ...o, filled: 1 });
+      },
+      "POST /hire/jobs/job-be/close-and-tell": { rejected: 12, offered: 1 },
+    });
+    await user.click(await screen.findByRole("button", { name: "Open: Dev Sharma" }));
+    await user.click(await screen.findByRole("button", { name: "Mark as hired" }));
+    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Mark as hired" }));
+    expect(await screen.findByRole("button", { name: "Joined" })).toBeDisabled();
+    expect(screen.getByText("Can be said from 30 Dec.")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Close and tell the rest" }));
+    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Close and tell them" }));
+    expect(await screen.findByText("Closed. 12 people will be told, 1 offer left standing.")).toBeInTheDocument();
+    expect(sent().map((c) => c.body)).toEqual([{ outcome: "hired" }, { tell: true }]);
+  });
+
+  it("is not shown, nor asked for, to someone who does not decide", async () => {
+    const { user, calls } = open("offers", [standing("r6", "invited")], at("r6"), {}, { permissions: ["hire:review"] });
+    await user.click(await screen.findByRole("button", { name: "Open: Dev Sharma" }));
+    expect(await screen.findByText("Only those who decide on applicants see their offer.")).toBeInTheDocument();
+    expect(calls.some((c) => c.key.endsWith("/offer"))).toBe(false);
+  });
+});
+
+describe("on the applicant's own page", () => {
+  it("has the interview, the signs and the offer as tabs, each with its own address", async () => {
+    const a = at("r6", {}, { integrity: { level: "review", verdict: null } });
+    const { container } = openHiring("?hire=job-be&application=dev&tab=live", {
+      "GET /hire/jobs": { jobs: [summary()] },
+      "GET /hire/jobs/job-be": JOB,
+      "GET /hire/applications/dev": a,
+      "GET /hire/applications/dev/integrity": INTEGRITY,
+      "GET /hire/applications/dev/offer": refusal(404, "not_found", "No offer has been made to them"),
+      "GET /interviews": [],
+    });
+    const user = userEvent.setup();
+    expect(await screen.findByText("It is arranged here once they are in an interview round.")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Integrity" }));
+    expect(await screen.findByRole("region", { name: "Signs" })).toHaveTextContent("Pasted 5 times");
+    expect(window.location.search).toBe("?hire=job-be&application=dev&tab=integrity");
+    await user.click(screen.getByRole("link", { name: "Make an offer" }));
+    expect(await screen.findByRole("region", { name: "Offer for Dev Sharma" })).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+});

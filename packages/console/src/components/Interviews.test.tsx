@@ -79,7 +79,7 @@ describe("the interviews page", () => {
       ] as never,
     });
     await userEvent.click((await screen.findAllByRole("button", { name: /Schedule an interview/ }))[0]!);
-    await userEvent.type(screen.getByLabelText("Interview"), "Round 2");
+    await userEvent.type(await screen.findByLabelText("Interview"), "Round 2");
     await userEvent.type(screen.getByLabelText("Candidate's name"), "Ananya");
     await userEvent.type(screen.getByLabelText("Date and time (India time)"), "2026-10-06T10:00");
     await userEvent.click(await screen.findByRole("checkbox", { name: "Arjun" }));
@@ -127,5 +127,25 @@ describe("the interviews page", () => {
   it("says what to do when there are none", async () => {
     mount({ interviews: async () => [] });
     expect(await screen.findByText(/No interviews yet/)).toBeInTheDocument();
+  });
+
+  it("has an applicant's call in the room for its panel, and its link for anyone else", async () => {
+    const theirs: Interview = { ...base, hireApplication: "a1", panel: [{ userId: "u1", name: "Ravi", scored: false }] };
+    const interviewCall = vi.fn(() => ({
+      view: async () => ({ provider: "livekit" as const, opensAt: "", closesAt: "", open: true, people: [], phone: { linked: false, label: null }, outside: { url: base.meetingUrl, since: null }, recording: { on: false, notice: null, answer: null } }),
+      pass: async () => Promise.reject(new Error("not in this test")),
+      outside: async () => Promise.reject(new Error("not in this test")),
+    }));
+    const first = mount({ interviews: async () => [theirs], interview: async () => theirs, me: async () => ({ id: "u1" }) as never, interviewCall });
+    await userEvent.click(await screen.findByRole("button", { name: "Open the room" }));
+    expect(await screen.findByRole("button", { name: "Join the call" }, { timeout: 5000 })).toBeInTheDocument();
+    expect(interviewCall).toHaveBeenCalledWith("i1");
+    expect(screen.queryByRole("link", { name: /Join the video call/ })).toBeNull();
+    // Beside it, as before: the code and the notes.
+    expect(screen.getByLabelText("Candidate's code")).toHaveTextContent("def rev(h):");
+    first.unmount();
+    mount({ interviews: async () => [theirs], interview: async () => theirs, me: async () => ({ id: "someone" }) as never, interviewCall });
+    await userEvent.click(await screen.findByRole("button", { name: "Open the room" }));
+    expect(await screen.findByRole("link", { name: /Join the video call/ })).toBeInTheDocument();
   });
 });
