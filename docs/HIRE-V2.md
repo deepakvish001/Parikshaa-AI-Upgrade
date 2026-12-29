@@ -675,6 +675,8 @@ item there is ADOPTED unless listed under "Not adopted / changed" below. Builder
   what was written; until then the round has no score (`detail.toMark` says how many answers wait).
 - B51 A company's line, logo and place are public only once it is verified (as S18's words in mails). A candidate may write to the company from the
   application, ten times a day; a company may ask about a sign, and the applicant has 24 hours to answer: no answer is no sign.
+- B52 (L5's D19; the owner may turn it down) Parikshaa's operator can free a careers address taken by a company it does not belong to: with a reason,
+  in both audit logs. Never the present address of a verified company that is not paused: that one is given another first.
 - Migration numbers moved on: H2b took 0072, so H4b's `no_show` and H5b's room signals take the next free numbers.
 
 ### After the owner's mock (29 Dec 2026, binding for the slices below)

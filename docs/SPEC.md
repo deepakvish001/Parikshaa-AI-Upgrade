@@ -31,9 +31,10 @@ This repository holds the assessment engine, not a hosted product. In scope:
 - organisations, each isolated from the others, with individual staff accounts,
   roles, API keys and an audit log of what staff did
 
-Out of scope for now: candidate accounts and enrolment. Candidates have no
-accounts: an institution already knows who its candidates are, and issues each
-one an access code for one attempt.
+An exam's candidates have no accounts: an institution already knows who its
+candidates are, and issues each one an access code for one attempt. Hiring is
+different: whoever applies for a job has an account of their own, one for every
+company ([`HIRE-V2.md`](HIRE-V2.md)). Enrolment for exams is out of scope for now.
 
 Camera proctoring — an identity check, webcam photos and browser events — is
 available per exam for buyers who require it (ROADMAP §14). It is off unless an
@@ -296,7 +297,8 @@ sitting is over.
 | Consent, retention, erasure (DPDP) | implemented — notice agreed before the clock as `consent_given`; personal fields sealed per attempt, erased by destroying the key (`data_erased`); `GET /attempts/me/data` |
 | Identity check and camera proctoring | implemented, per exam and off by default — photo + photo ID reviewed by a person (`identity_reviewed` in the ledger), webcam photos, browser events |
 | Practice sites | implemented — `/practice/<site>` for learners with accounts of their own (`packages/api/src/practice.ts`, migration 0013): problems published from the bank, Run and Submit, editorials, progress and streaks, a leaderboard, ICPC-scored contests, moderated discussion; confirmed email addresses, Google sign-in and similar-code review between learners (`practice-identity.ts`, migration 0015); the console's Practice page. Separate from exams and from the ledger (ROADMAP §15) |
-| Candidate accounts / enrolment | out of scope (§2); a practice learner's account is not a candidate's |
+| Hiring, from job post to joining | implemented — [`HIRE-V2.md`](HIRE-V2.md): jobs, applications, AI reading of resumes, the job's test, AI and live interviews, final check, offer (`packages/api/src/hire-*.ts`, `packages/console/src/hire/`); the applicant's account and pages (`candidates.ts`, `packages/web/src/hire/`); Parikshaa's operators (`hire-operator.ts`, `packages/console/src/operator-hire/`). A person makes every decision about an applicant |
+| Enrolment for exams | out of scope (§2); neither a learner's account nor a job applicant's is an exam candidate's |
 
 Complete end to end and deployable, for more than one institution at once: an
 institution's staff sign in with their own accounts and roles, author an exam,
