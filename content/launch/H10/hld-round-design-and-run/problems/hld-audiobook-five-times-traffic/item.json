@@ -1,0 +1,395 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-audiobook-five-times-traffic",
+  "version": 1,
+  "title": "Five Times the Listeners, Twice the Bill",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "system-design",
+      "scaling",
+      "capacity"
+    ],
+    "patterns": [
+      "capacity-planning",
+      "cost-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common task of reshaping a system whose traffic grows faster than its budget.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h10",
+      "module": "Rounds that must run",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your design as JSON (`null` for `None`), then each of the five needs with `ok` or `fail` (`no design` for `None`). Only the design is judged: the judge runs it again. The expected output shows one design of many.",
+  "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ listeners ≤ 50000`, `16 ≤ kbps ≤ 320`, `60 ≤ sitting_s ≤ 7200`\n- `50 ≤ server_rps, save_rps ≤ 5000`, `20 ≤ file_mbps ≤ 10000`, `200 ≤ line_kbps ≤ 100000`\n- `1 ≤ near_ms ≤ far_ms ≤ 3000`, `100 ≤ start_ms ≤ 20000`\n- `1 ≤` rows of `hits` `≤ 8`, `gb` at most 1000, `percent` at most 99, both rising\n- prices from 1 to 1000, `0 ≤ fixed ≤ 10^6`, `1 ≤ bill ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 50,
+      "note": "cases"
+    },
+    {
+      "name": "listeners",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "bill",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "start_ms",
+      "type": "int",
+      "min": 100,
+      "max": 20000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case.",
+    "no_answer": "Return None when no design holds all five needs.",
+    "multiple_answers": "Any design that holds all five needs is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-chunk-of-today.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the chunk length as it is and only buys machines, so every new listener brings the full number of requests and saves."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-edge-store.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the old shape in which file servers send everything; five times the audio then costs five times the file servers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-longest-chunk-that-starts.py"
+      },
+      "expect": "WA",
+      "why": "Saves requests at any price by taking the longest chunk that starts in time, and pays for the edge store that this needs and for the audio thrown away."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-thrown-away-audio-forgotten.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the audio that people hear, so with long chunks and short sittings the file servers are too few."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"listeners\": 800, \"kbps\": 64, \"sitting_s\": 600, \"server_rps\": 500, \"save_rps\": 200, \"file_mbps\": 100, \"line_kbps\": 800, \"near_ms\": 50, \"far_ms\": 650, \"start_ms\": 1200, \"hits\": [[0, 0], [10, 50], [20, 75]], \"server_price\": 10, \"shard_price\": 40, \"file_price\": 50, \"gb_price\": 6, \"fixed\": 20, \"bill\": 160, \"today\": {\"chunk_s\": 5, \"edge_gb\": 0, \"servers\": 1, \"shards\": 2, \"file_servers\": 1}}\n{\"listeners\": 800, \"kbps\": 64, \"sitting_s\": 600, \"server_rps\": 500, \"save_rps\": 200, \"file_mbps\": 100, \"line_kbps\": 800, \"near_ms\": 50, \"far_ms\": 650, \"start_ms\": 1200, \"hits\": [[0, 0], [10, 50], [20, 75]], \"server_price\": 10, \"shard_price\": 40, \"file_price\": 50, \"gb_price\": 6, \"fixed\": 10, \"bill\": 150, \"today\": {\"chunk_s\": 5, \"edge_gb\": 0, \"servers\": 1, \"shards\": 2, \"file_servers\": 1}}\n",
+          "expected": "{\"chunk_s\": 10, \"edge_gb\": 10, \"servers\": 2, \"shards\": 3, \"file_servers\": 2}\nservers:ok shards:ok files:ok start:ok cost:ok\nnull\nno design\n",
+          "explanation": "4000 listeners and chunks of 5 s make 800 requests a second: 3 servers, 6 shards and, without the edge, 4 file servers, for 490. The bill allows 320. Chunks of 10 s halve the requests. They need 10 GB at the edge, or the start takes 1450 ms; with it, 1150 ms. The price is 320. In the second case 300 is allowed, and the cheapest design costs 310."
+        },
+        {
+          "input": "1\n{\"listeners\": 800, \"kbps\": 64, \"sitting_s\": 600, \"server_rps\": 500, \"save_rps\": 200, \"file_mbps\": 100, \"line_kbps\": 800, \"near_ms\": 50, \"far_ms\": 650, \"start_ms\": 850, \"hits\": [[0, 0], [10, 50], [20, 75]], \"server_price\": 10, \"shard_price\": 40, \"file_price\": 50, \"gb_price\": 9, \"fixed\": 30, \"bill\": 220, \"today\": {\"chunk_s\": 2, \"edge_gb\": 0, \"servers\": 2, \"shards\": 3, \"file_servers\": 1}}\n",
+          "expected": "{\"chunk_s\": 6, \"edge_gb\": 10, \"servers\": 2, \"shards\": 5, \"file_servers\": 2}\nservers:ok shards:ok files:ok start:ok cost:ok\n",
+          "explanation": "The start may take only 850 ms. With 10 GB at the edge, chunks of 6 s start in 830 ms, for 440 in all. Chunks of 8 s with 20 GB cost the same and are also right."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"listeners\": 1, \"kbps\": 16, \"sitting_s\": 60, \"server_rps\": 50, \"save_rps\": 50, \"file_mbps\": 20, \"line_kbps\": 200, \"near_ms\": 1, \"far_ms\": 1, \"start_ms\": 1000, \"hits\": [[0, 0]], \"server_price\": 1, \"shard_price\": 1, \"file_price\": 1, \"gb_price\": 1, \"fixed\": 0, \"bill\": 3, \"today\": {\"chunk_s\": 2, \"edge_gb\": 0, \"servers\": 1, \"shards\": 1, \"file_servers\": 1}}\n",
+          "note": "one listener, and twice the bill is plenty"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"listeners\": 140, \"kbps\": 100, \"sitting_s\": 100, \"server_rps\": 50, \"save_rps\": 100, \"file_mbps\": 92, \"line_kbps\": 1000, \"near_ms\": 100, \"far_ms\": 100, \"start_ms\": 2100, \"hits\": [[0, 0]], \"server_price\": 10, \"shard_price\": 20, \"file_price\": 30, \"gb_price\": 1, \"fixed\": 0, \"bill\": 60, \"today\": {\"chunk_s\": 5, \"edge_gb\": 0, \"servers\": 1, \"shards\": 1, \"file_servers\": 1}}\n",
+          "note": "exactly 70% on the servers and the shards, exactly 80% on the file servers, the start and the cost at their limits"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"listeners\": 1500, \"kbps\": 32, \"sitting_s\": 1800, \"server_rps\": 100, \"save_rps\": 60, \"file_mbps\": 400, \"line_kbps\": 2000, \"near_ms\": 50, \"far_ms\": 400, \"start_ms\": 1000, \"hits\": [[0, 0], [100, 60]], \"server_price\": 20, \"shard_price\": 50, \"file_price\": 60, \"gb_price\": 25, \"fixed\": 80, \"bill\": 260, \"today\": {\"chunk_s\": 22, \"edge_gb\": 0, \"servers\": 1, \"shards\": 2, \"file_servers\": 1}}\n",
+          "note": "only the longest chunk of all is cheap enough"
+        },
+        {
+          "input": "1\n{\"listeners\": 1000, \"kbps\": 64, \"sitting_s\": 60, \"server_rps\": 1000, \"save_rps\": 500, \"file_mbps\": 100, \"line_kbps\": 5000, \"near_ms\": 50, \"far_ms\": 400, \"start_ms\": 1000, \"hits\": [[0, 0], [10, 40], [30, 60]], \"server_price\": 10, \"shard_price\": 50, \"file_price\": 70, \"gb_price\": 5, \"fixed\": 60, \"bill\": 190, \"today\": {\"chunk_s\": 5, \"edge_gb\": 0, \"servers\": 1, \"shards\": 1, \"file_servers\": 1}}\n",
+          "note": "short sittings: the audio thrown away decides how long a chunk may be"
+        },
+        {
+          "input": "1\n{\"listeners\": 2000, \"kbps\": 64, \"sitting_s\": 1200, \"server_rps\": 500, \"save_rps\": 200, \"file_mbps\": 500, \"line_kbps\": 1000, \"near_ms\": 40, \"far_ms\": 800, \"start_ms\": 1000, \"hits\": [[0, 0], [20, 50], [40, 80], [80, 90]], \"server_price\": 12, \"shard_price\": 60, \"file_price\": 80, \"gb_price\": 9, \"fixed\": 0, \"bill\": 404, \"today\": {\"chunk_s\": 3, \"edge_gb\": 0, \"servers\": 2, \"shards\": 5, \"file_servers\": 1}}\n",
+          "note": "only the edge can still start in time once the chunk is longer"
+        },
+        {
+          "input": "1\n{\"listeners\": 12000, \"kbps\": 64, \"sitting_s\": 1200, \"server_rps\": 5000, \"save_rps\": 50, \"file_mbps\": 10000, \"line_kbps\": 400, \"near_ms\": 100, \"far_ms\": 100, \"start_ms\": 1400, \"hits\": [[0, 0], [50, 60]], \"server_price\": 1000, \"shard_price\": 5, \"file_price\": 1000, \"gb_price\": 1000, \"fixed\": 700, \"bill\": 2915, \"today\": {\"chunk_s\": 8, \"edge_gb\": 0, \"servers\": 1, \"shards\": 43, \"file_servers\": 1}}\n",
+          "note": "more shards are needed than may be rented, whatever the bill"
+        },
+        {
+          "input": "1\n{\"listeners\": 3000, \"kbps\": 128, \"sitting_s\": 900, \"server_rps\": 2000, \"save_rps\": 2000, \"file_mbps\": 200, \"line_kbps\": 3000, \"near_ms\": 40, \"far_ms\": 500, \"start_ms\": 900, \"hits\": [[0, 0], [50, 50], [100, 75], [200, 90]], \"server_price\": 10, \"shard_price\": 15, \"file_price\": 100, \"gb_price\": 4, \"fixed\": 175, \"bill\": 500, \"today\": {\"chunk_s\": 4, \"edge_gb\": 0, \"servers\": 1, \"shards\": 1, \"file_servers\": 3}}\n",
+          "note": "saving is cheap and audio is dear: the edge does the work, the chunk hardly matters"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          2,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          3,
+          4,
+          "small",
+          "saves"
+        ],
+        [
+          4,
+          4,
+          "small",
+          "audio"
+        ],
+        [
+          5,
+          4,
+          "small",
+          "short"
+        ],
+        [
+          6,
+          4,
+          "small",
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          50,
+          "large",
+          "mix"
+        ],
+        [
+          8,
+          50,
+          "large",
+          "short"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          40,
+          "large",
+          "saves"
+        ],
+        [
+          10,
+          40,
+          "large",
+          "audio"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take five times everything of `today` and look at the price. Which parts grow because of the number of requests, and which because of the audio?",
+    "A longer chunk means fewer requests, but more audio thrown away and a slower start. A bigger edge store gives some of the start time back.",
+    "Once `chunk_s` and `edge_gb` are fixed, the other three numbers follow from one division each. There are few pairs worth a look."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(product of the ranges)",
+      "space": "O(1)",
+      "summary": "Try every design that twice the bill can pay for, and keep the first that holds. With real numbers the ranges hold more than 10^12 designs."
+    },
+    {
+      "name": "optimal",
+      "time": "O(chunk lengths · rows of hits)",
+      "space": "O(1)",
+      "summary": "Go through every chunk length with every edge size of the table. Drop the pairs that start too slowly, count the other three parts with one division each, and keep the cheapest."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Traffic grows five times, the budget twice. What do you ask before you buy machines?",
+    "back": "Which part of the work grows with each user, and which number of the design (chunk length, edge store) makes that part smaller."
+  },
+  "related": [
+    "hld-ebook-library-first-design",
+    "hld-cold-storage-sensor-alerts",
+    "hld-mess-booking-handover"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Paanch guna sunne wale, sirf doguna bill",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhara design JSON me (`None` ke liye `null`), phir paanchon zarooratein `ok` ya `fail` ke saath (`None` ke liye `no design`). Jaanch sirf design ki hoti hai: judge use phir se chalata hai. Expected output kai sahi design me se ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ listeners ≤ 50000`, `16 ≤ kbps ≤ 320`, `60 ≤ sitting_s ≤ 7200`\n- `50 ≤ server_rps, save_rps ≤ 5000`, `20 ≤ file_mbps ≤ 10000`, `200 ≤ line_kbps ≤ 100000`\n- `1 ≤ near_ms ≤ far_ms ≤ 3000`, `100 ≤ start_ms ≤ 20000`\n- `1 ≤` `hits` ki rows `≤ 8`, `gb` zyada se zyada 1000, `percent` zyada se zyada 99, dono badhte hue\n- prices 1 se 1000, `0 ≤ fixed ≤ 10^6`, `1 ≤ bill ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai.",
+        "no_answer": "Agar ek bhi design aisa na ho jo paanchon zarooratein poori kare, to None lautao.",
+        "multiple_answers": "Jo bhi design paanchon zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "`today` ka sab kuch paanch guna karo aur daam dekho. Kaunse hisse requests ki ginti se badhte hain, aur kaunse audio se?",
+        "Lamba chunk matlab kam requests, par zyada audio phenka jaata hai aur start dheema hota hai. Bada edge store start ka kuch samay wapas deta hai.",
+        "`chunk_s` aur `edge_gb` tay ho jaayein to baaki teen number ek ek bhaag se nikal aate hain. Dekhne layak jode kam hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dogune bill me aane wala har design aazmao aur pehla jo tike use rakho. Asli numbers par ranges me 10^12 se zyada design hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har chunk length ko table ke har edge size ke saath dekho. Jo jode dheeme start hote hain unhe chhodo, baaki teen hisse ek ek bhaag se gino, aur sabse sasta rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "4000 sunne wale aur 5 s ke chunks har second 800 requests banate hain: 3 servers, 6 shards aur edge ke bina 4 file servers, daam 490. Bill 320 tak jaane deta hai. 10 s ke chunks requests aadhi kar dete hain. Unhe edge par 10 GB chahiye, warna start 1450 ms leta hai; uske saath 1150 ms. Daam 320 hai. Doosre case me 300 tak chalega, aur sabse sasta design 310 ka hai."
+            },
+            {
+              "explanation": "Start sirf 850 ms le sakta hai. Edge par 10 GB ke saath 6 s ke chunks 830 ms me start hote hain, kul daam 440. 20 GB aur 8 s ke chunks wala design bhi 440 ka hai, aur wo bhi sahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Traffic paanch guna, budget doguna. Machines kharidne se pehle kya poochhoge?",
+        "back": "Kaam ka kaunsa hissa har user ke saath badhta hai, aur design ka kaunsa number (chunk ki lambai, edge store) us hisse ko chhota karta hai."
+      }
+    }
+  }
+}

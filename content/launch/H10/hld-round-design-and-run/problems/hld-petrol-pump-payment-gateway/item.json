@@ -1,0 +1,411 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-petrol-pump-payment-gateway",
+  "version": 1,
+  "title": "Payment Gateway for Petrol Pumps",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "system-design",
+      "retries",
+      "availability"
+    ],
+    "patterns": [
+      "capacity-planning",
+      "timeouts-and-retries",
+      "cost-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common task of choosing timeouts, retries, zones and capacity together.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h10",
+      "module": "Rounds that must run",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your design as JSON (`null` for `None`), then each of the five needs with `ok` or `fail` (`no design` for `None`). Only the design is judged: the judge runs it again. The expected output shows one design of many.",
+  "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ payments ≤ 5000`, `1 ≤ workers ≤ 500`, `1 ≤ bank_calls ≤ 50000`\n- `1 ≤` rows of `answers` `≤ 8`, `ms` from 100 to 5000 in steps of 100, `percent` from 1 to 99, both rising\n- `0 ≤ copy_ms ≤ 500`, `0 ≤ gap_ms ≤ 1000`, `100 ≤ wait_ms ≤ 20000`\n- `5000 ≤ paid_of_10000 ≤ 9999`\n- prices from 1 to 1000, `1 ≤ budget ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 50,
+      "note": "cases"
+    },
+    {
+      "name": "payments",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "workers",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "wait_ms",
+      "type": "int",
+      "min": 100,
+      "max": 20000
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case.",
+    "no_answer": "Return None when no design holds all five needs.",
+    "multiple_answers": "Any design that holds all five needs is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-zones-are-up.py"
+      },
+      "expect": "WA",
+      "why": "Shares the peak among all zones, so when one goes down the others have too few workers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-retries-cost-nothing.py"
+      },
+      "expect": "WA",
+      "why": "Sizes the servers for one call a payment and forgets that every retry holds a worker again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-most-patient-timeout.py"
+      },
+      "expect": "WA",
+      "why": "Waits for the bank as long as its slowest row says, which holds workers for seconds and leaves no time for a second try."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-two-zones-always.py"
+      },
+      "expect": "WA",
+      "why": "Takes two zones because one spare is enough; with three, each zone needs only half of the load as its reserve, which is often cheaper."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-wait-of-one-call.py"
+      },
+      "expect": "WA",
+      "why": "Compares the timeout of one call with the driver's patience and forgets the other tries and the gaps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"payments\": 100, \"answers\": [[200, 60], [500, 90], [2000, 98]], \"copy_ms\": 20, \"gap_ms\": 100, \"wait_ms\": 3000, \"paid_of_10000\": 9900, \"bank_calls\": 150, \"workers\": 10, \"server_price\": 10, \"zone_price\": 30, \"budget\": 180}\n{\"payments\": 100, \"answers\": [[200, 60], [500, 90], [2000, 98]], \"copy_ms\": 20, \"gap_ms\": 100, \"wait_ms\": 1000, \"paid_of_10000\": 9900, \"bank_calls\": 150, \"workers\": 10, \"server_price\": 10, \"zone_price\": 30, \"budget\": 1000}\n",
+          "expected": "{\"zones\": 2, \"servers\": 6, \"timeout_ms\": 500, \"tries\": 2}\npaid:ok wait:ok bank:ok workers:ok cost:ok\nnull\nno design\n",
+          "explanation": "With `t = 500`, 60% of the calls take 200 ms, 30% take 500 ms and 10% are cut after 500 ms: 320 ms on average. Two tries leave 1% unpaid, and a payment needs 1.1 calls. With the copy it holds a worker for 372 ms: 37.2 busy workers. The zone that is left needs 6 servers, 180 in all. In the second case the driver waits only 1000 ms. Two tries of 500 ms are too long, and no other timeout gets 99% paid, whatever the budget."
+        },
+        {
+          "input": "1\n{\"payments\": 100, \"answers\": [[200, 60], [500, 90], [2000, 98]], \"copy_ms\": 20, \"gap_ms\": 100, \"wait_ms\": 3000, \"paid_of_10000\": 9900, \"bank_calls\": 200, \"workers\": 5, \"server_price\": 10, \"zone_price\": 10, \"budget\": 200}\n",
+          "expected": "{\"zones\": 4, \"servers\": 4, \"timeout_ms\": 500, \"tries\": 2}\npaid:ok wait:ok bank:ok workers:ok cost:ok\n",
+          "explanation": "Servers are smaller here and a zone is cheap. Four zones hold a worker 40 ms longer for the copies, but three of them share the load when one is down: 4 servers in each, for 200. Two zones would need 11 servers in each, for 240."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"payments\": 1, \"answers\": [[100, 50]], \"copy_ms\": 0, \"gap_ms\": 0, \"wait_ms\": 100, \"paid_of_10000\": 5000, \"bank_calls\": 1, \"workers\": 1, \"server_price\": 1, \"zone_price\": 1, \"budget\": 4}\n",
+          "note": "one payment a second, and half of them may fail"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"payments\": 100, \"answers\": [[400, 80]], \"copy_ms\": 20, \"gap_ms\": 100, \"wait_ms\": 920, \"paid_of_10000\": 9600, \"bank_calls\": 120, \"workers\": 10, \"server_price\": 10, \"zone_price\": 30, \"budget\": 220}\n",
+          "note": "paid, wait, bank, workers and cost all exactly at their limits"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"payments\": 100, \"answers\": [[200, 60], [500, 90], [2000, 98]], \"copy_ms\": 20, \"gap_ms\": 100, \"wait_ms\": 5000, \"paid_of_10000\": 9900, \"bank_calls\": 105, \"workers\": 10, \"server_price\": 10, \"zone_price\": 30, \"budget\": 215}\n",
+          "note": "the bank allows few calls more than there are payments: short timeouts retry too often"
+        },
+        {
+          "input": "1\n{\"payments\": 400, \"answers\": [[300, 80], [700, 92], [5000, 99]], \"copy_ms\": 50, \"gap_ms\": 50, \"wait_ms\": 2500, \"paid_of_10000\": 9980, \"bank_calls\": 600, \"workers\": 50, \"server_price\": 20, \"zone_price\": 60, \"budget\": 325}\n",
+          "note": "the slowest row is a trap: two tries of it are longer than any driver waits"
+        },
+        {
+          "input": "1\n{\"payments\": 200, \"answers\": [[300, 70], [600, 90]], \"copy_ms\": 500, \"gap_ms\": 100, \"wait_ms\": 1900, \"paid_of_10000\": 9900, \"bank_calls\": 300, \"workers\": 20, \"server_price\": 10, \"zone_price\": 5, \"budget\": 290}\n",
+          "note": "copies are slow: each zone more takes time from the tries"
+        },
+        {
+          "input": "1\n{\"payments\": 10, \"answers\": [[100, 30], [5000, 60]], \"copy_ms\": 10, \"gap_ms\": 10, \"wait_ms\": 20000, \"paid_of_10000\": 9950, \"bank_calls\": 1000, \"workers\": 50, \"server_price\": 1, \"zone_price\": 1, \"budget\": 1000}\n",
+          "note": "five tries still fail too often"
+        },
+        {
+          "input": "1\n{\"payments\": 300, \"answers\": [[100, 70], [1500, 90], [3000, 95]], \"copy_ms\": 10, \"gap_ms\": 50, \"wait_ms\": 4000, \"paid_of_10000\": 9900, \"bank_calls\": 500, \"workers\": 10, \"server_price\": 15, \"zone_price\": 50, \"budget\": 310}\n",
+          "note": "many quick tries hold fewer workers than two patient ones"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          2,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          3,
+          4,
+          "small",
+          "bank"
+        ],
+        [
+          4,
+          4,
+          "small",
+          "hurry"
+        ],
+        [
+          5,
+          4,
+          "small",
+          "strict"
+        ],
+        [
+          6,
+          4,
+          "small",
+          "zones"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          50,
+          "large",
+          "mix"
+        ],
+        [
+          8,
+          50,
+          "large",
+          "bank"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          40,
+          "large",
+          "hurry"
+        ],
+        [
+          10,
+          40,
+          "large",
+          "zones"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one timeout and one number of tries, and work out by hand how long a worker is held for one payment. What changes when the timeout grows?",
+    "A timeout between two rows of `answers` waits longer and gets no further answer. So only the `ms` of the rows are worth a look.",
+    "With zones, timeout and tries fixed, only `workers` and `cost` still depend on the servers: one division gives their number."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(zones · timeouts · tries · servers)",
+      "space": "O(1)",
+      "summary": "Try all 100,000 designs of the ranges and keep the first that holds. Each has to be run in the simulator, which is too much for 50 gateways."
+    },
+    {
+      "name": "optimal",
+      "time": "O(zones · rows · tries)",
+      "space": "O(1)",
+      "summary": "Go through every number of zones, every row of answers as the timeout and every number of tries. Drop what fails paid, wait or bank, count the servers with one division, and keep the cheapest."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why does a longer timeout to a slow bank need more servers?",
+    "back": "A worker is held for as long as it waits. Longer waits mean more busy workers at the same number of payments a second."
+  },
+  "related": [
+    "hld-ebook-library-first-design",
+    "hld-cold-storage-sensor-alerts",
+    "hld-mess-booking-handover"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Petrol pumps ke liye payment gateway",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhara design JSON me (`None` ke liye `null`), phir paanchon zarooratein `ok` ya `fail` ke saath (`None` ke liye `no design`). Jaanch sirf design ki hoti hai: judge use phir se chalata hai. Expected output kai sahi design me se ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ payments ≤ 5000`, `1 ≤ workers ≤ 500`, `1 ≤ bank_calls ≤ 50000`\n- `1 ≤` `answers` ki rows `≤ 8`, `ms` 100 se 5000, 100 ke steps me, `percent` 1 se 99, dono badhte hue\n- `0 ≤ copy_ms ≤ 500`, `0 ≤ gap_ms ≤ 1000`, `100 ≤ wait_ms ≤ 20000`\n- `5000 ≤ paid_of_10000 ≤ 9999`\n- prices 1 se 1000, `1 ≤ budget ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai.",
+        "no_answer": "Agar ek bhi design aisa na ho jo paanchon zarooratein poori kare, to None lautao.",
+        "multiple_answers": "Jo bhi design paanchon zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "Ek timeout aur tries ki ek ginti lo, aur haath se nikaalo ki ek payment ke liye worker kitni der ruka rehta hai. Timeout badhne par kya badalta hai?",
+        "`answers` ki do rows ke beech ka timeout zyada ruk kar bhi koi naya jawab nahi laata. Isliye sirf rows ke `ms` dekhne layak hain.",
+        "Zones, timeout aur tries tay hon to sirf `workers` aur `cost` servers par nirbhar bachte hain: ek bhaag se unki ginti mil jaati hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ranges ke saare 1,00,000 design aazmao aur pehla jo tike use rakho. Har ek ko simulator me chalana padta hai, jo 50 gateways ke liye bahut zyada hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Zones ki har ginti, answers ki har row ko timeout maan kar, aur tries ki har ginti dekho. Jo paid, wait ya bank me fail ho use chhodo, servers ek bhaag se gino, aur sabse sasta rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`t = 500` par 60% calls 200 ms leti hain, 30% 500 ms, aur 10% 500 ms baad kaat di jaati hain: ausat 320 ms. Do tries me 1% payments fail hoti hain, aur ek payment ko 1.1 calls lagti hain. Copy ke saath wo worker ko 372 ms rokti hai: 37.2 busy workers. Bache hue zone ko 6 servers chahiye, kul 180. Doosre case me driver sirf 1000 ms rukta hai. 500 ms ke do tries bahut lambe hain, aur koi doosra timeout 99% payments poori nahi karta, budget jo bhi ho."
+            },
+            {
+              "explanation": "Yahan servers chhote hain aur zone sasta hai. Chaar zones me copy worker ko 40 ms zyada rokti hai, par ek band ho to teen milkar load uthate hain: har ek me 4 servers, daam 200. Do zones ko har ek me 11 servers chahiye, daam 240."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Dheeme bank ke liye lamba timeout zyada servers kyun maangta hai?",
+        "back": "Worker utni der ruka rehta hai jitni der wo intezaar karta hai. Lamba intezaar matlab utni hi payments par zyada busy workers."
+      }
+    }
+  }
+}
