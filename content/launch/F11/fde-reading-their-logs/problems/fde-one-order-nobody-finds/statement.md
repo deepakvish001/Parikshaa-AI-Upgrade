@@ -1,20 +1,20 @@
-A client of a stock broker sent an order from his phone, reference `AM-17`. He says that nobody at the broker can tell him what became of it. The app's team finds `AM-17` only in the first lines. After that the trail ends, because **each system gives the order its own number**:
+Find every log line that belongs to one client's order, although each system gives the order its own number.
+
+A stock broker's client asks what became of his order `AM-17`. The broker finds that reference only in the first lines:
 
 `09:15:02.114 gateway ref=AM-17 order=8841 session=S3 msg=order accepted`
 `09:15:02.160 risk order=8841 rule=12 msg=checked`
 `09:15:02.300 link order=8841 exch=50077 msg=sent to exchange`
 `09:15:02.900 link exch=50077 msg=refused by exchange`
 
-A line is: the time, the name of the system, some fields `name=value` without spaces inside, and at the end `msg=` with free text up to the end of the line. Every line has a `msg`, but its text can be empty. The parts before it are separated by one space.
+A line has the time, the system, some fields `name=value` without spaces inside, and last `msg=` with free text up to the end, perhaps empty. One space separates the parts before it.
 
-Three fields are IDs: `ref`, `order` and `exch`. All other fields, like `session`, are shared by many orders and do not help. IDs in the free text do not count either.
+**Write `follow_order(lines, ref)`.** Only `ref`, `order` and `exch` are IDs. Other fields, like `session`, are shared by many orders. IDs in the free text do not count.
 
-**Write `follow_order(lines, ref)`.** What belongs to the client's reference?
+1. An `order` number belongs to the reference if some line has both this `ref` and this `order`. There may be several.
+2. An `exch` number belongs if some line has both it and an `order` number that belongs.
+3. A line belongs if its `ref`, `order` or `exch` does.
+4. The line that ties two IDs together can stand **after** other lines with the new ID.
+5. One client's `order` and another's `exch` can be the same number; they have nothing to do with each other.
 
-- An `order` number belongs to it if some line has both this `ref` and this `order`. There may be several: the app sends again, and the gateway gives a new number.
-- An `exch` number belongs to it if some line has both this `exch` and an `order` number that belongs.
-- A line belongs to it if its `ref`, its `order` or its `exch` does.
-
-The systems write into the file with small delays. So the line that ties two IDs together can stand **after** other lines with the new ID. The same number can be the `order` of one client and the `exch` of another; these have nothing to do with each other.
-
-Return `{"lines": [...], "system": ..., "last": ...}`: the numbers of the lines that belong (the first line of the file is 1), and the system and the free text of the last of them. If no line belongs, `lines` is empty and the other two are `None`.
+**Return** `{"lines": [...], "system": ..., "last": ...}`: the numbers of the lines that belong (the file's first line is 1), and the system and free text of the last of them. If none belongs, `lines` is empty and the other two are `None`.

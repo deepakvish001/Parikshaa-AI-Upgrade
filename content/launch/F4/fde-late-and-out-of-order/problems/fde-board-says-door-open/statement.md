@@ -1,10 +1,12 @@
-An ice cream company has a board on the wall: for each refrigerated truck, is the door open and how cold is it inside. The guard ran out to a truck whose door was "open" on the board. It was shut, and had been for an hour.
+Find each truck's newest door state and temperature from messages that can arrive out of order.
 
-The messages reach us by two mobile networks, so an older message can come **after** a newer one. The box in the truck numbers its messages, `n` = 1, 2, 3, … When the box restarts, `n` begins at 1 again, but then `boot`, its count of restarts, is one higher. So of two messages from one truck, the newer one has the higher `boot`; when `boot` is the same, the higher `n`.
+An ice cream company watches its refrigerated trucks on a board. It showed a door as "open" that had been shut for an hour, because an older message came **after** a newer one.
 
-**Write `board(messages)`.** `messages` is the list in the order in which they reached us. Each is a dict with `truck`, `boot`, `n`, `door` (`"open"` or `"shut"`) and `temp` (degrees, or `None` when the sensor gave nothing).
+The box in a truck numbers its messages, `n` = 1, 2, 3, … After a restart `n` begins at 1 again, and `boot`, the count of restarts, is one higher. The newer of two messages has the higher `boot`; with the same `boot`, the higher `n`.
 
-Return a dict with one entry for every truck:
+**Write `board(messages)`.** `messages` is in the order in which they reached us. Each is a dict with `truck`, `boot`, `n`, `door` (`"open"` or `"shut"`) and `temp` (degrees, or `None` when the sensor gave nothing).
+
+**Return a dict** with one entry for every truck:
 
 - `door` and `temp` from its **newest** message, exactly as they stand there, `None` too;
-- `late`: how many of its messages were **not newer** than what the board showed when they came. A message that comes a second time, with the same `boot` and `n`, is not newer.
+- `late`: how many of its messages were **not newer** than what the board showed when they came. A repeat with the same `boot` and `n` is not newer.

@@ -1,19 +1,19 @@
-Chaalees karkhane ek jewellery company ko product sheets bhejte hain, aur kisi do sheets ki headings ek jaisi nahi. Pehle engineer ne chaalees `if` likhe the. Tum uski jagah har karkhane ke liye ek **mapping** rakhte ho: ek chhoti file jo customer ka apna staff padh aur badal sake. Ab wo ek function likho jo aisi kisi bhi file par chale.
+Karkhane ki sheet ki ek row ko uski mapping ke hisaab se hamare record mein badlo.
 
-**`apply_mapping(mapping, row)` likho.** `mapping` rules ki list hai, har rule ek dict hai jisme `to` (hamara field), `from` (unka column) aur `steps` hain. `row` ek dict hai, unke column se cell tak, aur cell text hai. Har rule ke liye cell lo aur steps **likhe hue kram mein** karo:
+Chaalees karkhane ek jewellery company ko sheets bhejte hain, sabki headings alag. Customer ka staff har ek ke liye ek mapping file rakhta hai.
+
+**`apply_mapping(mapping, row)` likho.** `mapping` rules ki list hai, har rule ek dict jisme `to` (hamara field), `from` (unka column) aur `steps` hain. `row` ek dict hai, unke column se text tak. Har rule ke liye cell lo aur steps **kram se** karo:
 
 - `"trim"`: dono siron ke spaces hatao.
 - `"upper"`: saare letters bade karo.
-- `{"swap": {...}}`: poora text is table ki key ho to uski value rakho; warna text waisa hi rehne do.
-- `"grams"`: text grams mein hai, point ke baad zyada se zyada 3 digits; use poore milligrams bana do.
-- `"rupees"`: text rupees mein hai, point ke baad zyada se zyada 2 digits, shayad commas ke saath; use poore paise bana do.
+- `{"swap": {...}}`: poora text is table ki key ho to uski value lo; warna text waisa hi rakho.
+- `"grams"`: grams, point ke baad zyada se zyada 3 digits, ko poore milligrams banao.
+- `"rupees"`: rupees, point ke baad zyada se zyada 2 digits, shayad commas ke saath, ko poore paise banao.
 
-Agar text pehle step se pehle ya kisi bhi step ke baad khaali hai, to field `null` hai aur baaki steps nahi hote. Agar row mein wo column hai hi nahi, tab bhi field `null` hai.
+Field `null` hai agar row mein wo column nahi, ya text pehle step se pehle ya kisi step ke baad khaali ho. Tab baaki steps nahi hote. `grams` aur `rupees` hamesha aakhri hote hain aur unhe sahi number ya khaali text milta hai.
 
-Ek dict return karo jisme ho:
+**Ek dict return karo:**
 
-- `record`: har `to` apni value ke saath.
-- `missing`: wo `from` columns jo row mein nahi hain, har ek ek baar, rules ke kram mein.
-- `unused`: row ke wo columns jinka naam kisi rule mein nahi, alphabetical kram mein.
-
-`grams` aur `rupees` hamesha aakhri step hote hain, aur unhe hamesha sahi number ya khaali text milta hai.
+- `record`: har `to` apni value ke saath;
+- `missing`: jo `from` columns row mein nahi, har ek ek baar, rules ke kram mein;
+- `unused`: row ke jo columns kisi rule mein nahi, alphabetical kram mein.

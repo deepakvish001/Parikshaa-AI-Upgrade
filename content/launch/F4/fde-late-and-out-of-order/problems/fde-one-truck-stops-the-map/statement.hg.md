@@ -1,14 +1,18 @@
-Ek fish exporter apne refrigerated trucks ko map par dekhta hai. Raat ke 2 baje map par saare trucks ruk gaye. Ek box ne temperature `"-1x8"` bheja tha. Hamara program us par gir gaya, phir se shuru hua, queue ke aage se wahi message uthaya, aur phir gira, subah tak.
+Messages ki queue aise nipatao ki ek kharab message baaki ko kabhi na rok sake.
 
-**`drain(queue, handle, max_tries)` likho.** `queue` messages ka `collections.deque` hai (har message ek dict hai jiska apna `id` hai), sabse purana baayein. Aage wala message lo aur `handle(message)` call karo. Phir kya hota hai?
+Ek fish exporter ka truck map raat ke 2 baje se ruka raha. Ek box ne temperature `"-1x8"` bheja tha; hamara program us message par gira, phir shuru hua, aur subah tak girta raha.
 
-- Wo return kare: message ho gaya aur queue se nikal gaya.
-- Wo `Unreadable` raise kare: ye message kabhi nahi chalega. Wo turant dead letters mein jaata hai.
-- Wo `Down` raise kare: map service khud band hai, har message ke liye. Is message ko wapas **aage** rakho aur ruk jao. Ye call try mein nahi ginti.
-- Wo **koi aur** exception raise kare (`Busy`, `KeyError`, …): baad mein chal sakta hai. Message queue ke **peeche** jaata hai. Par agar ye uska try number `max_tries` tha, to wo dead letters mein jaata hai.
+**`drain(queue, handle, max_tries)` likho.** `queue` messages ka `collections.deque` hai (har message ek dict, apne `id` ke saath), sabse purana baayein. Aage wala message lo aur `handle(message)` call karo:
 
-Tab tak chalo jab tak queue khaali na ho ya service down na ho. Dead letters return karo, jis kram mein bane. Har ek dict hai:
+- Return kare: message ho gaya aur queue se nikal gaya.
+- `Unreadable` raise kare: ye kabhi nahi chalega. Message turant dead letters mein jaata hai.
+- `Down` raise kare: service khud band hai. Message ko wapas **aage** rakho aur ruk jao. Ye call try nahi hai.
+- **Koi aur** exception raise kare (`Busy`, `KeyError`, …): baad mein chal sakta hai. Message queue ke **peeche** jaata hai, ya dead letters mein, agar ye uska try number `max_tries` tha.
 
-- `message`: message bilkul waisa jaisa aaya tha, kuch joda nahi;
+Tab tak chalo jab tak queue khaali na ho ya service down na ho.
+
+**Dead letters return karo, jis kram mein bane**, har ek dict:
+
+- `message`: message bilkul waisa jaisa aaya tha;
 - `tries`: use kitne try mile, aakhri wala bhi gin kar;
 - `reason`: uske aakhri exception ki class ka naam, `type(e).__name__`.

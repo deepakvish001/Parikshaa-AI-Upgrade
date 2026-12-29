@@ -1,11 +1,15 @@
-Until last week a workshop sent one flat row for each ring. Now it has new software and sends JSON: the box is an object inside the ring, and the stones are a list inside the ring, each stone perhaps with a list of its own. To make it worse, a ring with **one** stone holds that stone as an object, not as a list. The jewellery maker's reports read only tables.
+Turn nested JSON records into flat tables: one main table, and a child table for every list.
 
-**Write `to_tables(name, records)`.** `name` is the main table's name. Each record is an object with a text `id`. Return a dict from table name to a list of rows.
+A workshop now sends each ring as JSON, with a box object and a list of stones. A ring with **one** stone holds it as an object, not a list. The jewellery maker's reports read only tables.
 
-- Each record is one row of the main table. Its key `_id` is the record's `id`, and `_parent` is `null`.
-- **An object inside an object** makes no table. Its fields become columns of the same row, joined with a point: `box` with `length` gives the column `box.length`, however deep.
-- **A list** makes a child table, named after the table and the field: `rings.stones`, `rings.box.tags`, `rings.stones.papers`. Every item is one row. Its `_parent` is the `_id` of the row that it belongs to, and its `_id` is that `_parent`, a `/`, and the item's place in its list from 1: `R-17/2`. An item that is an object is treated like a record; a plain item (text, number, `true` or `false`) goes in the column `value`.
-- **The same place, the same treatment.** A place is the table and the field name in it. If a place holds a list in **any** row, it is a table for all: an object or a plain value there counts as a list of one.
-- `null`, a missing field and an object without fields are nothing at all: no column, no row. Items of a list are never `null`.
+**Write `to_tables(name, records)`.** `name` is the main table's name. Each record is an object with a text `id`.
 
-All rows of a table have the same columns: every column that some row of it has. Where a row has none, put `null`. Rows stand in the order of the records and, inside one, of the lists. A table without rows is left out.
+- **A record** is one row of the main table: `_id` is its `id`, `_parent` is `null`.
+- **An object inside an object** adds columns to the same row, joined with a point, however deep: `box` with `length` gives `box.length`.
+- **A list** makes a child table, named after the table and the field: `rings.stones`, `rings.box.tags`, `rings.stones.papers`. Every item is one row. `_parent` is the `_id` of the row it belongs to; `_id` is that `_parent`, a `/` and the item's place from 1: `R-17/2`. An object is treated like a record. A plain item (text, number, `true` or `false`) goes in the column `value`.
+- **One place, one treatment.** A place is a table and a field name in it. If it holds a list in **any** row, it is a table for all: an object or plain value there is a list of one.
+- `null`, a missing field and an object without fields give no column and no row. List items are never `null`.
+
+All rows of a table have every column that some row of it has, with `null` where a row has none. Rows stand in the order of the records, then of the lists.
+
+**Return a dict from table name to its list of rows**, without empty tables.

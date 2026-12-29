@@ -1,16 +1,18 @@
-Ek bakery chain ki kai branches hain. Har raat har branch ek number bhejti hai: din ki bikri, paise mein. Subah tak maalik ko ek sheet chahiye: kisne bheja, kisne nahi, aur din kaisa raha.
+`morning_sheet` ki galti dhoondo aur theek karo: wo dikhata hai ki kin bakery branches ne din ki bikri bheji aur kinne nahi.
 
-**Customer ne kya dekha.** Civil Lines branch mein din bhar bijli nahi thi, kuch nahi bika, aur usne report mein yahi bataya. Phir bhi sheet use "nahi bheja" mein dikhati hai, aur teen logon ne branch ko phone karke poocha. Usi din sheet ka average bhi zyada hi achha lag raha tha.
+**Customer ne kya dekha.** Civil Lines branch mein bijli nahi thi, kuch nahi bika, aur usne report mein yahi bataya. Phir bhi sheet use "nahi bheja" mein dikhati hai. Usi din average bhi zyada hi achha tha.
 
-**`morning_sheet(branches, reports)` ko** aise kaam **karna chahiye**. `branches` saari branches ki list hai. `reports` mein reports usi kram mein hain jis mein aayi, har ek dict jisme `branch` aur `sold` hai.
+**`morning_sheet(branches, reports)` ko** aise kaam **karna chahiye**. `branches` saari branches ki list hai. `reports` mein `branch` aur `sold` wale dicts hain, jis kram mein aaye.
 
-- `sold` paise ka poora number hai. Ye `None` hota hai jab branch ne form khola aur khaali bhej diya: aisi report kuch nahi kehti aur kuch nahi badalti.
+- `sold` paise ka poora number hai. Branch khaali form bheje to ye `None` hota hai: aisi report kuch nahi badalti.
 - Branch apni galti sudhaar sakti hai. Uska **aakhri number** gina jaata hai.
-- Ek dict return karo jisme ho:
-  - `sent`: jin branches ne number bheja hai, `branches` ke kram mein;
-  - `waiting`: baaki sab, usi kram mein;
-  - `total`: gine gaye numbers ka jod;
-  - `average`: `total` ko `sent` ki branches ki ginti se divide karo, sabse paas ke paise tak, aadha upar jaata hai. Kisi ne na bheja ho to `None`;
-  - `lowest`: `sent` mein sabse chhote number wali branch, barabar hon to `branches` mein pehle aane wali. Kisi ne na bheja ho to `None`.
 
-Program chalta hai. **Galti dhoondo aur `morning_sheet` ko theek karo.**
+**Ek dict return karo:**
+
+- `sent`: jin branches ne number bheja hai, `branches` ke kram mein;
+- `waiting`: baaki sab, usi kram mein;
+- `total`: gine gaye numbers ka jod;
+- `average`: `total` divide `sent` ki branches ki ginti, sabse paas ke paise tak, aadha upar jaata hai;
+- `lowest`: `sent` mein sabse chhote number wali branch; barabar hon to `branches` mein pehle wali.
+
+Kisi ne na bheja ho to `average` aur `lowest` `None` hain.

@@ -1,17 +1,19 @@
-You told a jewellery maker: "Your workshops' sheets have type errors." The owner asked: "Which ones? Show me." A list of 9,000 bad cells helps nobody. She needs, for each column, how many cells are odd and **a few real examples** that she can read out on the phone.
+For each column of a sheet, count the cells that do not fit its type and give a few examples.
 
-**Write `odd_values(types, rows)`.** `types` is a dict from column name to the agreed type. `rows` is a list of dicts from column name to a cell, which is text or `null`.
+A jewellery maker's workshops send sheets with type errors. The owner wants **a few real examples** to read out on the phone, not a list of 9,000 cells.
 
-Take each cell without the spaces at its ends. A missing cell, `null` or nothing but spaces is **blank**: it is not odd, and it does not count at all. Every other cell is filled. A filled cell fits when it is:
+**Write `odd_values(types, rows)`.** `types` is a dict from column to its agreed type. `rows` is a list of dicts from column to a cell, text or `null`.
+
+Read cells without the spaces at their ends. A missing cell, `null` or only spaces is **blank** and is not counted at all. Every other cell is filled, and it is **odd** if it does not fit its type:
 
 - `whole`: digits `0` to `9`, with at most one `-` in front.
-- `decimal`: a `whole`, or a `whole` followed by `.` and one or more digits.
-- `date`: `YYYY-MM-DD` with exactly these ten characters, and a day that exists.
+- `decimal`: a `whole`, or a `whole`, a `.` and one or more digits.
+- `date`: exactly the ten characters `YYYY-MM-DD`, and a day that exists.
 - `yesno`: `yes`, `no`, `y` or `n`, in small or big letters.
 
-Return a list with one entry `[column, filled, odd, examples]` for each column that has at least one odd cell:
+**Return a list** of `[column, filled, odd, examples]`, one for each column with at least one odd cell:
 
-- `filled` and `odd` are the numbers of filled and of odd cells.
-- `examples` holds the first three **different** odd cells, without the spaces at the ends, in the order of the rows.
+- `filled` and `odd`: how many cells are filled, and how many odd;
+- `examples`: the first three **different** odd cells, in the order of the rows.
 
-The column with the most odd cells comes first. With equal numbers the names go in alphabetical order. Columns that are not in `types` are left out.
+Most odd cells first, then column names in alphabetical order. Leave out columns that are not in `types`.

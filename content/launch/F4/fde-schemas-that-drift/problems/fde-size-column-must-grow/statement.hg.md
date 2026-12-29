@@ -1,14 +1,16 @@
-Ek jewellery company ke database mein har column ka type tay hai. Aaj raat ka load ruk gaya: ek karkhane ne size `free` bheja, aur size column sirf 2 digits ke whole numbers leta hai. Database admin raat mein column badalne deta hai, ek shart par: **wo sirf bada ho sakta hai**. Aaj jo kuch usme aa sakta hai, wo baad mein bhi aana chahiye.
+Wo type nikaalo jo database column ko aaj raat ke cells ke liye chahiye, aur jisme aaj ka sab kuch bhi aa sake.
 
-**`widen(column, values)` likho.** Ye wo type return karta hai jo column ko chahiye. `values` aaj raat ke cells hain, text ya `null`; `null` aur khaali text chhod do. Types ye hain:
+Ek karkhane ne jewellery company ko size `free` bheja aur load ruk gaya: column 2 digits ke whole numbers leta hai. Admin ki shart: **column sirf bada ho sakta hai**.
+
+**`widen(column, values)` likho.** `column` aaj ka type hai. `values` cells hain, text ya `null`; `null` aur khaali text chhod do. **Naya type return karo**, inme se ek:
 
 - `{"kind": "whole", "digits": d}`: zyada se zyada `d` digits ke whole numbers.
-- `{"kind": "decimal", "digits": d, "places": p}`: point ke baad zyada se zyada `p` digits aur pehle zyada se zyada `d - p`.
+- `{"kind": "decimal", "digits": d, "places": p}`: point ke baad zyada se zyada `p` digits aur pehle `d - p`.
 - `{"kind": "date"}`: `YYYY-MM-DD` form ka text.
-- `{"kind": "text", "length": n}`: zyada se zyada `n` characters ka koi bhi text.
+- `{"kind": "text", "length": n}`: zyada se zyada `n` characters ka text.
 
-Cell **number** hai jab wo digits ho, shayad aage `-` ke saath, shayad point aur uske baad aur digits ke saath. `-` digit nahi hai; baaki har digit waise hi gina jaata hai jaisa likha hai, isliye `12.50` mein 2 pehle hain aur 2 baad mein. Par jis cell mein point se pehle ek se zyada digits hain aur pehla `0` hai, jaise `0417`, wo **code** hai, number nahi: number banate hi uska zero kho jaayega.
+**Number** matlab digits, shayad aage `-`, shayad point aur uske baad aur digits. `-` digit nahi hai; baaki sab waise gino jaise likhe hain: `12.50` mein 2 pehle aur 2 baad mein. `0417` jaisa cell, jisme point se pehle ek se zyada digits hain aur pehla `0` hai, **code** hai, number nahi.
 
-1. Jis `whole` ya `decimal` column ke saare cells number hain, wo number column hi rehta hai. Wo `whole` tabhi hai jab pehle `whole` tha aur kisi cell mein point nahi. Point se pehle ki jagah aur baad ki jagah, dono alag alag utni hain jitni column ke paas abhi hai ya kisi cell ko chahiye, jo zyada ho.
+1. Jis `whole` ya `decimal` column mein sirf numbers hain, wo number column rehta hai. `whole` tabhi, jab pehle `whole` tha aur kisi cell mein point nahi. Point se pehle ki jagah, aur baad ki, dono alag alag utni hain jitni column ke paas abhi hai ya kisi cell ko chahiye, jo zyada ho.
 2. Jis `date` column ke saare cells date ki form mein hain, wo waisa hi rehta hai.
-3. Baaki har haal mein column `text` banta hai, ya wahi rehta hai. Uski length sabse lambe cell ki hai, par us sabse lambe text se kam kabhi nahi jo column **aaj** rakh sakta hai: `whole` ke liye `d + 1` (`-` ke liye), `decimal` ke liye `d + 2` (`-` aur point), `date` ke liye 10, `text` ke liye `n`.
+3. Baaki har column `text` banta hai, ya rehta hai. Length sabse lambe cell ki, par kam se kam us sabse lambe text ki jo column **aaj** rakh sakta hai: `whole` ke liye `d + 1` (`-`), `decimal` ke liye `d + 2` (`-` aur point), `date` ke liye 10, `text` ke liye `n`.

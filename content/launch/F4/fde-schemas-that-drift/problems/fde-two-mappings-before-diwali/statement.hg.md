@@ -1,17 +1,19 @@
-Diwali mein ek hafta bacha hai. Jewellery company ke staff ne apne sabse bade karkhane ki mapping badli hai: nau rules ab alag dikhte hain. Use chalu karne ki himmat kisi mein nahi. Tum rules par behas nahi karte. Dono versions ko kal ki rows par chalate ho aur dikhate ho ki **kya alag niklega**.
+Purani aur nayi mapping unhi rows par chalao aur dikhao ki **kya alag niklega**.
 
-**`compare_mappings(old, new, rows)` likho.** Mapping ek dict hai, hamare field se rule tak. `run(mapping, row)` diya hua hai: wo ek dict lautata hai, mapping ke har field se uski value tak, jo text, whole number ya `null` hai. Row number 1 se shuru hote hain.
+Ek jewellery company ke staff ne Diwali se ek hafta pehle sabse bade karkhane ki mapping badli. Use chalu karne ki himmat kisi mein nahi.
 
-`null` ya `""` ka matlab hai **koi value nahi**. Do results ek jaise hain jab dono mein koi value nahi, ya jab wo barabar hain; text `"12"` aur number `12` barabar nahi hain, aur number `0` ek value hai. Jo field dono mappings mein hai, uski jis row ke results ek jaise nahi, wo inme se ek hai:
+**`compare_mappings(old, new, rows)` likho.** Mapping ek dict hai, hamare field se rule tak. `run(mapping, row)` diya hua hai: wo ek dict lautata hai, har field se uski value tak, jo text, whole number ya `null` hai. Rows ke number 1 se hain.
 
-- `lost`: purana version value deta hai aur naya nahi;
-- `gained`: sirf naya version value deta hai;
-- `other`: dono value dete hain, par alag.
+`null` aur `""` **koi value nahi** hain. Do results ek jaise hain jab dono mein value nahi, ya jab wo barabar hain. Text `"12"` aur number `12` barabar nahi; `0` ek value hai. Dono mappings wale field ke results jis row mein alag hon, wo row hai:
 
-Ek dict return karo:
+- `lost`: sirf purana version value deta hai;
+- `gained`: sirf naya deta hai;
+- `other`: dono dete hain, par alag.
+
+**Ek dict return karo:**
 
 - `added` aur `gone`: jo fields sirf `new` mein hain, aur jo sirf `old` mein, alphabetical kram mein;
-- `harmless`: dono mein maujood wo fields jinka rule badla gaya par har row mein result ek jaisa hai, alphabetical kram mein;
-- `changed`: baaki har us field ke liye jisme kam se kam ek row alag hai, ek dict jisme `field`, ginti `lost`, `gained` aur `other`, aur ek example: `row`, `before` aur `after`. Example wo pehli row hai jiski value **lost** hui; aisi koi na ho to pehli alag row. Uski dono values waisi hi likho jaisi `run` ne di.
+- `harmless`: dono mein maujood fields jinka rule badla par har row mein result ek jaisa hai, alphabetical kram mein;
+- `changed`: har us field ke liye jisme koi row alag hai, ek dict jisme `field`, ginti `lost`, `gained` aur `other`, aur ek example: `row`, `before`, `after`.
 
-`changed` ko sabse zyada `lost`, phir kul sabse zyada alag rows, phir field ke naam se sort karo.
+Example wo pehli row hai jiski value **lost** hui, warna pehli alag row, values waisi jaisi `run` ne di. `changed` ko sabse zyada `lost`, phir sabse zyada alag rows, phir field ke naam se sort karo.

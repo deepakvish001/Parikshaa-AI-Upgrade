@@ -1,17 +1,19 @@
-Tumne ek jewellery company ko bataya: "Aapke karkhanon ki sheets mein type ki galtiyan hain." Maalkin ne poocha: "Kaunsi? Dikhao." 9,000 kharab cells ki list kisi kaam ki nahi. Unhe har column ke liye chahiye ki kitne cells ajeeb hain, aur **kuch asli examples** jo wo phone par padh kar suna sakein.
+Sheet ke har column mein wo cells gino jo uske type mein nahi baithte, aur kuch examples do.
 
-**`odd_values(types, rows)` likho.** `types` ek dict hai, column ke naam se tay kiye hue type tak. `rows` dicts ki list hai, column ke naam se cell tak, aur cell text hai ya `null`.
+Ek jewellery company ke karkhanon ki sheets mein type ki galtiyan hain. Maalkin ko 9,000 cells ki list nahi, phone par sunane ke liye **kuch asli examples** chahiye.
 
-Har cell ko siron ke spaces ke bina lo. Jo cell hai hi nahi, `null` hai ya jisme sirf spaces hain, wo **khaali** hai: wo ajeeb nahi hai, aur kisi ginti mein nahi aata. Baaki har cell bhara hua hai. Bhara hua cell theek hai jab wo ho:
+**`odd_values(types, rows)` likho.** `types` ek dict hai, column se uske tay type tak. `rows` dicts ki list hai, column se cell tak, text ya `null`.
+
+Cells siron ke spaces ke bina padho. Jo cell hai hi nahi, `null` hai ya sirf spaces hai, wo **khaali** hai aur kisi ginti mein nahi aata. Baaki har cell bhara hua hai, aur **ajeeb** (odd) hai agar apne type mein nahi baithta:
 
 - `whole`: digits `0` se `9`, aage zyada se zyada ek `-`.
-- `decimal`: ek `whole`, ya `whole` ke baad `.` aur ek ya zyada digits.
-- `date`: `YYYY-MM-DD`, theek yahi das characters, aur aisa din jo hota hai.
+- `decimal`: ek `whole`, ya `whole`, `.` aur ek ya zyada digits.
+- `date`: theek das characters `YYYY-MM-DD`, aur aisa din jo hota hai.
 - `yesno`: `yes`, `no`, `y` ya `n`, chhote ya bade letters mein.
 
-Ek list return karo, jisme har us column ki ek entry `[column, filled, odd, examples]` ho jisme kam se kam ek ajeeb cell hai:
+**`[column, filled, odd, examples]` ki list return karo**, har us column ke liye ek jisme kam se kam ek ajeeb cell hai:
 
-- `filled` aur `odd` bhare hue aur ajeeb cells ki ginti hain.
-- `examples` mein pehle teen **alag alag** ajeeb cells hain, siron ke spaces ke bina, rows ke kram mein.
+- `filled` aur `odd`: kitne cells bhare hain, aur kitne ajeeb;
+- `examples`: pehle teen **alag alag** ajeeb cells, rows ke kram mein.
 
-Jis column mein sabse zyada ajeeb cells hain wo pehle aata hai. Ginti barabar ho to naam alphabetical kram mein. Jo columns `types` mein nahi hain, unhe chhod do.
+Sabse zyada ajeeb cells pehle, phir column ke naam alphabetical kram mein. Jo columns `types` mein nahi, unhe chhod do.
