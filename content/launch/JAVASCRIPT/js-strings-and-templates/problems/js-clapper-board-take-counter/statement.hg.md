@@ -1,9 +1,7 @@
-Film set par board un templates se bharta hai jo program mein alag alag jagah likhe hain. Har jagah ka **apna** take number hai. Board par backslashes **jaise program mein type hue** waise hi chhapte hain: `\n` do characters hi rehta hai.
-
 **Tag function `slate` likho jo `take k | text` return kare.**
 
 - `k` batata hai ki program ki is **jagah** (code ke is template literal) ne `slate` ko kitni baar bulaya, is call ko milakar. Bilkul same text wali do jagahein alag alag gini jaati hain.
-- `text` mein literal hisse bilkul source code mein likhe jaise hote hain (backslashes ka matlab nahi nikala jaata), aur values unke beech jaise hain waise.
+- `text` mein literal hisse bilkul source code mein likhe jaise hote hain (backslashes ka matlab nahi nikala jaata, to `\n` do characters hi rehta hai), aur values unke beech jaise hain waise.
 
 Program mein ye chhe jagahein hain aur har query par ek chalti hai:
 
