@@ -1,10 +1,11 @@
-A train comes somewhere between minute $a$ and minute $b$ (with $a < b$), and no part of this window is more likely than another. Minutes are counted from the time in the timetable, so a negative minute means early.
+For a train arriving uniformly between minutes `a` and `b`, return mean, variance, density and CDF.
 
-Time is not a list of a few values, so we do not give a chance to each single moment. We draw a line of flat height over the window. The **density** is this height, and the area under the line is the chance:
+The window is $a < b$, minutes relative to the timetable (negative means early).
 
-- The whole area must be 1, so inside the window, **both ends included**, the density is $\frac{1}{b - a}$. Outside it is 0.
-- $F(x)$ is the chance that the train has come by minute $x$: the area to the left of $x$. It is 0 up to $a$ and 1 from $b$ on.
+- The **density** is $\frac{1}{b - a}$ inside the window, **both ends included**, and 0 outside.
+- $F(x)$, the chance the train has come by $x$ (the area left of $x$ under a line whose whole area must be 1, and $x$ is a minute), is 0 up to $a$ and 1 from $b$ on.
+- The mean is the middle of the window; the variance is $\frac{(b - a)^2}{12}$.
 
-The mean of the arrival minute is the middle of the window. Its variance is $\frac{(b - a)^2}{12}$; use this as given.
+**Write `window_facts(a, b, x)`.** `a`, `b` are floats; `x` is a 1-D float array.
 
-**Write `window_facts(a, b, x)`.** `a` and `b` are floats and `x` is a 1-D float array of minutes. Return four things in this order: the mean, the variance, an array with the density at each place of `x`, and an array with $F$ at each place of `x`. Do not change `x`.
+**Return four things: the mean, the variance, an array of the density at each `x`, and an array of $F$ at each `x`.** Do not change `x`.

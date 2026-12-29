@@ -1,17 +1,17 @@
-A cricket board times every ball with a clock that was started years ago, so a reading can be near ten crore seconds. Scorers keep notebooks, and a notebook has no room for the readings. It may keep only **a few numbers**, however many balls it has seen.
+Repair the class `Spread`, which keeps a running count, mean and variance in a few numbers and can merge two records.
 
-The class `Spread` in the starter is one notebook:
+Readings can be near ten crore seconds. A record may keep only **a few numbers**, however many readings it saw.
 
 - `add(values)`: note a 1-D float array of new readings (at least one).
-- `absorb(other)`: take in everything another notebook has seen, as if its readings had been added here too. `other` itself does not change.
-- `report()`: return the number of readings $n$, their mean $\bar{x}$, and their variance, which here divides by $n$. A notebook that has seen nothing reports `0, 0.0, 0.0`.
+- `absorb(other)`: take in all that another record saw, as if added here; `other` does not change.
+- `report()`: return $n$, the mean $\bar{x}$ and the variance (divides by $n$). An empty record reports `0, 0.0, 0.0`.
 
 $$\text{variance} = \frac{1}{n} \sum_{i=1}^{n} (x_i - \bar{x})^2$$
 
-**The class is broken. Repair it**; you may change what a notebook keeps. The scorers saw this:
+The class is **broken**:
 
-- in practice, with a clock started at 0, a notebook with only `add` was right, but on the real clock the variance came out as 0, as a number below 0, or many times too large;
-- after a notebook with 200 balls absorbed one with 2 balls, even the mean was wrong;
-- a report from a new notebook stopped the program.
+- with a clock started at 0, a record using only `add` was right, but on the real clock the variance came out 0, negative, or many times too large;
+- after a record with 200 balls absorbed one with 2, even the mean was wrong;
+- a report from a new record stopped the program.
 
-Notebooks absorb each other again and again, so a count can grow up to $10^{15}$: storing the readings is not possible. The program around the class is right.
+**Repair `Spread`**; you may change what it keeps. Records absorb each other again and again, so a count can reach $10^{15}$: storing readings is not possible. The surrounding program is right.
