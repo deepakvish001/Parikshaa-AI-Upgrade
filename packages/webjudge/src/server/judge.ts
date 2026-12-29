@@ -1,4 +1,4 @@
-import { isServerStep, readServerCheck, runPageStep, runServerCheck, type PageOwnStep, type WebStep, SERVER_PROGRAM_MS, type ServerCheck, type ServerDatabaseView, type ServerHost, type ServerOutcome, type ServerRan, type ServerRun, type ServerSeen, type WebFiles, type WebWords } from "@parikshaa/core";
+import { isServerStep, readServerCheck, runPageStep, runsPython, runServerCheck, type PageOwnStep, type WebStep, SERVER_PROGRAM_MS, type ServerCheck, type ServerDatabaseView, type ServerHost, type ServerOutcome, type ServerRan, type ServerRun, type ServerSeen, type WebFiles, type WebWords } from "@parikshaa/core";
 import { StopTracker, type RunRequest, type RunResult, type SandboxOptions, type TestResult } from "@parikshaa/runner";
 import { BrowserGone, CdpTimeout, PageHung } from "../cdp.js";
 import type { OpenPage } from "../page.js";
@@ -50,12 +50,14 @@ const BY_SIGNAL: Readonly<Record<number, NodeJS.Signals>> = { 132: "SIGILL", 133
 const exitOf = (code: number | null): number | null => (code !== null && code in BY_SIGNAL ? null : code);
 
 const words = (en: string, hg: string): WebWords => ({ en, hg });
-/** Why a server did not come up, in words, from what it wrote. */
-function notUp(log: string, exit: number | null | undefined): WebWords {
-  const missing = /Cannot find (?:package|module) '([^'./][^']*)'/.exec(log)?.[1];
+/** Why a server did not come up, in words, from what it wrote. `port`: how its language reads the port it is given. */
+function notUp(log: string, exit: number | null | undefined, port: string): WebWords {
+  const missing = /(?:Cannot find (?:package|module)|No module named) '([^'./][^']*)'/.exec(log)?.[1];
   if (missing !== undefined) return words(`There is no package ${missing} here. This problem gives only the packages its statement names.`, `Yahan ${missing} package nahi hai. Is problem me wahi packages milte hain jo statement me likhe hain.`);
-  if (exit === undefined) return words("The server did not listen on process.env.PORT in 10 seconds.", "Server ne 10 second me process.env.PORT par sunna shuru nahi kiya.");
-  const why = log.split("\n").find((l) => /^\s*(?:\w*Error|Error \[)/.test(l))?.trim();
+  if (exit === undefined) return words(`The server did not listen on ${port} in 10 seconds.`, `Server ne 10 second me ${port} par sunna shuru nahi kiya.`);
+  // Python's last word is the error itself; what it was handling when that came stands above it.
+  const lines = log.split("\n");
+  const why = (log.includes("Traceback (most recent call last)") ? lines.reverse() : lines).find((l) => /^\s*(?:\w*Error|Error \[)/.test(l))?.trim();
   const said = why === undefined ? "" : `: ${why.slice(0, 200)}`;
   return words(`The server stopped before it was ready${said}`, `Server taiyaar hone se pehle hi ruk gaya${said}`);
 }
@@ -98,18 +100,23 @@ async function judgeCheck(check: ServerCheck, files: WebFiles, run: ServerRun, s
   const { dir } = stage;
   const seed = check.seed ?? run.seed;
   const db: Database | null = run.seed === undefined || seed === undefined ? null : await stage.database(seed);
+  const python = runsPython(run.start);
   const env = {
     PATH: "/usr/local/bin:/usr/bin:/bin",
     HOME: dir,
     TMPDIR: dir,
     LANG: "C.UTF-8",
     TZ: "UTC",
+    // Its log as it is written, and no files of its own making in the project's folder.
+    ...(python ? { PYTHONUNBUFFERED: "1", PYTHONDONTWRITEBYTECODE: "1", PYTHONUTF8: "1" } : {}),
     ...(run.env ?? {}),
     ...(check.env ?? {}),
     ...(run.runs === "server" ? { PORT: String(stage.port) } : {}),
     ...(db === null ? {} : { MONGO_URL: db.url }),
   };
-  const argv = [process.execPath, ...run.start.split(" ").slice(1)];
+  // `-s`: nothing of the machine's own user. Never isolated (`-I`): the project's files import each other from its folder.
+  const argv = python ? ["python3", "-s", ...run.start.split(" ").slice(1)] : [process.execPath, ...run.start.split(" ").slice(1)];
+  const port = python ? 'os.environ["PORT"]' : "process.env.PORT";
   const log = new Written();
   /** What stopped a program that did not end of itself, for its own log. */
   let note = "";
@@ -142,22 +149,22 @@ async function judgeCheck(check: ServerCheck, files: WebFiles, run: ServerRun, s
       note ||= why(now);
       if (now === program) exit = exitOf(code);
     }).once("error", () => now === program && (exit = null));
-    let port: number | null | undefined;
+    let usual: number | null | undefined;
     for (const began = performance.now(); performance.now() - began < START_MS; ) {
       if (over) return never();
-      if (exit !== undefined) return notUp(log.text(), exit);
+      if (exit !== undefined) return notUp(log.text(), exit, port);
       const found = await stage.listening();
       if (found !== null) return (address = found), null;
       // A small server is up in less: is it up in the wrong place? Then there is no use in waiting on.
-      if (port === undefined && performance.now() - began > ELSEWHERE_MS) port = (await stage.elsewhere?.()) ?? null;
+      if (usual === undefined && performance.now() - began > ELSEWHERE_MS) usual = (await stage.elsewhere?.()) ?? null;
       // One that opens a second port of its own may still come to the right one: it has a moment more.
-      if (typeof port === "number" && performance.now() - began > 2 * ELSEWHERE_MS) {
-        return words(`The server listens on port ${port}, not on process.env.PORT, the port it is given.`, `Server port ${port} par sun raha hai, process.env.PORT par nahi, jo port use diya gaya hai.`);
+      if (typeof usual === "number" && performance.now() - began > 2 * ELSEWHERE_MS) {
+        return words(`The server listens on port ${usual}, not on ${port}, the port it is given.`, `Server port ${usual} par sun raha hai, ${port} par nahi, jo port use diya gaya hai.`);
       }
       await new Promise((r) => setTimeout(r, 25));
     }
     late = true;
-    return notUp(log.text(), undefined);
+    return notUp(log.text(), undefined, port);
   };
   const down = async () => {
     const last = program;
