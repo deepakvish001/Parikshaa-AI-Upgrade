@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useToast } from "@parikshaa/brand/ui";
-import type { BulkOutcome, HireApi, PipelineRound, Recommendation, Refusal, RejectReason, TestSendOutcome } from "./hire-api.ts";
+import type { BulkOutcome, HireApi, PipelineRound, Recommendation, Refusal, RejectReason, RoundState, TestSendOutcome } from "./hire-api.ts";
 import { Area, Ask, Btn, Check, Note, Pick, plural, To, useAct, useHire, wordsOf } from "./hire-kit.tsx";
 import { Num } from "./editor-parts.tsx";
+import { MarkTests } from "./mark-tests.tsx";
 import { refusedWord, REJECT_REASON, ROUND_LOOK, within } from "./hire-words.ts";
 
 /**
@@ -19,7 +20,7 @@ export interface Person {
 export type Doing =
   | { readonly do: "move"; readonly people: readonly Person[]; /** A round's id, or "next"; left out, the page asks which. */ readonly to?: string }
   | { readonly do: "reject"; readonly people: readonly Person[]; /** The list was chosen by the AI's reading: then why is written down (S15). */ readonly recommendation?: Recommendation | undefined }
-  | { readonly do: "send_test" | "extend_test" | "nudge_test" | "send_ai" | "extend_ai" | "screen" | "retake" | "ai_again"; readonly people: readonly Person[] };
+  | { readonly do: "send_test" | "extend_test" | "nudge_test" | "send_ai" | "extend_ai" | "screen" | "retake" | "ai_again" | "mark"; readonly people: readonly Person[] };
 
 /** The server takes 200 at a time. */
 export const BATCH = 200;
@@ -74,6 +75,8 @@ export function DoingDialog({ jobId, rounds, doing, onDone }: { jobId: string; r
 
   const shared = { who, busy: run.isPending, error: run.error, onClose: () => onDone(false) };
   switch (doing.do) {
+    case "mark":
+      return <MarkTests people={people} onDone={onDone} />;
     case "move":
       return doing.to === undefined ? <MoveTo {...shared} rounds={rounds} onMove={(to) => move(to)} /> : <AtOnce {...shared} title={`Moving ${who}`} start={() => move(doing.to!)} />;
     case "reject":
@@ -285,8 +288,14 @@ function Before({ jobId, person, jobTitle, took }: { jobId: string; person: Pers
   );
 }
 
+/** Someone in it handed in a test that has no mark yet. */
+export const unmarked = (rounds: readonly PipelineRound[], states: (roundId: string) => RoundState | undefined): boolean =>
+  rounds.some((r) => {
+    const s = r.kind === "assessment" ? states(r.id) : undefined;
+    return s !== undefined && s.score === null && (s.status === "done" || s.status === "passed");
+  });
 /** What can be done with these people now, beside moving them and stopping: by the rounds they stand in, and what this person may do. */
-export function useOptions(rounds: readonly PipelineRound[]): (people: readonly (Person & { readonly state: string | undefined; readonly active: boolean })[]) => readonly { readonly label: string; readonly kind: PipelineRound["kind"]; readonly doing: Doing }[] {
+export function useOptions(rounds: readonly PipelineRound[]): (people: readonly (Person & { readonly state: string | undefined; readonly active: boolean; /** Handed in a test that has no mark yet. */ readonly unmarked?: boolean })[]) => readonly { readonly label: string; readonly kind: PipelineRound["kind"]; readonly doing: Doing }[] {
   const { can } = useHire();
   return (people) => {
     const at = (kind: PipelineRound["kind"], states?: readonly string[]) => people.filter((p) => p.active && rounds.find((r) => r.id === p.roundId)?.kind === kind && (states === undefined || states.includes(p.state ?? "pending")));
@@ -294,6 +303,7 @@ export function useOptions(rounds: readonly PipelineRound[]): (people: readonly 
       { label: "Send the test", kind: "assessment", of: at("assessment", ["pending"]), do: "send_test", may: can("attempt:start") },
       { label: "Remind of the test", kind: "assessment", of: at("assessment", ["invited"]), do: "nudge_test", may: can("attempt:start") },
       { label: "Give more days for the test", kind: "assessment", of: at("assessment", ["invited", "expired"]), do: "extend_test", may: can("attempt:start") },
+      { label: "Mark the test", kind: "assessment", of: people.filter((p) => p.active && p.unmarked === true), do: "mark", may: can("attempt:grade") },
       { label: "Send the AI interview", kind: "ai_interview", of: at("ai_interview", ["pending", "expired"]), do: "send_ai", may: can("exam:write") },
       // Having it once more needs a reason of its own for each: one person at a time.
       { label: "Have them sit the test again", kind: "assessment", of: people.length === 1 ? at("assessment", ["done", "abandoned"]) : [], do: "retake", may: can("attempt:start") },

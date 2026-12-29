@@ -3,7 +3,7 @@ import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import type { OrgId } from "@parikshaa/core";
 import type { CandidateAccount } from "@parikshaa/store";
-import type { Candidates } from "./candidates.js";
+import { CandidateRefused, type Candidates } from "./candidates.js";
 import { HireRefused } from "./hire.js";
 import type { HireApplications } from "./hire-apply.js";
 import { MAX_INPUT, MAX_MESSAGE, type HireRooms } from "./hire-rooms.js";
@@ -75,6 +75,10 @@ export function registerHireRoomRoutes(
         await reply.code(404).send({ error: "interview_not_found", message: "This interview was called off" });
         return REFUSED;
       }
+      if (error instanceof CandidateRefused) {
+        await reply.code(error.code === "too_many" ? 429 : 503).send({ error: error.code, message: error.message });
+        return REFUSED;
+      }
       if (!(error instanceof HireRefused)) throw error;
       await reply.code(hireStatus[error.code]).send({ error: error.code, message: error.message, ...(error.problems.length > 0 ? { problems: error.problems } : {}) });
       return REFUSED;
@@ -127,6 +131,25 @@ export function registerHireRoomRoutes(
     async (request, reply) => {
       const { applicationId } = request.params;
       const out = await own(request, reply, applicationId, (account, orgId) => rooms.say(account, orgId, applicationId, request.body.text));
+      if (out !== REFUSED) return reply.send(out);
+    },
+  );
+
+  routes.post(
+    "/candidate/applications/:applicationId/mail-link",
+    {
+      schema: {
+        tags: APPLICANT,
+        summary: "Email me the link to my application",
+        description: "To the account's own address and no other, to go on with on a computer; a few a day. The link opens only signed in.",
+        security: SIGNED_IN,
+        params: applicationParams,
+        response: { 200: z.object({ sentTo: z.string() }), ...applicantRefusals, 429: S.errorResponse, 503: S.errorResponse },
+      },
+    },
+    async (request, reply) => {
+      const { applicationId } = request.params;
+      const out = await own(request, reply, applicationId, (account, orgId) => rooms.mailLink(account, orgId, applicationId));
       if (out !== REFUSED) return reply.send(out);
     },
   );

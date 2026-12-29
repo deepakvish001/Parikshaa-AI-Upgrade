@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { execute, WebRoutedRunner, type CodeRunner } from "@parikshaa/runner";
 import { connect } from "@parikshaa/store";
 import { chromiumPath, localStage, webJudge } from "@parikshaa/webjudge";
-import { appUrl, DATA_KEY, OPERATORS, resetDatabase, SECRET } from "./database.js";
+import { appUrl, DATA_KEY, LEARN_AND_JOBS, OPERATORS, resetDatabase, SECRET } from "./database.js";
 import { Mailbox, mailboxOf } from "./mailbox.js";
 
 /**
@@ -105,6 +105,8 @@ const { app, worker, contests, questionDrafts, hireScreening, hireChecks, hireTe
   // Hire's candidate pages say who hears complaints, and Parikshaa's operator says which companies are real.
   hireGrievance: { name: "Grievance Officer", email: "grievance@parikshaa.e2e.test" },
   operators: OPERATORS,
+  // One person in Learn and Jobs (HIRE_LEARN_SITE).
+  hireLearnSite: LEARN_AND_JOBS,
   whatsapp: new OutboxLog(),
   // A stand-in Lever on this machine, for the screenshots: only then may outbound calls reach localhost.
   ...(process.env["E2E_LEVER_URL"] === undefined ? {} : { atsBases: { lever: process.env["E2E_LEVER_URL"] }, http: { allowPrivate: true, timeoutMs: 5_000 } }),

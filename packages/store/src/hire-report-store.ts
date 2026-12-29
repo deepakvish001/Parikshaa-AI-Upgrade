@@ -19,13 +19,24 @@ export interface JobReport {
     /** Days people spent in it before they went on, or out; null while nobody has. */
     readonly medianDays: number | null;
   }[];
-  readonly sources: readonly { readonly source: string; readonly tag: string | null; readonly applied: number; readonly offered: number; readonly hired: number }[];
+  readonly sources: readonly { readonly source: string; readonly tag: string | null; readonly applied: number; readonly offered: number; readonly hired: number; /** Of them, how many came to {@link farRound} or beyond it. */ readonly far: number }[];
+  /** The round "far" is counted from: the first interview, by the AI or a person, else what comes last. Null without one. */
+  readonly farRound: string | null;
   readonly offers: { readonly made: number; readonly waiting: number; readonly accepted: number; readonly declined: number; readonly expired: number; readonly declineReasons: Readonly<Record<string, number>> };
   readonly hired: number;
   readonly joined: number;
   readonly didNotJoin: number;
   /** From applying to being hired. */
   readonly medianDaysToHire: number | null;
+  /** From applying to first coming to a round with a person. */
+  readonly medianDaysToLive: number | null;
+  /** Applications with something to look at, and of them those a person has decided about. */
+  readonly signs: { readonly cases: number; readonly decided: number };
+  /**
+   * The parts of the job's tests as they stand now: how those marked did on average, and the marks the company asks
+   * for in that part, where it has said so.
+   */
+  readonly skills: readonly { readonly roundId: string; readonly title: string; readonly people: number; readonly percent: number; readonly need: number | null }[];
   readonly rejectReasons: Readonly<Record<string, number>>;
 }
 
@@ -60,11 +71,14 @@ export class HireReportStore {
           WHERE r.org_id = $1 AND r.job_id = $2 GROUP BY r.id, r.title, r.kind, r.position, s.median ORDER BY r.position`,
         [orgId, jobId],
       );
-      const sources = await tx.query<{ source: string; tag: string | null; applied: number; offered: number; hired: number }>(
+      const far = ["ai_interview", "interview", "final_check", "offer"].map((kind) => rounds.find((r) => r.kind === kind)).find((r) => r !== undefined) ?? null;
+      const sources = await tx.query<{ source: string; tag: string | null; applied: number; offered: number; hired: number; far: number }>(
         `SELECT a.source, a.source_tag AS tag, count(*)::int AS applied, count(*) FILTER (WHERE a.status IN ('hired', 'joined'))::int AS hired,
-                count(*) FILTER (WHERE EXISTS (SELECT 1 FROM hire_offers o WHERE o.org_id = a.org_id AND o.application_id = a.id))::int AS offered
+                count(*) FILTER (WHERE EXISTS (SELECT 1 FROM hire_offers o WHERE o.org_id = a.org_id AND o.application_id = a.id))::int AS offered,
+                count(*) FILTER (WHERE EXISTS (SELECT 1 FROM hire_round_results x JOIN hire_rounds r ON r.org_id = x.org_id AND r.id = x.round_id
+                  WHERE x.org_id = a.org_id AND x.application_id = a.id AND x.status <> 'skipped' AND r.position >= (SELECT position FROM hire_rounds WHERE org_id = $1 AND id = $3)))::int AS far
            FROM hire_applications a WHERE a.org_id = $1 AND a.job_id = $2 AND a.status NOT IN ('invited', 'not_claimed') GROUP BY a.source, a.source_tag ORDER BY applied DESC, a.source, a.source_tag`,
-        [orgId, jobId],
+        [orgId, jobId, far?.id ?? null],
       );
       const offers = await tx.query<{ status: string; decline_reason: string | null; n: number }>(
         `SELECT o.status, o.decline_reason, count(*)::int AS n FROM hire_offers o JOIN hire_applications a ON a.org_id = o.org_id AND a.id = o.application_id
@@ -77,12 +91,40 @@ export class HireReportStore {
            FROM hire_events e JOIN hire_applications a ON a.org_id = e.org_id AND a.id = e.application_id WHERE e.org_id = $1 AND a.job_id = $2 AND e.kind = 'hired'`,
         [orgId, jobId],
       );
+      const [live] = await tx.query<{ median: number | null }>(
+        `SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY extract(epoch FROM came.at - a.created_at))::float8 AS median
+           FROM hire_applications a JOIN LATERAL (SELECT min(e.at) AS at FROM hire_events e JOIN hire_rounds r ON r.org_id = e.org_id AND r.id = e.round_id
+                 WHERE e.org_id = a.org_id AND e.application_id = a.id AND e.kind = 'moved' AND r.kind = 'interview') came ON came.at IS NOT NULL
+          WHERE a.org_id = $1 AND a.job_id = $2`,
+        [orgId, jobId],
+      );
+      const [signs] = await tx.query<{ cases: number; decided: number }>(
+        `SELECT count(*)::int AS cases, count(*) FILTER (WHERE i.verdict IS NOT NULL)::int AS decided FROM hire_integrity i JOIN hire_applications a ON a.org_id = i.org_id AND a.id = i.application_id
+          WHERE i.org_id = $1 AND a.job_id = $2 AND i.level IN ('review', 'high')`,
+        [orgId, jobId],
+      );
+      // Only those who sat the test the round has now: another test's parts are not these.
+      const skills = await tx.query<{ round_id: string; title: string; people: number; percent: number; need: number | null }>(
+        `WITH marked AS (
+           SELECT x.round_id, r.position, x.exam_id, part ->> 'title' AS title, (part ->> 'percent')::float8 AS percent
+             FROM hire_round_results x JOIN hire_rounds r ON r.org_id = x.org_id AND r.id = x.round_id AND r.kind = 'assessment' AND r.config ->> 'examId' = x.exam_id
+             CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(x.detail -> 'sections') = 'array' THEN x.detail -> 'sections' ELSE '[]' END) part
+            WHERE x.org_id = $1 AND r.job_id = $2 AND part ->> 'percent' IS NOT NULL
+         )
+         SELECT m.round_id, m.title, count(*)::int AS people, avg(m.percent)::float8 AS percent,
+                (SELECT (e.definition #>> ARRAY['policy', 'cutoff', 'sections', s.part ->> 'id'])::float8
+                   FROM exams e CROSS JOIN LATERAL jsonb_array_elements(coalesce(e.definition -> 'sections', '[]') || '[{"id": "", "title": "General"}]') WITH ORDINALITY AS s (part, n)
+                  WHERE e.org_id = $1 AND e.id = m.exam_id AND s.part ->> 'title' = m.title ORDER BY s.n LIMIT 1) AS need
+           FROM marked m GROUP BY m.round_id, m.position, m.exam_id, m.title ORDER BY m.position, m.title`,
+        [orgId, jobId],
+      );
       const of = (status: string) => byStatus[status] ?? 0;
       return {
         applied: Object.entries(byStatus).reduce((n, [status, c]) => (status === "invited" || status === "not_claimed" ? n : n + c), 0),
         byStatus,
         rounds: rounds.map(({ median, ...r }) => ({ ...r, medianDays: days(median) })),
         sources,
+        farRound: far?.title ?? null,
         offers: {
           made: made(),
           waiting: made("sent"),
@@ -95,6 +137,9 @@ export class HireReportStore {
         joined: of("joined"),
         didNotJoin: of("did_not_join"),
         medianDaysToHire: days(hire?.median),
+        medianDaysToLive: days(live?.median),
+        signs: { cases: signs?.cases ?? 0, decided: signs?.decided ?? 0 },
+        skills: skills.map((s) => ({ roundId: s.round_id, title: s.title, people: s.people, percent: Math.round(s.percent), need: s.need })),
         rejectReasons,
       };
     });

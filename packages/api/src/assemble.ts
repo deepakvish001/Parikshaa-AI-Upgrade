@@ -541,6 +541,8 @@ export function assemble(o: AssembleOptions): {
     booked: (account, orgId, applicationId) => hireInterviews.booked(account, orgId, applicationId),
     writeCode: (account, orgId, applicationId, code, language) => hireInterviews.writeCode(account, orgId, applicationId, code, language),
     identity,
+    mailLink: (account, message) => candidates.mailLink(account, message),
+    publicUrl: o.publicUrl,
   });
   interviewListeners.push(hireInterviews.onLive, liveVideo.onInterview);
   aiInterviewListeners.push(hireInterviews.onAi);

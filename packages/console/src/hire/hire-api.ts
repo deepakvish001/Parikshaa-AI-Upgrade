@@ -281,6 +281,7 @@ export interface Compared {
   readonly ref: string;
   readonly status: ApplicationStatus;
   readonly roundId: string | null;
+  readonly experienceYears: number | null;
   readonly overall: number | null;
   readonly rounds: readonly {
     readonly id: string;
@@ -299,12 +300,17 @@ export interface JobReport {
   readonly applied: number;
   readonly byStatus: Readonly<Partial<Record<ApplicationStatus, number>>>;
   readonly rounds: readonly { readonly id: string; readonly title: string; readonly kind: RoundKind; readonly reached: number; readonly passed: number; readonly waiting: number; readonly rejected: number; readonly medianDays: number | null }[];
-  readonly sources: readonly { readonly source: Source; readonly tag: string | null; readonly applied: number; readonly offered: number; readonly hired: number }[];
+  readonly sources: readonly { readonly source: Source; readonly tag: string | null; readonly applied: number; readonly offered: number; readonly hired: number; readonly far: number }[];
+  /** The round "far" is counted from; null without one. */
+  readonly farRound: string | null;
   readonly offers: { readonly made: number; readonly waiting: number; readonly accepted: number; readonly declined: number; readonly expired: number; readonly declineReasons: Readonly<Record<string, number>> };
   readonly hired: number;
   readonly joined: number;
   readonly didNotJoin: number;
   readonly medianDaysToHire: number | null;
+  readonly medianDaysToLive: number | null;
+  readonly signs: { readonly cases: number; readonly decided: number };
+  readonly skills: readonly { readonly roundId: string; readonly title: string; readonly people: number; readonly percent: number; readonly need: number | null }[];
   readonly rejectReasons: Readonly<Partial<Record<RejectReason, number>>>;
 }
 export interface FinalCheck {

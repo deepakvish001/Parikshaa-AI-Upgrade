@@ -3,9 +3,10 @@ import { Download } from "lucide-react";
 import { Bars, Nums } from "./decide-kit.tsx";
 import type { JobReport, JobSummary, RejectReason } from "./hire-api.ts";
 import { Box, Btn, count, daysSince, Head, None, Pick, plural, Read, useHire } from "./hire-kit.tsx";
+import { reportCsv, saveBlob } from "./report-csv.ts";
 import type { HireRoute } from "./hire-nav.ts";
 import { DECLINE_REASON } from "./offer-words.ts";
-import { JOB_STATUS, REJECT_REASON, sourceName } from "./hire-words.ts";
+import { JOB_STATUS, REJECT_REASON, sourceName, within } from "./hire-words.ts";
 
 /** How one job's hiring goes (docs/HIRE-V2.md §3, §10 B39): counts and medians, and nobody's name. */
 export default function HireReports({ at }: { at: Extract<HireRoute, { page: "report" | "reports" }> }) {
@@ -51,47 +52,22 @@ const busiest = (jobs: readonly JobSummary[]) => [...jobs].sort((a, b) => Number
 const standing = (j: JobSummary) => (j.status === "open" && j.publishedAt !== null ? (daysSince(j.publishedAt) === 0 ? "opened today" : `open ${plural(daysSince(j.publishedAt), "day")}`) : JOB_STATUS[j.status][0].toLowerCase());
 const days = (n: number | null) => (n === null ? "Not yet" : n < 1 ? "Under a day" : plural(Math.round(n), "day"));
 
-/** The report's figures as a sheet: rounds, where people came from, why they stopped. A cell never starts a formula. */
-export function sheetOf(r: JobReport): string {
-  const cell = (v: string | number | null) => {
-    const text = v === null ? "" : typeof v === "string" && /^[=+\-@\t\r]/.test(v) ? `'${v}` : String(v);
-    return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
-  };
-  const rows: (string | number | null)[][] = [
-    ["Round", "Reached", "Moved on", "Waiting", "Stopped here", "Usual days in it"],
-    ["Applied", r.applied],
-    ...r.rounds.map((x) => [x.title, x.reached, x.passed, x.waiting, x.rejected, x.medianDays]),
-    [],
-    ["Where people come from", "Applied", "Offered", "Hired"],
-    ...r.sources.map((s) => [sourceName(s.source, s.tag), s.applied, s.offered, s.hired]),
-    [],
-    ["Why people stopped", "People"],
-    ...(Object.entries(r.rejectReasons) as [RejectReason, number][]).map(([why, n]) => [REJECT_REASON[why], n]),
-  ];
-  return rows.map((row) => row.map(cell).join(",")).join("\r\n");
+function useReport(jobId: string) {
+  const { api } = useHire();
+  return useQuery({ queryKey: ["hire", "report", jobId], queryFn: () => api.report(jobId) });
 }
 function Export({ job }: { job: JobSummary }) {
-  const { api } = useHire();
-  const report = useQuery({ queryKey: ["hire", "report", job.id], queryFn: () => api.report(job.id) });
-  const save = () => {
-    // The mark at its start lets Excel read names in any script.
-    const url = URL.createObjectURL(new Blob(["\uFEFF", sheetOf(report.data!)], { type: "text/csv" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `${job.title.replace(/[^\p{L}\p{N}]+/gu, "-")}-report.csv`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  };
+  const { data } = useReport(job.id);
+  if (data === undefined || data.applied === 0) return null;
   return (
-    <Btn icon={Download} disabled={report.data === undefined || report.data.applied === 0} onClick={save}>
+    <Btn icon={Download} onClick={() => saveBlob(new Blob([reportCsv(job.title, data)], { type: "text/csv" }), `${job.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "job"}-report.csv`)}>
       Export
     </Btn>
   );
 }
 
 function Report({ jobId }: { jobId: string }) {
-  const { api } = useHire();
-  const report = useQuery({ queryKey: ["hire", "report", jobId], queryFn: () => api.report(jobId) });
+  const report = useReport(jobId);
   return (
     <Read query={report} what="Counting">
       {(r) => (r.applied === 0 ? <section className="hr-box"><None>Nobody has applied yet. The figures start with the first application.</None></section> : <Figures r={r} />)}
@@ -113,8 +89,8 @@ function Figures({ r }: { r: JobReport }) {
           [count(r.applied), "applied"],
           test !== undefined && [count(test.reached), "reached the test"],
           live !== undefined && [count(live.reached), "reached a live interview"],
-          [count(r.hired), "hired"],
-          [days(r.medianDaysToHire), "from applying to hired, usually"],
+          live !== undefined && [days(r.medianDaysToLive), "from applying to live, usually"],
+          [plural(r.signs.cases, "case"), r.signs.cases === 0 || r.signs.decided === 0 ? "with a sign" : `with a sign, ${count(r.signs.decided)} decided`],
         ]}
       />
       <div className="hr-half">
@@ -130,10 +106,14 @@ function Figures({ r }: { r: JobReport }) {
             ]}
           />
         </Box>
-        <Box title="Where people come from" sub="How many of them were hired stands beside">
-          <Bars of={sources[0]?.applied ?? 1} lines={sources.map((s) => ({ key: `${s.source}/${s.tag ?? ""}`, name: sourceName(s.source, s.tag), n: s.applied, beside: `${count(s.hired)} hired` }))} />
+        <Box
+          title="Where good people come from"
+          sub={r.farRound === null ? "How many of them were hired stands beside" : `"Far" means ${/^[aeiou]/i.test(r.farRound) ? "an" : "a"} ${within(r.farRound)} or beyond`}
+        >
+          <Bars of={sources[0]?.applied ?? 1} lines={sources.map((s) => ({ key: `${s.source}/${s.tag ?? ""}`, name: sourceName(s.source, s.tag), n: s.applied, beside: r.farRound === null ? `${count(s.hired)} hired` : `${count(s.far)} far` }))} />
         </Box>
       </div>
+      {r.skills.length === 0 ? null : <Skills of={r.skills} rounds={r.rounds} />}
       <Box title="Round by round">
         <div className="hr-scroll" tabIndex={0} role="group" aria-label="Round by round">
           <table className="hr-table">
@@ -177,11 +157,13 @@ function Figures({ r }: { r: JobReport }) {
                 { key: "accepted", name: "Accepted", n: r.offers.accepted },
                 { key: "declined", name: "Declined", n: r.offers.declined },
                 { key: "expired", name: "Not answered", n: r.offers.expired },
+                { key: "hired", name: "Hired", n: r.hired },
                 { key: "joined", name: "Joined", n: r.joined },
                 { key: "not", name: "Did not join", n: r.didNotJoin },
               ]}
             />
           )}
+          {r.medianDaysToHire === null ? null : <p className="hr-pad hr-mut hr-sm">From applying to hired, usually {days(r.medianDaysToHire).toLowerCase()}.</p>}
           {declined.length === 0 ? null : <p className="hr-pad hr-mut hr-sm">Declined for: {declined.map(([why, n]) => `${(DECLINE_REASON[why] ?? why).toLowerCase()} ${count(n)}`).join(", ")}.</p>}
         </Box>
         <Box title="Why people were stopped" sub="As your team chose. Candidates are not told">
@@ -189,5 +171,38 @@ function Figures({ r }: { r: JobReport }) {
         </Box>
       </div>
     </>
+  );
+}
+
+/** The parts of the job's tests, against the marks the company asks for in each. */
+function Skills({ of, rounds }: { of: JobReport["skills"]; rounds: JobReport["rounds"] }) {
+  const several = new Set(of.map((s) => s.roundId)).size > 1;
+  const line = of.some((s) => s.need !== null);
+  const people = Math.max(...of.map((s) => s.people));
+  return (
+    <Box title="Skills, against what this job needs" sub="The parts of the test: the average of everyone marked">
+      <ul className="hd-skills">
+        {of.map((s) => (
+          <li key={`${s.roundId}/${s.title}`}>
+            <span>
+              {s.title}
+              {several ? <small className="hr-mut"> {rounds.find((r) => r.id === s.roundId)?.title}</small> : null}
+            </span>
+            <span className="hd-skill" aria-hidden="true">
+              <i className={s.need !== null && s.percent < s.need ? "hd-low" : undefined} style={{ width: `${s.percent}%` }} />
+              {s.need === null ? null : <u style={{ left: `${s.need}%` }} />}
+            </span>
+            <b className="num">
+              {s.percent}
+              {s.need === null ? null : <span className="visually-hidden">, you asked for {s.need}</span>}
+            </b>
+          </li>
+        ))}
+      </ul>
+      <p className="hr-pad hr-mut hr-sm">
+        {line ? "The line is what you asked for in that part. " : "No part has marks of its own to reach. You can set them in the test. "}
+        {plural(people, "person has", "people have")} marks here.
+      </p>
+    </Box>
   );
 }

@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { orgId } from "@parikshaa/core";
 import { RunnerUnavailable, type CodeRunner, type RunRequest, type RunResult } from "@parikshaa/runner";
 import { pgliteExecutor, type SqlExecutor } from "@parikshaa/store";
+import { LINK_MAILS_A_DAY } from "./candidates.js";
 import type { EmailMessage } from "./delivery.js";
 import { fakeModel } from "./fake-model.js";
 import { MAX_MESSAGE, MAX_OUTPUT, ROOM_LIMITS } from "./hire-rooms.js";
@@ -218,6 +219,33 @@ describe("the chat", () => {
     expect(sentAtOnce.filter((r) => r.statusCode === 200)).toHaveLength(ROOM_LIMITS.messages.burst);
     expect(sentAtOnce.filter((r) => r.statusCode === 409).map((r) => r.json().problems)).toEqual([["too_fast"]]);
     expect((await mine(b, "GET", "log")).json().entries.map((e: { seq: number }) => e.seq)).toEqual(Array.from({ length: ROOM_LIMITS.messages.burst }, (_, i) => i + 1));
+  });
+});
+
+describe("the link by email", () => {
+  const ask = (token: string | null, id: string) => call(token, "POST", `/candidate/applications/${id}/mail-link`);
+  it("goes to the account's own address, a few a day, and to nobody else's application", async () => {
+    const b = await booked();
+    sent.length = 0;
+    const first = await ask(b.token, b.id);
+    expect(first.statusCode, first.payload).toBe(200);
+    expect(first.json()).toEqual({ sentTo: "asha@example.com" });
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toMatchObject({ to: "asha@example.com", subject: "Your application to Acme Fintech: open it on a computer" });
+    expect(sent[0]!.text).toContain(`/my/${b.id}\n`);
+    expect(sent[0]!.text).toContain("Sign in there with this email address");
+    // The body cannot name another address: there is none to give.
+    await call(b.token, "POST", `/candidate/applications/${b.id}/mail-link`, { to: "other@example.com" });
+    expect(sent.map((m) => m.to)).toEqual(["asha@example.com", "asha@example.com"]);
+    const more = await Promise.all([ask(b.token, b.id), ask(b.token, b.id), ask(b.token, b.id)]);
+    expect(more.map((r) => r.statusCode).sort()).toEqual([200, 429, 429]);
+    expect(sent).toHaveLength(LINK_MAILS_A_DAY);
+    const other = await candidate("ravi@example.com");
+    expect((await ask(other, b.id)).statusCode).toBe(404);
+    expect((await ask(null, b.id)).statusCode).toBe(401);
+    // The next day there are more.
+    await asOwner(`UPDATE candidate_accounts SET link_mail_day = link_mail_day - 1`);
+    expect((await ask(b.token, b.id)).statusCode).toBe(200);
   });
 });
 

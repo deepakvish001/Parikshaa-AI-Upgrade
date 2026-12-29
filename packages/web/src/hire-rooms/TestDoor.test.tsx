@@ -22,13 +22,14 @@ vi.mock("../screen.ts", async (real) => {
   const share = { stream: {} as MediaStream, onEnded: (l: () => void) => seams.screenEnded.push(l), stop: seams.shareStop };
   return { ...(await real<object>()), shareScreen: vi.fn(async () => ((seams.shared = true), share)), currentShare: () => (seams.shared ? share : null) };
 });
-const Exam = ({ opened, onExpired, onward }: AppProps) => (
+const Exam = ({ opened, onExpired, onward, next }: AppProps) => (
   <div>
     The exam page
     <p>token {opened}</p>
     <button type="button" onClick={onExpired}>
       Token over
     </button>
+    <p>{next?.join(" ")}</p>
     {onward}
   </div>
 );
@@ -103,6 +104,7 @@ describe("the steps", () => {
     expect(seams.shareStop).not.toHaveBeenCalled();
     expect(refresh).toHaveBeenCalled();
     expect(screen.getByRole("link", { name: "Track your application" })).toHaveAttribute("href", HOME);
+    expect(screen.getByText(/Your answers are with the team at Tarang Systems. A person there decides what comes next/)).toBeVisible();
   });
 
   it("asks for the screen again when sharing stops before the start", async () => {
@@ -289,6 +291,21 @@ describe("on a phone", () => {
     expect(await screen.findByRole("heading", { name: "Open this on a computer" })).toBeVisible();
     expect(screen.getByText("dev@example.com")).toBeVisible();
     expect(screen.queryByRole("button", { name: "Take it on this phone" })).toBeNull();
+    expect(await axeProblems()).toEqual([]);
+  });
+
+  it("mails them the link, says where it went, and why not when it does not go", async () => {
+    media(true);
+    const mailLink = vi.fn().mockRejectedValueOnce(new RoomError("server", "too_many", "You have had this mailed a few times today: look in your inbox, or copy the address")).mockResolvedValue({ sentTo: "dev@example.com" });
+    const { client } = open({ mailLink });
+    fireEvent.click(await screen.findByRole("button", { name: "Email me the link" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("look in your inbox, or copy the address.");
+    fireEvent.click(await screen.findByRole("button", { name: "Email me the link" }));
+    expect(await screen.findByText("Sent to dev@example.com. Open that email on the computer.")).toBeVisible();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(client.mailLink).toHaveBeenCalledWith(ID);
+    expect(screen.getByRole("button", { name: "Email it again" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Copy the address" })).toBeVisible();
     expect(await axeProblems()).toEqual([]);
   });
 

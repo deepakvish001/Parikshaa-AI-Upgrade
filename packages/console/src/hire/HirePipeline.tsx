@@ -9,7 +9,7 @@ import type { HireRoute } from "./hire-nav.ts";
 import { integrityTag, JOB_STATUS, RECOMMENDATION, sourceName, standing, WORK_MODE } from "./hire-words.ts";
 import { InvitePeople } from "./invite-people.tsx";
 import { JobMenu, ShareButton } from "./job-actions.tsx";
-import { DoingDialog, optionIcon, useOptions, type Doing } from "./pipeline-actions.tsx";
+import { DoingDialog, optionIcon, unmarked, useOptions, type Doing } from "./pipeline-actions.tsx";
 import "./jobs.css";
 import "./pipeline.css";
 
@@ -128,7 +128,7 @@ function Applicants({ p, at }: { p: Pipeline; at: Extract<HireRoute, { page: "jo
   const applied = p.rows.filter((r) => r.status !== "invited" && r.status !== "not_claimed").length;
   const asked = p.rows.length - applied;
   const picked = rows.filter((r) => ticked.has(r.id) && r.status === "active");
-  const people = picked.map((r) => ({ id: r.id, name: r.name, roundId: r.roundId, state: r.current?.status, active: true }));
+  const people = picked.map((r) => ({ id: r.id, name: r.name, roundId: r.roundId, state: r.current?.status, active: true, unmarked: unmarked(p.job.rounds, (id) => r.rounds[id]) }));
   const more = optionsFor(people);
   const tick = (ids: readonly string[], on: boolean) => setTicked((had) => new Set(on ? [...had, ...ids] : [...had].filter((id) => !ids.includes(id))));
   const read = p.rows.some((r) => r.screening?.recommendation != null);

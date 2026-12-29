@@ -36,7 +36,12 @@ function under(a: Application, r: Round, result: RoundResult | undefined): strin
   }
   if (result === undefined) return "Not yet";
   const rating = result.detail["rating"];
-  if (typeof rating === "number") return `${rating} of 5${result.detail["ratedBy"] === "ai" ? ", draft by AI" : ""}`;
+  if (typeof rating === "number") {
+    // An AI interview may end before its questions do: said beside the rating, which is of the answers given.
+    const { answered, questions } = result.detail;
+    const part = typeof answered === "number" && typeof questions === "number" && answered < questions ? `, ${answered} of ${plural(questions, "question")} reached` : "";
+    return `${rating} of 5${result.detail["ratedBy"] === "ai" ? ", draft by AI" : ""}${part}`;
+  }
   if (result.detail["qualified"] === true) return "Over the pass mark";
   if (result.detail["qualified"] === false) return "Under the pass mark";
   return result.completedAt === null ? ROUND_STATUS[result.status] : `${ROUND_STATUS[result.status]}, ${day(result.completedAt)}`;

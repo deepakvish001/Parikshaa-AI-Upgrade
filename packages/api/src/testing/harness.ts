@@ -676,6 +676,8 @@ export async function wire(
     booked: (account, orgId, applicationId) => hireInterviews.booked(account, orgId, applicationId),
     writeCode: (account, orgId, applicationId, code, language) => hireInterviews.writeCode(account, orgId, applicationId, code, language),
     identity,
+    mailLink: (account, message) => candidates.mailLink(account, message),
+    publicUrl: PUBLIC_URL,
     ...(options.now === undefined ? {} : { now: options.now }),
   });
   interviewListeners.push(hireInterviews.onLive, liveVideo.onInterview);

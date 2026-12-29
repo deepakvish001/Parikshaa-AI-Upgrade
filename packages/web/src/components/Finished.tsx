@@ -1,4 +1,5 @@
 import { CircleCheck, Printer } from "lucide-react";
+import type { ReactNode } from "react";
 import { MyResult, type ResultClient } from "./MyResult.tsx";
 import type { CandidateLedger } from "../api.ts";
 import { usePreferences } from "../i18n.tsx";
@@ -28,6 +29,8 @@ export function Finished({
   marked,
   feedback,
   result,
+  next,
+  onward,
 }: {
   readonly title: string;
   readonly graded: boolean;
@@ -39,6 +42,10 @@ export function Finished({
   readonly feedback?: FeedbackClient;
   /** Where the released result comes from; absent, none is shown. */
   readonly result?: ResultClient;
+  /** A job's test: what happens next there, in Hire's words. Then no mark or grade is shown: an applicant never sees one. */
+  readonly next?: readonly string[] | undefined;
+  /** The way on from here, first among the buttons. */
+  readonly onward?: ReactNode;
 }) {
   const { t, language } = usePreferences();
   const when =
@@ -57,7 +64,7 @@ export function Finished({
         <CircleCheck />
       </span>
       <p className="eyebrow">{title}</p>
-      <h2 id="finished-title">{graded ? t("done.graded") : t("done.title")}</h2>
+      <h2 id="finished-title">{graded && next === undefined ? t("done.graded") : t("done.title")}</h2>
       <p className="finished-lead">
         {t("done.lead")}
         {when === null ? null : (
@@ -78,15 +85,16 @@ export function Finished({
       <div className="next-steps">
         <h3>{t("done.nextTitle")}</h3>
         <ol>
-          <li>{t("done.step1")}</li>
-          <li>{t("done.step2")}</li>
-          <li>{t("done.step3")}</li>
+          {(next ?? [t("done.step1"), t("done.step2"), t("done.step3")]).map((step) => (
+            <li key={step}>{step}</li>
+          ))}
         </ol>
       </div>
-      {graded && result !== undefined ? <MyResult client={result} /> : null}
+      {graded && next === undefined && result !== undefined ? <MyResult client={result} /> : null}
       {feedback === undefined ? null : <Feedback client={feedback} />}
-      <p className="notice">{t("done.next")}</p>
+      {next === undefined ? <p className="notice">{t("done.next")}</p> : null}
       <div className="finished-actions">
+        {onward}
         <button type="button" className="secondary" onClick={() => window.print()}>
           <Printer aria-hidden="true" />
           {t("done.print")}

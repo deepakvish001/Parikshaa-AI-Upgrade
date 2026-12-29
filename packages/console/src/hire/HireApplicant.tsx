@@ -7,6 +7,7 @@ import type { Application, Job } from "./hire-api.ts";
 import { Btn, BtnTo, day, Face, Loading, plural, Read, Tag, To, useAct, useHire, useShown } from "./hire-kit.tsx";
 import type { HireRoute } from "./hire-nav.ts";
 import { integrityTag, REJECT_REASON, sourceName, standing, waitsForTeam, within } from "./hire-words.ts";
+import { waitsForPerson } from "./mark-tests.tsx";
 import { DoingDialog, optionIcon, useOptions, type Doing } from "./pipeline-actions.tsx";
 import "./jobs.css";
 import "./applicant.css";
@@ -103,7 +104,7 @@ function Next({ a, job }: { a: Application; job: Job }) {
   const after = job.rounds.find((r) => r.position === (round?.position ?? -1) + 1);
   const ours = waitsForTeam({ status: a.status, current: result }, round?.kind);
   // Not sent yet: sending it comes before moving on.
-  const options = optionsFor([{ ...person, state: result?.status, active: true }]);
+  const options = optionsFor([{ ...person, state: result?.status, active: true, unmarked: a.results.some(waitsForPerson) }]);
   const first = options.find((o) => (o.doing.do === "send_test" || o.doing.do === "send_ai") && (result === null || result.status === "pending" || result.status === "expired"));
   const others = options.filter((o) => o !== first);
   return (

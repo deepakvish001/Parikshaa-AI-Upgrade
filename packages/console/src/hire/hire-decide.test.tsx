@@ -2,9 +2,10 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { compared, INTEGRITY, REPORT } from "./decide-fixtures.ts";
-import type { Integrity } from "./hire-api.ts";
-import { application, openHiring, pipelineOf, refusal, row, ROWS, summary, violations } from "./hire-fixtures.tsx";
-import { sheetOf } from "./HireReports.tsx";
+import type { Application, Integrity } from "./hire-api.ts";
+import { application, JOB, openHiring, pipelineOf, refusal, row, ROWS, summary, violations } from "./hire-fixtures.tsx";
+
+import { reportCsv } from "./report-csv.ts";
 
 /** Compare, reports, integrity and settings (lane L2), each at its address against a stub of the server. */
 
@@ -23,6 +24,7 @@ describe("compare", () => {
       rounds: [{ id: "r2", title: "Online test", kind: "assessment", status: "passed", score: 84, rating: null, recommendation: null }],
       overall: null,
       sections: [],
+      experienceYears: null,
       skills: [{ skill: "Node.js", level: "none", quotes: [], unverified: true }],
       integrity: { level: "review", verdict: null, signs: ["Pasted 5 times"], passed: [] },
     }),
@@ -37,6 +39,7 @@ describe("compare", () => {
     expect(within(table).queryByRole("row", { name: /^Offer/ })).toBeNull();
     expect(cells(within(table).getByRole("row", { name: /^Integrity/ }))).toEqual(["Clear", "Look at itPasted 5 times"]);
     expect(within(table).getByRole("row", { name: /^Node.js/ })).toHaveTextContent("Strong\"Built the hostel mess API in Node\"Not shownThe AI said so, but its quote is not in the resume.");
+    expect(cells(within(table).getByRole("row", { name: /^Experience/ }))).toEqual(["2 years", "Not given"]);
     expect(screen.getByText("A sign is a reason to look, never a finding.")).toBeInTheDocument();
     expect(await violations()).toEqual([]);
   });
@@ -56,12 +59,15 @@ describe("reports", () => {
 
   it("opens on the open job, and goes to another", async () => {
     const { calls } = openHiring("?hire=reports", { "GET /hire/jobs": jobs, "GET /hire/jobs/job-be/report": REPORT, "GET /hire/jobs/old/report": { ...REPORT, applied: 0 } });
-    expect(await screen.findByText("from applying to hired, usually")).toBeInTheDocument();
+    expect(await screen.findByText("from applying to live, usually")).toBeInTheDocument();
     const stop = screen.getByRole("region", { name: "Where people stop" });
     expect(within(stop).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Applied65", "Resume screening65100%", "Online test3554%", "Live interview1440%", "Offer321%"]);
-    expect(within(screen.getByRole("region", { name: "Where people come from" })).getAllByRole("listitem")[0]).toHaveTextContent("LinkedIn401 hired");
+    expect(within(screen.getByRole("region", { name: "Where good people come from" })).getAllByRole("listitem")[0]).toHaveTextContent("LinkedIn409 far");
     expect(within(screen.getByRole("region", { name: "Why people were stopped" })).getAllByRole("listitem")[0]).toHaveTextContent("Skills40");
     expect(screen.getByText("Declined for: pay 1.")).toBeInTheDocument();
+    expect(screen.getByText("From applying to hired, usually 9 days.")).toBeInTheDocument();
+    expect(screen.getByText("with a sign, 2 decided").parentElement).toHaveTextContent("6 cases");
+    expect(within(screen.getByRole("region", { name: /^Skills/ })).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Hash maps76, you asked for 60", "Safe retries54, you asked for 65"]);
     expect(cells(screen.getByRole("row", { name: /^Resume screening/ }))).toEqual(["Resume screening", "65", "35", "5", "25", "Under a day"]);
     expect(await violations()).toEqual([]);
     await userEvent.selectOptions(screen.getByLabelText("Job"), "Designer (closed)");
@@ -70,21 +76,21 @@ describe("reports", () => {
     expect(calls.map((c) => c.key)).toContain("GET /hire/jobs/old/report");
   });
 
-  it("gives the figures as a sheet, in which no cell starts a formula", async () => {
-    const [first, ...rest] = REPORT.rounds;
-    const lines = sheetOf({ ...REPORT, rounds: [{ ...first!, title: '=HYPERLINK("x")' }, ...rest] }).split("\r\n");
-    expect(lines[1]).toBe("Applied,65");
-    expect(lines[2]).toMatch(/^"'=HYPERLINK\(""x""\)",65,35,5,25,/);
-    expect(lines).toContain("Why people stopped,People");
-    const saved = vi.fn();
-    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
-      saved(this.download);
-    });
-    URL.createObjectURL = () => "blob:x";
+  it("goes into a file: every figure of the page, with nothing a spreadsheet would run", async () => {
+    const saved: Blob[] = [];
+    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: (b: Blob) => (saved.push(b), "blob:report"), revokeObjectURL: () => undefined }));
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
     openHiring("?hire=reports", { "GET /hire/jobs": jobs, "GET /hire/jobs/job-be/report": REPORT });
-    await waitFor(() => expect(screen.getByRole("button", { name: "Export" })).toBeEnabled());
-    await userEvent.click(screen.getByRole("button", { name: "Export" }));
-    expect(saved).toHaveBeenCalledWith("Backend-engineer-report.csv");
+    await userEvent.click(await screen.findByRole("button", { name: "Export" }));
+    expect((click.mock.contexts[0] as HTMLAnchorElement).download).toBe("backend-engineer-report.csv");
+    expect(saved).toHaveLength(1);
+    click.mockRestore();
+    vi.unstubAllGlobals();
+    const lines = reportCsv('Engineer, "backend"', { ...REPORT, sources: [{ source: "link", tag: "=HYPERLINK(1)", applied: 1, offered: 0, hired: 0, far: 0 }] }).split("\r\n");
+    expect(lines[0]).toBe('\uFEFFJob,"Engineer, ""backend"""');
+    expect(lines).toContain("Online test,35,14,6,15,3");
+    expect(lines).toContain("Skills,40");
+    expect(lines.filter((l) => /(^|,)"?[=+@-]/.test(l))).toEqual([]);
   });
 
   it("has nothing to show before the first job", async () => {
@@ -113,6 +119,25 @@ describe("integrity", () => {
     expect(screen.getByText("Signs are reasons to look, never a finding.")).toBeInTheDocument();
     expect(screen.getByText("Photo and ID match").closest("li")).toHaveTextContent("Not run");
     expect(await violations()).toEqual([]);
+  });
+
+  it("offers to ask them, and to have the code explained live, from where they stand", async () => {
+    const see = async (patch: Partial<Application>, i: Integrity = INTEGRITY) => {
+      const { unmount } = openHiring(at, { ...routes(i), "GET /hire/jobs/job-be": JOB, "GET /hire/applications/dev": application(patch) });
+      await screen.findByRole("region", { name: "Signs" });
+      await screen.findByText(JOB.title);
+      return unmount;
+    };
+    const early = await see({ roundId: "r2" });
+    expect(screen.getByRole("link", { name: "Ask a question" })).toHaveAttribute("href", expect.stringContaining("application=dev&tab=messages"));
+    await userEvent.click(screen.getByRole("button", { name: "Move to a later round…" }));
+    expect(screen.getByRole("dialog", { name: "Move Dev Sharma" })).toBeInTheDocument();
+    early();
+    const there = await see({ roundId: "r5" });
+    expect(screen.getByRole("link", { name: "Schedule a final check" })).toHaveAttribute("href", expect.stringContaining("application=dev&tab=live"));
+    there();
+    await see({ roundId: "r5" }, { ...INTEGRITY, verdict: "genuine" });
+    expect(screen.queryByRole("region", { name: "Quickest way to know" })).toBeNull();
   });
 
   it("keeps a verdict with what was seen, and shows the server's refusal beside it", async () => {
