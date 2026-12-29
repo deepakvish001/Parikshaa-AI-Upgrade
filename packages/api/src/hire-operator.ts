@@ -158,7 +158,7 @@ export class HireOperator {
     const org = await this.#find(publicId);
     const read = readAddress(typed);
     if ("problem" in read) throw new OperatorRefused("invalid", read.problem);
-    if (!(await this.#o.places.move(org.id, read.address, new Date(this.#now())))) throw new OperatorRefused("invalid", "Another company has this address");
+    if (!(await this.#o.places.move(org.id, read.address, new Date(this.#now())))) throw new OperatorRefused("invalid", "Another company has this address, or a name too like it");
     await this.#audit(actor, org, ["hire.address_changed", "operator.address_changed"], org.publicId, { address: read.address, reason: why });
     return read;
   }

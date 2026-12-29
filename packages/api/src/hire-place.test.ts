@@ -63,9 +63,9 @@ describe("where a company is", () => {
     await verify("acme");
     expect(await page()).toMatchObject({ city: "Navi Mumbai", people: 120 });
     expect((await call(null, "GET", `/hire/public/jobs/${company["acme"]}/${publicCode}`)).json().company).toMatchObject({ city: "Navi Mumbai", people: 120 });
-    for (const city of ["www.evil.com", "Pune https://x.in", "<b>Pune</b>", "evil.in", "a@b"]) expect((await place("acme", { city, people: null })).statusCode, city).toBe(422);
+    for (const city of ["www.evil.com", "Pune https://x.in", "<b>Pune</b>", "evil.in", "a@b", "Pune, call 98765 43210"]) expect((await place("acme", { city, people: null })).statusCode, city).toBe(422);
     expect((await place("acme", { city: "Pune", people: 0 })).statusCode).toBe(400);
-    for (const city of ["पुणे", "St. Thomas Mount, Chennai", ""]) expect((await place("acme", { city, people: null })).json().city, city).toBe(city);
+    for (const city of ["पुणे", "Pune 411001", "St. Thomas Mount, Chennai", ""]) expect((await place("acme", { city, people: null })).json().city, city).toBe(city);
     expect((await call(staff["beta"]!, "GET", "/hire/settings/place")).json()).toMatchObject({ city: "", people: null });
     expect((await place("viewer", { city: "Pune", people: null })).statusCode).toBe(403);
     expect((await call(staff["viewer"]!, "GET", "/hire/settings/place")).statusCode).toBe(200);
@@ -101,6 +101,47 @@ describe("the short careers address", () => {
   it("refuses what is no address, and what is kept for Parikshaa", () => {
     expect(readAddress("Tarang-Systems2")).toEqual({ address: "tarang-systems2" });
     for (const bad of ["ab", "a".repeat(41), "2go", "-acme", "acme-", "ac--me", "ac_me", "ac me", "tarang.in", "aćme", "admin", "jobs", "parikshaa-hire", "pkc-7k2m9q"]) expect(readAddress(bad), bad).toHaveProperty("problem");
+  });
+
+  it("is picked by a person, never by an integration's key", async () => {
+    await verify("acme");
+    const key = (await call(staff["acme"]!, "POST", "/api-keys", { name: "ATS", role: "recruiter" })).json().secret as string;
+    expect((await call(key, "POST", "/hire/settings/address", { address: "acme" })).statusCode).toBe(403);
+    expect((await choose("acme", "acme")).statusCode).toBe(200);
+  });
+
+  it("passes for nobody else: not Parikshaa, not a page of ours, not another company, whatever its spelling", async () => {
+    for (const like of ["my-parikshaa", "pari-kshaa", "par1kshaa", "parlkshaa", "pariksha", "parikshaaa", "the-parikshaa-team", "j0bs", "log1n", "pay-ment", "support-parikshaa"]) expect(readAddress(like), like).toHaveProperty("problem");
+    for (const fine of ["pariksha-bhavan", "prakash-foods", "jobs-for-all", "payal-foods", "modern-mills"]) expect(readAddress(fine), fine).toEqual({ address: fine });
+    await verify("acme");
+    await verify("beta");
+    // Acme Fintech has not picked one yet: its name is still not Beta's to take.
+    for (const like of ["acme-fintech", "acmefintech", "acrne-fintech", "acme-f1ntech"]) expect((await choose("beta", like)).json().problems, like).toEqual(["taken"]);
+    await choose("acme", "acme-pay");
+    for (const like of ["acmepay", "acrne-pay", "ac-me-pay"]) expect((await choose("beta", like)).json().problems, like).toEqual(["taken"]);
+    // Nor by Parikshaa's hand; and its own name in another spelling is its own.
+    expect((await call(staff["ops"]!, "POST", `/operator/hire/companies/${company["beta"]}/address`, { address: "acmepay", reason: "They asked for this one" })).statusCode).toBe(422);
+    expect((await call(staff["ops"]!, "POST", `/operator/hire/companies/${company["acme"]}/address`, { address: "acmepay", reason: "They asked for this one" })).statusCode).toBe(200);
+    expect((await choose("beta", "beta-health")).json().address).toBe("beta-health");
+  });
+
+  it("closes, the old one too, with a company suspended or no longer verified, and opens again with it", async () => {
+    await verify("acme");
+    await choose("acme", "acme");
+    await call(staff["ops"]!, "POST", `/operator/hire/companies/${company["acme"]}/address`, { address: "acme-pay", reason: "They changed their name" });
+    const open = async () => [(await careers("acme")).statusCode, (await careers("acme-pay")).statusCode];
+    expect(await open()).toEqual([200, 200]);
+    await asOwner(`UPDATE organisations SET suspended_at = now(), suspended_reason = 'x' WHERE id = 'acme'`);
+    expect(await open()).toEqual([404, 404]);
+    await asOwner(`UPDATE organisations SET suspended_at = NULL, suspended_reason = NULL, verified_at = NULL, verified_by = NULL WHERE id = 'acme'`);
+    expect(await open()).toEqual([404, 404]);
+    // Its page under its ID says that nobody has checked it.
+    expect((await careers(company["acme"]!)).json().company.verified).toBe(false);
+    expect((await choose("beta", "acme")).json().problems).toEqual(["not_verified"]);
+    await verify("beta");
+    expect((await choose("beta", "acme")).json().problems).toEqual(["taken"]);
+    await verify("acme");
+    expect(await open()).toEqual([200, 200]);
   });
 
   it("is changed by Parikshaa alone; the old one still opens the page and is never another company's", async () => {

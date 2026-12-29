@@ -37,13 +37,20 @@ export class HirePlaceStore {
     );
   }
 
-  /** Take an address, once. `taken`: it is, or was, another company's. */
+  /** Whether it passes for another company's address or name (migration 0162). */
+  async #passesForAnother(tx: SqlExecutor, orgId: OrgId, address: string): Promise<boolean> {
+    return (await tx.query<{ free: boolean }>(`SELECT hire_address_free($1, $2) AS free`, [address, orgId]))[0]?.free !== true;
+  }
+
+  /** Take an address, once. `taken`: it is, was, or passes for, another company's. */
   async choose(orgId: OrgId, address: string, now: Date): Promise<"chosen" | "has_one" | "taken"> {
     return hireScoped(this.#sql, hireStaff(orgId), async (tx) => {
+      const has = async () => (await tx.query(`SELECT 1 FROM hire_addresses WHERE org_id = $1 AND current`, [orgId])).length > 0;
+      if (await this.#passesForAnother(tx, orgId, address)) return (await has()) ? "has_one" : "taken";
       // Two at once: one of them meets the other's row here, or the unique index for one current address.
       const made = await tx.query(`INSERT INTO hire_addresses (address, org_id, chosen_at) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING RETURNING address`, [address, orgId, now]);
       if (made.length > 0) return "chosen";
-      return (await tx.query(`SELECT 1 FROM hire_addresses WHERE org_id = $1 AND current`, [orgId])).length > 0 ? "has_one" : "taken";
+      return (await has()) ? "has_one" : "taken";
     });
   }
 
@@ -51,6 +58,7 @@ export class HirePlaceStore {
   async move(orgId: OrgId, address: string, now: Date): Promise<boolean> {
     return hireScoped(this.#sql, hireStaff(orgId), async (tx) => {
       const own = await tx.query(`SELECT 1 FROM hire_addresses WHERE org_id = $1 AND address = $2`, [orgId, address]);
+      if (own.length === 0 && (await this.#passesForAnother(tx, orgId, address))) return false;
       // Looked at before the old one is put down: a refusal changes nothing.
       const made = own.length > 0 ? own : await tx.query(`INSERT INTO hire_addresses (address, org_id, current, chosen_at) VALUES ($1, $2, false, $3) ON CONFLICT DO NOTHING RETURNING address`, [address, orgId, now]);
       if (made.length === 0) return false;
@@ -60,7 +68,7 @@ export class HirePlaceStore {
     });
   }
 
-  /** The public ID of the company whose address this is or was, or null. */
+  /** The public ID of the verified company whose address this is or was, or null. */
   async companyAt(address: string): Promise<string | null> {
     return (await this.#sql.query<{ id: string | null }>(`SELECT hire_company_at($1) AS id`, [address]))[0]?.id ?? null;
   }
