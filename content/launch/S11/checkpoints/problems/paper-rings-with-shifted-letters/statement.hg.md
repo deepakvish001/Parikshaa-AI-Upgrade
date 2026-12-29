@@ -1,7 +1,9 @@
-Ek qaidi holding cell se notes **kaagazi rings** ke roop me bahar bhejta hai. Ring me gole me `n` jagah hain, aur har jagah par `k` letters me se ek hota hai, jinke number `0` se `k-1` hain.
+`n` jagah aur `k` letters wali rings kitne alag messages le ja sakti hain, modulo `1000000007`, gino.
 
-Inhe padhne wala officer do chaal jaanta hai. Ring kitni bhi jagah **ghoomi** hui pahunch sakti hai. Saath hi har letter ek hi amount `c` se **shift** hua ho sakta hai: letter `x`, `(x + c) mod k` ban jaata hai. Isliye do rings me **ek hi message** hai agar ek ko ghuma kar, letters shift karke, ya dono karke doosri banayi ja sake. Ring ko kabhi palta nahi jaata.
+- Ring me gole me `n` jagah hain; har ek me `k` letters me se ek, `0` se `k-1`.
+- Ring kitni bhi jagah **ghoomi** hui ho sakti hai.
+- Saare letters ek hi amount `c` se **shift** bhi ho sakte hain: letter `x`, `(x + c) mod k` ban jaata hai.
+- Do rings me **ek hi message** hai agar ek ko ghuma kar, shift karke, ya dono karke doosri ban jaaye.
+- Ring ko kabhi palta nahi jaata.
 
-**Har diye gaye `n` aur `k` ke liye alag messages gino, modulo `1000000007`.**
-
-Function `ringCount(n, k)` likho (Python aur C me: `ring_count`).
+Function `ringCount(n, k)` likho (Python aur C me: `ring_count`). **Diye gaye `n` aur `k` ke liye alag messages ki ginti return karo.**

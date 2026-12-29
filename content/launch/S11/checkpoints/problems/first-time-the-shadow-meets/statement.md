@@ -1,12 +1,8 @@
-The city museum has `n` rooms joined by `n - 1` corridors, so there is exactly one route between any two rooms. Walking through one corridor takes exactly 1 minute, and nobody stops inside a room.
+For each story, find the first moment a thief and a guard meet, and print twice that minute.
 
-Detective Farida has `q` possible stories about one night. In each story:
+- `n` rooms are joined by `n - 1` corridors, with exactly one route between any two rooms. A corridor takes exactly 1 minute, and nobody stops in a room.
+- There are `q` independent stories. The thief enters room `a` at minute `s1`, walks from `a` to `b` without turning back, and leaves the moment he reaches `b`. The guard does the same from `c` to `d`, entering at minute `s2`.
+- They **meet** if at some moment they are at the same point: the same room, or the same spot inside a corridor, walking in opposite or equal directions.
+- Before entering or after leaving, a person meets nobody. The moments of entering and of reaching the last room both count.
 
-- the thief enters room `a` at minute `s1`, walks the route from `a` to `b` without turning back, and leaves the museum the moment he reaches `b`,
-- the guard enters room `c` at minute `s2`, walks the route from `c` to `d` in the same way, and leaves the moment he reaches `d`.
-
-They **meet** if at some moment they are at the same point: in the same room, or inside the same corridor while walking in opposite or equal directions. A person who has not yet entered, or has already left, meets nobody. The moment of entering and the moment of reaching the last room both count.
-
-**For every story, find the first moment at which they meet, and print twice that minute** (twice, because they can meet in the middle of a corridor). If they never meet, print `-1`. The stories are independent.
-
-Write the function `firstMeetings(n, corridors, stories)` (in Python and C: `first_meetings`).
+Write the function `firstMeetings(n, corridors, stories)` (in Python and C: `first_meetings`). **Print twice the first meeting minute** (they can meet mid-corridor), **or `-1` if they never meet.**

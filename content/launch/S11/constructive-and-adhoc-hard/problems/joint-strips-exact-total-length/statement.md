@@ -1,9 +1,9 @@
-An architect has `n` wall panels with heights `1, 2, ..., n` centimetres, one of each. She will stand all of them in one straight row, side by side, in any order she likes.
+Order panels of heights `1, 2, ..., n` in a row so that the strips have total length exactly `S`, or say that there is none.
 
-Every joint between two neighbouring panels is sealed with a brass strip. A strip can only be as tall as the **shorter** of the two panels it joins. So a row has `n−1` strips.
+- There is one panel of each height, placed in any order.
+- Each joint between two neighbouring panels gets a strip as tall as the **shorter** of the two. So there are `n−1` strips.
+- The strips must total **exactly `S`**, no more and no less.
 
-She has exactly `S` centimetres of strip and wants to use **all of it, no more and no less**.
+Any such order is accepted.
 
-**Give an order of the panels whose strips have total length exactly `S`, or say that there is none.** Any such order is accepted.
-
-Write the function `jointStrips(n, S)` (in Python and C: `joint_strips`) that returns the panel heights from left to right, or an empty list (in C: `NULL`) if no order works.
+Write the function `jointStrips(n, S)` (in Python and C: `joint_strips`). **Return the panel heights from left to right, or an empty list (in C: `NULL`) if no order works.**

@@ -1,9 +1,10 @@
-Ek jail ke mulaqat register se ghadi ke time mit gaye hain. `n` mulaqati hain, aur har ek ek baar andar aaya, ek tay par anjaan minute par. Phir guards ke `m` notes ek-ek karke padhe jaate hain. Note `u v w` kehta hai: mulaqati `u`, mulaqati `v` ke theek `w` minute baad aaya (negative `w` ka matlab `u` pehle aaya).
+Har note ke baad un visitor pairs ki ginti print karo jinke aane ke minutes ka gap pakka theek `D` hai.
 
-Agar koi note pehle accept kiye gaye notes ke saath sach nahi ho sakta, to warden use **phek deta hai**. Baaki har note accept hota hai.
+- `n` visitors hain, har ek ek baar anjaan minute par aaya. `m` notes ek-ek karke padhe jaate hain.
+- Note `u v w` kehta hai visitor `u`, visitor `v` ke theek `w` minute baad aaya (negative `w` matlab pehle).
+- Jo note pehle accept hue notes ke saath sach nahi ho sakta wo **phek diya** jaata hai; baaki sab accept.
+- Pair **D-pair** hai agar accepted notes gap ko theek `D` hone par majboor karein, kisi bhi order me, chahe kisi note me dono na hon.
 
-Accepted notes do mulaqatiyon ka fark tay kar sakte hain, chahe kisi note me dono ka naam na ho. Do mulaqatiyon ka jodaa **D-pair** hai agar accepted notes majboor karte hain ki unke minutes ka gap theek `D` ho, kisi bhi order me.
+Visitors ek hi minute par aa sakte hain. Pair ek baar ginta hai, aur koi khud ke saath pair nahi banata.
 
-**Har note ke baad D-pairs ki ginti print karo.** Do mulaqati ek hi minute par aa sakte hain. Har jodaa ek baar gina jaata hai, aur mulaqati khud ke saath jodaa nahi banata.
-
-Function `knownPairs(n, d, notes)` likho (Python aur C me: `known_pairs`) jo har note ke baad wali ginti lautaye.
+Function `knownPairs(n, d, notes)` likho (Python aur C me: `known_pairs`). **Har note ke baad wali ginti return karo.**

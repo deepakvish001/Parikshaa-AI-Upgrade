@@ -1,12 +1,13 @@
-Ek bade chhatte me `n` chambers `n − 1` raaston se jude hain, to kisi bhi do chambers ke beech theek ek seedha raasta hai. Ek forager bee `0` se `c` unit tak nectar utha sakti hai.
+`n` chambers ke tree me batao ki path chalne ke baad bee ke paas kitna load hai, jabki chamber values badalti rehti hain.
 
-Har chamber ka ek number `a[v]` hai. Jab bee load `x` ke saath chamber `v` me aati hai, to load `x + a[v]` ho jaata hai. Par load kabhi `c` se upar (baaki gir jaata hai) ya `0` se neeche (dene ko kuch nahi bachta) nahi jaata.
+- Chambers `n − 1` raaston se jude hain, aur kisi bhi do ke beech theek ek seedha raasta hai.
+- Bee `0` se `c` unit tak utha sakti hai. Har chamber ka number `a[v]` hai. `v` me load `x` ke saath aane par load `x + a[v]` ho jaata hai, par kabhi `c` se upar (baaki gir jaata hai) ya `0` se neeche nahi.
 
-Tumhe `q` operations order me milte hain:
+`q` operations order me hain:
 
-- `1 v d`: chamber `v` ka number badal kar `d` ho jaata hai.
-- `2 u v x`: bee chamber `u` ke theek bahar load `x` ke saath shuru karti hai aur `u` se `v` tak ke raaste par chalti hai. Wo raaste ke har chamber me ek baar jaati hai, pehle `u` aur aakhir me `v`. **Chamber `v` ke baad uske paas kitna load hai?**
+- `1 v d`: chamber `v` ka number `d` ho jaata hai.
+- `2 u v x`: bee `u` ke theek bahar load `x` se shuru karke `v` tak chalti hai, path ke har chamber me ek baar, pehle `u` aur aakhir me `v`. **Chamber `v` ke baad uska load kya hai?**
 
-Chalne se chhatte me kuch nahi badalta.
+Chalne se kuch nahi badalta.
 
-Function `foragerLoads(n, c, a, edges, ops)` likho (Python aur C me: `forager_loads`) jo type 2 ke saare operations ke jawab order me lautaye.
+Function `foragerLoads(n, c, a, edges, ops)` likho (Python aur C me: `forager_loads`). **Type 2 ke saare jawab order me return karo.**
