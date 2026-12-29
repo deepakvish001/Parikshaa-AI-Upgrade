@@ -7,7 +7,7 @@ import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ConsoleClient } from "../api.ts";
 import { HireApi } from "./hire-api.ts";
-import { openHiring, refusal, summary, violations } from "./hire-fixtures.tsx";
+import { openHiring, refusal, violations } from "./hire-fixtures.tsx";
 import { Ask, Btn, day, daysSince, Field, Find, plural, Switch, wordsOf } from "./hire-kit.tsx";
 import { APPLICANT_TABS, pageKey, readRoute, TOP_PAGES, writeRoute, type HireRoute } from "./hire-nav.ts";
 import { eventWords, integrityTag, standing } from "./hire-words.ts";
@@ -146,7 +146,7 @@ describe("the parts", () => {
 describe("the switch between pages", () => {
   it("opens the home, puts its address in the bar, and takes it out when Hiring closes", async () => {
     window.history.replaceState(null, "", "/console/");
-    const { unmount } = openHiring("", { "GET /hire/jobs": { jobs: [summary()] } });
+    const { unmount } = openHiring("", { "GET /hire/jobs": { jobs: [] }, "GET /interviews": [] });
     expect(await screen.findByRole("heading", { level: 1 })).toBeInTheDocument();
     expect(window.location.search).toBe("?hire=home");
     unmount();
@@ -155,7 +155,7 @@ describe("the switch between pages", () => {
 
   it("says the server's own sentence when it refuses, and asks again", async () => {
     let refused = true;
-    openHiring("?hire=home", { "GET /hire/jobs": () => (refused ? refusal(403, "forbidden", "Your role cannot see hiring") : { jobs: [summary()] }) });
+    openHiring("?hire=jobs", { "GET /hire/jobs": () => (refused ? refusal(403, "forbidden", "Your role cannot see hiring") : { jobs: [] }) });
     expect(await screen.findByRole("alert")).toHaveTextContent("Your role cannot see hiring");
     refused = false;
     await act(() => userEvent.click(screen.getByRole("button", { name: "Try again" })));

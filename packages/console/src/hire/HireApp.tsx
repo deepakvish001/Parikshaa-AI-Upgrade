@@ -16,13 +16,17 @@ type Screen<P extends HirePage> = LazyExoticComponent<ComponentType<{ readonly a
 const SCREENS: { readonly [P in HirePage]?: Screen<P> } = {
   // --- lane L1 ---
   home: lazy(() => import("./HireHome.tsx")),
+  jobs: lazy(() => import("./HireJobs.tsx")),
+  new: lazy(() => import("./HireEditor.tsx")),
+  edit: lazy(() => import("./HireEditor.tsx")),
+  job: lazy(() => import("./HirePipeline.tsx")),
+  settings: lazy(() => import("./HireSettings.tsx")),
   // --- lane L2 ---
   compare: lazy(() => import("./HireCompare.tsx")),
   report: lazy(() => import("./HireReports.tsx")),
   reports: lazy(() => import("./HireReports.tsx")),
   case: lazy(() => import("./HireCase.tsx")),
   integrity: lazy(() => import("./HireIntegrity.tsx")),
-  settings: lazy(() => import("./HireSettings.tsx")),
   interviews: lazy(() => import("./HireInterviews.tsx")),
   offers: lazy(() => import("./HireOffers.tsx")),
 };

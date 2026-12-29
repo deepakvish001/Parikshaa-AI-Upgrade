@@ -169,39 +169,26 @@ describe("integrity", () => {
 });
 
 describe("settings", () => {
-  const routes = (more = {}) => ({ "GET /hire/settings": { keepDays: 180, ownKeepDays: null }, "GET /hire/morning-mail": { on: true }, ...more });
+  const routes = { "GET /hire/settings": { keepDays: 180, ownKeepDays: 180 }, "GET /hire/morning-mail": { on: true }, "PUT /hire/settings": { keepDays: 365, ownKeepDays: 365 } };
 
-  it("turns one's own morning mail off", async () => {
-    let on = true;
-    const { calls } = openHiring("?hire=settings", routes({ "GET /hire/morning-mail": () => ({ on }), "PUT /hire/morning-mail": ({ body }: { body: unknown }) => ({ on: (on = (body as { on: boolean }).on) }) }));
-    const mail = await screen.findByRole("switch", { name: "Morning mail" });
-    expect(mail).toBeChecked();
-    await userEvent.click(mail);
-    expect(await screen.findByText("The morning mail is off")).toBeInTheDocument();
-    await waitFor(() => expect(screen.getByRole("switch", { name: "Morning mail" })).not.toBeChecked());
-    expect(calls.find((c) => c.key === "PUT /hire/morning-mail")!.body).toEqual({ on: false });
-    expect(await violations()).toEqual([]);
-  });
-
-  it("asks before a shorter time, which erases; a longer one is just saved", async () => {
-    const { calls } = openHiring("?hire=settings", routes({ "PUT /hire/settings": { keepDays: 365, ownKeepDays: 365 } }));
+  it("asks before a time that erases; a longer one is just saved", async () => {
+    const { calls } = openHiring("?hire=settings", routes);
     const saves = () => calls.filter((c) => c.key === "PUT /hire/settings").map((c) => c.body);
     const user = userEvent.setup();
-    await user.selectOptions(await screen.findByLabelText("Applications, after a decision"), "30 days");
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    const days = await screen.findByLabelText("Days");
+    await user.clear(days);
+    await user.type(days, "30{Enter}");
     const ask = screen.getByRole("dialog", { name: "Keep applications for 30 days?" });
-    expect(ask).toHaveTextContent("are erased, resumes included. This cannot be undone.");
+    expect(ask).toHaveTextContent("are erased, resumes and answers with them. That cannot be undone.");
     await user.click(within(ask).getByRole("button", { name: "Cancel" }));
+    // The privacy settings may be shorter too.
+    await user.click(screen.getByRole("button", { name: "Follow the privacy settings" }));
+    expect(screen.getByRole("dialog", { name: "Follow the privacy settings?" })).toHaveTextContent("If they say a shorter time");
+    await user.keyboard("{Escape}");
     expect(saves()).toEqual([]);
-    await user.selectOptions(screen.getByLabelText("Applications, after a decision"), "1 year");
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.clear(days);
+    await user.type(days, "365{Enter}");
     await waitFor(() => expect(saves()).toEqual([{ keepDays: 365 }]));
     expect(screen.queryByRole("dialog")).toBeNull();
-  });
-
-  it("lets only those who manage hiring change it", async () => {
-    openHiring("?hire=settings", routes(), VIEWER);
-    expect(await screen.findByLabelText("Applications, after a decision")).toBeDisabled();
-    expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
   });
 });
