@@ -372,9 +372,9 @@ function Board({ p, rows, ticked, onTick }: { p: Pipeline; rows: readonly Pipeli
         const here = rows.filter((r) => r.roundId === round.id && r.status === "active");
         return (
           <section key={round.id} aria-label={round.title}>
-            <h3>
+            <h2>
               {round.title} <span className="num hr-mut">{count(here.length)}</span>
-            </h3>
+            </h2>
             {here.length === 0 ? (
               <p className="hr-mut hr-sm hr-pad">Nobody here</p>
             ) : (
