@@ -1,12 +1,10 @@
-Ek tiffin kitchen me `k` delivery riders hain, number `1` se `k` tak. Minute `0` par sab free hain. Kitchen ko `n` orders milte hain. Order `i` minute `t[i]` par aata hai aur ek rider ko `d[i]` minutes tak busy rakhta hai.
-
-Orders theek usi kram me baante jaate hain jisme wo aaye:
-
-- Agar koi rider free hai, to **sabse chhote number** wala free rider order turant le leta hai.
-- Agar saare riders busy hain, to order rukta hai. Wo us pehle minute par shuru hota hai jab koi rider free ho, phir se sabse chhote free number ke saath.
-
-Jo rider minute `s` par shuru karta hai wo minute `s + d[i]` par phir free hota hai, aur usi minute me agla order le sakta hai. Baad wale orders ruke hue order se aage kabhi nahi jaate.
-
 **Har order ke liye batao ki use kis number ka rider le jaata hai.**
 
-Function `assignRiders(k, t, d)` likho (Python aur C me: `assign_riders`) jo ye numbers kram se lautaye.
+- `k` riders hain, `1` se `k` numbered, minute `0` par sab free, aur `n` orders.
+- Order `i` minute `t[i]` par aata hai aur ek rider ko `d[i]` minutes busy rakhta hai.
+- Orders theek aane ke order me baante jaate hain.
+- Koi rider free ho to **sabse chhote number** wala free rider turant le leta hai.
+- Sab busy hon to order rukta hai aur pehle us minute par shuru hota hai jab koi free ho, phir sabse chhote free number ke saath.
+- Minute `s` par shuru karne wala rider minute `s + d[i]` par free hota hai aur usi minute agla order le sakta hai. Baad wale orders ruke order se aage nahi jaate.
+
+`assignRiders(k, t, d)` likho (Python aur C me: `assign_riders`) jo ye numbers order se lautaye.
