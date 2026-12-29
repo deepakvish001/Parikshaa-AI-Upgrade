@@ -92,7 +92,7 @@ export interface WhoAmI {
   readonly name: string;
   readonly email: string | null;
   readonly role: StaffRole;
-  readonly organisation: { readonly id: string; readonly name: string; readonly publicId?: string };
+  readonly organisation: { readonly id: string; readonly name: string; readonly publicId?: string; readonly kind?: "institution" | "company" };
   /** Parikshaa's own operator: may see and open every organisation. Absent from an older server. */
   readonly operator?: boolean;
   readonly permissions: readonly string[];
@@ -1242,15 +1242,17 @@ export class ConsoleClient {
       const body = (await response.json().catch(() => ({}))) as {
         error?: string;
         message?: string;
-        problems?: (ExamProblem | { row: number; message: string } | { question: number; written: number | null; message: string })[];
+        problems?: (string | ExamProblem | { row: number; message: string } | { question: number; written: number | null; message: string })[];
         /** A contest not ready to schedule: what is missing, item by item (CONTEST.md §5.2 #10). */
         missing?: { item: string; ok: boolean; message: string }[];
       };
-      const problems = body.problems ?? [];
+      const problems = (body.problems ?? []).filter((p) => typeof p !== "string");
       throw new ConsoleError(
         response.status,
         body.error ?? "request_failed",
         [
+          // Hire says each problem as a line of its own.
+          ...(body.problems ?? []).filter((p) => typeof p === "string").map((message) => ({ path: "", message })),
           ...problems.filter((p): p is ExamProblem => "path" in p),
           // A Word import's problems, by which question from the top and the number written on it.
           ...problems
