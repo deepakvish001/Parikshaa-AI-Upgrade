@@ -115,7 +115,7 @@ function Edit({ client, id, n, from, live, onSaved }: { readonly client: Console
             </button>
           ) : null}
           <button type="submit" disabled={same || save.isPending || (n > 1 && problem.trim() === "")}>
-            {from === null ? "Show the candidate this problem" : "Save"}
+            {from === null ? "Show the candidate this problem" : n === 1 ? "Save the tests" : "Save the problem"}
           </button>
         </div>
       ) : null}
