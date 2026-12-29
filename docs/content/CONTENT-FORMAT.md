@@ -639,6 +639,8 @@ test):
 
 ## 8. Project (`project@1`)
 
+**Learn's Projects are `project@2`: [PROJECT.md](PROJECT.md).** What follows is the older form: it still passes the validator (`content/samples/projects`), and Learn shows none of them.
+
 A small program in one language, built over milestones, graded by hidden tests plus a rubric. Tests drive the program
 through standard input: a **driver** file reads commands and calls the learner's classes or functions, and prints
 results; each test is a command script and the exact output.

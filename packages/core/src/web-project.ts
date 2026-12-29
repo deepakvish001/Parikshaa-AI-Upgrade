@@ -86,7 +86,7 @@ export function webFilesProblems(files: unknown, runs?: WebRuns): string[] {
   let total = 0;
   for (const path of paths) {
     const text = files[path];
-    if (!isProjectPath(path, runs)) out.push(`${path.slice(0, 80)}: not a file name ${runs === undefined ? "the Studio takes" : "a server problem takes (.js .json .txt .html .css .svg .csv .md .yml, Dockerfile, up to three folders, lowercase)"}`);
+    if (!isProjectPath(path, runs)) out.push(`${path.slice(0, 80)}: not a file name ${runs === undefined ? "the Studio takes" : "a server problem takes (.js .py .json .txt .html .css .svg .csv .md .yml, Dockerfile, up to three folders, lowercase)"}`);
     // One file and a folder of the same name cannot stand together on a disk.
     if (paths.some((other) => other.startsWith(`${path}/`))) out.push(`${path.slice(0, 80)}: a file and a folder of one name`);
     if (typeof text !== "string") {

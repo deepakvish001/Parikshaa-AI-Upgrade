@@ -57,6 +57,26 @@ it("says why a server did not come up", async () => {
   expect(broken?.message?.en).toContain("stopped before it was ready: SyntaxError");
 }, 30_000);
 
+it("says that a server stopped, and why, when its end is known long after its connections closed", async () => {
+  const server = 'import { createServer } from "node:http"; createServer((q, r) => { q.socket.destroy(); setTimeout(() => { console.log("the reason"); process.exit(3); }, 400); }).listen(process.env.PORT);';
+  const [t] = await judge({ "server.js": server }, { ...EXPRESS, packages: [] }, [{ do: "request", path: "/" }, { expect: "status", is: 200 }]);
+  expect(t?.message?.en).toBe("The server stopped (exit code 3). Its log says why.");
+  expect(t?.log).toContain("the reason");
+}, 30_000);
+
+it("says which limit ended a server whose answer, without a length, looks whole though it was cut short", async () => {
+  // As the sandbox does it: the limit is known at once, the end of the process a while after its connections'.
+  const server = 'import { createServer } from "node:net"; createServer((s) => s.once("data", () => { s.end("HTTP/1.0 200 OK\\r\\n\\r\\n"); setTimeout(() => process.exit(137), 400); })).listen(process.env.PORT);';
+  const stage = async () => {
+    const own = await localStage(workRoot);
+    const { spawn } = own;
+    return Object.assign(own, { spawn: (...a: Parameters<typeof spawn>) => ({ ...spawn(...a), over: () => "memory" as const }) });
+  };
+  const tests = [{ id: "c", input: JSON.stringify({ title: { en: "c", hg: "c" }, steps: [{ do: "request", path: "/" }, { expect: "body", is: "ok" }] }), expected: "" }];
+  const result = await webJudge(chromiumPath, stage)({ language: "web", source: encodeProject({ "server.js": server }, { ...EXPRESS, packages: [] }), tests }, { workRoot, slot: null });
+  expect(result.compiled && result.tests[0]?.stdout).toContain("over 192 MB of memory");
+}, 30_000);
+
 it("runs a program with its words and input, more than once on the same files", async () => {
   const program = 'const fs = require("node:fs"); fs.appendFileSync("n.txt", "x"); process.stdout.write(process.argv.slice(2).join("|") + fs.readFileSync(0, "utf8")); process.exitCode = 4;';
   const [t] = await judge({ "main.js": program }, { runs: "program", start: "node main.js", packages: [] }, [{ do: "run", args: ["a b", "c"], stdin: "in" }, { expect: "output", is: "a b|cin" }, { expect: "exit", is: 4 }, { do: "run" }, { expect: "file", path: "n.txt", is: "xx" }]);

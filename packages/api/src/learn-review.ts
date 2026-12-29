@@ -33,6 +33,7 @@ export const REVIEW_LEFT_OUT: Readonly<Partial<Record<LearnScreenId | LearnFeatu
   privacyPage: "the owner publishes the legal pages later",
   refundPage: "the owner publishes the legal pages later",
   webStudio: "web problems open by their own switch, once the web judge runs on the server (docs/learn/ML-WEB-BUILD.md)",
+  projects: "Projects open by their own switch, once the projects are imported and the new judge image runs (docs/learn/PROJECTS-PLAN.md)",
   contestChecks: "the contest wizard's own checks open by their own switch (docs/learn/PROOF-BUILD.md, P3)",
   verified: "it opens by its own switch, with the page Pramaan (learn-proof-cli.ts)",
   oneDevice: "it would sign the reviewers' other devices out",

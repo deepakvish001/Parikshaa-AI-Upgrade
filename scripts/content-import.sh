@@ -77,7 +77,7 @@ fi
 read -r -a stages <<<"${STAGES:-}"
 ((${#stages[@]} > 0)) || die "Name at least one stage, e.g. S0 S1 S2."
 for s in "${stages[@]}"; do
-  [[ "$s" =~ ^[A-Z][A-Z0-9]{0,15}$ ]] || die "A stage is a folder of content/launch (S0, M0, SQL, PYTHON, …), not '$s'."
+  [[ "$s" =~ ^[A-Z][A-Z0-9]{0,15}$ ]] || die "A stage is a folder of content/launch (S0, M0, SQL, PYTHON, …) or PROJECTS, not '$s'."
 done
 [[ "$VM_USER" =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] || die "VM_USER must be a user name."
 [[ "$VM_HOST" =~ ^[A-Za-z0-9.:-]+$ ]] || die "VM_HOST must be a host name or address."

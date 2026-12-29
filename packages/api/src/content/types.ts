@@ -1,4 +1,4 @@
-import type { NextStep, ServerPackage, ServerSeed, ServerStep, StoredTests, TextLanguage, WebRuns, WebStep, WebWords } from "@parikshaa/core";
+import type { NextStep, ProjectKit, ServerPackage, ServerSeed, ServerStep, StoredTests, TextLanguage, WebRuns, WebStep, WebWords } from "@parikshaa/core";
 
 /**
  * The content format's items as TypeScript reads them (docs/content/schema,
@@ -361,6 +361,23 @@ export interface ProjectItem extends Common {
   readonly tests: readonly IoTest[];
   readonly milestones: readonly { readonly id: string }[];
   readonly rubric: readonly { readonly weight: number; readonly checked_by: string }[];
+}
+
+/** A project of Learn's Projects (`project@2`, docs/content/PROJECT.md): what runs of it is core's ProjectKit. */
+export interface Project2Item extends Common, Omit<ProjectKit, "wrong"> {
+  readonly difficulty: Difficulty;
+  readonly level: Level;
+  readonly kind: "build" | "fix" | "design" | "ai";
+  readonly minutes: number;
+  readonly ai: "allowed" | "hints" | "off";
+  readonly summary: string;
+  readonly brief: string;
+  readonly readme: string;
+  readonly wrong: ProjectKit["wrong"];
+  readonly hints: readonly { readonly title: string; readonly steps: readonly string[] }[];
+  readonly explain: readonly { readonly q: string; readonly a: string }[];
+  readonly editorial: string;
+  readonly related?: readonly string[];
 }
 
 export interface KataImplementation {
