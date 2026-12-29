@@ -80,6 +80,18 @@ describe("the applicants' page", () => {
     expect(names()).toHaveLength(4);
   });
 
+  it("marks who has written, in the table and on the board, and shows them alone", async () => {
+    openHiring("?hire=job-be", { ...BASE, [`GET ${at}`]: pipelineOf([row("a", "Ana Bose"), row("b", "Bala Nair", { unread: true })]) });
+    const mark = await screen.findByRole("link", { name: "Message to read: Bala Nair" });
+    expect(mark).toHaveAttribute("href", "?hire=job-be&application=b&tab=messages");
+    expect(screen.getAllByRole("link", { name: /^Message to read/ })).toHaveLength(1);
+    await user.selectOptions(screen.getByLabelText("Show"), "With a message to read");
+    expect(names()).toEqual(["Bala Nair"]);
+    await user.click(screen.getByRole("button", { name: "Board" }));
+    expect(screen.getByRole("link", { name: "Message to read: Bala Nair" })).toBeInTheDocument();
+    expect(await violations()).toEqual([]);
+  });
+
   it("is a board too, a column a round, chosen from by keyboard", async () => {
     openHiring("?hire=job-be", BASE);
     await user.click(await screen.findByRole("button", { name: "Board" }));

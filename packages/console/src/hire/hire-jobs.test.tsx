@@ -64,6 +64,11 @@ describe("the hiring home", () => {
     expect(ask).toHaveAttribute("href", "?hire=b&round=b-1");
     expect(screen.getByText("1,203 candidates waiting for your team.")).toBeInTheDocument();
   });
+  it("says how many have written, and opens the job with the most", async () => {
+    const of = (id: string, title: string, n: number) => ({ id, title, waiting: 0, asks: [{ ask: "message", n, roundId: null }] });
+    open({ "GET /hire/home": { jobs: [of("a", "QA engineer", 1), of("b", "Data analyst", 4)] } });
+    expect(await screen.findByRole("link", { name: /5 candidates with messages to read/ })).toHaveAttribute("href", "?hire=b");
+  });
   it("says so when nobody waits", async () => {
     open({ "GET /hire/home": { jobs: [] } });
     expect(await screen.findByText("Nobody is waiting for your team.")).toBeInTheDocument();

@@ -449,6 +449,7 @@ export class HireApplicationStore {
          VALUES ($1, $2, $3, $4, $5, 'candidate_message', $6, 'candidate', $7, true)`,
         [orgId, id, applicationId, candidateId, o.now, rows[0].round_id, JSON.stringify({ text: sealed })],
       );
+      await tx.query(`UPDATE hire_applications SET candidate_wrote_at = $3 WHERE org_id = $1 AND id = $2`, [orgId, applicationId, o.now]);
       await enqueue(tx, orgId, o.outbox, this.#newId);
       return "sent";
     });

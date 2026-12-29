@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { PanelProps } from "./applicant-tabs.ts";
 import { Area, Box, Btn, dayTime, None, Note, useAct, useHire, wordsOf } from "./hire-kit.tsx";
 
@@ -8,6 +8,13 @@ export default function ApplicantMessages({ a, job }: PanelProps) {
   const { api, can } = useHire();
   const [text, setText] = useState("");
   const send = useAct(() => api.message(a.id, text.trim()), { quiet: true, said: "Sent. It is on their page, and a mail tells them.", then: () => setText("") });
+  // Opened by someone who may decide: read, for the whole team. One that comes meanwhile is not.
+  const last = a.timeline.filter((e) => e.kind === "candidate_message").at(-1)?.id;
+  const { mutate: read } = useAct((id: string) => api.messagesRead(a.id, id), { quiet: true });
+  const unread = a.unread && can("hire:decide");
+  useEffect(() => {
+    if (unread && last !== undefined) read(last);
+  }, [unread, last, read]);
   const first = a.name.split(" ")[0]!;
   const said = a.timeline.filter((e) => TALK.includes(e.kind));
   if (!can("hire:decide"))
