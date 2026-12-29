@@ -1,9 +1,5 @@
-Vidyarthi Classes ne negative marking wala ek mock test liya, to score zero se neeche bhi ho sakta hai. Nateeje roll-number ke kram me likhe hain: pehle student 1, aakhir me student `n`.
+Tumhe roll-number order me `n` scores `a[0]`, `a[1]`, ..., `a[n-1]` diye hain: student 1, phir aage student `n` tak. Score zero se neeche bhi ho sakta hai. **Har student ke liye print karo ki uske baad kitne students ka score strictly kam hai**: har `i` ke liye kitne `j > i` me `a[j] < a[i]`. Baad wala barabar score nahi ginta.
 
-Nateejon ke baad har student ek hi sawaal poochhta hai: **list me mere baad kitne students ne mujhse kam score kiya?** Sirf strictly kam score ginte hain: baad ka barabar score wala student nahi ginta.
+`5 · 10^4` students ho sakte hain, isliye har student ke baad sabko scan karna bahut slow hai.
 
-**Har student ke liye print karo ki baad ke kitne students ka score strictly kam hai.** Doosre shabdon me, har `i` ke liye print karo ki kitne `j > i` ke liye `a[j] < a[i]`.
-
-List me `5 · 10^4` students ho sakte hain, to har student ke baad sab ko scan karna bahut dheema hai.
-
-Ek recursive function `countSmaller(a, idx, tmp, cnt, lo, hi)` likho (Python aur C me: `count_smaller`) jo `idx`, student numbers ke array, par merge sort chalaye, unke scores `a[idx[k]]` compare karke. Scores khud kabhi nahi hilte, to `cnt[s]` hamesha student `s` ka hai. Merge karte waqt har student ki ginti me right half ke wo kam scores jodo jo usse pehle nikalte hain.
+Recursive function `countSmaller(a, idx, tmp, cnt, lo, hi)` likho (Python aur C me: `count_smaller`) jo student numbers ke array `idx` par merge sort chalaye, unke scores `a[idx[k]]` compare karke. Scores kabhi nahi hilte, isliye `cnt[s]` hamesha student `s` ka hai. Merge karte waqt right half ke jo chhote scores kisi student se pehle jaate hain, unhe uski ginti me jodo.
