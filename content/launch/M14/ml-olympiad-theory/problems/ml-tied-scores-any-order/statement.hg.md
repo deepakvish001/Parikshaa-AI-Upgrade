@@ -1,11 +1,11 @@
-Ek chess club ka model young players ko mota score deta hai, aur coach list ko sabse achhe score se neeche padhta hai. `n` players mein se kuch asli talent hain, jinhe yahan **hits** kehte hain. Bahut players ka score same hai. Barabar scores ke beech ka order sirf kismat hai: tie group ke andar har order barabar likely hai, aur groups ek doosre se independent shuffle hote hain.
+Jab kai items ka score same ho to average precision ties ke andar ke random order par depend karta hai. Uska exact mean aur standard deviation nikaalo.
 
-Ek poore order ke liye $h_i = 1$ maano jab place $i$ par hit ho, warna 0, aur $R$ hits ki ginti hai. Average precision percent mein ye hai
+**`tied_precision(size, hits)` likho.** Dono 1-D int64 arrays hain, har tie group ki ek entry, best score pehle: group `g` mein `size[g]` players, unme `hits[g]` **hits**. Group ke andar har order barabar mumkin; groups alag-alag shuffle hote hain.
+
+Ek order mein jagah $i$ par hit ho to $h_i = 1$, warna 0, aur $R$ hits ki ginti:
 
 $$\text{AP} = \frac{100}{R} \sum_{i=1}^{n} h_i \cdot \frac{h_1 + h_2 + \dots + h_i}{i}$$
 
-Isliye wahi model har baar list print hone par alag AP pata hai.
+**Saare orders par AP ka exact mean aur uska exact standard deviation return karo** (mean se squared doori ke mean ka root; `n - 1` nahi). Koi hit na ho to `0, 0`. Inputs ko mat badalna.
 
-**`tied_precision(size, hits)` likho.** Dono 1-D int64 arrays hain, har tie group ki ek entry, sabse achha score pehle: group `g` mein `size[g]` players hain aur unmein se `hits[g]` hits hain. Saare orders par AP ka exact mean aur exact standard deviation return karo (mean se doori ke square ke mean ka root, saare orders par; `n - 1` nahi). Ek bhi hit na ho to `0, 0` return karo. Inputs ko mat badalna.
-
-Random orders bana kar average lena itna exact nahi hai.
+Random orders sample karna kaafi exact nahi.
