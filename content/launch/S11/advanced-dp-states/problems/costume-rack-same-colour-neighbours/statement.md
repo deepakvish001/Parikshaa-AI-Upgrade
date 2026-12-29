@@ -1,4 +1,4 @@
-The costume room of a drama troupe has costumes of `m` colours. There are `a[i]` costumes of colour `i`. Costumes of the same colour look exactly alike. All of them must hang in one row on a single rail.
+There are costumes of `m` colours, `a[i]` of colour `i`. Costumes of the same colour look exactly alike. All of them must hang in one row.
 
 A **twin pair** is two neighbouring costumes of the same colour. For example, a row red, red, red, blue has two twin pairs.
 

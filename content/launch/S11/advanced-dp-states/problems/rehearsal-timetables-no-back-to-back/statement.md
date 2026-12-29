@@ -1,4 +1,4 @@
-A drama troupe has `n` actors and `m` rehearsal evenings. Evening `j` needs exactly `size[j]` different actors. Actor `i` must come to exactly `need[i]` evenings in all. To rest their voices, **no actor may come on two evenings in a row**.
+There are `n` actors and `m` rehearsal evenings. Evening `j` needs exactly `size[j]` different actors. Actor `i` must come to exactly `need[i]` evenings in all. **No actor may come on two evenings in a row**.
 
 A **timetable** says which actors come on every evening. Two timetables are different if some evening has a different set of actors.
 
