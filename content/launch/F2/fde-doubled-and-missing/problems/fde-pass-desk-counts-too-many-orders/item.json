@@ -1,0 +1,213 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-pass-desk-counts-too-many-orders",
+  "version": 1,
+  "title": "The pass desk shows more orders than the dairies placed",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "data-quality"
+    ],
+    "patterns": [
+      "retry-chains",
+      "lag"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own customer story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "Doubled and missing",
+      "position": 7
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Dairies buy monthly toll passes for their milk vans in the road operator's app. The payment page is slow. When a payment fails or hangs, the dairy's clerk presses again, and every press is a row. Nandini's dashboard counts the rows as orders. She asks how many orders there **really** were.\n\n**Table** `pass_try`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `try_id` | INTEGER, primary key | |\n| `dairy_cd` | TEXT, not null | |\n| `van_no` | TEXT, not null | A van always belongs to the same dairy |\n| `sent_at` | TEXT, not null | `'YYYY-MM-DD HH:MM:SS'` |\n| `st_cd` | TEXT, not null | `PAID`, `FAIL` or `TOUT` (no answer in time) |\n\nThere is no order number. You agreed this rule with Nandini. Go through the tries of **one van** by `sent_at`, then `try_id`. A try is a **retry** of the try just before it when both are true:\n\n- that earlier try was not `PAID`;\n- it came at most 15 minutes after that earlier try (exactly 15 minutes still counts).\n\nEvery other try starts a **new order**. After a `PAID` try the next one is always a new order: the desk lets a dairy buy next month's pass at once. A chain of retries can be longer than 15 minutes in all.\n\n**Task:** for each dairy return `dairy_cd`, `tries` (all rows), `orders` (real orders) and `paid_orders` (orders that ended in `PAID`). Sort by `dairy_cd`.",
+  "schema_sql": "CREATE TABLE pass_try (\n  try_id INTEGER PRIMARY KEY,\n  dairy_cd TEXT NOT NULL,\n  van_no TEXT NOT NULL,\n  sent_at TEXT NOT NULL,\n  st_cd TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO pass_try VALUES (1,'D1','V03','2026-03-01 09:00:00','TOUT'),(2,'D1','V03','2026-03-01 09:02:00','FAIL'),(3,'D1','V03','2026-03-01 09:05:00','PAID'),(4,'D1','V09','2026-03-01 11:00:00','PAID'),(5,'D2','V20','2026-03-01 09:01:00','FAIL'),(6,'D2','V20','2026-03-01 09:03:00','FAIL');",
+      "expected": "D1\t4\t2\t2\nD2\t2\t1\t0\n",
+      "explanation": "D1: tries 1 to 3 are one order for V03, and try 4 is an order for V09, both paid. D2: tries 5 and 6 are one order that was never paid."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO pass_try VALUES (1,'D1','V14','2026-03-01 10:00:00','FAIL'),(2,'D1','V14','2026-03-01 10:15:00','TOUT'),(3,'D1','V14','2026-03-01 10:29:00','PAID'),(4,'D1','V14','2026-03-01 10:31:00','PAID'),(5,'D1','V14','2026-03-01 18:00:00','FAIL'),(6,'D1','V14','2026-03-01 18:15:01','FAIL');",
+      "expected": "D1\t6\t4\t2\n",
+      "explanation": "Tries 1 to 3 are one order: each step is at most 15 minutes. Try 4 follows a PAID try, so it is new. Try 5 is new, and try 6 came 15 minutes and 1 second later, so it is new too. 4 orders, 2 paid."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "one-try",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO pass_try VALUES (40,'D7','V01','2026-03-31 23:59:59','TOUT');"
+    },
+    {
+      "id": "same-second",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO pass_try VALUES (1,'D1','V01','2026-03-01 09:00:00','FAIL'),(2,'D1','V01','2026-03-01 09:00:00','PAID'),(3,'D1','V01','2026-03-01 09:00:00','FAIL'),(4,'D1','V02','2026-03-01 09:00:00','PAID'),(5,'D1','V02','2026-03-01 09:00:00','FAIL');"
+    },
+    {
+      "id": "paid-again-and-again",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO pass_try VALUES (1,'D1','V01','2026-03-01 09:00:00','PAID'),(2,'D1','V01','2026-03-01 09:00:00','PAID'),(3,'D1','V01','2026-03-01 09:01:00','PAID');"
+    },
+    {
+      "id": "two-vans-at-once",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO pass_try VALUES (1,'D1','V01','2026-03-01 09:00:00','FAIL'),(2,'D1','V02','2026-03-01 09:01:00','FAIL'),(3,'D1','V01','2026-03-01 09:02:00','TOUT'),(4,'D1','V02','2026-03-01 09:03:00','PAID');"
+    },
+    {
+      "id": "long-chain",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO pass_try VALUES (1,'D1','V01','2026-03-01 09:00:00','FAIL'),(2,'D1','V01','2026-03-01 09:14:00','FAIL'),(3,'D1','V01','2026-03-01 09:28:00','TOUT'),(4,'D1','V01','2026-03-01 09:43:00','TOUT'),(5,'D1','V01','2026-03-01 09:58:00','FAIL'),(6,'D1','V01','2026-03-01 10:13:01','PAID');"
+    },
+    {
+      "id": "over-midnight",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO pass_try VALUES (1,'D1','V01','2026-02-28 23:50:00','TOUT'),(2,'D1','V01','2026-03-01 00:05:00','PAID'),(3,'D2','V09','2026-12-31 23:59:00','FAIL'),(4,'D2','V09','2027-01-01 00:14:01','FAIL');"
+    },
+    {
+      "id": "ids-out-of-order",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO pass_try VALUES (9,'D1','V01','2026-03-01 09:00:00','FAIL'),(3,'D1','V01','2026-03-01 09:10:00','FAIL'),(6,'D1','V01','2026-03-01 09:20:00','PAID'),(1,'D1','V01','2026-03-01 09:30:00','FAIL');"
+    },
+    {
+      "id": "many-rows-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "7 6 500"
+      }
+    },
+    {
+      "id": "many-rows-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "43 25 3500"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-number-the-orders.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-one-order-for-each-van.sql"
+      },
+      "why": "Counts vans, not orders: a van that bought 2 passes, or gave up and came back in the evening, counts once."
+    },
+    {
+      "src": {
+        "$file": "wrong-time-only.sql"
+      },
+      "why": "Any try within 15 minutes becomes a retry, even after a PAID one, so a second real purchase is swallowed."
+    },
+    {
+      "src": {
+        "$file": "wrong-status-only.sql"
+      },
+      "why": "Forgets the 15 minutes: a try that failed in the morning and a new one in the evening become one order."
+    },
+    {
+      "src": {
+        "$file": "wrong-dairy-in-place-of-van.sql"
+      },
+      "why": "Compares neighbours of the whole dairy, so tries for 2 vans at the same time are mixed into one chain."
+    }
+  ],
+  "starter": "-- What the dashboard does today\nSELECT dairy_cd, COUNT(*) AS tries, COUNT(*) AS orders, SUM(st_cd = 'PAID') AS paid_orders\nFROM pass_try\nGROUP BY dairy_cd\nORDER BY dairy_cd;",
+  "hints": [
+    "You do not need to build the orders. Each order has exactly one first try, so count the first tries.",
+    "Whether a try is a first one depends only on the row just before it for the same van. `LAG` brings you that row's `st_cd` and `sent_at`.",
+    "A try adds 0 if the earlier one was not `PAID` and is at most 900 seconds back, and 1 in every other case, also when there is no earlier try."
+  ],
+  "approaches": [
+    {
+      "name": "Count the first tries",
+      "summary": "LAG shows each try the one before it; the tries that are not retries are exactly the orders."
+    },
+    {
+      "name": "Number the orders",
+      "summary": "A running sum of the first tries gives every row its order number; then group by it. Longer, but it lets you list each order."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 220
+  },
+  "related": [
+    "sql-payments-failed-run-alerts",
+    "fde-plaza-totals-after-the-outage",
+    "fde-where-each-van-was-last"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pass desk par dairies ke orders asli se zyada dikhte hain",
+      "stem": "Dairies apni milk vans ke liye monthly toll pass road operator ke app me kharidti hain. Payment page dheema hai. Payment fail ho ya atak jaaye to dairy ka clerk phir dabata hai, aur har baar ek row banti hai. Nandini ka dashboard rows ko hi orders ginta hai. Wo poochhti hain ki **asal me** kitne orders the.\n\n**Table** `pass_try`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `try_id` | INTEGER, primary key | |\n| `dairy_cd` | TEXT, not null | |\n| `van_no` | TEXT, not null | Ek van hamesha ek hi dairy ki hoti hai |\n| `sent_at` | TEXT, not null | `'YYYY-MM-DD HH:MM:SS'` |\n| `st_cd` | TEXT, not null | `PAID`, `FAIL` ya `TOUT` (time par jawab nahi aaya) |\n\nOrder number kahin nahi hai. Aapne Nandini ke saath ye rule tay kiya. **Ek van** ki tries ko `sent_at`, phir `try_id` ke order me dekho. Koi try apne theek pehle wali try ki **retry** hai jab ye dono sach hon:\n\n- wo pehle wali try `PAID` nahi thi;\n- ye us pehle wali try ke zyada se zyada 15 minute baad aayi (poore 15 minute bhi chalenge).\n\nBaaki har try ek **naya order** shuru karti hai. `PAID` try ke baad wali hamesha naya order hai: desk dairy ko agle mahine ka pass turant kharidne deta hai. Retries ki poori chain 15 minute se lambi ho sakti hai.\n\n**Task:** har dairy ke liye `dairy_cd`, `tries` (saari rows), `orders` (asli orders) aur `paid_orders` (jo orders `PAID` par khatam hue) return karo. `dairy_cd` se sort karo.",
+      "hints": [
+        "Orders banane ki zaroorat nahi hai. Har order ki pehli try theek ek hoti hai, isliye pehli tries gino.",
+        "Koi try pehli hai ya nahi, ye sirf usi van ki theek pehle wali row se tay hota hai. `LAG` us row ka `st_cd` aur `sent_at` le aata hai.",
+        "Agar pehle wali try `PAID` nahi thi aur zyada se zyada 900 second pehle thi to 0 jodo; baaki har case me 1, tab bhi jab pehle koi try hai hi nahi."
+      ],
+      "approaches": [
+        {
+          "name": "Count the first tries",
+          "summary": "LAG har try ko uske pehle wali dikhata hai; jo tries retry nahi hain, wahi orders hain."
+        },
+        {
+          "name": "Number the orders",
+          "summary": "Pehli tries ka running sum har row ko order number deta hai; phir usse group karo. Lamba hai, par har order ki list bhi mil jaati hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

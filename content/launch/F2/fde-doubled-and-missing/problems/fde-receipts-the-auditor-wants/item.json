@@ -1,0 +1,200 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-receipts-the-auditor-wants",
+  "version": 1,
+  "title": "Receipt numbers the auditor cannot find",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "data-quality"
+    ],
+    "patterns": [
+      "gaps-in-sequence"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own customer story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "Doubled and missing",
+      "position": 3
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Every toll booth prints receipts with a running number. Meenal, the road operator's auditor, holds a printout where the numbers jump, and she asks one thing: \"Which numbers are missing, booth by booth?\" A missing number can mean cash that was taken and never entered.\n\n**Tables**\n\n`rcpt`, receipts in the system\n\n| Column | Type | Meaning |\n|---|---|---|\n| `rcpt_id` | INTEGER, primary key | |\n| `booth_cd` | TEXT, not null | Every booth has its own numbering |\n| `rcpt_no` | INTEGER, not null | The running number. A reprint is a second row with the same number |\n| `toll_ps` | INTEGER, not null | Toll in paise |\n\n`rcpt_void`, the register of cancelled receipts\n\n| Column | Type | Meaning |\n|---|---|---|\n| `booth_cd` | TEXT, not null | |\n| `rcpt_no` | INTEGER, not null | The cancelled number |\n| `void_by` | TEXT | Who cancelled it; often not filled in |\n\nA cancelled receipt is normally only in `rcpt_void`, but some are in both tables. A number that is in either table is **accounted for**.\n\n**Task:** for each booth list every hole between its smallest and its largest accounted number. Return `booth_cd`, `from_no`, `to_no` (first and last missing number of the hole) and `missing` (how many numbers it has). Sort by `booth_cd`, then `from_no`.",
+  "schema_sql": "CREATE TABLE rcpt (\n  rcpt_id INTEGER PRIMARY KEY,\n  booth_cd TEXT NOT NULL,\n  rcpt_no INTEGER NOT NULL,\n  toll_ps INTEGER NOT NULL\n);\nCREATE TABLE rcpt_void (\n  booth_cd TEXT NOT NULL,\n  rcpt_no INTEGER NOT NULL,\n  void_by TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO rcpt VALUES (1,'E1',501,6500),(2,'E1',502,6500),(3,'E1',504,9000),(4,'E1',505,4000),(5,'E1',507,4000);",
+      "expected": "E1\t503\t503\t1\nE1\t506\t506\t1\n",
+      "explanation": "Numbers 503 and 506 are nowhere, so there are 2 holes of 1 number each."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO rcpt VALUES (1,'E1',101,6500),(2,'E1',102,6500),(3,'E1',107,9000),(4,'W1',55,4000),(5,'W1',55,4000),(6,'W1',58,4000);\nINSERT INTO rcpt_void VALUES ('E1',103,'Farida'),('W1',56,NULL),('W1',57,NULL);",
+      "expected": "E1\t104\t106\t3\n",
+      "explanation": "E1: 103 was cancelled, so 104 to 106 are missing, 3 numbers. W1: 55 was printed twice, and 56 and 57 were cancelled, so nothing is missing and W1 has no row."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "void-without-name",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO rcpt VALUES (1,'N1',10,4000),(2,'N1',14,4000);\nINSERT INTO rcpt_void VALUES ('N1',11,NULL),('N1',13,NULL);"
+    },
+    {
+      "id": "void-at-the-ends",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO rcpt VALUES (1,'N1',20,4000),(2,'N1',21,4000);\nINSERT INTO rcpt_void VALUES ('N1',17,'Farida'),('N1',25,'Joseph'),('S3',5,NULL),('S3',9,NULL);"
+    },
+    {
+      "id": "reprints-and-both",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO rcpt VALUES (1,'N1',30,4000),(2,'N1',30,4000),(3,'N1',33,4000),(4,'N1',33,4000),(5,'N1',33,4000);\nINSERT INTO rcpt_void VALUES ('N1',33,'Farida'),('N1',31,NULL),('N1',31,NULL);"
+    },
+    {
+      "id": "one-receipt-each",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO rcpt VALUES (1,'N1',400,4000),(2,'N2',900,4000);\nINSERT INTO rcpt_void VALUES ('N3',12,NULL);"
+    },
+    {
+      "id": "booths-with-same-numbers",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO rcpt VALUES (1,'N1',1,4000),(2,'N2',2,4000),(3,'N1',3,4000),(4,'N2',4,4000),(5,'N2',5,4000),(6,'N1',9,4000);"
+    },
+    {
+      "id": "entered-out-of-order",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO rcpt VALUES (1,'N1',77,4000),(2,'N1',70,4000),(3,'N1',74,4000),(4,'N1',71,4000);"
+    },
+    {
+      "id": "many-rows-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "8 5 400"
+      }
+    },
+    {
+      "id": "many-rows-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "19 30 150"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-next-known-number.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-cancelled-forgotten.sql"
+      },
+      "why": "Looks only at rcpt, so every properly cancelled receipt is reported to the auditor as missing."
+    },
+    {
+      "src": {
+        "$file": "wrong-one-line-for-all-booths.sql"
+      },
+      "why": "Has no PARTITION BY, so another booth's number fills a hole, or two booths make a hole between them."
+    },
+    {
+      "src": {
+        "$file": "wrong-first-number-only.sql"
+      },
+      "why": "Finds where each hole starts but takes every hole to be 1 number long."
+    }
+  ],
+  "starter": "-- booth_cd, from_no, to_no, missing\nSELECT booth_cd, rcpt_no AS from_no, rcpt_no AS to_no, 1 AS missing\nFROM rcpt\nORDER BY booth_cd, from_no;",
+  "hints": [
+    "A missing number has no row. But the numbers just before and just after a hole have one. What does their difference tell you?",
+    "First make one list of all accounted numbers. `UNION` joins the 2 tables and drops reprints in the same step.",
+    "On that list take `LEAD(rcpt_no)` for each booth. Where the next number is more than 1 ahead, the hole runs from `rcpt_no + 1` to `next_no - 1`."
+  ],
+  "approaches": [
+    {
+      "name": "One list, then LEAD",
+      "summary": "Join both registers with UNION, then compare every number with the next one of the same booth."
+    },
+    {
+      "name": "Smallest larger number",
+      "summary": "Without a window: join the list to itself and take the smallest number that is larger. Slower on a long roll."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 220
+  },
+  "related": [
+    "sql-warehouse-unscanned-label-ranges",
+    "fde-plaza-file-not-in-the-report",
+    "fde-plaza-totals-after-the-outage"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jo receipt numbers auditor ko nahi milte",
+      "stem": "Har toll booth running number wali receipts print karta hai. Road operator ki auditor Meenal ke haath me ek printout hai jisme numbers beech me kood jaate hain, aur wo ek hi baat poochhti hain: \"Har booth ke kaunse numbers gayab hain?\" Gayab number ka matlab wo cash ho sakta hai jo liya gaya par likha nahi gaya.\n\n**Tables**\n\n`rcpt`, system me maujood receipts\n\n| Column | Type | Matlab |\n|---|---|---|\n| `rcpt_id` | INTEGER, primary key | |\n| `booth_cd` | TEXT, not null | Har booth ki apni numbering hai |\n| `rcpt_no` | INTEGER, not null | Running number. Reprint usi number ki doosri row hai |\n| `toll_ps` | INTEGER, not null | Toll, paise me |\n\n`rcpt_void`, cancel hui receipts ka register\n\n| Column | Type | Matlab |\n|---|---|---|\n| `booth_cd` | TEXT, not null | |\n| `rcpt_no` | INTEGER, not null | Cancel hua number |\n| `void_by` | TEXT | Kisne cancel kiya; aksar khaali rehta hai |\n\nCancel hui receipt aam taur par sirf `rcpt_void` me hoti hai, par kuch dono tables me hain. Jo number kisi bhi ek table me hai, uska **hisaab hai**.\n\n**Task:** har booth ke liye, jin numbers ka hisaab hai unme sabse chhote aur sabse bade ke beech ka har gap batao. `booth_cd`, `from_no`, `to_no` (gap ka pehla aur aakhri gayab number) aur `missing` (usme kitne numbers hain) return karo. `booth_cd`, phir `from_no` se sort karo.",
+      "hints": [
+        "Gayab number ki koi row nahi hoti. Par gap ke theek pehle aur theek baad wale numbers ki row hoti hai. Unka antar kya batata hai?",
+        "Pehle un sab numbers ki ek list banao jinka hisaab hai. `UNION` 2 tables ko jodta hai aur usi step me reprints hata deta hai.",
+        "Us list par har booth ke liye `LEAD(rcpt_no)` lo. Jahan agla number 1 se zyada aage hai, gap `rcpt_no + 1` se `next_no - 1` tak hai."
+      ],
+      "approaches": [
+        {
+          "name": "One list, then LEAD",
+          "summary": "Dono registers ko UNION se jodo, phir har number ko usi booth ke agle number se compare karo."
+        },
+        {
+          "name": "Smallest larger number",
+          "summary": "Bina window ke: list ko khud se join karo aur usse bade numbers me sabse chhota lo. Lambe roll par dheema hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

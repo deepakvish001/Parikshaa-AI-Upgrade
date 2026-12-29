@@ -1,0 +1,226 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-one-row-for-each-van",
+  "version": 1,
+  "title": "One row for each van, and say why the others went",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "deduplication",
+      "survivor-rule",
+      "explain-the-decision"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own customer story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "Doubled and missing",
+      "position": 9
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The road operator's van register was glued together from the sheets of several dairies. The same van stands there 2, 3 or 5 times. Tsering owns the register. She will let you delete rows only if she sees, **for every row**, what you want to do and why: \"Last time someone cleaned it, a van with a valid pass was gone, and nobody could say why.\"\n\n**Table** `van_reg`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `row_id` | INTEGER, primary key | |\n| `reg_tx` | TEXT | Number plate as typed: capital or small letters, with spaces, `-` or `.` anywhere. Can be NULL or have nothing in it |\n| `dairy_nm` | TEXT | Dairy |\n| `chk_fl` | TEXT | `Y` if someone checked the papers; `N` **or NULL** if not |\n| `valid_to` | TEXT | Last day of the toll pass, `'YYYY-MM-DD'`; NULL if there is no pass |\n| `upd_on` | TEXT, not null | Day of the last change, `'YYYY-MM-DD'` |\n\nRows are the same van when their **clean number** is equal: take out every space, `-` and `.`, and write all letters as capitals. If `reg_tx` is NULL, or nothing is left after that, the row has no number.\n\nOf the rows of one van keep exactly one. These 4 rules are asked in order; the next is asked only if the one before is equal:\n\n1. checked papers (`Y`) before not checked;\n2. the later `valid_to`; no pass loses to any date;\n3. the later `upd_on`;\n4. the smaller `row_id`.\n\n**Task:** return one line for **every** row of the table, sorted by `row_id`:\n\n- `row_id`;\n- `van_key`: the clean number, NULL if the row has none;\n- `verdict`: `KEEP`, `DROP`, or `ASK` for a row without a number;\n- `keep_id`: the `row_id` that is kept for this van (its own for a `KEEP`), NULL for `ASK`;\n- `reason`: for `KEEP`, `ONLY ONE` if the van has 1 row, else `BEST OF GROUP`. For `ASK`, `NO NUMBER`. For `DROP`, the first rule that separates this row from the **kept** row: `NOT CHECKED`, `SHORTER PASS`, `OLDER ENTRY` or `SAME, LATER ROW`, for rules 1 to 4.",
+  "schema_sql": "CREATE TABLE van_reg (\n  row_id INTEGER PRIMARY KEY,\n  reg_tx TEXT,\n  dairy_nm TEXT,\n  chk_fl TEXT,\n  valid_to TEXT,\n  upd_on TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO van_reg VALUES (1,'KL 07 AB 1200','Dairy One','Y','2026-12-31','2026-01-05'),(2,'kl-07-ab-1200','Dairy One','N','2027-03-31','2026-02-10'),(3,'KL07AB1200','Dairy Two','Y','2026-06-30','2026-02-01'),(4,'KL 11 C 45','Dairy Two','N','2026-05-31','2025-11-20');",
+      "expected": "1\tKL07AB1200\tKEEP\t1\tBEST OF GROUP\n2\tKL07AB1200\tDROP\t1\tNOT CHECKED\n3\tKL07AB1200\tDROP\t1\tSHORTER PASS\n4\tKL11C45\tKEEP\t4\tONLY ONE\n",
+      "explanation": "Rows 1, 2 and 3 are one van. Row 2 has the longest pass, but nobody checked its papers. Of the checked rows 1 and 3, row 1 has the later pass. Row 4 is alone."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO van_reg VALUES (1,'ka.05 m 9','Dairy One',NULL,NULL,'2026-01-01'),(2,'KA05M9','Dairy One','N','2026-04-30','2025-06-01'),(3,'KA-05-M-9','Dairy Three','N','2026-04-30','2025-06-01'),(4,'KA 05 M 9',NULL,'N','2026-04-30','2025-01-15'),(5,' - ','Dairy Three','Y','2026-12-31','2026-02-02'),(6,NULL,'Dairy One','Y',NULL,'2026-02-02');",
+      "expected": "1\tKA05M9\tDROP\t2\tSHORTER PASS\n2\tKA05M9\tKEEP\t2\tBEST OF GROUP\n3\tKA05M9\tDROP\t2\tSAME, LATER ROW\n4\tKA05M9\tDROP\t2\tOLDER ENTRY\n5\tNULL\tASK\tNULL\tNO NUMBER\n6\tNULL\tASK\tNULL\tNO NUMBER\n",
+      "explanation": "Nobody checked rows 1 to 4, and a NULL flag is the same as N. Row 1 has no pass, so it loses on rule 2 although it was changed last. Row 4 is older than row 2, and row 3 is equal to row 2 up to the row_id. Rows 5 and 6 have no number and are not one van."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "one-row",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO van_reg VALUES (12,'tn 9 z 1','Dairy One',NULL,NULL,'2026-01-01');"
+    },
+    {
+      "id": "no-numbers",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO van_reg VALUES (1,NULL,NULL,NULL,NULL,'2026-01-01'),(2,'','Dairy One','Y','2026-12-31','2026-01-01'),(3,'. -','Dairy One','N','2026-12-31','2026-01-02'),(4,'A1','Dairy One','N',NULL,'2026-01-01');"
+    },
+    {
+      "id": "flag-null-or-n",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO van_reg VALUES (1,'A1','D','N','2026-01-31','2026-01-01'),(2,'A1','D',NULL,'2026-03-31','2026-01-01'),(3,'B2','D',NULL,NULL,'2026-01-01'),(4,'B2','D','N',NULL,'2025-01-01'),(5,'C3','D','N','2026-01-31','2026-01-01'),(6,'C3','D',NULL,'2026-01-31','2026-01-01');"
+    },
+    {
+      "id": "all-the-same",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO van_reg VALUES (3,'A 1','D','Y','2026-01-31','2026-01-01'),(1,'a1','D','Y','2026-01-31','2026-01-01'),(2,'A-1','D','Y','2026-01-31','2026-01-01');"
+    },
+    {
+      "id": "no-pass-at-all",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO van_reg VALUES (1,'A1','D','Y',NULL,'2026-01-01'),(2,'A1','D','Y',NULL,'2026-01-09'),(3,'A1','D','Y',NULL,'2026-01-09'),(4,'A1','D','N','2030-01-01','2026-02-01');"
+    },
+    {
+      "id": "best-row-comes-last",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO van_reg VALUES (1,'A1','D','N','2026-05-31','2026-01-09'),(2,'A1','D','N','2026-04-30','2026-01-10'),(3,'A1','D','N','2026-04-30','2026-01-03'),(4,'A1','D','Y',NULL,'2020-01-01');"
+    },
+    {
+      "id": "reason-against-the-kept",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO van_reg VALUES (1,'A1','D','Y','2026-12-31','2026-01-01'),(2,'A1','D','Y','2026-06-30','2026-01-05'),(3,'A1','D','Y','2026-06-30','2026-01-02'),(4,'A1','D','Y','2026-06-30','2026-01-02');"
+    },
+    {
+      "id": "numbers-that-look-close",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO van_reg VALUES (1,'KL 1 A 11','D','Y','2026-12-31','2026-01-01'),(2,'KL 11 A 1','D','Y','2026-12-31','2026-01-01'),(3,'KL 1 A 1','D','Y','2026-12-31','2026-01-01'),(4,'kl.1.a.11','D','Y','2026-12-31','2026-01-02');"
+    },
+    {
+      "id": "pass-against-no-pass",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO van_reg VALUES (1,'A1','D','Y',NULL,'2026-09-01'),(2,'A1','D','Y','2019-01-01','2018-01-01'),(3,'B1','D','N','2026-01-01','2026-01-01'),(4,'B1','D','Y',NULL,'2010-01-01');"
+    },
+    {
+      "id": "many-rows-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "10 90 400"
+      }
+    },
+    {
+      "id": "many-rows-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "47 900 3500"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-first-value.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-empty-is-a-van.sql"
+      },
+      "why": "Handles a NULL number but not an empty one, so all the blank plates become copies of one van and are dropped."
+    },
+    {
+      "src": {
+        "$file": "wrong-null-flag-below-n.sql"
+      },
+      "why": "Sorts by the raw flag, where NULL stands below N, though both mean not checked; the wrong row wins on rule 1."
+    },
+    {
+      "src": {
+        "$file": "wrong-no-pass-gives-unknown.sql"
+      },
+      "why": "Keeps the right row, but NULL < a date is unknown, so a row without a pass is given a later rule as its reason."
+    },
+    {
+      "src": {
+        "$file": "wrong-reason-against-the-neighbour.sql"
+      },
+      "why": "Compares each row with the one just above it in the ranking, not with the kept row, so the third row of a van gets a false reason."
+    }
+  ],
+  "starter": "-- row_id, van_key, verdict, keep_id, reason\nSELECT row_id, reg_tx AS van_key, 'KEEP' AS verdict, row_id AS keep_id, 'ONLY ONE' AS reason\nFROM van_reg\nORDER BY row_id;",
+  "hints": [
+    "Do the cleaning in one CTE: the number, the flag as 1 or 0, and a `valid_to` that is never NULL. Everything after it becomes easy to read.",
+    "Choose the kept row with `ROW_NUMBER` in the order of the 4 rules. Rows without a number must not take part.",
+    "Put the kept row beside every row of its van with a `LEFT JOIN`, then let a `CASE` ask the rules in the same order: the first one that differs is the reason."
+  ],
+  "approaches": [
+    {
+      "name": "Join back to the kept row",
+      "summary": "Rank the rows of each van, join number 1 to all rows of the van, and compare rule by rule with CASE."
+    },
+    {
+      "name": "Carry the best row along",
+      "summary": "FIRST_VALUE over the same order writes the values of the kept row beside each row, so no join is needed."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 220
+  },
+  "related": [
+    "sql-learning-app-one-account-per-email",
+    "fde-where-each-van-was-last",
+    "fde-plaza-totals-after-the-outage"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har van ki ek row, aur batao baaki kyun gayi",
+      "stem": "Road operator ka van register kai dairies ki sheets jod kar bana tha. Wahi van usme 2, 3 ya 5 baar hai. Register Tsering ka hai. Wo rows tabhi delete karne dengi jab unhe **har row ke liye** dikhe ki aap kya karna chahte ho aur kyun: \"Pichhli baar kisi ne saaf kiya to valid pass wali ek van chali gayi, aur koi bata nahi paaya ki kyun.\"\n\n**Table** `van_reg`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `row_id` | INTEGER, primary key | |\n| `reg_tx` | TEXT | Number plate jaisi type hui: bade ya chhote letters, beech me kahin bhi space, `-` ya `.`. NULL ho sakti hai ya usme kuch na ho |\n| `dairy_nm` | TEXT | Dairy |\n| `chk_fl` | TEXT | Kisi ne kaagaz check kiye to `Y`; nahi to `N` **ya NULL** |\n| `valid_to` | TEXT | Toll pass ka aakhri din, `'YYYY-MM-DD'`; pass nahi hai to NULL |\n| `upd_on` | TEXT, not null | Aakhri badlav ka din, `'YYYY-MM-DD'` |\n\nRows ek hi van ki hain jab unka **clean number** barabar ho: har space, `-` aur `.` nikaal do, aur saare letters capital likho. `reg_tx` NULL hai, ya iske baad kuch nahi bachta, to row ka koi number nahi hai.\n\nEk van ki rows me se theek ek rakho. Ye 4 rules isi order me pooche jaate hain; agla tabhi jab pehle wala barabar ho:\n\n1. check hue kaagaz (`Y`) bina check wale se pehle;\n2. baad wala `valid_to`; bina pass wali row kisi bhi date se haarti hai;\n3. baad wala `upd_on`;\n4. chhota `row_id`.\n\n**Task:** table ki **har** row ke liye ek line return karo, `row_id` se sort karke:\n\n- `row_id`;\n- `van_key`: clean number, row ka number nahi hai to NULL;\n- `verdict`: `KEEP`, `DROP`, ya bina number wali row ke liye `ASK`;\n- `keep_id`: is van ki jo row rakhi gayi uska `row_id` (`KEEP` me khud ka), `ASK` me NULL;\n- `reason`: `KEEP` me, van ki 1 hi row hai to `ONLY ONE`, warna `BEST OF GROUP`. `ASK` me `NO NUMBER`. `DROP` me wo pehla rule jo is row ko **rakhi gayi** row se alag karta hai: rules 1 se 4 ke liye `NOT CHECKED`, `SHORTER PASS`, `OLDER ENTRY` ya `SAME, LATER ROW`.",
+      "hints": [
+        "Saari safai ek CTE me karo: number, flag 1 ya 0 ki tarah, aur ek `valid_to` jo kabhi NULL na ho. Uske baad sab padhna aasaan ho jaata hai.",
+        "4 rules ke order me `ROW_NUMBER` se rakhne wali row chuno. Bina number wali rows isme hissa na lein.",
+        "`LEFT JOIN` se rakhi gayi row ko uski van ki har row ke paas rakho, phir `CASE` se rules usi order me poochho: jo pehla alag nikle, wahi reason hai."
+      ],
+      "approaches": [
+        {
+          "name": "Join back to the kept row",
+          "summary": "Har van ki rows ko rank karo, number 1 ko van ki saari rows se jodo, aur CASE se rule by rule compare karo."
+        },
+        {
+          "name": "Carry the best row along",
+          "summary": "FIRST_VALUE usi order me rakhi gayi row ki values har row ke paas likh deta hai, isliye join nahi chahiye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

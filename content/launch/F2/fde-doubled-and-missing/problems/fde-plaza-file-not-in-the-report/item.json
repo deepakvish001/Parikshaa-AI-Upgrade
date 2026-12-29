@@ -1,0 +1,207 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-plaza-file-not-in-the-report",
+  "version": 1,
+  "title": "Which plaza file never came?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "recursion",
+      "data-quality"
+    ],
+    "patterns": [
+      "calendar-table",
+      "missing-days"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own customer story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "Doubled and missing",
+      "position": 5
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Every night each toll plaza sends one file of its day. Last month a plaza sent nothing for 2 days. The monthly report was simply lower, and nobody noticed until the owner asked. Rukhsana on the night desk now wants a list each morning: which expected files are not here?\n\n**Tables**\n\n`feed`, who sends files\n\n| Column | Type | Meaning |\n|---|---|---|\n| `feed_cd` | TEXT, primary key | |\n| `start_dt` | TEXT, not null | First day a file is expected for |\n| `stop_dt` | TEXT | Last day; **NULL while the plaza is still sending** |\n\n`feed_off`, days when a plaza is shut and sends nothing: `feed_cd` TEXT, `off_dt` TEXT, both not null, together the primary key\n\n`file_in`, files that came\n\n| Column | Type | Meaning |\n|---|---|---|\n| `file_id` | INTEGER, primary key | |\n| `feed_cd` | TEXT, not null | |\n| `biz_dt` | TEXT, not null | The day the file is **about** |\n| `came_at` | TEXT, not null | When it came; can be days later |\n| `rows_n` | INTEGER | Rows in it; 0 is a quiet day, NULL if the file could not be read |\n| `st_cd` | TEXT, not null | `OK` loaded, `BAD` could not be loaded |\n\n`rpt_range`, one row: `from_dt` and `to_dt`, the first and last day to check\n\nDays are `'YYYY-MM-DD'`. A plaza may send a file for the same day again, for example after a `BAD` one.\n\n**Task:** list every feed and day in the range (both ends included) on which a file was expected and no `OK` file for that day is here. A shut day is never expected. Return `feed_cd`, `biz_dt` and `what`: `NO FILE` if nothing came for that day, `BAD FILE` if only `BAD` ones came. Sort by `biz_dt`, then `feed_cd`.",
+  "schema_sql": "CREATE TABLE feed (\n  feed_cd TEXT PRIMARY KEY,\n  start_dt TEXT NOT NULL,\n  stop_dt TEXT\n);\nCREATE TABLE feed_off (\n  feed_cd TEXT NOT NULL,\n  off_dt TEXT NOT NULL,\n  PRIMARY KEY (feed_cd, off_dt)\n);\nCREATE TABLE file_in (\n  file_id INTEGER PRIMARY KEY,\n  feed_cd TEXT NOT NULL,\n  biz_dt TEXT NOT NULL,\n  came_at TEXT NOT NULL,\n  rows_n INTEGER,\n  st_cd TEXT NOT NULL\n);\nCREATE TABLE rpt_range (\n  from_dt TEXT NOT NULL,\n  to_dt TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO rpt_range VALUES ('2026-03-10','2026-03-12');\nINSERT INTO feed VALUES ('P1','2026-01-01','2026-12-31'),('P2','2026-01-01','2026-12-31');\nINSERT INTO file_in VALUES (1,'P1','2026-03-10','2026-03-10 23:50:00',410,'OK'),(2,'P2','2026-03-10','2026-03-10 23:51:00',95,'OK'),(3,'P1','2026-03-11','2026-03-11 23:50:00',388,'OK'),(4,'P2','2026-03-12','2026-03-12 23:52:00',0,'OK'),(5,'P1','2026-03-12','2026-03-12 23:55:00',NULL,'BAD');",
+      "expected": "P2\t2026-03-11\tNO FILE\nP1\t2026-03-12\tBAD FILE\n",
+      "explanation": "P2 sent nothing for 11 March. P1 sent a file for 12 March, but it could not be loaded. The file with 0 rows is a good file."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO rpt_range VALUES ('2026-03-01','2026-03-03');\nINSERT INTO feed VALUES ('P1','2026-01-01',NULL),('P3','2026-03-03',NULL),('P4','2025-06-01','2026-03-01');\nINSERT INTO feed_off VALUES ('P1','2026-03-01');\nINSERT INTO file_in VALUES (1,'P1','2026-03-03','2026-03-04 08:00:00',NULL,'BAD'),(2,'P1','2026-03-03','2026-03-04 11:30:00',402,'OK'),(3,'P3','2026-03-03','2026-03-03 23:50:00',77,'OK');",
+      "expected": "P4\t2026-03-01\tNO FILE\nP1\t2026-03-02\tNO FILE\n",
+      "explanation": "P4 stopped after 1 March and its last file never came. P1 was shut on 1 March, sent nothing for 2 March, and its bad file for 3 March was replaced by a good one. No plaza at all sent a file for 2 March."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "no-files-yet",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO rpt_range VALUES ('2026-02-27','2026-03-02');\nINSERT INTO feed VALUES ('P1','2026-01-01',NULL),('P2','2026-02-28',NULL);\nINSERT INTO feed_off VALUES ('P1','2026-02-28'),('P2','2026-02-27');"
+    },
+    {
+      "id": "still-sending",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO rpt_range VALUES ('2026-03-10','2026-03-11');\nINSERT INTO feed VALUES ('P1','2026-01-01',NULL),('P2','2026-01-01','2026-03-10');\nINSERT INTO file_in VALUES (1,'P1','2026-03-10','2026-03-10 23:00:00',NULL,'BAD'),(2,'P2','2026-03-10','2026-03-10 23:00:00',5,'OK');"
+    },
+    {
+      "id": "bad-then-ok",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO rpt_range VALUES ('2026-03-10','2026-03-12');\nINSERT INTO feed VALUES ('P1','2026-01-01','2026-12-31');\nINSERT INTO file_in VALUES (1,'P1','2026-03-10','2026-03-10 23:00:00',NULL,'BAD'),(2,'P1','2026-03-10','2026-03-11 01:00:00',50,'OK'),(3,'P1','2026-03-11','2026-03-11 23:00:00',60,'OK'),(4,'P1','2026-03-11','2026-03-12 02:00:00',NULL,'BAD'),(5,'P1','2026-03-12','2026-03-12 23:00:00',NULL,'BAD'),(6,'P1','2026-03-12','2026-03-12 23:30:00',NULL,'BAD');"
+    },
+    {
+      "id": "file-came-days-later",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO rpt_range VALUES ('2026-03-10','2026-03-12');\nINSERT INTO feed VALUES ('P1','2026-01-01','2026-12-31');\nINSERT INTO file_in VALUES (1,'P1','2026-03-10','2026-03-12 09:00:00',50,'OK'),(2,'P1','2026-03-12','2026-03-13 00:20:00',50,'OK');"
+    },
+    {
+      "id": "leap-day-one-day",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO rpt_range VALUES ('2028-02-29','2028-02-29');\nINSERT INTO feed VALUES ('P1','2028-02-29','2028-02-29'),('P2','2028-03-01',NULL),('P3','2020-01-01','2028-02-28');"
+    },
+    {
+      "id": "files-nobody-expected",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO rpt_range VALUES ('2026-03-10','2026-03-11');\nINSERT INTO feed VALUES ('P1','2026-03-11',NULL),('P2','2026-01-01',NULL);\nINSERT INTO feed_off VALUES ('P2','2026-03-10');\nINSERT INTO file_in VALUES (1,'P1','2026-03-10','2026-03-10 23:00:00',NULL,'BAD'),(2,'P2','2026-03-10','2026-03-10 23:00:00',NULL,'BAD'),(3,'P9','2026-03-11','2026-03-11 23:00:00',4,'OK');"
+    },
+    {
+      "id": "same-days-many-feeds",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO rpt_range VALUES ('2026-12-31','2027-01-01');\nINSERT INTO feed VALUES ('P2','2026-01-01',NULL),('P1','2026-01-01',NULL),('P10','2026-01-01',NULL);\nINSERT INTO file_in VALUES (1,'P1','2027-01-01','2027-01-01 23:00:00',3,'OK');"
+    },
+    {
+      "id": "many-rows-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "4 12 45"
+      }
+    },
+    {
+      "id": "many-rows-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "27 40 120"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-except.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-days-from-the-files.sql"
+      },
+      "why": "Takes the list of days from the files themselves, so a day on which no plaza sent anything is never missed."
+    },
+    {
+      "src": {
+        "$file": "wrong-open-end-dropped.sql"
+      },
+      "why": "BETWEEN start_dt AND stop_dt is unknown when stop_dt is NULL, so exactly the plazas that are still sending are never checked."
+    },
+    {
+      "src": {
+        "$file": "wrong-day-it-came.sql"
+      },
+      "why": "Matches the day the file came, not the day it is about; a file that came after midnight then covers the wrong day."
+    }
+  ],
+  "starter": "-- feed_cd, biz_dt, what\nSELECT feed_cd, biz_dt, 'BAD FILE' AS what\nFROM file_in\nWHERE st_cd = 'BAD'\nORDER BY biz_dt, feed_cd;",
+  "hints": [
+    "No table has a row for a file that did not come. So first write the list of what you expected, then look for what is not on it.",
+    "Make one row for each day from `from_dt` to `to_dt` with a recursive CTE. Do not take the days from `file_in`: a day may have no file from anyone.",
+    "Join feeds to days, mind the NULL in `stop_dt`, take out `feed_off`. Then `LEFT JOIN` the files on `biz_dt` and keep groups without an `OK`."
+  ],
+  "approaches": [
+    {
+      "name": "Expected list, then LEFT JOIN",
+      "summary": "Build every feed and day that should have a file, join the files, and keep the groups with no OK file."
+    },
+    {
+      "name": "Take away with EXCEPT",
+      "summary": "From all expected pairs take away the shut days, then the pairs with an OK file; what is left is the answer."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 220
+  },
+  "related": [
+    "sql-cloud-kitchen-report-every-date",
+    "fde-receipts-the-auditor-wants",
+    "fde-yesterdays-report-changed"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kis plaza ki file aayi hi nahi?",
+      "stem": "Har raat har toll plaza apne din ki ek file bhejta hai. Pichhle mahine ek plaza ne 2 din kuch nahi bheja. Monthly report bas kam aayi, aur malik ke poochhne tak kisi ne dhyaan nahi diya. Night desk par Rukhsana ab har subah list chahti hain: kaunsi expected files yahan nahi hain?\n\n**Tables**\n\n`feed`, files kaun bhejta hai\n\n| Column | Type | Matlab |\n|---|---|---|\n| `feed_cd` | TEXT, primary key | |\n| `start_dt` | TEXT, not null | Pehla din jiski file expected hai |\n| `stop_dt` | TEXT | Aakhri din; **plaza abhi bhi bhej raha hai to NULL** |\n\n`feed_off`, wo din jab plaza band hai aur kuch nahi bhejta: `feed_cd` TEXT, `off_dt` TEXT, dono not null, dono mil kar primary key\n\n`file_in`, jo files aayi\n\n| Column | Type | Matlab |\n|---|---|---|\n| `file_id` | INTEGER, primary key | |\n| `feed_cd` | TEXT, not null | |\n| `biz_dt` | TEXT, not null | File kis din **ke baare me** hai |\n| `came_at` | TEXT, not null | Kab aayi; kai din baad bhi aa sakti hai |\n| `rows_n` | INTEGER | Usme rows; 0 matlab shaant din, file padhi na gayi to NULL |\n| `st_cd` | TEXT, not null | `OK` load hui, `BAD` load nahi ho payi |\n\n`rpt_range`, ek row: `from_dt` aur `to_dt`, check karne ka pehla aur aakhri din\n\nDin `'YYYY-MM-DD'` me hain. Plaza usi din ki file dobara bhej sakta hai, jaise kisi `BAD` file ke baad.\n\n**Task:** range (dono sire shaamil) me har wo feed aur din batao jab file expected thi aur us din ki koi `OK` file yahan nahi hai. Band din kabhi expected nahi hota. `feed_cd`, `biz_dt` aur `what` return karo: us din ka kuch nahi aaya to `NO FILE`, sirf `BAD` files aayi to `BAD FILE`. `biz_dt`, phir `feed_cd` se sort karo.",
+      "hints": [
+        "Jo file aayi hi nahi, uski row kisi table me nahi hai. Isliye pehle wo list likho jo expected thi, phir dekho usme se kya nahi hai.",
+        "Recursive CTE se `from_dt` se `to_dt` tak har din ki ek row banao. Din `file_in` se mat lo: kisi din kisi ki bhi file na aayi ho, ye ho sakta hai.",
+        "Feeds ko dinon se join karo, `stop_dt` ke NULL ka dhyaan rakho, `feed_off` nikaal do. Phir files ko `biz_dt` par `LEFT JOIN` karo aur wo groups rakho jinme `OK` nahi hai."
+      ],
+      "approaches": [
+        {
+          "name": "Expected list, then LEFT JOIN",
+          "summary": "Har wo feed aur din banao jiski file honi chahiye, files join karo, aur bina OK file wale groups rakho."
+        },
+        {
+          "name": "Take away with EXCEPT",
+          "summary": "Saare expected jodon me se band din hatao, phir OK file wale jode; jo bacha wahi jawab hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,207 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-plaza-totals-after-the-outage",
+  "version": 1,
+  "title": "Plaza totals jumped after the network came back",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "data-quality",
+      "aggregation"
+    ],
+    "patterns": [
+      "deduplication",
+      "event-key"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own customer story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "Doubled and missing",
+      "position": 4
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "On Tuesday the line to 3 toll plazas was down for some hours. When it came back, the plazas' totals were far above the cash in the box. Joseph in the control room explains: the plaza machine sends an event again and again until it gets an answer, and your table keeps every copy.\n\n**Table** `evt_in`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `row_id` | INTEGER, primary key | Given by your database, new for every copy |\n| `plaza_cd` | TEXT, not null | |\n| `evt_no` | INTEGER, not null | The plaza machine's own counter. Each plaza counts for itself, and after a restart the counter **begins again at 1** |\n| `veh_no` | TEXT | Number plate; NULL if the camera could not read it |\n| `crossed_at` | TEXT, not null | When the vehicle crossed, `'YYYY-MM-DD HH:MM:SS'` |\n| `toll_ps` | INTEGER, not null | Toll in paise |\n| `recv_at` | TEXT, not null | When this copy reached you |\n\nJoseph confirms 3 things:\n\n- Copies of one event agree in every column except `row_id` and `recv_at`.\n- A plaza has many lanes: 2 vehicles can cross in the same second and pay the same toll. Their `evt_no` differ.\n- After a restart, a plaza can use the same `evt_no` again, but never for the same `crossed_at`.\n\n**Task:** for each plaza and each day of crossing return `plaza_cd`, `day` (`'YYYY-MM-DD'`), `crossings` (real events), `copies` (extra rows that are only repeats) and `toll_ps` (toll of the real events). Sort by `plaza_cd`, then `day`.",
+  "schema_sql": "CREATE TABLE evt_in (\n  row_id INTEGER PRIMARY KEY,\n  plaza_cd TEXT NOT NULL,\n  evt_no INTEGER NOT NULL,\n  veh_no TEXT,\n  crossed_at TEXT NOT NULL,\n  toll_ps INTEGER NOT NULL,\n  recv_at TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO evt_in VALUES (1,'P1',81,'V03','2026-03-10 05:10:00',6500,'2026-03-10 05:10:02'),(2,'P1',82,'V09','2026-03-10 05:12:30',9000,'2026-03-10 05:12:31'),(3,'P1',82,'V09','2026-03-10 05:12:30',9000,'2026-03-10 09:40:00'),(4,'P2',11,'V20','2026-03-10 06:00:00',4000,'2026-03-10 06:00:01'),(5,'P1',82,'V09','2026-03-10 05:12:30',9000,'2026-03-10 09:40:07');",
+      "expected": "P1\t2026-03-10\t2\t2\t15500\nP2\t2026-03-10\t1\t0\t4000\n",
+      "explanation": "P1 has 2 real events, 81 and 82; rows 3 and 5 are copies of event 82. Toll: 6500 + 9000 = 15500."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO evt_in VALUES (1,'P1',5,NULL,'2026-03-10 23:59:58',6500,'2026-03-11 00:00:01'),(2,'P1',6,NULL,'2026-03-10 23:59:58',6500,'2026-03-11 00:00:01'),(3,'P1',5,NULL,'2026-03-10 23:59:58',6500,'2026-03-11 04:00:00'),(4,'P1',1,'V14','2026-03-11 04:30:00',4000,'2026-03-11 04:30:01'),(5,'P1',5,'V20','2026-03-11 04:45:00',4000,'2026-03-11 04:45:02');",
+      "expected": "P1\t2026-03-10\t2\t1\t13000\nP1\t2026-03-11\t2\t0\t8000\n",
+      "explanation": "On 10 March events 5 and 6 crossed in the same second in 2 lanes: both are real, and row 3 is a copy of event 5. Then the machine was restarted, so row 5 is a new event though its number is 5 again."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "unread-plates",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO evt_in VALUES (1,'P1',1,NULL,'2026-03-10 07:00:00',4000,'2026-03-10 07:00:01'),(2,'P1',2,NULL,'2026-03-10 07:00:00',4000,'2026-03-10 07:00:01'),(3,'P1',3,NULL,'2026-03-10 07:00:00',4000,'2026-03-10 07:00:01'),(4,'P1',2,NULL,'2026-03-10 07:00:00',4000,'2026-03-10 07:00:09');"
+    },
+    {
+      "id": "same-toll-different-vans",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO evt_in VALUES (1,'P1',1,'V01','2026-03-10 07:00:00',4000,'2026-03-10 07:00:01'),(2,'P1',2,'V02','2026-03-10 07:01:00',4000,'2026-03-10 07:01:01'),(3,'P1',3,'V01','2026-03-10 19:00:00',4000,'2026-03-10 19:00:01');"
+    },
+    {
+      "id": "all-copies",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO evt_in VALUES (1,'P1',9,'V01','2026-03-10 07:00:00',4000,'2026-03-10 07:00:01'),(2,'P1',9,'V01','2026-03-10 07:00:00',4000,'2026-03-10 07:00:01'),(3,'P1',9,'V01','2026-03-10 07:00:00',4000,'2026-03-12 07:00:01'),(4,'P1',9,'V01','2026-03-10 07:00:00',4000,'2026-03-13 07:00:01');"
+    },
+    {
+      "id": "one-event",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO evt_in VALUES (900,'P3',1,NULL,'2026-02-28 00:00:00',0,'2026-02-28 00:00:00');"
+    },
+    {
+      "id": "two-restarts-in-a-day",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO evt_in VALUES (1,'P1',1,'V01','2026-03-10 07:00:00',4000,'2026-03-10 07:00:01'),(2,'P1',1,'V02','2026-03-10 11:00:00',6500,'2026-03-10 11:00:01'),(3,'P1',1,'V03','2026-03-10 15:00:00',9000,'2026-03-10 15:00:01'),(4,'P1',1,'V02','2026-03-10 11:00:00',6500,'2026-03-10 15:00:05');"
+    },
+    {
+      "id": "two-plazas-same-counter",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO evt_in VALUES (1,'P1',4,NULL,'2026-03-10 07:00:00',4000,'2026-03-10 07:00:01'),(2,'P2',4,NULL,'2026-03-10 07:00:00',4000,'2026-03-10 07:00:01'),(3,'P2',4,NULL,'2026-03-10 07:00:00',4000,'2026-03-10 08:00:01');"
+    },
+    {
+      "id": "copies-come-next-month",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO evt_in VALUES (1,'P1',4,'V01','2026-03-31 23:59:59',4000,'2026-04-01 00:00:03'),(2,'P1',4,'V01','2026-03-31 23:59:59',4000,'2026-04-01 06:00:00'),(3,'P1',5,'V02','2026-04-01 00:00:00',6500,'2026-04-01 06:00:00');"
+    },
+    {
+      "id": "many-rows-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "6 3 500"
+      }
+    },
+    {
+      "id": "many-rows-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "31 8 2400"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-first-copy.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-counter-as-key.sql"
+      },
+      "why": "Takes plaza and counter as the event's key; after a restart a new event with an old number is thrown away as a copy."
+    },
+    {
+      "src": {
+        "$file": "wrong-looks-the-same.sql"
+      },
+      "why": "Calls rows copies because they look alike; two unread vehicles in two lanes in the same second become one."
+    },
+    {
+      "src": {
+        "$file": "wrong-distinct-toll.sql"
+      },
+      "why": "Counts the events well, but SUM(DISTINCT toll_ps) adds each price once, not each event once."
+    }
+  ],
+  "starter": "-- plaza_cd, day, crossings, copies, toll_ps\nSELECT plaza_cd, date(crossed_at) AS day, COUNT(*) AS crossings, 0 AS copies, SUM(toll_ps) AS toll_ps\nFROM evt_in\nGROUP BY plaza_cd, date(crossed_at)\nORDER BY plaza_cd, day;",
+  "hints": [
+    "Before you remove anything, finish this sentence: 2 rows are the same event when these columns are equal: …",
+    "`evt_no` alone is not enough: other plazas use it too, and so does the same plaza after a restart. Which column settles it?",
+    "Group by `plaza_cd`, `evt_no` and `crossed_at` to get one row for each event, with `COUNT(*)` beside it. Then group those by day."
+  ],
+  "approaches": [
+    {
+      "name": "Group to one row for each event",
+      "summary": "First group by the true key, then add up the events of each plaza and day."
+    },
+    {
+      "name": "Number the copies",
+      "summary": "ROW_NUMBER inside each event marks the first row; the first counts as the crossing and the rest as copies."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 220
+  },
+  "related": [
+    "sql-payments-double-tap-charges",
+    "fde-pass-desk-counts-too-many-orders",
+    "fde-one-row-for-each-van"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Network lautte hi plaza ke totals uchhal gaye",
+      "stem": "Mangalwar ko 3 toll plazas ki line kuch ghante band rahi. Wapas aayi to plazas ke totals dabbe ke cash se bahut upar the. Control room ke Joseph samjhate hain: jab tak jawab na mile, plaza ki machine wahi event baar baar bhejti hai, aur aapki table har copy rakh leti hai.\n\n**Table** `evt_in`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `row_id` | INTEGER, primary key | Aapka database deta hai, har copy ka naya |\n| `plaza_cd` | TEXT, not null | |\n| `evt_no` | INTEGER, not null | Plaza machine ka apna counter. Har plaza apna alag ginta hai, aur restart ke baad counter **phir 1 se shuru** hota hai |\n| `veh_no` | TEXT | Number plate; camera padh na paaya to NULL |\n| `crossed_at` | TEXT, not null | Gaadi kab guzri, `'YYYY-MM-DD HH:MM:SS'` |\n| `toll_ps` | INTEGER, not null | Toll, paise me |\n| `recv_at` | TEXT, not null | Ye copy aap tak kab pahunchi |\n\nJoseph 3 baatein pakki karte hain:\n\n- Ek event ki copies `row_id` aur `recv_at` ko chhod kar har column me same hoti hain.\n- Plaza me kai lanes hain: 2 gaadiyan ek hi second me guzar kar same toll de sakti hain. Unke `evt_no` alag honge.\n- Restart ke baad plaza wahi `evt_no` phir use kar sakta hai, par usi `crossed_at` ke liye kabhi nahi.\n\n**Task:** har plaza aur crossing ke har din ke liye `plaza_cd`, `day` (`'YYYY-MM-DD'`), `crossings` (asli events), `copies` (faltu rows jo sirf repeat hain) aur `toll_ps` (asli events ka toll) return karo. `plaza_cd`, phir `day` se sort karo.",
+      "hints": [
+        "Kuch bhi hatane se pehle ye vaakya poora karo: 2 rows ek hi event hain jab ye columns barabar hon: …",
+        "Akela `evt_no` kaafi nahi: doosre plazas bhi use use karte hain, aur restart ke baad wahi plaza bhi. Kaunsa column baat pakki karta hai?",
+        "`plaza_cd`, `evt_no` aur `crossed_at` par group karke har event ki ek row banao, saath me `COUNT(*)`. Phir unhe din ke hisaab se group karo."
+      ],
+      "approaches": [
+        {
+          "name": "Group to one row for each event",
+          "summary": "Pehle asli key par group karo, phir har plaza aur din ke events jodo."
+        },
+        {
+          "name": "Number the copies",
+          "summary": "Har event ke andar ROW_NUMBER pehli row ko pehchaan deta hai; pehli crossing hai aur baaki copies."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}
