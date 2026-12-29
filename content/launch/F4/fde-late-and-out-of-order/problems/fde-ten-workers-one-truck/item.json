@@ -1,0 +1,404 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-ten-workers-one-truck",
+  "version": 1,
+  "title": "Dispatch Messages to Workers in Order per Truck",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1780,
+  "tags": {
+    "topics": [
+      "apis",
+      "logs"
+    ],
+    "patterns": [
+      "per-key-ordering",
+      "heap",
+      "scheduling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, workers, numbers and tests; the common practice of one message at a time for each key while different keys run side by side.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Late and out of order",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `workers`, how many there are; and `messages`, a list of `[at, truck, takes, fails]`: it comes at second `at`, every try takes `takes` seconds, and the first `fails` tries fail. The first message has `id` 1, the next 2, and so on.",
+  "output_format": "For every case one line of JSON: `starts`, a list of `[second, id]` for every message given to a worker, in the order in which it happened; `end`, the second in which the last work ended.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ len(messages)`, at most `30000` in all cases together\n- `1 ≤ workers ≤ 50`\n- `0 ≤ at ≤ 10^6, 1 ≤ takes ≤ 1000, 0 ≤ fails ≤ 5`, and `at` never goes down",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "workers",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "at",
+      "type": "int",
+      "min": 0,
+      "max": 1000000,
+      "note": "seconds"
+    },
+    {
+      "name": "takes",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "seconds"
+    },
+    {
+      "name": "fails",
+      "type": "int",
+      "min": 0,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without messages starts is empty and end is 0.",
+    "no_answer": "next returns None when every waiting message belongs to a truck that is with a worker."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-waits-for-the-oldest-truck.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at the oldest waiting message and returns None while its truck is with a worker, so one slow truck keeps nine workers idle."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-failed-goes-to-the-back.py"
+      },
+      "expect": "WA",
+      "why": "Puts a failed message at the end of its truck's line, so door shut is handled before the door open that failed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-turns-by-free-time.py"
+      },
+      "expect": "WA",
+      "why": "Lets the trucks take turns in the order in which they became free, so an old message waits behind younger ones of other trucks."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walks-past-the-chatty-truck.py"
+      },
+      "expect": "TLE",
+      "why": "Looks through the waiting list from the front each time, past thousands of messages of a truck that is with a worker."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"workers\": 2, \"messages\": [[0, \"A\", 5, 0], [0, \"B\", 3, 0], [0, \"A\", 2, 0]]}\n",
+          "expected": "{\"end\": 7, \"starts\": [[0, 1], [0, 2], [5, 3]]}\n",
+          "explanation": "Messages 1 and 2 start at once. At 3 a worker is free, but message 3 is of truck A, which is still with the other worker. It starts at 5."
+        },
+        {
+          "input": "1\n{\"workers\": 2, \"messages\": [[0, \"A\", 4, 1], [0, \"A\", 1, 0], [1, \"B\", 5, 0], [1, \"C\", 1, 0], [2, \"B\", 1, 0]]}\n",
+          "expected": "{\"end\": 9, \"starts\": [[0, 1], [1, 3], [4, 1], [6, 4], [7, 5], [8, 2]]}\n",
+          "explanation": "Message 1 fails at 4. It is the oldest again and starts again at 4, before message 2 of the same truck and before message 4. At 6 truck A is still busy, so message 4 goes. At 7 message 2 has to wait still, and message 5 goes."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"workers\": 3, \"messages\": []}\n",
+          "note": "nothing to do"
+        },
+        {
+          "input": "1\n{\"workers\": 1, \"messages\": [[9, \"A\", 1, 0]]}\n",
+          "note": "one message"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"workers\": 1, \"messages\": [[0, \"A\", 2, 0], [0, \"B\", 2, 1], [0, \"A\", 2, 0], [1, \"B\", 2, 0]]}\n",
+          "note": "one worker: strictly in order, with one failure"
+        },
+        {
+          "input": "1\n{\"workers\": 3, \"messages\": [[0, \"A\", 2, 0], [0, \"B\", 2, 0], [0, \"C\", 2, 0], [0, \"A\", 2, 0], [0, \"B\", 2, 0], [0, \"C\", 2, 0]]}\n",
+          "note": "as many workers as trucks"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"workers\": 50, \"messages\": [[0, \"A\", 3, 0], [0, \"A\", 3, 0], [0, \"A\", 3, 0], [1, \"A\", 3, 0]]}\n",
+          "note": "many workers, one truck: one at a time"
+        },
+        {
+          "input": "1\n{\"workers\": 2, \"messages\": [[0, \"A\", 5, 0], [5, \"A\", 1, 0], [5, \"B\", 1, 0], [6, \"A\", 1, 0]]}\n",
+          "note": "a truck is free exactly when its next message arrives"
+        },
+        {
+          "input": "1\n{\"workers\": 2, \"messages\": [[0, \"A\", 2, 5], [0, \"A\", 1, 0], [0, \"B\", 1, 0], [0, \"C\", 1, 0], [0, \"B\", 1, 0], [0, \"C\", 1, 0]]}\n",
+          "note": "five failures of the first message hold back only its own truck"
+        },
+        {
+          "input": "1\n{\"workers\": 2, \"messages\": [[0, \"A\", 1, 0], [1000000, \"A\", 1000, 1]]}\n",
+          "note": "a long quiet time between two messages"
+        },
+        {
+          "input": "1\n{\"workers\": 2, \"messages\": [[0, \"A\", 4, 0], [0, \"B\", 1, 0], [0, \"A\", 1, 0], [0, \"B\", 9, 0], [0, \"C\", 3, 0], [0, \"D\", 1, 0], [0, \"B\", 1, 0]]}\n",
+          "note": "the oldest free message goes first, not the truck that was free first"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          80,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          80,
+          9,
+          "fail"
+        ],
+        [
+          3,
+          80,
+          12,
+          "mix"
+        ],
+        [
+          4,
+          80,
+          12,
+          "fail"
+        ],
+        [
+          5,
+          100,
+          16,
+          "mix"
+        ],
+        [
+          6,
+          100,
+          16,
+          "fail"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2,
+          2000,
+          "mix"
+        ],
+        [
+          12,
+          2,
+          2000,
+          "fail"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          30000,
+          "chatty"
+        ],
+        [
+          22,
+          1,
+          20000,
+          "fail"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one truck, which of its waiting messages can ever be the next? Do you have to look at the others?",
+    "Give each truck a line of its own. Then only trucks that are free and have somebody in line matter.",
+    "Keep those trucks in a heap by the `id` at the front of their line. Think about the moments at which a truck comes into the heap."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s · n) per case, for s seconds in which something happens",
+      "space": "O(n)",
+      "summary": "Keep one sorted waiting list and, whenever something happens, look through it from the front, skipping every message whose truck is with a worker."
+    },
+    {
+      "name": "optimal",
+      "time": "O(log m) for each call, for m trucks",
+      "space": "O(n)",
+      "summary": "Every truck has its own line, and a heap holds the free trucks with somebody waiting, ordered by the id at the front of the line."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Ten workers take messages from one queue. How do you keep the order of each truck?",
+    "back": "One message of a truck at a time. Give each truck its own line, and hand out only the front of a line whose truck is free. A failed message goes back to the front of its line."
+  },
+  "related": [
+    "fde-map-hours-behind",
+    "fde-one-truck-stops-the-map",
+    "fde-messages-put-aside-last-week"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har Truck ka Kram Rakhte Hue Workers ko Messages Do",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `workers`, wo kitne hain; aur `messages`, `[at, truck, takes, fails]` ki list: wo second `at` par aata hai, har try `takes` second leta hai, aur pehle `fails` try fail hote hain. Pehle message ki `id` 1 hai, agle ki 2, aur aise hi aage.",
+      "output_format": "Har case ke liye JSON ki ek line: `starts`, worker ko diye har message ke liye `[second, id]` ki list, jis kram mein hua; `end`, wo second jab aakhri kaam khatam hua.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ len(messages)`, saare cases milakar zyada se zyada `30000`\n- `1 ≤ workers ≤ 50`\n- `0 ≤ at ≤ 10^6, 1 ≤ takes ≤ 1000, 0 ≤ fails ≤ 5`, aur `at` kabhi ghat-ta nahi",
+      "statement_rules": {
+        "output_when_empty": "Koi message na ho to starts khaali hai aur end 0 hai.",
+        "no_answer": "Jab intezaar karta har message aise truck ka ho jo kisi worker ke paas hai, next None return karta hai."
+      },
+      "hints": [
+        "Ek truck ke intezaar karte messages mein se agla kaunsa ho sakta hai? Kya baaki dekhne ki zaroorat hai?",
+        "Har truck ko apni alag line do. Phir sirf wo trucks matter karte hain jo khaali hain aur jinki line mein koi hai.",
+        "Un trucks ko ek heap mein rakho, unki line mein sabse aage wali `id` se. Socho ki truck heap mein kin palon mein aata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek hi sorted waiting list rakho, aur jab bhi kuch ho use aage se dekho, aur har wo message chhodo jiska truck kisi worker ke paas hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har truck ki apni line hai, aur heap mein wo khaali trucks hain jinka koi intezaar mein hai, line ke sabse aage wali id ke kram mein."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Message 1 aur 2 turant shuru hote hain. 3 par ek worker khaali hai, par message 3 truck A ka hai, jo abhi doosre worker ke paas hai. Wo 5 par shuru hota hai."
+            },
+            {
+              "explanation": "Message 1, 4 par fail hota hai. Wo phir sabse purana hai aur 4 par hi phir shuru hota hai, usi truck ke message 2 se pehle aur message 4 se bhi pehle. 6 par truck A abhi busy hai, isliye message 4 jaata hai. 7 par message 2 ko abhi bhi rukna hai, aur message 5 jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Das workers ek queue se messages lete hain. Har truck ka kram kaise bachaoge?",
+        "back": "Ek truck ka ek waqt par ek hi message. Har truck ko apni line do, aur sirf us line ka sabse aage wala do jiska truck khaali hai. Fail hua message apni line mein wapas sabse aage jaata hai."
+      }
+    }
+  }
+}

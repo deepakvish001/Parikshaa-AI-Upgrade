@@ -1,0 +1,375 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-headers-from-two-gateways",
+  "version": 1,
+  "title": "Normalize HTTP Headers from Two Gateways",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "apis"
+    ],
+    "patterns": [
+      "case-insensitive-headers",
+      "repeated-headers"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, header values and tests; the common rules that header names have no case and may repeat.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Requests and answers",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one answer as JSON: `headers`, a list of `[name, value]` pairs.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of headers ≤ 60`\n- a name has `1` to `40` characters: letters `A-Z a-z`, digits and `-`\n- a value has at most `120` characters and is one line",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "No headers give an empty dict, `{}`.",
+    "ties": "Values of a repeated header keep the order in which they arrived."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-small-letters-too-late.py"
+      },
+      "expect": "WA",
+      "why": "Groups by the name as it was written and makes it small at the end, so Link and link overwrite each other."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-joins-the-cookies.py"
+      },
+      "expect": "WA",
+      "why": "Joins Set-Cookie like every other header, and nobody can split it again because a date has a comma."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-a-list-only-when-two.py"
+      },
+      "expect": "WA",
+      "why": "Gives a plain text when only one cookie came, so the code that walks over the cookies walks over letters."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-the-last-one-wins.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the last Content-Type or Retry-After, so what a gateway added later beats what the system said."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"headers\": [[\"X-Request-Id\", \" pune-71 \"], [\"Content-Type\", \"application/json\"], [\"Vary\", \"Accept\"], [\"Vary\", \"Origin\"]]}\n",
+          "expected": "{\"content-type\": \"application/json\", \"vary\": \"Accept, Origin\", \"x-request-id\": \"pune-71\"}\n",
+          "explanation": "Names become small, the spaces around the request number go, and the two `Vary` lines are joined."
+        },
+        {
+          "input": "2\n{\"headers\": [[\"Set-Cookie\", \"desk=a1; Path=/\"], [\"set-cookie\", \"visit=7; Expires=Tue, 29 Dec 2026 06:30:00 GMT\"], [\"VIA\", \"1.1 pune\"], [\"via\", \"1.1 surat\"]]}\n{\"headers\": [[\"Retry-After\", \"30\"], [\"retry-after\", \"120\"], [\"Set-Cookie\", \"lang=hi\"], [\"X-Note\", \"\"]]}\n",
+          "expected": "{\"set-cookie\": [\"desk=a1; Path=/\", \"visit=7; Expires=Tue, 29 Dec 2026 06:30:00 GMT\"], \"via\": \"1.1 pune, 1.1 surat\"}\n{\"retry-after\": \"30\", \"set-cookie\": [\"lang=hi\"], \"x-note\": \"\"}\n",
+          "explanation": "Case 1: two cookies stay two, though the second has a comma inside. Case 2: the first `Retry-After` stays, a single cookie is still a list, and the empty note is kept."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"headers\": []}\n",
+          "note": "no headers at all"
+        },
+        {
+          "input": "1\n{\"headers\": [[\"ETag\", \"\\\"v7\\\"\"]]}\n",
+          "note": "one header"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"headers\": [[\"SET-COOKIE\", \"desk=a1\"]]}\n",
+          "note": "one cookie is a list too"
+        },
+        {
+          "input": "1\n{\"headers\": [[\"X-Note\", \" \\t \"]]}\n",
+          "note": "a value of spaces and tabs only"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"headers\": [[\"LINK\", \"a\"], [\"x-request-id\", \"s-1\"], [\"link\", \"b\"], [\"Link\", \"c\"]]}\n",
+          "note": "three spellings of one name, in the order of arrival"
+        },
+        {
+          "input": "1\n{\"headers\": [[\"Vary\", \"\"], [\"vary\", \"Origin\"], [\"VARY\", \"\"]]}\n",
+          "note": "empty values are joined as well"
+        },
+        {
+          "input": "1\n{\"headers\": [[\"content-type\", \"application/json\"], [\"Content-Type\", \"text/html\"], [\"Content-Length\", \"57\"], [\"content-length\", \"0\"]]}\n",
+          "note": "the first of two content types"
+        },
+        {
+          "input": "1\n{\"headers\": [[\"X-Note\", \"a, b\"], [\"Retry-After\", \"Tue, 29 Dec 2026 06:30:00 GMT\"], [\"x-note\", \"c\"]]}\n",
+          "note": "a comma inside a value is not touched"
+        },
+        {
+          "input": "1\n{\"headers\": [[\"Set-Cookie\", \"desk=a1\"], [\"Set-Cookie\", \"desk=a1\"], [\"Set-Cookie\", \" desk=b2 \"]]}\n",
+          "note": "the same cookie name twice stays twice"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          5,
+          "cookies"
+        ],
+        [
+          4,
+          40,
+          5,
+          "single"
+        ],
+        [
+          5,
+          60,
+          10,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          3,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          60,
+          "cookies"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "cookies"
+        ],
+        [
+          22,
+          200,
+          12,
+          "single"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "How many different headers are in `Link`, `LINK`, `link`? What does a plain `dict(pairs)` make of them?",
+    "Turn the name into small letters before you look it up, not at the end.",
+    "First collect a list of values for every small name. Then decide per name: the list itself, its first value, or the joined text."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(h²)",
+      "space": "O(h)",
+      "summary": "For every header, go through all the pairs again and pick those with the same name."
+    },
+    {
+      "name": "optimal",
+      "time": "O(h)",
+      "space": "O(h)",
+      "summary": "One pass that groups the values under the small name, then one rule for each group."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why is `dict(headers)` wrong for an HTTP answer?",
+    "back": "Names have no case and may repeat. Group by the small name, join repeats with a comma, keep the first of headers that allow one value, and keep every `Set-Cookie` as its own item."
+  },
+  "related": [
+    "fde-search-link-for-flats",
+    "fde-log-lines-for-the-auditor",
+    "py-school-office-fill-blanks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do Gateways ke HTTP Headers Ek Jaise Banao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek line ek jawab hai, JSON mein: `headers`, yaani `[name, value]` pairs ki list.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhara return kiya hua dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of headers ≤ 60`\n- naam mein `1` se `40` characters: letters `A-Z a-z`, digits aur `-`\n- value mein zyada se zyada `120` characters, aur wo ek hi line hai",
+      "statement_rules": {
+        "output_when_empty": "Koi header na ho to khaali dict, `{}`.",
+        "ties": "Baar baar aaye header ki values usi kram mein rehti hain jismein aayi thi."
+      },
+      "hints": [
+        "`Link`, `LINK`, `link` mein kitne alag headers hain? Seedha `dict(pairs)` inka kya banata hai?",
+        "Naam ko dhoondne se pehle chhote letters mein badlo, ant mein nahi.",
+        "Pehle har chhote naam ke liye values ki list jama karo. Phir naam dekhkar tay karo: list khud, pehli value, ya joda hua text."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har header ke liye saare pairs phir se dekho aur usi naam wale chun lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek baar chalkar values ko chhote naam ke neeche jama karo, phir har group par ek niyam lagao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Naam chhote ho jaate hain, request number ke aas paas ke spaces hat jaate hain, aur `Vary` ki do lines jud jaati hain."
+            },
+            {
+              "explanation": "Case 1: do cookies do hi rehti hain, jabki doosri ke andar comma hai. Case 2: pehla `Retry-After` rehta hai, akeli cookie bhi list hai, aur khaali note bhi rakha jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "HTTP jawab ke liye `dict(headers)` galat kyun hai?",
+        "back": "Naam ka case maayne nahi rakhta aur wo dohra sakte hain. Chhote naam se group karo, dohraav ko comma se jodo, ek value wale header mein pehli rakho, aur har `Set-Cookie` alag rakho."
+      }
+    }
+  }
+}

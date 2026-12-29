@@ -1,0 +1,388 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-who-holds-the-chain-pulley",
+  "version": 1,
+  "title": "Current Holder of Each Tool from an Entry Log",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "logs"
+    ],
+    "patterns": [
+      "event-replay",
+      "corrections-first"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, shipyard, events and tests; the common practice of replaying an event log into the present state.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f13",
+      "module": "Coding rounds",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of logs. Each of the next `t` lines is one case as JSON: `tools` and `log`.",
+  "output_format": "For every log one line of JSON: the dict with `out`, `room` and `odd`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ entries in a log ≤ 300, 0 ≤ number of tools ≤ 40`\n- `1 ≤ n ≤ 100000, 1 ≤ day ≤ 366`\n- `of` is smaller than the `n` of its undo, and it is never the number of another undo",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "the number of an entry"
+    },
+    {
+      "name": "day",
+      "type": "int",
+      "min": 1,
+      "max": 366
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without entries all tools are in the room and `odd` is empty.",
+    "no_answer": "An undo is never odd. If the log holds no entry with the number `of`, or it was undone before, the undo does nothing."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-order-of-arrival.py"
+      },
+      "expect": "WA",
+      "why": "Replays the entries as they arrived, so a return from the slow terminal stands before the issue it belongs to."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-copy-is-a-second-entry.py"
+      },
+      "expect": "WA",
+      "why": "Replays a copy as if it were another entry, and the second issue of the same tool lands among the odd ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-undo-when-it-comes.py"
+      },
+      "expect": "WA",
+      "why": "Treats an undo as a small step back at its own moment, so entries between the mistake and the undo are judged by a state that never was."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-believes-the-odd-entry.py"
+      },
+      "expect": "WA",
+      "why": "Notes the impossible entry but carries it out all the same, and a tool jumps from one man to another."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"tools\": [\"CP-1\", \"CP-2\", \"DR-5\"], \"log\": [{\"n\": 1, \"day\": 3, \"what\": \"issue\", \"tool\": \"CP-1\", \"to\": \"Rafiq\"}, {\"n\": 2, \"day\": 3, \"what\": \"issue\", \"tool\": \"DR-5\", \"to\": \"Sundar\"}, {\"n\": 3, \"day\": 5, \"what\": \"pass\", \"tool\": \"CP-1\", \"to\": \"Jerome\"}, {\"n\": 4, \"day\": 6, \"what\": \"return\", \"tool\": \"DR-5\"}, {\"n\": 5, \"day\": 6, \"what\": \"return\", \"tool\": \"CP-2\"}]}\n",
+          "expected": "{\"odd\": [5], \"out\": {\"CP-1\": [\"Jerome\", 5]}, \"room\": [\"CP-2\", \"DR-5\"]}\n",
+          "explanation": "`CP-1` went to Rafiq on day 3 and from him to Jerome on day 5. `DR-5` came back. Nobody held `CP-2`, so entry 5 cannot be true."
+        },
+        {
+          "input": "1\n{\"tools\": [\"CP-1\", \"CP-2\"], \"log\": [{\"n\": 12, \"day\": 9, \"what\": \"issue\", \"tool\": \"CP-1\", \"to\": \"Naveen\"}, {\"n\": 14, \"day\": 10, \"what\": \"undo\", \"of\": 11}, {\"n\": 11, \"day\": 8, \"what\": \"issue\", \"tool\": \"CP-1\", \"to\": \"Rafiq\"}, {\"n\": 12, \"day\": 9, \"what\": \"issue\", \"tool\": \"CP-1\", \"to\": \"Naveen\"}, {\"n\": 13, \"day\": 9, \"what\": \"scrap\", \"tool\": \"CP-2\"}]}\n",
+          "expected": "{\"odd\": [], \"out\": {\"CP-1\": [\"Naveen\", 9]}, \"room\": []}\n",
+          "explanation": "Entry 11 was a mistake and never happened. So `CP-1` was in the room on day 9, and entry 12 is true: Naveen has it. Entry 12 came twice and counts once. `CP-2` is thrown away and is in no list."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"tools\": [\"CP-9\", \"CP-1\"], \"log\": []}\n",
+          "note": "an empty log"
+        },
+        {
+          "input": "1\n{\"tools\": [], \"log\": [{\"n\": 1, \"day\": 1, \"what\": \"return\", \"tool\": \"CP-1\"}]}\n",
+          "note": "no tools, one entry about a stranger"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"tools\": [\"CP-1\"], \"log\": [{\"n\": 1, \"day\": 1, \"what\": \"issue\", \"tool\": \"CP-1\", \"to\": \"Rafiq\"}, {\"n\": 2, \"day\": 2, \"what\": \"issue\", \"tool\": \"CP-1\", \"to\": \"Jerome\"}, {\"n\": 3, \"day\": 2, \"what\": \"return\", \"tool\": \"CP-1\"}, {\"n\": 4, \"day\": 2, \"what\": \"issue\", \"tool\": \"CP-1\", \"to\": \"Jerome\"}]}\n",
+          "note": "the issue right after a return is true, the issue right before it is not"
+        },
+        {
+          "input": "1\n{\"tools\": [\"CP-1\"], \"log\": [{\"n\": 1, \"day\": 1, \"what\": \"issue\", \"tool\": \"CP-1\", \"to\": \"Rafiq\"}, {\"n\": 2, \"day\": 4, \"what\": \"pass\", \"tool\": \"CP-1\", \"to\": \"Rafiq\"}]}\n",
+          "note": "passed to the man who has it already: only the day moves"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"tools\": [\"CP-1\", \"CP-2\"], \"log\": [{\"n\": 1, \"day\": 1, \"what\": \"issue\", \"tool\": \"CP-1\", \"to\": \"Rafiq\"}, {\"n\": 2, \"day\": 2, \"what\": \"scrap\", \"tool\": \"CP-1\"}, {\"n\": 3, \"day\": 2, \"what\": \"scrap\", \"tool\": \"CP-2\"}, {\"n\": 4, \"day\": 3, \"what\": \"issue\", \"tool\": \"CP-2\", \"to\": \"Rafiq\"}, {\"n\": 5, \"day\": 3, \"what\": \"return\", \"tool\": \"CP-2\"}]}\n",
+          "note": "scrapped while a man holds it, and used after it is gone"
+        },
+        {
+          "input": "1\n{\"tools\": [\"CP-1\"], \"log\": [{\"n\": 1, \"day\": 1, \"what\": \"issue\", \"tool\": \"CP-1\", \"to\": \"Rafiq\"}, {\"n\": 2, \"day\": 2, \"what\": \"pass\", \"tool\": \"CP-1\", \"to\": \"Jerome\"}, {\"n\": 3, \"day\": 3, \"what\": \"undo\", \"of\": 1}]}\n",
+          "note": "undoing the issue makes the pass after it impossible"
+        },
+        {
+          "input": "1\n{\"tools\": [\"CP-1\"], \"log\": [{\"n\": 2, \"day\": 1, \"what\": \"return\", \"tool\": \"CP-1\"}, {\"n\": 3, \"day\": 1, \"what\": \"issue\", \"tool\": \"CP-1\", \"to\": \"Rafiq\"}, {\"n\": 4, \"day\": 2, \"what\": \"undo\", \"of\": 2}, {\"n\": 5, \"day\": 2, \"what\": \"undo\", \"of\": 3}, {\"n\": 6, \"day\": 2, \"what\": \"undo\", \"of\": 3}, {\"n\": 7, \"day\": 2, \"what\": \"undo\", \"of\": 1}]}\n",
+          "note": "undone twice, undo of an odd entry, undo of a number that is not there"
+        },
+        {
+          "input": "1\n{\"tools\": [\"CP-1\"], \"log\": [{\"n\": 4, \"day\": 7, \"what\": \"issue\", \"tool\": \"CP-1\", \"to\": \"José\"}, {\"n\": 3, \"day\": 5, \"what\": \"return\", \"tool\": \"CP-1\"}, {\"n\": 2, \"day\": 3, \"what\": \"pass\", \"tool\": \"CP-1\", \"to\": \"Naveen\"}, {\"n\": 1, \"day\": 2, \"what\": \"issue\", \"tool\": \"CP-1\", \"to\": \"Rafiq\"}]}\n",
+          "note": "the whole log backwards"
+        },
+        {
+          "input": "1\n{\"tools\": [\"CP-1\"], \"log\": [{\"n\": 1, \"day\": 2, \"what\": \"scrap\", \"tool\": \"CP-1\"}, {\"n\": 2, \"day\": 3, \"what\": \"issue\", \"tool\": \"CP-1\", \"to\": \"Ibrahim\"}, {\"n\": 3, \"day\": 4, \"what\": \"undo\", \"of\": 1}]}\n",
+          "note": "a scrap by mistake, undone later, with an issue in between"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "clean"
+        ],
+        [
+          2,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          8,
+          "undo"
+        ],
+        [
+          4,
+          40,
+          12,
+          "undo"
+        ],
+        [
+          5,
+          60,
+          10,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          15,
+          "undo"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          25,
+          295,
+          "mix"
+        ],
+        [
+          12,
+          25,
+          295,
+          "undo"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          20,
+          "undo"
+        ],
+        [
+          22,
+          150,
+          20,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What must be known before you can believe entry 1? Something that may stand at the very end of the log.",
+    "Work in passes: first throw away copies and collect the undone numbers, then sort, then replay what is left.",
+    "During the replay one dict from tool to its holder is enough, if \"in the room\" and \"gone for ever\" are two different things in it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k · m) for k tools and m entries",
+      "space": "O(m)",
+      "summary": "Follow the life of each tool on its own: pick its valid entries in order and walk through them, then collect the odd numbers of all tools."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m log m) for m entries",
+      "space": "O(m)",
+      "summary": "Collect the entries by number, which removes the copies, remove the undone ones, and replay the rest in order against one dict of holders."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A log holds corrections of earlier entries. In which order do you build the present state?",
+    "back": "Copies away, corrections first, then sort by the log's own number, then replay. An entry that cannot be true at its moment is skipped and named, not carried out."
+  },
+  "related": [
+    "fde-greenhouse-after-the-visit",
+    "fde-tea-leaf-pay-sheet"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Entry Log se Pata Karo Kaunsa Tool Kiske Paas Hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, logs ki ginti. Agli `t` lines mein har ek case JSON mein hai: `tools` aur `log`.",
+      "output_format": "Har log ke liye JSON ki ek line: `out`, `room` aur `odd` wala dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ entries in a log ≤ 300, 0 ≤ number of tools ≤ 40`\n- `1 ≤ n ≤ 100000, 1 ≤ day ≤ 366`\n- `of` apne undo ke `n` se chhota hai, aur kabhi kisi doosre undo ka number nahi hota",
+      "statement_rules": {
+        "output_when_empty": "Entries na hon to saare tools room mein hain aur `odd` khaali hai.",
+        "no_answer": "Undo kabhi odd nahi hota. Agar log mein `of` number ki entry nahi hai, ya wo pehle hi undo ho chuki hai, to undo kuch nahi karta."
+      },
+      "hints": [
+        "Entry 1 par yakeen karne se pehle kya pata hona chahiye? Wo baat log ke bilkul ant mein ho sakti hai.",
+        "Chakkaron mein kaam karo: pehle copies hatao aur undo hue numbers jama karo, phir sort karo, phir jo bacha use dohrao.",
+        "Dohrate waqt tool se uske holder ka ek dict kaafi hai, agar usme \"room mein hai\" aur \"hamesha ke liye gaya\" do alag cheezein hon."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har tool ki zindagi alag se dekho: uski sahi entries order mein nikalo aur unpar chalo, phir saare tools ke odd numbers jama karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Entries ko number se jama karo, jisse copies hat jaati hain, undo hui entries hatao, aur baaki ko order mein holders ke ek dict par dohrao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`CP-1` day 3 ko Rafiq ke paas gaya aur usse day 5 ko Jerome ke paas. `DR-5` wapas aa gaya. `CP-2` kisi ke paas tha hi nahi, isliye entry 5 sach nahi ho sakti."
+            },
+            {
+              "explanation": "Entry 11 galti thi aur kabhi hui hi nahi. Isliye day 9 ko `CP-1` room mein tha, aur entry 12 sach hai: wo Naveen ke paas hai. Entry 12 do baar aayi aur ek baar gini gayi. `CP-2` phenk diya gaya aur kisi list mein nahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Log mein pehle ki entries ke sudhaar bhi hain. Abhi ka haal kis order mein banaoge?",
+        "back": "Copies hatao, pehle sudhaar lagao, phir log ke apne number se sort karo, phir dohrao. Jo entry apne waqt par sach nahi ho sakti use chhodo aur uska naam batao, use lagao mat."
+      }
+    }
+  }
+}

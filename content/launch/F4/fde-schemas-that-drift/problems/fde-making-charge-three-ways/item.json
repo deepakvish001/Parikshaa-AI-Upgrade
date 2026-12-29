@@ -1,0 +1,376 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-making-charge-three-ways",
+  "version": 1,
+  "title": "Conditional Field Mapping with Default Values",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "schemas",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "conditional-mapping",
+      "default-values"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, rule form and tests; the common practice of mapping rules that carry a condition and a default.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Columns that move",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `mapping` and `row`. No two fields have the same `to`.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of fields ≤ 12`\n- `0 ≤ number of choices of a field ≤ 6`\n- `0 ≤ number of conditions of a choice ≤ 4`\n- `0 ≤ number of columns in a row ≤ 15`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A field without choices gets its default, or is unfilled when it has none.",
+    "ties": "When several choices hold, the one written first is taken."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-is-no-default.py"
+      },
+      "expect": "WA",
+      "why": "Tests the default for truth, so an agreed making charge of 0 is reported as unfilled."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tries-the-next-choice.py"
+      },
+      "expect": "WA",
+      "why": "Goes on to the next choice when the taken cell is blank, and a rate by piece is loaded as a rate by gram."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-condition-is-enough.py"
+      },
+      "expect": "WA",
+      "why": "Takes a choice as soon as one of its conditions holds, although all of them must."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-rule-wins.py"
+      },
+      "expect": "WA",
+      "why": "Lets a later choice replace an earlier one, so the general rule at the end beats every special one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n{\"mapping\": [{\"to\": \"rate\", \"choices\": [{\"when\": [{\"column\": \"Basis\", \"is\": [\"gm\", \"gram\"]}], \"take\": \"Rate\"}, {\"when\": [{\"column\": \"Rate/pc\", \"filled\": true}], \"take\": \"Rate/pc\"}], \"default\": 450}, {\"to\": \"stone\", \"choices\": [{\"take\": \"Stone\"}]}], \"row\": {\"Basis\": \"GM \", \"Rate\": \"520\", \"Stone\": \"ruby\"}}\n{\"mapping\": [{\"to\": \"rate\", \"choices\": [{\"when\": [{\"column\": \"Basis\", \"is\": [\"gm\", \"gram\"]}], \"take\": \"Rate\"}, {\"when\": [{\"column\": \"Rate/pc\", \"filled\": true}], \"take\": \"Rate/pc\"}], \"default\": 450}, {\"to\": \"stone\", \"choices\": [{\"take\": \"Stone\"}]}], \"row\": {\"Basis\": \"pc\", \"Rate/pc\": \" 1200\"}}\n{\"mapping\": [{\"to\": \"rate\", \"choices\": [{\"when\": [{\"column\": \"Basis\", \"is\": [\"gm\", \"gram\"]}], \"take\": \"Rate\"}, {\"when\": [{\"column\": \"Rate/pc\", \"filled\": true}], \"take\": \"Rate/pc\"}], \"default\": 450}, {\"to\": \"stone\", \"choices\": [{\"take\": \"Stone\"}]}], \"row\": {\"Basis\": \"as told\", \"Stone\": \" \"}}\n",
+          "expected": "{\"defaulted\": [], \"record\": {\"rate\": \"520\", \"stone\": \"ruby\"}, \"unfilled\": []}\n{\"defaulted\": [], \"record\": {\"rate\": \"1200\"}, \"unfilled\": [\"stone\"]}\n{\"defaulted\": [\"rate\"], \"record\": {\"rate\": 450}, \"unfilled\": [\"stone\"]}\n",
+          "explanation": "Case 1: `Basis` is `GM`, so `Rate` is taken. Case 2: the second choice holds and gives 1200; `stone` has no cell and no default. Case 3: no choice holds for `rate`, so it gets its default 450."
+        },
+        {
+          "input": "2\n{\"mapping\": [{\"to\": \"rate\", \"choices\": [{\"when\": [{\"column\": \"Basis\", \"is\": [\"gm\", \"gram\"]}], \"take\": \"Rate\"}, {\"when\": [{\"column\": \"Rate/pc\", \"filled\": true}], \"take\": \"Rate/pc\"}], \"default\": 450}, {\"to\": \"basis\", \"choices\": [{\"when\": [{\"column\": \"Basis\", \"is\": [\"gm\", \"gram\"]}], \"value\": \"gram\"}, {\"value\": \"piece\"}]}], \"row\": {\"Basis\": \"GM \", \"Rate\": \" \", \"Rate/pc\": \"1200\"}}\n{\"mapping\": [{\"to\": \"size\", \"choices\": [{\"when\": [{\"column\": \"Sold by\", \"is\": [\"pair\"]}, {\"column\": \"Size\", \"filled\": false}], \"value\": \"free\"}, {\"take\": \"Size\"}], \"default\": null}], \"row\": {\"Sold by\": \"set\", \"Size\": null}}\n",
+          "expected": "{\"defaulted\": [\"rate\"], \"record\": {\"basis\": \"gram\", \"rate\": 450}, \"unfilled\": []}\n{\"defaulted\": [\"size\"], \"record\": {\"size\": null}, \"unfilled\": []}\n",
+          "explanation": "Case 1: the first choice is taken, but its `Rate` is blank. The default 450 is used and not the 1200 for a piece. Case 2: only one of the two conditions holds, so the first choice is passed over. The second takes a blank cell, and the default is `null`, which is still a default."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"mapping\": [{\"to\": \"size\", \"choices\": []}], \"row\": {}}\n",
+          "note": "a field without choices"
+        },
+        {
+          "input": "1\n{\"mapping\": [{\"to\": \"size\", \"choices\": [{\"take\": \"Size\"}]}], \"row\": {\"Size\": \" 12 \"}}\n",
+          "note": "one plain choice"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"mapping\": [{\"to\": \"a\", \"choices\": [], \"default\": 0}, {\"to\": \"b\", \"choices\": [], \"default\": false}, {\"to\": \"c\", \"choices\": [], \"default\": \"\"}, {\"to\": \"d\", \"choices\": [], \"default\": null}, {\"to\": \"e\", \"choices\": []}], \"row\": {}}\n",
+          "note": "the default is zero, false, empty text and null"
+        },
+        {
+          "input": "1\n{\"mapping\": [{\"to\": \"metal\", \"choices\": [{\"when\": [], \"value\": \"gold\"}, {\"take\": \"Metal\"}]}], \"row\": {\"Metal\": \"silver\"}}\n",
+          "note": "an empty list of conditions always holds"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"mapping\": [{\"to\": \"rate\", \"choices\": [{\"when\": [{\"column\": \"Basis\", \"is\": [\"gm\"]}], \"take\": \"Rate\"}, {\"take\": \"Rate/pc\"}]}], \"row\": {\"Basis\": \"gm\", \"Rate\": \"\", \"Rate/pc\": \"1200\"}}\n",
+          "note": "the taken cell is blank and a later choice has a cell"
+        },
+        {
+          "input": "1\n{\"mapping\": [{\"to\": \"rate\", \"choices\": [{\"when\": [{\"column\": \"Rate\", \"filled\": true}], \"take\": \"Rate\"}], \"default\": 450}], \"row\": {\"Rate\": \"0\"}}\n",
+          "note": "the text 0 is filled"
+        },
+        {
+          "input": "1\n{\"mapping\": [{\"to\": \"note\", \"choices\": [{\"value\": \"\"}], \"default\": \"as told\"}, {\"to\": \"free\", \"choices\": [{\"value\": 0}], \"default\": 5}], \"row\": {}}\n",
+          "note": "a fixed value that is empty is still what the choice gives"
+        },
+        {
+          "input": "1\n{\"mapping\": [{\"to\": \"a\", \"choices\": [{\"when\": [{\"column\": \"Stone\", \"filled\": false}], \"value\": \"no stone\"}]}, {\"to\": \"b\", \"choices\": [{\"when\": [{\"column\": \"Stone\", \"is\": [\"none\"]}], \"value\": \"no stone\"}]}], \"row\": {}}\n",
+          "note": "filled false holds for a column that is not there, is never does"
+        },
+        {
+          "input": "1\n{\"mapping\": [{\"to\": \"unit\", \"choices\": [{\"when\": [{\"column\": \"Sold by\", \"is\": [\"PAIR\"]}, {\"column\": \"Metal\", \"is\": [\"gold\", \"silver\"]}], \"value\": \"pair\"}, {\"value\": \"piece\"}]}], \"row\": {\"Sold by\": \" pair\", \"Metal\": \"Gold\"}}\n",
+          "note": "two choices hold, and the special one is written first"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "blank"
+        ],
+        [
+          4,
+          40,
+          6,
+          "zero"
+        ],
+        [
+          5,
+          40,
+          6,
+          "many"
+        ],
+        [
+          6,
+          60,
+          3,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          150,
+          12,
+          "many"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          8,
+          "zero"
+        ],
+        [
+          22,
+          200,
+          8,
+          "blank"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "In Python `0`, `\"\"` and `None` are all false. Which question do you have to ask of `default` instead?",
+    "Write three small helpers: read a cell (blank or clean text), test one condition, find the first choice that holds.",
+    "`next((c for c in choices if all(...)), None)` finds the choice. After that no other choice is looked at, whatever its cell holds."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(fields · choices · conditions) per case, every choice is judged",
+      "space": "O(fields · choices)",
+      "summary": "Judge every condition of every choice first and write yes or no beside it. Then go down each list and cross out all but the first yes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(fields · choices · conditions) per case",
+      "space": "O(1) besides the answer",
+      "summary": "For each field stop at the first choice that holds, look at its one source, and ask whether the key `default` exists when that source is blank."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When may a mapping rule use its default?",
+    "back": "When no choice holds, or the chosen source is blank. Ask whether the key `default` exists, not whether it is true: 0, empty text and null may be meant."
+  },
+  "related": [
+    "fde-forty-sheets-one-list",
+    "fde-two-mappings-before-diwali",
+    "py-school-office-fill-blanks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Conditions aur Default Values wali Field Mapping",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `mapping` aur `row`. Do fields ka `to` kabhi ek jaisa nahi hota.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhara return kiya hua dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of fields ≤ 12`\n- `0 ≤ number of choices of a field ≤ 6`\n- `0 ≤ number of conditions of a choice ≤ 4`\n- `0 ≤ number of columns in a row ≤ 15`",
+      "statement_rules": {
+        "output_when_empty": "Bina choices ke field ko uska default milta hai, aur default na ho to wo unfilled hai.",
+        "ties": "Kai choices sahi hon to jo pehle likhi hai wahi li jaati hai."
+      },
+      "hints": [
+        "Python mein `0`, `\"\"` aur `None` sab false hain. To `default` ke baare mein kaunsa sawaal poochna hai?",
+        "Teen chhote helpers likho: cell padho (khaali ya saaf text), ek condition jaancho, pehli sahi choice dhoondho.",
+        "`next((c for c in choices if all(...)), None)` choice dhoondh deta hai. Uske baad koi aur choice nahi dekhi jaati, uske cell mein kuch bhi ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle har choice ki har condition jaancho aur saamne haan ya na likho. Phir har list mein pehle haan ko chhod kar sab kaat do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har field ke liye pehli sahi choice par ruko, uska ek source dekho, aur wo khaali ho to poocho ki `default` key hai ya nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: `Basis` `GM` hai, isliye `Rate` liya jaata hai. Case 2: doosri choice sahi hai aur 1200 deti hai; `stone` ka na cell hai na default. Case 3: `rate` ki koi choice sahi nahi, isliye use default 450 milta hai."
+            },
+            {
+              "explanation": "Case 1: pehli choice li jaati hai, par uska `Rate` khaali hai. Default 450 lagta hai, piece wala 1200 nahi. Case 2: do mein se ek hi condition sahi hai, isliye pehli choice chhoot jaati hai. Doosri khaali cell leti hai, aur default `null` hai, jo phir bhi default hi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Mapping rule apna default kab le sakta hai?",
+        "back": "Jab koi choice sahi na ho, ya chuna hua source khaali ho. Poocho ki `default` key hai ya nahi, ye nahi ki wo true hai: 0, khaali text aur null bhi soch kar likhe ho sakte hain."
+      }
+    }
+  }
+}

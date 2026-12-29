@@ -1,0 +1,377 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-letters-odd-bookmarks",
+  "version": 1,
+  "title": "Cursor Paging with URL-Encoded Bookmarks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "apis"
+    ],
+    "patterns": [
+      "opaque-cursor",
+      "url-encoding"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of sending an opaque cursor back unchanged in an address.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Pages and cursors",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `q`, the search text, and `pages`, the archive's answers from the first page to the last. Each page has `letters` and `bookmark`; only the last bookmark is `null`.",
+  "output_format": "For every case one line of JSON: `calls`, how many calls you made, and `letters`, the list you returned. When the archive refused an address: `calls` and `refused`, the reason. A right solution is never refused.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of pages ≤ 40`\n- `0 ≤ letters on a page ≤ 20`\n- `1 ≤ length of q, length of a bookmark ≤ 60`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "pages",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "letters",
+      "type": "int",
+      "min": 0,
+      "max": 20,
+      "note": "letters on a page"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A search without results has one page with an empty list and a `null` bookmark: return an empty list."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pastes-the-bookmark.py"
+      },
+      "expect": "WA",
+      "why": "Writes the search text for an address but pastes the bookmark as it is, so a plus sign comes back as a space."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tidies-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the equal signs at the end of the bookmark, because they look like filling that nobody needs."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-percent-for-done.py"
+      },
+      "expect": "WA",
+      "why": "Leaves percent signs alone, because a bookmark such as a%2Fb looks as if it were written for an address already."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"q\": \"railway\", \"pages\": [{\"letters\": [204, 198], \"bookmark\": \"k7Qx\"}, {\"letters\": [77], \"bookmark\": \"m2Ra\"}, {\"letters\": [31], \"bookmark\": null}]}\n",
+          "expected": "{\"calls\": 3, \"letters\": [204, 198, 77, 31]}\n",
+          "explanation": "Three addresses: `/letters?q=railway`, then the same with `&bookmark=k7Qx`, then with `&bookmark=m2Ra`. The last answer has no bookmark."
+        },
+        {
+          "input": "1\n{\"q\": \"Rao & Sons\", \"pages\": [{\"letters\": [12], \"bookmark\": \"aB+9=\"}, {\"letters\": [15, 18], \"bookmark\": \"c%2Fd\"}, {\"letters\": [], \"bookmark\": null}]}\n",
+          "expected": "{\"calls\": 3, \"letters\": [12, 15, 18]}\n",
+          "explanation": "Pasted in as they are, `aB+9=` would arrive as `aB 9=` and `c%2Fd` as `c/d`. The archive never gave such bookmarks. Pasted in, the search text would end at the `&`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"q\": \"railway\", \"pages\": [{\"letters\": [], \"bookmark\": null}]}\n",
+          "note": "nothing found"
+        },
+        {
+          "input": "1\n{\"q\": \"tea\", \"pages\": [{\"letters\": [1], \"bookmark\": \"x\"}, {\"letters\": [2], \"bookmark\": null}]}\n",
+          "note": "two pages, a plain bookmark"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"q\": \"tea\", \"pages\": [{\"letters\": [1], \"bookmark\": \"0\"}, {\"letters\": [2], \"bookmark\": null}]}\n",
+          "note": "a bookmark that is only a zero"
+        },
+        {
+          "input": "1\n{\"q\": \"tea\", \"pages\": [{\"letters\": [1], \"bookmark\": \"+\"}, {\"letters\": [2], \"bookmark\": null}]}\n",
+          "note": "a bookmark that is only a plus sign"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"q\": \"tea\", \"pages\": [{\"letters\": [1], \"bookmark\": \"cGFnZQ==\"}, {\"letters\": [2], \"bookmark\": null}]}\n",
+          "note": "two equal signs at the end"
+        },
+        {
+          "input": "1\n{\"q\": \"tea\", \"pages\": [{\"letters\": [1], \"bookmark\": \"at%3D5%2B\"}, {\"letters\": [2], \"bookmark\": null}]}\n",
+          "note": "a bookmark that looks as if it were encoded already"
+        },
+        {
+          "input": "1\n{\"q\": \"tea\", \"pages\": [{\"letters\": [1], \"bookmark\": \"5&q=milk\"}, {\"letters\": [2], \"bookmark\": null}]}\n",
+          "note": "a bookmark that looks like another field"
+        },
+        {
+          "input": "1\n{\"q\": \"\\u091a\\u093f\\u091f\\u094d\\u0920\\u0940 1931\", \"pages\": [{\"letters\": [1], \"bookmark\": \" 5 \"}, {\"letters\": [2], \"bookmark\": null}]}\n",
+          "note": "a search in Hindi and a bookmark with spaces at both ends"
+        },
+        {
+          "input": "1\n{\"q\": \"letter #12\", \"pages\": [{\"letters\": [1], \"bookmark\": \"a#b\"}, {\"letters\": [2], \"bookmark\": null}]}\n",
+          "note": "a hash sign in both texts"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "base"
+        ],
+        [
+          3,
+          40,
+          5,
+          "odd"
+        ],
+        [
+          4,
+          40,
+          4,
+          "plain"
+        ],
+        [
+          5,
+          60,
+          6,
+          "odd"
+        ],
+        [
+          6,
+          60,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          10,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          40,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          8,
+          "odd"
+        ],
+        [
+          22,
+          200,
+          8,
+          "base"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The archive gives you the bookmark `aB+9=`. You paste it into the address. What does the archive read there?",
+    "Two texts go into the address, and both can hold signs that mean something in an address. Each has to be written so that it is read back as it was.",
+    "Python's `urllib.parse` can write a text for an address. Look at which signs it leaves alone when you say nothing, and do not help it by looking at the text first."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s) per case, s signs of all pages",
+      "space": "O(s)",
+      "summary": "Forget the addresses: whoever holds all of the archive's answers just puts their letters one after another."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s) per case, s signs of all pages",
+      "space": "O(1) besides the answer",
+      "summary": "Percent-encode both texts, every sign that is not plain, each time an address is made, and never look inside the bookmark."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What may you do with a cursor that a server gave you?",
+    "back": "Send it back exactly. Do not read, cut or repair it, and percent-encode every special sign when it goes into an address, so that the server reads the same text."
+  },
+  "related": [
+    "fde-photo-archive-own-links",
+    "fde-export-that-ran-all-weekend",
+    "web-old-catalogue-search"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "URL-Encoded Bookmarks ke saath Cursor Paging",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `q`, search text, aur `pages`, archive ke jawab pehle page se aakhri tak. Har page mein `letters` aur `bookmark` hain; sirf aakhri bookmark `null` hai.",
+      "output_format": "Har case ke liye JSON ki ek line: `calls`, kitni calls ki, aur `letters`, tumhari return ki hui list. Agar archive ne kisi address ko mana kiya: `calls` aur `refused`, yaani wajah. Sahi solution ko kabhi mana nahi hota.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of pages ≤ 40`\n- `0 ≤ letters on a page ≤ 20`\n- `1 ≤ length of q, length of a bookmark ≤ 60`",
+      "statement_rules": {
+        "output_when_empty": "Jis search mein kuch na mile uska ek hi page hota hai, khaali list aur `null` bookmark ke saath: khaali list return karo."
+      },
+      "hints": [
+        "Archive tumhe bookmark `aB+9=` deta hai. Tum use address mein chipka dete ho. Archive wahan kya padhega?",
+        "Address mein do text jaate hain, aur dono mein aise nishaan ho sakte hain jinka address mein kuch matlab hai. Har ek ko aise likhna hai ki padhne par wahi text nikle.",
+        "Python ka `urllib.parse` text ko address ke liye likh sakta hai. Dekho ki tum kuch na kaho to wo kin nishaanon ko chhod deta hai, aur text ko pehle se dekh kar uski madad mat karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Addresses ko bhool jao: jiske paas archive ke saare jawab hain wo unki chitthiyan ek ke baad ek rakh deta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har baar address banate waqt dono text ko percent-encode karo, har wo nishaan jo saada nahi hai, aur bookmark ke andar kabhi mat jhaanko."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teen addresses: `/letters?q=railway`, phir wahi `&bookmark=k7Qx` ke saath, phir `&bookmark=m2Ra` ke saath. Aakhri jawab mein bookmark nahi hai."
+            },
+            {
+              "explanation": "Jaise ke taise chipkane par `aB+9=` `aB 9=` ban kar pahunchta aur `c%2Fd` `c/d` ban kar. Archive ne aise bookmark kabhi diye hi nahi. Chipkaya hua search text `&` par khatam ho jaata."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Server ke diye hue cursor ke saath tum kya kar sakte ho?",
+        "back": "Use bilkul waisa hi wapas bhejo. Use mat padho, mat kaato, mat sudhaaro, aur address mein daalte waqt har khaas nishaan ko percent-encode karo, taaki server wahi text padhe."
+      }
+    }
+  }
+}

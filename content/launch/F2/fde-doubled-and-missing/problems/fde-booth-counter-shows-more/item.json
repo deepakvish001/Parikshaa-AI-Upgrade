@@ -1,0 +1,207 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-booth-counter-shows-more",
+  "version": 1,
+  "title": "Fix: Toll Sheet Counts Too Few Vehicles",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "filtering",
+      "null"
+    ],
+    "patterns": [
+      "null-in-not-in",
+      "three-valued-logic"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own customer story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "Doubled and missing",
+      "position": 1
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "**Repair the query in the editor.** For each toll booth it should count the paying vehicles and add up their toll.\n\nAt a toll plaza, the mechanical counter of each booth shows more vehicles than this daily sheet, and the sheet's money is short too.\n\n**Table** `tb_cross`, one row for each vehicle that crossed\n\n| Column | Type | Meaning |\n|---|---|---|\n| `cross_id` | INTEGER, primary key | |\n| `booth_cd` | TEXT, not null | Booth, such as `N1` |\n| `pass_cd` | TEXT | Kind of pass on the tag: `MILK`, `STAFF`, `MONTH` or `TRIP`; **NULL if no tag was read** and the driver paid cash |\n| `void_fl` | TEXT | `Y` if a supervisor cancelled the crossing; `N` if not. Old booths never write it, so it is NULL there, which also means not cancelled |\n| `toll_ps` | INTEGER, not null | Toll taken, in paise |\n\nMilk vans (`MILK`) and the road's own vehicles (`STAFF`) cross free. Every other vehicle is a **paying** crossing, tag or no tag. A cancelled crossing never counts.\n\n**Return** for each booth `booth_cd`, `paying` (its paying crossings), `no_tag` (how many of those had no tag read) and `toll_ps` (their total toll).\n\nA booth with no paying crossing gets no row. Sort by `booth_cd`.",
+  "schema_sql": "CREATE TABLE tb_cross (\n  cross_id INTEGER PRIMARY KEY,\n  booth_cd TEXT NOT NULL,\n  pass_cd TEXT,\n  void_fl TEXT,\n  toll_ps INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO tb_cross VALUES (1,'N1','TRIP','N',6500),(2,'N1','MILK','N',0),(3,'N1','MONTH','N',0),(4,'N2','STAFF','N',0),(5,'N2','TRIP','N',11000),(6,'N2','MILK','Y',0);",
+      "expected": "N1\t2\t0\t6500\nN2\t1\t0\t11000\n",
+      "explanation": "Every tag was read and every flag is written, so the old query is right here. N1 has 2 paying crossings (1 and 3), N2 has 1 (row 5)."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO tb_cross VALUES (1,'N1','TRIP','N',6500),(2,'N1',NULL,'N',9000),(3,'N1','MILK','N',0),(4,'S1','TRIP',NULL,6500),(5,'S1',NULL,NULL,9000),(6,'S1',NULL,'Y',9000),(7,'S1','STAFF',NULL,0);",
+      "expected": "N1\t2\t1\t15500\nS1\t2\t1\t15500\n",
+      "explanation": "N1: rows 1 and 2 pay, and row 2 had no tag. S1 is an old booth: rows 4 and 5 pay, row 6 was cancelled and row 7 is free. The old query shows only N1, with 1 crossing."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "all-no-tag",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO tb_cross VALUES (1,'N1',NULL,NULL,9000),(2,'N1',NULL,'N',9000),(3,'N2',NULL,'Y',9000);"
+    },
+    {
+      "id": "cancelled-with-tag",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO tb_cross VALUES (1,'N1','TRIP','Y',6500),(2,'N1','MONTH','Y',0),(3,'N1','TRIP','N',6500),(4,'N2','TRIP','Y',11000);"
+    },
+    {
+      "id": "only-free",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO tb_cross VALUES (1,'N1','MILK','N',0),(2,'N1','STAFF',NULL,0),(3,'N2','MONTH',NULL,0);"
+    },
+    {
+      "id": "one-row",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO tb_cross VALUES (71,'W4',NULL,'N',14500);"
+    },
+    {
+      "id": "same-toll-again",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO tb_cross VALUES (1,'N1',NULL,'N',9000),(2,'N1',NULL,'N',9000),(3,'N1','TRIP',NULL,9000),(4,'N1','TRIP','N',9000);"
+    },
+    {
+      "id": "old-booth-flags",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO tb_cross VALUES (5,'S1','TRIP',NULL,6500),(6,'S1','MONTH',NULL,0),(7,'S2','TRIP','N',6500),(8,'S2','MILK',NULL,0);"
+    },
+    {
+      "id": "booths-alike",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO tb_cross VALUES (1,'S2',NULL,NULL,6500),(2,'N2',NULL,'N',6500),(3,'N10','TRIP','N',6500),(4,'S2','MONTH',NULL,0),(5,'N2','MONTH','N',0),(6,'N10',NULL,'N',0);"
+    },
+    {
+      "id": "many-rows-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "5 900 6"
+      }
+    },
+    {
+      "id": "many-rows-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "23 4000 25"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-is-not.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-only-pass-mended.sql"
+      },
+      "why": "Mends one column and leaves the other: void_fl <> 'Y' still drops every row of the old booths, where the flag is NULL."
+    },
+    {
+      "src": {
+        "$file": "wrong-no-brackets.sql"
+      },
+      "why": "AND binds before OR, so without brackets a cancelled crossing with a TRIP or MONTH tag is counted."
+    },
+    {
+      "src": {
+        "$file": "wrong-count-of-column.sql"
+      },
+      "why": "COUNT(pass_cd) skips NULLs, so the vehicles without a tag are lost again, this time while counting."
+    }
+  ],
+  "starter": "-- The query behind the daily sheet\nSELECT booth_cd, COUNT(*) AS paying, COUNT(*) - COUNT(pass_cd) AS no_tag, SUM(toll_ps) AS toll_ps\nFROM tb_cross\nWHERE void_fl <> 'Y'\n  AND pass_cd NOT IN ('MILK', 'STAFF')\nGROUP BY booth_cd\nORDER BY booth_cd;",
+  "hints": [
+    "Take one vehicle that paid cash and follow it through the `WHERE`. What does each condition give for a NULL?",
+    "`NULL <> 'Y'` is not true, it is unknown, and `WHERE` keeps only what is true. Which 2 columns can be NULL here?",
+    "Say what a NULL means: `COALESCE(void_fl, 'N')` for the flag, and `pass_cd IS NULL OR …` in brackets for the pass."
+  ],
+  "approaches": [
+    {
+      "name": "Say what NULL means",
+      "summary": "Turn a missing flag into not cancelled with COALESCE, and let a missing pass through with IS NULL in brackets."
+    },
+    {
+      "name": "Compare with IS NOT",
+      "summary": "In SQLite, IS NOT compares NULL like any other value, so a missing code is simply different from MILK."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 220
+  },
+  "related": [
+    "sql-hostel-not-with-null",
+    "sql-school-not-absent-rows-lost",
+    "fde-dairy-disputes-the-litres"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: Toll Sheet mein Gaadiyan Kam Ginti Hain",
+      "stem": "**Editor wali query ko theek karo.** Use har toll booth ki paying gaadiyan ginni hain aur unka toll jodna hai.\n\nEk toll plaza par har booth ka mechanical counter is daily sheet se zyada gaadiyan dikhata hai, aur sheet par paisa bhi kam hai.\n\n**Table** `tb_cross`, har guzarne wali gaadi ki ek row\n\n| Column | Type | Matlab |\n|---|---|---|\n| `cross_id` | INTEGER, primary key | |\n| `booth_cd` | TEXT, not null | Booth, jaise `N1` |\n| `pass_cd` | TEXT | Tag par pass ka type: `MILK`, `STAFF`, `MONTH` ya `TRIP`; **koi tag padha na gaya to NULL**, aur driver ne cash diya |\n| `void_fl` | TEXT | Supervisor ne crossing cancel ki to `Y`; nahi ki to `N`. Purane booths ise kabhi likhte hi nahi, isliye wahan NULL hai, aur uska matlab bhi cancel nahi hai |\n| `toll_ps` | INTEGER, not null | Liya gaya toll, paise me |\n\nDoodh ki vans (`MILK`) aur road company ki apni gaadiyan (`STAFF`) free jaati hain. Baaki har gaadi **paying** crossing hai, tag ho ya na ho. Cancel hui crossing kabhi nahi ginte.\n\nHar booth ke liye `booth_cd`, `paying` (uski paying crossings), `no_tag` (unme se kitni ka tag nahi padha gaya) aur `toll_ps` (unka total toll) **return karo**.\n\nJis booth par koi paying crossing nahi, uski row nahi aayegi. `booth_cd` se sort karo.",
+      "hints": [
+        "Cash dene wali ek gaadi lo aur use `WHERE` me se guzaaro. NULL ke liye har condition kya deti hai?",
+        "`NULL <> 'Y'` true nahi hota, unknown hota hai, aur `WHERE` sirf true ko rakhta hai. Yahan kaunse 2 columns NULL ho sakte hain?",
+        "Khud batao ki NULL ka matlab kya hai: flag ke liye `COALESCE(void_fl, 'N')`, aur pass ke liye brackets me `pass_cd IS NULL OR …`."
+      ],
+      "approaches": [
+        {
+          "name": "Say what NULL means",
+          "summary": "Missing flag ko COALESCE se \"cancel nahi\" banao, aur missing pass ko brackets me IS NULL se aane do."
+        },
+        {
+          "name": "Compare with IS NOT",
+          "summary": "SQLite me IS NOT, NULL ko bhi aam value ki tarah compare karta hai, isliye missing code seedha MILK se alag hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

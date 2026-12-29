@@ -1,0 +1,374 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-what-one-doubt-cost",
+  "version": 1,
+  "title": "Cost of Each Doubt from Token Usage",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1050,
+  "tags": {
+    "topics": [
+      "llm",
+      "reports"
+    ],
+    "patterns": [
+      "token-pricing",
+      "grouping"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, tuition company, prices and tests; the common way of pricing a model call by its input, cached and output tokens.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f6",
+      "module": "Tokens and money",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `prices` and `calls`, as described above.",
+  "output_format": "For every case one line of JSON: the dict that you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of calls ≤ 300`\n- `0 ≤ cached ≤ input ≤ 200000, 0 ≤ output ≤ 20000`\n- `0 ≤ every price ≤ 1000000, whole paise for a million tokens`\n- `every model of a call is in prices`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "calls",
+      "type": "int",
+      "min": 0,
+      "max": 300,
+      "note": "calls of one case"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "No calls give an empty dict, printed as `{}`.",
+    "no_answer": "A doubt whose calls all have no usage gets cost 0 and the count of these calls."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-free-cache-billed-in-full.py"
+      },
+      "expect": "WA",
+      "why": "Uses `or` to fall back on the input price, so a cached price of 0 is taken for a missing one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-cache-price-means-free.py"
+      },
+      "expect": "WA",
+      "why": "Treats a model without a cached price as one that gives cached tokens away."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-broken-doubts-disappear.py"
+      },
+      "expect": "WA",
+      "why": "Skips calls without usage before the doubt gets its row, so a doubt with only broken calls is missing from the report."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"prices\": {\"small\": {\"input\": 8000, \"cached\": 800, \"output\": 40000}, \"big\": {\"input\": 25000, \"output\": 125000}}, \"calls\": [{\"doubt\": \"D1\", \"model\": \"small\", \"usage\": {\"input\": 1000, \"cached\": 600, \"output\": 200}}, {\"doubt\": \"D1\", \"model\": \"big\", \"usage\": {\"input\": 1000, \"output\": 100}}, {\"doubt\": \"D2\", \"model\": \"small\", \"usage\": {\"input\": 500, \"cached\": null, \"output\": 50}}]}\n",
+          "expected": "{\"D1\": {\"cost\": 49180000, \"unmeasured\": 0}, \"D2\": {\"cost\": 6000000, \"unmeasured\": 0}}\n",
+          "explanation": "D1, first call: 400 fresh tokens at 8000, 600 cached at 800, 200 output at 40000, together 11680000. Second call: 25000000 and 12500000. The sum is 49180000, which is 49.18 paise."
+        },
+        {
+          "input": "1\n{\"prices\": {\"big\": {\"input\": 25000, \"output\": 125000}, \"night\": {\"input\": 8000, \"cached\": 0, \"output\": 40000}}, \"calls\": [{\"doubt\": \"A\", \"model\": \"big\", \"usage\": {\"input\": 2000, \"cached\": 1500, \"output\": 100}}, {\"doubt\": \"B\", \"model\": \"big\", \"usage\": null}, {\"doubt\": \"A\", \"model\": \"night\", \"usage\": {\"input\": 1000, \"cached\": 1000, \"output\": 10}}]}\n",
+          "expected": "{\"A\": {\"cost\": 62900000, \"unmeasured\": 0}, \"B\": {\"cost\": 0, \"unmeasured\": 1}}\n",
+          "explanation": "`big` has no cached price, so all 2000 tokens cost 25000 each. `night` gives cached tokens free, so only its 10 output tokens cost: 400000. B's only call has no usage."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"prices\": {\"small\": {\"input\": 8000, \"output\": 40000}}, \"calls\": []}\n",
+          "note": "no calls at all"
+        },
+        {
+          "input": "1\n{\"prices\": {\"small\": {\"input\": 8000, \"output\": 40000}}, \"calls\": [{\"doubt\": \"D9\", \"model\": \"small\", \"usage\": null}]}\n",
+          "note": "one call without usage"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"prices\": {\"small\": {\"input\": 8000, \"cached\": 800, \"output\": 40000}}, \"calls\": [{\"doubt\": \"D1\", \"model\": \"small\", \"usage\": {\"input\": 200000, \"cached\": 200000, \"output\": 0}}]}\n",
+          "note": "every input token came from the cache"
+        },
+        {
+          "input": "1\n{\"prices\": {\"big\": {\"input\": 1000000, \"cached\": 1000000, \"output\": 1000000}}, \"calls\": [{\"doubt\": \"D1\", \"model\": \"big\", \"usage\": {\"input\": 200000, \"cached\": 1, \"output\": 20000}}]}\n",
+          "note": "the largest usage at the largest prices"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"prices\": {\"night\": {\"input\": 9000, \"cached\": 0, \"output\": 100}}, \"calls\": [{\"doubt\": \"D1\", \"model\": \"night\", \"usage\": {\"input\": 700, \"cached\": 500, \"output\": 3}}]}\n",
+          "note": "a cached price of 0 is a price"
+        },
+        {
+          "input": "1\n{\"prices\": {\"big\": {\"input\": 25000, \"output\": 125000}}, \"calls\": [{\"doubt\": \"D1\", \"model\": \"big\", \"usage\": {\"input\": 700, \"cached\": 500, \"output\": 3}}]}\n",
+          "note": "a model without a cached price"
+        },
+        {
+          "input": "1\n{\"prices\": {\"small\": {\"input\": 8000, \"output\": 40000}}, \"calls\": [{\"doubt\": \"D1\", \"model\": \"small\", \"usage\": null}, {\"doubt\": \"D1\", \"model\": \"small\", \"usage\": {\"input\": 10, \"output\": 1}}]}\n",
+          "note": "a doubt whose first call broke off and whose second worked"
+        },
+        {
+          "input": "1\n{\"prices\": {\"small\": {\"input\": 8000, \"cached\": 1, \"output\": 40000}}, \"calls\": [{\"doubt\": \"प्रश्न १\", \"model\": \"small\", \"usage\": {\"input\": 10, \"cached\": null, \"output\": 1}}, {\"doubt\": \"प्रश्न २\", \"model\": \"small\", \"usage\": {\"input\": 0, \"output\": 0}}]}\n",
+          "note": "cached is None, and a call that used nothing"
+        },
+        {
+          "input": "1\n{\"prices\": {\"trial\": {\"input\": 0, \"output\": 0}}, \"calls\": [{\"doubt\": \"D1\", \"model\": \"trial\", \"usage\": {\"input\": 5000, \"cached\": 200, \"output\": 900}}]}\n",
+          "note": "a free model"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          8,
+          "broken"
+        ],
+        [
+          4,
+          40,
+          6,
+          "broken"
+        ],
+        [
+          5,
+          40,
+          8,
+          "odd"
+        ],
+        [
+          6,
+          60,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          10,
+          300,
+          "mix"
+        ],
+        [
+          12,
+          10,
+          300,
+          "odd"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          5,
+          "broken"
+        ],
+        [
+          22,
+          200,
+          8,
+          "odd"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one call and split its input into two piles. How big is each, and which price belongs to it?",
+    "Make the doubt's row first, before you look at `usage`. Then decide whether the call can be priced.",
+    "`cached` in `prices` can be missing or can be 0, and these two mean different things. Which way of reading a dict tells them apart?"
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(c · d) per case",
+      "space": "O(c)",
+      "summary": "List the doubts first, and for each of them walk the whole log again, turning every call into three lines of a bill."
+    },
+    {
+      "name": "optimal",
+      "time": "O(c) per case",
+      "space": "O(d)",
+      "summary": "One walk over the log: open the doubt's row, count a call without usage, and price every other call as fresh input, cached input and output."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A call reports input, cached and output tokens. How do you price it?",
+    "back": "Cached tokens are a part of the input: price input minus cached at the input price, cached at the cached price if the model has one, and output at the output price. Usage that is not known is counted, not guessed."
+  },
+  "related": [
+    "fde-which-button-eats-the-money",
+    "ml-hindi-text-token-bill",
+    "sql-telecom-tiered-data-bill"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Token Usage se Har Doubt ka Kharcha",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `prices` aur `calls`, jaisa upar bataya hai.",
+      "output_format": "Har case ke liye JSON ki ek line: jo dict tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of calls ≤ 300`\n- `0 ≤ cached ≤ input ≤ 200000, 0 ≤ output ≤ 20000`\n- `0 ≤ every price ≤ 1000000, whole paise for a million tokens`\n- `every model of a call is in prices`",
+      "statement_rules": {
+        "output_when_empty": "Koi call na ho to khaali dict, jo `{}` print hota hai.",
+        "no_answer": "Jis doubt ki kisi call mein usage nahi hai, uska cost 0 hai aur un calls ki ginti saath mein."
+      },
+      "hints": [
+        "Ek call lo aur uske input ko do dher mein baanto. Har dher kitna bada hai, aur us par kaunsa price lagega?",
+        "Doubt ki row pehle banao, `usage` dekhne se pehle. Phir dekho ki call ka daam nikal sakta hai ya nahi.",
+        "`prices` mein `cached` gayab bhi ho sakta hai aur 0 bhi, aur dono ka matlab alag hai. Dict ko kaise padhne se fark dikhega?"
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle doubts ki list banao, phir har doubt ke liye poora log dobara padho aur har call ko bill ki teen lines mein badlo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Log par ek hi chakkar: doubt ki row kholo, bina usage wali call gino, aur baaki har call ka daam naye input, cached input aur output se nikalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "D1, pehli call: 400 naye tokens 8000 par, 600 cached 800 par, 200 output 40000 par, milakar 11680000. Doosri call: 25000000 aur 12500000. Jod 49180000 hai, yaani 49.18 paise."
+            },
+            {
+              "explanation": "`big` ka cached price nahi hai, isliye saare 2000 tokens 25000 par hain. `night` cached tokens free deta hai, isliye sirf 10 output tokens ka daam lagta hai: 400000. B ki akeli call mein usage nahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek call input, cached aur output tokens batati hai. Uska daam kaise nikaloge?",
+        "back": "Cached tokens input ka hi hissa hain: input minus cached par input price, cached par cached price agar model ka ho, aur output par output price. Jo usage pata nahi, use gino, andaza mat lagao."
+      }
+    }
+  }
+}

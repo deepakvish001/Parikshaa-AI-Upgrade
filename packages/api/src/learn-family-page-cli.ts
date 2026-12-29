@@ -4,14 +4,14 @@ import { setFamilyPage } from "./learn-family-page.js";
 import { LearnSettings } from "./learn-settings.js";
 
 /**
- * Turn ML Problems or Web Problems on for a practice site's learners, or off again (learn-family-page.ts).
+ * Turn ML Problems, Web Problems or FDE Problems on for a practice site's learners, or off again (learn-family-page.ts).
  *
  *   node packages/api/dist/learn-family-page-cli.js --site demo --family ml --on --dry-run    says what it would do, writes nothing
  *   node packages/api/dist/learn-family-page-cli.js --site demo --family web --on --confirm
  *   node packages/api/dist/learn-family-page-cli.js --site demo --family web --off --confirm  the undo; the problems stay as they are
  *
  * Exit 1, with why, when the family has no live problem yet. On the API's machine inside the running API's container, as
- * learn-landing-cli.ts says; or run the Staging admin workflow's ml-page-on, ml-page-off, web-page-on and web-page-off.
+ * learn-landing-cli.ts says; or run the Staging admin workflow's ml-page-on, ml-page-off, web-page-on, web-page-off, fde-page-on and fde-page-off.
  */
 
 const { values } = parseArgs({
@@ -33,7 +33,7 @@ const say = (message: string) => process.stdout.write(`${message}\n`);
 
 const url = process.env["DATABASE_URL"] ?? fail("DATABASE_URL is not set");
 const site = values.site ?? fail("--site is required (the practice site's address, such as demo)");
-const family = values.family === "ml" || values.family === "web" ? values.family : fail("--family is ml or web");
+const family = values.family === "ml" || values.family === "web" || values.family === "fde" ? values.family : fail("--family is ml, web or fde");
 const dryRun = values["dry-run"];
 if (values.on === values.off) fail("Give exactly one of --on or --off");
 if (dryRun === values.confirm) fail("Give exactly one of --dry-run (writes nothing) or --confirm");

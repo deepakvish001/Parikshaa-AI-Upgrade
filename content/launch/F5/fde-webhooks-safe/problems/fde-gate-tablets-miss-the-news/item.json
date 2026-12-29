@@ -1,0 +1,831 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-gate-tablets-miss-the-news",
+  "version": 1,
+  "title": "Send Signed Webhooks with Retries and Backoff",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "apis",
+      "security"
+    ],
+    "patterns": [
+      "webhook-sender",
+      "retry-with-backoff",
+      "give-up"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of a signed webhook that is sent again with growing waits is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f5",
+      "module": "A webhook you can trust",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Write one function for a single try that always gives something back: a status, or the words `no answer`. The rules then stand in one short loop.",
+    "What is the same in all tries, and what is new in each? Look at what the gate says to the second try.",
+    "`fetch` has settings for two of the rules: what to do with a redirect, and when to stop waiting."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "env": {
+      "GATE_SECRET": "inside-the-guard-hut"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "send.js",
+        "content": {
+          "$file": "start/send.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "gate.js",
+        "content": {
+          "$file": "start/gate.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "clock.js",
+        "content": {
+          "$file": "start/clock.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "send.js",
+      "content": {
+        "$file": "reference/send.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "signed-only-once",
+      "why": "Makes time and signature once for all tries, so the gate refuses the second as too old.",
+      "files": [
+        {
+          "path": "send.js",
+          "content": {
+            "$file": "wrong/signed-only-once/send.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tries-whatever-comes",
+      "why": "Tries again on every status that is not good, also on a `400`.",
+      "files": [
+        {
+          "path": "send.js",
+          "content": {
+            "$file": "wrong/tries-whatever-comes/send.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "follows-the-redirect",
+      "why": "Lets `fetch` follow a `302` to some page and takes its `200` for a delivery.",
+      "files": [
+        {
+          "path": "send.js",
+          "content": {
+            "$file": "wrong/follows-the-redirect/send.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "waits-after-the-last",
+      "why": "Waits first and then asks whether there is another try, so it waits once more at the end.",
+      "files": [
+        {
+          "path": "send.js",
+          "content": {
+            "$file": "wrong/waits-after-the-last/send.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "first-try",
+      "hidden": false,
+      "title": {
+        "en": "Delivered at the first try",
+        "hg": "Pehli koshish me pahuncha"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/events",
+          "json": {
+            "id": "park-41",
+            "type": "parking.paid",
+            "flat": "L-204"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "state": "delivered",
+            "tries": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/gate/seen"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": "park-41",
+              "event": {
+                "id": "park-41",
+                "type": "parking.paid",
+                "flat": "L-204"
+              },
+              "answer": 200
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/pauses"
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/events",
+          "json": {
+            "id": "park-42",
+            "type": "parking.paid",
+            "flat": "L-310",
+            "vehicle": "MH 12 क 4417"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "state": "delivered",
+            "tries": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/gate/seen"
+        },
+        {
+          "expect": "json",
+          "at": "$[1]",
+          "is": {
+            "id": "park-42",
+            "event": {
+              "id": "park-42",
+              "type": "parking.paid",
+              "flat": "L-310",
+              "vehicle": "MH 12 क 4417"
+            },
+            "answer": 200
+          }
+        }
+      ]
+    },
+    {
+      "id": "restarting",
+      "hidden": false,
+      "title": {
+        "en": "The gate restarts: two failures, then good",
+        "hg": "Gate restart ho raha hai: do failure, phir sahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate/plan",
+          "json": {
+            "answers": [
+              503,
+              429
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/events",
+          "json": {
+            "id": "park-41",
+            "type": "parking.paid",
+            "flat": "L-204"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "state": "delivered",
+            "tries": 3
+          },
+          "say": {
+            "en": "Two tries failed and the third was good. Each try needs its own time and signature.",
+            "hg": "Do koshish fail hui aur teesri sahi thi. Har koshish ka apna samay aur apna signature chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/gate/seen"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": "park-41",
+              "event": {
+                "id": "park-41",
+                "type": "parking.paid",
+                "flat": "L-204"
+              },
+              "answer": 503
+            },
+            {
+              "id": "park-41",
+              "event": {
+                "id": "park-41",
+                "type": "parking.paid",
+                "flat": "L-204"
+              },
+              "answer": 429
+            },
+            {
+              "id": "park-41",
+              "event": {
+                "id": "park-41",
+                "type": "parking.paid",
+                "flat": "L-204"
+              },
+              "answer": 200
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/pauses"
+        },
+        {
+          "expect": "json",
+          "is": [
+            1000,
+            4000
+          ]
+        }
+      ]
+    },
+    {
+      "id": "not-wanted",
+      "hidden": false,
+      "title": {
+        "en": "A 400 is not tried again",
+        "hg": "400 par dobara koshish nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate/plan",
+          "json": {
+            "answers": [
+              400
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/events",
+          "json": {
+            "id": "park-41",
+            "type": "parking.paid",
+            "flat": "L-204"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "state": "gave up",
+            "tries": 1,
+            "last": 400
+          }
+        },
+        {
+          "do": "request",
+          "path": "/gate/seen"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": "park-41",
+              "event": {
+                "id": "park-41",
+                "type": "parking.paid",
+                "flat": "L-204"
+              },
+              "answer": 400
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/pauses"
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/events",
+          "json": {
+            "id": "park-41",
+            "type": "parking.paid",
+            "flat": "L-204"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "state": "delivered",
+            "tries": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "four-tries",
+      "hidden": true,
+      "title": {
+        "en": "Four tries, then the end",
+        "hg": "Chaar koshish, phir ant"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate/plan",
+          "json": {
+            "answers": [
+              500,
+              502,
+              503,
+              504,
+              500
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/events",
+          "json": {
+            "id": "park-42",
+            "type": "parking.paid",
+            "flat": "L-310",
+            "vehicle": "MH 12 क 4417"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "state": "gave up",
+            "tries": 4,
+            "last": 504
+          }
+        },
+        {
+          "do": "request",
+          "path": "/gate/seen"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": "park-42",
+              "event": {
+                "id": "park-42",
+                "type": "parking.paid",
+                "flat": "L-310",
+                "vehicle": "MH 12 क 4417"
+              },
+              "answer": 500
+            },
+            {
+              "id": "park-42",
+              "event": {
+                "id": "park-42",
+                "type": "parking.paid",
+                "flat": "L-310",
+                "vehicle": "MH 12 क 4417"
+              },
+              "answer": 502
+            },
+            {
+              "id": "park-42",
+              "event": {
+                "id": "park-42",
+                "type": "parking.paid",
+                "flat": "L-310",
+                "vehicle": "MH 12 क 4417"
+              },
+              "answer": 503
+            },
+            {
+              "id": "park-42",
+              "event": {
+                "id": "park-42",
+                "type": "parking.paid",
+                "flat": "L-310",
+                "vehicle": "MH 12 क 4417"
+              },
+              "answer": 504
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/pauses"
+        },
+        {
+          "expect": "json",
+          "is": [
+            1000,
+            4000,
+            16000
+          ]
+        }
+      ]
+    },
+    {
+      "id": "silence",
+      "hidden": true,
+      "title": {
+        "en": "No answer, a broken line, and good again",
+        "hg": "Jawab nahi, tooti line, aur phir sahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate/plan",
+          "json": {
+            "answers": [
+              "hang",
+              "drop"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/events",
+          "json": {
+            "id": "park-41",
+            "type": "parking.paid",
+            "flat": "L-204"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "state": "delivered",
+            "tries": 3
+          }
+        },
+        {
+          "do": "request",
+          "path": "/pauses"
+        },
+        {
+          "expect": "json",
+          "is": [
+            1000,
+            4000
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate/plan",
+          "json": {
+            "answers": [
+              "drop",
+              "drop",
+              "drop",
+              "hang"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/events",
+          "json": {
+            "id": "park-42",
+            "type": "parking.paid",
+            "flat": "L-310",
+            "vehicle": "MH 12 क 4417"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "state": "gave up",
+            "tries": 4,
+            "last": "no answer"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/pauses"
+        },
+        {
+          "expect": "json",
+          "is": [
+            1000,
+            4000,
+            1000,
+            4000,
+            16000
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sent-elsewhere",
+      "hidden": true,
+      "title": {
+        "en": "A redirect, and an address that is gone",
+        "hg": "Redirect, aur address jo ab nahi hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate/plan",
+          "json": {
+            "answers": [
+              302
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/events",
+          "json": {
+            "id": "park-41",
+            "type": "parking.paid",
+            "flat": "L-204"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "state": "gave up",
+            "tries": 1,
+            "last": 302
+          },
+          "say": {
+            "en": "A 302 is not a delivery. It must not be followed.",
+            "hg": "302 delivery nahi hai. Uske peeche nahi jaana hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/gate/seen"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": "park-41",
+              "event": {
+                "id": "park-41",
+                "type": "parking.paid",
+                "flat": "L-204"
+              },
+              "answer": 302
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate/plan",
+          "json": {
+            "answers": [
+              503,
+              410
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/events",
+          "json": {
+            "id": "park-42",
+            "type": "parking.paid",
+            "flat": "L-310",
+            "vehicle": "MH 12 क 4417"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "state": "gave up",
+            "tries": 2,
+            "last": 410
+          }
+        },
+        {
+          "do": "request",
+          "path": "/pauses"
+        },
+        {
+          "expect": "json",
+          "is": [
+            1000
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate/plan",
+          "json": {
+            "answers": [
+              204
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/events",
+          "json": {
+            "id": "park-41",
+            "type": "parking.paid",
+            "flat": "L-204"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "state": "delivered",
+            "tries": 1
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate/plan",
+          "json": {
+            "answers": [
+              301
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/events",
+          "json": {
+            "id": "park-41",
+            "type": "parking.paid",
+            "flat": "L-204"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "state": "gave up",
+            "tries": 1,
+            "last": 301
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-sixty-passes-from-one-payment",
+    "fde-courier-says-wait",
+    "web-sms-that-did-not-go"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Retry aur Backoff ke Saath Signed Webhook Bhejna",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Ek koshish ke liye ek function likho jo hamesha kuch wapas de: status, ya words `no answer`. Phir saare niyam ek chhote loop me aa jaate hain.",
+        "Saari koshishon me kya wahi rehta hai, aur har ek me kya naya hai? Dekho gate doosri koshish ko kya kehta hai.",
+        "Do niyamon ke liye `fetch` me settings hain: redirect ka kya karna hai, aur intezaar kab chhodna hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

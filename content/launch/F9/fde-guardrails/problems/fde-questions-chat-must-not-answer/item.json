@@ -1,0 +1,367 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-questions-chat-must-not-answer",
+  "version": 1,
+  "title": "Block Off-Topic Questions by Longest Phrase Match",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "llm",
+      "security"
+    ],
+    "patterns": [
+      "longest-phrase-match",
+      "word-boundaries"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, phrases and tests; the common practice of matching whole words with longer allowed phrases that win over shorter blocked ones.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f9",
+      "module": "Guardrails",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `message`, `blocked` and `allowed`. In a text, `\\u0020` is a space and `\\n` a new line.",
+  "output_format": "For every case one line of JSON: the names you returned. The program sorts them.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ length of message ≤ 600`\n- `0 ≤ topics ≤ 6, 1 ≤ phrases of a topic ≤ 10`\n- `0 ≤ allowed phrases ≤ 20, 1 ≤ words of a phrase ≤ 6`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty message touches nothing; print an empty list.",
+    "multiple_answers": "The names may be returned in any order."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-for-letters-not-words.py"
+      },
+      "expect": "WA",
+      "why": "Looks for the letters anywhere, so \"fund\" stops a fair question about a refund."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-good-phrase-opens-all.py"
+      },
+      "expect": "WA",
+      "why": "Lets the whole message pass as soon as one allowed phrase stands in it, so a second, blocked question comes along."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-moves-on-by-one.py"
+      },
+      "expect": "WA",
+      "why": "Goes on with the next word after a hit, so the blocked word inside the allowed phrase is found after all."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"message\": \"Is the second vaccine dose covered?\", \"blocked\": {\"medicine\": [\"dose\", \"how many tablets\"], \"money\": [\"mutual fund\"]}, \"allowed\": [\"vaccine dose\"]}\n{\"message\": \"What dose should I take? Is a Mutual Fund better?\", \"blocked\": {\"medicine\": [\"dose\", \"how many tablets\"], \"money\": [\"mutual fund\"]}, \"allowed\": [\"vaccine dose\"]}\n",
+          "expected": "[]\n[\"medicine\", \"money\"]\n",
+          "explanation": "Case 1: `vaccine dose` is taken as one allowed phrase, so `dose` is never looked at alone. Case 2: here `dose` stands alone, and later `mutual fund` appears."
+        },
+        {
+          "input": "3\n{\"message\": \"Vaccine dose is covered, but which dose of the syrup?\", \"blocked\": {\"medicine\": [\"dose\"]}, \"allowed\": [\"vaccine dose\"]}\n{\"message\": \"When will my refund come? Doses are 2.\", \"blocked\": {\"money\": [\"fund\"], \"medicine\": [\"dose\"]}, \"allowed\": []}\n{\"message\": \"stop taking the dose\", \"blocked\": {\"medicine\": [\"stop taking the\"], \"money\": [\"the\"]}, \"allowed\": [\"stop taking\", \"dose\"]}\n",
+          "expected": "[\"medicine\"]\n[]\n[\"medicine\"]\n",
+          "explanation": "Case 1: the first `dose` belongs to the allowed phrase, the second does not. Case 2: `refund` and `doses` are other words. Case 3: at `stop` two phrases begin; the longer one is blocked and takes `the` with it, so `money` is not touched."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"message\": \"\", \"blocked\": {\"medicine\": [\"dose\"]}, \"allowed\": []}\n",
+          "note": "an empty message"
+        },
+        {
+          "input": "1\n{\"message\": \"What dose?\", \"blocked\": {}, \"allowed\": []}\n",
+          "note": "no lists at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"message\": \"Other insurer?\", \"blocked\": {\"rivals\": [\"other insurer\"]}, \"allowed\": []}\n{\"message\": \"Other insure\", \"blocked\": {\"rivals\": [\"other insurer\"]}, \"allowed\": []}\n",
+          "note": "the phrase is the whole message, and one word short of it"
+        },
+        {
+          "input": "1\n{\"message\": \"my vaccine dose\", \"blocked\": {\"medicine\": [\"dose\"], \"rivals\": [\"vaccine\"]}, \"allowed\": [\"vaccine dose chart\"]}\n",
+          "note": "the message ends in the middle of the longer phrase"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"message\": \"MUTUAL-\\nfund!\", \"blocked\": {\"money\": [\"mutual fund\"]}, \"allowed\": []}\n{\"message\": \"mutual_fund\", \"blocked\": {\"money\": [\"mutual fund\"]}, \"allowed\": []}\n",
+          "note": "signs and line breaks between the words of a phrase"
+        },
+        {
+          "input": "1\n{\"message\": \"half dose chart\", \"blocked\": {\"medicine\": [\"half dose\"]}, \"allowed\": [\"dose chart\"]}\n",
+          "note": "the allowed phrase begins inside the blocked one and comes too late"
+        },
+        {
+          "input": "1\n{\"message\": \"dose or tablets or dose\", \"blocked\": {\"medicine\": [\"dose\", \"tablets\"]}, \"allowed\": []}\n",
+          "note": "one topic touched twice is named once"
+        },
+        {
+          "input": "2\n{\"message\": \"dose2 or dos\\u00e9\", \"blocked\": {\"medicine\": [\"dose\", \"dos\"]}, \"allowed\": []}\n{\"message\": \"plan 80d or gold\", \"blocked\": {\"tax\": [\"80d\"], \"money\": [\"gold loan\"]}, \"allowed\": []}\n",
+          "note": "digits and letters with accents belong to words"
+        },
+        {
+          "input": "1\n{\"message\": \"vaccine dose dose chart dose\", \"blocked\": {\"medicine\": [\"dose\"]}, \"allowed\": [\"vaccine dose\", \"dose chart\"]}\n",
+          "note": "two allowed phrases side by side"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          8,
+          "tight"
+        ],
+        [
+          4,
+          80,
+          8,
+          "fair"
+        ],
+        [
+          5,
+          80,
+          10,
+          "wide"
+        ],
+        [
+          6,
+          100,
+          15,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          80,
+          "wide"
+        ],
+        [
+          12,
+          200,
+          80,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          60,
+          "tight"
+        ],
+        [
+          22,
+          200,
+          60,
+          "fair"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First turn the message into a list of words. Try it on \"Dose?\" and on \"dose-chart\".",
+    "Put all phrases into one dict: the words of the phrase, and its topic, or `None` when it is allowed.",
+    "At place `i`, try the longest length first and go down to 1: is `tuple(words[i:i + size])` in the dict? On a hit, `i` moves on by `size`, not by 1."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(w · p) for w words and p phrases",
+      "space": "O(w · p)",
+      "summary": "List every place where any phrase stands, sort by place and by length, and go through the list without letting two overlap."
+    },
+    {
+      "name": "optimal",
+      "time": "O(w · m) for w words and phrases of at most m words",
+      "space": "O(w + p)",
+      "summary": "One dict of all phrases and one walk over the words that takes the longest phrase at each place and jumps behind it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A blocked word is part of a longer phrase that is fine. How does a filter treat both rightly?",
+    "back": "It reads left to right, takes the longest listed phrase at each place, blocked or allowed, and goes on behind it. So the longer phrase decides, but only for its own words."
+  },
+  "related": [
+    "fde-chat-just-says-blocked",
+    "fde-line-inside-discharge-paper",
+    "fde-caterer-mail-gives-orders"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Longest Phrase Match se Off-Topic Sawaal Roko",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `message`, `blocked` aur `allowed`. Text mein `\\u0020` ek space hai aur `\\n` nayi line.",
+      "output_format": "Har case ke liye JSON ki ek line: jo naam tumne return kiye. Program unhe sort kar deta hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ length of message ≤ 600`\n- `0 ≤ topics ≤ 6, 1 ≤ phrases of a topic ≤ 10`\n- `0 ≤ allowed phrases ≤ 20, 1 ≤ words of a phrase ≤ 6`",
+      "statement_rules": {
+        "output_when_empty": "Khaali message kisi topic ko nahi chhoota; khaali list print hoti hai.",
+        "multiple_answers": "Naam kisi bhi kram mein return ho sakte hain."
+      },
+      "hints": [
+        "Pehle message ko words ki list banao. \"Dose?\" aur \"dose-chart\" par chala kar dekho.",
+        "Saare phrases ek dict mein rakho: phrase ke words, aur uska topic, ya allowed ho to `None`.",
+        "Jagah `i` par pehle sabse lambi length try karo aur 1 tak neeche aao: kya `tuple(words[i:i + size])` dict mein hai? Mil jaaye to `i` `size` se aage badhta hai, 1 se nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har wo jagah likho jahan koi bhi phrase hai, jagah aur lambai se sort karo, aur list par chalo jisme do ek doosre par na chadhein."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saare phrases ka ek dict, aur words par ek walk jo har jagah sabse lamba phrase leti hai aur uske peeche kood jaati hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: `vaccine dose` ek allowed phrase ki tarah liya jaata hai, isliye `dose` akela kabhi nahi dekha jaata. Case 2: yahan `dose` akela hai, aur baad mein `mutual fund` aata hai."
+            },
+            {
+              "explanation": "Case 1: pehla `dose` allowed phrase ka hai, doosra nahi. Case 2: `refund` aur `doses` alag words hain. Case 3: `stop` par do phrases shuru hote hain; lamba wala blocked hai aur `the` ko saath le jaata hai, isliye `money` nahi chhua jaata."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek blocked word ek lambe phrase ka hissa hai jo theek hai. Filter dono ko sahi kaise sambhale?",
+        "back": "Wo left se right padhta hai, har jagah sabse lamba phrase leta hai, blocked ho ya allowed, aur uske peeche se aage badhta hai. Isliye lamba phrase faisla karta hai, par sirf apne words ka."
+      }
+    }
+  }
+}

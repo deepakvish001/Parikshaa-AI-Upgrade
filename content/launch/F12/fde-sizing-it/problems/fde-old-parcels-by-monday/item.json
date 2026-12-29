@@ -1,0 +1,95 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "fde-old-parcels-by-monday",
+  "version": 1,
+  "title": "Backfill Time Under an API Rate Limit",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "fde",
+  "topic": "fde-sizing-it",
+  "tags": {
+    "topics": [
+      "cases"
+    ],
+    "patterns": [
+      "backfill-time"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f12",
+      "module": "Sizing it",
+      "position": 2
+    }
+  ],
+  "kind": "mcq",
+  "stem": "A parcel company wants its last 1,800,000 parcels in the new tracking system. The old system's API works like this:\n\n- One list call returns the numbers of 200 parcels, nothing more.\n- One detail call returns the full history of **one** parcel, and you need it for every parcel.\n- It accepts 300 calls a minute in all, of any kind, day and night.\n\nThe live sync already uses 50 of those 300 calls a minute and must not stop. On Friday evening the manager asks: \"Will the old parcels be in by Monday morning?\" About how long does the backfill take?",
+  "options": [
+    "About 36 minutes",
+    "About 2 hours",
+    "About 4 days",
+    "About 5 days"
+  ],
+  "correct": 3,
+  "explanation": "Count the calls, then divide by the calls you may really use.\n\n1. List calls: 1,800,000 ÷ 200 = 9,000. Detail calls: 1,800,000. Together 1,809,000.\n2. Free for the backfill: 300 − 50 = 250 a minute.\n3. 1,809,000 ÷ 250 = 7,236 minutes, or 120.6 hours: **about 5 days**.\n\n36 minutes is the list alone: you would hold parcel numbers without one line of history. 2 hours comes from dividing correctly and calling the answer seconds. 4 days takes the live sync's share, so today's parcels would go stale while the old ones load.\n\nTo the manager: \"Not by Monday. It needs five days without a break, so Wednesday night. I will load the newest parcels first, and the ones people still ask about will be there on Saturday.\"",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "counted only the list calls, 200 parcels at a time, and no detail calls"
+    },
+    {
+      "option": 1,
+      "mistake": "read the limit as calls a second, not calls a minute"
+    },
+    {
+      "option": 2,
+      "mistake": "gave the backfill all 300 calls and forgot the live sync"
+    }
+  ],
+  "time_target_sec": 75,
+  "solver": "import json\nparcels, page, limit, live = 1_800_000, 200, 300, 50\nminutes, listed, detailed = 0, 0, 0\nwhile detailed < parcels:\n    calls = limit - live\n    while calls and (listed < parcels or detailed < listed):\n        if detailed == listed:\n            listed += page\n            calls -= 1\n        else:\n            n = min(calls, listed - detailed)\n            detailed += n\n            calls -= n\n    minutes += 1\nprint(json.dumps({\"answer\": f\"About {round(minutes / 60 / 24)} days\"}))\n",
+  "revision_card": {
+    "front": "How long does a backfill take under a rate limit?",
+    "back": "All calls (lists and details) ÷ the part of the limit that live work leaves free."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "API Rate Limit ke saath Backfill ka Time",
+      "stem": "Ek parcel company apne pichhle 1,800,000 parcels naye tracking system me chahti hai. Purane system ki API aise chalti hai:\n\n- Ek list call 200 parcels ke number deti hai, aur kuch nahi.\n- Ek detail call **ek** parcel ki poori history deti hai, aur yeh har parcel ke liye chahiye.\n- Din-raat, har tarah ki call milakar, yeh ek minute me 300 calls leti hai.\n\nLive sync un 300 me se 50 calls har minute pehle se use karta hai aur ruk nahi sakta. Friday shaam manager poochhte hain: \"Kya purane parcels Monday subah tak aa jayenge?\" Backfill me lagbhag kitna time lagega?",
+      "options": [
+        "Lagbhag 36 minute",
+        "Lagbhag 2 ghante",
+        "Lagbhag 4 din",
+        "Lagbhag 5 din"
+      ],
+      "explanation": "Calls gino, phir un calls se bhaag do jo tum sach me use kar sakte ho.\n\n1. List calls: 1,800,000 ÷ 200 = 9,000. Detail calls: 1,800,000. Kul 1,809,000.\n2. Backfill ke liye khaali: 300 − 50 = 250 har minute.\n3. 1,809,000 ÷ 250 = 7,236 minutes, yaani 120.6 ghante: **lagbhag 5 din**.\n\n36 minutes sirf list ka time hai: tumhare paas parcel numbers honge, history ki ek line nahi. 2 ghante tab aata hai jab bhaag sahi do par jawab ko seconds maan lo. 4 din live sync ka hissa le leta hai, to purane parcels load hote waqt aaj ke parcels purani jaankari dikhayenge.\n\nManager se: \"Monday tak nahi. Isme bina ruke paanch din lagte hain, yaani Wednesday raat. Main sabse naye parcels pehle load karunga, to jinke baare me log ab bhi poochhte hain woh Saturday ko mil jayenge.\"",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "sirf list calls gini, ek baar me 200 parcels, detail calls nahi"
+        },
+        {
+          "option": 1,
+          "mistake": "limit ko calls per minute ki jagah calls per second padha"
+        },
+        {
+          "option": 2,
+          "mistake": "backfill ko poori 300 calls de di aur live sync bhool gaye"
+        }
+      ],
+      "revision_card": {
+        "front": "Rate limit ke saath backfill me kitna time?",
+        "back": "Saari calls (list aur detail) ÷ limit ka woh hissa jo live kaam ke baad bachta hai."
+      }
+    }
+  }
+}

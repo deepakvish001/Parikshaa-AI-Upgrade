@@ -336,7 +336,7 @@ har kadam: code + tests → `WIP(H2d)` commit → push → `[x]`; aadha ho to `[
 
 **H7 backend ✅ (session 6, 29 Dec):** migration `0132`, `hire-operator-store.ts`, `hire-operator.ts`, `hire-operator-routes.ts` (+test); B40–B42. Env: `OPERATOR_ALLOW_CIDRS` (khaali = kahin se bhi). Console ke operator page H8 me.
 
-**H5b ✅ (session 6, 29 Dec):** migration `0131`, `hire-checks.ts` (apna 5 s loop, purposes `CHECK_PURPOSES`), `ProxyService.checkAsSystem`, `ResultsService.similarAttempts`, `hire-overall.ts`, `hire-insight.ts` + routes (compare, report, final-check), `hire-report-store.ts`; B37–B39. Notice ab `hire-2`. Baaki: H9 ka AI interview page `signals` bheje; identity queue ka page H8.
+**H5b ✅ (session 6, 29 Dec):** migration `0135` (pehle 0131; Learn ne wo number pehle liya), `hire-checks.ts` (apna 5 s loop, purposes `CHECK_PURPOSES`), `ProxyService.checkAsSystem`, `ResultsService.similarAttempts`, `hire-overall.ts`, `hire-insight.ts` + routes (compare, report, final-check), `hire-report-store.ts`; B37–B39. Notice ab `hire-2`. Baaki: H9 ka AI interview page `signals` bheje; identity queue ka page H8.
 
 **H5a ✅ (session 6, 29 Dec):** `hire-integrity-store.ts`, `hire-integrity.ts` (`signsOf`, `levelOf` pure; `EVENT_REASONS` ek hi table), `hire-integrity-routes.ts` (+test); B34–B36. `HireIntegrity.heard` ko test, interview, AI reading aur apply batate hain (`settled` option); identity review aur viva ke baad "Refresh". Migration nahi lagi. Baaki: lab wale exam me ek hi network normal hai, ye H5b me dekhna.
 

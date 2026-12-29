@@ -1,0 +1,377 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-rohan-changed-teams-at-noon",
+  "version": 1,
+  "title": "Filter Chat History and Files by Current Rights",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "llm",
+      "security"
+    ],
+    "patterns": [
+      "rights-at-question-time",
+      "membership-intervals",
+      "chat-history"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own law firm, chats, teams and tests; the common practice of checking rights anew at each question, also for what the chat already holds.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f7",
+      "module": "Who may see it, and is it fresh",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `chat`, `now`, `members`, `files` and `found`.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of members ≤ 40`\n- `0 ≤ number of files ≤ 40`\n- `0 ≤ number of turns ≤ 30`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no turns the history is empty; with nothing found the files are empty.",
+    "ties": "A row that begins exactly at `now` counts, a row that ends exactly at `now` does not."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-the-login.py"
+      },
+      "expect": "WA",
+      "why": "Adds the groups of the morning's login, so a person keeps the old team until the next login."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-later-turns.py"
+      },
+      "expect": "WA",
+      "why": "Takes out only the turns with a closed source; the later ones, written with those in view, still tell the offer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-minute-still-counts.py"
+      },
+      "expect": "WA",
+      "why": "Lets a row count at its own end, so at noon sharp Rohan is in both teams."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-end-means-left.py"
+      },
+      "expect": "WA",
+      "why": "Takes a known last day as if it had come already, so a person on notice loses her files weeks too early."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"chat\": {\"person\": \"kavita\", \"login_groups\": [\"@tax\"], \"turns\": [{\"n\": 1, \"sources\": [\"F-3\"]}, {\"n\": 2, \"sources\": []}, {\"n\": 3, \"sources\": [\"F-3\", \"F-8\"]}]}, \"now\": \"2026-03-02T15:40\", \"members\": [{\"person\": \"kavita\", \"group\": \"@tax\", \"from\": \"2025-06-01T09:00\", \"to\": null}, {\"person\": \"kavita\", \"group\": \"@appeals\", \"from\": \"2025-06-01T09:00\", \"to\": \"2026-02-27T18:00\"}, {\"person\": \"rohan\", \"group\": \"@appeals\", \"from\": \"2025-06-01T09:00\", \"to\": null}], \"files\": {\"F-3\": [\"@tax\"], \"F-8\": [\"@appeals\"], \"F-9\": [\"@appeals\", \"kavita\"]}, \"found\": [\"F-8\", \"F-9\", \"F-3\"]}\n",
+          "expected": "{\"files\": [\"F-9\", \"F-3\"], \"history\": [1, 2]}\n",
+          "explanation": "Kavita left the appeals team on 27 February. Turn 3 used `F-8`, which only that team may open, so the history ends before it. `F-9` names Kavita herself, so she keeps it."
+        },
+        {
+          "input": "1\n{\"chat\": {\"person\": \"rohan\", \"login_groups\": [\"@mill-team\"], \"turns\": [{\"n\": 1, \"sources\": [\"F-5\"]}, {\"n\": 2, \"sources\": [\"F-1\"]}, {\"n\": 3, \"sources\": [\"F-5\"]}]}, \"now\": \"2026-03-02T12:00\", \"members\": [{\"person\": \"rohan\", \"group\": \"@mill-team\", \"from\": \"2025-06-01T09:00\", \"to\": \"2026-03-02T12:00\"}, {\"person\": \"rohan\", \"group\": \"@union-team\", \"from\": \"2026-03-02T12:00\", \"to\": \"2026-12-31T18:00\"}], \"files\": {\"F-1\": [\"@mill-team\"], \"F-2\": [\"@union-team\"], \"F-5\": [\"@mill-team\", \"@union-team\"]}, \"found\": [\"F-1\", \"F-2\"]}\n",
+          "expected": "{\"files\": [\"F-2\"], \"history\": [1]}\n",
+          "explanation": "At noon sharp Rohan is out of the mill's team and in the other one, whatever his login says. Turn 2 used the mill's file. Turn 3 names only `F-5`, but it was written after turn 2 and may repeat it, so it stays out too."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"chat\": {\"person\": \"rohan\", \"login_groups\": [], \"turns\": []}, \"now\": \"2026-03-02T09:00\", \"members\": [], \"files\": {}, \"found\": []}\n",
+          "note": "a new chat, nothing found"
+        },
+        {
+          "input": "1\n{\"chat\": {\"person\": \"rohan\", \"login_groups\": [\"@tax\"], \"turns\": [{\"n\": 1, \"sources\": []}]}, \"now\": \"2026-03-02T09:00\", \"members\": [], \"files\": {\"F-1\": [\"@tax\"]}, \"found\": [\"F-1\"]}\n",
+          "note": "one turn without sources"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"chat\": {\"person\": \"rohan\", \"login_groups\": [], \"turns\": [{\"n\": 1, \"sources\": [\"F-1\"]}]}, \"now\": \"2026-03-02T11:59\", \"members\": [{\"person\": \"rohan\", \"group\": \"@mill-team\", \"from\": \"2025-06-01T09:00\", \"to\": \"2026-03-02T12:00\"}], \"files\": {\"F-1\": [\"@mill-team\"]}, \"found\": [\"F-1\"]}\n",
+          "note": "one minute before the end of a row"
+        },
+        {
+          "input": "1\n{\"chat\": {\"person\": \"rohan\", \"login_groups\": [], \"turns\": []}, \"now\": \"2026-03-02T12:00\", \"members\": [{\"person\": \"rohan\", \"group\": \"@tax\", \"from\": \"2026-03-02T12:00\", \"to\": null}, {\"person\": \"rohan\", \"group\": \"@appeals\", \"from\": \"2026-03-02T12:01\", \"to\": null}], \"files\": {\"F-1\": [\"@tax\"], \"F-2\": [\"@appeals\"]}, \"found\": [\"F-2\", \"F-1\"]}\n",
+          "note": "a row that begins now, and one that begins a minute later"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"chat\": {\"person\": \"kavita\", \"login_groups\": [], \"turns\": [{\"n\": 1, \"sources\": [\"F-1\"]}, {\"n\": 2, \"sources\": [\"F-1\"]}]}, \"now\": \"2026-03-02T12:00\", \"members\": [{\"person\": \"kavita\", \"group\": \"@tax\", \"from\": \"2025-06-01T09:00\", \"to\": \"2025-12-01T09:00\"}, {\"person\": \"kavita\", \"group\": \"@tax\", \"from\": \"2026-02-01T09:00\", \"to\": null}], \"files\": {\"F-1\": [\"@tax\"]}, \"found\": [\"F-1\"]}\n",
+          "note": "left and came back"
+        },
+        {
+          "input": "1\n{\"chat\": {\"person\": \"kavita\", \"login_groups\": [\"@tax\"], \"turns\": [{\"n\": 1, \"sources\": [\"F-1\"]}]}, \"now\": \"2026-03-02T12:00\", \"members\": [{\"person\": \"kavita\", \"group\": \"@tax\", \"from\": \"2025-06-01T09:00\", \"to\": \"2026-03-31T18:00\"}], \"files\": {\"F-1\": [\"@tax\"]}, \"found\": [\"F-1\"]}\n",
+          "note": "the last day is known, but it has not come yet"
+        },
+        {
+          "input": "1\n{\"chat\": {\"person\": \"kavita\", \"login_groups\": [\"@tax\"], \"turns\": [{\"n\": 1, \"sources\": [\"F-4\"]}, {\"n\": 2, \"sources\": []}]}, \"now\": \"2026-03-02T12:00\", \"members\": [{\"person\": \"kavita\", \"group\": \"@tax\", \"from\": \"2025-06-01T09:00\", \"to\": null}], \"files\": {\"F-1\": [\"@tax\"]}, \"found\": [\"F-4\", \"F-1\"]}\n",
+          "note": "a file that was withdrawn since the first turn"
+        },
+        {
+          "input": "1\n{\"chat\": {\"person\": \"kavita\", \"login_groups\": [\"@tax\", \"@appeals\"], \"turns\": [{\"n\": 1, \"sources\": [\"F-1\"]}, {\"n\": 2, \"sources\": [\"F-2\"]}]}, \"now\": \"2026-03-02T12:00\", \"members\": [{\"person\": \"kavita\", \"group\": \"@tax\", \"from\": \"2025-06-01T09:00\", \"to\": \"2026-03-01T18:00\"}, {\"person\": \"kavita\", \"group\": \"@appeals\", \"from\": \"2025-06-01T09:00\", \"to\": null}], \"files\": {\"F-1\": [\"@tax\", \"@appeals\"], \"F-2\": [\"@tax\"]}, \"found\": [\"F-1\", \"F-2\"]}\n",
+          "note": "out of one team, but the file is open to another of her teams"
+        },
+        {
+          "input": "1\n{\"chat\": {\"person\": \"kavita\", \"login_groups\": [], \"turns\": [{\"n\": 1, \"sources\": [\"F-1\"]}]}, \"now\": \"2026-03-02T12:00\", \"members\": [{\"person\": \"rohan\", \"group\": \"@tax\", \"from\": \"2025-06-01T09:00\", \"to\": null}], \"files\": {\"F-1\": [\"@tax\"]}, \"found\": [\"F-1\"]}\n",
+          "note": "somebody else's row is not hers"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          5,
+          "long"
+        ],
+        [
+          4,
+          40,
+          6,
+          "long"
+        ],
+        [
+          5,
+          60,
+          6,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          8,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          20,
+          "mix"
+        ],
+        [
+          12,
+          100,
+          40,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          6,
+          "long"
+        ],
+        [
+          22,
+          200,
+          4,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two lists are answered by one question: may this person open this file now? Write that part first.",
+    "Work out the set of names that count at `now`: the person and every group with a row that covers `now`. The login is only a memory of the morning.",
+    "For the history, walk through the turns and stop at the first bad one. Do not pick the good ones from the whole chat."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O((turns · sources + found) · members) per case",
+      "space": "O(turns)",
+      "summary": "Ask the staff list anew for every single source, and find the end of the history by trying each length of it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(members + readers of the files looked at) per case",
+      "space": "O(groups of the person)",
+      "summary": "Work out once who the person is at this moment, then use that one set for the new files and for the old turns."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A person leaves a team in the middle of a chat. What must be checked again at the next question?",
+    "back": "Their groups at this very moment, not those of the login, for the new files and for the sources of the old turns. The history ends before the first turn they may no longer see."
+  },
+  "related": [
+    "fde-why-can-she-open-it",
+    "fde-junior-got-the-partners-answer",
+    "py-records-room-two-doors-cache"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chat History aur Files ko Abhi ke Rights se Filter Karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `chat`, `now`, `members`, `files` aur `found`.",
+      "output_format": "Har case ke liye JSON ki ek line: jo dict tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of members ≤ 40`\n- `0 ≤ number of files ≤ 40`\n- `0 ≤ number of turns ≤ 30`",
+      "statement_rules": {
+        "output_when_empty": "Turns na hon to history khaali; kuch found na ho to files khaali.",
+        "ties": "Jo row theek `now` par shuru hoti hai wo ginti hai, jo theek `now` par khatam hoti hai wo nahi."
+      },
+      "hints": [
+        "Dono lists ka jawab ek hi sawaal se milta hai: kya ye person ye file abhi khol sakta hai? Pehle wahi likho.",
+        "`now` par ginne wale naamon ka set nikalo: person khud aur har wo group jiski row `now` ko dhakti hai. Login sirf subah ki yaad hai.",
+        "History ke liye turns par chalo aur pehle kharab turn par ruk jao. Poori chat se achhe turns mat chuno."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har ek source ke liye staff list se dobara poocho, aur history ka ant uski har lambai aazma kar nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek baar nikalo ki is pal person kis-kis group mein hai, phir wahi set nayi files aur purane turns dono par lagao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Kavita ne 27 February ko appeals team chhod di. Turn 3 ne `F-8` use ki, jo sirf wo team khol sakti hai, isliye history usse pehle khatam. `F-9` mein Kavita ka apna naam hai, isliye wo uske paas rehti hai."
+            },
+            {
+              "explanation": "Theek baarah baje Rohan mill ki team se bahar aur doosri team mein hai, login chahe kuch bhi kahe. Turn 2 ne mill ki file use ki. Turn 3 mein sirf `F-5` hai, par wo turn 2 ke baad likha gaya aur use dohra sakta hai, isliye wo bhi bahar."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Chat ke beech mein koi team chhod deta hai. Agle sawaal par kya dobara check karna hai?",
+        "back": "Theek is pal ke groups, login wale nahi, nayi files ke liye bhi aur purane turns ke sources ke liye bhi. History us pehle turn se pehle khatam hoti hai jo wo ab nahi dekh sakta."
+      }
+    }
+  }
+}

@@ -1,0 +1,398 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-agent-stopped-mid-swap",
+  "version": 1,
+  "title": "Recover a Half-Done Agent Job from Its Journal",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "agents",
+      "logs"
+    ],
+    "patterns": [
+      "write-ahead-log",
+      "crash-recovery",
+      "point-of-no-return"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own furniture rental story, journals and tests; the common practice of a journal written before and after each step, and of going forward or back after a stop.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f8",
+      "module": "Undo and recover",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `plan`; `journal`, a list of `[step, at]`; `standing`, the steps that really stand at the desk; and `stops`. A stop `[3, \"before\"]` or `[3, \"after\"]` belongs to the third `do` or `undo`, counted from 1 through all calls of `recover`.",
+  "output_format": "For every case one line of JSON: `result`, what the last call of `recover` returned; `calls`, each `do` and `undo` that arrived at the desk, in order; `asked`, the steps you asked about, in order; `standing`, the steps that stand at the end, sorted.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ steps in a plan ≤ 12`\n- `0 ≤ lines in the journal ≤ 48`\n- `0 ≤ number of stops ≤ 10`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "steps",
+      "type": "int",
+      "min": 1,
+      "max": 12,
+      "note": "steps in one plan"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty journal means that no step stands, so the result is back and nothing is called.",
+    "no_answer": "When nothing has to be done, only the direction is returned."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-goes-on.py"
+      },
+      "expect": "WA",
+      "why": "Finishes every job after a restart, also one of which only the hold was made and which should be given back."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-done-means-no.py"
+      },
+      "expect": "WA",
+      "why": "Reads a start without a done as \"it did not happen\", never asks, and takes the money a second time."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-finished-job-goes-back.py"
+      },
+      "expect": "WA",
+      "why": "Looks only for a step that cannot be taken back, and so takes back a job that was complete and had no such step."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-writes-only-afterwards.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the line before the call. After a stop behind the call the journal knows nothing of it, and the step is done twice."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"plan\": [{\"step\": \"hold\", \"undo\": true}, {\"step\": \"pay\", \"undo\": false}, {\"step\": \"slip\", \"undo\": true}], \"journal\": [[\"hold\", \"start\"], [\"hold\", \"done\"], [\"pay\", \"start\"], [\"pay\", \"done\"]], \"standing\": [\"hold\", \"pay\"], \"stops\": []}\n{\"plan\": [{\"step\": \"hold\", \"undo\": true}, {\"step\": \"pay\", \"undo\": false}, {\"step\": \"slip\", \"undo\": true}], \"journal\": [], \"standing\": [], \"stops\": []}\n",
+          "expected": "{\"asked\": [], \"calls\": [[\"do\", \"slip\"]], \"result\": \"forward\", \"standing\": [\"hold\", \"pay\", \"slip\"]}\n{\"asked\": [], \"calls\": [], \"result\": \"back\", \"standing\": []}\n",
+          "explanation": "Case 1: the money is taken and cannot be given back by the agent, so only the slip is left to do. Case 2: the machine stopped before the first line."
+        },
+        {
+          "input": "3\n{\"plan\": [{\"step\": \"hold\", \"undo\": true}, {\"step\": \"van\", \"undo\": true}, {\"step\": \"pay\", \"undo\": false}, {\"step\": \"slip\", \"undo\": true}], \"journal\": [[\"hold\", \"start\"], [\"hold\", \"done\"], [\"van\", \"start\"], [\"van\", \"done\"], [\"pay\", \"start\"]], \"standing\": [\"hold\", \"pay\", \"van\"], \"stops\": [[1, \"after\"]]}\n{\"plan\": [{\"step\": \"hold\", \"undo\": true}, {\"step\": \"van\", \"undo\": true}, {\"step\": \"pay\", \"undo\": false}, {\"step\": \"slip\", \"undo\": true}], \"journal\": [[\"hold\", \"start\"], [\"hold\", \"done\"], [\"van\", \"start\"], [\"van\", \"done\"], [\"pay\", \"start\"]], \"standing\": [\"hold\", \"van\"], \"stops\": [[2, \"before\"]]}\n{\"plan\": [{\"step\": \"hold\", \"undo\": true}, {\"step\": \"van\", \"undo\": true}], \"journal\": [[\"hold\", \"start\"], [\"hold\", \"done\"], [\"van\", \"start\"], [\"van\", \"done\"]], \"standing\": [\"hold\", \"van\"], \"stops\": []}\n",
+          "expected": "{\"asked\": [\"pay\", \"slip\"], \"calls\": [[\"do\", \"slip\"]], \"result\": \"forward\", \"standing\": [\"hold\", \"pay\", \"slip\", \"van\"]}\n{\"asked\": [\"pay\", \"hold\"], \"calls\": [[\"undo\", \"van\"], [\"undo\", \"hold\"]], \"result\": \"back\", \"standing\": []}\n{\"asked\": [], \"calls\": [], \"result\": \"forward\", \"standing\": [\"hold\", \"van\"]}\n",
+          "explanation": "Cases 1 and 2 have the same journal. In case 1 the payment had arrived, so the job goes on; the machine stops after the slip, and a second question shows that it is printed. In case 2 the payment never arrived, so van and hold go back, and the stop before the second undo costs one more question. Case 3 was finished."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"plan\": [{\"step\": \"hold\", \"undo\": true}], \"journal\": [], \"standing\": [], \"stops\": []}\n",
+          "note": "one step, never started"
+        },
+        {
+          "input": "1\n{\"plan\": [{\"step\": \"pay\", \"undo\": false}], \"journal\": [[\"pay\", \"start\"]], \"standing\": [], \"stops\": []}\n",
+          "note": "one step, open, and it did not arrive"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"plan\": [{\"step\": \"hold\", \"undo\": true}], \"journal\": [[\"hold\", \"start\"]], \"standing\": [\"hold\"], \"stops\": []}\n",
+          "note": "the only step had arrived, so the job is finished"
+        },
+        {
+          "input": "1\n{\"plan\": [{\"step\": \"pay\", \"undo\": false}, {\"step\": \"van\", \"undo\": true}, {\"step\": \"slip\", \"undo\": true}], \"journal\": [[\"pay\", \"start\"], [\"pay\", \"done\"]], \"standing\": [\"pay\"], \"stops\": [[1, \"before\"], [2, \"after\"], [3, \"before\"]]}\n",
+          "note": "the first step already cannot be taken back"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"plan\": [{\"step\": \"hold\", \"undo\": true}, {\"step\": \"van\", \"undo\": true}, {\"step\": \"pay\", \"undo\": false}], \"journal\": [[\"hold\", \"start\"], [\"hold\", \"done\"], [\"van\", \"start\"], [\"van\", \"done\"], [\"van\", \"undo\"]], \"standing\": [\"hold\"], \"stops\": []}\n",
+          "note": "stopped while going back, the undo had arrived"
+        },
+        {
+          "input": "1\n{\"plan\": [{\"step\": \"hold\", \"undo\": true}, {\"step\": \"van\", \"undo\": true}, {\"step\": \"pay\", \"undo\": false}], \"journal\": [[\"hold\", \"start\"], [\"hold\", \"done\"], [\"van\", \"start\"], [\"van\", \"done\"], [\"van\", \"undo\"]], \"standing\": [\"hold\", \"van\"], \"stops\": []}\n",
+          "note": "stopped while going back, the undo had not arrived"
+        },
+        {
+          "input": "1\n{\"plan\": [{\"step\": \"hold\", \"undo\": true}, {\"step\": \"van\", \"undo\": true}], \"journal\": [[\"hold\", \"start\"], [\"hold\", \"done\"], [\"hold\", \"undo\"], [\"hold\", \"undone\"]], \"standing\": [], \"stops\": [[1, \"before\"]]}\n",
+          "note": "everything was already given back"
+        },
+        {
+          "input": "1\n{\"plan\": [{\"step\": \"hold\", \"undo\": true}, {\"step\": \"van\", \"undo\": true}, {\"step\": \"lift\", \"undo\": true}, {\"step\": \"pay\", \"undo\": false}], \"journal\": [[\"hold\", \"start\"], [\"hold\", \"done\"], [\"van\", \"start\"], [\"van\", \"done\"], [\"lift\", \"start\"], [\"lift\", \"done\"]], \"standing\": [\"hold\", \"lift\", \"van\"], \"stops\": [[1, \"before\"], [2, \"after\"], [3, \"before\"], [4, \"before\"], [5, \"after\"], [6, \"after\"]]}\n",
+          "note": "a stop at every call on the way back"
+        },
+        {
+          "input": "1\n{\"plan\": [{\"step\": \"hold\", \"undo\": true}, {\"step\": \"van\", \"undo\": true}], \"journal\": [[\"hold\", \"start\"], [\"hold\", \"done\"], [\"van\", \"start\"]], \"standing\": [\"hold\", \"van\"], \"stops\": []}\n",
+          "note": "the last step was open and stands, no step is final"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          5,
+          "stops"
+        ],
+        [
+          4,
+          40,
+          5,
+          "final"
+        ],
+        [
+          5,
+          40,
+          4,
+          "free"
+        ],
+        [
+          6,
+          60,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          12,
+          "stops"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          6,
+          "stops"
+        ],
+        [
+          22,
+          200,
+          6,
+          "free"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For each step only its last line counts. What do the four kinds of last line tell you, and which two leave you in doubt?",
+    "Settle the doubt first and write the answer into the journal. After that you have a plain set of standing steps, and rules 2 to 4 can be read from it.",
+    "A stop in your own function is the same situation once more. If each call has its line before and its line after, `recover` needs no special code for it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s²) per case",
+      "space": "O(s)",
+      "summary": "Look at what really stands, decide the direction once, and write down all calls that are still missing. Each stop only adds one question about the step it hit."
+    },
+    {
+      "name": "optimal",
+      "time": "O(l + s) per run",
+      "space": "O(s)",
+      "summary": "The last line of each step gives its state, one question settles the open one, and the set of standing steps decides between forward and back. Each call is written down before and after."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A plan of four steps with three rows: what the journal says, what really stands, and what recover does. Choose the moment at which the machine stopped, and see the job go forward or back.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"stop","kind":"choice","label":{"en":"Machine stopped","hi-Latn":"Machine ruki"},"values":[{"en":"movers, lost","hi-Latn":"movers, khoya"},{"en":"movers, arrived","hi-Latn":"movers, pahuncha"},{"en":"fee, lost","hi-Latn":"fee, khoya"},{"en":"fee, arrived","hi-Latn":"fee, pahuncha"}],"start":3}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The machine stopped after the line start of movers. The journal cannot say whether the call arrived.","hi-Latn":"Machine movers ki start line ke baad ruki. Journal nahi bata sakta ki call pahunchi ya nahi."},"panels":[{"type":"cells","rows":[["done","start",null,null],["stands","?","-","-"],[null,null,null,null]],"tones":[["good","second",null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["journal","desk","recover"],"colNames":["key","movers","fee","receipt"]}],"readouts":[{"label":"questions","value":"0"},{"label":"calls","value":"0"}]},{"caption":{"en":"One question about movers: it does not stand. The journal gets the line undone.","hi-Latn":"movers ke baare mein ek sawaal: wo khada nahi hai. Journal mein undone line likhi jaati hai."},"panels":[{"type":"cells","rows":[["done","undone",null,null],["stands","-","-","-"],[null,"ask",null,null]],"tones":[["good","mute",null,null],["good",null,null,null],[null,"main",null,null]],"rowNames":["journal","desk","recover"],"colNames":["key","movers","fee","receipt"]}],"readouts":[{"label":"questions","value":"1"},{"label":"calls","value":"0"}]},{"caption":{"en":"The fee does not stand, so everything can still be taken back, the last step first.","hi-Latn":"fee khada nahi hai, isliye sab kuch ab bhi wapas ho sakta hai, aakhri step pehle."},"panels":[{"type":"cells","rows":[["done","undone",null,null],["stands","-","-","-"],[null,null,null,null]],"tones":[["good","mute",null,null],["good",null,null,null],[null,null,null,null]],"rowNames":["journal","desk","recover"],"colNames":["key","movers","fee","receipt"]}],"readouts":[{"label":"questions","value":"1"},{"label":"calls","value":"0"}]},{"caption":{"en":"First the line undo for key, then the call.","hi-Latn":"Pehle key ke liye undo line, phir call."},"panels":[{"type":"cells","rows":[["undo","undone",null,null],["stands","-","-","-"],["undo",null,null,null]],"tones":[["second","mute",null,null],["good",null,null,null],["main",null,null,null]],"rowNames":["journal","desk","recover"],"colNames":["key","movers","fee","receipt"]}],"readouts":[{"label":"questions","value":"1"},{"label":"calls","value":"0"}]},{"caption":{"en":"The call for key has arrived, and the journal gets undone.","hi-Latn":"key ki call pahunch gayi, aur journal mein undone likha jaata hai."},"panels":[{"type":"cells","rows":[["undone","undone",null,null],["-","-","-","-"],["undo",null,null,null]],"tones":[["mute","mute",null,null],[null,null,null,null],["main",null,null,null]],"rowNames":["journal","desk","recover"],"colNames":["key","movers","fee","receipt"]}],"readouts":[{"label":"questions","value":"1"},{"label":"calls","value":"1"}]},{"caption":{"en":"A clean end: nothing stands any more.","hi-Latn":"Saaf ant: ab kuch bhi khada nahi hai."},"panels":[{"type":"cells","rows":[["undone","undone",null,null],["-","-","-","-"],[null,null,null,null]],"tones":[["mute","mute",null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["journal","desk","recover"],"colNames":["key","movers","fee","receipt"]}],"readouts":[{"label":"questions","value":"1"},{"label":"calls","value":"1"}]}]},{"frames":[{"caption":{"en":"The machine stopped after the line start of movers. The journal cannot say whether the call arrived.","hi-Latn":"Machine movers ki start line ke baad ruki. Journal nahi bata sakta ki call pahunchi ya nahi."},"panels":[{"type":"cells","rows":[["done","start",null,null],["stands","?","-","-"],[null,null,null,null]],"tones":[["good","second",null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["journal","desk","recover"],"colNames":["key","movers","fee","receipt"]}],"readouts":[{"label":"questions","value":"0"},{"label":"calls","value":"0"}]},{"caption":{"en":"One question about movers: it stands. The journal gets the line done.","hi-Latn":"movers ke baare mein ek sawaal: wo khada hai. Journal mein done line likhi jaati hai."},"panels":[{"type":"cells","rows":[["done","done",null,null],["stands","stands","-","-"],[null,"ask",null,null]],"tones":[["good","good",null,null],["good","good",null,null],[null,"main",null,null]],"rowNames":["journal","desk","recover"],"colNames":["key","movers","fee","receipt"]}],"readouts":[{"label":"questions","value":"1"},{"label":"calls","value":"0"}]},{"caption":{"en":"The fee does not stand, so everything can still be taken back, the last step first.","hi-Latn":"fee khada nahi hai, isliye sab kuch ab bhi wapas ho sakta hai, aakhri step pehle."},"panels":[{"type":"cells","rows":[["done","done",null,null],["stands","stands","-","-"],[null,null,null,null]],"tones":[["good","good",null,null],["good","good",null,null],[null,null,null,null]],"rowNames":["journal","desk","recover"],"colNames":["key","movers","fee","receipt"]}],"readouts":[{"label":"questions","value":"1"},{"label":"calls","value":"0"}]},{"caption":{"en":"First the line undo for movers, then the call.","hi-Latn":"Pehle movers ke liye undo line, phir call."},"panels":[{"type":"cells","rows":[["done","undo",null,null],["stands","stands","-","-"],[null,"undo",null,null]],"tones":[["good","second",null,null],["good","good",null,null],[null,"main",null,null]],"rowNames":["journal","desk","recover"],"colNames":["key","movers","fee","receipt"]}],"readouts":[{"label":"questions","value":"1"},{"label":"calls","value":"0"}]},{"caption":{"en":"The call for movers has arrived, and the journal gets undone.","hi-Latn":"movers ki call pahunch gayi, aur journal mein undone likha jaata hai."},"panels":[{"type":"cells","rows":[["done","undone",null,null],["stands","-","-","-"],[null,"undo",null,null]],"tones":[["good","mute",null,null],["good",null,null,null],[null,"main",null,null]],"rowNames":["journal","desk","recover"],"colNames":["key","movers","fee","receipt"]}],"readouts":[{"label":"questions","value":"1"},{"label":"calls","value":"1"}]},{"caption":{"en":"First the line undo for key, then the call.","hi-Latn":"Pehle key ke liye undo line, phir call."},"panels":[{"type":"cells","rows":[["undo","undone",null,null],["stands","-","-","-"],["undo",null,null,null]],"tones":[["second","mute",null,null],["good",null,null,null],["main",null,null,null]],"rowNames":["journal","desk","recover"],"colNames":["key","movers","fee","receipt"]}],"readouts":[{"label":"questions","value":"1"},{"label":"calls","value":"1"}]},{"caption":{"en":"The call for key has arrived, and the journal gets undone.","hi-Latn":"key ki call pahunch gayi, aur journal mein undone likha jaata hai."},"panels":[{"type":"cells","rows":[["undone","undone",null,null],["-","-","-","-"],["undo",null,null,null]],"tones":[["mute","mute",null,null],[null,null,null,null],["main",null,null,null]],"rowNames":["journal","desk","recover"],"colNames":["key","movers","fee","receipt"]}],"readouts":[{"label":"questions","value":"1"},{"label":"calls","value":"2"}]},{"caption":{"en":"A clean end: nothing stands any more.","hi-Latn":"Saaf ant: ab kuch bhi khada nahi hai."},"panels":[{"type":"cells","rows":[["undone","undone",null,null],["-","-","-","-"],[null,null,null,null]],"tones":[["mute","mute",null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["journal","desk","recover"],"colNames":["key","movers","fee","receipt"]}],"readouts":[{"label":"questions","value":"1"},{"label":"calls","value":"2"}]}]},{"frames":[{"caption":{"en":"The machine stopped after the line start of fee. The journal cannot say whether the call arrived.","hi-Latn":"Machine fee ki start line ke baad ruki. Journal nahi bata sakta ki call pahunchi ya nahi."},"panels":[{"type":"cells","rows":[["done","done","start",null],["stands","stands","?","-"],[null,null,null,null]],"tones":[["good","good","second",null],[null,null,null,null],[null,null,null,null]],"rowNames":["journal","desk","recover"],"colNames":["key","movers","fee","receipt"]}],"readouts":[{"label":"questions","value":"0"},{"label":"calls","value":"0"}]},{"caption":{"en":"One question about fee: it does not stand. The journal gets the line undone.","hi-Latn":"fee ke baare mein ek sawaal: wo khada nahi hai. Journal mein undone line likhi jaati hai."},"panels":[{"type":"cells","rows":[["done","done","undone",null],["stands","stands","-","-"],[null,null,"ask",null]],"tones":[["good","good","mute",null],["good","good",null,null],[null,null,"main",null]],"rowNames":["journal","desk","recover"],"colNames":["key","movers","fee","receipt"]}],"readouts":[{"label":"questions","value":"1"},{"label":"calls","value":"0"}]},{"caption":{"en":"The fee does not stand, so everything can still be taken back, the last step first.","hi-Latn":"fee khada nahi hai, isliye sab kuch ab bhi wapas ho sakta hai, aakhri step pehle."},"panels":[{"type":"cells","rows":[["done","done","undone",null],["stands","stands","-","-"],[null,null,null,null]],"tones":[["good","good","mute",null],["good","good",null,null],[null,null,null,null]],"rowNames":["journal","desk","recover"],"colNames":["key","movers","fee","receipt"]}],"readouts":[{"label":"questions","value":"1"},{"label":"calls","value":"0"}]},{"caption":{"en":"First the line undo for movers, then the call.","hi-Latn":"Pehle movers ke liye undo line, phir call."},"panels":[{"type":"cells","rows":[["done","undo","undone",null],["stands","stands","-","-"],[null,"undo",null,null]],"tones":[["good","second","mute",null],["good","good",null,null],[null,"main",null,null]],"rowNames":["journal","desk","recover"],"colNames":["key","movers","fee","receipt"]}],"readouts":[{"label":"questions","value":"1"},{"label":"calls","value":"0"}]},{"caption":{"en":"The call for movers has arrived, and the journal gets undone.","hi-Latn":"movers ki call pahunch gayi, aur journal mein undone likha jaata hai."},"panels":[{"type":"cells","rows":[["done","undone","undone",null],["stands","-","-","-"],[null,"undo",null,null]],"tones":[["good","mute","mute",null],["good",null,null,null],[null,"main",null,null]],"rowNames":["journal","desk","recover"],"colNames":["key","movers","fee","receipt"]}],"readouts":[{"label":"questions","value":"1"},{"label":"calls","value":"1"}]},{"caption":{"en":"First the line undo for key, then the call.","hi-Latn":"Pehle key ke liye undo line, phir call."},"panels":[{"type":"cells","rows":[["undo","undone","undone",null],["stands","-","-","-"],["undo",null,null,null]],"tones":[["second","mute","mute",null],["good",null,null,null],["main",null,null,null]],"rowNames":["journal","desk","recover"],"colNames":["key","movers","fee","receipt"]}],"readouts":[{"label":"questions","value":"1"},{"label":"calls","value":"1"}]},{"caption":{"en":"The call for key has arrived, and the journal gets undone.","hi-Latn":"key ki call pahunch gayi, aur journal mein undone likha jaata hai."},"panels":[{"type":"cells","rows":[["undone","undone","undone",null],["-","-","-","-"],["undo",null,null,null]],"tones":[["mute","mute","mute",null],[null,null,null,null],["main",null,null,null]],"rowNames":["journal","desk","recover"],"colNames":["key","movers","fee","receipt"]}],"readouts":[{"label":"questions","value":"1"},{"label":"calls","value":"2"}]},{"caption":{"en":"A clean end: nothing stands any more.","hi-Latn":"Saaf ant: ab kuch bhi khada nahi hai."},"panels":[{"type":"cells","rows":[["undone","undone","undone",null],["-","-","-","-"],[null,null,null,null]],"tones":[["mute","mute","mute",null],[null,null,null,null],[null,null,null,null]],"rowNames":["journal","desk","recover"],"colNames":["key","movers","fee","receipt"]}],"readouts":[{"label":"questions","value":"1"},{"label":"calls","value":"2"}]}]},{"frames":[{"caption":{"en":"The machine stopped after the line start of fee. The journal cannot say whether the call arrived.","hi-Latn":"Machine fee ki start line ke baad ruki. Journal nahi bata sakta ki call pahunchi ya nahi."},"panels":[{"type":"cells","rows":[["done","done","start",null],["stands","stands","?","-"],[null,null,null,null]],"tones":[["good","good","second",null],[null,null,null,null],[null,null,null,null]],"rowNames":["journal","desk","recover"],"colNames":["key","movers","fee","receipt"]}],"readouts":[{"label":"questions","value":"0"},{"label":"calls","value":"0"}]},{"caption":{"en":"One question about fee: it stands. The journal gets the line done.","hi-Latn":"fee ke baare mein ek sawaal: wo khada hai. Journal mein done line likhi jaati hai."},"panels":[{"type":"cells","rows":[["done","done","done",null],["stands","stands","stands","-"],[null,null,"ask",null]],"tones":[["good","good","good",null],["good","good","good",null],[null,null,"main",null]],"rowNames":["journal","desk","recover"],"colNames":["key","movers","fee","receipt"]}],"readouts":[{"label":"questions","value":"1"},{"label":"calls","value":"0"}]},{"caption":{"en":"The fee stands and can never be taken back. The only clean end lies ahead.","hi-Latn":"fee khada hai aur kabhi wapas nahi liya ja sakta. Saaf ant sirf aage hai."},"panels":[{"type":"cells","rows":[["done","done","done",null],["stands","stands","stands","-"],[null,null,null,null]],"tones":[["good","good","good",null],["good","good","good",null],[null,null,null,null]],"rowNames":["journal","desk","recover"],"colNames":["key","movers","fee","receipt"]}],"readouts":[{"label":"questions","value":"1"},{"label":"calls","value":"0"}]},{"caption":{"en":"First the line start for receipt, then the call.","hi-Latn":"Pehle receipt ke liye start line, phir call."},"panels":[{"type":"cells","rows":[["done","done","done","start"],["stands","stands","stands","-"],[null,null,null,"do"]],"tones":[["good","good","good","second"],["good","good","good",null],[null,null,null,"main"]],"rowNames":["journal","desk","recover"],"colNames":["key","movers","fee","receipt"]}],"readouts":[{"label":"questions","value":"1"},{"label":"calls","value":"0"}]},{"caption":{"en":"The call for receipt has arrived, and the journal gets done.","hi-Latn":"receipt ki call pahunch gayi, aur journal mein done likha jaata hai."},"panels":[{"type":"cells","rows":[["done","done","done","done"],["stands","stands","stands","stands"],[null,null,null,"do"]],"tones":[["good","good","good","good"],["good","good","good","good"],[null,null,null,"main"]],"rowNames":["journal","desk","recover"],"colNames":["key","movers","fee","receipt"]}],"readouts":[{"label":"questions","value":"1"},{"label":"calls","value":"1"}]},{"caption":{"en":"A clean end: all four steps stand.","hi-Latn":"Saaf ant: chaaron steps khade hain."},"panels":[{"type":"cells","rows":[["done","done","done","done"],["stands","stands","stands","stands"],[null,null,null,null]],"tones":[["good","good","good","good"],["good","good","good","good"],[null,null,null,null]],"rowNames":["journal","desk","recover"],"colNames":["key","movers","fee","receipt"]}],"readouts":[{"label":"questions","value":"1"},{"label":"calls","value":"1"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "An agent stopped in the middle of a job. How does it come to a clean end?",
+    "back": "Read the journal, ask about the one step that has a start and no end, and write the answer down. If a step that cannot be taken back stands, finish the job. Otherwise take everything back."
+  },
+  "related": [
+    "fde-deposit-gone-chairs-still-there",
+    "fde-bill-changed-nobody-told",
+    "fde-van-came-for-nothing"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Adhoori Agent Job ko Journal se Recover Karna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `plan`; `journal`, `[step, at]` ki list; `standing`, wo steps jo desk par sach mein khade hain; aur `stops`. Stop `[3, \"before\"]` ya `[3, \"after\"]` teesre `do` ya `undo` ka hai, jo `recover` ki saari calls mein 1 se gine jaate hain.",
+      "output_format": "Har case ke liye JSON ki ek line: `result`, `recover` ki aakhri call ne jo return kiya; `calls`, har `do` aur `undo` jo desk tak pahuncha, kram se; `asked`, jin steps ke baare mein poocha, kram se; `standing`, ant mein khade steps, sorted.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ steps in a plan ≤ 12`\n- `0 ≤ lines in the journal ≤ 48`\n- `0 ≤ number of stops ≤ 10`",
+      "statement_rules": {
+        "output_when_empty": "Khaali journal ka matlab koi step khada nahi hai, isliye result back hai aur kuch call nahi hota.",
+        "no_answer": "Jab karne ko kuch na ho, to sirf direction return hota hai."
+      },
+      "hints": [
+        "Har step ki sirf aakhri line ginti mein hai. Chaar tarah ki aakhri line tumhe kya batati hain, aur kaunsi do shak mein chhodti hain?",
+        "Pehle shak door karo aur jawab journal mein likho. Uske baad khade steps ka ek saaf set hai, aur rule 2 se 4 usi se padhe ja sakte hain.",
+        "Tumhare apne function mein stop aana wahi situation dobara hai. Agar har call ke pehle aur baad ki line hai, to `recover` ko iske liye koi khaas code nahi chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dekho sach mein kya khada hai, direction ek baar tay karo, aur bachi hui saari calls likh lo. Har stop bas us step ke baare mein ek sawaal jodta hai jis par wo aaya."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har step ki aakhri line uski state deti hai, ek sawaal open step ko suljhata hai, aur khade steps ka set forward ya back tay karta hai. Har call pehle aur baad mein likhi jaati hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: paise liye ja chuke hain aur agent unhe wapas nahi kar sakta, isliye sirf slip baaki hai. Case 2: machine pehli line se pehle hi ruk gayi."
+            },
+            {
+              "explanation": "Case 1 aur 2 ka journal ek jaisa hai. Case 1 mein payment pahunch gayi thi, isliye job aage badhti hai; slip ke baad machine rukti hai, aur doosre sawaal se pata chalta hai ki slip print ho chuki. Case 2 mein payment pahunchi hi nahi, isliye van aur hold wapas jaate hain, aur doosre undo se pehle ka stop ek aur sawaal leta hai. Case 3 poora ho chuka tha."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar steps ka plan aur teen rows: journal kya kehta hai, sach mein kya khada hai, aur recover kya karta hai. Wo pal chuno jab machine ruki, aur dekho job aage jaati hai ya peeche."
+        }
+      ],
+      "revision_card": {
+        "front": "Agent job ke beech mein ruk gaya. Saaf ant tak kaise pahunche?",
+        "back": "Journal padho, jis ek step ki start hai par ant nahi uske baare mein poocho, aur jawab likho. Agar wapas na hone wala step khada hai, to job poori karo. Warna sab wapas lo."
+      }
+    }
+  }
+}

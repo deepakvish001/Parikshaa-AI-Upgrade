@@ -1,0 +1,401 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-ninety-eight-percent-sure",
+  "version": 1,
+  "title": "Set Review Thresholds per Field from Past Checks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "llm",
+      "evals"
+    ],
+    "patterns": [
+      "threshold-from-history",
+      "human-review"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, customer, numbers and tests; the common practice of choosing a review limit from answers that people have checked.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f6",
+      "module": "Reading their documents",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `history`, `papers`, `limit` and `least`. No paper `id` is there twice.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ length of history ≤ 1000`\n- `0 ≤ number of papers ≤ 30, at most 8 fields in a paper`\n- `0 ≤ sure ≤ 100, 0 ≤ limit ≤ 1000, 1 ≤ least ≤ 1000, all whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "history",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "sure",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 0,
+      "max": 1000,
+      "note": "wrong ones allowed in 1000"
+    },
+    {
+      "name": "least",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without history bars is empty and every field of every paper is checked; a paper with nothing to check has an empty list.",
+    "no_answer": "A field that never reaches the limit with enough entries has the bar None."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-at-the-first-bad-share.py"
+      },
+      "expect": "WA",
+      "why": "Stops going down as soon as the share of wrong ones is too large, although one early mistake is outweighed by many right ones below it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-entry-after-the-other.py"
+      },
+      "expect": "WA",
+      "why": "Judges in the middle of entries with the same sure, but a bar lets all of them through together."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sure-that-nothing-is-there.py"
+      },
+      "expect": "WA",
+      "why": "Lets an empty value pass when the model is sure enough, so the port gets a paper with a missing field."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-too-few-to-tell.py"
+      },
+      "expect": "WA",
+      "why": "Ignores the smallest number of entries, so one lucky answer sets a bar for all that follow."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"limit\": 250, \"least\": 2, \"history\": [{\"field\": \"tariff_code\", \"sure\": 96, \"right\": false}, {\"field\": \"tariff_code\", \"sure\": 98, \"right\": false}, {\"field\": \"tariff_code\", \"sure\": 97, \"right\": false}, {\"field\": \"invoice_no\", \"sure\": 70, \"right\": true}, {\"field\": \"invoice_no\", \"sure\": 82, \"right\": true}], \"papers\": [{\"id\": \"P-1\", \"fields\": {\"tariff_code\": {\"value\": \"8481.80\", \"sure\": 99}, \"invoice_no\": {\"value\": \"LX-20\", \"sure\": 70}}}, {\"id\": \"P-2\", \"fields\": {\"invoice_no\": {\"value\": \"LX-21\", \"sure\": 69}, \"port\": {\"value\": \"Mundra\", \"sure\": 100}}}]}\n",
+          "expected": "{\"bars\": {\"invoice_no\": 70, \"tariff_code\": null}, \"check\": {\"P-1\": [\"tariff_code\"], \"P-2\": [\"invoice_no\", \"port\"]}}\n",
+          "explanation": "The two invoice numbers from 70 up are both right. For the tariff code, more than 250 in 1000 are wrong from every `sure` up. `port` has no history."
+        },
+        {
+          "input": "1\n{\"limit\": 200, \"least\": 1, \"history\": [{\"field\": \"net_kg\", \"sure\": 95, \"right\": false}, {\"field\": \"net_kg\", \"sure\": 90, \"right\": true}, {\"field\": \"net_kg\", \"sure\": 90, \"right\": true}, {\"field\": \"net_kg\", \"sure\": 85, \"right\": true}, {\"field\": \"net_kg\", \"sure\": 80, \"right\": true}, {\"field\": \"net_kg\", \"sure\": 60, \"right\": false}], \"papers\": [{\"id\": \"A\", \"fields\": {\"net_kg\": {\"value\": \"820\", \"sure\": 80}}}, {\"id\": \"B\", \"fields\": {\"net_kg\": {\"value\": null, \"sure\": 99}}}, {\"id\": \"C\", \"fields\": {}}]}\n",
+          "expected": "{\"bars\": {\"net_kg\": 80}, \"check\": {\"A\": [], \"B\": [\"net_kg\"], \"C\": []}}\n",
+          "explanation": "From 80 up, 1 of 5 is wrong, exactly 200 in 1000. From 85 up it is 1 of 4, which is too many, but the lower bar is still allowed. In paper B the value is missing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"limit\": 0, \"least\": 1, \"history\": [], \"papers\": []}\n",
+          "note": "nothing at all"
+        },
+        {
+          "input": "1\n{\"limit\": 0, \"least\": 1, \"history\": [{\"field\": \"total\", \"sure\": 50, \"right\": true}], \"papers\": [{\"id\": \"P\", \"fields\": {\"total\": {\"value\": 5, \"sure\": 50}}}]}\n",
+          "note": "one entry and one paper"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"limit\": 500, \"least\": 2, \"history\": [{\"field\": \"total\", \"sure\": 50, \"right\": true}, {\"field\": \"total\", \"sure\": 40, \"right\": false}], \"papers\": []}\n{\"limit\": 499, \"least\": 2, \"history\": [{\"field\": \"total\", \"sure\": 50, \"right\": true}, {\"field\": \"total\", \"sure\": 40, \"right\": false}], \"papers\": []}\n",
+          "note": "exactly the limit and one step past it"
+        },
+        {
+          "input": "2\n{\"limit\": 0, \"least\": 3, \"history\": [{\"field\": \"total\", \"sure\": 9, \"right\": true}, {\"field\": \"total\", \"sure\": 8, \"right\": true}, {\"field\": \"total\", \"sure\": 7, \"right\": true}], \"papers\": [{\"id\": \"P\", \"fields\": {\"total\": {\"value\": 5, \"sure\": 6}}}]}\n{\"limit\": 0, \"least\": 4, \"history\": [{\"field\": \"total\", \"sure\": 9, \"right\": true}, {\"field\": \"total\", \"sure\": 8, \"right\": true}, {\"field\": \"total\", \"sure\": 7, \"right\": true}], \"papers\": [{\"id\": \"P\", \"fields\": {\"total\": {\"value\": 5, \"sure\": 100}}}]}\n",
+          "note": "exactly enough entries, and one too few"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"limit\": 0, \"least\": 1, \"history\": [{\"field\": \"port\", \"sure\": 90, \"right\": true}, {\"field\": \"port\", \"sure\": 90, \"right\": false}], \"papers\": [{\"id\": \"P\", \"fields\": {\"port\": {\"value\": \"Kandla\", \"sure\": 90}}}]}\n",
+          "note": "the same sure once right and once wrong"
+        },
+        {
+          "input": "1\n{\"limit\": 250, \"least\": 1, \"history\": [{\"field\": \"port\", \"sure\": 100, \"right\": false}, {\"field\": \"port\", \"sure\": 99, \"right\": true}, {\"field\": \"port\", \"sure\": 98, \"right\": true}, {\"field\": \"port\", \"sure\": 10, \"right\": true}, {\"field\": \"port\", \"sure\": 9, \"right\": false}], \"papers\": [{\"id\": \"P\", \"fields\": {\"port\": {\"value\": \"Kandla\", \"sure\": 10}}}]}\n",
+          "note": "the most certain answers are the wrong ones"
+        },
+        {
+          "input": "1\n{\"limit\": 0, \"least\": 1, \"history\": [{\"field\": \"date\", \"sure\": 0, \"right\": true}], \"papers\": [{\"id\": \"P\", \"fields\": {\"date\": {\"value\": \"\", \"sure\": 0}, \"buyer\": {\"value\": \"श्री गणेश\", \"sure\": 100}}}]}\n",
+          "note": "a bar of 0 is a bar"
+        },
+        {
+          "input": "1\n{\"limit\": 1000, \"least\": 1, \"history\": [{\"field\": \"date\", \"sure\": 30, \"right\": false}, {\"field\": \"date\", \"sure\": 20, \"right\": false}], \"papers\": [{\"id\": \"P\", \"fields\": {\"date\": {\"value\": null, \"sure\": 100}}}, {\"id\": \"Q\", \"fields\": {\"date\": {\"value\": \"2 May\", \"sure\": 19}}}]}\n",
+          "note": "a limit of 1000 lets every seen sure pass, but not an empty value"
+        },
+        {
+          "input": "1\n{\"limit\": 0, \"least\": 1, \"history\": [{\"field\": \"net_kg\", \"sure\": 90, \"right\": true}], \"papers\": [{\"id\": \"P\", \"fields\": {\"total\": {\"value\": 1, \"sure\": 9}, \"net_kg\": {\"value\": 1, \"sure\": 9}, \"buyer\": {\"value\": \"x\", \"sure\": 9}, \"date\": {\"value\": \"x\", \"sure\": 9}}}]}\n",
+          "note": "many fields come back in alphabetical order"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          20,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          12,
+          "ties"
+        ],
+        [
+          4,
+          40,
+          20,
+          "wave"
+        ],
+        [
+          5,
+          40,
+          30,
+          "ties"
+        ],
+        [
+          6,
+          40,
+          30,
+          "wave"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          12,
+          1000,
+          "mix"
+        ],
+        [
+          12,
+          12,
+          1000,
+          "wave"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          12,
+          "ties"
+        ],
+        [
+          22,
+          100,
+          30,
+          "wave"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one field, sort its entries from the highest `sure` down, and count how many there are so far and how many are wrong.",
+    "The share of wrong ones can get worse and then better again. When may you stop looking for a lower bar?",
+    "Entries with the same `sure` go over the bar together, so judge only after the last of them. Compare whole numbers: `wrong * 1000 <= limit * count`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(h^2 + p) per case",
+      "space": "O(h)",
+      "summary": "Try each sure value of a field from the lowest up and count all entries at or above it afresh."
+    },
+    {
+      "name": "optimal",
+      "time": "O(h log h + p) per case, h entries and p fields in the papers",
+      "space": "O(h)",
+      "summary": "Go down the sorted entries of each field once with two counters, and note the sure value whenever the entries so far pass both tests."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A model says that it is 96 percent sure. When may its value pass without a person?",
+    "back": "When checked answers of the same field with that number or more were wrong rarely enough, and there were enough of them. The number means nothing until the history gives it a meaning, field by field."
+  },
+  "related": [
+    "fde-invoice-total-will-not-match",
+    "fde-same-fix-every-morning",
+    "fde-seats-that-fit-the-form"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Purani Jaanch se Har Field ka Review Threshold",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `history`, `papers`, `limit` aur `least`. Koi paper `id` do baar nahi aati.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhara return kiya hua dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ length of history ≤ 1000`\n- `0 ≤ number of papers ≤ 30, at most 8 fields in a paper`\n- `0 ≤ sure ≤ 100, 0 ≤ limit ≤ 1000, 1 ≤ least ≤ 1000, all whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "History na ho to bars khaali hai aur har paper ka har field jaanchna hai; jis paper mein kuch jaanchna nahi uski list khaali hai.",
+        "no_answer": "Jo field kaafi entries ke saath limit tak kabhi nahi pahunchta uska bar None hai."
+      },
+      "hints": [
+        "Ek field lo, uski entries sabse bade `sure` se neeche ki taraf sort karo, aur gino ki ab tak kitni hain aur kitni galat.",
+        "Galat ka hissa pehle badh kar phir ghat bhi sakta hai. Neeche wale bar ki talaash kab band kar sakte ho?",
+        "Ek hi `sure` wali entries bar ke paar ek saath jaati hain, isliye faisla unme se aakhri ke baad karo. Whole numbers milao: `wrong * 1000 <= limit * count`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Field ki har sure value sabse chhoti se upar ki taraf try karo aur har baar uske barabar ya upar ki saari entries naye sire se gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har field ki sorted entries par do counters ke saath ek baar neeche jao, aur jab bhi ab tak ki entries dono jaanch paas karein tab wo sure value likh lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "70 se upar ke do invoice numbers dono sahi hain. Tariff code ke liye har `sure` se upar 1000 mein 250 se zyada galat hain. `port` ki history nahi hai."
+            },
+            {
+              "explanation": "80 se upar 5 mein se 1 galat hai, theek 1000 mein 200. 85 se upar 4 mein se 1 hai, jo zyada hai, par usse neeche wala bar phir bhi chalta hai. Paper B mein value hi nahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Model kehta hai wo 96 percent pakka hai. Uski value insaan ke bina kab jaa sakti hai?",
+        "back": "Jab usi field ke jaanche hue jawab, us number ya usse zyada wale, kaafi kam galat nikle hon, aur unki ginti kaafi ho. Jab tak history matlab na de, har field ke liye alag, ye number kuch nahi kehta."
+      }
+    }
+  }
+}

@@ -1,0 +1,219 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-two-readers-one-book",
+  "version": 1,
+  "title": "Fix: Same Book Listed with Two Readers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "deduplication"
+    ],
+    "patterns": [
+      "latest-row"
+    ],
+    "extra": [
+      "ties",
+      "row-number",
+      "events",
+      "repair-a-query"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code",
+    "originality": "Written for Parikshaa: our own library network story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "Queries gone wrong",
+      "position": 7
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Repair the query that lists the library copies that are out and the reader who has each one.\n\nA library network phones readers from this list. Copy 5521 stood on it twice, with Leela (M-63), who has the book, and with Anwar (M-19), who does not. The list has 6,000 copies, and some of them are standing on the shelf.\n\n**Table** `SCAN_LOG`, one row for each scan at a counter\n\n| Column | Type | Meaning |\n|---|---|---|\n| `SCAN_NO` | INTEGER, primary key | Given by the server when the scan **arrives** |\n| `ACC_NO` | TEXT, not null | Number of the copy |\n| `EV_CD` | TEXT, not null | `I` lent, `N` renewed, `R` given back |\n| `EV_AT` | TEXT, not null | Time at the counter, `YYYY-MM-DD HH:MM`; the scanners have no seconds |\n| `MEM_NO` | TEXT, not null | The reader; for `R`, the one who had the copy |\n\n- If a branch has no line, its scans arrive hours or days later. So a greater `SCAN_NO` can belong to an older scan.\n- Scans of one copy in the same minute arrive in their right order: the greater `SCAN_NO` was later.\n- A return is sometimes not scanned. The copy then simply goes to the next reader.\n- A copy is **out** if its very last scan is not `R`, and it is with the reader of that scan.\n\n**Return `acc_no`, `mem_no` and `last_at`** (the `EV_AT` of the last scan) for each copy that is out, on exactly 1 row. **Sort by `acc_no` as text.**",
+  "schema_sql": "CREATE TABLE SCAN_LOG (\n  SCAN_NO INTEGER PRIMARY KEY,\n  ACC_NO TEXT NOT NULL,\n  EV_CD TEXT NOT NULL,\n  EV_AT TEXT NOT NULL,\n  MEM_NO TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO SCAN_LOG VALUES (1, '5521', 'I', '2026-11-03 11:20', 'M-40'), (2, '5521', 'R', '2026-11-17 10:05', 'M-40'), (3, '7008', 'I', '2026-11-18 12:31', 'M-77'), (4, '5521', 'I', '2026-11-21 16:42', 'M-19'), (5, '5521', 'R', '2026-11-21 16:42', 'M-19'), (6, '5521', 'I', '2026-11-21 16:42', 'M-63'), (7, '9310', 'I', '2026-11-05 09:15', 'M-19'), (8, '7008', 'N', '2026-11-25 17:03', 'M-77'), (9, '9310', 'R', '2026-11-26 13:48', 'M-19');",
+      "explanation": "Copy 5521 has 3 scans in the minute 16:42. The greatest `scan_no` of them is 6, so the book is with M-63 (Leela), and M-19 (Anwar) is not on the list for it. Copy 7008 was renewed and is still with M-77. Copy 9310 is back.",
+      "expected": "5521\tM-63\t2026-11-21 16:42\n7008\tM-77\t2026-11-25 17:03\n"
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "lent-and-given-back-at-once",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO SCAN_LOG VALUES (1, 'A1', 'I', '2026-11-21 16:42', 'M-1'), (2, 'A1', 'R', '2026-11-21 16:42', 'M-1'), (3, 'A2', 'R', '2026-11-21 16:42', 'M-2'), (4, 'A2', 'I', '2026-11-21 16:42', 'M-3'), (5, 'A3', 'R', '2026-11-21 16:42', 'M-2'), (6, 'A3', 'I', '2026-11-21 16:42', 'M-2'), (7, 'A3', 'R', '2026-11-21 16:42', 'M-2');"
+    },
+    {
+      "id": "scans-that-came-late",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO SCAN_LOG VALUES (1, 'A1', 'I', '2026-11-20 10:00', 'M-1'), (2, 'A1', 'R', '2026-11-22 10:00', 'M-1'), (3, 'A2', 'R', '2026-11-22 11:00', 'M-2'), (4, 'A2', 'I', '2026-11-22 12:00', 'M-4'), (5, 'A1', 'N', '2026-11-21 18:30', 'M-1'), (6, 'A2', 'I', '2026-11-21 18:31', 'M-2');"
+    },
+    {
+      "id": "return-never-scanned",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO SCAN_LOG VALUES (1, 'A1', 'I', '2026-10-01 10:00', 'M-1'), (2, 'A1', 'I', '2026-11-02 10:00', 'M-2'), (3, 'A2', 'I', '2026-10-01 10:00', 'M-1'), (4, 'A2', 'I', '2026-10-20 10:00', 'M-2'), (5, 'A2', 'R', '2026-11-10 10:00', 'M-2');"
+    },
+    {
+      "id": "same-reader-again",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO SCAN_LOG VALUES (1, 'A1', 'I', '2026-11-02 10:00', 'M-1'), (2, 'A1', 'I', '2026-11-02 10:00', 'M-1'), (3, 'A2', 'N', '2026-11-02 10:01', 'M-1'), (4, 'A2', 'N', '2026-11-02 10:01', 'M-1'), (5, 'A2', 'N', '2026-11-02 10:01', 'M-1');"
+    },
+    {
+      "id": "late-scan-in-the-same-minute",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO SCAN_LOG VALUES (10, 'A1', 'R', '2026-11-21 16:42', 'M-1'), (11, 'A1', 'I', '2026-11-21 16:42', 'M-2'), (12, 'A1', 'I', '2026-11-01 16:42', 'M-1'), (13, 'B1', 'I', '2026-11-21 16:42', 'M-2'), (14, 'B1', 'R', '2026-11-21 16:42', 'M-2'), (15, 'B1', 'I', '2026-11-08 09:00', 'M-2');"
+    },
+    {
+      "id": "across-the-new-year",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO SCAN_LOG VALUES (1, 'A1', 'I', '2026-12-31 23:59', 'M-1'), (2, 'A1', 'R', '2027-01-01 00:00', 'M-1'), (3, 'A2', 'R', '2026-12-31 23:59', 'M-1'), (4, 'A2', 'I', '2027-01-01 00:00', 'M-5');"
+    },
+    {
+      "id": "all-on-the-shelf",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO SCAN_LOG VALUES (1, 'A1', 'I', '2026-11-02 10:00', 'M-1'), (2, 'A1', 'R', '2026-11-05 10:00', 'M-1'), (3, 'A2', 'R', '2026-11-05 10:00', 'M-9');"
+    },
+    {
+      "id": "numbers-as-text",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO SCAN_LOG VALUES (1, '900', 'I', '2026-11-02 10:00', 'M-1'), (2, '1000', 'I', '2026-11-02 10:00', 'M-1'), (3, '0900', 'I', '2026-11-02 10:00', 'M-2'), (4, '900', 'N', '2026-11-02 10:00', 'M-1');"
+    },
+    {
+      "id": "one-week",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "5 250 1500"
+      }
+    },
+    {
+      "id": "one-year",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "17 2500 12000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-no-later-scan.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-greatest-scan-number.sql"
+      },
+      "why": "Trusts the order in which the scans arrived. After a night without a line, an old scan arrives last and wins."
+    },
+    {
+      "src": {
+        "$file": "wrong-returns-thrown-out-first.sql"
+      },
+      "why": "Breaks the tie among the lendings only. A copy that was lent and given back within one minute still counts as out."
+    },
+    {
+      "src": {
+        "$file": "wrong-last-scan-of-each-reader.sql"
+      },
+      "why": "Finds the last scan of each reader with the copy. If a return was not scanned, the reader before still holds the book too."
+    }
+  ],
+  "starter": "-- Which copies are out, and with whom.\nSELECT s.acc_no, s.mem_no, s.ev_at AS last_at\nFROM SCAN_LOG s\nJOIN (SELECT acc_no, MAX(ev_at) AS last_at\n      FROM SCAN_LOG\n      GROUP BY acc_no) x\n  ON x.acc_no = s.acc_no AND x.last_at = s.ev_at\nWHERE s.ev_cd <> 'R'\nORDER BY s.acc_no;",
+  "hints": [
+    "List all scans of copy 5521 in the sample, by time. How many rows have the time `MAX(ev_at)` finds?",
+    "The latest time is not the latest row. You need an order without ties: first `ev_at`, then something that tells 2 scans of the same minute apart.",
+    "`ROW_NUMBER() OVER (PARTITION BY acc_no ORDER BY ev_at DESC, scan_no DESC)`, keep number 1, and only **then** ask if it is an `R`."
+  ],
+  "approaches": [
+    {
+      "name": "Number the scans of each copy",
+      "summary": "`ROW_NUMBER` with time and then scan number gives exactly 1 last row; check it for `R` afterwards."
+    },
+    {
+      "name": "Last minute, then last number",
+      "summary": "Find the latest minute of each copy, then the greatest scan number inside it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "Joining back on MAX(time) gives 2 rows for some keys. Why, and what helps?",
+    "back": "2 rows share the latest time. Order by the time and then a column that breaks ties, and keep ROW_NUMBER() = 1."
+  },
+  "related": [
+    "fde-where-each-van-was-last",
+    "sql-telecom-plan-on-report-date",
+    "fde-every-student-owes-a-fine"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: Ek Hi Book Do Readers ke Naam",
+      "stem": "Us query ko theek karo jo bahar gayi library copies aur unke readers ki list banati hai.\n\nEk library network isi list se readers ko phone karta hai. Copy 5521 usme do baar thi: Leela (M-63) ke saath, jiske paas book hai, aur Anwar (M-19) ke saath, jiske paas nahi hai. List mein 6,000 copies hain, aur kuch to shelf par khadi hain.\n\n**Table** `SCAN_LOG`, counter par hue har scan ki ek row\n\n| Column | Type | Matlab |\n|---|---|---|\n| `SCAN_NO` | INTEGER, primary key | Scan jab **pahunchta** hai tab server deta hai |\n| `ACC_NO` | TEXT, not null | Copy ka number |\n| `EV_CD` | TEXT, not null | `I` di gayi, `N` renew hui, `R` wapas aayi |\n| `EV_AT` | TEXT, not null | Counter ka time, `YYYY-MM-DD HH:MM`; scanners mein seconds nahi hain |\n| `MEM_NO` | TEXT, not null | Reader; `R` ke liye woh jiske paas copy thi |\n\n- Kisi branch ki line band ho to uske scans ghanton ya dinon baad pahunchte hain. Isliye bada `SCAN_NO` purane scan ka bhi ho sakta hai.\n- Ek copy ke ek hi minute ke scans sahi order mein pahunchte hain: bade `SCAN_NO` wala baad ka hai.\n- Kabhi wapas aayi copy scan nahi hoti. Tab copy seedhe agle reader ke paas chali jaati hai.\n- Copy **bahar** hai agar uska sabse aakhri scan `R` nahi hai, aur woh usi scan ke reader ke paas hai.\n\nJo copy bahar hai uske liye theek 1 row mein **`acc_no`, `mem_no` aur `last_at`** (aakhri scan ka `EV_AT`) **return karo**. **`acc_no` se sort karo, text ki tarah.**",
+      "hints": [
+        "Sample mein copy 5521 ke saare scans time ke hisaab se likho. `MAX(ev_at)` jo time dhoondhta hai, woh kitni rows ka hai?",
+        "Sabse baad ka time sabse baad ki row nahi hai. Aisa order chahiye jisme barabari na ho: pehle `ev_at`, phir kuch jo ek hi minute ke 2 scans ko alag kare.",
+        "`ROW_NUMBER() OVER (PARTITION BY acc_no ORDER BY ev_at DESC, scan_no DESC)`, number 1 rakho, aur **uske baad** hi poocho ki woh `R` hai ya nahi."
+      ],
+      "approaches": [
+        {
+          "name": "Number the scans of each copy",
+          "summary": "Time aur phir scan number ke saath `ROW_NUMBER` theek 1 aakhri row deta hai; `R` uske baad check karo."
+        },
+        {
+          "name": "Last minute, then last number",
+          "summary": "Har copy ka sabse baad ka minute dhoondho, phir us minute ka sabse bada scan number."
+        }
+      ],
+      "revision_card": {
+        "front": "MAX(time) par wapas join karne se kuch keys ki 2 rows aati hain. Kyun, aur kya karein?",
+        "back": "2 rows ka sabse baad ka time ek hi hai. Time aur phir barabari todne wale column se order karo, aur ROW_NUMBER() = 1 rakho."
+      },
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

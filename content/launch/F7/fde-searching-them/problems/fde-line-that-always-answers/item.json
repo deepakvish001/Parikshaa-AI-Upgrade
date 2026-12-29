@@ -1,0 +1,395 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-line-that-always-answers",
+  "version": 1,
+  "title": "Choose a Score Threshold for No Answer",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "retrieval",
+      "evals"
+    ],
+    "patterns": [
+      "threshold-from-examples",
+      "refuse-when-weak"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, helpline, costs and tests; the common practice of choosing a score limit from marked examples and their costs.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f7",
+      "module": "Searching them",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `marked`, `wrong_cost`, `miss_cost`, `asks` and `most`.",
+  "output_format": "For every case one line of JSON: `bar`, `cost` and `replies`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of marked calls ≤ 1000`\n- `0 ≤ number of asks ≤ 20, each with 0 to 20 results`\n- `0 ≤ score ≤ 1000, whole numbers`\n- `1 ≤ wrong_cost, miss_cost ≤ 100`\n- `1 ≤ most ≤ 10`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "wrong_cost",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "miss_cost",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "most",
+      "type": "int",
+      "min": 1,
+      "max": 10,
+      "note": "the most circulars in one reply"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without marked calls the bar is null, the cost 0 and every reply is empty.",
+    "ties": "Of bars with equal cost the higher one is taken, null first of all. In a reply equal scores are ordered by the smaller ID."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-splits-equal-scores.py"
+      },
+      "expect": "WA",
+      "why": "Looks at the cost after every single call, as if two calls with the same score could be treated differently."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-answers-something.py"
+      },
+      "expect": "WA",
+      "why": "Never thinks of the bar null, so a search whose best scores are mostly wrong still talks."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-the-lower-bar.py"
+      },
+      "expect": "WA",
+      "why": "Moves the bar down when the cost is only equal, so it answers more calls wrongly for the same price."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-must-pass-the-bar.py"
+      },
+      "expect": "WA",
+      "why": "Answers only above the bar, so a call with exactly the bar's score, which was counted as answered, gets nothing."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"marked\": [[80, true], [40, false], [60, true], [20, false]], \"wrong_cost\": 5, \"miss_cost\": 1, \"asks\": [[[\"CYC/2\", 30], [\"PEN/14\", 75]], [[\"PON/7\", 45]]], \"most\": 3}\n{\"marked\": [], \"wrong_cost\": 5, \"miss_cost\": 1, \"asks\": [[[\"PEN/14\", 90]]], \"most\": 3}\n",
+          "expected": "{\"bar\": 60, \"cost\": 0, \"replies\": [[\"PEN/14\"], []]}\n{\"bar\": null, \"cost\": 0, \"replies\": [[]]}\n",
+          "explanation": "Case 1: the bar 60 answers both good calls and none of the others. The first new call gets PEN/14 only; the second caller hears that nothing fits, although the search returned PON/7. Case 2: nobody has marked a call, so no score can be trusted yet."
+        },
+        {
+          "input": "2\n{\"marked\": [[70, true], [70, false], [50, true], [30, false]], \"wrong_cost\": 3, \"miss_cost\": 1, \"asks\": [[[\"PEN/14\", 90]]], \"most\": 1}\n{\"marked\": [[70, true], [70, false], [50, true], [30, false]], \"wrong_cost\": 3, \"miss_cost\": 4, \"asks\": [[[\"PEN/14\", 50], [\"CYC/2\", 50], [\"RAT/5\", 49]]], \"most\": 3}\n",
+          "expected": "{\"bar\": null, \"cost\": 2, \"replies\": [[]]}\n{\"bar\": 50, \"cost\": 3, \"replies\": [[\"CYC/2\", \"PEN/14\"]]}\n",
+          "explanation": "The two calls with 70 are answered together: one good, one not. Case 1: the bars 70, 50 and 30 cost 4, 3 and 6; never answering costs 2 misses, 2. Case 2: a miss now costs 4, never answering costs 8, and the bar 50 costs 3. A score of exactly 50 is enough."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"marked\": [[0, true]], \"wrong_cost\": 1, \"miss_cost\": 1, \"asks\": [[[\"A\", 0]], []], \"most\": 1}\n",
+          "note": "one good call"
+        },
+        {
+          "input": "1\n{\"marked\": [[1000, false]], \"wrong_cost\": 1, \"miss_cost\": 1, \"asks\": [], \"most\": 1}\n",
+          "note": "one call that was not good, and no asks"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"marked\": [[50, true], [49, false]], \"wrong_cost\": 1, \"miss_cost\": 1, \"asks\": [[[\"A\", 50]], [[\"B\", 49]]], \"most\": 1}\n",
+          "note": "the score at the bar and one below it"
+        },
+        {
+          "input": "1\n{\"marked\": [[10, true]], \"wrong_cost\": 1, \"miss_cost\": 1, \"asks\": [[[\"B\", 10], [\"A\", 10], [\"C\", 12], [\"D\", 9]]], \"most\": 2}\n",
+          "note": "most cuts the reply"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"marked\": [[60, true], [60, false]], \"wrong_cost\": 2, \"miss_cost\": 2, \"asks\": [[[\"A\", 60]]], \"most\": 1}\n",
+          "note": "answering at 60 costs as much as never answering"
+        },
+        {
+          "input": "1\n{\"marked\": [[90, true], [60, false], [40, true]], \"wrong_cost\": 1, \"miss_cost\": 1, \"asks\": [[[\"A\", 50]], [[\"A\", 95]]], \"most\": 1}\n",
+          "note": "the bars 90 and 40 cost the same: the higher one"
+        },
+        {
+          "input": "1\n{\"marked\": [[90, true], [20, true], [55, true]], \"wrong_cost\": 100, \"miss_cost\": 1, \"asks\": [[[\"A\", 19]], [[\"A\", 20]]], \"most\": 1}\n",
+          "note": "every marked call was good: the lowest score is the bar"
+        },
+        {
+          "input": "1\n{\"marked\": [[95, false], [80, true], [80, true], [70, true]], \"wrong_cost\": 2, \"miss_cost\": 1, \"asks\": [[[\"A\", 70], [\"B\", 95]]], \"most\": 5}\n",
+          "note": "a high score that was wrong, good ones below it"
+        },
+        {
+          "input": "1\n{\"marked\": [[95, false], [80, true], [80, true], [70, true]], \"wrong_cost\": 100, \"miss_cost\": 1, \"asks\": [[[\"A\", 70], [\"B\", 95]]], \"most\": 5}\n",
+          "note": "wrong answers cost far too much"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          80,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          80,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          8,
+          "weak"
+        ],
+        [
+          4,
+          80,
+          12,
+          "weak"
+        ],
+        [
+          5,
+          80,
+          20,
+          "mix"
+        ],
+        [
+          6,
+          100,
+          14,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          25,
+          1000,
+          "large"
+        ],
+        [
+          12,
+          25,
+          1000,
+          "large"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          25,
+          "weak"
+        ],
+        [
+          22,
+          150,
+          25,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "With the bar `null`, which calls cost something? Write that number down first; it is the cost to beat.",
+    "Lower the bar from the highest score down. Each step answers a few calls more: good ones stop costing, the others start to.",
+    "Calls with the same score are answered together or not at all. Take the whole group of a score, then look at the cost, and change the bar only when it is **smaller**."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m² ) per case, with m marked calls",
+      "space": "O(m)",
+      "summary": "For every possible bar go through all the marked calls and add the costs, then take the cheapest, from the highest bar down."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m log m + r log r) per case, with m marked calls and r results",
+      "space": "O(m)",
+      "summary": "Lower the bar one score at a time and keep the running cost: each good call takes its cost away, each other call adds one."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "From which score on may a search show its best result?",
+    "back": "Not from a number that feels right. Mark real calls as good or not, give a price to a wrong answer and to a missed one, and take the bar with the smallest cost. \"Never\" is one of the choices."
+  },
+  "related": [
+    "fde-did-the-new-search-help",
+    "fde-right-for-this-caller",
+    "fde-two-searches-one-screen"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kis Score se Neeche Jawab Nahi Dena, Wo Threshold Chuno",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `marked`, `wrong_cost`, `miss_cost`, `asks` aur `most`.",
+      "output_format": "Har case ke liye JSON ki ek line: `bar`, `cost` aur `replies`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of marked calls ≤ 1000`\n- `0 ≤ number of asks ≤ 20, each with 0 to 20 results`\n- `0 ≤ score ≤ 1000, whole numbers`\n- `1 ≤ wrong_cost, miss_cost ≤ 100`\n- `1 ≤ most ≤ 10`",
+      "statement_rules": {
+        "output_when_empty": "Marked calls na hon to bar null hai, cost 0 aur har reply khaali.",
+        "ties": "Barabar cost wale bars mein ooncha liya jaata hai, null sabse pehle. Reply mein barabar scores chhoti ID se sort hote hain."
+      },
+      "hints": [
+        "Bar `null` ho to kaunsi calls ki keemat lagti hai? Pehle wahi number likho; isi cost ko harana hai.",
+        "Bar ko sabse bade score se neeche laate jao. Har kadam par kuch aur calls ka jawab milta hai: good wali ki keemat hat jaati hai, baaki ki lagne lagti hai.",
+        "Same score wali calls ka jawab ya to saath milta hai ya bilkul nahi. Score ka poora group lo, phir cost dekho, aur bar tabhi badlo jab cost **kam** ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har mumkin bar ke liye saari marked calls dekho aur keemat jodo, phir sabse sasta lo, sabse oonche bar se neeche."
+        },
+        {
+          "name": "optimal",
+          "summary": "Bar ko ek ek score neeche lao aur chalti hui cost rakho: har good call apni keemat hatati hai, har doosri call jodti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: bar 60 dono good calls ka jawab deta hai aur baaki kisi ka nahi. Pehli nayi call ko sirf PEN/14 milta hai; doosre caller ko bataya jaata hai ki kuch theek nahi, jabki search ne PON/7 diya tha. Case 2: kisi ne koi call mark nahi ki, isliye abhi kisi score par bharosa nahi."
+            },
+            {
+              "explanation": "70 wali dono calls ka jawab saath milta hai: ek good, ek nahi. Case 1: bars 70, 50 aur 30 ki cost 4, 3 aur 6 hai; kabhi jawab na dene par 2 misses, yaani 2. Case 2: ab miss ki keemat 4 hai, kabhi jawab na dene ki 8, aur bar 50 ki 3. Theek 50 ka score kaafi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kis score se search apna sabse achha result dikha sakti hai?",
+        "back": "Us number se nahi jo bas sahi lagta hai. Asli calls ko good ya nahi mark karo, galat jawab aur chhoote jawab ki keemat rakho, aur sabse kam cost wala bar lo. \"Kabhi nahi\" bhi ek choice hai."
+      }
+    }
+  }
+}

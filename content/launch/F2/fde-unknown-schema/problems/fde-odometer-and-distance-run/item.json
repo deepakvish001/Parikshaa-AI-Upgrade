@@ -1,0 +1,232 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-odometer-and-distance-run",
+  "version": 1,
+  "title": "Compare Typed Distance with Odometer Readings",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "aggregation"
+    ],
+    "patterns": [
+      "conditional-aggregation"
+    ],
+    "extra": [
+      "consistency-check",
+      "rollover",
+      "null-handling",
+      "case"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own bus depot story, tables, datasets, queries and editorial; the common practice of profiling an unknown table.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "An unknown schema",
+      "position": 8
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "For each bus, count the duty sheets where the typed distance does not agree with the odometer.\n\nA bus depot pays for tyres by distance. The clerk typed the odometer and also the distance, and the 2 should agree.\n\n**Table** `DTY_SHT` (one duty sheet for each time a bus goes out)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `DSNO` | INTEGER, primary key | Sheet number |\n| `BUSCD` | TEXT, not null | Bus |\n| `KM_OUT` | INTEGER | Odometer when the bus left, 0 to 99999 |\n| `KM_IN` | INTEGER | Odometer when it came back, 0 to 99999 |\n| `KM_RUN` | INTEGER | Distance that the clerk typed |\n\n**Rules**\n\n1. **The odometer has only 5 digits.** After 99999 it goes to 0 and starts again. So if `KM_IN` is less than `KM_OUT`, it has passed 0 once on that duty: from 99950 to 30 is 80 km.\n2. Any of the 3 numbers can be NULL. A sheet can be **checked** if all 3 are there.\n3. Its **gap** is the difference between `KM_RUN` and the odometer's distance, never negative.\n\n**Return** for each bus:\n\n- `buscd`\n- `checked`: how many of its sheets can be checked\n- `differ`: how many of the checked sheets have a gap other than 0\n- `not_checked`: how many of its sheets cannot be checked\n- `biggest_gap`: the greatest gap among its checked sheets; 0 if they all agree, and NULL if none can be checked\n\nSort by `differ`, greatest first, then by `buscd`.",
+  "schema_sql": "CREATE TABLE DTY_SHT (\n  DSNO INTEGER PRIMARY KEY,\n  BUSCD TEXT NOT NULL,\n  KM_OUT INTEGER,\n  KM_IN INTEGER,\n  KM_RUN INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO DTY_SHT VALUES (1, 'B-12', 40100, 40280, 180), (2, 'B-12', 40280, 40400, 210), (3, 'B-12', 40400, 40555, 155), (4, 'B-15', 7000, 7090, 90), (5, 'B-15', 7090, 7240, 150);",
+      "explanation": "On sheet 2 the odometer of `B-12` moved from 40280 to 40400, which is 120 km, but 210 was typed: a gap of 90. Its other 2 sheets agree. Both sheets of `B-15` agree, so its biggest gap is 0.",
+      "expected": "B-12\t3\t1\t0\t90\nB-15\t2\t0\t0\t0\n"
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO DTY_SHT VALUES (1, 'B-31', 99950, 30, 80), (2, 'B-31', 30, 150, 100), (3, 'B-31', 150, NULL, 95), (4, 'B-40', NULL, 5200, 60);",
+      "explanation": "Sheet 1: the odometer went from 99950 past 0 to 30, which is 80 km, and it agrees. Sheet 2: 120 km, but 100 was typed, a gap of 20. Sheet 3 has no `KM_IN`. The only sheet of `B-40` cannot be checked, so its biggest gap is NULL.",
+      "expected": "B-31\t2\t1\t1\t20\nB-40\t0\t0\t1\tNULL\n"
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "each-number-missing",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO DTY_SHT VALUES (1, 'B-1', NULL, 200, 100), (2, 'B-1', 100, NULL, 100), (3, 'B-1', 100, 200, NULL), (4, 'B-1', NULL, NULL, NULL), (5, 'B-2', NULL, NULL, 10), (6, 'B-2', 500, 520, 20);"
+    },
+    {
+      "id": "nothing-to-check",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO DTY_SHT VALUES (1, 'B-7', NULL, NULL, 40), (2, 'B-7', 10, 20, NULL), (3, 'B-6', NULL, NULL, NULL);"
+    },
+    {
+      "id": "typed-too-short",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO DTY_SHT VALUES (1, 'B-3', 1000, 1150, 50), (2, 'B-3', 1150, 1200, 60), (3, 'B-4', 500, 620, 12);"
+    },
+    {
+      "id": "past-zero",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO DTY_SHT VALUES (1, 'B-5', 99999, 0, 1), (2, 'B-5', 99900, 0, 100), (3, 'B-5', 99800, 100, 200), (4, 'B-8', 99990, 5, 99985), (5, 'B-9', 0, 99999, 99999);"
+    },
+    {
+      "id": "bus-did-not-move",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO DTY_SHT VALUES (1, 'B-5', 700, 700, 0), (2, 'B-5', 0, 0, 0), (3, 'B-6', 700, 700, 5), (4, 'B-6', 705, 705, NULL);"
+    },
+    {
+      "id": "equal-differ",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO DTY_SHT VALUES (1, 'B-30', 100, 200, 90), (2, 'B-20', 100, 200, 95), (3, 'B-10', 100, 200, 100), (4, 'B-25', 100, 200, 999), (5, 'B-05', 100, 200, 100);"
+    },
+    {
+      "id": "sheet-typed-twice",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO DTY_SHT VALUES (1, 'B-30', 100, 200, 90), (2, 'B-30', 100, 200, 90), (3, 'B-30', 100, 200, 90);"
+    },
+    {
+      "id": "one-sheet",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO DTY_SHT VALUES (1, 'B-30', 88000, 88120, 120);"
+    },
+    {
+      "id": "one-month",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "3 40 1500"
+      }
+    },
+    {
+      "id": "one-year",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "44 150 12000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-modulo-and-buses.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-odometer-never-turns.sql"
+      },
+      "why": "Forgets that the odometer goes back to 0, so an honest sheet shows a gap of 100000."
+    },
+    {
+      "src": {
+        "$file": "wrong-swap-the-readings.sql"
+      },
+      "why": "Uses ABS on the 2 readings, as if they were typed in the wrong order: from 99950 to 30 becomes 99920 km."
+    },
+    {
+      "src": {
+        "$file": "wrong-only-too-long.sql"
+      },
+      "why": "Takes the greatest signed difference, so a distance typed too short never becomes the biggest gap."
+    },
+    {
+      "src": {
+        "$file": "wrong-only-looks-at-distance.sql"
+      },
+      "why": "Calls a sheet checked if the distance is there, although an odometer reading may be missing."
+    }
+  ],
+  "starter": "-- buscd, checked, differ, not_checked, biggest_gap\nSELECT buscd, COUNT(*) AS checked\nFROM DTY_SHT\nWHERE km_run <> km_in - km_out\nGROUP BY buscd;",
+  "hints": [
+    "First work out, for each single sheet, what the odometer says. What must be added when `KM_IN` is less than `KM_OUT`?",
+    "Take `ABS` of `KM_RUN` minus that distance: this is the gap. If any of the 3 numbers is NULL, the gap becomes NULL by itself. That is useful.",
+    "Now group by bus. `COUNT(gap)` counts the checked sheets, `COUNT(*)` all of them, and `MAX(gap)` skips NULL. For `differ`, count a `CASE` that is true when the gap is not 0."
+  ],
+  "approaches": [
+    {
+      "name": "One gap for each sheet",
+      "summary": "Work out the gap once for each sheet, NULL when it cannot be known, and take 4 counts and maxima from it."
+    },
+    {
+      "name": "Checked sheets apart",
+      "summary": "Keep only the complete sheets, take the odometer distance with `% 100000`, and join the results to the list of all buses."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 280
+  },
+  "revision_card": {
+    "front": "2 columns should tell the same story. What do you report?",
+    "back": "How many rows can be compared, how many differ, how many cannot be compared, and the biggest gap. NULL is not \"differs\", and an odometer turns over."
+  },
+  "related": [
+    "fde-waybills-and-cash-receipts",
+    "fde-driver-phones-for-sms",
+    "sql-factory-challan-mismatch"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Type Kiye Distance ko Odometer Readings se Milao",
+      "stem": "Har bus ke liye gino ki kitni duty sheets mein type kiya distance odometer se nahi milta.\n\nEk bus depot tyre ka paisa distance ke hisaab se deta hai. Clerk ne odometer aur distance dono type kiye, aur ye 2 milne chahiye.\n\n**Table** `DTY_SHT` (bus ke har baar nikalne par ek duty sheet)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `DSNO` | INTEGER, primary key | Sheet number |\n| `BUSCD` | TEXT, not null | Bus |\n| `KM_OUT` | INTEGER | Bus nikalte waqt ka odometer, 0 se 99999 |\n| `KM_IN` | INTEGER | Lautne par ka odometer, 0 se 99999 |\n| `KM_RUN` | INTEGER | Clerk ka type kiya distance |\n\n**Rules**\n\n1. **Odometer mein sirf 5 digits hain.** 99999 ke baad woh 0 par jaakar phir se shuru hota hai. Isliye `KM_IN` agar `KM_OUT` se kam hai, to us duty mein woh ek baar 0 se guzra hai: 99950 se 30 tak 80 km hai.\n2. 3 mein se koi bhi number NULL ho sakta hai. Sheet tab **check** ho sakti hai jab uske saare 3 numbers maujood hon.\n3. Uska **gap** `KM_RUN` aur odometer ke distance ka farak hai, jo kabhi negative nahi hota.\n\nHar bus ke liye **return karo**:\n\n- `buscd`\n- `checked`: uski kitni sheets check ho sakti hain\n- `differ`: check hone wali sheets mein se kitni ka gap 0 nahi hai\n- `not_checked`: uski kitni sheets check nahi ho sakti\n- `biggest_gap`: check hone wali sheets ka sabse bada gap; sab milti hain to 0, aur ek bhi check nahi ho sakti to NULL\n\n`differ` se sort karo, sabse zyada pehle, phir `buscd` se.",
+      "hints": [
+        "Pehle har ek sheet ke liye nikaalo ki odometer kya kehta hai. `KM_IN`, `KM_OUT` se kam ho to kya jodna padega?",
+        "`KM_RUN` mein se woh distance ghatao aur `ABS` lo: yahi gap hai. 3 mein se koi bhi number NULL ho to gap khud NULL ho jaata hai. Ye kaam ki baat hai.",
+        "Ab bus se group karo. `COUNT(gap)` check hui sheets ginta hai, `COUNT(*)` saari, aur `MAX(gap)` NULL ko chhod deta hai. `differ` ke liye aisa `CASE` gino jo gap ke 0 na hone par true ho."
+      ],
+      "approaches": [
+        {
+          "name": "One gap for each sheet",
+          "summary": "Har sheet ka gap ek baar nikaalo, pata na ho to NULL, aur usi se 4 counts aur maxima lo."
+        },
+        {
+          "name": "Checked sheets apart",
+          "summary": "Sirf poori sheets rakho, odometer ka distance `% 100000` se nikaalo, aur result ko saari buses ki list se join karo."
+        }
+      ],
+      "revision_card": {
+        "front": "2 columns ko ek hi baat batani chahiye. Report mein kya likhoge?",
+        "back": "Kitni rows compare ho sakti hain, kitni alag hain, kitni compare nahi ho sakti, aur sabse bada gap. NULL ka matlab \"alag\" nahi hai, aur odometer ghoom kar phir se shuru hota hai."
+      },
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

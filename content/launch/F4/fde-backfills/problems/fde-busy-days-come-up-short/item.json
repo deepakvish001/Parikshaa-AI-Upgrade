@@ -1,0 +1,395 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-busy-days-come-up-short",
+  "version": 1,
+  "title": "Fetch Every Row When an API Caps Its Answer",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "apis",
+      "data-sync"
+    ],
+    "patterns": [
+      "adaptive-chunking",
+      "divide-and-conquer",
+      "truncation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, fake board, limits and tests; the common practice of halving a request whose answer may have been cut.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Running the past again",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `first`, `last`, `cap` and `archive`, which goes from a day (as text) to the list of that day's readings. Days without readings are not in it.",
+  "output_format": "For every case one line of JSON: `asked`, the `[a, b]` of your requests in order; `rows`, how many rows you returned; `sum`, the sum of their readings; `sorted`, whether they are in the order of the days; `noted`, the days you noted.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ first ≤ last ≤ 2000, last - first ≤ 100`\n- `1 ≤ cap ≤ 50`\n- `0 ≤ readings on one day ≤ 80, 0 ≤ a reading ≤ 9999`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "cap",
+      "type": "int",
+      "min": 1,
+      "max": 50,
+      "note": "the most rows in one answer"
+    },
+    {
+      "name": "first",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no readings the first answer is empty and complete; both lists are empty.",
+    "no_answer": "A single day with cap rows is noted, also when it has exactly cap readings."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-the-last-day-is-there.py"
+      },
+      "expect": "WA",
+      "why": "Believes a full answer when it reaches the last day asked for, but the cut can fall in the middle of that day."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-full-days-in-silence.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the rows of a full single day and tells nobody that some of them may be missing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bigger-half-first.py"
+      },
+      "expect": "WA",
+      "why": "Gives the odd day to the first half, so with an odd number of days other periods are asked for than agreed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"first\": 1, \"last\": 4, \"cap\": 4, \"archive\": {\"1\": [30], \"2\": [12, 15], \"3\": [40, 41], \"4\": [7]}}\n",
+          "expected": "{\"asked\": [[1, 4], [1, 2], [3, 4]], \"noted\": [], \"rows\": 6, \"sorted\": true, \"sum\": 145}\n",
+          "explanation": "The archive has 6 rows, so the first answer is cut to 4. Each half then brings 3 rows, below the limit, and nothing is missing."
+        },
+        {
+          "input": "1\n{\"first\": 10, \"last\": 12, \"cap\": 3, \"archive\": {\"10\": [5], \"11\": [6, 6, 6, 6, 6], \"12\": [9]}}\n",
+          "expected": "{\"asked\": [[10, 12], [10, 10], [11, 12], [11, 11], [12, 12]], \"noted\": [11], \"rows\": 5, \"sorted\": true, \"sum\": 32}\n",
+          "explanation": "Three days split into 1 and 2. Day 11 alone still brings 3 rows, so it is noted, and its 3 rows are kept: 5 + 18 + 9 = 32."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"first\": 1, \"last\": 1, \"cap\": 1, \"archive\": {}}\n",
+          "note": "one quiet day"
+        },
+        {
+          "input": "1\n{\"first\": 7, \"last\": 7, \"cap\": 1, \"archive\": {\"7\": [0]}}\n",
+          "note": "one full day"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"first\": 1, \"last\": 2, \"cap\": 3, \"archive\": {\"1\": [1, 2], \"2\": [3]}}\n",
+          "note": "exactly cap rows in the period, nothing was cut"
+        },
+        {
+          "input": "1\n{\"first\": 1, \"last\": 2, \"cap\": 4, \"archive\": {\"1\": [1, 2], \"2\": [3]}}\n",
+          "note": "one row below the cap"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"first\": 1, \"last\": 2, \"cap\": 3, \"archive\": {\"1\": [1], \"2\": [2, 3, 4]}}\n",
+          "note": "the cut falls inside the last day"
+        },
+        {
+          "input": "1\n{\"first\": 3, \"last\": 4, \"cap\": 2, \"archive\": {\"4\": [8, 9]}}\n",
+          "note": "a day with exactly cap readings is noted too"
+        },
+        {
+          "input": "1\n{\"first\": 1, \"last\": 5, \"cap\": 1, \"archive\": {\"2\": [4], \"5\": [6, 7]}}\n",
+          "note": "cap 1: every day with a reading is noted"
+        },
+        {
+          "input": "1\n{\"first\": 1, \"last\": 3, \"cap\": 2, \"archive\": {\"1\": [0, 0], \"3\": [0]}}\n",
+          "note": "readings of 0 are rows"
+        },
+        {
+          "input": "1\n{\"first\": 100, \"last\": 200, \"cap\": 5, \"archive\": {}}\n",
+          "note": "no readings in a long period"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          9,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "busy"
+        ],
+        [
+          4,
+          40,
+          9,
+          "busy"
+        ],
+        [
+          5,
+          60,
+          13,
+          "edge"
+        ],
+        [
+          6,
+          60,
+          16,
+          "busy"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          100,
+          101,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          101,
+          "busy"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          7,
+          "edge"
+        ],
+        [
+          22,
+          200,
+          11,
+          "busy"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "With a `cap` of 3, an answer of 3 rows comes back. What do you know about the period, and what not?",
+    "The rule for a half is the same as the rule for the whole. A function that calls itself, or a stack of periods still to ask for, fits well.",
+    "Three endings: fewer than `cap` rows (keep), `cap` rows and one day (keep and note), `cap` rows and more days (drop, then ask for `a … a + n // 2 - 1` and the rest)."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(d) sums per request, d days",
+      "space": "O(d)",
+      "summary": "Count the rows of each day from the archive itself, and split the list of days level by level wherever a part reaches the cap."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r) requests, each part is asked for once",
+      "space": "O(n) rows and O(log d) open halves",
+      "summary": "Ask; keep an answer below the cap; otherwise ask for both halves by the same rule, until a part is one day."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The days of a period as bars of readings, and below them the requests as boxes: a box that comes back full is split into two smaller ones, until every box is below the limit or is one day long.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"cap","kind":"slider","label":{"en":"Most rows an answer","hi-Latn":"Jawab ki row limit"},"values":["5","10","15","40"],"start":1}],"marks":[{"type":"rects","boxes":[[0.55,-0.8,8.45,-0.1]],"tone":"second"},{"type":"rects","boxes":[[0.55,-0.8,8.45,-0.1],[0.55,-1.8,4.45,-1.1]],"tone":"second"},{"type":"rects","boxes":[[0.55,-2.8,2.45,-2.1]],"tone":"good"},{"type":"rects","boxes":[[0.55,-0.8,8.45,-0.1],[0.55,-1.8,4.45,-1.1],[2.55,-2.8,4.45,-2.1]],"tone":"second"},{"type":"rects","boxes":[[0.55,-2.8,2.45,-2.1],[2.55,-3.8,3.45,-3.1]],"tone":"good"},{"type":"rects","boxes":[[0.55,-2.8,2.45,-2.1],[2.55,-3.8,3.45,-3.1],[3.55,-3.8,4.45,-3.1]],"tone":"good"},{"type":"rects","boxes":[[0.55,-0.8,8.45,-0.1],[0.55,-1.8,4.45,-1.1],[2.55,-2.8,4.45,-2.1],[4.55,-1.8,8.45,-1.1]],"tone":"second"},{"type":"rects","boxes":[[0.55,-0.8,8.45,-0.1],[0.55,-1.8,4.45,-1.1],[2.55,-2.8,4.45,-2.1],[4.55,-1.8,8.45,-1.1],[4.55,-2.8,6.45,-2.1]],"tone":"second"},{"type":"rects","boxes":[[4.55,-3.8,5.45,-3.1]],"tone":"bad"},{"type":"rects","boxes":[[4.55,-3.8,5.45,-3.1],[5.55,-3.8,6.45,-3.1]],"tone":"bad"},{"type":"rects","boxes":[[0.55,-2.8,2.45,-2.1],[2.55,-3.8,3.45,-3.1],[3.55,-3.8,4.45,-3.1],[6.55,-2.8,8.45,-2.1]],"tone":"good"},{"type":"rects","boxes":[[0.55,-1.8,4.45,-1.1]],"tone":"good"},{"type":"rects","boxes":[[0.55,-0.8,8.45,-0.1],[4.55,-1.8,8.45,-1.1]],"tone":"second"},{"type":"rects","boxes":[[0.55,-0.8,8.45,-0.1],[4.55,-1.8,8.45,-1.1],[4.55,-2.8,6.45,-2.1]],"tone":"second"},{"type":"rects","boxes":[[0.55,-1.8,4.45,-1.1],[4.55,-3.8,5.45,-3.1]],"tone":"good"},{"type":"rects","boxes":[[5.55,-3.8,6.45,-3.1]],"tone":"bad"},{"type":"rects","boxes":[[0.55,-1.8,4.45,-1.1],[4.55,-3.8,5.45,-3.1],[6.55,-2.8,8.45,-2.1]],"tone":"good"},{"type":"rects","boxes":[[0.55,-1.8,4.45,-1.1],[4.55,-3.8,5.45,-3.1],[5.55,-3.8,6.45,-3.1]],"tone":"good"},{"type":"rects","boxes":[[0.55,-1.8,4.45,-1.1],[4.55,-3.8,5.45,-3.1],[5.55,-3.8,6.45,-3.1],[6.55,-2.8,8.45,-2.1]],"tone":"good"},{"type":"rects","boxes":[[0.55,-0.8,8.45,-0.1]],"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"Days 1 to 8: 5 rows, exactly the limit. Something may be missing, so split.","hi-Latn":"Din 1 se 8: 5 rows, theek limit. Kuch chhoota ho sakta hai, isliye baanto."},"panels":[{"type":"bars","names":["day 1","day 2","day 3","day 4","day 5","day 6","day 7","day 8"],"values":[2,1,3,2,9,11,3,1],"range":[0,12],"tones":["second","second","second","second","second","second","second","second"],"title":{"en":"Readings on each day","hi-Latn":"Har din ki readings"}},{"type":"plot","x":[0.5,8.5],"y":[-4.1,0],"marks":[0],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y","title":{"en":"Requests, split downwards","hi-Latn":"Requests, neeche ki taraf bant-ti hui"}}],"readouts":[{"label":{"en":"requests","hi-Latn":"requests"},"value":"1"},{"label":{"en":"rows kept","hi-Latn":"rakhi rows"},"value":"0"},{"label":{"en":"days to ask about","hi-Latn":"poochhne wale din"},"value":"0","tone":"bad"}]},{"caption":{"en":"Days 1 to 4: 5 rows, exactly the limit. Something may be missing, so split.","hi-Latn":"Din 1 se 4: 5 rows, theek limit. Kuch chhoota ho sakta hai, isliye baanto."},"panels":[{"type":"bars","names":["day 1","day 2","day 3","day 4","day 5","day 6","day 7","day 8"],"values":[2,1,3,2,9,11,3,1],"range":[0,12],"tones":["second","second","second","second","mute","mute","mute","mute"],"title":{"en":"Readings on each day","hi-Latn":"Har din ki readings"}},{"type":"plot","x":[0.5,8.5],"y":[-4.1,0],"marks":[1],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y","title":{"en":"Requests, split downwards","hi-Latn":"Requests, neeche ki taraf bant-ti hui"}}],"readouts":[{"label":{"en":"requests","hi-Latn":"requests"},"value":"2"},{"label":{"en":"rows kept","hi-Latn":"rakhi rows"},"value":"0"},{"label":{"en":"days to ask about","hi-Latn":"poochhne wale din"},"value":"0","tone":"bad"}]},{"caption":{"en":"Days 1 to 2: 3 rows, below the limit of 5. The answer is complete.","hi-Latn":"Din 1 se 2: 3 rows, limit 5 se kam. Jawab poora hai."},"panels":[{"type":"bars","names":["day 1","day 2","day 3","day 4","day 5","day 6","day 7","day 8"],"values":[2,1,3,2,9,11,3,1],"range":[0,12],"tones":["good","good","mute","mute","mute","mute","mute","mute"],"title":{"en":"Readings on each day","hi-Latn":"Har din ki readings"}},{"type":"plot","x":[0.5,8.5],"y":[-4.1,0],"marks":[2,1],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y","title":{"en":"Requests, split downwards","hi-Latn":"Requests, neeche ki taraf bant-ti hui"}}],"readouts":[{"label":{"en":"requests","hi-Latn":"requests"},"value":"3"},{"label":{"en":"rows kept","hi-Latn":"rakhi rows"},"value":"3"},{"label":{"en":"days to ask about","hi-Latn":"poochhne wale din"},"value":"0","tone":"bad"}]},{"caption":{"en":"Days 3 to 4: 5 rows, exactly the limit. Something may be missing, so split.","hi-Latn":"Din 3 se 4: 5 rows, theek limit. Kuch chhoota ho sakta hai, isliye baanto."},"panels":[{"type":"bars","names":["day 1","day 2","day 3","day 4","day 5","day 6","day 7","day 8"],"values":[2,1,3,2,9,11,3,1],"range":[0,12],"tones":["mute","mute","second","second","mute","mute","mute","mute"],"title":{"en":"Readings on each day","hi-Latn":"Har din ki readings"}},{"type":"plot","x":[0.5,8.5],"y":[-4.1,0],"marks":[2,3],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y","title":{"en":"Requests, split downwards","hi-Latn":"Requests, neeche ki taraf bant-ti hui"}}],"readouts":[{"label":{"en":"requests","hi-Latn":"requests"},"value":"4"},{"label":{"en":"rows kept","hi-Latn":"rakhi rows"},"value":"3"},{"label":{"en":"days to ask about","hi-Latn":"poochhne wale din"},"value":"0","tone":"bad"}]},{"caption":{"en":"Day 3: 3 rows, below the limit of 5. The answer is complete.","hi-Latn":"Din 3: 3 rows, limit 5 se kam. Jawab poora hai."},"panels":[{"type":"bars","names":["day 1","day 2","day 3","day 4","day 5","day 6","day 7","day 8"],"values":[2,1,3,2,9,11,3,1],"range":[0,12],"tones":["mute","mute","good","mute","mute","mute","mute","mute"],"title":{"en":"Readings on each day","hi-Latn":"Har din ki readings"}},{"type":"plot","x":[0.5,8.5],"y":[-4.1,0],"marks":[4,3],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y","title":{"en":"Requests, split downwards","hi-Latn":"Requests, neeche ki taraf bant-ti hui"}}],"readouts":[{"label":{"en":"requests","hi-Latn":"requests"},"value":"5"},{"label":{"en":"rows kept","hi-Latn":"rakhi rows"},"value":"6"},{"label":{"en":"days to ask about","hi-Latn":"poochhne wale din"},"value":"0","tone":"bad"}]},{"caption":{"en":"Day 4: 2 rows, below the limit of 5. The answer is complete.","hi-Latn":"Din 4: 2 rows, limit 5 se kam. Jawab poora hai."},"panels":[{"type":"bars","names":["day 1","day 2","day 3","day 4","day 5","day 6","day 7","day 8"],"values":[2,1,3,2,9,11,3,1],"range":[0,12],"tones":["mute","mute","mute","good","mute","mute","mute","mute"],"title":{"en":"Readings on each day","hi-Latn":"Har din ki readings"}},{"type":"plot","x":[0.5,8.5],"y":[-4.1,0],"marks":[5,3],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y","title":{"en":"Requests, split downwards","hi-Latn":"Requests, neeche ki taraf bant-ti hui"}}],"readouts":[{"label":{"en":"requests","hi-Latn":"requests"},"value":"6"},{"label":{"en":"rows kept","hi-Latn":"rakhi rows"},"value":"8"},{"label":{"en":"days to ask about","hi-Latn":"poochhne wale din"},"value":"0","tone":"bad"}]},{"caption":{"en":"Days 5 to 8: 5 rows, exactly the limit. Something may be missing, so split.","hi-Latn":"Din 5 se 8: 5 rows, theek limit. Kuch chhoota ho sakta hai, isliye baanto."},"panels":[{"type":"bars","names":["day 1","day 2","day 3","day 4","day 5","day 6","day 7","day 8"],"values":[2,1,3,2,9,11,3,1],"range":[0,12],"tones":["mute","mute","mute","mute","second","second","second","second"],"title":{"en":"Readings on each day","hi-Latn":"Har din ki readings"}},{"type":"plot","x":[0.5,8.5],"y":[-4.1,0],"marks":[5,6],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y","title":{"en":"Requests, split downwards","hi-Latn":"Requests, neeche ki taraf bant-ti hui"}}],"readouts":[{"label":{"en":"requests","hi-Latn":"requests"},"value":"7"},{"label":{"en":"rows kept","hi-Latn":"rakhi rows"},"value":"8"},{"label":{"en":"days to ask about","hi-Latn":"poochhne wale din"},"value":"0","tone":"bad"}]},{"caption":{"en":"Days 5 to 6: 5 rows, exactly the limit. Something may be missing, so split.","hi-Latn":"Din 5 se 6: 5 rows, theek limit. Kuch chhoota ho sakta hai, isliye baanto."},"panels":[{"type":"bars","names":["day 1","day 2","day 3","day 4","day 5","day 6","day 7","day 8"],"values":[2,1,3,2,9,11,3,1],"range":[0,12],"tones":["mute","mute","mute","mute","second","second","mute","mute"],"title":{"en":"Readings on each day","hi-Latn":"Har din ki readings"}},{"type":"plot","x":[0.5,8.5],"y":[-4.1,0],"marks":[5,7],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y","title":{"en":"Requests, split downwards","hi-Latn":"Requests, neeche ki taraf bant-ti hui"}}],"readouts":[{"label":{"en":"requests","hi-Latn":"requests"},"value":"8"},{"label":{"en":"rows kept","hi-Latn":"rakhi rows"},"value":"8"},{"label":{"en":"days to ask about","hi-Latn":"poochhne wale din"},"value":"0","tone":"bad"}]},{"caption":{"en":"Day 5: 5 rows, the limit, and it is one day. Keep them and note the day.","hi-Latn":"Din 5: 5 rows, yaani limit, aur din ek hi hai. Rows rakho aur din note karo."},"panels":[{"type":"bars","names":["day 1","day 2","day 3","day 4","day 5","day 6","day 7","day 8"],"values":[2,1,3,2,9,11,3,1],"range":[0,12],"tones":["mute","mute","mute","mute","bad","mute","mute","mute"],"title":{"en":"Readings on each day","hi-Latn":"Har din ki readings"}},{"type":"plot","x":[0.5,8.5],"y":[-4.1,0],"marks":[5,7,8],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y","title":{"en":"Requests, split downwards","hi-Latn":"Requests, neeche ki taraf bant-ti hui"}}],"readouts":[{"label":{"en":"requests","hi-Latn":"requests"},"value":"9"},{"label":{"en":"rows kept","hi-Latn":"rakhi rows"},"value":"13"},{"label":{"en":"days to ask about","hi-Latn":"poochhne wale din"},"value":"1","tone":"bad"}]},{"caption":{"en":"Day 6: 5 rows, the limit, and it is one day. Keep them and note the day.","hi-Latn":"Din 6: 5 rows, yaani limit, aur din ek hi hai. Rows rakho aur din note karo."},"panels":[{"type":"bars","names":["day 1","day 2","day 3","day 4","day 5","day 6","day 7","day 8"],"values":[2,1,3,2,9,11,3,1],"range":[0,12],"tones":["mute","mute","mute","mute","mute","bad","mute","mute"],"title":{"en":"Readings on each day","hi-Latn":"Har din ki readings"}},{"type":"plot","x":[0.5,8.5],"y":[-4.1,0],"marks":[5,7,9],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y","title":{"en":"Requests, split downwards","hi-Latn":"Requests, neeche ki taraf bant-ti hui"}}],"readouts":[{"label":{"en":"requests","hi-Latn":"requests"},"value":"10"},{"label":{"en":"rows kept","hi-Latn":"rakhi rows"},"value":"18"},{"label":{"en":"days to ask about","hi-Latn":"poochhne wale din"},"value":"2","tone":"bad"}]},{"caption":{"en":"Days 7 to 8: 4 rows, below the limit of 5. The answer is complete.","hi-Latn":"Din 7 se 8: 4 rows, limit 5 se kam. Jawab poora hai."},"panels":[{"type":"bars","names":["day 1","day 2","day 3","day 4","day 5","day 6","day 7","day 8"],"values":[2,1,3,2,9,11,3,1],"range":[0,12],"tones":["mute","mute","mute","mute","mute","mute","good","good"],"title":{"en":"Readings on each day","hi-Latn":"Har din ki readings"}},{"type":"plot","x":[0.5,8.5],"y":[-4.1,0],"marks":[10,7,9],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y","title":{"en":"Requests, split downwards","hi-Latn":"Requests, neeche ki taraf bant-ti hui"}}],"readouts":[{"label":{"en":"requests","hi-Latn":"requests"},"value":"11"},{"label":{"en":"rows kept","hi-Latn":"rakhi rows"},"value":"22"},{"label":{"en":"days to ask about","hi-Latn":"poochhne wale din"},"value":"2","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Days 1 to 8: 10 rows, exactly the limit. Something may be missing, so split.","hi-Latn":"Din 1 se 8: 10 rows, theek limit. Kuch chhoota ho sakta hai, isliye baanto."},"panels":[{"type":"bars","names":["day 1","day 2","day 3","day 4","day 5","day 6","day 7","day 8"],"values":[2,1,3,2,9,11,3,1],"range":[0,12],"tones":["second","second","second","second","second","second","second","second"],"title":{"en":"Readings on each day","hi-Latn":"Har din ki readings"}},{"type":"plot","x":[0.5,8.5],"y":[-4.1,0],"marks":[0],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y","title":{"en":"Requests, split downwards","hi-Latn":"Requests, neeche ki taraf bant-ti hui"}}],"readouts":[{"label":{"en":"requests","hi-Latn":"requests"},"value":"1"},{"label":{"en":"rows kept","hi-Latn":"rakhi rows"},"value":"0"},{"label":{"en":"days to ask about","hi-Latn":"poochhne wale din"},"value":"0","tone":"bad"}]},{"caption":{"en":"Days 1 to 4: 8 rows, below the limit of 10. The answer is complete.","hi-Latn":"Din 1 se 4: 8 rows, limit 10 se kam. Jawab poora hai."},"panels":[{"type":"bars","names":["day 1","day 2","day 3","day 4","day 5","day 6","day 7","day 8"],"values":[2,1,3,2,9,11,3,1],"range":[0,12],"tones":["good","good","good","good","mute","mute","mute","mute"],"title":{"en":"Readings on each day","hi-Latn":"Har din ki readings"}},{"type":"plot","x":[0.5,8.5],"y":[-4.1,0],"marks":[11,0],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y","title":{"en":"Requests, split downwards","hi-Latn":"Requests, neeche ki taraf bant-ti hui"}}],"readouts":[{"label":{"en":"requests","hi-Latn":"requests"},"value":"2"},{"label":{"en":"rows kept","hi-Latn":"rakhi rows"},"value":"8"},{"label":{"en":"days to ask about","hi-Latn":"poochhne wale din"},"value":"0","tone":"bad"}]},{"caption":{"en":"Days 5 to 8: 10 rows, exactly the limit. Something may be missing, so split.","hi-Latn":"Din 5 se 8: 10 rows, theek limit. Kuch chhoota ho sakta hai, isliye baanto."},"panels":[{"type":"bars","names":["day 1","day 2","day 3","day 4","day 5","day 6","day 7","day 8"],"values":[2,1,3,2,9,11,3,1],"range":[0,12],"tones":["mute","mute","mute","mute","second","second","second","second"],"title":{"en":"Readings on each day","hi-Latn":"Har din ki readings"}},{"type":"plot","x":[0.5,8.5],"y":[-4.1,0],"marks":[11,12],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y","title":{"en":"Requests, split downwards","hi-Latn":"Requests, neeche ki taraf bant-ti hui"}}],"readouts":[{"label":{"en":"requests","hi-Latn":"requests"},"value":"3"},{"label":{"en":"rows kept","hi-Latn":"rakhi rows"},"value":"8"},{"label":{"en":"days to ask about","hi-Latn":"poochhne wale din"},"value":"0","tone":"bad"}]},{"caption":{"en":"Days 5 to 6: 10 rows, exactly the limit. Something may be missing, so split.","hi-Latn":"Din 5 se 6: 10 rows, theek limit. Kuch chhoota ho sakta hai, isliye baanto."},"panels":[{"type":"bars","names":["day 1","day 2","day 3","day 4","day 5","day 6","day 7","day 8"],"values":[2,1,3,2,9,11,3,1],"range":[0,12],"tones":["mute","mute","mute","mute","second","second","mute","mute"],"title":{"en":"Readings on each day","hi-Latn":"Har din ki readings"}},{"type":"plot","x":[0.5,8.5],"y":[-4.1,0],"marks":[11,13],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y","title":{"en":"Requests, split downwards","hi-Latn":"Requests, neeche ki taraf bant-ti hui"}}],"readouts":[{"label":{"en":"requests","hi-Latn":"requests"},"value":"4"},{"label":{"en":"rows kept","hi-Latn":"rakhi rows"},"value":"8"},{"label":{"en":"days to ask about","hi-Latn":"poochhne wale din"},"value":"0","tone":"bad"}]},{"caption":{"en":"Day 5: 9 rows, below the limit of 10. The answer is complete.","hi-Latn":"Din 5: 9 rows, limit 10 se kam. Jawab poora hai."},"panels":[{"type":"bars","names":["day 1","day 2","day 3","day 4","day 5","day 6","day 7","day 8"],"values":[2,1,3,2,9,11,3,1],"range":[0,12],"tones":["mute","mute","mute","mute","good","mute","mute","mute"],"title":{"en":"Readings on each day","hi-Latn":"Har din ki readings"}},{"type":"plot","x":[0.5,8.5],"y":[-4.1,0],"marks":[14,13],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y","title":{"en":"Requests, split downwards","hi-Latn":"Requests, neeche ki taraf bant-ti hui"}}],"readouts":[{"label":{"en":"requests","hi-Latn":"requests"},"value":"5"},{"label":{"en":"rows kept","hi-Latn":"rakhi rows"},"value":"17"},{"label":{"en":"days to ask about","hi-Latn":"poochhne wale din"},"value":"0","tone":"bad"}]},{"caption":{"en":"Day 6: 10 rows, the limit, and it is one day. Keep them and note the day.","hi-Latn":"Din 6: 10 rows, yaani limit, aur din ek hi hai. Rows rakho aur din note karo."},"panels":[{"type":"bars","names":["day 1","day 2","day 3","day 4","day 5","day 6","day 7","day 8"],"values":[2,1,3,2,9,11,3,1],"range":[0,12],"tones":["mute","mute","mute","mute","mute","bad","mute","mute"],"title":{"en":"Readings on each day","hi-Latn":"Har din ki readings"}},{"type":"plot","x":[0.5,8.5],"y":[-4.1,0],"marks":[14,13,15],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y","title":{"en":"Requests, split downwards","hi-Latn":"Requests, neeche ki taraf bant-ti hui"}}],"readouts":[{"label":{"en":"requests","hi-Latn":"requests"},"value":"6"},{"label":{"en":"rows kept","hi-Latn":"rakhi rows"},"value":"27"},{"label":{"en":"days to ask about","hi-Latn":"poochhne wale din"},"value":"1","tone":"bad"}]},{"caption":{"en":"Days 7 to 8: 4 rows, below the limit of 10. The answer is complete.","hi-Latn":"Din 7 se 8: 4 rows, limit 10 se kam. Jawab poora hai."},"panels":[{"type":"bars","names":["day 1","day 2","day 3","day 4","day 5","day 6","day 7","day 8"],"values":[2,1,3,2,9,11,3,1],"range":[0,12],"tones":["mute","mute","mute","mute","mute","mute","good","good"],"title":{"en":"Readings on each day","hi-Latn":"Har din ki readings"}},{"type":"plot","x":[0.5,8.5],"y":[-4.1,0],"marks":[16,13,15],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y","title":{"en":"Requests, split downwards","hi-Latn":"Requests, neeche ki taraf bant-ti hui"}}],"readouts":[{"label":{"en":"requests","hi-Latn":"requests"},"value":"7"},{"label":{"en":"rows kept","hi-Latn":"rakhi rows"},"value":"31"},{"label":{"en":"days to ask about","hi-Latn":"poochhne wale din"},"value":"1","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Days 1 to 8: 15 rows, exactly the limit. Something may be missing, so split.","hi-Latn":"Din 1 se 8: 15 rows, theek limit. Kuch chhoota ho sakta hai, isliye baanto."},"panels":[{"type":"bars","names":["day 1","day 2","day 3","day 4","day 5","day 6","day 7","day 8"],"values":[2,1,3,2,9,11,3,1],"range":[0,12],"tones":["second","second","second","second","second","second","second","second"],"title":{"en":"Readings on each day","hi-Latn":"Har din ki readings"}},{"type":"plot","x":[0.5,8.5],"y":[-4.1,0],"marks":[0],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y","title":{"en":"Requests, split downwards","hi-Latn":"Requests, neeche ki taraf bant-ti hui"}}],"readouts":[{"label":{"en":"requests","hi-Latn":"requests"},"value":"1"},{"label":{"en":"rows kept","hi-Latn":"rakhi rows"},"value":"0"},{"label":{"en":"days to ask about","hi-Latn":"poochhne wale din"},"value":"0","tone":"bad"}]},{"caption":{"en":"Days 1 to 4: 8 rows, below the limit of 15. The answer is complete.","hi-Latn":"Din 1 se 4: 8 rows, limit 15 se kam. Jawab poora hai."},"panels":[{"type":"bars","names":["day 1","day 2","day 3","day 4","day 5","day 6","day 7","day 8"],"values":[2,1,3,2,9,11,3,1],"range":[0,12],"tones":["good","good","good","good","mute","mute","mute","mute"],"title":{"en":"Readings on each day","hi-Latn":"Har din ki readings"}},{"type":"plot","x":[0.5,8.5],"y":[-4.1,0],"marks":[11,0],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y","title":{"en":"Requests, split downwards","hi-Latn":"Requests, neeche ki taraf bant-ti hui"}}],"readouts":[{"label":{"en":"requests","hi-Latn":"requests"},"value":"2"},{"label":{"en":"rows kept","hi-Latn":"rakhi rows"},"value":"8"},{"label":{"en":"days to ask about","hi-Latn":"poochhne wale din"},"value":"0","tone":"bad"}]},{"caption":{"en":"Days 5 to 8: 15 rows, exactly the limit. Something may be missing, so split.","hi-Latn":"Din 5 se 8: 15 rows, theek limit. Kuch chhoota ho sakta hai, isliye baanto."},"panels":[{"type":"bars","names":["day 1","day 2","day 3","day 4","day 5","day 6","day 7","day 8"],"values":[2,1,3,2,9,11,3,1],"range":[0,12],"tones":["mute","mute","mute","mute","second","second","second","second"],"title":{"en":"Readings on each day","hi-Latn":"Har din ki readings"}},{"type":"plot","x":[0.5,8.5],"y":[-4.1,0],"marks":[11,12],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y","title":{"en":"Requests, split downwards","hi-Latn":"Requests, neeche ki taraf bant-ti hui"}}],"readouts":[{"label":{"en":"requests","hi-Latn":"requests"},"value":"3"},{"label":{"en":"rows kept","hi-Latn":"rakhi rows"},"value":"8"},{"label":{"en":"days to ask about","hi-Latn":"poochhne wale din"},"value":"0","tone":"bad"}]},{"caption":{"en":"Days 5 to 6: 15 rows, exactly the limit. Something may be missing, so split.","hi-Latn":"Din 5 se 6: 15 rows, theek limit. Kuch chhoota ho sakta hai, isliye baanto."},"panels":[{"type":"bars","names":["day 1","day 2","day 3","day 4","day 5","day 6","day 7","day 8"],"values":[2,1,3,2,9,11,3,1],"range":[0,12],"tones":["mute","mute","mute","mute","second","second","mute","mute"],"title":{"en":"Readings on each day","hi-Latn":"Har din ki readings"}},{"type":"plot","x":[0.5,8.5],"y":[-4.1,0],"marks":[11,13],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y","title":{"en":"Requests, split downwards","hi-Latn":"Requests, neeche ki taraf bant-ti hui"}}],"readouts":[{"label":{"en":"requests","hi-Latn":"requests"},"value":"4"},{"label":{"en":"rows kept","hi-Latn":"rakhi rows"},"value":"8"},{"label":{"en":"days to ask about","hi-Latn":"poochhne wale din"},"value":"0","tone":"bad"}]},{"caption":{"en":"Day 5: 9 rows, below the limit of 15. The answer is complete.","hi-Latn":"Din 5: 9 rows, limit 15 se kam. Jawab poora hai."},"panels":[{"type":"bars","names":["day 1","day 2","day 3","day 4","day 5","day 6","day 7","day 8"],"values":[2,1,3,2,9,11,3,1],"range":[0,12],"tones":["mute","mute","mute","mute","good","mute","mute","mute"],"title":{"en":"Readings on each day","hi-Latn":"Har din ki readings"}},{"type":"plot","x":[0.5,8.5],"y":[-4.1,0],"marks":[14,13],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y","title":{"en":"Requests, split downwards","hi-Latn":"Requests, neeche ki taraf bant-ti hui"}}],"readouts":[{"label":{"en":"requests","hi-Latn":"requests"},"value":"5"},{"label":{"en":"rows kept","hi-Latn":"rakhi rows"},"value":"17"},{"label":{"en":"days to ask about","hi-Latn":"poochhne wale din"},"value":"0","tone":"bad"}]},{"caption":{"en":"Day 6: 11 rows, below the limit of 15. The answer is complete.","hi-Latn":"Din 6: 11 rows, limit 15 se kam. Jawab poora hai."},"panels":[{"type":"bars","names":["day 1","day 2","day 3","day 4","day 5","day 6","day 7","day 8"],"values":[2,1,3,2,9,11,3,1],"range":[0,12],"tones":["mute","mute","mute","mute","mute","good","mute","mute"],"title":{"en":"Readings on each day","hi-Latn":"Har din ki readings"}},{"type":"plot","x":[0.5,8.5],"y":[-4.1,0],"marks":[17,13],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y","title":{"en":"Requests, split downwards","hi-Latn":"Requests, neeche ki taraf bant-ti hui"}}],"readouts":[{"label":{"en":"requests","hi-Latn":"requests"},"value":"6"},{"label":{"en":"rows kept","hi-Latn":"rakhi rows"},"value":"28"},{"label":{"en":"days to ask about","hi-Latn":"poochhne wale din"},"value":"0","tone":"bad"}]},{"caption":{"en":"Days 7 to 8: 4 rows, below the limit of 15. The answer is complete.","hi-Latn":"Din 7 se 8: 4 rows, limit 15 se kam. Jawab poora hai."},"panels":[{"type":"bars","names":["day 1","day 2","day 3","day 4","day 5","day 6","day 7","day 8"],"values":[2,1,3,2,9,11,3,1],"range":[0,12],"tones":["mute","mute","mute","mute","mute","mute","good","good"],"title":{"en":"Readings on each day","hi-Latn":"Har din ki readings"}},{"type":"plot","x":[0.5,8.5],"y":[-4.1,0],"marks":[18,13],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y","title":{"en":"Requests, split downwards","hi-Latn":"Requests, neeche ki taraf bant-ti hui"}}],"readouts":[{"label":{"en":"requests","hi-Latn":"requests"},"value":"7"},{"label":{"en":"rows kept","hi-Latn":"rakhi rows"},"value":"32"},{"label":{"en":"days to ask about","hi-Latn":"poochhne wale din"},"value":"0","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Days 1 to 8: 32 rows, below the limit of 40. The answer is complete.","hi-Latn":"Din 1 se 8: 32 rows, limit 40 se kam. Jawab poora hai."},"panels":[{"type":"bars","names":["day 1","day 2","day 3","day 4","day 5","day 6","day 7","day 8"],"values":[2,1,3,2,9,11,3,1],"range":[0,12],"tones":["good","good","good","good","good","good","good","good"],"title":{"en":"Readings on each day","hi-Latn":"Har din ki readings"}},{"type":"plot","x":[0.5,8.5],"y":[-4.1,0],"marks":[19],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y","title":{"en":"Requests, split downwards","hi-Latn":"Requests, neeche ki taraf bant-ti hui"}}],"readouts":[{"label":{"en":"requests","hi-Latn":"requests"},"value":"1"},{"label":{"en":"rows kept","hi-Latn":"rakhi rows"},"value":"32"},{"label":{"en":"days to ask about","hi-Latn":"poochhne wale din"},"value":"0","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "An API gives at most 1,000 rows and one answer has exactly 1,000. What do you do?",
+    "back": "Treat it as cut. Ask again for smaller pieces until every answer is below the limit, and report the smallest piece that still is not."
+  },
+  "related": [
+    "fde-old-readings-month-by-month",
+    "fde-night-load-stopped",
+    "web-old-jobs-page-by-page"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "API Jawab Kaat De tab bhi Saari Rows Laana",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `first`, `last`, `cap` aur `archive`, jo din (text mein) se us din ki readings ki list tak jaata hai. Bina reading wale din usmein nahi hain.",
+      "output_format": "Har case ke liye JSON ki ek line: `asked`, tumhari requests ke `[a, b]` kram se; `rows`, tumne kitni rows return ki; `sum`, unki readings ka jod; `sorted`, wo dinon ke kram mein hain ya nahi; `noted`, tumhare note kiye hue din.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ first ≤ last ≤ 2000, last - first ≤ 100`\n- `1 ≤ cap ≤ 50`\n- `0 ≤ readings on one day ≤ 80, 0 ≤ a reading ≤ 9999`",
+      "statement_rules": {
+        "output_when_empty": "Reading na ho to pehla jawab khaali aur poora hai; dono lists khaali hain.",
+        "no_answer": "Akela din jismein cap rows aayi wo note hota hai, chahe uski readings theek cap hi hon."
+      },
+      "hints": [
+        "`cap` 3 hai aur 3 rows ka jawab aata hai. Period ke baare mein tumhe kya pata hai, aur kya nahi?",
+        "Aadhe hisse ka niyam wahi hai jo poore ka. Khud ko call karne wala function, ya baaki periods ka stack, yahan theek baithta hai.",
+        "Teen ant hain: `cap` se kam rows (rakho), `cap` rows aur ek din (rakho aur note karo), `cap` rows aur zyada din (phenko, phir `a … a + n // 2 - 1` aur baaki maango)."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Archive se har din ki rows gino, aur dinon ki list ko level by level wahan kaato jahan koi hissa cap tak pahunchta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Maango; cap se kam jawab rakho; warna usi niyam se dono aadhe maango, jab tak hissa ek din ka na ho jaaye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Archive mein 6 rows hain, isliye pehla jawab 4 par kat jaata hai. Phir har aadhe hisse se 3 rows aati hain, limit se kam, aur kuch nahi chhoot-ta."
+            },
+            {
+              "explanation": "Teen din 1 aur 2 mein bant-te hain. Din 11 akela bhi 3 rows laata hai, isliye wo note hota hai, aur uski 3 rows rakhi jaati hain: 5 + 18 + 9 = 32."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Period ke din readings ki bars ki tarah, aur neeche requests boxes ki tarah: jo box poora bhara aata hai wo do chhote boxes mein bant-ta hai, jab tak har box limit se neeche na ho ya ek din ka na ho."
+        }
+      ],
+      "revision_card": {
+        "front": "API zyada se zyada 1,000 rows deti hai aur ek jawab mein theek 1,000 hain. Kya karoge?",
+        "back": "Use kata hua maano. Chhote hisse dobara maango jab tak har jawab limit se kam na ho, aur jo sabse chhota hissa phir bhi bhara aaye use report karo."
+      }
+    }
+  }
+}

@@ -1,0 +1,211 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-minutes-in-each-step",
+  "version": 1,
+  "title": "Total Waiting Time in Each Request Step",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "dates"
+    ],
+    "patterns": [
+      "time-in-status"
+    ],
+    "extra": [
+      "lead",
+      "aggregation",
+      "open-interval"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "As it was on that day",
+      "position": 7
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Find how many minutes requests for a new broadband connection spend in each waiting step.\n\nA connection takes twelve days, and the survey and cable teams blame each other. Shalini, who runs both, wants the facts.\n\n**Table** `request_log`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `log_id` | INTEGER, primary key | |\n| `request_id` | INTEGER, not null | |\n| `moved_at` | TEXT, not null | `'YYYY-MM-DD HH:MM'`, when the request entered this step |\n| `step` | TEXT, not null | `'asked'`, `'survey'`, `'cable'`, `'customer'` (waiting for the customer), `'live'` or `'dropped'` |\n\n**Table** `report_now`: `now_at` (TEXT, not null), one row, the minute of the report, in the same form.\n\n- A request is in a step from its row until its **next row**, by `moved_at`, then `log_id`. The last step runs until `now_at`.\n- If a request comes back to a step, both stays count.\n- A row with the same step as the one before is only a note: the step goes on.\n- Ignore rows with `moved_at` **after** `now_at`: they are only planned.\n- `'live'` and `'dropped'` are not waiting: do not count them. A dropped request can be taken up again.\n\n**Return**, for every waiting step that at least one request entered, **`step`, `requests`** (how many **different** requests), **`total_minutes`** (of all together) **and `minutes_per_request`** (`total_minutes` divided by `requests`, **rounded down**). **Sort by `total_minutes` from most to least, then by `step`.**",
+  "schema_sql": "CREATE TABLE request_log (\n  log_id INTEGER PRIMARY KEY,\n  request_id INTEGER NOT NULL,\n  moved_at TEXT NOT NULL,\n  step TEXT NOT NULL\n);\nCREATE TABLE report_now (\n  now_at TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO report_now VALUES ('2027-05-10 12:00');\nINSERT INTO request_log VALUES\n(1,701,'2027-05-10 08:00','asked'),\n(2,701,'2027-05-10 08:30','survey'),\n(3,701,'2027-05-10 10:30','cable'),\n(4,701,'2027-05-10 11:30','live'),\n(5,702,'2027-05-10 09:00','asked'),\n(6,702,'2027-05-10 10:00','survey');",
+      "expected": "survey\t2\t240\t120\nasked\t2\t90\t45\ncable\t1\t60\t60\n",
+      "explanation": "Request 701 spent 120 minutes in survey, and 702 has been there for 120 minutes and still is. After 11:30 nothing is counted for 701, because it is live."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO report_now VALUES ('2027-05-12 18:00');\nINSERT INTO request_log VALUES\n(1,11,'2027-05-12 09:00','customer'),\n(2,11,'2027-05-12 15:00','cable'),\n(3,12,'2027-05-12 10:00','cable'),\n(4,12,'2027-05-12 11:15','live'),\n(5,13,'2027-05-12 16:00','customer');",
+      "expected": "customer\t2\t480\t240\ncable\t2\t255\t127\n",
+      "explanation": "Customer: 360 minutes of request 11 and 120 of request 13, which is still waiting. That is 480 for two requests. Cable: 180 and 75, and 255 / 2 is rounded down to 127."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "planned-visits",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO report_now VALUES ('2027-05-10 12:00');\nINSERT INTO request_log VALUES\n(1,1,'2027-05-10 10:00','survey'),(2,1,'2027-05-11 09:00','cable'),(3,1,'2027-05-12 09:00','live'),\n(4,2,'2027-05-11 10:00','asked'),(5,3,'2027-05-10 11:00','customer'),(6,3,'2027-05-10 12:00','cable'),(7,3,'2027-05-10 12:01','live');"
+    },
+    {
+      "id": "back-to-the-same-step",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO report_now VALUES ('2027-05-10 12:00');\nINSERT INTO request_log VALUES\n(1,1,'2027-05-10 08:00','cable'),(2,1,'2027-05-10 08:20','customer'),(3,1,'2027-05-10 09:20','cable'),(4,1,'2027-05-10 09:45','customer'),(5,1,'2027-05-10 11:45','cable'),\n(6,2,'2027-05-10 11:00','cable');"
+    },
+    {
+      "id": "notes-in-the-log",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO report_now VALUES ('2027-05-10 12:00');\nINSERT INTO request_log VALUES\n(1,1,'2027-05-10 08:00','survey'),(2,1,'2027-05-10 08:30','survey'),(3,1,'2027-05-10 08:30','survey'),(4,1,'2027-05-10 10:00','cable'),(5,2,'2027-05-10 11:00','survey');"
+    },
+    {
+      "id": "dropped-and-taken-up-again",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO report_now VALUES ('2027-05-20 12:00');\nINSERT INTO request_log VALUES\n(1,1,'2027-05-10 08:00','asked'),(2,1,'2027-05-10 09:00','dropped'),(3,1,'2027-05-18 09:00','survey'),(4,1,'2027-05-18 09:30','live'),\n(5,2,'2027-05-19 09:00','asked'),(6,2,'2027-05-19 09:45','dropped'),(7,3,'2027-05-19 09:00','live');"
+    },
+    {
+      "id": "two-steps-in-one-minute",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO report_now VALUES ('2027-05-10 12:00');\nINSERT INTO request_log VALUES\n(3,1,'2027-05-10 08:00','survey'),(2,1,'2027-05-10 08:00','asked'),(4,1,'2027-05-10 09:00','live'),\n(7,2,'2027-05-10 10:00','asked'),(9,2,'2027-05-10 11:00','cable'),(8,2,'2027-05-10 11:00','customer'),\n(10,3,'2027-05-10 11:00','survey'),(11,4,'2027-05-10 11:30','customer');"
+    },
+    {
+      "id": "one-request-just-now",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO report_now VALUES ('2027-05-10 12:00');\nINSERT INTO request_log VALUES (1,1,'2027-05-10 12:00','asked');"
+    },
+    {
+      "id": "many-days-and-odd-minutes",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO report_now VALUES ('2028-03-01 00:07');\nINSERT INTO request_log VALUES\n(1,1,'2027-12-31 23:59','asked'),(2,1,'2028-01-01 00:02','survey'),(3,1,'2028-02-28 23:41','cable'),\n(4,2,'2028-02-29 13:13','asked'),(5,2,'2028-02-29 13:14','survey'),(6,2,'2028-02-29 14:01','customer'),(7,3,'2028-02-29 07:07','cable'),(8,3,'2028-02-29 08:08','live');"
+    },
+    {
+      "id": "many-rows-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "2 60 40"
+      }
+    },
+    {
+      "id": "many-rows-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "19 900 5"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-number-and-self-join.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-planned-row-ends-the-stay.sql"
+      },
+      "why": "Leaves the planned rows in while looking for the next row, so a stay runs on into the future."
+    },
+    {
+      "src": {
+        "$file": "wrong-stays-counted-as-requests.sql"
+      },
+      "why": "Counts stays, not different requests: one that came back to a step is counted twice and the average is too small."
+    },
+    {
+      "src": {
+        "$file": "wrong-ended-rows-removed-first.sql"
+      },
+      "why": "Removes the dropped rows before looking for the next row, so the time as dropped is added to the step before."
+    }
+  ],
+  "starter": "-- step, requests, total_minutes, minutes_per_request\nSELECT step, COUNT(*) AS requests, 0 AS total_minutes, 0 AS minutes_per_request\nFROM request_log\nGROUP BY step\nORDER BY total_minutes DESC, step;",
+  "hints": [
+    "Write the stays of request 701 as a small table: step, from, until. Which row gives the end of each stay, and what ends the last one?",
+    "The order of the work decides: first throw away the planned rows, then find each row's next row, and only then leave out `'live'` and `'dropped'`.",
+    "`LEAD(moved_at, 1, now_at)` gives the end, with `now_at` when there is no next row. Get whole minutes from the seconds of `strftime('%s', …)`, and count the requests with `DISTINCT`."
+  ],
+  "approaches": [
+    {
+      "name": "LEAD with now as the last end",
+      "summary": "Give every row the time of the next row, or now, as its end; then add up the minutes for each step."
+    },
+    {
+      "name": "Number the rows and join",
+      "summary": "Number the rows of each request and join row n to row n + 1; first add up for each request, then for each step."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "related": [
+    "fde-plan-periods-for-new-billing",
+    "fde-live-lines-at-month-end",
+    "sql-food-delivery-rider-status-spells"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Request ke Har Step mein Kul Waiting Time",
+      "stem": "Nikaalo ki naye broadband connection ki requests har waiting step mein kitne minute rehti hain.\n\nConnection mein barah din lagte hain, aur survey aur cable team ek doosre ko dosh deti hain. Dono ki head Shalini ko sach jaanna hai.\n\n**Table** `request_log`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `log_id` | INTEGER, primary key | |\n| `request_id` | INTEGER, not null | |\n| `moved_at` | TEXT, not null | `'YYYY-MM-DD HH:MM'`, jab request is step mein aayi |\n| `step` | TEXT, not null | `'asked'`, `'survey'`, `'cable'`, `'customer'` (customer ka intezaar), `'live'` ya `'dropped'` |\n\n**Table** `report_now`: `now_at` (TEXT, not null), ek row, report ka minute, usi form mein.\n\n- Request apni row se **agli row** tak us step mein hai, order `moved_at`, phir `log_id`. Aakhri step `now_at` tak chalta hai.\n- Request kisi step mein wapas aaye to dono baar ka time ginta hai.\n- Pichhli row jaisa hi step ho to wo sirf note hai: step chalta rehta hai.\n- `now_at` ke **baad** ke `moved_at` wali rows chhod do: wo sirf plan hain.\n- `'live'` aur `'dropped'` intezaar nahi hain: unhe mat gino. Dropped request phir uthayi ja sakti hai.\n\nHar waiting step ke liye jisme kam se kam ek request aayi, **`step`, `requests`** (kitni **alag alag** requests), **`total_minutes`** (sabka milakar) **aur `minutes_per_request`** (`total_minutes` ko `requests` se divide karke, **neeche round**) **return karo**. **`total_minutes` se sort karo, zyada se kam, phir `step` se.**",
+      "hints": [
+        "Request 701 ke stays ek chhoti table mein likho: step, kab se, kab tak. Har stay ka end kaun si row deti hai, aur aakhri ko kya khatam karta hai?",
+        "Kaam ka order hi faisla karta hai: pehle plan ki hui rows hatao, phir har row ki agli row dhoondo, aur tabhi `'live'` aur `'dropped'` ko chhodo.",
+        "`LEAD(moved_at, 1, now_at)` end deta hai, aur agli row na ho to `now_at`. Poore minute `strftime('%s', …)` ke seconds se nikalo, aur requests `DISTINCT` se gino."
+      ],
+      "approaches": [
+        {
+          "name": "LEAD with now as the last end",
+          "summary": "Har row ko agli row ka time, ya now, end ki tarah do; phir har step ke minutes jodo."
+        },
+        {
+          "name": "Number the rows and join",
+          "summary": "Har request ki rows ko number do aur row n ko row n + 1 se jodo; pehle har request ka jodo, phir har step ka."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

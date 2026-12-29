@@ -1,0 +1,367 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-wedding-letter-half-empty",
+  "version": 1,
+  "title": "Fill a Prompt Template and Report Missing Values",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 880,
+  "tags": {
+    "topics": [
+      "llm",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "prompt-template",
+      "single-pass-replace"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, letters and tests; the common practice of a prompt template that refuses to run with a value missing.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f6",
+      "module": "Prompts as code",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `template` and `values`. A `\\n` in a text is a new line and `\\u0020` is a space.",
+  "output_format": "For every case one line of JSON: what you returned, with `None` written as `null`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ length of template ≤ 2000`\n- `0 ≤ number of values ≤ 20`\n- `a number is from 0 to 10^9, a text has at most 200 characters`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty template gives an empty text and nothing missing.",
+    "no_answer": "With a missing place there is no text at all, only the names."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fills-one-after-another.py"
+      },
+      "expect": "WA",
+      "why": "Replaces name after name in the growing text, so a value that looks like a place is filled as well."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-counts-as-missing.py"
+      },
+      "expect": "WA",
+      "why": "Tests the value with \"not value\", so an advance of 0 rupees looks like a fact nobody entered."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-blank-text-goes-out.py"
+      },
+      "expect": "WA",
+      "why": "Looks only for None, so an empty name or date goes to the model as a hole in the sentence."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"template\": \"Write to {guest_name} about the {event} on {date}.\", \"values\": {\"guest_name\": \"Meenakshi Iyer\", \"event\": \"sangeet\", \"date\": \"12 February\", \"hall\": \"Lotus Lawn\"}}\n{\"template\": \"Write to {guest_name}: the hall is booked for {date}. Repeat {date} once.\", \"values\": {\"guest_name\": \"Harpreet Gill\", \"date\": null}}\n",
+          "expected": "{\"missing\": [], \"text\": \"Write to Meenakshi Iyer about the sangeet on 12 February.\"}\n{\"missing\": [\"date\"], \"text\": null}\n",
+          "explanation": "Case 1: all three places have a value, and `hall` is not asked for. Case 2: `date` is there but it is `None`, so no text goes out, and the name is told once."
+        },
+        {
+          "input": "2\n{\"template\": \"Ask {guest_name} to pay {advance} rupees. Answer as {ok: true}.\", \"values\": {\"guest_name\": \"the {event} team\", \"advance\": 0, \"event\": \"reception\"}}\n{\"template\": \"{hall}, {guests} guests, {hall}\", \"values\": {\"hall\": \" \", \"food\": \"veg\"}}\n",
+          "expected": "{\"missing\": [], \"text\": \"Ask the {event} team to pay 0 rupees. Answer as {ok: true}.\"}\n{\"missing\": [\"hall\", \"guests\"], \"text\": null}\n",
+          "explanation": "Case 1: `0` is a value; `{event}` came in with a value, so it stays; `{ok: true}` is not a place. Case 2: `hall` holds only a space and `guests` is not there."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"template\": \"\", \"values\": {}}\n",
+          "note": "nothing in the template"
+        },
+        {
+          "input": "1\n{\"template\": \"{date}\", \"values\": {\"date\": \"3 May\"}}\n",
+          "note": "one place and nothing else"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"template\": \"{a}{}{_}\", \"values\": {\"a\": 1, \"_\": \"x\"}}\n",
+          "note": "a name of one letter, and brackets without a name"
+        },
+        {
+          "input": "1\n{\"template\": \"Hall {hall} on {date\", \"values\": {\"hall\": \"Lotus Lawn\"}}\n",
+          "note": "the template ends in the middle of a place"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"template\": \"Advance: {advance}\", \"values\": {\"advance\": 0}}\n",
+          "note": "an advance of 0 rupees is a fact"
+        },
+        {
+          "input": "1\n{\"template\": \"{menu} for {guest_name}\", \"values\": {\"menu\": \"\", \"guest_name\": \" \\u0020 \"}}\n",
+          "note": "an empty text and a text of spaces are both missing"
+        },
+        {
+          "input": "1\n{\"template\": \"{hall} and {event}\", \"values\": {\"hall\": \"{event}\", \"event\": \"{hall}\"}}\n",
+          "note": "two values that name each other"
+        },
+        {
+          "input": "1\n{\"template\": \"{{date}} {Date} { date } {date2}\", \"values\": {\"date\": \"9 June\"}}\n",
+          "note": "doubled brackets: the inner pair is a place"
+        },
+        {
+          "input": "1\n{\"template\": \"To {guest_name} at {hall}\", \"values\": {\"guest_name\": \"अंजलि राव\", \"hall\": \"C:\\\\new\\\\1\"}}\n",
+          "note": "a value with a backslash and one with other letters go in as they are"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          4,
+          "missing"
+        ],
+        [
+          3,
+          40,
+          4,
+          "nested"
+        ],
+        [
+          4,
+          40,
+          4,
+          "braces"
+        ],
+        [
+          5,
+          60,
+          5,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          5,
+          "missing"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          40,
+          "braces"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          8,
+          "nested"
+        ],
+        [
+          22,
+          200,
+          8,
+          "missing"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does your code do when the advance is `0`? And when the family's name is written as `{date}`?",
+    "Find the places in the template first. Look at them one by one, from left to right, and never look inside a value.",
+    "`re.finditer` gives each place with its start and end. Collect the missing names; if there are none, `re.sub` with a function puts all the values in at one go."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) per case",
+      "space": "O(n)",
+      "summary": "Walk over the template one character at a time. At a bracket, read on as long as the letters fit, and see whether the place closes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per case",
+      "space": "O(n)",
+      "summary": "Find all places once, collect the missing names, and only when there are none replace every place in one single pass."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does a prompt template do when a value is missing?",
+    "back": "It refuses. It gives back the names that are missing and no text, because a model fills a hole with something that only sounds right."
+  },
+  "related": [
+    "fde-every-hall-its-own-note",
+    "fde-hindi-helper-skips-the-advance",
+    "py-school-office-fill-blanks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Prompt Template Bharo aur Missing Values Batao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `template` aur `values`. Text mein `\\n` nayi line hai aur `\\u0020` space hai.",
+      "output_format": "Har case ke liye JSON ki ek line: jo tumne return kiya; `None` yahan `null` likha jaata hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ length of template ≤ 2000`\n- `0 ≤ number of values ≤ 20`\n- `a number is from 0 to 10^9, a text has at most 200 characters`",
+      "statement_rules": {
+        "output_when_empty": "Khaali template se khaali text milta hai aur kuch missing nahi.",
+        "no_answer": "Ek bhi jagah missing ho to text hota hi nahi, sirf naam hote hain."
+      },
+      "hints": [
+        "Advance `0` ho to tumhara code kya karta hai? Aur jab parivaar ka naam `{date}` likha ho?",
+        "Pehle template ki jagahein dhoondho. Unhe ek ek karke baayein se daayein dekho, aur value ke andar kabhi mat jhaanko.",
+        "`re.finditer` har jagah ka start aur end deta hai. Missing naam jama karo; koi na ho to `re.sub` ek function ke saath saari values ek hi baar mein daal deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Template par ek ek character chalo. Bracket mile to jab tak letters theek hain aage padho, aur dekho ki jagah band hoti hai ya nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saari jagahein ek baar dhoondho, missing naam jama karo, aur koi missing na ho tabhi ek hi baar mein har jagah bharo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: teeno jagahon ki value hai, aur `hall` kisi ne maanga nahi. Case 2: `date` hai to sahi par `None` hai, isliye koi text nahi jaata, aur naam ek baar bataya jaata hai."
+            },
+            {
+              "explanation": "Case 1: `0` bhi value hai; `{event}` ek value ke saath aaya, isliye waisa hi rehta hai; `{ok: true}` jagah nahi hai. Case 2: `hall` mein sirf ek space hai aur `guests` hai hi nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Prompt template mein koi value missing ho to wo kya kare?",
+        "back": "Mana kar de. Missing naam lautaaye aur text na de, kyunki model khaali jagah ko aisi baat se bhar deta hai jo bas sahi lagti hai."
+      }
+    }
+  }
+}

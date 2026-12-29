@@ -1,0 +1,354 @@
+=== meta
+n: 6
+slug: fde-courier-says-wait
+title: The courier says wait
+title_hg: Courier kehta hai ruko
+level: L2
+rating: 1450
+topics: apis, retries
+patterns: backoff, time-budget
+fn: book_pickup
+related: fde-webhooks-in, fde-pages-and-cursors
+origin: Our own story, client, numbers and tests; the common practice of waiting between tries within a time budget.
+
+=== statement.en
+A customer's shop books pickups through a courier's API. In the evening the courier is often busy. Your code must be patient, but the shopkeeper is waiting at the counter, so not for ever.
+
+**Write `book_pickup(client, budget, base, cap)`.** `client` is given to you:
+
+- `client.send()` makes one call and returns a dict: `{"status": 201}`, and sometimes `"retry_after"`, the seconds the courier asks you to wait. A `status` of `0` means that the call timed out. A call takes time.
+- `client.now()` is the number of seconds since the start.
+- `client.sleep(s)` waits `s` seconds.
+
+Call once. **Try again only** after a status of `0`, `429`, `500`, `502`, `503` or `504`; every other status is final. Before try number `k + 1` (the first retry has `k = 1`), wait:
+
+- `retry_after` seconds, when the last answer has it, even if it is more than `cap`;
+- otherwise `base * 2 ** (k - 1)` seconds, but never more than `cap`.
+
+If the wait would end **after** `budget`, do not wait: stop there. A wait that ends exactly at `budget` is allowed. Return the last status.
+
+The program around your function plays the courier and prints what you returned and every wait you made.
+
+=== statement.hg
+Ek customer ki dukaan courier ki API se pickup book karti hai. Shaam ko courier aksar busy hota hai. Tumhare code ko sabr rakhna hai, par dukaandaar counter par khada hai, isliye hamesha ke liye nahi.
+
+**`book_pickup(client, budget, base, cap)` likho.** `client` tumhe diya gaya hai:
+
+- `client.send()` ek call karta hai aur dict lautata hai: `{"status": 201}`, aur kabhi `"retry_after"` bhi, yaani courier kitne second rukne ko kehta hai. `status` ka `0` hona matlab call time out ho gayi. Call mein time lagta hai.
+- `client.now()` shuru se ab tak ke seconds deta hai.
+- `client.sleep(s)` `s` second rukta hai.
+
+Ek baar call karo. **Dobara sirf tab** try karo jab status `0`, `429`, `500`, `502`, `503` ya `504` ho; baaki har status aakhri hai. Try number `k + 1` se pehle (pehli retry mein `k = 1`) itna ruko:
+
+- `retry_after` second, jab pichhle jawab mein ho, chahe wo `cap` se zyada ho;
+- warna `base * 2 ** (k - 1)` second, par `cap` se zyada kabhi nahi.
+
+Agar wait `budget` ke **baad** khatam hoga, to mat ruko: wahin band karo. Jo wait theek `budget` par khatam ho, wo chalega. Aakhri status return karo.
+
+Function ke aas paas ka program courier ban jaata hai, aur tumhara return kiya hua status aur har wait print karta hai.
+
+=== input.en
+The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `budget`, `base`, `cap`, and `replies`, the courier's answers in order. In a reply, `takes` is how many seconds the call takes. After the last reply the courier repeats it.
+
+=== input.hg
+Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `budget`, `base`, `cap`, aur `replies`, yaani courier ke jawab kram se. Reply mein `takes` batata hai ki call kitne second leti hai. Aakhri reply ke baad courier usi ko dohraata hai.
+
+=== output.en
+For every case one line of JSON: `status`, the value you returned; `tries`, how many calls you made; `waits`, the waits in order.
+
+=== output.hg
+Har case ke liye JSON ki ek line: `status`, jo tumne return kiya; `tries`, kitni calls ki; `waits`, saare wait kram se.
+
+=== constraints
+- `1 ≤ t ≤ 200`
+- `1 ≤ number of replies ≤ 40`
+- `0 ≤ budget ≤ 5000`
+- `1 ≤ base ≤ cap ≤ 1000`
+- `0 ≤ takes ≤ 60, 1 ≤ retry_after ≤ 2000, all whole numbers`
+
+=== vars
+t int 1 200
+budget int 0 5000 # seconds
+base int 1 1000
+cap int 1 1000
+
+=== rules.en
+output_when_empty: There is always at least one reply.
+no_answer: When the budget ends the tries, return the last status, whatever it is.
+
+=== rules.hg
+output_when_empty: Kam se kam ek reply hamesha hoti hai.
+no_answer: Budget khatam hone par aakhri status return karo, jo bhi ho.
+
+=== hints.en
+- Write down the time after each call and each wait for sample 1. Which number do you compare with `budget`?
+- One loop is enough: call, decide whether the status is final, work out the wait, check the clock, sleep.
+- The check is `client.now() + wait > budget`. Ask the clock after the call, because the call itself took time.
+
+=== hints.hg
+- Sample 1 ke liye har call aur har wait ke baad ka time likho. `budget` se kis number ko milaoge?
+- Ek loop kaafi hai: call karo, dekho status aakhri hai ya nahi, wait nikalo, ghadi dekho, sleep karo.
+- Check hai `client.now() + wait > budget`. Ghadi call ke baad dekho, kyunki call mein bhi time laga.
+
+=== brute
+time: O(r) per case
+space: O(r)
+en: Play the whole evening on paper first: list every call with its end time, then cut the list where a wait would pass the budget.
+hg: Pehle poori shaam kaagaz par chalao: har call aur uske khatam hone ka time likho, phir list wahan kaato jahan wait budget ke paar jaata hai.
+code:
+import json
+
+
+def evening(case):
+    replies = case["replies"]
+    clock, waits, k = 0, [], 0
+    while True:
+        r = replies[k] if k < len(replies) else replies[-1]
+        clock += r["takes"]
+        if r["status"] not in (0, 429, 500, 502, 503, 504):
+            break
+        wait = r.get("retry_after")
+        if wait is None:
+            wait = case["base"]
+            for _ in range(k):
+                wait = min(case["cap"], wait * 2)
+        if clock + wait > case["budget"]:
+            break
+        clock += wait
+        waits.append(wait)
+        k += 1
+    return {"status": r["status"], "tries": k + 1, "waits": waits}
+
+
+for _ in range(int(input())):
+    print(json.dumps(evening(json.loads(input())), sort_keys=True))
+
+=== optimal
+time: O(r) per case
+space: O(1)
+en: One loop that calls, stops on a final status, and sleeps only when the wait still ends within the budget.
+hg: Ek loop jo call karta hai, aakhri status par rukta hai, aur tabhi sota hai jab wait budget ke andar khatam ho.
+
+=== py
+import json
+
+AGAIN = {0, 429, 500, 502, 503, 504}
+
+
+class Courier:
+    """The courier's side: it answers from a list and keeps the clock."""
+
+    def __init__(self, replies):
+        self.replies, self.clock, self.tries, self.waits = replies, 0, 0, []
+
+    def send(self):
+        r = self.replies[min(self.tries, len(self.replies) - 1)]
+        self.tries += 1
+        if self.tries > 20000:
+            sys.exit("more than 20000 calls: does your loop end?")
+        self.clock += r["takes"]
+        return {k: v for k, v in r.items() if k != "takes"}
+
+    def now(self):
+        return self.clock
+
+    def sleep(self, s):
+        self.clock += s
+        self.waits.append(s)
+
+
+def book_pickup(client, budget, base, cap):
+    #> # TODO: call, and try again while it makes sense ~ return client.send()["status"]
+    k = 0
+    while True:
+        answer = client.send()
+        if answer["status"] not in AGAIN:
+            return answer["status"]
+        k += 1
+        wait = answer.get("retry_after")
+        if wait is None:
+            wait = min(cap, base * 2 ** (k - 1))
+        if client.now() + wait > budget:
+            return answer["status"]
+        client.sleep(wait)
+    #<
+
+
+def main():
+    for _ in range(int(input())):
+        case = json.loads(input())
+        client = Courier(case["replies"])
+        status = book_pickup(client, case["budget"], case["base"], case["cap"])
+        print(json.dumps({"status": status, "tries": client.tries, "waits": client.waits}, sort_keys=True))
+
+
+main()
+
+=== wrong caps-what-was-asked py WA
+why: Cuts the courier's own retry_after down to cap, so it comes back while the courier is still closed.
+<<<
+            wait = min(cap, base * 2 ** (k - 1))
+---
+            wait = base * 2 ** (k - 1)
+        wait = min(cap, wait)
+>>>
+
+=== wrong repeats-every-error py WA
+why: Repeats a 400 or a 409 too, which will never succeed and only wastes the shopkeeper's time.
+<<<
+        if answer["status"] not in AGAIN:
+---
+        if 0 < answer["status"] < 400:
+>>>
+
+=== wrong checks-before-the-wait py WA
+why: Looks only at whether the budget is over now, so the last wait can end long after it.
+<<<
+        if client.now() + wait > budget:
+---
+        if client.now() >= budget:
+>>>
+
+=== gen
+import json
+seed, t, n, kind = A[0], A[1], A[2], A[3]
+print(t)
+for _ in range(t):
+    base = rng.randint(1, 5)
+    cap = rng.randint(base, 40)
+    replies = []
+    for i in range(rng.randint(1, n)):
+        bad = [0, 429, 500, 502, 503, 504]
+        status = rng.choice(bad if kind in ("busy", "asked") or rng.random() < 0.75 else [201, 400, 401, 409, 422, 501])
+        r = {"status": status, "takes": rng.choice([0, 1, 2, 5, 30])}
+        if status in (429, 503) and (kind == "asked" or rng.random() < 0.4):
+            r["retry_after"] = rng.randint(1, 2000 if kind == "asked" else 60)
+        replies.append(r)
+    if kind != "busy" and rng.random() < 0.6:
+        replies.append({"status": 201, "takes": 1})
+    budget = rng.choice([0, 1, 3, 7, 15, 31, 60, 120]) if kind == "tight" else rng.randint(0, 5000 if kind == "asked" else 400)
+    print(json.dumps({"budget": budget, "base": base, "cap": cap, "replies": replies}))
+
+=== valid
+import json
+t = ints(1, 1, 200)[0]
+for _ in range(t):
+    c = json.loads(line())
+    need(set(c) == {"budget", "base", "cap", "replies"}, "budget, base, cap and replies")
+    need(0 <= c["budget"] <= 5000 and 1 <= c["base"] <= c["cap"] <= 1000, "budget, base or cap out of range")
+    need(1 <= len(c["replies"]) <= 41, "1 to 40 replies")
+    for r in c["replies"]:
+        need(0 <= r["takes"] <= 60 and 1 <= r.get("retry_after", 1) <= 2000, "takes or retry_after out of range")
+
+=== sample
+2
+{"budget": 20, "base": 2, "cap": 5, "replies": [{"status": 503, "takes": 1}, {"status": 0, "takes": 5}, {"status": 201, "takes": 1}]}
+{"budget": 60, "base": 1, "cap": 8, "replies": [{"status": 429, "takes": 1, "retry_after": 30}, {"status": 429, "takes": 1, "retry_after": 30}]}
+->
+{"status": 201, "tries": 3, "waits": [2, 4]}
+{"status": 429, "tries": 2, "waits": [30]}
+en: Case 1: the first call ends at 1, a wait of 2 at 3, the second call at 8, a wait of 4 at 12, and the third call is accepted. Case 2: at 32 seconds another 30 would end at 62, after the budget of 60.
+hg: Case 1: pehli call 1 par khatam, 2 ka wait 3 par, doosri call 8 par, 4 ka wait 12 par, aur teesri call maan li jaati hai. Case 2: 32 second par aur 30 rukna 62 par khatam hota, 60 ke budget ke baad.
+
+=== sample
+1
+{"budget": 100, "base": 1, "cap": 8, "replies": [{"status": 409, "takes": 2}, {"status": 201, "takes": 1}]}
+->
+{"status": 409, "tries": 1, "waits": []}
+en: 409 says that this pickup is booked already. It is final, so there is no second call.
+hg: 409 kehta hai ki ye pickup pehle se book hai. Ye aakhri jawab hai, isliye doosri call nahi hoti.
+
+=== tests minimal
+# accepted at once
+1
+{"budget": 0, "base": 1, "cap": 1, "replies": [{"status": 201, "takes": 0}]}
+---
+# no time for even one wait
+1
+{"budget": 0, "base": 1, "cap": 1, "replies": [{"status": 503, "takes": 0}]}
+
+=== tests boundary
+# a wait that ends exactly at the budget is allowed
+1
+{"budget": 4, "base": 3, "cap": 3, "replies": [{"status": 500, "takes": 1}, {"status": 201, "takes": 9}]}
+---
+# one second less
+1
+{"budget": 3, "base": 3, "cap": 3, "replies": [{"status": 500, "takes": 1}, {"status": 201, "takes": 9}]}
+
+=== tests edge
+# the courier asks for more than cap
+1
+{"budget": 500, "base": 1, "cap": 8, "replies": [{"status": 503, "takes": 1, "retry_after": 90}, {"status": 201, "takes": 1}]}
+---
+# growing waits go on counting after a retry_after
+1
+{"budget": 500, "base": 1, "cap": 100, "replies": [{"status": 500, "takes": 1}, {"status": 429, "takes": 1, "retry_after": 7}, {"status": 500, "takes": 1}, {"status": 201, "takes": 1}]}
+---
+# only timeouts, until the budget ends
+1
+{"budget": 100, "base": 2, "cap": 10, "replies": [{"status": 0, "takes": 5}]}
+---
+# 501 is final although it starts with 5
+1
+{"budget": 100, "base": 2, "cap": 10, "replies": [{"status": 501, "takes": 5}, {"status": 201, "takes": 1}]}
+---
+# the call itself uses up the budget
+1
+{"budget": 20, "base": 1, "cap": 10, "replies": [{"status": 504, "takes": 30}, {"status": 201, "takes": 1}]}
+
+=== args random_small
+1 40 4 mix
+2 40 6 mix
+3 40 6 tight
+4 40 5 busy
+5 40 5 asked
+6 60 8 mix
+
+=== args random_large
+11 200 40 mix
+12 200 40 busy
+
+=== args anti
+21 200 12 tight
+22 200 12 asked
+
+=== card.en
+front: Which three things decide whether a failed call is tried again?
+back: The status (only failures that may pass by themselves), the wait (theirs if they gave one, else growing up to a cap), and whether that wait still ends within the time budget.
+
+=== card.hg
+front: Fail hui call dobara karni hai ya nahi, ye kaunsi teen baatein tay karti hain?
+back: Status (sirf wo failure jo apne aap theek ho sakti hain), wait (unhone diya ho to unka, warna badhta hua, cap tak), aur wo wait time budget ke andar khatam hota hai ya nahi.
+
+=== editorial.en
+task: Repeat a call only while it can help and while there is still time.
+sample: In case 1 the waits are 2 and 4, and the last call is accepted. In case 2 a second wait of 30 would pass the budget, so 429 is returned.
+points:
+- `retry_after` is the courier's own word: it is followed even above `cap`.
+- `cap` limits only the waits you work out yourself.
+- The clock moves during a call too.
+note: In a real client you also add a little random time to each wait, so that a thousand shops do not come back in the same second.
+example: a sweet shop on a festival evening
+walk: Budget 10, base 1, cap 4. A 500 at second 1, wait 1, a 500 at second 3, wait 2, a 500 at second 6. The next wait is 4 and ends at 10, exactly the budget, so it is allowed.
+why: It shows that the limit belongs to the end of the wait and not to the beginning.
+brute: Work out the whole evening from the list of replies: the end of each call, then each wait, and cut where the budget is passed. It gives the right numbers, but a real client does not know the replies in advance.
+optimal: Keep one loop. Call, and return at once if the status is final. Otherwise count the retry, take `retry_after` or the growing wait with its cap, and ask the clock whether that wait ends in time. Only then sleep. Each reply is looked at once.
+mistake: Checking the budget before working out the wait. The check passes at second 59 of 60, and then the code sleeps for 30 seconds more.
+last: Decide with the time at which the wait would end, not with the time now.
+
+=== editorial.hg
+task: Call ko tabhi tak dohrao jab tak fayda ho sakta hai aur time bacha hai.
+sample: Case 1 mein wait 2 aur 4 hain, aur aakhri call maan li jaati hai. Case 2 mein 30 ka doosra wait budget ke paar jaata, isliye 429 return hota hai.
+points:
+- `retry_after` courier ki apni baat hai: `cap` se upar ho tab bhi maani jaati hai.
+- `cap` sirf un waits ko rokta hai jo tum khud nikalte ho.
+- Call ke dauraan bhi ghadi chalti hai.
+note: Asli client mein har wait mein thoda random time bhi jodte hain, taaki hazaar dukaanein ek hi second mein wapas na aayein.
+example: tyohaar ki shaam ki mithai ki dukaan
+walk: Budget 10, base 1, cap 4. Second 1 par 500, wait 1, second 3 par 500, wait 2, second 6 par 500. Agla wait 4 hai aur 10 par khatam hota hai, theek budget par, isliye chalega.
+why: Ye dikhata hai ki limit wait ke ant par lagti hai, shuruaat par nahi.
+brute: Replies ki list se poori shaam nikalo: har call ka ant, phir har wait, aur jahan budget paar ho wahan kaato. Numbers sahi aate hain, par asli client ko replies pehle se pata nahi hoti.
+optimal: Ek hi loop rakho. Call karo, aur status aakhri ho to turant return karo. Warna retry gino, `retry_after` ya cap wala badhta wait lo, aur ghadi se poocho ki wait time par khatam hoga ya nahi. Tabhi sleep karo. Har reply ek hi baar dekhi jaati hai.
+mistake: Wait nikalne se pehle budget dekhna. 60 mein se second 59 par check paas ho jaata hai, aur phir code 30 second aur sota hai.
+last: Faisla us time se karo jab wait khatam hoga, abhi ke time se nahi.

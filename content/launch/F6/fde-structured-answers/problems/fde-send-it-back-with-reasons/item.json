@@ -1,0 +1,382 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-send-it-back-with-reasons",
+  "version": 1,
+  "title": "Repair Loop That Sends Errors Back to the Model",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1540,
+  "tags": {
+    "topics": [
+      "llm",
+      "apis"
+    ],
+    "patterns": [
+      "repair-loop",
+      "conversation-roles"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, message format and tests; the common practice of sending a model its own answer back with the list of errors.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f6",
+      "module": "Answers a program can use",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `message`, `max_tries`, `first`, the model's first reply, and `fixes`: for a field, the values that the model tries one after the other when it is told about that field. The last value is used again and again. A field without an entry is never changed. Under `reply` stand whole replies.",
+  "output_format": "For every case one line of JSON: `answer`, what you returned, and `told`: for each call the errors that you sent with it.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ max_tries ≤ 8`\n- `0 ≤ length of message ≤ 300`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "max_tries",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The first call tells no errors, so told always begins with an empty list.",
+    "no_answer": "When the calls are used up, request is None and errors holds the errors of the last reply."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-whole-talk.py"
+      },
+      "expect": "FAIL",
+      "why": "Appends to the old messages, so from the third call on the model sees all its earlier mistakes as well."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-call-too-many.py"
+      },
+      "expect": "WA",
+      "why": "Reads max_tries as the number of repairs after the first call and pays for one call more."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gives-any-json-to-check.py"
+      },
+      "expect": "FAIL",
+      "why": "Thinks that text which can be read as JSON is a request, and check breaks on a list or on null."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-names-one-error-a-time.py"
+      },
+      "expect": "WA",
+      "why": "Sends only the first error, so a request with three faults needs three more calls instead of one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"message\": \"Hotel in Goa from 14 March for two\", \"max_tries\": 3, \"first\": \"{\\\"kind\\\": \\\"hotel\\\", \\\"city\\\": \\\"Goa\\\", \\\"travellers\\\": \\\"two\\\", \\\"date\\\": \\\"2027-03-14\\\"}\", \"fixes\": {\"travellers\": [2]}}\n",
+          "expected": "{\"answer\": {\"errors\": [], \"request\": {\"city\": \"Goa\", \"date\": \"2027-03-14\", \"kind\": \"hotel\", \"travellers\": 2}}, \"told\": [[], [\"travellers: must be a whole number from 1 to 9\"]]}\n",
+          "explanation": "The first reply has `\"two\"` as travellers. The second call sends this reply back with one error line, and the model changes only that field."
+        },
+        {
+          "input": "2\n{\"message\": \"Train to Leh\", \"max_tries\": 3, \"first\": \"[]\", \"fixes\": {\"reply\": [\"{\\\"kind\\\": \\\"train\\\", \\\"city\\\": \\\"Leh\\\"}\"], \"travellers\": [1], \"date\": [\"soon\", \"2027-01-01\"]}}\n{\"message\": \"Bus to Pune\", \"max_tries\": 1, \"first\": \"{\\\"kind\\\": \\\"bus\\\", \\\"city\\\": \\\"Pune\\\", \\\"travellers\\\": 1, \\\"date\\\": \\\"2027-01-01\\\"}\", \"fixes\": {\"kind\": [\"train\"]}}\n",
+          "expected": "{\"answer\": {\"errors\": [\"date: must look like 2027-03-14\"], \"request\": null}, \"told\": [[], [\"reply: must be one JSON object\"], [\"travellers: must be a whole number from 1 to 9\", \"date: must look like 2027-03-14\"]]}\n{\"answer\": {\"errors\": [\"kind: must be flight, train or hotel\"], \"request\": null}, \"told\": [[]]}\n",
+          "explanation": "Case 1: `[]` is JSON but not an object. The third reply still has a bad date, and no call is left. Case 2: with one call there is no repair at all."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"message\": \"x\", \"max_tries\": 1, \"first\": \"{\\\"kind\\\": \\\"train\\\", \\\"city\\\": \\\"Pune\\\", \\\"travellers\\\": 1, \\\"date\\\": \\\"2027-01-01\\\"}\", \"fixes\": {}}\n",
+          "note": "good at once"
+        },
+        {
+          "input": "1\n{\"message\": \"\", \"max_tries\": 1, \"first\": \"\", \"fixes\": {}}\n",
+          "note": "one call and no JSON"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"message\": \"x\", \"max_tries\": 3, \"first\": \"{\\\"kind\\\": \\\"train\\\", \\\"city\\\": \\\"Pune\\\", \\\"travellers\\\": 0, \\\"date\\\": \\\"2027-01-01\\\"}\", \"fixes\": {\"travellers\": [10, 9]}}\n",
+          "note": "good with the very last call"
+        },
+        {
+          "input": "1\n{\"message\": \"x\", \"max_tries\": 2, \"first\": \"{\\\"kind\\\": \\\"train\\\", \\\"city\\\": \\\"Pune\\\", \\\"travellers\\\": 0, \\\"date\\\": \\\"2027-01-01\\\"}\", \"fixes\": {\"travellers\": [10, 9]}}\n",
+          "note": "one call less for the same talk"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n{\"message\": \"x\", \"max_tries\": 2, \"first\": \"null\", \"fixes\": {}}\n{\"message\": \"x\", \"max_tries\": 2, \"first\": \"7\", \"fixes\": {}}\n{\"message\": \"x\", \"max_tries\": 2, \"first\": \"\\\"hotel\\\"\", \"fixes\": {}}\n",
+          "note": "null, a number and a text are JSON, but no request"
+        },
+        {
+          "input": "1\n{\"message\": \"x\", \"max_tries\": 2, \"first\": \"{}\", \"fixes\": {\"kind\": [\"hotel\"], \"city\": [\"Goa\"], \"travellers\": [2], \"date\": [\"2027-01-01\"]}}\n",
+          "note": "an empty object has every fault"
+        },
+        {
+          "input": "1\n{\"message\": \"x\", \"max_tries\": 6, \"first\": \"{\\\"kind\\\": \\\"boat\\\", \\\"city\\\": \\\"Goa\\\", \\\"travellers\\\": 2, \\\"date\\\": \\\"2027-01-01\\\"}\", \"fixes\": {}}\n",
+          "note": "the model never repairs the field"
+        },
+        {
+          "input": "1\n{\"message\": \"two\\nlines\", \"max_tries\": 4, \"first\": \" {\\\"kind\\\":\\\"hotel\\\",\\\"city\\\":\\\"Zoë's\\\"} \", \"fixes\": {\"travellers\": [true, 3], \"date\": [\"2027-01-01\"]}}\n",
+          "note": "the reply is sent back unchanged, with its odd spacing"
+        },
+        {
+          "input": "1\n{\"message\": \"x\", \"max_tries\": 4, \"first\": \"Sure!\", \"fixes\": {\"reply\": [\"[1]\", \"{\\\"kind\\\": \\\"hotel\\\", \\\"city\\\": \\\"Goa\\\", \\\"travellers\\\": 2, \\\"date\\\": \\\"2027-01-01\\\"}\"]}}\n",
+          "note": "from no JSON to a list to a good request"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "many"
+        ],
+        [
+          3,
+          40,
+          5,
+          "text"
+        ],
+        [
+          4,
+          40,
+          6,
+          "slow"
+        ],
+        [
+          5,
+          60,
+          4,
+          "clean"
+        ],
+        [
+          6,
+          60,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          8,
+          "slow"
+        ],
+        [
+          12,
+          200,
+          8,
+          "many"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          8,
+          "text"
+        ],
+        [
+          22,
+          200,
+          4,
+          "many"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`json.loads` can return a list, a number or `None` without any error. What would `check` do with that?",
+    "One loop over the calls is enough. In it, first find the errors of the reply, whatever kind they are, and only then decide.",
+    "Build the three messages anew each time, from the customer's message and the last reply. Do not append to the old list."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k · s) per case",
+      "space": "O(k · s)",
+      "summary": "Work out without any messages which reply the model would give after each round, write down all rounds, and cut the list at the first good one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k · s) per case",
+      "space": "O(s)",
+      "summary": "One loop: ask, find the errors, return when there are none, otherwise build the three messages for the next call."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A model's answer fails your check. What do you send in the next call?",
+    "back": "The task, the model's own last answer as the assistant turn, and a user turn with every error by field. Leave the older tries out, and count the calls so that it ends."
+  },
+  "related": [
+    "fde-seats-that-fit-the-form",
+    "fde-forty-calls-for-the-queue",
+    "py-fair-stall-register"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Errors Model ko Wapas Bhejne wala Repair Loop",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `message`, `max_tries`, `first`, yaani model ki pehli reply, aur `fixes`: ek field ke liye wo values jo model ek ke baad ek try karta hai jab use us field ke baare mein bataya jaata hai. Aakhri value baar baar chalti hai. Jis field ki entry nahi, wo kabhi nahi badalti. `reply` ke neeche poori replies hain.",
+      "output_format": "Har case ke liye JSON ki ek line: `answer`, jo tumne return kiya, aur `told`: har call ke saath tumne jo errors bheji.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ max_tries ≤ 8`\n- `0 ≤ length of message ≤ 300`",
+      "statement_rules": {
+        "output_when_empty": "Pehli call koi error nahi batati, isliye told hamesha khaali list se shuru hoti hai.",
+        "no_answer": "Calls khatam ho jaayein to request None hai aur errors mein aakhri reply ki errors hain."
+      },
+      "hints": [
+        "`json.loads` bina kisi error ke list, number ya `None` de sakta hai. `check` uska kya karega?",
+        "Calls par ek loop kaafi hai. Usme pehle reply ki errors nikalo, chahe kisi bhi tarah ki hon, aur uske baad hi faisla karo.",
+        "Teeno messages har baar naye banao, customer ke message aur pichhli reply se. Purani list mein append mat karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bina messages ke nikalo ki har round ke baad model kaunsi reply deta, saare rounds likho, aur pehle achhe par list kaato."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek loop: poocho, errors nikalo, na hon to return karo, warna agli call ke teen messages banao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli reply mein travellers `\"two\"` hai. Doosri call ye reply ek error line ke saath wapas bhejti hai, aur model sirf wahi field badalta hai."
+            },
+            {
+              "explanation": "Case 1: `[]` JSON hai par object nahi. Teesri reply mein bhi date galat hai, aur koi call nahi bachi. Case 2: ek hi call ho to sudhaar hota hi nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Model ka jawab tumhare check mein fail hua. Agli call mein kya bhejoge?",
+        "back": "Task, model ka apna pichhla jawab assistant turn mein, aur ek user turn jisme har field ki error ho. Purani koshishein chhod do, aur calls gino taaki ye khatam ho."
+      }
+    }
+  }
+}

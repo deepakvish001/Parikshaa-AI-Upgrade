@@ -1,0 +1,396 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-promises-before-friday",
+  "version": 1,
+  "title": "Release Gates with Floor and Drop Limits",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "evals"
+    ],
+    "patterns": [
+      "release-gates",
+      "exact-percent"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of fixing release gates before the results are seen.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f9",
+      "module": "May it go out",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `results` and `gates`.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ kinds in results ≤ 30`\n- `1 ≤ number of gates ≤ 30, no two with the same kind`\n- `0 ≤ old, new ≤ of ≤ 100000`\n- `0 ≤ floor, drop ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "of",
+      "type": "int",
+      "min": 0,
+      "max": 100000,
+      "note": "complaints of one kind"
+    },
+    {
+      "name": "floor",
+      "type": "int",
+      "min": 0,
+      "max": 100,
+      "note": "percent"
+    },
+    {
+      "name": "drop",
+      "type": "int",
+      "min": 0,
+      "max": 100,
+      "note": "percentage points"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without any kind left for \"each\" that gate adds nothing.",
+    "floating": "Every comparison is exact; a value just on the line passes."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rounds-to-whole-percent.py"
+      },
+      "expect": "WA",
+      "why": "Rounds the share to a whole percent first, so 94.5 passes a floor of 95."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-not-tested-passes.py"
+      },
+      "expect": "WA",
+      "why": "Skips a kind that has no complaints in the test, so the gate for unsafe food passes because nobody tested it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-each-means-every-kind.py"
+      },
+      "expect": "WA",
+      "why": "Uses the general gate also for kinds that have a gate of their own, so a kind is judged twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mean-of-the-kinds.py"
+      },
+      "expect": "WA",
+      "why": "Takes for \"all\" the mean of the percentages of the kinds, so a queue of 5 weighs as much as a queue of 500."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"results\": {\"late\": {\"of\": 200, \"old\": 170, \"new\": 189}, \"unsafe_food\": {\"of\": 20, \"old\": 20, \"new\": 19}, \"cold\": {\"of\": 50, \"old\": 45, \"new\": 40}}, \"gates\": [{\"kind\": \"all\", \"floor\": 85}, {\"kind\": \"unsafe_food\", \"floor\": 95, \"drop\": 0}, {\"kind\": \"each\", \"drop\": 5}]}\n",
+          "expected": "{\"failed\": [[\"unsafe_food\", \"drop\"], [\"cold\", \"drop\"]], \"go\": false}\n",
+          "explanation": "All together 248 of 270 are right, over 85 percent. Unsafe food has exactly 95 percent, but it is 5 points below the old version and no drop is allowed. Then come cold and late, which no gate names: cold fell by 10 points."
+        },
+        {
+          "input": "2\n{\"results\": {\"late\": {\"of\": 200, \"old\": 180, \"new\": 189}}, \"gates\": [{\"kind\": \"unsafe_food\", \"floor\": 90}, {\"kind\": \"late\", \"floor\": 95}]}\n{\"results\": {\"late\": {\"of\": 200, \"old\": 180, \"new\": 190}}, \"gates\": [{\"kind\": \"late\", \"floor\": 95, \"drop\": 0}]}\n",
+          "expected": "{\"failed\": [[\"unsafe_food\", \"missing\"], [\"late\", \"floor\"]], \"go\": false}\n{\"failed\": [], \"go\": true}\n",
+          "explanation": "Case 1: nobody tested unsafe food, and that is not a yes. 189 of 200 is 94.5 percent. Case 2: 190 of 200 is exactly 95 percent, and that is enough."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"results\": {\"late\": {\"of\": 1, \"old\": 0, \"new\": 1}}, \"gates\": [{\"kind\": \"late\", \"floor\": 100}]}\n",
+          "note": "one kind, one gate, passed"
+        },
+        {
+          "input": "1\n{\"results\": {}, \"gates\": [{\"kind\": \"all\", \"floor\": 0}]}\n",
+          "note": "an empty test never goes out"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"results\": {\"cold\": {\"of\": 100, \"old\": 90, \"new\": 88}}, \"gates\": [{\"kind\": \"cold\", \"drop\": 2}]}\n{\"results\": {\"cold\": {\"of\": 100, \"old\": 90, \"new\": 87}}, \"gates\": [{\"kind\": \"cold\", \"drop\": 2}]}\n",
+          "note": "a drop of exactly two points, and one complaint more"
+        },
+        {
+          "input": "2\n{\"results\": {\"cold\": {\"of\": 3, \"old\": 3, \"new\": 0}}, \"gates\": [{\"kind\": \"cold\", \"floor\": 0}]}\n{\"results\": {\"cold\": {\"of\": 100000, \"old\": 3, \"new\": 99999}}, \"gates\": [{\"kind\": \"cold\", \"floor\": 100}]}\n",
+          "note": "floors 0 and 100"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"results\": {\"unsafe_food\": {\"of\": 0, \"old\": 0, \"new\": 0}, \"late\": {\"of\": 10, \"old\": 9, \"new\": 9}}, \"gates\": [{\"kind\": \"unsafe_food\", \"floor\": 90, \"drop\": 0}, {\"kind\": \"all\", \"floor\": 90}]}\n",
+          "note": "a named kind with 0 complaints"
+        },
+        {
+          "input": "1\n{\"results\": {\"late\": {\"of\": 10, \"old\": 9, \"new\": 9}}, \"gates\": [{\"kind\": \"each\", \"floor\": 100}, {\"kind\": \"late\", \"floor\": 90}]}\n",
+          "note": "\"each\" with nothing left to look at"
+        },
+        {
+          "input": "1\n{\"results\": {\"spilt\": {\"of\": 0, \"old\": 0, \"new\": 0}, \"late\": {\"of\": 10, \"old\": 9, \"new\": 8}}, \"gates\": [{\"kind\": \"each\", \"floor\": 90, \"drop\": 5}]}\n",
+          "note": "\"each\" meets a kind with 0 complaints"
+        },
+        {
+          "input": "1\n{\"results\": {\"late\": {\"of\": 40, \"old\": 38, \"new\": 30}}, \"gates\": [{\"kind\": \"late\", \"floor\": 80, \"drop\": 3}]}\n",
+          "note": "floor and drop fail together"
+        },
+        {
+          "input": "1\n{\"results\": {\"late\": {\"of\": 500, \"old\": 450, \"new\": 470}, \"coupon\": {\"of\": 5, \"old\": 1, \"new\": 1}}, \"gates\": [{\"kind\": \"all\", \"floor\": 90}]}\n",
+          "note": "a small bad kind must not pull down the whole"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          4,
+          "line"
+        ],
+        [
+          3,
+          40,
+          6,
+          "line"
+        ],
+        [
+          4,
+          60,
+          3,
+          "mix"
+        ],
+        [
+          5,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          5,
+          "line"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          150,
+          30,
+          "big"
+        ],
+        [
+          12,
+          200,
+          12,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          6,
+          "line"
+        ],
+        [
+          22,
+          200,
+          10,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does a gate say about a kind that was never tested? Is that a yes?",
+    "First turn a gate into a list of kinds to look at. Then one check serves them all.",
+    "Multiply instead of dividing: the floor holds when `new * 100 >= floor * of`. The drop can be written in the same way."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(g · k) per case",
+      "space": "O(k)",
+      "summary": "Write every percentage as an exact fraction and compare the fractions, gate by gate."
+    },
+    {
+      "name": "optimal",
+      "time": "O(g + k log k) per case",
+      "space": "O(k)",
+      "summary": "Turn each gate into the kinds it speaks of, and compare whole numbers after multiplying by 100."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What makes a release gate worth anything?",
+    "back": "It is written before the results are seen, names the kinds that must not suffer, compares exactly, and fails when a kind was not tested at all."
+  },
+  "related": [
+    "fde-better-but-spilt-food-worse",
+    "fde-three-out-of-three-unsafe",
+    "ml-may-this-version-go-out"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Floor aur Drop Limits wale Release Gates",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `results` aur `gates`.",
+      "output_format": "Har case ke liye JSON ki ek line: jo dict tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ kinds in results ≤ 30`\n- `1 ≤ number of gates ≤ 30, no two with the same kind`\n- `0 ≤ old, new ≤ of ≤ 100000`\n- `0 ≤ floor, drop ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "\"each\" ke liye koi kind na bache to wo gate kuch nahi jodta.",
+        "floating": "Har comparison exact hai; theek line par wali value paas hoti hai."
+      },
+      "hints": [
+        "Jis kind ka test hi nahi hua, uske baare mein gate kya kehta hai? Kya wo haan hai?",
+        "Pehle gate ko dekhne wale kinds ki list mein badlo. Phir ek hi check sab ke kaam aata hai.",
+        "Divide ki jagah multiply karo: floor tab poora hai jab `new * 100 >= floor * of`. Drop bhi isi tarah likha ja sakta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har percentage ko exact fraction ki tarah likho aur gate dar gate fractions compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har gate ko un kinds mein badlo jinke baare mein wo hai, aur 100 se multiply karke poore numbers compare karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sab milakar 270 mein se 248 sahi hain, 85 percent se upar. Unsafe food theek 95 percent par hai, par purane version se 5 point neeche hai aur koi drop allowed nahi. Phir cold aur late aate hain, jinka naam kisi gate mein nahi: cold 10 point gira."
+            },
+            {
+              "explanation": "Case 1: unsafe food ka test kisi ne nahi kiya, aur ye haan nahi hai. 200 mein se 189 matlab 94.5 percent. Case 2: 200 mein se 190 theek 95 percent hai, aur itna kaafi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Release gate kab kisi kaam ka hota hai?",
+        "back": "Jab wo result dekhne se pehle likha ho, un kinds ka naam le jinhe nuksaan nahi hona chahiye, exact compare kare, aur jis kind ka test hi nahi hua us par fail ho."
+      }
+    }
+  }
+}

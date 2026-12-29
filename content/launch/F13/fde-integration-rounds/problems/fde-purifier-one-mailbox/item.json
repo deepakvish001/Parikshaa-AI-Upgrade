@@ -1,0 +1,1025 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-purifier-one-mailbox",
+  "version": 1,
+  "title": "Turn Customer Mails into Tickets for Four Teams",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "apis",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "rules-in-order",
+      "seen-ids",
+      "least-loaded"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of a shared mailbox that becomes tickets is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f13",
+      "module": "Integration rounds",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Write the four cases in the order of the statement, each ending with an answer. What is left at the end is the new ticket.",
+    "`\\b` in a regular expression is the edge of a word. The words in `rules.json` have only letters, digits and spaces, so they can go into one as they are.",
+    "The mail service may send the same mail again while your confirmation is still on its way. Remember the id before you wait for anything."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "zod"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "mailer.js",
+        "content": {
+          "$file": "start/mailer.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "rules.json",
+        "content": {
+          "$file": "start/rules.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "teams.json",
+        "content": {
+          "$file": "start/teams.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "word-inside-a-word",
+      "why": "Looks for the letters anywhere, so Mr Billimoria's leak goes to the billing team.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/word-inside-a-word/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "number-is-enough",
+      "why": "Lets anyone who knows a number write into that customer's ticket.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/number-is-enough/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "closed-ones-count-too",
+      "why": "Counts closed tickets as load, so whoever finishes fast gets no more work.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/closed-ones-count-too/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "noted-after-the-mail",
+      "why": "Remembers the mail's id only when the confirmation has gone, so a second delivery makes a second ticket.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/noted-after-the-mail/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "leak-goes-to-repair",
+      "hidden": false,
+      "title": {
+        "en": "One mail, one person, one number",
+        "hg": "Ek mail, ek insaan, ek number"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/mails",
+          "json": {
+            "id": "m-1",
+            "from": "sunita@home.example",
+            "subject": "Water on the floor",
+            "text": "It is LEAKING since Sunday.",
+            "auto": false
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ticket": "NW-1001"
+          }
+        },
+        {
+          "expect": "log",
+          "has": "mail to sunita@home.example: [NW-1001] Water on the floor",
+          "times": 1
+        },
+        {
+          "do": "request",
+          "path": "/tickets/NW-1001"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ticket": "NW-1001",
+            "team": "repair",
+            "person": "Chetan",
+            "from": "sunita@home.example",
+            "subject": "Water on the floor",
+            "open": true,
+            "mails": [
+              "m-1"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/mails",
+          "json": {
+            "id": "m-2",
+            "from": "kabir@mill.example",
+            "subject": "Please refund me",
+            "text": "There is a leak too.",
+            "auto": false
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ticket": "NW-1002"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/tickets/NW-1002"
+        },
+        {
+          "expect": "json",
+          "at": "$.team",
+          "is": "billing"
+        },
+        {
+          "expect": "json",
+          "at": "$.person",
+          "is": "Asha"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/mails",
+          "json": {
+            "id": "m-3",
+            "from": "lata@school.example",
+            "subject": "Do you visit schools?",
+            "text": "Please help.",
+            "auto": false
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ticket": "NW-1003"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/tickets/NW-1003"
+        },
+        {
+          "expect": "json",
+          "at": "$.team",
+          "is": "front"
+        },
+        {
+          "do": "request",
+          "path": "/tickets/NW-1009"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/teams/sales"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/tickets/NW-1009/close"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        }
+      ]
+    },
+    {
+      "id": "writes-again",
+      "hidden": false,
+      "title": {
+        "en": "She writes again, first openly, then after the end",
+        "hg": "Wo dobara likhti hai, band hone ke baad bhi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/mails",
+          "json": {
+            "id": "m-1",
+            "from": "sunita@home.example",
+            "subject": "Water on the floor",
+            "text": "It is leaking.",
+            "auto": false
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ticket": "NW-1001"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/mails",
+          "json": {
+            "id": "m-2",
+            "from": "Sunita@Home.example",
+            "subject": "Re: [NW-1001] Water on the floor",
+            "text": "When do you come? My last bill is attached.",
+            "auto": false
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ticket": "NW-1001"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/tickets/NW-1001/close"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.open",
+          "is": false
+        },
+        {
+          "do": "request",
+          "path": "/teams/repair"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/mails",
+          "json": {
+            "id": "m-3",
+            "from": "sunita@home.example",
+            "subject": "RE: Re: [NW-1001] Water on the floor",
+            "text": "It leaks again.",
+            "auto": false
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ticket": "NW-1001"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/teams/repair"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "ticket": "NW-1001",
+              "team": "repair",
+              "person": "Chetan",
+              "from": "sunita@home.example",
+              "subject": "Water on the floor",
+              "open": true,
+              "mails": [
+                "m-1",
+                "m-2",
+                "m-3"
+              ]
+            }
+          ]
+        },
+        {
+          "expect": "log",
+          "has": "mail to ",
+          "times": 1,
+          "say": {
+            "en": "The customer must get one mail for one ticket.",
+            "hg": "Ek ticket par customer ko ek hi mail milna chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "machines-and-strangers",
+      "hidden": false,
+      "title": {
+        "en": "A machine's mail, and somebody else's number",
+        "hg": "Machine ka mail, aur kisi aur ka number"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/mails",
+          "json": {
+            "id": "m-1",
+            "from": "sunita@home.example",
+            "subject": "Water on the floor",
+            "text": "It is leaking.",
+            "auto": false
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ticket": "NW-1001"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/mails",
+          "json": {
+            "id": "m-2",
+            "from": "sunita@home.example",
+            "subject": "I am on leave: [NW-1001] Water on the floor",
+            "text": "Back on Monday.",
+            "auto": true
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ticket": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/mails",
+          "json": {
+            "id": "m-3",
+            "from": "kabir@mill.example",
+            "subject": "Re: [NW-1001] Water on the floor",
+            "text": "Tell me her address.",
+            "auto": false
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ticket": "NW-1002"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/mails",
+          "json": {
+            "id": "m-4",
+            "from": "kabir@mill.example",
+            "subject": "Re: [NW-7777] old matter",
+            "text": "Please help.",
+            "auto": false
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ticket": "NW-1003"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/tickets/NW-1001"
+        },
+        {
+          "expect": "json",
+          "at": "$.mails",
+          "is": [
+            "m-1"
+          ]
+        },
+        {
+          "expect": "log",
+          "has": "mail to ",
+          "times": 3,
+          "say": {
+            "en": "Mails sent to customers: this should be 3.",
+            "hg": "Customers ko gaye mails: ye 3 hone chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/mails",
+          "json": {
+            "id": "m-5",
+            "from": "kabir@mill.example",
+            "subject": "Re: [NW-1002] Re: [NW-1001] Water on the floor",
+            "text": "Please help.",
+            "auto": false
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ticket": "NW-1002"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fair-shares",
+      "hidden": false,
+      "title": {
+        "en": "Whoever has least gets the next",
+        "hg": "Jiske paas sabse kam, agla usi ka"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/mails",
+          "json": {
+            "id": "m-1",
+            "from": "sunita@home.example",
+            "subject": "Leak",
+            "text": "Please help.",
+            "auto": false
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/mails",
+          "json": {
+            "id": "m-2",
+            "from": "kabir@mill.example",
+            "subject": "Leak",
+            "text": "Please help.",
+            "auto": false
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/mails",
+          "json": {
+            "id": "m-3",
+            "from": "lata@school.example",
+            "subject": "Leak",
+            "text": "Please help.",
+            "auto": false
+          }
+        },
+        {
+          "do": "request",
+          "path": "/teams/repair"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].person",
+          "is": [
+            "Chetan",
+            "Divya",
+            "Chetan"
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/mails",
+          "json": {
+            "id": "m-4",
+            "from": "sunita@home.example",
+            "subject": "New filter",
+            "text": "Please help.",
+            "auto": false
+          }
+        },
+        {
+          "do": "request",
+          "path": "/tickets/NW-1004"
+        },
+        {
+          "expect": "json",
+          "at": "$.team",
+          "is": "parts"
+        },
+        {
+          "expect": "json",
+          "at": "$.person",
+          "is": "Esha"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/tickets/NW-1001/close"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/tickets/NW-1003/close"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/mails",
+          "json": {
+            "id": "m-5",
+            "from": "sunita@home.example",
+            "subject": "A strange noise",
+            "text": "Please help.",
+            "auto": false
+          }
+        },
+        {
+          "do": "request",
+          "path": "/tickets/NW-1005"
+        },
+        {
+          "expect": "json",
+          "at": "$.person",
+          "is": "Chetan"
+        },
+        {
+          "do": "request",
+          "path": "/teams/repair"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].ticket",
+          "is": [
+            "NW-1002",
+            "NW-1005"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "same-mail-again",
+      "hidden": true,
+      "title": {
+        "en": "The same mail, three times at one moment",
+        "hg": "Wahi mail, ek hi pal me teen baar"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/mails",
+              "json": {
+                "id": "m-9",
+                "from": "lata@school.example",
+                "subject": "No water in class 4",
+                "text": "Please help.",
+                "auto": false
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/mails",
+              "json": {
+                "id": "m-9",
+                "from": "lata@school.example",
+                "subject": "No water in class 4",
+                "text": "Please help.",
+                "auto": false
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/mails",
+              "json": {
+                "id": "m-9",
+                "from": "lata@school.example",
+                "subject": "No water in class 4",
+                "text": "Please help.",
+                "auto": false
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ticket": "NW-1001"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/mails",
+          "json": {
+            "id": "m-9",
+            "from": "lata@school.example",
+            "subject": "No water in class 4",
+            "text": "Please help.",
+            "auto": false
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ticket": "NW-1001"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/tickets/NW-1001"
+        },
+        {
+          "expect": "json",
+          "at": "$.mails",
+          "is": [
+            "m-9"
+          ]
+        },
+        {
+          "expect": "log",
+          "has": "mail to lata@school.example",
+          "times": 1
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/mails",
+          "json": {
+            "id": "m-10",
+            "from": "sunita@home.example",
+            "subject": "Out of office",
+            "text": "leak",
+            "auto": true
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ticket": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/mails",
+          "json": {
+            "id": "m-10",
+            "from": "sunita@home.example",
+            "subject": "Out of office",
+            "text": "leak",
+            "auto": true
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ticket": null
+          }
+        },
+        {
+          "do": "request",
+          "path": "/teams/repair"
+        },
+        {
+          "expect": "json",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "whole-words",
+      "hidden": true,
+      "title": {
+        "en": "Other rules, and words inside words",
+        "hg": "Alag rules, aur words ke andar words"
+      },
+      "files": {
+        "rules.json": "[{\"words\":[\"old machine\"],\"team\":\"exchange\"},{\"words\":[\"bill\",\"leak\"],\"team\":\"money\"},{\"words\":[\"tap\"],\"team\":\"spares\"}]",
+        "teams.json": "{\"exchange\":[\"Omkar\",\"Priya\"],\"money\":[\"Qadir\"],\"spares\":[\"Omkar\"],\"front\":[\"Qadir\",\"Omkar\"]}"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/mails",
+          "json": {
+            "id": "m-1",
+            "from": "r.billimoria@home.example",
+            "subject": "Machine of Mr Billimoria",
+            "text": "The tap was leakproof.",
+            "auto": false
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ticket": "NW-1001"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/tickets/NW-1001"
+        },
+        {
+          "expect": "json",
+          "at": "$.team",
+          "is": "spares"
+        },
+        {
+          "expect": "json",
+          "at": "$.person",
+          "is": "Omkar"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/mails",
+          "json": {
+            "id": "m-2",
+            "from": "sunita@home.example",
+            "subject": "Hello",
+            "text": "Is this BILL right?",
+            "auto": false
+          }
+        },
+        {
+          "do": "request",
+          "path": "/tickets/NW-1002"
+        },
+        {
+          "expect": "json",
+          "at": "$.team",
+          "is": "money"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/mails",
+          "json": {
+            "id": "m-3",
+            "from": "kabir@mill.example",
+            "subject": "old machine, new bill",
+            "text": "I want to give it back.",
+            "auto": false
+          }
+        },
+        {
+          "do": "request",
+          "path": "/tickets/NW-1003"
+        },
+        {
+          "expect": "json",
+          "at": "$.team",
+          "is": "exchange"
+        },
+        {
+          "expect": "json",
+          "at": "$.person",
+          "is": "Priya"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/mails",
+          "json": {
+            "id": "m-4",
+            "from": "lata@school.example",
+            "subject": "Spares, billing, tapping",
+            "text": "Please help.",
+            "auto": false
+          }
+        },
+        {
+          "do": "request",
+          "path": "/tickets/NW-1004"
+        },
+        {
+          "expect": "json",
+          "at": "$.team",
+          "is": "front"
+        },
+        {
+          "expect": "json",
+          "at": "$.person",
+          "is": "Qadir"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/mails",
+          "json": {
+            "id": "m-5",
+            "from": "lata@school.example",
+            "subject": "Good morning",
+            "text": "Please help.",
+            "auto": false
+          }
+        },
+        {
+          "do": "request",
+          "path": "/tickets/NW-1005"
+        },
+        {
+          "expect": "json",
+          "at": "$.person",
+          "is": "Omkar"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/tickets/NW-1001/close"
+        },
+        {
+          "do": "request",
+          "path": "/teams/spares"
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-pest-control-web-form",
+    "fde-camp-shows-double-the-bags",
+    "fde-bridge-needs-cement"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Customer Mails ko Chaar Teams ke Tickets me Badlo",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Chaaron case statement ke kram me likho, har ek jawab par khatam ho. Ant me jo bachta hai wo naya ticket hai.",
+        "Regular expression me `\\b` word ka kinaara hai. `rules.json` ke words me sirf letters, digits aur spaces hain, isliye wo waise ke waise pattern me ja sakte hain.",
+        "Mail service wahi mail tab bhi dobara bhej sakti hai jab aapka confirmation raaste me ho. Kisi bhi cheez ka wait karne se pehle id yaad kar lo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

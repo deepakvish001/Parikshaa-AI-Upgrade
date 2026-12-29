@@ -2,13 +2,13 @@
 
 Owner, 25 Dec 2026: our own "75" and "150" lists and every such section, and mock assessments company by company. Tracker row 158.
 
-## Study plans: 40 lists, about 2,700 places
+## Study plans: 41 lists, about 2,800 places
 
 A study plan is a short list of problems the site has already, in an order, with a page, progress and focus mode of its own.
 
 | Section on the page | Plans |
 |---|---|
-| Interview lists | Interview 75, Interview 150, **Coding interview patterns** (50 patterns, 931 problems; also a course), Interview in 30 days (60), Every pattern once (100), Design round 30 |
+| Interview lists | Interview 75, Interview 150, **Coding interview patterns** (50 patterns, 931 problems; also a course), Interview in 30 days (60), Every pattern once (100), Design round 30, **FDE 100** (79 FDE problems, 21 from SQL, pandas, ML and the web) |
 | Introduction to | Programming skills: first 50, arrays and strings 40, recursion and backtracking 40, pandas 15, NumPy 20, shell 20, concurrency 20 |
 | 30 days | DSA (60), JavaScript, Python, Java, C++ STL, pandas (30 each) |
 | One topic, in depth | Two pointers and sliding window 40, hashing and prefix sums 40, binary search 42, strings 40, linked lists, stacks and queues 50, greedy, heaps and intervals 50, bits and maths 40, trees 50, graphs 50 and advanced 40, DP 50 and advanced 50, range queries 40, number theory and counting 40, C pointers and memory 30 |

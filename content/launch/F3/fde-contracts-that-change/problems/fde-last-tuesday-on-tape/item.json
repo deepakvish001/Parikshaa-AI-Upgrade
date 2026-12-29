@@ -1,0 +1,401 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-last-tuesday-on-tape",
+  "version": 1,
+  "title": "Record-and-Replay Stand-In for an API",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "apis"
+    ],
+    "patterns": [
+      "record-and-replay",
+      "request-fingerprint",
+      "defensive-copy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, tape rules, calls and tests; the common practice of replaying recorded answers in a test.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "A contract that changes",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of tests. Each of the next `t` lines is one test as JSON: `tape` (the entries), `ignore` and `calls` (the requests of the new program in order). The program around your class sends the calls, and spoils every answer after noting it.",
+  "output_format": "For every test one line of JSON: `answers`, one for each call, and `unused`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- 0 to 40 entries, 0 to 40 calls, 0 to 5 names in `ignore`\n- `method` is `GET`, `POST`, `PUT` or `DELETE`\n- all numbers are whole; a body has at most 6 levels",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without calls `answers` is empty and `unused` holds every position of the tape.",
+    "no_answer": "A request that is not on the tape, or is used up and not a GET, gives status 0.",
+    "ties": "Of several unused entries for the same request, the earliest is played first."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-answer-for-everyone.py"
+      },
+      "expect": "WA",
+      "why": "Repeats the last answer for every method, so a program that books the same rake twice passes the test."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hands-out-the-original.py"
+      },
+      "expect": "WA",
+      "why": "Copies only the outer dict, so a change deep inside an answer is played again at the next GET."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-true-equals-one.py"
+      },
+      "expect": "WA",
+      "why": "Compares with Python's ==, for which 1 and true are equal, so a yes/no in the place of a number is not noticed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ignores-on-top-only.py"
+      },
+      "expect": "WA",
+      "why": "Removes the ignored names only from the outermost dict, so a time stamp deep in the body makes each request new."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-the-first-answer.py"
+      },
+      "expect": "WA",
+      "why": "Keeps one answer for each request, so the count of free wagons never goes down after a booking."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"tape\": [{\"request\": {\"method\": \"GET\", \"path\": \"/free\", \"query\": {\"day\": \"tue\"}, \"body\": null}, \"answer\": {\"status\": 200, \"body\": 5}}, {\"request\": {\"method\": \"POST\", \"path\": \"/book\", \"query\": {}, \"body\": {\"to\": \"Barkuhi\", \"wagons\": 58}}, \"answer\": {\"status\": 201, \"body\": \"R-1\"}}], \"ignore\": [\"sent_at\"], \"calls\": [{\"method\": \"POST\", \"path\": \"/book\", \"query\": {}, \"body\": {\"sent_at\": 9, \"wagons\": 58, \"to\": \"Barkuhi\"}}, {\"method\": \"POST\", \"path\": \"/book\", \"query\": {}, \"body\": {\"wagons\": 59, \"to\": \"Barkuhi\"}}]}\n",
+          "expected": "{\"answers\": [{\"body\": \"R-1\", \"status\": 201}, {\"status\": 0, \"why\": \"not on the tape\"}], \"unused\": [0]}\n",
+          "explanation": "The first call is entry 1: the key order and `sent_at` do not matter. 59 wagons were never booked on Tuesday. Nobody asked for entry 0."
+        },
+        {
+          "input": "1\n{\"tape\": [{\"request\": {\"method\": \"GET\", \"path\": \"/free\", \"query\": {}, \"body\": null}, \"answer\": {\"status\": 200, \"body\": {\"free\": [5]}}}, {\"request\": {\"method\": \"POST\", \"path\": \"/book\", \"query\": {}, \"body\": {\"load\": {\"t\": 1, \"sent_at\": 1}}}, \"answer\": {\"status\": 201}}, {\"request\": {\"method\": \"GET\", \"path\": \"/free\", \"query\": {}, \"body\": null}, \"answer\": {\"status\": 200, \"body\": {\"free\": [4]}}}], \"ignore\": [\"sent_at\"], \"calls\": [{\"method\": \"GET\", \"path\": \"/free\", \"query\": {}, \"body\": null}, {\"method\": \"POST\", \"path\": \"/book\", \"query\": {}, \"body\": {\"load\": {\"t\": true}}}, {\"method\": \"POST\", \"path\": \"/book\", \"query\": {}, \"body\": {\"load\": {\"t\": 1, \"sent_at\": 7}}}, {\"method\": \"POST\", \"path\": \"/book\", \"query\": {}, \"body\": {\"load\": {\"t\": 1}}}, {\"method\": \"GET\", \"path\": \"/free\", \"query\": {}, \"body\": null}, {\"method\": \"GET\", \"path\": \"/free\", \"query\": {}, \"body\": null}]}\n",
+          "expected": "{\"answers\": [{\"body\": {\"free\": [5]}, \"status\": 200}, {\"status\": 0, \"why\": \"not on the tape\"}, {\"status\": 201}, {\"status\": 0, \"why\": \"not on the tape\"}, {\"body\": {\"free\": [4]}, \"status\": 200}, {\"body\": {\"free\": [4]}, \"status\": 200}], \"unused\": []}\n",
+          "explanation": "`true` is not `1`, so call 2 is not on the tape. Call 3 is. Call 4 would book a second time. The two answers to `GET` come in their order, and the last one is played again, unspoiled."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"tape\": [], \"ignore\": [], \"calls\": []}\n",
+          "note": "an empty tape and no calls"
+        },
+        {
+          "input": "1\n{\"tape\": [], \"ignore\": [], \"calls\": [{\"method\": \"GET\", \"path\": \"/free\", \"query\": {}, \"body\": null}]}\n",
+          "note": "an empty tape and one call"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"tape\": [{\"request\": {\"method\": \"GET\", \"path\": \"/a\", \"query\": {}, \"body\": null}, \"answer\": {\"status\": 200}}, {\"request\": {\"method\": \"PUT\", \"path\": \"/a\", \"query\": {}, \"body\": 1}, \"answer\": {\"status\": 204}}], \"ignore\": [], \"calls\": [{\"method\": \"GET\", \"path\": \"/a\", \"query\": {}, \"body\": null}, {\"method\": \"GET\", \"path\": \"/a\", \"query\": {}, \"body\": null}, {\"method\": \"PUT\", \"path\": \"/a\", \"query\": {}, \"body\": 1}, {\"method\": \"PUT\", \"path\": \"/a\", \"query\": {}, \"body\": 1}]}\n",
+          "note": "a GET asked once more than recorded, and a PUT once more than recorded"
+        },
+        {
+          "input": "1\n{\"tape\": [{\"request\": {\"method\": \"GET\", \"path\": \"/a\", \"query\": {}, \"body\": null}, \"answer\": {\"status\": 200}}, {\"request\": {\"method\": \"GET\", \"path\": \"/a\", \"query\": {}, \"body\": null}, \"answer\": {\"status\": 200}}], \"ignore\": [\"x\"], \"calls\": []}\n",
+          "note": "a recording nobody plays"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"tape\": [{\"request\": {\"method\": \"POST\", \"path\": \"/b\", \"query\": {}, \"body\": {\"n\": 1, \"note\": null}}, \"answer\": {\"status\": 201}}], \"ignore\": [], \"calls\": [{\"method\": \"POST\", \"path\": \"/b\", \"query\": {}, \"body\": {\"n\": 1}}, {\"method\": \"POST\", \"path\": \"/b\", \"query\": {}, \"body\": {\"n\": \"1\", \"note\": null}}, {\"method\": \"POST\", \"path\": \"/b\", \"query\": {}, \"body\": {\"note\": null, \"n\": 1}}]}\n",
+          "note": "null is not a missing key, and a text is not a number"
+        },
+        {
+          "input": "1\n{\"tape\": [{\"request\": {\"method\": \"POST\", \"path\": \"/b\", \"query\": {}, \"body\": [{\"no\": 1, \"at\": 5}, {\"no\": 2, \"at\": 6}]}, \"answer\": {\"status\": 201}}], \"ignore\": [\"at\"], \"calls\": [{\"method\": \"POST\", \"path\": \"/b\", \"query\": {}, \"body\": [{\"no\": 2}, {\"no\": 1}]}, {\"method\": \"POST\", \"path\": \"/b\", \"query\": {}, \"body\": [{\"no\": 1}, {\"at\": 0, \"no\": 2}]}]}\n",
+          "note": "the order of a list matters, and ignored names sit inside its items"
+        },
+        {
+          "input": "1\n{\"tape\": [{\"request\": {\"method\": \"GET\", \"path\": \"/r\", \"query\": {\"page\": \"1\", \"trace\": \"a\"}, \"body\": null}, \"answer\": {\"status\": 200, \"body\": \"one\"}}], \"ignore\": [\"trace\"], \"calls\": [{\"method\": \"DELETE\", \"path\": \"/r\", \"query\": {\"page\": \"1\"}, \"body\": null}, {\"method\": \"GET\", \"path\": \"/r\", \"query\": {\"page\": \"2\"}, \"body\": null}, {\"method\": \"GET\", \"path\": \"/r\", \"query\": {\"trace\": \"b\", \"page\": \"1\"}, \"body\": null}]}\n",
+          "note": "the same path with another method or query is another request"
+        },
+        {
+          "input": "1\n{\"tape\": [{\"request\": {\"method\": \"GET\", \"path\": \"/r\", \"query\": {}, \"body\": null}, \"answer\": {\"status\": 200, \"body\": {\"rakes\": [{\"no\": \"R-1\", \"wagons\": [\"BX-1\"]}]}}}], \"ignore\": [], \"calls\": [{\"method\": \"GET\", \"path\": \"/r\", \"query\": {}, \"body\": null}, {\"method\": \"GET\", \"path\": \"/r\", \"query\": {}, \"body\": null}, {\"method\": \"GET\", \"path\": \"/r\", \"query\": {}, \"body\": null}]}\n",
+          "note": "a spoiled answer deep inside, asked for three times"
+        },
+        {
+          "input": "1\n{\"tape\": [{\"request\": {\"method\": \"POST\", \"path\": \"/b\", \"query\": {}, \"body\": {\"to\": \"A\"}}, \"answer\": {\"status\": 201}}, {\"request\": {\"method\": \"POST\", \"path\": \"/b\", \"query\": {}, \"body\": {\"to\": \"A\"}}, \"answer\": {\"status\": 409}}], \"ignore\": [], \"calls\": [{\"method\": \"POST\", \"path\": \"/b\", \"query\": {}, \"body\": {\"to\": \"A\"}}, {\"method\": \"POST\", \"path\": \"/b\", \"query\": {}, \"body\": {\"to\": \"A\"}}, {\"method\": \"POST\", \"path\": \"/b\", \"query\": {}, \"body\": {\"to\": \"A\"}}]}\n",
+          "note": "the same POST recorded twice: one booked, one refused"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          6,
+          "types"
+        ],
+        [
+          3,
+          30,
+          8,
+          "book"
+        ],
+        [
+          4,
+          30,
+          8,
+          "read"
+        ],
+        [
+          5,
+          50,
+          9,
+          "mix"
+        ],
+        [
+          6,
+          50,
+          9,
+          "types"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          100,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          100,
+          40,
+          "types"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          30,
+          "book"
+        ],
+        [
+          22,
+          100,
+          30,
+          "read"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Turn a request into one text that is equal exactly when two requests are the same. What must happen to the keys before that?",
+    "Keep, for each such text, the positions of its entries in order, and how many are used.",
+    "In Python `{\"n\": 1} == {\"n\": True}`. A JSON text with sorted keys does not have this trouble. And what you hand out must be a copy all the way down."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(e · b) per call, e entries with bodies of size b",
+      "space": "O(e · b)",
+      "summary": "For every call walk along the whole tape, compare by hand value by value with the types, and take the first matching entry that was not played."
+    },
+    {
+      "name": "optimal",
+      "time": "O(b) per call for a body of size b",
+      "space": "O(e · b) for e entries",
+      "summary": "Give every request a fingerprint, a JSON text with sorted keys and without the ignored ones, and keep a queue of entries under each fingerprint."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A tape with three recorded answers and a new program that calls. Each step shows which answer is played, and at the end which answer nobody asked for. You can choose three kinds of program.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"program","kind":"choice","label":{"en":"The new program","hi-Latn":"Naya program"},"values":[{"en":"As on Tuesday","hi-Latn":"Tuesday jaisa"},{"en":"Books twice","hi-Latn":"Do baar booking"},{"en":"Never books","hi-Latn":"Booking nahi"}],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Three answers were recorded on Tuesday. Nothing has been played yet.","hi-Latn":"Tuesday ko teen jawab record hue. Abhi tak kuch nahi baja."},"panels":[{"type":"cells","rows":[["0","GET /free","5 free","0"],["1","POST /book","rake R-1","0"],["2","GET /free","4 free","0"]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"colNames":["#","asked","answer","played"],"title":{"en":"The tape","hi-Latn":"Tape"}},{"type":"cells","rows":[["GET /free",null],["POST /book",null],["GET /free",null]],"tones":[["mute","mute"],["mute","mute"],["mute","mute"]],"colNames":["call","gets"],"title":{"en":"The new program","hi-Latn":"Naya program"}}],"readouts":[{"label":"Calls","value":"0"}]},{"caption":{"en":"Call 1, GET /free: answer 0 is played.","hi-Latn":"Call 1, GET /free: jawab 0 bajta hai."},"panels":[{"type":"cells","rows":[["0","GET /free","5 free","1"],["1","POST /book","rake R-1","0"],["2","GET /free","4 free","0"]],"tones":[["main","main","main","main"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"colNames":["#","asked","answer","played"],"title":{"en":"The tape","hi-Latn":"Tape"}},{"type":"cells","rows":[["GET /free","5 free"],["POST /book",null],["GET /free",null]],"tones":[["second","good"],["mute","mute"],["mute","mute"]],"colNames":["call","gets"],"title":{"en":"The new program","hi-Latn":"Naya program"}}],"readouts":[{"label":"Calls","value":"1"}]},{"caption":{"en":"Call 2, POST /book: answer 1 is played.","hi-Latn":"Call 2, POST /book: jawab 1 bajta hai."},"panels":[{"type":"cells","rows":[["0","GET /free","5 free","1"],["1","POST /book","rake R-1","1"],["2","GET /free","4 free","0"]],"tones":[["good","good","good","good"],["main","main","main","main"],["mute","mute","mute","mute"]],"colNames":["#","asked","answer","played"],"title":{"en":"The tape","hi-Latn":"Tape"}},{"type":"cells","rows":[["GET /free","5 free"],["POST /book","rake R-1"],["GET /free",null]],"tones":[["second","good"],["second","good"],["mute","mute"]],"colNames":["call","gets"],"title":{"en":"The new program","hi-Latn":"Naya program"}}],"readouts":[{"label":"Calls","value":"2"}]},{"caption":{"en":"Call 3, GET /free: answer 2 is played.","hi-Latn":"Call 3, GET /free: jawab 2 bajta hai."},"panels":[{"type":"cells","rows":[["0","GET /free","5 free","1"],["1","POST /book","rake R-1","1"],["2","GET /free","4 free","1"]],"tones":[["good","good","good","good"],["good","good","good","good"],["main","main","main","main"]],"colNames":["#","asked","answer","played"],"title":{"en":"The tape","hi-Latn":"Tape"}},{"type":"cells","rows":[["GET /free","5 free"],["POST /book","rake R-1"],["GET /free","4 free"]],"tones":[["second","good"],["second","good"],["second","good"]],"colNames":["call","gets"],"title":{"en":"The new program","hi-Latn":"Naya program"}}],"readouts":[{"label":"Calls","value":"3"}]},{"caption":{"en":"The end. Every answer was asked for.","hi-Latn":"Khatam. Har jawab maanga gaya."},"panels":[{"type":"cells","rows":[["0","GET /free","5 free","1"],["1","POST /book","rake R-1","1"],["2","GET /free","4 free","1"]],"tones":[["good","good","good","good"],["good","good","good","good"],["good","good","good","good"]],"colNames":["#","asked","answer","played"],"title":{"en":"The tape","hi-Latn":"Tape"}},{"type":"cells","rows":[["GET /free","5 free"],["POST /book","rake R-1"],["GET /free","4 free"]],"tones":[["second","good"],["second","good"],["second","good"]],"colNames":["call","gets"],"title":{"en":"The new program","hi-Latn":"Naya program"}}],"readouts":[{"label":"Calls","value":"3"},{"label":"Unused","value":"0","tone":"good"}]}]},{"frames":[{"caption":{"en":"Three answers were recorded on Tuesday. Nothing has been played yet.","hi-Latn":"Tuesday ko teen jawab record hue. Abhi tak kuch nahi baja."},"panels":[{"type":"cells","rows":[["0","GET /free","5 free","0"],["1","POST /book","rake R-1","0"],["2","GET /free","4 free","0"]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"colNames":["#","asked","answer","played"],"title":{"en":"The tape","hi-Latn":"Tape"}},{"type":"cells","rows":[["GET /free",null],["POST /book",null],["POST /book",null],["GET /free",null]],"tones":[["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"colNames":["call","gets"],"title":{"en":"The new program","hi-Latn":"Naya program"}}],"readouts":[{"label":"Calls","value":"0"}]},{"caption":{"en":"Call 1, GET /free: answer 0 is played.","hi-Latn":"Call 1, GET /free: jawab 0 bajta hai."},"panels":[{"type":"cells","rows":[["0","GET /free","5 free","1"],["1","POST /book","rake R-1","0"],["2","GET /free","4 free","0"]],"tones":[["main","main","main","main"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"colNames":["#","asked","answer","played"],"title":{"en":"The tape","hi-Latn":"Tape"}},{"type":"cells","rows":[["GET /free","5 free"],["POST /book",null],["POST /book",null],["GET /free",null]],"tones":[["second","good"],["mute","mute"],["mute","mute"],["mute","mute"]],"colNames":["call","gets"],"title":{"en":"The new program","hi-Latn":"Naya program"}}],"readouts":[{"label":"Calls","value":"1"}]},{"caption":{"en":"Call 2, POST /book: answer 1 is played.","hi-Latn":"Call 2, POST /book: jawab 1 bajta hai."},"panels":[{"type":"cells","rows":[["0","GET /free","5 free","1"],["1","POST /book","rake R-1","1"],["2","GET /free","4 free","0"]],"tones":[["good","good","good","good"],["main","main","main","main"],["mute","mute","mute","mute"]],"colNames":["#","asked","answer","played"],"title":{"en":"The tape","hi-Latn":"Tape"}},{"type":"cells","rows":[["GET /free","5 free"],["POST /book","rake R-1"],["POST /book",null],["GET /free",null]],"tones":[["second","good"],["second","good"],["mute","mute"],["mute","mute"]],"colNames":["call","gets"],"title":{"en":"The new program","hi-Latn":"Naya program"}}],"readouts":[{"label":"Calls","value":"2"}]},{"caption":{"en":"Call 3, POST /book: it was recorded once and is used up.","hi-Latn":"Call 3, POST /book: ye ek hi baar record hua tha aur baj chuka hai."},"panels":[{"type":"cells","rows":[["0","GET /free","5 free","1"],["1","POST /book","rake R-1","1"],["2","GET /free","4 free","0"]],"tones":[["good","good","good","good"],["good","good","good","good"],["mute","mute","mute","mute"]],"colNames":["#","asked","answer","played"],"title":{"en":"The tape","hi-Latn":"Tape"}},{"type":"cells","rows":[["GET /free","5 free"],["POST /book","rake R-1"],["POST /book","nothing"],["GET /free",null]],"tones":[["second","good"],["second","good"],["second","bad"],["mute","mute"]],"colNames":["call","gets"],"title":{"en":"The new program","hi-Latn":"Naya program"}}],"readouts":[{"label":"Calls","value":"3"}]},{"caption":{"en":"Call 4, GET /free: answer 2 is played.","hi-Latn":"Call 4, GET /free: jawab 2 bajta hai."},"panels":[{"type":"cells","rows":[["0","GET /free","5 free","1"],["1","POST /book","rake R-1","1"],["2","GET /free","4 free","1"]],"tones":[["good","good","good","good"],["good","good","good","good"],["main","main","main","main"]],"colNames":["#","asked","answer","played"],"title":{"en":"The tape","hi-Latn":"Tape"}},{"type":"cells","rows":[["GET /free","5 free"],["POST /book","rake R-1"],["POST /book","nothing"],["GET /free","4 free"]],"tones":[["second","good"],["second","good"],["second","bad"],["second","good"]],"colNames":["call","gets"],"title":{"en":"The new program","hi-Latn":"Naya program"}}],"readouts":[{"label":"Calls","value":"4"}]},{"caption":{"en":"The end. Every answer was asked for.","hi-Latn":"Khatam. Har jawab maanga gaya."},"panels":[{"type":"cells","rows":[["0","GET /free","5 free","1"],["1","POST /book","rake R-1","1"],["2","GET /free","4 free","1"]],"tones":[["good","good","good","good"],["good","good","good","good"],["good","good","good","good"]],"colNames":["#","asked","answer","played"],"title":{"en":"The tape","hi-Latn":"Tape"}},{"type":"cells","rows":[["GET /free","5 free"],["POST /book","rake R-1"],["POST /book","nothing"],["GET /free","4 free"]],"tones":[["second","good"],["second","good"],["second","bad"],["second","good"]],"colNames":["call","gets"],"title":{"en":"The new program","hi-Latn":"Naya program"}}],"readouts":[{"label":"Calls","value":"4"},{"label":"Unused","value":"0","tone":"good"}]}]},{"frames":[{"caption":{"en":"Three answers were recorded on Tuesday. Nothing has been played yet.","hi-Latn":"Tuesday ko teen jawab record hue. Abhi tak kuch nahi baja."},"panels":[{"type":"cells","rows":[["0","GET /free","5 free","0"],["1","POST /book","rake R-1","0"],["2","GET /free","4 free","0"]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"colNames":["#","asked","answer","played"],"title":{"en":"The tape","hi-Latn":"Tape"}},{"type":"cells","rows":[["GET /free",null],["GET /free",null],["GET /free",null]],"tones":[["mute","mute"],["mute","mute"],["mute","mute"]],"colNames":["call","gets"],"title":{"en":"The new program","hi-Latn":"Naya program"}}],"readouts":[{"label":"Calls","value":"0"}]},{"caption":{"en":"Call 1, GET /free: answer 0 is played.","hi-Latn":"Call 1, GET /free: jawab 0 bajta hai."},"panels":[{"type":"cells","rows":[["0","GET /free","5 free","1"],["1","POST /book","rake R-1","0"],["2","GET /free","4 free","0"]],"tones":[["main","main","main","main"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"colNames":["#","asked","answer","played"],"title":{"en":"The tape","hi-Latn":"Tape"}},{"type":"cells","rows":[["GET /free","5 free"],["GET /free",null],["GET /free",null]],"tones":[["second","good"],["mute","mute"],["mute","mute"]],"colNames":["call","gets"],"title":{"en":"The new program","hi-Latn":"Naya program"}}],"readouts":[{"label":"Calls","value":"1"}]},{"caption":{"en":"Call 2, GET /free: answer 2 is played.","hi-Latn":"Call 2, GET /free: jawab 2 bajta hai."},"panels":[{"type":"cells","rows":[["0","GET /free","5 free","1"],["1","POST /book","rake R-1","0"],["2","GET /free","4 free","1"]],"tones":[["good","good","good","good"],["mute","mute","mute","mute"],["main","main","main","main"]],"colNames":["#","asked","answer","played"],"title":{"en":"The tape","hi-Latn":"Tape"}},{"type":"cells","rows":[["GET /free","5 free"],["GET /free","4 free"],["GET /free",null]],"tones":[["second","good"],["second","good"],["mute","mute"]],"colNames":["call","gets"],"title":{"en":"The new program","hi-Latn":"Naya program"}}],"readouts":[{"label":"Calls","value":"2"}]},{"caption":{"en":"Call 3, GET /free: answer 2 is played once more.","hi-Latn":"Call 3, GET /free: jawab 2 phir se bajta hai."},"panels":[{"type":"cells","rows":[["0","GET /free","5 free","1"],["1","POST /book","rake R-1","0"],["2","GET /free","4 free","2"]],"tones":[["good","good","good","good"],["mute","mute","mute","mute"],["main","main","main","main"]],"colNames":["#","asked","answer","played"],"title":{"en":"The tape","hi-Latn":"Tape"}},{"type":"cells","rows":[["GET /free","5 free"],["GET /free","4 free"],["GET /free","4 free"]],"tones":[["second","good"],["second","good"],["second","good"]],"colNames":["call","gets"],"title":{"en":"The new program","hi-Latn":"Naya program"}}],"readouts":[{"label":"Calls","value":"3"}]},{"caption":{"en":"The end. Never asked for: answer 1.","hi-Latn":"Khatam. Jo kabhi maanga nahi gaya: jawab 1."},"panels":[{"type":"cells","rows":[["0","GET /free","5 free","1"],["1","POST /book","rake R-1","0"],["2","GET /free","4 free","2"]],"tones":[["good","good","good","good"],["mute","mute","mute","mute"],["good","good","good","good"]],"colNames":["#","asked","answer","played"],"title":{"en":"The tape","hi-Latn":"Tape"}},{"type":"cells","rows":[["GET /free","5 free"],["GET /free","4 free"],["GET /free","4 free"]],"tones":[["second","good"],["second","good"],["second","good"]],"colNames":["call","gets"],"title":{"en":"The new program","hi-Latn":"Naya program"}}],"readouts":[{"label":"Calls","value":"3"},{"label":"Unused","value":"1","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A tape of recorded answers takes the place of a real API in a test. What must it decide for each call?",
+    "back": "Which recorded request is the same (keys sorted, changing fields left out, types kept), which of its answers comes next, and when to say no: a write that was never recorded, or once too often."
+  },
+  "related": [
+    "fde-notice-of-version-five",
+    "fde-check-before-loading-wagons",
+    "fde-courier-says-wait"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "API ki Jagah Record-and-Replay Tape",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, tests ki ginti. Agli `t` lines mein har ek test JSON mein hai: `tape` (entries), `ignore` aur `calls` (naye program ki requests, order mein). Tumhari class ke aas paas ka program ye calls bhejta hai, aur har jawab ko note karne ke baad bigaad deta hai.",
+      "output_format": "Har test ke liye JSON ki ek line: `answers`, har call ka ek, aur `unused`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- 0 se 40 entries, 0 se 40 calls, `ignore` mein 0 se 5 naam\n- `method` `GET`, `POST`, `PUT` ya `DELETE` hai\n- saare numbers poore hain; body mein zyada se zyada 6 level",
+      "statement_rules": {
+        "output_when_empty": "Bina calls ke `answers` khaali hai aur `unused` mein tape ki har position hai.",
+        "no_answer": "Jo request tape par nahi, ya baj chuki hai aur GET nahi, uska status 0 hai.",
+        "ties": "Ek hi request ki kai unused entries hon to sabse pehli pehle bajti hai."
+      },
+      "hints": [
+        "Request ko ek aise text mein badlo jo theek tabhi barabar ho jab do request ek hi hon. Usse pehle keys ke saath kya karna hoga?",
+        "Har aise text ke liye uski entries ki position order mein rakho, aur kitni baj chuki hain.",
+        "Python mein `{\"n\": 1} == {\"n\": True}` true hai. Sorted keys wale JSON text mein ye dikkat nahi. Aur jo tum dete ho wo andar tak poori copy honi chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har call par poore tape par chalo, type ke saath ek ek value haath se compare karo, aur pehli milti hui entry lo jo abhi baji nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har request ko ek fingerprint do, yaani sorted keys wala JSON text jisme ignore wali keys nahi hain, aur har fingerprint ke neeche entries ki queue rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli call entry 1 hai: keys ka order aur `sent_at` matter nahi karte. Tuesday ko 59 wagon kabhi book nahi hue. Entry 0 kisi ne nahi maangi."
+            },
+            {
+              "explanation": "`true` `1` nahi hai, isliye call 2 tape par nahi hai. Call 3 hai. Call 4 doosri baar book karti. `GET` ke do jawab apne order mein aate hain, aur aakhri phir bajta hai, bina bigde."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen record kiye hue jawabon ka tape aur ek naya program jo call karta hai. Har step dikhata hai kaunsa jawab baja, aur ant mein kaunsa jawab kisi ne nahi maanga. Teen tarah ke program chun sakte ho."
+        }
+      ],
+      "revision_card": {
+        "front": "Test mein asli API ki jagah record kiye hue jawabon ka tape hai. Use har call par kya tay karna hai?",
+        "back": "Record ki hui kaunsi request wahi hai (keys sorted, badalne wali fields hatakar, type bachakar), uska kaunsa jawab agla hai, aur na kab kehna hai: aisa write jo kabhi record nahi hua, ya ek baar zyada."
+      }
+    }
+  }
+}

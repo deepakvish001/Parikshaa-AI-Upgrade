@@ -1,0 +1,368 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-cook-who-came-back",
+  "version": 1,
+  "title": "Soft Delete for Workers Who Leave and Return",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1130,
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "sync"
+    ],
+    "patterns": [
+      "soft-delete",
+      "idempotent-delete"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, agency, names and tests; the common practice of marking a record as gone in place of deleting it.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Changed, new and gone",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `calls`, a list in order. A call is a list: the method's name, then its arguments. Every case starts with a new `WorkerBook()`.",
+  "output_format": "For every case one line of JSON: the list of all that your methods returned, one for each call (`None` is printed as `null`).",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of calls ≤ 200`\n- `code and name are text that is not empty; day is text like 2026-11-03`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one call; `working()` of an empty book is an empty list.",
+    "no_answer": "A code that was never seen gives `None` from `name_of` and `left_on`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-deletes-the-record.py"
+      },
+      "expect": "WA",
+      "why": "Removes the record of a worker who leaves, so the old duty sheet loses the name and a cook who returns looks new."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-second-message-moves-the-day.py"
+      },
+      "expect": "WA",
+      "why": "Writes the day again when the same message comes twice, so the last working day moves."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-still-marked-as-gone.py"
+      },
+      "expect": "WA",
+      "why": "Updates the name of a cook who came back but leaves the day in place, so she never gets a shift again."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"calls\": [[\"joined\", \"C-1\", \"Kamla Bai\"], [\"joined\", \"C-2\", \"Gopal Das\"], [\"left\", \"C-1\", \"2026-10-31\"], [\"working\"], [\"name_of\", \"C-2\"]]}\n",
+          "expected": "[\"new\", \"new\", true, [\"C-2\"], \"Gopal Das\"]\n",
+          "explanation": "Both are new. After Kamla has left, only `C-2` is working."
+        },
+        {
+          "input": "1\n{\"calls\": [[\"joined\", \"C-1\", \"Kamla Bai\"], [\"left\", \"C-1\", \"2026-10-31\"], [\"left\", \"C-1\", \"2026-11-02\"], [\"name_of\", \"C-1\"], [\"left_on\", \"C-1\"], [\"joined\", \"C-1\", \"Kamla Devi\"], [\"left_on\", \"C-1\"], [\"working\"]]}\n",
+          "expected": "[\"new\", true, false, \"Kamla Bai\", \"2026-10-31\", \"back\", null, [\"C-1\"]]\n",
+          "explanation": "The second `left` changes nothing, and the auditor still finds the name. When Kamla returns under a new name she is `\"back\"`, and the day of leaving is empty again."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"calls\": [[\"working\"]]}\n",
+          "note": "an empty book"
+        },
+        {
+          "input": "1\n{\"calls\": [[\"joined\", \"C-1\", \"Kamla Bai\"]]}\n",
+          "note": "one worker"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"calls\": [[\"left\", \"C-9\", \"2026-10-01\"], [\"name_of\", \"C-9\"], [\"left_on\", \"C-9\"], [\"working\"]]}\n",
+          "note": "a code that nobody ever had"
+        },
+        {
+          "input": "1\n{\"calls\": [[\"left\", \"C-1\", \"2026-10-01\"], [\"joined\", \"C-1\", \"Gopal Das\"], [\"left_on\", \"C-1\"], [\"working\"]]}\n",
+          "note": "leaving before joining is not remembered"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"calls\": [[\"joined\", \"C-1\", \"A\"], [\"left\", \"C-1\", \"2026-10-05\"], [\"left\", \"C-1\", \"2026-10-06\"], [\"left\", \"C-1\", \"2026-10-01\"], [\"left_on\", \"C-1\"]]}\n",
+          "note": "the message that a worker left comes three times"
+        },
+        {
+          "input": "1\n{\"calls\": [[\"joined\", \"C-1\", \"A\"], [\"left\", \"C-1\", \"2026-03-05\"], [\"joined\", \"C-1\", \"A\"], [\"left\", \"C-1\", \"2026-09-09\"], [\"left_on\", \"C-1\"], [\"working\"]]}\n",
+          "note": "away twice: the second leaving has its own day"
+        },
+        {
+          "input": "1\n{\"calls\": [[\"joined\", \"C-1\", \"Anita Rao\"], [\"joined\", \"C-1\", \"Anitha Rao\"], [\"name_of\", \"C-1\"], [\"working\"]]}\n",
+          "note": "a name is corrected while the worker is working"
+        },
+        {
+          "input": "1\n{\"calls\": [[\"joined\", \"C-1\", \"A\"], [\"left\", \"C-1\", \"2026-03-05\"], [\"joined\", \"C-1\", \"A\"], [\"joined\", \"C-1\", \"A\"], [\"left_on\", \"C-1\"]]}\n",
+          "note": "joining is said twice after coming back"
+        },
+        {
+          "input": "1\n{\"calls\": [[\"joined\", \"C-10\", \"A\"], [\"joined\", \"C-9\", \"रेखा देवी\"], [\"working\"], [\"left\", \"C-9\", \"2026-03-05\"], [\"left\", \"C-10\", \"2026-03-05\"], [\"working\"], [\"name_of\", \"C-9\"]]}\n",
+          "note": "codes sort as text, and nobody is left at the end"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          12,
+          "leaving"
+        ],
+        [
+          4,
+          40,
+          12,
+          "back"
+        ],
+        [
+          5,
+          40,
+          20,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          20,
+          "leaving"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          200,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          200,
+          "back"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          60,
+          "leaving"
+        ],
+        [
+          22,
+          150,
+          60,
+          "back"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does the auditor need from a worker who has left? Then what may `left` not throw away?",
+    "Keep one record a code with two things in it: the name, and the day of leaving, or `None`.",
+    "`working()` lists the records whose day is `None`. When the cook is back, the day becomes `None` again."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(c^2) per case",
+      "space": "O(c)",
+      "summary": "Keep only the diary of messages, and work out every answer by reading the diary from the first line."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) a call, and O(w log w) for `working`",
+      "space": "O(w)",
+      "summary": "One record a code with the name and the day of leaving; leaving fills the day, coming back empties it, and nothing is ever removed."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A worker leaves. Why mark the record and not delete it?",
+    "back": "Old duties, bills and audits still point to it, and the worker may return. Keep the record with the day of leaving, and leave marked ones out of today's lists."
+  },
+  "related": [
+    "fde-morning-sheet-of-workers",
+    "fde-who-left-the-warehouse",
+    "web-kirana-old-slips-out",
+    "py-hostel-boarder-room-card"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhodne aur Wapas Aane wale Workers ka Soft Delete",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `calls`, kram se ek list. Ek call bhi list hai: method ka naam, phir uske arguments. Har case naye `WorkerBook()` se shuru hota hai.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhare methods ne jo return kiya uski list, har call ke liye ek (`None` print mein `null` ban jaata hai).",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of calls ≤ 200`\n- `code and name are text that is not empty; day is text like 2026-11-03`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek call hamesha hoti hai; khaali book ka `working()` khaali list hai.",
+        "no_answer": "Kabhi na dekhe code par `name_of` aur `left_on` `None` dete hain."
+      },
+      "hints": [
+        "Chhod chuke worker ke baare mein auditor ko kya chahiye? To `left` kya nahi phenk sakta?",
+        "Har code ka ek record rakho jismein do cheezein hon: naam, aur chhodne ka din ya `None`.",
+        "`working()` un records ko deta hai jinka din `None` hai. Cook wapas aaye to din phir `None` ho jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sirf messages ki diary rakho, aur har jawab ke liye diary ko pehli line se padho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har code ka ek record, naam aur chhodne ke din ke saath; chhodne par din bharta hai, wapas aane par khaali hota hai, aur kuch bhi kabhi hatta nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono naye hain. Kamla ke chhodne ke baad sirf `C-2` kaam par hai."
+            },
+            {
+              "explanation": "Doosra `left` kuch nahi badalta, aur auditor ko naam ab bhi milta hai. Kamla naye naam se lautti hai to wo `\"back\"` hai, aur chhodne ka din phir khaali hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Worker chala gaya. Record ko delete na karke mark kyun karte hain?",
+        "back": "Purani duties, bills aur audit usi se jude hain, aur worker wapas aa sakta hai. Record ko chhodne ke din ke saath rakho, aur aaj ki lists mein marked walon ko mat dikhao."
+      }
+    }
+  }
+}

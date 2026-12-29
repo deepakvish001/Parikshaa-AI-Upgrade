@@ -1,0 +1,312 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-job-list-for-the-accountant",
+  "version": 1,
+  "title": "Fix: CSV Export Breaks in the Spreadsheet",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "security"
+    ],
+    "patterns": [
+      "csv-writing",
+      "formula-injection"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, pages, data, files, checks and editorial; the common rules of CSV quoting and of safe cells are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f5",
+      "module": "A small tool for their team",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Two programs read each cell, one after the other: one cuts the line, one looks at what is in the cell. Which rule of the statement is for which?",
+    "Write one small function for a cell of text and another for the amount. In the first, the `'` comes before the quotes, so that it ends up inside them.",
+    "`replaceAll` for the quotes inside; a test for comma, quote and line break; `toFixed(2)` for the rupees. Set the two headers before you send, and join every line with its own `\\r\\n`."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "cards.js",
+        "content": {
+          "$file": "start/cards.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "cards.json",
+        "content": {
+          "$file": "start/cards.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "page.js",
+        "content": {
+          "$file": "start/page.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "public/style.css",
+        "content": {
+          "$file": "start/public/style.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "formulas-run",
+      "why": "Puts the quotes right and forgets the formulas: `=1+1` is still worked out.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/formulas-run/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "refund-becomes-text",
+      "why": "Guards the amounts too, so a refund is a text and is missing in the total.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/refund-becomes-text/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "guard-outside-the-quotes",
+      "why": "Puts the ' before the quotes, so the quotes no longer count and the comma cuts the cell.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/guard-outside-the-quotes/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "line-break-forgotten",
+      "why": "Looks for commas and quotes only: a line break in the work makes two rows.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/line-break-forgotten/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "indore",
+      "hidden": false,
+      "title": {
+        "en": "Download Indore: names, a formula and a refund",
+        "hg": "Download Indore: naam, formula aur refund"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/cards.csv?city=Indore"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "is": "﻿Card,Day,City,Customer,Phone,Work,Amount\nJC-2201,2026-12-01,Indore,मीरा जोशी,'+91 98260 11742,General service,3450.00\nJC-2203,2026-12-02,Indore,'=1+1,9826044120,Oil change,980.05\nJC-2204,2026-12-03,Indore,Salim Qureshi,9893077001,\"'- wiper blades, front\",-450.50"
+        }
+      ]
+    },
+    {
+      "id": "a-file-to-save",
+      "hidden": false,
+      "title": {
+        "en": "Headers, the first sign and the line ends",
+        "hg": "Headers, pehla sign aur line ka ant"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/cards.csv"
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "is": "text/csv; charset=utf-8"
+        },
+        {
+          "expect": "header",
+          "name": "content-disposition",
+          "is": "attachment; filename=\"cards.csv\""
+        },
+        {
+          "expect": "body",
+          "has": "﻿Card,",
+          "say": {
+            "en": "The file does not begin with \\uFEFF and the headings.",
+            "hg": "File \\uFEFF aur headings se shuru nahi hoti."
+          }
+        },
+        {
+          "expect": "body",
+          "has": "\r\n",
+          "times": 5,
+          "say": {
+            "en": "Each of the 5 lines should end in \\r\\n.",
+            "hg": "Paanchon lines ka ant \\r\\n hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "all-cities",
+      "hidden": false,
+      "title": {
+        "en": "All cities; a city without cards",
+        "hg": "Sab cities; bina card wali city"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/cards.csv"
+        },
+        {
+          "expect": "body",
+          "is": "﻿Card,Day,City,Customer,Phone,Work,Amount\nJC-2201,2026-12-01,Indore,मीरा जोशी,'+91 98260 11742,General service,3450.00\nJC-2202,2026-12-01,Bhopal,\"Verma, Sons and Co.\",0755-2551190,\"Tyre 15\"\" x 2, balancing\",11299.50\nJC-2203,2026-12-02,Indore,'=1+1,9826044120,Oil change,980.05\nJC-2204,2026-12-03,Indore,Salim Qureshi,9893077001,\"'- wiper blades, front\",-450.50"
+        },
+        {
+          "do": "request",
+          "path": "/cards.csv?city=Ujjain"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "is": "﻿Card,Day,City,Customer,Phone,Work,Amount"
+        }
+      ]
+    },
+    {
+      "id": "next-month",
+      "hidden": true,
+      "title": {
+        "en": "Next month's cards: quotes in formulas, a line break, very small amounts",
+        "hg": "Agle mahine ke cards: formula me quotes, line break, bahut chhote amount"
+      },
+      "files": {
+        "cards.json": "[{\"no\":\"JC-3001\",\"day\":\"2027-01-05\",\"city\":\"Navi Mumbai\",\"customer\":\"=HYPERLINK(\\\"http://a.example\\\",\\\"Click, please\\\")\",\"phone\":\"@home\",\"work\":\"Horn\",\"paise\":5},{\"no\":\"JC-3002\",\"day\":\"2027-01-05\",\"city\":\"Navi Mumbai\",\"customer\":\"A \\\"B\\\" \\\"C\\\"\",\"phone\":\"022 2757 1010\",\"work\":\"Brake pads\\nfront only\",\"paise\":-7},{\"no\":\"JC-3003\",\"day\":\"2027-01-05\",\"city\":\"Thane\",\"customer\":\"\\tTabbed Name\",\"phone\":\"9000000001\",\"work\":\"Tyre = 2, tube + 1\",\"paise\":120000000},{\"no\":\"JC-3004\",\"day\":\"2027-01-05\",\"city\":\"Thane\",\"customer\":\"O'Neil - Garage\",\"phone\":\"9000000002\",\"work\":\"Battery\",\"paise\":0}]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/cards.csv?city=Navi%20Mumbai"
+        },
+        {
+          "expect": "body",
+          "is": "﻿Card,Day,City,Customer,Phone,Work,Amount\nJC-3001,2027-01-05,Navi Mumbai,\"'=HYPERLINK(\"\"http://a.example\"\",\"\"Click, please\"\")\",'@home,Horn,0.05\nJC-3002,2027-01-05,Navi Mumbai,\"A \"\"B\"\" \"\"C\"\"\",022 2757 1010,\"Brake pads\nfront only\",-0.07"
+        }
+      ]
+    },
+    {
+      "id": "signs-in-the-middle",
+      "hidden": true,
+      "title": {
+        "en": "A tab in front, and signs that are not in front",
+        "hg": "Aage tab, aur jo signs aage nahi hain"
+      },
+      "files": {
+        "cards.json": "[{\"no\":\"JC-3001\",\"day\":\"2027-01-05\",\"city\":\"Navi Mumbai\",\"customer\":\"=HYPERLINK(\\\"http://a.example\\\",\\\"Click, please\\\")\",\"phone\":\"@home\",\"work\":\"Horn\",\"paise\":5},{\"no\":\"JC-3002\",\"day\":\"2027-01-05\",\"city\":\"Navi Mumbai\",\"customer\":\"A \\\"B\\\" \\\"C\\\"\",\"phone\":\"022 2757 1010\",\"work\":\"Brake pads\\nfront only\",\"paise\":-7},{\"no\":\"JC-3003\",\"day\":\"2027-01-05\",\"city\":\"Thane\",\"customer\":\"\\tTabbed Name\",\"phone\":\"9000000001\",\"work\":\"Tyre = 2, tube + 1\",\"paise\":120000000},{\"no\":\"JC-3004\",\"day\":\"2027-01-05\",\"city\":\"Thane\",\"customer\":\"O'Neil - Garage\",\"phone\":\"9000000002\",\"work\":\"Battery\",\"paise\":0}]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/cards.csv?city=Thane"
+        },
+        {
+          "expect": "body",
+          "is": "﻿Card,Day,City,Customer,Phone,Work,Amount\nJC-3003,2027-01-05,Thane,'\tTabbed Name,9000000001,\"Tyre = 2, tube + 1\",1200000.00\nJC-3004,2027-01-05,Thane,O'Neil - Garage,9000000002,Battery,0.00"
+        },
+        {
+          "expect": "body",
+          "lacks": "JC-3001"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-find-this-car-at-the-counter",
+    "web-results-sheet-download",
+    "web-catalogue-for-the-spreadsheet"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: CSV Export Spreadsheet me Bigad Jaata Hai",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Har cell ko do program ek ke baad ek padhte hain: ek line kaatta hai, ek cell ke andar dekhta hai. Statement ka kaun sa niyam kiske liye hai?",
+        "Text wale cell ke liye ek chhota function likho aur amount ke liye doosra. Pehle wale me `'` quotes se pehle aata hai, taaki wo unke andar rahe.",
+        "Andar ke quotes ke liye `replaceAll`; comma, quote aur line break ki jaanch; rupees ke liye `toFixed(2)`. Bhejne se pehle dono headers set karo, aur har line ke saath uska apna `\\r\\n` jodo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

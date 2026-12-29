@@ -1,0 +1,402 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-four-hundred-answers-to-mark",
+  "version": 1,
+  "title": "Pack Answers into Batches Within Token Limits",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "llm",
+      "apis"
+    ],
+    "patterns": [
+      "batching",
+      "limits"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, tuition company, limits and tests; the common practice of sending several short items in one model call.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f6",
+      "module": "Tokens and money",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `answers`, `head`, `max_input`, `each_out` and `max_output`.",
+  "output_format": "For every case one line of JSON: the dict that you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of answers ≤ 1000`\n- `0 ≤ head < max_input ≤ 10^6`\n- `1 ≤ each_out ≤ max_output ≤ 10^5`\n- `0 ≤ tokens ≤ 10^6, no two answers have the same id`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "head",
+      "type": "int",
+      "min": 0,
+      "max": 1000000,
+      "note": "tokens"
+    },
+    {
+      "name": "max_input",
+      "type": "int",
+      "min": 1,
+      "max": 1000000,
+      "note": "tokens"
+    },
+    {
+      "name": "each_out",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "max_output",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no answer to send, `bundles` is an empty list and `saved` is 0.",
+    "ties": "A bundle that lands exactly on a limit is allowed."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-reply-has-a-limit.py"
+      },
+      "expect": "WA",
+      "why": "Fills a bundle by its input alone, so the reply is cut off and the last pupils get no marks."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-long-essay-ends-the-bundle.py"
+      },
+      "expect": "WA",
+      "why": "Closes the open bundle when an answer goes to the teacher, so the instructions are paid for once more."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-a-full-bundle-is-too-full.py"
+      },
+      "expect": "WA",
+      "why": "Compares with `<`, so a bundle that would land exactly on the input limit is split."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-blank-sheets-are-sent.py"
+      },
+      "expect": "WA",
+      "why": "Sends blank sheets too, which costs a place in the reply for an answer that is not there."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"answers\": [[\"Asha\", 500], [\"Bilal\", 550], [\"Chetan\", 300], [\"Divya\", 1200]], \"head\": 900, \"max_input\": 2000, \"each_out\": 60, \"max_output\": 300}\n",
+          "expected": "{\"blank\": [], \"bundles\": [[\"Asha\", \"Bilal\"], [\"Chetan\"]], \"saved\": 900, \"teacher\": [\"Divya\"]}\n",
+          "explanation": "900 + 500 + 550 is 1950. With Chetan it would be 2250, over 2000, so he starts a new bundle. Divya alone would need 2100: the teacher reads it. Three answers went in two calls, so the instructions were sent once less."
+        },
+        {
+          "input": "1\n{\"answers\": [[\"Esha\", 100], [\"Farid\", 0], [\"Gauri\", 1500], [\"Harsh\", 100], [\"Irfan\", 100]], \"head\": 900, \"max_input\": 2000, \"each_out\": 60, \"max_output\": 150}\n",
+          "expected": "{\"blank\": [\"Farid\"], \"bundles\": [[\"Esha\", \"Harsh\"], [\"Irfan\"]], \"saved\": 900, \"teacher\": [\"Gauri\"]}\n",
+          "explanation": "Farid's sheet is blank and Gauri's answer is too long; the bundle with Esha stays open for Harsh. Irfan would fit by input, but three replies of 60 are 180, over 150."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"answers\": [], \"head\": 900, \"max_input\": 2000, \"each_out\": 60, \"max_output\": 300}\n",
+          "note": "nothing was handed in"
+        },
+        {
+          "input": "1\n{\"answers\": [[\"Asha\", 0]], \"head\": 0, \"max_input\": 1, \"each_out\": 1, \"max_output\": 1}\n",
+          "note": "only a blank sheet"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"answers\": [[\"A\", 50], [\"B\", 50]], \"head\": 100, \"max_input\": 200, \"each_out\": 10, \"max_output\": 100}\n{\"answers\": [[\"A\", 50], [\"B\", 51]], \"head\": 100, \"max_input\": 200, \"each_out\": 10, \"max_output\": 100}\n",
+          "note": "exactly at the input limit, and one token more"
+        },
+        {
+          "input": "2\n{\"answers\": [[\"A\", 5], [\"B\", 5]], \"head\": 100, \"max_input\": 200, \"each_out\": 10, \"max_output\": 20}\n{\"answers\": [[\"A\", 5], [\"B\", 5]], \"head\": 100, \"max_input\": 200, \"each_out\": 10, \"max_output\": 19}\n",
+          "note": "exactly at the output limit, and one token less"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"answers\": [[\"A\", 100], [\"B\", 101], [\"C\", 1]], \"head\": 100, \"max_input\": 200, \"each_out\": 10, \"max_output\": 100}\n",
+          "note": "an answer that fills a bundle alone, and one that is a token too long"
+        },
+        {
+          "input": "1\n{\"answers\": [[\"A\", 5], [\"B\", 0], [\"C\", 5], [\"D\", 0], [\"E\", 5]], \"head\": 10, \"max_input\": 200, \"each_out\": 10, \"max_output\": 30}\n",
+          "note": "blank sheets take no place in the reply"
+        },
+        {
+          "input": "1\n{\"answers\": [[\"A\", 500], [\"B\", 300]], \"head\": 100, \"max_input\": 200, \"each_out\": 10, \"max_output\": 30}\n",
+          "note": "every answer is for the teacher"
+        },
+        {
+          "input": "1\n{\"answers\": [[\"A\", 1], [\"B\", 1], [\"C\", 1]], \"head\": 10, \"max_input\": 200, \"each_out\": 10, \"max_output\": 19}\n",
+          "note": "room for one reply only: bundles of one, nothing saved"
+        },
+        {
+          "input": "1\n{\"answers\": [[\"A\", 1], [\"B\", 1], [\"C\", 1]], \"head\": 0, \"max_input\": 2, \"each_out\": 10, \"max_output\": 100}\n",
+          "note": "no instructions, so nothing to save"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          12,
+          "odd"
+        ],
+        [
+          4,
+          40,
+          10,
+          "odd"
+        ],
+        [
+          5,
+          40,
+          12,
+          "reply"
+        ],
+        [
+          6,
+          60,
+          15,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          8,
+          1000,
+          "mix"
+        ],
+        [
+          12,
+          8,
+          1000,
+          "reply"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          14,
+          "odd"
+        ],
+        [
+          22,
+          200,
+          14,
+          "reply"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write both sums for the first three answers of sample 1. Which limit closes the first bundle?",
+    "Look at each answer in this order: blank, too long for any bundle, fits in the open bundle, starts a new one.",
+    "One call for each answer carries `head` as many times as there are answers sent. Bundles carry it once each."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²) per case",
+      "space": "O(n)",
+      "summary": "Take the answers that can be sent, and again and again cut off the longest beginning that keeps both limits, adding it up anew each time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per case",
+      "space": "O(n)",
+      "summary": "Walk once, keep the room left in the open bundle, set blank and too long answers aside before you touch that bundle."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "You bundle many short items into one model call. Which two limits close a bundle?",
+    "back": "The input limit (the instructions once plus all items) and the output limit (the reply for every item). Set items that fit nowhere aside without closing the bundle."
+  },
+  "related": [
+    "fde-same-chapter-with-every-question",
+    "fde-what-one-doubt-cost",
+    "ml-empty-seats-in-the-batch"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Token Limits ke Andar Jawabon ke Batches Banao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `answers`, `head`, `max_input`, `each_out` aur `max_output`.",
+      "output_format": "Har case ke liye JSON ki ek line: jo dict tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of answers ≤ 1000`\n- `0 ≤ head < max_input ≤ 10^6`\n- `1 ≤ each_out ≤ max_output ≤ 10^5`\n- `0 ≤ tokens ≤ 10^6, no two answers have the same id`",
+      "statement_rules": {
+        "output_when_empty": "Bhejne ko koi jawab na ho to `bundles` khaali list hai aur `saved` 0.",
+        "ties": "Jo bundle theek limit par pahunche, wo chalega."
+      },
+      "hints": [
+        "Sample 1 ke pehle teen jawabon ke liye dono jod likho. Pehla bundle kis limit se band hota hai?",
+        "Har jawab ko is kram mein dekho: khaali hai, kisi bhi bundle ke liye lamba hai, khule bundle mein aata hai, naya bundle kholta hai.",
+        "Har jawab ki alag call mein `head` utni baar jaata hai jitne jawab bheje. Bundles mein har bundle ke saath ek baar."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Jo jawab bheje ja sakte hain unhe lo, aur baar baar shuru ka sabse lamba hissa kaato jo dono limits maane, har baar naye sire se jodkar."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek chakkar lagao, khule bundle mein bachi jagah yaad rakho, aur khaali ya bahut lambe jawabon ko us bundle ko chhue bina alag rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "900 + 500 + 550 yaani 1950. Chetan ke saath 2250 hota, 2000 se zyada, isliye usse naya bundle shuru hota hai. Divya ke akele ko 2100 chahiye: use teacher padhega. Teen jawab do calls mein gaye, isliye instructions ek baar kam bheji gayi."
+            },
+            {
+              "explanation": "Farid ki sheet khaali hai aur Gauri ka jawab bahut lamba; Esha wala bundle Harsh ke liye khula rehta hai. Irfan input ke hisaab se aa jaata, par 60 ki teen replies 180 hoti hain, 150 se zyada."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Tum kai chhote items ek model call mein bhejte ho. Bundle kin do limits se band hota hai?",
+        "back": "Input limit (instructions ek baar aur saare items) aur output limit (har item ki reply). Jo item kahin nahi aata, use bundle band kiye bina alag rakho."
+      }
+    }
+  }
+}

@@ -26,7 +26,7 @@ import glob, json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LAUNCH = os.path.join(ROOT, "content/launch")
-BASE = "d42618bab50e843871c25664bda25fc1e3160ecf"  # what is live: every item's version there
+BASE = os.environ.get("WORDS_BASE", "d42618bab50e843871c25664bda25fc1e3160ecf")  # what is live: every item's version there (WORDS_BASE: another commit, for a course newer than that)
 PER_LANE = 210
 # Where the title must not give the method away: mixed practice, mocks, contests, company rounds, checkpoints.
 HIDE = re.compile(r"mixed|mock|ladder|round|contest|checkpoint|revision|company|race|olympiad|dohraao|upsolving")
@@ -148,7 +148,7 @@ SPOKEN = re.compile(r"\b(hai|hain|ka|ki|ke|ko|me|se|jo|aur|ek|karo|do|tak|likho|
 
 
 def limit(it):
-    return {"easy": 120, "medium": 160, "hard": 200}.get(it.j.get("difficulty"), 160) + (60 if it.chapter.startswith(("web-", "ml-")) else 0)
+    return {"easy": 120, "medium": 160, "hard": 200}.get(it.j.get("difficulty"), 160) + (60 if it.chapter.startswith(("web-", "ml-", "fde-")) else 0)
 
 
 def check(it, base, a, titles):

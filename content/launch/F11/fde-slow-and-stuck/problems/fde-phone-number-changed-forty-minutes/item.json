@@ -1,0 +1,414 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-phone-number-changed-forty-minutes",
+  "version": 1,
+  "title": "Fix: Small Change Redraws the Whole Card Suite",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1780,
+  "tags": {
+    "topics": [
+      "performance",
+      "caching"
+    ],
+    "patterns": [
+      "memoization-by-content",
+      "early-cutoff"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, card printer, numbers and tests; the common practice of keeping a result under everything it was made from, so that only what really changed is made again.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "Slow and stuck",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one family as JSON: `parts`; `words`, the first words; `ink`, the first ink; and `changes`, a list of dicts, each with `words` (only those that change) or `ink` or both. The given program reads it for you.",
+  "output_format": "For every case one line of JSON: `rounds`, the dicts that `pieces` returned, first the one at the start and then one for each change; `drawings`, how many different drawings were made; `again`, how many times one of them was made anew.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of parts ≤ 30, 1 ≤ length of of ≤ 4`\n- `1 ≤ number of words ≤ 8`\n- `0 ≤ number of changes ≤ 12`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "parts",
+      "type": "int",
+      "min": 1,
+      "max": 30,
+      "note": "how many parts"
+    },
+    {
+      "name": "words",
+      "type": "int",
+      "min": 1,
+      "max": 8,
+      "note": "how many words"
+    },
+    {
+      "name": "changes",
+      "type": "int",
+      "min": 0,
+      "max": 12
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without changes there is one round, the first.",
+    "ties": "Two parts with the same kind, inputs and ink are one drawing and have the same piece."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-found.py"
+      },
+      "expect": "WA",
+      "why": "The program as it was found: it draws every part anew after each change, and a part that two others need even twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-which-word-changed.py"
+      },
+      "expect": "WA",
+      "why": "Draws every part again that has a changed word somewhere below it, even when the monogram in between came out the same."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-ink.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the ink out of the key, so after the change from gold to red the family still sees gold."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-only-the-last-one.py"
+      },
+      "expect": "WA",
+      "why": "Remembers for each part only its last drawing, so the old phone number is drawn a second time."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ink-of-the-family-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Puts the family's ink into every key, so a change of ink draws the parts again that are printed in plain black."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-inputs-without-their-order.py"
+      },
+      "expect": "WA",
+      "why": "Sorts the inputs for the key, so \"Asha & Ravi\" and \"Ravi & Asha\" become the same card."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"parts\": {\"monogram\": {\"kind\": \"initials\", \"of\": [\"bride\", \"groom\"], \"ink\": true}, \"tags\": {\"kind\": \"caps\", \"of\": [\"hall\"], \"ink\": false}}, \"words\": {\"bride\": \"Asha\", \"groom\": \"Ravi\", \"hall\": \"Lotus Hall\"}, \"ink\": \"gold\", \"changes\": []}\n",
+          "expected": "{\"again\": 0, \"drawings\": 2, \"rounds\": [{\"monogram\": \"AR in gold\", \"tags\": \"LOTUS HALL\"}]}\n",
+          "explanation": "Two parts, two drawings. The tags are not printed in the family's ink, so they are drawn with `None`."
+        },
+        {
+          "input": "1\n{\"parts\": {\"card\": {\"kind\": \"line\", \"of\": [\"monogram\", \"phone\"], \"ink\": false}, \"seal\": {\"kind\": \"line\", \"of\": [\"monogram\"], \"ink\": true}, \"monogram\": {\"kind\": \"initials\", \"of\": [\"bride\", \"groom\"], \"ink\": false}}, \"words\": {\"bride\": \"Asha\", \"groom\": \"Ravi\", \"phone\": \"98100\"}, \"ink\": \"gold\", \"changes\": [{\"words\": {\"phone\": \"98200\"}}, {\"words\": {\"groom\": \"Rajan\"}}, {\"words\": {\"phone\": \"98100\"}}]}\n",
+          "expected": "{\"again\": 0, \"drawings\": 5, \"rounds\": [{\"card\": \"AR & 98100\", \"monogram\": \"AR\", \"seal\": \"AR in gold\"}, {\"card\": \"AR & 98200\", \"monogram\": \"AR\", \"seal\": \"AR in gold\"}, {\"card\": \"AR & 98200\", \"monogram\": \"AR\", \"seal\": \"AR in gold\"}, {\"card\": \"AR & 98100\", \"monogram\": \"AR\", \"seal\": \"AR in gold\"}]}\n",
+          "explanation": "The start needs 3 drawings and the new phone number 1. For Rajan the monogram is drawn anew, the 5th drawing, and looks as before, so card and seal are not touched. The last change brings the old card back, which was drawn at the start."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"parts\": {\"seal\": {\"kind\": \"plate\", \"of\": [\"date\"], \"ink\": false}}, \"words\": {\"date\": \"4 Dec\"}, \"ink\": \"red\", \"changes\": []}\n",
+          "note": "one part, no change"
+        },
+        {
+          "input": "1\n{\"parts\": {\"seal\": {\"kind\": \"plate\", \"of\": [\"date\"], \"ink\": true}}, \"words\": {\"date\": \"4 Dec\"}, \"ink\": \"red\", \"changes\": [{\"words\": {\"date\": \"4 Dec\"}}]}\n",
+          "note": "a change of a word to the word it already is"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"parts\": {\"seal\": {\"kind\": \"caps\", \"of\": [\"date\"], \"ink\": true}, \"menu\": {\"kind\": \"caps\", \"of\": [\"date\"], \"ink\": false}}, \"words\": {\"date\": \"4 Dec\"}, \"ink\": \"red\", \"changes\": [{\"ink\": \"gold\"}, {\"ink\": \"red\"}]}\n",
+          "note": "only the ink changes, and only one part uses it"
+        },
+        {
+          "input": "1\n{\"parts\": {\"line\": {\"kind\": \"line\", \"of\": [\"a\", \"b\", \"a\", \"c\"], \"ink\": false}}, \"words\": {\"a\": \"Asha\", \"b\": \"Bina\", \"c\": \"Chand\"}, \"ink\": \"red\", \"changes\": [{\"words\": {\"a\": \"Anu\"}}]}\n",
+          "note": "the longest list of sources, one of them twice"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"parts\": {\"her envelope\": {\"kind\": \"caps\", \"of\": [\"town\"], \"ink\": true}, \"his envelope\": {\"kind\": \"caps\", \"of\": [\"town\"], \"ink\": true}}, \"words\": {\"town\": \"Kota\"}, \"ink\": \"red\", \"changes\": [{\"words\": {\"town\": \"Leh\"}}]}\n",
+          "note": "two parts that are one drawing"
+        },
+        {
+          "input": "1\n{\"parts\": {\"her side\": {\"kind\": \"line\", \"of\": [\"bride\", \"groom\"], \"ink\": false}, \"his side\": {\"kind\": \"line\", \"of\": [\"groom\", \"bride\"], \"ink\": false}}, \"words\": {\"bride\": \"Asha\", \"groom\": \"Ravi\"}, \"ink\": \"red\", \"changes\": []}\n",
+          "note": "the same names in the other order are another drawing"
+        },
+        {
+          "input": "1\n{\"parts\": {\"a\": {\"kind\": \"line\", \"of\": [\"m\", \"hall\"], \"ink\": false}, \"b\": {\"kind\": \"caps\", \"of\": [\"m\", \"a\"], \"ink\": false}, \"c\": {\"kind\": \"plate\", \"of\": [\"m\", \"a\", \"b\"], \"ink\": true}, \"m\": {\"kind\": \"initials\", \"of\": [\"bride\"], \"ink\": false}}, \"words\": {\"bride\": \"Asha\", \"hall\": \"Lake View\"}, \"ink\": \"red\", \"changes\": [{\"words\": {\"bride\": \"Anita\"}}, {\"words\": {\"bride\": \"Zoya\"}}]}\n",
+          "note": "one part is needed by three others"
+        },
+        {
+          "input": "1\n{\"parts\": {\"m\": {\"kind\": \"initials\", \"of\": [\"bride\"], \"ink\": true}, \"b\": {\"kind\": \"caps\", \"of\": [\"m\"], \"ink\": false}}, \"words\": {\"bride\": \"Asha\"}, \"ink\": \"red\", \"changes\": [{\"ink\": \"gold\", \"words\": {\"bride\": \"Anita\"}}, {\"ink\": \"red\"}, {\"ink\": \"gold\", \"words\": {\"bride\": \"Asha\"}}]}\n",
+          "note": "the ink goes there and back while a word changes"
+        },
+        {
+          "input": "1\n{\"parts\": {\"m\": {\"kind\": \"initials\", \"of\": [\"bride\", \"groom\"], \"ink\": false}, \"l\": {\"kind\": \"line\", \"of\": [\"bride\", \"groom\"], \"ink\": false}}, \"words\": {\"bride\": \"Asha\", \"groom\": \"Ravi\"}, \"ink\": \"red\", \"changes\": [{\"words\": {\"groom\": \"Rajan\"}}]}\n",
+          "note": "two parts with the same inputs but another kind"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "same"
+        ],
+        [
+          3,
+          40,
+          7,
+          "twins"
+        ],
+        [
+          4,
+          40,
+          7,
+          "inks"
+        ],
+        [
+          5,
+          40,
+          8,
+          "deep"
+        ],
+        [
+          6,
+          60,
+          9,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          25,
+          30,
+          "mix"
+        ],
+        [
+          12,
+          25,
+          24,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          25,
+          24,
+          "twins"
+        ],
+        [
+          22,
+          25,
+          24,
+          "inks"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A new phone number should cost how many drawings in sample 2? Which part really shows it?",
+    "Do not ask \"which word changed?\". Ask of each part: with what would I call `draw` now, and have I made that call before?",
+    "Work out the pieces a part is made from first, then build a key from the kind, the inputs in their order and the ink that is really passed. Keep every piece under its key for the whole life of the object."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r * p * d) per case, for r rounds, p parts and d drawings made",
+      "space": "O(d)",
+      "summary": "Pass over the parts until each is known, and search a plain list of all drawings made so far for each one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r * p) per case, for r rounds and p parts",
+      "space": "O(d), for d different drawings",
+      "summary": "Work out each part once a round from the pieces below it, and look the drawing up under its kind, its inputs and its ink before having it made."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Work is done again though its result could be kept. What belongs into the key of a kept result?",
+    "back": "Everything the result depends on, in the form in which it is passed, and nothing else. Too little in the key gives old results, too much gives useless work. And look at a piece's content, not at who changed."
+  },
+  "related": [
+    "fde-packing-table-waits-for-ticks",
+    "py-records-room-two-doors-cache",
+    "py-bus-fare-answers-remembered"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: Chhote Badlaav par Poora Suite Phir Banta Hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek parivaar JSON mein hai: `parts`; `words`, pehle shabd; `ink`, pehli ink; aur `changes`, dicts ki list, har ek mein `words` (sirf wo jo badalte hain) ya `ink` ya dono. Diya gaya program ise khud padhta hai.",
+      "output_format": "Har case ke liye JSON ki ek line: `rounds`, wo dicts jo `pieces` ne return kiye, pehle shuru wala aur phir har badlaav ke liye ek; `drawings`, kitni alag drawings bani; `again`, kitni baar unme se koi phir se bani.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of parts ≤ 30, 1 ≤ length of of ≤ 4`\n- `1 ≤ number of words ≤ 8`\n- `0 ≤ number of changes ≤ 12`",
+      "statement_rules": {
+        "output_when_empty": "Changes na hon to ek hi round hai, pehla.",
+        "ties": "Jin do parts ka kind, inputs aur ink ek hai wo ek hi drawing hain aur unka piece ek hai."
+      },
+      "hints": [
+        "Sample 2 mein naye phone number ki keemat kitni drawings honi chahiye? Wo sach mein kis part par dikhta hai?",
+        "Ye mat poochho ki \"kaunsa shabd badla?\". Har part se poochho: abhi main `draw` ko kis cheez ke saath bulaunga, aur kya ye call pehle kar chuka hoon?",
+        "Pehle wo pieces nikaalo jinse part banta hai, phir kind, inputs apne kram mein, aur jo ink sach mein di jaati hai, inse key banao. Har piece ko uski key ke neeche object ki poori zindagi rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Parts par tab tak chakkar lagao jab tak har ek pata na chal jaaye, aur har ek ke liye ab tak ki saari drawings ki seedhi list mein dhoondo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har part ko ek round mein ek baar neeche ke pieces se nikaalo, aur banwane se pehle drawing ko uske kind, inputs aur ink ke neeche dhoondo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do parts, do drawings. Tags parivaar ki ink mein nahi chhapte, isliye wo `None` ke saath bante hain."
+            },
+            {
+              "explanation": "Shuru mein 3 drawings lagti hain aur naye phone number mein 1. Rajan ke liye monogram naye sire se banta hai, 5vi drawing, aur pehle jaisa dikhta hai, isliye card aur seal ko koi nahi chhoota. Aakhri badlaav purana card wapas laata hai, jo shuru mein ban chuka tha."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kaam phir se hota hai jabki uska result rakha ja sakta tha. Rakhe hue result ki key mein kya hona chahiye?",
+        "back": "Wo sab jis par result tika hai, usi roop mein jisme diya jaata hai, aur kuch nahi. Key mein kam ho to purane results milte hain, zyada ho to bekaar kaam hota hai. Aur piece ka content dekho, ye nahi ki kaun badla."
+      }
+    }
+  }
+}

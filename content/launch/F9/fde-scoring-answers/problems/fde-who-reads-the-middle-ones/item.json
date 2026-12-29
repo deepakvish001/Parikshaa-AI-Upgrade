@@ -1,0 +1,411 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-who-reads-the-middle-ones",
+  "version": 1,
+  "title": "Pick Two Score Thresholds at Least Cost",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1860,
+  "tags": {
+    "topics": [
+      "evals"
+    ],
+    "patterns": [
+      "cost-of-errors",
+      "two-thresholds",
+      "prefix-sums"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of choosing two score limits by the cost of each kind of mistake.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f9",
+      "module": "Scoring the answers",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `resumes`, `costs` and `room`.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `0 ≤ number of resumes ≤ 400, 0 ≤ room ≤ 400`\n- `1 ≤ number of roles ≤ 5`, every role of a resume is in `costs`\n- `0 ≤ missed, wasted, read ≤ 1000000`, in paise",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "score",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "room",
+      "type": "int",
+      "min": 0,
+      "max": 400
+    },
+    {
+      "name": "cost",
+      "type": "int",
+      "min": 0,
+      "max": 1000000,
+      "note": "paise, of one resume"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no resumes everything is 0, also low and high.",
+    "ties": "The fewest read, then the smallest low, then the smallest high."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-price-for-all-roles.py"
+      },
+      "expect": "WA",
+      "why": "Chooses the lines with the costs of the first role for everybody, so a missed driver weighs no more than a missed packer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-readers-without-end.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the readers' limit and hands them more resumes than they can read in a month."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fewest-mistakes.py"
+      },
+      "expect": "WA",
+      "why": "Looks for the fewest mistakes and not for the lowest cost, as if each kind of mistake and each reading had the same price."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-equal-cost-more-to-read.py"
+      },
+      "expect": "WA",
+      "why": "Takes the smallest low when two choices cost the same, and so gives the readers work that saves nothing."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"room\": 2, \"costs\": {\"packer\": {\"missed\": 30000, \"wasted\": 20000, \"read\": 5000}}, \"resumes\": [{\"role\": \"packer\", \"score\": 20, \"good\": false}, {\"role\": \"packer\", \"score\": 35, \"good\": true}, {\"role\": \"packer\", \"score\": 60, \"good\": false}, {\"role\": \"packer\", \"score\": 90, \"good\": true}]}\n",
+          "expected": "{\"cost\": 10000, \"high\": 61, \"low\": 21, \"missed\": 0, \"read\": 2, \"wasted\": 0}\n",
+          "explanation": "Reading 35 and 60 costs 2 times 5000 and leaves no mistake. With one of them unread it costs 25000 or more. The smallest low that turns 20 down is 21, and the smallest high that does not shortlist 60 is 61."
+        },
+        {
+          "input": "2\n{\"room\": 0, \"costs\": {\"driver\": {\"missed\": 90000, \"wasted\": 10000, \"read\": 8000}, \"packer\": {\"missed\": 20000, \"wasted\": 15000, \"read\": 4000}}, \"resumes\": [{\"role\": \"driver\", \"score\": 40, \"good\": true}, {\"role\": \"packer\", \"score\": 55, \"good\": false}]}\n{\"room\": 2, \"costs\": {\"driver\": {\"missed\": 90000, \"wasted\": 10000, \"read\": 8000}, \"packer\": {\"missed\": 20000, \"wasted\": 15000, \"read\": 4000}}, \"resumes\": [{\"role\": \"driver\", \"score\": 40, \"good\": true}, {\"role\": \"packer\", \"score\": 55, \"good\": false}]}\n",
+          "expected": "{\"cost\": 15000, \"high\": 0, \"low\": 0, \"missed\": 0, \"read\": 0, \"wasted\": 1}\n{\"cost\": 12000, \"high\": 56, \"low\": 0, \"missed\": 0, \"read\": 2, \"wasted\": 0}\n",
+          "explanation": "Nobody can read in case 1, so both lines are at one place. Calling a packer for nothing costs 15000, losing the driver 90000. In case 2 there is room for two: reading both costs 8000 and 4000."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"room\": 5, \"costs\": {\"packer\": {\"missed\": 1, \"wasted\": 1, \"read\": 1}}, \"resumes\": []}\n",
+          "note": "no resumes"
+        },
+        {
+          "input": "1\n{\"room\": 1, \"costs\": {\"packer\": {\"missed\": 100, \"wasted\": 100, \"read\": 10}}, \"resumes\": [{\"role\": \"packer\", \"score\": 50, \"good\": true}]}\n",
+          "note": "one good person"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"room\": 0, \"costs\": {\"packer\": {\"missed\": 100, \"wasted\": 300, \"read\": 10}}, \"resumes\": [{\"role\": \"packer\", \"score\": 0, \"good\": true}, {\"role\": \"packer\", \"score\": 100, \"good\": false}]}\n",
+          "note": "scores 0 and 100, and both of them wrong"
+        },
+        {
+          "input": "2\n{\"room\": 3, \"costs\": {\"packer\": {\"missed\": 100, \"wasted\": 100, \"read\": 1}}, \"resumes\": [{\"role\": \"packer\", \"score\": 30, \"good\": true}, {\"role\": \"packer\", \"score\": 40, \"good\": false}, {\"role\": \"packer\", \"score\": 50, \"good\": true}, {\"role\": \"packer\", \"score\": 60, \"good\": false}]}\n{\"room\": 2, \"costs\": {\"packer\": {\"missed\": 100, \"wasted\": 100, \"read\": 1}}, \"resumes\": [{\"role\": \"packer\", \"score\": 30, \"good\": true}, {\"role\": \"packer\", \"score\": 40, \"good\": false}, {\"role\": \"packer\", \"score\": 50, \"good\": true}, {\"role\": \"packer\", \"score\": 60, \"good\": false}]}\n",
+          "note": "exactly as many in the middle as there is room for, then one fewer"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"room\": 9, \"costs\": {\"packer\": {\"missed\": 100, \"wasted\": 50, \"read\": 50}}, \"resumes\": [{\"role\": \"packer\", \"score\": 70, \"good\": false}, {\"role\": \"packer\", \"score\": 80, \"good\": true}]}\n",
+          "note": "reading costs exactly what the mistake costs: do not read"
+        },
+        {
+          "input": "1\n{\"room\": 2, \"costs\": {\"packer\": {\"missed\": 100, \"wasted\": 60, \"read\": 1}}, \"resumes\": [{\"role\": \"packer\", \"score\": 50, \"good\": true}, {\"role\": \"packer\", \"score\": 50, \"good\": false}, {\"role\": \"packer\", \"score\": 50, \"good\": false}]}\n",
+          "note": "many with one score: the room is too small for all of them"
+        },
+        {
+          "input": "1\n{\"room\": 1, \"costs\": {\"packer\": {\"missed\": 1000, \"wasted\": 900, \"read\": 100}, \"forklift driver\": {\"missed\": 90000, \"wasted\": 200, \"read\": 100}}, \"resumes\": [{\"role\": \"packer\", \"score\": 45, \"good\": false}, {\"role\": \"packer\", \"score\": 40, \"good\": false}, {\"role\": \"forklift driver\", \"score\": 20, \"good\": true}, {\"role\": \"packer\", \"score\": 30, \"good\": false}]}\n",
+          "note": "the dear role is not the first one"
+        },
+        {
+          "input": "1\n{\"room\": 0, \"costs\": {\"packer\": {\"missed\": 50000, \"wasted\": 2000, \"read\": 500}}, \"resumes\": [{\"role\": \"packer\", \"score\": 10, \"good\": true}, {\"role\": \"packer\", \"score\": 20, \"good\": false}, {\"role\": \"packer\", \"score\": 30, \"good\": false}, {\"role\": \"packer\", \"score\": 90, \"good\": true}]}\n",
+          "note": "fewer mistakes, but dearer: two calls for nothing are cheaper than one good person lost"
+        },
+        {
+          "input": "1\n{\"room\": 3, \"costs\": {\"packer\": {\"missed\": 0, \"wasted\": 0, \"read\": 0}}, \"resumes\": [{\"role\": \"packer\", \"score\": 10, \"good\": true}, {\"role\": \"packer\", \"score\": 90, \"good\": false}]}\n",
+          "note": "everything is free"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          10,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          10,
+          7,
+          "tie"
+        ],
+        [
+          3,
+          10,
+          7,
+          "cheap"
+        ],
+        [
+          4,
+          10,
+          6,
+          "tie"
+        ],
+        [
+          5,
+          12,
+          8,
+          "mix"
+        ],
+        [
+          6,
+          12,
+          8,
+          "cheap"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          400,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          400,
+          "cheap"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          40,
+          40,
+          "tie"
+        ],
+        [
+          22,
+          40,
+          40,
+          "cheap"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "There are only 102 places for a line. How many pairs of lines is that at most? You may try them all.",
+    "What costs too much is walking through all the resumes for each pair. Everything below `low` depends on `low` alone, and everything from `high` on depends on `high` alone.",
+    "Add up for each score: the cost of missing, of wasting, of reading, and the number of resumes. With running sums each pair is a few additions, and `min` over tuples settles the ties."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(102² · n)",
+      "space": "O(1)",
+      "summary": "For every pair of lines decide about each resume one after the other and add up what it costs."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + 102²)",
+      "space": "O(102)",
+      "summary": "Sum the three costs by score once, make running sums of them, and try all pairs of lines with a few additions each."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Twelve resumes as marks along a line of scores, good people above and the others below, with two movable lines. Bars show what the missed, the wasted and the read ones cost and what it makes together.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"low","kind":"slider","label":{"en":"Lower line","hi-Latn":"Neeche wali line"},"values":["0","25","45","60"],"start":1},{"id":"high","kind":"slider","label":{"en":"Upper line","hi-Latn":"Upar wali line"},"values":["60","80","101"],"start":1}],"marks":[{"type":"rects","boxes":[[0,0,60,3]],"tone":"mute"},{"type":"segments","pairs":[[0,0,0,3]],"tone":"bad"},{"type":"segments","pairs":[[60,0,60,3]],"tone":"good"},{"type":"dots","points":[[32,2],[47,2],[58,2],[74,2],[88,2],[95,2]],"tone":"good","big":true},{"type":"dots","points":[[8,1],[15,1],[22,1],[41,1]],"tone":"mute","big":true},{"type":"dots","points":[[63,1],[78,1]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[0,0,80,3]],"tone":"mute"},{"type":"segments","pairs":[[80,0,80,3]],"tone":"good"},{"type":"dots","points":[[8,1],[15,1],[22,1],[41,1],[63,1],[78,1]],"tone":"mute","big":true},{"type":"rects","boxes":[[0,0,101,3]],"tone":"mute"},{"type":"segments","pairs":[[101,0,101,3]],"tone":"good"},{"type":"rects","boxes":[[25,0,60,3]],"tone":"mute"},{"type":"segments","pairs":[[25,0,25,3]],"tone":"bad"},{"type":"rects","boxes":[[25,0,80,3]],"tone":"mute"},{"type":"rects","boxes":[[25,0,101,3]],"tone":"mute"},{"type":"rects","boxes":[[45,0,60,3]],"tone":"mute"},{"type":"segments","pairs":[[45,0,45,3]],"tone":"bad"},{"type":"dots","points":[[47,2],[58,2],[74,2],[88,2],[95,2]],"tone":"good","big":true},{"type":"dots","points":[[32,2]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[45,0,80,3]],"tone":"mute"},{"type":"rects","boxes":[[45,0,101,3]],"tone":"mute"},{"type":"segments","pairs":[[60,0,60,3]],"tone":"bad"},{"type":"dots","points":[[74,2],[88,2],[95,2]],"tone":"good","big":true},{"type":"dots","points":[[32,2],[47,2],[58,2]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[60,0,80,3]],"tone":"mute"},{"type":"rects","boxes":[[60,0,101,3]],"tone":"mute"}],"scenes":[{"frames":[{"caption":{"en":"Lines at 0 and 60: 0 good ones missed, 2 called for nothing, 7 read. Together Rs 164.","hi-Latn":"Lines 0 aur 60 par: 0 achhe chhoote, 2 bekaar bulaye, 7 padhe gaye. Kul Rs 164."},"panels":[{"type":"plot","x":[0,102],"y":[0,3],"marks":[0,1,2,3,4,5],"xLabel":{"en":"score","hi-Latn":"score"},"hideNumbers":"y","title":{"en":"Good people above, others below","hi-Latn":"Achhe log upar, baaki neeche"}},{"type":"bars","names":["missed","wasted","read","total"],"values":[0,80,84,164],"range":[0,400],"tones":["bad","bad","second","main"],"title":{"en":"What it costs, in rupees","hi-Latn":"Kitna lagta hai, rupaye mein"}}],"readouts":[{"label":{"en":"read","hi-Latn":"padhe"},"value":"7"},{"label":{"en":"total","hi-Latn":"kul"},"value":"164","tone":"main"}]}]},{"frames":[{"caption":{"en":"Lines at 0 and 80: 0 good ones missed, 0 called for nothing, 10 read. Together Rs 120.","hi-Latn":"Lines 0 aur 80 par: 0 achhe chhoote, 0 bekaar bulaye, 10 padhe gaye. Kul Rs 120."},"panels":[{"type":"plot","x":[0,102],"y":[0,3],"marks":[6,1,7,3,8],"xLabel":{"en":"score","hi-Latn":"score"},"hideNumbers":"y","title":{"en":"Good people above, others below","hi-Latn":"Achhe log upar, baaki neeche"}},{"type":"bars","names":["missed","wasted","read","total"],"values":[0,0,120,120],"range":[0,400],"tones":["bad","bad","second","main"],"title":{"en":"What it costs, in rupees","hi-Latn":"Kitna lagta hai, rupaye mein"}}],"readouts":[{"label":{"en":"read","hi-Latn":"padhe"},"value":"10"},{"label":{"en":"total","hi-Latn":"kul"},"value":"120","tone":"main"}]}]},{"frames":[{"caption":{"en":"Lines at 0 and 101: 0 good ones missed, 0 called for nothing, 12 read. Together Rs 144.","hi-Latn":"Lines 0 aur 101 par: 0 achhe chhoote, 0 bekaar bulaye, 12 padhe gaye. Kul Rs 144."},"panels":[{"type":"plot","x":[0,102],"y":[0,3],"marks":[9,1,10,3,8],"xLabel":{"en":"score","hi-Latn":"score"},"hideNumbers":"y","title":{"en":"Good people above, others below","hi-Latn":"Achhe log upar, baaki neeche"}},{"type":"bars","names":["missed","wasted","read","total"],"values":[0,0,144,144],"range":[0,400],"tones":["bad","bad","second","main"],"title":{"en":"What it costs, in rupees","hi-Latn":"Kitna lagta hai, rupaye mein"}}],"readouts":[{"label":{"en":"read","hi-Latn":"padhe"},"value":"12"},{"label":{"en":"total","hi-Latn":"kul"},"value":"144","tone":"main"}]}]},{"frames":[{"caption":{"en":"Lines at 25 and 60: 0 good ones missed, 2 called for nothing, 4 read. Together Rs 128.","hi-Latn":"Lines 25 aur 60 par: 0 achhe chhoote, 2 bekaar bulaye, 4 padhe gaye. Kul Rs 128."},"panels":[{"type":"plot","x":[0,102],"y":[0,3],"marks":[11,12,2,3,4,5],"xLabel":{"en":"score","hi-Latn":"score"},"hideNumbers":"y","title":{"en":"Good people above, others below","hi-Latn":"Achhe log upar, baaki neeche"}},{"type":"bars","names":["missed","wasted","read","total"],"values":[0,80,48,128],"range":[0,400],"tones":["bad","bad","second","main"],"title":{"en":"What it costs, in rupees","hi-Latn":"Kitna lagta hai, rupaye mein"}}],"readouts":[{"label":{"en":"read","hi-Latn":"padhe"},"value":"4"},{"label":{"en":"total","hi-Latn":"kul"},"value":"128","tone":"main"}]}]},{"frames":[{"caption":{"en":"Lines at 25 and 80: 0 good ones missed, 0 called for nothing, 7 read. Together Rs 84.","hi-Latn":"Lines 25 aur 80 par: 0 achhe chhoote, 0 bekaar bulaye, 7 padhe gaye. Kul Rs 84."},"panels":[{"type":"plot","x":[0,102],"y":[0,3],"marks":[13,12,7,3,8],"xLabel":{"en":"score","hi-Latn":"score"},"hideNumbers":"y","title":{"en":"Good people above, others below","hi-Latn":"Achhe log upar, baaki neeche"}},{"type":"bars","names":["missed","wasted","read","total"],"values":[0,0,84,84],"range":[0,400],"tones":["bad","bad","second","main"],"title":{"en":"What it costs, in rupees","hi-Latn":"Kitna lagta hai, rupaye mein"}}],"readouts":[{"label":{"en":"read","hi-Latn":"padhe"},"value":"7"},{"label":{"en":"total","hi-Latn":"kul"},"value":"84","tone":"main"}]}]},{"frames":[{"caption":{"en":"Lines at 25 and 101: 0 good ones missed, 0 called for nothing, 9 read. Together Rs 108.","hi-Latn":"Lines 25 aur 101 par: 0 achhe chhoote, 0 bekaar bulaye, 9 padhe gaye. Kul Rs 108."},"panels":[{"type":"plot","x":[0,102],"y":[0,3],"marks":[14,12,10,3,8],"xLabel":{"en":"score","hi-Latn":"score"},"hideNumbers":"y","title":{"en":"Good people above, others below","hi-Latn":"Achhe log upar, baaki neeche"}},{"type":"bars","names":["missed","wasted","read","total"],"values":[0,0,108,108],"range":[0,400],"tones":["bad","bad","second","main"],"title":{"en":"What it costs, in rupees","hi-Latn":"Kitna lagta hai, rupaye mein"}}],"readouts":[{"label":{"en":"read","hi-Latn":"padhe"},"value":"9"},{"label":{"en":"total","hi-Latn":"kul"},"value":"108","tone":"main"}]}]},{"frames":[{"caption":{"en":"Lines at 45 and 60: 1 good one missed, 2 called for nothing, 2 read. Together Rs 194.","hi-Latn":"Lines 45 aur 60 par: 1 achha chhoota, 2 bekaar bulaye, 2 padhe gaye. Kul Rs 194."},"panels":[{"type":"plot","x":[0,102],"y":[0,3],"marks":[15,16,2,17,4,18,5],"xLabel":{"en":"score","hi-Latn":"score"},"hideNumbers":"y","title":{"en":"Good people above, others below","hi-Latn":"Achhe log upar, baaki neeche"}},{"type":"bars","names":["missed","wasted","read","total"],"values":[90,80,24,194],"range":[0,400],"tones":["bad","bad","second","main"],"title":{"en":"What it costs, in rupees","hi-Latn":"Kitna lagta hai, rupaye mein"}}],"readouts":[{"label":{"en":"read","hi-Latn":"padhe"},"value":"2"},{"label":{"en":"total","hi-Latn":"kul"},"value":"194","tone":"main"}]}]},{"frames":[{"caption":{"en":"Lines at 45 and 80: 1 good one missed, 0 called for nothing, 5 read. Together Rs 150.","hi-Latn":"Lines 45 aur 80 par: 1 achha chhoota, 0 bekaar bulaye, 5 padhe gaye. Kul Rs 150."},"panels":[{"type":"plot","x":[0,102],"y":[0,3],"marks":[19,16,7,17,8,18],"xLabel":{"en":"score","hi-Latn":"score"},"hideNumbers":"y","title":{"en":"Good people above, others below","hi-Latn":"Achhe log upar, baaki neeche"}},{"type":"bars","names":["missed","wasted","read","total"],"values":[90,0,60,150],"range":[0,400],"tones":["bad","bad","second","main"],"title":{"en":"What it costs, in rupees","hi-Latn":"Kitna lagta hai, rupaye mein"}}],"readouts":[{"label":{"en":"read","hi-Latn":"padhe"},"value":"5"},{"label":{"en":"total","hi-Latn":"kul"},"value":"150","tone":"main"}]}]},{"frames":[{"caption":{"en":"Lines at 45 and 101: 1 good one missed, 0 called for nothing, 7 read. Together Rs 174.","hi-Latn":"Lines 45 aur 101 par: 1 achha chhoota, 0 bekaar bulaye, 7 padhe gaye. Kul Rs 174."},"panels":[{"type":"plot","x":[0,102],"y":[0,3],"marks":[20,16,10,17,8,18],"xLabel":{"en":"score","hi-Latn":"score"},"hideNumbers":"y","title":{"en":"Good people above, others below","hi-Latn":"Achhe log upar, baaki neeche"}},{"type":"bars","names":["missed","wasted","read","total"],"values":[90,0,84,174],"range":[0,400],"tones":["bad","bad","second","main"],"title":{"en":"What it costs, in rupees","hi-Latn":"Kitna lagta hai, rupaye mein"}}],"readouts":[{"label":{"en":"read","hi-Latn":"padhe"},"value":"7"},{"label":{"en":"total","hi-Latn":"kul"},"value":"174","tone":"main"}]}]},{"frames":[{"caption":{"en":"Lines at 60 and 60: 3 good ones missed, 2 called for nothing, 0 read. Together Rs 350.","hi-Latn":"Lines 60 aur 60 par: 3 achhe chhoote, 2 bekaar bulaye, 0 padhe gaye. Kul Rs 350."},"panels":[{"type":"plot","x":[0,102],"y":[0,3],"marks":[21,2,22,4,23,5],"xLabel":{"en":"score","hi-Latn":"score"},"hideNumbers":"y","title":{"en":"Good people above, others below","hi-Latn":"Achhe log upar, baaki neeche"}},{"type":"bars","names":["missed","wasted","read","total"],"values":[270,80,0,350],"range":[0,400],"tones":["bad","bad","second","main"],"title":{"en":"What it costs, in rupees","hi-Latn":"Kitna lagta hai, rupaye mein"}}],"readouts":[{"label":{"en":"read","hi-Latn":"padhe"},"value":"0"},{"label":{"en":"total","hi-Latn":"kul"},"value":"350","tone":"main"}]}]},{"frames":[{"caption":{"en":"Lines at 60 and 80: 3 good ones missed, 0 called for nothing, 3 read. Together Rs 306.","hi-Latn":"Lines 60 aur 80 par: 3 achhe chhoote, 0 bekaar bulaye, 3 padhe gaye. Kul Rs 306."},"panels":[{"type":"plot","x":[0,102],"y":[0,3],"marks":[24,21,7,22,8,23],"xLabel":{"en":"score","hi-Latn":"score"},"hideNumbers":"y","title":{"en":"Good people above, others below","hi-Latn":"Achhe log upar, baaki neeche"}},{"type":"bars","names":["missed","wasted","read","total"],"values":[270,0,36,306],"range":[0,400],"tones":["bad","bad","second","main"],"title":{"en":"What it costs, in rupees","hi-Latn":"Kitna lagta hai, rupaye mein"}}],"readouts":[{"label":{"en":"read","hi-Latn":"padhe"},"value":"3"},{"label":{"en":"total","hi-Latn":"kul"},"value":"306","tone":"main"}]}]},{"frames":[{"caption":{"en":"Lines at 60 and 101: 3 good ones missed, 0 called for nothing, 5 read. Together Rs 330.","hi-Latn":"Lines 60 aur 101 par: 3 achhe chhoote, 0 bekaar bulaye, 5 padhe gaye. Kul Rs 330."},"panels":[{"type":"plot","x":[0,102],"y":[0,3],"marks":[25,21,10,22,8,23],"xLabel":{"en":"score","hi-Latn":"score"},"hideNumbers":"y","title":{"en":"Good people above, others below","hi-Latn":"Achhe log upar, baaki neeche"}},{"type":"bars","names":["missed","wasted","read","total"],"values":[270,0,60,330],"range":[0,400],"tones":["bad","bad","second","main"],"title":{"en":"What it costs, in rupees","hi-Latn":"Kitna lagta hai, rupaye mein"}}],"readouts":[{"label":{"en":"read","hi-Latn":"padhe"},"value":"5"},{"label":{"en":"total","hi-Latn":"kul"},"value":"330","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you choose the two score limits between \"automatic\" and \"a person reads it\"?",
+    "back": "By cost: price each kind of mistake and each reading, for every role, try all pairs of lines on last month's data, and keep only those that the readers can manage."
+  },
+  "related": [
+    "fde-judge-beside-three-recruiters",
+    "fde-welders-and-their-skills",
+    "ml-precision-needed-for-goal"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse Kam Cost wale Do Score Thresholds Chuno",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `resumes`, `costs` aur `room`.",
+      "output_format": "Har case ke liye JSON ki ek line: wo dict jo tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `0 ≤ number of resumes ≤ 400, 0 ≤ room ≤ 400`\n- `1 ≤ number of roles ≤ 5`, resume ka har role `costs` mein hai\n- `0 ≤ missed, wasted, read ≤ 1000000`, paise mein",
+      "statement_rules": {
+        "output_when_empty": "Koi resume na ho to sab kuch 0 hai, low aur high bhi.",
+        "ties": "Sabse kam padhe hue, phir sabse chhota low, phir sabse chhota high."
+      },
+      "hints": [
+        "Line ke liye sirf 102 jagah hain. Lines ke zyada se zyada kitne jode hue? Tum sabko aazma sakte ho.",
+        "Mehnga ye hai ki har jode ke liye saare resumes dekhe jaayein. `low` ke neeche ka sab kuch sirf `low` par tika hai, aur `high` se aage ka sirf `high` par.",
+        "Har score ke liye jodo: miss hone ki cost, waste hone ki, padhne ki, aur resumes ki ginti. Running sums ke saath har joda bas kuch additions hai, aur tuples par `min` barabari suljha deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Lines ke har jode ke liye ek ek karke har resume ka faisla karo aur jodo ki kitna laga."
+        },
+        {
+          "name": "optimal",
+          "summary": "Teeno costs ko score ke hisaab se ek baar jodo, unke running sums banao, aur lines ke saare jode kuch hi additions mein aazmao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "35 aur 60 ko padhna 2 baar 5000 leta hai aur koi galti nahi bachti. Un mein se ek na padhein to 25000 ya zyada lagta hai. 20 ko mana karne wala sabse chhota low 21 hai, aur 60 ko shortlist na karne wala sabse chhota high 61."
+            },
+            {
+              "explanation": "Case 1 mein koi padh nahi sakta, isliye dono lines ek hi jagah hain. Packer ko bekaar bulana 15000 ka hai, driver ko khona 90000 ka. Case 2 mein do ki jagah hai: dono ko padhna 8000 aur 4000 ka hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Score ki line par baarah resumes ke nishaan, achhe log upar aur baaki neeche, aur do lines jo hilti hain. Bars dikhate hain ki missed, wasted aur padhe hue kitne ke padte hain aur kul kitna hota hai."
+        }
+      ],
+      "revision_card": {
+        "front": "\"Apne aap\" aur \"insaan padhega\" ke beech ki do score limits kaise chunte ho?",
+        "back": "Cost se: har role ke liye har tarah ki galti aur har reading ka daam lagao, pichhle mahine ke data par lines ke saare jode aazmao, aur wahi rakho jo readers sambhaal sakein."
+      }
+    }
+  }
+}

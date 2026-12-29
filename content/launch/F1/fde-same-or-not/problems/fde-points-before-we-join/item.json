@@ -1,0 +1,407 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-points-before-we-join",
+  "version": 1,
+  "title": "Weighted Match Score for Patient Records",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1480,
+  "tags": {
+    "topics": [
+      "data-cleaning"
+    ],
+    "patterns": [
+      "weighted-match-score",
+      "thresholds",
+      "common-value-discount"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of adding agreement and disagreement points and using two limits.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Same record or not",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `patients`, `shop` and `rules`. Your function is called once for each patient. In JSON, `None` is `null`.",
+  "output_format": "For every patient, in order, one line of JSON: the patient's id under `patient`, and your `verdict`, `ids` and `best`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of patients ≤ 20`\n- `1 ≤ number of customers ≤ 100`\n- `1 ≤ number of fields in points ≤ 6, 0 ≤ agree ≤ 100, -100 ≤ differ ≤ 0`\n- `1 ≤ common ≤ 100, 1 ≤ ask_at ≤ same_at ≤ 300`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "patients",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "shop",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "common",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "ask_at",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "same_at",
+      "type": "int",
+      "min": 1,
+      "max": 300,
+      "note": "at least ask_at"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The shop list always has at least one customer.",
+    "ties": "Two customers at same_at or more are a case for a person, even when one of them has more points."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-missing-counts-against.py"
+      },
+      "expect": "WA",
+      "why": "Gives the differ points when a value is missing, so a camp sheet with gaps never matches."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-believes-every-phone.py"
+      },
+      "expect": "WA",
+      "why": "Gives full points for the volunteer's phone, which stands on many cards and proves nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-the-best-of-two.py"
+      },
+      "expect": "WA",
+      "why": "Joins with the highest score even when a second customer is also over the limit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-common-is-one-too-strict.py"
+      },
+      "expect": "WA",
+      "why": "Throws the agreement away already when exactly `common` customers share the value."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"patients\": [{\"id\": \"c1\", \"phone\": \"9820012345\", \"name\": \"asha rao\", \"born\": 1974}, {\"id\": \"c2\", \"phone\": \"9820012345\", \"name\": \"om patil\", \"born\": 1950}, {\"id\": \"c3\", \"phone\": \"9000000001\", \"name\": \"lata kale\", \"born\": 1990}], \"shop\": [{\"id\": \"s1\", \"phone\": \"9820012345\", \"name\": \"asha rao\", \"born\": 1974}, {\"id\": \"s2\", \"phone\": \"9111111111\", \"name\": \"lata kale\", \"born\": 1951}], \"rules\": {\"points\": {\"phone\": [50, -10], \"name\": [30, -5], \"born\": [20, -5]}, \"common\": 2, \"same_at\": 80, \"ask_at\": 40}}\n",
+          "expected": "{\"best\": 100, \"ids\": [\"s1\"], \"patient\": \"c1\", \"verdict\": \"same\"}\n{\"best\": 40, \"ids\": [\"s1\"], \"patient\": \"c2\", \"verdict\": \"ask\"}\n{\"best\": 15, \"ids\": [], \"patient\": \"c3\", \"verdict\": \"new\"}\n",
+          "explanation": "c1 agrees with s1 in everything: 50 + 30 + 20. For c2 only the phone agrees: 50 - 5 - 5 = 40, just enough to ask. c3 gets 30 - 10 - 5 = 15 with s2."
+        },
+        {
+          "input": "2\n{\"patients\": [{\"id\": \"c7\", \"phone\": \"9820055555\", \"name\": \"ravi rao\", \"city\": \"wai\"}], \"shop\": [{\"id\": \"s1\", \"phone\": \"9820055555\", \"name\": \"usha rao\", \"city\": \"karad\"}, {\"id\": \"s2\", \"phone\": \"9820055555\", \"name\": \"ravi rao\", \"city\": null}, {\"id\": \"s3\", \"phone\": \"9820055555\", \"name\": \"lata kale\", \"city\": \"wai\"}], \"rules\": {\"points\": {\"phone\": [50, 0], \"name\": [30, -20], \"city\": [10, 0]}, \"common\": 2, \"same_at\": 60, \"ask_at\": 30}}\n{\"patients\": [{\"id\": \"c8\", \"phone\": \"9820055555\", \"name\": \"ravi rao\", \"city\": \"wai\"}], \"shop\": [{\"id\": \"s5\", \"phone\": \"9820055555\", \"name\": \"ravi rao\", \"city\": null}, {\"id\": \"s6\", \"phone\": \"9820055555\", \"name\": \"ravi rao\", \"city\": \"wai\"}], \"rules\": {\"points\": {\"phone\": [50, 0], \"name\": [30, -20], \"city\": [10, 0]}, \"common\": 2, \"same_at\": 60, \"ask_at\": 30}}\n",
+          "expected": "{\"best\": 30, \"ids\": [\"s2\"], \"patient\": \"c7\", \"verdict\": \"ask\"}\n{\"best\": 90, \"ids\": [\"s6\", \"s5\"], \"patient\": \"c8\", \"verdict\": \"ask\"}\n",
+          "explanation": "Case 1: three customers have this phone, more than 2, so it gives 0, and only the name speaks for s2. Case 2: both customers are over 60 (80 and 90), so a person decides."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"patients\": [{\"id\": \"c1\", \"phone\": \"1\"}], \"shop\": [{\"id\": \"s1\", \"phone\": \"1\"}], \"rules\": {\"points\": {\"phone\": [50, -10]}, \"common\": 1, \"same_at\": 50, \"ask_at\": 50}}\n",
+          "note": "one field, one customer, equal"
+        },
+        {
+          "input": "1\n{\"patients\": [{\"id\": \"c1\", \"phone\": null}], \"shop\": [{\"id\": \"s1\", \"phone\": null}], \"rules\": {\"points\": {\"phone\": [50, -10]}, \"common\": 1, \"same_at\": 50, \"ask_at\": 1}}\n",
+          "note": "one field, one customer, missing on both sides"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"patients\": [{\"id\": \"c1\", \"phone\": \"1\", \"name\": \"asha\"}, {\"id\": \"c2\", \"phone\": \"2\", \"name\": \"asha\"}, {\"id\": \"c3\", \"phone\": \"2\", \"name\": \"om\"}], \"shop\": [{\"id\": \"s1\", \"phone\": \"1\", \"name\": \"asha\"}, {\"id\": \"s2\", \"phone\": \"2\", \"name\": \"lata\"}], \"rules\": {\"points\": {\"phone\": [41, -1], \"name\": [40, -2]}, \"common\": 1, \"same_at\": 81, \"ask_at\": 39}}\n",
+          "note": "exactly at the two limits, and one point under them"
+        },
+        {
+          "input": "2\n{\"patients\": [{\"id\": \"c1\", \"phone\": \"1\", \"name\": \"asha\"}], \"shop\": [{\"id\": \"s1\", \"phone\": \"1\", \"name\": \"asha\"}, {\"id\": \"s2\", \"phone\": \"1\", \"name\": \"lata\"}], \"rules\": {\"points\": {\"phone\": [50, 0], \"name\": [30, -30]}, \"common\": 2, \"same_at\": 80, \"ask_at\": 30}}\n{\"patients\": [{\"id\": \"c1\", \"phone\": \"1\", \"name\": \"asha\"}], \"shop\": [{\"id\": \"s1\", \"phone\": \"1\", \"name\": \"asha\"}, {\"id\": \"s2\", \"phone\": \"1\", \"name\": \"lata\"}, {\"id\": \"s3\", \"phone\": \"1\", \"name\": \"om\"}], \"rules\": {\"points\": {\"phone\": [50, 0], \"name\": [30, -30]}, \"common\": 2, \"same_at\": 80, \"ask_at\": 30}}\n",
+          "note": "exactly `common` customers share the phone, and one more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"patients\": [{\"id\": \"c1\", \"phone\": \"1\", \"name\": \"asha\"}], \"shop\": [{\"id\": \"s1\", \"phone\": \"2\", \"name\": \"om\"}, {\"id\": \"s2\", \"phone\": \"3\", \"name\": null}], \"rules\": {\"points\": {\"phone\": [50, -10], \"name\": [30, -20]}, \"common\": 2, \"same_at\": 80, \"ask_at\": 30}}\n",
+          "note": "every score is below zero"
+        },
+        {
+          "input": "1\n{\"patients\": [{\"id\": \"c1\", \"city\": \"wai\", \"name\": \"asha\"}], \"shop\": [{\"id\": \"s1\", \"city\": \"karad\", \"name\": \"asha\"}, {\"id\": \"s2\", \"city\": \"karad\", \"name\": \"om\"}, {\"id\": \"s3\", \"city\": \"karad\", \"name\": \"lata\"}], \"rules\": {\"points\": {\"city\": [10, -15], \"name\": [60, -20]}, \"common\": 1, \"same_at\": 50, \"ask_at\": 45}}\n",
+          "note": "a common value that differs still counts against"
+        },
+        {
+          "input": "1\n{\"patients\": [{\"id\": \"c1\", \"name\": \"asha\", \"city\": \"wai\"}], \"shop\": [{\"id\": \"s9\", \"name\": \"asha\", \"city\": null}, {\"id\": \"s2\", \"name\": \"asha\", \"city\": \"wai\"}, {\"id\": \"s5\", \"name\": \"asha\", \"city\": null}], \"rules\": {\"points\": {\"name\": [40, -20], \"city\": [10, -5]}, \"common\": 3, \"same_at\": 60, \"ask_at\": 40}}\n",
+          "note": "equal scores stay in the order of the shop list"
+        },
+        {
+          "input": "1\n{\"patients\": [{\"id\": \"c1\", \"name\": \"asha\", \"city\": \"wai\"}], \"shop\": [{\"id\": \"s9\", \"name\": \"asha\", \"city\": null}, {\"id\": \"s2\", \"name\": \"asha\", \"city\": \"wai\"}], \"rules\": {\"points\": {\"name\": [40, -20], \"city\": [10, -5]}, \"common\": 3, \"same_at\": 50, \"ask_at\": 40}}\n",
+          "note": "one is sure, another is only worth asking: the sure one alone"
+        },
+        {
+          "input": "1\n{\"patients\": [{\"id\": \"c1\", \"name\": \"asha\", \"city\": null, \"born\": null}], \"shop\": [{\"id\": \"s1\", \"name\": \"asha\", \"city\": \"wai\", \"born\": 1950}, {\"id\": \"s2\", \"name\": null, \"city\": null, \"born\": null}], \"rules\": {\"points\": {\"name\": [40, -20], \"city\": [10, -30], \"born\": [30, -30]}, \"common\": 1, \"same_at\": 60, \"ask_at\": 40}}\n",
+          "note": "a sheet full of gaps"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "shared"
+        ],
+        [
+          3,
+          40,
+          6,
+          "gaps"
+        ],
+        [
+          4,
+          40,
+          6,
+          "twins"
+        ],
+        [
+          5,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          10,
+          "shared"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          8,
+          100,
+          "mix"
+        ],
+        [
+          12,
+          8,
+          100,
+          "shared"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          120,
+          8,
+          "shared"
+        ],
+        [
+          22,
+          120,
+          6,
+          "twins"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Work out the three possible results for one field first: missing, different, equal. When does the count of customers matter?",
+    "Count for every field how many customers have each value. Then a customer's score is a short sum.",
+    "Make a list of `(score, id)` in shop order. Count who reaches `same_at`, and only then look at `ask_at`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s² f) per patient",
+      "space": "O(s)",
+      "summary": "For every customer and field count the customers with the same value again, then sort places by score."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s f + s log s) per patient",
+      "space": "O(s f)",
+      "summary": "Count the holders of every value once, add the points for each customer, then apply the two limits."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does a missing field, and what does a phone shared by 60 patients, add to a match score?",
+    "back": "Nothing, both of them. Missing is silence, so it is neither for nor against, and a value that everybody has does not point at one person."
+  },
+  "related": [
+    "fde-camp-list-meets-shop-list",
+    "fde-names-written-by-ear",
+    "fde-matches-that-pull-in-more"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Patient Records ka Weighted Match Score",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `patients`, `shop` aur `rules`. Tumhara function har patient ke liye ek baar call hota hai. JSON mein `None` ko `null` likhte hain.",
+      "output_format": "Har patient ke liye kram se JSON ki ek line: `patient` mein patient ki id, aur tumhare `verdict`, `ids` aur `best`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of patients ≤ 20`\n- `1 ≤ number of customers ≤ 100`\n- `1 ≤ number of fields in points ≤ 6, 0 ≤ agree ≤ 100, -100 ≤ differ ≤ 0`\n- `1 ≤ common ≤ 100, 1 ≤ ask_at ≤ same_at ≤ 300`",
+      "statement_rules": {
+        "output_when_empty": "Shop list mein kam se kam ek customer hamesha hota hai.",
+        "ties": "same_at ya zyada par do customers hon to faisla insaan karega, chahe ek ke points zyada hon."
+      },
+      "hints": [
+        "Pehle ek field ke teen natije nikalo: value nahi hai, alag hai, barabar hai. Customers ki ginti kab maayne rakhti hai?",
+        "Har field ke liye gino ki har value kitne customers ke paas hai. Phir customer ka score ek chhota jod hai.",
+        "Shop ke kram se `(score, id)` ki list banao. Pehle gino kaun `same_at` tak pahunchta hai, uske baad hi `ask_at` dekho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har customer aur field ke liye same value wale customers phir se gino, phir score se jagah sort karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har value ke customers ek baar gino, har customer ke points jodo, phir dono limits lagao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "c1 sab kuch s1 jaisa hai: 50 + 30 + 20. c2 ka sirf phone milta hai: 50 - 5 - 5 = 40, poochhne ke liye bas kaafi. c3 ko s2 ke saath 30 - 10 - 5 = 15 milte hain."
+            },
+            {
+              "explanation": "Case 1: ye phone teen customers ka hai, 2 se zyada, isliye 0 milta hai, aur s2 ke paksh mein sirf name bolta hai. Case 2: dono customers 60 se upar hain (80 aur 90), isliye insaan faisla karega."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Khaali field, aur 60 patients ka ek hi phone, match score mein kya jodte hain?",
+        "back": "Dono kuch nahi. Khaali hona chuppi hai, na paksh mein na khilaaf, aur jo value sabke paas hai wo kisi ek insaan ki taraf ishaara nahi karti."
+      }
+    }
+  }
+}

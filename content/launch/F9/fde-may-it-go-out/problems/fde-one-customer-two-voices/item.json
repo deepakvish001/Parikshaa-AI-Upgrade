@@ -1,0 +1,390 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-one-customer-two-voices",
+  "version": 1,
+  "title": "Fix: One Customer Gets Both Old and New Version",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "evals",
+      "debugging"
+    ],
+    "patterns": [
+      "hash-bucketing",
+      "sticky-assignment"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of splitting users by a hash of their ID.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f9",
+      "module": "May it go out",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `plan`, and `messages` in the order in which they came.",
+  "output_format": "For every case one line of JSON: the list of what you returned for each message.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of messages ≤ 200`\n- `0 ≤ share ≤ 10000`\n- `0 ≤ IDs in each list ≤ 20`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "messages",
+      "type": "int",
+      "min": 1,
+      "max": 200,
+      "note": "number of messages"
+    },
+    {
+      "name": "share",
+      "type": "int",
+      "min": 0,
+      "max": 10000,
+      "note": "hundredths of a percent"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one message.",
+    "case": "An ID counts without outer spaces and in capital letters, in messages and in both lists."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-share-still-in-the-text.py"
+      },
+      "expect": "WA",
+      "why": "Uses the customer now, but leaves the share in the hashed text, so everybody is dealt anew each time the share grows."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lists-as-they-are-typed.py"
+      },
+      "expect": "WA",
+      "why": "Cleans the ID of the message but not the lists, so a name typed in small letters is never found there."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-number-too-many.py"
+      },
+      "expect": "WA",
+      "why": "Compares with \"at most\", so one more number is let in, and with a share of 0 somebody still gets the new version."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-list-first.py"
+      },
+      "expect": "WA",
+      "why": "Asks the list of always_new first, so a customer who was taken out by hand still gets version 2."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"plan\": {\"release\": \"sorter-2\", \"always_new\": [\"C-2001\"], \"always_old\": []}, \"messages\": [{\"id\": \"M-809\", \"customer\": \"C-1358\", \"share\": 1000}, {\"id\": \"M-812\", \"customer\": \"c-1358\", \"share\": 1000}, {\"id\": \"M-813\", \"customer\": \"C-2001\", \"share\": 1000}, {\"id\": \"M-814\", \"customer\": \"C-9\", \"share\": 1000}, {\"id\": \"M-815\", \"customer\": null, \"share\": 10000}]}\n",
+          "expected": "[\"new\", \"new\", \"new\", \"old\", \"old\"]\n",
+          "explanation": "`C-1358` has the number 542, below 1000, so both of her messages go to the new version. `C-2001` is on the list. `C-9` has the number 4445. The last message has no customer."
+        },
+        {
+          "input": "1\n{\"plan\": {\"release\": \"sorter-2\", \"always_new\": [\"C-7\", \"C-8\"], \"always_old\": [\"C-8\"]}, \"messages\": [{\"id\": \"M-1\", \"customer\": \" C-7 \", \"share\": 0}, {\"id\": \"M-2\", \"customer\": \"C-8\", \"share\": 10000}, {\"id\": \"M-3\", \"customer\": \"C-9\", \"share\": 0}, {\"id\": \"M-4\", \"customer\": \"C-9\", \"share\": 10000}]}\n",
+          "expected": "[\"new\", \"old\", \"old\", \"new\"]\n",
+          "explanation": "C-7 always gets the new version, even at a share of 0. C-8 is in both lists, and `always_old` wins. For C-9 nobody made a rule: at 0 no number is small enough, at 10000 every number is."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"plan\": {\"release\": \"sorter-2\", \"always_new\": [], \"always_old\": []}, \"messages\": [{\"id\": \"M-1\", \"customer\": \"C-1\", \"share\": 0}]}\n",
+          "note": "nobody yet"
+        },
+        {
+          "input": "1\n{\"plan\": {\"release\": \"sorter-2\", \"always_new\": [], \"always_old\": []}, \"messages\": [{\"id\": \"M-1\", \"customer\": null, \"share\": 10000}]}\n",
+          "note": "a message without a customer"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"plan\": {\"release\": \"sorter-2\", \"always_new\": [], \"always_old\": []}, \"messages\": [{\"id\": \"M-1\", \"customer\": \"C-9\", \"share\": 4445}, {\"id\": \"M-2\", \"customer\": \"C-9\", \"share\": 4446}, {\"id\": \"M-3\", \"customer\": \"C-9\", \"share\": 4444}]}\n",
+          "note": "the share stands exactly on the number of the customer, and one above it"
+        },
+        {
+          "input": "1\n{\"plan\": {\"release\": \"sorter-2\", \"always_new\": [], \"always_old\": []}, \"messages\": [{\"id\": \"M-1\", \"customer\": \"C-1\", \"share\": 10000}, {\"id\": \"M-2\", \"customer\": \"C-2\", \"share\": 10000}, {\"id\": \"M-3\", \"customer\": \"C-3\", \"share\": 10000}]}\n",
+          "note": "everybody"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"plan\": {\"release\": \"sorter-2\", \"always_new\": [], \"always_old\": []}, \"messages\": [{\"id\": \"M-1\", \"customer\": \"c-1358\", \"share\": 5000}, {\"id\": \"M-2\", \"customer\": \" C-1358\", \"share\": 5000}, {\"id\": \"M-3\", \"customer\": \"C-1358 \", \"share\": 5000}, {\"id\": \"M-4\", \"customer\": \"C-1358\", \"share\": 5000}]}\n",
+          "note": "one customer in all spellings"
+        },
+        {
+          "input": "1\n{\"plan\": {\"release\": \"sorter-2\", \"always_new\": [], \"always_old\": []}, \"messages\": [{\"id\": \"M-1\", \"customer\": \"C-1\", \"share\": 1000}, {\"id\": \"M-2\", \"customer\": \"C-1\", \"share\": 3000}, {\"id\": \"M-3\", \"customer\": \"C-1\", \"share\": 6000}, {\"id\": \"M-4\", \"customer\": \"C-1\", \"share\": 9000}, {\"id\": \"M-5\", \"customer\": \"C-5\", \"share\": 1000}, {\"id\": \"M-6\", \"customer\": \"C-5\", \"share\": 3000}, {\"id\": \"M-7\", \"customer\": \"C-5\", \"share\": 6000}, {\"id\": \"M-8\", \"customer\": \"C-5\", \"share\": 9000}]}\n",
+          "note": "the share grows, and nobody goes back"
+        },
+        {
+          "input": "1\n{\"plan\": {\"release\": \"sorter-2\", \"always_new\": [\" c-20 \"], \"always_old\": [\" c-30\"]}, \"messages\": [{\"id\": \"M-1\", \"customer\": \"C-20\", \"share\": 0}, {\"id\": \"M-2\", \"customer\": \"C-30\", \"share\": 10000}]}\n",
+          "note": "a list typed in small letters with spaces"
+        },
+        {
+          "input": "1\n{\"plan\": {\"release\": \"sorter-2\", \"always_new\": [\"C-20\"], \"always_old\": [\"c-20\"]}, \"messages\": [{\"id\": \"M-1\", \"customer\": \"C-20\", \"share\": 10000}]}\n",
+          "note": "the same person in both lists, spelt in two ways"
+        },
+        {
+          "input": "2\n{\"plan\": {\"release\": \"sorter-2\", \"always_new\": [], \"always_old\": []}, \"messages\": [{\"id\": \"M-1\", \"customer\": \"C-1\", \"share\": 5000}, {\"id\": \"M-2\", \"customer\": \"C-2\", \"share\": 5000}, {\"id\": \"M-3\", \"customer\": \"C-3\", \"share\": 5000}, {\"id\": \"M-4\", \"customer\": \"C-4\", \"share\": 5000}]}\n{\"plan\": {\"release\": \"sorter-3\", \"always_new\": [], \"always_old\": []}, \"messages\": [{\"id\": \"M-1\", \"customer\": \"C-1\", \"share\": 5000}, {\"id\": \"M-2\", \"customer\": \"C-2\", \"share\": 5000}, {\"id\": \"M-3\", \"customer\": \"C-3\", \"share\": 5000}, {\"id\": \"M-4\", \"customer\": \"C-4\", \"share\": 5000}]}\n",
+          "note": "another release deals the numbers anew"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          12,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          20,
+          "mix"
+        ],
+        [
+          3,
+          30,
+          12,
+          "line"
+        ],
+        [
+          4,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          5,
+          40,
+          16,
+          "line"
+        ],
+        [
+          6,
+          60,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          25,
+          200,
+          "big"
+        ],
+        [
+          12,
+          100,
+          40,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          30,
+          "line"
+        ],
+        [
+          22,
+          100,
+          30,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Mrs Irani wrote two messages. What is different in them, and does the program look at it?",
+    "When the share grows from 1000 to 2000, may the number of a customer change?",
+    "The text to hash holds two things only: `release` and the clean ID. Clean the ID once, at the top, and clean the lists in the same way."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m · l) per case",
+      "space": "O(1)",
+      "summary": "Work out the share from which on a customer gets the new version, and compare that single value with the share in force."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m · l) per case",
+      "space": "O(l)",
+      "summary": "Clean the ID, ask the two lists in the agreed order, and hash only the release and the ID, so that nothing about the message or the share moves the customer."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you give a new version to 10 percent of the customers, always the same ones?",
+    "back": "Hash the release and the clean customer ID to a fixed number and compare it with the share. Nothing about the message or the share goes into the hash, so those who are in stay in when the share grows."
+  },
+  "related": [
+    "fde-first-five-in-a-hundred",
+    "ml-ten-percent-then-stop",
+    "ml-two-buttons-order-rate"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: Ek hi Customer ko Purana aur Naya Dono Version",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `plan`, aur `messages` jis order mein aaye.",
+      "output_format": "Har case ke liye JSON ki ek line: har message ke liye jo tumne return kiya, uski list.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of messages ≤ 200`\n- `0 ≤ share ≤ 10000`\n- `0 ≤ IDs in each list ≤ 20`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek message hamesha hota hai.",
+        "case": "ID bahar ke spaces ke bina aur capital letters mein gini jaati hai, messages mein bhi aur dono lists mein bhi."
+      },
+      "hints": [
+        "Mrs Irani ne do messages likhe. Unme kya alag hai, aur kya program us par dekhta hai?",
+        "Jab share 1000 se 2000 hota hai, kya customer ka number badalna chahiye?",
+        "Hash hone wale text mein sirf do cheezein hain: `release` aur saaf ID. ID ko upar ek hi baar saaf karo, aur lists ko bhi usi tarah."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Wo share nikalo jahan se customer ko naya version milta hai, aur sirf us ek value ko lagu share se compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "ID saaf karo, dono lists ko tay order mein dekho, aur sirf release aur ID ko hash karo, taaki message ya share ki koi baat customer ko na hilaye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`C-1358` ka number 542 hai, 1000 se neeche, isliye uske dono messages naye version par jaate hain. `C-2001` list mein hai. `C-9` ka number 4445 hai. Aakhri message mein customer nahi hai."
+            },
+            {
+              "explanation": "C-7 ko hamesha naya version milta hai, share 0 par bhi. C-8 dono lists mein hai, aur `always_old` jeetta hai. C-9 ke liye koi niyam nahi: 0 par koi number itna chhota nahi, 10000 par har number chhota hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Naya version 10 percent customers ko kaise doge, hamesha unhi ko?",
+        "back": "Release aur saaf customer ID ko hash karke ek pakka number banao aur use share se compare karo. Message ya share ki koi baat hash mein nahi jaati, isliye share badhne par jo andar hain wo andar rehte hain."
+      }
+    }
+  }
+}

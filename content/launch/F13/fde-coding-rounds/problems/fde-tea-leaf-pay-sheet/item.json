@@ -1,0 +1,384 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-tea-leaf-pay-sheet",
+  "version": 1,
+  "title": "Weekly Pay Sheet from Text Messages of Weights",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "reports"
+    ],
+    "patterns": [
+      "parse-join-report",
+      "round-once"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, estate, lines and tests; the common practice of parsing, joining and reporting with a list of rows left out.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f13",
+      "module": "Coding rounds",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of weeks. Each of the next `t` lines is one week as JSON: `workers`, `rates` and `lines`.",
+  "output_format": "For every week one line of JSON: the dict that you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of lines ≤ 200, 0 ≤ number of workers ≤ 40`\n- `1 ≤ rate ≤ 5000`\n- a weight has at most 3 digits before the point",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "rate",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "paise for one kilogram"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without any line both lists are empty.",
+    "no_answer": "A worker without a good line is not on the pay sheet.",
+    "floating": "No floats are needed: count the weight in tenths of a kilogram and round half up once for each worker."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rounds-every-basket.py"
+      },
+      "expect": "WA",
+      "why": "Rounds the pay of each basket, so a worker with many baskets gains or loses some paise."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rounds-to-even.py"
+      },
+      "expect": "WA",
+      "why": "Uses Python's round, which sends an exact half to the even neighbour and not up."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-strangers-silently.py"
+      },
+      "expect": "WA",
+      "why": "Skips a line of an unknown worker without a word, so nobody ever learns whose leaf was not paid."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-codes-as-typed.py"
+      },
+      "expect": "WA",
+      "why": "Looks the code up exactly as it was typed, so t-07 is a stranger."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"workers\": {\"T-07\": \"Kanmani\", \"T-12\": \"Ponni\"}, \"rates\": {\"hill\": 904, \"river\": 850}, \"lines\": [\"T-07, hill, 12.5\", \"T-12, river, 20\", \"T-07, river, 8\", \"T-12, river, 3.4, 1\"]}\n",
+          "expected": "{\"left_out\": [{\"line\": 4, \"why\": \"unreadable\"}], \"pay\": [{\"code\": \"T-07\", \"kg\": \"20.5\", \"name\": \"Kanmani\", \"paise\": 18100}, {\"code\": \"T-12\", \"kg\": \"20.0\", \"name\": \"Ponni\", \"paise\": 17000}]}\n",
+          "explanation": "Kanmani has 12.5 kg at 904 and 8 kg at 850: 11300 and 6800 paise, together 18100. Ponni has 20 kg at 850. Line 4 has four parts."
+        },
+        {
+          "input": "1\n{\"workers\": {\"T-07\": \"Kanmani\", \"T-31\": \"Sélvi\"}, \"rates\": {\"hill\": 905}, \"lines\": [\"t-07 , Hill, 1.5\", \"T-07, hill, 1.5\", \"T-70, hill, 9\", \"T-07, lake, 4.0\", \"T-88, lake, 4.25\"]}\n",
+          "expected": "{\"left_out\": [{\"line\": 3, \"why\": \"no such worker\"}, {\"line\": 4, \"why\": \"no such field\"}, {\"line\": 5, \"why\": \"unreadable\"}], \"pay\": [{\"code\": \"T-07\", \"kg\": \"3.0\", \"name\": \"Kanmani\", \"paise\": 2715}]}\n",
+          "explanation": "3.0 kg at 905 paise are 2715 paise. Each basket alone would be 1357.5, and rounding twice would give 2716. In line 5 the weight is looked at first: `4.25` has two digits after the point. Sélvi has no line, so she is not on the sheet."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"workers\": {\"T-01\": \"Ponni\"}, \"rates\": {\"hill\": 900}, \"lines\": []}\n",
+          "note": "a week without a line"
+        },
+        {
+          "input": "1\n{\"workers\": {\"T-01\": \"Ponni\"}, \"rates\": {\"hill\": 900}, \"lines\": [\"T-01, hill, 1\"]}\n",
+          "note": "one basket"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"workers\": {\"T-01\": \"Ponni\"}, \"rates\": {\"hill\": 1}, \"lines\": [\"T-01, hill, 0.4\"]}\n{\"workers\": {\"T-01\": \"Ponni\"}, \"rates\": {\"hill\": 1}, \"lines\": [\"T-01, hill, 0.5\"]}\n",
+          "note": "just below half a paisa, and exactly half"
+        },
+        {
+          "input": "1\n{\"workers\": {\"T-01\": \"Ponni\"}, \"rates\": {\"hill\": 900}, \"lines\": [\"T-01, hill, 0\", \"T-01, hill, 0.0\"]}\n",
+          "note": "a weight of zero is a good line"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"workers\": {\"T-01\": \"Ponni\"}, \"rates\": {\"hill\": 900}, \"lines\": [\"T-01, hill, 5.\", \"T-01, hill, .5\", \"T-01, hill, 5.55\", \"T-01, hill, -5\", \"T-01, hill, 5 kg\", \"T-01, hill, 1.2.3\", \"T-01, hill, \"]}\n",
+          "note": "ways to write a weight wrong"
+        },
+        {
+          "input": "1\n{\"workers\": {\"T-01\": \"Ponni\"}, \"rates\": {\"hill\": 900}, \"lines\": [\"\", \",,\", \",,,\", \"T-01, hill, 7,5\", \"T-01 hill 7.5\"]}\n",
+          "note": "empty messages and too many commas"
+        },
+        {
+          "input": "1\n{\"workers\": {\"T-01\": \"Ponni\"}, \"rates\": {\"hill\": 900}, \"lines\": [\"T-99, lake, x\", \"T-99, lake, 5\", \"T-01, lake, 5\"]}\n",
+          "note": "the first reason that fits"
+        },
+        {
+          "input": "1\n{\"workers\": {\"T-01\": \"Ponni\", \"T-02\": \"Bhagyam\"}, \"rates\": {\"hill\": 5}, \"lines\": [\"T-01, hill, 0.5\", \"T-02, hill, 0.9\"]}\n",
+          "note": "two halves that round to an even number"
+        },
+        {
+          "input": "1\n{\"workers\": {}, \"rates\": {}, \"lines\": [\"T-01, hill, 5\", \"hello\"]}\n",
+          "note": "nobody is known and no field either"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "clean"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          4,
+          40,
+          10,
+          "clean"
+        ],
+        [
+          5,
+          60,
+          8,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          200,
+          "big"
+        ],
+        [
+          12,
+          200,
+          40,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          30,
+          "clean"
+        ],
+        [
+          22,
+          150,
+          30,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do three small things one after the other: read a line, look up its worker and field, add. Print what each step gives for sample 2.",
+    "`12.5` kilograms are 125 tenths. With whole tenths there is no float in the whole program.",
+    "Keep two sums for each worker: the tenths, and tenths times rate. The second is ten times the pay, so divide it by 10 at the very end."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(w · n) for w workers and n lines",
+      "space": "O(n)",
+      "summary": "Sort the lines into good and bad with one pattern, then walk over all good lines again for every worker."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + w log w) for n lines and w workers",
+      "space": "O(n + w)",
+      "summary": "One walk over the lines: a bad line is noted with its number, a good one is added to its worker's two sums in whole tenths."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Many small amounts are added for one person. When do you round, and what do you do with a row that does not fit?",
+    "back": "Add in whole small units and round once, at the end. A row that does not fit goes on a list with its number and one reason; it never just disappears."
+  },
+  "related": [
+    "fde-dash-nil-or-zero",
+    "fde-greenhouse-after-the-visit"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wazan ke Text Messages se Hafte ki Pay Sheet",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, hafton ki ginti. Agli `t` lines mein har ek hafta JSON mein hai: `workers`, `rates` aur `lines`.",
+      "output_format": "Har hafte ke liye JSON ki ek line: jo dict tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of lines ≤ 200, 0 ≤ number of workers ≤ 40`\n- `1 ≤ rate ≤ 5000`\n- wazan mein point se pehle zyada se zyada 3 digits",
+      "statement_rules": {
+        "output_when_empty": "Koi line na ho to dono lists khaali hain.",
+        "no_answer": "Jis worker ki koi achhi line nahi, wo pay sheet mein nahi aata.",
+        "floating": "Float ki zaroorat nahi: wazan ko kilogram ke dasve hisse mein gino aur har worker ke liye ek hi baar half up round karo."
+      },
+      "hints": [
+        "Teen chhote kaam ek ke baad ek karo: line padho, uska worker aur field dhoondo, jodo. Sample 2 ke liye har step ka result print karo.",
+        "`12.5` kilogram yaani 125 dasve hisse. Poore dasve hisson ke saath program mein kahin float nahi aata.",
+        "Har worker ke do total rakho: dasve hisse, aur dasve hisse guna rate. Doosra total pay ka das guna hai, isliye bilkul ant mein 10 se divide karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek pattern se lines ko achhi aur kharaab mein baanto, phir har worker ke liye saari achhi lines par dobara chalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Lines par ek chakkar: kharaab line apne number ke saath likhi jaati hai, achhi line apne worker ke do totals mein poore dasve hisson mein judti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Kanmani ke 12.5 kg 904 par aur 8 kg 850 par hain: 11300 aur 6800 paisa, kul 18100. Ponni ke 20 kg 850 par hain. Line 4 mein chaar hisse hain."
+            },
+            {
+              "explanation": "905 paisa par 3.0 kg ke 2715 paisa hote hain. Har tokri akeli 1357.5 ki hai, aur do baar round karne par 2716 aata. Line 5 mein pehle wazan dekha jaata hai: `4.25` mein point ke baad do digits hain. Sélvi ki koi line nahi, isliye wo sheet mein nahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek insaan ke liye bahut si chhoti amounts jodni hain. Round kab karoge, aur jo row fit nahi hoti uska kya karoge?",
+        "back": "Poori chhoti units mein jodo aur ant mein ek hi baar round karo. Jo row fit nahi hoti wo apne number aur ek wajah ke saath list mein jaati hai; wo chupchaap gayab kabhi nahi hoti."
+      }
+    }
+  }
+}

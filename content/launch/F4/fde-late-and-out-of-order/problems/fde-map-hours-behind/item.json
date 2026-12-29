@@ -1,0 +1,392 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-map-hours-behind",
+  "version": 1,
+  "title": "Time to Drain a Queue with Hourly Arrivals",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1520,
+  "tags": {
+    "topics": [
+      "apis",
+      "logs"
+    ],
+    "patterns": [
+      "queue-drain-time",
+      "capacity-planning"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rates, numbers and tests; the common arithmetic of a backlog that shrinks by the work done and grows by what still comes.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Late and out of order",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `waiting`, `arriving`, `workers`, `each` and `start`.",
+  "output_format": "For every case one line: the number you returned, or `null` for `None`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ waiting ≤ 5000000`\n- `0 ≤ arriving[h] ≤ 100000`\n- `1 ≤ workers ≤ 100, 1 ≤ each ≤ 1000, 0 ≤ start ≤ 23`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "waiting",
+      "type": "int",
+      "min": 0,
+      "max": 5000000
+    },
+    {
+      "name": "workers",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "each",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "messages a minute"
+    },
+    {
+      "name": "start",
+      "type": "int",
+      "min": 0,
+      "max": 23,
+      "note": "o'clock"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no message waiting the answer is 0.",
+    "no_answer": "Return None when the queue is never empty at the end of a minute."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-believes-the-average.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the average speed of a day, although the queue grows by day and shrinks at night."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-without-a-look-at-tonight.py"
+      },
+      "expect": "WA",
+      "why": "Says never as soon as a day brings more than is handled, and misses the quiet night in which the queue is empty once."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reads-the-hours-from-midnight.py"
+      },
+      "expect": "WA",
+      "why": "Takes the hours from arriving[0] on, as if it were always midnight now."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gives-up-after-a-day.py"
+      },
+      "expect": "WA",
+      "why": "Says never when the queue is not empty within the first day, although it is shorter every day."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"waiting\": 900, \"arriving\": [40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40], \"workers\": 2, \"each\": 35, \"start\": 0}\n",
+          "expected": "30\n",
+          "explanation": "Two workers handle 70 a minute and 40 come in, so the queue is 30 shorter every minute: 900 / 30 = 30 minutes."
+        },
+        {
+          "input": "3\n{\"waiting\": 5000, \"arriving\": [10, 10, 10, 10, 10, 10, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 10, 10], \"workers\": 5, \"each\": 10, \"start\": 20}\n{\"waiting\": 5000, \"arriving\": [10, 10, 10, 10, 10, 10, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 10, 10], \"workers\": 2, \"each\": 10, \"start\": 20}\n{\"waiting\": 0, \"arriving\": [90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90], \"workers\": 1, \"each\": 10, \"start\": 5}\n",
+          "expected": "275\nnull\n0\n",
+          "explanation": "Case 1: until 22 o'clock the queue grows by 10 a minute, to 6200. Then it loses 40 a minute: 155 minutes more, 120 + 155 = 275. Case 2: it grows to 9800 by 22 o'clock, the night takes only 4800 away and the day adds 38400, so it is longer every day. Case 3: nothing waits."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"waiting\": 0, \"arriving\": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], \"workers\": 1, \"each\": 1, \"start\": 0}\n",
+          "note": "nothing waits"
+        },
+        {
+          "input": "1\n{\"waiting\": 1, \"arriving\": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], \"workers\": 1, \"each\": 1, \"start\": 23}\n",
+          "note": "one message, one worker"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"waiting\": 600, \"arriving\": [0, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90], \"workers\": 1, \"each\": 10, \"start\": 0}\n{\"waiting\": 601, \"arriving\": [0, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90], \"workers\": 1, \"each\": 10, \"start\": 0}\n",
+          "note": "empty at the last minute of the hour, and one message more"
+        },
+        {
+          "input": "2\n{\"waiting\": 1200, \"arriving\": [20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], \"workers\": 1, \"each\": 10, \"start\": 12}\n{\"waiting\": 7201, \"arriving\": [20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], \"workers\": 1, \"each\": 10, \"start\": 12}\n",
+          "note": "a day that takes exactly what it brings"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"waiting\": 1, \"arriving\": [10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10], \"workers\": 1, \"each\": 10, \"start\": 7}\n",
+          "note": "never, although the workers are never idle"
+        },
+        {
+          "input": "1\n{\"waiting\": 100, \"arriving\": [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3], \"workers\": 2, \"each\": 5, \"start\": 9}\n",
+          "note": "the last minute is not a full one"
+        },
+        {
+          "input": "1\n{\"waiting\": 5000000, \"arriving\": [9, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10], \"workers\": 1, \"each\": 10, \"start\": 3}\n",
+          "note": "one message fewer in a day: years"
+        },
+        {
+          "input": "2\n{\"waiting\": 500, \"arriving\": [0, 0, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80], \"workers\": 1, \"each\": 10, \"start\": 23}\n{\"waiting\": 500, \"arriving\": [0, 0, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80], \"workers\": 1, \"each\": 10, \"start\": 0}\n",
+          "note": "the day brings more than is handled, but the night is near"
+        },
+        {
+          "input": "1\n{\"waiting\": 30000, \"arriving\": [0, 0, 0, 0, 0, 0, 0, 0, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30], \"workers\": 5, \"each\": 5, \"start\": 8}\n",
+          "note": "it is shorter every day, and empty in the fifth night"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          100,
+          "mix"
+        ],
+        [
+          2,
+          100,
+          "flat"
+        ],
+        [
+          3,
+          100,
+          "night"
+        ],
+        [
+          4,
+          60,
+          "slow"
+        ],
+        [
+          5,
+          100,
+          "even"
+        ],
+        [
+          6,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          "mix"
+        ],
+        [
+          12,
+          5,
+          "slow"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          "night"
+        ],
+        [
+          22,
+          6,
+          "slow"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "In sample 2 the queue grows all day. By how much does it grow or shrink in one whole day?",
+    "Inside one hour nothing changes, so an hour is one step: `waiting` moves by 60 times the difference of what comes and what is handled.",
+    "After a whole day the clock is where it was. If the queue has not been empty and is not shorter than a day ago, it never will be."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(h) per case, for h hours until the queue is empty",
+      "space": "O(1)",
+      "summary": "Walk hour by hour until the hour in which the queue ends, and compare the length at the same o'clock on two days to see whether it will ever end."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per case: two walks over 24 hours",
+      "space": "O(1)",
+      "summary": "One day gives the change of a whole day and its lowest point; skip as many equal days as are needed until a day reaches zero, then find the hour and the minute."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A queue of old messages must be worked off while new ones come. How long does it take?",
+    "back": "Divide what waits by what is spare: speed minus arrivals. If arrivals change in the day, go hour by hour and compare the same o'clock on two days: not shorter means never."
+  },
+  "related": [
+    "fde-one-truck-stops-the-map",
+    "fde-ten-workers-one-truck",
+    "fde-courier-says-wait"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har Ghante Alag Arrivals wali Queue Kab Khaali Hogi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `waiting`, `arriving`, `workers`, `each` aur `start`.",
+      "output_format": "Har case ke liye ek line: jo number tumne return kiya, ya `None` ki jagah `null`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ waiting ≤ 5000000`\n- `0 ≤ arriving[h] ≤ 100000`\n- `1 ≤ workers ≤ 100, 1 ≤ each ≤ 1000, 0 ≤ start ≤ 23`",
+      "statement_rules": {
+        "output_when_empty": "Koi message na pada ho to jawab 0 hai.",
+        "no_answer": "Jab queue kisi bhi minute ke ant mein khaali nahi hoti, None return karo."
+      },
+      "hints": [
+        "Sample 2 mein queue din bhar badhti hai. Ek poore din mein wo kitni badhti ya ghat-ti hai?",
+        "Ek ghante ke andar kuch nahi badalta, isliye ek ghanta ek step hai: `waiting` mein 60 guna farak judta hai, jo aata hai aur jo nipatata hai unke beech ka.",
+        "Poore din ke baad ghadi wahin hoti hai jahan thi. Agar queue ek baar bhi khaali nahi hui aur kal se chhoti nahi hai, to kabhi nahi hogi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ghanta ghanta chalo, us ghante tak jisme queue khatam hoti hai, aur do dino ke ek hi baje ki lambai milao taaki pata chale ki wo kabhi khatam hogi ya nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek din se poore din ka badlaav aur uska sabse neeche ka point milta hai; utne same din ek saath chhodo jitne zero tak pahunchne wale din se pehle hain, phir ghanta aur minute nikalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do workers ek minute mein 70 nipatate hain aur 40 aate hain, isliye queue har minute 30 chhoti hoti hai: 900 / 30 = 30 minute."
+            },
+            {
+              "explanation": "Case 1: 22 baje tak queue har minute 10 badhti hai, 6200 tak. Phir har minute 40 ghat-ti hai: 155 minute aur, 120 + 155 = 275. Case 2: 22 baje tak wo 9800 ho jaati hai, raat sirf 4800 kam karti hai aur din 38400 jodta hai, isliye wo har din lambi hoti hai. Case 3: kuch pada nahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Purane messages ki queue nipatani hai aur naye bhi aa rahe hain. Kitna time lagega?",
+        "back": "Jo pada hai use bachi hui speed se divide karo: speed minus aana. Aana din mein badalta ho to ghanta ghanta chalo aur do dino ka ek hi baje milao: chhoti nahi hui to kabhi nahi."
+      }
+    }
+  }
+}

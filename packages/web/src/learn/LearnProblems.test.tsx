@@ -671,7 +671,7 @@ describe("practice views, the address, the ring and the company panel (TP1 L5b)"
   });
 });
 
-describe("ML Problems and Web Problems", () => {
+describe("ML, Web and FDE Problems", () => {
   const PARTS = [
     { title: "Reading shapes", stage: "Python and NumPy for ML", lang: "en", id: "M0", track: "ml-m0" },
     { title: "Floating point traps", stage: "Python and NumPy for ML", lang: "en", id: "M0", track: "ml-m0" },
@@ -762,6 +762,29 @@ describe("ML Problems and Web Problems", () => {
     const { container } = renderLearn();
     expect(await screen.findByRole("heading", { name: en(PB.mlNoneTitle) })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: FP.title })).not.toHaveTextContent(/\d+ problems/);
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("shows FDE Problems of every kind on one page, its cases (choice questions) among them", async () => {
+    const parts = [
+      { title: "The job, day by day", stage: "What an FDE does", lang: "en", id: "F0", track: "fde-f0" },
+      { title: "Two systems, one truth", stage: "SQL on a database you never saw", lang: "en", id: "F2", track: "fde-f2" },
+    ];
+    const list = [
+      ml("fde-first-monday", "The first Monday at the mill", 1, 0, { kind: "mcq", languages: [], tags: ["fde", "fde-the-job"] }),
+      ml("fde-gas-ledgers", "Two gas ledgers", 2, 1, { languages: ["sql"], tags: ["reconciliation"] }),
+      ml("fde-gas-refunds", "Refunds nobody matched", 3, 1, { languages: ["python"], tags: ["reconciliation"] }),
+    ];
+    api.routes["GET /practice/demo/problems"] = () => ({ body: { problems: list, course: { track: "fde", total: 3, modules: parts } } });
+    at("/fde");
+    const { container } = renderLearn();
+    expect(await screen.findByRole("heading", { level: 1, name: "FDE Problems" })).toBeInTheDocument();
+    const path = await screen.findByRole("region", { name: FP.title });
+    expect(within(path).getAllByRole("button", { name: /^F\d+ / })).toHaveLength(2);
+    const links = within(screen.getByRole("table")).getAllByRole("link");
+    expect(links.map((l) => l.getAttribute("href"))).toEqual(["fde-first-monday", "fde-gas-ledgers", "fde-gas-refunds"].map((slug) => `/practice/${SITE}/problems/${slug}?order=fde`));
+    // Its own section and chapter tags are not topics.
+    expect(container).not.toHaveTextContent(/Fde the job/i);
     expect(await violations(container)).toEqual([]);
   });
 

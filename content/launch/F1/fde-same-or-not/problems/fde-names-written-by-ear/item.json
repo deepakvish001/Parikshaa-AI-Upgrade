@@ -1,0 +1,383 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-names-written-by-ear",
+  "version": 1,
+  "title": "Fuzzy Name Matching with Phonetic Keys",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1560,
+  "tags": {
+    "topics": [
+      "data-cleaning"
+    ],
+    "patterns": [
+      "phonetic-key",
+      "one-edit-apart",
+      "word-by-word"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; a small sound key made for this problem and the classic idea of names one typing slip apart.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Same record or not",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `name`, a name from the camp sheet, and `shop`, a list of names from the shop.",
+  "output_format": "For every case one line of JSON: `alike`, the positions in `shop` (the first is 1) for which your function said `True`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of shop names ≤ 60`\n- a name has 0 to 60 characters",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "shop",
+      "type": "int",
+      "min": 0,
+      "max": 60,
+      "note": "names from the shop"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A name without any word, such as \"Dr.\", is alike to nothing, not even to itself.",
+    "case": "Capital and small letters are the same."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-a-changed-letter-is-fine.py"
+      },
+      "expect": "WA",
+      "why": "Accepts any single difference, so Ramesh and Rakesh become one patient again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-number-of-words.py"
+      },
+      "expect": "WA",
+      "why": "Compares only as many words as the shorter name has, so Sunita fits every Sunita with any surname."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-slips-in-short-names.py"
+      },
+      "expect": "WA",
+      "why": "Allows a typing slip in short names too, where one letter usually makes another name: Mira and Maira."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ends-may-differ.py"
+      },
+      "expect": "WA",
+      "why": "Does not look at the last letter, so Sunita and Sunitab, or Kavita and Kavit, become one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"name\": \"Laxmi Chowdhari\", \"shop\": [\"Lakshmi Chaudhary\", \"Lakshmi Patil\", \"Smt. LAXMI CHOUDHRY\"]}\n{\"name\": \"Venktesh\", \"shop\": [\"Venkatesh\", \"Dr. Venkatseh\", \"Pooja\"]}\n",
+          "expected": "{\"alike\": [1, 3]}\n{\"alike\": [1]}\n",
+          "explanation": "Case 1: name 1 has equal keys. In name 3 the key of the surname is `codri`, which is `codari` with one letter left out. Case 2: `venktes` is `venkates` without an `a`; `venkatse` ends in another letter."
+        },
+        {
+          "input": "3\n{\"name\": \"Ramesh\", \"shop\": [\"Rakesh\", \"Ramsh\", \"Shri Ramesh\", \"Ramesh Kale\"]}\n{\"name\": \"Meera\", \"shop\": [\"Mira\", \"Maira\", \"Mina\"]}\n{\"name\": \"Kavita\", \"shop\": [\"Kaivta\", \"Savita\", \"Kavit\", \"Kavitha\"]}\n",
+          "expected": "{\"alike\": [3]}\n{\"alike\": [1]}\n{\"alike\": [1, 4]}\n",
+          "explanation": "Case 1: `rakes` has a changed letter, `rams` has only 4 letters, and the last name has one word more. Case 2: `mira` and `maira` are one letter apart, but `mira` is too short for that. Case 3: `kaivta` has two neighbours swapped."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"name\": \"Asha\", \"shop\": []}\n",
+          "note": "no shop names"
+        },
+        {
+          "input": "2\n{\"name\": \"Dr.\", \"shop\": [\"Dr.\", \"\", \"Asha\"]}\n{\"name\": \"\", \"shop\": [\"\", \"Smt\"]}\n",
+          "note": "only a title, and nothing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"name\": \"Kanta\", \"shop\": [\"Kanita\", \"Kata\", \"Knata\"]}\n{\"name\": \"Kata\", \"shop\": [\"Katha\", \"Kanta\", \"Ktaa\", \"Kaata\"]}\n",
+          "note": "keys of five and of four letters"
+        },
+        {
+          "input": "1\n{\"name\": \"Venkatesh\", \"shop\": [\"Venktsh\", \"Vekatesh\", \"Ventakesh\", \"Venaktesh\"]}\n",
+          "note": "two letters left out, and a swap of letters that are not neighbours"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"name\": \"Hari\", \"shop\": [\"Ari\", \"Harih\", \"HARI\", \"Shri Hari\"]}\n",
+          "note": "the first h stays"
+        },
+        {
+          "input": "1\n{\"name\": \"Sunita Kale\", \"shop\": [\"Kale Sunita\", \"Suneeta Kale\", \"S. Kale\", \"Sunita-Kaale\", \"Sunita\"]}\n",
+          "note": "the same words in another order, or with an initial"
+        },
+        {
+          "input": "1\n{\"name\": \"Zo\\u00eb D'Souza\", \"shop\": [\"Zoe DSouza\", \"zo\\u00cb d souja\", \"ZO D SOUZA\"]}\n",
+          "note": "a letter outside a to z splits the word"
+        },
+        {
+          "input": "1\n{\"name\": \"Rakshha Phadke\", \"shop\": [\"Raxa Fadke\", \"Raksa Phadke\", \"Raxxa Phhadke\"]}\n",
+          "note": "the replacements run in their order"
+        },
+        {
+          "input": "1\n{\"name\": \"Asha Dr Kale\", \"shop\": [\"Asha Kale\", \"Asha Drkale\", \"Km. Asha Kale\", \"Shrikant Kale\"]}\n",
+          "note": "a title in the middle, and a word that only begins like a title"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "slips"
+        ],
+        [
+          3,
+          40,
+          6,
+          "short"
+        ],
+        [
+          4,
+          40,
+          8,
+          "slips"
+        ],
+        [
+          5,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          10,
+          "slips"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          60,
+          "slips"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "slips"
+        ],
+        [
+          22,
+          200,
+          12,
+          "short"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do it in three small functions: words of a name, key of a word, two keys compared. Test each with the examples of the statement.",
+    "If one key is a letter longer, walk to the first place where they differ, and compare what follows after the extra letter.",
+    "With equal lengths, collect the places where the keys differ. A swap has exactly two, next to each other, with the letters crossed."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(L²) per pair of words",
+      "space": "O(L²)",
+      "summary": "Write down every text that one key can become by leaving out a letter or swapping two neighbours, and look the other key up there."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L) per pair of words",
+      "space": "O(L)",
+      "summary": "Make the keys, then compare two keys in one walk: the first place where they differ decides."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why not simply say \"names one letter apart are the same\"?",
+    "back": "Because Ramesh and Rakesh are one letter apart. First bring the spellings of one sound together, then allow only the slips of a hand: a lost letter or two swapped ones, and only in long words."
+  },
+  "related": [
+    "fde-points-before-we-join",
+    "fde-matching-takes-all-night",
+    "fde-camp-list-meets-shop-list"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Phonetic Keys se Fuzzy Name Matching",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `name`, camp sheet ka ek naam, aur `shop`, shop ke naamon ki list.",
+      "output_format": "Har case ke liye JSON ki ek line: `alike`, yaani `shop` ki wo jagahein (pehli 1 hai) jinke liye tumhare function ne `True` kaha.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of shop names ≤ 60`\n- naam mein 0 se 60 characters hain",
+      "statement_rules": {
+        "output_when_empty": "Jis naam mein koi word nahi bachta, jaise \"Dr.\", wo kisi se alike nahi hai, apne aap se bhi nahi.",
+        "case": "Bade aur chhote letters ek jaise hain."
+      },
+      "hints": [
+        "Teen chhote functions banao: naam ke words, word ki key, do keys ka milaan. Har ek ko statement ke examples se jaancho.",
+        "Ek key ek letter lambi ho to pehli alag jagah tak chalo, aur extra letter ke baad ka hissa milao.",
+        "Lambai barabar ho to wo jagahein jama karo jahan keys alag hain. Swap mein theek do hoti hain, paas paas, aur letters ulte hue."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek key se ek letter chhodkar ya do padosi badalkar jitne text ban sakte hain sab likho, aur doosri key ko un mein dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Keys banao, phir do keys ko ek chakkar mein milao: pehli alag jagah faisla karti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: naam 1 ki keys barabar hain. Naam 3 mein surname ki key `codri` hai, yaani `codari` jisme ek letter chhoot gaya. Case 2: `venktes` hai `venkates` bina ek `a` ke; `venkatse` doosre letter par khatam hota hai."
+            },
+            {
+              "explanation": "Case 1: `rakes` mein letter badla hua hai, `rams` mein sirf 4 letters hain, aur aakhri naam mein ek word zyada hai. Case 2: `mira` aur `maira` mein ek letter ka fark hai, par `mira` iske liye chhota hai. Case 3: `kaivta` mein do padosi letters badle hue hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Seedha kyun nahi keh dete ki \"ek letter ka fark ho to naam same hai\"?",
+        "back": "Kyunki Ramesh aur Rakesh mein ek hi letter ka fark hai. Pehle ek awaaz ki alag spellings ko saath lao, phir sirf haath ki chook maano: chhoota hua letter ya do ulte letters, aur wo bhi lambe words mein."
+      }
+    }
+  }
+}

@@ -1,0 +1,421 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-same-sheet-a-week-later",
+  "version": 1,
+  "title": "Compare Two Weekly Files for Sudden Changes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1780,
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "monitoring"
+    ],
+    "patterns": [
+      "snapshot-compare",
+      "set-overlap",
+      "relative-and-absolute-limits"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, schools, limits, numbers and tests; the common practice of comparing a file with the one before it.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Telling them what is wrong",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON with `last`, `now`, `columns` and `limits`.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ rows of a file ≤ 1000`\n- `0 ≤ columns ≤ 6`\n- `51 ≤ alike ≤ 100, 0 ≤ percent ≤ 200, 1 ≤ least ≤ 100, 0 ≤ points ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "rows",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "rows of one file"
+    },
+    {
+      "name": "alike",
+      "type": "int",
+      "min": 51,
+      "max": 100,
+      "note": "percent"
+    },
+    {
+      "name": "percent",
+      "type": "int",
+      "min": 0,
+      "max": 200
+    },
+    {
+      "name": "least",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "points",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A list with nothing to tell is empty; both files have at least one row.",
+    "ties": "In `moved` equal differences are ordered by the code.",
+    "floating": "At least and more than are exact; nothing is rounded before the comparison."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asked-from-one-side.py"
+      },
+      "expect": "WA",
+      "why": "Asks only whether the old school's children are in the new one, so a school that was closed into a bigger one looks renamed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-renamed-and-done.py"
+      },
+      "expect": "WA",
+      "why": "Finds the new code but never compares the two sizes, so a renamed school that lost a sixth of its children passes in silence."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-of-blanks.py"
+      },
+      "expect": "WA",
+      "why": "Compares the numbers of blank cells and not their shares, so a file that grew looks emptier than it is."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-percent-of-this-week.py"
+      },
+      "expect": "WA",
+      "why": "Takes the percentage of this week's number, so a school that doubled has changed by only half."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-limit-is-enough.py"
+      },
+      "expect": "WA",
+      "why": "Lets either limit raise the alarm, so a hamlet school that went from 2 to 3 children stands in the report every week."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"last\": [{\"id\": \"S1\", \"school\": \"G01\", \"age\": \"9\"}, {\"id\": \"S2\", \"school\": \"G01\", \"age\": \"9\"}, {\"id\": \"S3\", \"school\": \"G02\", \"age\": \"8\"}, {\"id\": \"S4\", \"school\": \"G02\", \"age\": null}, {\"id\": \"S5\", \"school\": \"G03\", \"age\": \"7\"}], \"now\": [{\"id\": \"S1\", \"school\": \"G01\", \"age\": \"9\"}, {\"id\": \"S3\", \"school\": \"G07\"}, {\"id\": \"S4\", \"school\": \"G07\", \"age\": \"\"}, {\"id\": \"S8\", \"school\": \"G08\", \"age\": \"6\"}, {\"id\": \"S9\", \"school\": \"G08\", \"age\": null}], \"columns\": [\"age\"], \"limits\": {\"alike\": 80, \"percent\": 20, \"least\": 1, \"points\": 30}}\n",
+          "expected": "{\"blanks\": [{\"column\": \"age\", \"now\": 3, \"was\": 1}], \"gone\": [\"G03\"], \"moved\": [{\"now\": 1, \"school\": \"G01\", \"was\": 2}], \"new\": [\"G08\"], \"renamed\": [[\"G02\", \"G07\"]]}\n",
+          "explanation": "Both files have 5 rows. `G07` holds exactly the children of `G02`, so it is a new code for the same school. `G03` is gone and `G08` is new. `G01` lost 1 of 2 children, 50 percent. Blank ages rose from 20 to 60 percent, 40 points."
+        },
+        {
+          "input": "1\n{\"last\": [{\"id\": \"S1\", \"school\": \"G01\"}, {\"id\": \"S2\", \"school\": \"G01\"}, {\"id\": \"S3\", \"school\": \"G02\"}, {\"id\": \"S4\", \"school\": \"G02\"}, {\"id\": \"S5\", \"school\": \"G02\"}], \"now\": [{\"id\": \"S1\", \"school\": \"G09\"}, {\"id\": \"S2\", \"school\": \"G09\"}, {\"id\": \"S3\", \"school\": \"G09\"}, {\"id\": \"S4\", \"school\": \"G09\"}, {\"id\": \"S5\", \"school\": \"G09\"}], \"columns\": [], \"limits\": {\"alike\": 60, \"percent\": 0, \"least\": 1, \"points\": 0}}\n",
+          "expected": "{\"blanks\": [], \"gone\": [\"G01\"], \"moved\": [{\"now\": 5, \"school\": \"G09\", \"was\": 3}], \"new\": [], \"renamed\": [[\"G02\", \"G09\"]]}\n",
+          "explanation": "All children of both old schools are in `G09`. Only 2 of its 5 come from `G01`, that is 40 percent, but 3 of 5 come from `G02`, exactly 60. So `G02` is the old name, and as one school it grew from 3 to 5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"last\": [{\"id\": \"S1\", \"school\": \"G01\"}], \"now\": [{\"id\": \"S1\", \"school\": \"G01\"}], \"columns\": [], \"limits\": {\"alike\": 51, \"percent\": 0, \"least\": 1, \"points\": 0}}\n",
+          "note": "one child, nothing changed"
+        },
+        {
+          "input": "1\n{\"last\": [{\"id\": \"S1\", \"school\": \"G01\"}], \"now\": [{\"id\": \"S2\", \"school\": \"G02\"}], \"columns\": [], \"limits\": {\"alike\": 51, \"percent\": 0, \"least\": 1, \"points\": 0}}\n",
+          "note": "one child, everything changed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"last\": [{\"id\": \"S1\", \"school\": \"G\"}, {\"id\": \"S2\", \"school\": \"G\"}, {\"id\": \"S3\", \"school\": \"G\"}, {\"id\": \"S4\", \"school\": \"G\"}], \"now\": [{\"id\": \"S1\", \"school\": \"G\"}, {\"id\": \"S2\", \"school\": \"G\"}, {\"id\": \"S3\", \"school\": \"G\"}], \"columns\": [], \"limits\": {\"alike\": 80, \"percent\": 25, \"least\": 1, \"points\": 0}}\n{\"last\": [{\"id\": \"S1\", \"school\": \"G\"}, {\"id\": \"S2\", \"school\": \"G\"}, {\"id\": \"S3\", \"school\": \"G\"}, {\"id\": \"S4\", \"school\": \"G\"}], \"now\": [{\"id\": \"S1\", \"school\": \"G\"}, {\"id\": \"S2\", \"school\": \"G\"}, {\"id\": \"S3\", \"school\": \"G\"}], \"columns\": [], \"limits\": {\"alike\": 80, \"percent\": 24, \"least\": 1, \"points\": 0}}\n",
+          "note": "exactly percent does not jump, exactly least does"
+        },
+        {
+          "input": "2\n{\"last\": [{\"id\": \"S1\", \"school\": \"G\", \"age\": \"7\"}, {\"id\": \"S2\", \"school\": \"G\", \"age\": \"8\"}], \"now\": [{\"id\": \"S1\", \"school\": \"G\", \"age\": \"\"}, {\"id\": \"S2\", \"school\": \"G\", \"age\": \"8\"}], \"columns\": [\"age\"], \"limits\": {\"alike\": 80, \"percent\": 25, \"least\": 1, \"points\": 50}}\n{\"last\": [{\"id\": \"S1\", \"school\": \"G\", \"age\": \"7\"}, {\"id\": \"S2\", \"school\": \"G\", \"age\": \"8\"}], \"now\": [{\"id\": \"S1\", \"school\": \"G\", \"age\": \"\"}, {\"id\": \"S2\", \"school\": \"G\", \"age\": \"8\"}], \"columns\": [\"age\"], \"limits\": {\"alike\": 80, \"percent\": 25, \"least\": 1, \"points\": 49}}\n",
+          "note": "a rise of exactly points, and one point less allowed"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"last\": [{\"id\": \"S1\", \"school\": \"G1\"}, {\"id\": \"S2\", \"school\": \"G2\"}, {\"id\": \"S3\", \"school\": \"G2\"}], \"now\": [{\"id\": \"S1\", \"school\": \"G5\"}, {\"id\": \"S2\", \"school\": \"G5\"}, {\"id\": \"S3\", \"school\": \"G5\"}], \"columns\": [], \"limits\": {\"alike\": 80, \"percent\": 10, \"least\": 1, \"points\": 0}}\n",
+          "note": "a small school was closed into a new and bigger one"
+        },
+        {
+          "input": "1\n{\"last\": [{\"id\": \"S1\", \"school\": \"G1\"}, {\"id\": \"S2\", \"school\": \"G2\"}], \"now\": [{\"id\": \"S1\", \"school\": \"G2\"}, {\"id\": \"S2\", \"school\": \"G2\"}], \"columns\": [], \"limits\": {\"alike\": 60, \"percent\": 50, \"least\": 1, \"points\": 0}}\n",
+          "note": "all children of a closed school went to one that was there before"
+        },
+        {
+          "input": "1\n{\"last\": [{\"id\": \"S1\", \"school\": \"G\", \"age\": \"\"}, {\"id\": \"S2\", \"school\": \"G\", \"age\": \"8\"}], \"now\": [{\"id\": \"S1\", \"school\": \"G\", \"age\": \"\"}, {\"id\": \"S2\", \"school\": \"G\", \"age\": \"8\"}, {\"id\": \"S3\", \"school\": \"G\"}, {\"id\": \"S4\", \"school\": \"G\", \"age\": \"9\"}], \"columns\": [\"age\"], \"limits\": {\"alike\": 80, \"percent\": 100, \"least\": 1, \"points\": 0}}\n",
+          "note": "twice the rows with twice the blanks is no change"
+        },
+        {
+          "input": "1\n{\"last\": [{\"id\": \"S1\", \"school\": \"G\"}, {\"id\": \"S2\", \"school\": \"G\"}], \"now\": [{\"id\": \"S1\", \"school\": \"G\"}, {\"id\": \"S2\", \"school\": \"G\"}, {\"id\": \"S3\", \"school\": \"G\"}], \"columns\": [], \"limits\": {\"alike\": 80, \"percent\": 20, \"least\": 2, \"points\": 0}}\n",
+          "note": "from two children to three: a large share, but too few children"
+        },
+        {
+          "input": "1\n{\"last\": [{\"id\": \"S1\", \"school\": \"Z\", \"age\": \"\"}, {\"id\": \"S2\", \"school\": \"A\", \"age\": \"\"}, {\"id\": \"S3\", \"school\": \"A\", \"age\": \"7\"}], \"now\": [{\"id\": \"S1\", \"school\": \"Z\", \"age\": \"5\"}, {\"id\": \"S4\", \"school\": \"Z\", \"age\": \"5\"}, {\"id\": \"S2\", \"school\": \"A\", \"age\": \"6\"}], \"columns\": [\"age\"], \"limits\": {\"alike\": 80, \"percent\": 20, \"least\": 1, \"points\": 0}}\n",
+          "note": "equal differences up and down, and a column with fewer blanks"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          20,
+          "names"
+        ],
+        [
+          3,
+          40,
+          24,
+          "sizes"
+        ],
+        [
+          4,
+          40,
+          16,
+          "blank"
+        ],
+        [
+          5,
+          40,
+          30,
+          "names"
+        ],
+        [
+          6,
+          40,
+          30,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          5,
+          1000,
+          "mix"
+        ],
+        [
+          12,
+          5,
+          1000,
+          "names"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          40,
+          "names"
+        ],
+        [
+          22,
+          60,
+          40,
+          "sizes"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Give each school the set of its children's IDs, once for each file. Which of your five lists need more than the sizes of these sets?",
+    "Two small schools closed, and one new school took all their children. Is one of them renamed? Ask the question from both sides.",
+    "Two shares with different totals can be compared without division: `b / n - a / m > p / 100` becomes a comparison of whole numbers when you multiply by `100 * n * m`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(g · w · n) for g codes gone, w new codes and n rows",
+      "space": "O(n)",
+      "summary": "Compare every vanished code with every new code by walking over the rows of both files, use exact fractions for all shares, and sort the results by the rules."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + sorting the codes) for n rows",
+      "space": "O(n)",
+      "summary": "Group the IDs by school in both files; for a vanished code only the new school where most of its children are now can be the partner; the rest is comparing sizes and shares with whole numbers."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "This week's file has nearly the same total as last week's. What do you compare before you load it?",
+    "back": "The parts: keys that vanished or are new (and whether one is only renamed), counts of each key with a relative and an absolute limit, and the share of blank cells in each column."
+  },
+  "related": [
+    "fde-one-page-for-the-officer",
+    "fde-half-a-file-went-in",
+    "fde-register-number-first-look",
+    "pd-kirana-weekly-price-moves"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do Hafton ki Files mein Achanak Badlav",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `last`, `now`, `columns` aur `limits`.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhara return kiya hua dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ rows of a file ≤ 1000`\n- `0 ≤ columns ≤ 6`\n- `51 ≤ alike ≤ 100, 0 ≤ percent ≤ 200, 1 ≤ least ≤ 100, 0 ≤ points ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Jis list mein batane ko kuch nahi, wo khaali hai; dono files mein kam se kam ek row hai.",
+        "ties": "`moved` mein barabar fark code ke kram mein aate hain.",
+        "floating": "Kam se kam aur zyada, dono exact hain; milane se pehle kuch round nahi hota."
+      },
+      "hints": [
+        "Har school ko uske bachchon ki IDs ka set do, har file ke liye ek. Paanch lists mein se kinhe in sets ke size se zyada kuch chahiye?",
+        "Do chhote schools band hue, aur ek naye school ne unke saare bachche le liye. Kya unmein se kisi ka naam badla hai? Sawaal dono taraf se poocho.",
+        "Alag total wale do hisse bina division ke milaye ja sakte hain: `b / n - a / m > p / 100` ko `100 * n * m` se multiply karo to whole numbers ka milaan ban jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har gaayab code ko har naye code se dono files ki rows par chalkar milao, saare hisson ke liye exact fractions lo, aur nateeje niyam se sort karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dono files mein IDs ko school se group karo; gaayab code ka saathi sirf wo naya school ho sakta hai jahan uske zyadatar bachche ab hain; baaki kaam sizes aur hisson ko whole numbers se milana hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono files mein 5 rows hain. `G07` mein theek `G02` ke bachche hain, isliye wo usi school ka naya code hai. `G03` gaayab hai aur `G08` naya. `G01` ne 2 mein se 1 bachcha khoya, 50 percent. Khaali ages 20 se 60 percent hui, 40 points."
+            },
+            {
+              "explanation": "Dono purane schools ke saare bachche `G09` mein hain. Uske 5 mein se sirf 2 `G01` se hain, yaani 40 percent, par 5 mein se 3 `G02` se hain, theek 60. Isliye purana naam `G02` hai, aur ek school ke roop mein wo 3 se 5 hua."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Is hafte ki file ka total lagbhag pichhle hafte jitna hai. Load karne se pehle kya milaoge?",
+        "back": "Hisse: kaunsi keys gaayab ya nayi hain (aur kya kisi ka sirf naam badla), har key ki ginti ek relative aur ek absolute limit ke saath, aur har column mein khaali cells ka hissa."
+      }
+    }
+  }
+}

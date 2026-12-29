@@ -1,0 +1,424 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-packing-table-waits-for-ticks",
+  "version": 1,
+  "title": "Fix: Guest Ticks Slow Down on Long Lists",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1470,
+  "tags": {
+    "topics": [
+      "performance",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "index-by-key",
+      "heap-per-key"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, card printer, numbers and tests; the common slip of searching a list from the top for every lookup, and the common cure of an index that keeps repeated keys.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "Slow and stuck",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one packing as JSON: `guests`, the sheet as a list of `[name, town]`, and `events`: `[name, town]` for an envelope that goes in, a row number for one that comes out. The given program reads it for you.",
+  "output_format": "For every case one line of JSON: the dict that `tick_off` returned, or `stopped` with the reason.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of guests ≤ 12000`\n- `0 ≤ number of events ≤ 12000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "guests",
+      "type": "int",
+      "min": 0,
+      "max": 12000,
+      "note": "how many rows the sheet has"
+    },
+    {
+      "name": "events",
+      "type": "int",
+      "min": 0,
+      "max": 12000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without events rows is an empty list and open holds every row.",
+    "ties": "Of several open rows with the same name and town the one nearest to the top is ticked.",
+    "no_answer": "An envelope for which no open row is left gives null and ticks nothing.",
+    "case": "Capitals and small letters are equal in names and towns."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-found.py"
+      },
+      "expect": "WA",
+      "why": "The program as it was found: it starts at the top of their sheet again for every envelope."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-row-for-a-name.py"
+      },
+      "expect": "WA",
+      "why": "Keeps one row for each name and town, so the second Ramesh Gupta of Kota finds no row."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-opened-row-goes-to-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Puts a row that is open again behind the others of its name, so the next envelope ticks a lower row than it should."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-compares-letters-as-they-are.py"
+      },
+      "expect": "WA",
+      "why": "Uses the name as it is written for the key, so an envelope in capitals finds nobody."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-searches-its-own-copy.py"
+      },
+      "expect": "TLE",
+      "why": "Copies the sheet once, which keeps the limit, but still walks from the top for each envelope: 12,000 times 12,000 steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"guests\": [[\"Sunita Rathore\", \"Kota\"], [\"Imran Khan\", \"Surat\"]], \"events\": [[\"Sunita Rathore\", \"Kota\"], [\"Imran Khan\", \"Surat\"]]}\n",
+          "expected": "{\"open\": [], \"rows\": [0, 1]}\n",
+          "explanation": "The envelopes come in the order of the sheet, and two reads are enough even for the program as it is."
+        },
+        {
+          "input": "1\n{\"guests\": [[\"Ramesh Gupta\", \"Kota\"], [\"Zoya Khan\", \"Surat\"], [\"Ramesh Gupta\", \"Kota\"], [\"Ramesh Gupta\", \"Ajmer\"]], \"events\": [[\"RAMESH GUPTA\", \"Kota\"], [\"Ramesh Gupta\", \"Kota\"], 0, [\"Zoya Khan\", \"Kota\"], [\"Ramesh Gupta\", \"KOTA\"]]}\n",
+          "expected": "{\"open\": [1, 3], \"rows\": [0, 2, null, 0]}\n",
+          "explanation": "Two guests are Ramesh Gupta of Kota, in rows 0 and 2. The envelope of row 0 comes out again, so row 0 is open and the next one for that name ticks it. There is a Zoya Khan, but not in Kota."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"guests\": [], \"events\": []}\n",
+          "note": "no guests, no envelopes"
+        },
+        {
+          "input": "1\n{\"guests\": [], \"events\": [[\"Om Sahu\", \"Leh\"]]}\n",
+          "note": "an envelope for an empty sheet"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"guests\": [[\"Om Sahu\", \"Leh\"], [\"Om Sahu\", \"Leh\"]], \"events\": [[\"Om Sahu\", \"Leh\"], [\"Om Sahu\", \"Leh\"], [\"Om Sahu\", \"Leh\"]]}\n",
+          "note": "one envelope more than there are rows of that name"
+        },
+        {
+          "input": "1\n{\"guests\": [[\"Om Sahu\", \"Leh\"], [\"Zoya Khan\", \"Kota\"]], \"events\": []}\n",
+          "note": "no envelope has come yet"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"guests\": [[\"Om Sahu\", \"Leh\"], [\"Om Sahu\", \"Leh\"], [\"Om Sahu\", \"Leh\"]], \"events\": [[\"Om Sahu\", \"Leh\"], [\"Om Sahu\", \"Leh\"], 1, 0, [\"Om Sahu\", \"Leh\"], [\"Om Sahu\", \"Leh\"]]}\n",
+          "note": "the lowest row of three is opened again, then the first"
+        },
+        {
+          "input": "1\n{\"guests\": [[\"Om Sahu\", \"Leh\"], [\"Om Sahu\", \"Leh\"]], \"events\": [[\"Om Sahu\", \"Leh\"], 0, [\"Om Sahu\", \"Leh\"]]}\n",
+          "note": "an opened row stands above one that was never ticked"
+        },
+        {
+          "input": "1\n{\"guests\": [[\"Om Sahu\", \"Leh\"], [\"Om Sahu\", \"Kota\"]], \"events\": [[\"Om Sahu\", \"Kota\"], [\"Om Sahu\", \"Kota\"], [\"Om Sahu\", \"Leh\"]]}\n",
+          "note": "the same name in two towns"
+        },
+        {
+          "input": "1\n{\"guests\": [[\"A B\", \"Leh\"], [\"C D\", \"Leh\"], [\"E F\", \"Leh\"]], \"events\": [[\"E F\", \"Leh\"], [\"C D\", \"Leh\"], [\"A B\", \"Leh\"]]}\n",
+          "note": "envelopes from the last row to the first"
+        },
+        {
+          "input": "1\n{\"guests\": [[\"José Nair\", \"Panjim\"]], \"events\": [[\"JOSÉ NAIR\", \"PANJIM\"], 0, [\"José Nair\", \"Panjim\"], 0]}\n",
+          "note": "the same envelope is smudged twice"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          9,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          9,
+          "twins"
+        ],
+        [
+          4,
+          40,
+          9,
+          "smudged"
+        ],
+        [
+          5,
+          60,
+          14,
+          "twins"
+        ],
+        [
+          6,
+          60,
+          14,
+          "smudged"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          60,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          12,
+          1,
+          12000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          12000,
+          "last"
+        ],
+        [
+          22,
+          1,
+          12000,
+          "last"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          23,
+          200,
+          40,
+          "smudged"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "How many rows does the program read for the last envelope of a family with 3,000 guests? What did it learn from them before, and forget?",
+    "Read the sheet once, from the top, and note for each name and town all the rows where they stand. One row is not enough: names repeat.",
+    "A row that is opened again must take its old place among the rows of that name. Keep these rows so that the smallest number is always quick to get."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * e) per case, for n guests and e events",
+      "space": "O(n)",
+      "summary": "Copy the sheet once and walk over all rows from the top for each envelope. It keeps the limit on reads, but the walks are long."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + e) log n) per case",
+      "space": "O(n)",
+      "summary": "Read each row once into a dict from name and town to a heap of open row numbers; an envelope takes the smallest, a smudged one puts its row back."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Each lookup walks over the whole list. What do you build, and what must it keep when keys repeat?",
+    "back": "One walk that builds a dict from the key to all the rows with that key. With repeats it holds a list or a heap of rows, never a single one, and a row that comes back must take its old place."
+  },
+  "related": [
+    "fde-morning-list-slower-each-week",
+    "py-post-office-mail-bags",
+    "py-farm-yield-register-lookup"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: Lambi List par Mehmaan ka Tick Dheema",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek packing JSON mein hai: `guests`, yaani sheet, `[name, town]` ki list; aur `events`: andar jaane wale lifaafe ke liye `[name, town]`, bahar aane wale ke liye row number. Diya gaya program ise khud padhta hai.",
+      "output_format": "Har case ke liye JSON ki ek line: wo dict jo `tick_off` ne return kiya, ya wajah ke saath `stopped`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of guests ≤ 12000`\n- `0 ≤ number of events ≤ 12000`",
+      "statement_rules": {
+        "output_when_empty": "Events na hon to rows khaali list hai aur open mein har row hai.",
+        "ties": "Ek hi naam aur sheher wali kai khuli rows mein se sabse upar wali par tick lagta hai.",
+        "no_answer": "Jis lifaafe ke liye koi khuli row nahi bachi uske liye null aata hai aur kahin tick nahi lagta.",
+        "case": "Naam aur sheher mein bade aur chhote akshar barabar hain."
+      },
+      "hints": [
+        "3,000 mehmaanon wale parivaar ke aakhri lifaafe ke liye program kitni rows padhta hai? Un rows se use pehle kya pata chala tha, jo wo bhool gaya?",
+        "Sheet ek baar upar se padho, aur har naam aur sheher ke liye note karo ki wo kin kin rows mein hain. Ek row kaafi nahi: naam dohraaye jaate hain.",
+        "Jo row phir se khulti hai use us naam ki rows mein apni purani jagah milni chahiye. In rows ko aise rakho ki sabse chhota number hamesha jaldi mile."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sheet ko ek baar copy karo aur har lifaafe ke liye upar se saari rows par chalo. Reads ki limit rehti hai, par chakkar lambe hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har row ek baar padho aur naam aur sheher se khuli rows ke numbers ke heap tak ka dict banao; lifaafa sabse chhota number leta hai, kharaab lifaafa apni row wapas rakhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Lifaafe sheet ke hi kram mein aate hain, aur do reads kaafi hain, program jaisa hai uske liye bhi."
+            },
+            {
+              "explanation": "Do mehmaan Kota ke Ramesh Gupta hain, row 0 aur 2 mein. Row 0 ka lifaafa wapas nikalta hai, isliye row 0 khuli hai aur us naam ka agla lifaafa usi par tick lagata hai. Zoya Khan hai, par Kota mein nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Har khoj poori list par chalti hai. Kya banaoge, aur keys dohrayi jaayein to usme kya rehna chahiye?",
+        "back": "Ek chakkar jo key se us key ki saari rows tak ka dict banaye. Dohrav ho to usme rows ki list ya heap ho, kabhi akeli row nahi, aur wapas aayi row ko apni purani jagah mile."
+      }
+    }
+  }
+}

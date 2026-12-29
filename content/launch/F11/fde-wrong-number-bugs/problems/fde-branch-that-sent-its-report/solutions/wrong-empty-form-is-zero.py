@@ -1,0 +1,31 @@
+import json
+
+
+def half_up(x, d):
+    """x / d as the nearest whole number; a half goes up. This helper is right."""
+    return (2 * x + d) // (2 * d)
+
+
+def morning_sheet(branches, reports):
+    latest = {}
+    for r in reports:
+        latest[r["branch"]] = r["sold"] or 0
+    sent = [b for b in branches if b in latest]
+    waiting = [b for b in branches if b not in latest]
+    total = sum(latest[b] for b in sent)
+    return {
+        "sent": sent,
+        "waiting": waiting,
+        "total": total,
+        "average": half_up(total, len(sent)) if sent else None,
+        "lowest": min(sent, key=latest.get) if sent else None,
+    }
+
+
+def main():
+    for _ in range(int(input())):
+        case = json.loads(input())
+        print(json.dumps(morning_sheet(case["branches"], case["reports"]), sort_keys=True))
+
+
+main()

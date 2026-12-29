@@ -1,0 +1,205 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-setting-changed-without-asking",
+  "version": 1,
+  "title": "Last Real Change Before Each Complaint",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "logs",
+      "subqueries"
+    ],
+    "patterns": [
+      "latest-before"
+    ],
+    "extra": [
+      "null-handling",
+      "tie-break",
+      "left-join"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "As it was on that day",
+      "position": 2
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "For every complaint, find who changed that setting **last before the complaint came in**.\n\nCustomers of a broadband provider say a setting changed without their asking. Farhan from customer care has to call them back.\n\n**Table** `settings_log`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `log_id` | INTEGER, primary key | Shops send their rows late, so this is not time order |\n| `account_no` | TEXT, not null | |\n| `setting` | TEXT, not null | For example `'paper_bill'` or `'auto_renew'` |\n| `old_value` | TEXT | NULL if the setting had no value before |\n| `new_value` | TEXT | NULL if the value was cleared |\n| `changed_by` | TEXT, not null | A person, or a job such as `'night-copy'` |\n| `changed_at` | TEXT, not null | `'YYYY-MM-DD HH:MM:SS'` |\n\n**Table** `complaints`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `complaint_id` | INTEGER, primary key | |\n| `account_no` | TEXT, not null | |\n| `setting` | TEXT, not null | The setting it is about |\n| `received_at` | TEXT, not null | `'YYYY-MM-DD HH:MM:SS'` |\n\n- Every night a job copies the settings and writes a row for each, even when nothing changes. A row whose `old_value` and `new_value` are the same, or both NULL, is **not a change**, whoever wrote it.\n- Take the latest real change of the same account and setting with `changed_at` **earlier than** `received_at`. The very same second does not count.\n- If several share the latest `changed_at`, take the largest `log_id`.\n\n**Return `complaint_id`, `changed_by`, `changed_at` and `new_value`** for every complaint. If there was no such change, the last three are NULL. **Sort by `complaint_id`.**",
+  "schema_sql": "CREATE TABLE settings_log (\n  log_id INTEGER PRIMARY KEY,\n  account_no TEXT NOT NULL,\n  setting TEXT NOT NULL,\n  old_value TEXT,\n  new_value TEXT,\n  changed_by TEXT NOT NULL,\n  changed_at TEXT NOT NULL\n);\nCREATE TABLE complaints (\n  complaint_id INTEGER PRIMARY KEY,\n  account_no TEXT NOT NULL,\n  setting TEXT NOT NULL,\n  received_at TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO settings_log VALUES\n(1,'A-310','paper_bill','yes','no','shop-Kota','2027-08-02 16:20:00'),\n(2,'A-310','paper_bill','no','no','night-copy','2027-08-03 02:00:00'),\n(3,'A-310','auto_renew','no','yes','app','2027-08-04 10:00:00'),\n(4,'A-310','paper_bill','no','yes','care-Farhan','2027-08-09 11:30:00');\nINSERT INTO complaints VALUES (71,'A-310','paper_bill','2027-08-09 11:05:00');",
+      "expected": "71\tshop-Kota\t2027-08-02 16:20:00\tno\n",
+      "explanation": "The night job wrote a row on 3 August, but the value stayed at no. The auto_renew row is about another setting, and care-Farhan put the paper bill back after the complaint. So the last change before it was made by shop-Kota."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO settings_log VALUES\n(1,'A-88','auto_renew','yes','no','app','2027-08-01 09:00:00'),\n(2,'A-88','auto_renew','no','yes','shop-Bundi','2027-08-05 18:45:10'),\n(3,'A-91','sms_alerts','yes','yes','night-copy','2027-08-05 02:00:00');\nINSERT INTO complaints VALUES (72,'A-88','auto_renew','2027-08-06 08:00:00'),(73,'A-91','sms_alerts','2027-08-06 08:30:00');",
+      "expected": "72\tshop-Bundi\t2027-08-05 18:45:10\tyes\n73\tNULL\tNULL\tNULL\n",
+      "explanation": "Account A-88 was switched on by shop-Bundi, the later of its two changes. Nobody changed the alerts of A-91: the only row is a copy, so its three columns are NULL."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "first-value-and-cleared",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO settings_log VALUES\n(1,'A-1','auto_renew',NULL,'yes','shop-Kota','2027-08-01 12:00:00'),\n(2,'A-1','auto_renew','yes','yes','night-copy','2027-08-02 02:00:00'),\n(3,'A-2','paper_bill','yes',NULL,'app','2027-08-01 12:00:00'),\n(4,'A-2','paper_bill',NULL,NULL,'night-copy','2027-08-02 02:00:00'),\n(5,'A-3','sms_alerts',NULL,NULL,'night-copy','2027-08-02 02:00:00'),\n(6,'A-10','sms_alerts','yes','no','app','2027-08-01 12:00:00'),\n(7,'A-10','sms_alerts','no','no','care-Leela','2027-08-01 15:00:00'),\n(8,'A-11','sms_alerts','yes','no','app','2027-08-01 12:00:00'),\n(9,'A-11','sms_alerts','no','yes','night-copy','2027-08-02 02:00:00');\nINSERT INTO complaints VALUES (4,'A-10','sms_alerts','2027-08-03 09:00:00'),(5,'A-11','sms_alerts','2027-08-03 09:00:00'),(1,'A-1','auto_renew','2027-08-03 09:00:00'),(2,'A-2','paper_bill','2027-08-03 09:00:00'),(3,'A-3','sms_alerts','2027-08-03 09:00:00');"
+    },
+    {
+      "id": "two-changes-in-one-second",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO settings_log VALUES\n(12,'A-5','paper_bill','no','yes','app','2027-08-10 10:00:00'),\n(11,'A-5','paper_bill','yes','no','shop-Tonk','2027-08-10 10:00:00'),\n(13,'A-5','paper_bill','yes','yes','night-copy','2027-08-10 10:00:00'),\n(3,'A-6','auto_renew','yes','no','app','2027-08-10 10:00:00'),\n(9,'A-6','auto_renew','no','yes','care-Leela','2027-08-10 10:00:00');\nINSERT INTO complaints VALUES (1,'A-5','paper_bill','2027-08-10 10:00:01'),(2,'A-6','auto_renew','2027-08-11 10:00:00');"
+    },
+    {
+      "id": "same-second-as-the-complaint",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO settings_log VALUES\n(1,'A-7','paper_bill','yes','no','app','2027-08-12 14:30:00'),\n(2,'A-7','paper_bill','no','yes','care-Leela','2027-08-12 15:00:00'),\n(3,'A-8','paper_bill','yes','no','app','2027-08-12 15:00:00');\nINSERT INTO complaints VALUES (1,'A-7','paper_bill','2027-08-12 15:00:00'),(2,'A-7','paper_bill','2027-08-12 15:00:01'),(3,'A-8','paper_bill','2027-08-12 15:00:00');"
+    },
+    {
+      "id": "shop-rows-sent-late",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO settings_log VALUES\n(1,'A-9','auto_renew','no','yes','app','2027-08-05 09:00:00'),\n(2,'A-9','auto_renew','yes','no','care-Farhan','2027-08-07 09:00:00'),\n(3,'A-9','auto_renew','no','yes','shop-Kota','2027-08-03 17:00:00'),\n(4,'A-9','auto_renew','yes','no','shop-Kota','2027-08-04 17:00:00');\nINSERT INTO complaints VALUES (1,'A-9','auto_renew','2027-08-06 12:00:00'),(2,'A-9','auto_renew','2027-08-08 12:00:00'),(3,'A-9','auto_renew','2027-08-04 12:00:00');"
+    },
+    {
+      "id": "one-customer-many-complaints",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO settings_log VALUES\n(1,'A-4','paper_bill','yes','no','app','2027-12-31 23:59:59'),\n(2,'A-4','paper_bill','no','yes','care-Leela','2028-01-02 10:00:00'),\n(3,'A-40','paper_bill','no','yes','shop-Kota','2028-01-01 10:00:00');\nINSERT INTO complaints VALUES (5,'A-4','paper_bill','2028-01-01 00:00:00'),(6,'A-4','paper_bill','2028-01-01 00:00:00'),(4,'A-4','auto_renew','2028-01-03 00:00:00'),(3,'A-4','paper_bill','2028-01-03 00:00:00');"
+    },
+    {
+      "id": "complaint-before-any-change",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO settings_log VALUES (1,'A-2','auto_renew','no','yes','app','2027-09-01 10:00:00');\nINSERT INTO complaints VALUES (1,'A-2','auto_renew','2027-08-31 10:00:00'),(2,'A-3','auto_renew','2027-09-02 10:00:00');"
+    },
+    {
+      "id": "many-rows-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "5 25 3000 300"
+      }
+    },
+    {
+      "id": "many-rows-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "17 300 4000 800"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-row-number.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-not-equal-with-null.sql"
+      },
+      "why": "With <> a comparison to NULL is never true, so a first value or a cleared value is not seen as a change."
+    },
+    {
+      "src": {
+        "$file": "wrong-largest-log-id.sql"
+      },
+      "why": "Takes the largest log_id as the latest, but the rows of shops arrive late."
+    },
+    {
+      "src": {
+        "$file": "wrong-same-second-counts.sql"
+      },
+      "why": "Counts a change made in the very second of the complaint, often the repair itself."
+    }
+  ],
+  "starter": "-- complaint_id, changed_by, changed_at, new_value\nSELECT c.complaint_id, NULL AS changed_by, NULL AS changed_at, NULL AS new_value\nFROM complaints c\nORDER BY c.complaint_id;",
+  "hints": [
+    "For complaint 71 in sample 1, cross out every row of the log that cannot be the answer, and say why for each.",
+    "In SQLite `old_value IS NOT new_value` compares two values and treats NULL as a value of its own. What does `<>` give when one side is NULL?",
+    "For one complaint: filter by account, setting, real change and time, sort by `changed_at` and then `log_id`, newest first, and keep one row. Do this for every complaint and keep those that find nothing."
+  ],
+  "approaches": [
+    {
+      "name": "One lookup for each complaint",
+      "summary": "A correlated subquery finds the log_id of the last real change before the complaint; a LEFT JOIN brings its columns."
+    },
+    {
+      "name": "Rank the earlier changes",
+      "summary": "Join each complaint to all its earlier real changes, number them from the newest and keep number one."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "related": [
+    "fde-price-told-at-booking",
+    "fde-slow-line-that-days-plan",
+    "sql-telecom-plan-on-report-date"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har Complaint se Pehle ka Aakhri Asli Badlav",
+      "stem": "Har complaint ke liye nikaalo ki **complaint aane se pehle aakhri baar** wo setting kisne badli.\n\nEk broadband provider ke customers kehte hain ki setting bina maange badal gayi. Customer care ke Farhan ko unhe wapas call karna hai.\n\n**Table** `settings_log`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `log_id` | INTEGER, primary key | Shops apni rows der se bhejti hain, isliye ye time order nahi hai |\n| `account_no` | TEXT, not null | |\n| `setting` | TEXT, not null | Jaise `'paper_bill'` ya `'auto_renew'` |\n| `old_value` | TEXT | Pehle koi value nahi thi to NULL |\n| `new_value` | TEXT | Value hata di gayi to NULL |\n| `changed_by` | TEXT, not null | Koi insaan, ya `'night-copy'` jaisi job |\n| `changed_at` | TEXT, not null | `'YYYY-MM-DD HH:MM:SS'` |\n\n**Table** `complaints`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `complaint_id` | INTEGER, primary key | |\n| `account_no` | TEXT, not null | |\n| `setting` | TEXT, not null | Complaint kis setting ki hai |\n| `received_at` | TEXT, not null | `'YYYY-MM-DD HH:MM:SS'` |\n\n- Har raat ek job settings copy karti hai aur har ek ki row likhti hai, chahe kuch na badle. Jis row mein `old_value` aur `new_value` same hain, ya dono NULL, wo **badlav nahi hai**, chahe kisi ne bhi likhi ho.\n- Usi account aur setting ka sabse naya asli badlav lo jiska `changed_at` `received_at` se **pehle** ho. Theek usi second ka nahi ginta.\n- Kai ka sabse naya `changed_at` same ho, to sabse bada `log_id` lo.\n\nHar complaint ke liye **`complaint_id`, `changed_by`, `changed_at` aur `new_value` return karo**. Aisa badlav nahi tha to aakhri teeno NULL hon. **`complaint_id` se sort karo.**",
+      "hints": [
+        "Sample 1 ki complaint 71 ke liye log ki har wo row kaato jo jawab nahi ho sakti, aur har ek ki wajah batao.",
+        "SQLite mein `old_value IS NOT new_value` do values ko compare karta hai aur NULL ko bhi ek alag value maanta hai. Jab ek taraf NULL ho to `<>` kya deta hai?",
+        "Ek complaint ke liye: account, setting, asli badlav aur time se filter karo, `changed_at` aur phir `log_id` se sort karo, sabse naya pehle, aur ek row rakho. Har complaint ke liye yahi karo aur jinhe kuch nahi mila unhe bhi rakho."
+      ],
+      "approaches": [
+        {
+          "name": "One lookup for each complaint",
+          "summary": "Correlated subquery complaint se pehle ke aakhri asli badlav ka log_id dhoondti hai; LEFT JOIN uske columns laata hai."
+        },
+        {
+          "name": "Rank the earlier changes",
+          "summary": "Har complaint ko uske saare pehle ke asli badlavon se jodo, naye se purane tak number do aur number ek rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

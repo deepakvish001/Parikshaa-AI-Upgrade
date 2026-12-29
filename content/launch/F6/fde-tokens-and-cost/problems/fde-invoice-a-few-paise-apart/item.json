@@ -1,0 +1,383 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-invoice-a-few-paise-apart",
+  "version": 1,
+  "title": "Fix: Invoice Totals a Few Paise Off",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "llm",
+      "reports"
+    ],
+    "patterns": [
+      "decimal-money",
+      "round-once"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, tuition company, prices and tests; the common slips of floats and of rounding too early in money sums.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f6",
+      "module": "Tokens and money",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `rows` and `tax`.",
+  "output_format": "For every case one line of JSON: the dict that you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of rows ≤ 750`\n- `0 ≤ tokens ≤ 10^9`\n- `price is between 0 and 1000 with up to 6 places, tax between 0 and 100 with up to 2`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "rows",
+      "type": "int",
+      "min": 0,
+      "max": 750,
+      "note": "rows of one case"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without rows, `lines` is empty, and `tax` and `total` are `\"0.00\"`.",
+    "floating": "No answer is a float. Half a paisa goes up, for lines and for the tax."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-first-but-in-floats.py"
+      },
+      "expect": "WA",
+      "why": "Rounds once for each line now, but in floats: a half that is not exactly a half there goes the wrong way."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-half-goes-to-the-even-paisa.py"
+      },
+      "expect": "WA",
+      "why": "Uses Decimal but leaves its usual rounding, which sends half a paisa to the even neighbour and not up."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tax-line-by-line.py"
+      },
+      "expect": "WA",
+      "why": "Rounds the tax of each line and adds these up, so many small lines drift away from the tax on their sum."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-price-for-the-month.py"
+      },
+      "expect": "WA",
+      "why": "Groups by model and kind only, so tokens used after a price change are charged at the old price."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"rows\": [{\"model\": \"small\", \"kind\": \"input\", \"tokens\": 41250, \"price\": \"0.0225\"}, {\"model\": \"small\", \"kind\": \"output\", \"tokens\": 9310, \"price\": \"0.125\"}, {\"model\": \"small\", \"kind\": \"input\", \"tokens\": 41250, \"price\": \"0.0225\"}, {\"model\": \"small\", \"kind\": \"output\", \"tokens\": 9310, \"price\": \"0.125\"}, {\"model\": \"small\", \"kind\": \"input\", \"tokens\": 41250, \"price\": \"0.0225\"}], \"tax\": \"18\"}\n",
+          "expected": "{\"lines\": [{\"amount\": \"2.78\", \"kind\": \"input\", \"model\": \"small\", \"price\": \"0.0225\", \"tokens\": 123750}, {\"amount\": \"2.33\", \"kind\": \"output\", \"model\": \"small\", \"price\": \"0.125\", \"tokens\": 18620}], \"tax\": \"0.92\", \"total\": \"6.03\"}\n",
+          "explanation": "Input: 123.75 thousand tokens at 0.0225 are 2.784375, so 2.78. Output: 18.62 at 0.125 are 2.3275, so 2.33. The sum is 5.11, its tax 0.9198, so 0.92. The program as it stands prints 2.79 and 2.32."
+        },
+        {
+          "input": "1\n{\"rows\": [{\"model\": \"big\", \"kind\": \"output\", \"tokens\": 1000, \"price\": \"0.125\"}, {\"model\": \"big\", \"kind\": \"output\", \"tokens\": 1000, \"price\": \"0.135\"}], \"tax\": \"18\"}\n",
+          "expected": "{\"lines\": [{\"amount\": \"0.13\", \"kind\": \"output\", \"model\": \"big\", \"price\": \"0.125\", \"tokens\": 1000}, {\"amount\": \"0.14\", \"kind\": \"output\", \"model\": \"big\", \"price\": \"0.135\", \"tokens\": 1000}], \"tax\": \"0.05\", \"total\": \"0.32\"}\n",
+          "explanation": "The price changed, so there are two lines. 12.5 paise go up to 13 and 13.5 to 14. The tax on 27 paise is 4.86, so 5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rows\": [], \"tax\": \"18\"}\n",
+          "note": "a month without usage"
+        },
+        {
+          "input": "1\n{\"rows\": [{\"model\": \"small\", \"kind\": \"input\", \"tokens\": 0, \"price\": \"0.0225\"}], \"tax\": \"0\"}\n",
+          "note": "a row without tokens still makes a line"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"rows\": [{\"model\": \"small\", \"kind\": \"input\", \"tokens\": 1000, \"price\": \"0.005\"}], \"tax\": \"0\"}\n{\"rows\": [{\"model\": \"small\", \"kind\": \"input\", \"tokens\": 999, \"price\": \"0.005\"}], \"tax\": \"0\"}\n",
+          "note": "exactly half a paisa, and one token less"
+        },
+        {
+          "input": "1\n{\"rows\": [{\"model\": \"big\", \"kind\": \"output\", \"tokens\": 1000000000, \"price\": \"999.999999\"}, {\"model\": \"big\", \"kind\": \"output\", \"tokens\": 1, \"price\": \"999.999999\"}], \"tax\": \"12.5\"}\n",
+          "note": "the largest line"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rows\": [{\"model\": \"small\", \"kind\": \"input\", \"tokens\": 1000, \"price\": \"1.005\"}, {\"model\": \"big\", \"kind\": \"input\", \"tokens\": 1000, \"price\": \"2.675\"}], \"tax\": \"0\"}\n",
+          "note": "amounts that a float cannot hold: 1.005 and 2.675 rupees"
+        },
+        {
+          "input": "1\n{\"rows\": [{\"model\": \"small\", \"kind\": \"cached\", \"tokens\": 100, \"price\": \"0.02\"}, {\"model\": \"small\", \"kind\": \"cached\", \"tokens\": 100, \"price\": \"0.02\"}, {\"model\": \"small\", \"kind\": \"cached\", \"tokens\": 100, \"price\": \"0.02\"}], \"tax\": \"18\"}\n",
+          "note": "many tiny hours that make a paisa only together"
+        },
+        {
+          "input": "1\n{\"rows\": [{\"model\": \"small\", \"kind\": \"input\", \"tokens\": 1000, \"price\": \"0.05\"}, {\"model\": \"small\", \"kind\": \"output\", \"tokens\": 1000, \"price\": \"0.05\"}], \"tax\": \"5\"}\n",
+          "note": "tax of exactly half a paisa"
+        },
+        {
+          "input": "1\n{\"rows\": [{\"model\": \"small\", \"kind\": \"input\", \"tokens\": 10000, \"price\": \"0.03\"}, {\"model\": \"small\", \"kind\": \"input\", \"tokens\": 10000, \"price\": \"0.02\"}, {\"model\": \"small\", \"kind\": \"input\", \"tokens\": 10000, \"price\": \"0.03\"}], \"tax\": \"18\"}\n",
+          "note": "the old price comes back after the new one"
+        },
+        {
+          "input": "1\n{\"rows\": [{\"model\": \"photo\", \"kind\": \"output\", \"tokens\": 50000, \"price\": \"10\"}], \"tax\": \"100\"}\n",
+          "note": "whole rupees need their two places"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          10,
+          "half"
+        ],
+        [
+          4,
+          40,
+          8,
+          "half"
+        ],
+        [
+          5,
+          40,
+          12,
+          "tiny"
+        ],
+        [
+          6,
+          60,
+          14,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          8,
+          750,
+          "mix"
+        ],
+        [
+          12,
+          8,
+          750,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          8,
+          "half"
+        ],
+        [
+          22,
+          200,
+          12,
+          "tiny"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Work sample 1 out on paper with the vendor's rules. At which step does the program get another number?",
+    "How many times is one line rounded in the program, and how many times by the vendor?",
+    "After that is mended, try 1000 tokens at `\"0.125\"`. The exact amount is 12.5 paise. Which kinds of numbers hold it exactly, and which way does your rounding go?"
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r · l) per case",
+      "space": "O(r)",
+      "summary": "Make each price a whole number of millionths by moving its point, and round by long division, line by line."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r) per case",
+      "space": "O(l)",
+      "summary": "Add up the whole tokens of each line first, read the price as an exact Decimal, and round once for each line and once for the tax."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Your sums and an invoice differ by a few paise. Where do you look first?",
+    "back": "Where and how often each side rounds, which way a half goes, and whether a float stands anywhere between the text of the price and the amount."
+  },
+  "related": [
+    "fde-coupon-bills-never-agree",
+    "web-final-bill-one-paisa",
+    "fde-what-one-doubt-cost"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: Invoice ke Total mein Kuch Paise ka Fark",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `rows` aur `tax`.",
+      "output_format": "Har case ke liye JSON ki ek line: jo dict tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of rows ≤ 750`\n- `0 ≤ tokens ≤ 10^9`\n- `price is between 0 and 1000 with up to 6 places, tax between 0 and 100 with up to 2`",
+      "statement_rules": {
+        "output_when_empty": "Rows na hon to `lines` khaali hai, aur `tax` aur `total` `\"0.00\"` hain.",
+        "floating": "Koi jawab float nahi hai. Aadha paisa upar jaata hai, lines mein bhi aur tax mein bhi."
+      },
+      "hints": [
+        "Sample 1 ko vendor ke rules se kaagaz par nikalo. Program kis kadam par alag number deta hai?",
+        "Program mein ek line kitni baar round hoti hai, aur vendor ke yahan kitni baar?",
+        "Wo theek hone ke baad `\"0.125\"` par 1000 tokens try karo. Asli amount 12.5 paise hai. Kaunse numbers ise theek theek rakhte hain, aur tumhari rounding kis taraf jaati hai?"
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har price ka point khiskakar use millionth hisson ka poora number banao, aur har line ko long division se round karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehle har line ke poore tokens jodo, price ko exact Decimal ki tarah padho, aur har line ke liye ek baar aur tax ke liye ek baar round karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Input: 0.0225 par 123.75 hazaar tokens 2.784375 hain, yaani 2.78. Output: 0.125 par 18.62 hazaar 2.3275 hain, yaani 2.33. Jod 5.11, uska tax 0.9198, yaani 0.92. Abhi wala program 2.79 aur 2.32 print karta hai."
+            },
+            {
+              "explanation": "Price badla, isliye do lines hain. 12.5 paise 13 ho jaate hain aur 13.5 paise 14. 27 paise par tax 4.86 hai, yaani 5."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Tumhare jod aur invoice mein kuch paise ka fark hai. Pehle kahan dekhoge?",
+        "back": "Dono taraf kahan aur kitni baar round hota hai, aadha kis taraf jaata hai, aur price ke text se amount tak kahin float to nahi hai."
+      }
+    }
+  }
+}

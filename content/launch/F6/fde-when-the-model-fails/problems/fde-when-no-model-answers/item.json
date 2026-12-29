@@ -1,0 +1,367 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-when-no-model-answers",
+  "version": 1,
+  "title": "Rule-Based Fallback Answers from Templates",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1050,
+  "tags": {
+    "topics": [
+      "llm",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "first-matching-rule",
+      "fill-template"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own airline, rule sheet, bag records and tests; the common practice of a rule based answer as the last step.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f6",
+      "module": "When the model fails",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `rules`, the sheet from top to bottom, and `bags`, the records from the tracing system. The program calls your function once for each bag.",
+  "output_format": "For every case one line of JSON: the list of the dicts you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of rules ≤ 15`\n- `1 ≤ number of bags ≤ 30`\n- Values are texts or whole numbers, and the name of a place has only small letters and `_`.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one bag, and the last rule always fits.",
+    "ties": "When several rules fit, the one nearest the top counts."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-says-none-to-the-passenger.py"
+      },
+      "expect": "WA",
+      "why": "Does not look whether the places can be filled, so a passenger reads \"Your bag is at None\"."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-is-nothing.py"
+      },
+      "expect": "WA",
+      "why": "Tests the value itself, so a bag with 0 days or 0 bags left counts as a bag without a value."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-replaces-one-by-one.py"
+      },
+      "expect": "WA",
+      "why": "Replaces the places one after another, so braces inside a passenger's own name are filled as well."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"rules\": [{\"name\": \"found\", \"when\": {\"status\": \"found\"}, \"say\": \"Your bag {tag} is at {city}.\"}, {\"name\": \"moving\", \"when\": {\"status\": [\"loaded\", \"in_transit\"]}, \"say\": \"Your bag {tag} is on its way.\"}, {\"name\": \"desk\", \"when\": {}, \"say\": \"Please show your tag at the bag desk.\"}], \"bags\": [{\"status\": \"found\", \"tag\": \"XK4471\", \"city\": \"Pune\"}, {\"status\": \"in_transit\", \"tag\": \"XK0090\", \"city\": \"Leh\"}, {\"status\": \"missing\", \"tag\": \"XK0112\"}]}\n",
+          "expected": "[{\"rule\": \"found\", \"text\": \"Your bag XK4471 is at Pune.\"}, {\"rule\": \"moving\", \"text\": \"Your bag XK0090 is on its way.\"}, {\"rule\": \"desk\", \"text\": \"Please show your tag at the bag desk.\"}]\n",
+          "explanation": "The first bag is found and both places have values. For the second, `in_transit` is in the list of the rule `moving`. No rule speaks of `missing`, so the last one answers."
+        },
+        {
+          "input": "1\n{\"rules\": [{\"name\": \"found\", \"when\": {\"status\": \"found\"}, \"say\": \"Your bag is at {city}.\"}, {\"name\": \"asks\", \"when\": {\"city\": null}, \"say\": \"{name}, we have looked for {days} days.\"}, {\"name\": \"desk\", \"when\": {}, \"say\": \"Please show your tag at the bag desk.\"}], \"bags\": [{\"status\": \"found\", \"city\": null, \"name\": \"Raj {days}\", \"days\": 0}, {\"status\": \"missing\", \"city\": \"Leh\", \"name\": \"Tenzin\", \"days\": 2}]}\n",
+          "expected": "[{\"rule\": \"asks\", \"text\": \"Raj {days}, we have looked for 0 days.\"}, {\"rule\": \"desk\", \"text\": \"Please show your tag at the bag desk.\"}]\n",
+          "explanation": "The first bag is found, but no city is known, so the sentence of `found` cannot be filled. The next rule wants no city, and 0 days is a value. The braces that Raj typed stay. The second bag has a city, so `asks` does not fit."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rules\": [{\"name\": \"desk\", \"when\": {}, \"say\": \"Please come to the desk.\"}], \"bags\": [{}]}\n",
+          "note": "only the last rule"
+        },
+        {
+          "input": "1\n{\"rules\": [{\"name\": \"tag\", \"when\": {}, \"say\": \"{tag}\"}, {\"name\": \"desk\", \"when\": {}, \"say\": \"Desk.\"}], \"bags\": [{\"tag\": \"XK1\"}, {}]}\n",
+          "note": "a rule with no conditions but one place"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rules\": [{\"name\": \"today\", \"when\": {\"days\": 0}, \"say\": \"Lost {days} days ago.\"}, {\"name\": \"desk\", \"when\": {}, \"say\": \"Desk.\"}], \"bags\": [{\"days\": 0}, {\"days\": null}, {\"days\": 1}]}\n",
+          "note": "0 is a value for a condition and for a place"
+        },
+        {
+          "input": "1\n{\"rules\": [{\"name\": \"one\", \"when\": {\"status\": [\"found\"]}, \"say\": \"Found.\"}, {\"name\": \"desk\", \"when\": {}, \"say\": \"Desk.\"}], \"bags\": [{\"status\": \"found\"}, {\"status\": \"foun\"}]}\n",
+          "note": "a list with one value"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rules\": [{\"name\": \"both\", \"when\": {\"status\": \"found\", \"city\": \"Goa\"}, \"say\": \"In Goa.\"}, {\"name\": \"desk\", \"when\": {}, \"say\": \"Desk.\"}], \"bags\": [{\"status\": \"found\", \"city\": \"Pune\"}, {\"status\": \"missing\", \"city\": \"Goa\"}, {\"status\": \"found\", \"city\": \"Goa\"}]}\n",
+          "note": "two conditions, one holds"
+        },
+        {
+          "input": "1\n{\"rules\": [{\"name\": \"a\", \"when\": {\"status\": [\"found\", \"loaded\"]}, \"say\": \"A {tag}\"}, {\"name\": \"b\", \"when\": {\"status\": \"found\"}, \"say\": \"B {tag}\"}, {\"name\": \"desk\", \"when\": {}, \"say\": \"Desk.\"}], \"bags\": [{\"status\": \"found\", \"tag\": \"XK7\"}]}\n",
+          "note": "several rules fit: the top one counts"
+        },
+        {
+          "input": "1\n{\"rules\": [{\"name\": \"nowhere\", \"when\": {\"city\": null}, \"say\": \"We do not know the city yet.\"}, {\"name\": \"desk\", \"when\": {}, \"say\": \"Desk.\"}], \"bags\": [{}, {\"city\": null}, {\"city\": \"Leh\"}, {\"city\": \"\"}]}\n",
+          "note": "no value wanted: missing and null are the same"
+        },
+        {
+          "input": "1\n{\"rules\": [{\"name\": \"hi\", \"when\": {}, \"say\": \"{name}, bag {tag} is in {city}.\"}, {\"name\": \"desk\", \"when\": {}, \"say\": \"Desk.\"}], \"bags\": [{\"name\": \"{tag}{city}\", \"tag\": \"XK3\", \"city\": \"Kochi\"}]}\n",
+          "note": "a name that looks like a place that comes later"
+        },
+        {
+          "input": "1\n{\"rules\": [{\"name\": \"twice\", \"when\": {}, \"say\": \"{tag} {tag} {hotel}\"}, {\"name\": \"once\", \"when\": {}, \"say\": \"{tag} {tag}\"}, {\"name\": \"desk\", \"when\": {}, \"say\": \"Desk.\"}], \"bags\": [{\"tag\": \"XK8\"}, {\"tag\": \"XK9\", \"hotel\": \"Sagar\"}]}\n",
+          "note": "one place twice, one of two missing"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "gaps"
+        ],
+        [
+          4,
+          40,
+          6,
+          "braces"
+        ],
+        [
+          5,
+          40,
+          5,
+          "gaps"
+        ],
+        [
+          6,
+          60,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          30,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          30,
+          "gaps"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "braces"
+        ],
+        [
+          22,
+          200,
+          12,
+          "gaps"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does `bag.get(field)` give for a missing field, and what for a field that is `None`? Both should mean the same here.",
+    "`re.findall(r\"\\{([a-z_]+)\\}\", say)` lists the places of a sentence. Check them before you fill anything.",
+    "Fill all places in one pass, with `re.sub` and a function. Replacing them one after another also touches braces that came in with a value."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r · s) per bag",
+      "space": "O(s)",
+      "summary": "Drop the empty fields of the bag first, then read each sentence letter by letter and give up on a rule at the first gap."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r · s) per bag",
+      "space": "O(s)",
+      "summary": "Go down the sheet, check the conditions, check that every place has a value, and fill the first rule that passes in one pass."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Every model is down. How does the last step still give a useful answer?",
+    "back": "Go down a short sheet of rules over the data you do have. Take the first rule whose conditions hold and whose places all have values. The last rule always fits."
+  },
+  "related": [
+    "fde-empty-bubble-in-the-chat",
+    "fde-what-the-passenger-is-told",
+    "fde-front-desk-helper-tools"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Rules aur Templates se Fallback Jawab",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `rules`, yaani sheet upar se neeche, aur `bags`, yaani bag dhoondhne wale system ke records. Program har bag ke liye tumhara function ek baar call karta hai.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhare return kiye hue dicts ki list.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of rules ≤ 15`\n- `1 ≤ number of bags ≤ 30`\n- Values text ya poore numbers hain, aur jagah ke naam mein sirf chhote letters aur `_` hain.",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek bag hamesha hota hai, aur aakhri rule hamesha fit hota hai.",
+        "ties": "Kai rules fit hon to sabse upar wala maana jaata hai."
+      },
+      "hints": [
+        "Gayab field par `bag.get(field)` kya deta hai, aur `None` wale field par kya? Yahan dono ka matlab ek hi hai.",
+        "`re.findall(r\"\\{([a-z_]+)\\}\", say)` sentence ki saari jagah de deta hai. Bharne se pehle unhe jaancho.",
+        "Saari jagah ek hi baar mein bharo, `re.sub` aur ek function se. Ek ek karke replace karoge to value ke saath aaye braces bhi badal jaayenge."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle bag ke khaali fields hata do, phir har sentence letter dar letter padho aur pehli kami par rule chhod do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sheet par neeche jaao, sharten dekho, dekho ki har jagah ki value hai, aur jo pehla rule paas ho use ek hi baar mein bharo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla bag mil gaya hai aur dono jagah ki values hain. Doosre ke liye `in_transit` rule `moving` ki list mein hai. `missing` ki baat koi rule nahi karta, isliye aakhri jawab deta hai."
+            },
+            {
+              "explanation": "Pehla bag mil gaya hai, par city pata nahi, isliye `found` ka sentence bhara nahi ja sakta. Agla rule chahta hai ki city na ho, aur 0 din ek value hai. Raj ke type kiye braces waise hi rehte hain. Doosre bag ki city hai, isliye `asks` fit nahi hota."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Saare model band hain. Aakhri step phir bhi kaam ka jawab kaise deta hai?",
+        "back": "Jo data hai uske upar rules ki chhoti sheet par upar se neeche jaao. Pehla rule lo jiski sharten poori hon aur jiski har jagah ki value ho. Aakhri rule hamesha fit hota hai."
+      }
+    }
+  }
+}

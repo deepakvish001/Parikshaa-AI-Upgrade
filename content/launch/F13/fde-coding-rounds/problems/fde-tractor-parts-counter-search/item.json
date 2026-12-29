@@ -1,0 +1,392 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-tractor-parts-counter-search",
+  "version": 1,
+  "title": "Search a Parts Catalogue from One Typed Line",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "retrieval"
+    ],
+    "patterns": [
+      "query-parsing",
+      "filter-then-rank"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, parts, query form and tests; the common practice of parsing a search line, filtering and ranking.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f13",
+      "module": "Coding rounds",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `parts`, `limit`, and `queries`, a list of texts. Your function is called once for each query.",
+  "output_format": "For every case one line of JSON: the list of your answers, in the order of the queries.",
+  "constraints": "- `1 ≤ t ≤ 200, 1 ≤ limit ≤ 50`\n- at most 150 parts and 20 queries, a query has at most 100 characters\n- `1 ≤ price ≤ 10000000`; no `code` twice\n- `fits:` is followed by a model, `max:` by a whole number, both written in small letters",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 1,
+      "max": 10000000,
+      "note": "paise"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Nothing fits: `{\"found\": 0, \"codes\": []}`. A query without search words finds every part that passes the filters, each with 0 points.",
+    "ties": "Equal points: the lower price first; equal price too: `code` in alphabetical order.",
+    "case": "A search word typed twice gives its points twice."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-word-is-enough.py"
+      },
+      "expect": "WA",
+      "why": "Keeps a part when any search word is found, so the farmer sees every filter for oil, air and water."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-anywhere-in-the-word.py"
+      },
+      "expect": "WA",
+      "why": "Finds the search word in the middle of a word too, so oil brings up every coil."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rupees-against-paise.py"
+      },
+      "expect": "WA",
+      "why": "Compares the price in paise with the number in rupees, and nearly every part is suddenly too dear."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ban-by-beginning.py"
+      },
+      "expect": "WA",
+      "why": "Throws a part out when a word only begins like the banned one, so -us removes the parts for an USHA pump."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-the-first-page.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the list first and counts afterwards, so found never says more than the limit."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"parts\": [{\"code\": \"K210\", \"name\": \"Oil filter\", \"note\": \"spin-on\", \"fits\": [\"575\", \"475\"], \"price\": 32000}, {\"code\": \"K215\", \"name\": \"Oil filter long\", \"note\": \"used, tested\", \"fits\": [\"575\"], \"price\": 15000}, {\"code\": \"A118\", \"name\": \"Filter cover\", \"note\": \"for oil side\", \"fits\": [\"575\"], \"price\": 9000}, {\"code\": \"K300\", \"name\": \"Oil filter\", \"note\": \"heavy\", \"fits\": [\"5750\"], \"price\": 41000}], \"limit\": 10, \"queries\": [\"oil fil fits:575 -used\", \"OIL FILTER\"]}\n",
+          "expected": "[{\"codes\": [\"K210\", \"A118\"], \"found\": 2}, {\"codes\": [\"K215\", \"K210\", \"K300\", \"A118\"], \"found\": 4}]\n",
+          "explanation": "Query 1: `K210` gets 3 for `oil` and 2 for `fil`. `A118` has `oil` only in the note: 1 and 2. `K215` is used, and `K300` fits the 5750, not the 575. Query 2: three parts have 6 points and stand by price, `A118` has 4."
+        },
+        {
+          "input": "1\n{\"parts\": [{\"code\": \"B7\", \"name\": \"Ignition coil\", \"note\": \"12 volt\", \"fits\": [], \"price\": 50000}, {\"code\": \"B3\", \"name\": \"USHA pump\", \"note\": \"oil free\", \"fits\": [], \"price\": 50000}, {\"code\": \"B5\", \"name\": \"Pump seal\", \"note\": \"\", \"fits\": [], \"price\": 50001}], \"limit\": 1, \"queries\": [\"oil\", \"max:500 -us\", \"pump max:501\"]}\n",
+          "expected": "[{\"codes\": [\"B3\"], \"found\": 1}, {\"codes\": [\"B3\"], \"found\": 2}, {\"codes\": [\"B3\"], \"found\": 2}]\n",
+          "explanation": "Query 1: `coil` does not begin with `oil`; only the note of `B3` has it. Query 2: 50001 paise are more than 500 rupees, and `USHA` is not the word `us`. Two parts match with 0 points at the same price, so `B3` comes first and `limit` cuts. Query 3: both pumps have 3 points, `B3` is cheaper."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"parts\": [], \"limit\": 5, \"queries\": [\"oil\", \"\"]}\n",
+          "note": "no parts"
+        },
+        {
+          "input": "1\n{\"parts\": [{\"code\": \"B7\", \"name\": \"Seal\", \"note\": \"\", \"fits\": [], \"price\": 300}, {\"code\": \"B1\", \"name\": \"Plate\", \"note\": \"\", \"fits\": [], \"price\": 200}], \"limit\": 5, \"queries\": [\"\"]}\n",
+          "note": "an empty query shows everything, by price"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"parts\": [{\"code\": \"B1\", \"name\": \"Seal\", \"note\": \"\", \"fits\": [], \"price\": 50000}, {\"code\": \"B2\", \"name\": \"Seal\", \"note\": \"\", \"fits\": [], \"price\": 50001}], \"limit\": 5, \"queries\": [\"seal max:500\", \"seal max:501\", \"seal max:501 max:500\"]}\n",
+          "note": "exactly the highest price, and one paisa more"
+        },
+        {
+          "input": "1\n{\"parts\": [{\"code\": \"B2\", \"name\": \"Seal\", \"note\": \"\", \"fits\": [], \"price\": 10}, {\"code\": \"B1\", \"name\": \"Seal\", \"note\": \"\", \"fits\": [], \"price\": 10}, {\"code\": \"B3\", \"name\": \"Plate\", \"note\": \"\", \"fits\": [], \"price\": 10}], \"limit\": 2, \"queries\": [\"seal\", \"\"]}\n",
+          "note": "as many as the limit, and one more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"parts\": [{\"code\": \"B1\", \"name\": \"Filters\", \"note\": \"filter\", \"fits\": [], \"price\": 900}, {\"code\": \"B2\", \"name\": \"Filter\", \"note\": \"\", \"fits\": [], \"price\": 990}, {\"code\": \"B3\", \"name\": \"Cover\", \"note\": \"filter\", \"fits\": [], \"price\": 10}], \"limit\": 5, \"queries\": [\"filter\", \"filter filter cover\", \"filt\"]}\n",
+          "note": "one word in the name and in the note counts once, the better one"
+        },
+        {
+          "input": "1\n{\"parts\": [{\"code\": \"B1\", \"name\": \"Oil-seal 3/4\", \"note\": \"\", \"fits\": [], \"price\": 10}, {\"code\": \"B2\", \"name\": \"Seal\", \"note\": \"3 pieces\", \"fits\": [], \"price\": 10}, {\"code\": \"B3\", \"name\": \"Oil\", \"note\": \"4 litre\", \"fits\": [], \"price\": 10}], \"limit\": 5, \"queries\": [\"oil-se\", \"3/4\", \"- seal\", \"-oil/pieces\", \"-seal,4\"]}\n",
+          "note": "pieces with marks inside, a lonely minus, and a ban of two words"
+        },
+        {
+          "input": "1\n{\"parts\": [{\"code\": \"B1\", \"name\": \"Plate\", \"note\": \"\", \"fits\": [\"DI-35\", \"575\"], \"price\": 10}, {\"code\": \"B2\", \"name\": \"Plate\", \"note\": \"\", \"fits\": [\"575\"], \"price\": 5}], \"limit\": 5, \"queries\": [\"fits:575 fits:di-35\", \"PLATE fits:575\", \"fits:di\"]}\n",
+          "note": "several models must all fit, and capital letters mean nothing"
+        },
+        {
+          "input": "1\n{\"parts\": [{\"code\": \"B1\", \"name\": \"MÜLLER pump\", \"note\": \"\", \"fits\": [], \"price\": 10}, {\"code\": \"B2\", \"name\": \"Muller pump\", \"note\": \"\", \"fits\": [], \"price\": 5}], \"limit\": 5, \"queries\": [\"mül\", \"Müller\", \"-müller pump\"]}\n",
+          "note": "letters beyond a to z"
+        },
+        {
+          "input": "1\n{\"parts\": [{\"code\": \"K9\", \"name\": \"Shoe\", \"note\": \"\", \"fits\": [], \"price\": 10}, {\"code\": \"K10\", \"name\": \"Shoe\", \"note\": \"\", \"fits\": [], \"price\": 10}, {\"code\": \"B99\", \"name\": \"Shoe\", \"note\": \"\", \"fits\": [], \"price\": 10}], \"limit\": 5, \"queries\": [\"shoe\"]}\n",
+          "note": "the code decides last, as text"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          8,
+          "words"
+        ],
+        [
+          4,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          5,
+          60,
+          8,
+          "words"
+        ],
+        [
+          6,
+          60,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          5,
+          150,
+          "mix"
+        ],
+        [
+          12,
+          5,
+          150,
+          "words"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          120,
+          15,
+          "mix"
+        ],
+        [
+          22,
+          120,
+          15,
+          "words"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two jobs: understand the line once, then judge every part. Do not mix them.",
+    "After the first job you have four lists: search words, words that throw out, models, prices. A piece like `-` alone gives no words and does nothing.",
+    "A search word that begins no word of a part ends the look at that part. Only a part that is left gets points, and only at the very end do you cut at `limit`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(p · q · w) for p parts, q search words and w words in a part",
+      "space": "O(p)",
+      "summary": "Throw parts out of the list piece by piece, one walk over all parts for each piece of the query, then give the points in further walks and sort three times."
+    },
+    {
+      "name": "optimal",
+      "time": "O(p · q · w + m log m) for p parts, q search words, w words in a part and m matches",
+      "space": "O(p + w)",
+      "summary": "Read the query once into search words and filters, judge each part on its own against all of them, and sort the matches with one key."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "One line of text holds words, filters and exclusions. How do you build the search behind it?",
+    "back": "Understand the line once and turn it into lists. Then judge each item: filters first, then every word must be found, then points. Count all matches before cutting to the page."
+  },
+  "related": [
+    "fde-intern-finds-almost-nothing",
+    "fde-travel-claims-in-one-sentence"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek Typed Line se Parts Catalogue me Search",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `parts`, `limit`, aur `queries`, texts ki list. Tumhara function har query ke liye ek baar chalta hai.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhare jawabon ki list, queries ke order mein.",
+      "constraints": "- `1 ≤ t ≤ 200, 1 ≤ limit ≤ 50`\n- zyada se zyada 150 parts aur 20 queries, ek query mein zyada se zyada 100 characters\n- `1 ≤ price ≤ 10000000`; koi `code` do baar nahi\n- `fits:` ke baad model hota hai, `max:` ke baad poora number, dono chhote letters mein likhe",
+      "statement_rules": {
+        "output_when_empty": "Kuch na mile: `{\"found\": 0, \"codes\": []}`. Jis query mein search words nahi, wo filters se nikalne wala har part dhoondti hai, har ek 0 points ke saath.",
+        "ties": "Points barabar: kam price pehle; price bhi barabar: `code` alphabetical order mein.",
+        "case": "Do baar likha search word apne points do baar deta hai."
+      },
+      "hints": [
+        "Do kaam hain: line ko ek baar samjho, phir har part ko parkho. Dono ko mat milao.",
+        "Pehle kaam ke baad chaar lists hain: search words, bahar karne wale words, models, prices. Akela `-` jaisa tukda koi word nahi deta aur kuch nahi karta.",
+        "Jis search word se part ka koi word shuru na ho, wahin us part ko dekhna band. Points sirf bache hue parts ko milte hain, aur `limit` par bilkul ant mein kaato."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Query ke har tukde ke liye saare parts par ek chakkar lagao aur parts bahar karte jao, phir aur chakkaron mein points do aur teen baar sort karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Query ko ek baar search words aur filters mein padho, har part ko akele un sab se parkho, aur jo mile unhe ek key se sort karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Query 1: `K210` ko `oil` ke 3 aur `fil` ke 2 milte hain. `A118` mein `oil` sirf note mein hai: 1 aur 2. `K215` used hai, aur `K300` 5750 mein lagta hai, 575 mein nahi. Query 2: teen parts ke 6 points hain aur price se khade hain, `A118` ke 4 hain."
+            },
+            {
+              "explanation": "Query 1: `coil` `oil` se shuru nahi hota; wo sirf `B3` ke note mein hai. Query 2: 50001 paisa 500 rupaye se zyada hai, aur `USHA` `us` word nahi hai. Do parts 0 points aur ek hi price ke saath milte hain, isliye `B3` pehle aata hai aur `limit` kaat deta hai. Query 3: dono pumps ke 3 points hain, `B3` sasta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek line mein words, filters aur bahar karne wali baatein hain. Uske peeche ki search kaise banaoge?",
+        "back": "Line ko ek baar samajhkar lists mein badlo. Phir har item ko parkho: pehle filters, phir har word milna chahiye, phir points. Page tak kaatne se pehle saare matches gino."
+      }
+    }
+  }
+}

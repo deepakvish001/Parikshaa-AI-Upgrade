@@ -1,0 +1,433 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-one-bad-minute-all-afternoon",
+  "version": 1,
+  "title": "Retry Budget with a Token Bucket",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1640,
+  "tags": {
+    "topics": [
+      "apis",
+      "retries"
+    ],
+    "patterns": [
+      "retry-budget",
+      "token-bucket"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, card printer, numbers and tests; the common practice of paying for repeated calls out of a budget that only answered calls fill.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "Slow and stuck",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one afternoon as JSON: `price`, `full`, `tries`, `room`; `new`, how many cards come in second 0, 1, 2, … (cards are numbered 1, 2, 3, … as they come); and `down`, a list of `[from, to]`, the seconds in which the server answers nothing, both ends included. A call fails if the server is down in that second or gets more than `room` calls in it. After the last of `new` the seconds go on until a turn sends nothing.",
+  "output_format": "For every case one line of JSON: `calls`, the number of calls in each second; `answered`, how many cards got a proof; `given_up`, your list.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ price ≤ full ≤ 100`\n- `1 ≤ tries ≤ 10, 1 ≤ room ≤ 50`\n- `1 ≤ length of new ≤ 300, 0 ≤ cards in one second ≤ 40`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 1,
+      "max": 100,
+      "note": "coins for one repeated call"
+    },
+    {
+      "name": "full",
+      "type": "int",
+      "min": 1,
+      "max": 100,
+      "note": "most coins in the purse"
+    },
+    {
+      "name": "tries",
+      "type": "int",
+      "min": 1,
+      "max": 10,
+      "note": "most calls for one card"
+    },
+    {
+      "name": "room",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "seconds",
+      "type": "int",
+      "min": 1,
+      "max": 300,
+      "note": "length of new"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A second without new cards and without anybody waiting sends an empty list.",
+    "ties": "The waiting line is first in, first out; cards that fail in the same second join it in the order in which they were sent."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-again-at-once.py"
+      },
+      "expect": "WA",
+      "why": "The program as it was found, with a top for each card: every failed card goes out again in the next second, and the server never gets below its limit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-free-call.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the free call, so with an empty purse and no new cards the waiting cards never get a proof."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-purse-without-a-top.py"
+      },
+      "expect": "WA",
+      "why": "Lets the purse grow all morning, so after a hiccup it pays for a storm."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-failed-calls-pay-too.py"
+      },
+      "expect": "WA",
+      "why": "Puts a coin in for every call that ended, so during the hiccup the failures pay for more failures."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-call-too-many.py"
+      },
+      "expect": "WA",
+      "why": "Counts the repeats and not the calls, so each card gets one call more than agreed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"price\": 2, \"full\": 4, \"tries\": 5, \"room\": 5, \"new\": [2, 1, 0], \"down\": [[0, 0]]}\n",
+          "expected": "{\"answered\": 3, \"calls\": [2, 3, 0], \"given_up\": []}\n",
+          "explanation": "Both calls of second 0 fail. In second 1 the new card goes out, and the 4 coins pay for both repeats: 3 calls, and the server has room for 5. Second 2 sends nothing."
+        },
+        {
+          "input": "1\n{\"price\": 2, \"full\": 2, \"tries\": 3, \"room\": 4, \"new\": [3, 3, 3, 3], \"down\": [[0, 1]]}\n",
+          "expected": "{\"answered\": 12, \"calls\": [3, 4, 3, 4, 1, 1, 1, 1, 1], \"given_up\": []}\n",
+          "explanation": "Second 1: three new cards, and 2 coins for one repeat. All fail. Second 2: the purse is empty, so only the new cards go, and three answers give 2 coins (it holds no more). Second 3: 3 new and 1 repeat. After that one repeat a second goes out, paid or free, until the line is empty. Calling all failed cards at once would send 9 calls in second 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"price\": 1, \"full\": 1, \"tries\": 1, \"room\": 1, \"new\": [0], \"down\": []}\n",
+          "note": "nobody comes"
+        },
+        {
+          "input": "1\n{\"price\": 1, \"full\": 1, \"tries\": 1, \"room\": 1, \"new\": [1], \"down\": [[0, 0]]}\n",
+          "note": "one card, one call allowed, and it fails"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"price\": 1, \"full\": 1, \"tries\": 2, \"room\": 3, \"new\": [3], \"down\": []}\n{\"price\": 1, \"full\": 1, \"tries\": 2, \"room\": 3, \"new\": [4], \"down\": []}\n",
+          "note": "exactly as many calls as the server has room for, then one more"
+        },
+        {
+          "input": "1\n{\"price\": 3, \"full\": 3, \"tries\": 4, \"room\": 5, \"new\": [2, 0, 0], \"down\": [[0, 0]]}\n",
+          "note": "a purse that holds exactly one repeat"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"price\": 5, \"full\": 5, \"tries\": 10, \"room\": 5, \"new\": [3], \"down\": [[0, 3]]}\n",
+          "note": "a quiet evening: only free calls bring the last cards through"
+        },
+        {
+          "input": "1\n{\"price\": 1, \"full\": 2, \"tries\": 3, \"room\": 5, \"new\": [1, 1, 1], \"down\": [[0, 60]]}\n",
+          "note": "the server stays down and every card is given up"
+        },
+        {
+          "input": "1\n{\"price\": 1, \"full\": 2, \"tries\": 9, \"room\": 6, \"new\": [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3], \"down\": [[6, 8]]}\n",
+          "note": "a long good morning must not fill the purse beyond its top"
+        },
+        {
+          "input": "1\n{\"price\": 2, \"full\": 4, \"tries\": 4, \"room\": 4, \"new\": [2, 2, 2, 2, 2, 2, 2, 2], \"down\": [[1, 2], [5, 5]]}\n",
+          "note": "two hiccups"
+        },
+        {
+          "input": "1\n{\"price\": 1, \"full\": 3, \"tries\": 3, \"room\": 2, \"new\": [5, 0, 1], \"down\": []}\n",
+          "note": "too many new cards in one second fail although the server is well"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          10,
+          "quiet"
+        ],
+        [
+          4,
+          40,
+          10,
+          "few"
+        ],
+        [
+          5,
+          60,
+          15,
+          "purse"
+        ],
+        [
+          6,
+          60,
+          15,
+          "crowd"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          15,
+          300,
+          "mix"
+        ],
+        [
+          12,
+          15,
+          300,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          30,
+          150,
+          "purse"
+        ],
+        [
+          22,
+          100,
+          60,
+          "quiet"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Play the first seconds of sample 2 by hand, once with \"call again every second\". Why does it not get better when the server is well again?",
+    "Keep four things in the object: the coins, the waiting line, the number of calls for each card, and the list of cards given up.",
+    "Follow the steps in their order: coins first, then the failed cards, then the new ones, then the repeats. The free call comes last, and only when the list to send is still empty."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s * c) per case, for s seconds and c cards",
+      "space": "O(c)",
+      "summary": "No class and no line: a table with one row a card, in which each second is worked out by looking at all cards."
+    },
+    {
+      "name": "optimal",
+      "time": "O(calls) per case",
+      "space": "O(waiting cards)",
+      "summary": "Keep the coins, a waiting line and a count of calls for each card; every turn takes the coins in, sorts the failed cards, and pays for repeats from the front."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Calls that reach the proof server in each second, as bars: first calls and repeated calls in two tones, with a dashed line for what the server can finish. The server is down for three seconds. A switch changes between calling everything again at once and paying for repeats from a purse, and steps move the clock on.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"mode","kind":"choice","label":{"en":"Repeats","hi-Latn":"Dobara calls"},"values":[{"en":"all at once","hi-Latn":"sab ek saath"},{"en":"from a purse","hi-Latn":"batue se"}],"start":0}],"marks":[{"type":"rects","boxes":[[0.05,0,0.95,3],[1.05,0,1.95,3],[2.05,0,2.95,3],[3.05,0,3.95,3]],"tone":"second"},{"type":"segments","pairs":[[0,6,18,6]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[0.05,0,0.95,3],[1.05,0,1.95,3],[2.05,0,2.95,3],[3.05,0,3.95,3],[4.05,0,4.95,3]],"tone":"second"},{"type":"rects","boxes":[[0.05,0,0.95,3],[1.05,0,1.95,3],[2.05,0,2.95,3],[3.05,0,3.95,3],[4.05,0,4.95,3],[5.05,0,5.95,3]],"tone":"second"},{"type":"rects","boxes":[[5.05,3,5.95,6]],"tone":"bad"},{"type":"rects","boxes":[[0.05,0,0.95,3],[1.05,0,1.95,3],[2.05,0,2.95,3],[3.05,0,3.95,3],[4.05,0,4.95,3],[5.05,0,5.95,3],[6.05,0,6.95,3]],"tone":"second"},{"type":"rects","boxes":[[5.05,3,5.95,6],[6.05,3,6.95,9]],"tone":"bad"},{"type":"rects","boxes":[[0.05,0,0.95,3],[1.05,0,1.95,3],[2.05,0,2.95,3],[3.05,0,3.95,3],[4.05,0,4.95,3],[5.05,0,5.95,3],[6.05,0,6.95,3],[7.05,0,7.95,3]],"tone":"second"},{"type":"rects","boxes":[[5.05,3,5.95,6],[6.05,3,6.95,9],[7.05,3,7.95,12]],"tone":"bad"},{"type":"rects","boxes":[[0.05,0,0.95,3],[1.05,0,1.95,3],[2.05,0,2.95,3],[3.05,0,3.95,3],[4.05,0,4.95,3],[5.05,0,5.95,3],[6.05,0,6.95,3],[7.05,0,7.95,3],[8.05,0,8.95,3]],"tone":"second"},{"type":"rects","boxes":[[5.05,3,5.95,6],[6.05,3,6.95,9],[7.05,3,7.95,12],[8.05,3,8.95,15]],"tone":"bad"},{"type":"rects","boxes":[[0.05,0,0.95,3],[1.05,0,1.95,3],[2.05,0,2.95,3],[3.05,0,3.95,3],[4.05,0,4.95,3],[5.05,0,5.95,3],[6.05,0,6.95,3],[7.05,0,7.95,3],[8.05,0,8.95,3],[9.05,0,9.95,3]],"tone":"second"},{"type":"rects","boxes":[[5.05,3,5.95,6],[6.05,3,6.95,9],[7.05,3,7.95,12],[8.05,3,8.95,15],[9.05,3,9.95,18]],"tone":"bad"},{"type":"rects","boxes":[[0.05,0,0.95,3],[1.05,0,1.95,3],[2.05,0,2.95,3],[3.05,0,3.95,3],[4.05,0,4.95,3],[5.05,0,5.95,3],[6.05,0,6.95,3],[7.05,0,7.95,3],[8.05,0,8.95,3],[9.05,0,9.95,3],[10.05,0,10.95,3],[11.05,0,11.95,3]],"tone":"second"},{"type":"rects","boxes":[[5.05,3,5.95,6],[6.05,3,6.95,9],[7.05,3,7.95,12],[8.05,3,8.95,15],[9.05,3,9.95,18],[10.05,3,10.95,21],[11.05,3,11.95,24]],"tone":"bad"},{"type":"rects","boxes":[[0.05,0,0.95,3],[1.05,0,1.95,3],[2.05,0,2.95,3],[3.05,0,3.95,3],[4.05,0,4.95,3],[5.05,0,5.95,3],[6.05,0,6.95,3],[7.05,0,7.95,3],[8.05,0,8.95,3],[9.05,0,9.95,3],[10.05,0,10.95,3],[11.05,0,11.95,3],[12.05,0,12.95,3],[13.05,0,13.95,3]],"tone":"second"},{"type":"rects","boxes":[[5.05,3,5.95,6],[6.05,3,6.95,9],[7.05,3,7.95,12],[8.05,3,8.95,15],[9.05,3,9.95,18],[10.05,3,10.95,21],[11.05,3,11.95,24],[12.05,3,12.95,27],[13.05,3,13.95,30]],"tone":"bad"},{"type":"rects","boxes":[[0.05,0,0.95,3],[1.05,0,1.95,3],[2.05,0,2.95,3],[3.05,0,3.95,3],[4.05,0,4.95,3],[5.05,0,5.95,3],[6.05,0,6.95,3],[7.05,0,7.95,3],[8.05,0,8.95,3],[9.05,0,9.95,3],[10.05,0,10.95,3],[11.05,0,11.95,3],[12.05,0,12.95,3],[13.05,0,13.95,3],[14.05,0,14.95,3],[15.05,0,15.95,3]],"tone":"second"},{"type":"rects","boxes":[[5.05,3,5.95,6],[6.05,3,6.95,9],[7.05,3,7.95,12],[8.05,3,8.95,15],[9.05,3,9.95,18],[10.05,3,10.95,21],[11.05,3,11.95,24],[12.05,3,12.95,27],[13.05,3,13.95,30],[14.05,3,14.95,33],[15.05,3,15.95,36]],"tone":"bad"},{"type":"rects","boxes":[[0.05,0,0.95,3],[1.05,0,1.95,3],[2.05,0,2.95,3],[3.05,0,3.95,3],[4.05,0,4.95,3],[5.05,0,5.95,3],[6.05,0,6.95,3],[7.05,0,7.95,3],[8.05,0,8.95,3],[9.05,0,9.95,3],[10.05,0,10.95,3],[11.05,0,11.95,3],[12.05,0,12.95,3],[13.05,0,13.95,3],[14.05,0,14.95,3],[15.05,0,15.95,3],[16.05,0,16.95,3],[17.05,0,17.95,3]],"tone":"second"},{"type":"rects","boxes":[[5.05,3,5.95,6],[6.05,3,6.95,9],[7.05,3,7.95,12],[8.05,3,8.95,15],[9.05,3,9.95,18],[10.05,3,10.95,21],[11.05,3,11.95,24],[12.05,3,12.95,27],[13.05,3,13.95,30],[14.05,3,14.95,33],[15.05,3,15.95,36],[16.05,3,16.95,39],[17.05,3,17.95,42]],"tone":"bad"},{"type":"rects","boxes":[[5.05,3,5.95,4]],"tone":"bad"},{"type":"rects","boxes":[[5.05,3,5.95,4],[8.05,3,8.95,4]],"tone":"bad"},{"type":"rects","boxes":[[5.05,3,5.95,4],[8.05,3,8.95,4],[9.05,3,9.95,4]],"tone":"bad"},{"type":"rects","boxes":[[5.05,3,5.95,4],[8.05,3,8.95,4],[9.05,3,9.95,4],[10.05,3,10.95,4],[11.05,3,11.95,4]],"tone":"bad"},{"type":"rects","boxes":[[5.05,3,5.95,4],[8.05,3,8.95,4],[9.05,3,9.95,4],[10.05,3,10.95,4],[11.05,3,11.95,4],[12.05,3,12.95,4],[13.05,3,13.95,4]],"tone":"bad"},{"type":"rects","boxes":[[5.05,3,5.95,4],[8.05,3,8.95,4],[9.05,3,9.95,4],[10.05,3,10.95,4],[11.05,3,11.95,4],[12.05,3,12.95,4],[13.05,3,13.95,4],[14.05,3,14.95,4],[15.05,3,15.95,4]],"tone":"bad"},{"type":"rects","boxes":[[5.05,3,5.95,4],[8.05,3,8.95,4],[9.05,3,9.95,4],[10.05,3,10.95,4],[11.05,3,11.95,4],[12.05,3,12.95,4],[13.05,3,13.95,4],[14.05,3,14.95,4],[15.05,3,15.95,4],[16.05,3,16.95,4]],"tone":"bad"}],"scenes":[{"frames":[{"caption":{"en":"Second 3: 3 first calls and 0 repeats reach the server. It has room for 6, and all are answered.","hi-Latn":"Second 3: server tak 3 pehli aur 0 dobara calls pahunchti hain. Uske paas 6 ki jagah hai, aur sab ka jawab aata hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,44],"marks":[0,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"calls","hi-Latn":"calls"}}],"readouts":[{"label":{"en":"calls now","hi-Latn":"abhi calls"},"value":"3","tone":"good"},{"label":{"en":"cards waiting","hi-Latn":"ruke cards"},"value":"0","tone":"bad"},{"label":{"en":"proofs made","hi-Latn":"bane proofs"},"value":"12","tone":"good"}]},{"caption":{"en":"Second 4: 3 first calls and 0 repeats reach the server. The server is down, and none is answered.","hi-Latn":"Second 4: server tak 3 pehli aur 0 dobara calls pahunchti hain. Server down hai, aur kisi ka jawab nahi aata."},"panels":[{"type":"plot","x":[0,18],"y":[0,44],"marks":[2,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"calls","hi-Latn":"calls"}}],"readouts":[{"label":{"en":"calls now","hi-Latn":"abhi calls"},"value":"3","tone":"bad"},{"label":{"en":"cards waiting","hi-Latn":"ruke cards"},"value":"3","tone":"bad"},{"label":{"en":"proofs made","hi-Latn":"bane proofs"},"value":"12","tone":"good"}]},{"caption":{"en":"Second 5: 3 first calls and 3 repeats reach the server. The server is down, and none is answered.","hi-Latn":"Second 5: server tak 3 pehli aur 3 dobara calls pahunchti hain. Server down hai, aur kisi ka jawab nahi aata."},"panels":[{"type":"plot","x":[0,18],"y":[0,44],"marks":[3,4,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"calls","hi-Latn":"calls"}}],"readouts":[{"label":{"en":"calls now","hi-Latn":"abhi calls"},"value":"6","tone":"bad"},{"label":{"en":"cards waiting","hi-Latn":"ruke cards"},"value":"6","tone":"bad"},{"label":{"en":"proofs made","hi-Latn":"bane proofs"},"value":"12","tone":"good"}]},{"caption":{"en":"Second 6: 3 first calls and 6 repeats reach the server. The server is down, and none is answered.","hi-Latn":"Second 6: server tak 3 pehli aur 6 dobara calls pahunchti hain. Server down hai, aur kisi ka jawab nahi aata."},"panels":[{"type":"plot","x":[0,18],"y":[0,44],"marks":[5,6,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"calls","hi-Latn":"calls"}}],"readouts":[{"label":{"en":"calls now","hi-Latn":"abhi calls"},"value":"9","tone":"bad"},{"label":{"en":"cards waiting","hi-Latn":"ruke cards"},"value":"9","tone":"bad"},{"label":{"en":"proofs made","hi-Latn":"bane proofs"},"value":"12","tone":"good"}]},{"caption":{"en":"Second 7: 3 first calls and 9 repeats reach the server. It has room for 6, and none is answered.","hi-Latn":"Second 7: server tak 3 pehli aur 9 dobara calls pahunchti hain. Uske paas 6 ki jagah hai, aur kisi ka jawab nahi aata."},"panels":[{"type":"plot","x":[0,18],"y":[0,44],"marks":[7,8,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"calls","hi-Latn":"calls"}}],"readouts":[{"label":{"en":"calls now","hi-Latn":"abhi calls"},"value":"12","tone":"bad"},{"label":{"en":"cards waiting","hi-Latn":"ruke cards"},"value":"12","tone":"bad"},{"label":{"en":"proofs made","hi-Latn":"bane proofs"},"value":"12","tone":"good"}]},{"caption":{"en":"Second 8: 3 first calls and 12 repeats reach the server. It has room for 6, and none is answered.","hi-Latn":"Second 8: server tak 3 pehli aur 12 dobara calls pahunchti hain. Uske paas 6 ki jagah hai, aur kisi ka jawab nahi aata."},"panels":[{"type":"plot","x":[0,18],"y":[0,44],"marks":[9,10,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"calls","hi-Latn":"calls"}}],"readouts":[{"label":{"en":"calls now","hi-Latn":"abhi calls"},"value":"15","tone":"bad"},{"label":{"en":"cards waiting","hi-Latn":"ruke cards"},"value":"15","tone":"bad"},{"label":{"en":"proofs made","hi-Latn":"bane proofs"},"value":"12","tone":"good"}]},{"caption":{"en":"Second 9: 3 first calls and 15 repeats reach the server. It has room for 6, and none is answered.","hi-Latn":"Second 9: server tak 3 pehli aur 15 dobara calls pahunchti hain. Uske paas 6 ki jagah hai, aur kisi ka jawab nahi aata."},"panels":[{"type":"plot","x":[0,18],"y":[0,44],"marks":[11,12,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"calls","hi-Latn":"calls"}}],"readouts":[{"label":{"en":"calls now","hi-Latn":"abhi calls"},"value":"18","tone":"bad"},{"label":{"en":"cards waiting","hi-Latn":"ruke cards"},"value":"18","tone":"bad"},{"label":{"en":"proofs made","hi-Latn":"bane proofs"},"value":"12","tone":"good"}]},{"caption":{"en":"Second 11: 3 first calls and 21 repeats reach the server. It has room for 6, and none is answered.","hi-Latn":"Second 11: server tak 3 pehli aur 21 dobara calls pahunchti hain. Uske paas 6 ki jagah hai, aur kisi ka jawab nahi aata."},"panels":[{"type":"plot","x":[0,18],"y":[0,44],"marks":[13,14,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"calls","hi-Latn":"calls"}}],"readouts":[{"label":{"en":"calls now","hi-Latn":"abhi calls"},"value":"24","tone":"bad"},{"label":{"en":"cards waiting","hi-Latn":"ruke cards"},"value":"24","tone":"bad"},{"label":{"en":"proofs made","hi-Latn":"bane proofs"},"value":"12","tone":"good"}]},{"caption":{"en":"Second 13: 3 first calls and 27 repeats reach the server. It has room for 6, and none is answered.","hi-Latn":"Second 13: server tak 3 pehli aur 27 dobara calls pahunchti hain. Uske paas 6 ki jagah hai, aur kisi ka jawab nahi aata."},"panels":[{"type":"plot","x":[0,18],"y":[0,44],"marks":[15,16,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"calls","hi-Latn":"calls"}}],"readouts":[{"label":{"en":"calls now","hi-Latn":"abhi calls"},"value":"30","tone":"bad"},{"label":{"en":"cards waiting","hi-Latn":"ruke cards"},"value":"30","tone":"bad"},{"label":{"en":"proofs made","hi-Latn":"bane proofs"},"value":"12","tone":"good"}]},{"caption":{"en":"Second 15: 3 first calls and 33 repeats reach the server. It has room for 6, and none is answered.","hi-Latn":"Second 15: server tak 3 pehli aur 33 dobara calls pahunchti hain. Uske paas 6 ki jagah hai, aur kisi ka jawab nahi aata."},"panels":[{"type":"plot","x":[0,18],"y":[0,44],"marks":[17,18,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"calls","hi-Latn":"calls"}}],"readouts":[{"label":{"en":"calls now","hi-Latn":"abhi calls"},"value":"36","tone":"bad"},{"label":{"en":"cards waiting","hi-Latn":"ruke cards"},"value":"36","tone":"bad"},{"label":{"en":"proofs made","hi-Latn":"bane proofs"},"value":"12","tone":"good"}]},{"caption":{"en":"Second 17: 3 first calls and 39 repeats reach the server. It has room for 6, and none is answered.","hi-Latn":"Second 17: server tak 3 pehli aur 39 dobara calls pahunchti hain. Uske paas 6 ki jagah hai, aur kisi ka jawab nahi aata."},"panels":[{"type":"plot","x":[0,18],"y":[0,44],"marks":[19,20,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"calls","hi-Latn":"calls"}}],"readouts":[{"label":{"en":"calls now","hi-Latn":"abhi calls"},"value":"42","tone":"bad"},{"label":{"en":"cards waiting","hi-Latn":"ruke cards"},"value":"42","tone":"bad"},{"label":{"en":"proofs made","hi-Latn":"bane proofs"},"value":"12","tone":"good"}]}]},{"frames":[{"caption":{"en":"Second 3: 3 first calls and 0 repeats reach the server. It has room for 6, and all are answered.","hi-Latn":"Second 3: server tak 3 pehli aur 0 dobara calls pahunchti hain. Uske paas 6 ki jagah hai, aur sab ka jawab aata hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,44],"marks":[0,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"calls","hi-Latn":"calls"}}],"readouts":[{"label":{"en":"calls now","hi-Latn":"abhi calls"},"value":"3","tone":"good"},{"label":{"en":"cards waiting","hi-Latn":"ruke cards"},"value":"0","tone":"bad"},{"label":{"en":"proofs made","hi-Latn":"bane proofs"},"value":"12","tone":"good"}]},{"caption":{"en":"Second 4: 3 first calls and 0 repeats reach the server. The server is down, and none is answered.","hi-Latn":"Second 4: server tak 3 pehli aur 0 dobara calls pahunchti hain. Server down hai, aur kisi ka jawab nahi aata."},"panels":[{"type":"plot","x":[0,18],"y":[0,44],"marks":[2,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"calls","hi-Latn":"calls"}}],"readouts":[{"label":{"en":"calls now","hi-Latn":"abhi calls"},"value":"3","tone":"bad"},{"label":{"en":"cards waiting","hi-Latn":"ruke cards"},"value":"3","tone":"bad"},{"label":{"en":"proofs made","hi-Latn":"bane proofs"},"value":"12","tone":"good"}]},{"caption":{"en":"Second 5: 3 first calls and 1 repeat reach the server. The server is down, and none is answered.","hi-Latn":"Second 5: server tak 3 pehli aur 1 dobara calls pahunchti hain. Server down hai, aur kisi ka jawab nahi aata."},"panels":[{"type":"plot","x":[0,18],"y":[0,44],"marks":[3,21,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"calls","hi-Latn":"calls"}}],"readouts":[{"label":{"en":"calls now","hi-Latn":"abhi calls"},"value":"4","tone":"bad"},{"label":{"en":"cards waiting","hi-Latn":"ruke cards"},"value":"6","tone":"bad"},{"label":{"en":"proofs made","hi-Latn":"bane proofs"},"value":"12","tone":"good"}]},{"caption":{"en":"Second 6: 3 first calls and 0 repeats reach the server. The server is down, and none is answered.","hi-Latn":"Second 6: server tak 3 pehli aur 0 dobara calls pahunchti hain. Server down hai, aur kisi ka jawab nahi aata."},"panels":[{"type":"plot","x":[0,18],"y":[0,44],"marks":[5,21,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"calls","hi-Latn":"calls"}}],"readouts":[{"label":{"en":"calls now","hi-Latn":"abhi calls"},"value":"3","tone":"bad"},{"label":{"en":"cards waiting","hi-Latn":"ruke cards"},"value":"9","tone":"bad"},{"label":{"en":"proofs made","hi-Latn":"bane proofs"},"value":"12","tone":"good"}]},{"caption":{"en":"Second 7: 3 first calls and 0 repeats reach the server. It has room for 6, and all are answered.","hi-Latn":"Second 7: server tak 3 pehli aur 0 dobara calls pahunchti hain. Uske paas 6 ki jagah hai, aur sab ka jawab aata hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,44],"marks":[7,21,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"calls","hi-Latn":"calls"}}],"readouts":[{"label":{"en":"calls now","hi-Latn":"abhi calls"},"value":"3","tone":"good"},{"label":{"en":"cards waiting","hi-Latn":"ruke cards"},"value":"9","tone":"bad"},{"label":{"en":"proofs made","hi-Latn":"bane proofs"},"value":"15","tone":"good"}]},{"caption":{"en":"Second 8: 3 first calls and 1 repeat reach the server. It has room for 6, and all are answered.","hi-Latn":"Second 8: server tak 3 pehli aur 1 dobara calls pahunchti hain. Uske paas 6 ki jagah hai, aur sab ka jawab aata hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,44],"marks":[9,22,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"calls","hi-Latn":"calls"}}],"readouts":[{"label":{"en":"calls now","hi-Latn":"abhi calls"},"value":"4","tone":"good"},{"label":{"en":"cards waiting","hi-Latn":"ruke cards"},"value":"8","tone":"bad"},{"label":{"en":"proofs made","hi-Latn":"bane proofs"},"value":"19","tone":"good"}]},{"caption":{"en":"Second 9: 3 first calls and 1 repeat reach the server. It has room for 6, and all are answered.","hi-Latn":"Second 9: server tak 3 pehli aur 1 dobara calls pahunchti hain. Uske paas 6 ki jagah hai, aur sab ka jawab aata hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,44],"marks":[11,23,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"calls","hi-Latn":"calls"}}],"readouts":[{"label":{"en":"calls now","hi-Latn":"abhi calls"},"value":"4","tone":"good"},{"label":{"en":"cards waiting","hi-Latn":"ruke cards"},"value":"7","tone":"bad"},{"label":{"en":"proofs made","hi-Latn":"bane proofs"},"value":"23","tone":"good"}]},{"caption":{"en":"Second 11: 3 first calls and 1 repeat reach the server. It has room for 6, and all are answered.","hi-Latn":"Second 11: server tak 3 pehli aur 1 dobara calls pahunchti hain. Uske paas 6 ki jagah hai, aur sab ka jawab aata hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,44],"marks":[13,24,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"calls","hi-Latn":"calls"}}],"readouts":[{"label":{"en":"calls now","hi-Latn":"abhi calls"},"value":"4","tone":"good"},{"label":{"en":"cards waiting","hi-Latn":"ruke cards"},"value":"5","tone":"bad"},{"label":{"en":"proofs made","hi-Latn":"bane proofs"},"value":"31","tone":"good"}]},{"caption":{"en":"Second 13: 3 first calls and 1 repeat reach the server. It has room for 6, and all are answered.","hi-Latn":"Second 13: server tak 3 pehli aur 1 dobara calls pahunchti hain. Uske paas 6 ki jagah hai, aur sab ka jawab aata hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,44],"marks":[15,25,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"calls","hi-Latn":"calls"}}],"readouts":[{"label":{"en":"calls now","hi-Latn":"abhi calls"},"value":"4","tone":"good"},{"label":{"en":"cards waiting","hi-Latn":"ruke cards"},"value":"3","tone":"bad"},{"label":{"en":"proofs made","hi-Latn":"bane proofs"},"value":"39","tone":"good"}]},{"caption":{"en":"Second 15: 3 first calls and 1 repeat reach the server. It has room for 6, and all are answered.","hi-Latn":"Second 15: server tak 3 pehli aur 1 dobara calls pahunchti hain. Uske paas 6 ki jagah hai, aur sab ka jawab aata hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,44],"marks":[17,26,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"calls","hi-Latn":"calls"}}],"readouts":[{"label":{"en":"calls now","hi-Latn":"abhi calls"},"value":"4","tone":"good"},{"label":{"en":"cards waiting","hi-Latn":"ruke cards"},"value":"1","tone":"bad"},{"label":{"en":"proofs made","hi-Latn":"bane proofs"},"value":"47","tone":"good"}]},{"caption":{"en":"Second 17: 3 first calls and 0 repeats reach the server. It has room for 6, and all are answered.","hi-Latn":"Second 17: server tak 3 pehli aur 0 dobara calls pahunchti hain. Uske paas 6 ki jagah hai, aur sab ka jawab aata hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,44],"marks":[19,27,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"calls","hi-Latn":"calls"}}],"readouts":[{"label":{"en":"calls now","hi-Latn":"abhi calls"},"value":"3","tone":"good"},{"label":{"en":"cards waiting","hi-Latn":"ruke cards"},"value":"0","tone":"bad"},{"label":{"en":"proofs made","hi-Latn":"bane proofs"},"value":"54","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "The other system is well again, yet nothing gets through. What keeps it down, and what stops that?",
+    "back": "The repeated calls themselves: they fill it in each second, all fail, and all come back. Let repeats cost something that only answered calls bring, with a top, and keep one free call so that a quiet hour recovers."
+  },
+  "related": [
+    "fde-website-failed-order-came",
+    "fde-nothing-printed-since-four",
+    "py-post-office-telegram-retry-stack"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Token Bucket se Retry Budget",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek dopahar JSON mein hai: `price`, `full`, `tries`, `room`; `new`, second 0, 1, 2, … mein kitne cards aate hain (cards ka number aane ke kram se 1, 2, 3, … hai); aur `down`, `[from, to]` ki list, yaani wo seconds jinme server kuch jawab nahi deta, dono sire shaamil. Call fail hoti hai agar us second mein server down hai ya use `room` se zyada calls milti hain. `new` ke khatam hone ke baad seconds chalte rehte hain jab tak kisi turn mein kuch na jaaye.",
+      "output_format": "Har case ke liye JSON ki ek line: `calls`, har second mein kitni calls hui; `answered`, kitne cards ko proof mila; `given_up`, tumhari list.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ price ≤ full ≤ 100`\n- `1 ≤ tries ≤ 10, 1 ≤ room ≤ 50`\n- `1 ≤ length of new ≤ 300, 0 ≤ cards in one second ≤ 40`",
+      "statement_rules": {
+        "output_when_empty": "Jis second mein koi naya card nahi aur koi ruka nahi, us mein khaali list jaati hai.",
+        "ties": "Ruki line mein jo pehle aaya wo pehle jaata hai; ek hi second mein fail hue cards usi kram mein lagte hain jisme bheje gaye the."
+      },
+      "hints": [
+        "Sample 2 ke pehle seconds haath se chalao, ek baar \"har second phir call karo\" ke saath. Server theek hone ke baad bhi haalat kyun nahi sudharti?",
+        "Object mein chaar cheezein rakho: sikke, ruki line, har card ki calls ki ginti, aur chhode hue cards ki list.",
+        "Kadam apne kram mein karo: pehle sikke, phir failed cards, phir naye, phir dobara wale. Muft call sabse ant mein hai, aur sirf tab jab bhejne ki list ab bhi khaali ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Na class, na line: ek table jisme har card ki ek row hai, aur har second saare cards dekh kar nikala jaata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sikke, ek ruki line aur har card ki calls ki ginti rakho; har turn sikke leta hai, failed cards ko baantta hai, aur aage se dobara calls ka paisa deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Second 0 ki dono calls fail hoti hain. Second 1 mein naya card jaata hai, aur 4 sikke dono dobara calls ka paisa dete hain: 3 calls, aur server mein 5 ki jagah hai. Second 2 mein kuch nahi jaata."
+            },
+            {
+              "explanation": "Second 1: teen naye cards, aur 2 sikkon se ek dobara. Sab fail. Second 2: batua khaali hai, isliye sirf naye cards jaate hain, aur teen jawab 2 sikke dete hain (isse zyada usme aate nahi). Second 3: 3 naye aur 1 dobara. Uske baad har second ek dobara call jaati hai, paise se ya muft, jab tak line khaali na ho. Saare failed cards ek saath bhejte to second 2 mein 9 calls jaati."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Har second mein proof server tak pahunchi calls, bars ki tarah: pehli calls aur dobara calls do rangon mein, aur ek tooti line jo batati hai ki server kitna poora kar sakta hai. Server teen second down hai. Ek switch sab kuch turant phir bhejne aur batue se paisa dene ke beech badalta hai, aur steps ghadi aage badhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Saamne wala system theek ho gaya, phir bhi kuch nahi guzarta. Use kaun dabaye rakhta hai, aur wo kaise rukta hai?",
+        "back": "Dobara calls khud: wo har second use bhar deti hain, sab fail hoti hain, aur sab wapas aati hain. Dobara call ki keemat rakho jo sirf jawab wali calls laati hain, ek top ke saath, aur ek muft call rakho taaki shaant ghanta bhi sudhar jaaye."
+      }
+    }
+  }
+}

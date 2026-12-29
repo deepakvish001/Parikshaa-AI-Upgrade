@@ -1,0 +1,383 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-price-list-would-not-open",
+  "version": 1,
+  "title": "Diagnose an API Body That Is Not JSON",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "apis",
+      "logs"
+    ],
+    "patterns": [
+      "body-not-json",
+      "bytes-not-characters"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, bodies and tests; the common ways in which an answer that should be JSON is something else.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Requests and answers",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one answer as JSON: `body`, a text, and `length`, a number or `null`.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ length ≤ 100000`\n- `body` has at most `3000` characters\n- numbers in a body are whole, and the words `NaN` and `Infinity` are never in it\n- white space means spaces, tabs and line ends",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "length",
+      "type": "int",
+      "min": 0,
+      "max": 100000,
+      "note": "or null"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A body with nothing in it is `empty`, unless more bytes were announced; then it is `cut`.",
+    "no_answer": "A page without a usable title has the title `null` in the output."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-characters.py"
+      },
+      "expect": "WA",
+      "why": "Compares the announced bytes with characters, so every full list with a Hindi name is reported as cut."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-mark.py"
+      },
+      "expect": "WA",
+      "why": "Strips only white space, and the invisible mark that a spreadsheet writes first makes good JSON look broken."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-json-is-data.py"
+      },
+      "expect": "WA",
+      "why": "Hands on whatever json.loads gives, so a list that was packed twice arrives as one long text."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-opens-until-it-is-open.py"
+      },
+      "expect": "WA",
+      "why": "Unpacks as often as it can, so a body packed three times counts as data, which the agreement does not allow."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n{\"body\": \"{\\\"flats\\\": [{\\\"unit\\\": \\\"A-704\\\", \\\"price\\\": 690000000}]}\", \"length\": 50}\n{\"body\": \"<html><head><TITLE>Please\\n sign in</TITLE></head></html>\", \"length\": null}\n{\"body\": \"[{\\\"unit\\\": \\\"A-7\", \"length\": 9120}\n{\"body\": \" \\n\", \"length\": 2}\n",
+          "expected": "{\"data\": {\"flats\": [{\"price\": 690000000, \"unit\": \"A-704\"}]}, \"kind\": \"data\"}\n{\"kind\": \"page\", \"title\": \"Please sign in\"}\n{\"got\": 14, \"kind\": \"cut\", \"of\": 9120}\n{\"kind\": \"empty\"}\n",
+          "explanation": "A good list; the login page of the builder's system; a list that broke off after 14 bytes; and an answer with nothing in it."
+        },
+        {
+          "input": "4\n{\"body\": \"\\ufeff[\\\"\\u092a\\u0941\\u0923\\u0947\\\"]\", \"length\": 19}\n{\"body\": \"\\\"{\\\\\\\"flats\\\\\\\": []}\\\"\", \"length\": null}\n{\"body\": \"null\", \"length\": null}\n{\"body\": \"The list comes at seven today, please wait\", \"length\": null}\n",
+          "expected": "{\"data\": [\"\\u092a\\u0941\\u0923\\u0947\"], \"kind\": \"data\"}\n{\"data\": {\"flats\": []}, \"kind\": \"data\"}\n{\"kind\": \"broken\", \"start\": \"null\"}\n{\"kind\": \"broken\", \"start\": \"The list comes at seven today,\"}\n",
+          "explanation": "The mark has 3 bytes and each of the four signs has 3, with 4 more around them: 19, so nothing is missing. The second body is JSON inside a JSON text. `null` is valid JSON but no price list."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"body\": \"\", \"length\": null}\n",
+          "note": "nothing at all"
+        },
+        {
+          "input": "1\n{\"body\": \"{}\", \"length\": 2}\n",
+          "note": "an empty object"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n{\"body\": \"[1]\", \"length\": 4}\n{\"body\": \"[1]\", \"length\": 3}\n{\"body\": \"[1]\", \"length\": 2}\n",
+          "note": "one byte short, exact, and one byte more than announced"
+        },
+        {
+          "input": "2\n{\"body\": \"\", \"length\": 1}\n{\"body\": \"\", \"length\": 0}\n",
+          "note": "nothing came although bytes were announced"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"body\": \"\\ufeff\", \"length\": 3}\n{\"body\": \"\\ufeff \\r\\n\", \"length\": null}\n",
+          "note": "only the mark, and the mark with white space"
+        },
+        {
+          "input": "4\n{\"body\": \"<html><h1>Busy</h1></html>\", \"length\": null}\n{\"body\": \"<html><title> \\n </title></html>\", \"length\": null}\n{\"body\": \"<html><title>Busy\", \"length\": null}\n{\"body\": \"<p></title><title>Closed</title>\", \"length\": null}\n",
+          "note": "titles: missing, empty, never closed, closed before it opens"
+        },
+        {
+          "input": "4\n{\"body\": \"\\\"[]\\\"\", \"length\": null}\n{\"body\": \"\\\"\\\\\\\"[]\\\\\\\"\\\"\", \"length\": null}\n{\"body\": \"\\\"42\\\"\", \"length\": null}\n{\"body\": \"\\\"<html></html>\\\"\", \"length\": null}\n",
+          "note": "packed twice, packed three times, a packed number, a packed web page"
+        },
+        {
+          "input": "2\n{\"body\": \"[\\\"Zo\\u00eb\\\"]\", \"length\": 8}\n{\"body\": \"[\\\"\\ud83d\\ude00\\\"]\", \"length\": 8}\n",
+          "note": "full in bytes, short in characters"
+        },
+        {
+          "input": "3\n{\"body\": \"{'unit': 'A-1'}\", \"length\": null}\n{\"body\": \" \\u0020unit;price\\n A-1;690000000\\n A-2;710000000\", \"length\": null}\n{\"body\": \"[1, 2,]\", \"length\": null}\n",
+          "note": "nearly JSON, 30 characters kept, white space inside kept"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          3,
+          "packed"
+        ],
+        [
+          4,
+          40,
+          3,
+          "bytes"
+        ],
+        [
+          5,
+          60,
+          3,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          1,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          25,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          25,
+          "bytes"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          3,
+          "packed"
+        ],
+        [
+          22,
+          200,
+          3,
+          "bytes"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "How many characters does the name `Zoë` have, and how many bytes in UTF-8?",
+    "Follow the six rules as six early returns. Clean the body once and use the clean text from then on.",
+    "`json.loads` raises `ValueError` for text that is not JSON. Put the opening into a small loop of two rounds: a text in round one goes into round two."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Cut the title out with a pattern, count the bytes of every character by hand, and open the JSON with a helper that calls itself once."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Count bytes first, clean once, then tell page, data and packed data apart, and name what is left as broken."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "An answer with status 200 cannot be parsed. Which five things can it be?",
+    "back": "Cut short (compare bytes), empty, a web page (read its title), JSON behind an invisible mark, or JSON packed inside a JSON text. Name which one it is before you write to their team."
+  },
+  "related": [
+    "fde-enquiries-that-never-arrived",
+    "fde-flat-from-builder-to-portal",
+    "py-railway-yard-desk-json"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jo API Body JSON Nahi, Uski Wajah Batao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek line ek jawab hai, JSON mein: `body`, ek text, aur `length`, ek number ya `null`.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhara return kiya hua dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ length ≤ 100000`\n- `body` mein zyada se zyada `3000` characters\n- body ke numbers poore hain, aur usmein `NaN` ya `Infinity` kabhi nahi hota\n- white space matlab spaces, tabs aur line ke ant",
+      "statement_rules": {
+        "output_when_empty": "Jis body mein kuch nahi wo `empty` hai, jab tak zyada bytes bataye na gaye hon; tab wo `cut` hai.",
+        "no_answer": "Jis page mein kaam ka title nahi, uska title output mein `null` hai."
+      },
+      "hints": [
+        "`Zoë` naam mein kitne characters hain, aur UTF-8 mein kitne bytes?",
+        "Chhe niyam ko chhe jaldi wale return ki tarah likho. Body ek baar saaf karo aur uske baad saaf text hi use karo.",
+        "Jo text JSON nahi hai us par `json.loads` `ValueError` deta hai. Kholne ko do round ke chhote loop mein rakho: round ek mein text mile to wahi round do mein jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Title pattern se nikalo, har character ke bytes haath se gino, aur JSON ek helper se kholo jo khud ko ek baar aur bulata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehle bytes gino, ek baar saaf karo, phir page, data aur pack hue data ko alag karo, aur jo bacha use broken kaho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek sahi list; builder ke system ka login page; ek list jo 14 bytes ke baad toot gayi; aur ek jawab jismein kuch nahi."
+            },
+            {
+              "explanation": "Mark 3 bytes ka hai, chaaron nishaan mein se har ek 3 ka, aur aas paas 4 aur: kul 19, yaani kuch kam nahi. Doosri body JSON text ke andar JSON hai. `null` sahi JSON hai par price list nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Status 200 wala jawab parse nahi hota. Wo kaunsi paanch cheezein ho sakta hai?",
+        "back": "Beech mein kata hua (bytes milao), khaali, web page (title padho), adrishya mark ke peeche JSON, ya JSON text ke andar pack kiya JSON. Unki team ko likhne se pehle naam lekar batao."
+      }
+    }
+  }
+}

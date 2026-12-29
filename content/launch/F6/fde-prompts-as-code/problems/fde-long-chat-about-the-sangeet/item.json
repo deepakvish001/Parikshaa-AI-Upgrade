@@ -1,0 +1,396 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-long-chat-about-the-sangeet",
+  "version": 1,
+  "title": "Fit a Long Chat into a Token Limit",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1510,
+  "tags": {
+    "topics": [
+      "llm",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "context-window",
+      "keep-the-newest"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, chats and tests; the common practice of fitting a chat into a token limit and carrying the known facts in a note.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f6",
+      "module": "Prompts as code",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `system`, `turns` and `limit`. In the program around your function a message costs 3 tokens and one more for every 4 characters of its content that have begun.",
+  "output_format": "For every case one line of JSON: the messages you returned, or `null`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of turns ≤ 101, always odd`\n- `1 ≤ limit ≤ 10000`\n- `0 ≤ length of a content ≤ 400`\n- `0 ≤ number of facts in a turn ≤ 5, names and values are short texts`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one turn, the guest's message.",
+    "no_answer": "None when not even the last message fits."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-the-line-is-free.py"
+      },
+      "expect": "WA",
+      "why": "Measures the messages before the line about the rest is added, so what goes out can be over the limit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-begins-with-a-reply.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out one turn at a time, so the rest may begin with the assistant's half of a pair."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-date-comes-back.py"
+      },
+      "expect": "WA",
+      "why": "Carries every fact that was left out, also one that the guest has changed in a message that stays."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-at-the-first-too-long.py"
+      },
+      "expect": "WA",
+      "why": "Begins at the newest message and adds older ones until one does not fit, but a longer rest can be cheaper because its line has fewer facts."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"system\": \"Be short.\", \"turns\": [{\"role\": \"user\", \"content\": \"Hello, a sangeet on 12 May for 300 guests. Is the garden free, and how late may the band play?\", \"facts\": {\"date\": \"12 May\", \"guests\": \"300\"}}, {\"role\": \"assistant\", \"content\": \"The garden is free. The band may play till ten.\", \"facts\": {}}, {\"role\": \"user\", \"content\": \"And the stage?\", \"facts\": {}}], \"limit\": 40}\n{\"system\": \"Be short.\", \"turns\": [{\"role\": \"user\", \"content\": \"Any lift?\", \"facts\": {}}], \"limit\": 12}\n",
+          "expected": "[{\"content\": \"Be short.\\nLeft out: 2 messages. Known so far: date = 12 May; guests = 300.\", \"role\": \"system\"}, {\"content\": \"And the stage?\", \"role\": \"user\"}]\n[{\"content\": \"Be short.\", \"role\": \"system\"}, {\"content\": \"Any lift?\", \"role\": \"user\"}]\n",
+          "explanation": "Case 1: the whole chat costs 55. Without the first two messages, and with the line about them, it is 29, and the date is not lost. Case 2: 6 and 6 tokens, exactly the limit."
+        },
+        {
+          "input": "2\n{\"system\": \"Be short.\", \"turns\": [{\"role\": \"user\", \"content\": \"We want 12 May for the sangeet, please.\", \"facts\": {\"date\": \"12 May\"}}, {\"role\": \"assistant\", \"content\": \"The hall is free on 12 May.\", \"facts\": {}}, {\"role\": \"user\", \"content\": \"No, 14 May.\", \"facts\": {\"date\": \"14 May\"}}, {\"role\": \"assistant\", \"content\": \"Noted.\", \"facts\": {}}, {\"role\": \"user\", \"content\": \"Any lift?\", \"facts\": {}}], \"limit\": 35}\n{\"system\": \"Be short.\", \"turns\": [{\"role\": \"user\", \"content\": \"How many cars can we park at the hall?\", \"facts\": {}}], \"limit\": 15}\n",
+          "expected": "[{\"content\": \"Be short.\\nLeft out: 2 messages.\", \"role\": \"system\"}, {\"content\": \"No, 14 May.\", \"role\": \"user\"}, {\"content\": \"Noted.\", \"role\": \"assistant\"}, {\"content\": \"Any lift?\", \"role\": \"user\"}]\nnull\n",
+          "explanation": "Case 1: the message with 14 May stays, so 12 May is not carried. The cost is 11 + 6 + 5 + 6 = 28. Case 2: 6 + 13 is more than 15, and there is nothing to leave out."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"system\": \"\", \"turns\": [{\"role\": \"user\", \"content\": \"\", \"facts\": {}}], \"limit\": 5}\n",
+          "note": "empty note, empty message, no room"
+        },
+        {
+          "input": "1\n{\"system\": \"\", \"turns\": [{\"role\": \"user\", \"content\": \"\", \"facts\": {}}], \"limit\": 6}\n",
+          "note": "the same with one token more"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"system\": \"Be short.\", \"turns\": [{\"role\": \"user\", \"content\": \"abcd\", \"facts\": {\"date\": \"2 June\"}}, {\"role\": \"assistant\", \"content\": \"abcde\", \"facts\": {}}, {\"role\": \"user\", \"content\": \"abcdefgh\", \"facts\": {}}], \"limit\": 20}\n",
+          "note": "the whole chat fits exactly"
+        },
+        {
+          "input": "1\n{\"system\": \"Be short.\", \"turns\": [{\"role\": \"user\", \"content\": \"abcd\", \"facts\": {\"date\": \"2 June\"}}, {\"role\": \"assistant\", \"content\": \"abcde\", \"facts\": {}}, {\"role\": \"user\", \"content\": \"abcdefgh\", \"facts\": {}}], \"limit\": 19}\n",
+          "note": "one token less: the line about the rest makes it worse, not better"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"system\": \"Be short.\", \"turns\": [{\"role\": \"user\", \"content\": \"We are 300 people from the side of the bride\", \"facts\": {\"guests\": \"300\"}}, {\"role\": \"assistant\", \"content\": \"Noted, 300 people, and we have the small hall\", \"facts\": {\"guests\": \"310\"}}, {\"role\": \"user\", \"content\": \"Sorry, it is 450 people now with the cousins\", \"facts\": {\"guests\": \"450\"}}, {\"role\": \"assistant\", \"content\": \"Then we take the big hall on the ground floor\", \"facts\": {}}, {\"role\": \"user\", \"content\": \"OK\", \"facts\": {}}], \"limit\": 28}\n",
+          "note": "a fact said three times among the turns left out: the newest value"
+        },
+        {
+          "input": "1\n{\"system\": \"\", \"turns\": [{\"role\": \"user\", \"content\": \"OK\", \"facts\": {}}, {\"role\": \"assistant\", \"content\": \"The lights are 8000 rupees, the sound is 12000 and the stage is free.\", \"facts\": {}}, {\"role\": \"user\", \"content\": \"As my sister\", \"facts\": {\"food\": \"veg, and jain food for forty people\", \"hall\": \"the small hall on the first floor behind the garden\"}}, {\"role\": \"assistant\", \"content\": \"OK\", \"facts\": {}}, {\"role\": \"user\", \"content\": \"OK\", \"facts\": {}}], \"limit\": 25}\n",
+          "note": "the longer rest fits, the shorter one does not, because of its long facts"
+        },
+        {
+          "input": "1\n{\"system\": \"Be short.\", \"turns\": [{\"role\": \"user\", \"content\": \"Can we come on Sunday to see the garden and the stage?\", \"facts\": {\"visit\": \"Sunday\"}}, {\"role\": \"assistant\", \"content\": \"OK\", \"facts\": {}}, {\"role\": \"user\", \"content\": \"Tell me\", \"facts\": {}}, {\"role\": \"assistant\", \"content\": \"Come on Monday\", \"facts\": {\"visit\": \"Monday\"}}, {\"role\": \"user\", \"content\": \"OK\", \"facts\": {}}], \"limit\": 30}\n",
+          "note": "the assistant's own fact stays in a kept turn"
+        },
+        {
+          "input": "1\n{\"system\": \"Be short.\", \"turns\": [{\"role\": \"user\", \"content\": \"This is Zoë, we want the hall for the sangeet of my brother\", \"facts\": {\"name\": \"Zoë\", \"hall\": \"Lotus Lawn\"}}, {\"role\": \"assistant\", \"content\": \"On which day, and for how many people shall I look?\", \"facts\": {}}, {\"role\": \"user\", \"content\": \"12 May, and it is only for the family, about a hundred\", \"facts\": {\"date\": \"12 May\"}}, {\"role\": \"assistant\", \"content\": \"The garden is free on that day until the evening.\", \"facts\": {}}, {\"role\": \"user\", \"content\": \"Good\", \"facts\": {}}], \"limit\": 34}\n",
+          "note": "facts are sorted by name, not by the time they were said"
+        },
+        {
+          "input": "1\n{\"system\": \"Be short.\", \"turns\": [{\"role\": \"user\", \"content\": \"Hi\", \"facts\": {}}, {\"role\": \"assistant\", \"content\": \"Hello\", \"facts\": {}}, {\"role\": \"user\", \"content\": \"Tell me about the sound, the lights, the stage and the flowers\", \"facts\": {}}], \"limit\": 20}\n",
+          "note": "not even the last message fits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          3,
+          "facts"
+        ],
+        [
+          3,
+          40,
+          4,
+          "tight"
+        ],
+        [
+          4,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          5,
+          60,
+          5,
+          "facts"
+        ],
+        [
+          6,
+          60,
+          5,
+          "tight"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          50,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          50,
+          "facts"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          5,
+          "facts"
+        ],
+        [
+          22,
+          150,
+          6,
+          "tight"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The chat fits exactly. You leave out one message and write a line about it. Does it still fit?",
+    "For each place where the chat may begin, the whole answer is fixed. Build it and ask `cost`. Which place do you try first?",
+    "Try 0, then 2, 4, 6 … turns left out and return the first list that fits. A longer rest can fit when a shorter one does not, because the line about the facts gets longer."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2) per case",
+      "space": "O(n)",
+      "summary": "Write down every possible answer, throw away those over the limit, and take the longest one that is left."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2) per case",
+      "space": "O(n)",
+      "summary": "Leave out 0, 2, 4 … turns, build the messages for each with its line of facts, and return the first list that fits."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Nine messages of a chat as blocks on a line of tokens. The control sets the limit. Step by step the oldest pair is left out and a short note grows in its place, until everything fits.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"limit","kind":"slider","label":{"en":"limit in tokens","hi-Latn":"limit tokens mein"},"values":["50","65","90","115","130"],"start":2}],"marks":[{"type":"rects","boxes":[[0,1,12,2]],"tone":"third","labels":["note"]},{"type":"rects","boxes":[[12,1,26,2],[35,1,55,2],[67,1,75,2],[93,1,103,2],[118,1,127,2]],"tone":"main","labels":["1","3","5","7","9"]},{"type":"rects","boxes":[[26,1,35,2],[55,1,67,2],[75,1,93,2],[103,1,118,2]],"tone":"second","labels":["2","4","6","8"]},{"type":"segments","pairs":[[50,0.6,50,2.6]],"tone":"bad","dashed":true},{"type":"words","at":[50,2.8],"text":{"en":"limit","hi-Latn":"limit"},"tone":"bad"},{"type":"rects","boxes":[[0,1,18,2]],"tone":"third","labels":["note"]},{"type":"rects","boxes":[[18,1,38,2],[50,1,58,2],[76,1,86,2],[101,1,110,2]],"tone":"main","labels":["3","5","7","9"]},{"type":"rects","boxes":[[38,1,50,2],[58,1,76,2],[86,1,101,2]],"tone":"second","labels":["4","6","8"]},{"type":"words","at":[14,0.4],"text":{"en":"left out: 1 to 2","hi-Latn":"chhoote: 1 se 2"},"tone":"mute"},{"type":"rects","boxes":[[0,1,27,2]],"tone":"third","labels":["note"]},{"type":"rects","boxes":[[27,1,35,2],[53,1,63,2],[78,1,87,2]],"tone":"main","labels":["5","7","9"]},{"type":"rects","boxes":[[35,1,53,2],[63,1,78,2]],"tone":"second","labels":["6","8"]},{"type":"words","at":[14,0.4],"text":{"en":"left out: 1 to 4","hi-Latn":"chhoote: 1 se 4"},"tone":"mute"},{"type":"rects","boxes":[[27,1,37,2],[52,1,61,2]],"tone":"main","labels":["7","9"]},{"type":"rects","boxes":[[37,1,52,2]],"tone":"second","labels":["8"]},{"type":"words","at":[14,0.4],"text":{"en":"left out: 1 to 6","hi-Latn":"chhoote: 1 se 6"},"tone":"mute"},{"type":"rects","boxes":[[0,1,32,2]],"tone":"third","labels":["note"]},{"type":"rects","boxes":[[32,1,41,2]],"tone":"main","labels":["9"]},{"type":"segments","pairs":[[50,0.6,50,2.6]],"tone":"good","dashed":true},{"type":"words","at":[50,2.8],"text":{"en":"limit","hi-Latn":"limit"},"tone":"good"},{"type":"words","at":[14,0.4],"text":{"en":"left out: 1 to 8","hi-Latn":"chhoote: 1 se 8"},"tone":"mute"},{"type":"segments","pairs":[[65,0.6,65,2.6]],"tone":"bad","dashed":true},{"type":"words","at":[65,2.8],"text":{"en":"limit","hi-Latn":"limit"},"tone":"bad"},{"type":"segments","pairs":[[65,0.6,65,2.6]],"tone":"good","dashed":true},{"type":"words","at":[65,2.8],"text":{"en":"limit","hi-Latn":"limit"},"tone":"good"},{"type":"segments","pairs":[[90,0.6,90,2.6]],"tone":"bad","dashed":true},{"type":"words","at":[90,2.8],"text":{"en":"limit","hi-Latn":"limit"},"tone":"bad"},{"type":"segments","pairs":[[90,0.6,90,2.6]],"tone":"good","dashed":true},{"type":"words","at":[90,2.8],"text":{"en":"limit","hi-Latn":"limit"},"tone":"good"},{"type":"segments","pairs":[[115,0.6,115,2.6]],"tone":"bad","dashed":true},{"type":"words","at":[115,2.8],"text":{"en":"limit","hi-Latn":"limit"},"tone":"bad"},{"type":"segments","pairs":[[115,0.6,115,2.6]],"tone":"good","dashed":true},{"type":"words","at":[115,2.8],"text":{"en":"limit","hi-Latn":"limit"},"tone":"good"},{"type":"segments","pairs":[[130,0.6,130,2.6]],"tone":"good","dashed":true},{"type":"words","at":[130,2.8],"text":{"en":"limit","hi-Latn":"limit"},"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"0 messages left out: 127 tokens, the limit is 50. Too much, so the next question and answer go as well.","hi-Latn":"0 messages chhoote: 127 tokens, limit 50 hai. Zyada hai, isliye agla sawaal aur jawab bhi jaate hain."},"panels":[{"type":"plot","x":[0,140],"y":[0,3],"marks":[0,1,2,3,4],"xLabel":{"en":"tokens","hi-Latn":"tokens"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"tokens","hi-Latn":"tokens"},"value":"127","tone":"bad"},{"label":{"en":"facts in the note","hi-Latn":"note ke facts"},"value":"-"}]},{"caption":{"en":"2 messages left out: 110 tokens, the limit is 50. Too much, so the next question and answer go as well.","hi-Latn":"2 messages chhoote: 110 tokens, limit 50 hai. Zyada hai, isliye agla sawaal aur jawab bhi jaate hain."},"panels":[{"type":"plot","x":[0,140],"y":[0,3],"marks":[5,6,7,3,4,8],"xLabel":{"en":"tokens","hi-Latn":"tokens"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"tokens","hi-Latn":"tokens"},"value":"110","tone":"bad"},{"label":{"en":"facts in the note","hi-Latn":"note ke facts"},"value":"-"}]},{"caption":{"en":"4 messages left out: 87 tokens, the limit is 50. Too much, so the next question and answer go as well.","hi-Latn":"4 messages chhoote: 87 tokens, limit 50 hai. Zyada hai, isliye agla sawaal aur jawab bhi jaate hain."},"panels":[{"type":"plot","x":[0,140],"y":[0,3],"marks":[9,10,11,3,4,12],"xLabel":{"en":"tokens","hi-Latn":"tokens"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"tokens","hi-Latn":"tokens"},"value":"87","tone":"bad"},{"label":{"en":"facts in the note","hi-Latn":"note ke facts"},"value":"guests"}]},{"caption":{"en":"6 messages left out: 61 tokens, the limit is 50. Too much, so the next question and answer go as well.","hi-Latn":"6 messages chhoote: 61 tokens, limit 50 hai. Zyada hai, isliye agla sawaal aur jawab bhi jaate hain."},"panels":[{"type":"plot","x":[0,140],"y":[0,3],"marks":[9,13,14,3,4,15],"xLabel":{"en":"tokens","hi-Latn":"tokens"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"tokens","hi-Latn":"tokens"},"value":"61","tone":"bad"},{"label":{"en":"facts in the note","hi-Latn":"note ke facts"},"value":"guests"}]},{"caption":{"en":"8 messages left out: 41 tokens, the limit is 50. It fits, so the search ends here.","hi-Latn":"8 messages chhoote: 41 tokens, limit 50 hai. Fit ho gaya, isliye khoj yahin khatam."},"panels":[{"type":"plot","x":[0,140],"y":[0,3],"marks":[16,17,18,19,20],"xLabel":{"en":"tokens","hi-Latn":"tokens"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"tokens","hi-Latn":"tokens"},"value":"41","tone":"good"},{"label":{"en":"facts in the note","hi-Latn":"note ke facts"},"value":"date, guests"}]}]},{"frames":[{"caption":{"en":"0 messages left out: 127 tokens, the limit is 65. Too much, so the next question and answer go as well.","hi-Latn":"0 messages chhoote: 127 tokens, limit 65 hai. Zyada hai, isliye agla sawaal aur jawab bhi jaate hain."},"panels":[{"type":"plot","x":[0,140],"y":[0,3],"marks":[0,1,2,21,22],"xLabel":{"en":"tokens","hi-Latn":"tokens"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"tokens","hi-Latn":"tokens"},"value":"127","tone":"bad"},{"label":{"en":"facts in the note","hi-Latn":"note ke facts"},"value":"-"}]},{"caption":{"en":"2 messages left out: 110 tokens, the limit is 65. Too much, so the next question and answer go as well.","hi-Latn":"2 messages chhoote: 110 tokens, limit 65 hai. Zyada hai, isliye agla sawaal aur jawab bhi jaate hain."},"panels":[{"type":"plot","x":[0,140],"y":[0,3],"marks":[5,6,7,21,22,8],"xLabel":{"en":"tokens","hi-Latn":"tokens"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"tokens","hi-Latn":"tokens"},"value":"110","tone":"bad"},{"label":{"en":"facts in the note","hi-Latn":"note ke facts"},"value":"-"}]},{"caption":{"en":"4 messages left out: 87 tokens, the limit is 65. Too much, so the next question and answer go as well.","hi-Latn":"4 messages chhoote: 87 tokens, limit 65 hai. Zyada hai, isliye agla sawaal aur jawab bhi jaate hain."},"panels":[{"type":"plot","x":[0,140],"y":[0,3],"marks":[9,10,11,21,22,12],"xLabel":{"en":"tokens","hi-Latn":"tokens"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"tokens","hi-Latn":"tokens"},"value":"87","tone":"bad"},{"label":{"en":"facts in the note","hi-Latn":"note ke facts"},"value":"guests"}]},{"caption":{"en":"6 messages left out: 61 tokens, the limit is 65. It fits, so the search ends here.","hi-Latn":"6 messages chhoote: 61 tokens, limit 65 hai. Fit ho gaya, isliye khoj yahin khatam."},"panels":[{"type":"plot","x":[0,140],"y":[0,3],"marks":[9,13,14,23,24,15],"xLabel":{"en":"tokens","hi-Latn":"tokens"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"tokens","hi-Latn":"tokens"},"value":"61","tone":"good"},{"label":{"en":"facts in the note","hi-Latn":"note ke facts"},"value":"guests"}]}]},{"frames":[{"caption":{"en":"0 messages left out: 127 tokens, the limit is 90. Too much, so the next question and answer go as well.","hi-Latn":"0 messages chhoote: 127 tokens, limit 90 hai. Zyada hai, isliye agla sawaal aur jawab bhi jaate hain."},"panels":[{"type":"plot","x":[0,140],"y":[0,3],"marks":[0,1,2,25,26],"xLabel":{"en":"tokens","hi-Latn":"tokens"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"tokens","hi-Latn":"tokens"},"value":"127","tone":"bad"},{"label":{"en":"facts in the note","hi-Latn":"note ke facts"},"value":"-"}]},{"caption":{"en":"2 messages left out: 110 tokens, the limit is 90. Too much, so the next question and answer go as well.","hi-Latn":"2 messages chhoote: 110 tokens, limit 90 hai. Zyada hai, isliye agla sawaal aur jawab bhi jaate hain."},"panels":[{"type":"plot","x":[0,140],"y":[0,3],"marks":[5,6,7,25,26,8],"xLabel":{"en":"tokens","hi-Latn":"tokens"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"tokens","hi-Latn":"tokens"},"value":"110","tone":"bad"},{"label":{"en":"facts in the note","hi-Latn":"note ke facts"},"value":"-"}]},{"caption":{"en":"4 messages left out: 87 tokens, the limit is 90. It fits, so the search ends here.","hi-Latn":"4 messages chhoote: 87 tokens, limit 90 hai. Fit ho gaya, isliye khoj yahin khatam."},"panels":[{"type":"plot","x":[0,140],"y":[0,3],"marks":[9,10,11,27,28,12],"xLabel":{"en":"tokens","hi-Latn":"tokens"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"tokens","hi-Latn":"tokens"},"value":"87","tone":"good"},{"label":{"en":"facts in the note","hi-Latn":"note ke facts"},"value":"guests"}]}]},{"frames":[{"caption":{"en":"0 messages left out: 127 tokens, the limit is 115. Too much, so the next question and answer go as well.","hi-Latn":"0 messages chhoote: 127 tokens, limit 115 hai. Zyada hai, isliye agla sawaal aur jawab bhi jaate hain."},"panels":[{"type":"plot","x":[0,140],"y":[0,3],"marks":[0,1,2,29,30],"xLabel":{"en":"tokens","hi-Latn":"tokens"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"tokens","hi-Latn":"tokens"},"value":"127","tone":"bad"},{"label":{"en":"facts in the note","hi-Latn":"note ke facts"},"value":"-"}]},{"caption":{"en":"2 messages left out: 110 tokens, the limit is 115. It fits, so the search ends here.","hi-Latn":"2 messages chhoote: 110 tokens, limit 115 hai. Fit ho gaya, isliye khoj yahin khatam."},"panels":[{"type":"plot","x":[0,140],"y":[0,3],"marks":[5,6,7,31,32,8],"xLabel":{"en":"tokens","hi-Latn":"tokens"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"tokens","hi-Latn":"tokens"},"value":"110","tone":"good"},{"label":{"en":"facts in the note","hi-Latn":"note ke facts"},"value":"-"}]}]},{"frames":[{"caption":{"en":"0 messages left out: 127 tokens, the limit is 130. It fits, so the search ends here.","hi-Latn":"0 messages chhoote: 127 tokens, limit 130 hai. Fit ho gaya, isliye khoj yahin khatam."},"panels":[{"type":"plot","x":[0,140],"y":[0,3],"marks":[0,1,2,33,34],"xLabel":{"en":"tokens","hi-Latn":"tokens"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"tokens","hi-Latn":"tokens"},"value":"127","tone":"good"},{"label":{"en":"facts in the note","hi-Latn":"note ke facts"},"value":"-"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A chat is too long for the model. What do you send?",
+    "back": "The system note, one line with the number of messages left out and their facts, and the longest last part of the chat that fits and begins with the user. The line counts too."
+  },
+  "related": [
+    "fde-three-messages-then-one-reply",
+    "fde-old-questions-like-this-one",
+    "ml-share-tokens-among-sources"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lambi Chat ko Token Limit mein Laao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `system`, `turns` aur `limit`. Function ke aas paas ke program mein ek message ke 3 tokens lagte hain, aur content ke har shuru hue 4 characters par ek aur.",
+      "output_format": "Har case ke liye JSON ki ek line: jo messages tumne return kiye, ya `null`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of turns ≤ 101, always odd`\n- `1 ≤ limit ≤ 10000`\n- `0 ≤ length of a content ≤ 400`\n- `0 ≤ number of facts in a turn ≤ 5, names and values are short texts`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek turn hamesha hota hai, guest ka message.",
+        "no_answer": "Aakhri message bhi na aaye to None."
+      },
+      "hints": [
+        "Chat theek fit hoti hai. Tum ek message chhodte ho aur uske baare mein ek line likhte ho. Kya ab bhi fit hoti hai?",
+        "Chat jahan se shuru ho sakti hai, us har jagah ke liye poora jawab tay hai. Use banao aur `cost` se poocho. Pehle kaunsi jagah try karoge?",
+        "0, phir 2, 4, 6 … turns chhod kar dekho aur pehli list jo fit ho wahi lautao. Kabhi lamba hissa fit hota hai aur chhota nahi, kyunki facts wali line lambi ho jaati hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har mumkin jawab likh lo, limit ke upar wale phenk do, aur bache hue mein se sabse lamba lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "0, 2, 4 … turns chhodo, har ek ke liye facts ki line ke saath messages banao, aur jo pehli list fit ho wahi lautao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: poori chat ka cost 55 hai. Pehle do messages ke bina, aur unki line ke saath, 29 hai, aur date khoyi nahi. Case 2: 6 aur 6 tokens, theek limit par."
+            },
+            {
+              "explanation": "Case 1: 14 May wala message bacha hai, isliye 12 May line mein nahi aata. Cost 11 + 6 + 5 + 6 = 28 hai. Case 2: 6 + 13 ka jod 15 se zyada hai, aur chhodne ko kuch nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chat ke nau messages tokens ki line par blocks jaise. Control limit tay karta hai. Kadam kadam par sabse purani jodi chhoot-ti hai aur uski jagah ek chhota note badhta hai, jab tak sab fit na ho jaaye."
+        }
+      ],
+      "revision_card": {
+        "front": "Chat model ke liye bahut lambi hai. Kya bhejte ho?",
+        "back": "System note, ek line jisme chhoote hue messages ki ginti aur unke facts hain, aur chat ka sabse lamba aakhri hissa jo fit ho aur user se shuru ho. Line bhi ginti mein aati hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,372 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-morning-sheet-of-workers",
+  "version": 1,
+  "title": "Upsert Workers by Branch and Code",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1050,
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "sync"
+    ],
+    "patterns": [
+      "upsert",
+      "composite-key"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, agency, numbers and tests; the common practice of inserting or updating by a natural key while our own id stays.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Changed, new and gone",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `table` and `sheet`.",
+  "output_format": "For every case one line of JSON: `counts`, the dict you returned, and `table` after your work, in the order of `id`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ rows in table, rows in sheet ≤ 60`\n- `1 ≤ id ≤ 10^6, all different; no worker is in the table twice`\n- `every other field is text`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "For an empty sheet all three counts are 0 and the table stays as it is."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-knows-by-code-alone.py"
+      },
+      "expect": "WA",
+      "why": "Takes the code alone as the worker, so number 17 of one office overwrites number 17 of the other."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-id-from-the-row-count.py"
+      },
+      "expect": "WA",
+      "why": "Numbers a new row by how many rows there are, and gives out an id that another worker has already."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-new-ones.py"
+      },
+      "expect": "WA",
+      "why": "Looks workers up in the table as it was in the morning, so a new worker who stands in the sheet twice is added twice."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"table\": [{\"id\": 1, \"branch\": \"Pune\", \"code\": \"17\", \"name\": \"Asha Kale\", \"phone\": \"7000010017\"}, {\"id\": 2, \"branch\": \"Pune\", \"code\": \"18\", \"name\": \"Imran Shaikh\", \"phone\": \"7000010018\"}], \"sheet\": [{\"branch\": \"Pune\", \"code\": \"17\", \"name\": \"Asha Kale\", \"phone\": \"7000055555\"}, {\"branch\": \"Pune\", \"code\": \"18\", \"name\": \"Imran Shaikh\", \"phone\": \"7000010018\"}, {\"branch\": \"Nashik\", \"code\": \"4\", \"name\": \"Meena More\", \"phone\": \"7000020004\"}]}\n",
+          "expected": "{\"counts\": {\"added\": 1, \"changed\": 1, \"same\": 1}, \"table\": [{\"branch\": \"Pune\", \"code\": \"17\", \"id\": 1, \"name\": \"Asha Kale\", \"phone\": \"7000055555\"}, {\"branch\": \"Pune\", \"code\": \"18\", \"id\": 2, \"name\": \"Imran Shaikh\", \"phone\": \"7000010018\"}, {\"branch\": \"Nashik\", \"code\": \"4\", \"id\": 3, \"name\": \"Meena More\", \"phone\": \"7000020004\"}]}\n",
+          "explanation": "Asha has a new phone and keeps `id` 1. Nothing about Imran is new. Meena is not in the table, so she gets `id` 3."
+        },
+        {
+          "input": "1\n{\"table\": [{\"id\": 5, \"branch\": \"Pune\", \"code\": \"17\", \"name\": \"Asha Kale\", \"phone\": \"7000010017\"}], \"sheet\": [{\"branch\": \"Nashik\", \"code\": \"17\", \"name\": \"Ravi Jadhav\", \"phone\": \"7000020017\"}, {\"branch\": \"Nashik\", \"code\": \"17\", \"name\": \"Ravi Jadhav\", \"phone\": \"7000020099\"}]}\n",
+          "expected": "{\"counts\": {\"added\": 1, \"changed\": 1, \"same\": 0}, \"table\": [{\"branch\": \"Pune\", \"code\": \"17\", \"id\": 5, \"name\": \"Asha Kale\", \"phone\": \"7000010017\"}, {\"branch\": \"Nashik\", \"code\": \"17\", \"id\": 6, \"name\": \"Ravi Jadhav\", \"phone\": \"7000020099\"}]}\n",
+          "explanation": "Number 17 of Nashik is another person than number 17 of Pune. The first row adds him with `id` 5 + 1 = 6, the second one changes his phone."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"table\": [], \"sheet\": []}\n",
+          "note": "nothing in the table, nothing in the sheet"
+        },
+        {
+          "input": "1\n{\"table\": [], \"sheet\": [{\"branch\": \"Pune\", \"code\": \"1\", \"name\": \"Asha Kale\", \"phone\": \"\"}]}\n",
+          "note": "the first worker ever gets id 1"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"table\": [{\"id\": 4, \"branch\": \"Pune\", \"code\": \"1\", \"name\": \"A\", \"phone\": \"1\"}, {\"id\": 90, \"branch\": \"Pune\", \"code\": \"2\", \"name\": \"B\", \"phone\": \"2\"}, {\"id\": 7, \"branch\": \"Pune\", \"code\": \"3\", \"name\": \"C\", \"phone\": \"3\"}], \"sheet\": [{\"branch\": \"Pune\", \"code\": \"4\", \"name\": \"D\", \"phone\": \"4\"}, {\"branch\": \"Pune\", \"code\": \"5\", \"name\": \"E\", \"phone\": \"5\"}]}\n",
+          "note": "the largest id stands in the middle of the table"
+        },
+        {
+          "input": "1\n{\"table\": [{\"id\": 1000, \"branch\": \"Nashik\", \"code\": \"2\", \"name\": \"B\", \"phone\": \"2\"}], \"sheet\": []}\n",
+          "note": "an empty sheet leaves the table alone"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"table\": [{\"id\": 1, \"branch\": \"Pune\", \"code\": \"1\", \"name\": \"A\", \"phone\": \"1\"}, {\"id\": 3, \"branch\": \"Pune\", \"code\": \"3\", \"name\": \"C\", \"phone\": \"3\"}], \"sheet\": [{\"branch\": \"Pune\", \"code\": \"9\", \"name\": \"N\", \"phone\": \"9\"}]}\n",
+          "note": "the number of rows plus 1 is an id that is taken"
+        },
+        {
+          "input": "1\n{\"table\": [], \"sheet\": [{\"branch\": \"Pune\", \"code\": \"8\", \"name\": \"Meena\", \"phone\": \"1\"}, {\"branch\": \"Pune\", \"code\": \"8\", \"name\": \"Meena\", \"phone\": \"1\"}, {\"branch\": \"Pune\", \"code\": \"8\", \"name\": \"Meena More\", \"phone\": \"1\"}]}\n",
+          "note": "the same new worker three times: added, same, changed"
+        },
+        {
+          "input": "1\n{\"table\": [{\"id\": 2, \"branch\": \"Pune\", \"code\": \"8\", \"name\": \"Meena\", \"phone\": \"1\"}], \"sheet\": [{\"branch\": \"Pune\", \"code\": \"8\", \"name\": \"Meena\", \"phone\": \"2\"}, {\"branch\": \"Pune\", \"code\": \"8\", \"name\": \"Meena\", \"phone\": \"1\"}]}\n",
+          "note": "a change and then back again: both rows count as changed"
+        },
+        {
+          "input": "1\n{\"table\": [{\"id\": 1, \"branch\": \"Hub 1\", \"code\": \"12\", \"name\": \"A\", \"phone\": \"1\"}], \"sheet\": [{\"branch\": \"Hub 11\", \"code\": \"2\", \"name\": \"B\", \"phone\": \"2\"}]}\n",
+          "note": "branch and code glued together look alike, but these are two workers"
+        },
+        {
+          "input": "1\n{\"table\": [{\"id\": 6, \"branch\": \"Nashik\", \"code\": \"5\", \"name\": \"Seema Yadav\", \"phone\": \"5\"}], \"sheet\": [{\"branch\": \"Nashik\", \"code\": \"5\", \"name\": \"सीमा यादव\", \"phone\": \"5\"}]}\n",
+          "note": "only the name is different, and it is in another script"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "shared"
+        ],
+        [
+          4,
+          40,
+          6,
+          "twice"
+        ],
+        [
+          5,
+          40,
+          6,
+          "tidy"
+        ],
+        [
+          6,
+          60,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          60,
+          "twice"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          30,
+          "shared"
+        ],
+        [
+          22,
+          150,
+          30,
+          "twice"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two rows with the code `17` can be two people. What makes them one person?",
+    "Keep a dict from the pair `(branch, code)` to the row of the table, so that you find a worker in one step.",
+    "When you append a new row, put it in that dict too: the same worker may come again further down the sheet."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r · s) per case",
+      "space": "O(1)",
+      "summary": "For every row of the sheet, walk through the whole table and look for the same branch and code."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r + s) per case",
+      "space": "O(r + s)",
+      "summary": "A dict from (branch, code) to the table's row finds each worker at once; new rows join the dict, and the largest id is kept in a variable."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What must stay the same when an import changes a row that we have already?",
+    "back": "Our own id, because shifts and payments point to it. Find the row by the customer's key (all parts of it), then change only its fields."
+  },
+  "related": [
+    "fde-cook-who-came-back",
+    "fde-payroll-texts-every-change",
+    "py-shop-two-bills-into-one",
+    "sql-learning-app-one-account-per-email"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Branch aur Code se Workers ka Upsert",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `table` aur `sheet`.",
+      "output_format": "Har case ke liye JSON ki ek line: `counts`, jo dict tumne return kiya, aur tumhare kaam ke baad ka `table`, `id` ke kram mein.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ rows in table, rows in sheet ≤ 60`\n- `1 ≤ id ≤ 10^6, all different; no worker is in the table twice`\n- `every other field is text`",
+      "statement_rules": {
+        "output_when_empty": "Sheet khaali ho to teeno ginti 0 hain aur table waisa hi rehta hai."
+      },
+      "hints": [
+        "Code `17` wali do rows do alag log ho sakte hain. Kya mile to wo ek hi insaan hai?",
+        "Ek dict rakho jo `(branch, code)` ke jode se table ki row tak le jaye, taaki worker ek hi step mein mile.",
+        "Nayi row jodo to use us dict mein bhi daalo: wahi worker sheet mein neeche phir aa sakta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sheet ki har row ke liye poora table dekho aur wahi branch aur code dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "(branch, code) se table ki row tak ka dict har worker ko turant dhoondh deta hai; nayi rows bhi dict mein jaati hain, aur sabse bada id ek variable mein rehta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Asha ka phone naya hai aur `id` 1 hi rehta hai. Imran ka kuch naya nahi. Meena table mein nahi hai, isliye use `id` 3 milta hai."
+            },
+            {
+              "explanation": "Nashik ka number 17 aur Pune ka number 17 alag log hain. Pehli row use `id` 5 + 1 = 6 ke saath jodti hai, doosri uska phone badalti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Import jab hamari purani row badalta hai, to kya wahi rehna chahiye?",
+        "back": "Hamara apna id, kyunki shifts aur payments usi se jude hain. Row ko customer ki key (uske saare hisse) se dhoondho, phir sirf uske fields badlo."
+      }
+    }
+  }
+}

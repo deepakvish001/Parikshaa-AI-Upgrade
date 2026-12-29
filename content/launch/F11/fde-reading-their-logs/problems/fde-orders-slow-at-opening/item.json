@@ -1,0 +1,393 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-orders-slow-at-opening",
+  "version": 1,
+  "title": "Time Spent per Step in Slow Orders",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1290,
+  "tags": {
+    "topics": [
+      "logs"
+    ],
+    "patterns": [
+      "time-attribution",
+      "group-by-key"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of splitting a request's time by its steps and looking only at the slow requests.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "Reading their logs",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `marks` and `limit`.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of marks in a case ≤ 8000`\n- `0 ≤ ms ≤ 30000000, never smaller than in the mark before`\n- `1 ≤ limit ≤ 100000`\n- `1 ≤ order ≤ 999999`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "ms",
+      "type": "int",
+      "min": 0,
+      "max": 30000000
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "order",
+      "type": "int",
+      "min": 1,
+      "max": 999999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without marks, slow is 0 and both lists are empty.",
+    "ties": "Steps with equal totals are in string order of their names."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-visit-only.py"
+      },
+      "expect": "WA",
+      "why": "Keeps one time for each step of an order, so the first of two visits to the exchange is overwritten by the second."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hanging-measured-too.py"
+      },
+      "expect": "WA",
+      "why": "Counts an order that is still hanging as slow when its known marks are far apart, and mixes its half story into the totals."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-limit-is-slow.py"
+      },
+      "expect": "WA",
+      "why": "Counts an order that took exactly the limit as slow."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-neighbours-in-the-log.py"
+      },
+      "expect": "WA",
+      "why": "Measures up to the next line of the log, which on a busy morning is nearly always a mark of another order."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"marks\": [{\"ms\": 0, \"order\": 1, \"step\": \"received\"}, {\"ms\": 1, \"order\": 1, \"step\": \"risk\"}, {\"ms\": 31, \"order\": 1, \"step\": \"exchange\"}, {\"ms\": 36, \"order\": 1, \"step\": \"done\"}, {\"ms\": 40, \"order\": 2, \"step\": \"received\"}, {\"ms\": 75, \"order\": 2, \"step\": \"risk\"}, {\"ms\": 95, \"order\": 2, \"step\": \"exchange\"}, {\"ms\": 995, \"order\": 2, \"step\": \"done\"}], \"limit\": 100}\n",
+          "expected": "{\"hanging\": [], \"parts\": [{\"ms\": 900, \"step\": \"exchange\"}, {\"ms\": 35, \"step\": \"received\"}, {\"ms\": 20, \"step\": \"risk\"}], \"slow\": 1}\n",
+          "explanation": "Order 1 took 36 ms, which is fine. Order 2 took 955 ms: 35 in `received`, 20 in `risk` and 900 in `exchange`. The risk check of order 1 does not count."
+        },
+        {
+          "input": "2\n{\"marks\": [{\"ms\": 0, \"order\": 7, \"step\": \"received\"}, {\"ms\": 0, \"order\": 7, \"step\": \"exchange\"}, {\"ms\": 60, \"order\": 7, \"step\": \"received\"}, {\"ms\": 70, \"order\": 7, \"step\": \"exchange\"}, {\"ms\": 80, \"order\": 9, \"step\": \"received\"}, {\"ms\": 110, \"order\": 7, \"step\": \"done\"}, {\"ms\": 300, \"order\": 9, \"step\": \"margin\"}], \"limit\": 50}\n{\"marks\": [{\"ms\": 10, \"order\": 3, \"step\": \"risk\"}, {\"ms\": 60, \"order\": 3, \"step\": \"done\"}], \"limit\": 50}\n",
+          "expected": "{\"hanging\": [{\"order\": 9, \"step\": \"margin\"}], \"parts\": [{\"ms\": 100, \"step\": \"exchange\"}, {\"ms\": 10, \"step\": \"received\"}], \"slow\": 1}\n{\"hanging\": [], \"parts\": [], \"slow\": 0}\n",
+          "explanation": "Case 1: order 7 was at the exchange twice, 60 + 40 ms. Order 9 never finished; it hangs in `margin` and is not measured. Case 2: exactly 50 ms is not slow."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"marks\": [], \"limit\": 1}\n",
+          "note": "no marks"
+        },
+        {
+          "input": "1\n{\"marks\": [{\"ms\": 5, \"order\": 1, \"step\": \"risk\"}, {\"ms\": 7, \"order\": 1, \"step\": \"done\"}], \"limit\": 1}\n",
+          "note": "one order, one step, just over the limit"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"marks\": [{\"ms\": 0, \"order\": 1, \"step\": \"risk\"}, {\"ms\": 100, \"order\": 1, \"step\": \"done\"}], \"limit\": 100}\n{\"marks\": [{\"ms\": 0, \"order\": 1, \"step\": \"risk\"}, {\"ms\": 101, \"order\": 1, \"step\": \"done\"}], \"limit\": 100}\n",
+          "note": "exactly the limit and one more"
+        },
+        {
+          "input": "1\n{\"marks\": [{\"ms\": 0, \"order\": 1, \"step\": \"received\"}, {\"ms\": 0, \"order\": 1, \"step\": \"risk\"}, {\"ms\": 20, \"order\": 1, \"step\": \"margin\"}, {\"ms\": 40, \"order\": 1, \"step\": \"done\"}], \"limit\": 10}\n",
+          "note": "a step of 0 ms is listed, equal totals go by name"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"marks\": [{\"ms\": 0, \"order\": 12, \"step\": \"received\"}, {\"ms\": 1, \"order\": 9, \"step\": \"received\"}, {\"ms\": 900, \"order\": 12, \"step\": \"exchange\"}], \"limit\": 10}\n",
+          "note": "only hanging orders, sorted by number"
+        },
+        {
+          "input": "1\n{\"marks\": [{\"ms\": 0, \"order\": 1, \"step\": \"risk\"}, {\"ms\": 90, \"order\": 1, \"step\": \"done\"}, {\"ms\": 100, \"order\": 2, \"step\": \"risk\"}, {\"ms\": 190, \"order\": 2, \"step\": \"done\"}, {\"ms\": 200, \"order\": 3, \"step\": \"risk\"}, {\"ms\": 210, \"order\": 3, \"step\": \"exchange\"}, {\"ms\": 310, \"order\": 3, \"step\": \"done\"}], \"limit\": 95}\n",
+          "note": "a hundred fast risk checks would hide one slow exchange"
+        },
+        {
+          "input": "1\n{\"marks\": [{\"ms\": 0, \"order\": 1, \"step\": \"exchange\"}, {\"ms\": 30, \"order\": 1, \"step\": \"exchange\"}, {\"ms\": 70, \"order\": 1, \"step\": \"exchange\"}, {\"ms\": 71, \"order\": 1, \"step\": \"done\"}], \"limit\": 50}\n",
+          "note": "the same step three times in one order"
+        },
+        {
+          "input": "1\n{\"marks\": [{\"ms\": 5, \"order\": 1, \"step\": \"done\"}, {\"ms\": 5, \"order\": 2, \"step\": \"received\"}], \"limit\": 1}\n",
+          "note": "an order that is only a done"
+        },
+        {
+          "input": "1\n{\"marks\": [{\"ms\": 0, \"order\": 3, \"step\": \"received\"}, {\"ms\": 0, \"order\": 2, \"step\": \"received\"}, {\"ms\": 0, \"order\": 2, \"step\": \"risk\"}, {\"ms\": 0, \"order\": 3, \"step\": \"margin\"}, {\"ms\": 50, \"order\": 2, \"step\": \"done\"}, {\"ms\": 80, \"order\": 3, \"step\": \"done\"}], \"limit\": 40}\n",
+          "note": "all orders in the same millisecond, then apart"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          12,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          25,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          25,
+          "again"
+        ],
+        [
+          4,
+          60,
+          25,
+          "limit"
+        ],
+        [
+          5,
+          60,
+          25,
+          "hang"
+        ],
+        [
+          6,
+          40,
+          60,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          1,
+          8000,
+          "mix"
+        ],
+        [
+          12,
+          1,
+          8000,
+          "again"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          40,
+          "limit"
+        ],
+        [
+          22,
+          100,
+          40,
+          "hang"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the marks of one slow order of sample 1 under each other. To which step does each difference belong?",
+    "You know whether an order is slow only at its `done`. So keep its marks together until then.",
+    "For each order keep a list of (ms, step). For neighbours in that list, the difference belongs to the step of the first one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k · n) per case, k the number of orders",
+      "space": "O(n)",
+      "summary": "Take one order at a time, pick its marks out of the whole log, and add up its steps if it was slow."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n) per case",
+      "space": "O(n)",
+      "summary": "Group the marks by order in one pass; each finished slow order then adds the difference of neighbouring marks to the step that began."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "The average says \"risk is slowest\". Why may that be the wrong team to call?",
+    "back": "The average is made by the many fast requests. Take only the slow ones, give the time between two marks to the step that began, and add up. Look at the ones that never finished apart."
+  },
+  "related": [
+    "fde-one-order-nobody-finds",
+    "fde-morning-with-no-errors",
+    "web-gas-counter-by-noon"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Slow Orders ka Har Step mein Laga Time",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `marks` aur `limit`.",
+      "output_format": "Har case ke liye JSON ki ek line: wo dict jo tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of marks in a case ≤ 8000`\n- `0 ≤ ms ≤ 30000000, never smaller than in the mark before`\n- `1 ≤ limit ≤ 100000`\n- `1 ≤ order ≤ 999999`",
+      "statement_rules": {
+        "output_when_empty": "Marks na hon to slow 0 hai aur dono lists khaali hain.",
+        "ties": "Jin steps ka kul time barabar hai wo naam ke string order mein aate hain."
+      },
+      "hints": [
+        "Sample 1 ke ek slow order ke marks ek ke neeche ek likho. Har antar kis step ka hai?",
+        "Order slow hai ya nahi, ye `done` par hi pata chalta hai. Isliye tab tak uske marks saath rakho.",
+        "Har order ke liye (ms, step) ki list rakho. List ke padosiyon mein antar pehle wale ke step ka hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek-ek order lo, poore log se uske marks nikalo, aur agar wo slow tha to uske steps jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek pass mein marks ko order ke hisaab se group karo; phir har khatam hua slow order padosi marks ka antar us step mein jodta hai jo shuru hua tha."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Order 1 ne 36 ms liye, theek hai. Order 2 ne 955 ms liye: 35 `received` mein, 20 `risk` mein aur 900 `exchange` mein. Order 1 ka risk check nahi ginta."
+            },
+            {
+              "explanation": "Case 1: order 7 do baar exchange par tha, 60 + 40 ms. Order 9 khatam nahi hua; wo `margin` mein atka hai aur naapa nahi jaata. Case 2: theek 50 ms slow nahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Average kehta hai \"risk sabse dheema hai\". Ye galat team kyun ho sakti hai?",
+        "back": "Average bahut saare tez requests se banta hai. Sirf dheeme lo, do marks ke beech ka time us step ko do jo shuru hua tha, aur jodo. Jo khatam hi nahi hue unhe alag dekho."
+      }
+    }
+  }
+}

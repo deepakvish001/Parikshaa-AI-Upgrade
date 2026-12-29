@@ -1,0 +1,396 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-many-room-calls-one-turn",
+  "version": 1,
+  "title": "Batch Tool Calls That Can Run Together",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "agents",
+      "llm"
+    ],
+    "patterns": [
+      "conflict-batches",
+      "read-write-sets"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hotel story, tools and tests; the common practice of running tool calls together only when none writes what another one reads or writes.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f8",
+      "module": "Tools and arguments",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `tools`, `calls` and `limit`. The arguments that name a thing are texts or null. IDs are all different.",
+  "output_format": "For every case one line of JSON: your list of batches.",
+  "constraints": "- `1 ≤ t ≤ 100`\n- `0 ≤ number of calls ≤ 60, 1 ≤ limit ≤ 60`\n- `1 ≤ number of tools ≤ 12, 0 ≤ number of pairs in reads, in writes ≤ 4`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When there are no calls, return an empty list.",
+    "ties": "Of several possible batches, always the earliest one."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-two-writes-clash.py"
+      },
+      "expect": "WA",
+      "why": "Separates two writes but lets a read run beside a write of the same room, so the answer may be old or new by chance."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-rooms-is-no-room.py"
+      },
+      "expect": "WA",
+      "why": "Compares the missing argument like a name, so the list of all rooms runs together with a change of room 204."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reads-wait-too.py"
+      },
+      "expect": "WA",
+      "why": "Keeps two calls apart whenever they touch the same thing, so ten reads of one room run one after the other."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-last-batch.py"
+      },
+      "expect": "WA",
+      "why": "Puts each call at the last batch or after it, so a call that is free to run at once waits behind others."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"tools\": {\"room_status\": {\"reads\": [[\"room\", \"room\"]], \"writes\": []}, \"set_status\": {\"reads\": [], \"writes\": [[\"room\", \"room\"]]}}, \"calls\": [{\"id\": \"c1\", \"tool\": \"set_status\", \"args\": {\"room\": \"204\"}}, {\"id\": \"c2\", \"tool\": \"set_status\", \"args\": {\"room\": \"204\"}}, {\"id\": \"c3\", \"tool\": \"room_status\", \"args\": {\"room\": \"310\"}}], \"limit\": 1}\n",
+          "expected": "[[\"c1\"], [\"c2\"], [\"c3\"]]\n",
+          "explanation": "`c1` and `c2` write the same room, so they may not run together. `c3` clashes with nobody, but the limit is 1 and both batches are full."
+        },
+        {
+          "input": "2\n{\"tools\": {\"room_status\": {\"reads\": [[\"room\", \"room\"]], \"writes\": []}, \"send_cleaners\": {\"reads\": [], \"writes\": [[\"room\", \"room\"]]}, \"move_guest\": {\"reads\": [[\"guest\", \"guest\"]], \"writes\": [[\"room\", \"from_room\"], [\"room\", \"to_room\"]]}}, \"calls\": [{\"id\": \"a\", \"tool\": \"move_guest\", \"args\": {\"guest\": \"G7\", \"from_room\": \"204\", \"to_room\": \"310\"}}, {\"id\": \"b\", \"tool\": \"send_cleaners\", \"args\": {\"room\": \"204\"}}, {\"id\": \"c\", \"tool\": \"room_status\", \"args\": {\"room\": \"115\"}}, {\"id\": \"d\", \"tool\": \"room_status\", \"args\": {\"room\": \"115\"}}], \"limit\": 5}\n{\"tools\": {\"list_rooms\": {\"reads\": [[\"room\", null]], \"writes\": []}, \"bill_total\": {\"reads\": [[\"bill\", \"bill\"]], \"writes\": []}, \"send_cleaners\": {\"reads\": [], \"writes\": [[\"room\", \"room\"]]}}, \"calls\": [{\"id\": \"a\", \"tool\": \"send_cleaners\", \"args\": {\"room\": \"204\"}}, {\"id\": \"b\", \"tool\": \"list_rooms\", \"args\": {}}, {\"id\": \"c\", \"tool\": \"bill_total\", \"args\": {\"bill\": \"204\"}}, {\"id\": \"d\", \"tool\": \"send_cleaners\", \"args\": {\"room\": \"205\"}}], \"limit\": 2}\n",
+          "expected": "[[\"a\", \"c\", \"d\"], [\"b\"]]\n[[\"a\", \"c\"], [\"b\"], [\"d\"]]\n",
+          "explanation": "Case 1: the cleaners wait until the guest has moved; the two reads of room 115 run beside the move. Case 2: the list reads all rooms, so it waits for `a`, and `d` waits for the list. Bill 204 is no room."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"tools\": {\"weather\": {\"reads\": [], \"writes\": []}}, \"calls\": [], \"limit\": 3}\n",
+          "note": "no calls"
+        },
+        {
+          "input": "1\n{\"tools\": {\"weather\": {\"reads\": [], \"writes\": []}}, \"calls\": [{\"id\": \"x\", \"tool\": \"weather\", \"args\": {\"day\": \"Sunday\"}}], \"limit\": 1}\n",
+          "note": "one call that touches nothing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"tools\": {\"weather\": {\"reads\": [], \"writes\": []}}, \"calls\": [{\"id\": \"a\", \"tool\": \"weather\", \"args\": {}}, {\"id\": \"b\", \"tool\": \"weather\", \"args\": {}}, {\"id\": \"c\", \"tool\": \"weather\", \"args\": {}}], \"limit\": 3}\n{\"tools\": {\"weather\": {\"reads\": [], \"writes\": []}}, \"calls\": [{\"id\": \"a\", \"tool\": \"weather\", \"args\": {}}, {\"id\": \"b\", \"tool\": \"weather\", \"args\": {}}, {\"id\": \"c\", \"tool\": \"weather\", \"args\": {}}], \"limit\": 2}\n",
+          "note": "exactly as many calls as the limit, and one more"
+        },
+        {
+          "input": "2\n{\"tools\": {\"look\": {\"reads\": [[\"room\", \"room\"]], \"writes\": []}, \"set\": {\"reads\": [], \"writes\": [[\"room\", \"room\"]]}}, \"calls\": [{\"id\": \"a\", \"tool\": \"look\", \"args\": {\"room\": \"1\"}}, {\"id\": \"b\", \"tool\": \"set\", \"args\": {\"room\": \"1\"}}], \"limit\": 9}\n{\"tools\": {\"look\": {\"reads\": [[\"room\", \"room\"]], \"writes\": []}, \"set\": {\"reads\": [], \"writes\": [[\"room\", \"room\"]]}}, \"calls\": [{\"id\": \"a\", \"tool\": \"set\", \"args\": {\"room\": \"1\"}}, {\"id\": \"b\", \"tool\": \"look\", \"args\": {\"room\": \"1\"}}], \"limit\": 9}\n",
+          "note": "a read before a write clashes as well as a read after it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"tools\": {\"look\": {\"reads\": [[\"room\", \"room\"]], \"writes\": []}, \"set\": {\"reads\": [], \"writes\": [[\"room\", \"room\"]]}}, \"calls\": [{\"id\": \"a\", \"tool\": \"set\", \"args\": {\"room\": \"1\"}}, {\"id\": \"b\", \"tool\": \"look\", \"args\": {}}, {\"id\": \"c\", \"tool\": \"look\", \"args\": {\"room\": \"2\"}}], \"limit\": 9}\n{\"tools\": {\"look\": {\"reads\": [[\"room\", \"room\"]], \"writes\": []}, \"set\": {\"reads\": [], \"writes\": [[\"room\", \"room\"]]}}, \"calls\": [{\"id\": \"a\", \"tool\": \"look\", \"args\": {\"room\": \"7\"}}, {\"id\": \"b\", \"tool\": \"set\", \"args\": {\"room\": null}}, {\"id\": \"c\", \"tool\": \"look\", \"args\": {\"room\": \"8\"}}], \"limit\": 9}\n",
+          "note": "a missing and a null argument mean all rooms"
+        },
+        {
+          "input": "1\n{\"tools\": {\"move\": {\"reads\": [], \"writes\": [[\"room\", \"from_room\"], [\"room\", \"to_room\"]]}}, \"calls\": [{\"id\": \"a\", \"tool\": \"move\", \"args\": {\"from_room\": \"1\", \"to_room\": \"2\"}}, {\"id\": \"b\", \"tool\": \"move\", \"args\": {\"from_room\": \"2\", \"to_room\": \"3\"}}, {\"id\": \"c\", \"tool\": \"move\", \"args\": {\"from_room\": \"3\", \"to_room\": \"4\"}}, {\"id\": \"d\", \"tool\": \"move\", \"args\": {\"from_room\": \"1\", \"to_room\": \"9\"}}], \"limit\": 9}\n",
+          "note": "a chain: each waits for the one before"
+        },
+        {
+          "input": "1\n{\"tools\": {\"look\": {\"reads\": [[\"room\", \"room\"]], \"writes\": []}, \"set\": {\"reads\": [], \"writes\": [[\"room\", \"room\"]]}}, \"calls\": [{\"id\": \"a\", \"tool\": \"set\", \"args\": {\"room\": \"1\"}}, {\"id\": \"b\", \"tool\": \"set\", \"args\": {\"room\": \"1\"}}, {\"id\": \"c\", \"tool\": \"look\", \"args\": {\"room\": \"1\"}}, {\"id\": \"d\", \"tool\": \"look\", \"args\": {\"room\": \"5\"}}, {\"id\": \"e\", \"tool\": \"look\", \"args\": {\"room\": \"6\"}}, {\"id\": \"f\", \"tool\": \"look\", \"args\": {\"room\": \"7\"}}], \"limit\": 2}\n",
+          "note": "a full batch is passed, and a later call still fills an early hole"
+        },
+        {
+          "input": "1\n{\"tools\": {\"set_room\": {\"reads\": [], \"writes\": [[\"room\", \"no\"]]}, \"set_bill\": {\"reads\": [], \"writes\": [[\"bill\", \"no\"]]}}, \"calls\": [{\"id\": \"a\", \"tool\": \"set_room\", \"args\": {\"no\": \"204\"}}, {\"id\": \"b\", \"tool\": \"set_bill\", \"args\": {\"no\": \"204\"}}], \"limit\": 9}\n",
+          "note": "the same number in two kinds is not one thing"
+        },
+        {
+          "input": "1\n{\"tools\": {\"look\": {\"reads\": [[\"room\", \"room\"]], \"writes\": []}, \"reset\": {\"reads\": [], \"writes\": [[\"room\", null]]}}, \"calls\": [{\"id\": \"a\", \"tool\": \"look\", \"args\": {\"room\": \"1\"}}, {\"id\": \"b\", \"tool\": \"look\", \"args\": {\"room\": \"2\"}}, {\"id\": \"c\", \"tool\": \"reset\", \"args\": {}}, {\"id\": \"d\", \"tool\": \"look\", \"args\": {\"room\": \"1\"}}, {\"id\": \"e\", \"tool\": \"look\", \"args\": {\"room\": \"2\"}}], \"limit\": 9}\n",
+          "note": "a call that writes everything stands between two groups of reads"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "reads"
+        ],
+        [
+          3,
+          40,
+          6,
+          "writes"
+        ],
+        [
+          4,
+          40,
+          6,
+          "all"
+        ],
+        [
+          5,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          6,
+          40,
+          12,
+          "all"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          60,
+          "reads"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          20,
+          "all"
+        ],
+        [
+          22,
+          100,
+          20,
+          "reads"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First turn each call into two plain lists: which things it reads and which it writes, with one special value for \"all of this kind\".",
+    "Write a small function that says whether two calls clash. There are three pairs of lists to compare, not one.",
+    "Remember the batch number of every call. The first number to try is one more than the largest number among the earlier calls that clash; go up from there past full batches."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(c^3 · p^2) per case",
+      "space": "O(c · p)",
+      "summary": "Fill one batch after the other: go through the calls still waiting and take each one that clashes with no earlier call that is waiting or in this batch."
+    },
+    {
+      "name": "optimal",
+      "time": "O(c^2 · p^2) per case",
+      "space": "O(c · p)",
+      "summary": "Work out what each call reads and writes, compare it with every earlier call, and start looking for room one batch after the last clash."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Seven calls of one turn are placed one after the other into batches on a time line, two seconds for each batch. Choose how many calls may run together and press Play.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"limit","kind":"choice","label":{"en":"Calls together","hi-Latn":"Saath mein calls"},"values":["2","3","7"],"start":1}],"marks":[{"type":"rects","boxes":[[0.05,0.12,1.95,0.88]],"tone":"main","labels":["c1 read 110"]},{"type":"rects","boxes":[[0.05,0.12,1.95,0.88]],"tone":"bad","labels":["c1 read 110"]},{"type":"rects","boxes":[[2.05,1.12,3.95,1.88]],"tone":"main","labels":["c2 clean 110"]},{"type":"rects","boxes":[[0.05,0.12,1.95,0.88]],"tone":"mute","labels":["c1 read 110"]},{"type":"rects","boxes":[[2.05,1.12,3.95,1.88]],"tone":"mute","labels":["c2 clean 110"]},{"type":"rects","boxes":[[0.05,2.12,1.95,2.88]],"tone":"main","labels":["c3 read 115"]},{"type":"rects","boxes":[[2.05,1.12,3.95,1.88]],"tone":"bad","labels":["c2 clean 110"]},{"type":"rects","boxes":[[0.05,2.12,1.95,2.88]],"tone":"mute","labels":["c3 read 115"]},{"type":"rects","boxes":[[4.05,3.12,5.95,3.88]],"tone":"main","labels":["c4 read 110"]},{"type":"rects","boxes":[[4.05,3.12,5.95,3.88]],"tone":"mute","labels":["c4 read 110"]},{"type":"rects","boxes":[[2.05,4.12,3.95,4.88]],"tone":"main","labels":["c5 read 118"]},{"type":"rects","boxes":[[2.05,4.12,3.95,4.88]],"tone":"mute","labels":["c5 read 118"]},{"type":"rects","boxes":[[4.05,5.12,5.95,5.88]],"tone":"main","labels":["c6 list all"]},{"type":"rects","boxes":[[2.05,4.12,3.95,4.88]],"tone":"bad","labels":["c5 read 118"]},{"type":"rects","boxes":[[4.05,5.12,5.95,5.88]],"tone":"bad","labels":["c6 list all"]},{"type":"rects","boxes":[[6.05,6.12,7.95,6.88]],"tone":"main","labels":["c7 clean 118"]},{"type":"rects","boxes":[[0.05,4.12,1.95,4.88]],"tone":"main","labels":["c5 read 118"]},{"type":"rects","boxes":[[0.05,4.12,1.95,4.88]],"tone":"mute","labels":["c5 read 118"]},{"type":"rects","boxes":[[0.05,4.12,1.95,4.88]],"tone":"bad","labels":["c5 read 118"]}],"scenes":[{"frames":[{"caption":{"en":"c1 (read 110) clashes with no earlier call. It goes into batch 1.","hi-Latn":"c1 (read 110) kisi pehle wali call se nahi takraati. Ye batch 1 mein jaati hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,7],"marks":[0],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"yLabel":{"en":"call","hi-Latn":"call"},"yDown":true,"hideNumbers":"y"}],"readouts":[{"label":{"en":"batches","hi-Latn":"batches"},"value":"1"},{"label":{"en":"seconds","hi-Latn":"seconds"},"value":"2","tone":"good"},{"label":{"en":"one by one","hi-Latn":"ek ek karke"},"value":"2"}]},{"caption":{"en":"c2 (clean 110) clashes with c1, so batch 2 is the first allowed. It goes into batch 2.","hi-Latn":"c2 (clean 110) c1 se takraati hai, isliye batch 2 se pehle nahi. Ye batch 2 mein jaati hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,7],"marks":[1,2],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"yLabel":{"en":"call","hi-Latn":"call"},"yDown":true,"hideNumbers":"y"}],"readouts":[{"label":{"en":"batches","hi-Latn":"batches"},"value":"2"},{"label":{"en":"seconds","hi-Latn":"seconds"},"value":"4","tone":"good"},{"label":{"en":"one by one","hi-Latn":"ek ek karke"},"value":"4"}]},{"caption":{"en":"c3 (read 115) clashes with no earlier call. It goes into batch 1.","hi-Latn":"c3 (read 115) kisi pehle wali call se nahi takraati. Ye batch 1 mein jaati hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,7],"marks":[3,4,5],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"yLabel":{"en":"call","hi-Latn":"call"},"yDown":true,"hideNumbers":"y"}],"readouts":[{"label":{"en":"batches","hi-Latn":"batches"},"value":"2"},{"label":{"en":"seconds","hi-Latn":"seconds"},"value":"4","tone":"good"},{"label":{"en":"one by one","hi-Latn":"ek ek karke"},"value":"6"}]},{"caption":{"en":"c4 (read 110) clashes with c2, so batch 3 is the first allowed. It goes into batch 3.","hi-Latn":"c4 (read 110) c2 se takraati hai, isliye batch 3 se pehle nahi. Ye batch 3 mein jaati hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,7],"marks":[3,6,7,8],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"yLabel":{"en":"call","hi-Latn":"call"},"yDown":true,"hideNumbers":"y"}],"readouts":[{"label":{"en":"batches","hi-Latn":"batches"},"value":"3"},{"label":{"en":"seconds","hi-Latn":"seconds"},"value":"6","tone":"good"},{"label":{"en":"one by one","hi-Latn":"ek ek karke"},"value":"8"}]},{"caption":{"en":"c5 (read 118) clashes with no earlier call; full batches are passed, it goes into batch 2.","hi-Latn":"c5 (read 118) kisi pehle wali call se nahi takraati; bhare batches chhodkar ye batch 2 mein jaati hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,7],"marks":[3,4,7,9,10],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"yLabel":{"en":"call","hi-Latn":"call"},"yDown":true,"hideNumbers":"y"}],"readouts":[{"label":{"en":"batches","hi-Latn":"batches"},"value":"3"},{"label":{"en":"seconds","hi-Latn":"seconds"},"value":"6","tone":"good"},{"label":{"en":"one by one","hi-Latn":"ek ek karke"},"value":"10"}]},{"caption":{"en":"c6 (list all) clashes with c2, so batch 3 is the first allowed. It goes into batch 3.","hi-Latn":"c6 (list all) c2 se takraati hai, isliye batch 3 se pehle nahi. Ye batch 3 mein jaati hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,7],"marks":[3,6,7,9,11,12],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"yLabel":{"en":"call","hi-Latn":"call"},"yDown":true,"hideNumbers":"y"}],"readouts":[{"label":{"en":"batches","hi-Latn":"batches"},"value":"3"},{"label":{"en":"seconds","hi-Latn":"seconds"},"value":"6","tone":"good"},{"label":{"en":"one by one","hi-Latn":"ek ek karke"},"value":"12"}]},{"caption":{"en":"c7 (clean 118) clashes with c5, c6, so batch 4 is the first allowed. It goes into batch 4.","hi-Latn":"c7 (clean 118) c5, c6 se takraati hai, isliye batch 4 se pehle nahi. Ye batch 4 mein jaati hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,7],"marks":[3,4,7,9,13,14,15],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"yLabel":{"en":"call","hi-Latn":"call"},"yDown":true,"hideNumbers":"y"}],"readouts":[{"label":{"en":"batches","hi-Latn":"batches"},"value":"4"},{"label":{"en":"seconds","hi-Latn":"seconds"},"value":"8","tone":"good"},{"label":{"en":"one by one","hi-Latn":"ek ek karke"},"value":"14"}]}]},{"frames":[{"caption":{"en":"c1 (read 110) clashes with no earlier call. It goes into batch 1.","hi-Latn":"c1 (read 110) kisi pehle wali call se nahi takraati. Ye batch 1 mein jaati hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,7],"marks":[0],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"yLabel":{"en":"call","hi-Latn":"call"},"yDown":true,"hideNumbers":"y"}],"readouts":[{"label":{"en":"batches","hi-Latn":"batches"},"value":"1"},{"label":{"en":"seconds","hi-Latn":"seconds"},"value":"2","tone":"good"},{"label":{"en":"one by one","hi-Latn":"ek ek karke"},"value":"2"}]},{"caption":{"en":"c2 (clean 110) clashes with c1, so batch 2 is the first allowed. It goes into batch 2.","hi-Latn":"c2 (clean 110) c1 se takraati hai, isliye batch 2 se pehle nahi. Ye batch 2 mein jaati hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,7],"marks":[1,2],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"yLabel":{"en":"call","hi-Latn":"call"},"yDown":true,"hideNumbers":"y"}],"readouts":[{"label":{"en":"batches","hi-Latn":"batches"},"value":"2"},{"label":{"en":"seconds","hi-Latn":"seconds"},"value":"4","tone":"good"},{"label":{"en":"one by one","hi-Latn":"ek ek karke"},"value":"4"}]},{"caption":{"en":"c3 (read 115) clashes with no earlier call. It goes into batch 1.","hi-Latn":"c3 (read 115) kisi pehle wali call se nahi takraati. Ye batch 1 mein jaati hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,7],"marks":[3,4,5],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"yLabel":{"en":"call","hi-Latn":"call"},"yDown":true,"hideNumbers":"y"}],"readouts":[{"label":{"en":"batches","hi-Latn":"batches"},"value":"2"},{"label":{"en":"seconds","hi-Latn":"seconds"},"value":"4","tone":"good"},{"label":{"en":"one by one","hi-Latn":"ek ek karke"},"value":"6"}]},{"caption":{"en":"c4 (read 110) clashes with c2, so batch 3 is the first allowed. It goes into batch 3.","hi-Latn":"c4 (read 110) c2 se takraati hai, isliye batch 3 se pehle nahi. Ye batch 3 mein jaati hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,7],"marks":[3,6,7,8],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"yLabel":{"en":"call","hi-Latn":"call"},"yDown":true,"hideNumbers":"y"}],"readouts":[{"label":{"en":"batches","hi-Latn":"batches"},"value":"3"},{"label":{"en":"seconds","hi-Latn":"seconds"},"value":"6","tone":"good"},{"label":{"en":"one by one","hi-Latn":"ek ek karke"},"value":"8"}]},{"caption":{"en":"c5 (read 118) clashes with no earlier call. It goes into batch 1.","hi-Latn":"c5 (read 118) kisi pehle wali call se nahi takraati. Ye batch 1 mein jaati hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,7],"marks":[3,4,7,9,16],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"yLabel":{"en":"call","hi-Latn":"call"},"yDown":true,"hideNumbers":"y"}],"readouts":[{"label":{"en":"batches","hi-Latn":"batches"},"value":"3"},{"label":{"en":"seconds","hi-Latn":"seconds"},"value":"6","tone":"good"},{"label":{"en":"one by one","hi-Latn":"ek ek karke"},"value":"10"}]},{"caption":{"en":"c6 (list all) clashes with c2, so batch 3 is the first allowed. It goes into batch 3.","hi-Latn":"c6 (list all) c2 se takraati hai, isliye batch 3 se pehle nahi. Ye batch 3 mein jaati hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,7],"marks":[3,6,7,9,17,12],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"yLabel":{"en":"call","hi-Latn":"call"},"yDown":true,"hideNumbers":"y"}],"readouts":[{"label":{"en":"batches","hi-Latn":"batches"},"value":"3"},{"label":{"en":"seconds","hi-Latn":"seconds"},"value":"6","tone":"good"},{"label":{"en":"one by one","hi-Latn":"ek ek karke"},"value":"12"}]},{"caption":{"en":"c7 (clean 118) clashes with c5, c6, so batch 4 is the first allowed. It goes into batch 4.","hi-Latn":"c7 (clean 118) c5, c6 se takraati hai, isliye batch 4 se pehle nahi. Ye batch 4 mein jaati hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,7],"marks":[3,4,7,9,18,14,15],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"yLabel":{"en":"call","hi-Latn":"call"},"yDown":true,"hideNumbers":"y"}],"readouts":[{"label":{"en":"batches","hi-Latn":"batches"},"value":"4"},{"label":{"en":"seconds","hi-Latn":"seconds"},"value":"8","tone":"good"},{"label":{"en":"one by one","hi-Latn":"ek ek karke"},"value":"14"}]}]},{"frames":[{"caption":{"en":"c1 (read 110) clashes with no earlier call. It goes into batch 1.","hi-Latn":"c1 (read 110) kisi pehle wali call se nahi takraati. Ye batch 1 mein jaati hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,7],"marks":[0],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"yLabel":{"en":"call","hi-Latn":"call"},"yDown":true,"hideNumbers":"y"}],"readouts":[{"label":{"en":"batches","hi-Latn":"batches"},"value":"1"},{"label":{"en":"seconds","hi-Latn":"seconds"},"value":"2","tone":"good"},{"label":{"en":"one by one","hi-Latn":"ek ek karke"},"value":"2"}]},{"caption":{"en":"c2 (clean 110) clashes with c1, so batch 2 is the first allowed. It goes into batch 2.","hi-Latn":"c2 (clean 110) c1 se takraati hai, isliye batch 2 se pehle nahi. Ye batch 2 mein jaati hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,7],"marks":[1,2],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"yLabel":{"en":"call","hi-Latn":"call"},"yDown":true,"hideNumbers":"y"}],"readouts":[{"label":{"en":"batches","hi-Latn":"batches"},"value":"2"},{"label":{"en":"seconds","hi-Latn":"seconds"},"value":"4","tone":"good"},{"label":{"en":"one by one","hi-Latn":"ek ek karke"},"value":"4"}]},{"caption":{"en":"c3 (read 115) clashes with no earlier call. It goes into batch 1.","hi-Latn":"c3 (read 115) kisi pehle wali call se nahi takraati. Ye batch 1 mein jaati hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,7],"marks":[3,4,5],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"yLabel":{"en":"call","hi-Latn":"call"},"yDown":true,"hideNumbers":"y"}],"readouts":[{"label":{"en":"batches","hi-Latn":"batches"},"value":"2"},{"label":{"en":"seconds","hi-Latn":"seconds"},"value":"4","tone":"good"},{"label":{"en":"one by one","hi-Latn":"ek ek karke"},"value":"6"}]},{"caption":{"en":"c4 (read 110) clashes with c2, so batch 3 is the first allowed. It goes into batch 3.","hi-Latn":"c4 (read 110) c2 se takraati hai, isliye batch 3 se pehle nahi. Ye batch 3 mein jaati hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,7],"marks":[3,6,7,8],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"yLabel":{"en":"call","hi-Latn":"call"},"yDown":true,"hideNumbers":"y"}],"readouts":[{"label":{"en":"batches","hi-Latn":"batches"},"value":"3"},{"label":{"en":"seconds","hi-Latn":"seconds"},"value":"6","tone":"good"},{"label":{"en":"one by one","hi-Latn":"ek ek karke"},"value":"8"}]},{"caption":{"en":"c5 (read 118) clashes with no earlier call. It goes into batch 1.","hi-Latn":"c5 (read 118) kisi pehle wali call se nahi takraati. Ye batch 1 mein jaati hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,7],"marks":[3,4,7,9,16],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"yLabel":{"en":"call","hi-Latn":"call"},"yDown":true,"hideNumbers":"y"}],"readouts":[{"label":{"en":"batches","hi-Latn":"batches"},"value":"3"},{"label":{"en":"seconds","hi-Latn":"seconds"},"value":"6","tone":"good"},{"label":{"en":"one by one","hi-Latn":"ek ek karke"},"value":"10"}]},{"caption":{"en":"c6 (list all) clashes with c2, so batch 3 is the first allowed. It goes into batch 3.","hi-Latn":"c6 (list all) c2 se takraati hai, isliye batch 3 se pehle nahi. Ye batch 3 mein jaati hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,7],"marks":[3,6,7,9,17,12],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"yLabel":{"en":"call","hi-Latn":"call"},"yDown":true,"hideNumbers":"y"}],"readouts":[{"label":{"en":"batches","hi-Latn":"batches"},"value":"3"},{"label":{"en":"seconds","hi-Latn":"seconds"},"value":"6","tone":"good"},{"label":{"en":"one by one","hi-Latn":"ek ek karke"},"value":"12"}]},{"caption":{"en":"c7 (clean 118) clashes with c5, c6, so batch 4 is the first allowed. It goes into batch 4.","hi-Latn":"c7 (clean 118) c5, c6 se takraati hai, isliye batch 4 se pehle nahi. Ye batch 4 mein jaati hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,7],"marks":[3,4,7,9,18,14,15],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"yLabel":{"en":"call","hi-Latn":"call"},"yDown":true,"hideNumbers":"y"}],"readouts":[{"label":{"en":"batches","hi-Latn":"batches"},"value":"4"},{"label":{"en":"seconds","hi-Latn":"seconds"},"value":"8","tone":"good"},{"label":{"en":"one by one","hi-Latn":"ek ek karke"},"value":"14"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "When may two tool calls of one turn run at the same time?",
+    "back": "When neither writes something that the other reads or writes. Two reads are always fine. A call without a named thing touches all of them. Calls that clash keep their order."
+  },
+  "related": [
+    "fde-each-hotel-own-tools",
+    "fde-charge-on-unknown-booking",
+    "fde-front-desk-helper-tools"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Saath Chal Sakne wali Tool Calls ke Batches Banao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `tools`, `calls` aur `limit`. Jo arguments kisi cheez ka naam dete hain wo texts ya null hain. Saare IDs alag hain.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhari batches ki list.",
+      "constraints": "- `1 ≤ t ≤ 100`\n- `0 ≤ number of calls ≤ 60, 1 ≤ limit ≤ 60`\n- `1 ≤ number of tools ≤ 12, 0 ≤ number of pairs in reads, in writes ≤ 4`",
+      "statement_rules": {
+        "output_when_empty": "Jab koi call na ho, khaali list return karo.",
+        "ties": "Kai batches mumkin hon to hamesha sabse pehla."
+      },
+      "hints": [
+        "Pehle har call ko do saadi lists mein badlo: kaunsi cheezein padhta hai aur kaunsi likhta hai, \"is kind ka sab kuch\" ke liye ek khaas value ke saath.",
+        "Ek chhota function likho jo bataye ki do calls takraati hain ya nahi. Lists ke teen jode milane hain, ek nahi.",
+        "Har call ka batch number yaad rakho. Pehla number jo try karna hai, wo pehle wali takraane wali calls ke sabse bade number se ek zyada hai; wahan se bhare hue batches ko chhodte hue upar jao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek ke baad ek batch bharo: jo calls baaki hain unpar chalo aur har wo call lo jo kisi pehle wali baaki ya isi batch ki call se nahi takraati."
+        },
+        {
+          "name": "optimal",
+          "summary": "Nikaalo ki har call kya padhti aur likhti hai, use har pehle wali call se milao, aur aakhri takraav ke agle batch se jagah dhoondhna shuru karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`c1` aur `c2` ek hi room ko likhte hain, isliye saath nahi chal sakte. `c3` kisi se nahi takraati, par limit 1 hai aur dono batches bhare hain."
+            },
+            {
+              "explanation": "Case 1: cleaners tab tak rukte hain jab tak guest shift na ho jaaye; room 115 ke dono reads usi ke saath chalte hain. Case 2: list saare rooms padhti hai, isliye wo `a` ka intezaar karti hai, aur `d` list ka. Bill 204 koi room nahi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek turn ki saat calls ek ke baad ek time line ke batches mein rakhi jaati hain, har batch do second ka. Chuno ki kitni calls saath chal sakti hain aur Play dabao."
+        }
+      ],
+      "revision_card": {
+        "front": "Ek turn ki do tool calls ek hi waqt kab chal sakti hain?",
+        "back": "Jab dono mein se koi aisi cheez na likhe jo doosri padhti ya likhti hai. Do reads hamesha theek hain. Jis call mein cheez ka naam nahi, wo sabko chhuti hai. Takraane wali calls apna kram rakhti hain."
+      }
+    }
+  }
+}

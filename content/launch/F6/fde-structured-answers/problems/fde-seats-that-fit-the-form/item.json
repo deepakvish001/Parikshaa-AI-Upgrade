@@ -1,0 +1,374 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-seats-that-fit-the-form",
+  "version": 1,
+  "title": "Validate a Request Against a Field List",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "llm",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "schema-validation",
+      "type-checks"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, field list and tests; the common practice of checking a model's output against a list of fields before using it.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f6",
+      "module": "Answers a program can use",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `request` and `fields`.",
+  "output_format": "For every case one line of JSON: the list you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of fields ≤ 12`\n- `0 ≤ number of keys in request ≤ 20`\n- `-10^9 ≤ min ≤ max ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "fields",
+      "type": "int",
+      "min": 1,
+      "max": 12,
+      "note": "how many fields the desk has"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A request without faults gives an empty list.",
+    "case": "Upper and lower case are different in allowed and in keys."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-true-is-a-number.py"
+      },
+      "expect": "WA",
+      "why": "Uses isinstance, and in Python True is an int, so \"travellers\": true passes as one traveller."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-is-missing.py"
+      },
+      "expect": "WA",
+      "why": "Tests with `not value`, so 0 children and a refundable of false are reported as missing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-turns-text-into-numbers.py"
+      },
+      "expect": "WA",
+      "why": "Converts with int() to be kind, so \"2\" and 2.0 pass the check and the airline still refuses them."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"request\": {\"kind\": \"flight\", \"travellers\": \"two\", \"class\": \"cheap\"}, \"fields\": [{\"name\": \"kind\", \"type\": \"text\", \"required\": true, \"allowed\": [\"flight\", \"train\"]}, {\"name\": \"travellers\", \"type\": \"whole\", \"required\": true, \"min\": 1, \"max\": 9}, {\"name\": \"class\", \"type\": \"text\", \"required\": false, \"allowed\": [\"economy\", \"business\"]}, {\"name\": \"to\", \"type\": \"text\", \"required\": true}]}\n{\"request\": {\"travellers\": 40, \"to\": \"Leh\"}, \"fields\": [{\"name\": \"travellers\", \"type\": \"whole\", \"required\": true, \"min\": 1, \"max\": 9}, {\"name\": \"to\", \"type\": \"text\", \"required\": true}, {\"name\": \"class\", \"type\": \"text\", \"required\": false}]}\n",
+          "expected": "[{\"field\": \"travellers\", \"problem\": \"wrong type\"}, {\"field\": \"class\", \"problem\": \"not allowed\"}, {\"field\": \"to\", \"problem\": \"missing\"}]\n[{\"field\": \"travellers\", \"problem\": \"out of range\"}]\n",
+          "explanation": "Case 1: `\"two\"` is a text and not a whole number, `\"cheap\"` is not one of the two classes, and `to` is not there. Case 2: 40 is above 9. `class` is absent, but it is not required."
+        },
+        {
+          "input": "1\n{\"request\": {\"children\": 0, \"travellers\": true, \"refundable\": false, \"price\": 4200, \"meal\": null}, \"fields\": [{\"name\": \"travellers\", \"type\": \"whole\", \"required\": true, \"min\": 1, \"max\": 9}, {\"name\": \"children\", \"type\": \"whole\", \"required\": true, \"min\": 0, \"max\": 6}, {\"name\": \"refundable\", \"type\": \"yesno\", \"required\": true}, {\"name\": \"meal\", \"type\": \"text\", \"required\": true}]}\n",
+          "expected": "[{\"field\": \"travellers\", \"problem\": \"wrong type\"}, {\"field\": \"meal\", \"problem\": \"missing\"}, {\"field\": \"price\", \"problem\": \"unknown field\"}]\n",
+          "explanation": "`true` is not a number of travellers. `0` children and `false` are real answers. `meal` is null, so it is missing, and the desk has no field `price`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"request\": {}, \"fields\": [{\"name\": \"meal\", \"type\": \"text\", \"required\": false}]}\n",
+          "note": "an empty request and one field that is not required"
+        },
+        {
+          "input": "1\n{\"request\": {}, \"fields\": [{\"name\": \"to\", \"type\": \"text\", \"required\": true}]}\n",
+          "note": "an empty request and one required field"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"request\": {\"travellers\": 1}, \"fields\": [{\"name\": \"travellers\", \"type\": \"whole\", \"required\": true, \"min\": 1, \"max\": 9}]}\n{\"request\": {\"travellers\": 9}, \"fields\": [{\"name\": \"travellers\", \"type\": \"whole\", \"required\": true, \"min\": 1, \"max\": 9}]}\n",
+          "note": "both limits themselves are allowed"
+        },
+        {
+          "input": "2\n{\"request\": {\"travellers\": 0}, \"fields\": [{\"name\": \"travellers\", \"type\": \"whole\", \"required\": true, \"min\": 1, \"max\": 9}]}\n{\"request\": {\"travellers\": 10}, \"fields\": [{\"name\": \"travellers\", \"type\": \"whole\", \"required\": true, \"min\": 1, \"max\": 9}]}\n",
+          "note": "one past each limit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"request\": {\"nights\": 2.0}, \"fields\": [{\"name\": \"nights\", \"type\": \"whole\", \"required\": true}]}\n{\"request\": {\"nights\": \"2\"}, \"fields\": [{\"name\": \"nights\", \"type\": \"whole\", \"required\": true}]}\n",
+          "note": "2.0 and \"2\" are not whole numbers here"
+        },
+        {
+          "input": "2\n{\"request\": {\"refundable\": 1}, \"fields\": [{\"name\": \"refundable\", \"type\": \"yesno\", \"required\": true}]}\n{\"request\": {\"refundable\": 0}, \"fields\": [{\"name\": \"refundable\", \"type\": \"yesno\", \"required\": false}]}\n",
+          "note": "0 and 1 are not yes or no"
+        },
+        {
+          "input": "3\n{\"request\": {\"to\": \" \\t \"}, \"fields\": [{\"name\": \"to\", \"type\": \"text\", \"required\": true, \"allowed\": [\"Goa\"]}]}\n{\"request\": {\"to\": \" \\t \"}, \"fields\": [{\"name\": \"to\", \"type\": \"text\", \"required\": false, \"allowed\": [\"Goa\"]}]}\n{\"request\": {\"nights\": \" \"}, \"fields\": [{\"name\": \"nights\", \"type\": \"whole\", \"required\": true}]}\n",
+          "note": "only spaces: missing when required, fine when not, whatever the type"
+        },
+        {
+          "input": "1\n{\"request\": {\"class\": \"Economy\", \"nights\": 99}, \"fields\": [{\"name\": \"class\", \"type\": \"text\", \"required\": false, \"allowed\": [\"economy\"]}, {\"name\": \"nights\", \"type\": \"whole\", \"required\": false, \"max\": 30}]}\n",
+          "note": "a field that is not required must still be right when it is there"
+        },
+        {
+          "input": "1\n{\"request\": {\"note\": \"x\", \"To\": \"Goa\", \"id\": 4, \"to\": \"Goa\"}, \"fields\": [{\"name\": \"to\", \"type\": \"text\", \"required\": true}]}\n",
+          "note": "unknown keys in alphabetical order, capital letters first"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "types"
+        ],
+        [
+          3,
+          40,
+          5,
+          "limits"
+        ],
+        [
+          4,
+          40,
+          4,
+          "extra"
+        ],
+        [
+          5,
+          60,
+          8,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          8,
+          "types"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          12,
+          "types"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "limits"
+        ],
+        [
+          22,
+          200,
+          6,
+          "extra"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What is `isinstance(True, int)` in Python? Try it before you check a whole number.",
+    "`0` and `False` are values that somebody gave. Which test tells them apart from a field that is not there?",
+    "For each field ask the four questions in order and stop at the first yes. Then go through the sorted keys that no field has."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(f² + k log k) per case",
+      "space": "O(f + k)",
+      "summary": "Make four separate lists, one for each problem over all fields, then pick for every field the first list that names it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(f + k log k) per case",
+      "space": "O(f + k)",
+      "summary": "One helper gives the first problem of one value or `None`; the main loop calls it for each field and then adds the unknown keys."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "The model's JSON can be read. What do you still check before another system gets it?",
+    "back": "That each needed field is there, has the right type (in Python True is an int, so look at the exact type), lies within its limits, is one of the allowed words, and that no key came which nobody knows."
+  },
+  "related": [
+    "fde-booking-hidden-in-the-reply",
+    "fde-one-bad-traveller-of-twelve",
+    "py-shop-bill-bad-amounts"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fields ki List se Request Validate Karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `request` aur `fields`.",
+      "output_format": "Har case ke liye JSON ki ek line: jo list tumne return ki.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of fields ≤ 12`\n- `0 ≤ number of keys in request ≤ 20`\n- `-10^9 ≤ min ≤ max ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Bina galti ki request ka jawab khaali list hai.",
+        "case": "allowed aur keys mein chhote aur bade akshar alag maane jaate hain."
+      },
+      "hints": [
+        "Python mein `isinstance(True, int)` kya deta hai? Poora number check karne se pehle ise chala kar dekho.",
+        "`0` aur `False` asli values hain jo kisi ne di hain. Kaunsa test unhe na di gayi field se alag karta hai?",
+        "Har field ke liye chaaron sawaal kram se poocho aur pehli haan par ruko. Phir un sorted keys ko dekho jo kisi field ki nahi hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Chaar alag lists banao, har problem ke liye ek, saari fields par; phir har field ke liye pehli list chuno jisme uska naam hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek helper ek value ki pehli problem ya `None` deta hai; main loop har field ke liye use bulata hai aur phir unknown keys jodta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: `\"two\"` text hai, poora number nahi; `\"cheap\"` do classes mein se nahi hai; aur `to` hai hi nahi. Case 2: 40, 9 se upar hai. `class` nahi hai, par wo required nahi hai."
+            },
+            {
+              "explanation": "`true` travellers ki ginti nahi hai. `0` children aur `false` asli jawab hain. `meal` null hai, isliye missing hai, aur desk ke paas `price` naam ki field nahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Model ka JSON padha ja sakta hai. Doosre system ko dene se pehle phir bhi kya check karoge?",
+        "back": "Har zaroori field hai, type sahi hai (Python mein True bhi int hai, isliye exact type dekho), limit ke andar hai, allowed words mein se hai, aur koi anjaan key nahi aayi."
+      }
+    }
+  }
+}

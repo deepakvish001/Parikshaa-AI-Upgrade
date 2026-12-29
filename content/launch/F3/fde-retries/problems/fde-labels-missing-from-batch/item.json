@@ -1,0 +1,387 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-labels-missing-from-batch",
+  "version": 1,
+  "title": "Retry Only the Failed Parts of a Batch",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "apis",
+      "retries"
+    ],
+    "patterns": [
+      "partial-failure",
+      "batching"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, records and tests; the common practice of repeating only the failed parts of a batch.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Retries that do no harm",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of mornings. Each of the next `t` lines is one morning as JSON: `refs`, `size`, `rounds`, and what the courier will do. `parts` gives for a reference its status at each time it is asked (`null` means missing from the results); after the last one it is `200`. `calls` gives the status of whole calls that fail, by the number of the call, from 1.",
+  "output_format": "For every morning one line of JSON: `result`, what you returned, and `sent`, the group of every call in order.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ references ≤ 200`\n- `1 ≤ size ≤ 50`\n- `1 ≤ rounds ≤ 10`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "rounds",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "For an empty sheet make no call and return both dicts empty.",
+    "ties": "The order of the sheet is the order of the first place where a reference stands."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-silent-about-missing-parts.py"
+      },
+      "expect": "WA",
+      "why": "Walks through the results that came, so a part missing from them is never asked again and never reported."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-the-place-for-the-name.py"
+      },
+      "expect": "WA",
+      "why": "Matches the results to the group by their place, so statuses land at the wrong parcels."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repeats-the-whole-group.py"
+      },
+      "expect": "WA",
+      "why": "Sends a whole group again when one part of it failed, so labels that are there already are asked for again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-a-failed-call-ends-it.py"
+      },
+      "expect": "WA",
+      "why": "Gives up the group when the whole call fails with 503, although this is the easiest failure to repeat."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"refs\": [\"P1\", \"P2\", \"P3\"], \"size\": 2, \"rounds\": 3, \"parts\": {\"P1\": [503], \"P2\": [429]}, \"calls\": {}}\n",
+          "expected": "{\"result\": {\"failed\": {}, \"labels\": {\"P1\": \"L-P1\", \"P2\": \"L-P2\", \"P3\": \"L-P3\"}}, \"sent\": [[\"P1\", \"P2\"], [\"P3\"], [\"P1\", \"P2\"]]}\n",
+          "explanation": "In round 1 both parts of the first group fail and P3 gets its label. Round 2 asks only for P1 and P2."
+        },
+        {
+          "input": "2\n{\"refs\": [\"P1\", \"P2\", \"P1\", \"P3\", \"P4\"], \"size\": 3, \"rounds\": 2, \"parts\": {\"P2\": [null], \"P3\": [422], \"P4\": [500, null]}, \"calls\": {}}\n{\"refs\": [\"K1\", \"K2\"], \"size\": 5, \"rounds\": 2, \"parts\": {\"K2\": [503]}, \"calls\": {\"1\": 503}}\n",
+          "expected": "{\"result\": {\"failed\": {\"P3\": 422, \"P4\": null}, \"labels\": {\"P1\": \"L-P1\", \"P2\": \"L-P2\"}}, \"sent\": [[\"P1\", \"P2\", \"P3\"], [\"P4\"], [\"P2\", \"P4\"]]}\n{\"result\": {\"failed\": {\"K2\": 503}, \"labels\": {\"K1\": \"L-K1\"}}, \"sent\": [[\"K1\", \"K2\"], [\"K1\", \"K2\"]]}\n",
+          "explanation": "Morning 1: P2 was missing and is asked again, 422 is final, and P4 is missing in its last try. Morning 2: the first call fails as a whole, and in the second K2 fails alone."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"refs\": [], \"size\": 5, \"rounds\": 3, \"parts\": {}, \"calls\": {}}\n",
+          "note": "an empty sheet: no call at all"
+        },
+        {
+          "input": "1\n{\"refs\": [\"P1\"], \"size\": 1, \"rounds\": 1, \"parts\": {\"P1\": [null]}, \"calls\": {}}\n",
+          "note": "one label, one round, missing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"refs\": [\"P1\", \"P2\", \"P3\"], \"size\": 3, \"rounds\": 1, \"parts\": {}, \"calls\": {}}\n{\"refs\": [\"P1\", \"P2\", \"P3\", \"P4\"], \"size\": 3, \"rounds\": 1, \"parts\": {}, \"calls\": {}}\n",
+          "note": "exactly size references, and one more"
+        },
+        {
+          "input": "2\n{\"refs\": [\"P1\"], \"size\": 1, \"rounds\": 3, \"parts\": {\"P1\": [503, null]}, \"calls\": {}}\n{\"refs\": [\"P1\"], \"size\": 1, \"rounds\": 2, \"parts\": {\"P1\": [503, null]}, \"calls\": {}}\n",
+          "note": "good in the last round, and one round too late"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"refs\": [\"P1\", \"P2\", \"P3\", \"P4\", \"P5\", \"P6\"], \"size\": 3, \"rounds\": 2, \"parts\": {\"P2\": [500], \"P5\": [429], \"P6\": [null]}, \"calls\": {}}\n",
+          "note": "the open parts of two groups are packed together in the next round"
+        },
+        {
+          "input": "1\n{\"refs\": [\"P1\", \"P2\", \"P3\"], \"size\": 2, \"rounds\": 3, \"parts\": {}, \"calls\": {\"1\": 401}}\n",
+          "note": "a whole call with a final status"
+        },
+        {
+          "input": "1\n{\"refs\": [\"A\", \"B\", \"C\", \"D\", \"E\", \"F\", \"G\", \"H\", \"I\"], \"size\": 9, \"rounds\": 2, \"parts\": {\"A\": [0], \"B\": [429], \"C\": [500], \"D\": [502], \"E\": [503], \"F\": [504], \"G\": [501], \"H\": [400], \"I\": [null]}, \"calls\": {}}\n",
+          "note": "every kind of failure once"
+        },
+        {
+          "input": "1\n{\"refs\": [\"P2\", \"P1\", \"P2\", \"P3\", \"P1\", \"P2\"], \"size\": 2, \"rounds\": 2, \"parts\": {\"P2\": [503]}, \"calls\": {}}\n",
+          "note": "repeats in the sheet, far apart"
+        },
+        {
+          "input": "1\n{\"refs\": [\"P1\", \"P2\"], \"size\": 2, \"rounds\": 4, \"parts\": {\"P1\": [504, 404], \"P2\": [null, null, null, null]}, \"calls\": {}}\n",
+          "note": "an open part that turns out to be wrong in the next round"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          9,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          8,
+          "holes"
+        ],
+        [
+          4,
+          40,
+          8,
+          "down"
+        ],
+        [
+          5,
+          80,
+          10,
+          "mix"
+        ],
+        [
+          6,
+          80,
+          10,
+          "holes"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          15,
+          200,
+          "mix"
+        ],
+        [
+          12,
+          15,
+          200,
+          "holes"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          20,
+          "holes"
+        ],
+        [
+          22,
+          100,
+          20,
+          "down"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "After one round every reference is in one of three states. Which three, and which of them does the next round need?",
+    "Turn the results of a call into a dict by `ref` before you use them. Then walk through the group you sent, not through the results you got.",
+    "Keep one dict with the last status of every open reference. A label or a final status takes a reference out of the open list; what is left after the last round goes to `failed`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(rounds * n)",
+      "space": "O(rounds * n)",
+      "summary": "Play the courier's own notes: for each round write a table row of what every open reference would get, then read the last entry of each."
+    },
+    {
+      "name": "optimal",
+      "time": "O(rounds * n)",
+      "space": "O(n)",
+      "summary": "Keep the open references with their last status; in each round look up every reference that was sent in the results by its name."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A batch call answers 200. What do you still have to look at before you say \"done\"?",
+    "back": "Every part that you sent, by its name: good, failed for good, may pass later, or not in the answer at all. Send only the last two again, and report what is left."
+  },
+  "related": [
+    "fde-courier-says-wait",
+    "fde-failed-calls-of-last-night"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Batch ke Sirf Fail Hue Hisse Retry Karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, subahon ki ginti. Agli `t` lines mein har ek subah JSON mein hai: `refs`, `size`, `rounds`, aur courier kya karega. `parts` ek reference ke liye har baar maange jaane par uska status deta hai (`null` matlab results se gayab); aakhri ke baad wo `200` hai. `calls` un poori calls ka status deta hai jo fail hoti hain, call ke number se, 1 se shuru.",
+      "output_format": "Har subah ke liye JSON ki ek line: `result`, jo tumne return kiya, aur `sent`, har call ka group kram se.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ references ≤ 200`\n- `1 ≤ size ≤ 50`\n- `1 ≤ rounds ≤ 10`",
+      "statement_rules": {
+        "output_when_empty": "Khaali sheet ke liye koi call mat karo aur dono dict khaali return karo.",
+        "ties": "Sheet ka kram wo hai jahan reference pehli baar aata hai."
+      },
+      "hints": [
+        "Ek round ke baad har reference teen mein se ek haalat mein hai. Kaunsi teen, aur agle round ko kaunsi chahiye?",
+        "Call ke results ko use karne se pehle `ref` se dict bana lo. Phir us group par chalo jo tumne bheja, na ki un results par jo mile.",
+        "Ek dict mein har khule reference ka aakhri status rakho. Label ya aakhri status reference ko khuli list se nikaal deta hai; aakhri round ke baad jo bacha wo `failed` mein jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Courier ke apne notes se khelo: har round ke liye table mein likho ki har khule reference ko kya milega, phir har ek ki aakhri entry padho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Khule references ko unke aakhri status ke saath rakho; har round mein bheje gaye har reference ko results mein uske naam se dhoondho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Round 1 mein pehle group ke dono hisse fail hote hain aur P3 ko label milta hai. Round 2 sirf P1 aur P2 maangta hai."
+            },
+            {
+              "explanation": "Subah 1: P2 gayab tha aur phir maanga jaata hai, 422 aakhri hai, aur P4 apni aakhri try mein gayab hai. Subah 2: pehli call poori fail hoti hai, aur doosri mein sirf K2."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Batch call 200 kehti hai. \"Done\" bolne se pehle aur kya dekhna hai?",
+        "back": "Har hissa jo tumne bheja, uske naam se: achha, hamesha ke liye fail, baad mein chal sakta hai, ya jawab mein hai hi nahi. Sirf aakhri do phir bhejo, aur jo bacha use batao."
+      }
+    }
+  }
+}

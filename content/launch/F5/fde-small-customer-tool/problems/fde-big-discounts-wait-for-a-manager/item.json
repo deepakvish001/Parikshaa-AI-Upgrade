@@ -1,0 +1,946 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-big-discounts-wait-for-a-manager",
+  "version": 1,
+  "title": "Manager Approval Queue for Held Bills",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "apis",
+      "security"
+    ],
+    "patterns": [
+      "approval",
+      "claim-before-await",
+      "four-eyes"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, pages, data, files, checks and editorial; the common ideas of a second person's approval and of taking a record before working on it are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f5",
+      "module": "A small tool for their team",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Go through the two stories of last week. In each, what did the server not know at the moment of the click?",
+    "The page can only offer. Put every question of the table of refusals into the routes, in one function that both decisions share, and let the click bring along the discount that was seen.",
+    "While billing works, the bill must no longer be `held`. Give it a state of your own and the manager's id before the first `await`, and take both back if billing throws."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "bills.js",
+        "content": {
+          "$file": "start/bills.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "bills.json",
+        "content": {
+          "$file": "start/bills.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "billing.js",
+        "content": {
+          "$file": "start/billing.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "billing.json",
+        "content": {
+          "$file": "start/billing.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "people.js",
+        "content": {
+          "$file": "start/people.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "page.js",
+        "content": {
+          "$file": "start/page.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "public/style.css",
+        "content": {
+          "$file": "start/public/style.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "two-managers-two-bills",
+      "why": "Leaves the bill held while billing works, so a second yes at the same moment sends it again.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/two-managers-two-bills/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "own-bill-by-hand",
+      "why": "Leaves out the buttons for one's own bill and does not ask again in the route.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/own-bill-by-hand/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "yes-to-whatever-it-is",
+      "why": "Does not compare the discount that was seen, so a yes to 15% sends out 40%.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/yes-to-whatever-it-is/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lost-when-billing-is-down",
+      "why": "Does not give the bill back when billing fails: it is on no list and can never be approved.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/lost-when-billing-is-down/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "farhans-morning",
+      "hidden": false,
+      "title": {
+        "en": "Farhan approves one, rejects one, and may not decide on his own",
+        "hg": "Farhan ek approve, ek reject karta hai, aur apne wale par faisla nahi kar sakta"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/as/farhan"
+        },
+        {
+          "do": "open",
+          "path": "/held"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "tbody td:nth-child(1)"
+          },
+          "are": [
+            "B-31",
+            "B-32",
+            "B-33"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "tbody td:nth-child(3)"
+          },
+          "are": [
+            "₹18400.00",
+            "₹52600.00",
+            "₹7200.00"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "tbody td:nth-child(4)"
+          },
+          "are": [
+            "15%",
+            "25%",
+            "12%"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "tbody td:nth-child(5)"
+          },
+          "are": [
+            "Leena Pawar",
+            "Farhan Sheikh",
+            "Omkar Bhide"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "tbody tr:nth-child(2) td:last-child"
+          },
+          "is": "You asked for this yourself."
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Approve B-31"
+          }
+        },
+        {
+          "expect": "address",
+          "is": "/held"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "tbody td:nth-child(1)"
+          },
+          "are": [
+            "B-32",
+            "B-33"
+          ]
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Reason, B-33"
+          },
+          "text": " Only for old customers ",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Reject B-33"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "tbody td:nth-child(1)"
+          },
+          "are": [
+            "B-32"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/api/bills/B-31"
+        },
+        {
+          "expect": "json",
+          "has": {
+            "state": "approved",
+            "decidedBy": "farhan",
+            "reason": null
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/bills/B-33"
+        },
+        {
+          "expect": "json",
+          "has": {
+            "state": "rejected",
+            "decidedBy": "farhan",
+            "reason": "Only for old customers"
+          }
+        },
+        {
+          "expect": "log",
+          "has": "customer got",
+          "times": 1
+        },
+        {
+          "expect": "log",
+          "has": "customer got B-31 with 15%",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "id": "managers-alone",
+      "hidden": false,
+      "title": {
+        "en": "Nobody logged in, the front office, and one's own bill",
+        "hg": "Koi logged in nahi, front office, aur apna bill"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/held"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "path": "/held",
+          "headers": {
+            "cookie": "desk=leena"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "expect": "body",
+          "lacks": "B-31"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/held/B-31/approve",
+          "form": {
+            "discount": "15"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/held/B-31/approve",
+          "form": {
+            "discount": "15"
+          },
+          "headers": {
+            "cookie": "desk=omkar"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/held/B-31/reject",
+          "form": {
+            "reason": "No"
+          },
+          "headers": {
+            "cookie": "desk=leena"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/held/B-32/approve",
+          "form": {
+            "discount": "25"
+          },
+          "headers": {
+            "cookie": "desk=farhan"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/held/B-32/reject",
+          "form": {
+            "reason": "No"
+          },
+          "headers": {
+            "cookie": "desk=farhan"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "expect": "log",
+          "has": "billing asked",
+          "times": 0
+        },
+        {
+          "do": "request",
+          "path": "/api/bills/B-31"
+        },
+        {
+          "expect": "json",
+          "has": {
+            "state": "held",
+            "decidedBy": null,
+            "reason": null
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/bills/B-32"
+        },
+        {
+          "expect": "json",
+          "has": {
+            "state": "held",
+            "decidedBy": null,
+            "reason": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/held/B-32/approve",
+          "form": {
+            "discount": "25"
+          },
+          "headers": {
+            "cookie": "desk=sushma"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/held"
+        },
+        {
+          "do": "request",
+          "path": "/api/bills/B-32"
+        },
+        {
+          "expect": "json",
+          "has": {
+            "state": "approved",
+            "decidedBy": "sushma",
+            "reason": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "fifteen-became-forty",
+      "hidden": false,
+      "title": {
+        "en": "The front office changes 15% to 40% after the page was opened",
+        "hg": "Page khulne ke baad front office 15% ko 40% kar deta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bills/B-31/discount",
+          "form": {
+            "discount": "40"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/held/B-31/approve",
+          "form": {
+            "discount": "15"
+          },
+          "headers": {
+            "cookie": "desk=farhan"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "body",
+          "has": "role=\"alert\""
+        },
+        {
+          "expect": "log",
+          "has": "billing asked",
+          "times": 0
+        },
+        {
+          "do": "request",
+          "path": "/api/bills/B-31"
+        },
+        {
+          "expect": "json",
+          "has": {
+            "state": "held",
+            "decidedBy": null,
+            "reason": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/held/B-31/approve",
+          "form": {
+            "discount": "40"
+          },
+          "headers": {
+            "cookie": "desk=farhan"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "log",
+          "has": "customer got B-31 with 40%",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "id": "same-moment",
+      "hidden": true,
+      "title": {
+        "en": "Two managers at the same moment",
+        "hg": "Do managers ek hi pal me"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/held/B-31/approve",
+              "form": {
+                "discount": "15"
+              },
+              "headers": {
+                "cookie": "desk=farhan"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/held/B-31/approve",
+              "form": {
+                "discount": "15"
+              },
+              "headers": {
+                "cookie": "desk=sushma"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 303,
+          "times": 1
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "times": 1
+        },
+        {
+          "expect": "log",
+          "has": "billing asked for B-31",
+          "times": 1
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/held/B-33/approve",
+              "form": {
+                "discount": "12"
+              },
+              "headers": {
+                "cookie": "desk=sushma"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/held/B-33/reject",
+              "form": {
+                "reason": "Too much"
+              },
+              "headers": {
+                "cookie": "desk=farhan"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 303,
+          "times": 1
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "times": 1
+        },
+        {
+          "do": "request",
+          "path": "/held",
+          "headers": {
+            "cookie": "desk=farhan"
+          }
+        },
+        {
+          "expect": "body",
+          "lacks": "B-31"
+        },
+        {
+          "expect": "body",
+          "lacks": "B-33"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/held/B-30/reject",
+          "form": {
+            "reason": "Again no"
+          },
+          "headers": {
+            "cookie": "desk=farhan"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "body",
+          "has": "Sushma Rao"
+        },
+        {
+          "do": "request",
+          "path": "/api/bills/B-30"
+        },
+        {
+          "expect": "json",
+          "has": {
+            "state": "rejected",
+            "decidedBy": "sushma",
+            "reason": "Had 10% last week"
+          }
+        }
+      ]
+    },
+    {
+      "id": "billing-is-down",
+      "hidden": true,
+      "title": {
+        "en": "Billing is down, and comes back",
+        "hg": "Billing band hai, phir wapas aata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/billing/down"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/held/B-31/approve",
+          "form": {
+            "discount": "15"
+          },
+          "headers": {
+            "cookie": "desk=sushma"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "do": "request",
+          "path": "/api/bills/B-31"
+        },
+        {
+          "expect": "json",
+          "has": {
+            "state": "held",
+            "decidedBy": null,
+            "reason": null
+          }
+        },
+        {
+          "do": "request",
+          "path": "/held",
+          "headers": {
+            "cookie": "desk=farhan"
+          }
+        },
+        {
+          "expect": "body",
+          "has": "Approve B-31"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/billing/up"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/held/B-31/approve",
+          "form": {
+            "discount": "15"
+          },
+          "headers": {
+            "cookie": "desk=farhan"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "do": "request",
+          "path": "/api/bills/B-31"
+        },
+        {
+          "expect": "json",
+          "has": {
+            "state": "approved",
+            "decidedBy": "farhan",
+            "reason": null
+          }
+        },
+        {
+          "expect": "log",
+          "has": "customer got B-31",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "id": "no-reason",
+      "hidden": true,
+      "title": {
+        "en": "A no without a reason, no such bill, and nothing left",
+        "hg": "Bina wajah ke nahi, aisa bill nahi, aur kuch baaki nahi"
+      },
+      "files": {
+        "bills.json": "[{\"id\":\"B-90\",\"customer\":\"Rao <& Co>\",\"paise\":100050,\"discount\":11,\"askedBy\":\"sushma\",\"state\":\"held\",\"decidedBy\":null,\"reason\":null}]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/held/B-90/reject",
+          "form": {
+            "reason": "   "
+          },
+          "headers": {
+            "cookie": "desk=farhan"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/api/bills/B-90"
+        },
+        {
+          "expect": "json",
+          "has": {
+            "state": "held",
+            "decidedBy": null,
+            "reason": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/held/B-99/approve",
+          "form": {
+            "discount": "11"
+          },
+          "headers": {
+            "cookie": "desk=farhan"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/held/B-99/reject",
+          "form": {
+            "reason": "No"
+          },
+          "headers": {
+            "cookie": "desk=farhan"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "open",
+          "path": "/as/farhan"
+        },
+        {
+          "do": "open",
+          "path": "/held"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "tbody td:nth-child(2)"
+          },
+          "are": [
+            "Rao <& Co>"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "tbody td:nth-child(3)"
+          },
+          "are": [
+            "₹1000.50"
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/held/B-90/reject",
+          "form": {
+            "reason": "Ask <me> first"
+          },
+          "headers": {
+            "cookie": "desk=farhan"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "do": "request",
+          "path": "/api/bills/B-90"
+        },
+        {
+          "expect": "json",
+          "has": {
+            "state": "rejected",
+            "decidedBy": "farhan",
+            "reason": "Ask <me> first"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/held",
+          "headers": {
+            "cookie": "desk=farhan"
+          }
+        },
+        {
+          "expect": "body",
+          "has": "Nothing is waiting."
+        },
+        {
+          "expect": "body",
+          "lacks": "<tbody"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-bills-ritu-can-send-again",
+    "fde-who-touched-the-phone-number",
+    "fde-head-office-price-list-in-june"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ruke Hue Bills ke liye Manager Approval Queue",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pichle hafte ki dono kahaniyan dekho. Har ek me click ke pal server ko kya nahi pata tha?",
+        "Page sirf offer kar sakta hai. Mana karne wali table ka har sawaal routes me daalo, ek function me jo dono faislon ka ho, aur click apne saath wo discount laaye jo dekha gaya tha.",
+        "Jab billing kaam kar raha hai, tab bill `held` nahi rehna chahiye. Pehle `await` se pehle use apna ek state aur manager ki id do, aur billing throw kare to dono wapas lo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

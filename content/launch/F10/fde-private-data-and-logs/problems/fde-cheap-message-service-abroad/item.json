@@ -1,0 +1,376 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-cheap-message-service-abroad",
+  "version": 1,
+  "title": "Pick a Service by Data Residency Rules",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1280,
+  "tags": {
+    "topics": [
+      "security",
+      "compliance"
+    ],
+    "patterns": [
+      "allow-list",
+      "data-residency"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a pathology lab, with our own services, prices and rules; checking where every copy of the data is kept is common practice.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f10",
+      "module": "Private data and logs",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON with `fields`, `services`, `kinds`, `allowed` and `home`.",
+  "output_format": "For every case one line of JSON with `service` and `why_not`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ len(fields) ≤ 12`, `0 ≤ len(services) ≤ 15`\n- `1 ≤ price ≤ 10000`, in paise for 100 messages\n- Service names differ. Every kind in `kinds` is in `allowed`. `\"*\"` stands alone in its list. No service itself lists `\"?\"` or `\"*\"`.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 1,
+      "max": 10000,
+      "note": "paise for 100 messages"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without services `service` is `null` and `why_not` is empty.",
+    "ties": "Equal prices go to the service that comes first in the list.",
+    "no_answer": "If no service is fit, `service` is `null` and the message is not sent."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-answer-is-no-place.py"
+      },
+      "expect": "WA",
+      "why": "Takes a missing list as \"there is none\", so the service that did not answer the lawyer passes the check."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-unknown-field-goes-anywhere.py"
+      },
+      "expect": "WA",
+      "why": "Skips a field that nobody has sorted yet, so a new field with a diagnosis in it leaves the country."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-field-will-do.py"
+      },
+      "expect": "WA",
+      "why": "Accepts a place as soon as one field allows it, so an open field opens the door for the patient's name."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"fields\": [\"name\", \"hb\"], \"services\": [{\"name\": \"Chirag SMS\", \"price\": 9, \"stores\": [\"US\"], \"backups\": [\"US\"], \"support\": [\"IN\"]}, {\"name\": \"Doot\", \"price\": 14, \"stores\": [\"IN\"], \"backups\": [], \"support\": [\"IN\"]}, {\"name\": \"Pawan\", \"price\": 20, \"stores\": [\"IN\"], \"backups\": [\"IN\"], \"support\": []}], \"kinds\": {\"name\": \"person\", \"hb\": \"health\", \"centre\": \"open\"}, \"allowed\": {\"person\": [\"IN\", \"SG\"], \"health\": [\"IN\"], \"open\": [\"*\"]}, \"home\": \"IN\"}\n{\"fields\": [\"centre\"], \"services\": [{\"name\": \"Chirag SMS\", \"price\": 9, \"stores\": [\"US\"], \"backups\": [\"US\"], \"support\": [\"IN\"]}, {\"name\": \"Doot\", \"price\": 14, \"stores\": [\"IN\"], \"backups\": [], \"support\": [\"IN\"]}], \"kinds\": {\"name\": \"person\", \"hb\": \"health\", \"centre\": \"open\"}, \"allowed\": {\"person\": [\"IN\", \"SG\"], \"health\": [\"IN\"], \"open\": [\"*\"]}, \"home\": \"IN\"}\n",
+          "expected": "{\"service\": \"Doot\", \"why_not\": {\"Chirag SMS\": [\"US\"]}}\n{\"service\": \"Chirag SMS\", \"why_not\": {}}\n",
+          "explanation": "Case 1: Chirag SMS is the cheapest, but nothing private may be in US, so it is out. Of the two that are fit, Doot costs less. Case 2: the centre's name may be anywhere, so the cheapest service wins."
+        },
+        {
+          "input": "3\n{\"fields\": [\"name\", \"hb\"], \"services\": [{\"name\": \"Tez\", \"price\": 11, \"stores\": [\"IN\"], \"support\": [\"IE\", \"IN\"]}], \"kinds\": {\"name\": \"person\", \"hb\": \"health\", \"centre\": \"open\"}, \"allowed\": {\"person\": [\"IN\", \"SG\"], \"health\": [\"IN\"], \"open\": [\"*\"]}, \"home\": \"IN\"}\n{\"fields\": [\"name\", \"centre\"], \"services\": [{\"name\": \"Chirag SMS\", \"price\": 9, \"stores\": [\"IN\"], \"backups\": [\"SG\"], \"support\": [\"IN\"]}], \"kinds\": {\"name\": \"person\", \"hb\": \"health\", \"centre\": \"open\"}, \"allowed\": {\"person\": [\"IN\", \"SG\"], \"health\": [\"IN\"], \"open\": [\"*\"]}, \"home\": \"IN\"}\n{\"fields\": [\"centre\", \"photo\"], \"services\": [{\"name\": \"Doot\", \"price\": 14, \"stores\": [\"SG\"], \"backups\": [], \"support\": []}], \"kinds\": {\"name\": \"person\", \"hb\": \"health\", \"centre\": \"open\"}, \"allowed\": {\"person\": [\"IN\", \"SG\"], \"health\": [\"IN\"], \"open\": [\"*\"]}, \"home\": \"IN\"}\n",
+          "expected": "{\"service\": null, \"why_not\": {\"Tez\": [\"?\", \"IE\"]}}\n{\"service\": \"Chirag SMS\", \"why_not\": {}}\n{\"service\": null, \"why_not\": {\"Doot\": [\"SG\"]}}\n",
+          "explanation": "Case 1: Tez has not said where its backups are, and some of its staff sit in IE. Case 2: SG is fine for a name and for a centre. Case 3: nobody has sorted `photo` yet, so it may be in IN only, and no service is left."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"fields\": [\"centre\"], \"services\": [], \"kinds\": {\"centre\": \"open\"}, \"allowed\": {\"open\": [\"*\"]}, \"home\": \"IN\"}\n",
+          "note": "no services"
+        },
+        {
+          "input": "1\n{\"fields\": [\"photo\"], \"services\": [{\"name\": \"A\", \"price\": 1, \"stores\": [], \"backups\": [], \"support\": []}], \"kinds\": {}, \"allowed\": {}, \"home\": \"IN\"}\n",
+          "note": "one service with no place at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"fields\": [\"name\"], \"services\": [{\"name\": \"Zed\", \"price\": 12, \"stores\": [\"IN\"], \"backups\": [], \"support\": []}, {\"name\": \"Abe\", \"price\": 12, \"stores\": [\"IN\"], \"backups\": [], \"support\": []}, {\"name\": \"Mid\", \"price\": 13, \"stores\": [\"IN\"], \"backups\": [], \"support\": []}], \"kinds\": {\"name\": \"person\"}, \"allowed\": {\"person\": [\"IN\"]}, \"home\": \"IN\"}\n",
+          "note": "equal prices: the first in the list"
+        },
+        {
+          "input": "1\n{\"fields\": [\"pin\"], \"services\": [{\"name\": \"A\", \"price\": 5, \"stores\": [\"IN\"], \"backups\": [\"IN\"], \"support\": []}, {\"name\": \"B\", \"price\": 6, \"stores\": [], \"backups\": [], \"support\": []}], \"kinds\": {\"pin\": \"secret\"}, \"allowed\": {\"secret\": []}, \"home\": \"IN\"}\n",
+          "note": "a kind that may be nowhere outside the lab"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"fields\": [\"name\"], \"services\": [{\"name\": \"Silent\", \"price\": 1, \"stores\": [\"IN\"], \"support\": [\"IN\"]}, {\"name\": \"None\", \"price\": 2, \"stores\": [\"IN\"], \"backups\": [], \"support\": [\"IN\"]}], \"kinds\": {\"name\": \"person\"}, \"allowed\": {\"person\": [\"IN\"]}, \"home\": \"IN\"}\n",
+          "note": "no backups, and no answer about backups"
+        },
+        {
+          "input": "1\n{\"fields\": [\"centre\", \"name\", \"slot\"], \"services\": [{\"name\": \"Far\", \"price\": 1, \"stores\": [\"US\"], \"backups\": [\"US\"], \"support\": [\"US\"]}], \"kinds\": {\"centre\": \"open\", \"slot\": \"open\", \"name\": \"person\"}, \"allowed\": {\"open\": [\"*\"], \"person\": [\"IN\"]}, \"home\": \"IN\"}\n",
+          "note": "an open field beside a private one"
+        },
+        {
+          "input": "1\n{\"fields\": [\"hb\"], \"services\": [{\"name\": \"A\", \"price\": 4, \"stores\": [\"IN\"], \"backups\": [\"IN\"], \"support\": [\"AE\", \"IN\", \"AE\"]}, {\"name\": \"B\", \"price\": 9000, \"stores\": [\"IN\"], \"backups\": [\"IN\"], \"support\": []}], \"kinds\": {\"hb\": \"health\"}, \"allowed\": {\"health\": [\"IN\"]}, \"home\": \"IN\"}\n",
+          "note": "only the support staff sits abroad"
+        },
+        {
+          "input": "1\n{\"fields\": [\"name\", \"bill\"], \"services\": [{\"name\": \"A\", \"price\": 4, \"stores\": [\"SG\"], \"backups\": [], \"support\": []}, {\"name\": \"B\", \"price\": 5, \"stores\": [\"IE\"], \"backups\": [], \"support\": []}, {\"name\": \"C\", \"price\": 6, \"stores\": [\"IN\"], \"backups\": [], \"support\": []}], \"kinds\": {\"name\": \"person\", \"bill\": \"money\"}, \"allowed\": {\"person\": [\"IN\", \"SG\"], \"money\": [\"IN\", \"IE\"]}, \"home\": \"IN\"}\n",
+          "note": "two fields with different countries: only what both allow"
+        },
+        {
+          "input": "1\n{\"fields\": [\"slot\"], \"services\": [{\"name\": \"A\", \"price\": 7}], \"kinds\": {\"slot\": \"open\"}, \"allowed\": {\"open\": [\"*\"]}, \"home\": \"IN\"}\n",
+          "note": "nobody answered anything, and the field is open"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          5,
+          "silent"
+        ],
+        [
+          3,
+          60,
+          5,
+          "newfield"
+        ],
+        [
+          4,
+          60,
+          6,
+          "mix"
+        ],
+        [
+          5,
+          60,
+          5,
+          "open"
+        ],
+        [
+          6,
+          80,
+          7,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          15,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          15,
+          "silent"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          8,
+          "newfield"
+        ],
+        [
+          22,
+          200,
+          8,
+          "silent"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First forget the prices. For one service, which places does its data reach?",
+    "For one place, ask every field: is this place all right for you? One \"no\" is enough.",
+    "`service.get(\"backups\", [\"?\"])` keeps \"no backups\" and \"not answered\" apart. Do not write `or [\"?\"]`, which joins them."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s · p · f) per case",
+      "space": "O(p)",
+      "summary": "Work out for every place in the case whether each field allows it, as a table, and then read the table for each service."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s · p · f) per case",
+      "space": "O(p)",
+      "summary": "For each service collect all its places, keep those that some field forbids, and compare prices only among the services with none."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "\"Our servers are in India.\" What else do you ask before data goes to a service?",
+    "back": "Where the backups are and from where the staff can look at it. No answer counts as a no, and a field nobody has sorted stays at home."
+  },
+  "related": [
+    "fde-old-reports-and-a-court-case",
+    "fde-lists-for-the-sugar-study",
+    "fde-request-log-for-the-support-desk"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Data Residency Rules se Service Chuno",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai, jismein `fields`, `services`, `kinds`, `allowed` aur `home` hain.",
+      "output_format": "Har case ke liye JSON ki ek line, jismein `service` aur `why_not` hain.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ len(fields) ≤ 12`, `0 ≤ len(services) ≤ 15`\n- `1 ≤ price ≤ 10000`, 100 messages ke paise\n- Services ke naam alag hain. `kinds` ki har kism `allowed` mein hai. `\"*\"` apni list mein akela hota hai. Koi service khud `\"?\"` ya `\"*\"` nahi likhti.",
+      "statement_rules": {
+        "output_when_empty": "Services na hon to `service` `null` hai aur `why_not` khaali.",
+        "ties": "Price barabar ho to list mein pehle aane wali service.",
+        "no_answer": "Koi service theek na ho to `service` `null` hai aur message nahi bheja jaata."
+      },
+      "hints": [
+        "Pehle price bhool jao. Ek service ke liye, uska data kin jagahon tak pahunchta hai?",
+        "Ek jagah ke liye har field se poochho: kya ye jagah tumhare liye theek hai? Ek \"nahi\" kaafi hai.",
+        "`service.get(\"backups\", [\"?\"])` \"backup hai hi nahi\" aur \"jawab nahi diya\" ko alag rakhta hai. `or [\"?\"]` mat likho, wo dono ko ek kar deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Case ki har jagah ke liye ek table banao ki kaunsa field use allow karta hai, aur phir har service ke liye table padho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har service ki saari jagahein ikatthi karo, unmein se wo rakho jise koi field mana karta hai, aur price sirf un services mein milao jinki aisi koi jagah nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: Chirag SMS sabse sasti hai, par private cheezein US mein nahi reh sakti, isliye wo bahar hai. Jo do theek hain unmein Doot sasti hai. Case 2: centre ka naam kahin bhi ho sakta hai, isliye sabse sasti service jeetti hai."
+            },
+            {
+              "explanation": "Case 1: Tez ne bataya nahi ki uske backups kahan hain, aur uska kuch staff IE mein hai. Case 2: SG naam ke liye bhi theek hai aur centre ke liye bhi. Case 3: `photo` ko abhi kisi ne chhaanta nahi, isliye wo sirf IN mein reh sakta hai, aur koi service nahi bachti."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "\"Hamare servers India mein hain.\" Data dene se pehle aur kya poochhoge?",
+        "back": "Backups kahan hain aur staff kahan se data dekh sakta hai. Jawab na mile to use na maano, aur jis field ko kisi ne chhaanta nahi wo ghar mein hi rahe."
+      }
+    }
+  }
+}

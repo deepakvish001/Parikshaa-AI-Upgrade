@@ -1,0 +1,392 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-nineteen-papers-one-scan",
+  "version": 1,
+  "title": "Classify Scanned Pages by Their Title Phrases",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "llm",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "document-classification",
+      "longest-match"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, customer, rules and tests; the common practice of telling a document by the title at its head.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f6",
+      "module": "Reading their documents",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `titles` and `pages`. The phrases in `titles` are small letters and digits with single spaces, and no phrase is there twice.",
+  "output_format": "For every case one line of JSON: the list you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of pages ≤ 40`\n- `0 ≤ lines of a page ≤ 12, a line has at most 80 characters`\n- `1 ≤ number of kinds ≤ 6, 1 ≤ phrases of a kind ≤ 4, 1 ≤ length of a phrase ≤ 40`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "pages",
+      "type": "int",
+      "min": 0,
+      "max": 40,
+      "note": "pages of one scan"
+    },
+    {
+      "name": "lines",
+      "type": "int",
+      "min": 0,
+      "max": 12,
+      "note": "lines of one page"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without pages the answer is an empty list.",
+    "ties": "Of two phrases with the same length in the deciding line, the one further left wins.",
+    "no_answer": "A page without a title and without a page before it is unknown."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reads-the-whole-page.py"
+      },
+      "expect": "WA",
+      "why": "Looks for a title on the whole page, so a packing list without a title in its head becomes an invoice because of a remark further down."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-phrase-in-the-table.py"
+      },
+      "expect": "WA",
+      "why": "Takes the first phrase of the table that fits, so \"proforma invoice\" can be told as an invoice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-letters-instead-of-words.py"
+      },
+      "expect": "WA",
+      "why": "Looks for the letters of the phrase and not for whole words, so \"invoiced\" and \"invoices\" count as an invoice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-title-is-unknown.py"
+      },
+      "expect": "WA",
+      "why": "Calls the second page of a long paper unknown, although it belongs to the paper before it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"titles\": {\"commercial_invoice\": [\"invoice\", \"commercial invoice\"], \"packing_list\": [\"packing list\"], \"certificate\": [\"certificate of origin\"]}, \"pages\": [[\"Luma Lighting Co.\", \"PACKING-LIST:\", \"40 cartons\"], [\"\", \"Commercial Invoice No. 4471\", \"Total 12400 USD\"], [\"Certificate of Origin\"]]}\n",
+          "expected": "[\"packing_list\", \"commercial_invoice\", \"certificate\"]\n",
+          "explanation": "On page 1 the first line holds no title, the second one does, and the `-` counts as a space. On page 2 the blank line is not counted."
+        },
+        {
+          "input": "2\n{\"titles\": {\"commercial_invoice\": [\"invoice\", \"commercial invoice\"], \"proforma\": [\"proforma invoice\"], \"packing_list\": [\"packing list\"]}, \"pages\": [[\"Luma Lighting Co.\", \"PROFORMA INVOICE\", \"No. 88\"], [\"Packing List\", \"as per invoice 4471\", \"40 cartons\"], [\"Carton 21\", \"Carton 22\", \"Carton 23\", \"as per invoice 4471\"]]}\n{\"titles\": {\"invoice\": [\"invoice\"], \"certificate\": [\"certificate of origin\"]}, \"pages\": [[\"Goods invoiced in USD\"], [\"CERTIFICATE OF ORIGIN\"], []]}\n",
+          "expected": "[\"proforma\", \"packing_list\", \"packing_list\"]\n[\"unknown\", \"certificate\", \"certificate\"]\n",
+          "explanation": "Scan 1: page 1 holds `invoice` too, but `proforma invoice` is longer. Page 3 names an invoice only in its fourth line, which is not in the head, so it goes on with the packing list. Scan 2: `invoiced` is another word than `invoice`, and no page stands before page 1. The empty page goes on with the certificate."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"titles\": {\"invoice\": [\"invoice\"]}, \"pages\": []}\n",
+          "note": "no page at all"
+        },
+        {
+          "input": "1\n{\"titles\": {\"invoice\": [\"invoice\"]}, \"pages\": [[]]}\n",
+          "note": "one empty page"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"titles\": {\"invoice\": [\"invoice\"]}, \"pages\": [[\"\", \"Luma Co.\", \" \", \"14 Dock Road\", \"\", \"INVOICE\"]]}\n",
+          "note": "the title in the third line that is not blank"
+        },
+        {
+          "input": "1\n{\"titles\": {\"invoice\": [\"invoice\"]}, \"pages\": [[\"\", \"Luma Co.\", \" \", \"14 Dock Road\", \"\", \"Mundra\", \"INVOICE\"]]}\n",
+          "note": "the title one line too late"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"titles\": {\"note\": [\"cargo note\"], \"pass\": [\"cargo pass\"]}, \"pages\": [[\"cargo pass / cargo note\"], [\"cargo note / cargo pass\"]]}\n{\"titles\": {\"pass\": [\"cargo pass\"], \"note\": [\"cargo note\"]}, \"pages\": [[\"cargo pass / cargo note\"], [\"cargo note / cargo pass\"]]}\n",
+          "note": "two phrases of the same length: the one further left"
+        },
+        {
+          "input": "1\n{\"titles\": {\"certificate\": [\"certificate\"], \"bill\": [\"bill of lading\"]}, \"pages\": [[\"Certificate 12\", \"for the bill of lading 90\"]]}\n",
+          "note": "a line above with a short phrase wins over a longer one below"
+        },
+        {
+          "input": "1\n{\"titles\": {\"packing_list\": [\"packing list\"], \"proforma\": [\"pro forma invoice\"]}, \"pages\": [[\"***PACKING   LIST***\"], [\"Pro-Forma_Invoice\"], [\"PACKINGLIST\"]]}\n",
+          "note": "titles written with other signs and spaces"
+        },
+        {
+          "input": "1\n{\"titles\": {\"packing_list\": [\"packing list\"], \"invoice\": [\"invoice\"]}, \"pages\": [[\"21\"], [\"packing list\"], [\"22\"], [], [\"23\"], [\"invoice\"], [\"24\"]]}\n",
+          "note": "several pages without a title in a row"
+        },
+        {
+          "input": "1\n{\"titles\": {\"invoice\": [\"invoice\"], \"rechnung\": [\"rechnung\"]}, \"pages\": [[\"श्री गणेश ट्रेडर्स\", \"INVOICE\"], [\"Müller & Söhne\", \"RECHNUNG Nr. 5\"], [\"éinvoice\"]]}\n",
+          "note": "names in other scripts at the head"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "letters"
+        ],
+        [
+          3,
+          40,
+          5,
+          "pair"
+        ],
+        [
+          4,
+          40,
+          4,
+          "late"
+        ],
+        [
+          5,
+          60,
+          6,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          6,
+          "pair"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          120,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          120,
+          40,
+          "pair"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "letters"
+        ],
+        [
+          22,
+          200,
+          12,
+          "late"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Turn a line into its words first. What does a line look like if you join its words with single spaces?",
+    "If the joined words also have a space at both ends, then a whole phrase is found by looking for the phrase with a space at both ends.",
+    "For the deciding line collect (length, place, kind) of each phrase it holds and take the longest, then the leftmost. Remember the last kind in a variable."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(p · w · f) per case",
+      "space": "O(w)",
+      "summary": "Compare word lists: for every start word in the line, look whether the words from there are exactly the words of a phrase."
+    },
+    {
+      "name": "optimal",
+      "time": "O(p · f) line searches per case, p pages and f phrases",
+      "space": "O(1)",
+      "summary": "Write each head line as words between single spaces, collect the phrases it holds, and take the longest one of the first line that has any."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you tell which kind of document a scanned page is, before you read its fields?",
+    "back": "By the title at its head, not by a word anywhere on the page. Compare whole words, let the longest title win, and give a page without a title the kind of the page before."
+  },
+  "related": [
+    "fde-show-me-where-it-says",
+    "fde-cartons-over-two-pages",
+    "fde-booking-hidden-in-the-reply"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Scan ke Pages ko Title Phrases se Pehchaano",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `titles` aur `pages`. `titles` ke phrases mein small letters aur digits hain, beech mein ek ek space, aur koi phrase do baar nahi aata.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhari return ki hui list.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of pages ≤ 40`\n- `0 ≤ lines of a page ≤ 12, a line has at most 80 characters`\n- `1 ≤ number of kinds ≤ 6, 1 ≤ phrases of a kind ≤ 4, 1 ≤ length of a phrase ≤ 40`",
+      "statement_rules": {
+        "output_when_empty": "Pages na hon to jawab khaali list hai.",
+        "ties": "Faisla karne wali line mein do phrases barabar lambe hon to jo zyada left mein hai wo jeetta hai.",
+        "no_answer": "Jis page par title nahi aur usse pehle koi page nahi, wo unknown hai."
+      },
+      "hints": [
+        "Pehle line ko uske shabdon mein todo. Shabdon ko ek ek space se jodne par line kaisi dikhti hai?",
+        "Jude hue shabdon ke dono siron par bhi space ho, to poora phrase tab milta hai jab phrase ko dono taraf space ke saath dhoondho.",
+        "Faisla karne wali line ke har phrase ka (length, jagah, kind) lo aur sabse lamba chuno, phir sabse left. Pichhla kind ek variable mein yaad rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Shabdon ki lists milao: line ke har shabd se shuru karke dekho ki aage ke shabd theek kisi phrase ke shabd hain ya nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Head ki har line ko ek ek space ke beech shabdon ki tarah likho, usme jo phrases hain unhe jama karo, aur jis pehli line mein kuch mile uska sabse lamba lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Page 1 ki pehli line mein title nahi hai, doosri mein hai, aur `-` space maana jaata hai. Page 2 par khaali line gini nahi jaati."
+            },
+            {
+              "explanation": "Scan 1: page 1 mein `invoice` bhi hai, par `proforma invoice` lamba hai. Page 3 invoice ka naam chauthi line mein leta hai, jo head mein nahi hai, isliye wo packing list ka hi agla page hai. Scan 2: `invoiced` aur `invoice` alag shabd hain, aur page 1 se pehle koi page nahi hai. Khaali page certificate ka hi agla page hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Fields padhne se pehle kaise pata chale ki scan kiya page kis kind ka document hai?",
+        "back": "Uske head ke title se, page par kahin bhi pade shabd se nahi. Poore shabd milao, sabse lamba title jeete, aur bina title wale page ko pichhle page ka kind do."
+      }
+    }
+  }
+}

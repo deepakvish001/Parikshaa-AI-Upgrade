@@ -1,0 +1,374 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-clerks-own-short-words",
+  "version": 1,
+  "title": "Synonym Search with Longest Phrase Match",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "retrieval",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "synonyms",
+      "longest-match"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, office words, rule and tests; the common practice of a customer's word list that joins short forms and synonyms.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f7",
+      "module": "Searching them",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `circulars`, `groups`, `skip`, `question` and `k`.",
+  "output_format": "For every case one line of JSON: the list of pairs that you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of circulars ≤ 60, at most 60 words in a text`\n- `0 ≤ number of groups ≤ 20, each with 2 to 5 phrases of 1 to 4 words`\n- `1 ≤ words in a question ≤ 15`\n- `1 ≤ k ≤ 20`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20,
+      "note": "the most circulars to return"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When the question has only skipped words, or no circular holds any thing, return an empty list.",
+    "ties": "Equal scores are ordered by date, newest first, then by id, smallest first."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-a-point-for-every-synonym.py"
+      },
+      "expect": "WA",
+      "why": "Adds all the phrases of the group to the question as words of their own, so a circular that repeats one thing in three ways gets three points."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-the-shortest-phrase.py"
+      },
+      "expect": "WA",
+      "why": "Stops at the first phrase that fits, so \"ration card\" is read as \"ration\" and a loose \"card\"."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-way-only.py"
+      },
+      "expect": "WA",
+      "why": "Turns a short form into the first phrase of its group only, so a circular that uses another of the clerks' phrases is not found."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"circulars\": [{\"id\": \"PEN-014\", \"date\": \"2026-04-01\", \"text\": \"Pension forms are at the school.\"}, {\"id\": \"RAT-005\", \"date\": \"2025-06-30\", \"text\": \"The final instalment for every below poverty line family.\"}, {\"id\": \"RAT-009\", \"date\": \"2026-04-01\", \"text\": \"Below poverty line: who is on the list.\"}], \"groups\": [[\"below poverty line\", \"bpl\", \"yellow card\"], [\"instalment\", \"kist\"]], \"skip\": [\"the\", \"for\"], \"question\": \"kist for the BPL\", \"k\": 5}\n{\"circulars\": [{\"id\": \"PEN-014\", \"date\": \"2026-04-01\", \"text\": \"Pension forms are at the school.\"}], \"groups\": [], \"skip\": [\"the\", \"for\"], \"question\": \"for the\", \"k\": 1}\n",
+          "expected": "[[\"RAT-005\", 2], [\"RAT-009\", 1]]\n[]\n",
+          "explanation": "Case 1: the question holds two things, the group of `kist` and the group of `bpl`. RAT-005 says `instalment` and `below poverty line`, RAT-009 only the second. Case 2: only skipped words are left, so nothing is looked for."
+        },
+        {
+          "input": "1\n{\"circulars\": [{\"id\": \"R-3\", \"date\": \"2025-07-01\", \"text\": \"ration card, food card, rc: one form\"}, {\"id\": \"R-2\", \"date\": \"2026-04-01\", \"text\": \"The food card list\"}, {\"id\": \"R-1\", \"date\": \"2025-07-01\", \"text\": \"ration shop and yellow card list\"}], \"groups\": [[\"ration\", \"monthly grain\"], [\"ration card\", \"rc\", \"food card\"]], \"skip\": [\"the\"], \"question\": \"RC list\", \"k\": 3}\n",
+          "expected": "[[\"R-2\", 2], [\"R-1\", 1], [\"R-3\", 1]]\n",
+          "explanation": "The things are the group of `rc` and the word `list`. R-3 says one thing in three ways and gets 1. R-1 has only `list`: `ration` alone belongs to another group. R-1 and R-3 have the same score and date, so the smaller ID is first."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"circulars\": [], \"groups\": [[\"kist\", \"instalment\"]], \"skip\": [], \"question\": \"kist\", \"k\": 1}\n",
+          "note": "no circulars"
+        },
+        {
+          "input": "1\n{\"circulars\": [{\"id\": \"A\", \"date\": \"2026-04-01\", \"text\": \"last date\"}], \"groups\": [], \"skip\": [], \"question\": \"date\", \"k\": 1}\n",
+          "note": "no groups: plain words"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"circulars\": [{\"id\": \"A\", \"date\": \"2026-04-01\", \"text\": \"help for below poverty line card\"}, {\"id\": \"B\", \"date\": \"2026-04-01\", \"text\": \"below poverty line\"}], \"groups\": [[\"below poverty line card\", \"bpl card\"]], \"skip\": [\"my\"], \"question\": \"my bpl card\", \"k\": 2}\n",
+          "note": "a phrase of four words, at the very end of the text and of the question"
+        },
+        {
+          "input": "1\n{\"circulars\": [{\"id\": \"A\", \"date\": \"2026-04-01\", \"text\": \"about ration\"}, {\"id\": \"B\", \"date\": \"2026-04-01\", \"text\": \"the food card\"}], \"groups\": [[\"ration card\", \"food card\"]], \"skip\": [], \"question\": \"about my ration\", \"k\": 2}\n",
+          "note": "a phrase that is cut off at the end is no phrase"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"circulars\": [{\"id\": \"A\", \"date\": \"2026-04-01\", \"text\": \"monthly grain in the patra\"}, {\"id\": \"B\", \"date\": \"2025-04-01\", \"text\": \"bring the food card\"}], \"groups\": [[\"ration\", \"monthly grain\"], [\"card\", \"patra\"], [\"ration card\", \"food card\"]], \"skip\": [\"the\"], \"question\": \"ration card\", \"k\": 3}\n",
+          "note": "the longest phrase wins over two short ones"
+        },
+        {
+          "input": "1\n{\"circulars\": [{\"id\": \"A\", \"date\": \"2026-04-01\", \"text\": \"uid\"}, {\"id\": \"B\", \"date\": \"2025-04-01\", \"text\": \"aadhaar list\"}], \"groups\": [[\"aadhaar\", \"uid\"]], \"skip\": [], \"question\": \"uid aadhaar list\", \"k\": 3}\n",
+          "note": "one thing asked in two ways counts once"
+        },
+        {
+          "input": "1\n{\"circulars\": [{\"id\": \"C\", \"date\": \"2026-04-01\", \"text\": \"kist\"}, {\"id\": \"A\", \"date\": \"2025-04-01\", \"text\": \"kist\"}, {\"id\": \"B\", \"date\": \"2026-04-01\", \"text\": \"part payment\"}], \"groups\": [[\"kist\", \"part payment\"]], \"skip\": [], \"question\": \"kist?\", \"k\": 3}\n",
+          "note": "equal scores: the newer first, then the smaller ID"
+        },
+        {
+          "input": "1\n{\"circulars\": [{\"id\": \"A\", \"date\": \"2026-04-01\", \"text\": \"bplx rcs blocked\"}, {\"id\": \"B\", \"date\": \"2026-04-01\", \"text\": \"(BPL), RC.\"}], \"groups\": [[\"bpl\", \"yellow card\"], [\"rc\", \"ration card\"]], \"skip\": [], \"question\": \"bpl rc block\", \"k\": 3}\n",
+          "note": "whole words only"
+        },
+        {
+          "input": "1\n{\"circulars\": [{\"id\": \"A\", \"date\": \"2026-04-01\", \"text\": \"Certificate of birth\"}, {\"id\": \"B\", \"date\": \"2026-04-01\", \"text\": \"janma patra of the child\"}], \"groups\": [[\"certificate of birth\", \"janma patra\"]], \"skip\": [\"of\", \"the\"], \"question\": \"the certificate of birth\", \"k\": 3}\n",
+          "note": "a skipped word inside a phrase belongs to the phrase"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          8,
+          "dense"
+        ],
+        [
+          4,
+          60,
+          5,
+          "dense"
+        ],
+        [
+          5,
+          80,
+          10,
+          "dense"
+        ],
+        [
+          6,
+          80,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          14,
+          60,
+          "large"
+        ],
+        [
+          12,
+          14,
+          60,
+          "large"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          120,
+          14,
+          "dense"
+        ],
+        [
+          22,
+          120,
+          14,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take the question `bpl card list` with the phrases `bpl` and `bpl card`. How many things should come out?",
+    "Keep a dict from every phrase (as a tuple of words) to its group's number. At each place try 4 words, then 3, 2 and 1.",
+    "A set of things removes repeats. For the order sort twice: first by `id`, then by `(score, date)` downwards; Python's sort keeps equal ones in place."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(g · w) per circular, with g phrases and w words",
+      "space": "O(w)",
+      "summary": "Work on strings with a blank on both sides: cut the longest fitting phrase from the front of the question, and look for every phrase in every text."
+    },
+    {
+      "name": "optimal",
+      "time": "O(W) per case with W words in all, plus the sorting",
+      "space": "O(W)",
+      "summary": "Turn the question into group numbers and single words by the longest match, then collect the same things from each text in one pass over its word runs."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A customer's staff use their own short forms. How do you use their word list in a search without spoiling the scores?",
+    "back": "Read the longest phrase first, turn it into its group, and count each group once, however many of its phrases a document holds."
+  },
+  "related": [
+    "fde-every-circular-says-scheme",
+    "fde-caller-reads-out-a-number",
+    "fde-did-the-new-search-help"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Synonym Search, Sabse Lambe Phrase ke Saath",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `circulars`, `groups`, `skip`, `question` aur `k`.",
+      "output_format": "Har case ke liye JSON ki ek line: jodon ki wo list jo tumne return ki.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of circulars ≤ 60, at most 60 words in a text`\n- `0 ≤ number of groups ≤ 20, each with 2 to 5 phrases of 1 to 4 words`\n- `1 ≤ words in a question ≤ 15`\n- `1 ≤ k ≤ 20`",
+      "statement_rules": {
+        "output_when_empty": "Question mein sirf skip wale words hon, ya kisi circular mein koi cheez na ho, to khaali list return karo.",
+        "ties": "Barabar score date se sort hote hain, nayi pehle, phir id se, chhoti pehle."
+      },
+      "hints": [
+        "Question `bpl card list` lo, phrases `bpl` aur `bpl card` ke saath. Kitni cheezein nikalni chahiye?",
+        "Har phrase (words ke tuple) se uske group ke number tak ek dict rakho. Har jagah pehle 4 words try karo, phir 3, 2 aur 1.",
+        "Cheezon ka set repeats hata deta hai. Kram ke liye do baar sort karo: pehle `id` se, phir `(score, date)` se ulta; Python ka sort barabar walon ka kram nahi badalta."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Strings par kaam karo jinke dono taraf space ho: question ke aage se sabse lamba milne wala phrase kaato, aur har phrase ko har text mein dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Question ko sabse lambe match se group numbers aur akele words mein badlo, phir har text ke words par ek pass mein wahi cheezein ikattha karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: question mein do cheezein hain, `kist` ka group aur `bpl` ka group. RAT-005 mein `instalment` aur `below poverty line` hain, RAT-009 mein sirf doosri. Case 2: sirf skip wale words hain, isliye kuch dhoondha hi nahi jaata."
+            },
+            {
+              "explanation": "Cheezein hain `rc` ka group aur word `list`. R-3 ek hi cheez teen tarah se kehta hai aur use 1 milta hai. R-1 mein sirf `list` hai: akela `ration` doosre group ka hai. R-1 aur R-3 ka score aur date same hai, isliye chhoti ID pehle."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Customer ke log apne short forms bolte hain. Unki word list search mein kaise lagaoge ki score na bigde?",
+        "back": "Pehle sabse lamba phrase padho, use uske group mein badlo, aur har group ko ek hi baar gino, chahe document mein uske kitne bhi phrases hon."
+      }
+    }
+  }
+}

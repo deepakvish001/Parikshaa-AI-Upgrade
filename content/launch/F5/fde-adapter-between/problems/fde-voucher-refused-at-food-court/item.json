@@ -1,0 +1,616 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-voucher-refused-at-food-court",
+  "version": 1,
+  "title": "Map Billing Error Codes to HTTP Statuses",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "apis",
+      "logs"
+    ],
+    "patterns": [
+      "error-mapping",
+      "adapter"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of turning another system's errors into one's own statuses is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f5",
+      "module": "An adapter between two systems",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Split the work: first find out whether billing gave an answer that can be read, then look at its code.",
+    "For each code ask who can do something about it. Whatever only we can mend looks the same to the counter.",
+    "One small function can make the ref, write the log line and answer, and both ways into the 502 can use it."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "billing.js",
+        "content": {
+          "$file": "start/billing.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "vouchers.json",
+        "content": {
+          "$file": "start/vouchers.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "tells-their-words",
+      "why": "Puts billing's own message into the answer, and with it a visitor's mobile number.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/tells-their-words/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "our-key-their-fault",
+      "why": "Turns `40` into 401, as if the counter were not logged in.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/our-key-their-fault/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "believes-the-inside",
+      "why": "Does not look at the status, so a 500 with an old `RC` of 00 gives a snack away.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/believes-the-inside/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "log-without-ref",
+      "why": "Writes the failure into the log, but not the number that the counter sees.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/log-without-ref/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "clear-answers",
+      "hidden": false,
+      "title": {
+        "en": "Good, used and unknown",
+        "hg": "Theek, use ho chuka aur anjaan"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/vouchers/TK-5001/redeem"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "voucher": "TK-5001",
+            "paise": 15000
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/vouchers/TK-5002/redeem"
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "This voucher is used already"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/vouchers/TK-7777/redeem"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such voucher"
+          }
+        }
+      ]
+    },
+    {
+      "id": "busy",
+      "hidden": false,
+      "title": {
+        "en": "Billing is busy and says how long",
+        "hg": "Billing busy hai aur batata hai kitni der"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/vouchers/TK-5003/redeem"
+        },
+        {
+          "expect": "status",
+          "is": 503
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "20"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Billing is busy"
+          }
+        }
+      ]
+    },
+    {
+      "id": "our-terminal",
+      "hidden": false,
+      "title": {
+        "en": "Billing does not know our terminal",
+        "hg": "Billing hamara terminal nahi pehchaanta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/vouchers/TK-5004/redeem",
+          "save": {
+            "ref": "$.ref"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "fields": [
+            "error",
+            "ref"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "is": "Billing has a problem"
+        },
+        {
+          "expect": "json",
+          "at": "$.ref",
+          "type": "string"
+        },
+        {
+          "expect": "log",
+          "has": "{{ref}}",
+          "say": {
+            "en": "The `ref` of the answer is not in the log, so nobody can find this case.",
+            "hg": "Jawab ka `ref` log me nahi hai, isliye ye case kisi ko nahi milega."
+          }
+        },
+        {
+          "expect": "body",
+          "lacks": "TERMINAL"
+        },
+        {
+          "expect": "log",
+          "has": "TERMINAL IND1-A NOT REGISTERED",
+          "say": {
+            "en": "Billing's own message is not in the log.",
+            "hg": "Billing ka apna message log me nahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/vouchers/TK-5001/redeem"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "a-page-for-an-answer",
+      "hidden": false,
+      "title": {
+        "en": "A notice where JSON should be",
+        "hg": "JSON ki jagah ek notice"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/vouchers/TK-5005/redeem",
+          "save": {
+            "ref": "$.ref"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "fields": [
+            "error",
+            "ref"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "is": "Billing has a problem"
+        },
+        {
+          "expect": "json",
+          "at": "$.ref",
+          "type": "string"
+        },
+        {
+          "expect": "log",
+          "has": "{{ref}}",
+          "say": {
+            "en": "The `ref` of the answer is not in the log, so nobody can find this case.",
+            "hg": "Jawab ka `ref` log me nahi hai, isliye ye case kisi ko nahi milega."
+          }
+        },
+        {
+          "expect": "body",
+          "lacks": "v6"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/vouchers/TK-5001/redeem"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "each-has-a-number",
+      "hidden": true,
+      "title": {
+        "en": "Several failures, each with its own number",
+        "hg": "Kai failures, har ek ka apna number"
+      },
+      "files": {
+        "vouchers.json": "{\"TK-1\":{\"does\":\"breaks the line\"},\"TK-2\":{\"does\":\"falls over\"},\"TK-3\":{\"says\":{\"RC\":\"E-88\",\"MSG\":\"NEW RULE 88\"}},\"TK-4\":{\"says\":{\"RC\":\"00\",\"MSG\":\"OK\",\"AMT\":0}}}"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/vouchers/TK-1/redeem",
+          "save": {
+            "one": "$.ref"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "fields": [
+            "error",
+            "ref"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "is": "Billing has a problem"
+        },
+        {
+          "expect": "json",
+          "at": "$.ref",
+          "type": "string"
+        },
+        {
+          "expect": "log",
+          "has": "{{one}}",
+          "say": {
+            "en": "The `ref` of the answer is not in the log, so nobody can find this case.",
+            "hg": "Jawab ka `ref` log me nahi hai, isliye ye case kisi ko nahi milega."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/vouchers/TK-2/redeem",
+          "save": {
+            "two": "$.ref"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "fields": [
+            "error",
+            "ref"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "is": "Billing has a problem"
+        },
+        {
+          "expect": "json",
+          "at": "$.ref",
+          "type": "string"
+        },
+        {
+          "expect": "log",
+          "has": "{{two}}",
+          "say": {
+            "en": "The `ref` of the answer is not in the log, so nobody can find this case.",
+            "hg": "Jawab ka `ref` log me nahi hai, isliye ye case kisi ko nahi milega."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.ref",
+          "not": "{{one}}"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/vouchers/TK-3/redeem",
+          "save": {
+            "three": "$.ref"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "fields": [
+            "error",
+            "ref"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "is": "Billing has a problem"
+        },
+        {
+          "expect": "json",
+          "at": "$.ref",
+          "type": "string"
+        },
+        {
+          "expect": "log",
+          "has": "{{three}}",
+          "say": {
+            "en": "The `ref` of the answer is not in the log, so nobody can find this case.",
+            "hg": "Jawab ka `ref` log me nahi hai, isliye ye case kisi ko nahi milega."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.ref",
+          "not": "{{two}}"
+        },
+        {
+          "expect": "running"
+        },
+        {
+          "expect": "log",
+          "has": "NEW RULE 88",
+          "say": {
+            "en": "Billing's own message is not in the log.",
+            "hg": "Billing ka apna message log me nahi hai."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "E-88"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/vouchers/TK-4/redeem"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "voucher": "TK-4",
+            "paise": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "nobody-elses-number",
+      "hidden": true,
+      "title": {
+        "en": "No word of billing's reaches the counter",
+        "hg": "Billing ka koi word counter tak nahi pahunchta"
+      },
+      "files": {
+        "vouchers.json": "{\"TK-9\":{\"says\":{\"RC\":\"17\",\"MSG\":\"USED BY 9893012345\"}},\"TK-8\":{\"says\":{\"RC\":\"90\",\"MSG\":\"BUSY WITH 9893012345\",\"WAIT\":5}},\"TK-6\":{\"says\":{\"RC\":\"0\",\"MSG\":\"HELD FOR 9893012345\",\"AMT\":5000}}}"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/vouchers/TK-9/redeem"
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "This voucher is used already"
+          }
+        },
+        {
+          "expect": "body",
+          "lacks": "98930"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/vouchers/TK-8/redeem"
+        },
+        {
+          "expect": "status",
+          "is": 503
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "5"
+        },
+        {
+          "expect": "body",
+          "lacks": "98930"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/vouchers/TK-6/redeem"
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "body",
+          "lacks": "98930"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/vouchers/TK-5/redeem"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such voucher"
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-snack-order-at-the-counter",
+    "fde-bill-that-never-came-back",
+    "web-sms-that-did-not-go"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Billing ke Error Codes ko HTTP Status me Badalna",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Kaam ko baant lo: pehle dekho ki billing ne padhne laayak jawab diya ya nahi, phir uska code dekho.",
+        "Har code par poochho ki iska kaun kuch kar sakta hai. Jo sirf hum theek kar sakte hain, wo counter ko ek jaisa dikhe.",
+        "Ek chhota function ref bana sakta hai, log ki line likh sakta hai aur jawab de sakta hai, aur 502 tak ke dono raaste use kar sakte hain."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

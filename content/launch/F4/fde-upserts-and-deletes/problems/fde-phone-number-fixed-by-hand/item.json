@@ -1,0 +1,368 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-phone-number-fixed-by-hand",
+  "version": 1,
+  "title": "Nightly Sync That Keeps Edits Made by Hand",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "sync",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "three-way-merge",
+      "conflict-report"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, agency, numbers and tests; the common practice of a three-way merge with the last value that the source sent.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Changed, new and gone",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `start`, the nurse's first record (both `shown` and `last` begin with it), and `days`, a list in order. A day has `edits`, the fields that the desk changes in `shown` that day, and `sent`, the record that comes at night.",
+  "output_format": "For every case one line of JSON: a list with one entry a day, `conflicts` (sorted by the program) and `shown` as they are after that night.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of days ≤ 40`\n- `a record has 1 to 8 fields; start and every sent have the same ones, and edits only some of these`\n- `a value is text or null`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one day; a night without conflicts gives an empty list.",
+    "multiple_answers": "The order of the returned names does not matter."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-stays-behind.py"
+      },
+      "expect": "WA",
+      "why": "Moves `last` only for fields that nobody edited, so the desk gets the same note every night."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-edit-is-a-conflict.py"
+      },
+      "expect": "WA",
+      "why": "Sends a note for each edited field that is still different, although the old system has said nothing new."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-agreeing-is-a-conflict.py"
+      },
+      "expect": "WA",
+      "why": "Sends a note when the old system finally has the very value that the desk typed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"start\": {\"name\": \"Sr. Leela\", \"phone\": \"7000010001\"}, \"days\": [{\"edits\": {\"phone\": \"7000010009\"}, \"sent\": {\"name\": \"Leela Nair\", \"phone\": \"7000010005\"}}]}\n",
+          "expected": "[{\"conflicts\": [\"phone\"], \"shown\": {\"name\": \"Leela Nair\", \"phone\": \"7000010009\"}}]\n",
+          "explanation": "Nobody edited `name`, so it follows the old system. The desk typed a phone ending in 9 and the old system sent a new one ending in 5: the desk's value stays, and it is a conflict."
+        },
+        {
+          "input": "1\n{\"start\": {\"phone\": \"11\"}, \"days\": [{\"edits\": {\"phone\": \"22\"}, \"sent\": {\"phone\": \"11\"}}, {\"edits\": {}, \"sent\": {\"phone\": \"33\"}}, {\"edits\": {}, \"sent\": {\"phone\": \"33\"}}, {\"edits\": {}, \"sent\": {\"phone\": \"22\"}}, {\"edits\": {}, \"sent\": {\"phone\": \"44\"}}]}\n",
+          "expected": "[{\"conflicts\": [], \"shown\": {\"phone\": \"22\"}}, {\"conflicts\": [\"phone\"], \"shown\": {\"phone\": \"22\"}}, {\"conflicts\": [], \"shown\": {\"phone\": \"22\"}}, {\"conflicts\": [], \"shown\": {\"phone\": \"22\"}}, {\"conflicts\": [], \"shown\": {\"phone\": \"44\"}}]\n",
+          "explanation": "Night 1 brings nothing new. Night 2 brings 33: a conflict. Night 3 repeats it, so there is no second note. On night 4 both sides agree on 22, so the field is no longer edited, and on night 5 it follows to 44."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"start\": {\"phone\": \"11\"}, \"days\": [{\"edits\": {}, \"sent\": {\"phone\": \"11\"}}]}\n",
+          "note": "nothing happens"
+        },
+        {
+          "input": "1\n{\"start\": {\"phone\": \"11\"}, \"days\": [{\"edits\": {}, \"sent\": {\"phone\": \"12\"}}]}\n",
+          "note": "the old system changes, the desk does not"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"start\": {\"phone\": \"11\"}, \"days\": [{\"edits\": {\"phone\": \"12\"}, \"sent\": {\"phone\": \"12\"}}, {\"edits\": {}, \"sent\": {\"phone\": \"13\"}}]}\n",
+          "note": "both sides type the same new value on the same day"
+        },
+        {
+          "input": "1\n{\"start\": {\"phone\": \"11\"}, \"days\": [{\"edits\": {\"phone\": \"11\"}, \"sent\": {\"phone\": \"12\"}}]}\n",
+          "note": "the desk types what was there already: that is no edit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"start\": {\"upi\": \"a@bank\"}, \"days\": [{\"edits\": {\"upi\": null}, \"sent\": {\"upi\": \"a@bank\"}}, {\"edits\": {}, \"sent\": {\"upi\": \"b@bank\"}}, {\"edits\": {}, \"sent\": {\"upi\": null}}, {\"edits\": {}, \"sent\": {\"upi\": \"c@bank\"}}]}\n",
+          "note": "the desk empties a field, and null is a value like any other"
+        },
+        {
+          "input": "1\n{\"start\": {\"upi\": \"a@bank\"}, \"days\": [{\"edits\": {\"upi\": \"z@bank\"}, \"sent\": {\"upi\": null}}, {\"edits\": {}, \"sent\": {\"upi\": null}}]}\n",
+          "note": "the old system empties a field that the desk had edited"
+        },
+        {
+          "input": "1\n{\"start\": {\"phone\": \"11\"}, \"days\": [{\"edits\": {\"phone\": \"22\"}, \"sent\": {\"phone\": \"33\"}}, {\"edits\": {\"phone\": \"33\"}, \"sent\": {\"phone\": \"44\"}}]}\n",
+          "note": "the desk takes its edit back after a conflict"
+        },
+        {
+          "input": "1\n{\"start\": {\"phone\": \"11\"}, \"days\": [{\"edits\": {\"phone\": \"22\"}, \"sent\": {\"phone\": \"33\"}}, {\"edits\": {}, \"sent\": {\"phone\": \"11\"}}, {\"edits\": {}, \"sent\": {\"phone\": \"11\"}}]}\n",
+          "note": "the old system goes away and returns: two notes, for two new values"
+        },
+        {
+          "input": "1\n{\"start\": {\"address\": \"पुणे\", \"area\": \"East\", \"phone\": \"11\"}, \"days\": [{\"edits\": {\"phone\": \"22\", \"area\": \"West\"}, \"sent\": {\"address\": \"नाशिक\", \"area\": \"North\", \"phone\": \"33\"}}]}\n",
+          "note": "two fields in conflict on one night, a third follows"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "quiet"
+        ],
+        [
+          4,
+          40,
+          6,
+          "agree"
+        ],
+        [
+          5,
+          40,
+          6,
+          "loud"
+        ],
+        [
+          6,
+          60,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          40,
+          "loud"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          12,
+          "quiet"
+        ],
+        [
+          22,
+          150,
+          12,
+          "agree"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`shown` and `sent` differ. Who changed it, the desk or the old system? Which third value answers that?",
+    "Work out both questions, \"did the desk edit it?\" and \"did they send something new?\", before you write anything into `nurse`.",
+    "`last` moves to `sent` for every field, also for one in conflict. That is what keeps tomorrow's note away."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(d^2 · f) per case",
+      "space": "O(d · f)",
+      "summary": "Follow each field alone through all days: keep the whole history of what was sent, and look at its last two entries each night."
+    },
+    {
+      "name": "optimal",
+      "time": "O(f) a night",
+      "space": "O(1) besides the answer",
+      "summary": "Compare three values for each field, the last one sent, the one shown and tonight's, decide, and then move `last` forward."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Our value and theirs differ. How do you know who changed it?",
+    "back": "Keep a third value, what they sent the last time. Ours differs from it: our user edited. Theirs differs from it: they sent something new. Both, and not the same: a conflict."
+  },
+  "related": [
+    "fde-payroll-texts-every-change",
+    "fde-who-left-the-warehouse",
+    "web-two-clerks-one-route",
+    "web-student-card-edits"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Nightly Sync jo Haath ke Sudhaar Bachaye",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `start`, nurse ka pehla record (`shown` aur `last` dono isi se shuru hote hain), aur `days`, kram se ek list. Ek din mein `edits` hai, yaani wo fields jo desk us din `shown` mein badalta hai, aur `sent`, wo record jo raat ko aata hai.",
+      "output_format": "Har case ke liye JSON ki ek line: ek list, har din ki ek entry, `conflicts` (program sort karta hai) aur `shown`, jaise wo us raat ke baad hain.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of days ≤ 40`\n- `a record has 1 to 8 fields; start and every sent have the same ones, and edits only some of these`\n- `a value is text or null`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek din hamesha hota hai; bina conflict ki raat khaali list deti hai.",
+        "multiple_answers": "Return kiye naamon ka kram matter nahi karta."
+      },
+      "hints": [
+        "`shown` aur `sent` alag hain. Kisne badla, desk ne ya purane system ne? Kaunsi teesri value iska jawab deti hai?",
+        "`nurse` mein kuch likhne se pehle dono sawaalon ka jawab nikaalo: \"kya desk ne edit kiya?\" aur \"kya unhone kuch naya bheja?\"",
+        "`last` har field ke liye `sent` ban jaata hai, conflict wale ke liye bhi. Isi se kal ka note rukta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har field ko alag, saare dinon mein dekho: jo bheja gaya uski poori history rakho, aur har raat uski aakhri do entries dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har field ki teen values milao, pichhli bheji hui, dikhayi hui aur aaj ki, faisla karo, aur phir `last` ko aage badhao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`name` kisi ne edit nahi kiya, isliye wo purane system ke saath chalta hai. Desk ne 9 par khatam hone wala phone likha aur purane system ne 5 wala naya bheja: desk ki value rehti hai, aur ye conflict hai."
+            },
+            {
+              "explanation": "Raat 1 mein kuch naya nahi. Raat 2 mein 33 aata hai: conflict. Raat 3 wahi dohraati hai, isliye doosra note nahi. Raat 4 ko dono taraf 22 hai, isliye field ab edited nahi, aur raat 5 ko wo 44 ho jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Hamari value aur unki value alag hain. Kisne badli, ye kaise pata chalega?",
+        "back": "Teesri value rakho, jo unhone pichhli baar bheji thi. Hamari usse alag: hamare user ne edit kiya. Unki usse alag: unhone naya bheja. Dono, aur ek jaisi nahi: conflict."
+      }
+    }
+  }
+}

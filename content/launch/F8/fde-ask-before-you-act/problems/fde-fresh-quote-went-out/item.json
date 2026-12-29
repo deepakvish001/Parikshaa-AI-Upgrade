@@ -1,0 +1,367 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-fresh-quote-went-out",
+  "version": 1,
+  "title": "Owner Approval Gate for Write Tool Calls",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "agents",
+      "llm"
+    ],
+    "patterns": [
+      "approval-gate",
+      "read-write-split"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a wholesale grocer, its calls and tests; the common practice of letting an agent read freely and asking a person before it writes.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f8",
+      "module": "Ask before you act",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `kinds`; `calls`, where `gives` is the result that the call would have; and `owner`, his answers by the call's `id`. An `id` that is not in `owner` has no answer yet.",
+  "output_format": "For every case one line of JSON: `answers`, the list that you returned; `asked` and `ran`, the ids that you showed to the owner and the ids that you ran, in order.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of calls ≤ 30`\n- `0 ≤ number of tools in kinds ≤ 12`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no calls, return an empty list.",
+    "no_answer": "A write without an answer is `waiting`, and so is every write after it."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-tool-runs-freely.py"
+      },
+      "expect": "WA",
+      "why": "Asks only for tools marked \"write\", so a tool that is missing from the table runs without a yes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-goes-by-the-name.py"
+      },
+      "expect": "WA",
+      "why": "Believes that a tool whose name begins with get, list or find only reads."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-the-later-ones.py"
+      },
+      "expect": "WA",
+      "why": "Goes on asking for later writes while an earlier one is still open, so the second may be made without the first."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"kinds\": {\"get_stock\": \"read\", \"place_order\": \"write\", \"pay_advance\": \"write\"}, \"calls\": [{\"id\": \"c1\", \"tool\": \"get_stock\", \"args\": {\"item\": \"sugar\"}, \"gives\": \"12 bags\"}, {\"id\": \"c2\", \"tool\": \"pay_advance\", \"args\": {\"mill\": \"Kisan Sugar\", \"rupees\": 20000}, \"gives\": \"paid\"}, {\"id\": \"c3\", \"tool\": \"place_order\", \"args\": {\"item\": \"sugar\", \"bags\": 80}, \"gives\": \"order 5512\"}], \"owner\": {\"c2\": \"no\", \"c3\": \"yes\"}}\n",
+          "expected": "{\"answers\": [{\"result\": \"12 bags\", \"status\": \"done\"}, {\"status\": \"refused\"}, {\"result\": \"order 5512\", \"status\": \"done\"}], \"asked\": [\"c2\", \"c3\"], \"ran\": [\"c1\", \"c3\"]}\n",
+          "explanation": "The stock is read without a question. The advance gets a no and is not paid. The order gets a yes and goes out."
+        },
+        {
+          "input": "2\n{\"kinds\": {\"get_stock\": \"read\", \"place_order\": \"write\", \"get_fresh_quote\": \"write\"}, \"calls\": [{\"id\": \"c1\", \"tool\": \"get_fresh_quote\", \"args\": {\"item\": \"sugar\"}, \"gives\": \"mail sent to 9 mills\"}, {\"id\": \"c2\", \"tool\": \"place_order\", \"args\": {\"item\": \"sugar\", \"bags\": 60}, \"gives\": \"order 5513\"}, {\"id\": \"c3\", \"tool\": \"get_stock\", \"args\": {\"item\": \"rice\"}, \"gives\": \"40 bags\"}], \"owner\": {\"c2\": \"yes\"}}\n{\"kinds\": {\"get_stock\": \"read\"}, \"calls\": [{\"id\": \"c1\", \"tool\": \"hold_truck\", \"args\": {\"day\": \"Friday\"}, \"gives\": \"truck held\"}], \"owner\": {}}\n",
+          "expected": "{\"answers\": [{\"status\": \"waiting\"}, {\"status\": \"waiting\"}, {\"result\": \"40 bags\", \"status\": \"done\"}], \"asked\": [\"c1\"], \"ran\": [\"c3\"]}\n{\"answers\": [{\"status\": \"waiting\"}], \"asked\": [\"c1\"], \"ran\": []}\n",
+          "explanation": "Case 1: the quote is a write, and the owner has not answered. The order after it is not even shown to him, but the stock is still read. Case 2: `hold_truck` is not in the table, so it is treated as a write."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"kinds\": {}, \"calls\": [], \"owner\": {}}\n",
+          "note": "no calls at all"
+        },
+        {
+          "input": "1\n{\"kinds\": {\"get_stock\": \"read\"}, \"calls\": [{\"id\": \"a\", \"tool\": \"get_stock\", \"args\": {}, \"gives\": \"0 bags\"}], \"owner\": {}}\n",
+          "note": "one read"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"kinds\": {\"place_order\": \"write\"}, \"calls\": [{\"id\": \"a\", \"tool\": \"place_order\", \"args\": {}, \"gives\": \"order 1\"}, {\"id\": \"b\", \"tool\": \"place_order\", \"args\": {}, \"gives\": \"order 2\"}], \"owner\": {\"a\": \"yes\"}}\n",
+          "note": "the last call of the turn is the one without an answer"
+        },
+        {
+          "input": "1\n{\"kinds\": {\"place_order\": \"write\"}, \"calls\": [{\"id\": \"a\", \"tool\": \"place_order\", \"args\": {}, \"gives\": \"order 1\"}, {\"id\": \"b\", \"tool\": \"place_order\", \"args\": {}, \"gives\": \"order 2\"}], \"owner\": {\"b\": \"yes\"}}\n",
+          "note": "the first call is the one without an answer"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"kinds\": {\"get_fresh_quote\": \"write\", \"list_on_portal\": \"write\"}, \"calls\": [{\"id\": \"a\", \"tool\": \"get_fresh_quote\", \"args\": {}, \"gives\": \"mail sent\"}, {\"id\": \"b\", \"tool\": \"list_on_portal\", \"args\": {}, \"gives\": \"listed\"}], \"owner\": {\"a\": \"no\", \"b\": \"no\"}}\n",
+          "note": "a name that sounds like reading"
+        },
+        {
+          "input": "1\n{\"kinds\": {}, \"calls\": [{\"id\": \"a\", \"tool\": \"hold_truck\", \"args\": {}, \"gives\": \"truck held\"}], \"owner\": {\"a\": \"yes\"}}\n",
+          "note": "an unknown tool with a yes runs"
+        },
+        {
+          "input": "1\n{\"kinds\": {\"place_order\": \"write\"}, \"calls\": [{\"id\": \"a\", \"tool\": \"place_order\", \"args\": {}, \"gives\": \"order 1\"}, {\"id\": \"b\", \"tool\": \"place_order\", \"args\": {}, \"gives\": \"order 2\"}], \"owner\": {\"a\": \"no\", \"b\": \"yes\"}}\n",
+          "note": "a no does not hold the later writes"
+        },
+        {
+          "input": "1\n{\"kinds\": {\"place_order\": \"write\", \"get_stock\": \"read\"}, \"calls\": [{\"id\": \"a\", \"tool\": \"place_order\", \"args\": {}, \"gives\": \"order 1\"}, {\"id\": \"b\", \"tool\": \"get_stock\", \"args\": {}, \"gives\": \"3 bags\"}, {\"id\": \"c\", \"tool\": \"get_stock\", \"args\": {}, \"gives\": \"4 bags\"}], \"owner\": {}}\n",
+          "note": "reads after a waiting write still run"
+        },
+        {
+          "input": "1\n{\"kinds\": {\"order_history\": \"read\"}, \"calls\": [{\"id\": \"a\", \"tool\": \"order_history\", \"args\": {}, \"gives\": \"7 orders\"}], \"owner\": {\"a\": \"no\"}}\n",
+          "note": "a read whose name sounds like writing is not asked"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "gaps"
+        ],
+        [
+          4,
+          40,
+          6,
+          "writes"
+        ],
+        [
+          5,
+          50,
+          8,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          8,
+          "gaps"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          30,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          30,
+          "writes"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "gaps"
+        ],
+        [
+          22,
+          200,
+          12,
+          "writes"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does your code do with a tool that somebody added yesterday and forgot to write into the table?",
+    "Test for the one thing that is free: `kinds.get(tool) == \"read\"`. All the rest goes the careful way.",
+    "Keep one flag for the turn. It becomes true at the first `None`, and from then on a write is `waiting` without a question."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) per case",
+      "space": "O(n)",
+      "summary": "Find the place of the first unanswered write first, then fill in the status of each call by its place and its kind."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per case",
+      "space": "O(n)",
+      "summary": "One walk over the calls: reads run, writes are asked, and a flag stops all questions after the first one without an answer."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "An agent wants to call a tool that is not in your table of reads and writes. What do you do?",
+    "back": "Treat it as a write and ask. Only what is known to read is free; the name of a tool proves nothing."
+  },
+  "related": [
+    "fde-front-desk-helper-tools",
+    "fde-many-room-calls-one-turn",
+    "fde-four-small-orders-one-mill"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Write Tool Calls ke liye Owner Approval Gate",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `kinds`; `calls`, jisme `gives` us call ka result hai; aur `owner`, call ki `id` ke hisaab se uske jawab. Jo `id` `owner` mein nahi hai uska jawab abhi nahi aaya.",
+      "output_format": "Har case ke liye JSON ki ek line: `answers`, wo list jo tumne return ki; `asked` aur `ran`, wo ids jo tumne owner ko dikhayi aur wo ids jo tumne chalayi, kram se.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of calls ≤ 30`\n- `0 ≤ number of tools in kinds ≤ 12`",
+      "statement_rules": {
+        "output_when_empty": "Koi call na ho to khaali list return karo.",
+        "no_answer": "Jis write ka jawab nahi aaya wo `waiting` hai, aur uske baad ki har write bhi."
+      },
+      "hints": [
+        "Tumhara code us tool ke saath kya karta hai jo kisi ne kal joda aur table mein likhna bhool gaya?",
+        "Sirf us ek cheez ko jaancho jo free hai: `kinds.get(tool) == \"read\"`. Baaki sab saavdhaani wale raaste se jaata hai.",
+        "Turn ke liye ek flag rakho. Pehle `None` par wo true ho jaata hai, aur uske baad write bina sawaal ke `waiting` hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle dhoondho ki bina jawab wali pehli write kahan hai, phir har call ka status uski jagah aur kind se bharo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Calls par ek hi chakkar: reads chalte hain, writes ke liye poochha jaata hai, aur pehle bina jawab wale sawaal ke baad ek flag saare sawaal rok deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Stock bina sawaal ke padha jaata hai. Advance ko no milta hai aur wo diya nahi jaata. Order ko yes milta hai aur wo jaata hai."
+            },
+            {
+              "explanation": "Case 1: quote ek write hai, aur owner ne jawab nahi diya. Uske baad ka order use dikhaya bhi nahi jaata, par stock phir bhi padha jaata hai. Case 2: `hold_truck` table mein nahi hai, isliye use write maana jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Agent ek aisa tool call karna chahta hai jo reads aur writes ki table mein nahi hai. Tum kya karoge?",
+        "back": "Use write maano aur poochho. Free sirf wo hai jiske baare mein pata hai ki wo padhta hai; tool ke naam se kuch saabit nahi hota."
+      }
+    }
+  }
+}

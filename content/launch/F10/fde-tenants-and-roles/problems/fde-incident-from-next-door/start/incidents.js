@@ -1,0 +1,38 @@
+import express from "express";
+import { addReport, changeIncident, getIncident, getReport } from "./book.js";
+
+export const incidents = express.Router();
+
+const noIncident = (res) => res.status(404).json({ error: "No such incident" });
+
+incidents.get("/incidents/:id", (req, res) => {
+  const incident = getIncident(Number(req.params.id));
+  if (!incident) return noIncident(res);
+  res.json(incident);
+});
+
+incidents.patch("/incidents/:id", (req, res) => {
+  const incident = getIncident(Number(req.params.id));
+  if (!incident) return noIncident(res);
+  if (incident.state === "closed") return res.status(409).json({ error: "This incident is closed" });
+  res.json(changeIncident(incident.id, { note: String(req.body?.note ?? "") }));
+});
+
+incidents.post("/incidents/:id/close", (req, res) => {
+  const incident = getIncident(Number(req.params.id));
+  if (!incident) return noIncident(res);
+  if (incident.state === "closed") return res.status(409).json({ error: "This incident is closed" });
+  res.json(changeIncident(incident.id, { state: "closed" }));
+});
+
+incidents.post("/reports", (req, res) => {
+  const ids = req.body?.incidents ?? [];
+  if (!ids.every((id) => getIncident(id))) return noIncident(res);
+  res.status(201).json(addReport({ society: req.person.society, incidents: ids.map((id) => getIncident(id)) }));
+});
+
+incidents.get("/reports/:id", (req, res) => {
+  const report = getReport(Number(req.params.id));
+  if (!report) return res.status(404).json({ error: "No such report" });
+  res.json(report);
+});

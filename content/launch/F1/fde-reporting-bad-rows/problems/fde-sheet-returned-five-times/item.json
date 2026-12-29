@@ -1,0 +1,374 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-sheet-returned-five-times",
+  "version": 1,
+  "title": "Collect Every Validation Error in a Row",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "validation"
+    ],
+    "patterns": [
+      "collect-all-errors",
+      "cross-field-check"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, field rules, numbers and tests; the common practice of naming every fault of a row at once.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Telling them what is wrong",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of sheets. Each of the next `t` lines is one sheet as JSON: a list of rows.",
+  "output_format": "For every sheet one line of JSON: a list with your answer for each row, in the order of the sheet.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ rows of a sheet ≤ 60`\n- `0 ≤ length of a cell ≤ 40`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "rows",
+      "type": "int",
+      "min": 0,
+      "max": 60,
+      "note": "rows of one sheet"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A sheet with no rows gives an empty list.",
+    "case": "The faults are written exactly as in the table."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-cells-first-and-stop.py"
+      },
+      "expect": "WA",
+      "why": "Tells about empty cells and goes home, so the wrong phone in the same row waits for the next upload."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fit-only-when-all-is-well.py"
+      },
+      "expect": "WA",
+      "why": "Compares age and class only in rows with no other fault, so a wrong phone number hides a wrong age."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-spaces-are-content.py"
+      },
+      "expect": "WA",
+      "why": "Does not take the spaces off, so a cell with one space is a name and a phone with a space behind it is refused."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n[{\"name\": \"Asha Rawat\", \"class\": \"6\", \"age\": \"11\", \"phone\": \"9000000001\"}, {\"name\": \"Imran Ali\", \"class\": \"VI\", \"age\": \"11 yrs\", \"phone\": \"90000\"}]\n[{\"name\": \"Lobsang\", \"class\": \"3\", \"age\": \"14\", \"phone\": \"9000000002\"}]\n",
+          "expected": "[[], [\"class not 1 to 12\", \"age not a number\", \"phone not 10 digits\"]]\n[[\"age does not fit class\"]]\n",
+          "explanation": "Asha's row is good. Imran's row has three faults, and all three are named in the first answer. Lobsang is 14 in class 3, where 7 to 11 is allowed."
+        },
+        {
+          "input": "1\n[{\"name\": \"  \", \"class\": \" 07 \", \"age\": \"20\", \"phone\": null}, {\"class\": \"13\", \"age\": \"12\", \"phone\": \"9000000003\"}]\n",
+          "expected": "[[\"no name\", \"no phone\", \"age does not fit class\"], [\"no name\", \"class not 1 to 12\"]]\n",
+          "explanation": "In the first row only spaces are in the name, and `07` is class 7, where 20 is too old. In the second row the class itself is wrong, so the age cannot be compared with it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[]\n",
+          "note": "a sheet with no rows"
+        },
+        {
+          "input": "1\n[{}]\n",
+          "note": "a row with no cells at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[{\"name\": \"Bablu\", \"class\": \"1\", \"age\": \"5\", \"phone\": \"6000000000\"}, {\"name\": \"Bablu\", \"class\": \"1\", \"age\": \"9\", \"phone\": \"6000000000\"}, {\"name\": \"Bablu\", \"class\": \"12\", \"age\": \"16\", \"phone\": \"6000000000\"}, {\"name\": \"Bablu\", \"class\": \"12\", \"age\": \"20\", \"phone\": \"6000000000\"}]\n",
+          "note": "the youngest and the oldest age that fit"
+        },
+        {
+          "input": "1\n[{\"name\": \"Bablu\", \"class\": \"1\", \"age\": \"4\", \"phone\": \"6000000000\"}, {\"name\": \"Bablu\", \"class\": \"12\", \"age\": \"21\", \"phone\": \"6000000000\"}, {\"name\": \"Bablu\", \"class\": \"0\", \"age\": \"4\", \"phone\": \"6000000000\"}, {\"name\": \"Bablu\", \"class\": \"13\", \"age\": \"17\", \"phone\": \"6000000000\"}]\n",
+          "note": "one year outside, and classes 0 and 13"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[{\"name\": \" \", \"class\": \"  \", \"age\": \" \", \"phone\": \"   \"}]\n",
+          "note": "every cell is there but holds only spaces"
+        },
+        {
+          "input": "1\n[{\"name\": \"\", \"class\": \"6\", \"age\": \"11\", \"phone\": \"12345\"}, {\"name\": \"Meera\", \"class\": null, \"age\": \"x\", \"phone\": \"1\"}]\n",
+          "note": "an empty cell beside a wrong one"
+        },
+        {
+          "input": "1\n[{\"name\": \"Meera\", \"class\": \"2\", \"age\": \"16\", \"phone\": \"98-1\"}]\n",
+          "note": "a wrong phone and an age that does not fit"
+        },
+        {
+          "input": "1\n[{\"name\": \"Meera\", \"class\": \"7.0\", \"age\": \"-12\", \"phone\": \"+900000000\"}, {\"name\": \"Meera\", \"class\": \"007\", \"age\": \"012\", \"phone\": \"0000000000\"}]\n",
+          "note": "numbers in another form"
+        },
+        {
+          "input": "1\n[{\"name\": \"\\u0938\\u0940\\u092e\\u093e\", \"class\": \"\\u096c\", \"age\": \"\\u0967\\u0967\", \"phone\": \"9000000001\"}, {\"name\": \"Meera\", \"class\": \"\\u00b2\", \"age\": \"6\", \"phone\": \"900000000\\u0967\"}]\n",
+          "note": "digits of another script and a small raised two"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          6,
+          "torn"
+        ],
+        [
+          3,
+          30,
+          6,
+          "fit"
+        ],
+        [
+          4,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          5,
+          40,
+          5,
+          "clean"
+        ],
+        [
+          6,
+          60,
+          8,
+          "torn"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          60,
+          "torn"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          20,
+          "fit"
+        ],
+        [
+          22,
+          200,
+          20,
+          "torn"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Start with an empty list and add to it. Where would a `return` in the middle hurt the headmistress?",
+    "For each cell ask first whether it is empty, and only then whether its content is right.",
+    "Keep the class and the age as numbers only when they are good. The last rule needs both of them."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(c) per row, c characters",
+      "space": "O(1)",
+      "summary": "Make a table of all eight faults with a yes or no for each, worked out on its own, and keep the names of those that say yes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(c) per row, c characters",
+      "space": "O(1)",
+      "summary": "Walk through the cells once, add each fault to one list, and check age against class only when both numbers are good."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A checker finds a fault in a row. What does it do next?",
+    "back": "It writes the fault down and goes on. It returns once, at the end, with all of them, and it compares two cells only when each is good by itself."
+  },
+  "related": [
+    "fde-clerk-cannot-find-the-row",
+    "fde-stopped-for-a-phone-number",
+    "pd-bad-admission-rows-report"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Row ke Saare Validation Errors Ek Saath",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, sheets ki ginti. Agli `t` lines mein har ek sheet JSON mein hai: rows ki list.",
+      "output_format": "Har sheet ke liye JSON ki ek line: ek list jismein har row ka tumhara jawab hai, sheet ke kram mein.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ rows of a sheet ≤ 60`\n- `0 ≤ length of a cell ≤ 40`",
+      "statement_rules": {
+        "output_when_empty": "Jis sheet mein koi row nahi, uski list khaali hai.",
+        "case": "Galtiyan theek waise likhi jaati hain jaise table mein hain."
+      },
+      "hints": [
+        "Khaali list se shuru karo aur usmein jodte jao. Beech mein `return` headmistress ko kahan nuksaan karega?",
+        "Har cell ke liye pehle poocho ki khaali hai ya nahi, phir hi ye ki andar ki cheez sahi hai ya nahi.",
+        "Class aur age ko number tabhi rakho jab wo sahi hon. Aakhri rule ko dono chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Aathon galtiyon ki table banao, har ek ka haan ya na alag se nikalo, aur jinka jawab haan hai unke naam rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Cells par ek baar chalo, har galti ek hi list mein jodo, aur age ko class se tabhi milao jab dono number sahi hon."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Asha ki row sahi hai. Imran ki row mein teen galtiyan hain, aur teeno pehle hi jawab mein hain. Lobsang class 3 mein 14 saal ka hai, jabki wahan 7 se 11 chalta hai."
+            },
+            {
+              "explanation": "Pehli row mein naam mein sirf spaces hain, aur `07` class 7 hai, jahan 20 zyada hai. Doosri row mein class hi galat hai, isliye age ko usse mila nahi sakte."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Checker ko row mein ek galti mili. Ab wo kya kare?",
+        "back": "Galti likhe aur aage badhe. Return ek hi baar, ant mein, saari galtiyon ke saath, aur do cells ko aapas mein tabhi milaye jab dono apne aap mein sahi hon."
+      }
+    }
+  }
+}

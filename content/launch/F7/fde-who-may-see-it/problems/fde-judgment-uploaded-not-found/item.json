@@ -1,0 +1,391 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-judgment-uploaded-not-found",
+  "version": 1,
+  "title": "Compare a Search Index with the File Shelf",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "retrieval",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "reconcile-two-lists",
+      "grace-period",
+      "completeness-check"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own law firm, files, index and tests; the common practice of comparing a search index with its source and of telling urgent differences from late ones.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f7",
+      "module": "Who may see it, and is it fresh",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `now`, `grace`, `files` and `parts`.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of files ≤ 60, no two with the same id`\n- `0 ≤ number of parts ≤ 300, 1 ≤ part ≤ of ≤ 20`\n- `0 ≤ changed ≤ now ≤ 1000000, 0 ≤ grace ≤ 10000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 1000000,
+      "note": "minutes"
+    },
+    {
+      "name": "grace",
+      "type": "int",
+      "min": 0,
+      "max": 10000,
+      "note": "minutes"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With nothing wrong both lists are empty and `since` is null.",
+    "ties": "Both lists are sorted by id, compared as text."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-patience-with-the-urgent.py"
+      },
+      "expect": "WA",
+      "why": "Gives the job its time also when a file was closed to somebody, so for an hour the index goes on showing it to the wrong people."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-the-parts.py"
+      },
+      "expect": "WA",
+      "why": "Compares how many parts there are with of, so one part written twice hides another that is missing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-at-one-part.py"
+      },
+      "expect": "WA",
+      "why": "Takes the first part for all of them, and misses the file whose job stopped halfway through a new revision."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-readers-or-open.py"
+      },
+      "expect": "WA",
+      "why": "Calls every difference in the readers open, also when the index only lets in too few, and wakes the desk at night for nothing."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"now\": 720, \"grace\": 60, \"files\": [{\"id\": \"F-11\", \"rev\": 1, \"changed\": 540, \"readers\": [\"@juniors\"]}, {\"id\": \"F-12\", \"rev\": 2, \"changed\": 300, \"readers\": [\"@partners\"]}, {\"id\": \"F-13\", \"rev\": 1, \"changed\": 100, \"readers\": [\"@partners\"]}, {\"id\": \"F-14\", \"rev\": 1, \"changed\": 700, \"readers\": [\"@partners\"]}], \"parts\": [{\"file\": \"F-12\", \"rev\": 1, \"part\": 1, \"of\": 1, \"readers\": [\"@partners\"]}, {\"file\": \"F-13\", \"rev\": 1, \"part\": 1, \"of\": 1, \"readers\": [\"@partners\"]}, {\"file\": \"F-10\", \"rev\": 4, \"part\": 1, \"of\": 3, \"readers\": [\"@juniors\"]}]}\n",
+          "expected": "{\"late\": [[\"F-11\", \"missing\"], [\"F-12\", \"old\"]], \"since\": 300, \"urgent\": [[\"F-10\", \"gone\"]]}\n",
+          "explanation": "The judgment `F-11` has been waiting for 180 minutes. `F-12` is there in revision 1 only. `F-14` changed 20 minutes ago and still has time. `F-10` is no longer on the shelf."
+        },
+        {
+          "input": "1\n{\"now\": 720, \"grace\": 60, \"files\": [{\"id\": \"F-1\", \"rev\": 3, \"changed\": 715, \"readers\": [\"@partners\"]}, {\"id\": \"F-2\", \"rev\": 1, \"changed\": 200, \"readers\": [\"@partners\", \"@tax\"]}, {\"id\": \"F-3\", \"rev\": 1, \"changed\": 660, \"readers\": []}, {\"id\": \"F-4\", \"rev\": 2, \"changed\": 90, \"readers\": [\"@tax\"]}], \"parts\": [{\"file\": \"F-1\", \"rev\": 2, \"part\": 1, \"of\": 1, \"readers\": [\"@juniors\", \"@partners\"]}, {\"file\": \"F-2\", \"rev\": 1, \"part\": 1, \"of\": 1, \"readers\": [\"@partners\"]}, {\"file\": \"F-3\", \"rev\": 1, \"part\": 1, \"of\": 3, \"readers\": []}, {\"file\": \"F-3\", \"rev\": 1, \"part\": 3, \"of\": 3, \"readers\": []}, {\"file\": \"F-3\", \"rev\": 1, \"part\": 1, \"of\": 3, \"readers\": []}, {\"file\": \"F-4\", \"rev\": 2, \"part\": 1, \"of\": 2, \"readers\": [\"@tax\"]}, {\"file\": \"F-4\", \"rev\": 1, \"part\": 2, \"of\": 2, \"readers\": [\"@tax\"]}]}\n",
+          "expected": "{\"late\": [[\"F-2\", \"old\"], [\"F-3\", \"torn\"], [\"F-4\", \"old\"]], \"since\": 90, \"urgent\": [[\"F-1\", \"open\"]]}\n",
+          "explanation": "`F-1` was closed to juniors five minutes ago, and that cannot wait. The tax team cannot find `F-2` yet: too few readers is only late. `F-3` has three parts in the index, but part 2 is not among them, and exactly 60 minutes are over. In `F-4` one part is still from revision 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"now\": 0, \"grace\": 0, \"files\": [], \"parts\": []}\n",
+          "note": "nothing on the shelf and nothing in the index"
+        },
+        {
+          "input": "1\n{\"now\": 100, \"grace\": 10, \"files\": [{\"id\": \"F-1\", \"rev\": 1, \"changed\": 0, \"readers\": [\"meera\"]}], \"parts\": [{\"file\": \"F-1\", \"rev\": 1, \"part\": 1, \"of\": 1, \"readers\": [\"meera\"]}]}\n",
+          "note": "one file, all in order"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"now\": 100, \"grace\": 10, \"files\": [{\"id\": \"F-1\", \"rev\": 1, \"changed\": 90, \"readers\": [\"meera\"]}], \"parts\": []}\n",
+          "note": "exactly grace minutes ago"
+        },
+        {
+          "input": "1\n{\"now\": 100, \"grace\": 10, \"files\": [{\"id\": \"F-1\", \"rev\": 1, \"changed\": 91, \"readers\": [\"meera\"]}], \"parts\": []}\n",
+          "note": "one minute less"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"now\": 100, \"grace\": 0, \"files\": [{\"id\": \"F-1\", \"rev\": 1, \"changed\": 100, \"readers\": [\"meera\"]}], \"parts\": []}\n",
+          "note": "a grace of 0"
+        },
+        {
+          "input": "1\n{\"now\": 100, \"grace\": 10, \"files\": [{\"id\": \"F-1\", \"rev\": 1, \"changed\": 99, \"readers\": [\"meera\", \"@tax\"]}], \"parts\": [{\"file\": \"F-1\", \"rev\": 1, \"part\": 1, \"of\": 1, \"readers\": [\"meera\", \"rohan\"]}]}\n",
+          "note": "too many readers and too few at the same time is open"
+        },
+        {
+          "input": "1\n{\"now\": 100, \"grace\": 10, \"files\": [{\"id\": \"F-1\", \"rev\": 2, \"changed\": 5, \"readers\": [\"meera\"]}], \"parts\": [{\"file\": \"F-1\", \"rev\": 2, \"part\": 1, \"of\": 1, \"readers\": [\"meera\"]}, {\"file\": \"F-1\", \"rev\": 1, \"part\": 1, \"of\": 2, \"readers\": [\"meera\", \"@juniors\"]}]}\n",
+          "note": "an old part shows too much, the new one does not"
+        },
+        {
+          "input": "1\n{\"now\": 100, \"grace\": 10, \"files\": [{\"id\": \"F-1\", \"rev\": 1, \"changed\": 5, \"readers\": [\"meera\", \"@tax\"]}], \"parts\": [{\"file\": \"F-1\", \"rev\": 1, \"part\": 1, \"of\": 1, \"readers\": [\"@tax\", \"meera\"]}]}\n",
+          "note": "readers in another order are the same readers"
+        },
+        {
+          "input": "1\n{\"now\": 100, \"grace\": 10, \"files\": [{\"id\": \"F-9\", \"rev\": 1, \"changed\": 50, \"readers\": []}, {\"id\": \"F-10\", \"rev\": 1, \"changed\": 60, \"readers\": []}, {\"id\": \"F-2\", \"rev\": 1, \"changed\": 1, \"readers\": []}], \"parts\": [{\"file\": \"F-2\", \"rev\": 1, \"part\": 1, \"of\": 1, \"readers\": [\"meera\"]}]}\n",
+          "note": "IDs are sorted as text, and since looks at late files only"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "rights"
+        ],
+        [
+          4,
+          40,
+          6,
+          "torn"
+        ],
+        [
+          5,
+          40,
+          6,
+          "calm"
+        ],
+        [
+          6,
+          60,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          60,
+          "calm"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          8,
+          "torn"
+        ],
+        [
+          22,
+          200,
+          8,
+          "rights"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Group the parts by file first. After that each file is a small question of its own.",
+    "Ask the five questions in the given order and stop at the first yes. Only between the second and the third does the clock matter.",
+    "For \"open\" and \"old\" compare sets of names in both directions: `part - file` is too many, `file - part` is too few. For \"torn\" compare the set of numbers with `1..of`, never the number of parts."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(files · parts) per case",
+      "space": "O(files)",
+      "summary": "For each word go through the shelf and the whole index again and make the list of files it fits; then take the first word for each file."
+    },
+    {
+      "name": "optimal",
+      "time": "O(files + parts + names) per case",
+      "space": "O(files + parts)",
+      "summary": "Group the parts by file once, then ask the five questions for each file in their order, with the time limit only for the last three."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "You compare a search index with its source. Which differences wait for the job, and which do not?",
+    "back": "Missing, old or torn files may wait a little, because the job needs time. A deleted file that is still found, or one that the index shows to too many, is reported at once."
+  },
+  "related": [
+    "fde-withdrawn-affidavit-still-quoted",
+    "fde-monday-note-what-is-new",
+    "sql-payments-settlement-reconciliation-summary"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Search Index ko File Shelf se Milao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `now`, `grace`, `files` aur `parts`.",
+      "output_format": "Har case ke liye JSON ki ek line: jo dict tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of files ≤ 60, no two with the same id`\n- `0 ≤ number of parts ≤ 300, 1 ≤ part ≤ of ≤ 20`\n- `0 ≤ changed ≤ now ≤ 1000000, 0 ≤ grace ≤ 10000`",
+      "statement_rules": {
+        "output_when_empty": "Kuch galat na ho to dono lists khaali hain aur `since` null hai.",
+        "ties": "Dono lists id se sorted hain, text ki tarah compare karke."
+      },
+      "hints": [
+        "Pehle parts ko file se group karo. Uske baad har file ek chhota sa alag sawaal hai.",
+        "Paanch sawaal diye hue kram mein poocho aur pehle haan par ruk jao. Ghadi sirf doosre aur teesre ke beech mein matter karti hai.",
+        "\"open\" aur \"old\" ke liye naamon ke sets dono taraf se milao: `part - file` yaani zyada, `file - part` yaani kam. \"torn\" ke liye numbers ka set `1..of` se milao, parts ki ginti se kabhi nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har word ke liye shelf aur poora index dobara dekho aur un files ki list banao jinpar wo baithta hai; phir har file ka pehla word lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Parts ko ek baar file se group karo, phir har file ke liye paanch sawaal kram se poocho, time ki limit sirf aakhri teen ke liye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Judgment `F-11` 180 minute se intezaar mein hai. `F-12` sirf revision 1 mein hai. `F-14` 20 minute pehle badli aur uske paas abhi time hai. `F-10` ab shelf par nahi hai."
+            },
+            {
+              "explanation": "`F-1` paanch minute pehle juniors ke liye band hui, aur ye ruk nahi sakta. Tax team ko `F-2` abhi nahi milti: kam readers sirf late hai. `F-3` ke index mein teen parts hain, par part 2 unme nahi, aur theek 60 minute ho chuke hain. `F-4` mein ek part abhi bhi revision 1 ka hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Search index ko uske source se milate ho. Kaunse farq job ka intezaar karte hain, aur kaunse nahi?",
+        "back": "Missing, old ya torn files thoda ruk sakti hain, kyunki job ko time chahiye. Delete hui file jo ab bhi milti hai, ya jo index zyada logon ko dikhata hai, turant batayi jaati hai."
+      }
+    }
+  }
+}

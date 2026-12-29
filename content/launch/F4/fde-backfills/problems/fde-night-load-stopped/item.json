@@ -1,0 +1,382 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-night-load-stopped",
+  "version": 1,
+  "title": "Resume a Chunked Backfill After a Power Cut",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "data-sync",
+      "jobs"
+    ],
+    "patterns": [
+      "checkpoint",
+      "resume",
+      "chunking"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, fake board, store and tests; the common practice of saving the place reached after each finished chunk.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Running the past again",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `first`, `last`, `readings` (from day to the number on the meter; some days have none) and `nights`. A night has its `days` and `power`: how many calls of `fetch`, `write` and `save` work before the power goes, or `null` when it stays.",
+  "output_format": "For every case one line of JSON: `asked`, the `[a, b]` of every `fetch` that worked, over all nights; `missing`, the days before the saved place whose reading is not in the table. The program finds that place itself, by starting one more night in which every call is refused at the first `fetch`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ days from first to last ≤ 60`\n- `1 ≤ number of nights ≤ 12`\n- `1 ≤ days ≤ 60, 0 ≤ power ≤ 200`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "days",
+      "type": "int",
+      "min": 1,
+      "max": 60,
+      "note": "days in a chunk, for one night"
+    },
+    {
+      "name": "power",
+      "type": "int",
+      "min": 0,
+      "max": 200,
+      "note": "calls that work before the power goes"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no reading in the period the chunks are still fetched, written and saved.",
+    "no_answer": "When the nights are over before the period is, the rest stays uncopied; it is not listed as missing."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-saves-the-chunk-number.py"
+      },
+      "expect": "WA",
+      "why": "Keeps how many chunks are done, and that number points to another day as soon as the size of a chunk changes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-saves-before-the-write.py"
+      },
+      "expect": "WA",
+      "why": "Moves the saved place first, so when the power goes between the two calls the chunk is skipped for ever."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-runs-past-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Does not shorten the last chunk, so it asks for days after the period."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"first\": \"2024-02-26\", \"last\": \"2024-03-04\", \"readings\": {\"2024-02-26\": 510, \"2024-02-27\": 522, \"2024-02-29\": 540, \"2024-03-01\": 551, \"2024-03-02\": 560, \"2024-03-04\": 583}, \"nights\": [{\"days\": 4, \"power\": 3}, {\"days\": 4, \"power\": null}]}\n",
+          "expected": "{\"asked\": [[\"2024-02-26\", \"2024-02-29\"], [\"2024-03-01\", \"2024-03-04\"]], \"missing\": []}\n",
+          "explanation": "The first night finishes one chunk with its three calls, and the power goes at the next `fetch`. The second night goes on at 1 March."
+        },
+        {
+          "input": "1\n{\"first\": \"2024-06-01\", \"last\": \"2024-06-07\", \"readings\": {\"2024-06-01\": 9, \"2024-06-02\": 12, \"2024-06-03\": 15, \"2024-06-04\": 19, \"2024-06-05\": 21, \"2024-06-06\": 30, \"2024-06-07\": 31}, \"nights\": [{\"days\": 2, \"power\": 5}, {\"days\": 3, \"power\": null}, {\"days\": 3, \"power\": null}]}\n",
+          "expected": "{\"asked\": [[\"2024-06-01\", \"2024-06-02\"], [\"2024-06-03\", \"2024-06-04\"], [\"2024-06-03\", \"2024-06-05\"], [\"2024-06-06\", \"2024-06-07\"]], \"missing\": []}\n",
+          "explanation": "On night 1 the second chunk is fetched and written, but the power goes at its `save`. So night 2 begins again at 3 June, now with 3 days a chunk. Night 3 finds nothing to do."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"first\": \"2024-06-01\", \"last\": \"2024-06-01\", \"readings\": {\"2024-06-01\": 0}, \"nights\": [{\"days\": 1, \"power\": null}]}\n",
+          "note": "one day, one night"
+        },
+        {
+          "input": "1\n{\"first\": \"2024-06-01\", \"last\": \"2024-06-03\", \"readings\": {\"2024-06-01\": 5}, \"nights\": [{\"days\": 2, \"power\": 0}]}\n",
+          "note": "no power at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"first\": \"2024-06-01\", \"last\": \"2024-06-04\", \"readings\": {\"2024-06-02\": 5, \"2024-06-04\": 8}, \"nights\": [{\"days\": 2, \"power\": 6}, {\"days\": 2, \"power\": null}]}\n",
+          "note": "the power goes exactly after the last save"
+        },
+        {
+          "input": "1\n{\"first\": \"2024-06-01\", \"last\": \"2024-06-04\", \"readings\": {\"2024-06-02\": 5, \"2024-06-04\": 8}, \"nights\": [{\"days\": 60, \"power\": null}]}\n",
+          "note": "a chunk longer than the period"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"first\": \"2024-06-01\", \"last\": \"2024-06-06\", \"readings\": {\"2024-06-01\": 5, \"2024-06-03\": 8, \"2024-06-04\": 9}, \"nights\": [{\"days\": 2, \"power\": 4}, {\"days\": 2, \"power\": null}]}\n",
+          "note": "the power goes at the write"
+        },
+        {
+          "input": "1\n{\"first\": \"2024-06-01\", \"last\": \"2024-06-06\", \"readings\": {\"2024-06-01\": 5, \"2024-06-03\": 8, \"2024-06-04\": 9}, \"nights\": [{\"days\": 2, \"power\": 5}, {\"days\": 2, \"power\": null}]}\n",
+          "note": "the power goes at the save"
+        },
+        {
+          "input": "1\n{\"first\": \"2024-12-28\", \"last\": \"2025-01-06\", \"readings\": {\"2024-12-28\": 5, \"2024-12-31\": 8, \"2025-01-01\": 9, \"2025-01-05\": 12}, \"nights\": [{\"days\": 4, \"power\": 3}, {\"days\": 1, \"power\": 3}, {\"days\": 3, \"power\": null}]}\n",
+          "note": "smaller chunks on the second night"
+        },
+        {
+          "input": "1\n{\"first\": \"2023-02-27\", \"last\": \"2023-03-02\", \"readings\": {}, \"nights\": [{\"days\": 3, \"power\": null}]}\n",
+          "note": "no readings in the whole period"
+        },
+        {
+          "input": "1\n{\"first\": \"2024-06-01\", \"last\": \"2024-06-06\", \"readings\": {\"2024-06-01\": 5}, \"nights\": [{\"days\": 2, \"power\": 2}, {\"days\": 2, \"power\": 1}, {\"days\": 3, \"power\": 2}]}\n",
+          "note": "never enough power for one chunk"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          12,
+          "size"
+        ],
+        [
+          4,
+          40,
+          20,
+          "size"
+        ],
+        [
+          5,
+          60,
+          20,
+          "dark"
+        ],
+        [
+          6,
+          60,
+          6,
+          "dark"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          60,
+          "dark"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          30,
+          "size"
+        ],
+        [
+          22,
+          200,
+          30,
+          "dark"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Think of the power going between two of your three calls. In which order does the next night still find what it needs?",
+    "Save after the write. If the power goes in between, the chunk is copied twice, and that is harmless here.",
+    "\"Chunk 3 is finished\" means nothing when tomorrow's chunks are longer. A day means the same thing every night, so save the first day that is not copied yet."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n·d) per case, n nights and d days",
+      "space": "O(d)",
+      "summary": "Walk through the nights on paper: count the calls that still have power, and move the finished day only when a chunk got all three."
+    },
+    {
+      "name": "optimal",
+      "time": "O(d) per case, d days",
+      "space": "O(1) kept between nights",
+      "summary": "Begin at the saved day, copy one chunk, write it, and only then save the first day after it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A long load is stopped and started again. What do you save, and when?",
+    "back": "A place in the data that keeps its meaning (the next day to copy), never a chunk's number, and only after the chunk has been written."
+  },
+  "related": [
+    "fde-old-readings-month-by-month",
+    "fde-archive-beside-todays-readings",
+    "py-farm-harvest-register-by-day"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Power Cut ke Baad Chunks wala Backfill Aage Chalana",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `first`, `last`, `readings` (din se meter ke number tak; kuch dinon ki reading nahi hai) aur `nights`. Har night mein `days` hai aur `power`: bijli jaane se pehle `fetch`, `write` aur `save` ki kitni calls chalti hain, ya `null` jab bijli nahi jaati.",
+      "output_format": "Har case ke liye JSON ki ek line: `asked`, har us `fetch` ka `[a, b]` jo chali, saari raaton ka; `missing`, saved jagah se pehle ke wo din jinki reading table mein nahi hai. Wo jagah program khud dhoondhta hai: ek aur raat start karke, jismein pehli hi `fetch` par sab ruk jaata hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ days from first to last ≤ 60`\n- `1 ≤ number of nights ≤ 12`\n- `1 ≤ days ≤ 60, 0 ≤ power ≤ 200`",
+      "statement_rules": {
+        "output_when_empty": "Period mein koi reading na ho tab bhi chunks fetch, write aur save hote hain.",
+        "no_answer": "Raatein period se pehle khatam ho jaayein to baaki din copy nahi hote; wo missing mein nahi likhe jaate."
+      },
+      "hints": [
+        "Socho ki bijli tumhari teen calls mein se do ke beech jaati hai. Kis kram mein agli raat ko phir bhi wo milta hai jo chahiye?",
+        "Write ke baad save karo. Beech mein bijli gayi to chunk do baar copy hoga, aur yahan usse nuksaan nahi.",
+        "\"Chunk 3 ho gaya\" ka koi matlab nahi jab kal ke chunks lambe hon. Din ka matlab har raat wahi hai, isliye wo pehla din save karo jo abhi copy nahi hua."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Raaton ko kaagaz par chalao: gino ki kitni calls ke liye bijli hai, aur poora hua din tabhi aage badhao jab chunk ko teeno mil jaayein."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saved din se shuru karo, ek chunk copy karo, use write karo, aur tabhi uske baad wala pehla din save karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli raat teen calls mein ek chunk poora karti hai, aur agli `fetch` par bijli jaati hai. Doosri raat 1 March se aage chalti hai."
+            },
+            {
+              "explanation": "Raat 1 mein doosra chunk fetch aur write ho jaata hai, par uske `save` par bijli jaati hai. Isliye raat 2 phir 3 June se shuru hoti hai, ab 3 din ke chunk ke saath. Raat 3 ko kuch karna nahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Lamba load rukta hai aur phir start hota hai. Kya save karoge, aur kab?",
+        "back": "Data mein aisi jagah jiska matlab na badle (agla din jo copy karna hai), chunk ka number kabhi nahi, aur sirf tab jab chunk write ho chuka ho."
+      }
+    }
+  }
+}

@@ -1,0 +1,385 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-morning-with-no-errors",
+  "version": 1,
+  "title": "Find Silent Gaps in a Log",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "logs"
+    ],
+    "patterns": [
+      "consecutive-differences",
+      "window-edges"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of looking for silence between log lines.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "Reading their logs",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `stamps`, `opens`, `closes` and `quiet`.",
+  "output_format": "For every case one line of JSON: the list you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of stamps in a case ≤ 5000`\n- `1 ≤ quiet ≤ 3600`\n- `opens < closes, all times of one day`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "quiet",
+      "type": "int",
+      "min": 1,
+      "max": 3600,
+      "note": "seconds"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the gateway was never quiet for too long, the list is empty."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-between-lines.py"
+      },
+      "expect": "WA",
+      "why": "Compares only log lines with each other, so a gateway that wrote its last line at 11:02 and never came back looks healthy."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lines-outside-count.py"
+      },
+      "expect": "WA",
+      "why": "Lets lines from before the opening and after the closing take part, so silences outside trading hours are reported."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-exactly-quiet-is-too-long.py"
+      },
+      "expect": "WA",
+      "why": "Reports a silence of exactly the allowed length, so a healthy gateway that says \"alive\" on time is reported all day."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"stamps\": [\"09:15:00\", \"09:15:20\", \"09:15:50\", \"09:19:10\", \"09:19:10\", \"09:19:30\"], \"opens\": \"09:15:00\", \"closes\": \"09:20:00\", \"quiet\": 45}\n",
+          "expected": "[{\"from\": \"09:15:50\", \"seconds\": 200, \"to\": \"09:19:10\"}]\n",
+          "explanation": "Between 09:15:50 and 09:19:10 nothing was written for 200 seconds. All other stretches are 30 seconds or less, and so is the one up to the closing."
+        },
+        {
+          "input": "2\n{\"stamps\": [\"09:14:10\", \"09:16:00\", \"09:17:00\"], \"opens\": \"09:15:00\", \"closes\": \"09:20:00\", \"quiet\": 60}\n{\"stamps\": [], \"opens\": \"09:15:00\", \"closes\": \"09:16:00\", \"quiet\": 30}\n",
+          "expected": "[{\"from\": \"09:17:00\", \"seconds\": 180, \"to\": \"09:20:00\"}]\n[{\"from\": \"09:15:00\", \"seconds\": 60, \"to\": \"09:16:00\"}]\n",
+          "explanation": "Case 1: the line of 09:14:10 is before the opening. The first stretch starts at 09:15:00 and has exactly 60 seconds, which is allowed. After 09:17:00 nothing more came until the closing. Case 2: there is no line at all."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"stamps\": [], \"opens\": \"09:15:00\", \"closes\": \"09:15:01\", \"quiet\": 1}\n",
+          "note": "no lines, and the whole time is short enough"
+        },
+        {
+          "input": "1\n{\"stamps\": [\"09:15:30\"], \"opens\": \"09:15:00\", \"closes\": \"09:16:00\", \"quiet\": 30}\n",
+          "note": "one line in the middle"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"stamps\": [\"09:15:00\", \"09:16:00\", \"09:17:00\"], \"opens\": \"09:15:00\", \"closes\": \"09:17:00\", \"quiet\": 60}\n{\"stamps\": [\"09:15:00\", \"09:16:00\", \"09:17:01\"], \"opens\": \"09:15:00\", \"closes\": \"09:17:01\", \"quiet\": 60}\n",
+          "note": "exactly quiet seconds, and one second more"
+        },
+        {
+          "input": "1\n{\"stamps\": [\"09:15:00\", \"15:30:00\"], \"opens\": \"09:15:00\", \"closes\": \"15:30:00\", \"quiet\": 3600}\n",
+          "note": "lines exactly at the opening and at the closing count"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"stamps\": [\"09:15:05\", \"09:15:35\", \"09:16:05\"], \"opens\": \"09:15:00\", \"closes\": \"15:30:00\", \"quiet\": 30}\n",
+          "note": "the gateway stops and never comes back"
+        },
+        {
+          "input": "1\n{\"stamps\": [\"09:42:11\", \"09:42:30\"], \"opens\": \"09:15:00\", \"closes\": \"09:43:00\", \"quiet\": 30}\n",
+          "note": "the gateway starts late"
+        },
+        {
+          "input": "1\n{\"stamps\": [\"08:00:00\", \"08:30:00\", \"16:00:00\"], \"opens\": \"09:15:00\", \"closes\": \"15:30:00\", \"quiet\": 600}\n",
+          "note": "lines only outside trading hours"
+        },
+        {
+          "input": "1\n{\"stamps\": [\"09:00:00\", \"09:15:40\", \"09:16:00\"], \"opens\": \"09:15:00\", \"closes\": \"09:16:30\", \"quiet\": 45}\n",
+          "note": "a silence that began before the opening is measured from the opening"
+        },
+        {
+          "input": "1\n{\"stamps\": [\"11:59:58\", \"12:00:01\", \"13:00:02\", \"13:00:02\"], \"opens\": \"11:59:50\", \"closes\": \"13:00:10\", \"quiet\": 10}\n",
+          "note": "over noon and over a full hour"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          8,
+          "late"
+        ],
+        [
+          4,
+          40,
+          8,
+          "slow"
+        ],
+        [
+          5,
+          60,
+          20,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          30,
+          "late"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          4,
+          5000,
+          "mix"
+        ],
+        [
+          12,
+          6,
+          4000,
+          "late"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          5,
+          "late"
+        ],
+        [
+          22,
+          100,
+          5,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "On paper, mark the lines of sample 1 on a line from `opens` to `closes`. Between which marks do you measure?",
+    "Keep only the lines that count. Then the opening and the closing can be treated like two more marks.",
+    "Build one list: `opens`, then the lines that count, then `closes`. Compare each neighbour pair with `quiet`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(d) per case, d the length of the day in seconds",
+      "space": "O(d)",
+      "summary": "Walk through the morning second by second with a clock that starts again at every log line, and look how far it came."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per case",
+      "space": "O(n)",
+      "summary": "Keep the lines inside the window, put the opening before them and the closing after them, and compare each neighbour pair."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A morning as a line from opening to closing with a dot for every log line. The stretches between neighbours are drawn as boxes, one after another; a stretch longer than the chosen limit is marked. A slider changes the limit.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"limit","kind":"slider","label":{"en":"Longest silence allowed","hi-Latn":"Kitni chuppi chalegi"},"values":["3","7","8","12","15"],"start":2}],"marks":[{"type":"segments","pairs":[[0,1,60,1]],"tone":"mute"},{"type":"dots","points":[[4,1],[9,1],[12,1],[27,1],[31,1],[36,1],[39,1],[52,1]],"tone":"main","big":true},{"type":"dots","points":[[0,1],[60,1]],"tone":"third","shape":"square","big":true,"labels":["opens","closes"]},{"type":"rects","boxes":[[0,0.45,4,0.7]],"tone":"bad","labels":["4 s"]},{"type":"rects","boxes":[[0,0.45,4,0.7],[4,0.45,9,0.7]],"tone":"bad","labels":["4 s","5 s"]},{"type":"rects","boxes":[[9,0.45,12,0.7]],"tone":"good"},{"type":"rects","boxes":[[0,0.45,4,0.7],[4,0.45,9,0.7],[12,0.45,27,0.7]],"tone":"bad","labels":["4 s","5 s","15 s"]},{"type":"rects","boxes":[[0,0.45,4,0.7],[4,0.45,9,0.7],[12,0.45,27,0.7],[27,0.45,31,0.7]],"tone":"bad","labels":["4 s","5 s","15 s","4 s"]},{"type":"rects","boxes":[[0,0.45,4,0.7],[4,0.45,9,0.7],[12,0.45,27,0.7],[27,0.45,31,0.7],[31,0.45,36,0.7]],"tone":"bad","labels":["4 s","5 s","15 s","4 s","5 s"]},{"type":"rects","boxes":[[9,0.45,12,0.7],[36,0.45,39,0.7]],"tone":"good"},{"type":"rects","boxes":[[0,0.45,4,0.7],[4,0.45,9,0.7],[12,0.45,27,0.7],[27,0.45,31,0.7],[31,0.45,36,0.7],[39,0.45,52,0.7]],"tone":"bad","labels":["4 s","5 s","15 s","4 s","5 s","13 s"]},{"type":"rects","boxes":[[0,0.45,4,0.7],[4,0.45,9,0.7],[12,0.45,27,0.7],[27,0.45,31,0.7],[31,0.45,36,0.7],[39,0.45,52,0.7],[52,0.45,60,0.7]],"tone":"bad","labels":["4 s","5 s","15 s","4 s","5 s","13 s","8 s"]},{"type":"rects","boxes":[[0,0.45,4,0.7]],"tone":"good"},{"type":"rects","boxes":[[0,0.45,4,0.7],[4,0.45,9,0.7]],"tone":"good"},{"type":"rects","boxes":[[0,0.45,4,0.7],[4,0.45,9,0.7],[9,0.45,12,0.7]],"tone":"good"},{"type":"rects","boxes":[[12,0.45,27,0.7]],"tone":"bad","labels":["15 s"]},{"type":"rects","boxes":[[0,0.45,4,0.7],[4,0.45,9,0.7],[9,0.45,12,0.7],[27,0.45,31,0.7]],"tone":"good"},{"type":"rects","boxes":[[0,0.45,4,0.7],[4,0.45,9,0.7],[9,0.45,12,0.7],[27,0.45,31,0.7],[31,0.45,36,0.7]],"tone":"good"},{"type":"rects","boxes":[[0,0.45,4,0.7],[4,0.45,9,0.7],[9,0.45,12,0.7],[27,0.45,31,0.7],[31,0.45,36,0.7],[36,0.45,39,0.7]],"tone":"good"},{"type":"rects","boxes":[[12,0.45,27,0.7],[39,0.45,52,0.7]],"tone":"bad","labels":["15 s","13 s"]},{"type":"rects","boxes":[[12,0.45,27,0.7],[39,0.45,52,0.7],[52,0.45,60,0.7]],"tone":"bad","labels":["15 s","13 s","8 s"]},{"type":"rects","boxes":[[0,0.45,4,0.7],[4,0.45,9,0.7],[9,0.45,12,0.7],[27,0.45,31,0.7],[31,0.45,36,0.7],[36,0.45,39,0.7],[52,0.45,60,0.7]],"tone":"good"},{"type":"rects","boxes":[[0,0.45,4,0.7],[4,0.45,9,0.7],[9,0.45,12,0.7],[12,0.45,27,0.7]],"tone":"good"},{"type":"rects","boxes":[[0,0.45,4,0.7],[4,0.45,9,0.7],[9,0.45,12,0.7],[12,0.45,27,0.7],[27,0.45,31,0.7]],"tone":"good"},{"type":"rects","boxes":[[0,0.45,4,0.7],[4,0.45,9,0.7],[9,0.45,12,0.7],[12,0.45,27,0.7],[27,0.45,31,0.7],[31,0.45,36,0.7]],"tone":"good"},{"type":"rects","boxes":[[0,0.45,4,0.7],[4,0.45,9,0.7],[9,0.45,12,0.7],[12,0.45,27,0.7],[27,0.45,31,0.7],[31,0.45,36,0.7],[36,0.45,39,0.7]],"tone":"good"},{"type":"rects","boxes":[[0,0.45,4,0.7],[4,0.45,9,0.7],[9,0.45,12,0.7],[12,0.45,27,0.7],[27,0.45,31,0.7],[31,0.45,36,0.7],[36,0.45,39,0.7],[39,0.45,52,0.7]],"tone":"good"},{"type":"rects","boxes":[[0,0.45,4,0.7],[4,0.45,9,0.7],[9,0.45,12,0.7],[12,0.45,27,0.7],[27,0.45,31,0.7],[31,0.45,36,0.7],[36,0.45,39,0.7],[39,0.45,52,0.7],[52,0.45,60,0.7]],"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"Eight log lines between the opening and the closing. None of them is an error.","hi-Latn":"Khulne aur band hone ke beech aath log lines. Inmein se koi error nahi hai."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"3"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"-"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"0","tone":"mute"}]},{"caption":{"en":"From 0 to 4: 4 seconds, more than 3: a quiet time.","hi-Latn":"0 se 4 tak: 4 second, 3 se zyada: quiet time."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,3],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"3"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"4 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"1","tone":"bad"}]},{"caption":{"en":"From 4 to 9: 5 seconds, more than 3: a quiet time.","hi-Latn":"4 se 9 tak: 5 second, 3 se zyada: quiet time."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,4],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"3"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"5 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"2","tone":"bad"}]},{"caption":{"en":"From 9 to 12: 3 seconds, not more than 3: fine.","hi-Latn":"9 se 12 tak: 3 second, 3 se zyada nahi: theek."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,5,4],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"3"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"3 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"2","tone":"bad"}]},{"caption":{"en":"From 12 to 27: 15 seconds, more than 3: a quiet time.","hi-Latn":"12 se 27 tak: 15 second, 3 se zyada: quiet time."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,5,6],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"3"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"15 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"3","tone":"bad"}]},{"caption":{"en":"From 27 to 31: 4 seconds, more than 3: a quiet time.","hi-Latn":"27 se 31 tak: 4 second, 3 se zyada: quiet time."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,5,7],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"3"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"4 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"4","tone":"bad"}]},{"caption":{"en":"From 31 to 36: 5 seconds, more than 3: a quiet time.","hi-Latn":"31 se 36 tak: 5 second, 3 se zyada: quiet time."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,5,8],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"3"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"5 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"5","tone":"bad"}]},{"caption":{"en":"From 36 to 39: 3 seconds, not more than 3: fine.","hi-Latn":"36 se 39 tak: 3 second, 3 se zyada nahi: theek."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,9,8],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"3"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"3 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"5","tone":"bad"}]},{"caption":{"en":"From 39 to 52: 13 seconds, more than 3: a quiet time.","hi-Latn":"39 se 52 tak: 13 second, 3 se zyada: quiet time."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,9,10],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"3"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"13 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"6","tone":"bad"}]},{"caption":{"en":"From 52 to 60: 8 seconds, more than 3: a quiet time.","hi-Latn":"52 se 60 tak: 8 second, 3 se zyada: quiet time."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,9,11],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"3"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"8 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"7","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Eight log lines between the opening and the closing. None of them is an error.","hi-Latn":"Khulne aur band hone ke beech aath log lines. Inmein se koi error nahi hai."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"7"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"-"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"0","tone":"mute"}]},{"caption":{"en":"From 0 to 4: 4 seconds, not more than 7: fine.","hi-Latn":"0 se 4 tak: 4 second, 7 se zyada nahi: theek."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,12],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"7"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"4 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"0","tone":"mute"}]},{"caption":{"en":"From 4 to 9: 5 seconds, not more than 7: fine.","hi-Latn":"4 se 9 tak: 5 second, 7 se zyada nahi: theek."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,13],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"7"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"5 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"0","tone":"mute"}]},{"caption":{"en":"From 9 to 12: 3 seconds, not more than 7: fine.","hi-Latn":"9 se 12 tak: 3 second, 7 se zyada nahi: theek."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,14],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"7"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"3 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"0","tone":"mute"}]},{"caption":{"en":"From 12 to 27: 15 seconds, more than 7: a quiet time.","hi-Latn":"12 se 27 tak: 15 second, 7 se zyada: quiet time."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,14,15],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"7"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"15 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"1","tone":"bad"}]},{"caption":{"en":"From 27 to 31: 4 seconds, not more than 7: fine.","hi-Latn":"27 se 31 tak: 4 second, 7 se zyada nahi: theek."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,16,15],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"7"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"4 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"1","tone":"bad"}]},{"caption":{"en":"From 31 to 36: 5 seconds, not more than 7: fine.","hi-Latn":"31 se 36 tak: 5 second, 7 se zyada nahi: theek."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,17,15],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"7"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"5 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"1","tone":"bad"}]},{"caption":{"en":"From 36 to 39: 3 seconds, not more than 7: fine.","hi-Latn":"36 se 39 tak: 3 second, 7 se zyada nahi: theek."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,18,15],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"7"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"3 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"1","tone":"bad"}]},{"caption":{"en":"From 39 to 52: 13 seconds, more than 7: a quiet time.","hi-Latn":"39 se 52 tak: 13 second, 7 se zyada: quiet time."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,18,19],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"7"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"13 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"2","tone":"bad"}]},{"caption":{"en":"From 52 to 60: 8 seconds, more than 7: a quiet time.","hi-Latn":"52 se 60 tak: 8 second, 7 se zyada: quiet time."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,18,20],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"7"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"8 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"3","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Eight log lines between the opening and the closing. None of them is an error.","hi-Latn":"Khulne aur band hone ke beech aath log lines. Inmein se koi error nahi hai."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"8"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"-"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"0","tone":"mute"}]},{"caption":{"en":"From 0 to 4: 4 seconds, not more than 8: fine.","hi-Latn":"0 se 4 tak: 4 second, 8 se zyada nahi: theek."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,12],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"8"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"4 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"0","tone":"mute"}]},{"caption":{"en":"From 4 to 9: 5 seconds, not more than 8: fine.","hi-Latn":"4 se 9 tak: 5 second, 8 se zyada nahi: theek."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,13],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"8"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"5 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"0","tone":"mute"}]},{"caption":{"en":"From 9 to 12: 3 seconds, not more than 8: fine.","hi-Latn":"9 se 12 tak: 3 second, 8 se zyada nahi: theek."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,14],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"8"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"3 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"0","tone":"mute"}]},{"caption":{"en":"From 12 to 27: 15 seconds, more than 8: a quiet time.","hi-Latn":"12 se 27 tak: 15 second, 8 se zyada: quiet time."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,14,15],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"8"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"15 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"1","tone":"bad"}]},{"caption":{"en":"From 27 to 31: 4 seconds, not more than 8: fine.","hi-Latn":"27 se 31 tak: 4 second, 8 se zyada nahi: theek."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,16,15],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"8"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"4 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"1","tone":"bad"}]},{"caption":{"en":"From 31 to 36: 5 seconds, not more than 8: fine.","hi-Latn":"31 se 36 tak: 5 second, 8 se zyada nahi: theek."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,17,15],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"8"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"5 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"1","tone":"bad"}]},{"caption":{"en":"From 36 to 39: 3 seconds, not more than 8: fine.","hi-Latn":"36 se 39 tak: 3 second, 8 se zyada nahi: theek."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,18,15],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"8"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"3 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"1","tone":"bad"}]},{"caption":{"en":"From 39 to 52: 13 seconds, more than 8: a quiet time.","hi-Latn":"39 se 52 tak: 13 second, 8 se zyada: quiet time."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,18,19],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"8"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"13 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"2","tone":"bad"}]},{"caption":{"en":"From 52 to 60: 8 seconds, not more than 8: fine.","hi-Latn":"52 se 60 tak: 8 second, 8 se zyada nahi: theek."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,21,19],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"8"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"8 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"2","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Eight log lines between the opening and the closing. None of them is an error.","hi-Latn":"Khulne aur band hone ke beech aath log lines. Inmein se koi error nahi hai."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"12"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"-"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"0","tone":"mute"}]},{"caption":{"en":"From 0 to 4: 4 seconds, not more than 12: fine.","hi-Latn":"0 se 4 tak: 4 second, 12 se zyada nahi: theek."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,12],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"12"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"4 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"0","tone":"mute"}]},{"caption":{"en":"From 4 to 9: 5 seconds, not more than 12: fine.","hi-Latn":"4 se 9 tak: 5 second, 12 se zyada nahi: theek."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,13],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"12"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"5 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"0","tone":"mute"}]},{"caption":{"en":"From 9 to 12: 3 seconds, not more than 12: fine.","hi-Latn":"9 se 12 tak: 3 second, 12 se zyada nahi: theek."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,14],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"12"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"3 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"0","tone":"mute"}]},{"caption":{"en":"From 12 to 27: 15 seconds, more than 12: a quiet time.","hi-Latn":"12 se 27 tak: 15 second, 12 se zyada: quiet time."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,14,15],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"12"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"15 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"1","tone":"bad"}]},{"caption":{"en":"From 27 to 31: 4 seconds, not more than 12: fine.","hi-Latn":"27 se 31 tak: 4 second, 12 se zyada nahi: theek."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,16,15],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"12"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"4 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"1","tone":"bad"}]},{"caption":{"en":"From 31 to 36: 5 seconds, not more than 12: fine.","hi-Latn":"31 se 36 tak: 5 second, 12 se zyada nahi: theek."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,17,15],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"12"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"5 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"1","tone":"bad"}]},{"caption":{"en":"From 36 to 39: 3 seconds, not more than 12: fine.","hi-Latn":"36 se 39 tak: 3 second, 12 se zyada nahi: theek."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,18,15],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"12"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"3 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"1","tone":"bad"}]},{"caption":{"en":"From 39 to 52: 13 seconds, more than 12: a quiet time.","hi-Latn":"39 se 52 tak: 13 second, 12 se zyada: quiet time."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,18,19],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"12"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"13 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"2","tone":"bad"}]},{"caption":{"en":"From 52 to 60: 8 seconds, not more than 12: fine.","hi-Latn":"52 se 60 tak: 8 second, 12 se zyada nahi: theek."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,21,19],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"12"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"8 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"2","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Eight log lines between the opening and the closing. None of them is an error.","hi-Latn":"Khulne aur band hone ke beech aath log lines. Inmein se koi error nahi hai."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"15"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"-"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"0","tone":"mute"}]},{"caption":{"en":"From 0 to 4: 4 seconds, not more than 15: fine.","hi-Latn":"0 se 4 tak: 4 second, 15 se zyada nahi: theek."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,12],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"15"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"4 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"0","tone":"mute"}]},{"caption":{"en":"From 4 to 9: 5 seconds, not more than 15: fine.","hi-Latn":"4 se 9 tak: 5 second, 15 se zyada nahi: theek."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,13],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"15"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"5 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"0","tone":"mute"}]},{"caption":{"en":"From 9 to 12: 3 seconds, not more than 15: fine.","hi-Latn":"9 se 12 tak: 3 second, 15 se zyada nahi: theek."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,14],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"15"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"3 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"0","tone":"mute"}]},{"caption":{"en":"From 12 to 27: 15 seconds, not more than 15: fine.","hi-Latn":"12 se 27 tak: 15 second, 15 se zyada nahi: theek."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,22],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"15"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"15 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"0","tone":"mute"}]},{"caption":{"en":"From 27 to 31: 4 seconds, not more than 15: fine.","hi-Latn":"27 se 31 tak: 4 second, 15 se zyada nahi: theek."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,23],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"15"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"4 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"0","tone":"mute"}]},{"caption":{"en":"From 31 to 36: 5 seconds, not more than 15: fine.","hi-Latn":"31 se 36 tak: 5 second, 15 se zyada nahi: theek."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,24],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"15"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"5 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"0","tone":"mute"}]},{"caption":{"en":"From 36 to 39: 3 seconds, not more than 15: fine.","hi-Latn":"36 se 39 tak: 3 second, 15 se zyada nahi: theek."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,25],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"15"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"3 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"0","tone":"mute"}]},{"caption":{"en":"From 39 to 52: 13 seconds, not more than 15: fine.","hi-Latn":"39 se 52 tak: 13 second, 15 se zyada nahi: theek."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,26],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"15"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"13 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"0","tone":"mute"}]},{"caption":{"en":"From 52 to 60: 8 seconds, not more than 15: fine.","hi-Latn":"52 se 60 tak: 8 second, 15 se zyada nahi: theek."},"panels":[{"type":"plot","x":[-3,63],"y":[0.2,1.5],"marks":[0,1,2,27],"xLabel":{"en":"seconds after the opening","hi-Latn":"khulne ke baad seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"15"},{"label":{"en":"this stretch","hi-Latn":"ye hissa"},"value":"8 s"},{"label":{"en":"quiet times","hi-Latn":"quiet times"},"value":"0","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "The log shows no error, yet the system was down. What do you search for?",
+    "back": "Silence: neighbours in the log that are further apart than the program's usual rhythm, with the opening and the closing as two more marks."
+  },
+  "related": [
+    "fde-whom-the-broker-must-call",
+    "fde-three-logs-one-minute",
+    "web-gas-counter-by-noon"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Log ke Khamosh Gaps Dhoondo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `stamps`, `opens`, `closes` aur `quiet`.",
+      "output_format": "Har case ke liye JSON ki ek line: wo list jo tumne return ki.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of stamps in a case ≤ 5000`\n- `1 ≤ quiet ≤ 3600`\n- `opens < closes, all times of one day`",
+      "statement_rules": {
+        "output_when_empty": "Agar gateway kabhi zyada der chup nahi raha, to list khaali hai."
+      },
+      "hints": [
+        "Kaagaz par `opens` se `closes` tak ek line kheencho aur sample 1 ki lines par nishaan lagao. Kin nishaanon ke beech naapna hai?",
+        "Sirf ginne wali lines rakho. Phir khulna aur band hona bhi do aur nishaan maane ja sakte hain.",
+        "Ek list banao: `opens`, phir ginne wali lines, phir `closes`. Har padosi jodi ko `quiet` se milao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Subah ko second-second chalo, ek ghadi ke saath jo har log line par phir se shuru hoti hai, aur dekho wo kahan tak pahunchi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Window ke andar ki lines rakho, unse pehle khulna aur baad mein band hona jodo, aur har padosi jodi ko milao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "09:15:50 aur 09:19:10 ke beech 200 second kuch nahi likha gaya. Baaki sab hisse 30 second ya usse kam ke hain, aur band hone tak ka hissa bhi."
+            },
+            {
+              "explanation": "Case 1: 09:14:10 wali line khulne se pehle ki hai. Pehla hissa 09:15:00 se shuru hota hai aur theek 60 second ka hai, jo chalega. 09:17:00 ke baad band hone tak kuch nahi aaya. Case 2: ek bhi line nahi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Subah ek line ki tarah, khulne se band hone tak, har log line ek dot. Padosi dots ke beech ke hisse ek-ek karke boxes bante hain; jo hissa chuni hui limit se lamba hai us par nishaan lagta hai. Slider limit badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Log mein koi error nahi, phir bhi system band tha. Kya dhoondoge?",
+        "back": "Chuppi: log ki do padosi lines jo program ki aam raftaar se zyada door hain, aur khulna aur band hona do aur nishaan ki tarah."
+      }
+    }
+  }
+}

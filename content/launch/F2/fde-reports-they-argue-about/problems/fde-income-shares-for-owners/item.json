@@ -1,0 +1,224 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-income-shares-for-owners",
+  "version": 1,
+  "title": "Percentage Shares That Add Up to Exactly 100",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "reports",
+      "sql",
+      "rounding"
+    ],
+    "patterns": [
+      "share-of-total",
+      "largest-remainder"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "An AI coding assistant",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any other site or book.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "The report they argue about",
+      "position": 5
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "For each gym, turn the income of its lines into whole percentages that add up to **exactly 100**.\n\nThe 4 owners of a gym chain read a slide: \"where does each ₹100 of a gym come from?\" One gym has membership 33, training 33, cafe 33: a rupee is missing. Nobody may move a point by hand.\n\n**Table** `bills`: the bills of one month\n\n| Column | Type | Meaning |\n|---|---|---|\n| `bill_no` | INTEGER, primary key | |\n| `gym` | TEXT, not null | |\n| `line` | TEXT, not null | Where the money came from: `membership`, `training`, `cafe`, `shop` and so on |\n| `paise` | INTEGER | Amount in paise, 0 or more. NULL: a bill without an amount yet, count it as 0 |\n\nThe rule they signed:\n\n1. Add up `paise` for each gym and line. The share of a line is `100 * paise / total of the gym`.\n2. Cut every share down to a whole number.\n3. If a gym's numbers now add up to less than 100, give out the missing points, **1 to a line**, to the lines with the **largest cut-off part**. On a tie, more `paise` goes first, then the name from A to Z.\n\nIf the total of a gym is 0, every line has 0. Compare the cut-off parts exactly, not as rounded decimals: in whole numbers the part is `100 * paise % total`.\n\n**Return `gym`, `line`, `paise`** (the sum) **and `pct`** (the number after step 3) for each gym and line in `bills`. **Sort by `gym`, then `paise` from highest to lowest, then `line`.**",
+  "schema_sql": "CREATE TABLE bills (\n  bill_no INTEGER PRIMARY KEY,\n  gym TEXT NOT NULL,\n  line TEXT NOT NULL,\n  paise INTEGER\n);",
+  "datasets": [
+    {
+      "id": "two-gyms",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO bills VALUES\n(1, 'Baner', 'membership', 300000),\n(2, 'Baner', 'membership', 156000),\n(3, 'Baner', 'training', 302000),\n(4, 'Baner', 'cafe', 200000),\n(5, 'Baner', 'cafe', 42000),\n(6, 'Wakad', 'membership', 750000),\n(7, 'Wakad', 'cafe', 250000);",
+      "expected": "Baner\tmembership\t456000\t46\nBaner\ttraining\t302000\t30\nBaner\tcafe\t242000\t24\nWakad\tmembership\t750000\t75\nWakad\tcafe\t250000\t25\n",
+      "explanation": "Baner has 1000000 paise. The shares are 45.6, 30.2 and 24.2, cut down to 45, 30 and 24: together 99. The 1 missing point goes to membership, which lost the most (0.6). Wakad is exactly 75 and 25."
+    },
+    {
+      "id": "the-missing-rupee",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO bills VALUES\n(1, 'Kothrud', 'membership', 500000),\n(2, 'Kothrud', 'training', 500000),\n(3, 'Kothrud', 'cafe', 500000),\n(4, 'Kothrud', 'shop', 0),\n(5, 'Aundh', 'membership', 855000),\n(6, 'Aundh', 'training', 85000),\n(7, 'Aundh', 'cafe', 45000),\n(8, 'Aundh', 'shop', 15000),\n(9, 'Aundh', 'shop', NULL);",
+      "expected": "Aundh\tmembership\t855000\t86\nAundh\ttraining\t85000\t9\nAundh\tcafe\t45000\t4\nAundh\tshop\t15000\t1\nKothrud\tcafe\t500000\t34\nKothrud\tmembership\t500000\t33\nKothrud\ttraining\t500000\t33\nKothrud\tshop\t0\t0\n",
+      "explanation": "Kothrud: 3 equal shares of 33.33 make 99, so 1 point is missing. Cut-off part and amount are equal, so the name decides: cafe. Aundh: 85.5, 8.5, 4.5 and 1.5 are cut to 85, 8, 4 and 1, together 98. All 4 lost 0.5, so the 2 points go to the 2 largest amounts."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "amounts-to-come",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO bills VALUES (1, 'Baner', 'membership', 100000), (2, 'Baner', 'membership', NULL), (3, 'Baner', 'lockers', NULL), (4, 'Pashan', 'cafe', NULL), (5, 'Pashan', 'shop', 0);"
+    },
+    {
+      "id": "seven-equal",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO bills VALUES (1, 'Aundh', 'membership', 7000), (2, 'Aundh', 'training', 7000), (3, 'Aundh', 'cafe', 7000), (4, 'Aundh', 'shop', 7000), (5, 'Aundh', 'lockers', 7000), (6, 'Aundh', 'massage', 7000), (7, 'Aundh', 'day pass', 7000);"
+    },
+    {
+      "id": "equal-parts-unequal-money",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO bills VALUES (1, 'Wakad', 'cafe', 1), (2, 'Wakad', 'training', 51), (3, 'Wakad', 'membership', 148);"
+    },
+    {
+      "id": "one-line-only",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO bills VALUES (1, 'Baner', 'membership', 12345), (2, 'Kothrud', 'day pass', 1);"
+    },
+    {
+      "id": "bills-twice-alike",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO bills VALUES (1, 'Baner', 'cafe', 10000), (2, 'Baner', 'cafe', 10000), (3, 'Baner', 'cafe', 10000), (4, 'Baner', 'shop', 10000), (5, 'Baner', 'training', 20000);"
+    },
+    {
+      "id": "over-a-hundred",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO bills VALUES (1, 'Baner', 'membership', 337), (2, 'Baner', 'training', 337), (3, 'Baner', 'cafe', 326), (4, 'Aundh', 'membership', 666), (5, 'Aundh', 'training', 167), (6, 'Aundh', 'cafe', 167);"
+    },
+    {
+      "id": "tiny-lines",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO bills VALUES (1, 'Baner', 'membership', 98800000), (2, 'Baner', 'training', 400000), (3, 'Baner', 'cafe', 400000), (4, 'Baner', 'shop', 400000), (5, 'Baner', 'lockers', 0);"
+    },
+    {
+      "id": "one-month",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "2 6 120"
+      }
+    },
+    {
+      "id": "a-large-chain",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "3 60 4000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-count-who-is-ahead.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-round-each-line.sql"
+      },
+      "why": "Rounds every line on its own, so a gym can add up to 99 or 101."
+    },
+    {
+      "src": {
+        "$file": "wrong-biggest-takes-all.sql"
+      },
+      "why": "Gives all missing points to the line with the most money, not 1 each to the largest cut-off parts."
+    },
+    {
+      "src": {
+        "$file": "wrong-rank-shares-a-turn.sql"
+      },
+      "why": "Uses RANK on the cut-off part, so equal parts all receive a point and the total goes over 100."
+    },
+    {
+      "src": {
+        "$file": "wrong-tie-by-name.sql"
+      },
+      "why": "Breaks equal cut-off parts by name and skips the rule about the larger amount."
+    }
+  ],
+  "starter": "-- gym, line, paise, pct: the pct of each gym must add up to 100.\nSELECT gym, line, SUM(paise) AS paise, 0 AS pct\nFROM bills\nGROUP BY gym, line\nORDER BY gym, paise DESC, line;",
+  "hints": [
+    "Rounding each line on its own cannot know about the other lines. After cutting all shares down, how many points of a gym are missing, and can there be more missing points than lines?",
+    "Work in whole numbers: `/` gives the whole part and `%` gives the cut-off part. All lines of a gym have the same total, so their cut-off parts can be compared directly.",
+    "With window functions over the gym, find the sum of the whole parts and a ROW_NUMBER by cut-off part, amount and name. A line gets 1 more point if its number is at most the number of missing points."
+  ],
+  "approaches": [
+    {
+      "name": "Largest remainder with ROW_NUMBER",
+      "summary": "Cut every share down, number the lines of a gym by their cut-off part, and give 1 point to the first few."
+    },
+    {
+      "name": "Count the lines ahead",
+      "summary": "For each line count with subqueries how many lines come before it, and compare with the number of missing points."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 220
+  },
+  "revision_card": {
+    "front": "Whole percentages that always add up to 100: how?",
+    "back": "Largest remainder: cut every share down (100*x / total), sort by the cut-off part (100*x % total) with a full tie-break, and give the missing points out, 1 each, from the top."
+  },
+  "related": [
+    "fde-agency-slide-joining-sources",
+    "fde-owners-tile-against-bills",
+    "sql-power-feeder-slice-of-zone"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Percentage Shares jinka Jod Theek 100 Ho",
+      "stem": "Har gym ke liye uski lines ki income ko aise poore percentages me badlo jinka jod **theek 100** ho.\n\nEk gym chain ke 4 owners ek slide padhte hain: \"gym ke har ₹100 kahan se aate hain?\" Ek gym me membership 33, training 33, cafe 33 hai: ek rupaya gayab hai. Haath se koi point nahi badlega.\n\n**Table** `bills`: ek month ke bills\n\n| Column | Type | Matlab |\n|---|---|---|\n| `bill_no` | INTEGER, primary key | |\n| `gym` | TEXT, not null | |\n| `line` | TEXT, not null | Paisa kahan se aaya: `membership`, `training`, `cafe`, `shop` waghera |\n| `paise` | INTEGER | Amount paise me, 0 ya zyada. NULL: bill ka amount abhi nahi aaya, use 0 gino |\n\nJis rule par sabne sign kiya:\n\n1. Har gym aur line ka `paise` jodo. Line ka share hai `100 * paise / total of the gym`.\n2. Har share ko neeche kaat kar poora number banao.\n3. Gym ke numbers ka jod ab 100 se kam ho, to bache points baanto, **ek line ko 1**, un lines ko jinka **kata hua hissa sabse bada** hai. Barabar ho to zyada `paise` pehle, phir naam A se Z.\n\nGym ka total 0 ho to har line ka 0. Kate hue hisson ko exact compare karo, round kiye decimals se nahi: poore numbers me woh hissa `100 * paise % total` hai.\n\n`bills` ki har gym aur line ke liye **`gym`, `line`, `paise`** (jod) **aur `pct`** (step 3 ke baad ka number) **return karo**. **`gym`, phir `paise` zyada se kam, phir `line` se sort karo.**",
+      "hints": [
+        "Har line ko akele round karoge to use baaki lines ka pata nahi. Saare shares neeche kaatne ke baad gym ke kitne points kam padte hain, aur kya yeh lines ki ginti se zyada ho sakte hain?",
+        "Poore numbers me kaam karo: `/` poora hissa deta hai aur `%` kata hua hissa. Ek gym ki sab lines ka total ek hi hai, isliye kate hue hisse seedhe compare ho sakte hain.",
+        "Gym par window functions se poore hisson ka jod nikaalo aur kate hue hisse, amount aur naam se ROW_NUMBER do. Line ko 1 point aur milta hai agar uska number missing points ki ginti ke andar hai."
+      ],
+      "approaches": [
+        {
+          "name": "Largest remainder with ROW_NUMBER",
+          "summary": "Har share ko neeche kaato, gym ki lines ko kate hue hisse ke hisaab se number do, aur pehli kuch lines ko 1 point do."
+        },
+        {
+          "name": "Count the lines ahead",
+          "summary": "Har line ke liye subqueries se gino ki kitni lines usse aage hain, aur missing points ki ginti se compare karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Poore percentages jinka jod hamesha 100 ho: kaise?",
+        "back": "Largest remainder: har share neeche kaato (100*x / total), kate hue hisse (100*x % total) se poore tie-break ke saath sort karo, aur missing points upar se baanto, har line ko 1."
+      }
+    }
+  }
+}

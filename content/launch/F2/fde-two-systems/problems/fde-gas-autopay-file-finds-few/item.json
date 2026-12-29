@@ -1,0 +1,218 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-gas-autopay-file-finds-few",
+  "version": 1,
+  "title": "Fix: Autopay File Matches Few Consumer Numbers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "strings",
+      "joins",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "normalise-then-join",
+      "crosswalk"
+    ],
+    "extra": [
+      "left-join",
+      "identifiers",
+      "repair-a-query"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code",
+    "originality": "Written for Parikshaa: our own gas agency story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "Two systems, one truth",
+      "position": 4
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "**Repair the query in the editor.** It should find the consumer for each line of the bank's autopay file.\n\nA cooking gas agency's query matches only a few lines, because the bank writes the same number in many ways.\n\n**Table** `cons_mast` (billing software)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `cons_no` | TEXT, primary key | always `GA/`, then the number with zeros in front up to 5 digits (longer numbers have none), then `/D` (domestic) or `/C` (commercial): `GA/04471/D`, `GA/104471/C` |\n| `cons_name` | TEXT, not null | |\n\n`GA/04471/D` and `GA/04471/C` are 2 different connections.\n\n**Table** `autopay_in` (from the bank)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `line_no` | INTEGER, primary key | |\n| `payer_ref` | TEXT | the consumer number as the bank's clerk typed it; may be NULL |\n| `paise` | INTEGER, not null | the amount collected |\n\n**How the bank types a consumer number**\n\n1. Capital or small letters, as it comes.\n2. Spaces, `/` and `-` can stand anywhere and mean nothing.\n3. `GA` at the start may be left out.\n4. Zeros in front of the number may be left out, and there may be extra ones.\n5. The last letter may be left out, and then it is a **domestic** connection.\n\nAny other text (`CASH DEPOSIT`, `4471X`) belongs to no consumer.\n\n**Return every line** of the bank's file with `line_no`, `payer_ref` (as it was typed), `cons_no`, `cons_name`, `paise`. A line that belongs to no consumer in `cons_mast` stays in the result, with NULL in `cons_no` and `cons_name`. Sort by `line_no`.",
+  "schema_sql": "CREATE TABLE cons_mast (\n  cons_no TEXT PRIMARY KEY,\n  cons_name TEXT NOT NULL\n);\nCREATE TABLE autopay_in (\n  line_no INTEGER PRIMARY KEY,\n  payer_ref TEXT,\n  paise INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO cons_mast VALUES ('GA/04471/D', 'Rukmini Pawar'), ('GA/00382/C', 'Annapurna Mess'), ('GA/12965/D', 'Joseph Mathew');\nINSERT INTO autopay_in VALUES (1, 'GA/04471/D', 90300), (2, 'ga-382-c', 185000), (3, '12965', 90300), (4, ' 04471 d', 90300), (5, 'CASH DEPOSIT', 50000);",
+      "explanation": "Line 2 has small letters, dashes and no zeros in front. Line 3 has no letter, so it is domestic. Line 4 is Rukmini Pawar again. Line 5 belongs to no consumer and stays in the list with NULLs."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "nothing-typed",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO cons_mast VALUES ('GA/04471/D', 'Rukmini Pawar'), ('GA/00001/D', 'Sunil Rao');\nINSERT INTO autopay_in VALUES (1, NULL, 90300), (2, '', 90300), (3, ' - ', 90300), (4, 'GA', 90300), (5, 'D', 90300), (6, '1', 90300);"
+    },
+    {
+      "id": "zeros-inside",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO cons_mast VALUES ('GA/04010/D', 'Tara Bai'), ('GA/00410/D', 'Umesh Jain'), ('GA/00041/D', 'Vimala K'), ('GA/40100/C', 'Hotel Woodfire');\nINSERT INTO autopay_in VALUES (1, '4010', 90300), (2, '410 d', 90300), (3, '41', 90300), (4, 'ga40100c', 185000), (5, '0040100/C', 185000), (6, '401', 90300);"
+    },
+    {
+      "id": "same-number-two-letters",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO cons_mast VALUES ('GA/04471/D', 'Rukmini Pawar'), ('GA/04471/C', 'Pawar Sweets'), ('GA/05500/C', 'City Hostel');\nINSERT INTO autopay_in VALUES (1, '4471', 90300), (2, '4471C', 185000), (3, 'GA 4471 D', 90300), (4, '5500', 185000), (5, '05500-c', 185000);"
+    },
+    {
+      "id": "number-inside-number",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO cons_mast VALUES ('GA/04471/D', 'Rukmini Pawar'), ('GA/14471/D', 'Wasim Akhtar'), ('GA/104471/D', 'Yamini S'), ('GA/00071/D', 'Zubin D');\nINSERT INTO autopay_in VALUES (1, '14471d', 90300), (2, '4471d', 90300), (3, 'GA/104471/D', 90300), (4, '71', 90300), (5, '71471', 90300);"
+    },
+    {
+      "id": "other-text",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO cons_mast VALUES ('GA/04471/D', 'Rukmini Pawar'), ('GA/04471/C', 'Pawar Sweets');\nINSERT INTO autopay_in VALUES (1, '4471X', 90300), (2, 'CASH DEPOSIT', 50000), (3, '4471 DC', 90300), (4, '4471D REFILL', 90300), (5, 'MB/4471/D', 90300), (6, '44 71', 90300);"
+    },
+    {
+      "id": "extra-zeros-and-marks",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO cons_mast VALUES ('GA/00009/D', 'Asha Nair'), ('GA/09000/D', 'Bala M');\nINSERT INTO autopay_in VALUES (1, 'gA-0000009-d', 90300), (2, 'G A / 9', 90300), (3, '/9000/', 90300), (4, '09000D', 90300), (5, '90', 90300);"
+    },
+    {
+      "id": "one-payer-many-lines",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO cons_mast VALUES ('GA/00382/C', 'Annapurna Mess');\nINSERT INTO autopay_in VALUES (30, '382C', 185000), (10, 'GA/00382/C', 185000), (20, '0382 c', 185000);"
+    },
+    {
+      "id": "customer-list-empty",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO autopay_in VALUES (2, 'GA/04471/D', 90300), (1, NULL, 90300);"
+    },
+    {
+      "id": "big-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "7 300 400"
+      }
+    },
+    {
+      "id": "big-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "31 1500 1200"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-rebuild-our-form.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-all-zeros-removed.sql"
+      },
+      "why": "REPLACE takes out every zero, not only those in front, so 04010, 00410 and 00041 become the same consumer."
+    },
+    {
+      "src": {
+        "$file": "wrong-number-without-letter.sql"
+      },
+      "why": "Matches on the number alone, so a payment for 4471 is given to the domestic and the commercial connection both."
+    },
+    {
+      "src": {
+        "$file": "wrong-ends-with.sql"
+      },
+      "why": "LIKE '%4471D' also accepts 14471D, so one payment lands on several consumers."
+    }
+  ],
+  "starter": "-- The agency's query. It finds 1 line in 10, and the other lines are gone from the report.\nSELECT a.line_no, a.payer_ref, c.cons_no, c.cons_name, a.paise\nFROM autopay_in AS a\nJOIN cons_mast AS c ON c.cons_no = a.payer_ref\nORDER BY a.line_no;",
+  "hints": [
+    "Do not try to guess the pairs. Bring both spellings to 1 common form first, then join on that form with `=`.",
+    "Go step by step in CTEs: capitals, remove the 3 marks, cut a leading `GA`, add the missing `D`, cut the zeros in front. Do the same to `cons_no`.",
+    "`LTRIM(x, '0')` removes only the zeros in front. Keep the letter in the key (`4471D`), and use a `LEFT JOIN` from the bank's file so that no line is lost."
+  ],
+  "approaches": [
+    {
+      "name": "Short key on both sides",
+      "summary": "Strip both numbers down to digits and letter without zeros in front, then join on that key."
+    },
+    {
+      "name": "Rebuild our own form",
+      "summary": "Take the bank's text apart, check that the middle is only digits, and write it again as the billing software does."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "2 systems write the same ID in different ways. What do you do?",
+    "back": "Agree the rules with someone who types it, bring both sides to 1 canonical form, join with =, and keep the unmatched rows visible."
+  },
+  "related": [
+    "fde-gas-upi-lists-of-one-day",
+    "fde-gas-transfers-without-a-number"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: Autopay File ke Kam Consumer Numbers Match Hote Hain",
+      "stem": "**Editor wali query ko theek karo.** Use bank ki autopay file ki har line ka consumer dhoondhna chahiye.\n\nEk cooking gas agency ki query bahut kam lines match karti hai, kyunki bank wahi number kai tareekon se likhta hai.\n\n**Table** `cons_mast` (billing software)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `cons_no` | TEXT, primary key | hamesha `GA/`, phir number jiske aage zeros lagakar 5 digits kiye jaate hain (lambe numbers mein zeros nahi), phir `/D` (domestic) ya `/C` (commercial): `GA/04471/D`, `GA/104471/C` |\n| `cons_name` | TEXT, not null | |\n\n`GA/04471/D` aur `GA/04471/C` 2 alag connections hain.\n\n**Table** `autopay_in` (bank se)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `line_no` | INTEGER, primary key | |\n| `payer_ref` | TEXT | consumer number, jaisa bank ke clerk ne type kiya; NULL ho sakta hai |\n| `paise` | INTEGER, not null | collect hua amount |\n\n**Bank consumer number kaise type karta hai**\n\n1. Capital ya small letters, jo bhi aa jaye.\n2. Spaces, `/` aur `-` kahin bhi ho sakte hain aur unka koi matlab nahi.\n3. Shuru ka `GA` chhoota hua ho sakta hai.\n4. Number ke aage ke zeros chhoote ho sakte hain, aur extra bhi ho sakte hain.\n5. Aakhri letter chhoota ho sakta hai, tab woh **domestic** connection hai.\n\nKoi aur text (`CASH DEPOSIT`, `4471X`) kisi consumer ka nahi hai.\n\nBank ki file ki **har line return karo**: `line_no`, `payer_ref` (jaisa type hua tha), `cons_no`, `cons_name`, `paise`. Jo line `cons_mast` ke kisi consumer ki nahi hai woh result mein rahegi, `cons_no` aur `cons_name` mein NULL ke saath. Sort `line_no` se karo.",
+      "hints": [
+        "Pairs ka andaaza mat lagao. Pehle dono spellings ko 1 common form mein lao, phir us form par `=` se join karo.",
+        "CTEs mein kadam dar kadam chalo: capital letters, 3 nishaan hatao, shuru ka `GA` kaato, missing `D` jodo, aage ke zeros kaato. `cons_no` ke saath bhi yahi karo.",
+        "`LTRIM(x, '0')` sirf aage ke zeros hatata hai. Letter ko key mein rakho (`4471D`), aur bank ki file se `LEFT JOIN` lagao taaki koi line na khoye."
+      ],
+      "approaches": [
+        {
+          "name": "Short key on both sides",
+          "summary": "Dono numbers ko digits aur letter tak chhota karo, aage ke zeros ke bina, phir us key par join karo."
+        },
+        {
+          "name": "Rebuild our own form",
+          "summary": "Bank ke text ko todo, jaancho ki beech mein sirf digits hain, aur use waise hi likho jaise billing software likhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "2 systems ek hi ID ko alag tarah se likhte hain. Kya karoge?",
+        "back": "Type karne wale se rules poocho, dono sides ko 1 canonical form mein lao, = se join karo, aur unmatched rows ko dikhate raho."
+      }
+    }
+  }
+}

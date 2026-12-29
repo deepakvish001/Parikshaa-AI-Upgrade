@@ -1,0 +1,22 @@
+import json
+
+
+def after_save(flat, change, status, body):
+    if status == 200:
+        return json.loads(body)
+    if body == "":
+        return {**flat, **change}
+    return flat
+
+
+def main():
+    for _ in range(int(input())):
+        case = json.loads(input())
+        flat, screens = case["flat"], []
+        for save in case["saves"]:
+            flat = after_save(dict(flat), save["change"], save["status"], save["body"])
+            screens.append(dict(flat))
+        print(json.dumps({"screens": screens}, sort_keys=True))
+
+
+main()

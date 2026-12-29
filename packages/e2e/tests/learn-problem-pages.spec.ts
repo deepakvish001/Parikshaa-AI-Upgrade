@@ -7,8 +7,8 @@ import { ok } from "./learn-planner-seed.js";
 import { turnOnTwoStep } from "./support.js";
 
 /**
- * DSA, ML and Web Problems (packages/web/src/learn/LearnProblems.tsx, family-path.tsx) on the real API and database: each
- * page lists its own problems alone, ML Problems by its stages and chapters; a problem opens in its page's order; and a
+ * DSA, ML, Web and FDE Problems (packages/web/src/learn/LearnProblems.tsx, family-path.tsx) on the real API and database: each
+ * page lists its own problems alone, ML and FDE Problems by their stages and chapters; a problem opens in its page's order; and a
  * site whose settings have the new screens off has no link to them and no page. In both themes, at a laptop's and a
  * phone's width.
  */
@@ -33,6 +33,11 @@ async function seedPages(request: APIRequestContext, site: string, on: readonly 
   const cleaning = [await problem("ml-missing-marks", "Marks nobody wrote down", "easy", ["numpy", "missing-values"])];
   const track = (slug: string, title: string, modules: object[]) => ok(request, "post", "/practice-admin/tracks", { slug, title, description: "", published: true, modules }, staff);
   await track("ml-m0", "Python and NumPy for ML", [{ title: "Reading shapes", items: shapes }, { title: "Floating point traps", items: floats }]);
+  const brief = await ok(request, "post", "/bank", { question: { kind: "mcq", stem: "The mill's manager says: *make the night report faster*. What do you ask first?", maxScore: 1, rubric: [], options: ["Who reads the report, and what do they decide with it?", "Which server does it run on?", "May we move it to the cloud?", "How many looms does the mill have?"], correctIndex: 0 }, difficulty: "easy", tags: ["fde", "fde-the-job"] }, staff);
+  const caseOne = { problemId: (await ok(request, "post", "/practice-admin/problems", { bankQuestionId: brief["id"], title: "The mill's night report", slug: "fde-night-report" }, staff))["id"] as string };
+  const patience = [await problem("fde-courier-waits", "The courier says wait", "medium", ["apis", "retries"])];
+  await track("fde-f0", "What an FDE does", [{ title: "The job, day by day", items: [caseOne] }]);
+  await track("fde-f3", "Joining APIs", [{ title: "Retries that do no harm", items: patience }]);
   await track("ml-m4", "Data and measuring", [{ title: "Cleaning data", items: cleaning }]);
   await ok(request, "put", "/practice-admin/learn-config", { version: 0, config: { ...DEFAULT_LEARN_CONFIG, launch: false, screens: DEFAULT_LEARN_CONFIG.screens.map((s) => (on.includes(s.id) ? { ...s, state: "on" } : s)) } }, staff);
 }
@@ -40,7 +45,7 @@ async function seedPages(request: APIRequestContext, site: string, on: readonly 
 test.beforeAll(async ({ request, browserName }) => {
   SITE = `e2e-pages-${browserName}`;
   OFF = `e2e-pages-off-${browserName}`;
-  await seedPages(request, SITE, ["practice", "ml", "web"]);
+  await seedPages(request, SITE, ["practice", "ml", "web", "fde"]);
   await seedPages(request, OFF, ["practice"]);
 });
 
@@ -58,7 +63,7 @@ for (const [width, height, theme] of [
   [360, 740, "light"],
   [360, 740, "dark"],
 ] as const) {
-  test(`the three pages at ${width} px, ${theme}`, async ({ page }) => {
+  test(`the pages at ${width} px, ${theme}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.addInitScript((t) => localStorage.setItem("parikshaa.learn.theme", t), theme);
     const table = page.getByRole("table");
@@ -110,6 +115,21 @@ for (const [width, height, theme] of [
     await expect(page.getByRole("heading", { level: 1, name: "Web Problems" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Practise JavaScript" })).toHaveAttribute("href", /\/practice\?lang=javascript$/);
     await sound(page, "Web Problems");
+
+    // FDE Problems: 14 stages, and problems of every kind in one order, a case (a choice question) first.
+    await page.goto(`/practice/${SITE}/fde?learn_v2=1`);
+    await expect(page.getByRole("heading", { level: 1, name: "FDE Problems" })).toBeVisible();
+    await expect(path.getByRole("button", { name: /^F\d+ / })).toHaveCount(14);
+    await expect(table.getByRole("link")).toHaveText(["Number 1. The mill's night report", "Number 2. The courier says wait"]);
+    await sound(page, "FDE Problems");
+    await page.getByRole("link", { name: "Start: #1 The mill's night report" }).click();
+    await expect(page).toHaveURL(/\/problems\/fde-night-report\?order=fde$/);
+    // A phone opens on the question; its options are a tab away.
+    await expect(page.getByText("What do you ask first?").filter({ visible: true }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: "Next problem" }).filter({ visible: true }).first()).toHaveAttribute("href", /\/problems\/fde-courier-waits\?order=fde$/);
+    if (width <= 860) await page.getByRole("tab", { name: "Answer", exact: true }).click();
+    await expect(page.getByText("Who reads the report, and what do they decide with it?").filter({ visible: true }).first()).toBeVisible();
+    await sound(page, "an FDE case");
   });
 }
 
@@ -119,11 +139,12 @@ test("screens that are off have no link and no page", async ({ page }) => {
   await expect(page.getByRole("link", { name: "DSA Problems" }).first()).toBeVisible();
   await expect(page.getByRole("link", { name: "ML Problems" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Web Problems" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "FDE Problems" })).toHaveCount(0);
   // Its own list has no ML problem either.
   await expect(page.getByRole("table").getByRole("link")).toHaveText(["Count to ten", "The shortest lane"]);
-  for (const screen of ["ml", "web"]) {
+  for (const screen of ["ml", "web", "fde"]) {
     await page.goto(`/practice/${OFF}/${screen}?learn_v2=1`);
     await expect(page).not.toHaveURL(new RegExp(`/${OFF}/${screen}(\\?|$)`));
-    await expect(page.getByRole("heading", { level: 1, name: /ML Problems|Web Problems/ })).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 1, name: /ML Problems|Web Problems|FDE Problems/ })).toHaveCount(0);
   }
 });

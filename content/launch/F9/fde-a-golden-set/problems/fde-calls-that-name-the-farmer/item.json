@@ -1,0 +1,376 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-calls-that-name-the-farmer",
+  "version": 1,
+  "title": "Mask Names, Villages and Phone Numbers in Text",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "evals",
+      "security",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "whole-word-match",
+      "masking"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, callers, rules and tests; the common practice of taking personal data out of examples before they are shared.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f9",
+      "module": "A golden set",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one call as JSON: `name`, `village` and `text`.",
+  "output_format": "For every case one line of JSON: the text you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of words in text ≤ 600`\n- `a word has 1 to 30 characters`\n- `name has at most 4 words, separated by single spaces`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "words",
+      "type": "int",
+      "min": 1,
+      "max": 600,
+      "note": "in one text"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The text always has at least one word.",
+    "ties": "When a word is both in the name and the village, rule 1 comes first and it becomes [name].",
+    "case": "Capital and small letters are equal when names and villages are compared; the words that stay keep their letters."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-searches-inside-words.py"
+      },
+      "expect": "WA",
+      "why": "Replaces the letters of the name anywhere in the text, so the crop gram becomes g[name] when the farmer is called Ram."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-the-capitals.py"
+      },
+      "expect": "WA",
+      "why": "Compares the letters as they stand, and callers who type their name in small letters stay in the file."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-plain-numbers.py"
+      },
+      "expect": "WA",
+      "why": "Counts digits only when the number is written without a plus or a dash, so +91-55501-20034 goes out to strangers."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"name\": \"Mina Devi\", \"village\": \"Pipli\", \"text\": \"I am Mina Devi from Pipli, call me on 5550120034. Why do cotton leaves curl?\"}\n",
+          "expected": "\"I am [name] [name] from [village], call me on [number]. Why do cotton leaves curl?\"\n",
+          "explanation": "Each word of the name is replaced by itself. The comma after Pipli and the full stop after the number stay."
+        },
+        {
+          "input": "2\n{\"name\": \"Ram Kishan\", \"village\": null, \"text\": \"ram here! 10 kg gram seed, 1800 rupees. OK?\"}\n{\"name\": null, \"village\": \"Ner\", \"text\": \"Ring +91-55501-20034 after dinner in NER\"}\n",
+          "expected": "\"[name] here! 10 kg gram seed, 1800 rupees. OK?\"\n\"Ring [number] after dinner in [village]\"\n",
+          "explanation": "Case 1: gram only contains the letters of ram, so it stays, and so do the short numbers. Case 2: the number has 12 digits without its marks, and dinner is not the village Ner."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"name\": null, \"village\": null, \"text\": \"Rain?\"}\n",
+          "note": "one word that stays"
+        },
+        {
+          "input": "1\n{\"name\": \"Hari\", \"village\": \"Ner\", \"text\": \"Hari\"}\n",
+          "note": "the whole text is the name"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"name\": \"Hari\", \"village\": \"Ner\", \"text\": \"555012003\"}\n{\"name\": \"Hari\", \"village\": \"Ner\", \"text\": \"5550120034\"}\n",
+          "note": "nine digits stay, ten go"
+        },
+        {
+          "input": "2\n{\"name\": null, \"village\": null, \"text\": \"+555-012-003\"}\n{\"name\": null, \"village\": null, \"text\": \"+555-012-0034,\"}\n",
+          "note": "nine digits with dashes are longer than ten characters"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"name\": \"Sita Patil\", \"village\": \"Patil\", \"text\": \"Patil asks: is patil far? Sita.\"}\n",
+          "note": "a surname that is also the village"
+        },
+        {
+          "input": "1\n{\"name\": \"Hari\", \"village\": \"Kheda\", \"text\": \"...Hari!! ? ,kheda, ...\"}\n",
+          "note": "marks at both ends, and a word of marks only"
+        },
+        {
+          "input": "1\n{\"name\": null, \"village\": null, \"text\": \"Bill 55501x20034 for pump 5550120034x\"}\n",
+          "note": "ten digits with a letter among them"
+        },
+        {
+          "input": "1\n{\"name\": \"Rice Joseph\", \"village\": null, \"text\": \"Joseph here, rice or price of rice?\"}\n",
+          "note": "a farmer whose name is a crop: the rule still holds"
+        },
+        {
+          "input": "1\n{\"name\": \"José Lobo\", \"village\": \"Ner\", \"text\": \"JOSÉ and Jose, lobo. Generic seed?\"}\n",
+          "note": "letters outside English"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          10,
+          "null"
+        ],
+        [
+          4,
+          60,
+          10,
+          "inside"
+        ],
+        [
+          5,
+          60,
+          10,
+          "digits"
+        ],
+        [
+          6,
+          80,
+          14,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          100,
+          600,
+          "full"
+        ],
+        [
+          12,
+          200,
+          250,
+          "inside"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          60,
+          "inside"
+        ],
+        [
+          22,
+          200,
+          60,
+          "digits"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Gram is a crop and Ram is a farmer. What would a search for `ram` in the whole text do?",
+    "Split the text at spaces, decide about one word at a time, and join the words again with spaces.",
+    "`word.strip(\".,?!\")` gives the middle. Put the new word where the middle was, so that the marks around it stay."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(length) per case",
+      "space": "O(length)",
+      "summary": "Walk each word from both ends by hand to find the middle, and compare it letter by letter with a list of what must go."
+    },
+    {
+      "name": "optimal",
+      "time": "O(length) per case",
+      "space": "O(length)",
+      "summary": "Split into words, strip the marks from a word, test its middle against a set of names, the village and the digit rule, and put it back."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you take a known name out of a text without harming other words?",
+    "back": "Go word by word: set the marks aside, compare the whole middle in small letters, and put the marks back. A search inside the text finds Ram in gram."
+  },
+  "related": [
+    "fde-white-fly-asked-again",
+    "fde-two-agronomists-one-sheet"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Text mein Naam, Gaon aur Phone Number Chhupao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek call JSON mein hai: `name`, `village` aur `text`.",
+      "output_format": "Har case ke liye JSON ki ek line: wo text jo tumne lautaya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of words in text ≤ 600`\n- `a word has 1 to 30 characters`\n- `name has at most 4 words, separated by single spaces`",
+      "statement_rules": {
+        "output_when_empty": "Text mein kam se kam ek word hamesha hota hai.",
+        "ties": "Koi word naam mein bhi ho aur village bhi, to rule 1 pehle hai aur wo [name] banta hai.",
+        "case": "Naam aur village milate waqt capital aur small letters barabar hain; jo words rehte hain unke letters nahi badalte."
+      },
+      "hints": [
+        "Gram ek fasal hai aur Ram ek kisaan. Poore text mein `ram` dhoondhne par kya hoga?",
+        "Text ko spaces par split karo, ek ek word ka faisla karo, aur words ko phir spaces se jod do.",
+        "`word.strip(\".,?!\")` beech ka hissa deta hai. Naya word theek wahin rakho jahan beech ka hissa tha, taaki aas paas ke marks bane rahein."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har word ko dono siron se haath se chalte hue beech ka hissa nikalo, aur use hatane wali cheezon ki list se milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Words mein todo, word se marks hatao, beech ke hisse ko naamon ke set, village aur digits wale rule se jaancho, aur wapas rakh do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Naam ka har word alag se badalta hai. Pipli ke baad ka comma aur number ke baad ka full stop bane rehte hain."
+            },
+            {
+              "explanation": "Case 1: gram ke andar bas ram ke letters hain, isliye wo rehta hai, aur chhote numbers bhi. Case 2: marks hata kar number mein 12 digits hain, aur dinner Ner gaon nahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Text se jaana hua naam kaise hataate hain ki baaki words kharaab na hon?",
+        "back": "Word by word chalo: marks alag rakho, poore beech ke hisse ko small letters mein milao, aur marks wapas rakho. Text ke andar search karne se gram mein bhi Ram mil jaata hai."
+      }
+    }
+  }
+}
