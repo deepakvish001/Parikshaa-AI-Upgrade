@@ -1,17 +1,17 @@
-Kirana dukaan me customer jo leta hai wo khate me likha jaata hai, aur aakhri paisa tak hisaab sahi hona chahiye. **`script.js` likho** taaki total aur balance har key ke saath chalein.
+**`script.js` likho** taaki khate ka total aur balance har key par, aakhri paise tak sahi, chalein.
 
-Page par amounts hain `#sugar` (Sugar), `#tea` (Tea leaves) aur `#soap` (Soap), phir `#paid` (Paid now), aur do lines `#total` aur `#balance`.
+Page par `#sugar`, `#tea` (Tea leaves), `#soap`, phir `#paid` (Paid now), aur `#total`, `#balance`.
 
-**Amount** me ek ya zyada digits hote hain, aur zaroorat ho to dot ke baad zyada se zyada do digits: `45`, `12.5` (yaani 12 rupaye 50 paise), `12.50`. `12.` bhi theek hai, koi abhi type kar raha hai. Khaali field 0 gina jaata hai. Baaki sab galat hai: `12abc`, `1.005`, `-5`, `1,200`.
+**Amount:** ek ya zyada digits, aur dot ke baad max do digits: `45`, `12.5` (12 rupaye 50 paise), `12.50`. `12.` theek, abhi type ho raha. Khaali 0. Baaki galat: `12abc`, `1.005`, `-5`, `1,200`.
 
-**Jab chaaron fields theek hon**
+**Chaaron sahi hon**
 
-- `#total` teeno cheezon ka jod hai, hamesha paise ke do digits ke saath: `₹88.25`, `₹0.05`.
-- `#balance` kehta hai `₹8.25 left to pay`, `₹11.75 to give back` ya, jab kuch baaki na ho, `Nothing left to pay`.
+- `#total` teen cheezon ka jod, hamesha do paise digits: `₹88.25`, `₹0.05`.
+- `#balance` `₹8.25 left to pay`, `₹11.75 to give back` ya `Nothing left to pay`.
 
-**Jab koi field galat ho**
+**Koi galat ho**
 
-- Uska `aria-invalid` `true` ho jaata hai, aur page use laal dikhata hai. Baaki har field ke liye wo `false` hai.
-- `#total` kehta hai `Check the marked amount`, aur `#balance` khaali hai.
+- Uska `aria-invalid` `true`; baaki sab `false`.
+- `#total` `Check the marked amount`, `#balance` khaali.
 
-**Example.** Sugar `45`, tea leaves `12.5`, soap `30.75`: total hai `₹88.25`. Customer `100` deta hai, aur `#balance` kehta hai `₹11.75 to give back`.
+**Example.** Sugar `45`, tea `12.5`, soap `30.75`: total `₹88.25`. `100` diye: `₹11.75 to give back`.

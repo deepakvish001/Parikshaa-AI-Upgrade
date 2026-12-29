@@ -1,17 +1,17 @@
-Hostel ka parcel room bhara hua hai. **`script.js` likho** taaki parcels block ke hisaab se dikhein aur `Student name` field (`#search`) unhe filter kare. Parcels `data.js` ke `PARCELS` me hain, jis order me wo aaye (file fixed hai).
+**`script.js` likho** taaki parcels block ke hisaab se dikhein aur `Student name` (`#search`) filter kare. `data.js` ke `PARCELS` me, aane ke order me (fixed).
 
-**Ek block.** `#blocks` me har block ka ek `<section>` hai, A se Z tak. Usme:
+**Block.** `#blocks` me har block ka `<section>`, A se Z. Usme:
 
-- Ek `<h2>`, naam aur parcels ki ginti ke saath: `Ganga, 3 parcels`, ya `Betwa, 1 parcel`.
-- Ek `<p>`, sabke weight ke jod ke saath: `0.6 kg`.
-- Har parcel ka ek `<li>`, aane ke order me: `Rohan Das 2.0 kg`.
+- `<h2>` naam aur ginti: `Ganga, 3 parcels`, ya `Betwa, 1 parcel`.
+- Ek `<p>` total weight: `0.6 kg`.
+- Har parcel ka `<li>`, aane ke order me: `Rohan Das 2.0 kg`.
 
-Har weight me theek ek decimal hota hai.
+Har weight me theek ek decimal.
 
-**Search.** Parcel tab match karta hai jab student ke naam me wo text ho. Bade akshar aur bahar ke spaces se farak nahi padta, aur khaali search sabse match karta hai. Page har key ke saath badalta hai.
+**Search.** Student naam me text ho to match. Capitals aur bahar ke spaces maayne nahi; khaali search sab. Har key par update.
 
-- Ginti aur weight sirf unke hain **jo dikh rahe hain**.
-- Bina match wala block page par hota hi nahi.
-- Kuch bhi match na ho to `#message` kehta hai `No parcel for "zoya"`: text jaisa type hua, bahar ke spaces hata kar, aur hamesha saada text, `<i>Asha</i>` ke liye bhi. Warna `#message` khaali hai.
+- Ginti aur weight sirf **dikh rahe** parcels ke.
+- Bina match wala block page par nahi.
+- Kuch match na ho to `#message` `No parcel for "zoya"`: typed text, bahar ke spaces bina, hamesha saada text, `<i>Asha</i>` bhi. Warna khaali.
 
-**Example.** `meera` ke liye do blocks hain: `Ganga, 1 parcel`, `0.2 kg` ke saath, aur `Kaveri, 1 parcel`, `0.1 kg` ke saath.
+**Example.** `meera`: do blocks, `Ganga, 1 parcel` `0.2 kg`, aur `Kaveri, 1 parcel` `0.1 kg`.

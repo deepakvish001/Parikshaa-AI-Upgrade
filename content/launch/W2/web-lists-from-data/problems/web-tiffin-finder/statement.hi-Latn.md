@@ -1,13 +1,13 @@
-Asha Aunty aaj aath tiffin banati hain, aur bhookhe students ko apna jaldi chahiye. **`script.js` likho** taaki list me sirf wahi dikhe jo search aur `Only veg` box se mel khaata hai. Tiffins `data.js` ke `TIFFINS` me hain; us file ko tum badal nahi sakte.
+**`script.js` likho** taaki list sirf search aur `Only veg` se match karne wale dikhaye. `TIFFINS` `data.js` me (badal nahi sakte).
 
-**List.** `#list` me mel khaane wale har tiffin ka ek `<li>` hai, `TIFFINS` ke order me. Uska text hai naam, ek space aur daam: `Rajma chawal ₹90`. Page khulte hi aathon wahan hain.
+**List.** `#list` me har matching tiffin ka `<li>`, `TIFFINS` order me: naam, space, daam, `Rajma chawal ₹90`. Page khulne par aathon.
 
-**Kya mel khaata hai**
+**Match**
 
-- Naam me search text kahin bhi ho. Bade aur chhote akshar ek hi hain: `DOSA` se `Masala dosa` milta hai.
-- Search text ke aage aur peeche ke spaces nahi gine jaate. Khaali search har tiffin se mel khaata hai.
-- `Only veg` par tick ho to tiffin me `veg: true` bhi hona chahiye. Dono niyam saath chalte hain, chahe aakhir me jo bhi badla ho.
+- Naam me search text kahin bhi. Case maayne nahi: `DOSA` se `Masala dosa`.
+- Search text ke aage-peeche spaces nahi gine. Khaali search sab.
+- `Only veg` tick ho to `veg: true` bhi. Dono rules saath.
 
-**Upar wali line.** `#count` batata hai kitne dikh rahe hain: `8 tiffins`, ya ek ho to `1 tiffin`. Ek bhi na ho to list khaali hai aur `#count` kehta hai `No tiffin found for "pizza"`, search text ke saath jaisa type hua, bahar ke spaces hata kar. Jo bhi type hua wo saade text ki tarah dikhta hai, chahe wo HTML jaisa lage, jaise `<b>hi</b>`.
+**Upar ki line.** `#count`: `8 tiffins`, ya `1 tiffin`. Koi na ho to list khaali aur `#count` `No tiffin found for "pizza"`, typed text, bahar ke spaces bina. Typed text saada text, `<b>hi</b>` bhi.
 
-Page har key ke saath badalta hai, aur box par tick lagate ya hatate hi turant.
+Har key par, aur box tick/untick par turant update.
