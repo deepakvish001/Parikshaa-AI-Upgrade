@@ -1,6 +1,6 @@
 Aisi linear attention nikaalo jisme har token khud ko aur theek pichhle tokens ko sunta hai, kul `w` tokens (text ke shuru me kam).
 
-Har token ki `d` **positive** numbers wali query feature row $f_t$ aur key feature row $g_t$ hai, aur `e` numbers wali value row $v_t$. Query ka key par score saada dot product $f_t \cdot g_s$ hai:
+Har token ki `d` **positive** numbers wali query feature row $f_t$ aur `d` numbers wali key feature row $g_t$ hai, aur `e` numbers wali value row $v_t$. Query ka key par score saada dot product $f_t \cdot g_s$ hai:
 
 $$o_t = \frac{\sum_{s \in W(t)} (f_t \cdot g_s) \, v_s}{\sum_{s \in W(t)} (f_t \cdot g_s)}, \qquad W(t) = \{s : t - w < s \le t, \ s \ge 0\}$$
 

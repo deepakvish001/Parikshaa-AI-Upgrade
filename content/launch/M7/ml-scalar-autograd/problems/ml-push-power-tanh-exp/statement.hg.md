@@ -1,6 +1,6 @@
 Chhote autograd engine mein teen operations unke backward pass ke saath jodo.
 
-`Entry` mein `value`, `slope` (ye entry badle to final result kitni tezi se badalta hai), `parents` aur `push` function hota hai. `push` entry ka apna slope, local derivative se multiply karke, har parent ke `slope` mein jodta hai. `+` aur `*` starter mein taiyaar hain.
+`Entry` mein `value`, `slope` (ye entry badle to final result kitni tezi se badalta hai), `parents` aur `push` function hota hai, jo entry ka apna slope, local derivative se multiply karke, har parent ke `slope` mein jodta hai. `+` aur `*` starter mein taiyaar hain.
 
 **`Entry` ke ye teen methods poore karo**, har ek apne `value`, `parents` aur `push` wala naya `Entry` return kare:
 

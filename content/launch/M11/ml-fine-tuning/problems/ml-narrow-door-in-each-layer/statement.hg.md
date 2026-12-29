@@ -1,6 +1,6 @@
 Frozen network ko uski har `L` layers ke baad ek chhote trainable **adapter** (darwaza) ke saath chalao, aur batao ki kitna train hota hai aur wo kitna hatta hai.
 
-Saari layers ki width `d` rehti hai. Adapter `d` numbers ko `k` me dabata hai, phir `d` me kholta hai, aur result ko andar aaye hue me jodta hai. Ek input column $x$ ke liye layer $l$ do steps me chalti hai:
+Saari layers ki width `d` rehti hai. Adapter numbers ko pehle dabata hai, phir wapas kholta hai, aur result ko andar aaye hue me jodta hai. Ek input column $x$ ke liye layer $l$ do steps me chalti hai:
 
 $$h = \text{relu}(W_l x + b_l)$$
 

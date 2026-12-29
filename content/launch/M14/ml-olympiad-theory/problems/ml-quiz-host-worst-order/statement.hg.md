@@ -1,6 +1,6 @@
 Chalaak host ke khilaaf yes/no guessing game mein wo sabse chhoti kul keemat nikaalo jo samajhdar guesser hamesha guarantee kar sake.
 
-**`unavoidable_price(table, price)` likho.** `table` 0 aur 1 ka int64 `(r, n)`: `r` possible rules (rows repeat ho sakti hain), har ek saare `n` questions ka sahi answer deta hai. `price` int64 length `n`.
+**`unavoidable_price(table, price)` likho.** `table` 0 aur 1 ka int64 `(r, n)`: `r` possible rules (rows repeat ho sakti hain), har ek saare `n` questions ka sahi answer, 0 ya 1, deta hai. `price` int64 length `n`.
 
 Rounds:
 

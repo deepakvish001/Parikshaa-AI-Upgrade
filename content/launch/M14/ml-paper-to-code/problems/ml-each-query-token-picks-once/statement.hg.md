@@ -6,7 +6,7 @@ Late-interaction (ColBERT jaisa) search engine banao jo har token ka ek vector r
 - `build_index(docs, E, P, punct)`: `docs` 1-D arrays ki list, `punct` 1-D. `vectors` `(S, d)`, document ke baad document saare stored vectors, aur `owner` `(S,)` return karo.
 - `search(vectors, owner, query, E, P, nq, k)`: document numbers aur unke scores return karo.
 
-Tokens 0 se $V - 1$; token 0 `[MASK]` hai, diye text mein kabhi nahi. Kuch punctuation hain. `E` `(V, d)`, `P` `(M, d)`. Jagah $p$ (0 se) par token $w$:
+Tokens 0 se $V - 1$; har vector ki length 1 hai, aur token 0 `[MASK]` hai, diye text mein kabhi nahi. Kuch punctuation hain. `E` `(V, d)`, `P` `(M, d)`. Jagah $p$ (0 se) par token $w$:
 
 $$x = \frac{E_w + P_p}{\|E_w + P_p\|}$$
 

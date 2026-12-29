@@ -1,6 +1,6 @@
 Missing values se bhari readings se har naye fruit lot ke kharaab hone ka **chance** predict karo.
 
-**`spoil_chance(train, label, fresh)` likho.** `train` `(n, d)` float array hai, missing reading ke liye `nan`; `label` mein `n` values: `1` kharaab, `0` theek. `fresh` `(m, d)` usi tarah ka. 0 se 1 tak `m` chances return karo. Inputs ko mat badalna.
+**`spoil_chance(train, label, fresh)` likho.** `train` `(n, d)` float array hai, missing reading ke liye `nan`; `label` mein `n` values 0 ya 1: `1` kharaab, `0` theek. `fresh` `(m, d)` usi tarah ka. 0 se 1 tak `m` chances return karo. Inputs ko mat badalna.
 
 Data ke baare mein:
 

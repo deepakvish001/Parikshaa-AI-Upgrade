@@ -1,7 +1,7 @@
 Build a table of next-word probabilities that uses absolute discounting: every seen word pair gives away a little, and the unseen words share it.
 
 - `C`, shape `(H, V)`: $C_{ab}$ is how often word $b$ came right after the earlier word $a$.
-- `u`, shape `(V,)`: $u_b$ is how often word $b$ came anywhere. Its share is $p(b) = u_b / \sum_j u_j$. `u` comes from different chats than `C`, so it need not match the column sums of `C`.
+- `u`, shape `(V,)`: $u_b$ is how often word $b$ came anywhere. Its share is $p(b) = u_b / \sum_j u_j$. `u` comes from different chats than `C`, so `u` need not match the column sums of `C`.
 - `d`: the **discount** $d$, a number between 0 and 1.
 
 For a row $a$, $T_a$ is its sum. A word is *seen* if $C_{ab} > 0$ and *unseen* if $C_{ab} = 0$. $k_a$ is the number of seen words, $R_a$ the sum of $p(b)$ over the unseen words. There are three kinds of rows:

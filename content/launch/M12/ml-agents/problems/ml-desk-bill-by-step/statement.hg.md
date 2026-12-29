@@ -1,6 +1,6 @@
 Steps me kaam karne wale agent ke har step ka bill aur har tool ka bill nikaalo.
 
-Har step me model **ab tak ki poori baat-cheet padhta hai**, jawab likhta hai, aur ek tool chalta hai. Phir jawab aur tool ka result baat-cheet me judte hain. Step 1 se pehle baat-cheet me `start` tokens hain (rules aur tool list). Step $k$ me model $o_k$ tokens likhta hai aur tool $r_k$ tokens wapas deta hai. To step $k$ padhta hai
+Har step me model **ab tak ki poori baat-cheet padhta hai**, jawab likhta hai, aur ek tool chalta hai. Phir jawab aur tool ka result baat-cheet me judte hain. Shuru me baat-cheet me `start` tokens hain (rules aur tool list). Step $k$ me model $o_k$ tokens likhta hai aur tool $r_k$ tokens wapas deta hai. To step $k$ padhta hai
 
 $$c_k = \text{start} + \sum_{j<k} (o_j + r_j)$$
 

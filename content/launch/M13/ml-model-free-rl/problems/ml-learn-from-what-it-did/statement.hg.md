@@ -1,6 +1,6 @@
 Ek player simulate karo jo `n` moves khelte hue SARSA se `(S, A)` score table seekhta hai.
 
-**`learn_by_playing(goes, points, start, draws, alpha, gamma, eps)` likho.** `goes[s, a]` (`(S, A)`) wo pathar hai jahan pathar `s` se move `a` le jaata hai, ya `-1` agar game khatam; `points[s, a]` uske points. `draws` ka shape `(n + 1, 2)` hai. `Q` zeros se shuru.
+**`learn_by_playing(goes, points, start, draws, alpha, gamma, eps)` likho.** `goes[s, a]` (`(S, A)`) wo pathar hai jahan pathar `s` se move `a` le jaata hai, ya `-1` agar game khatam; `points[s, a]` uske points. `draws` ka shape `(n + 1, 2)` hai. `Q` zeros se shuru. Stones aur moves 0 se numbered hain.
 
 Choice number `k` (0 se) `draws` ki row `k`, pair `(u, v)`, use karta hai:
 

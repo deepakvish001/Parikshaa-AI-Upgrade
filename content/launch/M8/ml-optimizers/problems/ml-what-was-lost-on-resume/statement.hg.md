@@ -1,6 +1,6 @@
 Training run step $k$ ke baad saved file se dobara chalaya gaya. Gradients aur restart ke baad log hue weights se nikaalo ki file mein kya nahi tha.
 
-Har weight ke averages $m$ aur $v$ hain, aur run ka step counter $t$, sab step 1 se pehle 0. Gradient $g$ wala step:
+Har weight ke averages $m$ aur $v$ step 1 se pehle 0 hain, aur run ka step counter $t$ bhi 0 se shuru hota hai. Gradient $g$ wala step:
 
 $$t \leftarrow t + 1 \qquad m \leftarrow b_1 m + (1 - b_1) g \qquad v \leftarrow b_2 v + (1 - b_2) g^2$$
 

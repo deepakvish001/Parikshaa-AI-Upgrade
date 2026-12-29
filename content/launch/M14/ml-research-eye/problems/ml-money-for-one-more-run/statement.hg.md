@@ -3,7 +3,7 @@
 **Do functions likho:**
 
 - `gain(i, m, A, u, t)` $G_i$ deta hai. `A` `(n, d)`; `m`, `u`, `t` `(n,)`; `i` 0 se.
-- `next_run(m, A, u, t, price)` `gain` use karta hai: saare `n` gains, sabse zyada gain **per rupee** wala variant (1 se gina), aur uska gain per 1000 rupees deta hai.
+- `next_run(m, A, u, t, price)` `gain` use karta hai: saare `n` gains, sabse zyada gain **per rupee** wala variant (1 se gina, 0 se nahi), aur uska gain per 1000 rupees deta hai.
 
 Variant $i$ ke asli score ke baare mein belief:
 

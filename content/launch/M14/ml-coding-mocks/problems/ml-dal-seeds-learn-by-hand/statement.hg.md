@@ -14,7 +14,7 @@ Ek **step** saare `n` seeds use karta hai: abhi ke weights par chaaron arrays ke
 
 **Do cheezein return karo:**
 
-1. `steps + 1` losses ka array: pehle step se pehle, phir har step ke baad;
+1. `steps + 1` losses ka array: pehle step se pehle, step 1 ke baad, aur aise hi aage;
 2. aakhri step ke baad sahi chhaante seeds ka share. $S$ mein sabse bade score wali kism lo; sabse bade se $10^{-7}$ tak neeche wale scores barabar, aur sabse chhoti kism chuno.
 
 Kuch shuruaati weights bade hain: `nan` ya `inf` nahi aana chahiye. Inputs ko mat badalna.

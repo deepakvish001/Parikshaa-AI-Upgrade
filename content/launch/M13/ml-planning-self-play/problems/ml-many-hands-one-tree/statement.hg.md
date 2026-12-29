@@ -1,6 +1,6 @@
 Tree search chalao jahan har round mein `K` walkers ek shared tree mein utarte hain, aur virtual loss unhe alag-alag bhejta hai.
 
-**`read_ahead(first, kids, prior, value, rounds, hands, lost, c)` likho**; `hands` `K` hai, `lost` `L`. Position `u` ke moves `first[u]`, `first[u] + 1`, … par le jaate hain, kul `kids[u]`; `kids[u]` = 0 matlab wahan game khatam. `prior[c]` `c` wale move ka pehla andaza hai. `value[u]`, $-1$ se $1$, batata hai `u` **wahan chalne wale player ke liye** kitna achha hai; players baari-baari chalte hain. Position **open** tab hai jab uske moves dekhe ja sakte hain; shuru mein sirf position 0 open hai, aur kisi move ki visit nahi.
+**`read_ahead(first, kids, prior, value, rounds, hands, lost, c)` likho**; `hands` `K` hai, `lost` `L`. Position `u` ke moves `first[u]`, `first[u] + 1`, … par le jaate hain, kul `kids[u]`; `kids[u]` = 0 matlab wahan game khatam. `prior[c]` `c` wale move ka pehla andaza hai. `value[u]`, $-1$ se $1$, batata hai `u` **wahan (`u` par) chalne wale player ke liye** kitna achha hai; players baari-baari chalte hain. Position **open** tab hai jab uske moves dekhe ja sakte hain; shuru mein sirf position 0 open hai, aur kisi move ki visit nahi.
 
 **Ek round.** Walkers ek-ek karke position 0 se chalte hain. Jab tak position open hai, sabse bade score wala move lo:
 

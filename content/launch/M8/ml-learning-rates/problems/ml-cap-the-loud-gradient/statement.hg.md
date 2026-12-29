@@ -2,7 +2,7 @@ Gradient arrays ki list ko do tareekon se clip karo, aur naapo ki pehla tareeka 
 
 Gradients `grads` naam ki arrays ki list mein aate hain, har layer ki ek, alag shapes ke saath.
 
-**Har number clip karo.** Har number $g$, $-\text{wall}$ aur $\text{wall}$ ke beech ki sabse paas wali value par jaata hai. To wall 2 ke saath 7 badal kar 2 ho jaata hai, -7 badal kar -2, aur 1 waisa hi rehta hai.
+**Har number clip karo.** Har number $g$, $-\text{wall}$ aur $\text{wall}$ ke beech ki sabse paas wali value par jaata hai. To wall 2 ke saath 7 badal kar 2 ho jaata hai, -7 badal kar -2, aur 1, 1 hi rehta hai.
 
 **Length clip karo.** **Saari** arrays ke saare numbers ko ek lamba vector maano, jiski length hai
 

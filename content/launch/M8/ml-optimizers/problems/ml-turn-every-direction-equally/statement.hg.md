@@ -1,6 +1,6 @@
 Weight matrix $W$ (`p` by `q`) ko aise steps se train karo jisme har direction ko lagbhag barabar awaaz mile.
 
-Har matrix directions ka sum hai, $u_i$ orthonormal, $v_i$ orthonormal aur strengths $s_i \ge 0$:
+Har matrix directions ka sum hai, jisme $u_i$ aapas mein right angle par aur length 1 ke hain, $v_i$ bhi, aur strengths $s_i \ge 0$:
 
 $$X = \sum_i s_i\, u_i v_i^\top$$
 
