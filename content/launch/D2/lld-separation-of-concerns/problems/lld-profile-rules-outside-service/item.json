@@ -1,0 +1,390 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-profile-rules-outside-service",
+  "version": 1,
+  "title": "Profile Rules Outside the Service",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "oop",
+      "clean-code",
+      "separation-of-concerns"
+    ],
+    "patterns": [
+      "separation-of-concerns",
+      "dependency-injection"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hostel app, rules, words and tests; the common idea of taking validation rules out of a service.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d2",
+      "module": "Separation of concerns",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `name least most`, `age least`, `city c`: the program adds a rule to its list. `city c` is its own rule: it says `wrong-city` when the city is not `c`\n- `clear`: the program empties its list\n- `open`: a new `ProfileService` with the program's list as it is now, and the same store. At the start one is open that has no rules\n- `check name age city`, `save name age city`: ask the open service\n- `stored`: ask the program's store",
+  "output_format": "For every `check` and `save` one line: the problems with a space between them, or `ok` when the list is empty. For every `stored` one line: how often `put` was called and the name in the last call, `0 -` when there was none.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ least ≤ most ≤ 20` for names, `0 ≤ age, least ≤ 120` for ages\n- At most `8` rules in the list\n- Names and cities have `1` to `20` letters `a-z`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "age",
+      "type": "int",
+      "min": 0,
+      "max": 120
+    },
+    {
+      "name": "least",
+      "type": "int",
+      "min": 0,
+      "max": 120
+    },
+    {
+      "name": "most",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A service without rules answers ok to everything. At least one line is printed."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-callers-list.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the program's list itself, so a rule added later changes a service that is already open."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-rules-it-knows.py"
+      },
+      "expect": "WA",
+      "why": "Asks only the two classes it knows, so a rule written by the program is never asked."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-check-stores-too.py"
+      },
+      "expect": "WA",
+      "why": "Checking and storing share one method, so a mere check also puts the profile in the store."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nname 3 8\nage 18\nopen\ncheck om 20 pune\nsave asha 17 pune\nsave asha 18 pune\nsave om 15 kochi\nstored\n",
+          "expected": "short-name\ntoo-young\nok\nshort-name too-young\n1 asha\n",
+          "explanation": "The open service has two rules. The last profile breaks both, and the words come in the order of the rules. Only one profile was stored."
+        },
+        {
+          "input": "8\ncity pune\ncheck asha 20 kochi\nopen\nage 18\ncheck ravi 16 pune\nstored\nsave ravi 16 kochi\nstored\n",
+          "expected": "ok\nok\n0 -\nwrong-city\n0 -\n",
+          "explanation": "The first service was made before any rule was in the list. The second has only the city rule: the age rule came later. A check stores nothing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nsave a 0 b\nstored\n",
+          "note": "a service without rules saves everything"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nname 4 6\nage 18\nopen\ncheck abc 18 pune\ncheck abcd 17 pune\ncheck abcd 18 pune\ncheck abcdef 18 pune\ncheck abcdefg 18 pune\nstored\n",
+          "note": "lengths and ages exactly at the limits"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nage 18\nage 21\nopen\nsave ravi 17 pune\nsave ravi 19 pune\n",
+          "note": "the same word from two rules"
+        },
+        {
+          "input": "6\nage 30\nopen\nclear\nsave ravi 20 pune\nstored\nsave ravi 30 pune\n",
+          "note": "the list is emptied after the service was made"
+        },
+        {
+          "input": "5\ncity patna\nopen\nsave tara 20 pune\nsave tara 20 patna\nstored\n",
+          "note": "only the program's own rule"
+        },
+        {
+          "input": "5\ncheck asha 20 pune\ncheck asha 20 pune\nsave asha 20 pune\nsave asha 20 pune\nstored\n",
+          "note": "checking many times stores nothing"
+        },
+        {
+          "input": "6\ncity pune\nage 18\nname 5 9\nopen\nsave om 10 kochi\nstored\n",
+          "note": "the order of the rules is the order of the words"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "list"
+        ],
+        [
+          4,
+          80,
+          "own"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "mix"
+        ],
+        [
+          12,
+          2000,
+          "list"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "list"
+        ],
+        [
+          22,
+          400,
+          "own"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The service needs two things from outside: rules to ask and a place to put. It needs no numbers.",
+    "`check` walks over the rules, collects every word that is not empty and returns the list.",
+    "`save` calls `check`, and when the list is empty it calls `store.put`. In the constructor copy the list of rules."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r) for a question",
+      "space": "O(r)",
+      "summary": "Keep the ifs in the service and add a setting for each new wish. It grows with every hostel and can never ask a rule that the program wrote itself."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r) for a question",
+      "space": "O(r)",
+      "summary": "Each rule is an object with one question. The service asks them all, and the store is called only by save."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A service checks a profile and stores it. Each customer wants other checks. Where do the checks go?",
+    "back": "Into rule objects with one method, handed to the service as a list. The service asks them all and stores only when none complains."
+  },
+  "related": [
+    "lld-mark-sheet-three-parts",
+    "lld-expense-import-stages",
+    "lld-quiz-in-two-languages"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Profile ke niyam service ke bahar",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `name least most`, `age least`, `city c`: program apni list mein niyam jodta hai. `city c` uska apna niyam hai: city `c` na ho to `wrong-city` kehta hai\n- `clear`: program apni list khaali karta hai\n- `open`: naya `ProfileService`, program ki abhi wali list aur usi store ke saath. Shuru mein ek service khuli hai jiske paas koi niyam nahi\n- `check name age city`, `save name age city`: khuli service se poocho\n- `stored`: program ke store se poocho",
+      "output_format": "Har `check` aur `save` ke liye ek line: problems, beech mein space, ya list khaali ho to `ok`. Har `stored` ke liye ek line: `put` kitni baar call hua aur aakhri call ka name, ek bhi na ho to `0 -`.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- Names ke liye `1 ≤ least ≤ most ≤ 20`, ages ke liye `0 ≤ age, least ≤ 120`\n- List mein zyada se zyada `8` niyam\n- Names aur cities mein `1` se `20` letters `a-z`",
+      "statement_rules": {
+        "output_when_empty": "Bina niyam ki service har baat par ok kehti hai. Kam se kam ek line print hoti hai."
+      },
+      "hints": [
+        "Service ko bahar se do cheezein chahiye: poochhne ke liye niyam aur rakhne ki jagah. Use koi number nahi chahiye.",
+        "`check` niyamon par chalta hai, har word jo khaali nahi hai use jama karta hai aur list return karta hai.",
+        "`save` pehle `check` call karta hai, aur list khaali ho to `store.put`. Constructor mein niyamon ki list copy karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Service mein hi if rakho aur har nayi maang ke liye ek setting jodo. Wo har hostel ke saath badhti hai aur program ka apna likha niyam kabhi nahi pooch sakti."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har niyam ek object hai jisme ek sawaal hai. Service sabse poochti hai, aur store ko sirf save call karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Khuli service ke do niyam hain. Aakhri profile dono todti hai, aur words niyamon ke kram mein aate hain. Sirf ek profile store hui."
+            },
+            {
+              "explanation": "Pehli service tab bani jab list mein koi niyam nahi tha. Doosri ke paas sirf city ka niyam hai: age ka niyam baad mein aaya. Check kuch store nahi karta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek service profile check karti hai aur store karti hai. Har customer ko alag checks chahiye. Checks kahan jaayenge?",
+        "back": "Rule objects mein, jinme ek method hai, aur service ko unki list milti hai. Service sabse poochti hai aur tabhi store karti hai jab koi shikayat na ho."
+      }
+    }
+  }
+}

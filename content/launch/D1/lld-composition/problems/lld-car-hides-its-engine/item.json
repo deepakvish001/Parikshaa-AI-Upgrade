@@ -1,0 +1,399 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-car-hides-its-engine",
+  "version": 1,
+  "title": "A Car with Its Engine and Gearbox Inside",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "oop",
+      "composition"
+    ],
+    "patterns": [
+      "composition",
+      "delegation",
+      "tell-dont-ask"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own rules for starting, shifting and fuel, our own engines and tests; the common idea of passing work on to a part.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d1",
+      "module": "Composition",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command; `c` is the name of a car. `kind` is `petrol` or `battery`: `petrol n` is a `PetrolEngine(n)`, `battery n` is the program's engine. It uses 1 for each km and stops by itself once it has pulled `n` km or more since its last start.\n\n- `car c kind n top`: a new car (an older one of that name is forgotten)\n- `start c`, `stop c`, `up c`, `down c`, `drive c km`: call the car\n- `swap c kind n`: change the engine\n- `state c`: ask `isRunning()`, `gear()` and `fuelUsed()`\n- `calls c`: how often the engine that is in the car now was told to `start`, `stop` and `pull`\n\nEvery car is made before it is used.",
+  "output_format": "One line for every command except `car`:\n\n- `start`, `stop`, `up`, `down`, `swap`: `yes` or `no`\n- `drive`: the fuel returned\n- `state`: `on` or `off`, the gear and the fuel used, like `on 2 340`\n- `calls`: three numbers",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ n, km ≤ 1000`\n- `1 ≤ top ≤ 8`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "km",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "top",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A new car is off, in gear 0, and has used 0. At least one line is printed."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-its-own-running-flag.py"
+      },
+      "expect": "WA",
+      "why": "The car remembers by itself that it was started, so it does not notice an engine that stopped on its own."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pulls-in-neutral.py"
+      },
+      "expect": "WA",
+      "why": "Passes every drive on to a running engine, also in gear 0, so fuel is used while the car stands."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-gearbox-on-stop.py"
+      },
+      "expect": "WA",
+      "why": "Stops the engine and leaves the gear in, so the car cannot be started again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tells-before-it-asks.py"
+      },
+      "expect": "WA",
+      "why": "Tells the engine to stop although it is not running; the answer is right, but the engine got a call it should not get."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10\ncar red petrol 60 3\nup red\nstart red\nup red\ndrive red 2\nup red\ndrive red 5\nstate red\ncalls red\nstop red\n",
+          "expected": "no\nyes\nyes\n240\nyes\n300\non 2 540\n1 0 2\nyes\n",
+          "explanation": "No gear goes in before the engine runs. In gear 1 the 2 km cost double: 240. In gear 2 the 5 km cost 300, together 540. The engine was started once and pulled twice."
+        },
+        {
+          "input": "16\ncar van battery 10 2\nstart van\ndrive van 4\nup van\ndrive van 7\nstate van\ndrive van 7\nstate van\nstart van\nswap van petrol 50\ndown van\nstart van\nstop van\nstop van\nstate van\ncalls van\n",
+          "expected": "yes\n0\nyes\n7\non 1 7\n7\noff 1 14\nno\nyes\nyes\nyes\nyes\nno\noff 0 14\n1 1 0\n",
+          "explanation": "In gear 0 nothing is pulled. After 7 + 7 km the battery engine is empty and stops by itself; the gear stays 1, so `start` is refused until `down`. The new engine keeps the car's 14, and the second `stop` never reaches it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\ncar red petrol 1 1\nstate red\ncalls red\n",
+          "note": "a new car"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\ncar red petrol 1000 1\nstart red\nup red\nup red\ndrive red 1000\ndown red\ndown red\nstate red\n",
+          "note": "one gear only, the largest numbers"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\ncar red battery 5 2\nstart red\nup red\ndrive red 5\nstate red\nup red\ndrive red 1\n",
+          "note": "the battery ends on the last km exactly"
+        },
+        {
+          "input": "10\ncar red petrol 5 2\nstop red\ndrive red 3\nstart red\nstart red\ndrive red 3\nup red\nstart red\ncalls red\nstate red\n",
+          "note": "refused calls do not reach the engine"
+        },
+        {
+          "input": "7\ncar red petrol 5 2\nstart red\nswap red battery 9\ncalls red\nstop red\nswap red battery 9\ncalls red\n",
+          "note": "an engine is not changed while it runs"
+        },
+        {
+          "input": "8\ncar red petrol 5 3\nstart red\nup red\nup red\nstop red\nstate red\nstart red\nup red\n",
+          "note": "stop puts the gear to 0, then the car starts again"
+        },
+        {
+          "input": "9\ncar red petrol 5 3\ncar blue petrol 7 3\nstart red\nstart blue\nup red\ndrive red 2\ndrive blue 2\nstate red\nstate blue\n",
+          "note": "two cars, each with its own gearbox and fuel"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          "battery"
+        ],
+        [
+          4,
+          150,
+          "many"
+        ],
+        [
+          5,
+          300,
+          "battery"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "many"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "battery"
+        ],
+        [
+          22,
+          600,
+          "battery"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Who knows if the engine runs? Only the engine. What happens to a copy of that answer in the car when the engine stops by itself?",
+    "The gear lives in the gearbox and \"running\" in the engine. The car keeps only what no part knows: the fuel of all drives.",
+    "In each method ask first (`isRunning()`, `gear()`), then tell. A refused call ends before anything is told to a part."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a command",
+      "space": "O(1)",
+      "summary": "Keep running, gear and fuel as fields of the car and work out everything there. The car then knows one kind of engine only, and its fields and the engine soon disagree."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a command",
+      "space": "O(1)",
+      "summary": "The car decides whether a call is allowed and passes the work on; each part keeps its own state."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A car has an engine. Should the car remember whether it is running?",
+    "back": "No, it asks the engine. A second copy of the answer is wrong as soon as the engine stops by itself. The car decides, passes on, and keeps only what no part knows."
+  },
+  "related": [
+    "lld-house-builds-its-rooms",
+    "lld-computer-parts-that-fit",
+    "lld-timeline-split-clip"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gaadi jiske andar engine aur gearbox hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai; `c` gaadi ka naam hai. `kind` `petrol` ya `battery` hai: `petrol n` matlab `PetrolEngine(n)`, `battery n` program ka engine hai. Wo har km par 1 leta hai aur khud band ho jaata hai jab pichhle start se `n` km ya zyada kheench chuka ho.\n\n- `car c kind n top`: nayi gaadi (us naam ki purani bhula di jaati hai)\n- `start c`, `stop c`, `up c`, `down c`, `drive c km`: gaadi ko call karo\n- `swap c kind n`: engine badlo\n- `state c`: `isRunning()`, `gear()` aur `fuelUsed()` poocho\n- `calls c`: jo engine abhi gaadi mein hai, use kitni baar `start`, `stop` aur `pull` bola gaya\n\nHar gaadi istemal se pehle banayi jaati hai.",
+      "output_format": "`car` ko chhodkar har command ke liye ek line:\n\n- `start`, `stop`, `up`, `down`, `swap`: `yes` ya `no`\n- `drive`: jo fuel return hua\n- `state`: `on` ya `off`, gear aur kul fuel, jaise `on 2 340`\n- `calls`: teen number",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ n, km ≤ 1000`\n- `1 ≤ top ≤ 8`",
+      "statement_rules": {
+        "output_when_empty": "Nayi gaadi off hai, gear 0 mein, aur fuel 0 laga hai. Kam se kam ek line print hoti hai."
+      },
+      "hints": [
+        "Engine chal raha hai ya nahi, ye kaun jaanta hai? Sirf engine. Agar gaadi mein is jawab ki copy hai, to engine ke khud band hone par uska kya hoga?",
+        "Gear gearbox mein rehta hai aur \"chal raha hai\" engine mein. Gaadi sirf wo rakhti hai jo koi part nahi jaanta: saari drives ka fuel.",
+        "Har method mein pehle poocho (`isRunning()`, `gear()`), phir bolo. Mana kiya call kisi part ko kuch bolne se pehle khatam hota hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Running, gear aur fuel gaadi ke fields mein rakho aur sab wahin nikalo. Tab gaadi sirf ek tarah ka engine jaanti hai, aur uske fields aur engine jaldi hi alag bolte hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Gaadi tay karti hai ki call chalega ya nahi aur kaam aage bhej deti hai; har part apni haalat khud rakhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Engine chalne se pehle gear nahi lagta. Gear 1 mein 2 km double lagte hain: 240. Gear 2 mein 5 km ke 300, milakar 540. Engine ek baar start hua aur do baar kheencha."
+            },
+            {
+              "explanation": "Gear 0 mein kuch nahi khinchta. 7 + 7 km ke baad battery engine khaali hai aur khud band ho jaata hai; gear 1 hi rehta hai, isliye `down` tak `start` mana hota hai. Naye engine ke saath bhi gaadi ke 14 rehte hain, aur doosra `stop` us tak pahunchta hi nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Gaadi mein engine hai. Kya gaadi ko yaad rakhna chahiye ki wo chal raha hai?",
+        "back": "Nahi, wo engine se poochti hai. Engine khud band hua to doosri copy galat ho jaati hai. Gaadi tay karti hai, kaam aage bhejti hai, aur sirf wo rakhti hai jo koi part nahi jaanta."
+      }
+    }
+  }
+}

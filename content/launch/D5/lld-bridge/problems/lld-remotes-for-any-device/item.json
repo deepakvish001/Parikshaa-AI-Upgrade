@@ -1,0 +1,390 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-remotes-for-any-device",
+  "version": 1,
+  "title": "Basic and Smart Remotes for Any Device",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "bridge"
+    ],
+    "patterns": [
+      "bridge",
+      "composition-over-inheritance"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hostel, devices, levels, mute rules and tests; the common idea of a remote control kept apart from the devices.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d5",
+      "module": "Bridge",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `tv d`, `fan d`, `heater d`: make a device called `d`; `heater` is the program's own\n- `basic r d`, `smart r d`: make a remote called `r` for device `d`\n- `press r`, `up r`, `down r`: any remote\n- `mute r`, `jump r level`, `connect r d`: smart remotes only\n- `show d`: ask the device itself\n\nEvery device and every remote gets a name of its own, used once.",
+  "output_format": "- `press`: `on` or `off`. `up`, `down`, `mute` and `jump`: the level returned. `connect`: nothing.\n- `show`: `on` or `off`, then the level.\n- A heater has levels `0` to `9` and starts off at `4`. It prints `heater power on`, `heater power off` or `heater level n` at the moment it is told so.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ level ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "level",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one remote or device is asked, so there is always a line."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-remembers-on-and-off.py"
+      },
+      "expect": "WA",
+      "why": "The remote keeps its own note of on and off, which goes wrong when a second remote holds the same device."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-knows-only-the-tv.py"
+      },
+      "expect": "WA",
+      "why": "Uses the TV's top level for every device, so another device is sent a level it does not have."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-steps-from-silence.py"
+      },
+      "expect": "WA",
+      "why": "The smart remote does not change up, so a muted device goes from 0 to 1 and the kept level comes back too late."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-leaves-the-old-device-muted.py"
+      },
+      "expect": "WA",
+      "why": "Connects to the next device at once, so the kept level is later sent to the wrong one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "12\ntv hall\nfan room\nbasic old hall\nsmart new room\npress old\nup old\npress new\nup new\njump new 9\nmute new\nmute new\nshow hall\n",
+          "expected": "on\n11\non\n2\n5\n1\n5\non 11\n",
+          "explanation": "The fan has no level above 5, so the jump to 9 ends at 5. Its lowest level is 1, so the mute sends 0 and the fan answers 1. The second mute brings 5 back."
+        },
+        {
+          "input": "15\nheater h\ntv t\nsmart s h\nbasic b h\njump s 20\nmute s\nup b\nup s\nmute s\nconnect s t\nshow h\npress b\nup b\njump s 50\nshow t\n",
+          "expected": "heater power on\nheater level 9\n9\nheater level 0\n0\nheater level 1\n1\nheater level 9\n9\nheater level 0\n0\nheater level 9\non 9\nheater power off\noff\n9\n40\non 40\n",
+          "explanation": "Remote b moves the muted heater to 1. When s goes up, it first gives 9 back, and 9 is the top, so no step follows. Before s leaves for the TV, it gives 9 back again."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nfan f\nshow f\n",
+          "note": "a device nobody has touched"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\nheater h\nsmart s h\njump s 8\nup s\nup s\njump s 1\ndown s\ndown s\nmute s\nmute s\n",
+          "note": "the top and the bottom send nothing"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nheater h\nbasic a h\nbasic b h\npress a\npress b\npress a\npress b\nshow h\n",
+          "note": "two remotes on one device: on and off belong to the device"
+        },
+        {
+          "input": "8\ntv t\nsmart s t\npress s\nmute s\npress s\npress s\nmute s\nmute s\n",
+          "note": "press ends the mute, the kept level is gone"
+        },
+        {
+          "input": "11\nheater h\nsmart s h\nbasic b h\njump s 6\nmute s\npress b\nup s\nmute s\npress b\ndown s\nshow h\n",
+          "note": "another remote switches the muted device off: up, down and mute do nothing"
+        },
+        {
+          "input": "9\nheater h\ntv t\nsmart s h\nbasic b h\njump s 7\nmute s\npress b\nconnect s t\nshow h\n",
+          "note": "a muted remote leaves a device that is off"
+        },
+        {
+          "input": "9\nfan f\nsmart s f\njump s 4\npress s\nshow f\npress s\ndown s\nup s\nmute s\n",
+          "note": "a fan goes back to 1 when it is switched off"
+        },
+        {
+          "input": "7\nheater h\nsmart s h\njump s 5\nmute s\nconnect s h\nmute s\ndown s\n",
+          "note": "connecting to the same device ends the mute"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "own"
+        ],
+        [
+          4,
+          80,
+          "own"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "own"
+        ],
+        [
+          22,
+          600,
+          "own"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which facts are the device's, and which one is the smart remote's alone? A fact kept in two places can go wrong.",
+    "A remote holds only its device. The smart remote adds one more field: the kept level, or nothing when it is not muted.",
+    "Write one small helper that gives the kept level back and ends the mute. `up`, `down`, `mute` and `connect` can use it, and the step itself comes from `Remote`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a button",
+      "space": "O(1)",
+      "summary": "One class for each pair, like SmartTvRemote and BasicFanRemote. The mute rules are written once for every device, and the program's heater has no remote at all."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a button",
+      "space": "O(1)",
+      "summary": "Remotes are built only from the five methods of a device. The smart remote extends the basic one and keeps nothing but the level to give back."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Two remotes control one device. Where do on, off and the level live, and what may a smart remote keep for itself?",
+    "back": "On, off and the level live in the device alone, so both remotes always see the truth. The smart remote keeps only the level it has to give back after a mute."
+  },
+  "related": [
+    "lld-pen-changes-its-ink",
+    "lld-reports-over-weak-drivers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kisi bhi device ke liye basic aur smart remote",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `tv d`, `fan d`, `heater d`: `d` naam ka device banao; `heater` program ka apna hai\n- `basic r d`, `smart r d`: device `d` ke liye `r` naam ka remote banao\n- `press r`, `up r`, `down r`: koi bhi remote\n- `mute r`, `jump r level`, `connect r d`: sirf smart remotes\n- `show d`: seedha device se poocho\n\nHar device aur har remote ka apna naam hai, jo ek hi baar aata hai.",
+      "output_format": "- `press`: `on` ya `off`. `up`, `down`, `mute` aur `jump`: jo level return hua. `connect`: kuch nahi.\n- `show`: `on` ya `off`, phir level.\n- Heater ke level `0` se `9` hain aur wo off, `4` par shuru hota hai. Jaise hi use kaha jaata hai, wo `heater power on`, `heater power off` ya `heater level n` print karta hai.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ level ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek remote ya device se poochha jaata hai, isliye hamesha ek line hoti hai."
+      },
+      "hints": [
+        "Kaunsi baatein device ki hain, aur kaunsi ek baat sirf smart remote ki? Jo baat do jagah rakhi ho, wo galat ho sakti hai.",
+        "Remote sirf apna device rakhta hai. Smart remote ek aur field jodta hai: yaad rakha level, ya mute na ho to kuch nahi.",
+        "Ek chhota helper likho jo yaad rakha level wapas de aur mute khatam kare. `up`, `down`, `mute` aur `connect` use kaam mein le sakte hain, aur step khud `Remote` se aata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har jode ki ek class, jaise SmartTvRemote aur BasicFanRemote. Mute ke niyam har device ke liye phir likhe jaate hain, aur program ke heater ka koi remote hi nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Remotes sirf device ke paanch methods se bante hain. Smart remote basic ko extend karta hai aur sirf wapas dene wala level rakhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Fan mein 5 se upar level nahi hai, isliye 9 par jump 5 par rukta hai. Uska sabse chhota level 1 hai, isliye mute 0 bhejta hai aur fan 1 batata hai. Doosra mute 5 wapas laata hai."
+            },
+            {
+              "explanation": "Remote b mute heater ko 1 par le jaata hai. Jab s up karta hai, wo pehle 9 wapas deta hai, aur 9 sabse upar hai, isliye koi step nahi hota. TV par jaane se pehle s phir 9 wapas deta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Do remotes ek device chalate hain. On, off aur level kahan rehte hain, aur smart remote apne paas kya rakh sakta hai?",
+        "back": "On, off aur level sirf device mein rehte hain, isliye dono remotes hamesha sach dekhte hain. Smart remote sirf wo level rakhta hai jo mute ke baad wapas dena hai."
+      }
+    }
+  }
+}

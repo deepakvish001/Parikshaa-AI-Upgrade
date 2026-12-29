@@ -1,0 +1,389 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-player-team-contract",
+  "version": 1,
+  "title": "Player Contracts with Season and Fee",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "oop",
+      "association"
+    ],
+    "patterns": [
+      "association",
+      "association-class"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own district cricket league, rules, numbers and tests; the common idea of a link that is an object with data of its own.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d1",
+      "module": "Association",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. A team is made by `team` before any other use, once for each name; a player is made when the name first appears.\n\n- `team t budget`: makes a team and prints nothing\n- `sign t p season fee`, `cancel t p season`: calls on the team\n- `fee p season fee`: takes `p.contractIn(season)` and calls `changeFee(fee)` on it\n- `squad t season`: the contracts of a team in a season\n- `career p`: all contracts of a player\n- `spent t season`, `earned p`: ask for a sum",
+  "output_format": "One line for every command except `team`: the word or number returned, `yes` for true, `no` for false.\n\n- `fee` prints `none` when there is no contract.\n- `squad` prints `player:fee` for each contract, `career` prints `season:team:fee`, with single spaces between, or `-` when the list is empty.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ budget ≤ 1000000000`\n- `1 ≤ fee ≤ 1000000`\n- `2000 ≤ season ≤ 2099`\n- `1 ≤ length of a name ≤ 12`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000,
+      "note": "for one season"
+    },
+    {
+      "name": "fee",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "season",
+      "type": "int",
+      "min": 2000,
+      "max": 2099
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty list is printed as a single dash and an empty sum is 0. At least one command prints something."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-two-copies-of-the-link.py"
+      },
+      "expect": "WA",
+      "why": "Gives the player a contract object of his own, so a new fee is seen on his side and not on the team's."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-fee-counted-too.py"
+      },
+      "expect": "WA",
+      "why": "Adds the new fee to a sum that still holds the old one, so a change that fits is refused."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-budget-for-all-seasons.py"
+      },
+      "expect": "WA",
+      "why": "Adds up the fees of all seasons, although the budget is for each season separately."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nteam kites 100\nsign kites arun 2024 60\nsign kites bina 2024 50\nsign kites bina 2024 40\nsquad kites 2024\nspent kites 2024\ncareer arun\n",
+          "expected": "ok\nbudget\nok\narun:60 bina:40\n100\n2024:kites:60\n",
+          "explanation": "After `arun` only 40 is left for the season, so `bina` signs for 40 and not for 50. The team and the player show the same contract."
+        },
+        {
+          "input": "11\nteam kites 100\nteam bulls 80\nsign kites arun 2024 60\nsign bulls arun 2024 10\nsign kites arun 2023 90\nfee arun 2024 100\nfee arun 2024 101\nsquad kites 2024\ncareer arun\nearned arun\ncancel bulls arun 2024\n",
+          "expected": "ok\ntaken\nok\nyes\nno\narun:100\n2023:kites:90 2024:kites:100\n190\nno\n",
+          "explanation": "Each season has a budget of its own. The fee goes from 60 to 100, which just fits, and the team sees it at once. `bulls` has no contract to cancel."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\ncareer arun\n",
+          "note": "a player who never signed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nteam kites 100\nsign kites arun 2024 99\nsign kites bina 2024 1\nsign kites chetan 2024 1\nfee bina 2024 2\nspent kites 2024\n",
+          "note": "the budget reached exactly, then one rupee more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nteam kites 50\nteam bulls 10\nsign kites arun 2024 50\nsign bulls arun 2024 900\nsign kites arun 2024 900\n",
+          "note": "taken is said before budget"
+        },
+        {
+          "input": "9\nteam kites 50\nsign kites arun 2024 50\ncancel kites arun 2024\ncareer arun\nsquad kites 2024\nearned arun\nfee arun 2024 5\nsign kites bina 2024 50\ncancel kites arun 2024\n",
+          "note": "a cancelled contract is gone on both sides and frees the money"
+        },
+        {
+          "input": "5\nteam kites 50\nteam bulls 50\nsign kites arun 2024 50\ncancel bulls arun 2024\ncareer arun\n",
+          "note": "another team cannot cancel"
+        },
+        {
+          "input": "6\nteam kites 50\nteam bulls 50\nsign kites arun 2025 20\nsign bulls arun 2023 30\nsign kites arun 2024 40\ncareer arun\n",
+          "note": "career goes by season, not by signing"
+        },
+        {
+          "input": "8\nteam kites 100\nsign kites arun 2024 100\nsign kites bina 2024 30\nfee arun 2024 70\nsign kites bina 2024 30\nsquad kites 2024\nearned arun\nfee arun 2024 71\n",
+          "note": "a smaller fee makes room for one more"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "fee"
+        ],
+        [
+          3,
+          100,
+          "mix"
+        ],
+        [
+          4,
+          150,
+          "fee"
+        ],
+        [
+          5,
+          300,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "fee"
+        ],
+        [
+          22,
+          500,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The fee is not a fact about the player: he may earn 50 in one season and 80 in the next. Nor is it one about the team. Whose is it?",
+    "Let the player and the team hold the same `Contract` object, not two that look alike.",
+    "Do not store the sums. Add up the fees when somebody asks. For `changeFee`, take the old fee out of the sum before you add the new one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k) for a call",
+      "space": "O(k)",
+      "summary": "Two maps, one in the player from season to fee and one in the team from player to fee. Each change must then be written twice, and one day it is written once."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k) for a call, k contracts of a team or player",
+      "space": "O(k)",
+      "summary": "One `Contract` object for each link, held by both sides, so its fee exists in one place only."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A player's fee changes from season to season and from team to team. In which class does the fee belong?",
+    "back": "In neither end. Make the link a class: a `Contract` with player, team, season and fee, one object that both sides hold."
+  },
+  "related": [
+    "lld-doctor-patient-limit",
+    "lld-students-and-courses"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Player ke contracts, season aur fee ke saath",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. Team kisi bhi aur istemal se pehle `team` se banti hai, har naam ek baar; player tab banta hai jab uska naam pehli baar aaye.\n\n- `team t budget`: team banata hai aur kuch nahi chhapta\n- `sign t p season fee`, `cancel t p season`: team par calls\n- `fee p season fee`: `p.contractIn(season)` leta hai aur uspar `changeFee(fee)` call karta hai\n- `squad t season`: ek season mein team ke contracts\n- `career p`: player ke saare contracts\n- `spent t season`, `earned p`: jod maangte hain",
+      "output_format": "`team` ko chhodkar har command ke liye ek line: jo word ya number mila, true par `yes`, false par `no`.\n\n- Contract na ho to `fee` `none` chhapta hai.\n- `squad` har contract ke liye `player:fee` chhapta hai, `career` `season:team:fee`, beech mein ek space ke saath, ya list khaali ho to `-`.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ budget ≤ 1000000000`\n- `1 ≤ fee ≤ 1000000`\n- `2000 ≤ season ≤ 2099`\n- `1 ≤ length of a name ≤ 12`",
+      "statement_rules": {
+        "output_when_empty": "Khaali list ek dash ke roop mein chhapti hai aur khaali jod 0 hai. Kam se kam ek command kuch chhapta hai."
+      },
+      "hints": [
+        "Fee player ki baat nahi hai: ek season mein wo 50 kama sakta hai aur agle mein 80. Wo team ki baat bhi nahi. To kiski hai?",
+        "Player aur team dono ek hi `Contract` object rakhein, do ek jaise dikhne wale nahi.",
+        "Jod ko store mat karo. Koi poochhe tab fees jodo. `changeFee` mein nayi fee jodne se pehle purani fee jod se hatao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Do maps, ek player mein season se fee tak aur ek team mein player se fee tak. Tab har badlav do baar likhna padta hai, aur ek din ek hi baar likha jaata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har link ke liye ek `Contract` object, jo dono taraf rakha hai, isliye fee sirf ek jagah hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`arun` ke baad season mein sirf 40 bachta hai, isliye `bina` 50 par nahi, 40 par sign hoti hai. Team aur player ek hi contract dikhate hain."
+            },
+            {
+              "explanation": "Har season ka apna budget hai. Fee 60 se 100 hoti hai, jo theek fit hoti hai, aur team ko turant dikhti hai. `bulls` ke paas cancel karne ko contract nahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Player ki fee har season aur har team ke saath badalti hai. Fee kis class ki hai?",
+        "back": "Dono siron mein se kisi ki nahi. Link ko class banao: `Contract` jisme player, team, season aur fee hai, ek hi object jo dono taraf rakha hai."
+      }
+    }
+  }
+}

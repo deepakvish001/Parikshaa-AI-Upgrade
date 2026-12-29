@@ -138,6 +138,11 @@ describe("an MCQ's gates", () => {
     expect(projected.kind === "problem" && projected.problem.question).toMatchObject({ kind: "mcq", stem: expect.stringContaining("12 mangoes"), options: ["42", "43", "41", "360"], correctIndex: 0 });
     // Section, then topic, lead: Learn's aptitude screen groups by them (K2-8).
     expect(projected.kind === "problem" && projected.problem.tags).toEqual(["aptitude-quant", "arithmetic"]);
+    // A choice question of FDE or LLD Problems is listed on its page by its topics: its section is none.
+    for (const slug of ["fde-mangoes", "lld-mangoes"]) {
+      const own = project("mcq", mcqItem({ slug }), out.built);
+      expect(own.kind === "problem" && own.problem.tags, slug).not.toContain("aptitude-quant");
+    }
     // The shortcut is filled like the rest: a variant's parameter from the default set, a derived value from the solver.
     const short = project("mcq", mcqItem({ shortcut: "Add {{a}} and {{b}}: {{s}}." }), out.built);
     expect(short.kind === "problem" && short.problem.editorial).toMatch(/> \*\*Shortcut:\*\* Add 12 and 30: 42\.$/);

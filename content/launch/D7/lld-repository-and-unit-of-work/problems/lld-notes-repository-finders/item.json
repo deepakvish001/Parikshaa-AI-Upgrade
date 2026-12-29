@@ -1,0 +1,379 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-notes-repository-finders",
+  "version": 1,
+  "title": "Notes Repository with Plain Finders",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "repository"
+    ],
+    "patterns": [
+      "repository",
+      "defensive-copy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hostel notice story, contract and tests; the common idea of a repository with finders in the words of the domain.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d7",
+      "module": "Repository and unit of work",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `save id author topic stars`: make a note and save it\n- `touch stars`: change the stars of the note object that was made last, without saving\n- `peek id stars`: get the note by its id and change its stars, without saving\n- `star id stars`: get the note by its id, change its stars and save it; an unknown id is skipped\n- `wipe author`: get the notes of the author, set their stars to 0 and empty the list, without saving\n- `remove id`, `get id`, `by author`, `about topic`, `top stars`: ask the repository",
+  "output_format": "One line for each command of the last group. `remove`: `yes` or `no`. `get`: author, topic and stars, or `none`. The others: the ids in order, or `-` when there are none.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ stars ≤ 100`\n- `id`, `author`, `topic`: 1 to 12 of `a-z`, `0-9`, `_` and `-`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "stars",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A list with no notes prints `-`. At least one question is asked.",
+    "ties": "Notes with equal stars keep the order in which their ids came in."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hands-out-its-own-notes.py"
+      },
+      "expect": "WA",
+      "why": "Returns the notes it keeps, so a caller changes the repository without calling save."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-callers-note.py"
+      },
+      "expect": "WA",
+      "why": "Stores the caller's own object, so a later change of it is saved by accident."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-replaced-note-moves-last.py"
+      },
+      "expect": "WA",
+      "why": "Saves a known id by removing and adding it, so an edited note loses its place."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nsave n1 asha water 2\nsave n2 ravi mess 5\nsave n3 asha mess 5\nby asha\nabout mess\ntop 3\nget n1\nget n9\n",
+          "expected": "n1 n3\nn2 n3\nn2 n3\nasha water 2\nnone\n",
+          "explanation": "Asha wrote n1 and n3. Two notes have 3 stars or more, both have 5, so n2 comes first because it came in first. There is no n9."
+        },
+        {
+          "input": "9\nsave n1 asha water 2\nsave n2 ravi mess 4\npeek n1 9\nget n1\nstar n1 4\ntop 1\nremove n1\nby asha\ntop 5\n",
+          "expected": "asha water 2\nn1 n2\nyes\n-\n-\n",
+          "explanation": "`peek` changes only the program's note, so n1 still has 2 stars. `star` saves it with 4; n1 keeps its first place and wins the tie. After the removal Asha has no notes."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nget n1\nby asha\ntop 0\nremove n1\n",
+          "note": "an empty repository"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nsave a asha mess 3\nsave b asha mess 2\ntop 3\ntop 2\ntop 4\n",
+          "note": "exactly the least number of stars, and one under it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nsave a asha mess 3\ntouch 50\nget a\ntop 10\n",
+          "note": "the note given to save is changed afterwards"
+        },
+        {
+          "input": "5\nsave a asha mess 3\nsave b asha wifi 2\nwipe asha\nby asha\ntop 1\n",
+          "note": "notes and lists that were handed out are changed"
+        },
+        {
+          "input": "6\nsave a asha mess 1\nsave b asha mess 1\nsave a ravi mess 1\nabout mess\nby asha\nby ravi\n",
+          "note": "a replaced note keeps its place, also with a new author"
+        },
+        {
+          "input": "6\nsave a asha mess 1\nsave b asha mess 1\nremove a\nremove a\nsave a asha mess 1\nby asha\n",
+          "note": "removed and saved again stands last"
+        },
+        {
+          "input": "4\nsave a asha mess 1\nstar z 9\ntop 0\nget z\n",
+          "note": "starring an unknown note saves nothing"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          "star"
+        ],
+        [
+          4,
+          120,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "star"
+        ],
+        [
+          22,
+          600,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two people hold the same object. If one changes it, what does the other see?",
+    "Keep a map from id to note that remembers the order of adding. Make a copy when a note comes in and when it goes out.",
+    "Write one private helper that takes a test and returns copies of the notes that pass. Each finder is then one line."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) for a finder",
+      "space": "O(n)",
+      "summary": "Hand out the inner list and let every caller filter it. It is short, but each caller writes the same loops and can change the notes unseen."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) for a finder, O(n log n) for the sorted one",
+      "space": "O(n)",
+      "summary": "The repository owns its notes: copies come in, copies go out, and each question has a method named after it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does a repository promise the code that uses it?",
+    "back": "A collection that speaks the words of the domain: save, remove and finders named after real questions. It owns its records, so only save changes them."
+  },
+  "related": [
+    "lld-one-contract-two-stores",
+    "lld-player-identity-map"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Notes ki repository, saaf finders ke saath",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `save id author topic stars`: note banao aur save karo\n- `touch stars`: jo note object sabse aakhir mein bana uske stars badlo, bina save kiye\n- `peek id stars`: id se note lo aur uske stars badlo, bina save kiye\n- `star id stars`: id se note lo, stars badlo aur save karo; anjaan id chhod di jaati hai\n- `wipe author`: author ke notes lo, unke stars 0 karo aur list khaali karo, bina save kiye\n- `remove id`, `get id`, `by author`, `about topic`, `top stars`: repository se poocho",
+      "output_format": "Aakhri group ke har command ke liye ek line. `remove`: `yes` ya `no`. `get`: author, topic aur stars, ya `none`. Baaki: ids kram mein, ya `-` jab koi na ho.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ stars ≤ 100`\n- `id`, `author`, `topic`: 1 se 12 akshar, `a-z`, `0-9`, `_` aur `-` mein se",
+      "statement_rules": {
+        "output_when_empty": "Jis list mein note na ho wahan `-` chhapta hai. Kam se kam ek sawaal poochha jaata hai.",
+        "ties": "Barabar stars wale notes usi kram mein rehte hain jisme unki ids aayi."
+      },
+      "hints": [
+        "Do log ek hi object pakde hain. Ek ne badla to doosre ko kya dikhega?",
+        "id se note ka map rakho jo jodne ka kram yaad rakhe. Note andar aate waqt aur bahar jaate waqt copy banao.",
+        "Ek private helper likho jo test le aur paas hone wale notes ki copies de. Phir har finder ek line ka hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Andar ki list hi bahar de do aur har caller khud chhaante. Chhota hai, par har caller wahi loops likhta hai aur notes ko chupke se badal sakta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Notes repository ke apne hain: copy andar aati hai, copy bahar jaati hai, aur har sawaal ka apne naam wala method hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Asha ne n1 aur n3 likhe. Do notes par 3 ya zyada stars hain, dono par 5, isliye n2 pehle hai kyunki wo pehle aaya. n9 hai hi nahi."
+            },
+            {
+              "explanation": "`peek` sirf program ka note badalta hai, isliye n1 par abhi bhi 2 stars hain. `star` use 4 ke saath save karta hai; n1 apni pehli jagah rakhta hai aur barabari mein aage hai. Nikalne ke baad Asha ka koi note nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Repository apne istemal karne wale code se kya vaada karti hai?",
+        "back": "Ek collection jo domain ke shabd bolta hai: save, remove aur asli sawaalon ke naam wale finders. Records uske apne hain, isliye sirf save unhe badalta hai."
+      }
+    }
+  }
+}

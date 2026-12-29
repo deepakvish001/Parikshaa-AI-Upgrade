@@ -1,0 +1,396 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-shop-desks-wired",
+  "version": 1,
+  "title": "Shop Desks Handed Their Parts",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "oop",
+      "solid",
+      "clean-code",
+      "dependency-injection"
+    ],
+    "patterns": [
+      "dependency-injection",
+      "constructor-injection"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own two shops, messages, numbers and tests; the common idea of handing a class its parts through the constructor.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d7",
+      "module": "Dependency injection",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command; `shop` is `north` or `south`:\n\n- `price shop item rupees`: the shop's catalog has this price from now on; `0` means not sold. At the beginning nothing is sold\n- `order shop customer item count`\n- `refund shop customer amount`\n- `total shop`: ask the shop's ledger\n- `try price count`: the program makes its own `OrderDesk` with a catalog where everything costs `price`, a new ledger and a messenger that only counts, and orders `count` pieces once",
+  "output_format": "The program prints for you:\n\n- a line `shop customer text` for each message, at the moment it is sent\n- after that the answer: the number that `order` returned, `yes` or `no` for `refund`, the total for `total`\n- for `try`: the returned number, the total of its ledger and the count of its messages",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ rupees, price ≤ 1000`\n- `1 ≤ count ≤ 100`\n- `1 ≤ amount ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "rupees",
+      "type": "int",
+      "min": 0,
+      "max": 1000,
+      "note": "0 means not sold"
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one command that prints is given."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-a-ledger-for-each-desk.py"
+      },
+      "expect": "WA",
+      "why": "Hands the refund desk a ledger of its own, so it never sees the money that the order desk took."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-ledger-for-all-shops.py"
+      },
+      "expect": "WA",
+      "why": "Makes the ledger once as a default value, so the two shops share their money."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-remembers-the-first-price.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the price of the first order, so a new price in the catalog is not seen."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nprice north pen 20\norder north asha pen 2\norder north ravi ink 1\nrefund north asha 50\ntotal north\ntry 7 3\n",
+          "expected": "north asha paid 40\n40\n-1\nno\n40\n21 21 1\n",
+          "explanation": "Two pens cost 40, and the message goes out before the answer is printed. Ink is not sold. 50 is more than the 40 in the ledger. In the program's own desk 3 pieces cost 21, its ledger holds 21 and one message was counted."
+        },
+        {
+          "input": "8\nprice north book 60\nprice south book 50\norder north meena book 1\norder south ravi book 2\nrefund north meena 60\nrefund north meena 1\ntotal north\ntotal south\n",
+          "expected": "north meena paid 60\n60\nsouth ravi paid 100\n100\nnorth meena back 60\nyes\nno\n0\n100\n",
+          "explanation": "The refund of 60 empties the ledger of north, so even 1 rupee more is refused. The ledger of south is another one and still holds 100."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\ntotal south\n",
+          "note": "nothing was sold yet"
+        },
+        {
+          "input": "1\nrefund north asha 1\n",
+          "note": "a refund from an empty ledger"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nprice south ink 9\norder south ravi ink 1\nrefund south ravi 10\nrefund south ravi 9\ntotal south\n",
+          "note": "exactly the total, after one rupee too many"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nprice north pen 5\norder north asha pen 1\nprice north pen 8\norder north asha pen 1\ntotal north\n",
+          "note": "the price changes between two orders"
+        },
+        {
+          "input": "5\nprice north pen 5\norder north asha pen 2\nprice north pen 0\norder north asha pen 2\ntotal north\n",
+          "note": "an item is not sold any more"
+        },
+        {
+          "input": "2\ntry 0 5\ntotal north\n",
+          "note": "a test desk with nothing to sell"
+        },
+        {
+          "input": "4\nprice north bag 100\norder south asha bag 1\ntotal south\ntotal north\n",
+          "note": "the same item sold in one shop only"
+        },
+        {
+          "input": "5\nprice north bag 10\norder north asha bag 1\ntry 1000 100\ntotal north\ntotal south\n",
+          "note": "a test desk does not touch the shops"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "mix"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          150,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "mix"
+        ],
+        [
+          22,
+          600,
+          "large"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A desk should not make anything itself. What does it have to keep from its constructor?",
+    "The price may change between two orders, so ask the catalog at each order.",
+    "In `wireShop` put the new ledger in a variable first, then hand the same variable to both desks and to the shop."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a command",
+      "space": "O(1)",
+      "summary": "Each desk makes its own ledger inside. It is short, but the refund desk never sees the money of the order desk, and a test cannot look in."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a command",
+      "space": "O(1)",
+      "summary": "The desks only keep what they are handed; one function makes the ledger and decides who shares it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Two desks must work on one ledger, and a test must be able to look into it. Where is the ledger made?",
+    "back": "In the wiring function, outside both desks. Each desk takes it through the constructor, so the shop hands in one shared ledger and a test hands in its own."
+  },
+  "related": [
+    "lld-tiny-named-makers",
+    "lld-three-lifetimes",
+    "lld-fare-wiring-replaced"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dukaan ke desk jinhe unke parts diye jaate hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai; `shop` `north` ya `south` hai:\n\n- `price shop item rupees`: shop ke catalog mein ab se ye daam hai; `0` matlab nahi bikta. Shuru mein kuch nahi bikta\n- `order shop customer item count`\n- `refund shop customer amount`\n- `total shop`: shop ke ledger se poocho\n- `try price count`: program apna `OrderDesk` banata hai, jisme catalog har cheez ka daam `price` batata hai, ledger naya hai aur messenger sirf ginta hai, aur ek baar `count` piece order karta hai",
+      "output_format": "Program tumhare liye print karta hai:\n\n- har message ke liye ek line `shop customer text`, jis waqt wo bheja jaata hai\n- uske baad jawab: `order` ka return kiya number, `refund` ke liye `yes` ya `no`, `total` ke liye total\n- `try` ke liye: return hua number, uske ledger ka total aur uske messages ki ginti",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ rupees, price ≤ 1000`\n- `1 ≤ count ≤ 100`\n- `1 ≤ amount ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek command aisi hoti hai jo kuch print karti hai."
+      },
+      "hints": [
+        "Desk ko khud kuch nahi banana chahiye. Constructor se use kya kya rakhna hai?",
+        "Do order ke beech daam badal sakta hai, isliye har order par catalog se poocho.",
+        "`wireShop` mein naya ledger pehle ek variable mein rakho, phir wahi variable dono desk aur shop ko do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har desk apna ledger andar hi banata hai. Code chhota hai, par refund desk ko order desk ka paisa kabhi nahi dikhta, aur test andar nahi dekh sakta."
+        },
+        {
+          "name": "optimal",
+          "summary": "Desk sirf wahi rakhte hain jo unhe diya gaya; ek function ledger banata hai aur tay karta hai ki use kaun share karega."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do pen 40 ke hain, aur message jawab se pehle jaata hai. Ink nahi bikti. 50 ledger ke 40 se zyada hai. Program ke apne desk par 3 piece 21 ke hain, uske ledger mein 21 hai aur ek message gina gaya."
+            },
+            {
+              "explanation": "60 ka refund north ka ledger khaali kar deta hai, isliye 1 rupaya aur bhi mana ho jaata hai. South ka ledger alag hai aur usme ab bhi 100 hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Do desk ko ek hi ledger par kaam karna hai, aur test ko usme dekhna hai. Ledger kahan banta hai?",
+        "back": "Wiring function mein, dono desk ke bahar. Har desk use constructor se leta hai, isliye shop ek saajha ledger deti hai aur test apna."
+      }
+    }
+  }
+}

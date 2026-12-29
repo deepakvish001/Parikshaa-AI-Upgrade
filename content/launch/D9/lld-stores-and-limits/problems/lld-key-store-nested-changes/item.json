@@ -1,0 +1,384 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-key-store-nested-changes",
+  "version": 1,
+  "title": "Key Store with Expiry and Nested Transactions",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "oop",
+      "machine-coding",
+      "clean-code",
+      "transactions"
+    ],
+    "patterns": [
+      "undo-log",
+      "dependency-injection"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own contract, rules, numbers and tests; the common idea of a key-value store kept in memory, with deadlines and transactions.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d9",
+      "module": "Stores and limits",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one command. The program has two stores, `a` and `b`, with one clock that starts at 0.\n\n- `tick seconds`: move the clock forward\n- `S set key value`, `S setfor key seconds value`, where `S` is `a` or `b`\n- `S get key`, `S remove key`, `S keys`\n- `S begin`, `S commit`, `S rollback`",
+  "output_format": "One line for each `get` (the value, or `none` for an empty text), `remove`, `commit` and `rollback` (`yes` or `no`) and `keys` (joined by spaces, `-` when there are none).",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ seconds ≤ 100000`\n- `1 to 12 characters in a key or value, from a-z, 0-9, _ and -`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "seconds",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty store has no keys and prints -. At least one command prints something.",
+    "no_answer": "A key that is not there gives an empty text, printed as none."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-commit-is-final.py"
+      },
+      "expect": "WA",
+      "why": "Throws the notes of an inner transaction away at commit, so a rollback of the outer one cannot take those changes back."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-deadline-forgotten.py"
+      },
+      "expect": "WA",
+      "why": "Puts back only the old value, so a key that had a deadline lives for ever after a rollback."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-stack-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the open transactions in one list of the class, so two stores close each other's transactions."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "11\na set tea 10\na begin\na set tea 12\na begin\na remove tea\na get tea\na rollback\na get tea\na commit\na get tea\na rollback\n",
+          "expected": "yes\nnone\nyes\n12\nyes\n12\nno\n",
+          "explanation": "The inner transaction removes `tea`; its rollback brings back 12, not 10. The outer one is committed, so 12 stays. Then no transaction is open."
+        },
+        {
+          "input": "12\na setfor milk 5 cold\nb set milk warm\na begin\na set milk hot\ntick 3\na rollback\na get milk\ntick 2\na get milk\na keys\nb keys\nb commit\n",
+          "expected": "yes\ncold\nnone\n-\nmilk\nno\n",
+          "explanation": "The rollback at second 3 brings back `cold` with its deadline 5. At second 5 the key is gone. Store `b` has its own `milk` and no open transaction."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\na get tea\na remove tea\na keys\na rollback\n",
+          "note": "nothing stored, nothing open"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\na setfor tea 4 hot\ntick 3\na get tea\ntick 1\na get tea\na remove tea\n",
+          "note": "one second before the deadline and exactly at it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\na set tea 1\na begin\na begin\na set tea 2\na set dal 3\na commit\na rollback\na get tea\na keys\n",
+          "note": "an inner commit is taken back by the outer rollback"
+        },
+        {
+          "input": "8\na begin\na set tea 1\na begin\na set tea 2\na commit\na rollback\na get tea\na keys\n",
+          "note": "the outer transaction keeps its own older note"
+        },
+        {
+          "input": "8\na setfor tea 5 hot\na begin\na set tea cold\ntick 6\na get tea\na rollback\na get tea\na keys\n",
+          "note": "the old deadline passes while the transaction is open"
+        },
+        {
+          "input": "9\na setfor tea 2 one\na set tea two\ntick 5\na get tea\na setfor tea 3 three\ntick 2\na setfor tea 3 four\ntick 2\na get tea\n",
+          "note": "set takes a deadline away, setfor gives a new one"
+        },
+        {
+          "input": "10\na set tea 1\nb set tea 1\na begin\na set tea 2\nb begin\nb set tea 3\na rollback\nb commit\na get tea\nb get tea\n",
+          "note": "two stores with transactions open at the same time"
+        },
+        {
+          "input": "9\na begin\na set oil 1\na remove oil\na set oil 2\na keys\na rollback\na keys\na get oil\na commit\n",
+          "note": "a key made, removed and made again in one transaction"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "one"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          "time"
+        ],
+        [
+          4,
+          120,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "time"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "time"
+        ],
+        [
+          22,
+          600,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What must a transaction remember so that it can be taken back? Think of the keys it touched, not of the whole store.",
+    "Keep value and deadline together as one entry. Then an old entry can be put back as a whole.",
+    "Before a change, note the key's old entry in the innermost transaction, but only the first time it touches that key. On `commit`, hand the notes to the transaction around it, which keeps its own older notes."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) for a begin",
+      "space": "O(n · depth)",
+      "summary": "Copy the whole store at every `begin` and put the copy back at `rollback`. It is right, but every transaction pays for all keys, even when it changes one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a change, O(changed keys) for a rollback or commit",
+      "space": "O(n + changed keys)",
+      "summary": "Each open transaction notes the old entry of every key it touches first; a rollback puts the notes back, a commit hands them outwards."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A store has nested transactions. What must each open transaction remember, and what happens to it at commit?",
+    "back": "The entry each key had before the transaction first touched it. A rollback puts these back; a commit hands them to the outer transaction, which keeps the notes it already has."
+  },
+  "related": [
+    "lld-logger-sinks-and-rotation",
+    "lld-cache-replaceable-rule"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Expiry aur nested transactions wala key store",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek mein ek command hai. Program ke paas do stores hain, `a` aur `b`, aur ek clock jo 0 se shuru hoti hai.\n\n- `tick seconds`: clock aage badhao\n- `S set key value`, `S setfor key seconds value`, jahan `S` ya to `a` hai ya `b`\n- `S get key`, `S remove key`, `S keys`\n- `S begin`, `S commit`, `S rollback`",
+      "output_format": "Har `get` (value, ya khaali text par `none`), `remove`, `commit` aur `rollback` (`yes` ya `no`) aur `keys` (space se jude hue, koi na ho to `-`) ke liye ek line.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ seconds ≤ 100000`\n- `1 to 12 characters in a key or value, from a-z, 0-9, _ and -`",
+      "statement_rules": {
+        "output_when_empty": "Khaali store mein koi key nahi hoti aur - print hota hai. Kam se kam ek command kuch print karti hai.",
+        "no_answer": "Jo key nahi hai uske liye khaali text milta hai, jo none print hota hai."
+      },
+      "hints": [
+        "Transaction ko kya yaad rakhna hai taaki use wapas liya ja sake? Un keys ko socho jo usne chhui, poore store ko nahi.",
+        "Value aur deadline ko ek saath ek entry mein rakho. Tab purani entry poori ki poori wapas rakhi ja sakti hai.",
+        "Change se pehle key ki purani entry sabse andar wale transaction mein likho, par sirf jab wo us key ko pehli baar chhue. `commit` par ye notes bahar wale transaction ko do, jo apne purane notes rakhta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har `begin` par poore store ki copy banao aur `rollback` par copy wapas rakho. Ye sahi hai, par har transaction saari keys ka kharcha deta hai, chahe ek hi badle."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har khula transaction jis key ko pehli baar chhuta hai uski purani entry likhta hai; rollback notes wapas rakhta hai, commit unhe bahar wale ko deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Andar wala transaction `tea` ko nikaalta hai; uske rollback se 12 wapas aata hai, 10 nahi. Bahar wala commit hota hai, isliye 12 rehta hai. Uske baad koi transaction khula nahi."
+            },
+            {
+              "explanation": "Second 3 par rollback `cold` ko uski deadline 5 ke saath wapas laata hai. Second 5 par key nahi hai. Store `b` ka apna `milk` hai aur koi khula transaction nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Store mein nested transactions hain. Har khula transaction kya yaad rakhe, aur commit par uska kya hota hai?",
+        "back": "Har key ki wo entry jo transaction ke pehli baar chhune se pehle thi. Rollback inhe wapas rakhta hai; commit inhe bahar wale ko deta hai, jo apne pehle se likhe notes rakhta hai."
+      }
+    }
+  }
+}

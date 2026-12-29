@@ -1,0 +1,416 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-cart-visitors-tax-weight",
+  "version": 1,
+  "title": "Tax, Weight and Labels with Cart Visitors",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "visitor"
+    ],
+    "patterns": [
+      "visitor",
+      "double-dispatch"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own shop, rules, numbers and tests; the common idea of a visitor that holds one operation for several classes.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "Visitor",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `cart name`: go to that cart; it is made the first time (the cart `main` is open at the beginning)\n- `book name price pages`, `fruit name perKilo grams`, `lamp name price grams watts`: add to the open cart\n- `tax`, `weight`, `labels`, `cost`: a new visitor visits the open cart\n- `truck`: one new `WeightVisitor` visits every cart, in the order they were made",
+  "output_format": "One line for every question: the number, or the labels joined by spaces (`-` when there are none).",
+  "constraints": "- `1 ≤ q ≤ 500`\n- `1 ≤ price, perKilo, grams ≤ 10000`\n- `1 ≤ pages, watts ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 1,
+      "max": 10000,
+      "note": "rupees"
+    },
+    {
+      "name": "perKilo",
+      "type": "int",
+      "min": 1,
+      "max": 10000,
+      "note": "rupees for 1000 grams"
+    },
+    {
+      "name": "grams",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "pages",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "watts",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "On an empty cart the three totals are 0 and `labels` prints `-`. At least one question is asked."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-knows-only-its-visitors.py"
+      },
+      "expect": "WA",
+      "why": "The cart asks for the class of the visitor and sends only the three it knows, so the program's own visitor sees nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-shared-weight.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the weight in the class instead of the object, so a second visitor starts with the grams of the first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gives-its-own-list.py"
+      },
+      "expect": "WA",
+      "why": "Returns the list it keeps, so what the caller writes on it shows up in the next answer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rounds-the-sum-once.py"
+      },
+      "expect": "WA",
+      "why": "Adds up the exact tax of all lamps and rounds at the end, though each item is rounded by itself."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nbook atlas 300 40\nfruit mango 90 1500\nlamp sun 250 400 9\ntax\nweight\nlabels\n",
+          "expected": "51\n2120\nbook:atlas fruit:mango:1500g lamp:sun:9w\n",
+          "explanation": "The mangoes cost 135 and pay 6, the lamp pays 45, the book nothing: 51. The weights are 220, 1500 and 400."
+        },
+        {
+          "input": "9\nlamp sun 60 100 5\nlamp sun 60 100 5\ntax\ncost\ncart home\nlabels\nfruit tea 200 250\ntruck\nweight\n",
+          "expected": "20\n120\n-\n450\n250\n",
+          "explanation": "18 % of 60 is 10 for each lamp, so the tax is 20. The new cart is empty. The truck carries both carts: 200 and 250 grams."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\ntax\nweight\nlabels\ncost\ntruck\n",
+          "note": "every question on an empty cart"
+        },
+        {
+          "input": "3\nbook pen 1 1\ntax\nweight\n",
+          "note": "one book"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nbook atlas 10000 1000\nfruit mango 10000 10000\nlamp sun 10000 10000 1000\ntax\nweight\ncost\nlabels\n",
+          "note": "the largest numbers of each kind"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nlamp sun 5 10 5\nlamp sun 5 10 5\nlamp tea 11 10 5\ntax\nfruit tea 19 1000\nfruit tea 39 999\ntax\n",
+          "note": "taxes that round down to nothing, item by item"
+        },
+        {
+          "input": "6\nfruit tea 100 700\nweight\nweight\nlabels\nlabels\ntruck\n",
+          "note": "the same question twice gives the same answer"
+        },
+        {
+          "input": "9\ncart home\nbook pen 20 10\ncart gift\nlamp sun 100 50 7\nlabels\ncart home\nlabels\ncart main\nlabels\n",
+          "note": "carts keep their goods apart"
+        },
+        {
+          "input": "4\nbook pen 20 10\nfruit tea 999 999\ncost\ncost\n",
+          "note": "only the program's visitor asks"
+        },
+        {
+          "input": "6\nlamp pen 1 1 1\nbook pen 1 1\nfruit pen 1 1\nbook pen 2 2\nlabels\ntax\n",
+          "note": "labels follow the order of adding, with goods of one name"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "carts"
+        ],
+        [
+          3,
+          60,
+          "tax"
+        ],
+        [
+          4,
+          90,
+          "mix"
+        ],
+        [
+          5,
+          150,
+          "carts"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          500,
+          "large"
+        ],
+        [
+          12,
+          500,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "tax"
+        ],
+        [
+          22,
+          300,
+          "carts"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "An item knows its own class for sure. Which method of the visitor can a `Book` name without asking anybody?",
+    "`accept` is one line: `visitor.visitBook(this)` in a book, and so on. `Cart.visit` is a loop over `accept`.",
+    "Each visitor keeps its own total or list in the object, and rounds inside `visitFruit` and `visitLamp`, item by item."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) for a question",
+      "space": "O(n)",
+      "summary": "Put `tax`, `weight` and `label` as methods in each of the goods. Every new question then opens every class of goods again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) for a question",
+      "space": "O(n)",
+      "summary": "Each item names its own method of the visitor, and each question is one visitor class with its own total."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Many questions about a few fixed kinds of goods, and new questions keep coming. Where does each question live?",
+    "back": "In its own visitor class, with one method for each kind. The goods get only `accept`, which names the right method and passes itself."
+  },
+  "related": [
+    "lld-inbox-search-and-export",
+    "lld-document-outline-visitor"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Cart visitors se tax, weight aur labels",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `cart name`: us cart par jao; pehli baar mein wo banta hai (shuru mein `main` cart khula hota hai)\n- `book name price pages`, `fruit name perKilo grams`, `lamp name price grams watts`: khule cart mein daalo\n- `tax`, `weight`, `labels`, `cost`: ek naya visitor khule cart par jaata hai\n- `truck`: ek naya `WeightVisitor` har cart par jaata hai, jis kram mein wo bane",
+      "output_format": "Har sawaal ke liye ek line: number, ya labels space se jude hue (koi na ho to `-`).",
+      "constraints": "- `1 ≤ q ≤ 500`\n- `1 ≤ price, perKilo, grams ≤ 10000`\n- `1 ≤ pages, watts ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Khaali cart par teeno total 0 hain aur `labels` `-` print karta hai. Kam se kam ek sawaal poochha jaata hai."
+      },
+      "hints": [
+        "Item ko apni class pakki pata hai. Bina kisi se pooche `Book` visitor ka kaunsa method bula sakti hai?",
+        "`accept` ek line ka hai: book mein `visitor.visitBook(this)`, aur aise hi baaki. `Cart.visit` bas `accept` par ek loop hai.",
+        "Har visitor apna total ya list apne object mein rakhta hai, aur `visitFruit` aur `visitLamp` ke andar har item par round karta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har saamaan ki class mein `tax`, `weight` aur `label` methods daalo. Phir har naye sawaal par saari classes dobara kholni padti hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har item visitor ka apna method khud bulata hai, aur har sawaal ek visitor class hai jiska apna total hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Mango 135 ke hain aur 6 tax dete hain, lamp 45 deta hai, book kuch nahi: 51. Weight 220, 1500 aur 400 hain."
+            },
+            {
+              "explanation": "60 ka 18 % har lamp par 10 hai, isliye tax 20 hai. Naya cart khaali hai. Truck mein dono carts hain: 200 aur 250 grams."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Saamaan ki kuch hi pakki kismein hain, par naye sawaal aate rehte hain. Har sawaal kahan rahega?",
+        "back": "Apni visitor class mein, jisme har kism ka ek method hai. Saamaan mein sirf `accept` hota hai, jo sahi method bulakar khud ko deta hai."
+      }
+    }
+  }
+}

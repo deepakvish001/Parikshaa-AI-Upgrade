@@ -12,6 +12,10 @@ const row = (p: ProblemSummary): FolderRow => ({ kind: "question", slug: p.slug,
 const card = (slug: string, title: string): TopicCard => ({ slug, section: "quantitative", title, summary: "", textLanguage: "en", theory: true, cheat: false, sets: [], done: false });
 const quant = APTITUDE_AREAS[0]!;
 
+it("leaves out the choice questions of FDE and LLD Problems, which their own pages list", () => {
+  expect(aptitudeOf([q("ages", "aptitude-quant", "ages"), q("fde-a-case", "scoping"), q("lld-which-arrow", "cs-oop", "class-diagrams")]).flatMap((s) => s.topics.flatMap((x) => x.problems.map((p) => p.slug)))).toEqual(["ages"]);
+});
+
 describe("an area's folders", () => {
   const sections = aptitudeOf([q("a", "aptitude-quant", "ages"), q("b", "aptitude-quant", "percentages"), q("c", "aptitude-quant", "clocks-and-calendars")]);
 

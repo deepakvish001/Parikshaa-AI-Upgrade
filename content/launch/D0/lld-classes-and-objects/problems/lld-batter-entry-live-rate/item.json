@@ -1,0 +1,404 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-batter-entry-live-rate",
+  "version": 1,
+  "title": "Scoreboard Entry with a Live Strike Rate",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "oop",
+      "classes-and-objects",
+      "derived-values"
+    ],
+    "patterns": [
+      "derived-state",
+      "encapsulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own gully cricket scoreboard, rules, numbers and tests; the common idea that a derived value is worked out when it is asked for.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d0",
+      "module": "Classes and objects",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `batter name`: a new entry; each name comes once, before it is used\n- `ball name runs`: calls `addBall`\n- `fix name number runs`: calls `correctBall`\n- `card name`: asks for `runs()`, `balls()`, `boundaries()` and `strikeRate()`\n- `faster name other`: calls `isFasterThan`; both names may be the same",
+  "output_format": "One line for every `fix`, `card` and `faster`:\n\n- `fix`: `fixed` for `true`, `refused` for `false`\n- `card`: the name and the four numbers, with single spaces\n- `faster`: `yes` or `no`",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ runs ≤ 6`\n- `0 ≤ number ≤ 2000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "runs",
+      "type": "int",
+      "min": 0,
+      "max": 6
+    },
+    {
+      "name": "number",
+      "type": "int",
+      "min": 0,
+      "max": 2000,
+      "note": "the place of the ball, from 1"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A batter without a ball has 0 runs, 0 balls, 0 boundaries and the strike rate 0. At least one command prints something.",
+    "ties": "Two batters with the same strike rate: neither is faster."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rate-stored-at-the-ball.py"
+      },
+      "expect": "WA",
+      "why": "Stores the strike rate when a ball is added, so after a correction the board shows the old rate."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-boundary-counter-only-grows.py"
+      },
+      "expect": "WA",
+      "why": "Keeps a counter of boundaries that a new ball raises and a correction forgets."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ball-zero-is-the-last.py"
+      },
+      "expect": "WA",
+      "why": "Checks only the upper end, so ball 0 is accepted and the last ball is overwritten."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-correction-is-a-new-ball.py"
+      },
+      "expect": "WA",
+      "why": "Writes the correction behind the other balls, so the batter has faced one ball too many."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nbatter asha\ncard asha\nball asha 4\nball asha 1\nball asha 0\ncard asha\n",
+          "expected": "asha 0 0 0 0\nasha 5 3 1 166\n",
+          "explanation": "Before the first ball everything is 0. Then 5 runs from 3 balls give 500 ÷ 3, rounded down 166, with one boundary."
+        },
+        {
+          "input": "11\nbatter asha\nbatter ravi\nball asha 4\nball asha 2\nball ravi 3\nfaster asha ravi\nfix asha 1 5\ncard asha\nfix ravi 2 6\nfix ravi 1 4\nfaster asha ravi\n",
+          "expected": "no\nfixed\nasha 7 2 0 350\nrefused\nfixed\nno\n",
+          "explanation": "Both have rate 300, so Asha is not faster. The 4 becomes 5: one run more and no boundary now. Ravi has no ball 2. His ball 1 becomes 4, so his rate 400 beats 350."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nbatter a\nfaster a a\n",
+          "note": "a batter compared with himself, before any ball"
+        },
+        {
+          "input": "3\nbatter a\nball a 0\ncard a\n",
+          "note": "one dot ball"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nbatter a\nball a 1\nball a 2\nfix a 0 6\nfix a 3 6\ncard a\nfix a 2 6\ncard a\nfix a 1 0\n",
+          "note": "ball 0, the last ball and the one after it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nbatter a\nfix a 1 4\ncard a\n",
+          "note": "a correction before any ball"
+        },
+        {
+          "input": "8\nbatter a\nball a 6\nfix a 1 3\ncard a\nfix a 1 4\ncard a\nfix a 1 6\ncard a\n",
+          "note": "a boundary taken away and given back"
+        },
+        {
+          "input": "4\nbatter a\nball a 5\nball a 4\ncard a\n",
+          "note": "five runs are not a boundary"
+        },
+        {
+          "input": "8\nbatter a\nbatter b\nball a 2\nball b 1\nfaster a b\nfix b 1 3\nfaster a b\nfaster b a\n",
+          "note": "a correction changes who is faster"
+        },
+        {
+          "input": "11\nbatter a\nbatter b\nball a 1\nball a 0\nball a 0\nball b 1\nball b 0\nball b 0\nfaster a b\nfaster b a\ncard b\n",
+          "note": "rates that are equal only after rounding down"
+        },
+        {
+          "input": "4\nbatter a\nball a 4\nfix a 1 4\ncard a\n",
+          "note": "a correction with the same runs changes nothing"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "fix"
+        ],
+        [
+          3,
+          40,
+          "mix"
+        ],
+        [
+          4,
+          80,
+          "fix"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "mix"
+        ],
+        [
+          12,
+          2000,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "fix"
+        ],
+        [
+          22,
+          2000,
+          "fix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which facts can you not work out from others? Only the runs of each ball. All the rest follows from them.",
+    "Keep one list with the runs of each ball. `addBall` appends to it, `correctBall` replaces one place.",
+    "Let `runs()`, `boundaries()` and `strikeRate()` read the list when they are called. Check that `number` is from 1 to `balls()`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a call",
+      "space": "O(b) for b balls",
+      "summary": "Store runs, balls, boundaries and rate as four fields and mend each of them in every method. It is quick, but a correction must remember to mend all four."
+    },
+    {
+      "name": "optimal",
+      "time": "O(b) for a question, O(1) for a ball",
+      "space": "O(b) for b balls",
+      "summary": "The entry stores only the balls, and works out everything else when it is asked, so no answer can be old."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Runs, balls, boundaries and strike rate are shown for a batter. Which of them should the object store?",
+    "back": "None of them, only the runs of each ball. The rest is worked out when asked, so a correction can never leave an old number behind."
+  },
+  "related": [
+    "lld-water-tank-real-litres",
+    "lld-pocket-money-ledger",
+    "lld-routes-as-map-keys"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Scoreboard entry jiska strike rate hamesha taaza rahe",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `batter name`: nayi entry; har naam ek hi baar aata hai, istemal se pehle\n- `ball name runs`: `addBall` call karta hai\n- `fix name number runs`: `correctBall` call karta hai\n- `card name`: `runs()`, `balls()`, `boundaries()` aur `strikeRate()` poochta hai\n- `faster name other`: `isFasterThan` call karta hai; dono naam ek bhi ho sakte hain",
+      "output_format": "Har `fix`, `card` aur `faster` ke liye ek line:\n\n- `fix`: `true` par `fixed`, `false` par `refused`\n- `card`: naam aur chaaron number, beech mein ek ek space\n- `faster`: `yes` ya `no`",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ runs ≤ 6`\n- `0 ≤ number ≤ 2000`",
+      "statement_rules": {
+        "output_when_empty": "Jis batter ne ball nahi kheli uske 0 runs, 0 balls, 0 boundaries aur strike rate 0 hai. Kam se kam ek command kuch print karti hai.",
+        "ties": "Do batters ka strike rate barabar ho to koi bhi tez nahi hai."
+      },
+      "hints": [
+        "Kaunsi baatein doosri baaton se nahi nikal sakti? Sirf har ball ke runs. Baaki sab unhi se nikalta hai.",
+        "Har ball ke runs ki ek list rakho. `addBall` usme jodta hai, `correctBall` ek jagah badalta hai.",
+        "`runs()`, `boundaries()` aur `strikeRate()` call hone par list padhein. Jaancho ki `number` 1 se `balls()` tak ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Runs, balls, boundaries aur rate ko chaar fields mein rakho aur har method mein sabko sudhaaro. Tez hai, par ek sudhaar ko chaaron theek karna yaad rakhna padta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Entry sirf balls rakhti hai aur baaki sab poochhne par nikaalti hai, isliye koi jawab purana nahi ho sakta."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli ball se pehle sab 0 hai. Phir 3 balls par 5 runs se 500 ÷ 3, neeche round karke 166, aur ek boundary."
+            },
+            {
+              "explanation": "Dono ka rate 300 hai, isliye Asha tez nahi hai. 4 ki jagah 5 aata hai: ek run zyada aur ab koi boundary nahi. Ravi ki ball 2 hai hi nahi. Uski ball 1 ab 4 hai, isliye uska rate 400, 350 se bada hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Batter ke liye runs, balls, boundaries aur strike rate dikhte hain. Inme se object ko kya rakhna chahiye?",
+        "back": "Koi nahi, sirf har ball ke runs. Baaki poochhne par nikalta hai, isliye sudhaar ke baad koi purana number nahi bachta."
+      }
+    }
+  }
+}

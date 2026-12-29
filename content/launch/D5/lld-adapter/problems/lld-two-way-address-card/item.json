@@ -1,0 +1,395 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-two-way-address-card",
+  "version": 1,
+  "title": "One Address Card for Old and New Offices",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "adapter"
+    ],
+    "patterns": [
+      "adapter",
+      "two-way-adapter",
+      "single-source-of-truth"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own two offices, line format, rules and tests; the common idea of an adapter that is used from both sides.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d5",
+      "module": "Adapter",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `card name line1 line2`: a new paper card with these lines, and a new `TwoWayAddress` on it; the same name again starts anew\n- `old name`: the old office prints `line1 line2`\n- `new name`: the new office prints `house street town pin`\n- `change name field value`: the new office changes a field; prints `ok` or `refused`\n- `lines name line1 line2`: the old office calls `setLines`\n- `paper name line1 line2`: somebody writes on the paper card directly\n- `wrap name`: puts a new `TwoWayAddress` around the present one and uses it from now on\n- `writes name`: prints how often `setLines` of the paper card was called, `paper` not counted",
+  "output_format": "One line for every `old`, `new`, `change` and `writes`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- every word has 1 to 20 characters from `[a-z0-9_-]`, a town in a line the same in capitals\n- a card is wrapped at most `20` times",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "line1",
+      "type": "string",
+      "min": 3,
+      "max": 41,
+      "note": "house,street"
+    },
+    {
+      "name": "line2",
+      "type": "string",
+      "min": 8,
+      "max": 27,
+      "note": "TOWN-pin"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one line is printed. A card is always made before it is used, and the old office always writes lines of the right form."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-its-own-copy.py"
+      },
+      "expect": "WA",
+      "why": "Takes the lines apart once in the constructor, so a write from the old side or on paper is never seen by the new side."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-at-the-first-dash.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the second line at its first dash, so a town with a dash in it falls apart."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-style-on-the-old-card.py"
+      },
+      "expect": "WA",
+      "why": "Writes the town in small letters, so the old office finds the new format on its card."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-writes-before-it-checks.py"
+      },
+      "expect": "WA",
+      "why": "Writes the card before it looks at the pin, so a refused pin stays on the card."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\ncard asha 7,station PUNE-411001\nnew asha\nchange asha house 12-b\nold asha\nnew asha\n",
+          "expected": "7 station pune 411001\nok\n12-b,station PUNE-411001\n12-b station pune 411001\n",
+          "explanation": "The new office changes the house. The old office sees the change in its first line, and the other three parts stay."
+        },
+        {
+          "input": "10\ncard ravi 7,station PUNE-411001\npaper ravi 301,mg_road NEW-DELHI-110001\nnew ravi\nchange ravi pin 011001\nchange ravi state delhi\nwrap ravi\nchange ravi town navi-mumbai\nold ravi\nnew ravi\nwrites ravi\n",
+          "expected": "301 mg_road new-delhi 110001\nrefused\nrefused\nok\n301,mg_road NAVI-MUMBAI-110001\n301 mg_road navi-mumbai 110001\n1\n",
+          "explanation": "The write on paper is seen at once, and the town `new-delhi` keeps its dash. A pin that starts with 0 and the unknown field `state` are refused without a write. The change through two adapters is one write."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\ncard a 1,b C-100000\nnew a\n",
+          "note": "only reading"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\ncard a 1,b C-411001\nchange a pin 41100\nchange a pin 4110011\nchange a pin 100000\nnew a\nchange a pin 999999\nold a\nchange a pin 099999\nwrites a\n",
+          "note": "pins of 5, 6 and 7 digits, the smallest and the largest pin"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\ncard a 1,b PUNE-411001\nlines a 2,c KOCHI-682001\nnew a\nchange a house 3\nold a\n",
+          "note": "the old office writes, the new one reads"
+        },
+        {
+          "input": "6\ncard a 1,b PUNE-411001\nchange a pin 0\nchange a pin 41-001\nchange a pincode 411002\nold a\nwrites a\n",
+          "note": "a refused change leaves the card and the count alone"
+        },
+        {
+          "input": "5\ncard a 1,b PUNE-411001\nchange a town pune\nchange a pin 411001\nwrites a\nold a\n",
+          "note": "the same value again is written once more"
+        },
+        {
+          "input": "6\ncard a h-4-2,3rd-cross SECTOR-17-160017\nnew a\nchange a street a-b-c\nchange a town sector-110001\nnew a\nold a\n",
+          "note": "many dashes, and a town that ends in digits"
+        },
+        {
+          "input": "9\ncard a 1,b PUNE-411001\ncard b 2,c KOCHI-682001\nwrap a\nwrap a\nchange a house 9\npaper a 5,d NEW-DELHI-110001\nnew a\nnew b\nwrites a\n",
+          "note": "two cards, and one of them wrapped twice"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "one"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "one"
+        ],
+        [
+          4,
+          80,
+          "deep"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "mix"
+        ],
+        [
+          12,
+          2000,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "one"
+        ],
+        [
+          22,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Four parts are hidden in the two lines. Who should own them: your object or the card?",
+    "Write one small private method that reads the card and gives the four parts. Every new method starts there.",
+    "`change` checks first, then reads the four parts, replaces one, and joins them back into two lines for a single `setLines`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a call",
+      "space": "O(1)",
+      "summary": "Keep the four parts as fields of their own and copy them to the card after each change. The first write from the other side makes the two differ."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a call",
+      "space": "O(1)",
+      "summary": "The object keeps only the card. It takes the lines apart on each read and joins them on each change, so there is nothing to keep in step."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "An old and a new program must both read and write one record. Where does the record live?",
+    "back": "In one place, the old card. The two-way adapter has both interfaces, keeps no copy, and translates at each call."
+  },
+  "related": [
+    "lld-two-vendors-one-notifier",
+    "lld-pages-as-one-sequence"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Purane aur naye office ke liye ek address card",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `card name line1 line2`: in lines wala naya paper card, aur us par naya `TwoWayAddress`; wahi naam dobara aaye to sab naya shuru hota hai\n- `old name`: purana office `line1 line2` print karta hai\n- `new name`: naya office `house street town pin` print karta hai\n- `change name field value`: naya office ek field badalta hai; `ok` ya `refused` print hota hai\n- `lines name line1 line2`: purana office `setLines` call karta hai\n- `paper name line1 line2`: koi seedha paper card par likhta hai\n- `wrap name`: abhi wale ke bahar ek naya `TwoWayAddress` lagata hai aur ab se wahi chalta hai\n- `writes name`: paper card ka `setLines` kitni baar call hua, `paper` ko gine bina",
+      "output_format": "Har `old`, `new`, `change` aur `writes` ke liye ek line.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- har shabd 1 se 20 characters ka hai, `[a-z0-9_-]` mein se, line mein town wahi capitals mein\n- ek card zyada se zyada `20` baar wrap hota hai",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek line print hoti hai. Card hamesha istemal se pehle banta hai, aur purana office hamesha sahi roop ki lines likhta hai."
+      },
+      "hints": [
+        "Do lines mein chaar hisse chhupe hain. Unka maalik kaun ho: tumhara object ya card?",
+        "Ek chhota private method likho jo card padhkar chaaron hisse de. Har naya method wahin se shuru hota hai.",
+        "`change` pehle check karta hai, phir chaar hisse padhta hai, ek badalta hai, aur unhe do lines mein jodkar ek hi `setLines` karta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Chaaron hisse apne fields mein rakho aur har badlaav ke baad card par copy karo. Doosri taraf se pehli hi likhai dono ko alag kar deti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Object sirf card rakhta hai. Har read par lines ko kholta hai aur har change par jodta hai, isliye milaakar rakhne ko kuch hai hi nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Naya office house badalta hai. Purane office ko badlaav apni pehli line mein dikhta hai, aur baaki teen hisse waise hi rehte hain."
+            },
+            {
+              "explanation": "Paper par likha turant dikhta hai, aur town `new-delhi` ka dash bana rehta hai. 0 se shuru hone wala pin aur anjaan field `state` bina likhe mana hote hain. Do adapters se guzra change ek hi write hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek purana aur ek naya program, dono ko ek hi record padhna aur likhna hai. Record kahan rahega?",
+        "back": "Ek hi jagah, purane card par. Two-way adapter ke paas dono interfaces hain, wo copy nahi rakhta, aur har call par translate karta hai."
+      }
+    }
+  }
+}

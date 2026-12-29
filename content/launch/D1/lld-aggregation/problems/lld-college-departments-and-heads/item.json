@@ -1,0 +1,385 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-college-departments-and-heads",
+  "version": 1,
+  "title": "College Departments and Shared Teachers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1420,
+  "tags": {
+    "topics": [
+      "oop",
+      "aggregation",
+      "composition"
+    ],
+    "patterns": [
+      "aggregation",
+      "composition",
+      "tree"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own college, teaching limits, numbers and tests; the common idea of a tree that owns its branches and shares the people in it.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d1",
+      "module": "Aggregation",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. Departments have an `id` in the program only; your classes never see it.\n\n- `top id name`: make a department with nothing above it\n- `open id under name`: call `open(name)` on the department `under`; the new one gets the `id`\n- `teacher name`: make a teacher\n- `head id teacher`, `engage id teacher hours`\n- `who id`: call `head()`\n- `path id`, `hours id`, `people id`, `close id`\n- `load teacher`: call the teacher's `hours()`",
+  "output_format": "- `engage`: `yes` for true, `no` for false\n- `who`: the head's name, or `nobody` for null\n- `path`, `hours`, `load`: what was returned\n- `people`: the names with spaces between them, or `-` for none\n\nThe program itself prints `taken` when a new department has a used `id` or a new teacher a used name, and `unknown` when a department or teacher was never made; `open` looks at `id` first. A closed department keeps its `id`, and the program may go on using it.",
+  "constraints": "- `1 ≤ q ≤ 2000`, at most `200` commands `top` and `open`\n- `1 ≤ hours ≤ 30`\n- names and ids: 1 to 12 of `a-z 0-9 _ -`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "hours",
+      "type": "int",
+      "min": 1,
+      "max": 30,
+      "note": "a week"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A department without people has 0 hours and prints - for its people. At least one line is printed.",
+    "case": "Alphabetical order is the order of the character codes, the plain sort of each language."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-closes-only-itself.py"
+      },
+      "expect": "WA",
+      "why": "Closes one department and forgets those below it, so their teachers never get their hours free."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-limit-in-one-department.py"
+      },
+      "expect": "WA",
+      "why": "Checks the limit with the hours of this department only, so a teacher shared by three departments may have 60 hours."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-leaves-by-name.py"
+      },
+      "expect": "WA",
+      "why": "Removes the closed department from its parent by name, so a sister department with the same name goes too."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "14\ntop c college\nopen s c science\nopen p s physics\nteacher asha\nteacher bose\nhead s asha\nengage p asha 6\nengage p bose 8\nengage c asha 4\npath p\nwho p\nload asha\nhours c\npeople c\n",
+          "expected": "yes\nyes\nyes\ncollege/science/physics\nasha\n10\n18\nasha bose\n",
+          "explanation": "Physics has no head of its own, so Asha, the head of science above it, answers. She teaches 6 + 4 = 10 hours. All departments together have 18 hours, and Asha is listed once."
+        },
+        {
+          "input": "19\ntop c college\nopen l1 c lab\nopen l2 c lab\nopen x l1 optics\nteacher dev\nengage l1 dev 9\nengage x dev 9\nengage l2 dev 5\nengage l2 dev 2\nload dev\nclose l1\nload dev\nengage l2 dev 11\nhours c\npath x\nwho x\npeople x\nengage x dev 9\nhours c\n",
+          "expected": "yes\nyes\nno\nyes\n20\n2\nyes\n11\noptics\nnobody\n-\nyes\n11\n",
+          "explanation": "9 + 9 + 5 is more than 20, so Dev gets only 2 in the second lab. Closing the first lab also closes optics and frees 18 hours. The second lab has the same name and stays. Optics now stands alone, so its hours no longer count for the college."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\ntop c college\npath c\nwho c\nhours c\npeople c\n",
+          "note": "one empty department"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\ntop c college\nopen a c arts\nteacher t\nengage c t 12\nengage a t 8\nengage a t 9\nengage c t 11\nengage a t 9\nload t\n",
+          "note": "exactly 20 hours, one more, and hours replaced"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "14\ntop c college\nopen a c arts\nopen b a dance\nteacher t\nteacher u\nhead b u\nengage c t 5\nengage a t 5\nengage b t 5\nengage b u 20\nclose c\nload t\nload u\npeople b\n",
+          "note": "closing the top frees everybody in the whole tree"
+        },
+        {
+          "input": "11\ntop c college\nopen a c lab\nopen b c lab\nteacher t\nteacher u\nhead a t\nhead b u\npeople c\nclose a\npeople c\npath b\n",
+          "note": "two sisters with one name: closing one keeps the other"
+        },
+        {
+          "input": "12\ntop c college\nopen a c arts\nopen b a dance\nteacher t\nteacher u\nwho b\nhead c t\nwho b\nhead a u\nwho b\nhead a t\npeople a\n",
+          "note": "the nearest head above, and a head replaced"
+        },
+        {
+          "input": "9\ntop c college\ntop d school\nteacher t\nengage c t 15\nengage d t 6\nengage d t 5\nclose c\nengage d t 20\nload t\n",
+          "note": "the limit counts departments of another college too"
+        },
+        {
+          "input": "12\ntop c college\nopen a c arts\nteacher t\nengage a t 7\nclose a\nclose a\nopen b a dance\npath b\nengage b t 3\nhours a\nhours c\nload t\n",
+          "note": "a closed department goes on as a new one"
+        },
+        {
+          "input": "9\ntop c college\ntop c school\nopen c c arts\nopen a z arts\nteacher t\nteacher t\nengage c z 3\nhead z t\nload z\n",
+          "note": "taken and unknown names"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          "deep"
+        ],
+        [
+          4,
+          120,
+          "deep"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "deep"
+        ],
+        [
+          22,
+          500,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which parts does a department make itself, and which are handed to it? Only the first kind ends with it.",
+    "The limit of 20 is about the teacher, so the teacher must know his total. A department knows only its own hours.",
+    "`close()` works from the bottom: close every child, let the teachers go, then leave the department above. Remove the child by object, since two may have the same name."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(d) for each engagement",
+      "space": "O(d + t)",
+      "summary": "Give every department its own copy of a teacher and search the whole tree for all copies when the limit is checked. Other trees are easily forgotten."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for an engagement, O(d + e) for a question on a subtree",
+      "space": "O(d + e)",
+      "summary": "A department owns its children and only refers to teachers; each teacher keeps one total that every department adjusts."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A teacher works in three departments and may teach 20 hours in all. Who keeps the total, and what does closing a department do to him?",
+    "back": "The teacher keeps it, as the only object all three share. Closing ends the department and those below it; the teacher stays and gets those hours back."
+  },
+  "related": [
+    "lld-museum-exhibits-on-loan",
+    "lld-team-players-may-move"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "College ke departments aur shared teachers",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. Department ki `id` sirf program ke paas hai; tumhari classes use nahi dekhti.\n\n- `top id name`: aisa department banao jiske upar kuch nahi\n- `open id under name`: `under` department par `open(name)` call karo; naye ko `id` milti hai\n- `teacher name`: teacher banao\n- `head id teacher`, `engage id teacher hours`\n- `who id`: `head()` call karo\n- `path id`, `hours id`, `people id`, `close id`\n- `load teacher`: teacher ka `hours()` call karo",
+      "output_format": "- `engage`: true ke liye `yes`, false ke liye `no`\n- `who`: head ka naam, ya null ke liye `nobody`\n- `path`, `hours`, `load`: jo return hua\n- `people`: naam, beech mein space, ya koi na ho to `-`\n\nNaye department ki `id` ya naye teacher ka naam pehle se liya hua ho to program khud `taken` print karta hai, aur department ya teacher kabhi bana na ho to `unknown`; `open` pehle `id` ko dekhta hai. Band department ki `id` bani rehti hai, aur program use aage bhi istemal kar sakta hai.",
+      "constraints": "- `1 ≤ q ≤ 2000`, `top` aur `open` commands zyada se zyada `200`\n- `1 ≤ hours ≤ 30`\n- naam aur ids: `a-z 0-9 _ -` mein se 1 se 12 characters",
+      "statement_rules": {
+        "output_when_empty": "Bina logon wale department ke 0 ghante hain aur people mein - print hota hai. Kam se kam ek line print hoti hai.",
+        "case": "Alphabetical kram matlab character codes ka kram, har language ka seedha sort."
+      },
+      "hints": [
+        "Department kaunse parts khud banata hai, aur kaunse use diye jaate hain? Uske saath sirf pehli tarah ke khatam hote hain.",
+        "20 ki limit teacher ki baat hai, isliye teacher ko apna total pata hona chahiye. Department sirf apne ghante jaanta hai.",
+        "`close()` neeche se chalta hai: har child ko band karo, teachers ko jaane do, phir upar wale department se nikal jao. Child ko object se hatao, kyunki do ka naam ek ho sakta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har department ko teacher ki apni copy do aur limit dekhne ke liye poore tree mein saari copies dhoondho. Doosre trees aasaani se chhoot jaate hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Department apne children ka maalik hai aur teachers ko sirf refer karta hai; har teacher ek total rakhta hai jise har department badalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Physics ka apna head nahi hai, isliye upar science ki head Asha milti hai. Wo 6 + 4 = 10 ghante padhati hai. Saare departments mein 18 ghante hain, aur Asha ek hi baar aati hai."
+            },
+            {
+              "explanation": "9 + 9 + 5 20 se zyada hai, isliye doosri lab mein Dev ko sirf 2 milte hain. Pehli lab band hone se optics bhi band hota hai aur 18 ghante khaali hote hain. Doosri lab ka naam wahi hai aur wo rehti hai. Optics ab akela hai, isliye uske ghante college mein nahi ginte."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek teacher teen departments mein hai aur kul 20 ghante padha sakta hai. Total kaun rakhe, aur department band hone par uska kya hota hai?",
+        "back": "Teacher khud, kyunki teeno wahi ek object share karte hain. Band hone par department aur neeche wale khatam hote hain; teacher rehta hai aur wo ghante wapas paata hai."
+      }
+    }
+  }
+}

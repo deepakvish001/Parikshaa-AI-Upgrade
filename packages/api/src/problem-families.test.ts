@@ -12,7 +12,7 @@ import { familyOrder } from "./problem-families.js";
 import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
 
 /**
- * DSA Problems, ML Problems, Web Problems and FDE Problems keep apart (core problem-families.ts): the rule against the content's own
+ * DSA Problems, ML Problems, Web Problems, FDE Problems and LLD Problems keep apart (core problem-families.ts): the rule against the content's own
  * file, and what each page and each suggestion is served, over the routes as `parikshaa_app`.
  */
 
@@ -51,7 +51,7 @@ describe("a problem's family", () => {
   });
 
   it("has its stages and chapters from the curriculum's file", () => {
-    for (const family of ["ml", "web", "fde"] as const) {
+    for (const family of ["ml", "web", "fde", "lld"] as const) {
       expect(FAMILY_TRACKS[family], "run node scripts/content-schemas.mjs").toEqual(
         written
           .filter((t) => t.family === family)
@@ -69,6 +69,7 @@ describe("a problem's family", () => {
     // Web Problems starts with how the internet works, JavaScript problems on the ordinary judge.
     expect(FAMILY_TRACKS.web.map((t) => t.folder).slice(0, 2)).toEqual(["W10", "W0"]);
     expect(FAMILY_TRACKS.fde.map((t) => t.folder)).toEqual(Array.from({ length: 14 }, (_, i) => `F${i}`));
+    expect(FAMILY_TRACKS.lld.map((t) => t.folder)).toEqual(Array.from({ length: 11 }, (_, i) => `D${i}`));
   });
 
   it("puts a module staff added after the stage's own chapters, and numbers across the stages", () => {
@@ -106,6 +107,8 @@ const ML = ["ml-dot-product", "ml-first-shape", "ml-loose"];
 const WEB = ["web-card"];
 /** Of every kind: a program, a query and a choice question (a case). */
 const FDE = ["fde-a-case", "fde-courier", "fde-two-ledgers"];
+/** A class to write and a choice question. */
+const LLD = ["lld-parking-lot", "lld-which-arrow"];
 
 async function solve(slug: string) {
   await db.exec("RESET ROLE");
@@ -136,8 +139,8 @@ describe("the pages", () => {
     owner = await signIn(app, "owner@nit.test");
     await enrolTotp(app, owner, clock);
     await ok("PUT", owner, "/practice-admin/site", { slug: "nit-practice", title: "NIT", welcome: "", open: true });
-    for (const slug of [...ML, ...DSA, ...WEB, ...FDE]) {
-      const question = slug === "fde-a-case" ? { kind: "mcq", stem: "What do you ask first?", maxScore: 1, rubric: [], options: ["For a real file", "For a budget"], correctIndex: 0 } : { kind: "code", stem: `Problem ${slug}`, maxScore: 10, rubric: [], language: slug === "fde-two-ledgers" ? "sql" : "python", languages: [slug === "fde-two-ledgers" ? "sql" : "python"], tests: [{ id: "t", input: "1", expected: "1", hidden: false, weight: 1 }, { id: "h", input: "2", expected: "2", hidden: true, weight: 1 }] };
+    for (const slug of [...ML, ...DSA, ...WEB, ...FDE, ...LLD]) {
+      const question = slug === "fde-a-case" || slug === "lld-which-arrow" ? { kind: "mcq", stem: "What do you ask first?", maxScore: 1, rubric: [], options: ["For a real file", "For a budget"], correctIndex: 0 } : { kind: "code", stem: `Problem ${slug}`, maxScore: 10, rubric: [], language: slug === "fde-two-ledgers" ? "sql" : "python", languages: [slug === "fde-two-ledgers" ? "sql" : "python"], tests: [{ id: "t", input: "1", expected: "1", hidden: false, weight: 1 }, { id: "h", input: "2", expected: "2", hidden: true, weight: 1 }] };
       const q = await ok("POST", owner, "/bank", { question, difficulty: "easy" });
       problems[slug] = await ok("POST", owner, "/practice-admin/problems", { bankQuestionId: q.id, slug, title: slug, tags: ["two-pointers"] });
     }
@@ -146,6 +149,7 @@ describe("the pages", () => {
     await ok("POST", owner, "/practice-admin/tracks", { slug: "ml-m1", title: "Vectors", description: "", published: true, modules: [module(FAMILY_TRACKS.ml[1]!.chapters[0]!.title, "ml-dot-product")] });
     await ok("POST", owner, "/practice-admin/tracks", { slug: "ml-m0", title: "Python and NumPy", description: "", published: true, modules: [module(FAMILY_TRACKS.ml[0]!.chapters[1]!.title, "ml-first-shape")] });
     await ok("POST", owner, "/practice-admin/tracks", { slug: "fde-f0", title: "What an FDE does", description: "", published: true, modules: [module(FAMILY_TRACKS.fde[0]!.chapters[0]!.title, "fde-a-case", "fde-courier")] });
+    await ok("POST", owner, "/practice-admin/tracks", { slug: "lld-d0", title: "OOP foundations", description: "", published: true, modules: [module(FAMILY_TRACKS.lld[0]!.chapters[0]!.title, "lld-parking-lot", "lld-which-arrow")] });
     await ok("POST", owner, "/practice-admin/tracks", { slug: "dsa-basics", title: "DSA basics", description: "", published: true, modules: [module("Sums", "array-sum", "tree-sum")] });
     asha = (await ok("POST", null, `${S}/signup`, { name: "Asha", email: "asha@example.com", password: "a long enough password" })).token;
   });
@@ -159,7 +163,8 @@ describe("the pages", () => {
     expect(slugs(await list("?family=ml"))).toEqual(ML);
     expect(slugs(await list("?family=web"))).toEqual(WEB);
     expect(slugs(await list("?family=fde"))).toEqual(FDE);
-    expect(slugs(await list())).toEqual([...DSA, ...ML, ...WEB, ...FDE].sort());
+    expect(slugs(await list("?family=lld"))).toEqual(LLD);
+    expect(slugs(await list())).toEqual([...DSA, ...ML, ...WEB, ...FDE, ...LLD].sort());
     expect((await list("?family=dsa")).problems.every((p) => p.no === undefined)).toBe(true);
     expect((await app.inject({ method: "GET", url: `${S}/problems?family=other` })).statusCode).toBe(400);
   });
@@ -183,6 +188,13 @@ describe("the pages", () => {
     expect(Object.fromEntries(listed.map((p) => [p.slug, p.no]))).toEqual({ "fde-a-case": 1, "fde-courier": 2, "fde-two-ledgers": undefined });
   });
 
+  it("number LLD Problems, its choice questions among them", async () => {
+    const { course, problems: listed } = await list("?family=lld");
+    expect(course).toMatchObject({ track: "lld", total: 2 });
+    expect([...new Set(course!.modules.map((m) => m.id))]).toEqual(Array.from({ length: 11 }, (_, i) => `D${i}`));
+    expect(Object.fromEntries(listed.map((p) => [p.slug, p.no]))).toEqual({ "lld-parking-lot": 1, "lld-which-arrow": 2 });
+  });
+
   it("name no stage and count nothing for Web Problems until it has tracks", async () => {
     if (FAMILY_TRACKS.web.length > 0) return;
     expect((await list("?family=web")).course).toEqual({ track: "web", total: 0, modules: [] });
@@ -199,9 +211,10 @@ describe("the pages", () => {
     await solve("ml-loose");
     await solve("array-sum");
     await solve("fde-a-case");
+    await solve("lld-which-arrow");
     const { bySubject } = await ok("GET", asha, `${S}/progress`);
     const totals = Object.fromEntries(Object.entries(bySubject as Record<string, { solved: { total: number }; available: { total: number } }>).map(([k, v]) => [k, [v.solved.total, v.available.total]]));
-    expect(totals).toEqual({ dsa: [1, 2], sql: [0, 0], mcq: [0, 0], ml: [1, 3], web: [0, 1], fde: [1, 3] });
+    expect(totals).toEqual({ dsa: [1, 2], sql: [0, 0], mcq: [0, 0], ml: [1, 3], web: [0, 1], fde: [1, 3], lld: [1, 2] });
   });
 
   it("put no ML track in front of a learner who has not begun one, and go on with it once begun", async () => {

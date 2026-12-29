@@ -1,0 +1,401 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-cash-machine-visit-steps",
+  "version": 1,
+  "title": "Cash Machine with a State for Every Step",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "state-pattern"
+    ],
+    "patterns": [
+      "state",
+      "dependency-injection"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own machine, bank interface, words, order of checks and tests; the common idea of a cash machine that moves through states.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "State pattern",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `card name pin balance`: the bank opens an account for this card; an older card of this name is replaced and is no longer blocked\n- `machine name cash`: put up a machine; an older one of this name is replaced\n- `fill m amount`, `insert m card`, `pin m code`, `amount m rupees`, `cancel m`, `state m`: call this method of the machine `m`\n- `calls`: which calls the bank got since the last `calls`\n\nThe bank accepts a card that it knows and that is not blocked.",
+  "output_format": "One line for every command of a machine: the word returned. One line for every `calls`: the bank's calls in order, joined by spaces, like `accepts:c1 check:c1 take:c1:500 block:c1`, or `-` if there were none.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1000 ≤ pin, code ≤ 9999`\n- `0 ≤ balance ≤ 1000000`\n- `0 ≤ cash ≤ 100000, cash % 100 = 0`\n- `100 ≤ amount ≤ 100000, amount % 100 = 0` for `fill`\n- `1 ≤ rupees ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "pin",
+      "type": "int",
+      "min": 1000,
+      "max": 9999
+    },
+    {
+      "name": "balance",
+      "type": "int",
+      "min": 0,
+      "max": 1000000,
+      "note": "rupees"
+    },
+    {
+      "name": "cash",
+      "type": "int",
+      "min": 0,
+      "max": 100000,
+      "note": "a multiple of 100"
+    },
+    {
+      "name": "rupees",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one command prints something. A machine is always put up before it is used; a card may be unknown to the bank."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-over-visits.py"
+      },
+      "expect": "WA",
+      "why": "The wrong pins are counted for all visits together, so a new customer pays for the mistakes of the one before."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-flag-not-reset.py"
+      },
+      "expect": "WA",
+      "why": "Keeps \"the pin was right\" as a flag in the machine and forgets it at the end of the visit, so the next card needs no pin."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-before-it-looks.py"
+      },
+      "expect": "WA",
+      "why": "Takes the money from the account first and looks into the machine afterwards, so the customer pays for notes that never come."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10\ncard asha 4321 900\nmachine m1 500\npin m1 4321\ninsert m1 asha\npin m1 1111\npin m1 4321\namount m1 250\namount m1 500\nstate m1\ncalls\n",
+          "expected": "refused\nok\nwrong\nok\nnotes\npaid\nempty\naccepts:asha check:asha check:asha take:asha:500\n",
+          "explanation": "Without a card the pin is refused and the bank hears nothing. 250 cannot be paid in notes of 100. After 500 the machine is empty."
+        },
+        {
+          "input": "16\ncard ravi 2020 300\nmachine m1 400\ninsert m1 ravi\npin m1 1000\npin m1 1001\ncancel m1\ninsert m1 ravi\npin m1 1002\npin m1 2020\namount m1 500\namount m1 400\ncancel m1\ninsert m1 ravi\npin m1 1003\ninsert m1 ravi\nstate m1\n",
+          "expected": "ok\nwrong\nwrong\ncard\nok\nwrong\nok\nshort\nbalance\ncard\nok\nwrong\nrefused\npin\n",
+          "explanation": "Two wrong pins, a cancel, and one more wrong pin do not block the card, because each visit counts anew. 500 is more than the cash, 400 more than the balance."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nmachine m 0\nstate m\n",
+          "note": "a machine with no cash is empty"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\ncard a 1111 100\nmachine m 100\ninsert m a\npin m 1000\npin m 1000\npin m 1000\nstate m\ninsert m a\ncalls\n",
+          "note": "exactly the third wrong pin keeps the card"
+        },
+        {
+          "input": "7\ncard a 1111 700\nmachine m 700\ninsert m a\npin m 1111\namount m 700\nstate m\ninsert m a\n",
+          "note": "exactly all the cash and all the balance"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\ncard a 1111 100\nmachine m 0\ninsert m a\npin m 1111\namount m 100\ncancel m\ncalls\nfill m 200\nstate m\ninsert m a\n",
+          "note": "an empty machine refuses everything but fill"
+        },
+        {
+          "input": "9\ncard a 1111 500\nmachine m 100\ninsert m a\nfill m 100\npin m 1111\nfill m 100\namount m 200\namount m 100\nstate m\n",
+          "note": "no filling during a visit"
+        },
+        {
+          "input": "12\ncard a 1111 500\nmachine m 500\ninsert m b\ninsert m a\npin m 9999\npin m 9998\npin m 9997\ninsert m a\ncard a 2222 500\ninsert m a\npin m 2222\ncalls\n",
+          "note": "an unknown card and a blocked card come back, a new card of this name works again"
+        },
+        {
+          "input": "13\ncard a 1111 500\nmachine m 500\nmachine n 500\ninsert m a\ninsert n a\npin m 1111\npin n 9999\npin n 1111\namount m 300\namount n 300\namount n 200\nstate m\nstate n\n",
+          "note": "two machines at once share the bank and its balance"
+        },
+        {
+          "input": "11\ncard a 1111 500\ncard b 2222 500\nmachine m 900\ninsert m a\npin m 1111\namount m 100\ninsert m b\namount m 100\npin m 1111\npin m 2222\ncalls\n",
+          "note": "after a paid visit the next card needs its own pin"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "one"
+        ],
+        [
+          3,
+          60,
+          "pins"
+        ],
+        [
+          4,
+          120,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "pins"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "pins"
+        ],
+        [
+          22,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "In every state most methods do the same thing: they refuse. Write that once.",
+    "Which data lives only during a visit? The card and the number of wrong pins. Let them live in the state object, and they vanish with it.",
+    "Make one method of the machine that ends a visit and chooses between ready and empty. Four places need it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a call",
+      "space": "O(1) for a machine",
+      "summary": "One class with fields for the card, a flag for the right pin and a counter, and every method first tests the flags. Each end of a visit must reset all of them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a call",
+      "space": "O(1) for a machine",
+      "summary": "A base state refuses everything, each step overrides what it allows and carries the data of the visit, and the machine passes the calls on."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A cash machine counts wrong pins during a visit. Where should the counter live?",
+    "back": "In the state object that waits for the pin. A new visit makes a new object, so nobody can forget to reset the counter."
+  },
+  "related": [
+    "lld-player-buttons-by-state",
+    "lld-order-states-own-actions"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Cash machine, har kadam ka apna state",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `card name pin balance`: bank is card ka account kholta hai; is naam ka purana card hat jaata hai aur ab blocked nahi rehta\n- `machine name cash`: machine lagao; is naam ki purani machine hat jaati hai\n- `fill m amount`, `insert m card`, `pin m code`, `amount m rupees`, `cancel m`, `state m`: machine `m` ka ye method call karo\n- `calls`: pichhle `calls` ke baad bank ko kaun si calls mili\n\nBank us card ko leta hai jise wo jaanta hai aur jo blocked nahi hai.",
+      "output_format": "Machine ke har command ke liye ek line: jo shabd return hua. Har `calls` ke liye ek line: bank ki calls kram se, spaces se judi, jaise `accepts:c1 check:c1 take:c1:500 block:c1`, ya `-` agar koi nahi thi.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1000 ≤ pin, code ≤ 9999`\n- `0 ≤ balance ≤ 1000000`\n- `0 ≤ cash ≤ 100000, cash % 100 = 0`\n- `100 ≤ amount ≤ 100000, amount % 100 = 0`, `fill` ke liye\n- `1 ≤ rupees ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek command kuch print karta hai. Machine hamesha istemal se pehle lagti hai; card bank ke liye anjaan ho sakta hai."
+      },
+      "hints": [
+        "Har state mein zyadatar methods ek hi kaam karte hain: mana karte hain. Wo ek hi baar likho.",
+        "Kaun sa data sirf visit ke dauraan jeeta hai? Card aur galat pin ki ginti. Unhe state object mein rakho, to wo uske saath gaayab ho jaate hain.",
+        "Machine ka ek method banao jo visit khatam kare aur ready ya empty chune. Chaar jagah uski zaroorat hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek class jisme card, sahi pin ka flag aur counter ke fields hain, aur har method pehle flags dekhta hai. Har visit ke ant mein sabko reset karna padta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek base state sab mana karta hai, har kadam wahi badalta hai jo allowed hai aur visit ka data saath rakhta hai, aur machine call aage bhejti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Bina card ke pin mana hai aur bank ko kuch pata nahi chalta. 250 ko 100 ke notes mein nahi diya ja sakta. 500 ke baad machine empty hai."
+            },
+            {
+              "explanation": "Do galat pin, cancel, aur ek aur galat pin se card block nahi hota, kyunki har visit nayi ginti karti hai. 500 cash se zyada hai, 400 balance se zyada."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Cash machine ek visit ke galat pin ginti hai. Counter kahan rehna chahiye?",
+        "back": "Us state object mein jo pin ka intezaar karta hai. Nayi visit naya object banati hai, isliye counter reset karna koi bhool nahi sakta."
+      }
+    }
+  }
+}

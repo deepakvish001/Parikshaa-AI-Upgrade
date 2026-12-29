@@ -50,6 +50,13 @@ status="$gitdir/autosave-status"
 
 stamp="$gitdir/autosave-at"
 if [ "$mode" = edit ] && [ -f "$stamp" ] && [ $((now - $(cat "$stamp" 2>/dev/null || echo 0))) -lt 30 ]; then exit 0; fi
+# After an edit, one at a time: the stamp is written only at the end, so with many agents at work every edit began a
+# snapshot of its own (22 at once on 29 Dec 2026, each walking the whole tree). The one that runs holds the lock until
+# it ends; the next edit after it takes what this one missed. The end of a turn never waits and is never skipped.
+if [ "$mode" = edit ] && command -v flock >/dev/null 2>&1; then
+  exec 8>"$gitdir/autosave-lock"
+  flock -n 8 || exit 0
+fi
 
 index=$(mktemp) || exit 0
 state=$(mktemp) || exit 0

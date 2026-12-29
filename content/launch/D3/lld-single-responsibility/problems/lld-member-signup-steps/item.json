@@ -1,0 +1,403 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-member-signup-steps",
+  "version": 1,
+  "title": "Member Sign-Up That Survives Failures",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "solid",
+      "clean-code",
+      "oop"
+    ],
+    "patterns": [
+      "single-responsibility",
+      "failure-isolation",
+      "dependency-injection"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own club, rules, parts and tests; the common idea of a short coordinator over parts that may fail one by one.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d3",
+      "module": "Single responsibility",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command; `desk` is `gate` or `web`:\n\n- `rule desk name least`, `rule desk age least most`: add one of your rules\n- `rule desk plan p`: add the program's own rule; its problem is `full` when the form's plan is `p`\n- `step desk part`: add the program's step `mail`, `gift` or `card`\n- `break part`, `mend part`: from now on the part (`mail`, `gift`, `card` or `audit`) throws, or works again\n- `join desk name age plan`: `plan` is `day`, `month` or `year`\n- `retry desk`\n- `members`: ask the book for its count",
+  "output_format": "What `join`, `retry` and `members` return, one line each. Before that, each step that works prints `mail asha 1`, and a working audit prints each line as `audit: join asha 1`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ age ≤ 120`\n- `0 ≤ rules, steps ≤ 5` for one desk",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "age",
+      "type": "int",
+      "min": 1,
+      "max": 120
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A desk without rules refuses only taken names; one without steps never has late work. An empty book counts 0. At least one of join, retry and members is given.",
+    "ties": "A step that was added twice runs twice, and each failure waits on its own."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-at-the-first-failure.py"
+      },
+      "expect": "WA",
+      "why": "Once a step has failed the steps behind it are not run any more, so a broken mail also costs the gift."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-audit-is-not-guarded.py"
+      },
+      "expect": "RE",
+      "why": "Guards the steps but not the audit, so a broken audit throws out of the sign-up."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-desk-knows-only-its-own.py"
+      },
+      "expect": "WA",
+      "why": "Each desk remembers the names it took itself instead of asking the book, so a name can join at both desks."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-what-failed-again.py"
+      },
+      "expect": "WA",
+      "why": "Empties the waiting list at every retry, so a step that fails a second time is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-late-step-costs-the-place.py"
+      },
+      "expect": "WA",
+      "why": "Counts the member only when all steps have worked, so a failing step takes the name out of the book."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nrule gate name 3\nrule gate age 12 60\nstep gate mail\njoin gate asha 20 year\njoin gate bo 9 month\nmembers\n",
+          "expected": "audit: join asha 1\nmail asha 1\nmember 1\naudit: refuse bo short young\nrefused short young\n1\n",
+          "explanation": "Asha passes both rules, gets number 1 and a mail. Both rules have a problem with `bo`, so both words come, in the order of the rules, and the book still holds one member."
+        },
+        {
+          "input": "13\nstep gate mail\nstep gate gift\nstep web mail\nbreak mail\njoin gate asha 20 year\njoin web asha 30 month\nbreak audit\njoin web ravi 30 month\nmend mail\nmend audit\nretry web\nretry gate\nmembers\n",
+          "expected": "audit: join asha 1\naudit: late mail asha\ngift asha 1\nmember 1 late mail\naudit: refuse asha taken\nrefused taken\nmember 2 late mail\nmail ravi 2\naudit: done mail ravi\n1\nmail asha 1\naudit: done mail asha\n1\n2\n",
+          "explanation": "The mail is broken, yet Asha is a member and gets the gift. The web desk uses the same book, so her name is taken there. While the audit is broken its lines are lost, but Ravi still joins. Each desk retries its own late mail."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nretry gate\nmembers\n",
+          "note": "nothing but an empty book and an empty waiting list"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nrule web name 4\nrule web age 18 60\njoin web asha 18 day\njoin web john 60 day\njoin web ram 17 day\njoin web leela 61 day\njoin web amit 17 day\nmembers\n",
+          "note": "exactly the least name, the least age and the greatest age"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nstep gate card\nbreak card\njoin gate asha 20 day\nretry gate\nretry gate\nmend card\nretry gate\nretry gate\nmembers\n",
+          "note": "a step fails twice and works at the third try"
+        },
+        {
+          "input": "11\nstep gate mail\nstep gate gift\nbreak mail\nbreak gift\njoin gate asha 20 day\njoin gate ravi 20 day\nmend gift\nretry gate\nmend mail\nretry gate\nmembers\n",
+          "note": "the first of two waiting steps works, the second stays"
+        },
+        {
+          "input": "8\nstep gate mail\nbreak audit\njoin gate asha 20 day\njoin gate asha 20 day\nretry gate\nmend audit\njoin gate ravi 20 day\nmembers\n",
+          "note": "only the audit is broken, also while a refusal is written"
+        },
+        {
+          "input": "7\nrule gate name 5\nrule gate plan year\nrule gate age 30 40\njoin web asha 20 day\njoin gate asha 20 year\njoin gate asha 50 month\nmembers\n",
+          "note": "the program's own rule stands between two of yours, and taken comes last"
+        },
+        {
+          "input": "7\nstep web gift\nstep web gift\nbreak gift\njoin web john 33 month\nmend gift\nretry web\njoin web leela 33 month\n",
+          "note": "the same step twice, both fail and both wait"
+        },
+        {
+          "input": "6\nstep gate mail\nbreak mail\njoin gate asha 20 day\njoin gate asha 20 day\njoin web ravi 20 day\nmembers\n",
+          "note": "a member with a late step is a member all the same"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "steps"
+        ],
+        [
+          4,
+          120,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "steps"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "steps"
+        ],
+        [
+          22,
+          600,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write down which sentence of the story belongs to whom: the rules, the book, the steps, the audit. `SignUp` only keeps the order of events.",
+    "Every call that may throw needs a guard of its own, as close to the call as possible. Give the audit one small method that swallows its failure.",
+    "For a retry you need the step, the number and the form. Keep these three together in a list, and build the list of those that still wait while you walk."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r + s) for a join, r rules and s steps",
+      "space": "O(m + w), members and waiting steps",
+      "summary": "One long method with everything inside and one guard around all of it. It does not crash, but after the first failure nobody knows what was done."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r + s) for a join, r rules and s steps",
+      "space": "O(m + w), members and waiting steps",
+      "summary": "Rules judge, the book numbers, steps act, the audit writes; the sign-up keeps the order and guards every outside call by itself."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A sign-up has rules, an account, a welcome and an audit. The welcome mail fails. What should happen to the rest?",
+    "back": "The account stays, the other steps run, and the failed one waits for a retry. Each outside call gets a guard of its own; the coordinator only keeps the order."
+  },
+  "related": [
+    "lld-log-cleaner-dry-run",
+    "lld-results-any-way",
+    "lld-token-panel-three-parts"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Member sign-up jo failure mein bhi chale",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai; `desk` `gate` ya `web` hai:\n\n- `rule desk name least`, `rule desk age least most`: tumhara ek rule jodo\n- `rule desk plan p`: program ka apna rule jodo; uski problem `full` hai jab form ka plan `p` ho\n- `step desk part`: program ka step `mail`, `gift` ya `card` jodo\n- `break part`, `mend part`: ab se ye part (`mail`, `gift`, `card` ya `audit`) throw karta hai, ya phir se chalta hai\n- `join desk name age plan`: `plan` `day`, `month` ya `year` hai\n- `retry desk`\n- `members`: book se uska count poocho",
+      "output_format": "`join`, `retry` aur `members` jo return karein, har ek ki ek line. Usse pehle har step jo chalta hai `mail asha 1` print karta hai, aur chalta hua audit har line ko `audit: join asha 1` ki tarah print karta hai.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ age ≤ 120`\n- `0 ≤ rules, steps ≤ 5`, ek desk ke liye",
+      "statement_rules": {
+        "output_when_empty": "Bina rules ka desk sirf taken naam ko mana karta hai; bina steps ke desk par late kaam kabhi nahi hota. Khaali book ka count 0 hai. join, retry ya members mein se kam se kam ek hota hai.",
+        "ties": "Do baar joda gaya step do baar chalta hai, aur har failure apna alag intezaar karti hai."
+      },
+      "hints": [
+        "Likho ki kahani ka kaunsa vaakya kiska hai: rules, book, steps, audit. `SignUp` sirf ghatnaon ka kram rakhta hai.",
+        "Har call jo throw kar sakta hai use apna guard chahiye, call ke jitna paas ho sake. Audit ke liye ek chhota method banao jo uski failure nigal le.",
+        "Retry ke liye step, number aur form chahiye. Teeno ko ek saath list mein rakho, aur chalte chalte un ki nayi list banao jo ab bhi ruke hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek lamba method jisme sab kuch ho aur sabke aas paas ek hi guard. Crash nahi hota, par pehli failure ke baad kisi ko pata nahi ki kya hua aur kya nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Rules jaanchte hain, book number deti hai, steps kaam karte hain, audit likhta hai; sign-up kram rakhta hai aur har bahar ke call ko alag se bachata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Asha dono rules paas karti hai, use number 1 aur ek mail milta hai. `bo` se dono rules ko problem hai, isliye dono shabd aate hain, rules ke kram mein, aur book mein ab bhi ek hi member hai."
+            },
+            {
+              "explanation": "Mail kharab hai, phir bhi Asha member hai aur use gift milta hai. Web desk wahi book istemal karta hai, isliye wahan uska naam taken hai. Audit kharab ho to uski lines kho jaati hain, par Ravi phir bhi judta hai. Har desk apna late mail khud retry karta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Sign-up mein rules, account, welcome aur audit hain. Welcome mail fail ho gaya. Baaki ka kya hona chahiye?",
+        "back": "Account rehta hai, baaki steps chalte hain, aur fail hua step retry ka intezaar karta hai. Har bahar ke call ka apna guard hota hai; coordinator sirf kram rakhta hai."
+      }
+    }
+  }
+}

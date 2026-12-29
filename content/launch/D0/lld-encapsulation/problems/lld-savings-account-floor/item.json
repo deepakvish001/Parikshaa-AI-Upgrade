@@ -1,0 +1,392 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-savings-account-floor",
+  "version": 1,
+  "title": "Savings Account with a Floor",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "oop",
+      "clean-code",
+      "encapsulation"
+    ],
+    "patterns": [
+      "encapsulation",
+      "class-invariant"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own bank counter, rules, numbers and tests; the common idea of an object that guards its own balance.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d0",
+      "module": "Encapsulation",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `open name opening floor`: open an account; an old account of that name is thrown away\n- `deposit name amount`, `withdraw name amount`, `floor name newFloor`: change that account\n- `balance name`, `available name`: ask that account\n\nAn account is always opened before it is used.",
+  "output_format": "One line for every command except `open`: `yes` or `no` for a change, the number for a question.",
+  "constraints": "- `2 ≤ q ≤ 2000`\n- `0 ≤ floor ≤ opening ≤ 1000000`\n- `-1000000 ≤ amount, newFloor ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2000
+    },
+    {
+      "name": "opening",
+      "type": "int",
+      "min": 0,
+      "max": 1000000,
+      "note": "rupees"
+    },
+    {
+      "name": "floor",
+      "type": "int",
+      "min": 0,
+      "max": 1000000,
+      "note": "rupees"
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "min": -1000000,
+      "max": 1000000,
+      "note": "rupees"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one command is not `open`, so there is always a line to print."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-floor-set-unchecked.py"
+      },
+      "expect": "WA",
+      "why": "Guards the floor in withdraw but lets setFloor lift it above the balance, so the rule is broken by another door."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-floor-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the floor on the class, so all accounts share the floor of the one opened or changed last."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-negative-withdraw.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that an amount can be below 1, so a negative withdrawal quietly adds money."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nopen asha 500 100\navailable asha\nwithdraw asha 401\nwithdraw asha 400\nbalance asha\navailable asha\n",
+          "expected": "400\nno\nyes\n100\n0\n",
+          "explanation": "With 500 in the account and a floor of 100, 400 can be taken. 401 is refused and changes nothing. After 400 the balance stands on the floor."
+        },
+        {
+          "input": "9\nopen asha 300 50\nopen ravi 80 0\nfloor ravi 81\nfloor ravi 80\nwithdraw ravi 1\ndeposit ravi 0\ndeposit ravi 25\navailable ravi\navailable asha\n",
+          "expected": "no\nyes\nno\nno\nyes\n25\n250\n",
+          "explanation": "A floor of 81 is above the balance of 80, so it is refused; 80 is allowed. Then nothing can be taken until 25 comes in. Asha's floor is still 50."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nopen a 0 0\nbalance a\n",
+          "note": "one account, one question"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nopen a 10 4\nwithdraw a 7\nwithdraw a 6\nwithdraw a 1\nfloor a 4\nfloor a 5\n",
+          "note": "exactly the available money, and one rupee more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nopen a 20 5\ndeposit a -3\ndeposit a 0\nwithdraw a 0\nwithdraw a -5\nbalance a\navailable a\n",
+          "note": "amounts of zero and below are refused both ways"
+        },
+        {
+          "input": "7\nopen a 20 5\nfloor a 21\navailable a\nfloor a -1\navailable a\nfloor a 0\navailable a\n",
+          "note": "a floor above the balance, or below zero, is refused"
+        },
+        {
+          "input": "6\nopen a 20 5\nwithdraw a 10\nopen a 7 7\nbalance a\nwithdraw a 1\navailable a\n",
+          "note": "a name opened again starts anew"
+        },
+        {
+          "input": "8\nopen a 100 10\nopen b 100 90\nwithdraw a 50\nwithdraw b 50\nfloor a 0\navailable b\navailable a\nbalance b\n",
+          "note": "two accounts with floors of their own"
+        },
+        {
+          "input": "8\nopen a 60 60\nwithdraw a 1\nfloor a 30\nwithdraw a 30\ndeposit a 45\nfloor a 75\navailable a\nwithdraw a 1\n",
+          "note": "lowering the floor frees money, raising it holds money"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "two"
+        ],
+        [
+          2,
+          50,
+          "two"
+        ],
+        [
+          3,
+          60,
+          "mix"
+        ],
+        [
+          4,
+          90,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "two"
+        ],
+        [
+          22,
+          1500,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which two numbers does an account have to remember? What must always be true about them?",
+    "Check first, change after. A method that says no must return before it touches any number.",
+    "`available()` does not need a number of its own: it is the balance minus the floor. `withdraw` can use it too."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a call",
+      "space": "O(1) for an account",
+      "summary": "Leave the balance open and let every caller check the floor. It works until one caller forgets the check."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a call",
+      "space": "O(1) for an account",
+      "summary": "The account hides both numbers, and each method that changes one checks the rule before the change."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you make sure an account's balance never goes below its floor?",
+    "back": "Hide the balance and the floor in the account. Every method that changes either one checks the rule first, and a refused call changes nothing."
+  },
+  "related": [
+    "lld-cold-room-thermostat",
+    "lld-use-once-voucher"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Savings account jiska balance floor se neeche nahi jaata",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `open name opening floor`: account kholo; us naam ka purana account hat jaata hai\n- `deposit name amount`, `withdraw name amount`, `floor name newFloor`: us account ko badlo\n- `balance name`, `available name`: us account se poocho\n\nAccount istemal se pehle hamesha khola jaata hai.",
+      "output_format": "`open` ko chhodkar har command ke liye ek line: badlaav ke liye `yes` ya `no`, sawaal ke liye number.",
+      "constraints": "- `2 ≤ q ≤ 2000`\n- `0 ≤ floor ≤ opening ≤ 1000000`\n- `-1000000 ≤ amount, newFloor ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek command `open` nahi hota, isliye ek line hamesha chhapti hai."
+      },
+      "hints": [
+        "Account ko kaun se do number yaad rakhne hain? Unke baare mein kya baat hamesha sach honi chahiye?",
+        "Pehle jaanch, phir badlaav. Jo method mana karta hai, wo kisi number ko chhoone se pehle hi laut jaaye.",
+        "`available()` ko apna alag number nahi chahiye: wo balance minus floor hai. `withdraw` bhi use istemal kar sakta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Balance khula chhodo aur har caller floor khud jaanche. Ye tab tak chalta hai jab tak ek caller jaanch bhool na jaaye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Account dono number chhupa kar rakhta hai, aur jo method inhe badalta hai wo badalne se pehle niyam jaanchta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Account mein 500 hain aur floor 100 hai, isliye 400 nikal sakte hain. 401 mana hai aur kuch nahi badalta. 400 ke baad balance floor par khada hai."
+            },
+            {
+              "explanation": "81 ka floor 80 ke balance se upar hai, isliye mana hai; 80 chalta hai. Phir 25 aane tak kuch nahi nikal sakta. Asha ka floor ab bhi 50 hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ye kaise pakka karein ki account ka balance floor se neeche kabhi na jaaye?",
+        "back": "Balance aur floor ko account mein chhupao. Jo method inhe badalta hai wo pehle niyam jaanche, aur mana hui call kuch na badle."
+      }
+    }
+  }
+}

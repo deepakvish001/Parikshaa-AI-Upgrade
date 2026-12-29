@@ -1,0 +1,401 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-two-restaurants-at-once",
+  "version": 1,
+  "title": "Two Restaurants Without Shared State",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "oop",
+      "solid",
+      "global-state"
+    ],
+    "patterns": [
+      "dependency-injection",
+      "low-coupling",
+      "global-state"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own restaurants, dishes, rules and tests; the common idea of handing objects to each other instead of sharing global data.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d2",
+      "module": "Coupling and cohesion",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. A name is made once and never again.\n\n- `menu m`, `cashier t`, `kitchen k m t size`: make an object; the kitchen gets the menu `m` and the till `t`\n- `diary t`: make the program's own till, which only writes down every charge\n- `price m dish rupees`, `remove m dish`, `ask m dish`: use a menu; `ask` is `price(dish)`\n- `order k table dish`, `cook k`, `cancel k table`, `waiting k`: use a kitchen\n- `due t table`, `pay t table`, `cash t`: use a cashier",
+  "output_format": "One line for every command except `menu`, `cashier`, `kitchen`, `diary` and `price`: what was returned, with `ok` or `unknown` for `remove`. A diary prints `name: table rupees` at every charge, before the line of `cook`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ rupees ≤ 10000, 1 ≤ table ≤ 50, 1 ≤ size ≤ 100`\n- names and dishes are made of `a-z`, `0-9`, `_` and `-`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "rupees",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "table",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 100,
+      "note": "dishes that may wait"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty kitchen cooks `-` and has 0 waiting; a new cashier has cash 0. At least one command prints something."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-queue-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Uses a list made once as the default value, so all kitchens start with the same waiting dishes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-copies-the-menu.py"
+      },
+      "expect": "WA",
+      "why": "Copies the menu when the kitchen is made, so dishes and prices changed later never reach the kitchen."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-price-at-cooking.py"
+      },
+      "expect": "WA",
+      "why": "Asks for the price when the dish is cooked, not when it is ordered, so a changed menu changes the bill."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-charges-only-a-cashier.py"
+      },
+      "expect": "WA",
+      "why": "Checks that the till is a `Cashier`, so any other till is never told about a charge."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "17\nmenu m\nprice m poha 30\nprice m chai 10\ncashier t\nkitchen k m t 2\norder k 4 poha\norder k 4 chai\norder k 5 chai\norder k 5 dosa\ncook k\ndue t 4\ncook k\ncook k\npay t 4\ndue t 4\ncash t\nwaiting k\n",
+          "expected": "ok\nok\nfull\nunknown\n4 poha\n30\n4 chai\n-\n40\n0\n40\n0\n",
+          "explanation": "Two dishes may wait, so the third order is `full`. A dish that is not on the menu is `unknown` even then. Table 4 is charged as its dishes are cooked."
+        },
+        {
+          "input": "19\nmenu m\nmenu n\nprice m poha 30\nprice n poha 45\ncashier t\ndiary log\nkitchen k m t 5\nkitchen j n log 5\norder k 1 poha\norder j 1 poha\nprice m poha 99\nprice n idli 20\norder j 2 idli\ncook j\ncook k\ncancel j 2\ncook j\ndue t 1\ncash t\n",
+          "expected": "ok\nok\nok\nlog: 1 45\n1 poha\n1 poha\n1\n-\n30\n0\n",
+          "explanation": "Each restaurant has its own prices and its own queue. The price rose to 99 after the order, so table 1 still owes 30. The cancelled idli is never charged."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nmenu m\ncashier t\nkitchen k m t 1\ncook k\nwaiting k\ncancel k 1\ndue t 1\ncash t\n",
+          "note": "an empty kitchen and a new cashier"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "14\nmenu m\nprice m chai 10\ncashier t\nkitchen k m t 1\norder k 1 chai\norder k 2 chai\ncook k\norder k 2 chai\norder k 1 chai\ncancel k 2\norder k 3 chai\ncook k\ndue t 3\ndue t 2\n",
+          "note": "a full kitchen has room again after cooking and after a cancel"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "14\nmenu m\nmenu n\nprice m chai 10\nprice n dosa 60\ncashier t\nkitchen k m t 3\nkitchen j n t 3\norder k 7 chai\norder j 7 dosa\ncook k\ncook j\ndue t 7\npay t 7\ncash t\n",
+          "note": "one cashier for two kitchens"
+        },
+        {
+          "input": "15\nmenu m\ncashier t\ncashier u\nkitchen k m t 3\nkitchen j m u 3\norder k 1 idli\nprice m idli 25\norder k 1 idli\norder j 1 idli\nremove m idli\norder j 1 idli\ncook k\ncook j\ndue t 1\ndue u 1\n",
+          "note": "one menu for two kitchens, changed after they are made"
+        },
+        {
+          "input": "12\nmenu m\nprice m thali 120\ncashier t\nkitchen k m t 3\norder k 2 thali\nremove m thali\nremove m thali\nask m thali\ncook k\norder k 2 thali\npay t 2\npay t 2\n",
+          "note": "a dish taken off the menu after it was ordered"
+        },
+        {
+          "input": "14\nmenu m\nprice m chai 10\nprice m poha 30\ndiary log\nkitchen k m log 9\norder k 1 chai\norder k 2 poha\norder k 3 chai\norder k 2 chai\norder k 1 poha\ncancel k 2\ncook k\ncook k\ncook k\n",
+          "note": "a cancel in the middle keeps the order of the others"
+        },
+        {
+          "input": "16\nmenu m\nmenu n\nprice m chai 10\ncashier t\ncashier u\nkitchen k m t 1\nkitchen j n u 1\nask n chai\norder j 1 chai\norder k 1 chai\nwaiting j\ncook j\ncook k\ndue u 1\npay t 1\ncash u\n",
+          "note": "two restaurants that must not see each other"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "diary"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          150,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "diary"
+        ],
+        [
+          22,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For each field of `Shared` ask: which one object should own it? Prices, waiting dishes, dues and cash have different owners.",
+    "The kitchen needs a menu to ask for a price and a till to charge. It gets both in its constructor and keeps them; it never makes its own.",
+    "A waiting dish must remember its table, its name and the price at the time of ordering."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for most calls, O(w) for a cancel",
+      "space": "O(w)",
+      "summary": "Keep the global data but put the restaurant's name in front of every key. Everything still depends on one place, and a forgotten name mixes two restaurants again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for most calls, O(w) for a cancel with w dishes waiting",
+      "space": "O(w)",
+      "summary": "Every piece of data gets one owner, and a kitchen is handed its menu and its till. Which objects belong together is decided outside, where they are made."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Three classes talk to each other through static fields. Why can the program never run two of them side by side, and what helps?",
+    "back": "There is only one copy of the data. Give each piece of data to one object and hand the objects to each other in the constructor."
+  },
+  "related": [
+    "lld-reader-always-closes",
+    "lld-alerts-any-channel",
+    "lld-hostel-helpers-sorted"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do restaurants bina shared state ke",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. Ek naam ek hi baar banta hai.\n\n- `menu m`, `cashier t`, `kitchen k m t size`: object banao; kitchen ko menu `m` aur till `t` milta hai\n- `diary t`: program ka apna till banao, jo har charge sirf likh leta hai\n- `price m dish rupees`, `remove m dish`, `ask m dish`: menu istemal karo; `ask` matlab `price(dish)`\n- `order k table dish`, `cook k`, `cancel k table`, `waiting k`: kitchen istemal karo\n- `due t table`, `pay t table`, `cash t`: cashier istemal karo",
+      "output_format": "`menu`, `cashier`, `kitchen`, `diary` aur `price` ko chhodkar har command ki ek line: jo return hua, `remove` ke liye `ok` ya `unknown`. Diary har charge par `name: table rupees` chhapti hai, `cook` ki line se pehle.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ rupees ≤ 10000, 1 ≤ table ≤ 50, 1 ≤ size ≤ 100`\n- naam aur dishes `a-z`, `0-9`, `_` aur `-` se bante hain",
+      "statement_rules": {
+        "output_when_empty": "Khaali kitchen `-` pakata hai aur uska waiting 0 hai; naye cashier ka cash 0 hai. Kam se kam ek command kuch chhapta hai."
+      },
+      "hints": [
+        "`Shared` ke har field ke liye poocho: ye kis ek object ka hona chahiye? Daam, waiting dishes, baaki paise aur cash ke maalik alag hain.",
+        "Kitchen ko daam poochne ke liye menu aur charge karne ke liye till chahiye. Dono constructor mein milte hain aur wo unhe rakhta hai; khud kabhi nahi banata.",
+        "Waiting dish ko apni table, apna naam aur order ke waqt ka daam yaad rehna chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Global data rakho par har key ke aage restaurant ka naam lagao. Sab kuch ab bhi ek hi jagah par tika hai, aur ek bhoola hua naam do restaurants ko phir mila deta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har data ka ek maalik hota hai, aur kitchen ko uska menu aur till diya jaata hai. Kaun kiske saath hai, ye bahar tay hota hai, jahan objects bante hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do dishes waiting ho sakti hain, isliye teesra order `full` hai. Jo dish menu par nahi wo tab bhi `unknown` hai. Table 4 par charge dish pakne par lagta hai."
+            },
+            {
+              "explanation": "Har restaurant ke apne daam aur apni queue hai. Daam 99 order ke baad hua, isliye table 1 par ab bhi 30 baaki hain. Cancel hui idli ka charge kabhi nahi lagta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Teen classes static fields ke zariye baat karti hain. Program unke do set saath kyun nahi chala sakta, aur kya madad karta hai?",
+        "back": "Data ki sirf ek copy hai. Har data ek object ko do aur objects ko constructor mein ek doosre ko do."
+      }
+    }
+  }
+}

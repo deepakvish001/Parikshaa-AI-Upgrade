@@ -1,0 +1,402 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-question-service-daily-limit",
+  "version": 1,
+  "title": "Question Service with a Daily Limit",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "rate-limiting"
+    ],
+    "patterns": [
+      "proxy",
+      "rate-limiting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own doubt service of a coaching class, its rules and tests; the common idea of a stand-in that counts calls and stops them at a limit.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d5",
+      "module": "Proxy",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. The day is 1 at the beginning.\n\n- `limiter name limit`: a new `LimitedAnswers` in front of the program's service. If the name is taken, the new one takes its place\n- `over name limit inner`: a new one in front of the one called `inner`\n- `ask name user question`, `used name user`, `refused name user`, `top name k`: ask the one called `name`\n- `day n`: `n` days pass\n- `busy on`, `busy off`: from now on the service replies `busy` to everybody, or no longer. At the beginning it is off\n- `reached`: how many calls have reached the service so far",
+  "output_format": "One line for every `ask`, `used`, `refused`, `top` and `reached`. When it is not busy, the program's service replies `user/question`. `top` prints the names joined by spaces, or `-` when there is none.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ limit ≤ 1000`\n- `1 ≤ k, n ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "days"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty list of users is printed as `-`. At least one question is asked.",
+    "ties": "Users with the same number of calls stand in alphabetical order."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-before-the-reply.py"
+      },
+      "expect": "WA",
+      "why": "Counts the call before it knows the reply, so a busy service uses up the user's limit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-day-only-in-ask.py"
+      },
+      "expect": "WA",
+      "why": "Looks at the clock only in ask, so used and the top list still show yesterday's calls."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-table-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the counts in one table shared by all objects, so two services use up each other's limit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ties-by-first-call.py"
+      },
+      "expect": "WA",
+      "why": "Sorts the top users by the number only, so users with equal counts stand in the order of their first call."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nlimiter free 2\nask free mira sum\nask free mira map\nask free mira sum\nask free om sum\nused free mira\nrefused free mira\ntop free 5\n",
+          "expected": "mira/sum\nmira/map\nlimit\nom/sum\n2\n1\nmira om\n",
+          "explanation": "The third question of mira is refused. om has a count of his own. mira has 2 counted calls and om has 1."
+        },
+        {
+          "input": "14\nlimiter free 1\nbusy on\nask free om sum\nbusy off\nask free om sum\nask free om sum\nday 1\nused free om\nask free om map\nrefused free om\nover all 5 free\nask all om verb\nused all om\nreached\n",
+          "expected": "busy\nom/sum\nlimit\n0\nom/map\n1\nlimit\n1\n3\n",
+          "explanation": "The busy reply is not counted. A new day gives a new question, but the refused call is remembered. The outer one asks the inner one, gets the word limit, and counts that call. Three calls reached the service."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nlimiter free 1\nused free om\nrefused free om\ntop free 3\n",
+          "note": "a user nobody has seen"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nlimiter free 3\nask free om a\nask free om b\nask free om c\nused free om\nask free om d\nreached\n",
+          "note": "exactly the limit, and one more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nlimiter free 1\nbusy on\nask free om a\nask free om a\ntop free 3\nbusy off\nask free om a\nused free om\n",
+          "note": "a busy service does not use up the limit"
+        },
+        {
+          "input": "5\nlimiter free 2\nask free om a\nday 1\ntop free 2\nrefused free om\n",
+          "note": "the top list is empty on a new day, without a question before"
+        },
+        {
+          "input": "7\nlimiter free 5\nask free zoya a\nask free om a\nask free asha a\ntop free 2\ntop free 9\nused free zoya\n",
+          "note": "ties in alphabetical order, and only k of them"
+        },
+        {
+          "input": "8\nlimiter free 1\nlimiter paid 2\nask free om a\nask paid om a\nask paid om b\nask free om b\nrefused paid om\nreached\n",
+          "note": "two in front of one service count for themselves"
+        },
+        {
+          "input": "8\nlimiter in 2\nover out 1 in\nask out om a\nask out om b\nused in om\nrefused out om\nrefused in om\ntop out 1\n",
+          "note": "the outer limit is smaller than the inner one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "stack"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "stack"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "mix"
+        ],
+        [
+          22,
+          500,
+          "stack"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The caller must not notice anything until the limit is reached. So the class has the interface of the service and keeps the counts inside.",
+    "You learn whether a call counts only from the reply. Count after the call, not before.",
+    "Remember for which day the counts are. Look at the clock at the start of every method that uses them, also in `used` and `topUsers`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(c) for a call, with c calls kept",
+      "space": "O(c)",
+      "summary": "Write down every call with its user and day and count through the list each time. It is right, but the list grows for ever."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a call, O(u log u) for the top users",
+      "space": "O(u) for u users",
+      "summary": "Keep one table of counts for the day it belongs to and start a new one when the clock shows another day; count after the reply."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A stand-in limits calls per user and day. When does it count a call, and when does it start from 0 again?",
+    "back": "It counts after the reply, because the reply says whether the call was served. It compares the kept day with the clock in every method that reads the counts."
+  },
+  "related": [
+    "lld-report-guard-by-role",
+    "lld-weather-cache-age-and-size",
+    "lld-remote-store-batches-in-order"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Roz ki limit wali question service",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. Shuru mein din 1 hai.\n\n- `limiter name limit`: program ki service ke aage ek naya `LimitedAnswers`. Naam pehle se ho to naya uski jagah leta hai\n- `over name limit inner`: ek naya, jo `inner` naam wale ke aage khada hai\n- `ask name user question`, `used name user`, `refused name user`, `top name k`: `name` wale se poocho\n- `day n`: `n` din guzarte hain\n- `busy on`, `busy off`: ab se service sabko `busy` kehti hai, ya ab nahi. Shuru mein off hai\n- `reached`: ab tak service tak kitni calls pahunchi",
+      "output_format": "Har `ask`, `used`, `refused`, `top` aur `reached` ke liye ek line. Busy na ho to program ki service `user/question` kehti hai. `top` par naam space se jude hue, ya koi na ho to `-`.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ limit ≤ 1000`\n- `1 ≤ k, n ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Users ki khaali list `-` chhapti hai. Kam se kam ek sawaal poochha jaata hai.",
+        "ties": "Barabar calls wale users alphabetical kram mein aate hain."
+      },
+      "hints": [
+        "Limit aane tak caller ko kuch pata na chale. Isliye class ka interface service jaisa hai aur ginti andar rehti hai.",
+        "Call gini jaayegi ya nahi, ye jawab se hi pata chalta hai. Call ke baad gino, pehle nahi.",
+        "Yaad rakho ki ginti kis din ki hai. Jo bhi method ginti dekhta hai, `used` aur `topUsers` bhi, uske shuru mein clock dekho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har call ko user aur din ke saath likh lo aur har baar poori list gino. Sahi hai, par list hamesha badhti rehti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Us din ki ginti ki ek table rakho jis din ki wo hai, aur clock doosra din dikhaye to nayi shuru karo; jawab ke baad gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "mira ka teesra sawaal roka jaata hai. om ki apni ginti hai. mira ki 2 calls gini gayi aur om ki 1."
+            },
+            {
+              "explanation": "busy wala jawab gina nahi jaata. Naya din naya sawaal deta hai, par roki gayi call yaad rehti hai. Bahar wala andar wale se poochta hai, use limit word milta hai, aur wo us call ko ginta hai. Service tak teen calls pahunchi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek stand-in har user ki din bhar ki calls limit karta hai. Wo call kab ginta hai, aur phir 0 se kab shuru karta hai?",
+        "back": "Jawab ke baad ginta hai, kyunki jawab hi batata hai ki call ka kaam hua ya nahi. Aur jo bhi method ginti padhta hai usme rakhe hue din ko clock se milata hai."
+      }
+    }
+  }
+}

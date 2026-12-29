@@ -1,0 +1,413 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-pages-as-one-sequence",
+  "version": 1,
+  "title": "Pages of Results as One Sequence",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "adapter",
+      "inheritance"
+    ],
+    "patterns": [
+      "class-adapter",
+      "lazy-loading",
+      "inheritance"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own page server, loading rules and tests; the common idea of a class adapter that inherits the old class and offers a new interface.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d5",
+      "module": "Adapter",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `open name size k item1 ... itemk`: a new server with these `k` items in pages of `size`, and a new `PagedRows` on it; the same name again starts anew\n- `size name`, `get name index`, `take name start count`: ask through `Rows`; after printing a `take`, the program empties the list it got\n- `page name number`: the old program calls `loadPage` on your object and prints the items; the number is of a page that exists\n- `log name`: the numbers of the pages this server was asked for since its last `log`",
+  "output_format": "One line for every command except `open`. Lists are printed with spaces between the items, `-` when empty.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ size ≤ 20, 0 ≤ k ≤ 60`\n- `0 ≤ index, start ≤ 100000, 0 ≤ count ≤ 1000`\n- names and items have 1 to 12 characters from `[a-z0-9_-]`; no item is `none` or `-`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 20,
+      "note": "items on a full page"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 60,
+      "note": "items in all"
+    },
+    {
+      "name": "index",
+      "type": "int",
+      "min": 0,
+      "max": 100000,
+      "note": "from 0"
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no items size is 0, get gives none, take gives an empty list, and no page is loaded. At least one question is asked."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-loads-everything-first.py"
+      },
+      "expect": "WA",
+      "why": "Loads all pages in the constructor, so the server is asked for pages that nobody wanted."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-shelf-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the pages on the class, so a second PagedRows shows the pages of the first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-method-changed.py"
+      },
+      "expect": "WA",
+      "why": "Overrides the old loadPage to keep pages, so the old program no longer gets a fresh page from the server."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hands-out-a-kept-page.py"
+      },
+      "expect": "WA",
+      "why": "Returns the kept page itself when exactly one page is asked for, so the caller empties it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nopen bus 2 6 b1 b2 b3 b4 b5 b6\nsize bus\nget bus 0\ntake bus 1 4\nget bus 6\npage bus 2\n",
+          "expected": "6\nb1\nb2 b3 b4 b5\nnone\nb3 b4\n",
+          "explanation": "Three pages of two items. Places 1 to 4 lie on all three pages. There is no place 6. The old program still sees page 2 as before."
+        },
+        {
+          "input": "11\nopen bus 3 7 a b c d e f g\nlog bus\nget bus 4\nsize bus\nlog bus\ntake bus 3 3\ntake bus 3 9\nlog bus\npage bus 2\nlog bus\nget bus 9\n",
+          "expected": "-\ne\n7\n2 3\nd e f\nd e f g\n-\nd e f\n2\nnone\n",
+          "explanation": "Making the object loads nothing. Place 4 is on page 2, and `size` needs page 3. Both `take` calls use the kept pages, and emptying the first list does no harm. The old program's `loadPage` asks the server again. Place 9 would be on a fourth page, which does not exist."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nopen bus 3 0\nsize bus\nget bus 0\ntake bus 0 5\nlog bus\nsize bus\n",
+          "note": "no items at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nopen bus 3 3 a b c\nsize bus\nget bus 2\nget bus 3\nlog bus\nopen mess 1 2 x y\ntake mess 1 1\nsize mess\nlog mess\n",
+          "note": "the last page is exactly full, and a page of one item"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nopen bus 4 5 a b c d e\nget bus 8\nlog bus\nget bus 7\nlog bus\nsize bus\n",
+          "note": "a place on the last page that does not exist still needs that page, one beyond it does not"
+        },
+        {
+          "input": "5\nopen bus 2 5 a b c d e\ntake bus 0 0\ntake bus 6 4\ntake bus 100000 1000\nlog bus\n",
+          "note": "a take of nothing loads nothing"
+        },
+        {
+          "input": "5\nopen bus 2 5 a b c d e\nsize bus\ntake bus 1 1000\nlog bus\ntake bus 4 1\n",
+          "note": "a take over the end, lower pages first"
+        },
+        {
+          "input": "6\nopen bus 2 4 a b c d\nopen mess 2 3 x y z\ntake bus 0 4\ntake mess 0 4\nlog mess\nlog bus\n",
+          "note": "two names keep their own pages"
+        },
+        {
+          "input": "7\nopen bus 2 4 a b c d\npage bus 1\nget bus 0\npage bus 1\nget bus 1\nlog bus\nsize bus\n",
+          "note": "what the old program loads is not kept, and what was kept is loaded again for it"
+        },
+        {
+          "input": "5\nopen bus 3 6 a b c d e f\ntake bus 3 3\ntake bus 3 3\nget bus 4\nsize bus\n",
+          "note": "a whole page, emptied by the caller, then asked again"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "one"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "many"
+        ],
+        [
+          4,
+          80,
+          "wide"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "mix"
+        ],
+        [
+          12,
+          2000,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "one"
+        ],
+        [
+          22,
+          400,
+          "many"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which page holds place 7 when a page has 3 items, and where on the page is it? Remember that pages start at 1.",
+    "Write one private method that gives a page: from the kept ones if it is there, else through `loadPage`. Only the three new methods use it.",
+    "All pages before the last are full, so `size()` can count them without loading. A place past the last page is known to be empty without loading too."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k) for the first question",
+      "space": "O(k)",
+      "summary": "Load every page when the object is made and keep one long list. All answers are right, but each question about one item has paid for all pages."
+    },
+    {
+      "name": "optimal",
+      "time": "O(count) for a take",
+      "space": "O(k) at most",
+      "summary": "Inherit the reader, turn a place into page and position, and keep each page the first time it is needed."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "An old class gives numbered pages, new code wants one long sequence, and old code must go on using the class. What fits?",
+    "back": "A class adapter: inherit the old class, implement the new interface, turn a place into page and position, and keep a page when it is first needed."
+  },
+  "related": [
+    "lld-two-way-address-card",
+    "lld-old-gateway-clean-payments"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Results ke pages ko ek sequence ki tarah padho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `open name size k item1 ... itemk`: in `k` items wala naya server, `size` ke pages mein, aur us par naya `PagedRows`; wahi naam dobara aaye to sab naya shuru hota hai\n- `size name`, `get name index`, `take name start count`: `Rows` se poocho; `take` print karne ke baad program mili hui list ko khaali kar deta hai\n- `page name number`: purana program tumhare object par `loadPage` call karta hai aur items print karta hai; is number ka page hamesha hota hai\n- `log name`: pichhle `log` ke baad is server se kaunse pages maange gaye, unke numbers",
+      "output_format": "`open` ke siva har command ke liye ek line. List ke items ke beech space hota hai, khaali ho to `-`.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ size ≤ 20, 0 ≤ k ≤ 60`\n- `0 ≤ index, start ≤ 100000, 0 ≤ count ≤ 1000`\n- naam aur items 1 se 12 characters ke hain, `[a-z0-9_-]` mein se; koi item `none` ya `-` nahi hai",
+      "statement_rules": {
+        "output_when_empty": "Items na hon to size 0 hai, get none deta hai, take khaali list deta hai, aur koi page load nahi hota. Kam se kam ek sawaal poochha jaata hai."
+      },
+      "hints": [
+        "Page par 3 items hon to jagah 7 kis page par hai, aur page par kahan? Yaad rakho ki pages 1 se shuru hote hain.",
+        "Ek private method likho jo page de: rakhe hue mein ho to wahin se, warna `loadPage` se. Sirf teen naye methods use istemal karte hain.",
+        "Aakhri se pehle ke saare pages bhare hain, isliye `size()` unhe bina load kiye gin sakta hai. Aakhri page ke aage ki jagah bhi bina load kiye khaali maani ja sakti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Object bante hi har page load karke ek lambi list rakho. Saare jawab sahi hain, par ek item ke sawaal ne bhi saare pages ka daam diya."
+        },
+        {
+          "name": "optimal",
+          "summary": "Reader ko inherit karo, jagah ko page aur position mein badlo, aur har page ko pehli zaroorat par rakh lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do do items ke teen pages. Jagah 1 se 4 teeno pages par hain. Jagah 6 hai hi nahi. Purane program ko page 2 pehle jaisa hi dikhta hai."
+            },
+            {
+              "explanation": "Object banane par kuch load nahi hota. Jagah 4 page 2 par hai, aur `size` ko page 3 chahiye. Dono `take` rakhe hue pages se chalte hain, aur pehli list khaali karne se nuksaan nahi hota. Purane program ka `loadPage` server se phir poochta hai. Jagah 9 chauthe page par hoti, jo hai hi nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Purani class number wale pages deti hai, naye code ko ek lambi sequence chahiye, aur purana code class ko istemal karta rahega. Kya theek baithega?",
+        "back": "Class adapter: purani class ko inherit karo, naya interface implement karo, jagah ko page aur position mein badlo, aur page ko pehli zaroorat par rakh lo."
+      }
+    }
+  }
+}

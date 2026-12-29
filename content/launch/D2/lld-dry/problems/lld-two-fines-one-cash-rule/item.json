@@ -1,0 +1,404 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-two-fines-one-cash-rule",
+  "version": 1,
+  "title": "Library Fine and Mess Fine at One Counter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "clean-code",
+      "oop",
+      "solid",
+      "dry"
+    ],
+    "patterns": [
+      "single-responsibility",
+      "dependency-injection"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hostel desks, rules, numbers and tests; the common idea that equal code is not always equal knowledge.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d2",
+      "module": "Do not repeat yourself (DRY)",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `hostel name`: go to the hostel with this name; it opens the first time with a new `RoundUp(5)` and two new desks (at the beginning the hostel `main` is open)\n- `step s`, `rate r`, `free d`: call `setStep`, `setRate` or `setFreeDays` in this hostel\n- `library days`, `mess days`: ask this desk for the fine\n- `asked`: how often this hostel's cash rule has been asked so far",
+  "output_format": "One line for every `library`, `mess` and `asked`: the number.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ days ≤ 365`\n- `1 ≤ s ≤ 100, 1 ≤ r ≤ 50, 0 ≤ d ≤ 30`\n- `1 ≤ length of name ≤ 10`, letters a to z",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "days",
+      "type": "int",
+      "min": 0,
+      "max": 365,
+      "note": "days late"
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 100,
+      "note": "the step of the rounding"
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 50,
+      "note": "the library's rupees for a day"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 0,
+      "max": 30,
+      "note": "the free days of the mess"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Somebody who is not late pays 0. At least one question is asked."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-rate-for-both-desks.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the day rule common to both desks, so the library's new rate also changes the mess."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mess-rounds-by-itself.py"
+      },
+      "expect": "WA",
+      "why": "The mess desk keeps its own copy of the rounding to 5 and never hears of a new step."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-limit-after-the-cash-rule.py"
+      },
+      "expect": "WA",
+      "why": "Puts the limit of 60 after the cash rule, so the answer is no longer a multiple of the step."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\nlibrary 10\nmess 10\nlibrary 15\nmess 40\nlibrary 3\n",
+          "expected": "15\n15\n75\n60\n0\n",
+          "explanation": "Ten days late means 7 paid days, 14 rupees, rounded up to 15 at both desks. A book 15 days late costs 24 and 50 more, 74, so 75. At the mess 74 rupees are cut to 60."
+        },
+        {
+          "input": "11\nrate 3\nmess 5\nlibrary 5\nstep 10\nmess 5\nlibrary 5\nfree 5\nmess 5\nasked\nhostel east\nlibrary 5\n",
+          "expected": "5\n10\n10\n10\n0\n5\n5\n",
+          "explanation": "The new rate counts only at the library: 6 rupees there, 4 at the mess. The new step counts at both desks. Five questions were asked at `main`. The hostel `east` starts with the old numbers."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nlibrary 0\nmess 0\nasked\n",
+          "note": "nobody is late, but the cash rule is still asked"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nstep 1\nlibrary 3\nlibrary 4\nlibrary 14\nlibrary 15\nmess 3\nmess 4\nmess 33\nmess 34\n",
+          "note": "the last free day, day 14 and day 15, and the limit of 60"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nstep 7\nmess 33\nmess 100\nstep 100\nmess 365\n",
+          "note": "the limit of 60 is not a multiple of the step"
+        },
+        {
+          "input": "5\nstep 1\nfree 0\nmess 1\nlibrary 1\nlibrary 4\n",
+          "note": "no free days at the mess, the library keeps its three"
+        },
+        {
+          "input": "6\nstep 1\nrate 50\nlibrary 14\nlibrary 365\nmess 14\nmess 365\n",
+          "note": "a new rate at the library, asked at both desks"
+        },
+        {
+          "input": "13\nstep 2\nrate 1\nlibrary 6\nhostel east\nlibrary 6\nmess 6\nfree 4\nmess 6\nasked\nhostel main\nlibrary 6\nmess 6\nasked\n",
+          "note": "two hostels with their own steps, rates and counts"
+        },
+        {
+          "input": "4\nfree 30\nmess 29\nmess 31\nlibrary 29\n",
+          "note": "more free days than days late"
+        },
+        {
+          "input": "7\nlibrary 7\nstep 3\nlibrary 7\nstep 1\nlibrary 7\nmess 7\nasked\n",
+          "note": "the step changes between two questions"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "mess"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          150,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "mess"
+        ],
+        [
+          22,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Who asks for a change of the library's rate? Who asks for a change of the free days? Who asks for another rounding? Count the people.",
+    "Code that changes for two different people should not be one piece, even when it looks the same today.",
+    "Give each desk its own small sum with its own numbers. Give both the same `cash` object and let `fine` end with `cash.payable(...)`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a fine",
+      "space": "O(1)",
+      "summary": "Keep one `LateFee` for both and add a flag and an if for each wish. Every wish of one desk is then a risk for the other."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a fine",
+      "space": "O(1)",
+      "summary": "Two separate day rules, one in each desk, and one shared cash rule object that both desks ask at the end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Two methods have the same lines today. When should you not join them?",
+    "back": "When different people ask for their changes. Join what changes together for one reason; leave apart what only looks alike today."
+  },
+  "related": [
+    "lld-discount-rule-one-home",
+    "lld-rate-card-one-table"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek counter par library fine aur mess fine",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `hostel name`: is naam ke hostel par jao; pehli baar wo naye `RoundUp(5)` aur do naye desk ke saath khulta hai (shuru mein hostel `main` khula hota hai)\n- `step s`, `rate r`, `free d`: is hostel mein `setStep`, `setRate` ya `setFreeDays` call karo\n- `library days`, `mess days`: is desk se fine poocho\n- `asked`: is hostel ke cash rule se ab tak kitni baar poochha gaya",
+      "output_format": "Har `library`, `mess` aur `asked` ke liye ek line: number.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ days ≤ 365`\n- `1 ≤ s ≤ 100, 1 ≤ r ≤ 50, 0 ≤ d ≤ 30`\n- `1 ≤ length of name ≤ 10`, letters a se z",
+      "statement_rules": {
+        "output_when_empty": "Jo late nahi hai wo 0 deta hai. Kam se kam ek sawaal poochha jaata hai."
+      },
+      "hints": [
+        "Library ka rate badalne ko kaun kehta hai? Free din badalne ko kaun? Doosri rounding ko kaun? Logon ko gino.",
+        "Jo code do alag logon ke kehne par badalta hai use ek tukda nahi hona chahiye, chahe aaj ek jaisa dikhe.",
+        "Har desk ko uska apna chhota hisaab aur apne number do. Dono ko wahi `cash` object do aur `fine` ko `cash.payable(...)` par khatam karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dono ke liye ek `LateFee` rakho aur har maang par ek flag aur ek if jodo. Tab ek desk ki har maang doosre ke liye khatra hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do alag day rule, har desk mein ek, aur ek shared cash rule object jisse dono desk aakhir mein poochte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Das din late matlab 7 din ka paisa, 14 rupaye, dono desk par upar 15. 15 din late book ke 24 aur 50 aur lagte hain, 74, isliye 75. Mess mein 74 rupaye 60 par ruk jaate hain."
+            },
+            {
+              "explanation": "Naya rate sirf library mein lagta hai: wahan 6 rupaye, mess mein 4. Naya step dono desk par lagta hai. `main` mein paanch sawaal hue. Hostel `east` purane numbers se shuru hota hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Do methods mein aaj ek jaisi lines hain. Unhe kab nahi jodna chahiye?",
+        "back": "Jab unme badlav alag alag log maangte hain. Jo ek hi wajah se saath badalta hai use jodo; jo sirf aaj ek jaisa dikhta hai use alag rehne do."
+      }
+    }
+  }
+}

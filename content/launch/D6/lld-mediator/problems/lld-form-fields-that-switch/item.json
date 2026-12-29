@@ -1,0 +1,396 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-form-fields-that-switch",
+  "version": 1,
+  "title": "Form Fields That Switch Each Other",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "forms"
+    ],
+    "patterns": [
+      "mediator",
+      "open-closed"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own fields, rules, commands and tests; the common idea of a dialog whose fields depend on each other.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "Mediator",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. There are two forms, `1` and `2`; form 1 is open at the beginning. Each of the next `q` lines is one command:\n\n- `form k`: open form `k`; the other keeps its state\n- `field name`\n- `is target source word`, `not target source word`, `filled target source`: add a rule that allows only that word, everything but that word, or everything but `\"\"`\n- `set name word`, `clear name`: `setValue` with the word or with `\"\"`; the name was added\n- `show`: all fields of the open form\n- `probe_set word`, `probe_clear`, `probe_on`, `probe_off`: the same on one lone field `probe`, whose mediator is the program's own",
+  "output_format": "Nothing for `form`. `show` prints the fields in order of adding as `name=value`, `name=-` when empty and `name=off` when off; `-` when there are none. `probe_on` and `probe_off` print the value (`-` when empty) and `on` or `off`. All others print `yes` or `no`. The program's mediator prints `told` with the value and state of `probe` whenever it is called.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `at most 12 fields and 40 rules in a form`\n- `name, word: 1 to 12 of a-z, 0-9, _ and -, not only -`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "word",
+      "type": "string",
+      "min": 1,
+      "max": 12
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A form without fields shows -. At least one command prints something."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-clears-in-silence.py"
+      },
+      "expect": "WA",
+      "why": "Empties a field that is switched off without telling the mediator, so the fields behind it stay on."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-rule-decides.py"
+      },
+      "expect": "WA",
+      "why": "Lets the rule that was looked at last decide, so a field with two rules is on although one forbids it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tells-every-time.py"
+      },
+      "expect": "WA",
+      "why": "Calls the mediator on every set, also when the value is the same as before."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rules-of-all-forms.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the rules in one list for the whole class, so the rules of one form reach into the other."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nfield country\nfield state\nis state country india\nshow\nset state goa\nset country india\nset state goa\nshow\n",
+          "expected": "yes\nyes\nyes\ncountry=- state=off\nno\nyes\nyes\ncountry=india state=goa\n",
+          "explanation": "The rule counts at once, and country is empty, so state is off and refuses `goa`. With `india` it is on again and takes the value."
+        },
+        {
+          "input": "14\nfield bus\nfield stop\nfield time\nfilled stop bus\nfilled time stop\nset bus b7\nset stop market\nset time nine\nclear bus\nshow\nprobe_set tea\nprobe_set tea\nprobe_off\nprobe_set milk\n",
+          "expected": "yes\nyes\nyes\nyes\nyes\nyes\nyes\nyes\nyes\nbus=- stop=off time=off\ntold tea on\nyes\nyes\ntold - off\n- off\nno\n",
+          "explanation": "Clearing bus switches stop off, stop loses its value, and that switches time off. The lone field tells its mediator once for `tea`, not for the same word again, and once more when switching off empties it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nshow\n",
+          "note": "a form without fields"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nfield a\nfield b\nfilled a b\nfilled a a\nfilled b zz\nfilled zz a\nfilled b a\nfield a\nshow\n",
+          "note": "rules that are refused"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "12\nfield food\nfield day\nfield sweet\nis sweet food veg\nis sweet day sunday\nset day sunday\nshow\nset food veg\nshow\nset sweet kheer\nset food fish\nshow\n",
+          "note": "two rules on one field, both must allow"
+        },
+        {
+          "input": "13\nfield a\nfield b\nfield c\nfield d\nfilled b a\nfilled c b\nfilled d c\nset a x\nset b x\nset c x\nset d x\nclear a\nshow\n",
+          "note": "a chain of four falls together and comes back empty"
+        },
+        {
+          "input": "9\nfield a\nfield b\nfilled b a\nform 2\nfield a\nfield b\nset b x\nclear a\nshow\n",
+          "note": "the two forms do not know each other"
+        },
+        {
+          "input": "9\nfield a\nfield b\nfield c\nfilled c b\nset b x\nset c y\nis b a go\nshow\nset c z\n",
+          "note": "a rule added late clears a value, and that travels"
+        },
+        {
+          "input": "9\nprobe_clear\nprobe_set a\nprobe_set b\nprobe_off\nprobe_off\nprobe_on\nprobe_set b\nprobe_clear\nprobe_off\n",
+          "note": "what the lone field tells, and when"
+        },
+        {
+          "input": "8\nfield gift\nfield note\nnot note gift none\nset note hello\nset gift none\nshow\nclear gift\nshow\n",
+          "note": "a rule that allows the empty value"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "chain"
+        ],
+        [
+          4,
+          90,
+          "chain"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "large"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "chain"
+        ],
+        [
+          22,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A field has only two things to do: keep its state right, and say \"I have changed\". Who is interested is not its business.",
+    "In `changed(source)` the form looks for the targets of that source. For each, ask all of its rules and call `setEnabled`.",
+    "Switching a field off can clear its value. That is a change too, so the field calls `changed`, and the chain runs by itself."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r) for a change",
+      "space": "O(f + r)",
+      "summary": "Each field holds the fields that depend on it and switches them itself. Every field class then knows this one form and fits no other."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r²) for a change at worst",
+      "space": "O(f + r)",
+      "summary": "A field reports only its own change; the form holds all the rules and decides who is on."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In a form, one field switches another on and off. Who knows which field depends on which?",
+    "back": "Only the form. A field keeps its own state and reports \"I have changed\"; the form holds the rules and switches the others."
+  },
+  "related": [
+    "lld-chat-room-of-strangers",
+    "lld-airfield-tower-one-runway"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Form ke fields jo ek doosre ko on off karte hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Do forms hain, `1` aur `2`; shuru mein form 1 khula hai. Agli `q` lines mein har ek mein ek command hai:\n\n- `form k`: form `k` kholo; doosra apni haalat mein rehta hai\n- `field name`\n- `is target source word`, `not target source word`, `filled target source`: aisa rule jodo jo sirf wo word, us word ko chhodkar sab, ya `\"\"` ko chhodkar sab allow kare\n- `set name word`, `clear name`: word ya `\"\"` ke saath `setValue`; naam joda ja chuka hai\n- `show`: khule form ke saare fields\n- `probe_set word`, `probe_clear`, `probe_on`, `probe_off`: yahi sab ek akele field `probe` par, jiska mediator program ka apna hai",
+      "output_format": "`form` ke liye kuch nahi. `show` fields ko jodne ke kram mein `name=value` chhapta hai, khaali ho to `name=-` aur off ho to `name=off`; koi field na ho to `-`. `probe_on` aur `probe_off` value (khaali ho to `-`) aur `on` ya `off` chhapte hain. Baaki sab `yes` ya `no`. Program ka mediator jab bhi call hota hai, `told` ke saath `probe` ki value aur haalat chhapta hai.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `at most 12 fields and 40 rules in a form`\n- `name, word: 1 to 12 of a-z, 0-9, _ and -, not only -`",
+      "statement_rules": {
+        "output_when_empty": "Bina field wala form - dikhata hai. Kam se kam ek command kuch chhapti hai."
+      },
+      "hints": [
+        "Field ke do hi kaam hain: apni haalat sahi rakhna, aur \"main badal gaya\" kehna. Kisko isse matlab hai, ye uski baat nahi.",
+        "`changed(source)` mein form us source ke targets dhoondhta hai. Har ek ke saare rules se poocho aur `setEnabled` call karo.",
+        "Field off karne se uski value ja sakti hai. Wo bhi ek badlaav hai, isliye field `changed` call karta hai aur chain apne aap chalti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har field un fields ko rakhe jo uspar tike hain, aur khud on off kare. Tab har field class isi ek form ko jaanti hai aur kisi aur mein nahi chalti."
+        },
+        {
+          "name": "optimal",
+          "summary": "Field sirf apna badlaav batata hai; saare rules form ke paas hain aur wahi tay karta hai kaun on hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Rule turant lagta hai, aur country khaali hai, isliye state off hai aur `goa` nahi leta. `india` ke saath wo phir on hota hai aur value le leta hai."
+            },
+            {
+              "explanation": "bus khaali karne se stop off hota hai, stop ki value jaati hai, aur usse time bhi off hota hai. Akela field `tea` par mediator ko ek baar batata hai, wahi word dobara aane par nahi, aur off hokar khaali hone par ek baar aur."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Form mein ek field doosre ko on off karta hai. Kaun jaanta hai ki kaun kispar tika hai?",
+        "back": "Sirf form. Field apni haalat rakhta hai aur batata hai \"main badal gaya\"; rules form ke paas hain aur wahi doosron ko on off karta hai."
+      }
+    }
+  }
+}

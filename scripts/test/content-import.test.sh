@@ -156,11 +156,21 @@ done
 import HOME="$work/tracks" STAGES="$tracks" ENV_FILE="$work/one.env" || true
 check "every track of language-tracks.json is a stage it takes, M0 to M14 in order" \
   '[[ "$(grep " run " "$work/docker.log")" == *" --publish$(printf " /content/%s" $tracks)" && " $tracks " == *" M0 M1 M2 M3 M4 M5 M6 M7 M8 M9 M10 M11 M12 M13 M14 "* ]]'
-for bad in M15 M00 M ML; do
+for bad in M15 M00 M ML F14 D11 D00 D; do
   if import HOME="$work/tracks" STAGES="$bad" ENV_FILE="$work/one.env"; then fail "$bad is no stage"; else
     check "$bad is no stage" 'grep -q "a stage is S0, S1, .* M0 to M14 of Machine Learning.* not $bad$" "$work/out.log" && [[ ! -e "$work/docker.log" ]]'
   fi
 done
+
+# FDE Problems and LLD Problems by their stages, whether the curriculum's file has them yet or not.
+families="$(printf 'F%s ' {0..13})$(printf 'D%s ' {0..10})"
+for t in $families; do
+  mkdir -p "$work/tracks/parikshaa/content/launch/$t"
+  echo '{}' >"$work/tracks/parikshaa/content/launch/$t/manifest.json"
+done
+import HOME="$work/tracks" STAGES="$families" ENV_FILE="$work/one.env" || true
+check "F0 to F13 of FDE Problems and D0 to D10 of LLD Problems are stages it takes, in order" \
+  '[[ "$(grep " run " "$work/docker.log")" == *" --publish$(printf " /content/%s" $families)" ]]'
 
 # --- what a cut-off run left working on the machine --------------------------------
 for left in content-import-cli.js content-reproject-cli.js content-visuals-cli.js; do

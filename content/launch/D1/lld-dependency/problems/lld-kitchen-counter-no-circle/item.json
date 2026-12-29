@@ -1,0 +1,395 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-kitchen-counter-no-circle",
+  "version": 1,
+  "title": "Kitchen and Counter Without a Circle",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "oop",
+      "solid",
+      "circular-dependency"
+    ],
+    "patterns": [
+      "dependency-inversion",
+      "listener-interface"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own canteen, timing rules, numbers and tests; the common idea of breaking a circular dependency with a small interface.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d1",
+      "module": "Dependency",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `open stoves`: a new kitchen and a new counter, connected directly; at the beginning there are those with `2` stoves\n- `order table minutes`, `waiting table`, `served`: call the counter\n- `pass minutes`, `cooking`: call `passTime` and `cooking` of the kitchen\n- `staff minutes`: the program gives the kitchen a dish of its own, with number `5001`, `5002`, … since the last `open`\n- `board`: from now on the program's listener stands between kitchen and counter, with an empty note\n- `heard`: print the numbers that this listener has written down since the last `board`",
+  "output_format": "One line for every `order`, `waiting`, `served`, `cooking` and `heard`. Lists are printed with single spaces, an empty list as `-`. Without a `board` since the last `open`, `heard` prints `-`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ stoves ≤ 5`\n- `1 ≤ minutes ≤ 30`\n- `table: 1 to 12 of a-z, 0-9, _ and -`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "stoves",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "minutes",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Empty lists are printed as -. A table that never ordered has 0 dishes waiting. At least one line is printed.",
+    "ties": "Dishes that finish in the same minute are told in the order in which they were given to the kitchen."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-speaks-only-to-a-counter.py"
+      },
+      "expect": "WA",
+      "why": "The kitchen looks for a Counter, so it says nothing to any other listener."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tells-when-all-minutes-are-over.py"
+      },
+      "expect": "WA",
+      "why": "Collects the finished dishes and tells the listener at the end of the whole time, so the next dish of a table starts too late."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gives-away-the-served-list.py"
+      },
+      "expect": "WA",
+      "why": "Returns the list it keeps itself, so what was served is lost when the caller empties the list."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-table-is-never-free-again.py"
+      },
+      "expect": "WA",
+      "why": "Gives a dish to the kitchen only when the table is new, so a table that has finished its dishes gets nothing any more."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\norder t1 3\norder t1 2\norder t2 4\ncooking\npass 3\ncooking\nwaiting t1\npass 2\nserved\n",
+          "expected": "1\n2\n3\n1 3\n3 2\n1\n1 3 2\n",
+          "explanation": "Table t1 has one dish in the kitchen at a time. Dish 1 is ready after 3 minutes, and only then dish 2 is given to the kitchen. Dish 3 is ready one minute later."
+        },
+        {
+          "input": "12\nopen 1\nboard\norder a 2\norder a 1\nstaff 1\norder b 1\npass 4\nserved\nheard\ncooking\npass 1\nheard\n",
+          "expected": "1\n2\n3\n1 3\n1 5001 3\n2\n1 5001 3 2\n",
+          "explanation": "One stove: dish 1 takes 2 minutes, then 5001 and dish 3, which came to the kitchen before dish 2. The counter ignores 5001, because it never gave that number."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nserved\ncooking\nheard\nwaiting t1\npass 5\n",
+          "note": "nothing has been ordered"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nopen 2\norder a 1\norder b 1\norder c 1\ncooking\npass 1\ncooking\npass 1\nserved\n",
+          "note": "exactly as many dishes as stoves, and one more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\norder a 2\norder a 2\norder a 2\npass 5\nserved\ncooking\npass 1\nserved\n",
+          "note": "one long time holds several dishes of one table"
+        },
+        {
+          "input": "7\norder a 1\npass 3\norder a 2\nwaiting a\ncooking\npass 2\nserved\n",
+          "note": "a table orders again after everything was served"
+        },
+        {
+          "input": "6\norder a 1\npass 1\nserved\nserved\norder b 2\nserved\n",
+          "note": "the list that was given out is emptied"
+        },
+        {
+          "input": "12\nopen 2\nboard\norder a 3\npass 1\norder b 2\norder b 1\norder a 1\npass 2\nheard\ncooking\npass 1\nserved\n",
+          "note": "two dishes end in the same minute, and both tables have a next one"
+        },
+        {
+          "input": "10\norder a 2\norder a 1\nstaff 2\npass 1\nheard\nboard\npass 1\nheard\npass 1\nheard\n",
+          "note": "another listener comes between in the middle of the cooking"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "busy"
+        ],
+        [
+          3,
+          60,
+          "staff"
+        ],
+        [
+          4,
+          100,
+          "busy"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "staff"
+        ],
+        [
+          22,
+          800,
+          "busy"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Draw the arrows: counter to kitchen, kitchen to interface, counter to interface. No path leads back from the kitchen to the counter.",
+    "In the kitchen keep two lists: on the stoves with the minutes left, and waiting. Go through `passTime` minute by minute.",
+    "In each minute first take all finished dishes off the stoves, then tell the listener. By then the lists are in order, so a `cook` from inside `ready` does no harm."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s) for a minute",
+      "space": "O(d)",
+      "summary": "Give the kitchen a field of type Counter and let it call the counter's methods. The two classes can then only be built, tested and changed together."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s) for a minute",
+      "space": "O(d)",
+      "summary": "The kitchen owns the time and tells an interface what is ready. The counter owns the tables and answers by giving the next dish."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Two classes need each other. How do you break the circle?",
+    "back": "Let one of them speak to a small interface that it needs, and let the other implement it. Whoever builds the two connects them."
+  },
+  "related": [
+    "lld-notifier-any-sender",
+    "lld-parking-ticket-given-clock",
+    "lld-lucky-draw-given-random"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kitchen aur counter bina circle ke",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `open stoves`: nayi kitchen aur naya counter, seedhe jude hue; shuru mein `2` stoves wale hote hain\n- `order table minutes`, `waiting table`, `served`: counter ko call karo\n- `pass minutes`, `cooking`: kitchen ke `passTime` aur `cooking` ko call karo\n- `staff minutes`: program kitchen ko apni dish deta hai, number `5001`, `5002`, … pichhle `open` ke baad se\n- `board`: ab se program ka listener kitchen aur counter ke beech khada hai, khaali note ke saath\n- `heard`: is listener ne pichhle `board` ke baad jo numbers likhe hain unhe print karo",
+      "output_format": "Har `order`, `waiting`, `served`, `cooking` aur `heard` ke liye ek line. List ek-ek space ke saath, khaali list `-`. Pichhle `open` ke baad `board` na aaya ho to `heard` `-` print karta hai.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ stoves ≤ 5`\n- `1 ≤ minutes ≤ 30`\n- `table: 1 to 12 of a-z, 0-9, _ and -`",
+      "statement_rules": {
+        "output_when_empty": "Khaali list - print hoti hai. Jis table ne kabhi order nahi kiya uski 0 dishes baaki hain. Kam se kam ek line print hoti hai.",
+        "ties": "Ek hi minute mein poori hui dishes us kram mein batayi jaati hain jisme wo kitchen ko di gayi thin."
+      },
+      "hints": [
+        "Teer banao: counter se kitchen, kitchen se interface, counter se interface. Kitchen se counter tak koi raasta wapas nahi jaata.",
+        "Kitchen mein do lists rakho: stoves par baaki minutes ke saath, aur waiting. `passTime` mein ek-ek minute chalo.",
+        "Har minute mein pehle saari poori dishes stoves se utaro, phir listener ko batao. Tab tak lists theek hain, isliye `ready` ke andar se aaya `cook` kuch nahi bigaadta."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Kitchen ko Counter type ki field do aur use counter ke methods call karne do. Tab dono classes sirf saath mein ban, test aur badal sakti hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Time kitchen ke paas hai aur wo interface ko batati hai kya ready hai. Tables counter ke paas hain aur wo jawab mein agli dish deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Table t1 ki ek waqt mein ek hi dish kitchen mein hai. Dish 1 3 minutes baad ready hai, aur tabhi dish 2 kitchen ko di jaati hai. Dish 3 ek minute baad ready hai."
+            },
+            {
+              "explanation": "Ek stove: dish 1 ko 2 minutes lagte hain, phir 5001 aur dish 3, jo dish 2 se pehle kitchen mein aayi thin. Counter 5001 ko ignore karta hai, kyunki wo number usne diya hi nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Do classes ko ek doosre ki zaroorat hai. Circle kaise todoge?",
+        "back": "Ek class ko us chhote interface se baat karne do jo use chahiye, aur doosri use implement kare. Jo dono ko banata hai wahi unhe jodta hai."
+      }
+    }
+  }
+}

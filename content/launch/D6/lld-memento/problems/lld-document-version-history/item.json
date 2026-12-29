@@ -1,0 +1,404 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-document-version-history",
+  "version": 1,
+  "title": "Document History from Changes Only",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "memento"
+    ],
+    "patterns": [
+      "memento",
+      "delta-storage"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own document, vault, rules, words and tests; the common idea of keeping differences between versions.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "Memento",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `write section text`, `erase section`, `now`\n- `commit`, `rebuild v`, `goto v`, `drop v`\n- `stored v`: the program looks into its vault\n- `size`: the number of changes in the whole vault\n- `reopen`: a new `History` on the same vault; the working copy of the old one is lost",
+  "output_format": "- `erase`, `goto`, `drop`: `yes` or `no`\n- `commit`, `size`: a number\n- `now`, `rebuild`: the texts joined by spaces, `-` when empty\n- `stored`: the changes in the order of the list, `section:text` or `section!` for an erased one, `-` for an empty list\n- `rebuild`, `stored`: `unknown` if the version is not in the vault",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ v ≤ 2000`\n- `section, text`: 1 to 10 letters `a-z`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 0,
+      "max": 2000,
+      "note": "a version number"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty document and an empty list of changes are shown as `-`. At least one command prints something."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-erasing-is-forgotten.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at the sections of the new document, so an erased section comes back when a version is rebuilt."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-compared-with-the-visited-one.py"
+      },
+      "expect": "WA",
+      "why": "After going to an old version it compares the next commit with that one, though the changes are replayed on the newest."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drop-only-removes.py"
+      },
+      "expect": "WA",
+      "why": "Takes the version out with its changes, so every later version loses them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drop-joins-the-lists.py"
+      },
+      "expect": "WA",
+      "why": "Hangs the two lists together, so a section stands twice and changes that cancel each other stay in the vault."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rebuild-moves-the-copy.py"
+      },
+      "expect": "WA",
+      "why": "Rebuilds into the working copy, so looking at an old version throws unsaved work away."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\nwrite intro hello\nwrite body old\ncommit\nwrite body new\ncommit\nstored 2\nsize\nrebuild 1\nnow\n",
+          "expected": "1\n2\nbody:new\n3\nbody:old intro:hello\nbody:new intro:hello\n",
+          "explanation": "Version 2 differs only in `body`, so the vault holds two changes and one change. Version 1 is rebuilt from the first list; the working copy still has the new text."
+        },
+        {
+          "input": "22\nwrite intro hello\ncommit\nwrite notes draft\ncommit\nerase notes\nwrite body text\ncommit\nstored 3\ndrop 2\nstored 3\nrebuild 3\ngoto 1\ncommit\nstored 4\ndrop 4\ndrop 2\nwrite body lost\nreopen\nnow\ncommit\nsize\nrebuild 2\n",
+          "expected": "1\n2\nyes\n3\nbody:text notes!\nyes\nbody:text\nbody:text intro:hello\nyes\n4\nbody!\nno\nno\nintro:hello\n0\n3\nunknown\n",
+          "explanation": "Without version 2 nobody ever sees `notes`, so its erasing leaves the list of version 3. Going to version 1 and committing makes version 4, stored as its difference from version 3. The newest version 4 and the missing version 2 cannot be dropped. After `reopen` the unsaved word is lost."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nnow\ncommit\nsize\nerase intro\nrebuild 1\ndrop 1\n",
+          "note": "nothing written, nothing to commit"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nwrite intro old\ncommit\nwrite body new\ncommit\ndrop 1\nstored 2\ndrop 2\nrebuild 2\nrebuild 0\n",
+          "note": "dropping the first version and refusing the only one left"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nwrite intro old\ncommit\nwrite intro new\nwrite intro old\ncommit\nsize\nnow\n",
+          "note": "written and put back is no change"
+        },
+        {
+          "input": "8\nwrite intro old\ncommit\nerase intro\nwrite intro old\ncommit\nerase intro\ncommit\nstored 2\n",
+          "note": "erased and written again with the same text, then really erased"
+        },
+        {
+          "input": "12\nwrite intro old\ncommit\nwrite intro new\ncommit\nwrite intro old\ncommit\ndrop 2\nstored 3\nrebuild 3\nsize\ndrop 1\nstored 3\n",
+          "note": "two changes that cancel leave an empty list, and the version stays"
+        },
+        {
+          "input": "7\nwrite intro old\ncommit\nwrite intro new\nrebuild 1\nnow\ncommit\nstored 2\n",
+          "note": "rebuilding does not touch unsaved work"
+        },
+        {
+          "input": "12\nwrite intro old\ncommit\nwrite body new\ncommit\nwrite notes red\ncommit\ngoto 1\ncommit\nstored 4\ngoto 2\ncommit\nstored 5\n",
+          "note": "back to an old version twice in a row"
+        },
+        {
+          "input": "13\nwrite intro old\ncommit\nwrite body new\ncommit\nwrite body red\ncommit\ndrop 2\nreopen\nnow\nwrite end new\ncommit\nstored 4\nsize\n",
+          "note": "a new history goes on from the vault, with a gap in the numbers"
+        },
+        {
+          "input": "8\nwrite intro old\ncommit\nwrite intro new\ncommit\ndrop 1\ngoto 1\ngoto 3\nnow\n",
+          "note": "going to a dropped or a future version is refused"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          "drop"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "drop"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          1000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "drop"
+        ],
+        [
+          22,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two small helpers do nearly everything: one builds the document of a version from the vault, one lists the differences of two documents.",
+    "Do not write down each `write`. At `commit()` compare the working copy with the newest version; a word written and changed back is then no change.",
+    "For `drop`, build the document before the dropped version and the document of the next one, and store the difference of these two."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s) for a commit with s sections",
+      "space": "O(v · s) for v versions",
+      "summary": "Store the whole document in every version. Rebuilding is one look, but a one-word change costs a full copy."
+    },
+    {
+      "name": "optimal",
+      "time": "O(c) to rebuild from c stored changes, plus sorting the sections",
+      "space": "O(c)",
+      "summary": "Put differences in the vault, replay them in order for any version, and work out the next difference anew when one is dropped."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Versions are stored as changes only. One in the middle is dropped. What happens to the next one?",
+    "back": "Its list is worked out anew: the difference between the document before the dropped version and its own document. Changes that cancel out disappear, and every other version rebuilds as before."
+  },
+  "related": [
+    "lld-form-wizard-checkpoints",
+    "lld-drawing-pad-snapshots"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sirf changes se bani document history",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `write section text`, `erase section`, `now`\n- `commit`, `rebuild v`, `goto v`, `drop v`\n- `stored v`: program apne vault mein dekhta hai\n- `size`: poore vault mein changes ki ginti\n- `reopen`: usi vault par naya `History`; purane ki working copy kho jaati hai",
+      "output_format": "- `erase`, `goto`, `drop`: `yes` ya `no`\n- `commit`, `size`: ek number\n- `now`, `rebuild`: texts space se jude hue, khaali ho to `-`\n- `stored`: changes list ke kram mein, `section:text`, ya mite hue ke liye `section!`, khaali list ke liye `-`\n- `rebuild`, `stored`: version vault mein na ho to `unknown`",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ v ≤ 2000`\n- `section, text`: 1 se 10 letters `a-z`",
+      "statement_rules": {
+        "output_when_empty": "Khaali document aur changes ki khaali list `-` dikhti hai. Kam se kam ek command kuch print karta hai."
+      },
+      "hints": [
+        "Do chhote helpers lagbhag sab kar dete hain: ek vault se kisi version ka document banata hai, ek do documents ka farq nikaalta hai.",
+        "Har `write` ko mat likho. `commit()` par working copy ko sabse naye version se milao; jo word likhkar wapas badla gaya wo phir change nahi hai.",
+        "`drop` ke liye drop hone wale se pehle ka document aur agle version ka document banao, aur in dono ka farq rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har version mein poora document rakho. Phir se banana ek nazar ka kaam hai, par ek word ka badlaav poori copy maangta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Vault mein farq rakho, kisi bhi version ke liye unhe kram se lagao, aur ek drop ho to agla farq naye sire se nikalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Version 2 sirf `body` mein alag hai, isliye vault mein do changes aur ek change hain. Version 1 pehli list se banta hai; working copy mein ab bhi naya text hai."
+            },
+            {
+              "explanation": "Version 2 ke bina `notes` kabhi dikhta hi nahi, isliye uska mitna version 3 ki list se nikal jaata hai. Version 1 par jaakar commit karne se version 4 banta hai, jo version 3 se apne farq ke roop mein rakha jaata hai. Sabse naya version 4 aur gayab version 2 drop nahi ho sakte. `reopen` ke baad unsaved word kho jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Versions sirf changes ke roop mein rakhe hain. Beech ka ek drop hota hai. Agle ka kya hota hai?",
+        "back": "Uski list naye sire se nikalti hai: drop hue version se pehle wale document aur uske apne document ka farq. Jo changes ek doosre ko kaat dete hain wo gayab ho jaate hain, aur baaki har version pehle jaisa banta hai."
+      }
+    }
+  }
+}

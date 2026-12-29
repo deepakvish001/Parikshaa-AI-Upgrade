@@ -1,0 +1,400 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-token-panel-three-parts",
+  "version": 1,
+  "title": "Token Panel Made of Three Parts",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "solid",
+      "clean-code",
+      "oop"
+    ],
+    "patterns": [
+      "single-responsibility",
+      "facade",
+      "dependency-injection"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own bank counters, rules and tests; the common idea of a thin class in front of parts with one job each.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d3",
+      "module": "Single responsibility",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `panel name line size`: make a new panel under this name (an older one of that name is gone). `line` is `arrival` or `senior`. With `size` 0 the panel gets the program's loud board, otherwise your board.\n- `take name kind`: `kind` is `plain` or `senior`\n- `call name counter`\n- `board name`\n- `served name counter`\n\nA panel is made before it is used.",
+  "output_format": "One line for each `take`, `call`, `board` and `served`: what your panel returned. The loud board prints `loud counter token` when it is shown a call; its text is `shown k`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ size ≤ 10`\n- `1 ≤ counter ≤ 20`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 0,
+      "max": 10,
+      "note": "0 is the loud board"
+    },
+    {
+      "name": "counter",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With nobody waiting, call returns 0. A board without calls is \"-\". At least one question is asked.",
+    "ties": "Tokens of the arrival line come in the order in which they were taken."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tells-the-parts-anyway.py"
+      },
+      "expect": "WA",
+      "why": "Tells the board and the tally also when nobody waits, so token 0 is shown and counted."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-panel-keeps-its-own-line.py"
+      },
+      "expect": "WA",
+      "why": "The panel still keeps a line of its own and never asks the line it was given, so seniors wait behind everybody."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-tally-for-the-bank.py"
+      },
+      "expect": "WA",
+      "why": "The counts belong to the class, so all panels count together."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counter-stands-twice.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the old call of a counter on the board next to its new one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10\npanel east arrival 2\ntake east plain\ntake east senior\ntake east plain\ncall east 4\ncall east 1\ncall east 3\nboard east\nserved east 1\nserved east 2\n",
+          "expected": "1\n2\n3\n1\n2\n3\n3:3 1:2\n1\n0\n",
+          "explanation": "Tokens are called as they were taken. The board has room for two calls and shows the newest first. Counter 2 has called nobody."
+        },
+        {
+          "input": "14\npanel main senior 0\npanel west arrival 3\ntake main plain\ntake main senior\ncall main 5\ntake west plain\ntake west plain\ncall west 5\ncall west 5\ncall west 5\nboard west\ncall main 1\ncall main 1\nboard main\n",
+          "expected": "1\n2\nloud 5 2\n2\n1\n2\n1\n2\n0\n5:2\nloud 1 1\n1\n0\nshown 2\n",
+          "explanation": "The senior line of `main` calls token 2 first, and its loud board prints both calls. At `west`, counter 5 stands on the board once, with its newest token. The calls without anybody waiting give 0 and are not shown."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\npanel a arrival 1\nboard a\n",
+          "note": "a board without calls"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\npanel a arrival 1\ntake a plain\ntake a plain\ncall a 1\nboard a\ncall a 2\nboard a\n",
+          "note": "a board of size 1 and calls by two counters"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\npanel a arrival 3\ncall a 1\nboard a\nserved a 1\ntake a plain\n",
+          "note": "calls while nobody waits change nothing"
+        },
+        {
+          "input": "11\npanel a arrival 3\ntake a plain\ntake a plain\ntake a plain\ntake a plain\ncall a 1\ncall a 2\ncall a 3\nboard a\ncall a 1\nboard a\n",
+          "note": "a counter calls again and moves to the front"
+        },
+        {
+          "input": "8\npanel a arrival 2\npanel b arrival 2\ntake a plain\ntake b plain\ncall a 1\nserved b 1\ncall b 2\nserved a 2\n",
+          "note": "two panels number and count on their own"
+        },
+        {
+          "input": "8\npanel a senior 2\ntake a plain\ntake a senior\ntake a senior\ncall a 1\ncall a 1\ncall a 2\nboard a\n",
+          "note": "seniors overtake those who came before them"
+        },
+        {
+          "input": "7\npanel a arrival 2\ntake a plain\ncall a 1\npanel a senior 2\nboard a\nserved a 1\ntake a plain\n",
+          "note": "a new panel under an old name starts again"
+        },
+        {
+          "input": "5\npanel a senior 0\ncall a 1\ntake a senior\ncall a 1\nboard a\n",
+          "note": "the loud board hears nothing of an empty line"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "own"
+        ],
+        [
+          4,
+          120,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "own"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "own"
+        ],
+        [
+          22,
+          600,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The panel keeps only one thing of its own: the number of the last token. All else belongs to a part.",
+    "In `call`, ask the line first. Only when the answer is not `0` do the other two parts hear of it.",
+    "In `show`, take the old entry of that counter out, put the new one in front, then cut the list to `size`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s) for a call, s the size of the board",
+      "space": "O(w + c), people waiting and counters",
+      "summary": "One panel with a flag for each kind of line and board, and an `if` in every method. Two lines and two boards already make four cases."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s) for a call, s the size of the board",
+      "space": "O(w + c), people waiting and counters",
+      "summary": "The line chooses, the board shows, the tally counts; the panel numbers the tokens and passes the news on."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "One panel keeps the line, the board and the counts. How do you simplify it without changing its calls?",
+    "back": "Give each job a class behind an interface and hand the three to the panel. The panel numbers the tokens and passes the news on; its calls stay the same."
+  },
+  "related": [
+    "lld-invoice-print-and-store",
+    "lld-log-cleaner-dry-run"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Teen hisson se bana token panel",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `panel name line size`: is naam ka naya panel banao (us naam ka purana chala jaata hai). `line` `arrival` ya `senior` hai. `size` 0 ho to panel ko program ka loud board milta hai, warna tumhara board.\n- `take name kind`: `kind` `plain` ya `senior` hai\n- `call name counter`\n- `board name`\n- `served name counter`\n\nPanel istemal se pehle ban chuka hota hai.",
+      "output_format": "Har `take`, `call`, `board` aur `served` ke liye ek line: jo tumhare panel ne diya. Loud board ko call dikhao to wo `loud counter token` print karta hai; uska text `shown k` hai.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ size ≤ 10`\n- `1 ≤ counter ≤ 20`",
+      "statement_rules": {
+        "output_when_empty": "Koi na ruka ho to call 0 deta hai. Bina call ka board \"-\" hai. Kam se kam ek sawaal poochha jaata hai.",
+        "ties": "Arrival line ke token usi kram mein aate hain jisme liye gaye."
+      },
+      "hints": [
+        "Panel ki apni sirf ek cheez hai: aakhri token ka number. Baaki sab kisi hisse ka hai.",
+        "`call` mein pehle line se poocho. Jawab `0` na ho tabhi baaki do hisson ko batao.",
+        "`show` mein us counter ki purani entry nikalo, nayi ko aage rakho, phir list ko `size` tak kaato."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek panel jisme har tarah ki line aur board ka flag ho, aur har method mein `if`. Do line aur do board se hi chaar case ban jaate hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Line chunti hai, board dikhata hai, tally ginti hai; panel token ko number deta hai aur khabar aage pahunchata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Token usi kram mein bulaye gaye jisme liye gaye. Board par do calls ki jagah hai aur naya pehle dikhta hai. Counter 2 ne kisi ko nahi bulaya."
+            },
+            {
+              "explanation": "`main` ki senior line pehle token 2 bulati hai, aur uska loud board dono calls print karta hai. `west` mein counter 5 board par ek hi baar hai, apne naye token ke saath. Jab koi nahi ruka tha tab call 0 deta hai aur dikhaya nahi jaata."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek panel line, board aur ginti sab rakhta hai. Uske calls badle bina use saral kaise karoge?",
+        "back": "Har kaam ko interface ke peeche ek class do aur teeno panel ko de do. Panel token ko number deta hai aur khabar aage pahunchata hai; uske calls wahi rehte hain."
+      }
+    }
+  }
+}

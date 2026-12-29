@@ -1,0 +1,385 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-photo-search-filters",
+  "version": 1,
+  "title": "Photo Search with And, Or, Not and Brackets",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "parsing"
+    ],
+    "patterns": [
+      "interpreter",
+      "composite",
+      "recursive-descent"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own photo album, words, rules and tests; the common idea of a query read into a tree of filters.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "Interpreter",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `photo p tag tag ...`: put the photo `p` with its tags into the album; no name comes twice\n- `read f text`: read the text and keep the filter under the name `f`\n- `xor f tag tag`: the program's own filter: exactly one of the two tags is on the photo; it is shown as `tag xor tag`\n- `and f a b`, `or f a b`, `not f a`: keep `And(a, b)`, `Or(a, b)` or `Not(a)` under `f`, made of filters kept before\n- `find f`: which photos match\n- `show f`: the filter as text\n\nA name of a filter may be used again; what was built with the old filter keeps it.",
+  "output_format": "One line for every `find`: the names of the matching photos in the order they were added, with spaces between, or `-` if none matches. One line for every `show`: the text.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `at most 40 photos, each with 1 to 8 tags`\n- `a name or tag is 1 to 10 of a-z and 0-9, never \"and\", \"or\", \"not\" or \"xor\"`\n- `a text has at most 60 words, a filter at most 60 tags in all`\n- `at most 60 filters lie inside one another`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "photos",
+      "type": "int",
+      "min": 0,
+      "max": 40
+    },
+    {
+      "name": "words",
+      "type": "int",
+      "min": 1,
+      "max": 60,
+      "note": "in one text"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "`find` prints `-` when no photo matches or the album is empty. At least one `find` or `show` is there."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-left-to-right.py"
+      },
+      "expect": "WA",
+      "why": "Reads `and` and `or` on one level from left to right, so `a or b and c` becomes `( a or b ) and c`."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-not-takes-all.py"
+      },
+      "expect": "WA",
+      "why": "Lets `not` take everything up to the next `or`, so `not a and b` becomes `not ( a and b )`."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-which-class.py"
+      },
+      "expect": "WA",
+      "why": "Decides about brackets by the classes it knows, so the program's own filter never gets any."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nphoto p1 sea family\nphoto p2 hill\nphoto p3 sea night\nread f sea and ( family or night )\nfind f\nshow f\n",
+          "expected": "p1 p3\nsea and ( family or night )\n",
+          "explanation": "`p1` has `sea` and `family`, `p3` has `sea` and `night`. The `or` has the strength 1, below the 2 of `and`, so its brackets stay."
+        },
+        {
+          "input": "10\nphoto p1 sea family\nphoto p2 hill\nread a sea or hill and not hill\nfind a\nxor x sea hill\nand b a x\nshow b\nnot c x\nshow c\nfind c\n",
+          "expected": "p1\n( sea or hill and not hill ) and ( sea xor hill )\nnot ( sea xor hill )\n-\n",
+          "explanation": "`hill and not hill` never holds, so only `sea` counts and `p1` matches. The program's `xor` has the strength 0 and gets brackets inside `and` and `not`. Both photos have exactly one of the two tags, so `c` finds none."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nread f sea\nfind f\nshow f\n",
+          "note": "one tag, an empty album"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nread f ( ( a ) )\nshow f\nread g ( a and ( b and c ) ) or ( d or e )\nshow g\nread h not ( not ( a ) )\nshow h\n",
+          "note": "brackets that nobody needs"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nphoto p1 a\nphoto p2 b\nphoto p3 b c\nread f a or b and c\nfind f\nshow f\n",
+          "note": "or before and, without brackets"
+        },
+        {
+          "input": "6\nphoto p1 b\nphoto p2 a\nphoto p3 a b\nread f not a and b\nfind f\nshow f\n",
+          "note": "not belongs to the next part only"
+        },
+        {
+          "input": "5\nphoto p1 a\nphoto p2 a b\nread f not ( a and b ) and a\nfind f\nshow f\n",
+          "note": "not before a bracket"
+        },
+        {
+          "input": "8\nxor x a b\nor f x x\nshow f\nand g x f\nshow g\nnot h g\nshow h\nshow x\n",
+          "note": "the program's filter inside all three"
+        },
+        {
+          "input": "8\nphoto p1 a\nphoto p2 b\nread f a\nnot g f\nread f b or a\nfind g\nshow g\nfind f\n",
+          "note": "a filter keeps its old part when the name is used again, and the reader starts afresh"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "deep"
+        ],
+        [
+          4,
+          90,
+          "mix"
+        ],
+        [
+          5,
+          150,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "mix"
+        ],
+        [
+          22,
+          600,
+          "deep"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A tag is a filter too. Give it a small class of its own, with the strength 4.",
+    "For the reader write one method for each of the three levels: `or` calls the one for `and`, and that calls the one for `not`, tags and brackets.",
+    "For `show()` ask each part for its `strength()` and compare it with your own. You need no knowledge of its class."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(words) for each photo",
+      "space": "O(words)",
+      "summary": "Keep the text and work it out again for each photo with a stack. Filters that the program made without a text cannot be combined this way."
+    },
+    {
+      "name": "optimal",
+      "time": "O(words) for a text, O(parts) for a photo",
+      "space": "O(parts)",
+      "summary": "One method for each level of the language builds a tree of filters. Every filter answers for itself and asks its parts."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In a search text, `and` goes before `or`. Where does that rule live in the reader?",
+    "back": "In the methods. The one for `or` calls the one for `and`, and that calls the one for `not`, tags and brackets. What is called later holds more tightly."
+  },
+  "related": [
+    "lld-turtle-language-with-repeat",
+    "lld-rule-book-with-helpers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "And, or, not aur brackets wala photo search",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `photo p tag tag ...`: photo `p` ko uske tags ke saath album mein daalo; koi naam do baar nahi aata\n- `read f text`: text padho aur filter ko `f` naam se rakho\n- `xor f tag tag`: program ka apna filter: do mein se theek ek tag photo par ho; uska show `tag xor tag` hai\n- `and f a b`, `or f a b`, `not f a`: pehle rakhe hue filters se bana `And(a, b)`, `Or(a, b)` ya `Not(a)` `f` naam se rakho\n- `find f`: kaunsi photos match karti hain\n- `show f`: filter text ke roop mein\n\nFilter ka naam dobara use ho sakta hai; jo purane filter se bana tha, wo use hi rakhta hai.",
+      "output_format": "Har `find` ke liye ek line: match karne wali photos ke naam, jis kram mein daali gayi thi, beech mein space, ya `-` agar koi match nahi karti. Har `show` ke liye ek line: text.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `at most 40 photos, each with 1 to 8 tags`\n- `a name or tag is 1 to 10 of a-z and 0-9, never \"and\", \"or\", \"not\" or \"xor\"`\n- `a text has at most 60 words, a filter at most 60 tags in all`\n- `at most 60 filters lie inside one another`",
+      "statement_rules": {
+        "output_when_empty": "Koi photo match na kare ya album khaali ho to `find` `-` print karta hai. Kam se kam ek `find` ya `show` hota hai."
+      },
+      "hints": [
+        "Tag bhi ek filter hai. Use apni chhoti si class do, jiski strength 4 ho.",
+        "Reader ke liye teeno levels ka ek ek method likho: `or` wala `and` wale ko call karta hai, aur wo `not`, tags aur brackets wale ko.",
+        "`show()` ke liye har hisse se uski `strength()` poocho aur apni se milao. Uski class jaanne ki zaroorat nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Text rakho aur har photo ke liye stack se phir se nikalo. Jo filter program ne bina text ke banaye, wo is tarah jod nahi sakte."
+        },
+        {
+          "name": "optimal",
+          "summary": "Language ke har level ka ek method filters ka tree banata hai. Har filter apna jawab khud deta hai aur apne hisson se poochta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`p1` par `sea` aur `family` hain, `p3` par `sea` aur `night`. `or` ki strength 1 hai, `and` ke 2 se kam, isliye uske brackets rehte hain."
+            },
+            {
+              "explanation": "`hill and not hill` kabhi sach nahi hota, isliye sirf `sea` ginta hai aur `p1` match karta hai. Program ke `xor` ki strength 0 hai, isliye `and` aur `not` ke andar use brackets milte hain. Dono photos par do mein se theek ek tag hai, isliye `c` ko koi nahi milti."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Search text mein `and` `or` se pehle lagta hai. Reader mein ye niyam kahan rehta hai?",
+        "back": "Methods mein. `or` wala `and` wale ko call karta hai, aur wo `not`, tags aur brackets wale ko. Jo baad mein call hota hai, wo zyada mazbooti se judta hai."
+      }
+    }
+  }
+}

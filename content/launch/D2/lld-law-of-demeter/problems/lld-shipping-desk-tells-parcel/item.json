@@ -1,0 +1,396 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-shipping-desk-tells-parcel",
+  "version": 1,
+  "title": "Shipping Desk That Tells the Parcel to Move",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "oop",
+      "clean-code",
+      "law-of-demeter"
+    ],
+    "patterns": [
+      "tell-dont-ask",
+      "encapsulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own shipping desk, rules, places and tests; the common idea of telling an object what to do instead of deciding for it.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d2",
+      "module": "Law of Demeter",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `parcel name places`: a new `Parcel` with this route, given to `take`\n- `envelope name places`: a new `Envelope` of the program, given to `take`\n- `extend name place`: the program adds a place to its own list, the one it gave to this parcel\n- `stick name`, `close name`, `open name`: call this method of the parcel\n- `send name`, `all`, `moved`, `where name`: ask the desk; `all` is `sendAll`\n\n`places` are 2 to 6 names of places. When `take` refuses, the new item is thrown away and the old one stays. `extend`, `stick`, `close` and `open` always name a parcel that the desk holds.",
+  "output_format": "`parcel`, `envelope`, `close` and `send` print `yes` or `no`. `all` prints the names joined by spaces, `-` when there are none. `moved` and `where` print what is returned.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- A route has 2 to 6 places, and no two neighbours are the same place.\n- An `extend` never leaves two equal neighbours, and at most 10 are made for one parcel.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "ties": "`sendAll` follows the order in which the items were taken.",
+    "no_answer": "An unknown name gives false from `send` and `unknown` from `where`.",
+    "output_when_empty": "When nothing moves, `all` prints `-`. At least one line is printed."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-desk-moves-only-parcels.py"
+      },
+      "expect": "WA",
+      "why": "The desk asks for the class first, so an item that is not a parcel is never told to move."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-customs-rule-in-the-desk.py"
+      },
+      "expect": "WA",
+      "why": "The desk opens the parcel at customs in `send` only, and `send_all` forgets the rule."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-callers-route.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the list it was given, so the parcel's route grows when the program changes its own list."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tells-again-after-a-no.py"
+      },
+      "expect": "WA",
+      "why": "Tells the item a second time when the answer is no, though each send may tell it only once."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "11\nparcel saree pune customs goa\nclose saree\nstick saree\nclose saree\nsend saree\nsend saree\nclose saree\nsend saree\nwhere saree\nsend saree\nmoved\n",
+          "expected": "yes\nno\nyes\nyes\nno\nyes\nyes\ngoa\nno\n2\n",
+          "explanation": "Without a label the parcel cannot be closed. It moves to `customs` and is opened there, so the next `send` is refused. Closed again, it reaches `goa`, its last place."
+        },
+        {
+          "input": "15\nenvelope card agra delhi\nparcel tea surat customs kochi\nparcel mug surat pune\nstick tea\nclose tea\nstick mug\nclose mug\nextend mug goa\nall\nall\nall\nwhere card\nwhere tea\nwhere mug\nmoved\n",
+          "expected": "yes\nyes\nyes\nyes\nyes\ntea mug\ncard\n-\ndelhi\ncustoms\npune\n3\n",
+          "explanation": "The envelope refuses the first telling and moves on the second. The tea waits open at `customs`. The mug's route ends at `pune`, because `goa` was added only to the program's list."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nall\nmoved\nwhere a\nsend a\n",
+          "note": "an empty desk"
+        },
+        {
+          "input": "3\nparcel a pune goa\nall\nwhere a\n",
+          "note": "one parcel that was never closed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nparcel a pune goa\nstick a\nclose a\nall\nall\nmoved\nwhere a\n",
+          "note": "the shortest route, told once more at the end"
+        },
+        {
+          "input": "9\nparcel a customs goa customs\nstick a\nclose a\nsend a\nsend a\nsend a\nclose a\nsend a\nwhere a\n",
+          "note": "customs as the first and as the last place"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nparcel a pune customs goa\nstick a\nclose a\nall\nall\nwhere a\nmoved\n",
+          "note": "customs is reached through all, too"
+        },
+        {
+          "input": "8\nparcel a pune goa\nparcel a delhi agra\nenvelope a kochi surat\nwhere a\nstick a\nclose a\nsend a\nwhere a\n",
+          "note": "a name that is taken: the old item stays"
+        },
+        {
+          "input": "8\nparcel a pune goa\nstick a\nclose a\nextend a delhi\nsend a\nsend a\nwhere a\nmoved\n",
+          "note": "the caller's list grows before the last place is reached"
+        },
+        {
+          "input": "8\nenvelope e pune goa delhi\nsend e\nwhere e\nall\nwhere e\nall\nall\nwhere e\n",
+          "note": "an envelope is told once by each send"
+        },
+        {
+          "input": "8\nparcel a pune agra goa\nstick a\nclose a\nopen a\nsend a\nclose a\nsend a\nwhere a\n",
+          "note": "opened by hand, closed again, the label stays"
+        },
+        {
+          "input": "7\nenvelope e pune customs goa\nall\nall\nwhere e\nall\nall\nwhere e\n",
+          "note": "an envelope does not stop at customs"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "own"
+        ],
+        [
+          3,
+          60,
+          "grow"
+        ],
+        [
+          4,
+          100,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "own"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "mix"
+        ],
+        [
+          12,
+          2000,
+          "grow"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "grow"
+        ],
+        [
+          22,
+          500,
+          "own"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which facts does the desk look at before it moves a parcel? All of them belong to the parcel.",
+    "Put the whole decision, the step and the customs rule into `moveOn()`, and let it answer yes or no.",
+    "Let `sendAll` use `send`, so counting happens in one place. Keep a copy of the route."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a send, O(n) for all",
+      "space": "O(n)",
+      "summary": "The desk reads label, seal and route and moves the position itself, once in each method. A new rule must be written in both, and items of another kind never move."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a send, O(n) for all",
+      "space": "O(n)",
+      "summary": "The desk tells and counts; everything about whether and how to move is behind `moveOn` in the item."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A desk checks a parcel's label, seal and route, and then changes its position. Where should this code live?",
+    "back": "In the parcel. The desk tells it to move and gets yes or no, so a new rule such as customs is written once."
+  },
+  "related": [
+    "lld-cab-console-any-driver",
+    "lld-dashboard-asks-nearest-part"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shipping desk jo parcel ko chalne ko kahe",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `parcel name places`: is route wala naya `Parcel`, `take` ko diya gaya\n- `envelope name places`: program ka naya `Envelope`, `take` ko diya gaya\n- `extend name place`: program apni us list mein ek jagah jodta hai jo usne is parcel ko di thi\n- `stick name`, `close name`, `open name`: parcel ka ye method call karo\n- `send name`, `all`, `moved`, `where name`: desk se kaho; `all` matlab `sendAll`\n\n`places` 2 se 6 jagahon ke naam hain. `take` mana kare to naya item phenk diya jaata hai aur purana rehta hai. `extend`, `stick`, `close` aur `open` mein hamesha wahi parcel aata hai jo desk ke paas hai.",
+      "output_format": "`parcel`, `envelope`, `close` aur `send` `yes` ya `no` print karte hain. `all` naam space se jodkar print karta hai, koi na ho to `-`. `moved` aur `where` jo return hua wahi print karte hain.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- Route mein 2 se 6 jagahein hoti hain, aur do padosi jagahein kabhi ek jaisi nahi hoti.\n- `extend` ke baad bhi do padosi ek jaise nahi hote, aur ek parcel par zyada se zyada 10 baar hota hai.",
+      "statement_rules": {
+        "ties": "`sendAll` usi kram mein chalta hai jisme items aaye.",
+        "no_answer": "Anjaan naam par `send` false aur `where` `unknown` deta hai.",
+        "output_when_empty": "Kuch na badhe to `all` `-` print karta hai. Kam se kam ek line print hoti hai."
+      },
+      "hints": [
+        "Parcel badhane se pehle desk kaun si baatein dekhta hai? Wo saari parcel ki apni hain.",
+        "Poora faisla, kadam aur customs ka niyam `moveOn()` mein rakho, aur use haan ya na mein jawab dene do.",
+        "`sendAll` ko `send` istemal karne do, taaki ginti ek hi jagah ho. Route ki copy rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Desk label, seal aur route padhta hai aur jagah khud badalta hai, har method mein alag se. Naya niyam dono mein likhna padta hai, aur doosri kism ke items kabhi nahi badhte."
+        },
+        {
+          "name": "optimal",
+          "summary": "Desk kehta hai aur ginta hai; badhna hai ya nahi aur kaise, ye sab item ke `moveOn` ke peeche hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Bina label ke parcel band nahi hota. Wo `customs` pahunchta hai aur wahan khul jaata hai, isliye agla `send` mana ho jaata hai. Phir band hokar wo `goa` pahunchta hai, jo aakhri jagah hai."
+            },
+            {
+              "explanation": "Envelope pehli baar mana karta hai aur doosri baar badhta hai. Tea `customs` par khula ruka hai. Mug ka route `pune` par khatam hai, kyunki `goa` sirf program ki list mein juda."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Desk parcel ka label, seal aur route dekhta hai, phir uski jagah badalta hai. Ye code kahan rehna chahiye?",
+        "back": "Parcel mein. Desk use badhne ko kehta hai aur haan ya na paata hai, isliye customs jaisa naya niyam ek hi baar likha jaata hai."
+      }
+    }
+  }
+}

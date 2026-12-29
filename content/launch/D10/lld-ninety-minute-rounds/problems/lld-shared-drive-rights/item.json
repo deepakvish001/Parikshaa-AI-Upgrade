@@ -1,0 +1,395 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-shared-drive-rights",
+  "version": 1,
+  "title": "Shared Drive with Rights and Links",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1740,
+  "tags": {
+    "topics": [
+      "oop",
+      "machine-coding",
+      "access-control"
+    ],
+    "patterns": [
+      "composite",
+      "derived-state"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own drive, rules, words and tests; the common idea of folders whose rights reach what is inside them.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d10",
+      "module": "90-minute rounds",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one command:\n\n- `drive name`: work on that drive from now on, a new one at its first use. `main` is open at the start. All drives share one clock.\n- `pass minutes`: the clock moves on. It starts at 0.\n- `space user folder`, `folder user item folder`, `file user item folder`\n- `share user item other right`, `move user item folder`, `remove user item`\n- `can user item right`, `names user folder`\n- `link user item right minutes`, `cut user link`, `bylink link item right`",
+  "output_format": "One line for every command except `drive` and `pass`: `yes` or `no` for true or false; the link's name or `denied` for `link`; the names joined by spaces, or `-` when there are none, for `names`.",
+  "constraints": "- `1 ≤ q ≤ 1000`\n- `1 ≤ minutes ≤ 1000`\n- `1` to `12` characters in a name",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "minutes",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty list of names is printed as `-`. At least one command prints a line."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rights-copied-at-birth.py"
+      },
+      "expect": "WA",
+      "why": "Copies the folder's shares into a new item, so a later share or a move does not reach what is inside."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-owner-kept-on-each-item.py"
+      },
+      "expect": "WA",
+      "why": "Writes the owner on every item when it is made, so an item moved to another space still belongs to the old owner."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-strongest-share-wins.py"
+      },
+      "expect": "WA",
+      "why": "Takes the strongest right on the way up, so a closer share cannot make a folder private."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-link-forgets-its-maker.py"
+      },
+      "expect": "WA",
+      "why": "Checks the maker only when the link is made, so the link still works after the maker has lost the right."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\nspace asha home\nfolder asha trip home\nshare asha home ravi read\ncan ravi trip read\ncan ravi trip write\nlink asha trip write 10\nbylink link1 trip write\npass 10\nbylink link1 trip write\n",
+          "expected": "yes\nyes\nyes\nyes\nno\nlink1\nyes\nno\n",
+          "explanation": "Ravi's right on `home` reaches `trip`, for reading only. The link works for less than 10 minutes, so at minute 10 it is over."
+        },
+        {
+          "input": "11\nspace asha home\nfolder asha photos home\nshare asha home ravi write\nshare asha photos ravi none\ncan ravi photos read\ncan ravi home write\nfile ravi list home\nlink ravi list read 60\nshare asha home ravi none\nbylink link1 list read\nnames asha home\n",
+          "expected": "yes\nyes\nyes\nyes\nno\nyes\nyes\nlink1\nyes\nno\nlist photos\n",
+          "explanation": "The share on `photos` is closer than the one on `home`, so Ravi cannot read it. When Ravi loses `home`, the link he made gives nothing more."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\ncan asha home read\n",
+          "note": "nothing is there yet"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nspace asha home\nlink asha home read 5\npass 4\nbylink link1 home read\npass 1\nbylink link1 home read\n",
+          "note": "a link one minute before its end and at its end"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "12\nspace asha home\nspace ravi club\nfolder asha trip home\nshare ravi club asha write\nshare asha home mina read\ncan mina trip read\nmove asha trip club\ncan mina trip read\nshare asha trip mina write\nshare ravi trip mina write\ncan mina trip write\ncan ravi trip write\n",
+          "note": "moved to another space: the owner and the inherited rights change"
+        },
+        {
+          "input": "9\nspace asha home\nfolder asha a home\nfolder asha b a\nfile asha f a\nmove asha a b\nmove asha a a\nmove asha home b\nmove asha b f\nmove asha b home\n",
+          "note": "a folder cannot go into itself or below itself, a top folder cannot move, a file holds nothing"
+        },
+        {
+          "input": "10\nspace asha home\nfolder asha a home\nfile asha f a\nlink asha f read 100\nremove asha a\ncan asha f read\nfile asha f home\nbylink link1 f read\ncut asha link1\nlink asha f read 100\n",
+          "note": "removed with all inside; the same name again is a new item and the old link stays dead"
+        },
+        {
+          "input": "11\nspace asha home\nfolder asha a home\nfile asha f home\nlink asha a read 100\nbylink link1 f read\nmove asha f a\nbylink link1 f read\nbylink link1 f write\nmove asha f home\nbylink link1 f read\nbylink link1 a read\n",
+          "note": "a link reaches what is moved in, and no longer what is moved out"
+        },
+        {
+          "input": "12\nspace asha home\nshare asha home ravi read\nlink ravi home write 9\nlink ravi home read 9\ncut mina link1\ncut asha link1\ncut asha link1\nlink ravi home read 9\ncut ravi link2\nshare ravi home mina read\nshare asha home asha none\nshare asha gone ravi read\n",
+          "note": "who may cut a link; a refused link uses no number"
+        },
+        {
+          "input": "12\nspace asha home\nfolder asha a home\nshare asha home ravi write\nfile ravi f a\nnames ravi a\ndrive office\nnames asha home\nspace mina home\nlink mina home read 3\ndrive main\ncan mina home read\nnames mina home\n",
+          "note": "a later share reaches old items; two drives know nothing of each other"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          80,
+          "mix"
+        ],
+        [
+          3,
+          120,
+          "mix"
+        ],
+        [
+          4,
+          120,
+          "moves"
+        ],
+        [
+          5,
+          100,
+          "bare"
+        ],
+        [
+          6,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          1000,
+          "large"
+        ],
+        [
+          12,
+          1000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "moves"
+        ],
+        [
+          22,
+          600,
+          "moves"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "If a folder moves, what must change for the hundred items inside it? With the right shape, nothing.",
+    "Let an item know its folder. Then its owner and a user's right are both found by one walk upwards, when somebody asks.",
+    "A link keeps its item, its maker, its right and its end. At the question, check that the item is on the way up, and take the smaller of the link's right and the maker's present right."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) for a share or a move",
+      "space": "O(n · u)",
+      "summary": "Keep a full table of rights on every item and write it again for all that is inside after each share and move. Every new operation must remember to do it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(depth) for a question about a right",
+      "space": "O(n + s)",
+      "summary": "Each item keeps only its folder and what was shared on it; owner, right and the power of a link are worked out by walking up at the question."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A folder with many items inside is moved or shared. How do the rights inside stay right with no extra work?",
+    "back": "Do not store the result. Each item keeps its folder and what was shared on it, and the right is found by walking up when it is asked."
+  },
+  "related": [
+    "lld-online-exam-sections",
+    "lld-social-feed-pages"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Rights aur links wali shared drive",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek mein ek command hai:\n\n- `drive name`: ab se us drive par kaam karo, pehli baar mein nayi banti hai. Shuru mein `main` khuli hai. Sab drives ki clock ek hai.\n- `pass minutes`: clock aage badhti hai. Wo 0 se shuru hoti hai.\n- `space user folder`, `folder user item folder`, `file user item folder`\n- `share user item other right`, `move user item folder`, `remove user item`\n- `can user item right`, `names user folder`\n- `link user item right minutes`, `cut user link`, `bylink link item right`",
+      "output_format": "`drive` aur `pass` ke siva har command ke liye ek line: true ya false ke liye `yes` ya `no`; `link` ke liye link ka naam ya `denied`; `names` ke liye naam space se jude, ya koi na ho to `-`.",
+      "constraints": "- `1 ≤ q ≤ 1000`\n- `1 ≤ minutes ≤ 1000`\n- naam mein `1` se `12` characters",
+      "statement_rules": {
+        "output_when_empty": "Naamon ki khaali list `-` chhapti hai. Kam se kam ek command line chhaapti hai."
+      },
+      "hints": [
+        "Folder move ho to uske andar ke sau items mein kya badalna chahiye? Sahi shape ho to kuch nahi.",
+        "Item ko apna folder pata ho. Phir owner aur user ka right, dono poochhne par upar ek chakkar lagakar mil jaate hain.",
+        "Link apna item, banane wala, right aur ant rakhta hai. Sawaal par dekho ki item upar ke raste mein hai, aur link ke right aur banane wale ke abhi ke right mein se chhota lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har item par rights ki poori table rakho aur har share aur move ke baad andar ki har cheez ke liye phir likho. Har naye operation ko ye yaad rakhna padta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har item sirf apna folder aur us par hua share rakhta hai; owner, right aur link ki taakat sawaal ke waqt upar chalkar nikalti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`home` par Ravi ka right `trip` tak pahunchta hai, sirf padhne ke liye. Link 10 minute se kam chalta hai, isliye minute 10 par khatam hai."
+            },
+            {
+              "explanation": "`photos` ka share `home` wale se paas hai, isliye Ravi use nahi padh sakta. Jab Ravi se `home` chala jaata hai, uska banaya link bhi kuch nahi deta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Bahut items wala folder move ya share hota hai. Bina extra kaam ke andar ke rights sahi kaise rehte hain?",
+        "back": "Nateeja store mat karo. Har item apna folder aur us par hua share rakhta hai, aur right poochhne par upar chalkar milta hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,382 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-drawing-pad-snapshots",
+  "version": 1,
+  "title": "Drawing Pad with Sealed Snapshots",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "memento"
+    ],
+    "patterns": [
+      "memento",
+      "encapsulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own drawing pad, rules, words and tests; the common idea of an object that hands out sealed copies of its state.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "Memento",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `pad p`: use pad `1` or `2` from now on (pad `1` at the beginning)\n- `draw shape color`, `recolor place color`, `show`\n- `save title`: the program keeps the snapshot under its title; a later one with the same title takes its place, also from the other pad\n- `restore title`: give the kept snapshot to the pad in use\n- `blank`: give the program's own snapshot, titled `blank`, to the pad in use",
+  "output_format": "- `recolor`: `yes` or `no`\n- `show`: the picture's texts joined by spaces, `-` when empty\n- `restore`, `blank`: the snapshot's title, then `yes` or `no`; `none` if nothing is kept under the title",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ place ≤ 2000`\n- `shape, color, title`: 1 to 10 letters `a-z`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "place",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "1 is the first shape drawn"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty picture is shown as `-`. At least one command prints something."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-shapes-inside.py"
+      },
+      "expect": "WA",
+      "why": "Copies the list but not the shapes in it, so a recolour on the pad also paints the snapshot."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hands-the-copy-over.py"
+      },
+      "expect": "WA",
+      "why": "The pad goes on drawing in the snapshot's own list after a restore, so the second restore is spoilt."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-pad-will-do.py"
+      },
+      "expect": "WA",
+      "why": "Checks only the class, so one pad takes the picture of the other."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\ndraw sun red\nsave sky\ndraw kite blue\nshow\nrestore sky\nshow\n",
+          "expected": "sun:red kite:blue\nsky yes\nsun:red\n",
+          "explanation": "The snapshot `sky` was taken when only the sun was there. After the restore the kite is gone."
+        },
+        {
+          "input": "12\ndraw sun red\nsave a\nrecolor 1 pink\nrestore a\nshow\nrecolor 1 blue\nrestore a\nshow\npad 2\nrestore a\nblank\nshow\n",
+          "expected": "yes\na yes\nsun:red\nyes\na yes\nsun:red\na no\nblank no\n-\n",
+          "explanation": "The sun is recoloured before and after the first restore, and both restores bring back red. Pad 2 did not make `a`, and nobody's pad made `blank`, so both are refused and pad 2 stays empty."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nshow\n",
+          "note": "an empty picture"
+        },
+        {
+          "input": "1\nrestore sky\n",
+          "note": "nothing is kept under the title"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\ndraw hut red\ndraw tree green\nrecolor 2 pink\nrecolor 3 blue\nshow\n",
+          "note": "the last place and the one after it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nsave a\ndraw sun red\nrestore a\nshow\nrestore a\n",
+          "note": "a snapshot of the empty picture"
+        },
+        {
+          "input": "7\ndraw sun red\nsave a\nrestore a\ndraw hut blue\nshow\nrestore a\nshow\n",
+          "note": "drawing after a restore, then the same restore again"
+        },
+        {
+          "input": "9\ndraw sun red\nsave a\npad 2\ndraw hut blue\nsave a\npad 1\nrestore a\nshow\npad 2\n",
+          "note": "the same title taken over by the other pad"
+        },
+        {
+          "input": "9\ndraw sun red\nsave a\nrecolor 1 blue\nsave b\nrestore a\nshow\nrestore b\nshow\nrestore a\n",
+          "note": "two snapshots, forward and back"
+        },
+        {
+          "input": "4\ndraw sun red\nblank\nshow\nrestore blank\n",
+          "note": "the program's own snapshot on a full pad"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "one"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "one"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          1500,
+          "large"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "one"
+        ],
+        [
+          22,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Who has to know what is inside a snapshot? Only the pad that made it and will read it again.",
+    "Two places need a copy: when you save, and when you restore. Think of `recolor` after each of them.",
+    "Write a small class inside `Pad` that holds the pad, the title and copied shapes. In `restore`, first check that it is your class and that its pad is this one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) for a snapshot",
+      "space": "O(n) for a snapshot",
+      "summary": "Let the program read the shapes out of the pad and write them back. It works, but every user of the pad then knows how a picture is stored."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) to save or restore n shapes",
+      "space": "O(n) for a snapshot",
+      "summary": "The pad makes a sealed copy that shows only a title, and only the same pad can open it, again by copying."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "An object must be able to go back to an earlier state. Who may look inside the saved state?",
+    "back": "Only the object that made it. Others get a sealed snapshot with a title, keep it and hand it back. Copy when saving and copy again when restoring."
+  },
+  "related": [
+    "lld-game-save-slots",
+    "lld-form-wizard-checkpoints"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sealed snapshots wala drawing pad",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `pad p`: ab se pad `1` ya `2` istemal karo (shuru mein pad `1`)\n- `draw shape color`, `recolor place color`, `show`\n- `save title`: program snapshot ko uske title se rakhta hai; usi title ka baad wala uski jagah le leta hai, doosre pad ka ho tab bhi\n- `restore title`: rakha hua snapshot abhi wale pad ko do\n- `blank`: program ka apna snapshot, jiska title `blank` hai, abhi wale pad ko do",
+      "output_format": "- `recolor`: `yes` ya `no`\n- `show`: picture ke texts space se jude hue, khaali ho to `-`\n- `restore`, `blank`: snapshot ka title, phir `yes` ya `no`; us title se kuch na rakha ho to `none`",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ place ≤ 2000`\n- `shape, color, title`: 1 se 10 letters `a-z`",
+      "statement_rules": {
+        "output_when_empty": "Khaali picture `-` dikhti hai. Kam se kam ek command kuch print karta hai."
+      },
+      "hints": [
+        "Snapshot ke andar kya hai, ye kise pata hona chahiye? Sirf us pad ko jisne banaya aur jo use phir padhega.",
+        "Copy do jagah chahiye: save karte waqt aur restore karte waqt. Dono ke baad `recolor` hone ka socho.",
+        "`Pad` ke andar ek chhoti class likho jo pad, title aur copy kiye shapes rakhe. `restore` mein pehle dekho ki class tumhari hai aur uska pad yahi hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Program khud pad se shapes padhe aur wapas likhe. Chalta hai, par phir pad ka har user jaanta hai ki picture kaise rakhi hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pad ek sealed copy banata hai jo sirf title dikhati hai, aur wahi pad use khol sakta hai, phir se copy karke."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Snapshot `sky` tab liya gaya jab sirf sun tha. Restore ke baad kite chala gaya."
+            },
+            {
+              "explanation": "Sun pehle restore se pehle bhi recolor hua aur baad mein bhi, aur dono restore red wapas laate hain. `a` pad 2 ne nahi banaya, aur `blank` kisi pad ne nahi, isliye dono mana hote hain aur pad 2 khaali rehta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Object ko pehle wali state par wapas jaana hai. Saved state ke andar kaun dekh sakta hai?",
+        "back": "Sirf wahi object jisne use banaya. Baaki sab ko title wala sealed snapshot milta hai, jise wo rakhte aur lautaate hain. Save par copy karo, aur restore par phir se copy karo."
+      }
+    }
+  }
+}

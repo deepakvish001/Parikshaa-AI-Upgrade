@@ -1,0 +1,381 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-exam-form-history",
+  "version": 1,
+  "title": "Exam Form That Remembers Who Moved It",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "oop",
+      "enums",
+      "state-machine"
+    ],
+    "patterns": [
+      "state-machine",
+      "audit-history",
+      "encapsulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own exam office, rules and tests; the common idea of a document with states and a history of its moves.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d0",
+      "module": "State and enums",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `form id student`: a new form with this id (an old one with it is thrown away)\n- `centre id who town`, `correct id who town`: call `setCentre` or `correct`\n- `submit id who`, `lock id who`, `unlock id who`: call the method\n- `state id`: ask for the state and the centre\n- `history id`: ask for the history; the program then empties the list it got\n\nA form is there before it is used.",
+  "output_format": "One line for every command except `form`: the name of the `Result`; for `state` the state and the centre, `-` when there is none; for `history` each move as `who:BEFORE>AFTER`, joined by spaces, or `-` when there is none.",
+  "constraints": "- `2 ≤ q ≤ 2000`\n- `1 ≤ length of id, student, who, town ≤ 12`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A missing centre and an empty history are printed as `-`."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gives-its-own-history.py"
+      },
+      "expect": "WA",
+      "why": "Returns the form's own list, so a reader who empties it wipes out the history."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-back-to-submitted.py"
+      },
+      "expect": "WA",
+      "why": "Unlocks to SUBMITTED every time, so a corrected form may be corrected once more."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-anyone-from-the-office-unlocks.py"
+      },
+      "expect": "WA",
+      "why": "Only keeps the student away from `unlock` and never looks who locked the form."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-centre-changed-before-the-check.py"
+      },
+      "expect": "WA",
+      "why": "Writes the new centre before it checks, so a refused correction has changed the form all the same."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nform f1 asha\ncentre f1 asha pune\nsubmit f1 asha\nsubmit f1 asha\nlock f1 clerk\nstate f1\nhistory f1\n",
+          "expected": "OK\nOK\nWRONG_STATE\nOK\nLOCKED pune\nasha:DRAFT>SUBMITTED clerk:SUBMITTED>LOCKED\n",
+          "explanation": "The second `submit` comes too late: the form is no longer a draft. Two moves were made, one by asha and one by the clerk."
+        },
+        {
+          "input": "14\nform f1 asha\nsubmit f1 asha\ncentre f1 asha pune\nsubmit f1 clerk\nsubmit f1 asha\ncorrect f1 asha thane\nlock f1 asha\nlock f1 head\ncorrect f1 asha satara\nhistory f1\nunlock f1 clerk\nunlock f1 head\nstate f1\nhistory f1\n",
+          "expected": "NO_CENTRE\nOK\nWRONG_PERSON\nOK\nOK\nWRONG_PERSON\nOK\nWRONG_STATE\nasha:DRAFT>SUBMITTED asha:SUBMITTED>CORRECTED head:CORRECTED>LOCKED\nWRONG_PERSON\nOK\nCORRECTED thane\nasha:DRAFT>SUBMITTED asha:SUBMITTED>CORRECTED head:CORRECTED>LOCKED head:LOCKED>CORRECTED\n",
+          "explanation": "The head locked the corrected form, so only the head can unlock it, and it goes back to CORRECTED. The refused correction did not change the centre. The program emptied its first list, and the history is still whole."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nform f1 asha\nstate f1\n",
+          "note": "a new form"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nform f1 asha\nsubmit f1 asha\ncorrect f1 asha pune\nlock f1 clerk\nunlock f1 clerk\nsubmit f1 clerk\nstate f1\nhistory f1\n",
+          "note": "a new form refuses every move, and nothing is remembered"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "12\nform f1 asha\ncentre f1 asha pune\nsubmit f1 asha\nlock f1 clerk\nunlock f1 clerk\nstate f1\ncorrect f1 asha nashik\nlock f1 head\nunlock f1 clerk\nunlock f1 head\nstate f1\nhistory f1\n",
+          "note": "locked from SUBMITTED, unlocked, corrected, locked by another person"
+        },
+        {
+          "input": "9\nform f1 asha\ncentre f1 asha pune\nsubmit f1 asha\ncorrect f1 asha nashik\nlock f1 clerk\nunlock f1 clerk\ncorrect f1 asha satara\nstate f1\nhistory f1\n",
+          "note": "a corrected form is not corrected again after an unlock"
+        },
+        {
+          "input": "7\nform f1 asha\ncentre f1 asha pune\nsubmit f1 asha\ncentre f1 clerk thane\nsubmit f1 clerk\nunlock f1 asha\nstate f1\n",
+          "note": "state is checked before person"
+        },
+        {
+          "input": "12\nform f1 asha\nform f2 ravi\ncentre f1 asha pune\ncentre f2 ravi thane\nsubmit f1 asha\nsubmit f2 ravi\nlock f1 ravi\nlock f2 ravi\nlock f2 asha\nunlock f1 ravi\nhistory f1\nhistory f2\n",
+          "note": "two forms, the student of one may lock the other"
+        },
+        {
+          "input": "9\nform f1 asha\ncentre f1 asha pune\ncentre f1 asha thane\nsubmit f1 asha\nlock f1 clerk\nhistory f1\nunlock f1 head\nunlock f1 clerk\nhistory f1\n",
+          "note": "the history is read while the form is locked"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "single"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "wild"
+        ],
+        [
+          4,
+          80,
+          "locks"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "mix"
+        ],
+        [
+          12,
+          600,
+          "locks"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "wild"
+        ],
+        [
+          22,
+          300,
+          "locks"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Four methods move the form. Let them share one private method that writes the move down and changes the state.",
+    "Do all the checks before anything changes. Then a refused call cannot leave half a change behind.",
+    "For `unlock` you need who locked it and from where. The last move in the history already says both."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a move, O(m) for the history",
+      "space": "O(m)",
+      "summary": "Extra fields for everything: a flag for corrected, the name of the locker, the state before the lock. Each must be kept right by hand, and one of them soon tells another story than the history."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a move, O(m) for the history",
+      "space": "O(m)",
+      "summary": "Every method checks first and then goes through one private `move`, which notes and changes together; `unlock` reads the last note."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "An exam form must go back to where it was before the lock. Which field do you add?",
+    "back": "None. The last move in the history says who locked it and from which state. One private method writes the move and changes the state together."
+  },
+  "related": [
+    "lld-parcel-allowed-moves",
+    "lld-match-status-by-score"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Exam form jo yaad rakhta hai kisne aage badhaya",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `form id student`: is id ka naya form (is id ka purana phenk diya jaata hai)\n- `centre id who town`, `correct id who town`: `setCentre` ya `correct` call karo\n- `submit id who`, `lock id who`, `unlock id who`: method call karo\n- `state id`: state aur centre poocho\n- `history id`: history poocho; program phir mili hui list ko khaali kar deta hai\n\nIstemal se pehle form maujood hota hai.",
+      "output_format": "`form` ko chhodkar har command ke liye ek line: `Result` ka naam; `state` ke liye state aur centre, na ho to `-`; `history` ke liye har move `who:BEFORE>AFTER` ki tarah, space se jude hue, ya `-` jab koi na ho.",
+      "constraints": "- `2 ≤ q ≤ 2000`\n- `1 ≤ length of id, student, who, town ≤ 12`",
+      "statement_rules": {
+        "output_when_empty": "Centre na ho ya history khaali ho to `-` print hota hai."
+      },
+      "hints": [
+        "Chaar methods form ko badhate hain. Unhe ek private method share karne do jo move likhta hai aur state badalta hai.",
+        "Kuch bhi badalne se pehle saare checks karo. Phir mana hua call aadha badlaav peeche nahi chhod sakta.",
+        "`unlock` ke liye chahiye ki kisne lock kiya aur kahan se. History ka aakhri move dono pehle se batata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har cheez ke liye alag field: corrected ka flag, lock karne wale ka naam, lock se pehle ki state. Har ek ko haath se sahi rakhna padta hai, aur jaldi hi koi ek history se alag kahani batata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har method pehle check karta hai aur phir ek hi private `move` se jaata hai, jo likhna aur badalna saath karta hai; `unlock` aakhri note padhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Doosra `submit` der se aata hai: form ab draft nahi hai. Do moves hue, ek asha ka aur ek clerk ka."
+            },
+            {
+              "explanation": "Head ne corrected form lock kiya, isliye sirf head unlock kar sakta hai, aur form wapas CORRECTED hota hai. Mana hue correction ne centre nahi badla. Program ne apni pehli list khaali kar di, aur history ab bhi poori hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Exam form ko lock se pehle wali state mein wapas jaana hai. Kaun sa field jodoge?",
+        "back": "Koi nahi. History ka aakhri move batata hai kisne lock kiya aur kis state se. Ek private method move likhna aur state badalna saath karta hai."
+      }
+    }
+  }
+}

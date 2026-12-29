@@ -1,0 +1,383 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-form-with-any-rules",
+  "version": 1,
+  "title": "Admission Form That Runs Any Validator",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "oop",
+      "clean-code",
+      "validation"
+    ],
+    "patterns": [
+      "interface",
+      "open-closed"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own admission form, rules, words and tests; the common idea of a list of validators behind one interface.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d0",
+      "module": "Interfaces",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one command:\n\n- `new`: a new form without rules (one is open at the beginning); the values stay\n- `min field least`, `digits field`, `oneof field k word1 ... wordk`: make a validator and add it for the field\n- `extra word`: the program adds `word` to its list of the last `oneof`; before the first `oneof` nothing happens\n- `fresh field`: add the program's own validator for the field; the program has only one `Fresh`, and all fields and forms get this same object\n- `set field text`: put a text into the values\n- `clear`: empty the values\n- `check`: check the values with the form",
+  "output_format": "One line for every `check`: the parts of the list with single spaces, or `-` when there is no problem.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ least ≤ 10, 1 ≤ k ≤ 5`\n- `every word, text and field has 1 to 10 letters from a-z and 0-9`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "least",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A form without rules finds no problem, so the line is \"-\". There is at least one check."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-callers-list.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the program's own list instead of a copy, so a word added later is suddenly allowed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-at-the-first.py"
+      },
+      "expect": "WA",
+      "why": "Returns as soon as one rule finds a problem, so the other problems are not told and later rules are not asked."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-groups-by-field.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the rules in one list for each field, so the order across the fields is lost."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nmin phone 4\ndigits phone\noneof house 2 red blue\nset phone 12a45\nset house red\ncheck\nset phone 98765\ncheck\n",
+          "expected": "phone:not-digits\n-\n",
+          "explanation": "`12a45` is long enough but has a letter in it, and red is in the list. After the phone is mended, no rule finds a problem."
+        },
+        {
+          "input": "9\noneof city 1 pune\nfresh roll\nmin city 5\nextra agra\nset city agra\nset roll 7\ncheck\nclear\ncheck\n",
+          "expected": "city:not-listed city:short\ncity:not-listed city:short\n",
+          "explanation": "The program added agra to its own list, not to the validator. Agra also has fewer than 5 letters. In the second check both texts are empty, and `Fresh` hears the empty text for the first time."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\ncheck\n",
+          "note": "a form without rules"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nmin a 3\nset a abc\ncheck\nset a ab\ncheck\nclear\ncheck\n",
+          "note": "exactly the least length and one letter less"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nmin a 3\ndigits b\ndigits a\nmin b 9\nset b x\ncheck\n",
+          "note": "the order of the rules goes across the fields"
+        },
+        {
+          "input": "7\noneof a 2 red blue\nset a green\ncheck\nextra green\ncheck\nset a blue\ncheck\n",
+          "note": "a word is added to the list after the validator was made"
+        },
+        {
+          "input": "6\nfresh a\nfresh b\nset a 5\nset b 5\ncheck\ncheck\n",
+          "note": "one validator for two fields, asked about the same text"
+        },
+        {
+          "input": "5\ndigits a\nmin b 1\noneof c 1 x\nfresh d\ncheck\n",
+          "note": "fields without a value"
+        },
+        {
+          "input": "7\nmin a 5\nset a x\ncheck\nnew\ncheck\ndigits a\ncheck\n",
+          "note": "a new form has no old rules, the values stay"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "list"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "list"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "list"
+        ],
+        [
+          22,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The form needs only one word from a validator, or an empty text. It does not matter who says it.",
+    "The order of the answers is the order of `addRule`, across all fields. Which one structure keeps exactly that?",
+    "Keep a list of pairs, field and validator. `OneOf` makes a list of its own from the words it gets."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r) for a check",
+      "space": "O(r)",
+      "summary": "A `check` with an if for every kind of rule and its settings in the form. A new kind of rule means changing the form."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r) for a check",
+      "space": "O(r)",
+      "summary": "One list of pairs, field and validator, in the order of adding; `check` walks it once and collects the words that are not empty."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How does a form run rules that somebody else writes later?",
+    "back": "It keeps a list of pairs, field and validator, and asks each for a problem. It never asks what kind of rule it is."
+  },
+  "related": [
+    "lld-canteen-ways-to-pay",
+    "lld-editor-plug-in-commands"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Admission form jo koi bhi validator chalaye",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek mein ek command hai:\n\n- `new`: bina rules ka naya form (shuru mein ek khula hota hai); values wahi rehti hain\n- `min field least`, `digits field`, `oneof field k word1 ... wordk`: validator banao aur field ke liye add karo\n- `extra word`: program apni pichhle `oneof` wali list mein `word` jodta hai; pehle `oneof` se pehle kuch nahi hota\n- `fresh field`: program ka apna validator field ke liye add karo; program ke paas ek hi `Fresh` hai, aur saare fields aur forms ko wahi object milta hai\n- `set field text`: values mein ek text rakho\n- `clear`: values khaali karo\n- `check`: form se values check karo",
+      "output_format": "Har `check` ke liye ek line: list ke hisse beech mein ek space ke saath, ya `-` jab koi problem na ho.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ least ≤ 10, 1 ≤ k ≤ 5`\n- `every word, text and field has 1 to 10 letters from a-z and 0-9`",
+      "statement_rules": {
+        "output_when_empty": "Bina rules wale form ko koi problem nahi milti, isliye line \"-\" hai. Kam se kam ek check hota hai."
+      },
+      "hints": [
+        "Form ko validator se sirf ek shabd ya khaali text chahiye. Kisne kaha, isse farak nahi padta.",
+        "Jawab ka kram `addRule` ka kram hai, saare fields ko milakar. Kaunsa ek structure bilkul yahi rakhta hai?",
+        "Pairs ki list rakho, field aur validator. `OneOf` mile hue words se apni khud ki list banata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Aisa `check` jisme har kism ke rule ka if ho aur settings form mein hon. Nayi kism ka rule matlab form badalna."
+        },
+        {
+          "name": "optimal",
+          "summary": "Field aur validator ke pairs ki ek list, add hone ke kram mein; `check` us par ek baar chalta hai aur jo shabd khaali nahi unhe jama karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`12a45` kaafi lamba hai par usme ek letter hai, aur red list mein hai. Phone theek hone ke baad kisi rule ko problem nahi milti."
+            },
+            {
+              "explanation": "Program ne agra apni list mein joda, validator mein nahi. Agra mein 5 se kam letters bhi hain. Doosre check mein dono text khaali hain, aur `Fresh` khaali text pehli baar sunta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Form un rules ko kaise chalata hai jo koi aur baad mein likhega?",
+        "back": "Wo field aur validator ke pairs ki list rakhta hai, aur har ek se problem poochta hai. Kabhi nahi poochta ki rule kis kism ka hai."
+      }
+    }
+  }
+}

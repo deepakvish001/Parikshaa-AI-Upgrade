@@ -1,0 +1,390 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-price-catalogue-many-readers",
+  "version": 1,
+  "title": "Price Catalogue for Many Readers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "concurrency",
+      "clean-code",
+      "read-write-lock"
+    ],
+    "patterns": [
+      "read-write-lock",
+      "defensive-copy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own shop catalogue, commands and tests; the common idea of letting readers share a lock that a writer holds alone.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d8",
+      "module": "Safe shared state",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `put n p`, `price n`, `or n p` (`priceOr`)\n- `under x`: `find` the names with a price of at most `x`\n- `up x`: `reprice` by adding `x`; the rule refuses a price above 1000\n- `snap`: keep a snapshot, `old`: print the kept one (empty at the start)\n- `wipe`: take a new snapshot, try to clear it, and count the items of the catalogue\n- `break`: `reprice` with a rule that throws at the last item\n- `together k`: `k` threads call `find` at once\n- `mid x`: like `up x`; when the rule comes to the last item, a second thread reads everything with `find`\n- `clash n p`: like `up 1`; when the rule comes to the last item, a second thread calls `put(n, p)`\n- `hold n p`: `find` everything; at its first item a second thread calls `put(n, p)`",
+  "output_format": "One line for every command but `snap`. Numbers and names as returned; `-` for an empty list; items as `name:price`. `up`: `yes` or `no`. `break`: `broken`, or `yes` when the catalogue is empty. `together`: `together` when all filters ran at the same time, else `in turn`; `empty` when there are no items. `mid`: `whole` when the reader saw all old or all new prices, else `torn`, then `yes` or `no`. `clash`: `yes` or `no`, then what `put` returned. `hold`: the items that `find` saw, then what `put` returned. When the rule or the filter never comes that far, the second thread starts afterwards. If a command never ends, the program prints `STUCK`.",
+  "constraints": "- `1 ≤ q ≤ 300`\n- `a name is made of a-z, 0-9, _ or -; at most 20 different names`\n- `1 ≤ p, x ≤ 1000`\n- `2 ≤ k ≤ 8`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "rupees"
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "rupees"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 2,
+      "max": 8,
+      "note": "threads"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty list prints a dash. At least one command prints a line."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-one-lock-for-readers-too.java"
+      },
+      "expect": "WA",
+      "why": "Lets a reader take the lock that shuts everybody out, so many readers stand in one line."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-readers-take-no-lock.java"
+      },
+      "expect": "WA",
+      "why": "Thinks that reading needs no lock, so a put changes the map while find walks through it."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-asks-to-write-while-reading.java"
+      },
+      "expect": "WA",
+      "why": "Asks for the write lock while it still holds the read lock, and so waits for itself for ever."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-changes-the-map-in-place.java"
+      },
+      "expect": "WA",
+      "why": "Writes each new price as soon as the rule has answered, so a refusal in the middle leaves some prices changed."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-snapshot-is-only-a-view.java"
+      },
+      "expect": "WA",
+      "why": "Hands out a read-only view of its own map; nobody can change it, but it shows every later change."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-works-on-an-old-copy.java"
+      },
+      "expect": "WA",
+      "why": "Asks the rule outside the lock on a copy and stores the result afterwards, so a put in between is lost."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nput rice 60\nput dal 90\nput rice 62\nor dal 5\nunder 70\nup 10\nunder 1000\nprice salt\n",
+          "expected": "-1\n-1\n60\n90\nrice\nyes\ndal rice\n-1\n",
+          "explanation": "put returns the old price, or -1 for a new name. dal is there already, so or leaves its 90. After up the prices are 100 and 72."
+        },
+        {
+          "input": "11\nor tea 995\nor atta 40\nsnap\nup 10\ntogether 3\nmid 5\nclash atta 30\nhold atta 31\nprice atta\nold\nwipe\n",
+          "expected": "995\n40\nno\ntogether\nwhole yes\nno 45\natta:30 tea:1000 30\n31\natta:40 tea:995\n2\n",
+          "explanation": "up 10 would bring tea to 1005, so no price changes. mid adds 5 to both. clash is refused at tea, and put then finds atta at 45. hold still sees 30, because it began before the put. The old snapshot never changed."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nunder 1000\nold\n",
+          "note": "an empty catalogue"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nput a 990\nput b 1\nup 10\nup 1\nprice a\nprice b\n",
+          "note": "exactly 1000 is allowed, 1001 is not"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nwipe\nbreak\nup 5\ntogether 4\nmid 3\nclash a 7\nsnap\nold\n",
+          "note": "every command on an empty catalogue"
+        },
+        {
+          "input": "7\nput a 5\nput b 6\nbreak\ntogether 8\nmid 1\nhold c 9\nunder 1000\n",
+          "note": "a rule that throws, and then other threads that need the locks"
+        },
+        {
+          "input": "8\nput a 5\nsnap\nput b 6\nput a 7\nup 3\nold\nwipe\nunder 1000\n",
+          "note": "a snapshot stays as it was, and clearing one changes nothing"
+        },
+        {
+          "input": "6\nput a 1\nput m 2\nput z 3\nhold z 9\nhold zz 4\nunder 1000\n",
+          "note": "a put of the last name while find is at the first"
+        },
+        {
+          "input": "7\nput a 10\nput b 20\nclash a 500\nclash c 600\nprice a\nprice b\nprice c\n",
+          "note": "a put during a reprice, of a name already asked and of a new one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          "race"
+        ],
+        [
+          4,
+          40,
+          "calm"
+        ],
+        [
+          5,
+          50,
+          "race"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          150,
+          "large"
+        ],
+        [
+          12,
+          300,
+          "calm"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          70,
+          "race"
+        ],
+        [
+          22,
+          90,
+          "race"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which methods only read? They may share the catalogue with each other, but not with a method that changes it.",
+    "A read lock cannot be turned into a write lock: a thread that asks for it waits for itself. `priceOr` must let go first, take the write lock, and look again.",
+    "Let `reprice` fill a new map and put it in place only at the end, so that a refusal or an exception has nothing to undo. Unlock in `finally`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) for a find",
+      "space": "O(n)",
+      "summary": "One ordinary lock on every method. Nothing is ever torn, but the many slow readers stand in one line."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) for a find, a reprice or a snapshot",
+      "space": "O(n)",
+      "summary": "A read lock that readers share, a write lock for one writer alone, and a new map that is put in place only when it is complete."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A catalogue is read by very many threads and changed by few. How do readers run together, and what must a writer take care of?",
+    "back": "A read-write lock: readers share it, a writer is alone. The writer builds the new map first and puts it in place at the end. Never ask for the write lock while holding the read lock, and give out copies."
+  },
+  "related": [
+    "lld-settings-swapped-one-step",
+    "lld-registry-makes-each-once"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Price catalogue jise bahut saare readers padhte hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `put n p`, `price n`, `or n p` (`priceOr`)\n- `under x`: `find` se wo naam jinka price zyada se zyada `x` hai\n- `up x`: `x` jodkar `reprice`; rule 1000 se upar ke price ko mana karta hai\n- `snap`: ek snapshot rakh lo, `old`: rakha hua print karo (shuru mein khaali)\n- `wipe`: naya snapshot lo, use khaali karne ki koshish karo, aur catalogue ke items gino\n- `break`: aise rule se `reprice` jo aakhri item par throw karta hai\n- `together k`: `k` threads ek saath `find` call karte hain\n- `mid x`: `up x` jaisa; jab rule aakhri item par pahunche, doosra thread `find` se sab padhta hai\n- `clash n p`: `up 1` jaisa; jab rule aakhri item par pahunche, doosra thread `put(n, p)` call karta hai\n- `hold n p`: `find` se sab padho; pehle item par doosra thread `put(n, p)` call karta hai",
+      "output_format": "`snap` ke alawa har command ke liye ek line. Numbers aur naam jaise return hue; khaali list ke liye `-`; items `name:price` ki tarah. `up`: `yes` ya `no`. `break`: `broken`, ya `yes` jab catalogue khaali hai. `together`: saare filters ek hi waqt chale to `together`, warna `in turn`; items na hon to `empty`. `mid`: reader ne saare purane ya saare naye price dekhe to `whole`, warna `torn`, phir `yes` ya `no`. `clash`: `yes` ya `no`, phir `put` ne kya diya. `hold`: `find` ne jo items dekhe, phir `put` ne kya diya. Rule ya filter wahan tak pahunche hi na, to doosra thread baad mein shuru hota hai. Koi command khatam hi na ho to program `STUCK` likhta hai.",
+      "constraints": "- `1 ≤ q ≤ 300`\n- `a name is made of a-z, 0-9, _ or -; at most 20 different names`\n- `1 ≤ p, x ≤ 1000`\n- `2 ≤ k ≤ 8`",
+      "statement_rules": {
+        "output_when_empty": "Khaali list ke liye dash print hota hai. Kam se kam ek command line print karti hai."
+      },
+      "hints": [
+        "Kaunse methods sirf padhte hain? Wo catalogue aapas mein share kar sakte hain, par badalne wale method ke saath nahi.",
+        "Read lock ko write lock mein nahi badal sakte: aisa maangne wala thread apna hi wait karta hai. `priceOr` pehle chhode, write lock le, aur phir se dekhe.",
+        "`reprice` naya map bhare aur use ant mein hi jagah par rakhe, taaki mana hone ya exception par kuch wapas na karna pade. Unlock `finally` mein karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har method par ek aam lock. Kuch kabhi aadha nahi dikhta, par saare slow readers ek line mein khade rehte hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek read lock jo readers share karte hain, ek akele writer ka write lock, aur naya map jo poora hone par hi jagah par rakha jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "put purana price deta hai, ya naye naam ke liye -1. dal pehle se hai, isliye or uska 90 rehne deta hai. up ke baad price 100 aur 72 hain."
+            },
+            {
+              "explanation": "up 10 se tea 1005 ho jaata, isliye koi price nahi badalta. mid dono mein 5 jodta hai. clash tea par mana hota hai, aur put phir atta ko 45 par paata hai. hold ab bhi 30 dekhta hai, kyunki wo put se pehle shuru hua. Purana snapshot kabhi nahi badla."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Catalogue ko bahut saare threads padhte hain aur kam badalte hain. Readers saath kaise chalein, aur writer kis baat ka dhyan rakhe?",
+        "back": "Read-write lock: readers use share karte hain, writer akela hota hai. Writer pehle naya map banata hai aur ant mein jagah par rakhta hai. Read lock pakde hue write lock kabhi mat maango, aur copy hi bahar do."
+      }
+    }
+  }
+}

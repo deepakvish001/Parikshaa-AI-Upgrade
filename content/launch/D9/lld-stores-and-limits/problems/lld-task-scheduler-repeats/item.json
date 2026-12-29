@@ -1,0 +1,439 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-task-scheduler-repeats",
+  "version": 1,
+  "title": "Task Scheduler with Repeats and Waiting Tasks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "machine-coding",
+      "scheduling"
+    ],
+    "patterns": [
+      "command",
+      "graph-cycle-check"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own contract, order rules and tests; running jobs by time, priority and dependency is a common idea of every scheduler.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d9",
+      "module": "Stores and limits",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `new`: start a new scheduler (an empty one is there at the beginning)\n- `add name priority start every kind`: `kind` is the program's job: `ok` always goes well, `bad` always fails, `second` fails at its first run and goes well after that, `adds` goes well and calls `add(name-x, 5, now, 0, …)` with an `ok` job, where `name-x` is its own name and `-x`\n- `after name other`, `cancel name`: call `runAfter`, `cancel`\n- `run now`: calls `runDue`\n- `runs name`: at which times jobs under this name ran since the last `new`; the program notes this itself\n\nThe times `now` never get smaller, but may start again after `new`.",
+  "output_format": "One line for every command except `new`: `yes` or `no` for `add`, `after` and `cancel`; the names for `run` and the times for `runs`, split by spaces, or `-` when there are none.",
+  "constraints": "- `1 ≤ q ≤ 300`\n- `1 ≤ priority ≤ 9`\n- `0 ≤ start, now ≤ 1000000`\n- `0 ≤ every ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "priority",
+      "type": "int",
+      "min": 1,
+      "max": 9,
+      "note": "9 is the most important"
+    },
+    {
+      "name": "start",
+      "type": "int",
+      "min": 0,
+      "max": 1000000,
+      "note": "seconds"
+    },
+    {
+      "name": "every",
+      "type": "int",
+      "min": 0,
+      "max": 1000,
+      "note": "seconds, 0 for a single run"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no task can run, runDue returns an empty list and the line is a dash. Every input has at least one command besides new.",
+    "ties": "Equal priority: the earlier due time first. Equal due time too: the task that was added first."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-list-made-at-the-start.py"
+      },
+      "expect": "WA",
+      "why": "Sorts the tasks that can run once and works through that list, so a task that becomes free or is added on the way is left out."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-run-is-enough.py"
+      },
+      "expect": "WA",
+      "why": "Frees the waiting tasks after any run of the other one, also after a failed one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sees-only-short-circles.py"
+      },
+      "expect": "WA",
+      "why": "Checks only whether the two tasks wait for each other directly, so a circle over a third task is let in."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-catches-up-old-runs.py"
+      },
+      "expect": "WA",
+      "why": "Counts the next time from the old due time, so a task that is late runs several times in one call."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cancel-leaves-the-link.py"
+      },
+      "expect": "WA",
+      "why": "Removes the task but not the links to it, so the tasks that waited for it wait for ever."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\nadd bake 5 10 0 ok\nadd mix 1 0 0 ok\nadd clean 3 0 20 ok\nafter bake mix\nafter mix bake\nrun 0\nrun 10\nrun 20\nruns clean\n",
+          "expected": "yes\nyes\nyes\nyes\nno\nclean mix\nbake\nclean\n0 20\n",
+          "explanation": "mix cannot wait for bake, because bake already waits for mix. At 0 clean goes before mix by priority. bake is due at 10 and mix has gone well by then. clean comes again at 20."
+        },
+        {
+          "input": "12\nadd cook 9 0 0 ok\nadd shop 1 0 5 second\nafter cook shop\nrun 0\nrun 7\nrun 12\nadd plan 2 12 0 adds\nrun 12\nrun 13\ncancel shop\ncancel shop\nruns shop\n",
+          "expected": "yes\nyes\nyes\nshop\nshop cook\nshop\nyes\nplan plan-x\n-\nyes\nno\n0 7 12\n",
+          "explanation": "The first run of shop fails, so cook goes on waiting. At 7 shop goes well, and cook runs in the same call. shop was due at 5 but ran at 7, so it comes again at 12. plan adds plan-x while it runs."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nrun 5\n",
+          "note": "an empty scheduler"
+        },
+        {
+          "input": "5\ncancel mix\nafter mix bake\nadd mix 1 0 0 ok\nafter mix bake\nruns mix\n",
+          "note": "unknown names everywhere"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nadd mix 1 5 5 ok\nrun 4\nrun 5\nrun 9\nrun 10\n",
+          "note": "one second before the due time, and exactly at it"
+        },
+        {
+          "input": "3\nadd mix 1 0 0 ok\nafter mix mix\nrun 0\n",
+          "note": "a task cannot wait for itself"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nadd a 1 0 0 ok\nadd b 1 0 0 ok\nadd c 1 0 0 ok\nadd d 9 0 0 ok\nafter a b\nafter b c\nafter c d\nafter d a\nafter a b\n",
+          "note": "a circle over four tasks, and the same link twice"
+        },
+        {
+          "input": "5\nadd mix 1 0 2 ok\nrun 9\nrun 10\nrun 11\nruns mix\n",
+          "note": "very late: a repeating task runs once in a call, then counts from now"
+        },
+        {
+          "input": "5\nadd late 3 4 0 ok\nadd early 3 1 0 ok\nadd twin 3 1 0 ok\nadd top 4 5 0 ok\nrun 6\n",
+          "note": "equal priority: the earlier due time wins, then the order of adding"
+        },
+        {
+          "input": "7\nadd mix 1 0 0 bad\nadd bake 9 0 0 ok\nafter bake mix\nrun 0\nrun 1\ncancel mix\nrun 1\n",
+          "note": "a task that waits for one that fails for good, until that is cancelled"
+        },
+        {
+          "input": "11\nadd mix 1 0 0 ok\nrun 0\nadd mix 1 0 0 ok\ncancel mix\nadd mix 1 9 0 ok\nadd bake 1 0 0 ok\nafter bake mix\nrun 1\nrun 9\nafter mix bake\nruns mix\n",
+          "note": "a finished task keeps its name; after a cancel the name is new and has gone well no longer"
+        },
+        {
+          "input": "7\nadd mix 1 0 1 ok\nrun 0\nadd bake 1 0 0 ok\nafter bake mix\nafter mix bake\nrun 0\nruns bake\n",
+          "note": "waiting for one that has gone well already, and fails later"
+        },
+        {
+          "input": "5\nadd plan 9 0 0 adds\nadd slow 1 0 0 ok\nadd fast 6 0 0 ok\nrun 0\ncancel plan-x\n",
+          "note": "a task added by a job goes before one of lower priority"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "chain"
+        ],
+        [
+          4,
+          80,
+          "fails"
+        ],
+        [
+          5,
+          80,
+          "adds"
+        ],
+        [
+          6,
+          150,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          300,
+          "large"
+        ],
+        [
+          12,
+          300,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "chain"
+        ],
+        [
+          22,
+          300,
+          "fails"
+        ],
+        [
+          23,
+          300,
+          "adds"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does one task have to know about itself to answer \"can I run now\"? Put that in a class of its own.",
+    "`runDue` is a loop: look at all tasks, choose the best one that can run, run it, look again. A list made at the start gets old after the first run.",
+    "For the circle, start at `other` and follow what it waits for, and what those wait for. If you come to `name`, refuse the new link."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(t · r) for a call, t tasks and r runs",
+      "space": "O(t²)",
+      "summary": "One method with parallel maps for due times, priorities, repeats and links, and a branch for each kind of work. It can be right, but every rule reaches into every map."
+    },
+    {
+      "name": "optimal",
+      "time": "O(t) for each run, besides the links",
+      "space": "O(t²)",
+      "summary": "A task object knows when it can run and what a run changes; the scheduler chooses, looks for circles and calls the job without knowing what it does."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A scheduler has just run one task. Why must it look at all the tasks again before the next one?",
+    "back": "The run may have changed what can run: a waiting task is free now, or the job added a new one. A list made at the start is already old."
+  },
+  "related": [
+    "lld-message-queue-groups",
+    "lld-rate-limiter-client-rules"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Repeat aur intezaar wale tasks ka scheduler",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `new`: naya scheduler shuru karo (shuru mein ek khaali hota hai)\n- `add name priority start every kind`: `kind` program ka job hai: `ok` hamesha theek chalta hai, `bad` hamesha fail, `second` pehli baar fail aur uske baad theek, `adds` theek chalta hai aur `ok` job ke saath `add(name-x, 5, now, 0, …)` call karta hai, jahan `name-x` uska apna naam aur `-x` hai\n- `after name other`, `cancel name`: `runAfter`, `cancel` ko call karo\n- `run now`: `runDue` ko call karta hai\n- `runs name`: pichhle `new` ke baad is naam ke jobs kin times par chale; ye program khud likhta hai\n\n`now` ke times kabhi chhote nahi hote, par `new` ke baad phir shuru ho sakte hain.",
+      "output_format": "`new` ke alawa har command ke liye ek line: `add`, `after` aur `cancel` ke liye `yes` ya `no`; `run` ke liye naam aur `runs` ke liye times, spaces se alag, ya kuch na ho to `-`.",
+      "constraints": "- `1 ≤ q ≤ 300`\n- `1 ≤ priority ≤ 9`\n- `0 ≤ start, now ≤ 1000000`\n- `0 ≤ every ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Koi task na chal sake to runDue khaali list deta hai aur line mein dash hota hai. Har input mein new ke alawa kam se kam ek command hota hai.",
+        "ties": "Priority barabar ho to pehle ka due time pehle. Wo bhi barabar ho to jo task pehle joda gaya."
+      },
+      "hints": [
+        "\"Kya main abhi chal sakta hoon\" ka jawab dene ke liye task ko apne baare mein kya pata hona chahiye? Use apni class mein rakho.",
+        "`runDue` ek loop hai: saare tasks dekho, jo chal sakte hain unme sabse achha chuno, chalao, phir dekho. Shuru mein bani list pehle run ke baad purani ho jaati hai.",
+        "Chakkar ke liye `other` se shuru karo aur dekho wo kiska intezaar karta hai, aur wo sab kiska. Agar `name` tak pahunch gaye to naya link mana karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek method jisme due time, priority, repeat aur links ke alag maps hon, aur har kism ke kaam ki branch. Sahi ho sakta hai, par har niyam har map mein haath daalta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Task object jaanta hai ki wo kab chal sakta hai aur run se kya badalta hai; scheduler chunta hai, chakkar dekhta hai aur job ko call karta hai bina jaane ki wo kya karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "mix bake ka intezaar nahi kar sakta, kyunki bake pehle se mix ka karta hai. 0 par clean priority se mix se pehle chalta hai. bake 10 par due hai aur tab tak mix theek se chal chuka hai. clean 20 par phir aata hai."
+            },
+            {
+              "explanation": "shop ka pehla run fail hota hai, isliye cook rukta hai. 7 par shop theek chalta hai aur cook usi call mein chalta hai. shop 5 par due tha par 7 par chala, isliye phir 12 par aata hai. plan chalte hue plan-x jodta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Scheduler ne abhi ek task chalaya. Agle se pehle use saare tasks phir se kyun dekhne chahiye?",
+        "back": "Run se badal sakta hai ki kaun chal sakta hai: ruka hua task khul gaya, ya job ne naya jod diya. Shuru mein bani list ab purani hai."
+      }
+    }
+  }
+}

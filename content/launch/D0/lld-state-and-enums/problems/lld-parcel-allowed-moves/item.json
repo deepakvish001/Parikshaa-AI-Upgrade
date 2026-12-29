@@ -1,0 +1,373 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-parcel-allowed-moves",
+  "version": 1,
+  "title": "Parcel Status with Allowed Moves",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "oop",
+      "enums",
+      "state-machine"
+    ],
+    "patterns": [
+      "enum",
+      "state-machine",
+      "encapsulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own courier, statuses, rules and tests; the common idea of a table of allowed moves.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d0",
+      "module": "State and enums",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `new name`: a new parcel with this name (an old one with it is forgotten)\n- `move name STATUS`: ask for this move\n- `status name`: ask for the status and the number of moves\n- `next name`: ask for the allowed statuses; the program then empties the list it got\n- `closed name`: ask whether the parcel is closed\n\nA parcel is there before it is used.",
+  "output_format": "One line for every command except `new`. `move` and `closed` print `yes` or `no`. `status` prints the status and the number of moves. `next` prints the statuses joined by spaces, or `-` when there is none.",
+  "constraints": "- `2 ≤ q ≤ 2000`\n- `1 ≤ length of name ≤ 12`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty list of statuses is printed as `-`. At least one command that prints is given."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hands-out-its-own-table.py"
+      },
+      "expect": "WA",
+      "why": "Returns the list of the table itself, so a caller who empties it takes the moves from every parcel."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-later-status.py"
+      },
+      "expect": "WA",
+      "why": "Compares places in the enum, so a parcel may skip steps and can never come back to the hub."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-before-it-looks.py"
+      },
+      "expect": "WA",
+      "why": "Counts the move before it checks it, so refused moves are counted too."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nnew saree\nmove saree PICKED\nmove saree HUB\nmove saree OUT\nnext saree\nmove saree DELIVERED\nstatus saree\nclosed saree\n",
+          "expected": "yes\nyes\nyes\nHUB DELIVERED RETURNED\nyes\nDELIVERED 4\nyes\n",
+          "explanation": "Every move follows the list. From OUT three statuses are allowed. After four moves the parcel is delivered, and no move is left."
+        },
+        {
+          "input": "11\nnew saree\nnew books\nmove saree OUT\nstatus saree\nnext saree\nnext books\nmove books CANCELLED\nmove books PICKED\nnext books\nmove saree PICKED\nstatus saree\n",
+          "expected": "no\nBOOKED 0\nPICKED CANCELLED\nPICKED CANCELLED\nyes\nno\n-\nyes\nPICKED 1\n",
+          "explanation": "BOOKED cannot go to OUT, so nothing changes and nothing is counted. The program emptied the first list it got, but the second parcel still has both moves. A cancelled parcel stays cancelled."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nnew lamp\nstatus lamp\n",
+          "note": "a new parcel"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "11\nnew a\nnew b\nmove a CANCELLED\nclosed a\nnext a\nmove b PICKED\nmove b HUB\nmove b OUT\nmove b RETURNED\nclosed b\nmove b HUB\n",
+          "note": "two statuses that have no move left"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "11\nnew lamp\nmove lamp PICKED\nmove lamp HUB\nmove lamp OUT\nmove lamp HUB\nstatus lamp\nmove lamp OUT\nmove lamp HUB\nmove lamp OUT\nmove lamp DELIVERED\nstatus lamp\n",
+          "note": "back to the hub twice, then delivered"
+        },
+        {
+          "input": "5\nnew lamp\nmove lamp BOOKED\nmove lamp PICKED\nmove lamp PICKED\nstatus lamp\n",
+          "note": "a move to the present status is refused"
+        },
+        {
+          "input": "6\nnew lamp\nnext lamp\nnext lamp\nmove lamp PICKED\nnext lamp\nmove lamp HUB\n",
+          "note": "the list was emptied, the move must still work"
+        },
+        {
+          "input": "8\nnew lamp\nmove lamp PICKED\nmove lamp CANCELLED\nmove lamp OUT\nmove lamp DELIVERED\nmove lamp BOOKED\nstatus lamp\nclosed lamp\n",
+          "note": "a picked parcel cannot be cancelled or skip the hub"
+        },
+        {
+          "input": "7\nnew lamp\nmove lamp CANCELLED\nnew lamp\nstatus lamp\nclosed lamp\nmove lamp PICKED\nstatus lamp\n",
+          "note": "a new parcel with an old name starts again"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "single"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "wild"
+        ],
+        [
+          4,
+          80,
+          "back"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "mix"
+        ],
+        [
+          12,
+          2000,
+          "back"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "wild"
+        ],
+        [
+          22,
+          400,
+          "back"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The allowed moves are a table: for each status, a short list of statuses. Write them as data, not as many `if`s.",
+    "`moveTo`, `nextStatuses` and `isClosed` can all read the same table.",
+    "In `moveTo` look first, return false if the table does not have it, and only then change the status and the count."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a call",
+      "space": "O(1)",
+      "summary": "A chain of `if`s over present and wanted status in `moveTo`, a second one in `nextStatuses`, a third in `isClosed`. Three copies of one rule soon say different things."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a call",
+      "space": "O(1)",
+      "summary": "One table from a status to its allowed next ones, read by all three methods and never handed out."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Where do the allowed moves of a parcel's status live, and who reads them?",
+    "back": "In one table from a status to its next ones. The move, the list and the closed check all read it, and callers only ever get a copy."
+  },
+  "related": [
+    "lld-room-fan-speeds",
+    "lld-exam-form-history",
+    "lld-match-status-by-score"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Parcel ka status aur allowed moves",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `new name`: is naam ka naya parcel (is naam ka purana bhula diya jaata hai)\n- `move name STATUS`: ye move maango\n- `status name`: status aur moves ki ginti poocho\n- `next name`: allowed statuses poocho; program phir mili hui list ko khaali kar deta hai\n- `closed name`: poocho ki parcel band ho chuka hai ya nahi\n\nIstemal se pehle parcel maujood hota hai.",
+      "output_format": "`new` ko chhodkar har command ke liye ek line. `move` aur `closed` `yes` ya `no` print karte hain. `status` status aur moves ki ginti print karta hai. `next` statuses ko space se jodkar print karta hai, ya `-` jab koi na ho.",
+      "constraints": "- `2 ≤ q ≤ 2000`\n- `1 ≤ length of name ≤ 12`",
+      "statement_rules": {
+        "output_when_empty": "Statuses ki khaali list `-` print hoti hai. Kam se kam ek command kuch print karti hai."
+      },
+      "hints": [
+        "Allowed moves ek table hain: har status ke liye statuses ki chhoti list. Inhe data ki tarah likho, bahut saare `if` ki tarah nahi.",
+        "`moveTo`, `nextStatuses` aur `isClosed` teeno ek hi table padh sakte hain.",
+        "`moveTo` mein pehle dekho, table mein na ho to false return karo, aur uske baad hi status aur ginti badlo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "`moveTo` mein abhi ke aur maange hue status par `if` ki chain, `nextStatuses` mein doosri, `isClosed` mein teesri. Ek niyam ki teen copies jaldi hi alag baatein kehne lagti hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Status se uske allowed agle statuses tak ki ek table, jise teeno methods padhte hain aur jo bahar kabhi nahi di jaati."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Har move list ke hisaab se hai. OUT se teen statuses allowed hain. Chaar moves ke baad parcel deliver ho gaya, aur koi move nahi bacha."
+            },
+            {
+              "explanation": "BOOKED se OUT nahi ja sakte, isliye kuch nahi badla aur kuch nahi gina gaya. Program ne pehli mili list khaali kar di, par doosre parcel ke paas dono moves ab bhi hain. Cancel hua parcel cancel hi rehta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Parcel ke status ke allowed moves kahan rehte hain, aur unhe kaun padhta hai?",
+        "back": "Ek table mein, status se agle statuses tak. Move, list aur closed check teeno wahi padhte hain, aur bahar walon ko sirf copy milti hai."
+      }
+    }
+  }
+}

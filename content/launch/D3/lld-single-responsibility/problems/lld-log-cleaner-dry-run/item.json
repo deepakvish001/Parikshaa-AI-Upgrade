@@ -1,0 +1,412 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-log-cleaner-dry-run",
+  "version": 1,
+  "title": "Log Cleaner with a Dry Run",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "solid",
+      "clean-code",
+      "oop"
+    ],
+    "patterns": [
+      "single-responsibility",
+      "null-object",
+      "dependency-injection"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own file rules, report and tests; the common idea of choosing, deleting and reporting in separate classes.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d3",
+      "module": "Single responsibility",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `rule days keep`: make a new chooser and a new cleaner (always the first command)\n- `file name kb age`: a file appears at the end of the disk's list; no name comes twice\n- `lock name`: from now on this name cannot be removed (the file may come later)\n- `choose`: print the chosen names\n- `dry`, `clean`: run the cleaner with your `DryRemover` or the program's `DiskRemover`\n- `files`: print the names on the disk, in the order in which they came",
+  "output_format": "For `choose` and `files` the names, joined by spaces, or `-`. For `dry` and `clean` the report's text. During `clean` the disk prints `rm name` or `locked name` for each call.",
+  "constraints": "- `1 ≤ q ≤ 400`\n- `0 ≤ days, age ≤ 1000`\n- `0 ≤ keep ≤ 400`\n- `1 ≤ kb ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 400
+    },
+    {
+      "name": "days",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "keep",
+      "type": "int",
+      "min": 0,
+      "max": 400
+    },
+    {
+      "name": "kb",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "age",
+      "type": "int",
+      "min": 0,
+      "max": 1000,
+      "note": "days"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without chosen files the names are \"-\" and the report is \"removed 0 freed 0 failed -\". At least one question is asked.",
+    "ties": "Files of equal age come in alphabetical order of their names."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sorts-the-callers-list.py"
+      },
+      "expect": "WA",
+      "why": "Sorts the list it was handed, so merely choosing files changes the order of the disk's list."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reports-the-plan.py"
+      },
+      "expect": "WA",
+      "why": "Writes every chosen file down as removed before it asks the remover, so locked files count as freed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-report-for-ever.py"
+      },
+      "expect": "WA",
+      "why": "The cleaner keeps one report for its whole life, so a real run also counts the dry run before it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-from-the-old-ones.py"
+      },
+      "expect": "WA",
+      "why": "Filters by age first and then keeps the youngest of what is left, so old files are spared though enough young ones exist."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nrule 30 1\nfile a 100 40\nfile b 30 90\nfile c 5 35\nfiles\nchoose\ndry\n",
+          "expected": "a b c\nb a\nremoved 2 freed 130 failed -\n",
+          "explanation": "`b` is the oldest, then `a`. The youngest file `c` is kept, though it is old enough. The dry run counts 130 kb."
+        },
+        {
+          "input": "11\nrule 5 0\nfile web2 10 8\nfile web1 20 8\nfile db 40 9\nlock web1\ndry\nfiles\nclean\nfiles\nrule 5 1\nclean\n",
+          "expected": "removed 3 freed 70 failed -\nweb2 web1 db\nrm db\nlocked web1\nrm web2\nremoved 2 freed 50 failed web1\nweb1\nremoved 0 freed 0 failed -\n",
+          "explanation": "The dry run does not know about the lock and leaves the disk as it was. The real run removes `db` first, fails on `web1` and still goes on to `web2`. Then `web1` is the only file, and a rule with `keep` 1 never chooses it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nrule 10 0\nclean\n",
+          "note": "an empty disk"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\nrule 7 0\nfile a 1 7\nfile b 1 6\nchoose\nrule 0 1\nchoose\nrule 0 2\nchoose\nrule 0 400\nchoose\n",
+          "note": "exactly the age, one day under it, and keep as large as the list and larger"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nrule 1 0\nfile c 1 2\nfile a 1 9\nfile b 1 5\nchoose\nfiles\n",
+          "note": "choosing does not change the order of the disk's list"
+        },
+        {
+          "input": "6\nrule 10 1\nfile new 5 1\nfile old 6 20\nfile older 7 30\nchoose\nclean\n",
+          "note": "the kept file is young, so all the old ones may go"
+        },
+        {
+          "input": "6\nrule 3 1\nfile b 1 5\nfile c 1 5\nfile a 1 5\nchoose\nclean\n",
+          "note": "equal ages: the later name counts as younger and is kept"
+        },
+        {
+          "input": "6\nrule 1 0\nfile a 10 3\ndry\ndry\nclean\ndry\n",
+          "note": "a dry run before a real run is not counted again"
+        },
+        {
+          "input": "7\nrule 1 0\nlock a\nlock b\nfile b 4 3\nfile a 4 4\nclean\nfiles\n",
+          "note": "every file is locked"
+        },
+        {
+          "input": "6\nrule 0 0\nfile web9 1 4\nfile web10 1 4\nfile web1 1 4\nchoose\nclean\n",
+          "note": "alphabetical order of names is not the order of their numbers"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          "mix"
+        ],
+        [
+          4,
+          60,
+          "mix"
+        ],
+        [
+          5,
+          100,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          400,
+          "large"
+        ],
+        [
+          12,
+          400,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          "mix"
+        ],
+        [
+          22,
+          300,
+          "large"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Imagine reading only the rule about ages. Which class should you have to open? It should contain no deleting.",
+    "Sort a copy of the whole list, cut `keep` files off its end, then leave out those that are too young.",
+    "`run` is one short loop. Make a fresh report, and let the answer of `remove` decide where a file is written down."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(f log f) for a run, f files",
+      "space": "O(f)",
+      "summary": "One loop with a flag `dry` that is asked before each delete. One forgotten `if` and the dry run deletes files."
+    },
+    {
+      "name": "optimal",
+      "time": "O(f log f) for a run, f files",
+      "space": "O(f)",
+      "summary": "The chooser only answers with a list, the remover only removes, the report only adds up; the cleaner leads them."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you add a dry run to a cleaner without a flag that every line must ask?",
+    "back": "Take the removing out behind an interface. The dry run hands in a remover that touches nothing; choosing and reporting stay the same code."
+  },
+  "related": [
+    "lld-token-panel-three-parts",
+    "lld-member-signup-steps"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dry run wala log cleaner",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `rule days keep`: naya chooser aur naya cleaner banao (hamesha pehla command)\n- `file name kb age`: disk ki list ke end mein ek file aati hai; koi naam do baar nahi aata\n- `lock name`: ab se ye naam hat nahi sakta (file baad mein bhi aa sakti hai)\n- `choose`: chune hue naam print karo\n- `dry`, `clean`: cleaner ko tumhare `DryRemover` ya program ke `DiskRemover` ke saath chalao\n- `files`: disk ke naam print karo, jis kram mein aaye",
+      "output_format": "`choose` aur `files` ke liye naam, space se jude, ya `-`. `dry` aur `clean` ke liye report ka text. `clean` ke dauran disk har call par `rm name` ya `locked name` print karti hai.",
+      "constraints": "- `1 ≤ q ≤ 400`\n- `0 ≤ days, age ≤ 1000`\n- `0 ≤ keep ≤ 400`\n- `1 ≤ kb ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Koi file na chuni ho to naam \"-\" hai aur report \"removed 0 freed 0 failed -\". Kam se kam ek sawaal poochha jaata hai.",
+        "ties": "Barabar age wali files naam ke alphabetical kram mein aati hain."
+      },
+      "hints": [
+        "Socho ki tumhe sirf age wala niyam padhna hai. Kaunsi class kholni padegi? Usme delete karna nahi hona chahiye.",
+        "Poori list ki copy sort karo, uske end se `keep` files kaato, phir jo zyada nayi hain unhe chhod do.",
+        "`run` ek chhota loop hai. Nayi report banao, aur `remove` ka jawab tay kare ki file kahan likhi jaaye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek loop jisme `dry` flag har delete se pehle poochha jaaye. Ek `if` bhool gaye to dry run files mita deta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Chooser sirf list deta hai, remover sirf hatata hai, report sirf jodti hai; cleaner unhe chalata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`b` sabse purani hai, phir `a`. Sabse nayi file `c` rakhi jaati hai, halaanki wo kaafi purani hai. Dry run 130 kb ginta hai."
+            },
+            {
+              "explanation": "Dry run ko lock ka pata nahi, aur wo disk ko waisa hi chhodta hai. Asli run pehle `db` hatata hai, `web1` par fail hota hai aur phir bhi `web2` tak jaata hai. Ab `web1` akeli file hai, aur `keep` 1 wala rule use kabhi nahi chunta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Cleaner mein dry run kaise jodoge, bina aise flag ke jo har line ko poochna pade?",
+        "back": "Hatane ka kaam interface ke peeche nikaalo. Dry run aisa remover deta hai jo kuch nahi chhoota; chunna aur report karna wahi code rehta hai."
+      }
+    }
+  }
+}

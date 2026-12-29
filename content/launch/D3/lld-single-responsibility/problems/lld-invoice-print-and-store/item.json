@@ -1,0 +1,392 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-invoice-print-and-store",
+  "version": 1,
+  "title": "Invoice, Printer and Store Apart",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "solid",
+      "clean-code",
+      "oop"
+    ],
+    "patterns": [
+      "single-responsibility",
+      "separation-of-concerns"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own shop, texts, rules and tests; the common idea of giving counting, printing and storing a class each.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d3",
+      "module": "Single responsibility",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `open number`: start a new invoice; the next commands work on it (the first command is always `open`)\n- `item name price quantity`\n- `total`, `paper`, `sms`: print the total, the paper text, the SMS text\n- `save kind`: save the invoice in the store `paper` or `sms`\n- `find kind number`: ask that store",
+  "output_format": "One line for every `total`, `paper`, `sms` and `find`. The program's SMS text looks like `sms 7: 2 items, 35 rupees`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ number, price ≤ 10000`\n- `1 ≤ quantity ≤ 100`\n- `0 ≤ items ≤ 20` on one invoice",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "number",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 1,
+      "max": 10000,
+      "note": "rupees"
+    },
+    {
+      "name": "quantity",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An invoice without items has total 0 and the paper text \"bill 7: empty = 0\". At least one question is asked.",
+    "no_answer": "find returns none for a number that this store does not hold."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-prints-when-found.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the invoice and prints it only when it is looked up, so items added after saving change the stored text."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-makes-its-own-printer.py"
+      },
+      "expect": "WA",
+      "why": "The store makes a paper printer itself and ignores the one it was given, so the SMS store holds paper texts."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-shelf-for-all.py"
+      },
+      "expect": "WA",
+      "why": "All stores share one shelf, so a text saved in one store is found in the other."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nopen 7\nitem tea 10 2\nitem bun 15 1\ntotal\npaper\nsms\nsave paper\nfind paper 7\n",
+          "expected": "35\nbill 7: tea 2x10, bun 1x15 = 35\nsms 7: 2 items, 35 rupees\nbill 7: tea 2x10, bun 1x15 = 35\n",
+          "explanation": "Two teas for 10 and one bun for 15 make 35. The paper store gives back the paper text."
+        },
+        {
+          "input": "8\nopen 3\nitem pen 5 4\nsave sms\nitem pen 5 1\nfind sms 3\nfind paper 3\nsave sms\nfind sms 3\n",
+          "expected": "sms 3: 1 items, 20 rupees\nnone\nsms 3: 2 items, 25 rupees\n",
+          "explanation": "The first SMS was saved before the second item came, so it still says 20. The paper store never got number 3. Saving again replaces the text."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nopen 1\npaper\n",
+          "note": "an invoice without items"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nopen 10000\nitem gold 10000 100\npaper\nsave paper\nfind paper 10000\n",
+          "note": "the largest number, price and quantity"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nopen 2\nitem tea 8 1\nsave paper\nitem bun 9 1\nsave sms\nfind paper 2\nfind sms 2\n",
+          "note": "the same number in both stores, with different moments"
+        },
+        {
+          "input": "5\nopen 4\nsave paper\nitem tea 6 2\nfind paper 4\ntotal\n",
+          "note": "an empty invoice is saved, then it gets an item"
+        },
+        {
+          "input": "8\nopen 5\nitem tea 7 1\nsave paper\nopen 5\nfind paper 5\nitem pen 3 3\nsave paper\nfind paper 5\n",
+          "note": "two invoices with the same number: the later one replaces the text"
+        },
+        {
+          "input": "4\nopen 6\nitem tea 10 1\nitem tea 10 1\npaper\n",
+          "note": "two rows of the same item stay two rows"
+        },
+        {
+          "input": "6\nopen 1\nitem tea 5 5\nfind paper 1\nfind sms 1\nsave sms\nfind paper 1\n",
+          "note": "asking for numbers nobody saved"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "mix"
+        ],
+        [
+          4,
+          120,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "mix"
+        ],
+        [
+          22,
+          600,
+          "large"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Name three people who could ask for a change: the one who counts, the one who designs the text, the one who keeps the papers. Each of them gets a class.",
+    "`PaperPrinter` needs only what `Invoice` shows to everybody: `number()`, `items()` and `total()`.",
+    "`InvoiceStore` keeps a map from number to text. It asks its printer once, inside `save`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k) for a command, k items",
+      "space": "O(k)",
+      "summary": "Leave everything in `Invoice` and add a second text method and a second shelf. Each new kind of text then opens the class that counts money."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k) for a command, k items",
+      "space": "O(k) for a saved text",
+      "summary": "The invoice counts, a printer writes, a store keeps; the store is handed its printer."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A class counts a bill, writes its text and stores it. How do you see that this is too much?",
+    "back": "Three different people can ask it to change. Give each reason to change a class of its own: the invoice counts, a printer writes, a store keeps."
+  },
+  "related": [
+    "lld-results-any-way",
+    "lld-token-panel-three-parts"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Invoice, printer aur store alag alag",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `open number`: naya invoice shuru karo; agle commands isi par chalte hain (pehla command hamesha `open` hota hai)\n- `item name price quantity`\n- `total`, `paper`, `sms`: total, paper text, SMS text print karo\n- `save kind`: invoice ko `paper` ya `sms` store mein save karo\n- `find kind number`: us store se poocho",
+      "output_format": "Har `total`, `paper`, `sms` aur `find` ke liye ek line. Program ka SMS text aisa hota hai: `sms 7: 2 items, 35 rupees`.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ number, price ≤ 10000`\n- `1 ≤ quantity ≤ 100`\n- `0 ≤ items ≤ 20`, ek invoice par",
+      "statement_rules": {
+        "output_when_empty": "Bina item ke invoice ka total 0 hota hai aur paper text \"bill 7: empty = 0\". Kam se kam ek sawaal poochha jaata hai.",
+        "no_answer": "Jo number is store mein nahi hai uske liye find none deta hai."
+      },
+      "hints": [
+        "Teen log socho jo badlaav maang sakte hain: jo hisaab karta hai, jo text design karta hai, jo kaagaz rakhta hai. Har ek ko ek class milti hai.",
+        "`PaperPrinter` ko sirf wahi chahiye jo `Invoice` sabko dikhata hai: `number()`, `items()` aur `total()`.",
+        "`InvoiceStore` number se text ka map rakhta hai. Wo apne printer se ek hi baar poochta hai, `save` ke andar."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sab kuch `Invoice` mein hi rakho aur ek doosra text method aur doosri shelf jodo. Phir har naye text ke liye wahi class kholni padti hai jo paise ginti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Invoice ginta hai, printer likhta hai, store rakhta hai; store ko uska printer bahar se milta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "10 wali do chai aur 15 ka ek bun, total 35. Paper store paper text hi wapas deta hai."
+            },
+            {
+              "explanation": "Pehla SMS doosre item se pehle save hua tha, isliye usme ab bhi 20 hai. Paper store ko number 3 mila hi nahi. Dobara save karne par text badal jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek class bill ginti hai, uska text likhti hai aur use store karti hai. Kaise pata chale ki ye zyada hai?",
+        "back": "Teen alag log usme badlaav maang sakte hain. Har wajah ko apni class do: invoice ginta hai, printer likhta hai, store rakhta hai."
+      }
+    }
+  }
+}

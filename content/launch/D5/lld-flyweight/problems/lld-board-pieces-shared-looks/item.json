@@ -1,0 +1,406 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-board-pieces-shared-looks",
+  "version": 1,
+  "title": "Board Pieces with Shared Looks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "object-sharing"
+    ],
+    "patterns": [
+      "flyweight",
+      "immutability"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own small board game, rules, words and tests; the common idea of pieces that share a picture and keep their own square.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d5",
+      "module": "Flyweight",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `board name`: go on with the board of this name; it is opened, with the one shared book, when it is new. The board `main` is open at the beginning.\n- `place id kind colour square`, `move id square`, `promote id kind`, `at square`: call that method\n- `show id`: draw the look of the piece on the square where the program finds it with `at`\n- `same id id`: do both pieces stand on the board and share one look object?\n- `painted`: what has the artist written down?",
+  "output_format": "One line for every command except `board`. `place`, `promote` and `same` print `yes` or `no`; `move` and `at` print the text returned; `show` prints the drawn text, or `-` when the piece is not on the board; `painted` prints the looks in the order they were painted, like `red-guard blue-guard`, or `-`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ square ≤ 64`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "min": 1,
+      "max": 10,
+      "note": "a-z, 0-9"
+    },
+    {
+      "name": "kind",
+      "type": "string",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "colour",
+      "type": "string",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "square",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "On an empty board at gives - and a piece is nobody. An artist who painted nothing prints -.",
+    "ties": "A piece that moves to its own square is blocked. Promoting to the kind it already has returns true."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-writes-into-the-shared-look.py"
+      },
+      "expect": "WA",
+      "why": "Promotes by writing the new kind into the look, so every piece that shares it is promoted too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-own-side-is-same-look.py"
+      },
+      "expect": "WA",
+      "why": "Takes two pieces for one side only when they share a look object, so a guard can take a rider of its own colour."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-paints-before-it-checks.py"
+      },
+      "expect": "WA",
+      "why": "Asks the book for the look before it knows that the piece can be placed, so a refused call paints."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\nplace g1 guard red 1\nplace g2 guard red 2\nsame g1 g2\nmove g1 2\nplace r1 rider blue 3\nmove g2 3\nshow g2\nshow r1\npainted\n",
+          "expected": "yes\nyes\nyes\nblocked\nyes\ntook r1\nred-guard@3\n-\nred-guard blue-rider\n",
+          "explanation": "Both red guards share one look, and each stands on its own square. g1 may not take its own side. g2 takes the blue rider, which leaves the board. Two looks were painted for three pieces."
+        },
+        {
+          "input": "9\nplace g1 guard red 1\nplace g2 guard red 2\npromote g1 king\nshow g1\nshow g2\nplace g2 rider gold 5\nmove g1 2\npainted\nmove g9 4\n",
+          "expected": "yes\nyes\nyes\nred-king@1\nred-guard@2\nno\nblocked\nred-guard red-king\nnobody\n",
+          "explanation": "Only g1 becomes a king; g2 stays a guard. The refused placing of a gold rider paints nothing. A king and a guard of one colour are still one side."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\npainted\n",
+          "note": "nothing was ever painted"
+        },
+        {
+          "input": "4\nat 1\nmove g1 1\npromote g1 king\nshow g1\n",
+          "note": "an empty board"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nplace g1 guard red 1\nmove g1 64\nat 1\nat 64\nmove g1 64\nshow g1\n",
+          "note": "the first and the last square, and a move onto its own square"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nplace g1 guard red 1\nplace g2 guard red 2\nplace g3 guard red 3\npromote g2 rider\nshow g1\nshow g2\nshow g3\nsame g1 g3\npainted\n",
+          "note": "a promotion leaves all others with their look"
+        },
+        {
+          "input": "6\nplace g1 guard red 1\nplace g1 king blue 2\nplace g2 king gold 1\nat 2\nplace g3 guard red 2\npainted\n",
+          "note": "refused placings paint nothing"
+        },
+        {
+          "input": "6\nplace g1 guard red 1\nplace r1 rider red 2\nmove g1 2\nmove r1 1\nat 1\nat 2\n",
+          "note": "a rider and a guard of one colour do not take each other"
+        },
+        {
+          "input": "8\nplace g1 guard red 1\nplace r1 rider blue 2\nmove g1 2\nsame r1 r1\nplace r1 rider blue 1\nmove r1 2\nshow r1\npainted\n",
+          "note": "a taken piece can come back, and its look is not painted again"
+        },
+        {
+          "input": "9\nplace g1 guard red 1\nboard side\nshow g1\nplace g1 guard red 1\nplace g2 guard red 2\npromote g1 king\nboard main\nshow g1\npainted\n",
+          "note": "two boards share one book but not their squares"
+        },
+        {
+          "input": "4\npromote g1 king\nplace g1 guard red 5\npromote g2 king\npainted\n",
+          "note": "a promotion of a missing piece paints nothing"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          "mix"
+        ],
+        [
+          2,
+          80,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          "promote"
+        ],
+        [
+          4,
+          100,
+          "colours"
+        ],
+        [
+          5,
+          200,
+          "promote"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "promote"
+        ],
+        [
+          22,
+          500,
+          "colours"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Sort the facts about a piece in two groups: those that all red guards share, and those that belong to one piece only.",
+    "A look is used by many pieces. What happens to the others if you write a new kind into it?",
+    "Keep for each id a small piece object with a square and a reference to a look. A promotion only changes the reference: ask the book for the look of the new kind and the old colour."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a call",
+      "space": "O(n) looks for n pieces",
+      "summary": "Paint a look for every piece. Promotion is easy then, but the artist paints the same guard again and again, and same looks are not one object."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a call",
+      "space": "O(n) small pieces and O(k) looks for k pairs",
+      "summary": "A piece is a square and a reference to a look that never changes. To change one piece, give it another look from the book."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Twenty red guards share one look object. One of them becomes a king. What do you change?",
+    "back": "Never the look, because it belongs to all twenty. Change the reference inside that one piece: ask the book for the look of a red king."
+  },
+  "related": [
+    "lld-letters-share-one-glyph",
+    "lld-terrain-map-shared-kinds"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Board ke pieces aur unke shared looks",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `board name`: is naam ke board par aage badho; naya ho to wo usi ek shared book ke saath khulta hai. Shuru mein board `main` khula hota hai.\n- `place id kind colour square`, `move id square`, `promote id kind`, `at square`: wahi method call karo\n- `show id`: piece ka look us square par draw karo jahan program use `at` se paata hai\n- `same id id`: dono pieces board par khade hain aur ek hi look object share karte hain kya?\n- `painted`: artist ne kya likha hai?",
+      "output_format": "`board` ke alawa har command ke liye ek line. `place`, `promote` aur `same` `yes` ya `no` print karte hain; `move` aur `at` return hua text print karte hain; `show` draw hua text print karta hai, ya `-` jab piece board par nahi hai; `painted` looks usi kram mein print karta hai jisme wo paint hue, jaise `red-guard blue-guard`, ya `-`.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ square ≤ 64`",
+      "statement_rules": {
+        "output_when_empty": "Khaali board par at - deta hai aur piece nobody hai. Jis artist ne kuch paint nahi kiya wo - print karta hai.",
+        "ties": "Jo piece apne hi square par jaaye wo blocked hai. Usi kind mein promote karna jo pehle se hai, true deta hai."
+      },
+      "hints": [
+        "Piece ki baaton ko do hisson mein baanto: jo saare red guards share karte hain, aur jo sirf ek piece ki hain.",
+        "Ek look ko kai pieces istemal karte hain. Uske andar naya kind likh doge to baaki ka kya hoga?",
+        "Har id ke liye ek chhota piece object rakho jisme square aur look ka reference ho. Promotion sirf reference badalta hai: book se naye kind aur purane colour ka look maango."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har piece ke liye look paint karo. Tab promotion aasaan hai, par artist wahi guard baar baar paint karta hai, aur ek jaise looks ek object nahi hote."
+        },
+        {
+          "name": "optimal",
+          "summary": "Piece ek square aur ek aise look ka reference hai jo kabhi nahi badalta. Ek piece ko badalna ho to use book se doosra look do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono red guards ek look share karte hain, aur har ek apne square par khada hai. g1 apni hi side ko nahi le sakta. g2 blue rider ko le leta hai, jo board se hat jaata hai. Teen pieces ke liye do looks paint hue."
+            },
+            {
+              "explanation": "Sirf g1 king banta hai; g2 guard hi rehta hai. Gold rider ko rakhna mana hua, isliye kuch paint nahi hota. Ek colour ke king aur guard phir bhi ek hi side ke hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Bees red guards ek look object share karte hain. Unme se ek king ban jaata hai. Tum kya badloge?",
+        "back": "Look kabhi nahi, kyunki wo beeson ka hai. Us ek piece ke andar ka reference badlo: book se red king ka look maango."
+      }
+    }
+  }
+}

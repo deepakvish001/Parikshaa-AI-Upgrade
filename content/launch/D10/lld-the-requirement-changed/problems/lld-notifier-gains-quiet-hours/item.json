@@ -1,0 +1,412 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-notifier-gains-quiet-hours",
+  "version": 1,
+  "title": "Notifier Gains Quiet Hours and a Digest",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "machine-coding",
+      "changing-requirements"
+    ],
+    "patterns": [
+      "strategy",
+      "dependency-injection"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hostel notice service, rules, numbers and tests; the common interview step of adding delivery rules to a notifier that already works.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d10",
+      "module": "The requirement changed",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. The minutes `now` never go down.\n\n- `follow user topic`, `unfollow user topic`\n- `quiet user from to`, `digest user at`: add your rules\n- `every user step`: adds the program's own rule, which releases at the next minute that `step` divides\n- `publish now topic text`, `urgent now topic text`\n- `tick now`, `waiting user`",
+  "output_format": "One line for `follow` and `unfollow`: `yes` or `no`. One line for `waiting`: the number. One line for `publish`, `urgent` and `tick`: each call of the sender as `user:text,text`, joined by single spaces, or `-` when there was none.",
+  "constraints": "- `1 ≤ q ≤ 1000`\n- `0 ≤ now ≤ 100000`\n- `0 ≤ from, to, at ≤ 1439, from ≠ to`\n- `2 ≤ step ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 100000,
+      "note": "minutes, never going down"
+    },
+    {
+      "name": "from",
+      "type": "int",
+      "min": 0,
+      "max": 1439,
+      "note": "minute of a day"
+    },
+    {
+      "name": "to",
+      "type": "int",
+      "min": 0,
+      "max": 1439,
+      "note": "minute of a day"
+    },
+    {
+      "name": "at",
+      "type": "int",
+      "min": 0,
+      "max": 1439,
+      "note": "minute of a day"
+    },
+    {
+      "name": "step",
+      "type": "int",
+      "min": 2,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A publish or tick that sends nothing prints `-`. An unknown user has 0 texts waiting.",
+    "ties": "Texts released together keep the order in which they were published."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-which-class.py"
+      },
+      "expect": "WA",
+      "why": "Follows only the two rules it knows by class, so a rule somebody else wrote never makes a message wait."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rules-do-not-chain.py"
+      },
+      "expect": "WA",
+      "why": "Asks every rule about the minute of publishing and takes the latest answer, so a digest can still land in the quiet hours."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-again-at-tick.py"
+      },
+      "expect": "WA",
+      "why": "Keeps no release minute and asks the rules again at every tick, so a digest whose exact minute has no tick waits for another day."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\nfollow asha mess\nfollow ravi mess\nquiet asha 1320 420\npublish 1300 mess dinner\npublish 1330 mess leftovers\npublish 1400 mess lights\nwaiting asha\ntick 1859\ntick 1860\n",
+          "expected": "yes\nyes\nasha:dinner ravi:dinner\nravi:leftovers\nravi:lights\n2\n-\nasha:leftovers,lights\n",
+          "explanation": "For `asha` minutes 1320 to 420 of the next day are quiet. Minute 420 of day 1 is 1860. Both texts that waited go in one call, and `ravi` never waits."
+        },
+        {
+          "input": "9\nfollow asha exam\ndigest asha 1200\nquiet asha 1190 1260\nevery asha 100\npublish 1000 exam dates\nurgent 1201 exam hall\ntick 1299\nwaiting asha\ntick 1350\n",
+          "expected": "yes\n-\nasha:hall\n-\n1\nasha:dates\n",
+          "explanation": "For `dates` the digest says 1200, which is quiet until 1260, and the program's rule moves 1260 to 1300. The urgent text goes at once. The tick at 1350 finds `dates` ready."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\npublish 0 mess hello\nwaiting asha\ntick 5\n",
+          "note": "nobody follows, nothing waits"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nfollow a t\nquiet a 100 200\npublish 99 t w\npublish 100 t x\npublish 199 t y\nwaiting a\npublish 200 t z\nwaiting a\n",
+          "note": "the first quiet minute waits, the last one waits, the end does not"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nfollow a t\ndigest a 500\npublish 400 t x\npublish 450 t y\ntick 700\nwaiting a\n",
+          "note": "a digest between two ticks is sent at the later one"
+        },
+        {
+          "input": "5\nfollow a t\ndigest a 500\npublish 500 t x\npublish 501 t y\ntick 1940\n",
+          "note": "at the digest minute itself a message goes at once"
+        },
+        {
+          "input": "8\nfollow a t\nquiet a 1380 60\npublish 1379 t x\npublish 1380 t y\npublish 1441 t z\ntick 1499\ntick 1500\npublish 2820 t w\n",
+          "note": "quiet hours over midnight, on both sides of it"
+        },
+        {
+          "input": "9\nfollow a t\nquiet a 0 100\npublish 10 t x\ndigest a 50\nunfollow a t\nunfollow a t\ntick 99\nwaiting a\ntick 100\n",
+          "note": "a rule added later does not touch a waiting text, unfollow does not remove it"
+        },
+        {
+          "input": "9\nfollow a t\nfollow b t\ndigest a 600\nquiet a 540 660\nquiet b 540 660\ndigest b 600\npublish 100 t x\ntick 600\ntick 660\n",
+          "note": "the order of the rules matters"
+        },
+        {
+          "input": "7\nevery b 10\nfollow a t\nfollow b t\nfollow a t\npublish 5 t x\nurgent 7 t y\npublish 10 t z\n",
+          "note": "users come in the order they became known, also by a rule"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "own"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "own"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          1000,
+          "large"
+        ],
+        [
+          12,
+          1000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "own"
+        ],
+        [
+          22,
+          300,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A rule answers one question about time. Does the notifier have to know why a message waits?",
+    "Keep, for each user, the waiting texts together with the minute at which each may go. Work this minute out once, when the message is published.",
+    "`publish` only puts texts into the waiting lists and then calls `tick(now)`. An urgent text gets the minute `now`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(u · r) for a publish",
+      "space": "O(u + m)",
+      "summary": "Give the notifier fields for quiet hours and for the digest, and an if for each in publish and in tick. Every pair of rules needs its own case, and a third rule has no place."
+    },
+    {
+      "name": "optimal",
+      "time": "O(u · r + m) for a publish",
+      "space": "O(u + m)",
+      "summary": "Each rule moves a minute forward, so rules chain. The notifier keeps texts with their release minute, and one method, tick, is the only place that sends."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Quiet hours, a digest and more to come all make a message wait. What does the notifier need from such a rule?",
+    "back": "One answer: given a minute, the first minute at which the message may go. The answers chain, and the notifier keeps the text with its minute."
+  },
+  "related": [
+    "lld-canteen-gains-combos",
+    "lld-car-park-gains-charging"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Notifier mein quiet hours aur digest judte hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. Minutes `now` kabhi kam nahi hote.\n\n- `follow user topic`, `unfollow user topic`\n- `quiet user from to`, `digest user at`: tumhare rules jodte hain\n- `every user step`: program ka apna rule jodta hai, jo us agle minute par release karta hai jise `step` divide kare\n- `publish now topic text`, `urgent now topic text`\n- `tick now`, `waiting user`",
+      "output_format": "`follow` aur `unfollow` ke liye ek line: `yes` ya `no`. `waiting` ke liye ek line: number. `publish`, `urgent` aur `tick` ke liye ek line: sender ki har call `user:text,text` ke roop mein, ek space se judi hui, ya `-` jab koi call na hui ho.",
+      "constraints": "- `1 ≤ q ≤ 1000`\n- `0 ≤ now ≤ 100000`\n- `0 ≤ from, to, at ≤ 1439, from ≠ to`\n- `2 ≤ step ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Jo publish ya tick kuch nahi bhejta wo `-` chhaapta hai. Anjaan user ke 0 texts intezaar mein hain.",
+        "ties": "Saath mein release hue texts publish hone ka kram rakhte hain."
+      },
+      "hints": [
+        "Rule waqt ke baare mein ek sawaal ka jawab deta hai. Kya notifier ko pata hona chahiye ki message kyun ruka hai?",
+        "Har user ke liye rukne wale texts us minute ke saath rakho jab har ek ja sakta hai. Ye minute ek hi baar nikalo, jab message publish ho.",
+        "`publish` sirf texts ko waiting lists mein daalta hai aur phir `tick(now)` call karta hai. Urgent text ko minute `now` milta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Notifier ko quiet hours aur digest ke fields do, aur publish aur tick mein har ek ka if. Rules ki har jodi ko apna case chahiye, aur teesre rule ki koi jagah nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har rule minute ko aage badhata hai, isliye rules ki chain banti hai. Notifier texts ko release minute ke saath rakhta hai, aur bhejne ki ek hi jagah hai, tick."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`asha` ke liye minute 1320 se agle din ke 420 tak quiet hai. Din 1 ka minute 420 yaani 1860. Dono ruke hue texts ek call mein jaate hain, aur `ravi` kabhi nahi rukta."
+            },
+            {
+              "explanation": "`dates` ke liye digest 1200 kehta hai, jo 1260 tak quiet hai, aur program ka rule 1260 ko 1300 tak le jaata hai. Urgent text turant jaata hai. 1350 ka tick `dates` ko taiyaar paata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Quiet hours, digest aur aage aane wale rules sab message ko rokte hain. Notifier ko aise rule se kya chahiye?",
+        "back": "Ek jawab: diye hue minute ke liye wo pehla minute jab message ja sakta hai. Jawab chain bante hain, aur notifier text ko uske minute ke saath rakhta hai."
+      }
+    }
+  }
+}
