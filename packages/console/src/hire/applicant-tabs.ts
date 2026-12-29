@@ -13,7 +13,7 @@ export interface PanelProps {
 export const TABS: readonly { readonly id: ApplicantTab; readonly name: string; readonly panel?: ComponentType<PanelProps> }[] = [
   { id: "overview", name: "Overview", panel: lazy(() => import("./ApplicantOverview.tsx")) },
   { id: "resume", name: "Resume", panel: lazy(() => import("./ApplicantResume.tsx")) },
-  { id: "test", name: "Test" },
+  { id: "test", name: "Test", panel: lazy(() => import("./test-panel.tsx")) },
   { id: "ai", name: "AI interview", panel: lazy(() => import("./ai-panel.tsx")) },
   { id: "live", name: "Live", panel: lazy(() => import("./interview-panel.tsx").then((m) => ({ default: m.LiveTab }))) },
   { id: "integrity", name: "Integrity", panel: lazy(() => import("./integrity-panel.tsx").then((m) => ({ default: m.IntegrityTab }))) },

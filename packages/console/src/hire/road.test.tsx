@@ -338,4 +338,51 @@ describe("the company, on the real API", () => {
     },
     120_000,
   );
+
+  it(
+    "reads a watched test: its answers, its photos and what the browser noted",
+    async () => {
+      const jpeg = (fill: number) => Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(400, fill)]).toString("base64");
+      vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: () => "blob:photo", revokeObjectURL: () => undefined }));
+      await ask(staff["owner"]!, "POST", "/exams", {
+        id: "java",
+        title: "Java test",
+        questions: [
+          { id: "q1", kind: "mcq", stem: "2 + 2?", maxScore: 1, rubric: [], options: ["3", "4"], correctIndex: 1 },
+          { id: "q2", kind: "mcq", stem: "3 + 3?", maxScore: 1, rubric: [], options: ["6", "5"], correctIndex: 0 },
+        ],
+        policy: { durationMs: 3_600_000, allowRevision: true, vivaTriggerRatio: 0.99, proctoring: { identity: true, snapshotEverySeconds: 60, browserEvents: true } },
+      });
+      const j = await job([{ kind: "assessment", title: "Online test", config: { examId: "java", daysToComplete: 2, aiRule: "off" } }], { title: "Java developer" });
+      const ravi = await applicant("Ravi Nair", "ravi@example.com", "9822222222", j.publicCode!);
+      await ask(staff["owner"]!, "POST", `/hire/jobs/${j.id}/applications/send-test`, { ids: [ravi.id] });
+      const address = `?hire=${j.id}&application=${ravi.id}&tab=test`;
+      await hiring(address);
+      await text("Ravi has not taken the test yet. Sent.");
+
+      const attempt = await ask<{ token: string }>(ravi.token, "POST", `/candidate/applications/${ravi.id}/test`, { camera: true });
+      await ask(attempt.token, "POST", "/attempts/me/identity", { selfie: jpeg(1), id: jpeg(2) });
+      await ask(attempt.token, "POST", "/attempts/me/snapshots", { image: jpeg(5) });
+      await ask(attempt.token, "POST", "/attempts/me/proctor-events", { events: ["tab_hidden"] });
+      await ask(attempt.token, "POST", "/attempts/me/answers", { questionId: "q1", answer: "1" });
+      await ask(attempt.token, "POST", "/attempts/me/answers", { questionId: "q2", answer: "1" });
+      await ask(attempt.token, "POST", "/attempts/me/submit");
+      await settle();
+      await hiring(address);
+      const answers = await screen.findByRole("region", { name: "Answers" }, { timeout: 10_000 });
+      // It waits to be marked, and gives the round no score, until someone asks.
+      const score = async () => (await ask<{ results: { score: number | null }[] }>(staff["owner"]!, "GET", `/hire/applications/${ravi.id}`)).results[0]!.score;
+      expect(await score()).toBeNull();
+      await user.click(await button("Mark it now"));
+      expect((await text("1 of 2 marks")).parentElement).toHaveTextContent("50%");
+      expect(within(answers).getByText("1. 2 + 2?").closest("details")).toHaveTextContent("1 of 14");
+      expect(within(answers).getByText("2. 3 + 3?").closest("details")).toHaveTextContent("0 of 15");
+      await settle();
+      expect(await score()).toBe(50);
+      const photos = await screen.findByRole("region", { name: "Photos from the test" });
+      await waitFor(() => expect(within(photos).getAllByRole("img")).toHaveLength(3));
+      expect(screen.getByRole("region", { name: "What the browser noted" })).toHaveTextContent("Left the test's tab1");
+    },
+    120_000,
+  );
 });
