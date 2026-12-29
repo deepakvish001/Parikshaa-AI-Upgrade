@@ -759,7 +759,8 @@ function mcq(original: McqItem, built: Built, said: Said): ProblemProjection {
     title: item.title,
     question: pictured,
     difficulty: item.difficulty,
-    tags: tagsOf(item.tags, [item.section, item.topic]),
+    // A case of FDE Problems is listed with the problems of its stage, by plain topics: its section and chapter are no topic.
+    tags: familyOf(item.slug) === "fde" ? problemTags(item) : tagsOf(item.tags, [item.section, item.topic]),
     editorial: fill(item.explanation) + (shortcut === undefined ? "" : `\n\n> **Shortcut:** ${fill(shortcut)}`),
     hint: "",
   };

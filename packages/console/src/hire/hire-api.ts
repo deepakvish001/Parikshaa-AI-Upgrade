@@ -108,6 +108,8 @@ export interface RoundState {
   readonly score: number | null;
   /** In a row: an AI interview's marks by the AI alone. They count, as the score, once a person agrees. */
   readonly aiScore?: number;
+  /** In a row: a test's written answers that wait for a person to mark them. */
+  readonly toMark?: number;
 }
 export interface ScreeningSummary {
   readonly status: "done" | "failed" | "skipped";
@@ -132,6 +134,8 @@ export interface PipelineRow {
   readonly rounds: Readonly<Record<string, RoundState>>;
   readonly screening: ScreeningSummary | null;
   readonly integrity: { readonly level: IntegrityLevel; readonly verdict: Verdict | null; /** What each sign says, for who decides. */ readonly signs?: readonly string[] };
+  /** The candidate has written, and nobody has opened it. */
+  readonly unread: boolean;
 }
 export interface PipelineRound {
   readonly id: string;
@@ -244,6 +248,8 @@ export interface Application {
   readonly results: readonly RoundResult[];
   readonly screening: ScreeningSummary | null;
   readonly integrity: { readonly level: IntegrityLevel; readonly verdict: Verdict | null };
+  /** The candidate has written, and nobody has opened it. */
+  readonly unread: boolean;
   readonly timeline: readonly TimelineEntry[];
   /** Null for someone who may not decide on the application. */
   readonly contact: {
@@ -438,8 +444,8 @@ export interface HomeJob {
   readonly id: string;
   readonly title: string;
   readonly waiting: number;
-  /** `roundId`: where most of them stand; null for signs, which are over the whole job. */
-  readonly asks: readonly { readonly ask: WaitingFor | "signs"; readonly n: number; readonly roundId: string | null }[];
+  /** `roundId`: where most of them stand; null for signs and messages, which are over the whole job. */
+  readonly asks: readonly { readonly ask: WaitingFor | "signs" | "message"; readonly n: number; readonly roundId: string | null }[];
 }
 
 /** Whether a job's interviews may be recorded. Even then only with the candidate's yes, when someone on the panel begins it. */
@@ -584,6 +590,10 @@ export class HireApi {
   note(id: string, text: string): Promise<Application> {
     return this.#send("POST", `/applications/${at(id)}/notes`, { text });
   }
+  /** The candidate's messages up to this one have been opened. */
+  messagesRead(id: string, messageId: string): Promise<unknown> {
+    return this.#send("POST", `/applications/${at(id)}/messages/read`, { messageId });
+  }
   message(id: string, text: string): Promise<Application> {
     return this.#send("POST", `/applications/${at(id)}/messages`, { text });
   }
@@ -631,6 +641,10 @@ export class HireApi {
   }
   async cancelInterview(jobId: string, applicationId: string): Promise<void> {
     await this.#send("DELETE", `/jobs/${at(jobId)}/applications/${at(applicationId)}/interview`);
+  }
+  /** Someone on the panel cannot hold it: it goes on with the others. */
+  async takeOffPanel(jobId: string, applicationId: string, userId: string): Promise<void> {
+    await this.#send("DELETE", `/jobs/${at(jobId)}/applications/${at(applicationId)}/interview/panel/${at(userId)}`);
   }
   async offerTimes(jobId: string, applicationId: string, input: InterviewHow & { readonly slots: readonly string[] }): Promise<void> {
     await this.#send("POST", `/jobs/${at(jobId)}/applications/${at(applicationId)}/interview/offer`, input);

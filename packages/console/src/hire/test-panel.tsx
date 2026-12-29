@@ -6,7 +6,7 @@ import type { PanelProps } from "./applicant-tabs.ts";
 import { NotYours, Nums } from "./decide-kit.tsx";
 import { Box, Btn, count, dayTime, None, Note, plural, Read, Tag, useAct, useHire, wordsOf, type TagTone } from "./hire-kit.tsx";
 import { ROUND_STATUS } from "./hire-words.ts";
-import { marksItself } from "./mark-tests.tsx";
+import { markingUrl, marksItself, toMark } from "./mark-tests.tsx";
 import { Photo } from "./test-photo.tsx";
 import { useTestSource, type TestSource } from "./test-source.ts";
 import { time } from "./when.ts";
@@ -63,14 +63,14 @@ export default function TestTab({ a, job }: PanelProps) {
   return (
     <div className="hr-stack hr-stack-l">
       <Read query={report} what="Loading the test">
-        {(r) => <Answers r={r} attemptId={attemptId} from={from} itself={result !== undefined && marksItself(result)} />}
+        {(r) => <Answers r={r} attemptId={attemptId} from={from} itself={result !== undefined && marksItself(result)} unread={toMark(result)} noAi={a.aiOptOut} />}
       </Read>
       {watch.data === null ? null : watch.data !== undefined ? <Watched v={watch.data} from={from} name={a.name} /> : watch.error == null ? null : <Note tone="bad">What the camera and the browser saw could not be read. {wordsOf(watch.error)}</Note>}
     </div>
   );
 }
 
-function Answers({ r, attemptId, from, itself }: { r: CandidateReport; attemptId: string; from: TestSource; /** Every answer has a key or tests, or nobody has looked yet: it is marked with nobody asking. */ itself: boolean }) {
+function Answers({ r, attemptId, from, itself, unread, noAi }: { r: CandidateReport; attemptId: string; from: TestSource; /** Every answer has a key or tests, or nobody has looked yet: it is marked with nobody asking. */ itself: boolean; /** Written answers a person has still to mark. */ unread: number; noAi: boolean }) {
   const { client } = useHire();
   const coded = r.questions.some((q) => q.kind === "code" && q.answer !== null);
   const playback = useQuery({ queryKey: ["hire", "playback", attemptId], queryFn: () => from.playback(), enabled: coded });
@@ -103,15 +103,32 @@ function Answers({ r, attemptId, from, itself }: { r: CandidateReport; attemptId
               }
             : {})}
         >
-          <b>Handed in, and not marked yet.</b> {can("attempt:grade") ? "It could not be marked by itself. Marking it has the AI read each answer that has no key and no tests, which uses your company's AI limit. Until then it has no score in the list or the comparison." : "Ask someone who marks tests."}
+          <b>Handed in, and not marked yet.</b> {can("attempt:grade") ? noAi ? "They asked for no AI. Marking it marks the answers that have a key or tests; what they wrote then waits for you to mark by hand." : "It could not be marked by itself. Marking it has the AI read each answer that has no key and no tests, which uses your company's AI limit. Until then it has no score in the list or the comparison." : "Ask someone who marks tests."}
+        </Note>
+      )}
+      {unread === 0 ? null : (
+        <Note
+          tone="warn"
+          {...(can("attempt:grade")
+            ? {
+                action: (
+                  <a className="hr-btn hr-btn-s hr-btn-main" href={markingUrl(r.exam.id)} target="_blank" rel="noreferrer">
+                    Mark by hand
+                    <span className="visually-hidden"> (opens in a new tab)</span>
+                  </a>
+                ),
+              }
+            : {})}
+        >
+          <b>{plural(unread, "answer")} to mark by hand.</b> They asked for no AI, so a person reads what they wrote. The test has no score until then.{can("attempt:grade") ? "" : " Ask someone who marks tests."}
         </Note>
       )}
       {mark.error === null ? null : <Note tone="bad">{wordsOf(mark.error)}</Note>}
       <Nums
         of={[
-          [r.result.percent === null ? "Not yet" : `${Math.round(r.result.percent)}%`, r.result.total === null ? "marks" : `${marks(r.result.total)} of ${r.result.maxTotal} marks`],
+          [r.result.percent === null || unread > 0 ? "Not yet" : `${Math.round(r.result.percent)}%`, r.result.total === null || unread > 0 ? "marks" : `${marks(r.result.total)} of ${r.result.maxTotal} marks`],
           [r.result.durationMs === null ? "Not yet" : mins(r.result.durationMs), "taken"],
-          r.standing?.rank != null && [`${count(r.standing.rank)} of ${count(r.standing.graded)}`, "place among those marked"],
+          unread === 0 && r.standing?.rank != null && [`${count(r.standing.rank)} of ${count(r.standing.graded)}`, "place among those marked"],
           [going ? "In progress" : r.result.submittedAt === null ? "Not yet" : dayTime(new Date(r.result.submittedAt).toISOString()), "handed in"],
         ]}
       />

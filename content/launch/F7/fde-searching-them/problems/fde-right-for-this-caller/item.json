@@ -1,0 +1,383 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-right-for-this-caller",
+  "version": 1,
+  "title": "Filter Search Results by District, Date and Language",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "retrieval",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "metadata-filters",
+      "language-fallback"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, helpline, fields and tests; the common practice of filtering by fields before the ranking is cut.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f7",
+      "module": "Searching them",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `rows`, `caller` and `k`. The rows come in no special order.",
+  "output_format": "For every case one line of JSON: the list of `id`s that you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of rows ≤ 200`\n- `1 ≤ k ≤ 20`\n- `0 ≤ score ≤ 1000, whole numbers`\n- `start ≤ end when end is not null`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20,
+      "note": "the most orders to show"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no row is allowed, return an empty list.",
+    "ties": "Orders with equal best scores are sorted by the order's name, as text."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-the-top-first.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the search result at k and filters afterwards, so a good circular in place 12 is never seen."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-callers-language.py"
+      },
+      "expect": "WA",
+      "why": "Treats the language as a filter too, so an order that exists only in English is not found for a Hindi caller."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ends-one-day-early.py"
+      },
+      "expect": "WA",
+      "why": "Takes the end as the first day without the rule, so on its last day the order is missing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ranks-by-the-shown-text.py"
+      },
+      "expect": "WA",
+      "why": "Uses the score of the text that is shown, so an order whose English copy matched best falls behind in Hindi."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"rows\": [{\"id\": \"PEN/2-hi\", \"order\": \"PEN/2\", \"scheme\": \"pension\", \"lang\": \"hi\", \"districts\": [], \"start\": \"2025-04-01\", \"end\": \"2026-03-31\", \"score\": 90}, {\"id\": \"WCD/9-en\", \"order\": \"WCD/9\", \"scheme\": \"cycle\", \"lang\": \"en\", \"districts\": [], \"start\": \"2026-04-01\", \"end\": null, \"score\": 88}, {\"id\": \"PEN/14-en\", \"order\": \"PEN/14\", \"scheme\": \"pension\", \"lang\": \"en\", \"districts\": [], \"start\": \"2026-04-01\", \"end\": null, \"score\": 80}, {\"id\": \"PEN/14-hi\", \"order\": \"PEN/14\", \"scheme\": \"pension\", \"lang\": \"hi\", \"districts\": [], \"start\": \"2026-04-01\", \"end\": null, \"score\": 71}], \"caller\": {\"scheme\": \"pension\", \"district\": \"Nadipur\", \"day\": \"2026-07-10\", \"lang\": \"hi\"}, \"k\": 4}\n{\"rows\": [{\"id\": \"RD/5-en\", \"order\": \"RD/5\", \"scheme\": \"pond\", \"lang\": \"en\", \"districts\": [\"Belwadi\"], \"start\": \"2026-04-01\", \"end\": null, \"score\": 60}], \"caller\": {\"scheme\": \"pond\", \"district\": null, \"day\": \"2026-07-10\", \"lang\": \"en\"}, \"k\": 3}\n",
+          "expected": "[\"PEN/14-hi\"]\n[]\n",
+          "explanation": "Case 1: PEN/2 ended in March and WCD/9 is another scheme. PEN/14 is shown once, in Hindi. Case 2: the caller has not named a district, so a rule for Belwadi alone is not read out."
+        },
+        {
+          "input": "1\n{\"rows\": [{\"id\": \"PEN/2-hi\", \"order\": \"PEN/2\", \"scheme\": \"pension\", \"lang\": \"hi\", \"districts\": [], \"start\": \"2025-04-01\", \"end\": \"2026-07-09\", \"score\": 95}, {\"id\": \"PEN/14-hi\", \"order\": \"PEN/14\", \"scheme\": \"pension\", \"lang\": \"hi\", \"districts\": [], \"start\": \"2026-04-01\", \"end\": null, \"score\": 40}, {\"id\": \"PEN/14-en\", \"order\": \"PEN/14\", \"scheme\": \"pension\", \"lang\": \"en\", \"districts\": [], \"start\": \"2026-04-01\", \"end\": null, \"score\": 80}, {\"id\": \"PEN/20-en\", \"order\": \"PEN/20\", \"scheme\": \"pension\", \"lang\": \"en\", \"districts\": [\"Nadipur\", \"Belwadi\"], \"start\": \"2026-05-01\", \"end\": \"2026-07-10\", \"score\": 70}], \"caller\": {\"scheme\": null, \"district\": \"Nadipur\", \"day\": \"2026-07-10\", \"lang\": \"hi\"}, \"k\": 2}\n",
+          "expected": "[\"PEN/14-hi\", \"PEN/20-en\"]\n",
+          "explanation": "PEN/2 ended yesterday; today is the last day of PEN/20. PEN/14 stands first because its English row has 80, though the Hindi row with 40 is shown. PEN/20 exists only in English, and that is better than nothing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rows\": [], \"caller\": {\"scheme\": null, \"district\": null, \"day\": \"2026-07-10\", \"lang\": \"hi\"}, \"k\": 1}\n",
+          "note": "no rows"
+        },
+        {
+          "input": "1\n{\"rows\": [{\"id\": \"A\", \"order\": \"RD/1\", \"scheme\": \"pond\", \"lang\": \"ta\", \"districts\": [], \"start\": \"2026-07-10\", \"end\": \"2026-07-10\", \"score\": 0}], \"caller\": {\"scheme\": \"pond\", \"district\": null, \"day\": \"2026-07-10\", \"lang\": \"hi\"}, \"k\": 1}\n",
+          "note": "one row that holds for one day"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rows\": [{\"id\": \"A\", \"order\": \"RD/1\", \"scheme\": \"pond\", \"lang\": \"en\", \"districts\": [], \"start\": \"2026-01-01\", \"end\": \"2026-07-10\", \"score\": 1}, {\"id\": \"B\", \"order\": \"RD/2\", \"scheme\": \"pond\", \"lang\": \"en\", \"districts\": [], \"start\": \"2026-01-01\", \"end\": \"2026-07-09\", \"score\": 2}, {\"id\": \"C\", \"order\": \"RD/3\", \"scheme\": \"pond\", \"lang\": \"en\", \"districts\": [], \"start\": \"2026-07-10\", \"end\": null, \"score\": 3}, {\"id\": \"D\", \"order\": \"RD/4\", \"scheme\": \"pond\", \"lang\": \"en\", \"districts\": [], \"start\": \"2026-07-11\", \"end\": null, \"score\": 4}], \"caller\": {\"scheme\": \"pond\", \"district\": \"Belwadi\", \"day\": \"2026-07-10\", \"lang\": \"en\"}, \"k\": 4}\n",
+          "note": "the last day, one day after, the first day, one day before"
+        },
+        {
+          "input": "1\n{\"rows\": [{\"id\": \"A\", \"order\": \"RD/1\", \"scheme\": \"pond\", \"lang\": \"en\", \"districts\": [\"Belwadi\"], \"start\": \"2026-01-01\", \"end\": null, \"score\": 9}, {\"id\": \"B\", \"order\": \"RD/2\", \"scheme\": \"pond\", \"lang\": \"en\", \"districts\": [\"Belwadi\"], \"start\": \"2026-01-01\", \"end\": null, \"score\": 8}, {\"id\": \"C\", \"order\": \"RD/3\", \"scheme\": \"pond\", \"lang\": \"en\", \"districts\": [\"Nadipur\"], \"start\": \"2026-01-01\", \"end\": null, \"score\": 1}], \"caller\": {\"scheme\": \"pond\", \"district\": \"Nadipur\", \"day\": \"2026-07-10\", \"lang\": \"en\"}, \"k\": 2}\n",
+          "note": "the only allowed row stands behind k better ones"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rows\": [{\"id\": \"A\", \"order\": \"RD/1\", \"scheme\": \"pond\", \"lang\": \"ta\", \"districts\": [], \"start\": \"2026-01-01\", \"end\": null, \"score\": 9}, {\"id\": \"B\", \"order\": \"RD/1\", \"scheme\": \"pond\", \"lang\": \"bn\", \"districts\": [], \"start\": \"2026-01-01\", \"end\": null, \"score\": 2}], \"caller\": {\"scheme\": null, \"district\": \"Nadipur\", \"day\": \"2026-07-10\", \"lang\": \"hi\"}, \"k\": 2}\n",
+          "note": "neither the caller's language nor English"
+        },
+        {
+          "input": "1\n{\"rows\": [{\"id\": \"A\", \"order\": \"RD/1\", \"scheme\": \"pond\", \"lang\": \"hi\", \"districts\": [], \"start\": \"2026-01-01\", \"end\": \"2026-06-30\", \"score\": 9}, {\"id\": \"B\", \"order\": \"RD/1\", \"scheme\": \"pond\", \"lang\": \"en\", \"districts\": [], \"start\": \"2026-01-01\", \"end\": null, \"score\": 2}, {\"id\": \"C\", \"order\": \"RD/2\", \"scheme\": \"pond\", \"lang\": \"hi\", \"districts\": [], \"start\": \"2026-01-01\", \"end\": null, \"score\": 5}], \"caller\": {\"scheme\": \"pond\", \"district\": \"Nadipur\", \"day\": \"2026-07-10\", \"lang\": \"hi\"}, \"k\": 2}\n",
+          "note": "the Hindi copy has ended, the English one still holds"
+        },
+        {
+          "input": "1\n{\"rows\": [{\"id\": \"A\", \"order\": \"RD/7\", \"scheme\": \"pond\", \"lang\": \"hi\", \"districts\": [], \"start\": \"2026-01-01\", \"end\": null, \"score\": 5}, {\"id\": \"Z\", \"order\": \"RD/3\", \"scheme\": \"pond\", \"lang\": \"hi\", \"districts\": [], \"start\": \"2026-01-01\", \"end\": null, \"score\": 5}], \"caller\": {\"scheme\": \"pond\", \"district\": null, \"day\": \"2026-07-10\", \"lang\": \"hi\"}, \"k\": 2}\n",
+          "note": "equal best scores: the smaller order first"
+        },
+        {
+          "input": "1\n{\"rows\": [{\"id\": \"A\", \"order\": \"RD/7\", \"scheme\": \"pond\", \"lang\": \"hi\", \"districts\": [\"Nadipur\"], \"start\": \"2026-01-01\", \"end\": null, \"score\": 9}, {\"id\": \"B\", \"order\": \"RD/8\", \"scheme\": \"cycle\", \"lang\": \"hi\", \"districts\": [], \"start\": \"2026-01-01\", \"end\": null, \"score\": 1}], \"caller\": {\"scheme\": null, \"district\": null, \"day\": \"2026-07-10\", \"lang\": \"hi\"}, \"k\": 5}\n",
+          "note": "district not said: local rules stay out, state rules come in"
+        },
+        {
+          "input": "1\n{\"rows\": [{\"id\": \"A\", \"order\": \"RD/7\", \"scheme\": \"pond\", \"lang\": \"hi\", \"districts\": [], \"start\": \"2026-01-01\", \"end\": null, \"score\": 9}, {\"id\": \"B\", \"order\": \"RD/7\", \"scheme\": \"pond\", \"lang\": \"en\", \"districts\": [], \"start\": \"2026-01-01\", \"end\": null, \"score\": 8}, {\"id\": \"C\", \"order\": \"RD/7\", \"scheme\": \"pond\", \"lang\": \"mr\", \"districts\": [], \"start\": \"2026-01-01\", \"end\": null, \"score\": 7}, {\"id\": \"D\", \"order\": \"RD/9\", \"scheme\": \"pond\", \"lang\": \"mr\", \"districts\": [], \"start\": \"2026-01-01\", \"end\": null, \"score\": 1}], \"caller\": {\"scheme\": \"pond\", \"district\": \"Belwadi\", \"day\": \"2026-07-10\", \"lang\": \"mr\"}, \"k\": 2}\n",
+          "note": "three copies of one order take one place"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          10,
+          "copies"
+        ],
+        [
+          4,
+          60,
+          6,
+          "copies"
+        ],
+        [
+          5,
+          80,
+          14,
+          "mix"
+        ],
+        [
+          6,
+          80,
+          14,
+          "copies"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          200,
+          "large"
+        ],
+        [
+          12,
+          20,
+          200,
+          "large"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          120,
+          20,
+          "copies"
+        ],
+        [
+          22,
+          120,
+          20,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does an operator see when the best 5 rows are taken first and the filter runs after that?",
+    "Three steps in this order: keep the allowed rows, group them by `order`, then sort the groups and cut at `k`.",
+    "For the text of a group, sort its rows by `(lang != wanted, lang != \"en\", lang)` where `wanted` is the caller's language, and take the first. The group's score is the maximum over all its allowed rows."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n² ) per case",
+      "space": "O(n)",
+      "summary": "Go through the rows from the best score down; at the first allowed row of an order, search all rows again for the text to show."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n) per case",
+      "space": "O(n)",
+      "summary": "Filter every row first, group the rest by order, choose the text of each group and sort the groups by their best score."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why must a search filter by date, place and product before it takes the best k?",
+    "back": "After the cut only k rows are left. If all of them are for other people or other days, the filter leaves nothing, although a right row stood just behind."
+  },
+  "related": [
+    "fde-two-searches-one-screen",
+    "fde-every-circular-says-scheme",
+    "ml-old-notice-still-found"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Search Results ko District, Date aur Language se Chhaanto",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `rows`, `caller` aur `k`. Rows kisi khaas kram mein nahi aati.",
+      "output_format": "Har case ke liye JSON ki ek line: `id`s ki wo list jo tumne return ki.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of rows ≤ 200`\n- `1 ≤ k ≤ 20`\n- `0 ≤ score ≤ 1000, whole numbers`\n- `start ≤ end when end is not null`",
+      "statement_rules": {
+        "output_when_empty": "Koi row allowed na ho to khaali list return karo.",
+        "ties": "Barabar best score wale orders apne naam se, text ki tarah, sort hote hain."
+      },
+      "hints": [
+        "Agar pehle sabse achhi 5 rows le lo aur filter uske baad chalao, to operator ko kya dikhega?",
+        "Teen kadam isi kram mein: allowed rows rakho, unhe `order` se group karo, phir groups sort karo aur `k` par kaato.",
+        "Group ka text chunne ke liye uski rows `(lang != wanted, lang != \"en\", lang)` se sort karo, jahan `wanted` caller ki language hai, aur pehli lo. Group ka score uski saari allowed rows ka maximum hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Rows ko sabse achhe score se neeche dekho; order ki pehli allowed row milte hi, dikhane wala text saari rows mein dobara dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehle har row ko filter karo, baaki ko order se group karo, har group ka text chuno aur groups ko best score se sort karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: PEN/2 March mein khatam ho gaya aur WCD/9 doosri scheme hai. PEN/14 ek baar dikhta hai, Hindi mein. Case 2: caller ne district nahi bataya, isliye sirf Belwadi ka niyam nahi padha jaata."
+            },
+            {
+              "explanation": "PEN/2 kal khatam hua; aaj PEN/20 ka aakhri din hai. PEN/14 pehle aata hai kyunki uski English row ka score 80 hai, jabki dikhti 40 wali Hindi row hai. PEN/20 sirf English mein hai, aur ye kuch na hone se behtar hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Search ko best k lene se pehle date, jagah aur product se filter kyun karna chahiye?",
+        "back": "Kaatne ke baad sirf k rows bachti hain. Agar wo saari doosre logon ya doosre dinon ki hain, to filter ke baad kuch nahi bachta, jabki sahi row theek peeche khadi thi."
+      }
+    }
+  }
+}

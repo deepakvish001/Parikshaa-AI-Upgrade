@@ -1,0 +1,382 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-old-names-on-nine-servers",
+  "version": 1,
+  "title": "Rename Settings without Breaking Old Files",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "settings",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "backward-compatible-rename",
+      "ordered-steps"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, hospitals, setting names and tests; the common practice of reading an old and a new setting name during a change.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f10",
+      "module": "Settings and environments",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of files. Each of the next `t` lines is one case as JSON: `file` and `renames`.",
+  "output_format": "For every file one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- at most 20 names in `file` and 15 entries in `renames`\n- a name is `old` in at most one rename and `new` in at most one, and it is `new` before it is `old`\n- `1 ≤ times ≤ 1000`; where a rename has `times`, the values under both names are whole numbers up to `10^6`\n- two values that meet under one new name are of the same type; no value is `null`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "times",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty file gives `{\"notes\": [], \"settings\": {}}`.",
+    "ties": "The value that already stands under the new name always wins."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-only-in-the-file.py"
+      },
+      "expect": "WA",
+      "why": "Asks the file as it was written, so a value that was moved by an earlier rename is never moved on."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-value-wins.py"
+      },
+      "expect": "WA",
+      "why": "Writes the old value over the new one, so a forgotten line from version 2 undoes the setting of today."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-new-unit.py"
+      },
+      "expect": "WA",
+      "why": "Compares before the value is multiplied, so 30 seconds and 30000 thousandths are called a clash."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-is-not-there.py"
+      },
+      "expect": "WA",
+      "why": "Takes a 0 or a false under the new name for an empty place and writes the old value there."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"file\": {\"wait_seconds\": 30, \"lab_url\": \"10.3.0.4\", \"title\": \"Karur\"}, \"renames\": [{\"old\": \"wait_seconds\", \"new\": \"wait_ms\", \"times\": 1000}, {\"old\": \"lab_url\", \"new\": \"lab_address\"}, {\"old\": \"dark\", \"new\": \"night_mode\"}]}\n",
+          "expected": "{\"notes\": [{\"new\": \"wait_ms\", \"old\": \"wait_seconds\", \"what\": \"moved\"}, {\"new\": \"lab_address\", \"old\": \"lab_url\", \"what\": \"moved\"}], \"settings\": {\"lab_address\": \"10.3.0.4\", \"title\": \"Karur\", \"wait_ms\": 30000}}\n",
+          "explanation": "Two old names are in the file, and 30 seconds become 30000. `dark` is not in the file, so its rename finds nothing to do."
+        },
+        {
+          "input": "2\n{\"file\": {\"wait\": 5, \"wait_ms\": 5000, \"dark\": true, \"night_mode\": false}, \"renames\": [{\"old\": \"wait\", \"new\": \"wait_seconds\"}, {\"old\": \"dark\", \"new\": \"night_mode\"}, {\"old\": \"wait_seconds\", \"new\": \"wait_ms\", \"times\": 1000}]}\n{\"file\": {\"wait\": 5}, \"renames\": [{\"old\": \"wait\", \"new\": \"wait_seconds\"}, {\"old\": \"wait_seconds\", \"new\": \"wait_ms\", \"times\": 1000}]}\n",
+          "expected": "{\"notes\": [{\"new\": \"wait_seconds\", \"old\": \"wait\", \"what\": \"moved\"}, {\"new\": \"night_mode\", \"old\": \"dark\", \"what\": \"clash\"}, {\"new\": \"wait_ms\", \"old\": \"wait_seconds\", \"what\": \"same\"}], \"settings\": {\"night_mode\": false, \"wait_ms\": 5000}}\n{\"notes\": [{\"new\": \"wait_seconds\", \"old\": \"wait\", \"what\": \"moved\"}, {\"new\": \"wait_ms\", \"old\": \"wait_seconds\", \"what\": \"moved\"}], \"settings\": {\"wait_ms\": 5000}}\n",
+          "explanation": "In the first file `wait` moves twice, and 5 times 1000 is what `wait_ms` says already. For `night_mode` the two names disagree, and the new name's `false` stays. The second file comes from version 2 and needs both steps."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"file\": {}, \"renames\": [{\"old\": \"wait\", \"new\": \"wait_seconds\"}]}\n",
+          "note": "an empty file"
+        },
+        {
+          "input": "1\n{\"file\": {\"wait\": 5}, \"renames\": []}\n",
+          "note": "no renames"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"file\": {\"keep\": 7, \"wait\": 0}, \"renames\": [{\"old\": \"keep\", \"new\": \"keep_days\", \"times\": 1}, {\"old\": \"wait\", \"new\": \"wait_ms\", \"times\": 1000}]}\n",
+          "note": "times 1 changes nothing, and 0 stays 0"
+        },
+        {
+          "input": "1\n{\"file\": {\"wait\": 30, \"wait_ms\": 30}, \"renames\": [{\"old\": \"wait\", \"new\": \"wait_ms\", \"times\": 1000}]}\n",
+          "note": "equal only before the new unit is counted"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"file\": {\"lab\": \"a\", \"lab_url\": \"b\", \"lab_address\": \"c\"}, \"renames\": [{\"old\": \"lab\", \"new\": \"lab_url\"}, {\"old\": \"lab_url\", \"new\": \"lab_address\"}]}\n",
+          "note": "all three names of one chain stand in the file"
+        },
+        {
+          "input": "1\n{\"file\": {\"wait\": 9, \"wait_ms\": 0}, \"renames\": [{\"old\": \"wait\", \"new\": \"wait_ms\", \"times\": 1000}]}\n",
+          "note": "the new name holds 0"
+        },
+        {
+          "input": "1\n{\"file\": {\"printer\": \"\", \"printer_name\": \"\"}, \"renames\": [{\"old\": \"printer\", \"new\": \"printer_name\"}]}\n",
+          "note": "the new name holds an empty text, the old one the same"
+        },
+        {
+          "input": "1\n{\"file\": {\"keep_hours\": 48}, \"renames\": [{\"old\": \"keep\", \"new\": \"keep_days\"}, {\"old\": \"keep_days\", \"new\": \"keep_hours\", \"times\": 24}, {\"old\": \"keep_hours\", \"new\": \"keep_minutes\", \"times\": 60}]}\n",
+          "note": "only the name in the middle of the chain is there"
+        },
+        {
+          "input": "1\n{\"file\": {\"wait\": 5, \"wait_seconds\": 7, \"wait_ms\": 7000}, \"renames\": [{\"old\": \"wait\", \"new\": \"wait_seconds\"}, {\"old\": \"wait_seconds\", \"new\": \"wait_ms\", \"times\": 1000}]}\n",
+          "note": "a clash early in the chain, and the winner moves on"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          3,
+          "both"
+        ],
+        [
+          4,
+          40,
+          3,
+          "chain"
+        ],
+        [
+          5,
+          40,
+          3,
+          "zero"
+        ],
+        [
+          6,
+          60,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          7,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          7,
+          "both"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          7,
+          "zero"
+        ],
+        [
+          22,
+          200,
+          7,
+          "chain"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take a file with only `wait` in it and walk through both renames on paper. In which dict does the second rename have to look?",
+    "Work on a copy of the file and change it step by step, so each rename sees what the earlier ones left.",
+    "`if old in settings`, then `pop` it and multiply. Then ask `new in settings`, and not whether the value is true: `0` and `false` are values."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r * (f + r)) per file, f settings and r renames",
+      "space": "O(f + r)",
+      "summary": "Join the renames into chains. For each chain look from its last name back to its first, and carry the values forward on paper."
+    },
+    {
+      "name": "optimal",
+      "time": "O(f + r) per file, f settings and r renames",
+      "space": "O(f + r)",
+      "summary": "Copy the file and apply the renames one after another to the copy, oldest first; the new name wins where both stand."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "You rename a setting while old files are still out there. What does the program do with both names?",
+    "back": "It reads both. The new name wins, the old one is converted to the new unit and moved, and a note says what to clean up. Renames run oldest first, so very old files pass through every step."
+  },
+  "related": [
+    "fde-ward-screen-too-slow",
+    "fde-fine-on-the-trial-server",
+    "fde-erode-got-salems-settings"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Purani Files Tode Bina Settings ke Naam Badlo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, files ki ginti. Agli `t` lines mein har ek case JSON mein hai: `file` aur `renames`.",
+      "output_format": "Har file ke liye JSON ki ek line: tumhara return kiya hua dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `file` mein zyada se zyada 20 naam aur `renames` mein 15 entries\n- ek naam zyada se zyada ek rename mein `old` aur ek mein `new` hota hai, aur `new` pehle, `old` baad mein\n- `1 ≤ times ≤ 1000`; jahan rename mein `times` hai, dono naamon ki values `10^6` tak ke poore numbers hain\n- ek naye naam par milne wali do values ka type same hota hai; koi value `null` nahi hai",
+      "statement_rules": {
+        "output_when_empty": "Khaali file se `{\"notes\": [], \"settings\": {}}` milta hai.",
+        "ties": "Naye naam ke neeche jo value pehle se hai, wahi hamesha jeetti hai."
+      },
+      "hints": [
+        "Ek file lo jisme sirf `wait` hai, aur kaagaz par dono renames chalao. Doosre rename ko kis dict mein dekhna chahiye?",
+        "File ki copy par kaam karo aur use kadam kadam badlo, taaki har rename wahi dekhe jo pichhle ne chhoda.",
+        "`if old in settings`, phir use `pop` karo aur multiply karo. Phir `new in settings` poocho, ye nahi ki value true hai ya nahi: `0` aur `false` values hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Renames ko chains mein jodo. Har chain ke liye pehle naam se aakhri naam tak value ko kaagaz par aage le jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "File ki copy lo aur us par renames ek ke baad ek lagao, sabse purana pehle; jahan dono naam hain wahan naya jeetta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "File mein do purane naam hain, aur 30 second 30000 ban jaate hain. `dark` file mein nahi hai, isliye uske rename ke paas kuch karne ko nahi."
+            },
+            {
+              "explanation": "Pehli file mein `wait` do baar chalta hai, aur 5 guna 1000 wahi hai jo `wait_ms` pehle se kehta hai. `night_mode` ke dono naam alag baat kehte hain, aur naye naam ka `false` rehta hai. Doosri file version 2 ki hai aur use dono steps chahiye."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Tum setting ka naam badalte ho jabki purani files abhi bahar hain. Program dono naamon ka kya kare?",
+        "back": "Dono padhe. Naya naam jeette, purani value nayi unit mein badalkar chale, aur ek note bataye kya saaf karna hai. Renames sabse purane se chalte hain, taaki bahut purani file har step se guzre."
+      }
+    }
+  }
+}

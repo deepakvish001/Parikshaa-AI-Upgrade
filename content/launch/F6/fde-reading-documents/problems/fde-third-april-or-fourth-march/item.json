@@ -1,0 +1,388 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-third-april-or-fourth-march",
+  "version": 1,
+  "title": "Resolve Ambiguous Date and Number Formats",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "llm",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "candidate-elimination",
+      "normalization"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, customer, rules and tests; the common idea that one writer keeps one way of writing dates and numbers within a paper.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f6",
+      "module": "Reading their documents",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `dates`, `numbers` and `received`, a date as `YYYY-MM-DD`.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of dates, number of numbers ≤ 40`\n- `days and months have 1 or 2 digits, years are from 2000 to 2099`\n- `a number has at most 12 digits, commas and dots, and begins and ends with a digit`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "dates",
+      "type": "int",
+      "min": 0,
+      "max": 40
+    },
+    {
+      "name": "numbers",
+      "type": "int",
+      "min": 0,
+      "max": 40
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty list of dates or numbers gives an empty list.",
+    "no_answer": "None where two possible habits differ, and None for the whole list when no habit is possible."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-each-text-alone.py"
+      },
+      "expect": "WA",
+      "why": "Decides each text by itself, so \"03/04/2026\" stays open although another date on the same paper shows the habit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-day-first-when-in-doubt.py"
+      },
+      "expect": "WA",
+      "why": "Takes the first possible habit when both are possible, which is a guess that nobody will ever see."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-arrival-day-not-used.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that a paper cannot carry a date after the day on which it arrived, so solvable dates stay open."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fraction-of-two-digits.py"
+      },
+      "expect": "WA",
+      "why": "Reads the digits of a fraction as thousandths directly, so 12.5 becomes 12005 and not 12500."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"dates\": [\"17/04/2026\", \"05.05.26\", \"2026-04-20\"], \"numbers\": [\"1.040,750\", \"860\"], \"received\": \"2026-05-20\"}\n{\"dates\": [\"04-17-2026\"], \"numbers\": [\"2,500.125\"], \"received\": \"2026-05-02\"}\n",
+          "expected": "{\"dates\": [\"2026-04-17\", \"2026-05-05\", \"2026-04-20\"], \"numbers\": [1040750, 860000]}\n{\"dates\": [\"2026-04-17\"], \"numbers\": [2500125]}\n",
+          "explanation": "Paper 1: there is no month 17, so the day is first, and the comma stands before the fraction: 1040.75 is 1040750 thousandths. Paper 2 has the other habit both times."
+        },
+        {
+          "input": "4\n{\"dates\": [\"03/04/2026\", \"17/04/2026\"], \"numbers\": [\"12,500\", \"1.040,75\"], \"received\": \"2026-05-02\"}\n{\"dates\": [\"03/04/2026\", \"05.05.26\"], \"numbers\": [\"12,500\", \"860\"], \"received\": \"2026-05-20\"}\n{\"dates\": [\"04/11/2026\", \"2026-04-01\"], \"numbers\": [], \"received\": \"2026-04-20\"}\n{\"dates\": [\"17/04/2026\", \"04/17/2026\"], \"numbers\": [\"1.234.567\", \"0.5\"], \"received\": \"2026-05-02\"}\n",
+          "expected": "{\"dates\": [\"2026-04-03\", \"2026-04-17\"], \"numbers\": [12500, 1040750]}\n{\"dates\": [null, \"2026-05-05\"], \"numbers\": [null, 860000]}\n{\"dates\": [\"2026-04-11\", \"2026-04-01\"], \"numbers\": []}\n{\"dates\": [null, null], \"numbers\": [null, null]}\n",
+          "explanation": "Paper 1: the second date settles the first, and `1.040,75` makes `12,500` 12.5 kg. Paper 2 shows nothing of its habits, so only values that are the same in both are given. Paper 3 arrived on 20 April, so the fourth of November is impossible. In paper 4 no habit fits both dates, and none fits both numbers."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"dates\": [], \"numbers\": [], \"received\": \"2026-05-02\"}\n",
+          "note": "nothing to read"
+        },
+        {
+          "input": "1\n{\"dates\": [\"1/2/26\"], \"numbers\": [\"1,234\"], \"received\": \"2026-05-02\"}\n",
+          "note": "one date and one number that are open"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"dates\": [\"05/03/2026\"], \"numbers\": [\"1\"], \"received\": \"2026-03-05\"}\n{\"dates\": [\"05/03/2026\"], \"numbers\": [\"1\"], \"received\": \"2026-03-04\"}\n",
+          "note": "the day of arrival is allowed, one day later is not"
+        },
+        {
+          "input": "2\n{\"dates\": [\"12/01/2026\"], \"numbers\": [\"1.5\"], \"received\": \"2026-12-31\"}\n{\"dates\": [\"13/01/2026\", \"12/01/2026\"], \"numbers\": [\"1.5\", \"1.500\"], \"received\": \"2026-12-31\"}\n",
+          "note": "day 12 leaves it open, day 13 decides"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"dates\": [\"29/02/2024\", \"01/02/2024\"], \"numbers\": [\"999.999\"], \"received\": \"2026-01-01\"}\n{\"dates\": [\"29/02/2025\", \"01/02/2024\"], \"numbers\": [\"999,999\", \"9999\"], \"received\": \"2026-01-01\"}\n",
+          "note": "the last of February decides, in a leap year and in others"
+        },
+        {
+          "input": "1\n{\"dates\": [\"2026-06-01\", \"17/04/2026\"], \"numbers\": [\"0,5\", \"0,25\", \"0,125\"], \"received\": \"2026-05-02\"}\n",
+          "note": "a date with the year first counts too: it is after the arrival"
+        },
+        {
+          "input": "1\n{\"dates\": [\"7-7-26\"], \"numbers\": [\"1234,567\", \"1,234\"], \"received\": \"2026-12-31\"}\n",
+          "note": "a leading group of four digits is no group"
+        },
+        {
+          "input": "1\n{\"dates\": [\"01.02.2026\", \"02.01.2026\"], \"numbers\": [\"1,234,567\", \"12.500\", \"3.5\"], \"received\": \"2026-01-20\"}\n",
+          "note": "two commas can only stand between groups"
+        },
+        {
+          "input": "1\n{\"dates\": [\"9/9/2026\"], \"numbers\": [\"1,25,000\", \"10\"], \"received\": \"2026-09-09\"}\n",
+          "note": "lakh commas fit no habit here"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          3,
+          "open"
+        ],
+        [
+          3,
+          40,
+          4,
+          "mixed"
+        ],
+        [
+          4,
+          40,
+          3,
+          "tight"
+        ],
+        [
+          5,
+          60,
+          5,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          4,
+          "tight"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          40,
+          "mixed"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          3,
+          "open"
+        ],
+        [
+          22,
+          200,
+          6,
+          "tight"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do not decide date by date. Read the whole list once with each habit and see which reading survives.",
+    "Write one function that reads one text with one habit and gives a value or `None`. A reading of the list is possible when no `None` is in it.",
+    "With the possible readings in hand, `zip` them: a position where all of them are equal has its value."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(d · k) per case",
+      "space": "O(d)",
+      "summary": "Read the texts by hand: walk over the characters of each number, count days with a calendar of your own, and strike out a habit as soon as one text breaks it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(d + k) per case, d dates and k numbers",
+      "space": "O(d + k)",
+      "summary": "Read the whole list with each of the two habits, keep the readings without a hole, and give the values on which they agree."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "One date in a document can be read in two ways. Where do you look for help?",
+    "back": "At the rest of the same document: one writer has one habit. Read everything with each habit, strike out the impossible ones, and give a value only where the ones that are left agree."
+  },
+  "related": [
+    "fde-show-me-where-it-says",
+    "fde-delivery-sheets-from-three-yards",
+    "fde-friday-for-one-and-a-half-lakh"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do Matlab wali Dates aur Numbers ko Suljhao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `dates`, `numbers` aur `received`, `YYYY-MM-DD` jaisi date.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhara return kiya hua dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of dates, number of numbers ≤ 40`\n- `days and months have 1 or 2 digits, years are from 2000 to 2099`\n- `a number has at most 12 digits, commas and dots, and begins and ends with a digit`",
+      "statement_rules": {
+        "output_when_empty": "Dates ya numbers ki khaali list ka jawab khaali list hai.",
+        "no_answer": "Jahan do possible aadatein alag value dein wahan None, aur koi aadat possible na ho to poori list None."
+      },
+      "hints": [
+        "Ek ek date par faisla mat karo. Poori list ko har aadat se ek baar padho aur dekho kaunsi reading bachti hai.",
+        "Ek function likho jo ek text ko ek aadat se padhe aur value ya `None` de. List ki reading possible hai jab usme koi `None` nahi.",
+        "Possible readings mil jaayein to unhe `zip` karo: jis jagah sab barabar hain wahan value hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Text ko haath se padho: har number ke characters par chalo, din apne calendar se gino, aur jaise hi koi text ek aadat ko tode us aadat ko kaat do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Poori list ko dono aadaton se padho, jo reading bina khaali jagah ke hai use rakho, aur jin values par wo ek hain unhe do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Kaagaz 1: month 17 hota nahi, isliye day pehle hai, aur comma fraction se pehle hai: 1040.75 yaani 1040750 hazaarve hisse. Kaagaz 2 mein dono baar doosri aadat hai."
+            },
+            {
+              "explanation": "Kaagaz 1: doosri date pehli ko tay karti hai, aur `1.040,75` se `12,500` 12.5 kg ban jaata hai. Kaagaz 2 apni aadat nahi batata, isliye sirf wo values di jaati hain jo dono mein ek hain. Kaagaz 3 20 April ko aaya, isliye chaar November ho nahi sakta. Kaagaz 4 mein koi aadat dono dates par fit nahi hoti, na dono numbers par."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Document ki ek date do tarah se padhi ja sakti hai. Madad kahan milegi?",
+        "back": "Usi document ke baaki hisse mein: ek likhne wale ki ek aadat hoti hai. Sab kuch har aadat se padho, jo ho nahi sakti use kaato, aur value sirf wahan do jahan bachi hui aadatein ek hon."
+      }
+    }
+  }
+}

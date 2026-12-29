@@ -113,7 +113,7 @@ function contestsBox(c: NonNullable<ProfilePageData["contests"]>): string {
   );
 }
 
-const KINDS: readonly (readonly [SolvedKind, string])[] = [["dsa", "DSA"], ["sql", "SQL"], ["web", "Web"], ["ml", "Machine learning"]];
+const KINDS: readonly (readonly [SolvedKind, string])[] = [["dsa", "DSA"], ["sql", "SQL"], ["web", "Web"], ["ml", "Machine learning"], ["fde", "Forward deployed engineering"]];
 const LEVELS = ["easy", "medium", "hard"] as const;
 export const solvedIn = (levels: Readonly<Record<(typeof LEVELS)[number], Share>>) => LEVELS.reduce((n, l) => n + levels[l].solved, 0);
 function solvedBox(kinds: NonNullable<ProfilePageData["kinds"]>, names: ProfilePageData["levels"]): string {

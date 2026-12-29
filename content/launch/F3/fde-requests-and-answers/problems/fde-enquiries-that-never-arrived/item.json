@@ -1,0 +1,380 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-enquiries-that-never-arrived",
+  "version": 1,
+  "title": "Detect API Errors Inside a 200 Response",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "apis"
+    ],
+    "patterns": [
+      "error-inside-200"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, reply format and tests; the common habit of older systems of reporting an error inside a 200.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Requests and answers",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one reply as JSON: `status`, and `body`, a text.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `200 ≤ status ≤ 599`\n- `0 ≤ enquiry_id ≤ 1000000000`\n- `errors` has at most `10` items, and each has a `message` of `1` to `60` characters\n- `success` is `true`, `false` or a text",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "enquiry_id",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty object `{}` with status 200 gives the problem `no enquiry number`.",
+    "no_answer": "Every reply gives either `saved` or `problem`, never both."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-believes-the-word-false.py"
+      },
+      "expect": "WA",
+      "why": "Tests success as a Python value, and the text \"false\" from the Surat office counts as true."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-errors-field-means-error.py"
+      },
+      "expect": "WA",
+      "why": "Refuses every reply that has a field called errors, also when its list is empty."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-success-flag.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at success, so a reply that says true and still lists an error is counted as saved."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-is-no-number.py"
+      },
+      "expect": "WA",
+      "why": "Tests the number for truth, so enquiry 0 of the test project is reported as lost."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n{\"status\": 200, \"body\": \"{\\\"success\\\": true, \\\"enquiry_id\\\": 5012}\"}\n{\"status\": 200, \"body\": \"{\\\"success\\\": false, \\\"errors\\\": [{\\\"code\\\": 14, \\\"message\\\": \\\"project is closed\\\"}]}\"}\n{\"status\": 503, \"body\": \"Service down\"}\n",
+          "expected": "{\"saved\": 5012}\n{\"problem\": \"project is closed\"}\n{\"problem\": \"HTTP 503\"}\n",
+          "explanation": "The second reply also has status 200, but the builder refused the enquiry and says why."
+        },
+        {
+          "input": "4\n{\"status\": 200, \"body\": \"{\\\"success\\\": \\\"False\\\", \\\"enquiry_id\\\": 77}\"}\n{\"status\": 200, \"body\": \"{\\\"success\\\": true, \\\"errors\\\": [{\\\"code\\\": 3, \\\"message\\\": \\\"budget missing\\\"}, {\\\"code\\\": 9, \\\"message\\\": \\\"agent code unknown\\\"}], \\\"enquiry_id\\\": 78}\"}\n{\"status\": 200, \"body\": \"{\\\"errors\\\": [], \\\"enquiry_id\\\": 0}\"}\n{\"status\": 200, \"body\": \"{\\\"success\\\": true, \\\"enquiry_id\\\": null}\"}\n",
+          "expected": "{\"problem\": \"refused without a reason\"}\n{\"problem\": \"budget missing; agent code unknown\"}\n{\"saved\": 0}\n{\"problem\": \"no enquiry number\"}\n",
+          "explanation": "The text \"False\" is a refusal, and a list with errors is one too, even beside `true`. An empty list is no error, and 0 is a number. Without a number nobody can find the enquiry again."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"status\": 200, \"body\": \"{}\"}\n",
+          "note": "an empty object"
+        },
+        {
+          "input": "1\n{\"status\": 200, \"body\": \"{\\\"enquiry_id\\\": 1}\"}\n",
+          "note": "only a number, from an older office"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"status\": 201, \"body\": \"{\\\"success\\\": true, \\\"enquiry_id\\\": 5}\"}\n",
+          "note": "201 is not 200 in this agreement"
+        },
+        {
+          "input": "2\n{\"status\": 200, \"body\": \"{\\\"success\\\": true, \\\"errors\\\": null, \\\"enquiry_id\\\": 0}\"}\n{\"status\": 200, \"body\": \"{\\\"success\\\": true, \\\"errors\\\": [], \\\"enquiry_id\\\": 1000000000}\"}\n",
+          "note": "the smallest and the largest number"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"status\": 200, \"body\": \"{\\\"success\\\": false, \\\"enquiry_id\\\": null}\"}\n",
+          "note": "refused and no number: the refusal is reported"
+        },
+        {
+          "input": "3\n{\"status\": 200, \"body\": \"{\\\"success\\\": \\\"false\\\", \\\"enquiry_id\\\": 4}\"}\n{\"status\": 200, \"body\": \"{\\\"success\\\": \\\"FALSE\\\", \\\"enquiry_id\\\": 4}\"}\n{\"status\": 200, \"body\": \"{\\\"success\\\": \\\"true\\\", \\\"enquiry_id\\\": 4}\"}\n",
+          "note": "the word false in three spellings"
+        },
+        {
+          "input": "1\n{\"status\": 200, \"body\": \"{\\\"errors\\\": [{\\\"code\\\": 1, \\\"message\\\": \\\"duplicate enquiry\\\"}]}\"}\n",
+          "note": "an error with no success field"
+        },
+        {
+          "input": "1\n{\"status\": 200, \"body\": \"{\\\"success\\\": false, \\\"errors\\\": []}\"}\n",
+          "note": "refused with an empty list"
+        },
+        {
+          "input": "2\n{\"status\": 500, \"body\": \"{\\\"success\\\": true, \\\"enquiry_id\\\": 9}\"}\n{\"status\": 401, \"body\": \"\"}\n",
+          "note": "a good looking body with a bad status"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          3,
+          "flags"
+        ],
+        [
+          4,
+          40,
+          3,
+          "lists"
+        ],
+        [
+          5,
+          60,
+          4,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          2,
+          "flags"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          10,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          10,
+          "lists"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          3,
+          "flags"
+        ],
+        [
+          22,
+          200,
+          3,
+          "lists"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The `200` says that the builder's system answered. Who says that the enquiry was accepted?",
+    "What is `bool(\"false\")` in Python? And what does `not 0` give?",
+    "Read `errors` as `data.get(\"errors\") or []`, so that missing, `null` and empty are one case. Compare `enquiry_id` with `None`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Write down every reason against the enquiry first, each with its rank, and report the reason with the lowest rank."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Check the status, then the flag and the error list together, then the number, and stop at the first problem."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "The log says 200 for every enquiry, and 40 are lost. Where do you look?",
+    "back": "Inside the body. The 200 says that their system answered, not that it agreed. Check their success flag, their error list and the number you need to find the record again."
+  },
+  "related": [
+    "fde-flats-left-on-the-page",
+    "fde-price-list-would-not-open",
+    "web-sms-that-did-not-go"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "200 Response ke Andar Chhupe API Errors Pakdo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek line ek jawab hai, JSON mein: `status` aur `body`, body ek text hai.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhara return kiya hua dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `200 ≤ status ≤ 599`\n- `0 ≤ enquiry_id ≤ 1000000000`\n- `errors` mein zyada se zyada `10` items, aur har ek mein `1` se `60` characters ka `message`\n- `success` `true`, `false` ya ek text hai",
+      "statement_rules": {
+        "output_when_empty": "Status 200 ke saath khaali object `{}` ho to problem `no enquiry number` hai.",
+        "no_answer": "Har jawab se ya `saved` milta hai ya `problem`, dono kabhi nahi."
+      },
+      "hints": [
+        "`200` kehta hai ki builder ke system ne jawab diya. Enquiry maani gayi, ye kaun kehta hai?",
+        "Python mein `bool(\"false\")` kya hai? Aur `not 0` kya deta hai?",
+        "`errors` ko `data.get(\"errors\") or []` se padho, taaki gaayab, `null` aur khaali ek hi case ban jaayein. `enquiry_id` ko `None` se milao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle enquiry ke khilaaf har wajah uske rank ke saath likho, phir sabse chhote rank wali wajah batao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Status dekho, phir flag aur error list saath mein, phir number, aur pehli problem par ruk jao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Doosre jawab ka status bhi 200 hai, par builder ne enquiry mana kar di aur wajah bhi batayi."
+            },
+            {
+              "explanation": "Text \"False\" bhi mana karna hai, aur errors wali list bhi, chahe saath mein `true` ho. Khaali list error nahi hai, aur 0 ek number hai. Number ke bina enquiry dobara koi nahi dhoond sakta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Log mein har enquiry par 200 hai, phir bhi 40 kho gayi. Kahan dekhoge?",
+        "back": "Body ke andar. 200 kehta hai ki unke system ne jawab diya, ye nahi ki wo maan gaya. Unka success flag, unki error list aur wo number dekho jisse record dobara mile."
+      }
+    }
+  }
+}

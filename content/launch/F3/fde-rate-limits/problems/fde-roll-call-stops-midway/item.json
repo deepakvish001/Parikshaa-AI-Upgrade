@@ -1,0 +1,382 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-roll-call-stops-midway",
+  "version": 1,
+  "title": "Compute the Pause from Rate-Limit Headers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "apis"
+    ],
+    "patterns": [
+      "response-headers",
+      "clock-difference"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, replies, numbers and tests; the common practice of telling a caller in the headers how much of its limit is left.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Living with rate limits",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `replies`, a list of replies. Each is handled on its own.",
+  "output_format": "For every case one line: a JSON list with the pause after each reply.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ len(replies) ≤ 40`\n- `0 ≤ got_at, RateLimit-Reset, Server-Time ≤ 2000000000`\n- `0 ≤ Retry-After, RateLimit-Remaining ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "got_at",
+      "type": "int",
+      "min": 0,
+      "max": 2000000000,
+      "note": "seconds on our own clock"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one reply. Its headers may be empty; then only the status counts.",
+    "case": "Header names are the same name in any mix of small and capital letters. No name comes twice in a reply."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-our-own-clock.py"
+      },
+      "expect": "WA",
+      "why": "Counts from the laptop's clock although the reset is a time on the service's clock, so a slow laptop waits minutes too long and a fast one not at all."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-names-as-in-the-manual.py"
+      },
+      "expect": "WA",
+      "why": "Looks for the header names exactly as the manual writes them, and finds nothing when a proxy on the way has made them small."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-as-text-is-true.py"
+      },
+      "expect": "WA",
+      "why": "Tests the text itself: \"0\" is a text that is not empty, so the script believes that calls are left and runs into the block."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-retry-after-only-when-refused.py"
+      },
+      "expect": "WA",
+      "why": "Reads Retry-After only on a 429, though the service also sends it with a 503 and with the last call it accepts."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"replies\": [{\"status\": 200, \"headers\": {\"RateLimit-Remaining\": \"12\", \"RateLimit-Reset\": \"1060\", \"Server-Time\": \"1015\"}, \"got_at\": 1015}, {\"status\": 429, \"headers\": {\"Retry-After\": \"20\"}, \"got_at\": 1030}, {\"status\": 429, \"headers\": {}, \"got_at\": 1055}]}\n",
+          "expected": "[0, 20, 60]\n",
+          "explanation": "12 calls are left, so there is no pause. The second reply asks for 20 seconds. The third is refused and says nothing more, so 60."
+        },
+        {
+          "input": "2\n{\"replies\": [{\"status\": 200, \"headers\": {\"ratelimit-remaining\": \"0\", \"ratelimit-reset\": \"5060\", \"server-time\": \"5042\"}, \"got_at\": 5100}]}\n{\"replies\": [{\"status\": 503, \"headers\": {\"retry-after\": \" 45 \"}, \"got_at\": 70}, {\"status\": 200, \"headers\": {\"RATELIMIT-REMAINING\": \"0\", \"RATELIMIT-RESET\": \"90\"}, \"got_at\": 95}]}\n",
+          "expected": "[18]\n[45, 0]\n",
+          "explanation": "Case 1: the last call was accepted, but none is left. By the service's clock the reset is 5060 - 5042 = 18 seconds away; our laptop is about a minute fast. Case 2: a 503 can carry `Retry-After` too. In the second reply only our own clock is known, and by it the reset has passed."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"replies\": [{\"status\": 200, \"headers\": {}, \"got_at\": 0}]}\n",
+          "note": "a good reply without headers"
+        },
+        {
+          "input": "1\n{\"replies\": [{\"status\": 429, \"headers\": {}, \"got_at\": 0}]}\n",
+          "note": "refused without a word"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"replies\": [{\"status\": 200, \"headers\": {\"RateLimit-Remaining\": \"0\", \"RateLimit-Reset\": \"500\", \"Server-Time\": \"500\"}, \"got_at\": 1}, {\"status\": 200, \"headers\": {\"RateLimit-Remaining\": \"0\", \"RateLimit-Reset\": \"501\", \"Server-Time\": \"500\"}, \"got_at\": 1}, {\"status\": 200, \"headers\": {\"RateLimit-Remaining\": \"0\", \"RateLimit-Reset\": \"499\", \"Server-Time\": \"500\"}, \"got_at\": 1}]}\n",
+          "note": "the reset is now, one second away, and one second ago"
+        },
+        {
+          "input": "1\n{\"replies\": [{\"status\": 429, \"headers\": {\"Retry-After\": \"0\", \"RateLimit-Reset\": \"900\", \"Server-Time\": \"800\"}, \"got_at\": 800}]}\n",
+          "note": "a Retry-After of 0 is an answer"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"replies\": [{\"status\": 429, \"headers\": {\"RateLimit-Reset\": \"1798000100\", \"Server-Time\": \"1798000063\"}, \"got_at\": 1798000300}]}\n",
+          "note": "refused, with a reset but no count of what is left"
+        },
+        {
+          "input": "1\n{\"replies\": [{\"status\": 429, \"headers\": {\"RateLimit-Remaining\": \"7\", \"RateLimit-Reset\": \"130\", \"Server-Time\": \"100\"}, \"got_at\": 100}]}\n",
+          "note": "refused although calls seem to be left"
+        },
+        {
+          "input": "1\n{\"replies\": [{\"status\": 200, \"headers\": {\"RateLimit-Remaining\": \"0\"}, \"got_at\": 100}, {\"status\": 429, \"headers\": {\"RateLimit-Remaining\": \"0\"}, \"got_at\": 100}]}\n",
+          "note": "nothing left, and no reset is told"
+        },
+        {
+          "input": "1\n{\"replies\": [{\"status\": 200, \"headers\": {\"RateLimit-Remaining\": \"0\", \"RateLimit-Reset\": \"40\", \"Server-Time\": \"0\"}, \"got_at\": 30}]}\n",
+          "note": "Server-Time is second 0"
+        },
+        {
+          "input": "1\n{\"replies\": [{\"status\": 202, \"headers\": {\"content-type\": \"application/json\", \"rAtElImIt-ReMaInInG\": \" 0\", \"RATELIMIT-reset\": \"77 \", \"server-TIME\": \" 60 \", \"RateLimit-Limit\": \"0\"}, \"got_at\": 9}]}\n",
+          "note": "names in mixed letters, values with spaces, a header we do not need"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          6,
+          "small"
+        ],
+        [
+          2,
+          60,
+          10,
+          "small"
+        ],
+        [
+          3,
+          60,
+          10,
+          "mix"
+        ],
+        [
+          4,
+          80,
+          10,
+          "mix"
+        ],
+        [
+          5,
+          80,
+          10,
+          "clock"
+        ],
+        [
+          6,
+          100,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          120,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          120,
+          40,
+          "clock"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          15,
+          "clock"
+        ],
+        [
+          22,
+          200,
+          15,
+          "small"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First make a new dict of the headers whose names are all in small letters.",
+    "A header's value is a text. `\"0\"` is not empty, so turn it into a number before you ask anything about it.",
+    "Which two times were read from the same clock? Only their difference tells you how long to wait."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(h) per reply",
+      "space": "O(1)",
+      "summary": "Look through all headers again for each question, comparing names letter by letter, and count the seconds down from the reset."
+    },
+    {
+      "name": "optimal",
+      "time": "O(h) per reply",
+      "space": "O(h)",
+      "summary": "Lower the names once, then ask the rules in their order; the wait is a difference of two times of the service's own clock."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A reply says `RateLimit-Reset: 5060`. What do you subtract from it to get the wait?",
+    "back": "The service's own time from the same reply. Two clocks are seldom equal, and a laptop that is a minute fast would come back a minute early or wait for nothing."
+  },
+  "related": [
+    "fde-ward-office-texts-refused",
+    "fde-courier-says-wait",
+    "fde-minute-free-day-full"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Rate-Limit Headers se Pause Nikaalo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `replies`, yaani replies ki list. Har reply alag se dekhi jaati hai.",
+      "output_format": "Har case ke liye ek line: JSON list jisme har reply ke baad ka pause hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ len(replies) ≤ 40`\n- `0 ≤ got_at, RateLimit-Reset, Server-Time ≤ 2000000000`\n- `0 ≤ Retry-After, RateLimit-Remaining ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek reply hamesha hoti hai. Uske headers khaali ho sakte hain; tab sirf status dekha jaata hai.",
+        "case": "Header ka naam chhote bade letters ke kisi bhi mel mein wahi naam hai. Ek reply mein koi naam do baar nahi aata."
+      },
+      "hints": [
+        "Pehle headers ka ek naya dict banao jisme saare naam chhote letters mein hon.",
+        "Header ki value text hai. `\"0\"` khaali nahi hota, isliye kuch bhi poochne se pehle use number banao.",
+        "Kaunse do time ek hi ghadi se padhe gaye hain? Sirf unka fark batata hai ki kitna rukna hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal ke liye saare headers phir se dekho, naam letter by letter milao, aur reset se seconds nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Naam ek baar chhote karo, phir rules kram se poocho; wait service ki apni ghadi ke do time ka fark hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "12 calls bachi hain, isliye koi pause nahi. Doosri reply 20 second maangti hai. Teesri refuse hai aur aur kuch nahi batati, isliye 60."
+            },
+            {
+              "explanation": "Case 1: aakhri call accept hui, par ab ek bhi nahi bachi. Service ki ghadi se reset 5060 - 5042 = 18 second door hai; hamara laptop karib ek minute aage hai. Case 2: 503 ke saath bhi `Retry-After` aa sakta hai. Doosri reply mein sirf hamari ghadi pata hai, aur uske hisaab se reset beet chuka hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Reply kehti hai `RateLimit-Reset: 5060`. Wait nikalne ke liye isme se kya ghataoge?",
+        "back": "Usi reply mein diya service ka apna time. Do ghadiyan shaayad hi barabar hoti hain, aur ek minute aage wala laptop ek minute pehle laut aayega ya bekaar rukega."
+      }
+    }
+  }
+}

@@ -1,0 +1,390 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-meena-takes-over",
+  "version": 1,
+  "title": "Handover Note from an Agent to a Person",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1610,
+  "tags": {
+    "topics": [
+      "agents",
+      "llm"
+    ],
+    "patterns": [
+      "grouping",
+      "priority-under-a-limit"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own furniture rental story, traces and tests; the common idea of a short handover note with the open question, the deadlines and what was tried.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f8",
+      "module": "Undo and recover",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `goal`, `question`, `trace`, `now`, `room`.",
+  "output_format": "For every case one line of JSON: the list of lines that you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ calls in a trace ≤ 100`\n- `0 ≤ room ≤ 2000`\n- `every text has 1 to 60 characters`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "calls",
+      "type": "int",
+      "min": 0,
+      "max": 100,
+      "note": "calls in one trace"
+    },
+    {
+      "name": "room",
+      "type": "int",
+      "min": 0,
+      "max": 2000,
+      "note": "characters"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty trace gives the two lines WANTS and ASK.",
+    "ties": "Equal times stay in the order of the trace."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-at-the-first-long-line.py"
+      },
+      "expect": "WA",
+      "why": "Ends the note at the first line that does not fit, although shorter and useful lines come behind it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-troubles-too.py"
+      },
+      "expect": "WA",
+      "why": "Lists refusals that were solved later, so Meena starts to look for a van that is booked already."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-holds-in-trace-order.py"
+      },
+      "expect": "WA",
+      "why": "Writes the holds in the order in which they were made, and the one that ends in twenty minutes stands last."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-still-held-at-the-minute.py"
+      },
+      "expect": "WA",
+      "why": "Calls a hold that ends exactly now a running one, and sends Meena after a bed that is gone."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"goal\": \"Bed and desk by Friday\", \"question\": \"Is 18:30 fine?\", \"trace\": [{\"tool\": \"hold_item\", \"ok\": true, \"say\": \"Bed B-12 held\", \"until\": \"17:00\"}, {\"tool\": \"read_order\", \"ok\": true, \"say\": \"Address checked\", \"until\": null}, {\"tool\": \"book_van\", \"ok\": false, \"why\": \"no van before 18:00\"}, {\"tool\": \"book_van\", \"ok\": false, \"why\": \"no van before 18:00\"}, {\"tool\": \"hold_item\", \"ok\": true, \"say\": \"Desk D-3 held\", \"until\": \"19:00\"}, {\"tool\": \"book_van\", \"ok\": false, \"why\": \"no van before 18:00\"}], \"now\": \"16:40\", \"room\": 300}\n",
+          "expected": "[\"WANTS Bed and desk by Friday\", \"ASK Is 18:30 fine?\", \"UNTIL 17:00 Bed B-12 held\", \"UNTIL 19:00 Desk D-3 held\", \"NO book_van: no van before 18:00 (x3)\", \"DONE Address checked\"]\n",
+          "explanation": "Meena sees at once that the bed is lost in twenty minutes, and that asking for an earlier van is no use: it was tried three times."
+        },
+        {
+          "input": "1\n{\"goal\": \"Give back 2 chairs\", \"question\": \"Who pays the second van?\", \"trace\": [{\"tool\": \"book_lift\", \"ok\": false, \"why\": \"office closed\"}, {\"tool\": \"hold_item\", \"ok\": true, \"say\": \"Slot held at the store\", \"until\": \"18:00\"}, {\"tool\": \"hold_item\", \"ok\": true, \"say\": \"Van V-2 held\", \"until\": \"17:00\"}, {\"tool\": \"hold_item\", \"ok\": true, \"say\": \"Van V-1 held\", \"until\": \"16:40\"}, {\"tool\": \"book_lift\", \"ok\": true, \"say\": \"Lift booked for the whole evening at gate 2\", \"until\": null}, {\"tool\": \"send_text\", \"ok\": true, \"say\": \"Ravi told\", \"until\": null}], \"now\": \"16:40\", \"room\": 160}\n",
+          "expected": "[\"WANTS Give back 2 chairs\", \"ASK Who pays the second van?\", \"UNTIL 17:00 Van V-2 held\", \"UNTIL 18:00 Slot held at the store\", \"OVER 16:40 Van V-1 held\", \"DONE Ravi told\", \"+ 1 more in the log\"]\n",
+          "explanation": "The first five lines cost 138. The lift line would cost 49 more, so it is skipped, but \"Ravi told\" costs 15 and fits. The refusal of the lift is solved and not written."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"goal\": \"A bed\", \"question\": \"Which bed?\", \"trace\": [], \"now\": \"10:00\", \"room\": 100}\n",
+          "note": "nothing was called"
+        },
+        {
+          "input": "1\n{\"goal\": \"A bed\", \"question\": \"Which bed?\", \"trace\": [{\"tool\": \"read_order\", \"ok\": true, \"say\": \"Address checked\", \"until\": null}], \"now\": \"10:00\", \"room\": 0}\n",
+          "note": "no room at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"goal\": \"A bed\", \"question\": \"Which bed?\", \"trace\": [{\"tool\": \"read_order\", \"ok\": true, \"say\": \"Address checked\", \"until\": null}], \"now\": \"10:00\", \"room\": 48}\n{\"goal\": \"A bed\", \"question\": \"Which bed?\", \"trace\": [{\"tool\": \"read_order\", \"ok\": true, \"say\": \"Address checked\", \"until\": null}], \"now\": \"10:00\", \"room\": 47}\n",
+          "note": "a line that fits exactly, and one character less"
+        },
+        {
+          "input": "1\n{\"goal\": \"A bed\", \"question\": \"Which bed?\", \"trace\": [{\"tool\": \"hold_item\", \"ok\": true, \"say\": \"Bed 1\", \"until\": \"10:01\"}, {\"tool\": \"hold_item\", \"ok\": true, \"say\": \"Bed 2\", \"until\": \"10:00\"}, {\"tool\": \"hold_item\", \"ok\": true, \"say\": \"Bed 3\", \"until\": \"09:59\"}], \"now\": \"10:00\", \"room\": 300}\n",
+          "note": "running out now, a minute ago and in a minute"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"goal\": \"A bed\", \"question\": \"Which bed?\", \"trace\": [{\"tool\": \"book_van\", \"ok\": false, \"why\": \"no van\"}, {\"tool\": \"book_van\", \"ok\": true, \"say\": \"Van booked\", \"until\": null}, {\"tool\": \"book_van\", \"ok\": false, \"why\": \"no van\"}, {\"tool\": \"book_van\", \"ok\": false, \"why\": \"office closed\"}, {\"tool\": \"book_van\", \"ok\": false, \"why\": \"no van\"}], \"now\": \"10:00\", \"room\": 300}\n",
+          "note": "refused before and after a success of the same tool"
+        },
+        {
+          "input": "1\n{\"goal\": \"A bed\", \"question\": \"Which bed?\", \"trace\": [{\"tool\": \"book_lift\", \"ok\": false, \"why\": \"office closed\"}, {\"tool\": \"book_van\", \"ok\": false, \"why\": \"office closed\"}, {\"tool\": \"book_lift\", \"ok\": false, \"why\": \"office closed\"}], \"now\": \"10:00\", \"room\": 300}\n",
+          "note": "the same reason from two tools"
+        },
+        {
+          "input": "1\n{\"goal\": \"A bed\", \"question\": \"Which bed?\", \"trace\": [{\"tool\": \"hold_item\", \"ok\": true, \"say\": \"Bed 2 held for Zoë\", \"until\": \"12:00\"}, {\"tool\": \"hold_item\", \"ok\": true, \"say\": \"Bed 1 held for Zoë\", \"until\": \"12:00\"}, {\"tool\": \"hold_item\", \"ok\": true, \"say\": \"Van held\", \"until\": \"11:00\"}, {\"tool\": \"send_text\", \"ok\": true, \"say\": \"Told\", \"until\": null}], \"now\": \"10:00\", \"room\": 60}\n",
+          "note": "the holds are longer than the room and still there"
+        },
+        {
+          "input": "1\n{\"goal\": \"A bed\", \"question\": \"Which bed?\", \"trace\": [{\"tool\": \"send_text\", \"ok\": true, \"say\": \"Reminder sent\", \"until\": null}, {\"tool\": \"send_text\", \"ok\": true, \"say\": \"Reminder sent\", \"until\": null}], \"now\": \"10:00\", \"room\": 300}\n",
+          "note": "the same sentence twice is two lines"
+        },
+        {
+          "input": "1\n{\"goal\": \"A bed\", \"question\": \"Which bed?\", \"trace\": [{\"tool\": \"hold_item\", \"ok\": true, \"say\": \"Bed\", \"until\": \"12:30\"}, {\"tool\": \"hold_item\", \"ok\": true, \"say\": \"Van\", \"until\": \"09:30\"}], \"now\": \"08:59\", \"room\": 300}\n",
+          "note": "early morning against noon"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          8,
+          "clock"
+        ],
+        [
+          4,
+          40,
+          10,
+          "refused"
+        ],
+        [
+          5,
+          40,
+          12,
+          "wide"
+        ],
+        [
+          6,
+          60,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          100,
+          100,
+          "mix"
+        ],
+        [
+          12,
+          100,
+          100,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "clock"
+        ],
+        [
+          22,
+          200,
+          12,
+          "refused"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Meena reads the note in ten seconds. Which lines would cost money if she read them an hour later?",
+    "Build one list of lines that must be there and one of lines that may be there. Only for the second does `room` matter.",
+    "Walk the trace backwards once to learn which refusals were followed by a success of the same tool. For the counts a dict with the key `(tool, why)` keeps the order of the first one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(c²) per case",
+      "space": "O(c)",
+      "summary": "For each kind of line go through the whole trace again, and for each refusal look at everything behind it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(c log c) per case",
+      "space": "O(c)",
+      "summary": "One walk backwards finds the refusals that still count, one walk forwards sorts every call into its part, and then the optional lines are added while they fit."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "An agent hands a case to a person. What stands at the top of the note?",
+    "back": "What the customer wants, the one question to decide, and what runs out soon, the earliest first. Then what is over, what was tried and refused, and what is done. Never cut the first part."
+  },
+  "related": [
+    "fde-what-did-it-do-last-night",
+    "fde-two-agents-one-wardrobe",
+    "fde-wardrobe-stuck-on-the-van"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Agent se Insaan ke liye Handover Note",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `goal`, `question`, `trace`, `now`, `room`.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhari return ki hui lines ki list.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ calls in a trace ≤ 100`\n- `0 ≤ room ≤ 2000`\n- `every text has 1 to 60 characters`",
+      "statement_rules": {
+        "output_when_empty": "Khaali trace se WANTS aur ASK ki do lines milti hain.",
+        "ties": "Barabar time wale trace ke kram mein rehte hain."
+      },
+      "hints": [
+        "Meena note ko dus second mein padhti hai. Kaunsi lines ek ghante baad padhne se paise ka nuksaan hoga?",
+        "Ek list un lines ki banao jo honi hi chahiye, aur ek unki jo ho sakti hain. `room` sirf doosri ke liye maayne rakhta hai.",
+        "Trace par ek baar peeche se chalo, taaki pata chale kis inkaar ke baad wahi tool chal gaya. Ginti ke liye `(tool, why)` key wala dict pehle wale ka kram rakhta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har tarah ki line ke liye poora trace dobara dekho, aur har inkaar ke liye uske peeche ka sab kuch."
+        },
+        {
+          "name": "optimal",
+          "summary": "Peeche se ek chakkar batata hai kaunse inkaar gine jaayenge, aage se ek chakkar har call ko uske hisse mein daalta hai, aur phir optional lines fit hone tak judti hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Meena turant dekh leti hai ki bed bees minute mein chala jaayega, aur pehle ki van maangna bekaar hai: teen baar try ho chuka hai."
+            },
+            {
+              "explanation": "Pehli paanch lines 138 leti hain. Lift wali line 49 aur leti, isliye chhoot jaati hai, par \"Ravi told\" 15 leti hai aur fit ho jaati hai. Lift ka inkaar suljh chuka hai, isliye nahi likha."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Agent case ko insaan ko de raha hai. Note mein sabse upar kya hoga?",
+        "back": "Customer kya chahta hai, ek sawaal jo tay karna hai, aur jo jaldi khatam ho raha hai, sabse jaldi wala pehle. Phir jo khatam ho gaya, jo mana hua, aur jo ho chuka hai. Pehla hissa kabhi mat kaato."
+      }
+    }
+  }
+}

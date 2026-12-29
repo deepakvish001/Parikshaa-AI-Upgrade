@@ -1,0 +1,212 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-staff-list-for-roster",
+  "version": 1,
+  "title": "Count Live, Deleted and Test Staff Rows",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "aggregation"
+    ],
+    "patterns": [
+      "conditional-aggregation"
+    ],
+    "extra": [
+      "soft-delete",
+      "test-data",
+      "case",
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own bus depot story, tables, datasets, queries and editorial; the common practice of profiling an unknown table.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "An unknown schema",
+      "position": 3
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Count the live, deleted and test rows of each section in an old staff table.\n\nA bus depot needs its staff list for a roster. But the Delete button only wrote a flag, and the programmer left his test rows there.\n\n**Table** `STF_MST` (the staff)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `STF_NO` | INTEGER, primary key | Staff number |\n| `NM` | TEXT, not null | Name, with no spaces at its ends |\n| `SEC` | TEXT, not null | Section code, such as `DRV` or `WKS` |\n| `DEL_FLG` | TEXT | What the Delete button wrote |\n\nEach row is one of 3 kinds:\n\n- **test**: the name is `TEST`, or begins with `TEST` and a space (`TEST DRIVER 2`), in any mix of capital and small letters. This holds whatever its flag says. A real name such as `Testina Dsouza` is not a test row.\n- **deleted**: not a test row, and `DEL_FLG` is `Y`, `y` or `1`.\n- **live**: every other row. Its `DEL_FLG` can be `N`, `0`, empty text or NULL.\n\n**Return** `sec`, `live`, `deleted` and `test` for each `sec` in the table: how many rows of each kind it has.\n\nA section with nobody live stays in the result. Sort by `sec`.",
+  "schema_sql": "CREATE TABLE STF_MST (\n  STF_NO INTEGER PRIMARY KEY,\n  NM TEXT NOT NULL,\n  SEC TEXT NOT NULL,\n  DEL_FLG TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO STF_MST VALUES (1, 'Mohan Rao', 'DRV', 'N'), (2, 'Salma Khan', 'DRV', 'Y'), (3, 'Joseph Dias', 'DRV', ''), (4, 'TEST DRIVER 2', 'DRV', 'N'), (5, 'Kavita More', 'WKS', '1'), (6, 'Harpreet Gill', 'WKS', 'y'), (7, 'test', 'WKS', '0');",
+      "explanation": "`DRV`: Mohan and Joseph are live, Salma is deleted, and `TEST DRIVER 2` is a test row. `WKS`: Kavita (`1`) and Harpreet (`y`) are deleted and `test` is a test row, so nobody is live. The section is still listed.",
+      "expected": "DRV\t2\t1\t1\nWKS\t0\t2\t1\n"
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "flag-never-set",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO STF_MST VALUES (1, 'Mohan Rao', 'DRV', NULL), (2, 'Salma Khan', 'DRV', NULL), (3, 'Joseph Dias', 'DRV', 'Y'), (4, 'TEST', 'DRV', NULL), (5, 'Lata Nair', 'ACC', NULL);"
+    },
+    {
+      "id": "names-near-test",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO STF_MST VALUES (1, 'Testina Dsouza', 'CND', 'N'), (2, 'TESTAMMA', 'CND', NULL), (3, 'Latest Tester', 'CND', 'N'), (4, 'Test 1', 'CND', 'N'), (5, 'Testo Paul', 'CND', 'Y'), (6, 'Rao TEST', 'CND', 'N');"
+    },
+    {
+      "id": "deleted-test-rows",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO STF_MST VALUES (1, 'TEST', 'TRF', 'Y'), (2, 'test user', 'TRF', '1'), (3, 'Imran Shaikh', 'TRF', 'y'), (4, 'TEST CONDUCTOR', 'TRF', NULL);"
+    },
+    {
+      "id": "same-name-twice",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO STF_MST VALUES (1, 'Mohan Rao', 'DRV', 'N'), (2, 'Mohan Rao', 'DRV', 'N'), (3, 'Mohan Rao', 'DRV', 'Y'), (4, 'Mohan Rao', 'CND', '0');"
+    },
+    {
+      "id": "equal-sections",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO STF_MST VALUES (1, 'Mohan Rao', 'WKS', 'N'), (2, 'Salma Khan', 'WKS', 'Y'), (3, 'Joseph Dias', 'ACC', NULL), (4, 'Lata Nair', 'ACC', '1'), (5, 'Imran Shaikh', 'DRV', ''), (6, 'Kavita More', 'DRV', 'y');"
+    },
+    {
+      "id": "one-person",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO STF_MST VALUES (77, 'Lata Nair', 'STR', '');"
+    },
+    {
+      "id": "all-gone",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO STF_MST VALUES (1, 'Mohan Rao', 'DRV', '1'), (2, 'Salma Khan', 'WKS', 'Y'), (3, 'Joseph Dias', 'WKS', 'y'), (4, 'Lata Nair', 'ACC', 'Y');"
+    },
+    {
+      "id": "depot",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "7 900"
+      }
+    },
+    {
+      "id": "group",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "31 7000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-take-away.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-null-flag-lost.sql"
+      },
+      "why": "NOT IN with a NULL flag is not true, so staff whose flag is NULL are in no count at all."
+    },
+    {
+      "src": {
+        "$file": "wrong-testina-is-test.sql"
+      },
+      "why": "LIKE 'TEST%' without the space also takes real names that begin with those letters."
+    },
+    {
+      "src": {
+        "$file": "wrong-flag-before-test.sql"
+      },
+      "why": "Looks at the flag first, so a deleted test row is counted as a person who left."
+    }
+  ],
+  "starter": "-- sec, live, deleted, test: one row for each section, sorted by sec.\nSELECT sec, COUNT(*) AS live\nFROM STF_MST\nGROUP BY sec\nORDER BY sec;",
+  "hints": [
+    "Each row belongs to exactly 1 kind. In which order must you ask the questions, so that a deleted test row lands in the right one?",
+    "A `CASE` stops at the first condition that is true. Ask for test first, then for the flag, and let `ELSE` be live: a NULL flag then ends there too.",
+    "For the test names, look for the whole name `TEST`, or for `LIKE 'TEST %'` with the space. Then group by `sec` and count each kind with `COUNT(CASE WHEN ... THEN 1 END)`."
+  ],
+  "approaches": [
+    {
+      "name": "Name the kind, then count",
+      "summary": "Give each row its kind with one `CASE`, then group by section and count the 3 kinds."
+    },
+    {
+      "name": "Count 2 kinds, take them away",
+      "summary": "Mark test and deleted rows with 0 or 1, sum them, and get the live rows as what is left of `COUNT(*)`."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "A table has a delete flag with many spellings. How do you count the live rows safely?",
+    "back": "List the values that mean deleted and let everything else, NULL too, fall into ELSE. Take test rows out first."
+  },
+  "related": [
+    "fde-driver-phones-for-sms",
+    "fde-attendance-register-codes",
+    "sql-hostel-complaint-tally"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Live, Deleted aur Test Staff Rows ki Ginti",
+      "stem": "Purani staff table ke har section ki live, deleted aur test rows gino.\n\nEk bus depot ko roster ke liye staff list chahiye. Par Delete button sirf ek flag likhta tha, aur program banane wala apni test rows wahin chhod gaya.\n\n**Table** `STF_MST` (staff)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `STF_NO` | INTEGER, primary key | Staff number |\n| `NM` | TEXT, not null | Naam, jiske siron par spaces nahi hain |\n| `SEC` | TEXT, not null | Section code, jaise `DRV` ya `WKS` |\n| `DEL_FLG` | TEXT | Delete button ne kya likha |\n\nHar row 3 mein se ek kism ki hai:\n\n- **test**: naam `TEST` hai, ya `TEST` aur ek space se shuru hota hai (`TEST DRIVER 2`), bade-chhote akshar kaise bhi mile hon. Flag kuch bhi kahe, ye tab bhi test hai. `Testina Dsouza` jaisa asli naam test row nahi hai.\n- **deleted**: test row nahi hai, aur `DEL_FLG` `Y`, `y` ya `1` hai.\n- **live**: baaki har row. Uska `DEL_FLG` `N`, `0`, khaali text ya NULL ho sakta hai.\n\nTable ke har `sec` ke liye `sec`, `live`, `deleted` aur `test` **return karo**: usme har kism ki kitni rows hain.\n\nJis section mein koi live nahi, woh bhi result mein rahega. `sec` se sort karo.",
+      "hints": [
+        "Har row theek 1 kism ki hai. Sawaal kis order mein poochne honge taaki delete ki hui test row sahi jagah jaaye?",
+        "`CASE` pehli true condition par ruk jaata hai. Pehle test poocho, phir flag, aur `ELSE` ko live rehne do: tab NULL flag bhi wahin pahunchta hai.",
+        "Test naamon ke liye poora naam `TEST` dekho, ya space ke saath `LIKE 'TEST %'`. Phir `sec` se group karo aur har kism ko `COUNT(CASE WHEN ... THEN 1 END)` se gino."
+      ],
+      "approaches": [
+        {
+          "name": "Name the kind, then count",
+          "summary": "Ek `CASE` se har row ko uski kism do, phir section se group karke 3 kismein gino."
+        },
+        {
+          "name": "Count 2 kinds, take them away",
+          "summary": "Test aur deleted rows par 0 ya 1 ka nishaan lagao, unka sum lo, aur `COUNT(*)` mein se jo bacha woh live rows hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Table ke delete flag ki kai spelling hain. Live rows ko surakshit tareeke se kaise ginoge?",
+        "back": "Deleted matlab wali values list karo aur baaki sab, NULL bhi, ELSE mein jaane do. Test rows pehle nikaalo."
+      },
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,406 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-four-offices-share-one-account",
+  "version": 1,
+  "title": "Max-Min Fair Sharing of One Rate Limit",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "apis",
+      "planning"
+    ],
+    "patterns": [
+      "fair-share",
+      "max-min",
+      "sorting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, offices, numbers and tests; the common idea of sharing a limit so that small asks are served in full.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Living with rate limits",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `limit`, `offices`, and `minutes`, a list with the `new` of each minute.",
+  "output_format": "For every case one line: a JSON list with one dict for each minute, office names in the order of the alphabet.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ limit ≤ 1000000`\n- `1 ≤ len(offices) ≤ 20`, names all different\n- `1 ≤ most ≤ 1000000`\n- `1 ≤ len(minutes) ≤ 60`\n- `0 ≤ new[name] ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 1000000,
+      "note": "texts in a minute, all offices together"
+    },
+    {
+      "name": "most",
+      "type": "int",
+      "min": 1,
+      "max": 1000000,
+      "note": "texts in a minute, one office"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When nothing waits, every office gets `0`.",
+    "ties": "In step 3 the office that has sent less before this minute comes first, then the order of `offices`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-equal-parts-and-no-more.py"
+      },
+      "expect": "WA",
+      "why": "Gives every office the same part of the limit; what a small office does not need is lost, though the schools are still waiting."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-on-the-list-first.py"
+      },
+      "expect": "WA",
+      "why": "Gives the texts left over always to the first offices of the list, so the last one falls behind a little every minute."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-own-limit-seen-too-late.py"
+      },
+      "expect": "WA",
+      "why": "Shares by what waits and cuts to an office's own most only afterwards, so the texts that this office may not send are given to nobody."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-unsent-texts-are-forgotten.py"
+      },
+      "expect": "WA",
+      "why": "Shares only the new texts of each minute; those that did not go out in the minute before are never sent and nobody is told."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"limit\": 10, \"offices\": [{\"name\": \"Flood\", \"most\": 100}, {\"name\": \"Schools\", \"most\": 100}], \"minutes\": [{\"Flood\": 3, \"Schools\": 4}, {\"Flood\": 20, \"Schools\": 20}]}\n",
+          "expected": "[{\"Flood\": 3, \"Schools\": 4}, {\"Flood\": 5, \"Schools\": 5}]\n",
+          "explanation": "In minute 1 the limit is enough for all 7 texts. In minute 2 both offices can use 20, so each gets 5, and nothing is left over."
+        },
+        {
+          "input": "1\n{\"limit\": 20, \"offices\": [{\"name\": \"Schools\", \"most\": 100}, {\"name\": \"Flood\", \"most\": 100}, {\"name\": \"Roads\", \"most\": 6}, {\"name\": \"Health\", \"most\": 100}], \"minutes\": [{\"Schools\": 400, \"Flood\": 2, \"Roads\": 9, \"Health\": 50}, {}, {\"Flood\": 30}]}\n",
+          "expected": "[{\"Flood\": 2, \"Health\": 6, \"Roads\": 6, \"Schools\": 6}, {\"Flood\": 0, \"Health\": 8, \"Roads\": 3, \"Schools\": 9}, {\"Flood\": 7, \"Health\": 7, \"Roads\": 0, \"Schools\": 6}]\n",
+          "explanation": "Minute 1: `L` is 6; Flood needs only 2, and 2 + 6 + 6 + 6 = 20. Minute 2: Roads has 3 waiting; the other 17 make 8 each for Schools and Health, and one is left over. Both have sent 6 before, so the earlier one in the list gets it. Minute 3: `L` is 6 and 2 are left over; Flood has sent 2 and Health 14, Schools 15. Flood gets one, and Health comes before Schools."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"limit\": 5, \"offices\": [{\"name\": \"Dam\", \"most\": 3}], \"minutes\": [{\"Dam\": 4}, {}]}\n",
+          "note": "one office alone"
+        },
+        {
+          "input": "1\n{\"limit\": 1, \"offices\": [{\"name\": \"Dam\", \"most\": 1}, {\"name\": \"Roads\", \"most\": 1}], \"minutes\": [{}]}\n",
+          "note": "nothing to send"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"limit\": 9, \"offices\": [{\"name\": \"Dam\", \"most\": 9}, {\"name\": \"Roads\", \"most\": 9}], \"minutes\": [{\"Dam\": 2, \"Roads\": 7}]}\n{\"limit\": 8, \"offices\": [{\"name\": \"Dam\", \"most\": 9}, {\"name\": \"Roads\", \"most\": 9}], \"minutes\": [{\"Dam\": 2, \"Roads\": 7}]}\n",
+          "note": "the limit is exactly enough, and one text short"
+        },
+        {
+          "input": "1\n{\"limit\": 2, \"offices\": [{\"name\": \"Dam\", \"most\": 9}, {\"name\": \"Roads\", \"most\": 9}, {\"name\": \"Water\", \"most\": 9}], \"minutes\": [{\"Dam\": 3, \"Roads\": 3, \"Water\": 3}, {}, {}, {}, {}]}\n",
+          "note": "fewer texts than offices: L is 0"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"limit\": 4, \"offices\": [{\"name\": \"Dam\", \"most\": 99}, {\"name\": \"Roads\", \"most\": 99}, {\"name\": \"Water\", \"most\": 99}], \"minutes\": [{\"Dam\": 50, \"Roads\": 50, \"Water\": 50}, {}, {}, {}]}\n",
+          "note": "the texts left over go round"
+        },
+        {
+          "input": "1\n{\"limit\": 30, \"offices\": [{\"name\": \"Dam\", \"most\": 2}, {\"name\": \"Roads\", \"most\": 99}, {\"name\": \"Water\", \"most\": 5}], \"minutes\": [{\"Dam\": 90, \"Roads\": 90, \"Water\": 90}, {}]}\n",
+          "note": "a small own limit frees texts for the others"
+        },
+        {
+          "input": "1\n{\"limit\": 7, \"offices\": [{\"name\": \"Schools\", \"most\": 99}, {\"name\": \"Health\", \"most\": 99}, {\"name\": \"Flood\", \"most\": 99}], \"minutes\": [{\"Schools\": 60, \"Health\": 60}, {}, {\"Flood\": 40}, {}, {}]}\n",
+          "note": "an office that comes late has sent the least"
+        },
+        {
+          "input": "1\n{\"limit\": 1000000, \"offices\": [{\"name\": \"Schools\", \"most\": 1000000}, {\"name\": \"Election\", \"most\": 1000000}, {\"name\": \"Flood\", \"most\": 1000000}], \"minutes\": [{\"Schools\": 1000000, \"Election\": 1000000, \"Flood\": 12}, {\"Schools\": 1000000}, {}]}\n",
+          "note": "the largest numbers"
+        },
+        {
+          "input": "1\n{\"limit\": 12, \"offices\": [{\"name\": \"A\", \"most\": 4}, {\"name\": \"B\", \"most\": 3}, {\"name\": \"C\", \"most\": 9}, {\"name\": \"D\", \"most\": 3}], \"minutes\": [{\"A\": 9, \"B\": 9, \"C\": 9, \"D\": 9}, {}, {}]}\n",
+          "note": "several offices need exactly L"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          15,
+          "mix"
+        ],
+        [
+          4,
+          60,
+          10,
+          "left"
+        ],
+        [
+          5,
+          60,
+          15,
+          "left"
+        ],
+        [
+          6,
+          80,
+          15,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          60,
+          "wide"
+        ],
+        [
+          12,
+          100,
+          60,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          30,
+          "left"
+        ],
+        [
+          22,
+          100,
+          30,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take a limit of 100 and offices that can use 10, 30 and 500. The first needs less than a third. Who should have the rest of its third?",
+    "Go through the offices from the smallest ask to the largest. If the texts left are enough to give this ask to **every** office still to come, serve it in full.",
+    "At the first office for which that fails, all the rest get the same: the texts left divided by the number of offices left. What remains of this division is step 3."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(limit + offices) per minute",
+      "space": "O(offices)",
+      "summary": "Hand the texts out in rounds, one for each office that can use one more, and when a round cannot be finished, order the offices by what they have sent before."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k log k) per minute, k offices",
+      "space": "O(k)",
+      "summary": "Sort the asks, serve in full those that are smaller than an equal part of what is left, and divide the rest equally."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Bars for four offices rise together like water. An office whose ask is met stops rising, and the others share what is left until the minute's limit is used up.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"limit","kind":"slider","label":{"en":"limit a minute","hi-Latn":"minute ki limit"},"values":["40","81","121"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Everybody rises to 0 or to what it can use. 0 of 40 texts are used. Nobody is met in full yet.","hi-Latn":"Sab 0 tak uthte hain, ya jitna use kar sakein. 40 mein se 0 texts lage. Abhi kisi ko poora nahi mila."},"panels":[{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[0,0,0,0],"range":[0,80],"tones":["main","main","main","main"],"title":{"en":"gets","hi-Latn":"milta hai"}},{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,40,75],"range":[0,80],"tones":["mute","mute","mute","mute"],"title":{"en":"can use","hi-Latn":"use kar sakta hai"}}],"readouts":[{"label":{"en":"level","hi-Latn":"level"},"value":"0"},{"label":{"en":"left","hi-Latn":"bache"},"value":"40"}]},{"caption":{"en":"Everybody rises to 3 or to what it can use. 12 of 40 texts are used. Nobody is met in full yet.","hi-Latn":"Sab 3 tak uthte hain, ya jitna use kar sakein. 40 mein se 12 texts lage. Abhi kisi ko poora nahi mila."},"panels":[{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[3,3,3,3],"range":[0,80],"tones":["main","main","main","main"],"title":{"en":"gets","hi-Latn":"milta hai"}},{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,40,75],"range":[0,80],"tones":["mute","mute","mute","mute"],"title":{"en":"can use","hi-Latn":"use kar sakta hai"}}],"readouts":[{"label":{"en":"level","hi-Latn":"level"},"value":"3"},{"label":{"en":"left","hi-Latn":"bache"},"value":"28"}]},{"caption":{"en":"Everybody rises to 6 or to what it can use. 24 of 40 texts are used. Met in full: Flood.","hi-Latn":"Sab 6 tak uthte hain, ya jitna use kar sakein. 40 mein se 24 texts lage. Poora mila: Flood."},"panels":[{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,6,6,6],"range":[0,80],"tones":["good","main","main","main"],"title":{"en":"gets","hi-Latn":"milta hai"}},{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,40,75],"range":[0,80],"tones":["mute","mute","mute","mute"],"title":{"en":"can use","hi-Latn":"use kar sakta hai"}}],"readouts":[{"label":{"en":"level","hi-Latn":"level"},"value":"6"},{"label":{"en":"left","hi-Latn":"bache"},"value":"16"}]},{"caption":{"en":"Everybody rises to 9 or to what it can use. 33 of 40 texts are used. Met in full: Flood.","hi-Latn":"Sab 9 tak uthte hain, ya jitna use kar sakein. 40 mein se 33 texts lage. Poora mila: Flood."},"panels":[{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,9,9,9],"range":[0,80],"tones":["good","main","main","main"],"title":{"en":"gets","hi-Latn":"milta hai"}},{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,40,75],"range":[0,80],"tones":["mute","mute","mute","mute"],"title":{"en":"can use","hi-Latn":"use kar sakta hai"}}],"readouts":[{"label":{"en":"level","hi-Latn":"level"},"value":"9"},{"label":{"en":"left","hi-Latn":"bache"},"value":"7"}]},{"caption":{"en":"Level 11 uses 39 of 40 texts; 1 left over cannot lift everybody by one. Met in full: Flood.","hi-Latn":"Level 11 par 40 mein se 39 texts lage; bache 1 se sabko ek aur nahi mil sakta. Poora mila: Flood."},"panels":[{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,11,11,11],"range":[0,80],"tones":["good","main","main","main"],"title":{"en":"gets","hi-Latn":"milta hai"}},{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,40,75],"range":[0,80],"tones":["mute","mute","mute","mute"],"title":{"en":"can use","hi-Latn":"use kar sakta hai"}}],"readouts":[{"label":{"en":"level","hi-Latn":"level"},"value":"11"},{"label":{"en":"left","hi-Latn":"bache"},"value":"1"}]}]},{"frames":[{"caption":{"en":"Everybody rises to 0 or to what it can use. 0 of 81 texts are used. Nobody is met in full yet.","hi-Latn":"Sab 0 tak uthte hain, ya jitna use kar sakein. 81 mein se 0 texts lage. Abhi kisi ko poora nahi mila."},"panels":[{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[0,0,0,0],"range":[0,80],"tones":["main","main","main","main"],"title":{"en":"gets","hi-Latn":"milta hai"}},{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,40,75],"range":[0,80],"tones":["mute","mute","mute","mute"],"title":{"en":"can use","hi-Latn":"use kar sakta hai"}}],"readouts":[{"label":{"en":"level","hi-Latn":"level"},"value":"0"},{"label":{"en":"left","hi-Latn":"bache"},"value":"81"}]},{"caption":{"en":"Everybody rises to 3 or to what it can use. 12 of 81 texts are used. Nobody is met in full yet.","hi-Latn":"Sab 3 tak uthte hain, ya jitna use kar sakein. 81 mein se 12 texts lage. Abhi kisi ko poora nahi mila."},"panels":[{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[3,3,3,3],"range":[0,80],"tones":["main","main","main","main"],"title":{"en":"gets","hi-Latn":"milta hai"}},{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,40,75],"range":[0,80],"tones":["mute","mute","mute","mute"],"title":{"en":"can use","hi-Latn":"use kar sakta hai"}}],"readouts":[{"label":{"en":"level","hi-Latn":"level"},"value":"3"},{"label":{"en":"left","hi-Latn":"bache"},"value":"69"}]},{"caption":{"en":"Everybody rises to 6 or to what it can use. 24 of 81 texts are used. Met in full: Flood.","hi-Latn":"Sab 6 tak uthte hain, ya jitna use kar sakein. 81 mein se 24 texts lage. Poora mila: Flood."},"panels":[{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,6,6,6],"range":[0,80],"tones":["good","main","main","main"],"title":{"en":"gets","hi-Latn":"milta hai"}},{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,40,75],"range":[0,80],"tones":["mute","mute","mute","mute"],"title":{"en":"can use","hi-Latn":"use kar sakta hai"}}],"readouts":[{"label":{"en":"level","hi-Latn":"level"},"value":"6"},{"label":{"en":"left","hi-Latn":"bache"},"value":"57"}]},{"caption":{"en":"Everybody rises to 9 or to what it can use. 33 of 81 texts are used. Met in full: Flood.","hi-Latn":"Sab 9 tak uthte hain, ya jitna use kar sakein. 81 mein se 33 texts lage. Poora mila: Flood."},"panels":[{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,9,9,9],"range":[0,80],"tones":["good","main","main","main"],"title":{"en":"gets","hi-Latn":"milta hai"}},{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,40,75],"range":[0,80],"tones":["mute","mute","mute","mute"],"title":{"en":"can use","hi-Latn":"use kar sakta hai"}}],"readouts":[{"label":{"en":"level","hi-Latn":"level"},"value":"9"},{"label":{"en":"left","hi-Latn":"bache"},"value":"48"}]},{"caption":{"en":"Everybody rises to 12 or to what it can use. 42 of 81 texts are used. Met in full: Flood.","hi-Latn":"Sab 12 tak uthte hain, ya jitna use kar sakein. 81 mein se 42 texts lage. Poora mila: Flood."},"panels":[{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,12,12,12],"range":[0,80],"tones":["good","main","main","main"],"title":{"en":"gets","hi-Latn":"milta hai"}},{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,40,75],"range":[0,80],"tones":["mute","mute","mute","mute"],"title":{"en":"can use","hi-Latn":"use kar sakta hai"}}],"readouts":[{"label":{"en":"level","hi-Latn":"level"},"value":"12"},{"label":{"en":"left","hi-Latn":"bache"},"value":"39"}]},{"caption":{"en":"Everybody rises to 15 or to what it can use. 51 of 81 texts are used. Met in full: Flood.","hi-Latn":"Sab 15 tak uthte hain, ya jitna use kar sakein. 81 mein se 51 texts lage. Poora mila: Flood."},"panels":[{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,15,15,15],"range":[0,80],"tones":["good","main","main","main"],"title":{"en":"gets","hi-Latn":"milta hai"}},{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,40,75],"range":[0,80],"tones":["mute","mute","mute","mute"],"title":{"en":"can use","hi-Latn":"use kar sakta hai"}}],"readouts":[{"label":{"en":"level","hi-Latn":"level"},"value":"15"},{"label":{"en":"left","hi-Latn":"bache"},"value":"30"}]},{"caption":{"en":"Everybody rises to 18 or to what it can use. 60 of 81 texts are used. Met in full: Flood, Roads.","hi-Latn":"Sab 18 tak uthte hain, ya jitna use kar sakein. 81 mein se 60 texts lage. Poora mila: Flood, Roads."},"panels":[{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,18,18],"range":[0,80],"tones":["good","good","main","main"],"title":{"en":"gets","hi-Latn":"milta hai"}},{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,40,75],"range":[0,80],"tones":["mute","mute","mute","mute"],"title":{"en":"can use","hi-Latn":"use kar sakta hai"}}],"readouts":[{"label":{"en":"level","hi-Latn":"level"},"value":"18"},{"label":{"en":"left","hi-Latn":"bache"},"value":"21"}]},{"caption":{"en":"Everybody rises to 21 or to what it can use. 66 of 81 texts are used. Met in full: Flood, Roads.","hi-Latn":"Sab 21 tak uthte hain, ya jitna use kar sakein. 81 mein se 66 texts lage. Poora mila: Flood, Roads."},"panels":[{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,21,21],"range":[0,80],"tones":["good","good","main","main"],"title":{"en":"gets","hi-Latn":"milta hai"}},{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,40,75],"range":[0,80],"tones":["mute","mute","mute","mute"],"title":{"en":"can use","hi-Latn":"use kar sakta hai"}}],"readouts":[{"label":{"en":"level","hi-Latn":"level"},"value":"21"},{"label":{"en":"left","hi-Latn":"bache"},"value":"15"}]},{"caption":{"en":"Everybody rises to 24 or to what it can use. 72 of 81 texts are used. Met in full: Flood, Roads.","hi-Latn":"Sab 24 tak uthte hain, ya jitna use kar sakein. 81 mein se 72 texts lage. Poora mila: Flood, Roads."},"panels":[{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,24,24],"range":[0,80],"tones":["good","good","main","main"],"title":{"en":"gets","hi-Latn":"milta hai"}},{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,40,75],"range":[0,80],"tones":["mute","mute","mute","mute"],"title":{"en":"can use","hi-Latn":"use kar sakta hai"}}],"readouts":[{"label":{"en":"level","hi-Latn":"level"},"value":"24"},{"label":{"en":"left","hi-Latn":"bache"},"value":"9"}]},{"caption":{"en":"Everybody rises to 27 or to what it can use. 78 of 81 texts are used. Met in full: Flood, Roads.","hi-Latn":"Sab 27 tak uthte hain, ya jitna use kar sakein. 81 mein se 78 texts lage. Poora mila: Flood, Roads."},"panels":[{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,27,27],"range":[0,80],"tones":["good","good","main","main"],"title":{"en":"gets","hi-Latn":"milta hai"}},{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,40,75],"range":[0,80],"tones":["mute","mute","mute","mute"],"title":{"en":"can use","hi-Latn":"use kar sakta hai"}}],"readouts":[{"label":{"en":"level","hi-Latn":"level"},"value":"27"},{"label":{"en":"left","hi-Latn":"bache"},"value":"3"}]},{"caption":{"en":"Level 28 uses 80 of 81 texts; 1 left over cannot lift everybody by one. Met in full: Flood, Roads.","hi-Latn":"Level 28 par 81 mein se 80 texts lage; bache 1 se sabko ek aur nahi mil sakta. Poora mila: Flood, Roads."},"panels":[{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,28,28],"range":[0,80],"tones":["good","good","main","main"],"title":{"en":"gets","hi-Latn":"milta hai"}},{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,40,75],"range":[0,80],"tones":["mute","mute","mute","mute"],"title":{"en":"can use","hi-Latn":"use kar sakta hai"}}],"readouts":[{"label":{"en":"level","hi-Latn":"level"},"value":"28"},{"label":{"en":"left","hi-Latn":"bache"},"value":"1"}]}]},{"frames":[{"caption":{"en":"Everybody rises to 0 or to what it can use. 0 of 121 texts are used. Nobody is met in full yet.","hi-Latn":"Sab 0 tak uthte hain, ya jitna use kar sakein. 121 mein se 0 texts lage. Abhi kisi ko poora nahi mila."},"panels":[{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[0,0,0,0],"range":[0,80],"tones":["main","main","main","main"],"title":{"en":"gets","hi-Latn":"milta hai"}},{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,40,75],"range":[0,80],"tones":["mute","mute","mute","mute"],"title":{"en":"can use","hi-Latn":"use kar sakta hai"}}],"readouts":[{"label":{"en":"level","hi-Latn":"level"},"value":"0"},{"label":{"en":"left","hi-Latn":"bache"},"value":"121"}]},{"caption":{"en":"Everybody rises to 3 or to what it can use. 12 of 121 texts are used. Nobody is met in full yet.","hi-Latn":"Sab 3 tak uthte hain, ya jitna use kar sakein. 121 mein se 12 texts lage. Abhi kisi ko poora nahi mila."},"panels":[{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[3,3,3,3],"range":[0,80],"tones":["main","main","main","main"],"title":{"en":"gets","hi-Latn":"milta hai"}},{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,40,75],"range":[0,80],"tones":["mute","mute","mute","mute"],"title":{"en":"can use","hi-Latn":"use kar sakta hai"}}],"readouts":[{"label":{"en":"level","hi-Latn":"level"},"value":"3"},{"label":{"en":"left","hi-Latn":"bache"},"value":"109"}]},{"caption":{"en":"Everybody rises to 6 or to what it can use. 24 of 121 texts are used. Met in full: Flood.","hi-Latn":"Sab 6 tak uthte hain, ya jitna use kar sakein. 121 mein se 24 texts lage. Poora mila: Flood."},"panels":[{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,6,6,6],"range":[0,80],"tones":["good","main","main","main"],"title":{"en":"gets","hi-Latn":"milta hai"}},{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,40,75],"range":[0,80],"tones":["mute","mute","mute","mute"],"title":{"en":"can use","hi-Latn":"use kar sakta hai"}}],"readouts":[{"label":{"en":"level","hi-Latn":"level"},"value":"6"},{"label":{"en":"left","hi-Latn":"bache"},"value":"97"}]},{"caption":{"en":"Everybody rises to 9 or to what it can use. 33 of 121 texts are used. Met in full: Flood.","hi-Latn":"Sab 9 tak uthte hain, ya jitna use kar sakein. 121 mein se 33 texts lage. Poora mila: Flood."},"panels":[{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,9,9,9],"range":[0,80],"tones":["good","main","main","main"],"title":{"en":"gets","hi-Latn":"milta hai"}},{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,40,75],"range":[0,80],"tones":["mute","mute","mute","mute"],"title":{"en":"can use","hi-Latn":"use kar sakta hai"}}],"readouts":[{"label":{"en":"level","hi-Latn":"level"},"value":"9"},{"label":{"en":"left","hi-Latn":"bache"},"value":"88"}]},{"caption":{"en":"Everybody rises to 12 or to what it can use. 42 of 121 texts are used. Met in full: Flood.","hi-Latn":"Sab 12 tak uthte hain, ya jitna use kar sakein. 121 mein se 42 texts lage. Poora mila: Flood."},"panels":[{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,12,12,12],"range":[0,80],"tones":["good","main","main","main"],"title":{"en":"gets","hi-Latn":"milta hai"}},{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,40,75],"range":[0,80],"tones":["mute","mute","mute","mute"],"title":{"en":"can use","hi-Latn":"use kar sakta hai"}}],"readouts":[{"label":{"en":"level","hi-Latn":"level"},"value":"12"},{"label":{"en":"left","hi-Latn":"bache"},"value":"79"}]},{"caption":{"en":"Everybody rises to 15 or to what it can use. 51 of 121 texts are used. Met in full: Flood.","hi-Latn":"Sab 15 tak uthte hain, ya jitna use kar sakein. 121 mein se 51 texts lage. Poora mila: Flood."},"panels":[{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,15,15,15],"range":[0,80],"tones":["good","main","main","main"],"title":{"en":"gets","hi-Latn":"milta hai"}},{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,40,75],"range":[0,80],"tones":["mute","mute","mute","mute"],"title":{"en":"can use","hi-Latn":"use kar sakta hai"}}],"readouts":[{"label":{"en":"level","hi-Latn":"level"},"value":"15"},{"label":{"en":"left","hi-Latn":"bache"},"value":"70"}]},{"caption":{"en":"Everybody rises to 18 or to what it can use. 60 of 121 texts are used. Met in full: Flood, Roads.","hi-Latn":"Sab 18 tak uthte hain, ya jitna use kar sakein. 121 mein se 60 texts lage. Poora mila: Flood, Roads."},"panels":[{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,18,18],"range":[0,80],"tones":["good","good","main","main"],"title":{"en":"gets","hi-Latn":"milta hai"}},{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,40,75],"range":[0,80],"tones":["mute","mute","mute","mute"],"title":{"en":"can use","hi-Latn":"use kar sakta hai"}}],"readouts":[{"label":{"en":"level","hi-Latn":"level"},"value":"18"},{"label":{"en":"left","hi-Latn":"bache"},"value":"61"}]},{"caption":{"en":"Everybody rises to 21 or to what it can use. 66 of 121 texts are used. Met in full: Flood, Roads.","hi-Latn":"Sab 21 tak uthte hain, ya jitna use kar sakein. 121 mein se 66 texts lage. Poora mila: Flood, Roads."},"panels":[{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,21,21],"range":[0,80],"tones":["good","good","main","main"],"title":{"en":"gets","hi-Latn":"milta hai"}},{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,40,75],"range":[0,80],"tones":["mute","mute","mute","mute"],"title":{"en":"can use","hi-Latn":"use kar sakta hai"}}],"readouts":[{"label":{"en":"level","hi-Latn":"level"},"value":"21"},{"label":{"en":"left","hi-Latn":"bache"},"value":"55"}]},{"caption":{"en":"Everybody rises to 24 or to what it can use. 72 of 121 texts are used. Met in full: Flood, Roads.","hi-Latn":"Sab 24 tak uthte hain, ya jitna use kar sakein. 121 mein se 72 texts lage. Poora mila: Flood, Roads."},"panels":[{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,24,24],"range":[0,80],"tones":["good","good","main","main"],"title":{"en":"gets","hi-Latn":"milta hai"}},{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,40,75],"range":[0,80],"tones":["mute","mute","mute","mute"],"title":{"en":"can use","hi-Latn":"use kar sakta hai"}}],"readouts":[{"label":{"en":"level","hi-Latn":"level"},"value":"24"},{"label":{"en":"left","hi-Latn":"bache"},"value":"49"}]},{"caption":{"en":"Everybody rises to 27 or to what it can use. 78 of 121 texts are used. Met in full: Flood, Roads.","hi-Latn":"Sab 27 tak uthte hain, ya jitna use kar sakein. 121 mein se 78 texts lage. Poora mila: Flood, Roads."},"panels":[{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,27,27],"range":[0,80],"tones":["good","good","main","main"],"title":{"en":"gets","hi-Latn":"milta hai"}},{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,40,75],"range":[0,80],"tones":["mute","mute","mute","mute"],"title":{"en":"can use","hi-Latn":"use kar sakta hai"}}],"readouts":[{"label":{"en":"level","hi-Latn":"level"},"value":"27"},{"label":{"en":"left","hi-Latn":"bache"},"value":"43"}]},{"caption":{"en":"Everybody rises to 30 or to what it can use. 84 of 121 texts are used. Met in full: Flood, Roads.","hi-Latn":"Sab 30 tak uthte hain, ya jitna use kar sakein. 121 mein se 84 texts lage. Poora mila: Flood, Roads."},"panels":[{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,30,30],"range":[0,80],"tones":["good","good","main","main"],"title":{"en":"gets","hi-Latn":"milta hai"}},{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,40,75],"range":[0,80],"tones":["mute","mute","mute","mute"],"title":{"en":"can use","hi-Latn":"use kar sakta hai"}}],"readouts":[{"label":{"en":"level","hi-Latn":"level"},"value":"30"},{"label":{"en":"left","hi-Latn":"bache"},"value":"37"}]},{"caption":{"en":"Everybody rises to 33 or to what it can use. 90 of 121 texts are used. Met in full: Flood, Roads.","hi-Latn":"Sab 33 tak uthte hain, ya jitna use kar sakein. 121 mein se 90 texts lage. Poora mila: Flood, Roads."},"panels":[{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,33,33],"range":[0,80],"tones":["good","good","main","main"],"title":{"en":"gets","hi-Latn":"milta hai"}},{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,40,75],"range":[0,80],"tones":["mute","mute","mute","mute"],"title":{"en":"can use","hi-Latn":"use kar sakta hai"}}],"readouts":[{"label":{"en":"level","hi-Latn":"level"},"value":"33"},{"label":{"en":"left","hi-Latn":"bache"},"value":"31"}]},{"caption":{"en":"Everybody rises to 36 or to what it can use. 96 of 121 texts are used. Met in full: Flood, Roads.","hi-Latn":"Sab 36 tak uthte hain, ya jitna use kar sakein. 121 mein se 96 texts lage. Poora mila: Flood, Roads."},"panels":[{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,36,36],"range":[0,80],"tones":["good","good","main","main"],"title":{"en":"gets","hi-Latn":"milta hai"}},{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,40,75],"range":[0,80],"tones":["mute","mute","mute","mute"],"title":{"en":"can use","hi-Latn":"use kar sakta hai"}}],"readouts":[{"label":{"en":"level","hi-Latn":"level"},"value":"36"},{"label":{"en":"left","hi-Latn":"bache"},"value":"25"}]},{"caption":{"en":"Everybody rises to 39 or to what it can use. 102 of 121 texts are used. Met in full: Flood, Roads.","hi-Latn":"Sab 39 tak uthte hain, ya jitna use kar sakein. 121 mein se 102 texts lage. Poora mila: Flood, Roads."},"panels":[{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,39,39],"range":[0,80],"tones":["good","good","main","main"],"title":{"en":"gets","hi-Latn":"milta hai"}},{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,40,75],"range":[0,80],"tones":["mute","mute","mute","mute"],"title":{"en":"can use","hi-Latn":"use kar sakta hai"}}],"readouts":[{"label":{"en":"level","hi-Latn":"level"},"value":"39"},{"label":{"en":"left","hi-Latn":"bache"},"value":"19"}]},{"caption":{"en":"Everybody rises to 42 or to what it can use. 106 of 121 texts are used. Met in full: Flood, Roads, Health.","hi-Latn":"Sab 42 tak uthte hain, ya jitna use kar sakein. 121 mein se 106 texts lage. Poora mila: Flood, Roads, Health."},"panels":[{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,40,42],"range":[0,80],"tones":["good","good","good","main"],"title":{"en":"gets","hi-Latn":"milta hai"}},{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,40,75],"range":[0,80],"tones":["mute","mute","mute","mute"],"title":{"en":"can use","hi-Latn":"use kar sakta hai"}}],"readouts":[{"label":{"en":"level","hi-Latn":"level"},"value":"42"},{"label":{"en":"left","hi-Latn":"bache"},"value":"15"}]},{"caption":{"en":"Everybody rises to 45 or to what it can use. 109 of 121 texts are used. Met in full: Flood, Roads, Health.","hi-Latn":"Sab 45 tak uthte hain, ya jitna use kar sakein. 121 mein se 109 texts lage. Poora mila: Flood, Roads, Health."},"panels":[{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,40,45],"range":[0,80],"tones":["good","good","good","main"],"title":{"en":"gets","hi-Latn":"milta hai"}},{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,40,75],"range":[0,80],"tones":["mute","mute","mute","mute"],"title":{"en":"can use","hi-Latn":"use kar sakta hai"}}],"readouts":[{"label":{"en":"level","hi-Latn":"level"},"value":"45"},{"label":{"en":"left","hi-Latn":"bache"},"value":"12"}]},{"caption":{"en":"Everybody rises to 48 or to what it can use. 112 of 121 texts are used. Met in full: Flood, Roads, Health.","hi-Latn":"Sab 48 tak uthte hain, ya jitna use kar sakein. 121 mein se 112 texts lage. Poora mila: Flood, Roads, Health."},"panels":[{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,40,48],"range":[0,80],"tones":["good","good","good","main"],"title":{"en":"gets","hi-Latn":"milta hai"}},{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,40,75],"range":[0,80],"tones":["mute","mute","mute","mute"],"title":{"en":"can use","hi-Latn":"use kar sakta hai"}}],"readouts":[{"label":{"en":"level","hi-Latn":"level"},"value":"48"},{"label":{"en":"left","hi-Latn":"bache"},"value":"9"}]},{"caption":{"en":"Everybody rises to 51 or to what it can use. 115 of 121 texts are used. Met in full: Flood, Roads, Health.","hi-Latn":"Sab 51 tak uthte hain, ya jitna use kar sakein. 121 mein se 115 texts lage. Poora mila: Flood, Roads, Health."},"panels":[{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,40,51],"range":[0,80],"tones":["good","good","good","main"],"title":{"en":"gets","hi-Latn":"milta hai"}},{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,40,75],"range":[0,80],"tones":["mute","mute","mute","mute"],"title":{"en":"can use","hi-Latn":"use kar sakta hai"}}],"readouts":[{"label":{"en":"level","hi-Latn":"level"},"value":"51"},{"label":{"en":"left","hi-Latn":"bache"},"value":"6"}]},{"caption":{"en":"Everybody rises to 54 or to what it can use. 118 of 121 texts are used. Met in full: Flood, Roads, Health.","hi-Latn":"Sab 54 tak uthte hain, ya jitna use kar sakein. 121 mein se 118 texts lage. Poora mila: Flood, Roads, Health."},"panels":[{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,40,54],"range":[0,80],"tones":["good","good","good","main"],"title":{"en":"gets","hi-Latn":"milta hai"}},{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,40,75],"range":[0,80],"tones":["mute","mute","mute","mute"],"title":{"en":"can use","hi-Latn":"use kar sakta hai"}}],"readouts":[{"label":{"en":"level","hi-Latn":"level"},"value":"54"},{"label":{"en":"left","hi-Latn":"bache"},"value":"3"}]},{"caption":{"en":"Level 57 uses 121 of 121 texts; 0 left over cannot lift everybody by one. Met in full: Flood, Roads, Health.","hi-Latn":"Level 57 par 121 mein se 121 texts lage; bache 0 se sabko ek aur nahi mil sakta. Poora mila: Flood, Roads, Health."},"panels":[{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,40,57],"range":[0,80],"tones":["good","good","good","main"],"title":{"en":"gets","hi-Latn":"milta hai"}},{"type":"bars","names":["Flood","Roads","Health","Schools"],"values":[6,18,40,75],"range":[0,80],"tones":["mute","mute","mute","mute"],"title":{"en":"can use","hi-Latn":"use kar sakta hai"}}],"readouts":[{"label":{"en":"level","hi-Latn":"level"},"value":"57"},{"label":{"en":"left","hi-Latn":"bache"},"value":"0"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Four offices share 100 calls a minute. One needs 4, the others thousands. Who gets how many?",
+    "back": "The small ask is served in full, and the 96 left are shared equally: 32 each. Equal parts of 25 would waste 21; first come, first served would let one big job block all. Remember who got the odd ones."
+  },
+  "related": [
+    "fde-units-gone-by-noon",
+    "fde-caller-waits-while-notices-go",
+    "fde-minute-free-day-full"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek Rate Limit ka Max-Min Fair Bantwara",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `limit`, `offices`, aur `minutes`, yaani har minute ke `new` ki list.",
+      "output_format": "Har case ke liye ek line: JSON list jisme har minute ka ek dict hai, office ke naam alphabet ke kram mein.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ limit ≤ 1000000`\n- `1 ≤ len(offices) ≤ 20`, naam sab alag\n- `1 ≤ most ≤ 1000000`\n- `1 ≤ len(minutes) ≤ 60`\n- `0 ≤ new[name] ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Kuch na ruka ho to har office ko `0` milta hai.",
+        "ties": "Step 3 mein pehle wo office aata hai jisne is minute se pehle kam bheja, phir `offices` ka kram."
+      },
+      "hints": [
+        "Limit 100 lo aur offices jo 10, 30 aur 500 use kar sakte hain. Pehle ko ek tihaai se kam chahiye. Uski tihaai ka baaki kise milna chahiye?",
+        "Offices par sabse chhoti maang se sabse badi tak chalo. Bache hue texts itne hon ki aane wale **har** office ko utna diya ja sake, to use poora do.",
+        "Jis office par ye pehli baar na ho, wahan se baaki sabko barabar milta hai: bache texts divided by bache offices. Is division ka remainder step 3 hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Texts ko rounds mein baanto, har us office ko ek jo ek aur use kar sakta hai, aur jo round poora na ho sake usme offices ko pehle bheje hue texts se kram do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Maangon ko sort karo, jo bache hue ke barabar hisse se chhoti hain unhe poora do, aur baaki ko barabar baanto."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Minute 1 mein limit saare 7 texts ke liye kaafi hai. Minute 2 mein dono offices 20 use kar sakte hain, isliye dono ko 5 milte hain, aur kuch nahi bachta."
+            },
+            {
+              "explanation": "Minute 1: `L` 6 hai; Flood ko sirf 2 chahiye, aur 2 + 6 + 6 + 6 = 20. Minute 2: Roads ke 3 ruke hain; baaki 17 se Schools aur Health ko 8 milte hain, aur ek bachta hai. Dono pehle 6 bhej chuke hain, isliye list mein pehle wale ko milta hai. Minute 3: `L` 6 hai aur 2 bachte hain; Flood ne 2 bheje hain, Health ne 14, Schools ne 15. Flood ko ek milta hai, aur Health Schools se pehle aata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar offices ki patti paani ki tarah saath saath uthti hain. Jiski maang poori ho jaati hai wo ruk jaati hai, aur baaki bacha hua baantte hain jab tak minute ki limit khatam na ho."
+        }
+      ],
+      "revision_card": {
+        "front": "Chaar offices minute ki 100 calls baantte hain. Ek ko 4 chahiye, baaki ko hazaaron. Kise kitni milengi?",
+        "back": "Chhoti maang poori hoti hai, aur bachi 96 barabar bantti hain: har ek ko 32. 25 ke barabar hisse mein 21 bekaar jaati; jo pehle aaya wo pehle, isme ek bada kaam sabko rok deta. Yaad rakho ki bachi hui kise mili."
+      }
+    }
+  }
+}

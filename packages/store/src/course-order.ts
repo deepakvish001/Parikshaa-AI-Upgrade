@@ -1,4 +1,4 @@
-import { TEXT_LANGUAGES, type OrgId, type TextLanguage } from "@parikshaa/core";
+import { familySql, TEXT_LANGUAGES, type OrgId, type TextLanguage } from "@parikshaa/core";
 import type { TextTitles } from "./practice-store.js";
 import type { SqlExecutor } from "./sql.js";
 
@@ -127,7 +127,7 @@ export interface TrackPlace {
 }
 
 /**
- * The published code problems of the published tracks `tracks`, in the tracks' order as given, then module by module,
+ * The published code problems (and FDE Problems' choice questions, its cases) of the published tracks `tracks`, in the tracks' order as given, then module by module,
  * item by item: the order of a family's page (ML Problems). One in two places stands at its first.
  */
 export async function readTrackPlaces(tx: SqlExecutor, orgId: OrgId, tracks: readonly string[]): Promise<readonly TrackPlace[]> {
@@ -139,7 +139,7 @@ export async function readTrackPlaces(tx: SqlExecutor, orgId: OrgId, tracks: rea
        JOIN prep_modules m ON m.org_id = t.org_id AND m.track_id = t.id
        JOIN prep_items i ON i.org_id = m.org_id AND i.module_id = m.id
        JOIN practice_problems p ON p.org_id = i.org_id AND p.id = i.problem_id
-      WHERE p.published AND p.question_kind = 'code'
+      WHERE p.published AND (p.question_kind = 'code' OR ${familySql("p.slug")} = 'fde')
       ORDER BY asked.at, m.position, i.position, p.id`,
     [orgId, tracks],
   );

@@ -1,0 +1,366 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-old-zones-and-new-zones",
+  "version": 1,
+  "title": "Adapter for Version 1 and Version 2 Records",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1650,
+  "tags": {
+    "topics": [
+      "apis",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "adapter",
+      "version-dispatch",
+      "unit-conversion"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, two record forms, numbers and tests; the common idea of an adapter that hides two versions.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "A contract that changes",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of records. Each of the next `t` lines is one record as JSON.",
+  "output_format": "For every record one line of JSON: the dict you returned, or `null`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ km_left ≤ 4000`, `0 ≤ left_m ≤ 4000000`, `0 ≤ eta_min ≤ 1439`\n- 0 to 10 seals in a list\n- the wagon number and the status are always there in versions 1 and 2",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one record.",
+    "no_answer": "A record whose version is neither 1 nor 2 gives `null`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-seal-is-sealed.py"
+      },
+      "expect": "WA",
+      "why": "Calls all() on an empty list, which is true, so a wagon that nobody looked at is shown as sealed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-letter-of-version.py"
+      },
+      "expect": "WA",
+      "why": "Compares only the first letter of the version, so version 10 is read with the rules of version 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-begun-km-dropped.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the metres down to whole km, so a wagon that is 400 metres away seems to have arrived."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-is-unknown.py"
+      },
+      "expect": "WA",
+      "why": "Tests the value itself, so 0 metres left and an arrival at midnight are shown as not known."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"wagon\": \"BX-101\", \"state\": \"M\", \"km_left\": 42, \"eta\": \"14:05\", \"seal\": \"OK\"}\n{\"version\": \"2\", \"wagon\": {\"no\": \"BX-202\", \"type\": \"flat\"}, \"status\": \"HELD\", \"left_m\": 118000, \"eta_min\": 1290, \"seals\": [{\"no\": \"S1\", \"intact\": true}, {\"no\": \"S2\", \"intact\": false}]}\n",
+          "expected": "{\"eta\": 845, \"km_left\": 42, \"sealed\": true, \"status\": \"MOVING\", \"wagon\": \"BX-101\"}\n{\"eta\": 1290, \"km_left\": 118, \"sealed\": false, \"status\": \"HELD\", \"wagon\": \"BX-202\"}\n",
+          "explanation": "The first record has no `version`, so it is version 1, and 14 * 60 + 5 = 845. In the second one seal is cut, so `sealed` is `false`."
+        },
+        {
+          "input": "3\n{\"version\": \"2.1\", \"wagon\": {\"no\": \"BX-303\"}, \"status\": \"MOVING\", \"left_m\": 400, \"eta_min\": 0, \"seals\": [], \"speed\": 12}\n{\"version\": \"10.2\", \"wagon\": \"BX-404\", \"state\": \"A\"}\n{\"version\": \"1.4\", \"wagon\": \"BX-505\", \"state\": \"A\", \"km_left\": 0, \"eta\": null}\n",
+          "expected": "{\"eta\": 0, \"km_left\": 1, \"sealed\": null, \"status\": \"MOVING\", \"wagon\": \"BX-303\"}\nnull\n{\"eta\": null, \"km_left\": 0, \"sealed\": null, \"status\": \"ARRIVED\", \"wagon\": \"BX-505\"}\n",
+          "explanation": "400 metres are a km that has begun, midnight is a real time, and an empty list of seals tells nothing. Version 10 is not version 1. In the third record the arrival time is `null` and the seal is missing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"wagon\": \"BX-1\", \"state\": \"H\"}\n",
+          "note": "only what must be there, version 1"
+        },
+        {
+          "input": "1\n{\"version\": \"2\", \"wagon\": {\"no\": \"BX-1\"}, \"status\": \"ARRIVED\"}\n",
+          "note": "only what must be there, version 2"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n{\"version\": \"2\", \"wagon\": {\"no\": \"BX-1\"}, \"status\": \"MOVING\", \"left_m\": 0}\n{\"version\": \"2\", \"wagon\": {\"no\": \"BX-2\"}, \"status\": \"MOVING\", \"left_m\": 1}\n{\"version\": \"2\", \"wagon\": {\"no\": \"BX-3\"}, \"status\": \"MOVING\", \"left_m\": 1000}\n{\"version\": \"2\", \"wagon\": {\"no\": \"BX-4\"}, \"status\": \"MOVING\", \"left_m\": 1001}\n",
+          "note": "metres around a whole km"
+        },
+        {
+          "input": "4\n{\"wagon\": \"BX-1\", \"state\": \"M\", \"eta\": \"00:00\"}\n{\"wagon\": \"BX-2\", \"state\": \"M\", \"eta\": \"23:59\"}\n{\"version\": \"2\", \"wagon\": {\"no\": \"BX-3\"}, \"status\": \"MOVING\", \"eta_min\": 0}\n{\"version\": \"2\", \"wagon\": {\"no\": \"BX-4\"}, \"status\": \"MOVING\", \"eta_min\": 1439}\n",
+          "note": "the first and the last minute of the day in both versions"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n{\"version\": \"10\", \"wagon\": \"BX-1\", \"state\": \"M\"}\n{\"version\": \"12.1\", \"wagon\": \"BX-2\", \"state\": \"A\", \"km_left\": 3}\n{\"version\": \"20\", \"wagon\": {\"no\": \"BX-3\"}, \"status\": \"HELD\"}\n{\"version\": \"0.9\", \"wagon\": \"BX-4\", \"state\": \"H\"}\n",
+          "note": "versions that begin like 1 or 2 but are not"
+        },
+        {
+          "input": "2\n{\"version\": \"1.10\", \"wagon\": \"BX-1\", \"state\": \"A\", \"seal\": \"CUT\", \"axles\": 4}\n{\"version\": \"2.10\", \"wagon\": {\"no\": \"BX-2\", \"axles\": 4}, \"status\": \"ARRIVED\", \"left_m\": 0, \"seals\": [{\"no\": \"S1\", \"intact\": true, \"by\": \"Ravi\"}]}\n",
+          "note": "smaller versions of 1 and 2 with unknown fields"
+        },
+        {
+          "input": "4\n{\"version\": \"2\", \"wagon\": {\"no\": \"BX-1\"}, \"status\": \"HELD\", \"seals\": null}\n{\"version\": \"2\", \"wagon\": {\"no\": \"BX-2\"}, \"status\": \"HELD\", \"seals\": []}\n{\"version\": \"2\", \"wagon\": {\"no\": \"BX-3\"}, \"status\": \"HELD\", \"seals\": [{\"no\": \"S1\", \"intact\": false}, {\"no\": \"S2\", \"intact\": true}]}\n{\"version\": \"2\", \"wagon\": {\"no\": \"BX-4\"}, \"status\": \"HELD\", \"seals\": [{\"no\": \"S1\", \"intact\": true}, {\"no\": \"S2\", \"intact\": true}]}\n",
+          "note": "the seal in every state, version 2"
+        },
+        {
+          "input": "3\n{\"wagon\": \"BX-1\", \"state\": \"A\", \"seal\": null}\n{\"wagon\": \"BX-2\", \"state\": \"A\", \"seal\": \"CUT\"}\n{\"wagon\": \"BX-3\", \"state\": \"A\", \"seal\": \"OK\"}\n",
+          "note": "the seal in every state, version 1"
+        },
+        {
+          "input": "2\n{\"version\": \"1\", \"wagon\": \"BX-1\", \"state\": \"M\", \"km_left\": null, \"eta\": null, \"seal\": null}\n{\"version\": \"2.3\", \"wagon\": {\"no\": \"BX-2\"}, \"status\": \"MOVING\", \"left_m\": null, \"eta_min\": null, \"seals\": null}\n",
+          "note": "all soft fields are null"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "two"
+        ],
+        [
+          3,
+          40,
+          "one"
+        ],
+        [
+          4,
+          40,
+          "odd"
+        ],
+        [
+          5,
+          80,
+          "mix"
+        ],
+        [
+          6,
+          80,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          "odd"
+        ],
+        [
+          22,
+          200,
+          "two"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write two small functions, one for each version. Each knows only its own fields and returns our form.",
+    "What is the version of `\"10.2\"`? Cut the text at the point before you compare.",
+    "Think of the values that look empty but are real: 0 km, minute 0. And of one that looks like \"all fine\" but is not: `all([])`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s) for s seals",
+      "space": "O(s)",
+      "summary": "First rewrite every old record as a version 2 record, then have only one reading of version 2."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s) for s seals",
+      "space": "O(1)",
+      "summary": "Read the main version once, then hand the record to that version's own function. Both return the same form."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A program must read two versions of a feed for a year. Where does the version live in the code?",
+    "back": "In one place at the border: read the main version, call that version's adapter, and return our own form. An unknown main version is refused, not guessed, and the rest of the program never sees a version."
+  },
+  "related": [
+    "fde-gate-screen-lost-wagons",
+    "fde-four-kinds-of-no"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Version 1 aur Version 2 Records ka Adapter",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, records ki ginti. Agli `t` lines mein har ek record JSON mein hai.",
+      "output_format": "Har record ke liye JSON ki ek line: jo dict tumne return kiya, ya `null`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ km_left ≤ 4000`, `0 ≤ left_m ≤ 4000000`, `0 ≤ eta_min ≤ 1439`\n- ek list mein 0 se 10 seal\n- version 1 aur 2 mein wagon number aur status hamesha hote hain",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek record hamesha hota hai.",
+        "no_answer": "Jis record ka version 1 ya 2 nahi hai uska jawab `null` hai."
+      },
+      "hints": [
+        "Do chhote function likho, har version ka ek. Har ek sirf apne fields jaanta hai aur hamara roop lautata hai.",
+        "`\"10.2\"` ka version kya hai? Compare karne se pehle text ko point par kaato.",
+        "Un values ko socho jo khaali lagti hain par asli hain: 0 km, minute 0. Aur ek jo \"sab theek\" lagti hai par hai nahi: `all([])`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle har purane record ko version 2 ke record mein badlo, phir sirf version 2 padhne ka ek hi tareeka rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Main version ek baar padho, phir record us version ke apne function ko do. Dono ek hi roop lautate hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle record mein `version` nahi hai, isliye wo version 1 hai, aur 14 * 60 + 5 = 845. Doosre mein ek seal kati hui hai, isliye `sealed` `false` hai."
+            },
+            {
+              "explanation": "400 metre shuru ho chuka km hai, aadhi raat asli time hai, aur seal ki khaali list kuch nahi batati. Version 10 version 1 nahi hai. Teesre record mein pahunchne ka time `null` hai aur seal missing hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Program ko ek saal tak feed ke do version padhne hain. Code mein version kahan rahega?",
+        "back": "Border par ek jagah: main version padho, us version ka adapter call karo, aur apna roop lautao. Anjaan main version par mana karo, andaaza nahi, aur baaki program ko version kabhi na dikhe."
+      }
+    }
+  }
+}

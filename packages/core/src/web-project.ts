@@ -153,12 +153,13 @@ export const startFiles = (setup: WebSetup): WebFiles => Object.fromEntries(setu
  */
 export function submittedFiles(setup: WebSetup, sent: WebFiles): { readonly files: WebFiles } | { readonly problem: string } {
   const own = new Map(setup.files.map((f) => [f.path, f]));
-  const files: Record<string, string> = {};
+  const kept = new Map<string, string>();
   for (const [path, content] of Object.entries(sent)) {
     if (!own.has(path) && !setup.allowNew) return { problem: `This problem has no file named ${path}` };
-    files[path] = content;
+    kept.set(path, content);
   }
-  for (const f of setup.files) if (f.readOnly === true || (files[f.path] === undefined && (f.path === setup.entry || !setup.allowNew))) files[f.path] = f.content;
+  for (const f of setup.files) if (f.readOnly === true || (!kept.has(f.path) && (f.path === setup.entry || !setup.allowNew))) kept.set(f.path, f.content);
+  const files: WebFiles = Object.fromEntries(kept);
   const problems = webFilesProblems(files, setup.runs);
   return problems.length > 0 ? { problem: problems[0]! } : { files };
 }

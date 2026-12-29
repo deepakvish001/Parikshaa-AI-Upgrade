@@ -1,0 +1,223 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-trips-without-a-bus",
+  "version": 1,
+  "title": "Fix: Check for Unlisted Buses Returns No Rows",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "joins"
+    ],
+    "patterns": [
+      "anti-join"
+    ],
+    "extra": [
+      "orphans",
+      "repair",
+      "null-handling",
+      "not-exists"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own bus depot story, tables, datasets, queries and editorial; the common practice of profiling an unknown table.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "An unknown schema",
+      "position": 4
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "**Repair the query in the editor.** It should list the trips whose bus is not in the list of buses.\n\nA bus depot's monthly check has returned no rows for years. But `B-77` is in the trips and nowhere in the list.\n\n**Table** `BUS_MST` (the list of buses)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `SRNO` | INTEGER, primary key | Serial number |\n| `FLT_NO` | TEXT | Fleet number; NULL for a bus that has not got its number yet |\n| `REGN` | TEXT, not null | Registration plate |\n\n`FLT_NO` is not a real key: one number can be on 2 rows.\n\n**Table** `TRIP_LOG` (one row for each trip)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `TLNO` | INTEGER, primary key | Number of the row, in the order of typing |\n| `TDT` | TEXT, not null | Day of the trip, `YYYY-MM-DD` |\n| `RTNO` | TEXT | Route number |\n| `BUSCD` | TEXT | Fleet number of the bus; NULL if nobody wrote it |\n\n**Return** one row for each `buscd` in `TRIP_LOG` that is the `FLT_NO` of no row in `BUS_MST`: `buscd`, `trips` (how many trips it has) and `last_day` (its latest `TDT`).\n\n- Compare codes exactly as they are stored: `b-12` is not `B-12`.\n- Leave out a trip whose `BUSCD` is NULL.\n- Old trips are sometimes typed late, so a greater `TLNO` does not mean a later day.\n\nSort by `trips`, greatest first, then by `buscd`.",
+  "schema_sql": "CREATE TABLE BUS_MST (\n  SRNO INTEGER PRIMARY KEY,\n  FLT_NO TEXT,\n  REGN TEXT NOT NULL\n);\nCREATE TABLE TRIP_LOG (\n  TLNO INTEGER PRIMARY KEY,\n  TDT TEXT NOT NULL,\n  RTNO TEXT,\n  BUSCD TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO BUS_MST VALUES (1, 'B-12', 'CT-07-1201'), (2, 'B-15', 'CT-07-1502'), (3, NULL, 'CT-07-9903');\nINSERT INTO TRIP_LOG VALUES (1, '2026-10-01', 'R4', 'B-12'), (2, '2026-10-01', 'R9', 'B-77'), (3, '2026-10-02', 'R9', 'B-77'), (4, '2026-10-02', 'R4', 'B-15'), (5, '2026-10-03', 'R2', 'B-08'), (6, '2026-10-05', 'R9', 'B-77');",
+      "explanation": "`B-77` has 3 trips and `B-08` has 1, and neither is a `FLT_NO` in `BUS_MST`. `B-12` and `B-15` are there. Bus 3 has no number yet, so it is the bus of no trip. The depot's query returns nothing on these rows.",
+      "expected": "B-77\t3\t2026-10-05\nB-08\t1\t2026-10-03\n"
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "trip-without-code",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO BUS_MST VALUES (1, 'B-12', 'CT-07-1201');\nINSERT INTO TRIP_LOG VALUES (1, '2026-10-01', 'R4', NULL), (2, '2026-10-02', 'R4', NULL), (3, '2026-10-02', 'R4', 'B-13'), (4, '2026-10-03', 'R4', 'B-12');"
+    },
+    {
+      "id": "small-letters",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO BUS_MST VALUES (1, 'B-12', 'CT-07-1201'), (2, 'B-14', 'CT-07-1401');\nINSERT INTO TRIP_LOG VALUES (1, '2026-10-01', 'R4', 'b-12'), (2, '2026-10-02', 'R4', 'B-12'), (3, '2026-10-04', 'R4', 'b-12'), (4, '2026-10-04', 'R7', 'B-14'), (5, '2026-10-04', 'R7', 'B14');"
+    },
+    {
+      "id": "typed-late",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO BUS_MST VALUES (1, 'B-12', 'CT-07-1201');\nINSERT INTO TRIP_LOG VALUES (1, '2026-10-09', 'R4', 'B-60'), (2, '2026-10-20', 'R4', 'B-60'), (3, '2026-09-28', 'R4', 'B-60'), (4, '2025-12-31', 'R4', 'B-61');"
+    },
+    {
+      "id": "number-on-two-buses",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO BUS_MST VALUES (1, 'B-12', 'CT-07-1201'), (2, 'B-12', 'CT-07-1299'), (3, NULL, 'CT-07-0003'), (4, NULL, 'CT-07-0004');\nINSERT INTO TRIP_LOG VALUES (1, '2026-10-01', 'R4', 'B-12'), (2, '2026-10-01', 'R4', 'B-50'), (3, '2026-10-01', 'R4', 'B-50');"
+    },
+    {
+      "id": "same-count",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO BUS_MST VALUES (1, 'B-01', 'CT-07-0001');\nINSERT INTO TRIP_LOG VALUES (1, '2026-10-05', 'R4', 'B-92'), (2, '2026-10-01', 'R4', 'B-91'), (3, '2026-10-02', 'R4', 'B-90'), (4, '2026-10-03', 'R4', 'B-91'), (5, '2026-10-09', 'R4', 'B-90');"
+    },
+    {
+      "id": "no-buses-listed",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO TRIP_LOG VALUES (1, '2026-10-01', 'R4', 'B-12'), (2, '2026-10-02', 'R4', 'B-15');"
+    },
+    {
+      "id": "all-have-a-bus",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO BUS_MST VALUES (1, 'B-12', 'CT-07-1201'), (2, 'B-15', 'CT-07-1502');\nINSERT INTO TRIP_LOG VALUES (1, '2026-10-01', 'R4', 'B-12');"
+    },
+    {
+      "id": "one-year",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "4 120 3000"
+      }
+    },
+    {
+      "id": "ten-years",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "17 500 12000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-left-join.sql"
+    },
+    {
+      "$file": "alt-not-in-mended.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-blank-code-listed.sql"
+      },
+      "why": "Also lists the trips on which nobody wrote a bus, as a row with a NULL code."
+    },
+    {
+      "src": {
+        "$file": "wrong-capitals-hide-it.sql"
+      },
+      "why": "Ignores capitals, so b-12 seems to have a bus, although a join on the stored values will lose its trips."
+    },
+    {
+      "src": {
+        "$file": "wrong-last-typed-day.sql"
+      },
+      "why": "Takes the day of the row typed last, which is wrong when an old trip was typed late."
+    }
+  ],
+  "starter": "-- The depot's monthly check. It never returns a row. Find out why, and mend it.\nSELECT buscd, COUNT(*) AS trips, MAX(tdt) AS last_day\nFROM TRIP_LOG\nWHERE buscd NOT IN (SELECT flt_no FROM BUS_MST)\nGROUP BY buscd\nORDER BY trips DESC, buscd;",
+  "hints": [
+    "Run only the small query in the brackets, and look at all its rows. Is there one that you did not expect?",
+    "`x NOT IN (a, b, NULL)` means `x <> a AND x <> b AND x <> NULL`. What is the last part, for any `x`?",
+    "Ask instead whether a bus exists: `NOT EXISTS (SELECT 1 FROM BUS_MST b WHERE b.flt_no = t.buscd)`. Then think of the trips whose own `buscd` is NULL."
+  ],
+  "approaches": [
+    {
+      "name": "NOT EXISTS",
+      "summary": "For each trip with a code, ask whether a bus with that number exists; NULL numbers in the list do no harm."
+    },
+    {
+      "name": "LEFT JOIN and look for nothing",
+      "summary": "Join the buses to the trips with `LEFT JOIN` and keep the trips that found none."
+    },
+    {
+      "name": "NOT IN without the NULLs",
+      "summary": "Keep `NOT IN`, but remove the NULL numbers inside the brackets."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 270
+  },
+  "revision_card": {
+    "front": "Why does a check with NOT IN (SELECT ...) return no rows, ever?",
+    "back": "One NULL in the list makes NOT IN unknown for every value. Use NOT EXISTS, or remove the NULLs from the list."
+  },
+  "related": [
+    "fde-fleet-number-on-buses",
+    "sql-hostel-not-with-null",
+    "sql-unfilled-prescriptions"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: List se Bahar ki Buses ka Check Khaali Aata Hai",
+      "stem": "**Editor wali query ko theek karo.** Use un trips ki list deni chahiye jinki bus, buses ki list mein nahi hai.\n\nEk bus depot ke is monthly check mein saalon se koi row nahi aayi. Par `B-77` trips mein hai aur list mein kahin nahi.\n\n**Table** `BUS_MST` (buses ki list)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `SRNO` | INTEGER, primary key | Serial number |\n| `FLT_NO` | TEXT | Fleet number; jis bus ko abhi number nahi mila uske liye NULL |\n| `REGN` | TEXT, not null | Registration plate |\n\n`FLT_NO` asli key nahi hai: ek number 2 rows par ho sakta hai.\n\n**Table** `TRIP_LOG` (har trip ki ek row)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `TLNO` | INTEGER, primary key | Row ka number, type karne ke order mein |\n| `TDT` | TEXT, not null | Trip ka din, `YYYY-MM-DD` |\n| `RTNO` | TEXT | Route number |\n| `BUSCD` | TEXT | Bus ka fleet number; kisi ne nahi likha to NULL |\n\n`TRIP_LOG` ka har woh `buscd` jo `BUS_MST` ki kisi row ka `FLT_NO` nahi hai, uski ek row **return karo**: `buscd`, `trips` (uski kitni trips hain) aur `last_day` (uska sabse baad ka `TDT`).\n\n- Codes ko bilkul waise compare karo jaise woh stored hain: `b-12` ka matlab `B-12` nahi hai.\n- Jis trip ka `BUSCD` NULL hai use chhod do.\n- Purani trips kabhi-kabhi der se type hoti hain, isliye bada `TLNO` baad ka din nahi batata.\n\n`trips` se sort karo, sabse zyada pehle, phir `buscd` se.",
+      "hints": [
+        "Sirf brackets wali chhoti query chalao aur uski saari rows dekho. Kya koi aisi row hai jiski ummeed nahi thi?",
+        "`x NOT IN (a, b, NULL)` ka matlab hai `x <> a AND x <> b AND x <> NULL`. Kisi bhi `x` ke liye aakhri hissa kya deta hai?",
+        "Iske bajaye poocho ki bus maujood hai ya nahi: `NOT EXISTS (SELECT 1 FROM BUS_MST b WHERE b.flt_no = t.buscd)`. Phir un trips ke baare mein socho jinka apna `buscd` NULL hai."
+      ],
+      "approaches": [
+        {
+          "name": "NOT EXISTS",
+          "summary": "Code wali har trip ke liye poocho ki us number ki bus maujood hai ya nahi; list ke NULL numbers kuch nahi bigaadte."
+        },
+        {
+          "name": "LEFT JOIN and look for nothing",
+          "summary": "Buses ko `LEFT JOIN` se trips ke saath jodo aur woh trips rakho jinhe koi bus nahi mili."
+        },
+        {
+          "name": "NOT IN without the NULLs",
+          "summary": "`NOT IN` hi rakho, par brackets ke andar se NULL numbers hata do."
+        }
+      ],
+      "revision_card": {
+        "front": "NOT IN (SELECT ...) wala check kabhi koi row kyun nahi deta?",
+        "back": "List mein ek NULL ho to NOT IN har value ke liye unknown ho jaata hai. NOT EXISTS lo, ya list se NULL hata do."
+      },
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

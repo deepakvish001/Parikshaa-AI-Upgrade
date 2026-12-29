@@ -1,0 +1,400 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-number-never-leaves-us",
+  "version": 1,
+  "title": "Reversible PII Masking around a Model Call",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1840,
+  "tags": {
+    "topics": [
+      "llm",
+      "security"
+    ],
+    "patterns": [
+      "reversible-masking",
+      "stable-tokens"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, chats and tests; the common practice of replacing personal data by stable tags before a model call and restoring it in the reply.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f9",
+      "module": "Guardrails",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of chats. Each of the next `t` lines is one chat as JSON: `messages`, what the member writes, and `replies`, what the model answers to each of them. The model in the program only reads its replies out; it notes what you send.",
+  "output_format": "For every chat one line of JSON: `sent`, the texts that reached the model, and `seen`, what the member sees.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of messages ≤ 20`\n- `0 ≤ length of a message or a reply ≤ 500`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty message is sent as an empty text and the model is still asked.",
+    "no_answer": "A tag that belongs to no detail of the chat is shown as `[hidden]`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-tag-for-each-writing.py"
+      },
+      "expect": "WA",
+      "why": "Compares phones as they are written, so one number gets two tags and the model believes that there are two people."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-starts-again-each-message.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the tags after each message, so a second number becomes `[PHONE_1]` again and the wrong person is called."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shows-what-the-model-made-up.py"
+      },
+      "expect": "WA",
+      "why": "Shows a phone number that the model invented, and the member calls a stranger."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-leaves-strange-tags.py"
+      },
+      "expect": "WA",
+      "why": "Leaves a tag without a value on the screen, and the member reads `[PHONE_3]` and does not know what to do."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ignores-typed-tags.py"
+      },
+      "expect": "WA",
+      "why": "Gives out a number that the member has typed as text, so her question about the tag comes back with a real phone in it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"messages\": [\"Call 98765 43210 about my claim\", \"Yes, 98765 43210. Or mail meera@post.in\"], \"replies\": [\"We will call [PHONE_1].\", \"Noted: [PHONE_1] and [EMAIL_1].\"]}\n",
+          "expected": "{\"seen\": [\"We will call 98765 43210.\", \"Noted: 98765 43210 and meera@post.in.\"], \"sent\": [\"Call [PHONE_1] about my claim\", \"Yes, [PHONE_1]. Or mail [EMAIL_1]\"]}\n",
+          "explanation": "The phone keeps its tag in the second message. The model never sees a real value, the member never sees a tag."
+        },
+        {
+          "input": "2\n{\"messages\": [\"My son 80000 11111 or me 9000022222\", \"His again: +91-8000011111\"], \"replies\": [\"I will ring [phone_2], then [PHONE_1]. Not [PHONE_3] or 7000033333.\", \"Yes, [PHONE_1].\"]}\n{\"messages\": [\"What does [PHONE_1] mean?\", \"OK. PAN abcde1234f, phone 9000022222\"], \"replies\": [\"It hides a number: [PHONE_1].\", \"Thanks. [PAN_1], [PHONE_1], [PHONE_2]\"]}\n",
+          "expected": "{\"seen\": [\"I will ring 9000022222, then 80000 11111. Not [hidden] or [hidden].\", \"Yes, 80000 11111.\"], \"sent\": [\"My son [PHONE_1] or me [PHONE_2]\", \"His again: [PHONE_1]\"]}\n{\"seen\": [\"It hides a number: [hidden].\", \"Thanks. abcde1234f, [hidden], 9000022222\"], \"sent\": [\"What does [PHONE_1] mean?\", \"OK. PAN [PAN_1], phone [PHONE_2]\"]}\n",
+          "explanation": "Case 1: the model wrote a tag in small letters, a tag that nobody has, and a phone that it made up. The son's number is put back as first written. Case 2: the member typed `[PHONE_1]` herself, so her phone gets the number 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"messages\": [\"\"], \"replies\": [\"\"]}\n",
+          "note": "an empty message and an empty reply"
+        },
+        {
+          "input": "1\n{\"messages\": [\"6000000000\"], \"replies\": [\"[PHONE_1]\"]}\n",
+          "note": "only a phone, only its tag"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"messages\": [\"6000000001 6000000002 6000000003 6000000004 6000000005 6000000006 6000000007 6000000008 6000000009 6000000010 6000000011\"], \"replies\": [\"[PHONE_11] [PHONE_1] [PHONE_10] [PHONE_12]\"]}\n",
+          "note": "numbers 1 and 11 of one kind must not be mixed up"
+        },
+        {
+          "input": "1\n{\"messages\": [\"[PHONE_2] and 6000000001\", \"6000000002 6000000003\"], \"replies\": [\"[PHONE_1] [PHONE_2] [PHONE_3]\", \"[PHONE_1] [PHONE_2] [PHONE_3] [PHONE_4]\"]}\n",
+          "note": "a typed tag leaves a gap that the next numbers fill"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"messages\": [\"Meera@Post.in, abcde1234f\", \"meera@post.IN and ABCDE1234F\"], \"replies\": [\"[EMAIL_1] [PAN_1]\", \"[email_1] [Pan_1] [EMAIL_2]\"]}\n",
+          "note": "the same email and PAN in other letters"
+        },
+        {
+          "input": "1\n{\"messages\": [\"ring 9000022222\"], \"replies\": [\"9000022222 is [PHONE_1], not 90000 22222\"]}\n",
+          "note": "the model repeats a detail that the member did give"
+        },
+        {
+          "input": "1\n{\"messages\": [\"9000022222 is it [phone_1]?\"], \"replies\": [\"[PHONE_1] or [PHONE_2]\"]}\n",
+          "note": "a tag is typed in the same message behind the phone"
+        },
+        {
+          "input": "1\n{\"messages\": [\"ring 9000022222\", \"so I am [PHONE_1]? Not 9000033333\"], \"replies\": [\"ok\", \"[PHONE_1] is you, [PHONE_2] is not\"]}\n",
+          "note": "a tag is typed after its number was given out"
+        },
+        {
+          "input": "1\n{\"messages\": [\"my mail is a@post.in\", \"ok\"], \"replies\": [\"[EMAIL_01] [EMAIL_] [EMAIL 1] [MAIL_1] EMAIL_1 [[EMAIL_1]]\", \"[PHONE_1]@post.in [hidden]\"]}\n",
+          "note": "things that look like tags"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          50,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          4,
+          "typed"
+        ],
+        [
+          4,
+          60,
+          4,
+          "made_up"
+        ],
+        [
+          5,
+          40,
+          4,
+          "many"
+        ],
+        [
+          6,
+          60,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          20,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          20,
+          "many"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          8,
+          "typed"
+        ],
+        [
+          22,
+          100,
+          8,
+          "made_up"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What must live as long as the chat, and what only for one message? Write that down before any code.",
+    "Keep two dicts in the object: from a detail in its plain form to its tag, and from a tag to the detail as first written. The plain form of a phone is its last ten digits.",
+    "On the way back work on the model's own text: first turn its details into `[hidden]`, and only then put values back for the tags, all in **one** pass with `re.sub` and a function."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m² · n) for m messages of n letters",
+      "space": "O(m · n)",
+      "summary": "Keep the whole chat and work out all tags again from its first message for every reply, then read the reply letter by letter."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) for each message of n letters, beside the search for a free number",
+      "space": "O(d) for d details",
+      "summary": "Two dicts live as long as the chat: detail to tag and tag to detail; the reply is cleaned first and filled in one pass afterwards."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A message travels from the member to the model and back. The phone is replaced by a tag before the text leaves the house and put back when the reply returns. You can choose the second message: the same phone or another one.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"second","kind":"choice","label":{"en":"The second message","hi-Latn":"Doosra message"},"values":[{"en":"The same phone","hi-Latn":"Wahi phone"},{"en":"Another phone","hi-Latn":"Doosra phone"}],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Message 1 is written. The real phone stands in it.","hi-Latn":"Message 1 likha gaya. Usme asli phone hai."},"panels":[{"type":"net","nodes":[{"id":"m","x":0.12,"y":0.5,"text":"Member","tone":"main"},{"id":"d","x":0.5,"y":0.5,"text":"Our desk","tone":"mute"},{"id":"x","x":0.88,"y":0.5,"text":"Model","tone":"mute"}],"edges":[{"from":"m","to":"d"},{"from":"d","to":"x"},{"from":"x","to":"d"},{"from":"d","to":"m"}],"title":{"en":"The way of the text","hi-Latn":"Text ka raasta"}},{"type":"cells","rows":[["Ring","70000","22222"]],"tones":[["main","main","main"]],"rowNames":["text here"],"title":{"en":"The text and our table","hi-Latn":"Text aur hamari table"}}],"readouts":[{"label":"Tags in the chat","value":"0"}]},{"caption":{"en":"The desk notes the phone under a tag. This table stays in the house.","hi-Latn":"Desk phone ko ek tag ke saath likh leti hai. Ye table ghar mein hi rehti hai."},"panels":[{"type":"net","nodes":[{"id":"m","x":0.12,"y":0.5,"text":"Member","tone":"mute"},{"id":"d","x":0.5,"y":0.5,"text":"Our desk","tone":"main"},{"id":"x","x":0.88,"y":0.5,"text":"Model","tone":"mute"}],"edges":[{"from":"m","to":"d"},{"from":"d","to":"x"},{"from":"x","to":"d"},{"from":"d","to":"m"}],"title":{"en":"The way of the text","hi-Latn":"Text ka raasta"}},{"type":"cells","rows":[["Ring","[PHONE_1]",null],["[PHONE_1]","70000","22222"]],"tones":[["main","main","main"],["second","good","good"]],"rowNames":["text here","our table"],"title":{"en":"The text and our table","hi-Latn":"Text aur hamari table"}}],"readouts":[{"label":"Tags in the chat","value":"1"}]},{"caption":{"en":"The model gets only the tag and can still speak about the phone.","hi-Latn":"Model ko sirf tag milta hai aur wo phir bhi phone ki baat kar sakta hai."},"panels":[{"type":"net","nodes":[{"id":"m","x":0.12,"y":0.5,"text":"Member","tone":"mute"},{"id":"d","x":0.5,"y":0.5,"text":"Our desk","tone":"mute"},{"id":"x","x":0.88,"y":0.5,"text":"Model","tone":"main"}],"edges":[{"from":"m","to":"d"},{"from":"d","to":"x"},{"from":"x","to":"d"},{"from":"d","to":"m"}],"title":{"en":"The way of the text","hi-Latn":"Text ka raasta"}},{"type":"cells","rows":[["Ring","[PHONE_1]",null],["[PHONE_1]","70000","22222"]],"tones":[["main","main","main"],["second","good","good"]],"rowNames":["text here","our table"],"title":{"en":"The text and our table","hi-Latn":"Text aur hamari table"}}],"readouts":[{"label":"Tags in the chat","value":"1"}]},{"caption":{"en":"The reply comes back with the tag in it.","hi-Latn":"Reply tag ke saath wapas aata hai."},"panels":[{"type":"net","nodes":[{"id":"m","x":0.12,"y":0.5,"text":"Member","tone":"mute"},{"id":"d","x":0.5,"y":0.5,"text":"Our desk","tone":"main"},{"id":"x","x":0.88,"y":0.5,"text":"Model","tone":"mute"}],"edges":[{"from":"m","to":"d"},{"from":"d","to":"x"},{"from":"x","to":"d"},{"from":"d","to":"m"}],"title":{"en":"The way of the text","hi-Latn":"Text ka raasta"}},{"type":"cells","rows":[["OK,","[PHONE_1]",null],["[PHONE_1]","70000","22222"]],"tones":[["main","main","main"],["second","good","good"]],"rowNames":["text here","our table"],"title":{"en":"The text and our table","hi-Latn":"Text aur hamari table"}}],"readouts":[{"label":"Tags in the chat","value":"1"}]},{"caption":{"en":"The value is put back. The member sees her own phone.","hi-Latn":"Value wapas rakhi jaati hai. Member ko apna phone dikhta hai."},"panels":[{"type":"net","nodes":[{"id":"m","x":0.12,"y":0.5,"text":"Member","tone":"main"},{"id":"d","x":0.5,"y":0.5,"text":"Our desk","tone":"mute"},{"id":"x","x":0.88,"y":0.5,"text":"Model","tone":"mute"}],"edges":[{"from":"m","to":"d"},{"from":"d","to":"x"},{"from":"x","to":"d"},{"from":"d","to":"m"}],"title":{"en":"The way of the text","hi-Latn":"Text ka raasta"}},{"type":"cells","rows":[["OK,","70000","22222"],["[PHONE_1]","70000","22222"]],"tones":[["main","main","main"],["second","good","good"]],"rowNames":["text here","our table"],"title":{"en":"The text and our table","hi-Latn":"Text aur hamari table"}}],"readouts":[{"label":"Tags in the chat","value":"1"}]},{"caption":{"en":"Message 2 holds +91 70000 22222.","hi-Latn":"Message 2 mein +91 70000 22222 hai."},"panels":[{"type":"net","nodes":[{"id":"m","x":0.12,"y":0.5,"text":"Member","tone":"main"},{"id":"d","x":0.5,"y":0.5,"text":"Our desk","tone":"mute"},{"id":"x","x":0.88,"y":0.5,"text":"Model","tone":"mute"}],"edges":[{"from":"m","to":"d"},{"from":"d","to":"x"},{"from":"x","to":"d"},{"from":"d","to":"m"}],"title":{"en":"The way of the text","hi-Latn":"Text ka raasta"}},{"type":"cells","rows":[["Or","+91 70000","22222"],["[PHONE_1]","70000","22222"]],"tones":[["main","main","main"],["second","good","good"]],"rowNames":["text here","our table"],"title":{"en":"The text and our table","hi-Latn":"Text aur hamari table"}}],"readouts":[{"label":"Tags in the chat","value":"1"}]},{"caption":{"en":"Its last ten digits are in the table already, so the tag stays number 1.","hi-Latn":"Iske aakhri das digits table mein pehle se hain, isliye tag number 1 hi rehta hai."},"panels":[{"type":"net","nodes":[{"id":"m","x":0.12,"y":0.5,"text":"Member","tone":"mute"},{"id":"d","x":0.5,"y":0.5,"text":"Our desk","tone":"main"},{"id":"x","x":0.88,"y":0.5,"text":"Model","tone":"mute"}],"edges":[{"from":"m","to":"d"},{"from":"d","to":"x"},{"from":"x","to":"d"},{"from":"d","to":"m"}],"title":{"en":"The way of the text","hi-Latn":"Text ka raasta"}},{"type":"cells","rows":[["Or","[PHONE_1]",null],["[PHONE_1]","70000","22222"]],"tones":[["main","main","main"],["second","good","good"]],"rowNames":["text here","our table"],"title":{"en":"The text and our table","hi-Latn":"Text aur hamari table"}}],"readouts":[{"label":"Tags in the chat","value":"1"}]},{"caption":{"en":"The model reads number 1 and knows that this is the same phone.","hi-Latn":"Model number 1 padhta hai aur jaanta hai ki ye wahi phone hai."},"panels":[{"type":"net","nodes":[{"id":"m","x":0.12,"y":0.5,"text":"Member","tone":"mute"},{"id":"d","x":0.5,"y":0.5,"text":"Our desk","tone":"mute"},{"id":"x","x":0.88,"y":0.5,"text":"Model","tone":"main"}],"edges":[{"from":"m","to":"d"},{"from":"d","to":"x"},{"from":"x","to":"d"},{"from":"d","to":"m"}],"title":{"en":"The way of the text","hi-Latn":"Text ka raasta"}},{"type":"cells","rows":[["Or","[PHONE_1]",null],["[PHONE_1]","70000","22222"]],"tones":[["main","main","main"],["second","good","good"]],"rowNames":["text here","our table"],"title":{"en":"The text and our table","hi-Latn":"Text aur hamari table"}}],"readouts":[{"label":"Tags in the chat","value":"1"}]}]},{"frames":[{"caption":{"en":"Message 1 is written. The real phone stands in it.","hi-Latn":"Message 1 likha gaya. Usme asli phone hai."},"panels":[{"type":"net","nodes":[{"id":"m","x":0.12,"y":0.5,"text":"Member","tone":"main"},{"id":"d","x":0.5,"y":0.5,"text":"Our desk","tone":"mute"},{"id":"x","x":0.88,"y":0.5,"text":"Model","tone":"mute"}],"edges":[{"from":"m","to":"d"},{"from":"d","to":"x"},{"from":"x","to":"d"},{"from":"d","to":"m"}],"title":{"en":"The way of the text","hi-Latn":"Text ka raasta"}},{"type":"cells","rows":[["Ring","70000","22222"]],"tones":[["main","main","main"]],"rowNames":["text here"],"title":{"en":"The text and our table","hi-Latn":"Text aur hamari table"}}],"readouts":[{"label":"Tags in the chat","value":"0"}]},{"caption":{"en":"The desk notes the phone under a tag. This table stays in the house.","hi-Latn":"Desk phone ko ek tag ke saath likh leti hai. Ye table ghar mein hi rehti hai."},"panels":[{"type":"net","nodes":[{"id":"m","x":0.12,"y":0.5,"text":"Member","tone":"mute"},{"id":"d","x":0.5,"y":0.5,"text":"Our desk","tone":"main"},{"id":"x","x":0.88,"y":0.5,"text":"Model","tone":"mute"}],"edges":[{"from":"m","to":"d"},{"from":"d","to":"x"},{"from":"x","to":"d"},{"from":"d","to":"m"}],"title":{"en":"The way of the text","hi-Latn":"Text ka raasta"}},{"type":"cells","rows":[["Ring","[PHONE_1]",null],["[PHONE_1]","70000","22222"]],"tones":[["main","main","main"],["second","good","good"]],"rowNames":["text here","our table"],"title":{"en":"The text and our table","hi-Latn":"Text aur hamari table"}}],"readouts":[{"label":"Tags in the chat","value":"1"}]},{"caption":{"en":"The model gets only the tag and can still speak about the phone.","hi-Latn":"Model ko sirf tag milta hai aur wo phir bhi phone ki baat kar sakta hai."},"panels":[{"type":"net","nodes":[{"id":"m","x":0.12,"y":0.5,"text":"Member","tone":"mute"},{"id":"d","x":0.5,"y":0.5,"text":"Our desk","tone":"mute"},{"id":"x","x":0.88,"y":0.5,"text":"Model","tone":"main"}],"edges":[{"from":"m","to":"d"},{"from":"d","to":"x"},{"from":"x","to":"d"},{"from":"d","to":"m"}],"title":{"en":"The way of the text","hi-Latn":"Text ka raasta"}},{"type":"cells","rows":[["Ring","[PHONE_1]",null],["[PHONE_1]","70000","22222"]],"tones":[["main","main","main"],["second","good","good"]],"rowNames":["text here","our table"],"title":{"en":"The text and our table","hi-Latn":"Text aur hamari table"}}],"readouts":[{"label":"Tags in the chat","value":"1"}]},{"caption":{"en":"The reply comes back with the tag in it.","hi-Latn":"Reply tag ke saath wapas aata hai."},"panels":[{"type":"net","nodes":[{"id":"m","x":0.12,"y":0.5,"text":"Member","tone":"mute"},{"id":"d","x":0.5,"y":0.5,"text":"Our desk","tone":"main"},{"id":"x","x":0.88,"y":0.5,"text":"Model","tone":"mute"}],"edges":[{"from":"m","to":"d"},{"from":"d","to":"x"},{"from":"x","to":"d"},{"from":"d","to":"m"}],"title":{"en":"The way of the text","hi-Latn":"Text ka raasta"}},{"type":"cells","rows":[["OK,","[PHONE_1]",null],["[PHONE_1]","70000","22222"]],"tones":[["main","main","main"],["second","good","good"]],"rowNames":["text here","our table"],"title":{"en":"The text and our table","hi-Latn":"Text aur hamari table"}}],"readouts":[{"label":"Tags in the chat","value":"1"}]},{"caption":{"en":"The value is put back. The member sees her own phone.","hi-Latn":"Value wapas rakhi jaati hai. Member ko apna phone dikhta hai."},"panels":[{"type":"net","nodes":[{"id":"m","x":0.12,"y":0.5,"text":"Member","tone":"main"},{"id":"d","x":0.5,"y":0.5,"text":"Our desk","tone":"mute"},{"id":"x","x":0.88,"y":0.5,"text":"Model","tone":"mute"}],"edges":[{"from":"m","to":"d"},{"from":"d","to":"x"},{"from":"x","to":"d"},{"from":"d","to":"m"}],"title":{"en":"The way of the text","hi-Latn":"Text ka raasta"}},{"type":"cells","rows":[["OK,","70000","22222"],["[PHONE_1]","70000","22222"]],"tones":[["main","main","main"],["second","good","good"]],"rowNames":["text here","our table"],"title":{"en":"The text and our table","hi-Latn":"Text aur hamari table"}}],"readouts":[{"label":"Tags in the chat","value":"1"}]},{"caption":{"en":"Message 2 holds 60000 33333.","hi-Latn":"Message 2 mein 60000 33333 hai."},"panels":[{"type":"net","nodes":[{"id":"m","x":0.12,"y":0.5,"text":"Member","tone":"main"},{"id":"d","x":0.5,"y":0.5,"text":"Our desk","tone":"mute"},{"id":"x","x":0.88,"y":0.5,"text":"Model","tone":"mute"}],"edges":[{"from":"m","to":"d"},{"from":"d","to":"x"},{"from":"x","to":"d"},{"from":"d","to":"m"}],"title":{"en":"The way of the text","hi-Latn":"Text ka raasta"}},{"type":"cells","rows":[["Or","60000","33333"],["[PHONE_1]","70000","22222"]],"tones":[["main","main","main"],["second","good","good"]],"rowNames":["text here","our table"],"title":{"en":"The text and our table","hi-Latn":"Text aur hamari table"}}],"readouts":[{"label":"Tags in the chat","value":"1"}]},{"caption":{"en":"This phone is new in the chat, so it gets number 2.","hi-Latn":"Ye phone chat mein naya hai, isliye use number 2 milta hai."},"panels":[{"type":"net","nodes":[{"id":"m","x":0.12,"y":0.5,"text":"Member","tone":"mute"},{"id":"d","x":0.5,"y":0.5,"text":"Our desk","tone":"main"},{"id":"x","x":0.88,"y":0.5,"text":"Model","tone":"mute"}],"edges":[{"from":"m","to":"d"},{"from":"d","to":"x"},{"from":"x","to":"d"},{"from":"d","to":"m"}],"title":{"en":"The way of the text","hi-Latn":"Text ka raasta"}},{"type":"cells","rows":[["Or","[PHONE_2]",null],["[PHONE_1]","70000","22222"],["[PHONE_2]","60000","33333"]],"tones":[["main","main","main"],["second","good","good"],["second","good","good"]],"rowNames":["text here","our table","our table"],"title":{"en":"The text and our table","hi-Latn":"Text aur hamari table"}}],"readouts":[{"label":"Tags in the chat","value":"2"}]},{"caption":{"en":"The model reads number 2 and knows that this is another phone.","hi-Latn":"Model number 2 padhta hai aur jaanta hai ki ye doosra phone hai."},"panels":[{"type":"net","nodes":[{"id":"m","x":0.12,"y":0.5,"text":"Member","tone":"mute"},{"id":"d","x":0.5,"y":0.5,"text":"Our desk","tone":"mute"},{"id":"x","x":0.88,"y":0.5,"text":"Model","tone":"main"}],"edges":[{"from":"m","to":"d"},{"from":"d","to":"x"},{"from":"x","to":"d"},{"from":"d","to":"m"}],"title":{"en":"The way of the text","hi-Latn":"Text ka raasta"}},{"type":"cells","rows":[["Or","[PHONE_2]",null],["[PHONE_1]","70000","22222"],["[PHONE_2]","60000","33333"]],"tones":[["main","main","main"],["second","good","good"],["second","good","good"]],"rowNames":["text here","our table","our table"],"title":{"en":"The text and our table","hi-Latn":"Text aur hamari table"}}],"readouts":[{"label":"Tags in the chat","value":"2"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "You replace personal data by tags before a model call. Which three things must hold for the way back?",
+    "back": "The same detail has the same tag through the whole chat; a tag never collides with something the user typed; and what the model invents, a value or a tag, is hidden before the real values are put in."
+  },
+  "related": [
+    "fde-member-details-in-chat-log",
+    "fde-id-card-number-in-chat",
+    "fde-words-already-on-screen"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Model Call ke Aas Paas Wapas Khulne wali PII Masking",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, chats ki ginti. Agli `t` lines mein har ek chat JSON mein hai: `messages`, jo member likhta hai, aur `replies`, jo model har ek ka jawab deta hai. Program ka model sirf apne replies padh kar sunata hai; tum jo bhejte ho use wo note karta hai.",
+      "output_format": "Har chat ke liye JSON ki ek line: `sent`, jo texts model tak pahunche, aur `seen`, jo member ko dikhta hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of messages ≤ 20`\n- `0 ≤ length of a message or a reply ≤ 500`",
+      "statement_rules": {
+        "output_when_empty": "Khaali message khaali text ki tarah bheja jaata hai aur model se phir bhi poochha jaata hai.",
+        "no_answer": "Jo tag chat ki kisi detail ka nahi, wo `[hidden]` dikhta hai."
+      },
+      "hints": [
+        "Kya poori chat tak rehna chahiye, aur kya sirf ek message ke liye? Code se pehle ye likh lo.",
+        "Object mein do dicts rakho: detail ke saade roop se uske tag tak, aur tag se pehli baar likhi hui detail tak. Phone ka saada roop uske aakhri das digits hain.",
+        "Wapas aate waqt model ke apne text par kaam karo: pehle uski details ko `[hidden]` banao, aur uske baad hi tags ki jagah values rakho, sab **ek** pass mein, `re.sub` aur ek function ke saath."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poori chat rakho aur har reply ke liye saare tags pehle message se dobara nikalo, phir reply ko letter dar letter padho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do dicts poori chat tak rehte hain: detail se tag aur tag se detail; reply pehle saaf hota hai aur phir ek pass mein bhara jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Phone ka tag doosre message mein bhi wahi rehta hai. Model ko asli value kabhi nahi dikhti, member ko tag kabhi nahi dikhta."
+            },
+            {
+              "explanation": "Case 1: model ne ek tag chhote letters mein likha, ek tag jo kisi ka nahi, aur ek banaya hua phone. Bete ka number waisa hi wapas aata hai jaisa pehli baar likha tha. Case 2: member ne `[PHONE_1]` khud type kiya tha, isliye uske phone ko number 2 milta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek message member se model tak aur wapas jaata hai. Text ke ghar se nikalne se pehle phone ki jagah tag aata hai, aur reply lautne par phone wapas rakha jaata hai. Doosra message tum chun sakte ho: wahi phone ya koi doosra."
+        }
+      ],
+      "revision_card": {
+        "front": "Model call se pehle tum personal data ki jagah tags rakhte ho. Wapasi ke liye kaunsi teen baatein sahi honi chahiye?",
+        "back": "Wahi detail poori chat mein wahi tag rakhe; tag user ke type kiye hue text se kabhi na takraye; aur model jo banaye, value ho ya tag, wo asli values rakhne se pehle chhup jaaye."
+      }
+    }
+  }
+}

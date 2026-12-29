@@ -1,0 +1,420 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-flower-truck-missing-number",
+  "version": 1,
+  "title": "Reorder Numbered Messages and Request Missing Ones",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1660,
+  "tags": {
+    "topics": [
+      "apis",
+      "logs"
+    ],
+    "patterns": [
+      "sequence-gap",
+      "resequencer",
+      "timeouts"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, truck box, numbers and tests; the common practice of holding back messages after a gap, waiting, asking for them and giving up.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Late and out of order",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `wait`, `give_up`, and `events` in order of time: `[at, n]` is a call of `take`, `[at]` is a call of `tick`.",
+  "output_format": "For every case one line of JSON: `asked`, a list of `[at, numbers]` for your calls of `box.ask`; `shown`, a list of `[at, numbers]` for every call that returned something.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ len(events) ≤ 2000`\n- `1 ≤ n ≤ 5000`\n- `1 ≤ wait, give_up ≤ 3600, 0 ≤ at ≤ 10^6`, and `at` never goes down",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "wait",
+      "type": "int",
+      "min": 1,
+      "max": 3600,
+      "note": "seconds"
+    },
+    {
+      "name": "give_up",
+      "type": "int",
+      "min": 1,
+      "max": 3600,
+      "note": "seconds"
+    },
+    {
+      "name": "at",
+      "type": "int",
+      "min": 0,
+      "max": 1000000,
+      "note": "seconds"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "No events give two empty lists.",
+    "ties": "Exactly wait seconds is long enough to ask, exactly give_up seconds is long enough to skip.",
+    "no_answer": "When nothing can be shown, return an empty list. When there is nothing to ask for, do not call the box."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-message-starts-the-wait-again.py"
+      },
+      "expect": "WA",
+      "why": "Sets the missing time of all holes anew with each message, so on a busy truck the wait never ends and nobody asks."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-for-the-first-hole-only.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at the hole that stops the screen now, so the second hole is asked for much later than it could have been."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gives-up-from-the-first-miss.py"
+      },
+      "expect": "WA",
+      "why": "Counts give_up from when the number was missed and not from when it was asked for, so the box has almost no time to answer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shows-the-late-one-after-all.py"
+      },
+      "expect": "WA",
+      "why": "Shows a message that comes after its number was skipped, so the story on the screen jumps back."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"wait\": 5, \"give_up\": 20, \"events\": [[0, 1], [10, 3], [12], [15], [18, 2], [20, 4]]}\n",
+          "expected": "{\"asked\": [[15, [2]]], \"shown\": [[0, [1]], [18, [2, 3]], [20, [4]]]}\n",
+          "explanation": "At 10 number 3 comes, so 2 is missing since 10. At 12 it is too early to ask, at 15 the box is asked. 2 comes at 18 and frees 3."
+        },
+        {
+          "input": "1\n{\"wait\": 5, \"give_up\": 10, \"events\": [[0, 2], [4, 5], [6], [9], [12, 4], [17], [18, 1], [19], [30, 3]]}\n",
+          "expected": "{\"asked\": [[6, [1]], [9, [3, 4]]], \"shown\": [[17, [2]], [19, [4, 5]]]}\n",
+          "explanation": "1 is missing since 0 and asked for at 6; 3 and 4 are missing since 4 and asked for at 9. At 17 number 1 was asked for 11 seconds ago: skipped, and 2 is shown. When 1 comes at 18, it is too late. At 19 number 3 is skipped after exactly 10 seconds."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"wait\": 5, \"give_up\": 5, \"events\": []}\n",
+          "note": "nothing happens"
+        },
+        {
+          "input": "1\n{\"wait\": 1, \"give_up\": 1, \"events\": [[5], [9]]}\n",
+          "note": "only the clock"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"wait\": 3, \"give_up\": 4, \"events\": [[0, 2], [2], [3], [6], [7], [8, 1]]}\n",
+          "note": "one second before, and exactly, for both limits"
+        },
+        {
+          "input": "1\n{\"wait\": 1, \"give_up\": 1, \"events\": [[0, 3], [100], [100], [101], [102, 1]]}\n",
+          "note": "asked and skipped cannot happen in one tick"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"wait\": 5, \"give_up\": 5, \"events\": [[0, 2], [1, 2], [2, 1], [3, 2], [4, 1]]}\n",
+          "note": "the same message three times: held, held, shown"
+        },
+        {
+          "input": "1\n{\"wait\": 5, \"give_up\": 50, \"events\": [[0, 1], [1, 3], [3, 4], [5, 5], [6], [7, 6], [8], [9, 2]]}\n",
+          "note": "new messages do not start the wait again"
+        },
+        {
+          "input": "1\n{\"wait\": 2, \"give_up\": 2, \"events\": [[0, 1], [1, 4], [3, 3], [3], [4, 2], [9]]}\n",
+          "note": "it comes just before the tick that would ask"
+        },
+        {
+          "input": "1\n{\"wait\": 1, \"give_up\": 1, \"events\": [[0, 2], [0, 4], [0, 6], [1], [2], [3, 5], [3, 7]]}\n",
+          "note": "many holes, all skipped together"
+        },
+        {
+          "input": "1\n{\"wait\": 2, \"give_up\": 6, \"events\": [[0, 2], [2], [5, 4], [7], [8], [9, 3], [20]]}\n",
+          "note": "a skipped number at the front, a younger hole behind it still open"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          9,
+          "lossy"
+        ],
+        [
+          3,
+          60,
+          9,
+          "often"
+        ],
+        [
+          4,
+          60,
+          12,
+          "lossy"
+        ],
+        [
+          5,
+          60,
+          12,
+          "gaps"
+        ],
+        [
+          6,
+          100,
+          14,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          3,
+          1200,
+          "mix"
+        ],
+        [
+          12,
+          3,
+          1200,
+          "lossy"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          25,
+          "lossy"
+        ],
+        [
+          22,
+          150,
+          25,
+          "gaps"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For each number that is not there yet, two times matter. Which two?",
+    "Keep the next number to show, the set of held ones, and two dicts: missing since when, asked for when.",
+    "When `n` comes, only the numbers between the highest one seen so far and `n` are newly missing. The others keep their old time."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(e · m) per case, for e events and numbers up to m",
+      "space": "O(e + m)",
+      "summary": "With the whole day on paper, work out for every number the event at which it came, was missed, was asked for and was skipped; it is shown at the latest of these moments among itself and all before it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m) per case in all for the numbers, and a look at the missing ones at each tick",
+      "space": "O(m)",
+      "summary": "Keep the next number, the held ones, and two times for each missing one; every number is missed, asked for, and shown or skipped at most once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The numbers of one truck below each other. Step by step each becomes shown, held, missing, asked for or skipped as messages come and the clock ticks. The control says whether the box still has the missing one.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"box","kind":"choice","label":{"en":"box still has number 3","hi-Latn":"box mein number 3 hai"},"values":[{"en":"yes","hi-Latn":"haan"},{"en":"no","hi-Latn":"nahi"}],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Nothing has come. The next number to show is 1.","hi-Latn":"Abhi kuch nahi aaya. Agla dikhane wala number 1 hai."},"panels":[{"type":"cells","rows":[["-",""],["-",""],["-",""],["-",""],["-",""],["-",""],["-",""]],"tones":[[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["message 1","message 2","message 3","message 4","message 5","message 6","message 7"],"colNames":["state","missing since"]}],"readouts":[{"label":{"en":"second","hi-Latn":"second"},"value":"0"},{"label":{"en":"held back","hi-Latn":"roke hue"},"value":"0"}]},{"caption":{"en":"Message 1 comes at 0. Shown: 1.","hi-Latn":"Message 1, second 0 par aata hai. Dikhaya: 1."},"panels":[{"type":"cells","rows":[["shown",""],["-",""],["-",""],["-",""],["-",""],["-",""],["-",""]],"tones":[["good",null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["message 1","message 2","message 3","message 4","message 5","message 6","message 7"],"colNames":["state","missing since"]}],"readouts":[{"label":{"en":"second","hi-Latn":"second"},"value":"0"},{"label":{"en":"held back","hi-Latn":"roke hue"},"value":"0"}]},{"caption":{"en":"Message 2 comes at 2. Shown: 2.","hi-Latn":"Message 2, second 2 par aata hai. Dikhaya: 2."},"panels":[{"type":"cells","rows":[["shown",""],["shown",""],["-",""],["-",""],["-",""],["-",""],["-",""]],"tones":[["good",null],["good",null],[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["message 1","message 2","message 3","message 4","message 5","message 6","message 7"],"colNames":["state","missing since"]}],"readouts":[{"label":{"en":"second","hi-Latn":"second"},"value":"2"},{"label":{"en":"held back","hi-Latn":"roke hue"},"value":"0"}]},{"caption":{"en":"Message 4 comes at 3. 3 is missing since now. It must wait for 3.","hi-Latn":"Message 4, second 3 par aata hai. 3 ab se missing hai. Use 3 ka intezaar hai."},"panels":[{"type":"cells","rows":[["shown",""],["shown",""],["missing","3"],["held",""],["-",""],["-",""],["-",""]],"tones":[["good",null],["good",null],["bad",null],["main",null],[null,null],[null,null],[null,null]],"rowNames":["message 1","message 2","message 3","message 4","message 5","message 6","message 7"],"colNames":["state","missing since"]}],"readouts":[{"label":{"en":"second","hi-Latn":"second"},"value":"3"},{"label":{"en":"held back","hi-Latn":"roke hue"},"value":"1"}]},{"caption":{"en":"Message 5 comes at 5. It must wait for 3.","hi-Latn":"Message 5, second 5 par aata hai. Use 3 ka intezaar hai."},"panels":[{"type":"cells","rows":[["shown",""],["shown",""],["missing","3"],["held",""],["held",""],["-",""],["-",""]],"tones":[["good",null],["good",null],["bad",null],["main",null],["main",null],[null,null],[null,null]],"rowNames":["message 1","message 2","message 3","message 4","message 5","message 6","message 7"],"colNames":["state","missing since"]}],"readouts":[{"label":{"en":"second","hi-Latn":"second"},"value":"5"},{"label":{"en":"held back","hi-Latn":"roke hue"},"value":"2"}]},{"caption":{"en":"The clock ticks at 6. 3 is missing for only 3 seconds: wait.","hi-Latn":"Ghadi 6 par tick karti hai. 3 sirf 3 second se missing hai: ruko."},"panels":[{"type":"cells","rows":[["shown",""],["shown",""],["missing","3"],["held",""],["held",""],["-",""],["-",""]],"tones":[["good",null],["good",null],["bad",null],["main",null],["main",null],[null,null],[null,null]],"rowNames":["message 1","message 2","message 3","message 4","message 5","message 6","message 7"],"colNames":["state","missing since"]}],"readouts":[{"label":{"en":"second","hi-Latn":"second"},"value":"6"},{"label":{"en":"held back","hi-Latn":"roke hue"},"value":"2"}]},{"caption":{"en":"The clock ticks at 7. 3 is missing for 4 seconds: ask the box.","hi-Latn":"Ghadi 7 par tick karti hai. 3, 4 second se missing hai: box se maango."},"panels":[{"type":"cells","rows":[["shown",""],["shown",""],["asked","3"],["held",""],["held",""],["-",""],["-",""]],"tones":[["good",null],["good",null],["second",null],["main",null],["main",null],[null,null],[null,null]],"rowNames":["message 1","message 2","message 3","message 4","message 5","message 6","message 7"],"colNames":["state","missing since"]}],"readouts":[{"label":{"en":"second","hi-Latn":"second"},"value":"7"},{"label":{"en":"held back","hi-Latn":"roke hue"},"value":"2"}]},{"caption":{"en":"Message 7 comes at 8. 6 is missing since now. It must wait for 3.","hi-Latn":"Message 7, second 8 par aata hai. 6 ab se missing hai. Use 3 ka intezaar hai."},"panels":[{"type":"cells","rows":[["shown",""],["shown",""],["asked","3"],["held",""],["held",""],["missing","8"],["held",""]],"tones":[["good",null],["good",null],["second",null],["main",null],["main",null],["bad",null],["main",null]],"rowNames":["message 1","message 2","message 3","message 4","message 5","message 6","message 7"],"colNames":["state","missing since"]}],"readouts":[{"label":{"en":"second","hi-Latn":"second"},"value":"8"},{"label":{"en":"held back","hi-Latn":"roke hue"},"value":"3"}]},{"caption":{"en":"Message 3 comes at 9. Shown: 3, 4, 5.","hi-Latn":"Message 3, second 9 par aata hai. Dikhaya: 3, 4, 5."},"panels":[{"type":"cells","rows":[["shown",""],["shown",""],["shown",""],["shown",""],["shown",""],["missing","8"],["held",""]],"tones":[["good",null],["good",null],["good",null],["good",null],["good",null],["bad",null],["main",null]],"rowNames":["message 1","message 2","message 3","message 4","message 5","message 6","message 7"],"colNames":["state","missing since"]}],"readouts":[{"label":{"en":"second","hi-Latn":"second"},"value":"9"},{"label":{"en":"held back","hi-Latn":"roke hue"},"value":"1"}]},{"caption":{"en":"Message 6 comes at 11. Shown: 6, 7.","hi-Latn":"Message 6, second 11 par aata hai. Dikhaya: 6, 7."},"panels":[{"type":"cells","rows":[["shown",""],["shown",""],["shown",""],["shown",""],["shown",""],["shown",""],["shown",""]],"tones":[["good",null],["good",null],["good",null],["good",null],["good",null],["good",null],["good",null]],"rowNames":["message 1","message 2","message 3","message 4","message 5","message 6","message 7"],"colNames":["state","missing since"]}],"readouts":[{"label":{"en":"second","hi-Latn":"second"},"value":"11"},{"label":{"en":"held back","hi-Latn":"roke hue"},"value":"0"}]},{"caption":{"en":"The clock ticks at 13.","hi-Latn":"Ghadi 13 par tick karti hai."},"panels":[{"type":"cells","rows":[["shown",""],["shown",""],["shown",""],["shown",""],["shown",""],["shown",""],["shown",""]],"tones":[["good",null],["good",null],["good",null],["good",null],["good",null],["good",null],["good",null]],"rowNames":["message 1","message 2","message 3","message 4","message 5","message 6","message 7"],"colNames":["state","missing since"]}],"readouts":[{"label":{"en":"second","hi-Latn":"second"},"value":"13"},{"label":{"en":"held back","hi-Latn":"roke hue"},"value":"0"}]}]},{"frames":[{"caption":{"en":"Nothing has come. The next number to show is 1.","hi-Latn":"Abhi kuch nahi aaya. Agla dikhane wala number 1 hai."},"panels":[{"type":"cells","rows":[["-",""],["-",""],["-",""],["-",""],["-",""],["-",""],["-",""]],"tones":[[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["message 1","message 2","message 3","message 4","message 5","message 6","message 7"],"colNames":["state","missing since"]}],"readouts":[{"label":{"en":"second","hi-Latn":"second"},"value":"0"},{"label":{"en":"held back","hi-Latn":"roke hue"},"value":"0"}]},{"caption":{"en":"Message 1 comes at 0. Shown: 1.","hi-Latn":"Message 1, second 0 par aata hai. Dikhaya: 1."},"panels":[{"type":"cells","rows":[["shown",""],["-",""],["-",""],["-",""],["-",""],["-",""],["-",""]],"tones":[["good",null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["message 1","message 2","message 3","message 4","message 5","message 6","message 7"],"colNames":["state","missing since"]}],"readouts":[{"label":{"en":"second","hi-Latn":"second"},"value":"0"},{"label":{"en":"held back","hi-Latn":"roke hue"},"value":"0"}]},{"caption":{"en":"Message 2 comes at 2. Shown: 2.","hi-Latn":"Message 2, second 2 par aata hai. Dikhaya: 2."},"panels":[{"type":"cells","rows":[["shown",""],["shown",""],["-",""],["-",""],["-",""],["-",""],["-",""]],"tones":[["good",null],["good",null],[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["message 1","message 2","message 3","message 4","message 5","message 6","message 7"],"colNames":["state","missing since"]}],"readouts":[{"label":{"en":"second","hi-Latn":"second"},"value":"2"},{"label":{"en":"held back","hi-Latn":"roke hue"},"value":"0"}]},{"caption":{"en":"Message 4 comes at 3. 3 is missing since now. It must wait for 3.","hi-Latn":"Message 4, second 3 par aata hai. 3 ab se missing hai. Use 3 ka intezaar hai."},"panels":[{"type":"cells","rows":[["shown",""],["shown",""],["missing","3"],["held",""],["-",""],["-",""],["-",""]],"tones":[["good",null],["good",null],["bad",null],["main",null],[null,null],[null,null],[null,null]],"rowNames":["message 1","message 2","message 3","message 4","message 5","message 6","message 7"],"colNames":["state","missing since"]}],"readouts":[{"label":{"en":"second","hi-Latn":"second"},"value":"3"},{"label":{"en":"held back","hi-Latn":"roke hue"},"value":"1"}]},{"caption":{"en":"Message 5 comes at 5. It must wait for 3.","hi-Latn":"Message 5, second 5 par aata hai. Use 3 ka intezaar hai."},"panels":[{"type":"cells","rows":[["shown",""],["shown",""],["missing","3"],["held",""],["held",""],["-",""],["-",""]],"tones":[["good",null],["good",null],["bad",null],["main",null],["main",null],[null,null],[null,null]],"rowNames":["message 1","message 2","message 3","message 4","message 5","message 6","message 7"],"colNames":["state","missing since"]}],"readouts":[{"label":{"en":"second","hi-Latn":"second"},"value":"5"},{"label":{"en":"held back","hi-Latn":"roke hue"},"value":"2"}]},{"caption":{"en":"The clock ticks at 6. 3 is missing for only 3 seconds: wait.","hi-Latn":"Ghadi 6 par tick karti hai. 3 sirf 3 second se missing hai: ruko."},"panels":[{"type":"cells","rows":[["shown",""],["shown",""],["missing","3"],["held",""],["held",""],["-",""],["-",""]],"tones":[["good",null],["good",null],["bad",null],["main",null],["main",null],[null,null],[null,null]],"rowNames":["message 1","message 2","message 3","message 4","message 5","message 6","message 7"],"colNames":["state","missing since"]}],"readouts":[{"label":{"en":"second","hi-Latn":"second"},"value":"6"},{"label":{"en":"held back","hi-Latn":"roke hue"},"value":"2"}]},{"caption":{"en":"The clock ticks at 7. 3 is missing for 4 seconds: ask the box.","hi-Latn":"Ghadi 7 par tick karti hai. 3, 4 second se missing hai: box se maango."},"panels":[{"type":"cells","rows":[["shown",""],["shown",""],["asked","3"],["held",""],["held",""],["-",""],["-",""]],"tones":[["good",null],["good",null],["second",null],["main",null],["main",null],[null,null],[null,null]],"rowNames":["message 1","message 2","message 3","message 4","message 5","message 6","message 7"],"colNames":["state","missing since"]}],"readouts":[{"label":{"en":"second","hi-Latn":"second"},"value":"7"},{"label":{"en":"held back","hi-Latn":"roke hue"},"value":"2"}]},{"caption":{"en":"Message 7 comes at 8. 6 is missing since now. It must wait for 3.","hi-Latn":"Message 7, second 8 par aata hai. 6 ab se missing hai. Use 3 ka intezaar hai."},"panels":[{"type":"cells","rows":[["shown",""],["shown",""],["asked","3"],["held",""],["held",""],["missing","8"],["held",""]],"tones":[["good",null],["good",null],["second",null],["main",null],["main",null],["bad",null],["main",null]],"rowNames":["message 1","message 2","message 3","message 4","message 5","message 6","message 7"],"colNames":["state","missing since"]}],"readouts":[{"label":{"en":"second","hi-Latn":"second"},"value":"8"},{"label":{"en":"held back","hi-Latn":"roke hue"},"value":"3"}]},{"caption":{"en":"The clock ticks at 10. 6 is missing for only 2 seconds: wait.","hi-Latn":"Ghadi 10 par tick karti hai. 6 sirf 2 second se missing hai: ruko."},"panels":[{"type":"cells","rows":[["shown",""],["shown",""],["asked","3"],["held",""],["held",""],["missing","8"],["held",""]],"tones":[["good",null],["good",null],["second",null],["main",null],["main",null],["bad",null],["main",null]],"rowNames":["message 1","message 2","message 3","message 4","message 5","message 6","message 7"],"colNames":["state","missing since"]}],"readouts":[{"label":{"en":"second","hi-Latn":"second"},"value":"10"},{"label":{"en":"held back","hi-Latn":"roke hue"},"value":"3"}]},{"caption":{"en":"Message 6 comes at 11. It must wait for 3.","hi-Latn":"Message 6, second 11 par aata hai. Use 3 ka intezaar hai."},"panels":[{"type":"cells","rows":[["shown",""],["shown",""],["asked","3"],["held",""],["held",""],["held",""],["held",""]],"tones":[["good",null],["good",null],["second",null],["main",null],["main",null],["main",null],["main",null]],"rowNames":["message 1","message 2","message 3","message 4","message 5","message 6","message 7"],"colNames":["state","missing since"]}],"readouts":[{"label":{"en":"second","hi-Latn":"second"},"value":"11"},{"label":{"en":"held back","hi-Latn":"roke hue"},"value":"4"}]},{"caption":{"en":"The clock ticks at 13. 3 was asked for 6 seconds ago: skipped. Shown: 4, 5, 6, 7.","hi-Latn":"Ghadi 13 par tick karti hai. 3 ko maange 6 second ho gaye: chhoda. Dikhaya: 4, 5, 6, 7."},"panels":[{"type":"cells","rows":[["shown",""],["shown",""],["skipped",""],["shown",""],["shown",""],["shown",""],["shown",""]],"tones":[["good",null],["good",null],["mute",null],["good",null],["good",null],["good",null],["good",null]],"rowNames":["message 1","message 2","message 3","message 4","message 5","message 6","message 7"],"colNames":["state","missing since"]}],"readouts":[{"label":{"en":"second","hi-Latn":"second"},"value":"13"},{"label":{"en":"held back","hi-Latn":"roke hue"},"value":"0"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A numbered message is missing. What are the three steps, and which clock starts each?",
+    "back": "Hold what is behind it. Wait, counted from when the hole was seen; then ask once for all that are due. Give up, counted from the asking; then go on and ignore it if it still comes."
+  },
+  "related": [
+    "fde-board-says-door-open",
+    "fde-warmest-reading-every-ten-minutes",
+    "fde-courier-says-wait"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Numbered Messages Kram se Dikhao, Missing wale Maango",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `wait`, `give_up`, aur `events` time ke kram mein: `[at, n]` matlab `take` ki call, `[at]` matlab `tick` ki call.",
+      "output_format": "Har case ke liye JSON ki ek line: `asked`, tumhari `box.ask` calls ke liye `[at, numbers]` ki list; `shown`, har us call ke liye `[at, numbers]` jisne kuch lautaya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ len(events) ≤ 2000`\n- `1 ≤ n ≤ 5000`\n- `1 ≤ wait, give_up ≤ 3600, 0 ≤ at ≤ 10^6`, aur `at` kabhi ghat-ta nahi",
+      "statement_rules": {
+        "output_when_empty": "Koi event na ho to do khaali lists.",
+        "ties": "Theek wait second maangne ke liye kaafi hai, theek give_up second chhodne ke liye kaafi hai.",
+        "no_answer": "Kuch dikhane ko na ho to khaali list return karo. Kuch maangne ko na ho to box ko call mat karo."
+      },
+      "hints": [
+        "Jo number abhi nahi aaya uske liye do time matter karte hain. Kaunse do?",
+        "Agla dikhane wala number rakho, rakhe hue numbers ka set, aur do dicts: kab se missing, aur kab maanga.",
+        "`n` aane par sirf wo numbers naye missing hain jo ab tak ke sabse bade number aur `n` ke beech hain. Baaki apna purana time rakhte hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poora din kaagaz par ho to har number ke liye wo event nikalo jab wo aaya, missing pata chala, maanga gaya aur chhoda gaya; wo tab dikhta hai jab khud wo aur usse pehle ke saare nipat jaayein."
+        },
+        {
+          "name": "optimal",
+          "summary": "Agla number, rakhe hue numbers, aur har missing number ke do time rakho; har number zyada se zyada ek baar missing hota hai, maanga jaata hai, aur dikhaya ya chhoda jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "10 par number 3 aata hai, isliye 2, 10 se missing hai. 12 par maangna jaldi hai, 15 par box se maanga jaata hai. 2, 18 par aata hai aur 3 ko chhuda deta hai."
+            },
+            {
+              "explanation": "1, 0 se missing hai aur 6 par maanga jaata hai; 3 aur 4, 4 se missing hain aur 9 par maange jaate hain. 17 par number 1 ko maange 11 second ho gaye: chhoda gaya, aur 2 dikhta hai. 18 par 1 aata hai to der ho chuki hai. 19 par number 3 theek 10 second baad chhoda jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek truck ke numbers ek ke neeche ek. Har step par messages aate hain aur ghadi chalti hai, aur har number shown, held, missing, asked ya skipped banta hai. Control batata hai ki box ke paas missing message hai ya nahi."
+        }
+      ],
+      "revision_card": {
+        "front": "Number wala ek message missing hai. Teen kadam kaunse hain, aur har ek ki ghadi kab shuru hoti hai?",
+        "back": "Jo uske peeche hai use rakho. Ruko, jab hole dikha tab se ginkar; phir jo bhi due hain sab ek baar maango. Haar maano, maangne ke time se ginkar; phir aage badho, aur wo baad mein aaye to ignore karo."
+      }
+    }
+  }
+}

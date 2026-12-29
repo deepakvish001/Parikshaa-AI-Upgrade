@@ -55,6 +55,8 @@ export interface RoundState {
   readonly score: number | null;
   /** An AI interview the AI alone has marked: its marks, which count once a person agrees (B49). */
   readonly aiScore?: number;
+  /** Of a test: written answers that wait for a person to mark them; it has no score until none do. */
+  readonly toMark?: number;
 }
 
 /** One row of the pipeline table. No contact details: those are the drawer's (S22). */
@@ -78,6 +80,8 @@ export interface PipelineRow {
   readonly rounds: Readonly<Record<string, RoundState>>;
   readonly screening: { readonly status: "done" | "failed" | "skipped"; readonly score: number | null; readonly recommendation: ScreenRecommendation | null } | null;
   readonly integrity: { readonly level: IntegrityLevel; readonly verdict: "genuine" | "not_genuine" | null; /** What each sign says; only for who decides. */ readonly signs: readonly string[] };
+  /** The candidate has written, and nobody has opened it. */
+  readonly unread: boolean;
 }
 
 /** A row, with the job it is of. */
@@ -163,6 +167,8 @@ export interface ApplicationDetail {
   }[];
   readonly screening: PipelineRow["screening"];
   readonly integrity: Omit<PipelineRow["integrity"], "signs">;
+  /** As {@link PipelineRow.unread}. */
+  readonly unread: boolean;
   /** Someone the company took on, whose own data has been erased: only the name and the record are left. */
   readonly erased: boolean;
   readonly events: readonly TimelineEvent[];
@@ -196,6 +202,8 @@ const DAY = 86_400_000;
 export const REJECTION_MAIL_DELAY_MS = DAY;
 /** Erased applications are gone from here, but for people the company took on: they stay by name (hire-privacy-store.ts). */
 const SEEN = "(a.erased_at IS NULL OR a.ref NOT LIKE 'erased:%')";
+/** The candidate has written since someone here last opened their messages. Not of one who withdrew: nothing can be answered. */
+const UNREAD = "(a.candidate_wrote_at IS NOT NULL AND a.candidate_wrote_at > coalesce(a.messages_read_at, '-infinity') AND a.erased_at IS NULL AND a.status <> 'withdrawn')";
 /** Kinds whose detail holds sealed free text. */
 const SEALED_TEXT = new Set(["note", "message", "candidate_message", "override", "interview_asked", "joining_question", "did_not_join"]);
 
@@ -274,6 +282,29 @@ export class HirePipelineStore {
     });
   }
 
+  /** How many applications of each job have a message nobody has opened. */
+  async unread(orgId: OrgId, jobIds: readonly string[] | null = null): Promise<ReadonlyMap<string, number>> {
+    return hireScoped(this.#sql, hireStaff(orgId), async (tx) => {
+      const rows = await tx.query<{ job_id: string; n: number }>(
+        `SELECT a.job_id, count(*)::int AS n FROM hire_applications a WHERE a.org_id = $1 AND ($2::text[] IS NULL OR a.job_id = ANY ($2)) AND ${UNREAD} GROUP BY a.job_id`,
+        [orgId, jobIds === null ? null : [...jobIds]],
+      );
+      return new Map(rows.map((r) => [r.job_id, r.n]));
+    });
+  }
+
+  /** The candidate's messages up to this one have been opened. One that came since stays unread. False if there is no such message. */
+  async read(orgId: OrgId, applicationId: string, messageId: string): Promise<boolean> {
+    return hireScoped(this.#sql, hireStaff(orgId), async (tx) => {
+      const rows = await tx.query(
+        `UPDATE hire_applications a SET messages_read_at = greatest(a.messages_read_at, e.at) FROM hire_events e
+          WHERE a.org_id = $1 AND a.id = $2 AND a.erased_at IS NULL AND e.org_id = a.org_id AND e.application_id = a.id AND e.id = $3 AND e.kind = 'candidate_message' RETURNING a.id`,
+        [orgId, applicationId, messageId],
+      );
+      return rows.length > 0;
+    });
+  }
+
   /** One page of applications as the pipeline shows them, of these jobs and, when said, in rounds of these kinds only; and how many match in all. */
   async #page(tx: SqlExecutor, orgId: OrgId, of: { readonly jobIds: readonly string[]; readonly kinds?: readonly RoundKind[] }, filter: PipelineFilter, now: Date): Promise<{ readonly total: number; readonly rows: readonly PlacedRow[] }> {
     const limit = Math.min(Math.max(filter.limit ?? 1000, 1), 1000);
@@ -293,13 +324,14 @@ export class HirePipelineStore {
       decided_at: string | Date | null;
       source: ApplicationSource;
       source_tag: string | null;
-      results: Record<string, { status: RoundResultStatus; score: string | number | null; ai: string | null }> | string;
+      results: Record<string, { status: RoundResultStatus; score: string | number | null; ai: string | null; toMark: number | null }> | string;
       screen_status: "done" | "failed" | "skipped" | null;
       screen_score: number | null;
       recommendation: ScreenRecommendation | null;
       integrity: IntegrityLevel;
       verdict: "genuine" | "not_genuine" | null;
       reasons: { severity: string; detail: string; confirmedBy?: string }[] | string | null;
+      unread: boolean;
       total: number;
     }>(
       `WITH matching AS (
@@ -307,7 +339,7 @@ export class HirePipelineStore {
                 a.decided_at, a.source, a.source_tag,
                 (a.status = 'active' AND a.round_since < $3::timestamptz - make_interval(days => j.review_sla_days)) AS past_sla,
                 s.status AS screen_status, s.score AS screen_score, s.recommendation,
-                coalesce(i.level, 'not_checked') AS integrity, i.verdict, i.reasons
+                coalesce(i.level, 'not_checked') AS integrity, i.verdict, i.reasons, ${UNREAD} AS unread
            FROM hire_applications a
            JOIN hire_jobs j ON j.org_id = a.org_id AND j.id = a.job_id
            LEFT JOIN hire_screenings s ON s.org_id = a.org_id AND s.application_id = a.id
@@ -326,7 +358,7 @@ export class HirePipelineStore {
        )
        -- The total comes on a row of its own when the page is past the end (no page rows).
        SELECT t.total, p.*,
-              coalesce((SELECT jsonb_object_agg(r.round_id, jsonb_build_object('status', r.status, 'score', r.score, 'ai', CASE WHEN r.detail->>'ratedBy' = 'ai' THEN r.detail->>'rating' END))
+              coalesce((SELECT jsonb_object_agg(r.round_id, jsonb_build_object('status', r.status, 'score', r.score, 'ai', CASE WHEN r.detail->>'ratedBy' = 'ai' THEN r.detail->>'rating' END, 'toMark', r.detail->'toMark'))
                           FROM hire_round_results r WHERE r.org_id = p.org_id AND r.application_id = p.id), '{}'::jsonb) AS results
          FROM (SELECT count(*)::int AS total FROM shown) t LEFT JOIN page p ON true
         ORDER BY p.created_at, p.id`,
@@ -348,7 +380,7 @@ export class HirePipelineStore {
     return {
       total: rows[0]?.total ?? 0,
       rows: rows.filter((r) => r.id !== null).map((r) => {
-        const results = Object.fromEntries(Object.entries(json(r.results)).map(([round, x]) => [round, { status: x.status, score: num(x.score), ...(x.ai == null ? {} : { aiScore: Math.round(Number(x.ai) * 20) }) }]));
+        const results = Object.fromEntries(Object.entries(json(r.results)).map(([round, x]) => [round, { status: x.status, score: num(x.score), ...(x.ai == null ? {} : { aiScore: Math.round(Number(x.ai) * 20) }), ...(Number(x.toMark ?? 0) > 0 ? { toMark: Number(x.toMark) } : {}) }]));
         return {
           id: r.id,
           jobId: r.job_id,
@@ -367,6 +399,7 @@ export class HirePipelineStore {
           rounds: results,
           screening: r.screen_status === null ? null : { status: r.screen_status, score: r.screen_score, recommendation: r.recommendation },
           integrity: { level: r.integrity, verdict: r.verdict, signs: (r.reasons === null ? [] : json(r.reasons)).filter((x) => x.severity !== "info" || x.confirmedBy !== undefined).map((x) => x.detail) },
+          unread: r.unread,
         };
       }),
     };
@@ -459,12 +492,13 @@ export class HirePipelineStore {
         recommendation: ScreenRecommendation | null;
         integrity: IntegrityLevel;
         verdict: "genuine" | "not_genuine" | null;
+        unread: boolean;
       }>(
         `SELECT a.id, a.job_id, a.candidate_id, a.ref, a.status, a.status_reason, a.reject_reason, a.round_id, a.round_since,
                 a.created_at, a.decided_at, a.source, a.source_tag, a.referrer, a.ai_opt_out, a.device_ready, a.name, a.email,
                 a.phone, a.profile, a.answers, a.resume_text, a.resume_name, a.resume_type, a.erased_at IS NOT NULL AS erased,
                 s.status AS screen_status, s.score AS screen_score, s.recommendation,
-                coalesce(i.level, 'not_checked') AS integrity, i.verdict
+                coalesce(i.level, 'not_checked') AS integrity, i.verdict, ${UNREAD} AS unread
            FROM hire_applications a
            LEFT JOIN hire_screenings s ON s.org_id = a.org_id AND s.application_id = a.id
            LEFT JOIN hire_integrity i ON i.org_id = a.org_id AND i.application_id = a.id
@@ -542,6 +576,7 @@ export class HirePipelineStore {
         })),
         screening: a.screen_status === null ? null : { status: a.screen_status, score: a.screen_score, recommendation: a.recommendation },
         integrity: { level: a.integrity, verdict: a.verdict },
+        unread: a.unread,
         erased: a.erased,
         events: events.map((e) => this.#timeline(orgId, applicationId, e)),
       };

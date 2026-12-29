@@ -1,0 +1,376 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-size-column-must-grow",
+  "version": 1,
+  "title": "Widen a Column Type to Fit New Values",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "schemas",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "type-widening",
+      "decimal-precision"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, column types and tests; the common practice of widening a database column so that old and new values both fit.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Columns that move",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `column`, its type today, and `values`, the cells. A cell has no spaces at its ends.",
+  "output_format": "For every case one line of JSON: the type you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of values ≤ 100`\n- `1 ≤ length of a cell ≤ 30`\n- `1 ≤ d ≤ 18, 1 ≤ p ≤ d, 1 ≤ n ≤ 60`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no cells, or only null and empty ones, the column stays exactly as it is.",
+    "no_answer": "There is always an answer, because text can hold everything."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-largest-of-digits-and-places.py"
+      },
+      "expect": "WA",
+      "why": "Takes the largest digits and the largest places on their own, so more places after the point eat the room before it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-length-of-tonight-only.py"
+      },
+      "expect": "WA",
+      "why": "Makes the text just long enough for tonight's cells, so numbers already in the column do not fit any more."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-codes-are-numbers.py"
+      },
+      "expect": "WA",
+      "why": "Takes a code such as 0417 for a number, and its zero is gone after the load."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-grows-cell-by-cell.py"
+      },
+      "expect": "WA",
+      "why": "Widens the column after each cell, so the length of the text depends on numbers that came before the first word."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n{\"column\": {\"kind\": \"whole\", \"digits\": 3}, \"values\": [\"1250\", \"-7\", null]}\n{\"column\": {\"kind\": \"whole\", \"digits\": 2}, \"values\": [\"12\", \"free\", \"14\"]}\n{\"column\": {\"kind\": \"decimal\", \"digits\": 6, \"places\": 2}, \"values\": [\"12.5\", \"-3.25\"]}\n",
+          "expected": "{\"digits\": 4, \"kind\": \"whole\"}\n{\"kind\": \"text\", \"length\": 4}\n{\"digits\": 6, \"kind\": \"decimal\", \"places\": 2}\n",
+          "explanation": "Case 1: `1250` has 4 digits, one more than the column takes. Case 2: `free` needs text of 4, more than the 3 for `-99`. Case 3: both weights fit already, so nothing changes."
+        },
+        {
+          "input": "4\n{\"column\": {\"kind\": \"decimal\", \"digits\": 6, \"places\": 2}, \"values\": [\"12.5\", \"0.1234\", null]}\n{\"column\": {\"kind\": \"whole\", \"digits\": 3}, \"values\": [\"1250\", \"-7\", \"18.5\"]}\n{\"column\": {\"kind\": \"whole\", \"digits\": 8}, \"values\": [\"0417\"]}\n{\"column\": {\"kind\": \"date\"}, \"values\": [\"2026-10-09\", \"\", null]}\n",
+          "expected": "{\"digits\": 8, \"kind\": \"decimal\", \"places\": 4}\n{\"digits\": 5, \"kind\": \"decimal\", \"places\": 1}\n{\"kind\": \"text\", \"length\": 9}\n{\"kind\": \"date\"}\n",
+          "explanation": "Case 1: the column keeps its 4 places before the point and gets 4 after it, 8 in all. Case 2: `1250` needs 4 before the point and `18.5` needs 1 after it. Case 3: `0417` is a code. The column could hold `-99999999` before, so its text needs 9. Case 4: nothing to change."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"column\": {\"kind\": \"decimal\", \"digits\": 5, \"places\": 3}, \"values\": []}\n",
+          "note": "no values"
+        },
+        {
+          "input": "1\n{\"column\": {\"kind\": \"whole\", \"digits\": 1}, \"values\": [\"7\"]}\n",
+          "note": "one value that fits"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"column\": {\"kind\": \"whole\", \"digits\": 3}, \"values\": [\"-999\"]}\n{\"column\": {\"kind\": \"whole\", \"digits\": 3}, \"values\": [\"1000\"]}\n",
+          "note": "exactly full, then one digit more"
+        },
+        {
+          "input": "2\n{\"column\": {\"kind\": \"text\", \"length\": 4}, \"values\": [\"free\"]}\n{\"column\": {\"kind\": \"text\", \"length\": 4}, \"values\": [\"free\", \"small\"]}\n",
+          "note": "text exactly full, then one letter more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"column\": {\"kind\": \"decimal\", \"digits\": 3, \"places\": 3}, \"values\": [\"0.5\"]}\n",
+          "note": "all places are after the point, and 0.5 still needs one before it"
+        },
+        {
+          "input": "1\n{\"column\": {\"kind\": \"whole\", \"digits\": 2}, \"values\": [\"123456\", \"S\"]}\n",
+          "note": "a long number and a word: the word decides, the number still needs its room"
+        },
+        {
+          "input": "2\n{\"column\": {\"kind\": \"whole\", \"digits\": 2}, \"values\": [\"0\", \"-0\"]}\n{\"column\": {\"kind\": \"whole\", \"digits\": 2}, \"values\": [\"00\"]}\n",
+          "note": "a zero alone is a number, two zeros are a code"
+        },
+        {
+          "input": "2\n{\"column\": {\"kind\": \"date\"}, \"values\": [\"2026-10-09\", \"ready\"]}\n{\"column\": {\"kind\": \"decimal\", \"digits\": 4, \"places\": 2}, \"values\": [\"2026-10-09\"]}\n",
+          "note": "a date column gets a word, and a number column gets a date"
+        },
+        {
+          "input": "2\n{\"column\": {\"kind\": \"decimal\", \"digits\": 4, \"places\": 2}, \"values\": [\"12\", \"14\"]}\n{\"column\": {\"kind\": \"text\", \"length\": 6}, \"values\": [\"12\", \"14\"]}\n",
+          "note": "a decimal column never becomes whole, a text column never becomes a number"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "numbers"
+        ],
+        [
+          4,
+          40,
+          6,
+          "codes"
+        ],
+        [
+          5,
+          40,
+          6,
+          "words"
+        ],
+        [
+          6,
+          60,
+          3,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          100,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          100,
+          "numbers"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "numbers"
+        ],
+        [
+          22,
+          200,
+          20,
+          "codes"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A column holds 4 digits before the point and 2 after. Now `0.12345` comes. How many digits does it need in all?",
+    "Work with two numbers, places before the point and places after it. `digits` is only their sum, made at the end.",
+    "First answer one question about all the cells together: are they all numbers (or all dates)? Only then work out sizes, and for text begin with what the column can hold today."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(v · s) per case, where s is how far the column has to grow",
+      "space": "O(v)",
+      "summary": "Grow by one step at a time: try the column as it is, then one place more for the first cell that does not fit, and give up numbers for text when a cell is no number."
+    },
+    {
+      "name": "optimal",
+      "time": "O(v) per case",
+      "space": "O(v)",
+      "summary": "Decide the kind from all cells together, then take the largest need on each side of the point, or the longest text, starting from what the column holds today."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A decimal column must hold more places after the point. What else must grow?",
+    "back": "The number of digits in all. Count the places before the point and after it apart, take the most of each, and add them; else the new places are taken from the big numbers."
+  },
+  "related": [
+    "fde-odd-values-for-the-owner",
+    "fde-which-sheets-may-load",
+    "py-shop-receipt-exact-json"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Nayi Values ke Liye Column ka Type Bada Karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `column`, uska aaj ka type, aur `values`, cells. Cell ke siron par spaces nahi hote.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhara return kiya hua type.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of values ≤ 100`\n- `1 ≤ length of a cell ≤ 30`\n- `1 ≤ d ≤ 18, 1 ≤ p ≤ d, 1 ≤ n ≤ 60`",
+      "statement_rules": {
+        "output_when_empty": "Koi cell na ho, ya sab null aur khaali hon, to column bilkul waisa hi rehta hai.",
+        "no_answer": "Jawab hamesha hota hai, kyunki text mein sab kuch aa jaata hai."
+      },
+      "hints": [
+        "Ek column point se pehle 4 aur baad mein 2 digits rakhta hai. Ab `0.12345` aata hai. Kul kitne digits chahiye?",
+        "Do numbers ke saath kaam karo, point se pehle ki jagah aur baad ki jagah. `digits` sirf unka jod hai, jo ant mein banta hai.",
+        "Pehle saare cells ke baare mein ek saath poocho: kya sab number (ya sab date) hain? Uske baad hi size nikalo, aur text mein shuruaat us length se karo jo column aaj rakh sakta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek ek kadam bada karo: column ko jaisa hai waisa aazmao, jo pehla cell na aaye uske liye ek jagah badhao, aur koi cell number na ho to number chhod kar text par jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Kind saare cells se ek saath tay karo, phir point ke dono taraf ki sabse badi zaroorat lo, ya sabse lamba text, aur shuruaat usse karo jo column aaj rakhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: `1250` mein 4 digits hain, column se ek zyada. Case 2: `free` ko 4 ka text chahiye, jo `-99` ke 3 se zyada hai. Case 3: dono weights pehle se aa jaate hain, isliye kuch nahi badalta."
+            },
+            {
+              "explanation": "Case 1: column point se pehle apni 4 jagah rakhta hai aur baad mein 4 paata hai, kul 8. Case 2: `1250` ko point se pehle 4 chahiye aur `18.5` ko baad mein 1. Case 3: `0417` code hai. Column mein pehle `-99999999` aa sakta tha, isliye text ko 9 chahiye. Case 4: kuch badalna nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Decimal column ko point ke baad zyada jagah chahiye. Aur kya badhna chahiye?",
+        "back": "Kul digits bhi. Point se pehle aur baad ki jagah alag alag gino, dono ka sabse bada lo, aur jodo; warna nayi jagah bade numbers se chheen li jaati hai."
+      }
+    }
+  }
+}

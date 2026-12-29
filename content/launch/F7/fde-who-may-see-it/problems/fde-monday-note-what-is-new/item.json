@@ -1,0 +1,390 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-monday-note-what-is-new",
+  "version": 1,
+  "title": "Changes a Reader Can See Since the Last Note",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1650,
+  "tags": {
+    "topics": [
+      "retrieval",
+      "llm"
+    ],
+    "patterns": [
+      "net-change",
+      "replay-a-log",
+      "snapshot-diff"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own law firm, log of changes and tests; the common practice of showing the net difference between two moments through the rights of one reader.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f7",
+      "module": "Who may see it, and is it fresh",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `person`, `then`, `log` and `sources`.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of files then ≤ 30, 0 to 9 parts each`\n- `0 ≤ number of log lines ≤ 200`\n- `0 ≤ number of sources ≤ 10`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With an empty log the three lists of news are empty, each source stays where it was, and the note holds.",
+    "no_answer": "A source whose text is nowhere in its file, or whose file is gone, is null."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shallow-copy.py"
+      },
+      "expect": "WA",
+      "why": "Copies only the outer dicts, so the log changes the old state too and an edited file looks as if it had always been so."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tells-of-closed-files.py"
+      },
+      "expect": "WA",
+      "why": "Compares all files of the firm, so the note names a changed file that this partner may not know of."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-edit-is-news.py"
+      },
+      "expect": "WA",
+      "why": "Lists each part that the log touched, also those that were changed and changed back on the same day."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-groups-of-last-week.py"
+      },
+      "expect": "WA",
+      "why": "Checks today's files with the groups of last week, so a partner who joined a team hears nothing of its files."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-quote-must-not-move.py"
+      },
+      "expect": "WA",
+      "why": "Gives up a source when a new clause was put in front of it and only its number changed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"person\": \"leela\", \"then\": {\"groups\": {\"@land\": [\"leela\"]}, \"files\": {\"F-1\": {\"readers\": [\"@land\"], \"parts\": {\"1\": \"the land is 4 acres\", \"2\": \"rent unpaid\"}}, \"F-2\": {\"readers\": [\"leela\"], \"parts\": {\"1\": \"possession in 1998\"}}}}, \"log\": [{\"do\": \"add\", \"file\": \"F-3\", \"readers\": [\"@land\"], \"parts\": {\"1\": \"no witness\"}}, {\"do\": \"delete\", \"file\": \"F-2\"}], \"sources\": [[\"F-1\", \"2\"]]}\n",
+          "expected": "{\"changed\": {}, \"gone\": [\"F-2\"], \"new\": [\"F-3\"], \"note\": \"holds\", \"sources\": [[\"F-1\", \"2\"]]}\n",
+          "explanation": "One file came and one went. The note quotes only `F-1`, which nobody touched, so it still holds."
+        },
+        {
+          "input": "1\n{\"person\": \"leela\", \"then\": {\"groups\": {\"@land\": [\"leela\"], \"@tax\": [\"omar\"]}, \"files\": {\"F-1\": {\"readers\": [\"@land\"], \"parts\": {\"1\": \"the land is 4 acres\", \"2\": \"rent unpaid\"}}, \"F-4\": {\"readers\": [\"leela\"], \"parts\": {\"1\": \"the well is shared\"}}, \"F-5\": {\"readers\": [\"@tax\"], \"parts\": {\"1\": \"secret\"}}, \"F-6\": {\"readers\": [\"@tax\"], \"parts\": {\"1\": \"duty paid\"}}}}, \"log\": [{\"do\": \"edit\", \"file\": \"F-1\", \"part\": \"3\", \"text\": \"rent unpaid\"}, {\"do\": \"edit\", \"file\": \"F-1\", \"part\": \"2\", \"text\": \"the land is 4 acres\"}, {\"do\": \"edit\", \"file\": \"F-1\", \"part\": \"1\", \"text\": \"a stay was granted\"}, {\"do\": \"edit\", \"file\": \"F-4\", \"part\": \"1\", \"text\": \"the well is dry\"}, {\"do\": \"edit\", \"file\": \"F-4\", \"part\": \"1\", \"text\": \"the well is shared\"}, {\"do\": \"edit\", \"file\": \"F-5\", \"part\": \"1\", \"text\": \"secret, new\"}, {\"do\": \"share\", \"file\": \"F-6\", \"with\": \"@land\"}], \"sources\": [[\"F-1\", \"1\"], [\"F-4\", \"1\"]]}\n",
+          "expected": "{\"changed\": {\"F-1\": [\"1\", \"2\", \"3\"]}, \"gone\": [], \"new\": [\"F-6\"], \"note\": \"holds\", \"sources\": [[\"F-1\", \"2\"], [\"F-4\", \"1\"]]}\n",
+          "explanation": "A new first part pushed the others of `F-1` one number down: the quoted text now stands in part 2. `F-4` was changed and changed back, which is no news. `F-5` changed too, but Leela may not hear of it. `F-6` was there before; for her it is new."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"person\": \"leela\", \"then\": {\"groups\": {}, \"files\": {}}, \"log\": [], \"sources\": []}\n",
+          "note": "nothing then, nothing since"
+        },
+        {
+          "input": "1\n{\"person\": \"leela\", \"then\": {\"groups\": {}, \"files\": {\"F-1\": {\"readers\": [\"leela\"], \"parts\": {\"1\": \"a\"}}}}, \"log\": [], \"sources\": [[\"F-1\", \"1\"]]}\n",
+          "note": "one file, no log"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"person\": \"leela\", \"then\": {\"groups\": {}, \"files\": {\"F-1\": {\"readers\": [\"leela\"], \"parts\": {}}}}, \"log\": [{\"do\": \"edit\", \"file\": \"F-1\", \"part\": \"9\", \"text\": \"a\"}], \"sources\": []}\n",
+          "note": "a file without parts gets its first one"
+        },
+        {
+          "input": "1\n{\"person\": \"leela\", \"then\": {\"groups\": {}, \"files\": {\"F-1\": {\"readers\": [\"leela\"], \"parts\": {\"1\": \"a\", \"2\": \"b\"}}}}, \"log\": [{\"do\": \"edit\", \"file\": \"F-1\", \"part\": \"7\", \"text\": \"b\"}, {\"do\": \"edit\", \"file\": \"F-1\", \"part\": \"5\", \"text\": \"b\"}, {\"do\": \"cut\", \"file\": \"F-1\", \"part\": \"2\"}], \"sources\": [[\"F-1\", \"2\"], [\"F-1\", \"1\"]]}\n",
+          "note": "the quoted text stands in two other parts: the smaller number"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"person\": \"leela\", \"then\": {\"groups\": {}, \"files\": {\"F-1\": {\"readers\": [\"leela\"], \"parts\": {\"1\": \"a\"}}}}, \"log\": [{\"do\": \"delete\", \"file\": \"F-1\"}, {\"do\": \"edit\", \"file\": \"F-1\", \"part\": \"1\", \"text\": \"lost\"}, {\"do\": \"add\", \"file\": \"F-1\", \"readers\": [\"leela\"], \"parts\": {\"1\": \"a\"}}], \"sources\": [[\"F-1\", \"1\"]]}\n",
+          "note": "deleted and put in again just as it was"
+        },
+        {
+          "input": "1\n{\"person\": \"leela\", \"then\": {\"groups\": {\"@land\": [\"leela\"]}, \"files\": {\"F-1\": {\"readers\": [\"@land\", \"leela\"], \"parts\": {\"1\": \"a\"}}, \"F-2\": {\"readers\": [\"@land\"], \"parts\": {\"1\": \"b\"}}}}, \"log\": [{\"do\": \"leave\", \"group\": \"@land\", \"who\": \"leela\"}], \"sources\": [[\"F-1\", \"1\"], [\"F-2\", \"1\"]]}\n",
+          "note": "out of one group, but in by her own name"
+        },
+        {
+          "input": "1\n{\"person\": \"leela\", \"then\": {\"groups\": {}, \"files\": {\"F-1\": {\"readers\": [\"@land\"], \"parts\": {\"1\": \"a\"}}}}, \"log\": [{\"do\": \"join\", \"group\": \"@land\", \"who\": \"leela\"}, {\"do\": \"edit\", \"file\": \"F-1\", \"part\": \"1\", \"text\": \"b\"}], \"sources\": []}\n",
+          "note": "joining a team that did not exist"
+        },
+        {
+          "input": "1\n{\"person\": \"leela\", \"then\": {\"groups\": {}, \"files\": {\"F-1\": {\"readers\": [\"leela\"], \"parts\": {\"1\": \"a\"}}}}, \"log\": [{\"do\": \"share\", \"file\": \"F-1\", \"with\": \"leela\"}, {\"do\": \"unshare\", \"file\": \"F-1\", \"with\": \"leela\"}], \"sources\": [[\"F-1\", \"1\"]]}\n",
+          "note": "shared twice, taken away once"
+        },
+        {
+          "input": "1\n{\"person\": \"leela\", \"then\": {\"groups\": {}, \"files\": {\"F-1\": {\"readers\": [\"leela\"], \"parts\": {\"1\": \"x\", \"3\": \"a\"}}}}, \"log\": [{\"do\": \"edit\", \"file\": \"F-1\", \"part\": \"1\", \"text\": \"a\"}, {\"do\": \"edit\", \"file\": \"F-1\", \"part\": \"3\", \"text\": \"b\"}, {\"do\": \"edit\", \"file\": \"F-1\", \"part\": \"3\", \"text\": \"a\"}], \"sources\": [[\"F-1\", \"3\"]]}\n",
+          "note": "the quote moved, but its old place holds the same text again"
+        },
+        {
+          "input": "1\n{\"person\": \"leela\", \"then\": {\"groups\": {}, \"files\": {\"F-1\": {\"readers\": [\"leela\"], \"parts\": {\"1\": \"a\"}}}}, \"log\": [{\"do\": \"add\", \"file\": \"F-2\", \"readers\": [\"leela\"], \"parts\": {\"1\": \"a\"}}, {\"do\": \"cut\", \"file\": \"F-1\", \"part\": \"1\"}], \"sources\": [[\"F-1\", \"1\"]]}\n",
+          "note": "the text lives on, but in another file"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          4,
+          "back"
+        ],
+        [
+          4,
+          40,
+          6,
+          "back"
+        ],
+        [
+          5,
+          40,
+          4,
+          "quotes"
+        ],
+        [
+          6,
+          60,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          30,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          30,
+          "back"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          5,
+          "quotes"
+        ],
+        [
+          22,
+          150,
+          6,
+          "back"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do not judge a single line of the log. Apply them all, and compare the two ends.",
+    "You need the old state untouched. Which lists and dicts inside it would your changes reach?",
+    "Work out what the person may open then, and what now. `new`, `gone` and `changed` are the three ways in which these two sets can lie to each other."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(l · (files + groups)) per case",
+      "space": "O(l + files)",
+      "summary": "Never build the new state. For each file, reader and part ask the log, from its end backwards, which line spoke last about it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(l + files · parts) per case",
+      "space": "O(files · parts)",
+      "summary": "Copy the old state fully, apply the log to the copy, work out what the person may open at both ends, and compare only that."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "\"What has changed since my last answer?\" What do you compare, and through whose eyes?",
+    "back": "Two moments, not the lines between them: what the person could open then and may open now. A file is new, gone or changed for this person, and the reason for gone is not told."
+  },
+  "related": [
+    "fde-judgment-uploaded-not-found",
+    "fde-why-can-she-open-it",
+    "py-records-room-two-doors-cache"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pichhle Note ke Baad Reader ko Dikhne wale Badlaav",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `person`, `then`, `log` aur `sources`.",
+      "output_format": "Har case ke liye JSON ki ek line: jo dict tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of files then ≤ 30, 0 to 9 parts each`\n- `0 ≤ number of log lines ≤ 200`\n- `0 ≤ number of sources ≤ 10`",
+      "statement_rules": {
+        "output_when_empty": "Log khaali ho to news khaali hai, har source wahin rehta hai, aur note holds hai.",
+        "no_answer": "Jis source ka text apni file mein kahin nahi, ya jiski file gone hai, wo null hai."
+      },
+      "hints": [
+        "Log ki kisi ek line par faisla mat do. Sab lagao, aur dono siron ko milao.",
+        "Purani haalat bina chhue chahiye. Tumhare badlaav uske andar ki kaunsi lists aur dicts tak pahunchenge?",
+        "Nikalo ki person tab kya khol sakta tha, aur ab kya. `new`, `gone` aur `changed` wahi teen tareeke hain jinme ye do sets ek doosre ke saath ho sakte hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Nayi haalat banao hi mat. Har file, reader aur part ke liye log se poocho, ant se peeche ki taraf, ki uske baare mein aakhri baat kis line ne kahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Purani haalat ki poori copy banao, log us copy par lagao, nikalo ki person dono siron par kya khol sakta hai, aur sirf wahi milao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek file aayi aur ek gayi. Note sirf `F-1` quote karta hai, jise kisi ne nahi chhua, isliye wo ab bhi sahi hai."
+            },
+            {
+              "explanation": "Ek naye pehle part ne `F-1` ke baaki parts ko ek number neeche dhakela: quote kiya hua text ab part 2 mein hai. `F-4` badli aur wapas waisi hi ho gayi, ye khabar nahi hai. `F-5` bhi badli, par Leela ko iska pata nahi chalna chahiye. `F-6` pehle se thi; unke liye nayi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "\"Mere pichhle jawab ke baad kya badla?\" Kya milaoge, aur kiski nazar se?",
+        "back": "Do pal, unke beech ki lines nahi: person tab kya khol sakta tha aur ab kya khol sakta hai. File is person ke liye new, gone ya changed hai, aur gone ki wajah nahi batayi jaati."
+      }
+    }
+  }
+}

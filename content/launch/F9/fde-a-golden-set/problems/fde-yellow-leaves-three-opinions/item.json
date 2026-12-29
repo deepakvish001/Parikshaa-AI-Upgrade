@@ -1,0 +1,398 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-yellow-leaves-three-opinions",
+  "version": 1,
+  "title": "Settle Label Votes by Majority, Expert and Senior",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "evals"
+    ],
+    "patterns": [
+      "strict-majority",
+      "fallback-chain"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, people, rules and tests; the common practice of settling labels by majority, then by a named person.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f9",
+      "module": "A golden set",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `experts`, `senior` and `questions`. The program calls your function once for each question.",
+  "output_format": "For every case one line of JSON: a list with one entry for each question in the given order, with its `q` and the `label` and `how` that you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ questions in a case ≤ 200, at most 5000 in all`\n- `0 ≤ votes for a question ≤ 9`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "questions",
+      "type": "int",
+      "min": 1,
+      "max": 200,
+      "note": "in one case"
+    },
+    {
+      "name": "votes",
+      "type": "int",
+      "min": 0,
+      "max": 9,
+      "note": "for one question"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A question without any opinion is open and its label is null.",
+    "ties": "Exactly half of the opinions is not a majority, so the next rule decides."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-most-votes-win.py"
+      },
+      "expect": "WA",
+      "why": "Takes the label with the most votes, although two of five is no majority and the expert should have been asked."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-unsure-is-a-label.py"
+      },
+      "expect": "WA",
+      "why": "Counts unsure like any other label, so two people without an opinion settle the question as unsure."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-voice-is-enough.py"
+      },
+      "expect": "WA",
+      "why": "Calls a single opinion a majority of one, and an answer that nobody checked goes into the set."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-half-is-enough.py"
+      },
+      "expect": "WA",
+      "why": "Accepts exactly half of the opinions, so with two against two the label that was typed first wins."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"experts\": {\"paddy\": \"Asha\"}, \"senior\": \"Dev\", \"questions\": [{\"q\": \"Q1\", \"crop\": \"paddy\", \"votes\": [{\"who\": \"Bilal\", \"label\": \"water\"}, {\"who\": \"Chitra\", \"label\": \"water\"}, {\"who\": \"Asha\", \"label\": \"pest\"}]}, {\"q\": \"Q2\", \"crop\": \"paddy\", \"votes\": [{\"who\": \"Bilal\", \"label\": \"water\"}, {\"who\": \"Asha\", \"label\": \"manure\"}, {\"who\": \"Dev\", \"label\": \"pest\"}]}, {\"q\": \"Q3\", \"crop\": \"onion\", \"votes\": [{\"who\": \"Bilal\", \"label\": \"water\"}, {\"who\": \"Dev\", \"label\": \"pest\"}, {\"who\": \"Asha\", \"label\": \"manure\"}]}]}\n",
+          "expected": "[{\"how\": \"majority\", \"label\": \"water\", \"q\": \"Q1\"}, {\"how\": \"expert\", \"label\": \"manure\", \"q\": \"Q2\"}, {\"how\": \"senior\", \"label\": \"pest\", \"q\": \"Q3\"}]\n",
+          "explanation": "Q1: two of three say water. Q2: all differ, and Asha is the expert for paddy. Q3: all differ, onion has no expert, and Dev is the senior."
+        },
+        {
+          "input": "1\n{\"experts\": {\"paddy\": \"Asha\"}, \"senior\": \"Dev\", \"questions\": [{\"q\": \"Q1\", \"crop\": \"paddy\", \"votes\": [{\"who\": \"Bilal\", \"label\": \"water\"}, {\"who\": \"Chitra\", \"label\": \"water\"}, {\"who\": \"Esha\", \"label\": \"pest\"}, {\"who\": \"Asha\", \"label\": \"manure\"}]}, {\"q\": \"Q2\", \"crop\": \"cotton\", \"votes\": [{\"who\": \"Bilal\", \"label\": \"unsure\"}, {\"who\": \"Chitra\", \"label\": \"pest\"}]}]}\n",
+          "expected": "[{\"how\": \"expert\", \"label\": \"manure\", \"q\": \"Q1\"}, {\"how\": \"open\", \"label\": null, \"q\": \"Q2\"}]\n",
+          "explanation": "Q1: water has two of four opinions, which is half and not more. Q2: only one opinion is left, cotton has no expert, and the senior said nothing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"experts\": {}, \"senior\": \"Dev\", \"questions\": [{\"q\": \"Q1\", \"crop\": \"gram\", \"votes\": []}]}\n",
+          "note": "no vote at all"
+        },
+        {
+          "input": "1\n{\"experts\": {}, \"senior\": \"Dev\", \"questions\": [{\"q\": \"Q1\", \"crop\": \"gram\", \"votes\": [{\"who\": \"Asha\", \"label\": \"pest\"}, {\"who\": \"Bilal\", \"label\": \"pest\"}]}]}\n",
+          "note": "two equal opinions"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"experts\": {\"gram\": \"Harsh\"}, \"senior\": \"Dev\", \"questions\": [{\"q\": \"Q1\", \"crop\": \"gram\", \"votes\": [{\"who\": \"Asha\", \"label\": \"pest\"}, {\"who\": \"Bilal\", \"label\": \"pest\"}, {\"who\": \"Chitra\", \"label\": \"water\"}, {\"who\": \"Esha\", \"label\": \"water\"}]}]}\n",
+          "note": "two against two, and nobody to ask"
+        },
+        {
+          "input": "1\n{\"experts\": {\"gram\": \"Harsh\"}, \"senior\": \"Dev\", \"questions\": [{\"q\": \"Q1\", \"crop\": \"gram\", \"votes\": [{\"who\": \"Harsh\", \"label\": \"pest\"}, {\"who\": \"Dev\", \"label\": \"pest\"}, {\"who\": \"Chitra\", \"label\": \"water\"}, {\"who\": \"Esha\", \"label\": \"water\"}, {\"who\": \"Asha\", \"label\": \"water\"}]}]}\n",
+          "note": "three of five is a majority against expert and senior"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"experts\": {}, \"senior\": \"Dev\", \"questions\": [{\"q\": \"Q1\", \"crop\": \"gram\", \"votes\": [{\"who\": \"Asha\", \"label\": \"unsure\"}, {\"who\": \"Bilal\", \"label\": \"unsure\"}, {\"who\": \"Chitra\", \"label\": \"water\"}, {\"who\": \"Esha\", \"label\": \"unsure\"}, {\"who\": \"Farid\", \"label\": \"water\"}]}]}\n",
+          "note": "unsure votes leave a majority of what remains"
+        },
+        {
+          "input": "1\n{\"experts\": {\"gram\": \"Asha\"}, \"senior\": \"Dev\", \"questions\": [{\"q\": \"Q1\", \"crop\": \"gram\", \"votes\": [{\"who\": \"Asha\", \"label\": \"unsure\"}, {\"who\": \"Bilal\", \"label\": \"pest\"}, {\"who\": \"Dev\", \"label\": \"water\"}]}]}\n",
+          "note": "the expert is unsure, so the senior decides"
+        },
+        {
+          "input": "1\n{\"experts\": {\"gram\": \"Asha\"}, \"senior\": \"Dev\", \"questions\": [{\"q\": \"Q1\", \"crop\": \"gram\", \"votes\": [{\"who\": \"Asha\", \"label\": \"pest\"}]}, {\"q\": \"Q2\", \"crop\": \"gram\", \"votes\": [{\"who\": \"Dev\", \"label\": \"pest\"}]}, {\"q\": \"Q3\", \"crop\": \"gram\", \"votes\": [{\"who\": \"Bilal\", \"label\": \"pest\"}]}]}\n",
+          "note": "a single opinion counts only if it is the expert's or the senior's"
+        },
+        {
+          "input": "1\n{\"experts\": {\"gram\": \"Asha\", \"onion\": \"Bilal\"}, \"senior\": \"Dev\", \"questions\": [{\"q\": \"Q1\", \"crop\": \"gram\", \"votes\": [{\"who\": \"Bilal\", \"label\": \"pest\"}, {\"who\": \"Chitra\", \"label\": \"water\"}]}, {\"q\": \"Q2\", \"crop\": \"onion\", \"votes\": [{\"who\": \"Bilal\", \"label\": \"pest\"}, {\"who\": \"Chitra\", \"label\": \"water\"}]}]}\n",
+          "note": "the expert of another crop has no special word"
+        },
+        {
+          "input": "1\n{\"experts\": {\"gram\": \"Asha\"}, \"senior\": \"Dev\", \"questions\": [{\"q\": \"Q1\", \"crop\": \"gram\", \"votes\": [{\"who\": \"Asha\", \"label\": \"unsure\"}, {\"who\": \"Dev\", \"label\": \"unsure\"}]}]}\n",
+          "note": "everybody is unsure, also expert and senior"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          5,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          8,
+          9,
+          "mix"
+        ],
+        [
+          4,
+          40,
+          8,
+          6,
+          "even"
+        ],
+        [
+          5,
+          40,
+          8,
+          5,
+          "alone"
+        ],
+        [
+          6,
+          60,
+          10,
+          7,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          14,
+          200,
+          9,
+          "full"
+        ],
+        [
+          12,
+          80,
+          30,
+          9,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          20,
+          6,
+          "even"
+        ],
+        [
+          22,
+          200,
+          20,
+          4,
+          "alone"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take four votes: water, water, manure, pest. Water has the most. Does it have more than half?",
+    "First make the list of real opinions, without `unsure`. All the rules look only at that list.",
+    "Write the rules as separate `if` blocks that return at once. For the expert, ask the dict with `experts.get(crop)` and look for that name among the opinions."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(v^2) per question",
+      "space": "O(v)",
+      "summary": "Work out the answer of every rule on its own, then take the first one in the list that is not empty; the majority is found by pairing off different labels."
+    },
+    {
+      "name": "optimal",
+      "time": "O(v) per question",
+      "space": "O(v)",
+      "summary": "Drop the unsure votes, count the labels, and let the rules return one after the other."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Two labellers disagree on a test question. In which order do you settle it?",
+    "back": "A real majority first (more than half, at least two opinions), then the expert for that crop, then the senior. If none of them speaks, the question stays open and out of the set. Unsure is never an opinion."
+  },
+  "related": [
+    "fde-two-agronomists-one-sheet",
+    "fde-march-set-and-june-set"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Majority, Expert aur Senior se Label Tay Karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `experts`, `senior` aur `questions`. Program tumhara function har sawaal ke liye ek baar call karta hai.",
+      "output_format": "Har case ke liye JSON ki ek line: ek list jismein diye gaye kram mein har sawaal ki ek entry hai, uska `q` aur tumhare lautaye `label` aur `how`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ questions in a case ≤ 200, at most 5000 in all`\n- `0 ≤ votes for a question ≤ 9`",
+      "statement_rules": {
+        "output_when_empty": "Jis sawaal par koi raay nahi, wo open hai aur uska label null hai.",
+        "ties": "Theek aadhi raay majority nahi hai, isliye agla rule faisla karta hai."
+      },
+      "hints": [
+        "Chaar votes lo: water, water, manure, pest. Water sabse zyada hai. Kya wo aadhe se zyada hai?",
+        "Pehle asli raay ki list banao, `unsure` ke bina. Saare rules sirf usi list ko dekhte hain.",
+        "Rules ko alag alag `if` blocks mein likho jo turant return karein. Expert ke liye dict se `experts.get(crop)` poocho aur wo naam raay dene walon mein dhoondho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har rule ka jawab alag se nikalo, phir list mein pehla jo khaali na ho wo lo; majority alag labels ki jodiyan kaat kar milti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Unsure votes hatao, labels gino, aur rules ko ek ke baad ek return karne do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Q1: teen mein se do water kehte hain. Q2: sab alag hain, aur paddy ki expert Asha hai. Q3: sab alag hain, onion ka koi expert nahi, aur Dev senior hai."
+            },
+            {
+              "explanation": "Q1: water ke paas chaar mein se do raay hain, yaani aadhi, zyada nahi. Q2: sirf ek raay bachti hai, cotton ka expert nahi hai, aur senior ne kuch nahi kaha."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Do label lagane wale ek test sawaal par sehmat nahi. Kis kram mein suljhate hain?",
+        "back": "Pehle asli majority (aadhe se zyada, kam se kam do raay), phir us crop ka expert, phir senior. Koi na bole to sawaal open rehta hai aur set se baahar. Unsure kabhi raay nahi hai."
+      }
+    }
+  }
+}

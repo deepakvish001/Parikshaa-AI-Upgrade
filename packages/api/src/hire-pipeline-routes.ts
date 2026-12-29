@@ -36,7 +36,7 @@ const source = z.enum(["link", "careers", "referral", "manual", "import"]);
 
 const roundState = z.object({ status: roundStatus, score: z.number().nullable().describe("0–100, when known.") });
 /** In a row. */
-const rowState = roundState.extend({ aiScore: z.number().optional().describe("An AI interview's marks by the AI alone: shown as its own, and counted once a person agrees (then they are the score).") });
+const rowState = roundState.extend({ aiScore: z.number().optional().describe("An AI interview's marks by the AI alone: shown as its own, and counted once a person agrees (then they are the score)."), toMark: z.number().int().optional().describe("Of a test: how many written answers wait for a person to mark them. No score until none do.") });
 const screening = z
   .object({ status: z.enum(["done", "failed", "skipped"]), score: z.number().int().nullable(), recommendation: recommendation.nullable() })
   .nullable()
@@ -61,6 +61,7 @@ const pipelineRow = z.object({
   rounds: z.record(z.string(), rowState).describe("Its result in each round it has reached, by round id."),
   screening,
   integrity: integrity.extend({ signs: z.array(z.string()).readonly().describe("What each sign says; empty for who does not decide.") }),
+  unread: z.boolean().describe("The candidate has written, and nobody who may decide has opened it. False to those who may not."),
 });
 
 const pipelineView = z.object({
@@ -99,9 +100,9 @@ const hireHome = z.object({
         asks: z
           .array(
             z.object({
-              ask: z.enum(ASKS).describe("What they wait for. `signs`: cheating signs nobody has looked at; such an application may wait for something else too."),
+              ask: z.enum(ASKS).describe("What they wait for. `signs`: cheating signs nobody has looked at. `message`: candidates who wrote, and nobody has opened it. Either may wait for something else too."),
               n: z.number().int(),
-              roundId: z.string().nullable().describe("The round where most of them stand; null for `signs`."),
+              roundId: z.string().nullable().describe("The round where most of them stand; null for `signs` and `message`."),
             }),
           )
           .readonly(),
@@ -145,6 +146,7 @@ const applicationView = z.object({
     .readonly(),
   screening,
   integrity,
+  unread: z.boolean().describe("The candidate has written, and nobody who may decide has opened it. False to those who may not."),
   timeline: z
     .array(
       z.object({
@@ -445,6 +447,25 @@ export function registerHirePipelineRoutes(
     async (request, reply) => {
       const view = await as(request, reply, "hire:decide", (actor) => pipeline.restore(actor, request.params.applicationId));
       if (view !== undefined) return reply.send(view as z.infer<typeof applicationView>);
+    },
+  );
+
+  routes.post(
+    "/hire/applications/:applicationId/messages/read",
+    {
+      schema: {
+        tags: HIRING,
+        summary: "Say that the candidate's messages have been opened",
+        description: "Up to this one, by its id in the timeline: one that came since stays unread. For the whole team; who opened it is not kept.",
+        security: SECURED,
+        params: applicationParams,
+        body: z.object({ messageId: z.string().min(1).max(80) }).strict(),
+        response: { 200: z.object({ ok: z.literal(true) }), ...hireRefusals },
+      },
+    },
+    async (request, reply) => {
+      const done = await as(request, reply, "hire:decide", async (actor) => (await pipeline.read(actor, request.params.applicationId, request.body.messageId), { ok: true as const }));
+      if (done !== undefined) return reply.send(done);
     },
   );
 

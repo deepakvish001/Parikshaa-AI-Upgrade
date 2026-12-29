@@ -1,0 +1,367 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-every-hall-its-own-note",
+  "version": 1,
+  "title": "System Prompt from Default and Own Facts",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 960,
+  "tags": {
+    "topics": [
+      "llm",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "layered-settings",
+      "system-prompt"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, halls and tests; the common practice of building one system note a customer from defaults and the customer's own settings.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f6",
+      "module": "Prompts as code",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `hall_id`, `halls`, `usual` and `order`.",
+  "output_format": "For every case one line of JSON: the lines of your note as a list, or `null` if you returned `None`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of halls ≤ 50`\n- `0 ≤ number of facts in order ≤ 15, no fact twice`\n- `a value is a text of 1 to 100 characters without a line break, a whole number, true, false or null`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With an empty order the note is only its first line.",
+    "no_answer": "An unknown hall gives None."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-usual-steps-in-for-none.py"
+      },
+      "expect": "WA",
+      "why": "Uses \"own.get(fact) or usual.get(fact)\", so a hall's own no, 0 or undecided is overruled by the usual fact."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-unknown-hall-gets-the-usual.py"
+      },
+      "expect": "WA",
+      "why": "Gives an unknown hall a note made of the usual facts, so guests hear promises that nobody made."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-silent-about-the-rest.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the facts that nobody knows without telling the model, which then guesses them; a fact in neither place is lost."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"hall_id\": \"h7\", \"halls\": {\"h2\": {\"name\": \"Lotus Lawn\", \"music till\": \"23:30\"}, \"h7\": {\"name\": \"Kalyan Mahal\", \"seats\": 600, \"music till\": \"21:00\", \"rooms\": null}}, \"usual\": {\"music till\": \"22:00\", \"parking\": true}, \"order\": [\"seats\", \"parking\", \"music till\", \"rooms\"]}\n",
+          "expected": "[\"You answer for Kalyan Mahal.\", \"- seats: 600\", \"- parking: yes\", \"- music till: 21:00\", \"Not known: rooms. Say that the office will call.\"]\n",
+          "explanation": "Seats and music are Kalyan Mahal's own. Parking is not in its record, so the usual yes counts. Nobody has decided about the rooms."
+        },
+        {
+          "input": "2\n{\"hall_id\": \"h4\", \"halls\": {\"h4\": {\"name\": \"Shehnai Garden\", \"lift\": false, \"advance percent\": 0, \"music till\": null, \"lowest price\": 45000}}, \"usual\": {\"lift\": true, \"advance percent\": 25, \"music till\": \"22:00\"}, \"order\": [\"advance percent\", \"rooms\", \"lift\", \"music till\"]}\n{\"hall_id\": \"h5\", \"halls\": {\"h4\": {\"name\": \"Shehnai Garden\"}}, \"usual\": {\"lift\": true}, \"order\": [\"lift\"]}\n",
+          "expected": "[\"You answer for Shehnai Garden.\", \"- advance percent: 0\", \"- lift: no\", \"Not known: rooms, music till. Say that the office will call.\"]\nnull\n",
+          "explanation": "Case 1: the hall's own 0 and False win over the usual facts. Its music is None, so the usual 22:00 must not be told. `rooms` stands nowhere, and the lowest price is not in `order`. Case 2: there is no hall `h5`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"hall_id\": \"h1\", \"halls\": {\"h1\": {\"name\": \"Mandap 7\"}}, \"usual\": {}, \"order\": []}\n",
+          "note": "no facts are asked for"
+        },
+        {
+          "input": "1\n{\"hall_id\": \"h1\", \"halls\": {}, \"usual\": {\"lift\": true}, \"order\": [\"lift\"]}\n",
+          "note": "no halls at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"hall_id\": \"h1\", \"halls\": {\"h1\": {\"name\": \"Mandap 7\", \"rooms\": 6}}, \"usual\": {\"lift\": false}, \"order\": [\"lift\", \"rooms\"]}\n",
+          "note": "everything is known, so there is no last line"
+        },
+        {
+          "input": "1\n{\"hall_id\": \"h1\", \"halls\": {\"h1\": {\"name\": \"Mandap 7\"}}, \"usual\": {}, \"order\": [\"lift\", \"rooms\"]}\n",
+          "note": "nothing is known"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"hall_id\": \"h1\", \"halls\": {\"h1\": {\"name\": \"Lotus Lawn\", \"rooms\": 0}}, \"usual\": {\"rooms\": null, \"lift\": null}, \"order\": [\"lift\", \"rooms\"]}\n",
+          "note": "the usual fact itself is not decided, and the hall has its own"
+        },
+        {
+          "input": "1\n{\"hall_id\": \"h1\", \"halls\": {\"h1\": {\"name\": \"Lotus Lawn\", \"rooms\": 1, \"lift\": true}}, \"usual\": {}, \"order\": [\"rooms\", \"lift\"]}\n",
+          "note": "1 is a number and not a yes"
+        },
+        {
+          "input": "1\n{\"hall_id\": \"h1\", \"halls\": {\"h1\": {\"name\": \"Lotus Lawn\", \"lowest price\": 30000}}, \"usual\": {\"lowest price\": 50000, \"seats\": 250}, \"order\": [\"seats\"]}\n",
+          "note": "a private fact in both places"
+        },
+        {
+          "input": "1\n{\"hall_id\": \"h2\", \"halls\": {\"h1\": {\"name\": \"Lotus Lawn\", \"seats\": 250}, \"h2\": {\"name\": \"Lotus Lawn\", \"parking\": false}}, \"usual\": {\"parking\": true}, \"order\": [\"seats\", \"parking\"]}\n",
+          "note": "two halls with the same name and different facts"
+        },
+        {
+          "input": "1\n{\"hall_id\": \"h1\", \"halls\": {\"h1\": {\"name\": \"मंगल भवन\", \"decorator\": \"the hall's own\"}}, \"usual\": {\"decorator\": \"any\"}, \"order\": [\"decorator\"]}\n",
+          "note": "a name in another script and a quote"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          3,
+          "none"
+        ],
+        [
+          3,
+          40,
+          3,
+          "bare"
+        ],
+        [
+          4,
+          40,
+          3,
+          "stranger"
+        ],
+        [
+          5,
+          60,
+          4,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          4,
+          "none"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          12,
+          "none"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          3,
+          "none"
+        ],
+        [
+          22,
+          200,
+          3,
+          "stranger"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A fact can be in the hall's record with the value `None`, or not be in the record at all. Are these two the same?",
+    "For every fact decide first which of the two dicts speaks. Only then look at the value.",
+    "Ask `if fact in own`, not `if own.get(fact)`. Keep two lists: the lines, and the facts that are not known."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(f) per case",
+      "space": "O(f)",
+      "summary": "Copy the usual facts, lay the hall's own record over the copy, and read the note from the result."
+    },
+    {
+      "name": "optimal",
+      "time": "O(f) per case",
+      "space": "O(f)",
+      "summary": "One loop over the order: take the value from the hall's record if the fact is there, else from the usual facts, and sort it into known or not known."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A customer's own setting is `None`, 0 or False. May the default step in?",
+    "back": "No. The key is there, so the customer has spoken. Defaults are only for keys that are not there. Tell the model what is not known, or it will guess."
+  },
+  "related": [
+    "fde-wedding-letter-half-empty",
+    "fde-who-promised-free-parking",
+    "py-mess-menu-layers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Aam aur Apni Baaton se System Prompt",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `hall_id`, `halls`, `usual` aur `order`.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhare note ki lines ek list mein, ya `null` agar tumne `None` return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of halls ≤ 50`\n- `0 ≤ number of facts in order ≤ 15, no fact twice`\n- `a value is a text of 1 to 100 characters without a line break, a whole number, true, false or null`",
+      "statement_rules": {
+        "output_when_empty": "Khaali order par note sirf pehli line ka hota hai.",
+        "no_answer": "Anjaan hall ke liye None."
+      },
+      "hints": [
+        "Koi baat hall ke record mein `None` ke saath ho sakti hai, ya record mein ho hi na. Kya ye dono ek hi baat hain?",
+        "Har baat ke liye pehle tay karo ki do mein se kaunsa dict bolega. Uske baad hi value dekho.",
+        "`if fact in own` poocho, `if own.get(fact)` nahi. Do lists rakho: lines, aur wo baatein jo pata nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Usual baaton ki copy banao, uske upar hall ka apna record rakho, aur nateeje se note padho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Order par ek loop: baat hall ke record mein ho to value wahan se lo, warna usual se, aur use pata ya nahi pata mein daalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Seats aur music Kalyan Mahal ke apne hain. Parking uske record mein nahi, isliye usual wala yes chalega. Rooms ka kisi ne tay nahi kiya."
+            },
+            {
+              "explanation": "Case 1: hall ke apne 0 aur False usual baaton se jeette hain. Uska music None hai, isliye usual wala 22:00 nahi batana. `rooms` kahin nahi hai, aur lowest price `order` mein nahi hai. Case 2: `h5` naam ka hall hai hi nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Customer ki apni setting `None`, 0 ya False hai. Kya default aa sakta hai?",
+        "back": "Nahi. Key maujood hai, yaani customer bol chuka hai. Default sirf un keys ke liye hai jo hain hi nahi. Jo pata nahi wo model ko batao, warna wo andaaza lagayega."
+      }
+    }
+  }
+}

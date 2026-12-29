@@ -1,0 +1,404 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-ward-office-texts-refused",
+  "version": 1,
+  "title": "Explain Refused Texts Under a Fixed-Window Limit",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "apis",
+      "logs"
+    ],
+    "patterns": [
+      "fixed-window",
+      "two-pointers"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, log, numbers and tests; the common practice of counting calls by the minute of the clock.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Living with rate limits",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `limit` and `times`.",
+  "output_format": "For every case one line of JSON: the dict you returned, with `rush` and `waits`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ limit ≤ 1000`\n- `0 ≤ len(times) ≤ 2000`\n- `0 ≤ times[i] ≤ 1000000`, whole numbers, never going down",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "texts in a minute of the clock"
+    },
+    {
+      "name": "times",
+      "type": "int",
+      "min": 0,
+      "max": 1000000,
+      "note": "seconds"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without any text, `waits` is an empty list and `rush` is `0`.",
+    "ties": "Texts of the same second are taken in the order of the list."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-minute-from-the-first-text.py"
+      },
+      "expect": "WA",
+      "why": "Starts a minute at the first text that comes and not at the clock's full minute, so a text just after the full minute is called refused."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rush-in-a-clock-minute.py"
+      },
+      "expect": "WA",
+      "why": "Counts the rush inside each clock minute only, so the crowd around a full minute, which the operator complains about, stays hidden."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-wait-at-second-zero.py"
+      },
+      "expect": "WA",
+      "why": "Works out the wait as what is missing to a multiple of 60, which is 0 for a text refused in the first second of its minute."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sixty-one-seconds.py"
+      },
+      "expect": "WA",
+      "why": "Lets a text exactly 60 seconds old stay in the window, so the window is 61 seconds long."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"limit\": 2, \"times\": [3, 10, 20, 65]}\n",
+          "expected": "{\"rush\": 2, \"waits\": [0, 0, 40, 0]}\n",
+          "explanation": "Seconds 3 and 10 fill the first minute. The text at 20 is refused, and the next minute starts 40 seconds later. No 60 seconds in a row hold more than 2 accepted texts."
+        },
+        {
+          "input": "2\n{\"limit\": 3, \"times\": [50, 55, 58, 59, 60, 61, 62, 63]}\n{\"limit\": 1, \"times\": [120, 120, 180]}\n",
+          "expected": "{\"rush\": 6, \"waits\": [0, 0, 0, 1, 0, 0, 0, 57]}\n{\"rush\": 1, \"waits\": [0, 60, 0]}\n",
+          "explanation": "Case 1: three texts at the end of one minute and three at the start of the next are all allowed, so the operator sees 6 texts in 13 seconds. Case 2: the second text at 120 must wait a whole minute; 120 and 180 are 60 seconds apart, so they are not in the same 60 seconds."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"limit\": 1, \"times\": []}\n",
+          "note": "no text at all"
+        },
+        {
+          "input": "1\n{\"limit\": 1, \"times\": [0]}\n",
+          "note": "one text at second 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"limit\": 1, \"times\": [59, 59, 60, 60]}\n",
+          "note": "the last second of a minute and the first of the next"
+        },
+        {
+          "input": "2\n{\"limit\": 5, \"times\": [30, 89]}\n{\"limit\": 5, \"times\": [30, 90]}\n",
+          "note": "59 seconds apart is one window, 60 is not"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"limit\": 2, \"times\": [240, 240, 240, 240, 241]}\n",
+          "note": "refused in the first second of a minute"
+        },
+        {
+          "input": "1\n{\"limit\": 3, \"times\": [7, 7, 7, 7, 7, 7]}\n",
+          "note": "all in one second"
+        },
+        {
+          "input": "1\n{\"limit\": 1000, \"times\": [0, 1, 59, 60, 61, 119, 120]}\n",
+          "note": "the limit is never reached"
+        },
+        {
+          "input": "1\n{\"limit\": 4, \"times\": [116, 117, 118, 119, 119, 120, 121, 122, 123, 124, 176, 177, 180, 181]}\n",
+          "note": "a full crowd on both sides of a full minute"
+        },
+        {
+          "input": "1\n{\"limit\": 1, \"times\": [15, 74, 75, 3600, 3659, 3660, 1000000]}\n",
+          "note": "long silences between the texts"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          15,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          12,
+          "edge"
+        ],
+        [
+          4,
+          80,
+          25,
+          "edge"
+        ],
+        [
+          5,
+          80,
+          14,
+          "crowd"
+        ],
+        [
+          6,
+          60,
+          20,
+          "far"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          2000,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          1500,
+          "edge"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          30,
+          "edge"
+        ],
+        [
+          22,
+          200,
+          30,
+          "crowd"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which minute does second 119 belong to, and which one second 120?",
+    "Keep the number of the current minute and how many texts it has accepted. Start again at 0 when the minute's number changes.",
+    "For the rush, keep the accepted seconds in a list. For each of them, count the accepted ones less than 60 seconds before it, itself included."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²) per case",
+      "space": "O(n)",
+      "summary": "For every text count from the beginning how many of its minute were accepted; for the rush try a window at every accepted text."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per case",
+      "space": "O(n)",
+      "summary": "One walk that keeps the current minute and its count, and a second pointer on the accepted texts for the 60 seconds before now."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A time line with the texts of two clock minutes. A band of 60 seconds slides from left to right, and the number of accepted texts inside it grows to twice the limit at the full minute.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[],"marks":[{"type":"rects","boxes":[[0,0.2,60,1.8]],"tone":"second"},{"type":"segments","pairs":[[0,0,0,2],[60,0,60,2],[120,0,120,2]],"tone":"mute","dashed":true},{"type":"dots","points":[[61,1],[64,1],[66,1],[69,1]],"tone":"mute"},{"type":"dots","points":[[6,1],[47,1],[50,1],[53,1]],"tone":"main","big":true},{"type":"dots","points":[[56,1],[58,1],[72,1],[113,1]],"tone":"bad","shape":"cross"},{"type":"rects","boxes":[[5,0.2,65,1.8]],"tone":"second"},{"type":"dots","points":[[66,1],[69,1]],"tone":"mute"},{"type":"dots","points":[[6,1],[47,1],[50,1],[53,1],[61,1],[64,1]],"tone":"main","big":true},{"type":"rects","boxes":[[10,0.2,70,1.8]],"tone":"second"},{"type":"dots","points":[[6,1]],"tone":"mute"},{"type":"dots","points":[[47,1],[50,1],[53,1],[61,1],[64,1],[66,1],[69,1]],"tone":"main","big":true},{"type":"rects","boxes":[[15,0.2,75,1.8]],"tone":"second"},{"type":"rects","boxes":[[20,0.2,80,1.8]],"tone":"second"},{"type":"rects","boxes":[[25,0.2,85,1.8]],"tone":"second"},{"type":"rects","boxes":[[30,0.2,90,1.8]],"tone":"second"},{"type":"rects","boxes":[[35,0.2,95,1.8]],"tone":"second"},{"type":"rects","boxes":[[40,0.2,100,1.8]],"tone":"second"},{"type":"rects","boxes":[[45,0.2,105,1.8]],"tone":"second"},{"type":"rects","boxes":[[50,0.2,110,1.8]],"tone":"second"},{"type":"dots","points":[[6,1],[47,1]],"tone":"mute"},{"type":"dots","points":[[50,1],[53,1],[61,1],[64,1],[66,1],[69,1]],"tone":"main","big":true},{"type":"rects","boxes":[[55,0.2,115,1.8]],"tone":"second"},{"type":"dots","points":[[6,1],[47,1],[50,1],[53,1]],"tone":"mute"},{"type":"dots","points":[[61,1],[64,1],[66,1],[69,1]],"tone":"main","big":true},{"type":"rects","boxes":[[60,0.2,120,1.8]],"tone":"second"}],"scenes":[{"frames":[{"caption":{"en":"Seconds 0 to 59 hold 4 accepted texts. That is not more than the limit of 4.","hi-Latn":"Second 0 se 59 mein 4 accept hue texts hain. Ye 4 ki limit se zyada nahi hai."},"panels":[{"type":"plot","x":[0,120],"y":[0,2],"marks":[0,1,2,3,4],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"in the band","hi-Latn":"patti mein"},"value":"4","tone":"good"},{"label":{"en":"limit","hi-Latn":"limit"},"value":"4"}]},{"caption":{"en":"Seconds 5 to 64 hold 6 accepted texts. Each clock minute kept its limit of 4, yet here are more.","hi-Latn":"Second 5 se 64 mein 6 accept hue texts hain. Har minute ne 4 ki limit rakhi, phir bhi yahan zyada hain."},"panels":[{"type":"plot","x":[0,120],"y":[0,2],"marks":[5,1,6,7,4],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"in the band","hi-Latn":"patti mein"},"value":"6","tone":"bad"},{"label":{"en":"limit","hi-Latn":"limit"},"value":"4"}]},{"caption":{"en":"Seconds 10 to 69 hold 7 accepted texts. Each clock minute kept its limit of 4, yet here are more.","hi-Latn":"Second 10 se 69 mein 7 accept hue texts hain. Har minute ne 4 ki limit rakhi, phir bhi yahan zyada hain."},"panels":[{"type":"plot","x":[0,120],"y":[0,2],"marks":[8,1,9,10,4],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"in the band","hi-Latn":"patti mein"},"value":"7","tone":"bad"},{"label":{"en":"limit","hi-Latn":"limit"},"value":"4"}]},{"caption":{"en":"Seconds 15 to 74 hold 7 accepted texts. Each clock minute kept its limit of 4, yet here are more.","hi-Latn":"Second 15 se 74 mein 7 accept hue texts hain. Har minute ne 4 ki limit rakhi, phir bhi yahan zyada hain."},"panels":[{"type":"plot","x":[0,120],"y":[0,2],"marks":[11,1,9,10,4],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"in the band","hi-Latn":"patti mein"},"value":"7","tone":"bad"},{"label":{"en":"limit","hi-Latn":"limit"},"value":"4"}]},{"caption":{"en":"Seconds 20 to 79 hold 7 accepted texts. Each clock minute kept its limit of 4, yet here are more.","hi-Latn":"Second 20 se 79 mein 7 accept hue texts hain. Har minute ne 4 ki limit rakhi, phir bhi yahan zyada hain."},"panels":[{"type":"plot","x":[0,120],"y":[0,2],"marks":[12,1,9,10,4],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"in the band","hi-Latn":"patti mein"},"value":"7","tone":"bad"},{"label":{"en":"limit","hi-Latn":"limit"},"value":"4"}]},{"caption":{"en":"Seconds 25 to 84 hold 7 accepted texts. Each clock minute kept its limit of 4, yet here are more.","hi-Latn":"Second 25 se 84 mein 7 accept hue texts hain. Har minute ne 4 ki limit rakhi, phir bhi yahan zyada hain."},"panels":[{"type":"plot","x":[0,120],"y":[0,2],"marks":[13,1,9,10,4],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"in the band","hi-Latn":"patti mein"},"value":"7","tone":"bad"},{"label":{"en":"limit","hi-Latn":"limit"},"value":"4"}]},{"caption":{"en":"Seconds 30 to 89 hold 7 accepted texts. Each clock minute kept its limit of 4, yet here are more.","hi-Latn":"Second 30 se 89 mein 7 accept hue texts hain. Har minute ne 4 ki limit rakhi, phir bhi yahan zyada hain."},"panels":[{"type":"plot","x":[0,120],"y":[0,2],"marks":[14,1,9,10,4],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"in the band","hi-Latn":"patti mein"},"value":"7","tone":"bad"},{"label":{"en":"limit","hi-Latn":"limit"},"value":"4"}]},{"caption":{"en":"Seconds 35 to 94 hold 7 accepted texts. Each clock minute kept its limit of 4, yet here are more.","hi-Latn":"Second 35 se 94 mein 7 accept hue texts hain. Har minute ne 4 ki limit rakhi, phir bhi yahan zyada hain."},"panels":[{"type":"plot","x":[0,120],"y":[0,2],"marks":[15,1,9,10,4],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"in the band","hi-Latn":"patti mein"},"value":"7","tone":"bad"},{"label":{"en":"limit","hi-Latn":"limit"},"value":"4"}]},{"caption":{"en":"Seconds 40 to 99 hold 7 accepted texts. Each clock minute kept its limit of 4, yet here are more.","hi-Latn":"Second 40 se 99 mein 7 accept hue texts hain. Har minute ne 4 ki limit rakhi, phir bhi yahan zyada hain."},"panels":[{"type":"plot","x":[0,120],"y":[0,2],"marks":[16,1,9,10,4],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"in the band","hi-Latn":"patti mein"},"value":"7","tone":"bad"},{"label":{"en":"limit","hi-Latn":"limit"},"value":"4"}]},{"caption":{"en":"Seconds 45 to 104 hold 7 accepted texts. Each clock minute kept its limit of 4, yet here are more.","hi-Latn":"Second 45 se 104 mein 7 accept hue texts hain. Har minute ne 4 ki limit rakhi, phir bhi yahan zyada hain."},"panels":[{"type":"plot","x":[0,120],"y":[0,2],"marks":[17,1,9,10,4],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"in the band","hi-Latn":"patti mein"},"value":"7","tone":"bad"},{"label":{"en":"limit","hi-Latn":"limit"},"value":"4"}]},{"caption":{"en":"Seconds 50 to 109 hold 6 accepted texts. Each clock minute kept its limit of 4, yet here are more.","hi-Latn":"Second 50 se 109 mein 6 accept hue texts hain. Har minute ne 4 ki limit rakhi, phir bhi yahan zyada hain."},"panels":[{"type":"plot","x":[0,120],"y":[0,2],"marks":[18,1,19,20,4],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"in the band","hi-Latn":"patti mein"},"value":"6","tone":"bad"},{"label":{"en":"limit","hi-Latn":"limit"},"value":"4"}]},{"caption":{"en":"Seconds 55 to 114 hold 4 accepted texts. That is not more than the limit of 4.","hi-Latn":"Second 55 se 114 mein 4 accept hue texts hain. Ye 4 ki limit se zyada nahi hai."},"panels":[{"type":"plot","x":[0,120],"y":[0,2],"marks":[21,1,22,23,4],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"in the band","hi-Latn":"patti mein"},"value":"4","tone":"good"},{"label":{"en":"limit","hi-Latn":"limit"},"value":"4"}]},{"caption":{"en":"Seconds 60 to 119 hold 4 accepted texts. That is not more than the limit of 4.","hi-Latn":"Second 60 se 119 mein 4 accept hue texts hain. Ye 4 ki limit se zyada nahi hai."},"panels":[{"type":"plot","x":[0,120],"y":[0,2],"marks":[24,1,22,23,4],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"in the band","hi-Latn":"patti mein"},"value":"4","tone":"good"},{"label":{"en":"limit","hi-Latn":"limit"},"value":"4"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A service allows 100 calls in each minute of the clock. How many can it receive within a few seconds?",
+    "back": "200: 100 in the last seconds of one minute and 100 in the first seconds of the next. A fixed window is easy to count, but at its edge it lets twice the limit through."
+  },
+  "related": [
+    "fde-same-phone-rings-again",
+    "fde-courier-says-wait",
+    "py-railway-announcement-call-limit"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fixed-Window Limit mein Refuse Hue Texts Samjhao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `limit` aur `times`.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhara return kiya hua dict, `rush` aur `waits` ke saath.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ limit ≤ 1000`\n- `0 ≤ len(times) ≤ 2000`\n- `0 ≤ times[i] ≤ 1000000`, poore numbers, kabhi kam nahi hote",
+      "statement_rules": {
+        "output_when_empty": "Koi text na ho to `waits` khaali list hai aur `rush` `0` hai.",
+        "ties": "Same second ke texts list ke kram se liye jaate hain."
+      },
+      "hints": [
+        "Second 119 kis minute ka hai, aur second 120 kis ka?",
+        "Chalu minute ka number rakho aur usne kitne texts accept kiye. Minute ka number badle to ginti phir 0 se.",
+        "Rush ke liye accept hue seconds ek list mein rakho. Har ek ke liye gino ki usse 60 second se kam pehle tak kitne accept hue, khud ko milakar."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har text ke liye shuru se gino ki uske minute mein kitne accept hue; rush ke liye har accept hue text par ek window rakh kar dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek hi baar chalna, chalu minute aur uski ginti ke saath, aur accept hue texts par doosra pointer pichhle 60 seconds ke liye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Second 3 aur 10 se pehla minute bhar jaata hai. 20 wala text refuse hota hai, aur agla minute 40 second baad shuru hota hai. Lagataar kinhi 60 seconds mein 2 se zyada accept hue texts nahi hain."
+            },
+            {
+              "explanation": "Case 1: ek minute ke ant ke teen texts aur agle minute ki shuruaat ke teen, sab allowed hain, isliye operator ko 13 seconds mein 6 texts dikhte hain. Case 2: 120 wale doosre text ko poora minute rukna hai; 120 aur 180 mein 60 second ka fark hai, isliye wo ek hi 60 seconds mein nahi aate."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek time line jisme ghadi ke do minute ke texts hain. 60 seconds ki patti baayen se daayen khisakti hai, aur uske andar accept hue texts poore minute ke paas limit se dugne ho jaate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Ek service ghadi ke har minute mein 100 calls leti hai. Kuch hi seconds mein use kitni calls mil sakti hain?",
+        "back": "200: ek minute ke aakhri seconds mein 100 aur agle ke pehle seconds mein 100. Fixed window ginna aasaan hai, par uske kinaare par limit se dugna nikal jaata hai."
+      }
+    }
+  }
+}

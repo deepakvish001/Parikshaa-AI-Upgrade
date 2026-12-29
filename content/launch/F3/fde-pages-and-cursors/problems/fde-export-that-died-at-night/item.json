@@ -1,0 +1,385 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-export-that-died-at-night",
+  "version": 1,
+  "title": "Resumable Export That Survives Power Cuts",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1680,
+  "tags": {
+    "topics": [
+      "apis",
+      "data-pipelines"
+    ],
+    "patterns": [
+      "checkpoint",
+      "resume",
+      "exactly-once-file"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of a checkpoint that is saved after the rows it speaks for.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Pages and cursors",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `pages`, the rows of each page, and `cuts`, one for each run from the first on. A cut `{\"in\": \"append\", \"nth\": 2, \"wrote\": 1}` means: during the 2nd `append` of this run the power goes, after 1 row. `in` can also be `page`, `save`, `keep` or `load`. A run that never comes to its cut finishes the export, and the later cuts do not happen; after the last cut the power stays on.",
+  "output_format": "For every case one line of JSON: `file`, the numbers in the file at the end; `too_many_pages`, `true` if the runs together asked for more pages than there are pages and cuts; `morning`, how many pages the morning run asked for.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of pages ≤ 30`\n- `0 ≤ rows on a page ≤ 20`\n- `0 ≤ cuts ≤ 20`\n- `1 ≤ nth ≤ 30, 0 ≤ wrote ≤ 20`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "pages",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "name": "rows",
+      "type": "int",
+      "min": 0,
+      "max": 20,
+      "note": "rows on a page"
+    },
+    {
+      "name": "cuts",
+      "type": "int",
+      "min": 0,
+      "max": 20
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "One page without rows is an export too: the file stays empty, and the export is finished."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-the-file.py"
+      },
+      "expect": "WA",
+      "why": "Goes on at the saved cursor but leaves the rows in the file that were written after the last note, so they are there twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-saves-the-note-first.py"
+      },
+      "expect": "WA",
+      "why": "Saves the new cursor before the rows are written, so a cut between the two loses a whole page for ever."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-begins-again.py"
+      },
+      "expect": "WA",
+      "why": "Empties the file and reads from the first page after every cut; the file is right, but on a bad night it never comes to an end."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"pages\": [[{\"no\": \"L-1\", \"title\": \"Songs\"}, {\"no\": \"L-2\", \"title\": \"Star tables\"}], [{\"no\": \"L-5\", \"title\": \"Boat plans\"}]], \"cuts\": []}\n{\"pages\": [[{\"no\": \"L-1\", \"title\": \"Songs\"}], [{\"no\": \"L-5\", \"title\": \"Boat plans\"}]], \"cuts\": [{\"in\": \"page\", \"nth\": 1}]}\n",
+          "expected": "{\"file\": [\"L-1\", \"L-2\", \"L-5\"], \"morning\": 0, \"too_many_pages\": false}\n{\"file\": [\"L-1\", \"L-5\"], \"morning\": 0, \"too_many_pages\": false}\n",
+          "explanation": "Case 1: a night with power. Case 2: the first run dies while it waits for the first page, and the second run asks for that page again: three pages asked for, with two pages and one cut."
+        },
+        {
+          "input": "1\n{\"pages\": [[{\"no\": \"L-1\", \"title\": \"Songs\"}], [{\"no\": \"L-3\", \"title\": \"Star tables\"}, {\"no\": \"L-4\", \"title\": \"Plant cures\"}], [{\"no\": \"L-9\", \"title\": \"Songs\"}]], \"cuts\": [{\"in\": \"append\", \"nth\": 2, \"wrote\": 1}, {\"in\": \"save\", \"nth\": 1}]}\n",
+          "expected": "{\"file\": [\"L-1\", \"L-3\", \"L-4\", \"L-9\"], \"morning\": 0, \"too_many_pages\": false}\n",
+          "explanation": "Run 1 dies while it writes page 2: L-3 is in the file, L-4 is not. Run 2 writes page 2 completely and dies before its note is saved. Run 3 has to write page 2 once more, and still each row must be there once."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"pages\": [[]], \"cuts\": []}\n",
+          "note": "one page without rows"
+        },
+        {
+          "input": "1\n{\"pages\": [[{\"no\": \"L-1\", \"title\": \"a\"}]], \"cuts\": [{\"in\": \"save\", \"nth\": 1}]}\n",
+          "note": "one row, and the power goes while the note is saved"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"pages\": [[{\"no\": \"L-1\", \"title\": \"a\"}], [{\"no\": \"L-2\", \"title\": \"b\"}]], \"cuts\": [{\"in\": \"append\", \"nth\": 2, \"wrote\": 0}]}\n",
+          "note": "the power goes before the first row of the last page is written"
+        },
+        {
+          "input": "1\n{\"pages\": [[{\"no\": \"L-1\", \"title\": \"a\"}], [{\"no\": \"L-2\", \"title\": \"b\"}, {\"no\": \"L-3\", \"title\": \"c\"}]], \"cuts\": [{\"in\": \"append\", \"nth\": 2, \"wrote\": 2}]}\n",
+          "note": "the power goes after the last row of the last page"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"pages\": [[{\"no\": \"L-1\", \"title\": \"a\"}], [{\"no\": \"L-2\", \"title\": \"b\"}, {\"no\": \"L-3\", \"title\": \"c\"}]], \"cuts\": [{\"in\": \"append\", \"nth\": 2, \"wrote\": 1}, {\"in\": \"append\", \"nth\": 1, \"wrote\": 1}, {\"in\": \"append\", \"nth\": 1, \"wrote\": 2}, {\"in\": \"save\", \"nth\": 1}]}\n",
+          "note": "the same page is hit again and again"
+        },
+        {
+          "input": "1\n{\"pages\": [[{\"no\": \"L-1\", \"title\": \"a\"}], [{\"no\": \"L-2\", \"title\": \"b\"}]], \"cuts\": [{\"in\": \"save\", \"nth\": 2}, {\"in\": \"keep\", \"nth\": 1}, {\"in\": \"load\", \"nth\": 1}]}\n",
+          "note": "the power goes while the file is being repaired"
+        },
+        {
+          "input": "1\n{\"pages\": [[{\"no\": \"L-1\", \"title\": \"a\"}], [], [{\"no\": \"L-2\", \"title\": \"b\"}]], \"cuts\": [{\"in\": \"append\", \"nth\": 2, \"wrote\": 0}, {\"in\": \"save\", \"nth\": 2}]}\n",
+          "note": "an empty page in the middle"
+        },
+        {
+          "input": "1\n{\"pages\": [[{\"no\": \"L-1\", \"title\": \"a\"}], [{\"no\": \"L-2\", \"title\": \"b\"}], [{\"no\": \"L-3\", \"title\": \"c\"}], [{\"no\": \"L-4\", \"title\": \"d\"}], [{\"no\": \"L-5\", \"title\": \"e\"}]], \"cuts\": [{\"in\": \"page\", \"nth\": 5}, {\"in\": \"page\", \"nth\": 1}]}\n",
+          "note": "late cuts: starting over would read far too much"
+        },
+        {
+          "input": "1\n{\"pages\": [[{\"no\": \"L-1\", \"title\": \"a\"}], [{\"no\": \"L-2\", \"title\": \"b\"}]], \"cuts\": [{\"in\": \"page\", \"nth\": 9}, {\"in\": \"append\", \"nth\": 1, \"wrote\": 1}]}\n",
+          "note": "a cut that never comes: the run ends before it"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          5,
+          "write"
+        ],
+        [
+          4,
+          40,
+          5,
+          "note"
+        ],
+        [
+          5,
+          60,
+          6,
+          "any"
+        ],
+        [
+          6,
+          60,
+          8,
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          10,
+          "any"
+        ],
+        [
+          12,
+          20,
+          30,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          8,
+          "write"
+        ],
+        [
+          22,
+          200,
+          8,
+          "note"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take a cut between writing a page's rows and saving your note, and then one the other way round. After which order can the next run still repair the file?",
+    "A cursor alone is not enough. What else must the note say so that the next run knows which rows in the file to trust?",
+    "Put three things into the note: the next cursor, the number of rows that belong to it, and whether all is finished. A run begins by cutting the file to that number."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r) per case, r rows",
+      "space": "O(r)",
+      "summary": "On a night without cuts nothing has to be repaired: the file is simply all pages one after another, and that is what every night must end with."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r) per case besides the pages asked for twice",
+      "space": "O(1) besides one page",
+      "summary": "Append first and save the note after it, with the number of good rows in it; each run cuts the file to that number before it goes on."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Rows go to a file and a cursor to a note. Which comes first, and what else must the note hold?",
+    "back": "The rows first, then the note, because extra rows can be cut off and lost ones never come back. The note also holds how many rows of the file are good, and whether all is finished."
+  },
+  "related": [
+    "fde-export-that-ran-all-weekend",
+    "fde-changes-since-last-night",
+    "web-watchman-log-filter"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bijli Jaane ke Baad Aage Badhne wala Export",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `pages`, har page ki rows, aur `cuts`, pehle run se har run ke liye ek. Cut `{\"in\": \"append\", \"nth\": 2, \"wrote\": 1}` ka matlab: is run ke 2nd `append` ke dauraan bijli jaati hai, 1 row ke baad. `in` `page`, `save`, `keep` ya `load` bhi ho sakta hai. Jo run apne cut tak nahi pahunchta wo export poora kar deta hai, aur baad ke cuts nahi hote; aakhri cut ke baad bijli rehti hai.",
+      "output_format": "Har case ke liye JSON ki ek line: `file`, ant mein file ke numbers; `too_many_pages`, `true` agar saare runs ne milakar pages aur cuts ki ginti ke jod se zyada pages maange; `morning`, subah wale run ne kitne pages maange.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of pages ≤ 30`\n- `0 ≤ rows on a page ≤ 20`\n- `0 ≤ cuts ≤ 20`\n- `1 ≤ nth ≤ 30, 0 ≤ wrote ≤ 20`",
+      "statement_rules": {
+        "output_when_empty": "Bina rows wala ek page bhi export hai: file khaali rehti hai, aur export poora ho jaata hai."
+      },
+      "hints": [
+        "Ek cut socho page ki rows likhne aur note save karne ke beech mein, phir ulte kram mein. Kis kram ke baad agla run file ko ab bhi theek kar sakta hai?",
+        "Sirf cursor kaafi nahi. Note mein aur kya hona chahiye taaki agle run ko pata ho ki file ki kaunsi rows par bharosa karna hai?",
+        "Note mein teen cheezein rakho: agla cursor, us tak ki rows ki ginti, aur sab poora hua ya nahi. Run file ko us ginti tak kaat kar shuru hota hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Jis raat bijli nahi jaati us raat kuch theek nahi karna padta: file bas saare pages ek ke baad ek hai, aur har raat ka ant yahi hona chahiye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehle append karo aur uske baad note save karo, jismein sahi rows ki ginti ho; har run aage badhne se pehle file ko us ginti tak kaatta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: aisi raat jab bijli rahi. Case 2: pehla run pehle page ka intezaar karte hue marta hai, aur doosra run wahi page phir maangta hai: teen pages maange, do pages aur ek cut ke saath."
+            },
+            {
+              "explanation": "Run 1 page 2 likhte hue marta hai: L-3 file mein hai, L-4 nahi. Run 2 page 2 poora likhta hai aur note save hone se pehle marta hai. Run 3 ko page 2 phir likhna hai, tab bhi har row ek hi baar honi chahiye."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Rows file mein jaati hain aur cursor note mein. Pehle kaunsa, aur note mein aur kya hona chahiye?",
+        "back": "Pehle rows, phir note, kyunki faaltu rows kaati ja sakti hain par khoyi hui wapas nahi aati. Note mein ye bhi ho ki file ki kitni rows sahi hain, aur sab poora hua ya nahi."
+      }
+    }
+  }
+}

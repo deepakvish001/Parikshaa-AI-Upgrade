@@ -1,0 +1,382 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-patient-asks-to-be-forgotten",
+  "version": 1,
+  "title": "Delete a Patient's Data Across Copied Stores",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1830,
+  "tags": {
+    "topics": [
+      "compliance",
+      "apis"
+    ],
+    "patterns": [
+      "topological-order",
+      "idempotency"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a pathology lab, with our own stores, copying jobs and tests; deleting a person's data across several systems is common practice.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f10",
+      "module": "Private data and logs",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `patient`; `today`, the first night; `nights`, how often your function runs at most; `stores`, a list of `[name, records]`; `copies`, whose jobs run in this order; and `busy`: in night number `night` the `store` answers `after` calls and then no more.",
+  "output_format": "For every case one line of JSON: `nights`, your three lists for each night, sorted; `work`, how many deletes and blanks were done; `came_back`, how many records the copying jobs brought back; `left`, for each store the records still there with their people. The program stops after the first night with nothing busy and nothing waiting.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ nights ≤ 8`, `1 ≤ len(stores) ≤ 12`, `0 ≤ len(copies) ≤ 30`\n- At most 12 records in a store, and 1 to 4 people in a record, the patient or not.\n- `0 ≤ after ≤ 20`; `today` and `keep_until` are from `2020-01-01` to `2035-12-31`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "nights",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A store that holds nothing of the patient is clean as soon as `find` answered.",
+    "no_answer": "A store that cannot be finished tonight is not an error; it is `busy` or `waiting` and has its turn tomorrow."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-next-store-waits.py"
+      },
+      "expect": "WA",
+      "why": "Lets a store wait only when a direct source is busy; the store behind a waiting one is cleaned and filled again the same night."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-deletes-the-family-record.py"
+      },
+      "expect": "WA",
+      "why": "Deletes a record that also belongs to other people, so a brother's test disappears with hers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-day-is-over.py"
+      },
+      "expect": "WA",
+      "why": "Deletes a bill on the last day on which the law still asks for it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-half-done-is-done.py"
+      },
+      "expect": "WA",
+      "why": "Calls a store clean although it stopped answering in the middle, so the stores behind it are emptied and filled again."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"patient\": \"LP-88\", \"today\": \"2026-11-30\", \"nights\": 4, \"stores\": [[\"search\", [{\"id\": \"R1\", \"people\": [\"LP-88\"], \"keep_until\": null}]], [\"booking\", [{\"id\": \"B1\", \"people\": [\"LP-88\"], \"keep_until\": null}]], [\"reports\", [{\"id\": \"R1\", \"people\": [\"LP-88\"], \"keep_until\": null}, {\"id\": \"T1\", \"people\": [\"LP-88\"], \"keep_until\": \"2030-03-31\"}]]], \"copies\": [[\"booking\", \"reports\"], [\"reports\", \"search\"]], \"busy\": [{\"night\": 1, \"store\": \"reports\", \"after\": 0}]}\n",
+          "expected": "{\"came_back\": 1, \"left\": {\"booking\": [], \"reports\": [[\"T1\", []]], \"search\": [[\"T1\", []]]}, \"nights\": [{\"busy\": [\"reports\"], \"clean\": [\"booking\"], \"waiting\": [\"search\"]}, {\"busy\": [], \"clean\": [\"booking\", \"reports\", \"search\"], \"waiting\": []}], \"work\": 5}\n",
+          "explanation": "Night 1: `booking` is cleaned, `reports` does not answer, so `search` has to wait, and the job copies T1 into it. Night 2: `reports` loses R1, and T1 is blanked, because the law wants it until 2030. Then `search` may be touched too."
+        },
+        {
+          "input": "1\n{\"patient\": \"LP-88\", \"today\": \"2026-11-30\", \"nights\": 2, \"stores\": [[\"website\", [{\"id\": \"R7\", \"people\": [\"LP-88\"], \"keep_until\": null}]], [\"billing\", [{\"id\": \"F3\", \"people\": [\"LP-5\", \"LP-88\"], \"keep_until\": null}, {\"id\": \"F4\", \"people\": [\"LP-88\"], \"keep_until\": \"2026-11-30\"}]], [\"reports\", [{\"id\": \"R7\", \"people\": [\"LP-88\"], \"keep_until\": null}, {\"id\": \"R8\", \"people\": [\"LP-88\"], \"keep_until\": null}]], [\"search\", [{\"id\": \"R7\", \"people\": [\"LP-88\"], \"keep_until\": null}]]], \"copies\": [[\"reports\", \"search\"], [\"search\", \"website\"]], \"busy\": [{\"night\": 1, \"store\": \"reports\", \"after\": 2}]}\n",
+          "expected": "{\"came_back\": 2, \"left\": {\"billing\": [[\"F3\", [\"LP-5\"]], [\"F4\", []]], \"reports\": [], \"search\": [], \"website\": []}, \"nights\": [{\"busy\": [\"reports\"], \"clean\": [\"billing\"], \"waiting\": [\"search\", \"website\"]}, {\"busy\": [], \"clean\": [\"billing\", \"reports\", \"search\", \"website\"], \"waiting\": []}], \"work\": 8}\n",
+          "explanation": "Night 1: `reports` answers `find` and one delete, then no more. `search` waits for it and `website` waits for `search`, although `search` itself is not busy. `billing` depends on nobody: F3 also belongs to LP-5, and F4 must be kept until today, so both are blanked. The jobs bring R8 back into two stores, once each. Night 2 finishes everything."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"patient\": \"LP-88\", \"today\": \"2026-11-30\", \"nights\": 1, \"stores\": [[\"booking\", []]], \"copies\": [], \"busy\": []}\n",
+          "note": "one store with nothing of the patient"
+        },
+        {
+          "input": "1\n{\"patient\": \"LP-88\", \"today\": \"2026-11-30\", \"nights\": 2, \"stores\": [[\"booking\", [{\"id\": \"B1\", \"people\": [\"LP-88\"], \"keep_until\": null}]]], \"copies\": [], \"busy\": [{\"night\": 1, \"store\": \"booking\", \"after\": 0}, {\"night\": 2, \"store\": \"booking\", \"after\": 0}]}\n",
+          "note": "one store that never answers"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"patient\": \"LP-88\", \"today\": \"2026-11-30\", \"nights\": 1, \"stores\": [[\"billing\", [{\"id\": \"F1\", \"people\": [\"LP-88\"], \"keep_until\": \"2026-11-29\"}, {\"id\": \"F2\", \"people\": [\"LP-88\"], \"keep_until\": \"2026-11-30\"}, {\"id\": \"F3\", \"people\": [\"LP-88\"], \"keep_until\": \"2026-12-01\"}]]], \"copies\": [], \"busy\": []}\n",
+          "note": "keep_until yesterday, today and tomorrow"
+        },
+        {
+          "input": "2\n{\"patient\": \"LP-88\", \"today\": \"2026-11-30\", \"nights\": 1, \"stores\": [[\"a\", [{\"id\": \"F1\", \"people\": [\"LP-88\"], \"keep_until\": null}, {\"id\": \"F2\", \"people\": [\"LP-88\"], \"keep_until\": null}]], [\"b\", [{\"id\": \"F1\", \"people\": [\"LP-88\"], \"keep_until\": null}]]], \"copies\": [[\"a\", \"b\"]], \"busy\": [{\"night\": 1, \"store\": \"a\", \"after\": 3}]}\n{\"patient\": \"LP-88\", \"today\": \"2026-11-30\", \"nights\": 1, \"stores\": [[\"a\", [{\"id\": \"F1\", \"people\": [\"LP-88\"], \"keep_until\": null}, {\"id\": \"F2\", \"people\": [\"LP-88\"], \"keep_until\": null}]], [\"b\", [{\"id\": \"F1\", \"people\": [\"LP-88\"], \"keep_until\": null}]]], \"copies\": [[\"a\", \"b\"]], \"busy\": [{\"night\": 1, \"store\": \"a\", \"after\": 2}]}\n",
+          "note": "exactly enough answers, and one too few"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"patient\": \"LP-88\", \"today\": \"2026-11-30\", \"nights\": 3, \"stores\": [[\"c\", [{\"id\": \"X\", \"people\": [\"LP-88\"], \"keep_until\": null}]], [\"a\", []], [\"b\", [{\"id\": \"Y\", \"people\": [\"LP-88\"], \"keep_until\": null}]]], \"copies\": [[\"a\", \"c\"], [\"b\", \"c\"]], \"busy\": [{\"night\": 1, \"store\": \"b\", \"after\": 1}, {\"night\": 2, \"store\": \"a\", \"after\": 0}]}\n",
+          "note": "a store with two sources, one of them busy"
+        },
+        {
+          "input": "1\n{\"patient\": \"LP-88\", \"today\": \"2026-11-30\", \"nights\": 3, \"stores\": [[\"a\", []], [\"b\", [{\"id\": \"X\", \"people\": [\"LP-88\"], \"keep_until\": null}]]], \"copies\": [[\"a\", \"b\"]], \"busy\": [{\"night\": 1, \"store\": \"b\", \"after\": 0}, {\"night\": 2, \"store\": \"a\", \"after\": 0}]}\n",
+          "note": "a source that was clean last night and is busy tonight: the target waits"
+        },
+        {
+          "input": "1\n{\"patient\": \"LP-88\", \"today\": \"2026-11-30\", \"nights\": 2, \"stores\": [[\"b\", [{\"id\": \"X\", \"people\": [\"LP-88\", \"LP-8\"], \"keep_until\": null}, {\"id\": \"Z\", \"people\": [\"LP-8\"], \"keep_until\": null}]], [\"a\", [{\"id\": \"X\", \"people\": [\"LP-88\", \"LP-8\"], \"keep_until\": null}]]], \"copies\": [[\"a\", \"b\"]], \"busy\": []}\n",
+          "note": "a shared record that is copied, and records of other people only"
+        },
+        {
+          "input": "1\n{\"patient\": \"LP-88\", \"today\": \"2026-11-30\", \"nights\": 3, \"stores\": [[\"e\", []], [\"d\", []], [\"c\", []], [\"b\", []], [\"a\", [{\"id\": \"X\", \"people\": [\"LP-88\"], \"keep_until\": null}]]], \"copies\": [[\"d\", \"e\"], [\"c\", \"d\"], [\"b\", \"c\"], [\"a\", \"b\"]], \"busy\": [{\"night\": 1, \"store\": \"a\", \"after\": 1}]}\n",
+          "note": "a line of five stores that stand in the wrong order"
+        },
+        {
+          "input": "1\n{\"patient\": \"LP-88\", \"today\": \"2026-12-31\", \"nights\": 3, \"stores\": [[\"billing\", [{\"id\": \"F1\", \"people\": [\"LP-88\"], \"keep_until\": \"2026-12-31\"}, {\"id\": \"F2\", \"people\": [\"LP-88\"], \"keep_until\": \"2027-01-01\"}]]], \"copies\": [], \"busy\": [{\"night\": 1, \"store\": \"billing\", \"after\": 1}]}\n",
+          "note": "the last kept day passes while a store is busy"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          4,
+          "chain"
+        ],
+        [
+          3,
+          40,
+          4,
+          "busy"
+        ],
+        [
+          4,
+          40,
+          3,
+          "law"
+        ],
+        [
+          5,
+          60,
+          5,
+          "chain"
+        ],
+        [
+          6,
+          60,
+          6,
+          "busy"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          120,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          120,
+          12,
+          "chain"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          6,
+          "chain"
+        ],
+        [
+          22,
+          200,
+          5,
+          "law"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Draw the stores of sample 2 with an arrow for every copy. Which stores can be done first?",
+    "A store has one of three ends tonight. Work out its sources first; if one of them is busy **or** waiting, this one waits.",
+    "Put the `find` and the loop over its records inside one `try`. A store that breaks off in the middle is busy, not clean."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s · c) per night",
+      "space": "O(s + r)",
+      "summary": "Go over all stores again and again, each time doing those whose sources are all settled, until a whole round settles nothing new."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s + c + r) per night",
+      "space": "O(s + c)",
+      "summary": "Settle each store after its sources: one that waits or is busy makes the store wait; otherwise blank or delete its records until it is clean or breaks off."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you delete a person from ten systems that copy from each other?",
+    "back": "Sources before their copies, and nothing behind a store that is not clean yet. Shared or legally kept records lose only the person. Run it again until no store is busy or waiting."
+  },
+  "related": [
+    "fde-send-me-all-you-have",
+    "fde-old-reports-and-a-court-case",
+    "fde-audit-book-and-paper-slips"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Copy Hote Stores se Patient ka Data Delete Karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `patient`; `today`, pehli raat; `nights`, tumhara function zyada se zyada kitni baar chalta hai; `stores`, `[name, records]` ki list; `copies`, jinke jobs isi kram mein chalte hain; aur `busy`: raat number `night` ko `store` `after` calls ka jawab deta hai aur phir nahi.",
+      "output_format": "Har case ke liye JSON ki ek line: `nights`, har raat ki tumhari teen lists, sorted; `work`, kitne delete aur blank hue; `came_back`, copy wale jobs kitne records wapas laaye; `left`, har store ke bache hue records aur unke log. Program us pehli raat ke baad ruk jaata hai jismein na kuch busy ho na waiting.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ nights ≤ 8`, `1 ≤ len(stores) ≤ 12`, `0 ≤ len(copies) ≤ 30`\n- Ek store mein zyada se zyada 12 records, aur ek record mein 1 se 4 log, patient ho ya na ho.\n- `0 ≤ after ≤ 20`; `today` aur `keep_until` `2020-01-01` se `2035-12-31` tak hain",
+      "statement_rules": {
+        "output_when_empty": "Jis store mein patient ka kuch nahi hai wo `find` ka jawab aate hi clean hai.",
+        "no_answer": "Jo store aaj raat poora na ho wo error nahi hai; wo `busy` ya `waiting` hai aur kal phir uski baari hai."
+      },
+      "hints": [
+        "Sample 2 ke stores banao, har copy ke liye ek teer. Kaunse stores pehle ho sakte hain?",
+        "Aaj raat har store ke teen mein se ek ant hai. Pehle uske sources nikalo; unmein se koi busy **ya** waiting ho to ye bhi wait karega.",
+        "`find` aur uske records ka loop ek hi `try` ke andar rakho. Jo store beech mein ruk jaaye wo busy hai, clean nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare stores par baar baar jao, har baar wo karo jinke saare sources tay ho chuke hain, jab tak ek poora chakkar kuch naya tay na kare."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har store ko uske sources ke baad tay karo: koi source waiting ya busy ho to store wait karta hai; warna uske records blank ya delete karo jab tak wo clean na ho ya beech mein ruk na jaaye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Raat 1: `booking` saaf hota hai, `reports` jawab nahi deta, isliye `search` ko rukna padta hai, aur job usmein T1 copy kar deta hai. Raat 2: `reports` se R1 jaata hai, aur T1 blank hota hai, kyunki kaanoon use 2030 tak chahta hai. Phir `search` ko bhi chhoo sakte hain."
+            },
+            {
+              "explanation": "Raat 1: `reports` `find` ka aur ek delete ka jawab deta hai, phir nahi. `search` uske liye rukta hai aur `website` `search` ke liye, jabki `search` khud busy nahi hai. `billing` kisi par nirbhar nahi: F3 LP-5 ka bhi hai, aur F4 aaj tak rakhna hai, isliye dono blank hote hain. Jobs R8 ko do stores mein laate hain, ek ek baar. Raat 2 mein sab poora hota hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Das systems jo ek doosre se copy karte hain, unmein se ek insaan ko kaise delete karte ho?",
+        "back": "Copy se pehle uska source, aur jo store abhi clean nahi uske peeche kuch nahi. Share kiye ya kaanoon se rakhe records mein se sirf insaan hatta hai. Tab tak dobara chalao jab tak koi store busy ya waiting na ho."
+      }
+    }
+  }
+}

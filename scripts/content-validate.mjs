@@ -920,6 +920,8 @@ async function runDsa(item, runner, report, options) {
       const r = await runner.run({ language: lang, source: src, tests: sample.map(judge), timeMs: timeOf(lang), memoryMb: it.limits.memory_mb, checker: runChecker(it.checker) });
       if (!r.compiled) report.errors.push(`starter (${lang}) does not compile: ${summarise(r)}${tag}`);
       else if (allPassed(r)) report.errors.push(`starter (${lang}) already passes the samples${tag}`);
+      // Python has no compile step: a starter that cannot be read at all fails like one that is not finished yet.
+      else if (r.tests.some((t) => /^(Syntax|Indentation|Tab)Error\b/m.test(t.stderr ?? ""))) report.errors.push(`starter (${lang}) is no valid program: ${summarise(r)}${tag}`);
     });
     await Promise.all([...jobs, ...starterJobs]);
     report.stats.tests = tests.length;

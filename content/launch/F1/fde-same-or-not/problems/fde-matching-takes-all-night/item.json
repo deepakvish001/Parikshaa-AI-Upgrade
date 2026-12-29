@@ -1,0 +1,410 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-matching-takes-all-night",
+  "version": 1,
+  "title": "Faster Record Matching with Blocking Keys",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1620,
+  "tags": {
+    "topics": [
+      "data-cleaning"
+    ],
+    "patterns": [
+      "blocking-keys",
+      "seen-pairs",
+      "oversized-block"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of comparing only records that share a cheap key.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Same record or not",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `cap` and `records`. In the case a record also has `person`, the number of the real person; the program takes it out before it calls you. In JSON, `None` is `null`.",
+  "output_format": "For every case one line of JSON: `asked`, how many times you called `same`, and `pairs`, your pairs, sorted.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of records ≤ 3000`, and at most `12000` in all cases together\n- `2 ≤ cap ≤ 50`\n- `1 ≤ id ≤ 99999`, all different in one case",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "records",
+      "type": "int",
+      "min": 0,
+      "max": 3000,
+      "note": "in one case"
+    },
+    {
+      "name": "cap",
+      "type": "int",
+      "min": 2,
+      "max": 50
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 1,
+      "max": 99999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no records, or no two in one block, nothing is asked and the list of pairs is empty.",
+    "ties": "A pair that shares two blocks is asked about once."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-twice.py"
+      },
+      "expect": "WA",
+      "why": "Compares a pair again in its second block and pays for the slow comparison twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-block-of-the-missing.py"
+      },
+      "expect": "WA",
+      "why": "Puts all records without a phone or a year into one block, as if missing were a value."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-the-records-too.py"
+      },
+      "expect": "WA",
+      "why": "Throws the records of a skipped block out of every block, so they can no longer meet by name."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-compares-with-the-first.py"
+      },
+      "expect": "WA",
+      "why": "Compares only with the first record of a block, so two later records of one person are never seen together."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"cap\": 3, \"records\": [{\"id\": 1, \"name\": \"asha rao\", \"phone\": \"9820012345\", \"born\": 1974, \"person\": 1}, {\"id\": 2, \"name\": \"usha rao\", \"phone\": \"9111112345\", \"born\": 1951, \"person\": 2}, {\"id\": 3, \"name\": \"ashaa rao\", \"phone\": \"9000000001\", \"born\": 1974, \"person\": 1}, {\"id\": 4, \"name\": \"ravi kale\", \"phone\": \"9000000002\", \"born\": 1974, \"person\": 3}]}\n",
+          "expected": "{\"asked\": 2, \"pairs\": [[1, 3]]}\n",
+          "explanation": "Records 1 and 2 share the last four digits `2345`. Records 1 and 3 share `ash` and 1974. Two questions in place of six, and the second one finds the pair."
+        },
+        {
+          "input": "2\n{\"cap\": 2, \"records\": [{\"id\": 7, \"name\": \"lata kale\", \"phone\": \"9820055555\", \"born\": 1950, \"person\": 1}, {\"id\": 5, \"name\": \"lata k\", \"phone\": \"9820055555\", \"born\": 1950, \"person\": 1}, {\"id\": 9, \"name\": \"om\", \"phone\": null, \"born\": null, \"person\": 2}, {\"id\": 8, \"name\": \"om\", \"phone\": null, \"born\": null, \"person\": 2}]}\n{\"cap\": 2, \"records\": [{\"id\": 1, \"name\": \"asha rao\", \"phone\": \"9123450000\", \"born\": 1974, \"person\": 1}, {\"id\": 2, \"name\": \"ravi kale\", \"phone\": \"9123450000\", \"born\": 1960, \"person\": 2}, {\"id\": 3, \"name\": \"asha r\", \"phone\": \"9123450000\", \"born\": 1974, \"person\": 1}]}\n",
+          "expected": "{\"asked\": 1, \"pairs\": [[5, 7]]}\n{\"asked\": 1, \"pairs\": [[1, 3]]}\n",
+          "explanation": "Case 1: records 7 and 5 share both blocks and are asked about once. Records 9 and 8 have no phone and no year, so they are in no block. Case 2: the phone block has 3 records, more than 2, and is skipped; 1 and 3 still meet by name and year."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"cap\": 2, \"records\": []}\n",
+          "note": "no records"
+        },
+        {
+          "input": "1\n{\"cap\": 2, \"records\": [{\"id\": 1, \"name\": \"asha\", \"phone\": \"9820012345\", \"born\": 1974, \"person\": 1}]}\n",
+          "note": "one record"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"cap\": 3, \"records\": [{\"id\": 1, \"name\": \"asha\", \"phone\": \"9820012345\", \"born\": null, \"person\": 1}, {\"id\": 2, \"name\": \"lata\", \"phone\": \"9820012345\", \"born\": null, \"person\": 2}, {\"id\": 3, \"name\": \"asha\", \"phone\": \"9820012345\", \"born\": null, \"person\": 1}]}\n",
+          "note": "a block of exactly cap records"
+        },
+        {
+          "input": "1\n{\"cap\": 3, \"records\": [{\"id\": 1, \"name\": \"asha\", \"phone\": \"9820012345\", \"born\": null, \"person\": 1}, {\"id\": 2, \"name\": \"lata\", \"phone\": \"9820012345\", \"born\": null, \"person\": 2}, {\"id\": 3, \"name\": \"asha\", \"phone\": \"9820012345\", \"born\": null, \"person\": 1}, {\"id\": 4, \"name\": \"om\", \"phone\": \"9820012345\", \"born\": null, \"person\": 4}]}\n",
+          "note": "one record more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"cap\": 5, \"records\": [{\"id\": 1, \"name\": \"asha\", \"phone\": \"9820012345\", \"born\": 1974, \"person\": 1}, {\"id\": 2, \"name\": \"smt asha\", \"phone\": \"9000000001\", \"born\": 1974, \"person\": 1}]}\n",
+          "note": "one person whom no block brings together: this pair is missed"
+        },
+        {
+          "input": "1\n{\"cap\": 5, \"records\": [{\"id\": 1, \"name\": \"om\", \"phone\": \"2345\", \"born\": 1974, \"person\": 1}, {\"id\": 2, \"name\": \"li\", \"phone\": \"9820012345\", \"born\": 1974, \"person\": 2}, {\"id\": 3, \"name\": \"om\", \"phone\": null, \"born\": 1974, \"person\": 1}, {\"id\": 4, \"name\": \"omk\", \"phone\": null, \"born\": 1974, \"person\": 4}]}\n",
+          "note": "a phone of four digits, and a name shorter than three letters"
+        },
+        {
+          "input": "1\n{\"cap\": 5, \"records\": [{\"id\": 1, \"name\": \"asha\", \"phone\": null, \"born\": 1974, \"person\": 1}, {\"id\": 2, \"name\": \"asha\", \"phone\": null, \"born\": 1975, \"person\": 1}, {\"id\": 3, \"name\": \"asha\", \"phone\": null, \"born\": null, \"person\": 1}]}\n",
+          "note": "the same letters, but another year or no year"
+        },
+        {
+          "input": "1\n{\"cap\": 2, \"records\": [{\"id\": 4, \"name\": \"asha\", \"phone\": \"9820010000\", \"born\": 1974, \"person\": 1}, {\"id\": 3, \"name\": \"lata\", \"phone\": \"9820010000\", \"born\": 1974, \"person\": 2}, {\"id\": 2, \"name\": \"ashu\", \"phone\": \"9820010000\", \"born\": 1974, \"person\": 3}, {\"id\": 1, \"name\": \"zo\\u00eb\", \"phone\": \"9820010000\", \"born\": 1974, \"person\": 4}]}\n",
+          "note": "a pair shares a skipped block and a small one"
+        },
+        {
+          "input": "1\n{\"cap\": 3, \"records\": [{\"id\": 30, \"name\": \"asha\", \"phone\": \"9820012345\", \"born\": 1974, \"person\": 1}, {\"id\": 10, \"name\": \"asha\", \"phone\": \"9820012345\", \"born\": 1974, \"person\": 1}, {\"id\": 20, \"name\": \"asha\", \"phone\": \"9820012345\", \"born\": 1974, \"person\": 1}]}\n",
+          "note": "three records of one person in one block give three pairs"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          8,
+          "camp"
+        ],
+        [
+          4,
+          40,
+          8,
+          "missing"
+        ],
+        [
+          5,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          16,
+          "camp"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2,
+          3000,
+          "mix"
+        ],
+        [
+          12,
+          2,
+          3000,
+          "camp"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          12,
+          "missing"
+        ],
+        [
+          22,
+          150,
+          12,
+          "camp"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "You can find all records with one key without comparing any two records. What do you need for that?",
+    "Build a dict from key to its records, with keys of both kinds. Then look only inside each list that is not too long.",
+    "Remember every pair you asked about in a set, with the smaller place first, and skip it when it comes back in the other block."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²) per case",
+      "space": "O(n)",
+      "summary": "Look at every pair of records, test cheaply whether they share a block that is small enough, and only then ask."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · cap) per case",
+      "space": "O(n · cap)",
+      "summary": "Fill the blocks in one walk, then compare inside each block of at most cap records and remember the pairs already asked."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eight patient records and the table of all their pairs. Block after block lights up the few pairs that will be compared; the block of the camp's phone is too large and is skipped.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Eight records make 28 pairs. A block tells which of them are worth the slow comparison. At most 3 records in a block.","hi-Latn":"Aath records se 28 jodiyan banti hain. Block batata hai ki dheema milaan kin ke liye karna hai. Ek block mein zyada se zyada 3 records."},"panels":[{"type":"cells","rows":[[null,null,null,null,null,null,null,null],["",null,null,null,null,null,null,null],["","",null,null,null,null,null,null],["","","",null,null,null,null,null],["","","","",null,null,null,null],["","","","","",null,null,null],["","","","","","",null,null],["","","","","","","",null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["1 asha","2 lata","3 ashok","4 lataa","5 om","6 usha","7 asha","8 ravi"],"colNames":["1","2","3","4","5","6","7","8"]}],"readouts":[{"label":{"en":"compared","hi-Latn":"milaaye"},"value":"0","tone":"good"},{"label":{"en":"all pairs","hi-Latn":"saari jodiyan"},"value":"28","tone":"mute"}]},{"caption":{"en":"Block phone ...0101: records 1, 7. New pairs: 1. Compared before in another block: 0.","hi-Latn":"Block phone ...0101: records 1, 7. Nayi jodiyan: 1. Doosre block mein pehle milaayi hui: 0."},"panels":[{"type":"cells","rows":[[null,null,null,null,null,null,null,null],["",null,null,null,null,null,null,null],["","",null,null,null,null,null,null],["","","",null,null,null,null,null],["","","","",null,null,null,null],["","","","","",null,null,null],["yes","","","","","",null,null],["","","","","","","",null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["good",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["1 asha","2 lata","3 ashok","4 lataa","5 om","6 usha","7 asha","8 ravi"],"colNames":["1","2","3","4","5","6","7","8"]}],"readouts":[{"label":{"en":"compared","hi-Latn":"milaaye"},"value":"1","tone":"good"},{"label":{"en":"all pairs","hi-Latn":"saari jodiyan"},"value":"28","tone":"mute"}]},{"caption":{"en":"Block name ash, born 1970: records 1, 3, 7. New pairs: 2. Compared before in another block: 1.","hi-Latn":"Block name ash, saal 1970: records 1, 3, 7. Nayi jodiyan: 2. Doosre block mein pehle milaayi hui: 1."},"panels":[{"type":"cells","rows":[[null,null,null,null,null,null,null,null],["",null,null,null,null,null,null,null],["yes","",null,null,null,null,null,null],["","","",null,null,null,null,null],["","","","",null,null,null,null],["","","","","",null,null,null],["yes","","yes","","","",null,null],["","","","","","","",null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["good",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["main",null,"good",null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["1 asha","2 lata","3 ashok","4 lataa","5 om","6 usha","7 asha","8 ravi"],"colNames":["1","2","3","4","5","6","7","8"]}],"readouts":[{"label":{"en":"compared","hi-Latn":"milaaye"},"value":"3","tone":"good"},{"label":{"en":"all pairs","hi-Latn":"saari jodiyan"},"value":"28","tone":"mute"}]},{"caption":{"en":"Block phone ...7788: records 2, 4. New pairs: 1. Compared before in another block: 0.","hi-Latn":"Block phone ...7788: records 2, 4. Nayi jodiyan: 1. Doosre block mein pehle milaayi hui: 0."},"panels":[{"type":"cells","rows":[[null,null,null,null,null,null,null,null],["",null,null,null,null,null,null,null],["yes","",null,null,null,null,null,null],["","yes","",null,null,null,null,null],["","","","",null,null,null,null],["","","","","",null,null,null],["yes","","yes","","","",null,null],["","","","","","","",null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null],[null,"good",null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["main",null,"main",null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["1 asha","2 lata","3 ashok","4 lataa","5 om","6 usha","7 asha","8 ravi"],"colNames":["1","2","3","4","5","6","7","8"]}],"readouts":[{"label":{"en":"compared","hi-Latn":"milaaye"},"value":"4","tone":"good"},{"label":{"en":"all pairs","hi-Latn":"saari jodiyan"},"value":"28","tone":"mute"}]},{"caption":{"en":"Block name lat, born 1955: records 2, 4. New pairs: 0. Compared before in another block: 1.","hi-Latn":"Block name lat, saal 1955: records 2, 4. Nayi jodiyan: 0. Doosre block mein pehle milaayi hui: 1."},"panels":[{"type":"cells","rows":[[null,null,null,null,null,null,null,null],["",null,null,null,null,null,null,null],["yes","",null,null,null,null,null,null],["","yes","",null,null,null,null,null],["","","","",null,null,null,null],["","","","","",null,null,null],["yes","","yes","","","",null,null],["","","","","","","",null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null],[null,"main",null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["main",null,"main",null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["1 asha","2 lata","3 ashok","4 lataa","5 om","6 usha","7 asha","8 ravi"],"colNames":["1","2","3","4","5","6","7","8"]}],"readouts":[{"label":{"en":"compared","hi-Latn":"milaaye"},"value":"4","tone":"good"},{"label":{"en":"all pairs","hi-Latn":"saari jodiyan"},"value":"28","tone":"mute"}]},{"caption":{"en":"Block phone ...0000: records 3, 5, 6, 8. That is 4 records, more than 3, so the block is skipped.","hi-Latn":"Block phone ...0000: records 3, 5, 6, 8. Ye 4 records hain, 3 se zyada, isliye block chhoda jaata hai."},"panels":[{"type":"cells","rows":[[null,null,null,null,null,null,null,null],["",null,null,null,null,null,null,null],["yes","",null,null,null,null,null,null],["","yes","",null,null,null,null,null],["","","no","",null,null,null,null],["","","no","","no",null,null,null],["yes","","yes","","","",null,null],["","","no","","no","no","",null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null],[null,"main",null,null,null,null,null,null],[null,null,"bad",null,null,null,null,null],[null,null,"bad",null,"bad",null,null,null],["main",null,"main",null,null,null,null,null],[null,null,"bad",null,"bad","bad",null,null]],"rowNames":["1 asha","2 lata","3 ashok","4 lataa","5 om","6 usha","7 asha","8 ravi"],"colNames":["1","2","3","4","5","6","7","8"]}],"readouts":[{"label":{"en":"compared","hi-Latn":"milaaye"},"value":"4","tone":"good"},{"label":{"en":"all pairs","hi-Latn":"saari jodiyan"},"value":"28","tone":"mute"}]},{"caption":{"en":"4 slow comparisons in place of 28. The pairs of the skipped block are compared only if another block brings them.","hi-Latn":"4 dheeme milaan, 28 ki jagah. Chhode hue block ki jodiyan tabhi milaayi jaati hain jab doosra block unhe laaye."},"panels":[{"type":"cells","rows":[[null,null,null,null,null,null,null,null],["",null,null,null,null,null,null,null],["yes","",null,null,null,null,null,null],["","yes","",null,null,null,null,null],["","","no","",null,null,null,null],["","","no","","no",null,null,null],["yes","","yes","","","",null,null],["","","no","","no","no","",null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null],[null,"main",null,null,null,null,null,null],[null,null,"bad",null,null,null,null,null],[null,null,"bad",null,"bad",null,null,null],["main",null,"main",null,null,null,null,null],[null,null,"bad",null,"bad","bad",null,null]],"rowNames":["1 asha","2 lata","3 ashok","4 lataa","5 om","6 usha","7 asha","8 ravi"],"colNames":["1","2","3","4","5","6","7","8"]}],"readouts":[{"label":{"en":"compared","hi-Latn":"milaaye"},"value":"4","tone":"good"},{"label":{"en":"all pairs","hi-Latn":"saari jodiyan"},"value":"28","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "60,000 records make 1.8 billion pairs. How do you avoid comparing them all?",
+    "back": "Give each record a few cheap keys, compare only inside a key's block, skip blocks made by a value everybody has, and ask about each pair once. The price: a pair that shares no key is missed."
+  },
+  "related": [
+    "fde-points-before-we-join",
+    "fde-names-written-by-ear",
+    "fde-matches-that-pull-in-more"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Blocking Keys se Tez Record Matching",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `cap` aur `records`. Case mein record ke paas `person` bhi hai, yaani asli insaan ka number; program tumhe call karne se pehle use nikaal leta hai. JSON mein `None` ko `null` likhte hain.",
+      "output_format": "Har case ke liye JSON ki ek line: `asked`, yaani tumne `same` ko kitni baar call kiya, aur `pairs`, tumhari jodiyan sort ki hui.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of records ≤ 3000`, aur saare cases milakar zyada se zyada `12000`\n- `2 ≤ cap ≤ 50`\n- `1 ≤ id ≤ 99999`, ek case mein sab alag",
+      "statement_rules": {
+        "output_when_empty": "Records na hon, ya koi do ek block mein na hon, to kuch nahi poochha jaata aur jodiyon ki list khaali hai.",
+        "ties": "Jo jodi do blocks mein saath hai uske baare mein ek hi baar poochho."
+      },
+      "hints": [
+        "Ek key wale saare records bina kisi do ko milaaye mil sakte hain. Uske liye kya chahiye?",
+        "Key se uske records ka dict banao, dono tarah ki keys ke saath. Phir sirf un lists ke andar dekho jo bahut lambi nahi hain.",
+        "Jis jodi ke baare mein poochh liya use set mein yaad rakho, chhoti jagah pehle, aur doosre block mein wapas aaye to chhod do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Records ki har jodi dekho, saste mein jaancho ki wo kisi kaafi chhote block mein saath hain ya nahi, aur tabhi poochho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek chakkar mein blocks bharo, phir cap tak ke har block ke andar milaao aur poochhi hui jodiyan yaad rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Record 1 aur 2 ke aakhri chaar digits `2345` same hain. Record 1 aur 3 mein `ash` aur 1974 same hain. Chhe ki jagah do sawaal, aur doosre se jodi milti hai."
+            },
+            {
+              "explanation": "Case 1: record 7 aur 5 dono blocks mein saath hain aur ek hi baar poochha jaata hai. Record 9 aur 8 mein na phone hai na saal, isliye wo kisi block mein nahi. Case 2: phone block mein 3 records hain, 2 se zyada, isliye chhoda jaata hai; 1 aur 3 phir bhi name aur saal se mil jaate hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aath patient records aur unki saari jodiyon ki table. Ek ke baad ek block un thodi jodiyon ko roshan karta hai jo milaayi jaayengi; camp ke phone wala block bahut bada hai aur chhoda jaata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "60,000 records se 1.8 arab jodiyan banti hain. Sabko milaane se kaise bachoge?",
+        "back": "Har record ko kuch sasti keys do, sirf ek key ke block ke andar milaao, sabke paas wali value ke block chhod do, aur har jodi ke baare mein ek baar poochho. Keemat: jis jodi ki koi key same nahi, wo chhoot jaati hai."
+      }
+    }
+  }
+}

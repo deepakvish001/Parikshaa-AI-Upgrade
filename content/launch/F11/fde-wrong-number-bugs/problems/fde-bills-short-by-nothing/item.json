@@ -1,0 +1,420 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-bills-short-by-nothing",
+  "version": 1,
+  "title": "Fix: Fully Paid Bills Listed as Short",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1720,
+  "tags": {
+    "topics": [
+      "billing",
+      "money"
+    ],
+    "patterns": [
+      "float-money",
+      "exact-decimal-arithmetic"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, bakery chain, numbers and tests; the common slip of keeping money in binary fractions and comparing sums for equality.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "The number is wrong",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one evening as JSON: `bills`, a list of `{\"no\": ..., \"lines\": [{\"item\", \"qty\", \"rate\"}, ...], \"paid\": [{\"by\", \"amount\"}, ...]}`. The given program reads it for you.",
+  "output_format": "For every case one line of JSON: the dict that `close_day` returned. All sums are whole numbers of paise.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of bills ≤ 20`\n- `1 ≤ lines of a bill ≤ 6, 0 ≤ payments of a bill ≤ 4`\n- `0 < qty ≤ 500, 0 < rate ≤ 20000`\n- `-100000 ≤ amount ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "bills",
+      "type": "int",
+      "min": 0,
+      "max": 20,
+      "note": "how many bills"
+    },
+    {
+      "name": "lines",
+      "type": "int",
+      "min": 1,
+      "max": 6,
+      "note": "lines of one bill"
+    },
+    {
+      "name": "payments",
+      "type": "int",
+      "min": 0,
+      "max": 4,
+      "note": "payments of one bill"
+    },
+    {
+      "name": "qty",
+      "type": "float",
+      "min": 0,
+      "max": 500,
+      "note": "as text, at most 3 decimals"
+    },
+    {
+      "name": "rate",
+      "type": "float",
+      "min": 0,
+      "max": 20000,
+      "note": "as text, at most 2 decimals"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without bills due and paid are 0, by is an empty dict and open an empty list.",
+    "floating": "No decimals in the output: every sum is a whole number of paise."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-found.py"
+      },
+      "expect": "WA",
+      "why": "The program as it was found: it keeps rupees in floats, so equal sums differ in the last bits and paise are cut off."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-while-reading.py"
+      },
+      "expect": "WA",
+      "why": "Works in paise, but makes them with int(float * 100), which turns \"19.99\" into 1998 because the product is a hair below 1999."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgives-one-paisa.py"
+      },
+      "expect": "WA",
+      "why": "Lets a bill pass when it is off by a paisa. The list gets short, and bills that really lack one paisa are gone from it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-halves-to-the-even-paisa.py"
+      },
+      "expect": "WA",
+      "why": "Rounds lines with Python's own round, which takes half a paisa to the even neighbour and not up."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-multiplies-in-floats.py"
+      },
+      "expect": "WA",
+      "why": "Adds in whole paise, but still multiplies quantity and rate as floats, so a line that ends in half a paisa can fall just below the half."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"bills\": [{\"no\": 201, \"lines\": [{\"item\": \"bun\", \"qty\": \"2\", \"rate\": \"40.50\"}, {\"item\": \"khari\", \"qty\": \"0.500\", \"rate\": \"180\"}], \"paid\": [{\"by\": \"upi\", \"amount\": \"171.00\"}]}, {\"no\": 202, \"lines\": [{\"item\": \"rusk\", \"qty\": \"0.250\", \"rate\": \"99\"}], \"paid\": [{\"by\": \"cash\", \"amount\": \"20\"}]}]}\n",
+          "expected": "{\"by\": {\"cash\": 2000, \"upi\": 17100}, \"due\": 19600, \"open\": [{\"no\": 202, \"short\": 500}], \"paid\": 19100}\n",
+          "explanation": "Bill 201 comes to 81.00 + 90.00 and is paid. Bill 202 comes to 24.75, which is 25 rupees in cash, and 5 rupees are missing."
+        },
+        {
+          "input": "2\n{\"bills\": [{\"no\": 203, \"lines\": [{\"item\": \"bun\", \"qty\": \"1\", \"rate\": \"10.20\"}, {\"item\": \"rusk\", \"qty\": \"1\", \"rate\": \"19.90\"}], \"paid\": [{\"by\": \"upi\", \"amount\": \"30.10\"}]}, {\"no\": 204, \"lines\": [{\"item\": \"plum cake\", \"qty\": \"1\", \"rate\": \"1,250.50\"}], \"paid\": [{\"by\": \"card\", \"amount\": \"1,000\"}, {\"by\": \"upi\", \"amount\": \"250.49\"}]}]}\n{\"bills\": [{\"no\": 205, \"lines\": [{\"item\": \"khari\", \"qty\": \"0.250\", \"rate\": \"99.70\"}], \"paid\": [{\"by\": \"upi\", \"amount\": \"24.93\"}]}]}\n",
+          "expected": "{\"by\": {\"card\": 100000, \"upi\": 28059}, \"due\": 128060, \"open\": [{\"no\": 204, \"short\": 1}], \"paid\": 128059}\n{\"by\": {\"upi\": 2493}, \"due\": 2493, \"open\": [], \"paid\": 2493}\n",
+          "explanation": "Case 1: bill 203 is paid to the paisa. Bill 204 really lacks one paisa, so it is open. Case 2: the line comes to 24.925, half a paisa goes up, so 24.93."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"bills\": []}\n",
+          "note": "no bills"
+        },
+        {
+          "input": "1\n{\"bills\": [{\"no\": 1, \"lines\": [{\"item\": \"bun\", \"qty\": \"1\", \"rate\": \"0.01\"}], \"paid\": []}]}\n",
+          "note": "the smallest bill, not paid"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"bills\": [{\"no\": 1, \"lines\": [{\"item\": \"bun\", \"qty\": \"1\", \"rate\": \"12.50\"}], \"paid\": [{\"by\": \"cash\", \"amount\": \"13\"}]}, {\"no\": 2, \"lines\": [{\"item\": \"bun\", \"qty\": \"1\", \"rate\": \"12.49\"}], \"paid\": [{\"by\": \"cash\", \"amount\": \"12\"}]}]}\n",
+          "note": "cash: exactly half a rupee goes up, one paisa less goes down"
+        },
+        {
+          "input": "1\n{\"bills\": [{\"no\": 1, \"lines\": [{\"item\": \"bun\", \"qty\": \"1\", \"rate\": \"19.99\"}], \"paid\": [{\"by\": \"upi\", \"amount\": \"20.00\"}]}, {\"no\": 2, \"lines\": [{\"item\": \"bun\", \"qty\": \"1\", \"rate\": \"19.99\"}], \"paid\": [{\"by\": \"upi\", \"amount\": \"19.98\"}]}]}\n",
+          "note": "one paisa too much and one too little"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"bills\": [{\"no\": 1, \"lines\": [{\"item\": \"bun\", \"qty\": \"3\", \"rate\": \"0.10\"}], \"paid\": [{\"by\": \"upi\", \"amount\": \"0.10\"}, {\"by\": \"card\", \"amount\": \"0.20\"}]}]}\n",
+          "note": "tenths that do not add up in a float"
+        },
+        {
+          "input": "1\n{\"bills\": [{\"no\": 1, \"lines\": [{\"item\": \"rusk\", \"qty\": \"1\", \"rate\": \"79.90\"}], \"paid\": [{\"by\": \"cash\", \"amount\": \"100\"}, {\"by\": \"cash\", \"amount\": \"-20\"}]}, {\"no\": 2, \"lines\": [{\"item\": \"rusk\", \"qty\": \"1\", \"rate\": \"79.90\"}], \"paid\": [{\"by\": \"upi\", \"amount\": \"100\"}, {\"by\": \"cash\", \"amount\": \"-20.1\"}]}]}\n",
+          "note": "money handed back"
+        },
+        {
+          "input": "1\n{\"bills\": [{\"no\": 1, \"lines\": [{\"item\": \"khari\", \"qty\": \"0.250\", \"rate\": \"99\"}], \"paid\": []}]}\n",
+          "note": "a bill without payments is not rounded to rupees"
+        },
+        {
+          "input": "1\n{\"bills\": [{\"no\": 1, \"lines\": [{\"item\": \"khari\", \"qty\": \"1.005\", \"rate\": \"1.00\"}, {\"item\": \"bun\", \"qty\": \"0.050\", \"rate\": \"8.70\"}, {\"item\": \"rusk\", \"qty\": \"0.150\", \"rate\": \"0.30\"}], \"paid\": [{\"by\": \"upi\", \"amount\": \"1.50\"}]}]}\n",
+          "note": "lines that end in exactly half a paisa"
+        },
+        {
+          "input": "1\n{\"bills\": [{\"no\": 1, \"lines\": [{\"item\": \"khari\", \"qty\": \"0.005\", \"rate\": \"1.00\"}, {\"item\": \"khari\", \"qty\": \"0.005\", \"rate\": \"1.00\"}, {\"item\": \"khari\", \"qty\": \"0.004\", \"rate\": \"1.00\"}], \"paid\": [{\"by\": \"card\", \"amount\": \"0.02\"}]}]}\n",
+          "note": "each line is rounded, not the bill"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          4,
+          "cash"
+        ],
+        [
+          4,
+          40,
+          4,
+          "halves"
+        ],
+        [
+          5,
+          60,
+          6,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          5,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          150,
+          20,
+          "mix"
+        ],
+        [
+          12,
+          150,
+          20,
+          "halves"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          8,
+          "halves"
+        ],
+        [
+          22,
+          200,
+          8,
+          "cash"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Print `due - paid` for the first bill of sample 2 without rounding it. Where does this tiny number come from, if every price has two decimals?",
+    "A difference smaller than a paisa cannot exist in the shop. In which unit could it not exist in the program either?",
+    "Read every text as a whole number, paise for money and grams for `qty`, without a float on the way. A line is then `grams * paise / 1000`, rounded with whole numbers."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) per case, with slow fractions",
+      "space": "O(n)",
+      "summary": "Do the whole evening in exact fractions of a rupee and round only where the rules round."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per case, for n lines and payments",
+      "space": "O(n)",
+      "summary": "Turn every text into a whole number of paise or grams as it is read, and never leave whole numbers again."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Two sums of money look equal and `==` says they are not. What do you do?",
+    "back": "Leave floats: read the text straight into whole paise (or `Decimal`), add and compare exactly, and write down where and how a half is rounded. A tolerance only hides real differences."
+  },
+  "related": [
+    "fde-wage-slips-never-match",
+    "fde-early-bread-in-yesterday",
+    "py-shop-bill-bad-amounts"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: Poore Bhare Bill bhi Kam Dikhte Hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek shaam JSON mein hai: `bills`, `{\"no\": ..., \"lines\": [{\"item\", \"qty\", \"rate\"}, ...], \"paid\": [{\"by\", \"amount\"}, ...]}` ki list. Diya gaya program ise khud padhta hai.",
+      "output_format": "Har case ke liye JSON ki ek line: wo dict jo `close_day` ne return kiya. Saare jod paise ke poore numbers hain.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of bills ≤ 20`\n- `1 ≤ lines of a bill ≤ 6, 0 ≤ payments of a bill ≤ 4`\n- `0 < qty ≤ 500, 0 < rate ≤ 20000`\n- `-100000 ≤ amount ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Bills na hon to due aur paid 0 hain, by khaali dict aur open khaali list hai.",
+        "floating": "Output mein decimals nahi: har jod paise ka poora number hai."
+      },
+      "hints": [
+        "Sample 2 ke pehle bill ka `due - paid` bina round kiye print karo. Har daam mein do hi decimals hain, to ye chhota sa number kahan se aaya?",
+        "Dukaan mein ek paise se chhota fark ho hi nahi sakta. Kis unit mein wo program mein bhi nahi ho sakta?",
+        "Har text ko poore number ki tarah padho, paisa paise mein aur `qty` gram mein, beech mein float ke bina. Tab line `grams * paise / 1000` hai, poore numbers se round ki hui."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poori shaam rupaye ke exact fractions mein karo, aur round sirf wahin karo jahan niyam kehte hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har text ko padhte hi paise ya gram ke poore number mein badlo, aur phir kabhi poore numbers se bahar mat jao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Bill 201 ka due 81.00 + 90.00 hai aur poora diya gaya. Bill 202 ka due 24.75 hai, cash mein 25 rupaye, aur 5 rupaye kam hain."
+            },
+            {
+              "explanation": "Case 1: bill 203 paise tak poora hai. Bill 204 mein sach mein ek paisa kam hai, isliye wo open hai. Case 2: line 24.925 ki hai, aadha paisa upar jaata hai, isliye 24.93."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Paise ke do jod barabar dikhte hain aur `==` kehta hai ki nahi hain. Kya karoge?",
+        "back": "Float chhodo: text ko seedha poore paise (ya `Decimal`) mein padho, exact jodo aur compare karo, aur likho ki aadha kahan aur kaise round hota hai. Tolerance sirf asli fark chhupata hai."
+      }
+    }
+  }
+}

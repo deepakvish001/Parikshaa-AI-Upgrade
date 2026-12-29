@@ -1,0 +1,387 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-camp-list-meets-shop-list",
+  "version": 1,
+  "title": "Match Patients by Phone, Email, Then Name",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "data-cleaning"
+    ],
+    "patterns": [
+      "match-cascade",
+      "narrowing-candidates"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of matching on the strongest field first and falling back to weaker ones.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Same record or not",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `patients`, the camp's list, and `shop`, the shop's list. Your function is called once for each patient. In JSON, `None` is `null`.",
+  "output_format": "For every patient, in order, one line of JSON: the patient's id under `patient`, and your `how` and `ids`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of patients ≤ 40`\n- `0 ≤ number of customers ≤ 200`\n- the ids inside one list are different; a text is never empty",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "patients",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "shop",
+      "type": "int",
+      "min": 0,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With an empty shop list every patient is new.",
+    "ties": "Two or more fitting customers are never settled by order; the next step decides, or somebody asks."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-missing-fits-missing.py"
+      },
+      "expect": "WA",
+      "why": "Lets a missing email fit another missing email, so strangers who both gave none are joined."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-searches-everybody-again.py"
+      },
+      "expect": "WA",
+      "why": "Looks through the whole shop list in every step and forgets the family that the phone had found."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-the-first-of-many.py"
+      },
+      "expect": "WA",
+      "why": "Takes the first customer with this phone, who may be the patient's brother."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-fit-means-new.py"
+      },
+      "expect": "WA",
+      "why": "Calls the patient new when a later step fits nobody, although the phone had already found a family."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"patients\": [{\"id\": \"c1\", \"phone\": \"9820012345\", \"email\": \"asha@mail.example\", \"name\": \"asha rao\", \"city\": \"satara\"}, {\"id\": \"c2\", \"phone\": \"9000000001\", \"email\": \"lata@mail.example\", \"name\": \"lata kale\", \"city\": \"karad\"}, {\"id\": \"c3\", \"phone\": \"9000000002\", \"email\": \"om@mail.example\", \"name\": \"om patil\", \"city\": \"wai\"}], \"shop\": [{\"id\": \"s1\", \"phone\": \"9820012345\", \"email\": \"a.rao@mail.example\", \"name\": \"asha s rao\", \"city\": \"satara\"}, {\"id\": \"s2\", \"phone\": \"9111111111\", \"email\": \"lata@mail.example\", \"name\": \"lata kale\", \"city\": \"pune\"}]}\n",
+          "expected": "{\"how\": \"phone\", \"ids\": [\"s1\"], \"patient\": \"c1\"}\n{\"how\": \"email\", \"ids\": [\"s2\"], \"patient\": \"c2\"}\n{\"how\": \"new\", \"ids\": [], \"patient\": \"c3\"}\n",
+          "explanation": "Patient c1 has the phone of s1. Patient c2 has a new phone, but the email of s2. Nothing of c3 is in the shop's list."
+        },
+        {
+          "input": "1\n{\"patients\": [{\"id\": \"c4\", \"phone\": \"9820055555\", \"email\": null, \"name\": \"ravi rao\", \"city\": \"karad\"}, {\"id\": \"c5\", \"phone\": \"9820055555\", \"email\": null, \"name\": \"nita rao\", \"city\": \"karad\"}], \"shop\": [{\"id\": \"s4\", \"phone\": \"9820055555\", \"email\": null, \"name\": \"usha rao\", \"city\": \"karad\"}, {\"id\": \"s5\", \"phone\": \"9820055555\", \"email\": \"ravi@mail.example\", \"name\": \"ravi rao\", \"city\": \"karad\"}, {\"id\": \"s6\", \"phone\": \"9333333333\", \"email\": null, \"name\": \"ravi rao\", \"city\": \"karad\"}]}\n",
+          "expected": "{\"how\": \"name and city\", \"ids\": [\"s5\"], \"patient\": \"c4\"}\n{\"how\": \"ask\", \"ids\": [\"s4\", \"s5\"], \"patient\": \"c5\"}\n",
+          "explanation": "The phone belongs to s4 and s5. For c4 the name decides between these two; s6 is another Ravi Rao and was out after step 1. For c5 the name fits nobody, so somebody asks about s4 and s5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"patients\": [{\"id\": \"c1\", \"phone\": \"9820012345\", \"email\": null, \"name\": \"asha rao\", \"city\": \"satara\"}], \"shop\": []}\n",
+          "note": "an empty shop list"
+        },
+        {
+          "input": "1\n{\"patients\": [{\"id\": \"c1\", \"phone\": null, \"email\": null, \"name\": null, \"city\": null}], \"shop\": [{\"id\": \"s1\", \"phone\": null, \"email\": null, \"name\": null, \"city\": null}]}\n",
+          "note": "a patient about whom nothing is known"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"patients\": [{\"id\": \"c1\", \"phone\": \"9820012345\", \"email\": null, \"name\": null, \"city\": null}], \"shop\": [{\"id\": \"s1\", \"phone\": \"9820012345\", \"email\": null, \"name\": null, \"city\": null}, {\"id\": \"s2\", \"phone\": \"9820012346\", \"email\": null, \"name\": null, \"city\": null}]}\n",
+          "note": "exactly one fits"
+        },
+        {
+          "input": "1\n{\"patients\": [{\"id\": \"c1\", \"phone\": \"9820012345\", \"email\": null, \"name\": null, \"city\": null}], \"shop\": [{\"id\": \"s2\", \"phone\": \"9820012345\", \"email\": null, \"name\": null, \"city\": null}, {\"id\": \"s1\", \"phone\": \"9820012345\", \"email\": null, \"name\": null, \"city\": null}]}\n",
+          "note": "exactly two fit, and nothing more is known"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"patients\": [{\"id\": \"c1\", \"phone\": \"9820012345\", \"email\": \"eye@mail.example\", \"name\": \"asha rao\", \"city\": \"wai\"}], \"shop\": [{\"id\": \"s1\", \"phone\": \"9820012345\", \"email\": null, \"name\": \"asha rao\", \"city\": \"wai\"}, {\"id\": \"s2\", \"phone\": \"9820012345\", \"email\": null, \"name\": \"usha rao\", \"city\": \"wai\"}, {\"id\": \"s3\", \"phone\": \"9000000000\", \"email\": \"eye@mail.example\", \"name\": \"om patil\", \"city\": \"karad\"}]}\n",
+          "note": "the email of a stranger must not pull us out of the family"
+        },
+        {
+          "input": "1\n{\"patients\": [{\"id\": \"c1\", \"phone\": null, \"email\": null, \"name\": \"asha rao\", \"city\": \"wai\"}, {\"id\": \"c2\", \"phone\": null, \"email\": null, \"name\": \"asha rao\", \"city\": null}], \"shop\": [{\"id\": \"s1\", \"phone\": null, \"email\": null, \"name\": \"asha rao\", \"city\": \"karad\"}, {\"id\": \"s2\", \"phone\": null, \"email\": null, \"name\": \"asha rao\", \"city\": null}]}\n",
+          "note": "the same name in another city, and a name without a city"
+        },
+        {
+          "input": "1\n{\"patients\": [{\"id\": \"c1\", \"phone\": \"9820012345\", \"email\": \"rao@mail.example\", \"name\": \"usha rao\", \"city\": \"wai\"}], \"shop\": [{\"id\": \"s1\", \"phone\": \"9820012345\", \"email\": \"rao@mail.example\", \"name\": \"asha rao\", \"city\": \"wai\"}, {\"id\": \"s2\", \"phone\": \"9820012345\", \"email\": \"rao@mail.example\", \"name\": \"usha rao\", \"city\": \"wai\"}, {\"id\": \"s3\", \"phone\": \"9820012345\", \"email\": null, \"name\": \"usha rao\", \"city\": \"wai\"}]}\n",
+          "note": "the email narrows three people to two, and the name decides"
+        },
+        {
+          "input": "1\n{\"patients\": [{\"id\": \"c1\", \"phone\": \"9000000009\", \"email\": null, \"name\": \"asha rao\", \"city\": \"wai\"}], \"shop\": [{\"id\": \"s7\", \"phone\": \"9820012345\", \"email\": null, \"name\": \"asha rao\", \"city\": \"wai\"}, {\"id\": \"s3\", \"phone\": \"9820012346\", \"email\": null, \"name\": \"asha rao\", \"city\": \"wai\"}]}\n",
+          "note": "two namesakes in one city"
+        },
+        {
+          "input": "1\n{\"patients\": [{\"id\": \"c1\", \"phone\": \"9820012345\", \"email\": null, \"name\": \"zo\\u00eb\", \"city\": \"wai\"}, {\"id\": \"c2\", \"phone\": null, \"email\": null, \"name\": \"zo\\u00eb\", \"city\": \"wai\"}], \"shop\": [{\"id\": \"s1\", \"phone\": \"9820012345\", \"email\": null, \"name\": \"zo\\u00eb\", \"city\": \"wai\"}]}\n",
+          "note": "two patients are the same customer: both are found"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "family"
+        ],
+        [
+          4,
+          40,
+          6,
+          "blank"
+        ],
+        [
+          5,
+          40,
+          10,
+          "family"
+        ],
+        [
+          6,
+          60,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          10,
+          200,
+          "mix"
+        ],
+        [
+          12,
+          10,
+          200,
+          "family"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          120,
+          10,
+          "family"
+        ],
+        [
+          22,
+          120,
+          10,
+          "blank"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A family shares one phone. After step 1 finds three people, who may still be the answer in step 2?",
+    "Keep one list of candidates and one note of whether it was ever narrowed. Each step makes a shorter list from it.",
+    "Replace the candidates only when two or more fit. When none fits, the old list goes on to the next step."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s) per patient",
+      "space": "O(s)",
+      "summary": "Write for every customer which of the three steps it fits, then read the possible outcomes from these marks one after the other."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s) per patient",
+      "space": "O(s)",
+      "summary": "One loop over the three steps that shrinks a single list of candidates and stops at the first single fit."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "The phone fits three customers. What do you do with the email?",
+    "back": "Look for it only among those three. If it fits none of them it says nothing, and the three stay; if the last field cannot decide either, a person asks."
+  },
+  "related": [
+    "fde-one-phone-five-patients",
+    "fde-points-before-we-join",
+    "fde-names-written-by-ear"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Phone, Email, Phir Naam se Patient Match",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `patients`, yaani camp ki list, aur `shop`, yaani shop ki list. Tumhara function har patient ke liye ek baar call hota hai. JSON mein `None` ko `null` likhte hain.",
+      "output_format": "Har patient ke liye kram se JSON ki ek line: `patient` mein patient ki id, aur tumhare `how` aur `ids`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of patients ≤ 40`\n- `0 ≤ number of customers ≤ 200`\n- ek list ke andar ids alag hain; text kabhi khaali nahi hai",
+      "statement_rules": {
+        "output_when_empty": "Shop list khaali ho to har patient new hai.",
+        "ties": "Do ya zyada jamne wale customers ka faisla kram se nahi hota; agla step karta hai, ya kisi se poochhte hain."
+      },
+      "hints": [
+        "Ek parivaar ek hi phone deta hai. Step 1 mein teen log mile, to step 2 mein jawab kaun ho sakta hai?",
+        "Candidates ki ek list rakho aur ye yaad rakho ki wo kabhi chhoti hui ya nahi. Har step us se ek chhoti list banata hai.",
+        "Candidates tabhi badlo jab do ya zyada jamein. Koi na jame to purani list hi agle step mein jaati hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har customer ke liye likho ki wo teen mein se kis step par jamta hai, phir in nishaanon se ek ek karke natije padho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Teen steps par ek loop jo candidates ki ek hi list ko chhota karta hai aur pehle akele fit par rukta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Patient c1 ka phone s1 wala hai. Patient c2 ka phone naya hai, par email s2 wala hai. c3 ka kuch bhi shop list mein nahi hai."
+            },
+            {
+              "explanation": "Phone s4 aur s5 dono ka hai. c4 ke liye name in do mein se faisla karta hai; s6 doosra Ravi Rao hai aur step 1 ke baad bahar tha. c5 ka name kisi par nahi jamta, isliye s4 aur s5 ke baare mein poochhna hoga."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Phone teen customers par jamta hai. Ab email ka kya karoge?",
+        "back": "Use sirf un teen mein dhoondho. Kisi par na jame to us se kuch pata nahi chala, aur teeno bache rehte hain; aakhri field bhi faisla na kare to koi insaan poochhta hai."
+      }
+    }
+  }
+}

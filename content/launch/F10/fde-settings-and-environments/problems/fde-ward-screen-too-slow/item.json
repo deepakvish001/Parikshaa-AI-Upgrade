@@ -1,0 +1,365 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-ward-screen-too-slow",
+  "version": 1,
+  "title": "Layered Settings: Environment over File over Defaults",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "settings",
+      "apis"
+    ],
+    "patterns": [
+      "layered-settings",
+      "precedence"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, hospital, names, numbers and tests; the common practice of laying the environment over a file over the defaults.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f10",
+      "module": "Settings and environments",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of servers. Each of the next `t` lines is one server as JSON: `defaults`, `file` and `env`, each a dict from names to values.",
+  "output_format": "For every server one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- at most 12 names in each dict\n- a value is a whole number, `true`, `false`, a text of at most 40 letters or, in `file` and `env`, `null`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no settings in `defaults` the answer is the empty dict `{}`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-zero-and-false.py"
+      },
+      "expect": "WA",
+      "why": "Tests the value itself, so a chosen 0, false or empty text counts as not set."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-file-over-environment.py"
+      },
+      "expect": "WA",
+      "why": "Opens the file first, so a value given at the start of the program never wins over the file."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-null-is-a-value.py"
+      },
+      "expect": "WA",
+      "why": "Asks only whether the name is there, so a null in the file hides the default."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"defaults\": {\"refresh_seconds\": 60, \"beds_per_page\": 8, \"title\": \"Ward\"}, \"file\": {\"refresh_seconds\": 15, \"refresh_rate\": 5}, \"env\": {\"title\": \"Karur, first floor\"}}\n",
+          "expected": "{\"beds_per_page\": {\"from\": \"default\", \"value\": 8}, \"refresh_seconds\": {\"from\": \"file\", \"value\": 15}, \"title\": {\"from\": \"env\", \"value\": \"Karur, first floor\"}}\n",
+          "explanation": "The file gives the 15 seconds and the environment gives the title. `beds_per_page` is set nowhere else, so the default 8 stays. `refresh_rate` is not one of our settings and is left out."
+        },
+        {
+          "input": "2\n{\"defaults\": {\"refresh_seconds\": 60, \"sound_on\": true}, \"file\": {\"refresh_seconds\": 15, \"sound_on\": false}, \"env\": {\"refresh_seconds\": 60}}\n{\"defaults\": {\"keep_days\": 30, \"footer\": \"Call 101\"}, \"file\": {\"keep_days\": null, \"footer\": \"Call 105\"}, \"env\": {\"keep_days\": 0, \"footer\": null}}\n",
+          "expected": "{\"refresh_seconds\": {\"from\": \"env\", \"value\": 60}, \"sound_on\": {\"from\": \"file\", \"value\": false}}\n{\"footer\": {\"from\": \"file\", \"value\": \"Call 105\"}, \"keep_days\": {\"from\": \"env\", \"value\": 0}}\n",
+          "explanation": "On the first server an old 60 in the environment beats the technician's 15: this is what Sister Philomena saw. The `false` in the file is a real choice. On the second, `0` is a real value and `null` means that the search goes on."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"defaults\": {}, \"file\": {}, \"env\": {}}\n",
+          "note": "no settings at all"
+        },
+        {
+          "input": "1\n{\"defaults\": {\"port\": 8080}, \"file\": {}, \"env\": {}}\n",
+          "note": "one setting, only the default"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"defaults\": {\"port\": 8080}, \"file\": {\"port\": 8080}, \"env\": {\"port\": 8080}}\n",
+          "note": "the same value in all three places: the environment is named"
+        },
+        {
+          "input": "1\n{\"defaults\": {\"port\": 0}, \"file\": {\"port\": null}, \"env\": {\"port\": null}}\n",
+          "note": "null in both places falls to the default"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"defaults\": {\"sound_on\": true}, \"file\": {\"sound_on\": true}, \"env\": {\"sound_on\": false}}\n",
+          "note": "the environment turns something off"
+        },
+        {
+          "input": "1\n{\"defaults\": {\"footer\": \"Call 101\"}, \"file\": {\"footer\": \"\"}, \"env\": {}}\n",
+          "note": "an empty text is a choice"
+        },
+        {
+          "input": "1\n{\"defaults\": {\"port\": 1}, \"file\": {\"prot\": 2, \"Port\": 3}, \"env\": {\"PATH\": \"x\"}}\n",
+          "note": "names that are no settings of ours"
+        },
+        {
+          "input": "1\n{\"defaults\": {\"port\": 1}, \"file\": {\"port\": 2}, \"env\": {\"port\": null}}\n",
+          "note": "null in the environment, a value in the file"
+        },
+        {
+          "input": "1\n{\"defaults\": {\"title\": \"Ward\", \"port\": 1}, \"file\": {\"title\": null}, \"env\": {\"title\": \"दवा\"}}\n",
+          "note": "null in the file, a value in the environment"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          4,
+          "zero"
+        ],
+        [
+          4,
+          40,
+          4,
+          "null"
+        ],
+        [
+          5,
+          40,
+          5,
+          "both"
+        ],
+        [
+          6,
+          60,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          12,
+          "both"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          11,
+          "zero"
+        ],
+        [
+          22,
+          200,
+          11,
+          "null"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one name, in which order would you open the three places so that you may stop at the first value?",
+    "Look in `env` first, then in `file`, and take the default only when both have nothing.",
+    "\"Nothing\" means that `get` gives `None`. Ask `is not None`; a plain `if value` also throws away `0` and `false`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(d + f + e) per server, the names in the three places",
+      "space": "O(d)",
+      "summary": "Start with every default, lay the file's values over them, then lay the environment's values over that."
+    },
+    {
+      "name": "optimal",
+      "time": "O(d) per server, d the settings in defaults",
+      "space": "O(d)",
+      "summary": "For each name in defaults look in env, then in file, then take the default, and note the place where the search ended."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A setting stands in the defaults, the file and the environment. Which value is used, and what counts as \"not set\"?",
+    "back": "The environment, then the file, then the default. Only a missing name or null is \"not set\"; 0, false and an empty text are choices."
+  },
+  "related": [
+    "fde-install-stopped-at-two",
+    "fde-env-file-typed-by-hand",
+    "py-hostel-room-list-merge"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Layered Settings: Environment, Phir File, Phir Defaults",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, servers ki ginti. Agli `t` lines mein har ek server JSON mein hai: `defaults`, `file` aur `env`, teeno naam se value ke dict.",
+      "output_format": "Har server ke liye JSON ki ek line: tumhara return kiya hua dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- har dict mein zyada se zyada 12 naam\n- value ek poora number, `true`, `false`, zyada se zyada 40 letters ka text, ya `file` aur `env` mein `null` hoti hai",
+      "statement_rules": {
+        "output_when_empty": "`defaults` mein koi setting na ho to jawab khaali dict `{}` hai."
+      },
+      "hints": [
+        "Ek naam ke liye teeno jagah kis order mein khologe ki pehli value milte hi ruk sako?",
+        "Pehle `env` mein dekho, phir `file` mein, aur default tabhi lo jab dono mein kuch na ho.",
+        "\"Kuch nahi\" ka matlab hai ki `get` `None` deta hai. `is not None` poocho; sirf `if value` likhne se `0` aur `false` bhi chale jaate hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle saare defaults lo, unke upar file ki values rakho, phir unke upar environment ki values rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Defaults ke har naam ke liye env mein dekho, phir file mein, phir default lo, aur likho ki talaash kahan ruki."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "15 second file se aate hain aur title environment se. `beds_per_page` kahin aur set nahi hai, isliye default 8 rehta hai. `refresh_rate` hamari setting nahi hai, isliye chhod di jaati hai."
+            },
+            {
+              "explanation": "Pehle server par environment ka purana 60 technician ke 15 se jeet jaata hai: Sister Philomena ne yahi dekha tha. File ka `false` asli choice hai. Doosre par `0` asli value hai, aur `null` ka matlab hai ki talaash aage chalti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek setting defaults, file aur environment teeno mein hai. Kaunsi value use hogi, aur \"set nahi\" kya mana jaata hai?",
+        "back": "Pehle environment, phir file, phir default. Sirf missing naam ya null \"set nahi\" hai; 0, false aur khaali text choices hain."
+      }
+    }
+  }
+}

@@ -223,6 +223,27 @@ describe("holding it", () => {
     expect(calls.some((c) => c.path.startsWith("/attempts"))).toBe(false);
   });
 
+  it("takes someone off the panel who cannot hold it, and says why the server will not", async () => {
+    const panel = [{ userId: "u-nisha", name: "Nisha Rao", scored: true }, { userId: "u-farid", name: "Farid Khan", scored: false }];
+    let refuse = true;
+    const { user, calls } = open("interviews", [standing("r4", "invited")], live("r4"), {
+      "GET /interviews": [booked({ panel })],
+      "DELETE /hire/jobs/job-be/applications/dev/interview/panel/u-farid": () => (refuse ? refusal(409, "conflict", "They have scored it already, so they stay", ["scored"]) : { ok: true }),
+    });
+    await user.click(await screen.findByRole("button", { name: "Open: Dev Sharma" }));
+    expect(await screen.findByRole("list", { name: "Who holds it" })).toHaveTextContent("Nisha Rao, scoredFarid Khan");
+    expect(screen.queryByRole("button", { name: "Take Nisha Rao off the panel" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Take Farid Khan off the panel" }));
+    const ask = within(screen.getByRole("dialog", { name: "Take Farid Khan off the panel?" }));
+    expect(await violations()).toEqual([]);
+    await user.click(ask.getByRole("button", { name: "Take them off" }));
+    expect(await ask.findByRole("alert")).toHaveTextContent("They have scored it already, so they stay");
+    refuse = false;
+    await user.click(ask.getByRole("button", { name: "Take them off" }));
+    expect(await screen.findByText("Taken off. They are told.")).toBeInTheDocument();
+    expect(calls.filter((c) => c.key.startsWith("DELETE"))).toHaveLength(2);
+  });
+
   it("shows a hiring manager what is theirs to arrange, and someone who takes no interviews nothing", async () => {
     const waiting = [standing("r4", "pending")];
     const first = open("interviews", waiting, at("r4"), { "GET /interviews": [] }, { permissions: ["hire:review", "hire:decide", "hire:interview"] });
@@ -581,6 +602,20 @@ describe("the test", () => {
     show({ status: "done", attemptId: "att-1", detail }, { "GET /attempts/att-1/report": waiting });
     expect(await screen.findByText(/Ask someone who marks tests\./)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Mark it now" })).toBeNull();
+  });
+
+  it("says how many answers wait to be marked by hand, with the way there, and no score that would read as low", async () => {
+    const half = { ...REPORT, exam: { ...REPORT.exam, id: "exam-1" }, result: { ...REPORT.result, percent: 50 } };
+    const { unmount, container } = show({ status: "done", attemptId: "att-1", detail: { graded: false, toMark: 1 } }, { "GET /attempts/att-1/report": half }, { permissions: ["hire:review", "attempt:review", "attempt:grade"] });
+    expect(await screen.findByText("1 answer to mark by hand.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^Mark by hand/ })).toHaveAttribute("href", "/console/?marking=exam-1");
+    expect(screen.queryByText("50%")).toBeNull();
+    expect(screen.queryByText("Handed in, and being marked.")).toBeNull();
+    expect(await violations(container)).toEqual([]);
+    unmount();
+    show({ status: "done", attemptId: "att-1", detail: { graded: false, toMark: 2 } }, { "GET /attempts/att-1/report": half });
+    expect(await screen.findByText("2 answers to mark by hand.")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Mark by hand/ })).toBeNull();
   });
 
   it("asks for nothing until there is a test to read, or for someone who may not", async () => {

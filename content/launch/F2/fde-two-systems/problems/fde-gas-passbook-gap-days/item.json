@@ -1,0 +1,218 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-gas-passbook-gap-days",
+  "version": 1,
+  "title": "Fix: Balance Report Lists Too Many Wrong Days",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "dates",
+      "reconciliation"
+    ],
+    "patterns": [
+      "running-total",
+      "change-detection"
+    ],
+    "extra": [
+      "balance",
+      "lag",
+      "repair-a-query"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code",
+    "originality": "Written for Parikshaa: our own gas agency story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "Two systems, one truth",
+      "position": 7
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "**Repair the query in the editor.** It should list only the bank days on which a new difference between cash book and passbook began.\n\nA cooking gas agency's report is too long to use: a balance carries over, so 1 wrong entry makes that day wrong **and every day after it**.\n\n**Table** `cash_book` (billing software)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `entry_no` | INTEGER, primary key | |\n| `entry_dt` | TEXT, not null | ISO date |\n| `what` | TEXT, not null | free text; the oldest entry is the opening balance |\n| `paise` | INTEGER | money in is positive, money out is negative; NULL if the entry was struck out, and then it counts as 0 |\n\n**Table** `passbook` (bank)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `day` | TEXT, primary key | ISO date; there is **no row** for Sundays and bank holidays |\n| `closing_paise` | INTEGER, not null | the balance at the end of that day |\n\nEntries made on days when the bank is closed are part of the balance on the next bank day.\n\nFor each row of `passbook`:\n\n- `book_paise` is the sum of all entries dated on or before that `day` (0 if there are none).\n- `gap_paise` is `closing_paise` minus `book_paise`.\n- `new_gap` is `gap_paise` minus the `gap_paise` of the **bank day before it** in `passbook`. For the first bank day, take 0 as the gap before.\n\n**Return** `day`, `book_paise`, `closing_paise`, `gap_paise`, `new_gap` for only the bank days on which `new_gap` is not 0. Sort by `day`.",
+  "schema_sql": "CREATE TABLE cash_book (\n  entry_no INTEGER PRIMARY KEY,\n  entry_dt TEXT NOT NULL,\n  what TEXT NOT NULL,\n  paise INTEGER\n);\nCREATE TABLE passbook (\n  day TEXT PRIMARY KEY,\n  closing_paise INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO cash_book VALUES (1, '2026-11-02', 'opening balance', 1000000), (2, '2026-11-02', 'refills', 270900), (3, '2026-11-03', 'refills', 180600), (4, '2026-11-04', 'diesel', -50000), (5, '2026-11-04', 'refills', 90300), (6, '2026-11-05', 'refills', 270900), (7, '2026-11-06', 'salary', -400000);\nINSERT INTO passbook VALUES ('2026-11-02', 1270900), ('2026-11-03', 1441500), ('2026-11-04', 1481800), ('2026-11-05', 1752700), ('2026-11-06', 1362700);",
+      "explanation": "2 November agrees. On 3 November the bank has 10000 less than the book. 4 and 5 November carry the same gap of -10000, so nothing new happened. On 6 November the gap goes from -10000 back to 0: the bank has 10000 more than expected that day."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "struck-out-entries",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO cash_book VALUES (1, '2026-11-02', 'opening balance', NULL), (2, '2026-11-03', 'refills', 90300), (3, '2026-11-04', 'refills', NULL), (4, '2026-11-05', 'refills', 90300);\nINSERT INTO passbook VALUES ('2026-11-02', 0), ('2026-11-03', 90300), ('2026-11-04', 180600), ('2026-11-05', 180600);"
+    },
+    {
+      "id": "over-the-weekend",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO cash_book VALUES (1, '2026-11-06', 'opening balance', 500000), (2, '2026-11-07', 'refills', 90300), (3, '2026-11-08', 'refills', 180600), (4, '2026-11-09', 'refills', 90300), (5, '2026-11-15', 'refills', 45000), (6, '2026-11-16', 'diesel', -20000);\nINSERT INTO passbook VALUES ('2026-11-06', 500000), ('2026-11-07', 590300), ('2026-11-09', 861200), ('2026-11-10', 861200), ('2026-11-16', 886200);"
+    },
+    {
+      "id": "gap-across-a-holiday",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO cash_book VALUES (1, '2026-10-30', 'opening balance', 500000), (2, '2026-10-31', 'refills', 90300), (3, '2026-11-02', 'refills', 90300), (4, '2026-11-05', 'refills', 90300);\nINSERT INTO passbook VALUES ('2026-10-30', 500000), ('2026-10-31', 500000), ('2026-11-02', 590300), ('2026-11-05', 680600), ('2026-11-06', 770900);"
+    },
+    {
+      "id": "wrong-from-day-one",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO cash_book VALUES (1, '2026-11-02', 'opening balance', 500000), (2, '2026-11-03', 'refills', 90300);\nINSERT INTO passbook VALUES ('2026-11-02', 480000), ('2026-11-03', 570300), ('2026-11-04', 570300);"
+    },
+    {
+      "id": "two-mistakes-cancel",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO cash_book VALUES (1, '2026-11-02', 'opening balance', 500000), (2, '2026-11-03', 'refills', 90300), (3, '2026-11-03', 'refills', 90300), (4, '2026-11-04', 'refills', 90300);\nINSERT INTO passbook VALUES ('2026-11-02', 500000), ('2026-11-03', 590300), ('2026-11-04', 770900), ('2026-11-05', 770900);"
+    },
+    {
+      "id": "no-entries-yet",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO cash_book VALUES (1, '2026-11-05', 'opening balance', 500000);\nINSERT INTO passbook VALUES ('2026-11-03', 500000), ('2026-11-04', 500000), ('2026-11-05', 500000);"
+    },
+    {
+      "id": "gap-grows-each-day",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO cash_book VALUES (1, '2026-11-02', 'opening balance', 500000);\nINSERT INTO passbook VALUES ('2026-11-02', 499000), ('2026-11-03', 498000), ('2026-11-04', 498000), ('2026-11-05', 497000);"
+    },
+    {
+      "id": "overdrawn-in-february",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO cash_book VALUES (4, '2028-03-01', 'refills', 90300), (1, '2028-02-28', 'opening balance', -100000), (3, '2028-02-29', 'salary', -400000), (2, '2028-02-28', 'refills', 90300);\nINSERT INTO passbook VALUES ('2028-03-01', -319400), ('2028-02-29', -409700), ('2028-02-28', -9700);"
+    },
+    {
+      "id": "big-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "9 60 4"
+      }
+    },
+    {
+      "id": "big-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "37 420 6"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-one-time-line.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-same-day-join.sql"
+      },
+      "why": "Joins entries to the bank row of the same day, so what was entered on a Sunday or a holiday never gets into the balance."
+    },
+    {
+      "src": {
+        "$file": "wrong-no-gap-before-the-first.sql"
+      },
+      "why": "LAG gives NULL on the first bank day, so a wrong opening balance is never reported."
+    },
+    {
+      "src": {
+        "$file": "wrong-calendar-yesterday.sql"
+      },
+      "why": "Looks for the row of the calendar day before; after a Sunday there is none, so an old gap is reported as new every Monday."
+    }
+  ],
+  "starter": "-- The agency's query. It lists every day with a gap: 19 days this month.\nWITH balances AS (\n  SELECT p.day, p.closing_paise,\n         COALESCE((SELECT SUM(c.paise) FROM cash_book AS c WHERE c.entry_dt <= p.day), 0) AS book_paise\n  FROM passbook AS p\n)\nSELECT day, book_paise, closing_paise,\n       closing_paise - book_paise AS gap_paise,\n       closing_paise - book_paise AS new_gap\nFROM balances\nWHERE closing_paise <> book_paise\nORDER BY day;",
+  "hints": [
+    "The balances in the query are right. The question is wrong: a gap is only news on the day it changes.",
+    "Keep the CTE. Add a second one that compares the gap of each bank day with the gap of the row before it: `LAG(...) OVER (ORDER BY day)`.",
+    "`LAG(gap, 1, 0)` gives 0 where there is no row before, so the first bank day is checked too. Then keep the rows with `new_gap <> 0`."
+  ],
+  "approaches": [
+    {
+      "name": "Balance, gap, LAG",
+      "summary": "Work out the book's balance for each bank day, take the gap, and compare it with the gap one row before."
+    },
+    {
+      "name": "One time line",
+      "summary": "Put entries and bank days on one line of time, run the sum along it, and keep the bank rows."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "A running balance is wrong on many days. Where do you look?",
+    "back": "At the days on which the gap changes: gap minus LAG(gap, 1, 0). Days with the same gap as before only carry an old mistake."
+  },
+  "related": [
+    "fde-gas-days-that-tally",
+    "fde-gas-hotel-pays-three-bills"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: Balance Report mein Bahut Zyada Galat Din",
+      "stem": "**Editor wali query ko theek karo.** Use sirf woh bank days dene chahiye jinme cash book aur passbook ke beech naya farak shuru hua.\n\nEk cooking gas agency ki report itni lambi hai ki kaam nahi aati: balance carry over hota hai, isliye 1 galat entry us din ko galat karti hai **aur uske baad ke har din ko bhi**.\n\n**Table** `cash_book` (billing software)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `entry_no` | INTEGER, primary key | |\n| `entry_dt` | TEXT, not null | ISO date |\n| `what` | TEXT, not null | free text; sabse purani entry opening balance hai |\n| `paise` | INTEGER | aaya paisa positive, gaya paisa negative; entry kaat di gayi to NULL, aur tab woh 0 gini jaati hai |\n\n**Table** `passbook` (bank)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `day` | TEXT, primary key | ISO date; Sunday aur bank holiday ke liye **koi row nahi** |\n| `closing_paise` | INTEGER, not null | us din ke ant ka balance |\n\nJis din bank band hai us din ki entries agle bank day ke balance ka hissa hain.\n\n`passbook` ki har row ke liye:\n\n- `book_paise` un sab entries ka sum hai jinki date us `day` ko ya usse pehle ki hai (koi nahi to 0).\n- `gap_paise` hai `closing_paise` minus `book_paise`.\n- `new_gap` hai `gap_paise` minus `passbook` mein **usse pehle wale bank day** ka `gap_paise`. Pehle bank day ke liye pichhla gap 0 maano.\n\nSirf un bank days ke liye `day`, `book_paise`, `closing_paise`, `gap_paise`, `new_gap` **return karo** jinka `new_gap` 0 nahi hai. Sort `day` se karo.",
+      "hints": [
+        "Query ke balances sahi hain. Sawaal galat hai: gap sirf us din khabar hai jis din woh badalta hai.",
+        "CTE ko rakho. Ek doosri CTE jodo jo har bank day ke gap ko usse pehle wali row ke gap se compare kare: `LAG(...) OVER (ORDER BY day)`.",
+        "`LAG(gap, 1, 0)` wahan 0 deta hai jahan pehle koi row nahi, isliye pehla bank day bhi jaancha jaata hai. Phir `new_gap <> 0` wali rows rakho."
+      ],
+      "approaches": [
+        {
+          "name": "Balance, gap, LAG",
+          "summary": "Har bank day ke liye book ka balance nikalo, gap lo, aur use ek row pehle ke gap se compare karo."
+        },
+        {
+          "name": "One time line",
+          "summary": "Entries aur bank days ko ek hi time line par rakho, us par running sum chalao, aur bank ki rows rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Running balance kai dino par galat hai. Kahan dekhoge?",
+        "back": "Un dino par jab gap badalta hai: gap minus LAG(gap, 1, 0). Jin dino ka gap pehle jaisa hi hai woh sirf purani galti dho rahe hain."
+      }
+    }
+  }
+}

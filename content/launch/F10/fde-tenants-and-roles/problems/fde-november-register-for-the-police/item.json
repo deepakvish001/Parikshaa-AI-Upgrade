@@ -1,0 +1,529 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-november-register-for-the-police",
+  "version": 1,
+  "title": "Fix: CSV Export Shows Another Society's Visitors",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "security",
+      "apis",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "tenant-in-the-cache-key",
+      "join-on-tenant-and-key"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own customer story, API, files, checks and editorial; the common rules of CSV quoting and of the tenant in a cache key are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f10",
+      "module": "Tenants and roles",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The rows are only one of the places where the societies mix. Follow the whole way of the text: from two tables, through the kept file, to the name that the browser shows.",
+    "A kept file is an answer. All that changes the answer has to be in its name. And two flats with the same number are told apart by a second word.",
+    "Make the sheet from the society and the month, and filter both tables by the society. Keep it as `tulip-visits-2026-11.csv`, and only if the month is before `thisMonth()`. Texts like `2026-11` can be compared with `<`."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "exports.js",
+        "content": {
+          "$file": "start/exports.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "register.js",
+        "content": {
+          "$file": "start/register.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "kept.js",
+        "content": {
+          "$file": "start/kept.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "clock.js",
+        "content": {
+          "$file": "start/clock.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "sign-in.js",
+        "content": {
+          "$file": "start/sign-in.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "visits.json",
+        "content": {
+          "$file": "start/visits.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "flats.json",
+        "content": {
+          "$file": "start/flats.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "exports.js",
+      "content": {
+        "$file": "reference/exports.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "kept-by-month",
+      "why": "Filters the rows, but keeps the sheet under the month alone: the second society gets the first one's file.",
+      "files": [
+        {
+          "path": "exports.js",
+          "content": {
+            "$file": "wrong/kept-by-month/exports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "owner-of-any-a-101",
+      "why": "Finds the owner by the flat's number alone. Every society has an A-101.",
+      "files": [
+        {
+          "path": "exports.js",
+          "content": {
+            "$file": "wrong/owner-of-any-a-101/exports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "keeps-this-month",
+      "why": "Keeps the month that is still running, so visits of tomorrow never reach the sheet.",
+      "files": [
+        {
+          "path": "exports.js",
+          "content": {
+            "$file": "wrong/keeps-this-month/exports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "commas-as-they-come",
+      "why": "Joins the fields with commas and never quotes, so a name with a comma moves the columns.",
+      "files": [
+        {
+          "path": "exports.js",
+          "content": {
+            "$file": "wrong/commas-as-they-come/exports.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "tulip-november",
+      "hidden": false,
+      "title": {
+        "en": "November for Tulip Heights",
+        "hg": "Tulip Heights ka November"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/exports/visits?month=2026-11",
+          "headers": {
+            "x-person": "meena"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "is": "slip,in,out,visitor,flat,owner\n12,2026-11-03T08:05:00+05:30,2026-11-03T08:40:00+05:30,Ramesh Pawar,A-101,S. Deshmukh\n13,2026-11-30T23:50:00+05:30,2026-12-01T00:20:00+05:30,\"Joshi, Kavita\",B-204,Nair & Sons\n"
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "text/csv"
+        },
+        {
+          "expect": "header",
+          "name": "content-disposition",
+          "has": "attachment"
+        },
+        {
+          "expect": "header",
+          "name": "content-disposition",
+          "has": "tulip-visits-2026-11.csv"
+        },
+        {
+          "expect": "header",
+          "name": "x-from",
+          "is": "made"
+        }
+      ]
+    },
+    {
+      "id": "lotus-after-tulip",
+      "hidden": false,
+      "title": {
+        "en": "Lotus Park asks a minute later",
+        "hg": "Lotus Park ek minute baad maangti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/exports/visits?month=2026-11",
+          "headers": {
+            "x-person": "meena"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/exports/visits?month=2026-11",
+          "headers": {
+            "x-person": "farida"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "is": "slip,in,out,visitor,flat,owner\n4,2026-11-03T09:00:00+05:30,,Sunil Pawar,A-101,Dr. Iyer\n5,2026-11-18T18:30:00+05:30,2026-11-18T19:05:00+05:30,Tara Bai,C-302,P. Menon\n"
+        },
+        {
+          "expect": "header",
+          "name": "x-from",
+          "is": "made"
+        },
+        {
+          "expect": "header",
+          "name": "content-disposition",
+          "has": "attachment"
+        },
+        {
+          "expect": "header",
+          "name": "content-disposition",
+          "has": "lotus-visits-2026-11.csv"
+        }
+      ]
+    },
+    {
+      "id": "made-once",
+      "hidden": false,
+      "title": {
+        "en": "A month that is over is made once",
+        "hg": "Khatam hua mahina ek baar banta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/exports/visits?month=2026-11",
+          "headers": {
+            "x-person": "meena"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/exports/visits?month=2026-11",
+          "headers": {
+            "x-person": "harish"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "x-from",
+          "is": "kept"
+        },
+        {
+          "expect": "body",
+          "is": "slip,in,out,visitor,flat,owner\n12,2026-11-03T08:05:00+05:30,2026-11-03T08:40:00+05:30,Ramesh Pawar,A-101,S. Deshmukh\n13,2026-11-30T23:50:00+05:30,2026-12-01T00:20:00+05:30,\"Joshi, Kavita\",B-204,Nair & Sons\n"
+        },
+        {
+          "do": "request",
+          "path": "/exports/visits?month=2026-12",
+          "headers": {
+            "x-person": "meena"
+          }
+        },
+        {
+          "expect": "body",
+          "is": "slip,in,out,visitor,flat,owner\n14,2026-12-01T07:15:00+05:30,,Asif Shaikh,A-101,S. Deshmukh\n"
+        },
+        {
+          "do": "request",
+          "path": "/exports/visits?month=2026-12",
+          "headers": {
+            "x-person": "meena"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "x-from",
+          "is": "made",
+          "say": {
+            "en": "December still grows: a kept sheet would miss the visits of tomorrow.",
+            "hg": "December abhi badhega: rakhi hui sheet me kal ke visits nahi honge."
+          }
+        }
+      ]
+    },
+    {
+      "id": "which-month",
+      "hidden": false,
+      "title": {
+        "en": "Not a month, and a month without visits",
+        "hg": "Mahina nahi, aur bina visit ka mahina"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/exports/visits",
+          "headers": {
+            "x-person": "meena"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/exports/visits?month=2026-13",
+          "headers": {
+            "x-person": "meena"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/exports/visits?month=2026",
+          "headers": {
+            "x-person": "meena"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/exports/visits?month=2025-04",
+          "headers": {
+            "x-person": "meena"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "is": "slip,in,out,visitor,flat,owner\n"
+        }
+      ]
+    },
+    {
+      "id": "quotes-and-gaps",
+      "hidden": true,
+      "title": {
+        "en": "Quotes in a name, a flat that is not known",
+        "hg": "Naam me quotes, aur anjaan flat"
+      },
+      "files": {
+        "visits.json": "[\n  {\"society\": \"lotus\", \"slip\": 9, \"visitor\": \"Milk van\", \"flat\": \"D-5\", \"in\": \"2026-12-02T06:10:00+05:30\", \"out\": \"2026-12-02T06:14:00+05:30\"},\n  {\"society\": \"jasmine\", \"slip\": 3, \"visitor\": \"Neha \\\"Guddi\\\" Kulkarni\", \"flat\": \"D-5\", \"in\": \"2026-09-21T12:00:00+05:30\", \"out\": null},\n  {\"society\": \"jasmine\", \"slip\": 2, \"visitor\": \"Plumber\", \"flat\": \"E-7\", \"in\": \"2026-09-02T12:00:00+05:30\", \"out\": \"2026-09-02T13:30:00+05:30\"},\n  {\"society\": \"lotus\", \"slip\": 8, \"visitor\": \"Neha Kulkarni\", \"flat\": \"D-5\", \"in\": \"2026-09-09T12:00:00+05:30\", \"out\": \"2026-09-09T12:45:00+05:30\"}\n]",
+        "flats.json": "[\n  {\"society\": \"lotus\", \"flat\": \"D-5\", \"owner\": \"Anil Rao\"},\n  {\"society\": \"jasmine\", \"flat\": \"D-5\", \"owner\": \"Fernandes, Joseph\"},\n  {\"society\": \"lotus\", \"flat\": \"E-7\", \"owner\": \"K. Bose\"}\n]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/exports/visits?month=2026-09",
+          "headers": {
+            "x-person": "joseph"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "is": "slip,in,out,visitor,flat,owner\n2,2026-09-02T12:00:00+05:30,2026-09-02T13:30:00+05:30,Plumber,E-7,\n3,2026-09-21T12:00:00+05:30,,\"Neha \"\"Guddi\"\" Kulkarni\",D-5,\"Fernandes, Joseph\"\n"
+        },
+        {
+          "do": "request",
+          "path": "/exports/visits?month=2026-09&society=jasmine",
+          "headers": {
+            "x-person": "farida"
+          }
+        },
+        {
+          "expect": "body",
+          "is": "slip,in,out,visitor,flat,owner\n8,2026-09-09T12:00:00+05:30,2026-09-09T12:45:00+05:30,Neha Kulkarni,D-5,Anil Rao\n"
+        }
+      ]
+    },
+    {
+      "id": "kept-for-each",
+      "hidden": true,
+      "title": {
+        "en": "Kept sheets of two societies, after a restart too",
+        "hg": "Do societies ki rakhi sheets, restart ke baad bhi"
+      },
+      "files": {
+        "visits.json": "[\n  {\"society\": \"lotus\", \"slip\": 9, \"visitor\": \"Milk van\", \"flat\": \"D-5\", \"in\": \"2026-12-02T06:10:00+05:30\", \"out\": \"2026-12-02T06:14:00+05:30\"},\n  {\"society\": \"jasmine\", \"slip\": 3, \"visitor\": \"Neha \\\"Guddi\\\" Kulkarni\", \"flat\": \"D-5\", \"in\": \"2026-09-21T12:00:00+05:30\", \"out\": null},\n  {\"society\": \"jasmine\", \"slip\": 2, \"visitor\": \"Plumber\", \"flat\": \"E-7\", \"in\": \"2026-09-02T12:00:00+05:30\", \"out\": \"2026-09-02T13:30:00+05:30\"},\n  {\"society\": \"lotus\", \"slip\": 8, \"visitor\": \"Neha Kulkarni\", \"flat\": \"D-5\", \"in\": \"2026-09-09T12:00:00+05:30\", \"out\": \"2026-09-09T12:45:00+05:30\"}\n]",
+        "flats.json": "[\n  {\"society\": \"lotus\", \"flat\": \"D-5\", \"owner\": \"Anil Rao\"},\n  {\"society\": \"jasmine\", \"flat\": \"D-5\", \"owner\": \"Fernandes, Joseph\"},\n  {\"society\": \"lotus\", \"flat\": \"E-7\", \"owner\": \"K. Bose\"}\n]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/exports/visits?month=2026-09",
+          "headers": {
+            "x-person": "farida"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/exports/visits?month=2026-09",
+          "headers": {
+            "x-person": "joseph"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "x-from",
+          "is": "made"
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "path": "/exports/visits?month=2026-09",
+          "headers": {
+            "x-person": "joseph"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "x-from",
+          "is": "kept"
+        },
+        {
+          "expect": "body",
+          "is": "slip,in,out,visitor,flat,owner\n2,2026-09-02T12:00:00+05:30,2026-09-02T13:30:00+05:30,Plumber,E-7,\n3,2026-09-21T12:00:00+05:30,,\"Neha \"\"Guddi\"\" Kulkarni\",D-5,\"Fernandes, Joseph\"\n"
+        },
+        {
+          "do": "request",
+          "path": "/exports/visits?month=2026-09",
+          "headers": {
+            "x-person": "farida"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "x-from",
+          "is": "kept"
+        },
+        {
+          "expect": "body",
+          "is": "slip,in,out,visitor,flat,owner\n8,2026-09-09T12:00:00+05:30,2026-09-09T12:45:00+05:30,Neha Kulkarni,D-5,Anil Rao\n"
+        },
+        {
+          "do": "request",
+          "path": "/exports/visits?month=2026-09",
+          "headers": {
+            "x-person": "meena"
+          }
+        },
+        {
+          "expect": "body",
+          "is": "slip,in,out,visitor,flat,owner\n"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-tulip-reads-lotus-visitors",
+    "fde-incident-from-next-door",
+    "fde-farida-guards-two-gates"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: CSV Export me Doosri Society ke Visitors",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Societies sirf rows me nahi milti. Text ka poora raasta dekho: do tables se, rakhi hui file se hote hue, us naam tak jo browser dikhata hai.",
+        "Rakhi hui file ek jawab hai. Jo bhi jawab ko badalta hai, wo uske naam me hona chahiye. Aur ek hi number ke do flats ko alag karne ke liye ek aur word chahiye.",
+        "Sheet society aur mahine, dono se banao, aur dono tables ko society se filter karo. Use `tulip-visits-2026-11.csv` naam se rakho, aur sirf tab jab mahina `thisMonth()` se pehle ka ho. `2026-11` jaise text `<` se compare ho jaate hain."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

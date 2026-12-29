@@ -1,0 +1,389 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-ledger-key-in-the-log",
+  "version": 1,
+  "title": "Move an API Key from URL to Header",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "apis",
+      "security"
+    ],
+    "patterns": [
+      "key-in-header",
+      "url-query-parts"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of sending an API key in a header instead of the address.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Signing in to an API",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `url`, the link of the old script, and `headers`, its headers. A link has no `#`, and after a `?` there is always at least one field.",
+  "output_format": "For every case one line of JSON: `url` and `headers`, the two things you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ length of url ≤ 2000`\n- `0 ≤ number of headers ≤ 10`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "url",
+      "type": "string"
+    },
+    {
+      "name": "headers",
+      "type": "int",
+      "min": 0,
+      "max": 10,
+      "note": "number of headers"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "No headers at all is an empty object, {}.",
+    "no_answer": "Without an api_key field the link and the headers come back unchanged.",
+    "case": "Field name api_key and header name Authorization are compared without regard to capital letters."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-name-that-starts-so.py"
+      },
+      "expect": "WA",
+      "why": "Takes every field whose name begins with api_key, so api_key_date disappears from the link too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sends-the-codes.py"
+      },
+      "expect": "WA",
+      "why": "Copies the key into the header as it stood in the link, with %2B in it, and the ledger service does not know that key."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-builds-the-query-again.py"
+      },
+      "expect": "WA",
+      "why": "Reads all fields and writes the query anew, so empty fields vanish and %20 becomes +."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-a-second-authorization.py"
+      },
+      "expect": "WA",
+      "why": "Looks only for the header written exactly as Authorization, so a request with authorization gets two of them."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"url\": \"https://ledger.example/v1/vouchers?page=2&api_key=blue7&city=Pune\", \"headers\": {\"Accept\": \"application/json\"}}\n{\"url\": \"https://ledger.example/v1/clients?API_KEY=drawer7\", \"headers\": {}}\n",
+          "expected": "{\"headers\": {\"Accept\": \"application/json\", \"Authorization\": \"Bearer blue7\"}, \"url\": \"https://ledger.example/v1/vouchers?page=2&city=Pune\"}\n{\"headers\": {\"Authorization\": \"Bearer drawer7\"}, \"url\": \"https://ledger.example/v1/clients\"}\n",
+          "explanation": "Case 1: the key goes into the header and the two other fields stay. Case 2: nothing is left after the `?`, so it goes too."
+        },
+        {
+          "input": "2\n{\"url\": \"https://ledger.example/v1/clients?api_key=blue%2B7&note=&city=New%20Delhi\", \"headers\": {}}\n{\"url\": \"https://ledger.example/v1/clients?api_key=drawer7&api_key_date=5\", \"headers\": {\"authorization\": \"Bearer other\"}}\n",
+          "expected": "{\"headers\": {\"Authorization\": \"Bearer blue+7\"}, \"url\": \"https://ledger.example/v1/clients?note=&city=New%20Delhi\"}\n{\"headers\": {\"authorization\": \"Bearer other\"}, \"url\": \"https://ledger.example/v1/clients?api_key_date=5\"}\n",
+          "explanation": "Case 1: `%2B` is a `+`, so the key is `blue+7`. The empty field `note=` stays, and so does `%20`. Case 2: the request is signed in already, but the key still has to leave the link."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"url\": \"https://ledger.example/v1/clients\", \"headers\": {}}\n",
+          "note": "no query at all"
+        },
+        {
+          "input": "1\n{\"url\": \"https://ledger.example/?api_key=x\", \"headers\": {}}\n",
+          "note": "the key alone, one letter long"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"url\": \"https://ledger.example/a?api_key=k1&b=2\", \"headers\": {}}\n{\"url\": \"https://ledger.example/a?b=2&api_key=k1\", \"headers\": {}}\n",
+          "note": "the key as the first and as the last field"
+        },
+        {
+          "input": "1\n{\"url\": \"https://ledger.example/a?api_key=&b=2\", \"headers\": {\"Accept\": \"text/csv\"}}\n",
+          "note": "an empty key leaves the link and adds nothing"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"url\": \"https://ledger.example/a?api_key_date=2026-01-05&my_api_key=no&api_key=k1\", \"headers\": {}}\n{\"url\": \"https://ledger.example/a?q=api_key&apikey=old\", \"headers\": {}}\n",
+          "note": "names that only look like the key"
+        },
+        {
+          "input": "1\n{\"url\": \"https://ledger.example/a?name=Jain%20%26%20Sons&empty=&flag&api_key=k1&t=a+b&c=%c4%81\", \"headers\": {}}\n",
+          "note": "codes and empty fields of others are not touched"
+        },
+        {
+          "input": "1\n{\"url\": \"https://ledger.example/a?api_key=k1\", \"headers\": {\"authorization\": \"Bearer other\"}}\n",
+          "note": "authorization in small letters is there already"
+        },
+        {
+          "input": "2\n{\"url\": \"https://ledger.example/a?api_key=a%26b%3Dc%25\", \"headers\": {}}\n{\"url\": \"https://ledger.example/a?api_key=ch%C4%81bi+9==\", \"headers\": {}}\n",
+          "note": "a key with signs and a letter from another script"
+        },
+        {
+          "input": "1\n{\"url\": \"https://ledger.example/api_key=7/help?page=1\", \"headers\": {}}\n",
+          "note": "api_key in the path is not a field"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          3,
+          "near"
+        ],
+        [
+          4,
+          40,
+          2,
+          "alone"
+        ],
+        [
+          5,
+          40,
+          3,
+          "twice"
+        ],
+        [
+          6,
+          60,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          30,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          40,
+          "near"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          6,
+          "near"
+        ],
+        [
+          22,
+          200,
+          4,
+          "twice"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What must happen to `?page=2&api_key=blue%2B7&note=`? Write the new link by hand.",
+    "Cut the link at the first `?`, and the second part at every `&`. Look at each piece, but never build it again: keep it or drop it.",
+    "Join the kept pieces with `&`. Use `unquote` for the key alone. Compare header names in small letters before you add yours."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) per case",
+      "space": "O(n)",
+      "summary": "Find the one field with a pattern over the whole link, cut it out, and turn its codes into letters by hand."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per case",
+      "space": "O(n)",
+      "summary": "Split the query at every &, drop the one piece named api_key, join the rest untouched, and decode only the key."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why does an API key belong in a header and not in the link?",
+    "back": "Links are written down everywhere: proxy logs, browser history, error mails. Move the key to Authorization, and change nothing else in the link."
+  },
+  "related": [
+    "fde-permissions-for-night-jobs",
+    "fde-link-for-jain-and-sons",
+    "web-market-office-key"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "API Key ko URL se Header mein Le Jao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `url`, purani script ka link, aur `headers`, uske headers. Link mein `#` nahi hota, aur `?` ke baad kam se kam ek field hamesha hota hai.",
+      "output_format": "Har case ke liye JSON ki ek line: `url` aur `headers`, yaani jo do cheezein tumne return ki.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ length of url ≤ 2000`\n- `0 ≤ number of headers ≤ 10`",
+      "statement_rules": {
+        "output_when_empty": "Ek bhi header na ho to khaali object, {}.",
+        "no_answer": "api_key field na ho to link aur headers waise ke waise wapas aate hain.",
+        "case": "Field ka naam api_key aur header ka naam Authorization milate waqt bade-chhote letters ka farak nahi padta."
+      },
+      "hints": [
+        "`?page=2&api_key=blue%2B7&note=` ka kya hona chahiye? Naya link haath se likho.",
+        "Link ko pehle `?` par kaato, aur doosre hisse ko har `&` par. Har tukda dekho, par use dobara mat banao: rakho ya chhodo.",
+        "Rakhe hue tukde `&` se jodo. `unquote` sirf key par lagao. Apna header jodne se pehle headers ke naam chhote letters mein milao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poore link par ek pattern se wo ek field dhoondho, use kaat do, aur uske codes ko haath se letters mein badlo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Query ko har & par kaato, api_key naam ka ek tukda hatao, baaki ko bina chhede jodo, aur sirf key ko decode karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: key header mein jaati hai aur baaki do fields rehte hain. Case 2: `?` ke baad kuch nahi bacha, isliye wo bhi hat jaata hai."
+            },
+            {
+              "explanation": "Case 1: `%2B` ka matlab `+` hai, isliye key `blue+7` hai. Khaali field `note=` rehta hai, aur `%20` bhi. Case 2: request pehle se sign in hai, par key ko link se nikalna hi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "API key header mein kyun honi chahiye, link mein kyun nahi?",
+        "back": "Link har jagah likha jaata hai: proxy ke log, browser history, error mail. Key ko Authorization mein le jao, aur link mein aur kuch mat badlo."
+      }
+    }
+  }
+}

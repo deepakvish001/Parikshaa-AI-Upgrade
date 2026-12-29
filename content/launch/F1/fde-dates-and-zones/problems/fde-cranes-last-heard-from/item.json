@@ -1,0 +1,373 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-cranes-last-heard-from",
+  "version": 1,
+  "title": "Latest Time from Mixed Epoch Seconds and Milliseconds",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "dates"
+    ],
+    "patterns": [
+      "epoch-units",
+      "group-maximum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, trackers, numbers and tests; the common fact that some devices count seconds and some milliseconds since 1970.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Dates and time zones",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `messages`, in the order of the file.",
+  "output_format": "For every case one line of JSON: the dict you returned, `None` printed as `null`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ len(messages) ≤ 200`\n- `0 ≤ ts ≤ 10^16`, when it is a number or a text of digits",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "ts",
+      "type": "int64",
+      "min": 0,
+      "max": 10000000000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "No messages give an empty dict.",
+    "no_answer": "A machine without one usable time gets None."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-compares-before-converting.py"
+      },
+      "expect": "WA",
+      "why": "Compares the raw numbers, so any millisecond value beats every later message that came in seconds."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-number-is-a-time.py"
+      },
+      "expect": "WA",
+      "why": "Takes every small number for seconds, so a tracker that sends 0 is shown in 1970."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-silent-machines-are-lost.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the machines without a usable time, the very ones the yard must go and look at."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"messages\": [{\"machine\": \"TC-04\", \"ts\": 1767225600}, {\"machine\": \"TC-04\", \"ts\": 1767312000500}, {\"machine\": \"MC-2\", \"ts\": \"1767229200\"}, {\"machine\": \"MC-2\", \"ts\": null}]}\n",
+          "expected": "{\"MC-2\": \"2026-01-01T01:00:00Z\", \"TC-04\": \"2026-01-02T00:00:00Z\"}\n",
+          "explanation": "TC-04 got a new tracker: its second value is in milliseconds and one day later. MC-2 sent a text of digits, and its second message is skipped."
+        },
+        {
+          "input": "2\n{\"messages\": [{\"machine\": \"TC-04\", \"ts\": 1767225600000}, {\"machine\": \"TC-04\", \"ts\": 1767312000}, {\"machine\": \"Loader 7\", \"ts\": 0}, {\"machine\": \"Loader 7\", \"ts\": \"n/a\"}]}\n{\"messages\": []}\n",
+          "expected": "{\"Loader 7\": null, \"TC-04\": \"2026-01-02T00:00:00Z\"}\n{}\n",
+          "explanation": "Now the later message is the one in seconds, although its number is much smaller. Loader 7 never sent a usable time, and it is still in the answer."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"messages\": []}\n",
+          "note": "no messages"
+        },
+        {
+          "input": "1\n{\"messages\": [{\"machine\": \"MC-2\", \"ts\": \"\"}]}\n",
+          "note": "one message without a time"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"messages\": [{\"machine\": \"a\", \"ts\": 1420070400}, {\"machine\": \"b\", \"ts\": 1420070399}, {\"machine\": \"c\", \"ts\": 1420070400000}, {\"machine\": \"d\", \"ts\": 1420070399999}]}\n",
+          "note": "the first second of 2015 and the one before, in both units"
+        },
+        {
+          "input": "1\n{\"messages\": [{\"machine\": \"a\", \"ts\": 2082758399}, {\"machine\": \"b\", \"ts\": 2082758400}, {\"machine\": \"c\", \"ts\": 2082758399999}, {\"machine\": \"d\", \"ts\": 2082758400000}]}\n",
+          "note": "the last second of 2035 and the one after, in both units"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"messages\": [{\"machine\": \"TC-11\", \"ts\": 1790000000000}, {\"machine\": \"TC-11\", \"ts\": 1790000060}, {\"machine\": \"TC-11\", \"ts\": 1790000030999}]}\n",
+          "note": "the tracker was changed back to an old one"
+        },
+        {
+          "input": "1\n{\"messages\": [{\"machine\": \"TC-11\", \"ts\": \"1767225599999\"}]}\n",
+          "note": "a part of a second is cut off, not rounded"
+        },
+        {
+          "input": "1\n{\"messages\": [{\"machine\": \"DX-9\", \"ts\": 1767312000}, {\"machine\": \"DX-9\", \"ts\": 1767225600}, {\"machine\": \"DX-9\", \"ts\": 1767300000000}]}\n",
+          "note": "messages out of order"
+        },
+        {
+          "input": "1\n{\"messages\": [{\"machine\": \"DX-9\", \"ts\": 0}, {\"machine\": \"DX-9\", \"ts\": \"0\"}, {\"machine\": \"DX-9\", \"ts\": 1600000000}, {\"machine\": \"DX-9\", \"ts\": 9999999999999999}, {\"machine\": \"DX-9\", \"ts\": \"n/a\"}]}\n",
+          "note": "one good time among many useless ones"
+        },
+        {
+          "input": "1\n{\"messages\": [{\"machine\": \"SG-LIFT\", \"ts\": 1767225600000000}, {\"machine\": \"क्रेन-3\", \"ts\": 1767225600}]}\n",
+          "note": "only a value in microseconds, which is not usable"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "broken"
+        ],
+        [
+          3,
+          40,
+          8,
+          "ends"
+        ],
+        [
+          4,
+          40,
+          8,
+          "wide"
+        ],
+        [
+          5,
+          60,
+          10,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          10,
+          "broken"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          200,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          200,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          80,
+          "ends"
+        ],
+        [
+          22,
+          100,
+          80,
+          "broken"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Is `1767225600000` later than `1767312000`? Bring both to the same unit before you compare them.",
+    "Write a small helper that takes one `ts` and gives whole seconds or `None`. Try the two units one after the other.",
+    "Put every machine in the dict with `None` first. Then let a usable time replace the old one only when it is later."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · m) per case, for m machines",
+      "space": "O(n)",
+      "summary": "For every machine collect the usable times as dates, sort them, and take the last."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per case",
+      "space": "O(m) for m machines",
+      "summary": "Turn each value into whole seconds by testing it against the known years, and keep the greatest for every machine."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A column holds seconds and milliseconds since 1970 together. How do you tell them apart?",
+    "back": "Test each value against the years that are possible for this customer. Only one unit puts it there. If neither does, the value is not a time."
+  },
+  "related": [
+    "fde-crane-bills-by-april-year",
+    "fde-handover-dates-as-numbers",
+    "fde-alarms-that-arrive-late"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Epoch Seconds aur Milliseconds se Aakhri Time",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `messages`, file ke kram mein.",
+      "output_format": "Har case ke liye JSON ki ek line: jo dict tumne return kiya, `None` ki jagah `null`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ len(messages) ≤ 200`\n- `0 ≤ ts ≤ 10^16`, jab wo number ya digits ka text ho",
+      "statement_rules": {
+        "output_when_empty": "Koi message na ho to khaali dict.",
+        "no_answer": "Jis machine ka ek bhi time kaam ka nahi, use None milta hai."
+      },
+      "hints": [
+        "Kya `1767225600000` ka time `1767312000` se baad ka hai? Milane se pehle dono ko ek hi unit mein lao.",
+        "Ek chhota helper likho jo ek `ts` le aur poore seconds ya `None` de. Dono unit baari baari se aazmao.",
+        "Pehle har machine ko `None` ke saath dict mein rakho. Phir kaam ka time purane ki jagah tabhi le jab wo baad ka ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har machine ke kaam ke time dates ki tarah jama karo, sort karo, aur aakhri lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har value ko jaane hue saalon se milakar poore seconds mein badlo, aur har machine ke liye sabse bada rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "TC-04 par naya tracker laga: uski doosri value milliseconds mein hai aur ek din baad ki hai. MC-2 ne digits ka text bheja, aur uska doosra message chhod diya jaata hai."
+            },
+            {
+              "explanation": "Ab baad wala message seconds mein hai, jabki uska number bahut chhota hai. Loader 7 ne kabhi kaam ka time nahi bheja, phir bhi wo jawab mein hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek column mein 1970 se ab tak ke seconds aur milliseconds dono hain. Alag kaise pehchaanoge?",
+        "back": "Har value ko un saalon se milao jo is customer ke liye mumkin hain. Sirf ek unit use wahan rakhti hai. Koi bhi na rakhe to wo value time nahi hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,391 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-which-column-was-the-torque",
+  "version": 1,
+  "title": "Chunk Tables with Repeated Caption and Header Row",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "retrieval",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "greedy",
+      "table-chunking"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, tables, numbers and tests; the common practice of keeping a table whole and repeating its first row when it must be cut.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f7",
+      "module": "Preparing the documents",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `lines` and `size`.",
+  "output_format": "For every case one line of JSON: the list of parts that you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ lines ≤ 120`\n- `1 ≤ characters ≤ 200` in a line\n- `1 ≤ size ≤ 2000`\n- Every table has at least one row after its column names",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "lines",
+      "type": "int",
+      "min": 0,
+      "max": 120
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "characters"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A section without lines gives an empty list.",
+    "ties": "A part may be exactly `size` characters long.",
+    "case": "Only a line that begins with \"Table\" and a space, directly before a row, is a caption. Elsewhere such a line is an ordinary line."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rows-are-just-lines.py"
+      },
+      "expect": "WA",
+      "why": "Fills the parts line by line, so a table is cut where the part happens to be full and its rows lose their column names."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-caption-stays-behind.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the table whole but treats its caption as an ordinary line, so the torque table no longer says for which pump it is."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-names-only-in-the-first-piece.py"
+      },
+      "expect": "WA",
+      "why": "Cuts a long table between rows but gives the head to the first piece only, so the second piece is numbers without names."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-a-table-always-begins-a-part.py"
+      },
+      "expect": "WA",
+      "why": "Begins a new part for each table even when it fits behind the text that explains it, and tears the two apart."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"lines\": [\"Table 5: cover\", \"| screw | Nm |\", \"| M8 | 25 |\", \"| M10 | 49 |\", \"Dry the seat.\", \"Tighten crosswise.\", \"Look for leaks after an hour.\"], \"size\": 90}\n",
+          "expected": "[[\"Table 5: cover\", \"| screw | Nm |\", \"| M8 | 25 |\", \"| M10 | 49 |\", \"Dry the seat.\", \"Tighten crosswise.\"], [\"Look for leaks after an hour.\"]]\n",
+          "explanation": "The table with its caption has 14 + 14 + 11 + 12 = 51 characters. The next two lines have 13 and 18, which makes 82. The last line has 29 and does not fit any more."
+        },
+        {
+          "input": "3\n{\"lines\": [\"Values for the cover:\", \"Table 5: cover\", \"| screw | Nm |\", \"| M8 | 25 |\", \"| M10 | 49 |\", \"| M12 | 85 |\", \"Oil it.\"], \"size\": 52}\n{\"lines\": [\"Dry the seat.\", \"Table 5: cover\", \"| screw | Nm |\", \"| M8 | 25 |\", \"| M10 | 49 |\"], \"size\": 60}\n{\"lines\": [\"Dry the seat.\", \"Table 5: cover\", \"| screw | Nm |\", \"| M8 | 25 |\", \"| M10 | 49 |\"], \"size\": 64}\n",
+          "expected": "[[\"Values for the cover:\"], [\"Table 5: cover\", \"| screw | Nm |\", \"| M8 | 25 |\", \"| M10 | 49 |\"], [\"Table 5: cover\", \"| screw | Nm |\", \"| M12 | 85 |\", \"Oil it.\"]]\n[[\"Dry the seat.\"], [\"Table 5: cover\", \"| screw | Nm |\", \"| M8 | 25 |\", \"| M10 | 49 |\"]]\n[[\"Dry the seat.\", \"Table 5: cover\", \"| screw | Nm |\", \"| M8 | 25 |\", \"| M10 | 49 |\"]]\n",
+          "explanation": "Case 1: the table has 63 characters and must be cut. The first piece has 51, one row more would make 63. The second begins with the caption and the names again, and \"Oil it.\" fits behind it. Case 2: the table has 51 and fits into a part, but not behind the first line. So it begins a new part and stays whole. Case 3: 13 + 51 = 64 is exactly the size, and all of it is one part."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"lines\": [], \"size\": 10}\n",
+          "note": "no lines"
+        },
+        {
+          "input": "1\n{\"lines\": [\"|a|\", \"|1|\"], \"size\": 6}\n",
+          "note": "the smallest table"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"lines\": [\"Dry it.\", \"| screw | Nm |\", \"| M8 | 25 |\"], \"size\": 32}\n{\"lines\": [\"Dry it.\", \"| screw | Nm |\", \"| M8 | 25 |\"], \"size\": 31}\n",
+          "note": "exactly the size, and one character less"
+        },
+        {
+          "input": "1\n{\"lines\": [\"Dry it.\", \"Oil it.\", \"Table 5: Nm\", \"| screw | Nm |\", \"| M8 | 25 |\", \"| M10 | 49 |\", \"End.\"], \"size\": 1}\n",
+          "note": "a size of one: every line and every row is alone, with its head"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"lines\": [\"Table salt harms the seal.\", \"Dry it.\", \"Table 5: Nm\", \"| screw | Nm |\", \"| M8 | 25 |\", \"Table 6 is missing.\"], \"size\": 40}\n",
+          "note": "\"Table\" at the beginning of an ordinary line"
+        },
+        {
+          "input": "1\n{\"lines\": [\"Table 5: Nm\", \"| screw | Nm |\", \"| M8 | 25 |\", \"Table 6: oil\", \"| oil | litres |\", \"| gear | 1.4 |\"], \"size\": 50}\n",
+          "note": "two tables, one directly after the other with its caption"
+        },
+        {
+          "input": "1\n{\"lines\": [\"| screw | Nm |\", \"| M8 | 25 |\", \"| M10 | 49 |\", \"| M12 | 85 |\", \"Table 7: x\", \"|a|b|\", \"|1|2|\"], \"size\": 46}\n",
+          "note": "a cut table, and a short table that fits behind its last piece"
+        },
+        {
+          "input": "1\n{\"lines\": [\"Table 5: Nm\", \"| screw | Nm |\", \"| M8 | 25 |\", \"| M10, all of them on both sides of the cover | 49 |\", \"| M12 | 85 |\"], \"size\": 40}\n",
+          "note": "a row that is too long even alone behind its head"
+        },
+        {
+          "input": "1\n{\"lines\": [\"Table 5: Nm\", \"ठीक है\", \"| °C | Nm |\", \"| 80 | 25 |\", \"| 90 | 49 |\"], \"size\": 24}\n",
+          "note": "a caption with another line before the table, and letters outside English"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          16,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          16,
+          "tables"
+        ],
+        [
+          4,
+          40,
+          14,
+          "small"
+        ],
+        [
+          5,
+          40,
+          14,
+          "exact"
+        ],
+        [
+          6,
+          60,
+          14,
+          "exact"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          15,
+          110,
+          "mix"
+        ],
+        [
+          12,
+          15,
+          110,
+          "tables"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          16,
+          "exact"
+        ],
+        [
+          22,
+          150,
+          16,
+          "tables"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What are the things that you may never pull apart? Bring the lines into groups first, and think about the size afterwards.",
+    "A group is one line, or a table with its caption. Then rules 1 and 2 are the same rule: does the whole group fit into the last part?",
+    "Only rule 3 is left. Keep the head, that is the caption and the column names, and begin every piece with a copy of it. A row opens a new piece when the piece already has a row and has no room."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2) for n lines",
+      "space": "O(n)",
+      "summary": "Mark for each line which table it belongs to, then place the lines and measure every part again each time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) for n characters",
+      "space": "O(n)",
+      "summary": "Group the lines, place each group as a whole, and cut only the tables that are too long by themselves, with their head in every piece."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A table is longer than a part may be. How do you cut it so that each piece can still answer a question?",
+    "back": "Between rows, and every piece begins with the caption and the row of column names. A table that fits into a part is never cut at all."
+  },
+  "related": [
+    "fde-answer-stops-half-way",
+    "fde-step-before-went-missing",
+    "fde-every-answer-says-rev-c"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Table ke Chunks, Har Ek mein Caption aur Header Row",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `lines` aur `size`.",
+      "output_format": "Har case ke liye JSON ki ek line: parts ki wo list jo tumne lautayi.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ lines ≤ 120`\n- `1 ≤ characters ≤ 200`, ek line mein\n- `1 ≤ size ≤ 2000`\n- Har table mein column names ke baad kam se kam ek row hai",
+      "statement_rules": {
+        "output_when_empty": "Bina lines wale section ka jawab khaali list hai.",
+        "ties": "Part theek `size` characters lamba ho sakta hai.",
+        "case": "Sirf wahi line caption hai jo \"Table\" aur ek space se shuru hoti hai aur jiske theek baad row hai. Baaki jagah aisi line aam line hai."
+      },
+      "hints": [
+        "Kin cheezon ko kabhi alag nahi karna? Pehle lines ko groups mein laao, size ke baare mein baad mein socho.",
+        "Group ek line hai, ya apne caption ke saath ek table. Tab niyam 1 aur 2 ek hi niyam hain: kya poora group aakhri part mein aa jaata hai?",
+        "Sirf niyam 3 bacha. Head rakho, yaani caption aur column names, aur har tukda uski copy se shuru karo. Row naya tukda tab kholti hai jab tukde mein pehle se ek row ho aur jagah na ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har line ke liye likho ki wo kis table ki hai, phir lines rakho aur har baar har part ko phir se naapo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Lines ko groups mein laao, har group ko poora rakho, aur sirf un tables ko kaato jo khud bahut lambi hain, har tukde mein unke head ke saath."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Caption ke saath table mein 14 + 14 + 11 + 12 = 51 characters hain. Agli do lines mein 13 aur 18 hain, kul 82. Aakhri line mein 29 hain aur wo ab nahi aati."
+            },
+            {
+              "explanation": "Case 1: table mein 63 characters hain aur use kaatna hi hai. Pehle tukde mein 51 hain, ek row aur hoti to 63. Doosra phir caption aur names se shuru hota hai, aur \"Oil it.\" uske peeche aa jaata hai. Case 2: table mein 51 hain aur wo ek part mein aa jaati hai, par pehli line ke peeche nahi. Isliye wo naya part shuru karti hai aur poori rehti hai. Case 3: 13 + 51 = 64 theek size hai, aur sab kuch ek part hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Table part ki limit se lambi hai. Use kaise kaato ki har tukda phir bhi sawaal ka jawab de sake?",
+        "back": "Rows ke beech, aur har tukda caption aur column names wali row se shuru hota hai. Jo table ek part mein aa jaati hai use kabhi nahi kaatna."
+      }
+    }
+  }
+}

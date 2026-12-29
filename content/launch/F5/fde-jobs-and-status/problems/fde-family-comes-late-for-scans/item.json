@@ -1,0 +1,838 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-family-comes-late-for-scans",
+  "version": 1,
+  "title": "Expire Old Scans with 410 Gone",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "apis"
+    ],
+    "patterns": [
+      "expiry",
+      "gone-not-missing"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of a result that is kept for some days, and of 410 against 404, is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f5",
+      "module": "Long jobs and their status",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Two things can go: the file and the record of the order. Which one filled the disk, and which one do you need to tell a late family the truth?",
+    "The time over which a scan is kept follows from one field of the record and the clock. Nobody has to write `expired` down.",
+    "One small function gives the state of a scan at this moment. Let all three routes ask it, the cleaner too."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "env": {
+      "KEEP_DAYS": "7"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "scans.js",
+        "content": {
+          "$file": "start/scans.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "clock.js",
+        "content": {
+          "$file": "start/clock.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "from-the-order",
+      "why": "Counts the days from the order, so a scan that waited long is gone too soon.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/from-the-order/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-the-cleaner",
+      "why": "A scan expires only when the cleaner has removed its file.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/only-the-cleaner/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "record-goes-too",
+      "why": "The cleaner removes the order with the file, so a late family hears again that there is no such scan.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/record-goes-too/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-second-more",
+      "why": "Still hands out the file at the very second at which its time is over.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/one-second-more/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "still-kept",
+      "hidden": false,
+      "title": {
+        "en": "The family comes in time",
+        "hg": "Parivaar samay par aata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/scans",
+          "json": {
+            "family": "Bhosale"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "do": "request",
+          "path": "/scans/1"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "working"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/scans/1/file"
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not ready"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "now": "2027-02-10T11:00:00+05:30"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/scanner/finish",
+          "json": {
+            "id": 1,
+            "pictures": 48
+          }
+        },
+        {
+          "do": "request",
+          "path": "/scans/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "done",
+            "file": "/scans/1/file",
+            "keepUntil": "2027-02-17T05:30:00.000Z"
+          },
+          "say": {
+            "en": "Ordered on the 1st, finished on the 10th: seven days from the 10th.",
+            "hg": "Order 1 tareekh ko, poora 10 ko: saat din 10 se."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "now": "2027-02-17T10:59:59+05:30"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/scans/1/file"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "is": "Bhosale: 48 pictures"
+        }
+      ]
+    },
+    {
+      "id": "too-late",
+      "hidden": false,
+      "title": {
+        "en": "Two days late, and no cleaner has come",
+        "hg": "Do din der, aur safaai abhi hui nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/scans",
+          "json": {
+            "family": "Bhosale"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "now": "2027-02-10T11:00:00+05:30"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/scanner/finish",
+          "json": {
+            "id": 1,
+            "pictures": 48
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "now": "2027-02-19T09:00:00+05:30"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/scans/1/file"
+        },
+        {
+          "expect": "status",
+          "is": 410
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Kept until 2027-02-17T05:30:00.000Z"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/scans/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "expired",
+            "keepUntil": "2027-02-17T05:30:00.000Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "night",
+      "hidden": false,
+      "title": {
+        "en": "The cleaner makes room",
+        "hg": "Safaai jagah banati hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/scans",
+          "json": {
+            "family": "Bhosale"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/scans",
+          "json": {
+            "family": "Fernandes"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/scans",
+          "json": {
+            "family": "Rao"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/scanner/finish",
+          "json": {
+            "id": 1,
+            "pictures": 48
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "now": "2027-02-05T11:00:00+05:30"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/scanner/finish",
+          "json": {
+            "id": 2,
+            "pictures": 30
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "now": "2027-02-09T02:00:00+05:30"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/night/clean"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "removed": [
+              1
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/disk"
+        },
+        {
+          "expect": "json",
+          "is": [
+            2
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/scans/1/file"
+        },
+        {
+          "expect": "status",
+          "is": 410,
+          "say": {
+            "en": "This family ordered. It must never hear that there is no such scan.",
+            "hg": "Is parivaar ne order kiya tha. Use kabhi ye na sunna pade ki aisa koi scan nahi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/scans/2/file"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/night/clean"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "removed": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "on-the-second",
+      "hidden": true,
+      "title": {
+        "en": "At the very second",
+        "hg": "Theek usi second"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/scans",
+          "json": {
+            "family": "Kulkarni"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/scanner/finish",
+          "json": {
+            "id": 1,
+            "pictures": 12
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "now": "2027-02-08T10:59:59+05:30"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/night/clean"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "removed": []
+          }
+        },
+        {
+          "do": "request",
+          "path": "/scans/1/file"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "now": "2027-02-08T11:00:00+05:30"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/scans/1/file"
+        },
+        {
+          "expect": "status",
+          "is": 410
+        },
+        {
+          "do": "request",
+          "path": "/scans/1"
+        },
+        {
+          "expect": "json",
+          "at": "$.state",
+          "is": "expired"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/night/clean"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "removed": [
+              1
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/disk"
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "other-days",
+      "hidden": true,
+      "title": {
+        "en": "The lab keeps scans for two days, and a clean night comes late",
+        "hg": "Lab scans do din rakhti hai, aur safaai der se hoti hai"
+      },
+      "env": {
+        "KEEP_DAYS": "2"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/scans",
+          "json": {
+            "family": "Ansari"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/scans",
+          "json": {
+            "family": "Pillai"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/scans",
+          "json": {
+            "family": "Wankhede"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/scans",
+          "json": {
+            "family": "Sethi"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "now": "2027-02-03T18:00:00+05:30"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/scanner/finish",
+          "json": {
+            "id": 3,
+            "pictures": 9
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/scanner/finish",
+          "json": {
+            "id": 1,
+            "pictures": 7
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "now": "2027-02-05T17:00:00+05:30"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/scanner/finish",
+          "json": {
+            "id": 4,
+            "pictures": 20
+          }
+        },
+        {
+          "do": "request",
+          "path": "/scans/3"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 3,
+            "state": "done",
+            "file": "/scans/3/file",
+            "keepUntil": "2027-02-05T12:30:00.000Z"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "now": "2027-02-06T02:00:00+05:30"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/night/clean"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "removed": [
+              1,
+              3
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/disk"
+        },
+        {
+          "expect": "json",
+          "is": [
+            4
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "now": "2027-02-20T02:00:00+05:30"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/night/clean"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "removed": [
+              4
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/scans/2"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "state": "working"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/scans/3"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 3,
+            "state": "expired",
+            "keepUntil": "2027-02-05T12:30:00.000Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "never-was",
+      "hidden": true,
+      "title": {
+        "en": "An order that never was",
+        "hg": "Order jo kabhi tha hi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/scans/1"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/scans/1/file"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such scan"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/night/clean"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "removed": []
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/scans",
+          "json": {
+            "family": "Naik"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/scans/2/file"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/scans/1"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "working"
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-school-asks-how-far",
+    "fde-big-album-times-out"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Purane Scans ko 410 Gone ke Saath Expire Karo",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Do cheezein hat sakti hain: file, aur order ka record. Disk kisne bhari thi, aur der se aaye parivaar ko sach batane ke liye kya chahiye?",
+        "Scan kab tak rakha hai, ye record ke ek field aur ghadi se nikal aata hai. `expired` kisi ko likhkar rakhne ki zaroorat nahi.",
+        "Ek chhota function bataye ki scan is pal kis haal me hai. Teeno routes usi se poochhein, safaai bhi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

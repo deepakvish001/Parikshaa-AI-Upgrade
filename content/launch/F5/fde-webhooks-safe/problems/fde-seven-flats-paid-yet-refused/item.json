@@ -1,0 +1,689 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-seven-flats-paid-yet-refused",
+  "version": 1,
+  "title": "Verify a Webhook Signature over the Raw Body",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "apis",
+      "security"
+    ],
+    "patterns": [
+      "webhook-signature",
+      "raw-body"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of an HMAC over the raw body of a webhook is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f5",
+      "module": "A webhook you can trust",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Print the text whose signature the server works out, and put it beside the text that was sent. Try an amount of `2500.00`.",
+    "Once a body has been read as JSON, its bytes are gone. Express has another reader that hands them over untouched.",
+    "Give that reader to this one route, and place the route before the line that reads JSON for everybody."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "env": {
+      "PAY_SECRET": "kept-in-the-drawer"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "payments.js",
+        "content": {
+          "$file": "start/payments.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "collector.js",
+        "content": {
+          "$file": "start/collector.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "written-out-again",
+      "why": "Reads the raw body, but still checks the signature of the JSON written out again.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/written-out-again/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "trims-the-body",
+      "why": "Takes spaces and line breaks off the end before the check, though they were signed too.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/trims-the-body/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "raw-for-all-routes",
+      "why": "Reads every route as raw bytes, so the cash typed in by the office is lost.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/raw-for-all-routes/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "json-before-signature",
+      "why": "Reads the JSON first, so a stranger's `ping` is answered with 400 and not 401.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/json-before-signature/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "a-plain-one",
+      "hidden": false,
+      "title": {
+        "en": "A payment that always came through",
+        "hg": "Payment jo hamesha aata tha"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-501\",\"flat\":\"A-302\",\"amount\":1800}"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-501\",\"flat\":\"A-302\",\"amount\":1800}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "received": true
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/payments"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "flat": "A-302",
+              "paise": 180000,
+              "by": "collector"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "two-decimals",
+      "hidden": false,
+      "title": {
+        "en": "2500.00, and a body over several lines",
+        "hg": "2500.00, aur kai lines wali body"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-511\",\"flat\":\"C-1104\",\"amount\":2500.00}"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-511\",\"flat\":\"C-1104\",\"amount\":2500.00}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The signature is right for the body as it was sent, with 2500.00. The server must take it.",
+            "hg": "Body jaisi bheji gayi, 2500.00 ke saath, uske liye signature sahi hai. Server ko ise lena chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "received": true
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\n  \"id\": \"pay-512\",\n  \"flat\": \"C-1201\",\n  \"amount\": 950.50\n}"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\n  \"id\": \"pay-512\",\n  \"flat\": \"C-1201\",\n  \"amount\": 950.50\n}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "received": true
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/payments"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "flat": "C-1104",
+              "paise": 250000,
+              "by": "collector"
+            },
+            {
+              "flat": "C-1201",
+              "paise": 95050,
+              "by": "collector"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "not-from-them",
+      "hidden": false,
+      "title": {
+        "en": "Another secret, no signature, a changed body",
+        "hg": "Doosra secret, signature nahi, badli hui body"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-501\",\"flat\":\"A-302\",\"amount\":1800}",
+            "secret": "found-on-the-road"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-501\",\"flat\":\"A-302\",\"amount\":1800}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not signed by the collector"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-501\",\"flat\":\"A-302\",\"amount\":1800}",
+          "headers": {
+            "content-type": "application/json"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not signed by the collector"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-501\",\"flat\":\"A-302\",\"amount\":1800}"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-501\",\"flat\":\"A-302\",\"amount\":8100}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-501\",\"flat\":\"A-302\",\"amount\": 1800}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "path": "/office/payments"
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "other-writing",
+      "hidden": true,
+      "title": {
+        "en": "Names, slashes and line ends written in other ways",
+        "hg": "Naam, slash aur line end alag tarah se likhe"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-601\",\"flat\":\"B\\/204\",\"payer\":\"\\u0930\\u0935\\u093f\",\"amount\":1800}"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-601\",\"flat\":\"B\\/204\",\"payer\":\"\\u0930\\u0935\\u093f\",\"amount\":1800}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "received": true
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-602\",\"flat\":\"B-207\",\"payer\":\"रवि\",\"amount\":2.5e3}\r\n"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-602\",\"flat\":\"B-207\",\"payer\":\"रवि\",\"amount\":2.5e3}\r\n",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "received": true
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/payments"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "flat": "B/204",
+              "paise": 180000,
+              "by": "collector"
+            },
+            {
+              "flat": "B-207",
+              "paise": 250000,
+              "by": "collector"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ping",
+      "hidden": true,
+      "title": {
+        "en": "The connection test",
+        "hg": "Connection test"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "ping"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "ping",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not JSON"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "ping",
+          "headers": {
+            "content-type": "application/json"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not signed by the collector"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "ping",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "ping"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-501\",\"flat\":\"A-302\",\"amount\":1800}"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-501\",\"flat\":\"A-302\",\"amount\":1800}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "received": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cash-too",
+      "hidden": true,
+      "title": {
+        "en": "Cash typed in by the office",
+        "hg": "Office ka likha cash"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/office/cash",
+          "json": {
+            "flat": "D-9",
+            "amount": 600
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-701\",\"flat\":\"D-10\",\"amount\":600.00}"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-701\",\"flat\":\"D-10\",\"amount\":600.00}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "received": true
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/payments"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "flat": "D-9",
+              "paise": 60000,
+              "by": "cash"
+            },
+            {
+              "flat": "D-10",
+              "paise": 60000,
+              "by": "collector"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-one-payment-counted-each-month",
+    "fde-auditor-tries-odd-signatures",
+    "web-pass-paid-message"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Raw Body par Webhook Signature Jaanchna",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Server jis text ka signature nikaalta hai use print karo, aur bheje gaye text ke saath rakho. `2500.00` wala amount aazmao.",
+        "Body ek baar JSON ki tarah padh li gayi to uske bytes gaye. Express me ek aur reader hai jo bytes ko waise ka waisa deta hai.",
+        "Wo reader sirf is ek route ko do, aur route ko us line se pehle rakho jo sabke liye JSON padhti hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

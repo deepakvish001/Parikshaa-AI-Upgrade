@@ -1,0 +1,716 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-head-office-price-list-in-june",
+  "version": 1,
+  "title": "Preview and Confirm a Price List Import",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "apis",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "preview-then-confirm",
+      "version-check",
+      "once-only"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, pages, data, files, checks and editorial; the common ideas of a plan that is shown before it is carried out and of a version check are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f5",
+      "module": "A small tool for their team",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The click comes minutes after the page. Write down all that can have happened in between, and what the preview must remember to notice it.",
+    "Keep the worked-out changes on the server, with the version of the prices they were compared with. The confirm needs the id and nothing else.",
+    "In the confirm there are two questions, and their order matters: is it imported already, and is the version still the same? Both, and the writing, must be over before the next confirm asks."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "sheet.js",
+        "content": {
+          "$file": "start/sheet.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "prices.js",
+        "content": {
+          "$file": "start/prices.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "prices.json",
+        "content": {
+          "$file": "start/prices.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "page.js",
+        "content": {
+          "$file": "start/page.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "public/style.css",
+        "content": {
+          "$file": "start/public/style.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "yes-to-old-prices",
+      "why": "Never asks whether prices were written since the preview, and overwrites a correction nobody has seen.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/yes-to-old-prices/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-clicks-two-imports",
+      "why": "Looks whether it is imported, but lets a second confirm look while the first is still writing.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/two-clicks-two-imports/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "second-click-scolded",
+      "why": "Compares the version first; after its own import it is always another, so a second click gets 409.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/second-click-scolded/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "new-name-is-same",
+      "why": "Compares the prices alone, so a service with a new name counts as the same and is not imported.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/new-name-is-same/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "look-then-yes",
+      "hidden": false,
+      "title": {
+        "en": "Nandini looks, and then says yes",
+        "hg": "Nandini dekhti hai, phir haan kehti hai"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/import"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Copy the sheet and paste it here"
+          },
+          "text": "SV-1001 Engine oil and filter 14.50",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Preview"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "[role=\"status\"]"
+          },
+          "is": "New: 0. Changed: 0. Same: 0. Refused: 1."
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "table"
+          },
+          "is": 0
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "button",
+            "name": "Import"
+          },
+          "is": 0
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/import",
+          "form": {
+            "sheet": "Code\tName\tPrice\nSV-1001\tEngine oil and filter\t₹1,550\nSV-1050\tCeramic <coat>\t8,999.50\nSV-1020\tBody wash\t300\nSV-1012\tTyre change\ton call\nSV-1033\tFront brake pads\t2200.75"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/import/2"
+        },
+        {
+          "do": "request",
+          "path": "/prices.json"
+        },
+        {
+          "expect": "json",
+          "at": "$.version",
+          "is": 12
+        },
+        {
+          "do": "open",
+          "path": "/import/2"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "[role=\"status\"]"
+          },
+          "is": "New: 1. Changed: 2. Same: 1. Refused: 1."
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "li"
+          },
+          "are": [
+            "Line 5: SV-1012 has no price that we can read"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "tbody td"
+          },
+          "are": [
+            "Changed",
+            "SV-1001",
+            "Engine oil and filter",
+            "₹1450.00",
+            "₹1550.00",
+            "New",
+            "SV-1050",
+            "Ceramic <coat>",
+            "",
+            "₹8999.50",
+            "Changed",
+            "SV-1033",
+            "Front brake pads",
+            "₹2200.00",
+            "₹2200.75"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Import"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "[role=\"status\"]"
+          },
+          "is": "Imported: 3."
+        },
+        {
+          "expect": "address",
+          "is": "/import/2"
+        },
+        {
+          "do": "request",
+          "path": "/prices.json"
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "version": 13,
+            "list": [
+              {
+                "code": "SV-1001",
+                "name": "Engine oil and filter",
+                "price": 155000
+              },
+              {
+                "code": "SV-1012",
+                "name": "Tyre change",
+                "price": 35000
+              },
+              {
+                "code": "SV-1020",
+                "name": "Body wash",
+                "price": 30000
+              },
+              {
+                "code": "SV-1033",
+                "name": "Front brake pads",
+                "price": 220075
+              },
+              {
+                "code": "SV-1050",
+                "name": "Ceramic <coat>",
+                "price": 899950
+              }
+            ]
+          }
+        },
+        {
+          "expect": "log",
+          "has": "prices written",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "id": "price-corrected-meanwhile",
+      "hidden": false,
+      "title": {
+        "en": "A workshop corrects a price while she looks",
+        "hg": "Uske dekhte waqt workshop ek price theek karta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/import",
+          "form": {
+            "sheet": "Code\tName\tPrice\nSV-1001\tEngine oil and filter\t₹1,550\nSV-1050\tCeramic <coat>\t8,999.50\nSV-1020\tBody wash\t300\nSV-1012\tTyre change\ton call\nSV-1033\tFront brake pads\t2200.75"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/prices/SV-1001",
+          "form": {
+            "price": "149900"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/import/1/confirm"
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "body",
+          "has": "role=\"alert\""
+        },
+        {
+          "do": "request",
+          "path": "/prices.json"
+        },
+        {
+          "expect": "json",
+          "at": "$.version",
+          "is": 13
+        },
+        {
+          "expect": "json",
+          "at": "$.list[0].price",
+          "is": 149900
+        },
+        {
+          "expect": "log",
+          "has": "prices written",
+          "times": 1
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/import",
+          "form": {
+            "sheet": "Code\tName\tPrice\nSV-1001\tEngine oil and filter\t₹1,550\nSV-1050\tCeramic <coat>\t8,999.50\nSV-1020\tBody wash\t300\nSV-1012\tTyre change\ton call\nSV-1033\tFront brake pads\t2200.75"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/import/2"
+        },
+        {
+          "expect": "body",
+          "has": "₹1499.00"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/import/2/confirm"
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/import/2"
+        },
+        {
+          "do": "request",
+          "path": "/prices.json"
+        },
+        {
+          "expect": "json",
+          "at": "$.list[0].price",
+          "is": 155000
+        }
+      ]
+    },
+    {
+      "id": "two-clicks",
+      "hidden": false,
+      "title": {
+        "en": "Confirmed twice at one moment, and once more later",
+        "hg": "Ek hi pal me do confirm, aur baad me ek aur"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/import",
+          "form": {
+            "sheet": "SV-1020\tBody wash\t320"
+          }
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/import/1/confirm"
+            },
+            {
+              "method": "POST",
+              "path": "/import/1/confirm"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/import/1"
+        },
+        {
+          "expect": "log",
+          "has": "prices written: SV-1020",
+          "times": 1
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/import/1/confirm"
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "do": "request",
+          "path": "/import/1"
+        },
+        {
+          "expect": "body",
+          "has": "Imported: 1."
+        },
+        {
+          "expect": "body",
+          "lacks": "<tbody"
+        },
+        {
+          "do": "request",
+          "path": "/prices.json"
+        },
+        {
+          "expect": "json",
+          "at": "$.version",
+          "is": 13
+        },
+        {
+          "expect": "json",
+          "at": "$.list[2].price",
+          "is": 32000
+        }
+      ]
+    },
+    {
+      "id": "two-previews",
+      "hidden": true,
+      "title": {
+        "en": "Two previews confirmed at one moment: only one goes in",
+        "hg": "Do previews ek hi pal me confirm: ek hi andar jaata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/import",
+          "form": {
+            "sheet": "SV-1020\tBody wash\t320"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/import",
+          "form": {
+            "sheet": "SV-1012\tTyre change\t360"
+          }
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/import/1/confirm"
+            },
+            {
+              "method": "POST",
+              "path": "/import/2/confirm"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 303,
+          "times": 1
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "times": 1
+        },
+        {
+          "expect": "log",
+          "has": "prices written",
+          "times": 1
+        },
+        {
+          "do": "request",
+          "path": "/prices.json"
+        },
+        {
+          "expect": "json",
+          "at": "$.version",
+          "is": 13
+        }
+      ]
+    },
+    {
+      "id": "only-a-new-name",
+      "hidden": true,
+      "title": {
+        "en": "A new name for an old price; all the same; no such preview",
+        "hg": "Purane price ka naya naam; sab same; aisa preview nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/import",
+          "form": {
+            "sheet": "SV-1012\tTyre change and balancing\t350\nSV-1020\tBody wash\t₹ 300.00\nSV-1020\tBody wash\t310"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/import/1"
+        },
+        {
+          "expect": "body",
+          "has": "New: 0. Changed: 1. Same: 1. Refused: 1."
+        },
+        {
+          "expect": "body",
+          "has": "Line 3: SV-1020 stands in the sheet twice"
+        },
+        {
+          "expect": "body",
+          "has": "Tyre change and balancing"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/import/1/confirm"
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "do": "request",
+          "path": "/prices.json"
+        },
+        {
+          "expect": "json",
+          "at": "$.version",
+          "is": 13
+        },
+        {
+          "expect": "json",
+          "at": "$.list[1]",
+          "is": {
+            "code": "SV-1012",
+            "name": "Tyre change and balancing",
+            "price": 35000
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.list[2].price",
+          "is": 30000
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/import",
+          "form": {
+            "sheet": "SV-1020\tBody wash\t300"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/import/2"
+        },
+        {
+          "expect": "body",
+          "has": "New: 0. Changed: 0. Same: 1. Refused: 0."
+        },
+        {
+          "expect": "body",
+          "lacks": "<tbody"
+        },
+        {
+          "expect": "body",
+          "lacks": "/confirm"
+        },
+        {
+          "do": "request",
+          "path": "/import/7"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/import/7/confirm"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-workshop-word-for-oil-change",
+    "fde-price-sheet-before-loading",
+    "fde-show-me-before-you-load"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Price List Import ka Preview aur Confirm",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Click page ke kai minute baad aata hai. Likho ki beech me kya-kya ho sakta hai, aur use pakadne ke liye preview ko kya yaad rakhna hoga.",
+        "Nikaale hue badlaav server par rakho, prices ke us version ke saath jisse compare kiya. Confirm ko sirf id chahiye.",
+        "Confirm me do sawaal hain, aur unka kram maayne rakhta hai: kya ye import ho chuka, aur kya version abhi bhi wahi hai? Dono sawaal aur likhna, sab agle confirm ke poochhne se pehle khatam ho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

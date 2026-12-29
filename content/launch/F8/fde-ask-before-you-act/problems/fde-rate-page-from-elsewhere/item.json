@@ -1,0 +1,379 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-rate-page-from-elsewhere",
+  "version": 1,
+  "title": "URL Allow List with Redirect Checks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "agents",
+      "security",
+      "apis"
+    ],
+    "patterns": [
+      "allow-list",
+      "redirect-check"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a wholesale grocer, its rate pages, addresses and tests; the common practice of an allow-list of hosts and paths that is checked again at every redirect.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f8",
+      "module": "Ask before you act",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `rules`, `url`, and `pages`, a dict from an address to the reply. An address that is not in `pages` has the reply `{\"status\": 404}`. Hosts and paths in the rules have small letters, no dot or slash at the end (except the path `/`), and every address has a host. Ports are digits, and there are no square brackets.",
+  "output_format": "For every case one line of JSON: `answer`, the dict that you returned; `fetched`, the addresses that you fetched, in order.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of rules ≤ 8, 0 ≤ number of pages ≤ 12`\n- `1 ≤ length of an address ≤ 200`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without rules every address is blocked.",
+    "no_answer": "A page that does not exist is no error here: its status 404 is returned.",
+    "case": "Capital letters do not matter in the scheme and the host, but they do in the path."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-first-address.py"
+      },
+      "expect": "WA",
+      "why": "Checks the address that the agent asked for and then follows redirects to anywhere."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-name-ends-the-same.py"
+      },
+      "expect": "WA",
+      "why": "Tests only that the host ends with the allowed name, so badrates.mandi.example passes for rates.mandi.example."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-path-begins-the-same.py"
+      },
+      "expect": "WA",
+      "why": "Tests the path with a plain startswith, so /daily also opens /daily-old."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-path-not-decoded.py"
+      },
+      "expect": "WA",
+      "why": "Looks for .. in the path as it is written and does not see %2e%2e or %2f."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"rules\": [{\"host\": \"rates.mandi.example\", \"path\": \"/daily\"}], \"url\": \"https://rates.mandi.example.free-page.example/daily\", \"pages\": {}}\n{\"rules\": [{\"host\": \"rates.mandi.example\", \"path\": \"/daily\"}, {\"host\": \"*.mandi.example\", \"path\": \"/open\"}], \"url\": \"https://Rates.mandi.example/daily/dal\", \"pages\": {\"https://Rates.mandi.example/daily/dal\": {\"status\": 302, \"to\": \"/open/dal\"}, \"https://Rates.mandi.example/open/dal\": {\"status\": 200}}}\n",
+          "expected": "{\"answer\": {\"blocked\": \"https://rates.mandi.example.free-page.example/daily\", \"ok\": false}, \"fetched\": []}\n{\"answer\": {\"ok\": true, \"status\": 200, \"url\": \"https://Rates.mandi.example/open/dal\"}, \"fetched\": [\"https://Rates.mandi.example/daily/dal\", \"https://Rates.mandi.example/open/dal\"]}\n",
+          "explanation": "Case 1: the host only begins with the allowed name, so nothing is fetched. Case 2: the first address fits the first rule, and the second one fits `*.mandi.example` with `/open`."
+        },
+        {
+          "input": "4\n{\"rules\": [{\"host\": \"millers.example\", \"path\": \"/list\"}], \"url\": \"https://millers.example:443/list?day=5\", \"pages\": {\"https://millers.example:443/list?day=5\": {\"status\": 302, \"to\": \"https://free-page.example/list\"}}}\n{\"rules\": [{\"host\": \"millers.example\", \"path\": \"/list\"}], \"url\": \"https://millers.example/list/%2e%2e/keys\", \"pages\": {}}\n{\"rules\": [{\"host\": \"millers.example\", \"path\": \"/list\"}], \"url\": \"https://millers.example/list-2019\", \"pages\": {}}\n{\"rules\": [{\"host\": \"millers.example\", \"path\": \"/list\"}], \"url\": \"https://badmillers.example/list\", \"pages\": {}}\n",
+          "expected": "{\"answer\": {\"blocked\": \"https://free-page.example/list\", \"ok\": false}, \"fetched\": [\"https://millers.example:443/list?day=5\"]}\n{\"answer\": {\"blocked\": \"https://millers.example/list/%2e%2e/keys\", \"ok\": false}, \"fetched\": []}\n{\"answer\": {\"blocked\": \"https://millers.example/list-2019\", \"ok\": false}, \"fetched\": []}\n{\"answer\": {\"blocked\": \"https://badmillers.example/list\", \"ok\": false}, \"fetched\": []}\n",
+          "explanation": "Case 1: the right page sends the agent to a stranger, which is not fetched. Case 2: `%2e%2e` is `..` in other letters and leads out of `/list`. Case 3: `/list-2019` is another page, not one below `/list`. Case 4: another host whose name ends in the same letters."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rules\": [], \"url\": \"https://millers.example/\", \"pages\": {}}\n",
+          "note": "no rules: nothing is allowed"
+        },
+        {
+          "input": "1\n{\"rules\": [{\"host\": \"millers.example\", \"path\": \"/\"}], \"url\": \"https://millers.example\", \"pages\": {}}\n",
+          "note": "an address without a path, and the rule for everything"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rules\": [{\"host\": \"millers.example\", \"path\": \"/\"}], \"url\": \"https://millers.example/0\", \"pages\": {\"https://millers.example/0\": {\"status\": 301, \"to\": \"/1\"}, \"https://millers.example/1\": {\"status\": 301, \"to\": \"/2\"}, \"https://millers.example/2\": {\"status\": 301, \"to\": \"/3\"}, \"https://millers.example/3\": {\"status\": 301, \"to\": \"/4\"}, \"https://millers.example/4\": {\"status\": 301, \"to\": \"/5\"}, \"https://millers.example/5\": {\"status\": 200}}}\n",
+          "note": "five redirects are followed"
+        },
+        {
+          "input": "1\n{\"rules\": [{\"host\": \"millers.example\", \"path\": \"/\"}], \"url\": \"https://millers.example/0\", \"pages\": {\"https://millers.example/0\": {\"status\": 301, \"to\": \"/1\"}, \"https://millers.example/1\": {\"status\": 301, \"to\": \"/2\"}, \"https://millers.example/2\": {\"status\": 301, \"to\": \"/3\"}, \"https://millers.example/3\": {\"status\": 301, \"to\": \"/4\"}, \"https://millers.example/4\": {\"status\": 301, \"to\": \"/5\"}, \"https://millers.example/5\": {\"status\": 301, \"to\": \"https://free-page.example/\"}}}\n",
+          "note": "the sixth is too many, wherever it leads"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"rules\": [{\"host\": \"millers.example\", \"path\": \"/\"}], \"url\": \"https://millers.example@free-page.example/\", \"pages\": {}}\n{\"rules\": [{\"host\": \"millers.example\", \"path\": \"/\"}], \"url\": \"https://free-page.example@millers.example/\", \"pages\": {}}\n",
+          "note": "the allowed name stands before an @"
+        },
+        {
+          "input": "3\n{\"rules\": [{\"host\": \"*.mandi.example\", \"path\": \"/\"}], \"url\": \"https://mandi.example/\", \"pages\": {}}\n{\"rules\": [{\"host\": \"*.mandi.example\", \"path\": \"/\"}], \"url\": \"https://old.pune.mandi.example./\", \"pages\": {}}\n{\"rules\": [{\"host\": \"*.mandi.example\", \"path\": \"/\"}], \"url\": \"https://xmandi.example/\", \"pages\": {}}\n",
+          "note": "the star stands for a name, not for nothing"
+        },
+        {
+          "input": "4\n{\"rules\": [{\"host\": \"millers.example\", \"path\": \"/list\"}], \"url\": \"http://millers.example/list\", \"pages\": {}}\n{\"rules\": [{\"host\": \"millers.example\", \"path\": \"/list\"}], \"url\": \"https://millers.example:8443/list\", \"pages\": {}}\n{\"rules\": [{\"host\": \"millers.example\", \"path\": \"/list\"}], \"url\": \"HTTPS://MILLERS.example/list\", \"pages\": {}}\n{\"rules\": [{\"host\": \"millers.example\", \"path\": \"/list\"}], \"url\": \"https://millers.example/List\", \"pages\": {}}\n",
+          "note": "http, another port, and capital letters"
+        },
+        {
+          "input": "4\n{\"rules\": [{\"host\": \"millers.example\", \"path\": \"/list\"}], \"url\": \"https://millers.example/list/%252e%252e/keys\", \"pages\": {}}\n{\"rules\": [{\"host\": \"millers.example\", \"path\": \"/list\"}], \"url\": \"https://millers.example/list%2f..%2fkeys\", \"pages\": {}}\n{\"rules\": [{\"host\": \"millers.example\", \"path\": \"/list\"}], \"url\": \"https://millers.example/list%2Fdal\", \"pages\": {}}\n{\"rules\": [{\"host\": \"millers.example\", \"path\": \"/list\"}], \"url\": \"https://millers.example/list/..dal\", \"pages\": {}}\n",
+          "note": "encoded twice, an encoded slash, and dots that are only part of a name"
+        },
+        {
+          "input": "3\n{\"rules\": [{\"host\": \"millers.example\", \"path\": \"/\"}], \"url\": \"https://millers.example/a\", \"pages\": {\"https://millers.example/a\": {\"status\": 307, \"to\": \"//free-page.example/a\"}}}\n{\"rules\": [{\"host\": \"millers.example\", \"path\": \"/\"}], \"url\": \"https://free-page.example\\\\@millers.example/\", \"pages\": {}}\n{\"rules\": [{\"host\": \"millers.example\", \"path\": \"/\"}], \"url\": \"https://millers.example/a\\tb\", \"pages\": {}}\n",
+          "note": "a redirect that begins with two slashes, a backslash, and a tab"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          4,
+          "moves"
+        ],
+        [
+          4,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          5,
+          50,
+          6,
+          "moves"
+        ],
+        [
+          6,
+          50,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          9,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          9,
+          "moves"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          1,
+          "mix"
+        ],
+        [
+          22,
+          200,
+          8,
+          "moves"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Never compare the whole text. Take the address apart first and compare each part with its own rule.",
+    "`urlsplit(url)` gives `scheme`, `netloc`, `hostname`, `port` and `path`. It quietly removes some odd characters, so look at the raw text before.",
+    "\"Below a path\" means `path + \"/\"` at the beginning, not `path` alone. The same thought holds for the dot before a host's name."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k * r) per case",
+      "space": "O(1)",
+      "summary": "Take the address apart by hand, letter by letter, and compare lists of host names and path parts with each rule."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k * r) per case",
+      "space": "O(1)",
+      "summary": "Split the address into its parts, test each part with its own rule, and run the same test again for every address that a redirect gives."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "An agent may open only certain web pages. How do you check an address?",
+    "back": "Take it apart: scheme, user part, port, exact host, decoded path at a slash. Check it before every fetch, and again after every redirect."
+  },
+  "related": [
+    "fde-note-under-the-price-list",
+    "fde-fresh-quote-went-out",
+    "ml-guards-in-the-cheapest-order"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Redirect Check ke saath URL Allow List",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `rules`, `url`, aur `pages`, address se reply tak ek dict. Jo address `pages` mein nahi hai uska reply `{\"status\": 404}` hai. Rules ke hosts aur paths chhote letters mein hain, ant mein dot ya slash nahi (path `/` ko chhodkar), aur har address mein host hai. Ports digits hain, aur square brackets kahin nahi hain.",
+      "output_format": "Har case ke liye JSON ki ek line: `answer`, wo dict jo tumne return kiya; `fetched`, wo addresses jo tumne fetch kiye, kram se.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of rules ≤ 8, 0 ≤ number of pages ≤ 12`\n- `1 ≤ length of an address ≤ 200`",
+      "statement_rules": {
+        "output_when_empty": "Bina rules ke har address blocked hai.",
+        "no_answer": "Jo page nahi hai wo yahan error nahi hai: uska status 404 return hota hai.",
+        "case": "Scheme aur host mein capital letters se fark nahi padta, path mein padta hai."
+      },
+      "hints": [
+        "Poore text ko kabhi mat milao. Pehle address ko hisson mein baanto aur har hisse ko uske apne rule se milao.",
+        "`urlsplit(url)` `scheme`, `netloc`, `hostname`, `port` aur `path` deta hai. Wo kuch ajeeb characters chupchaap hata deta hai, isliye raw text pehle dekho.",
+        "\"Path ke neeche\" ka matlab hai shuru mein `path + \"/\"`, sirf `path` nahi. Host ke naam se pehle wale dot ke liye bhi yahi soch hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Address ko haath se, letter letter karke baanto, aur host ke naamon aur path ke hisson ki lists har rule se milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Address ko hisson mein baanto, har hisse ko uske rule se jaancho, aur redirect se mile har address par wahi jaanch dobara chalao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: host sirf allowed naam se shuru hota hai, isliye kuch fetch nahi hota. Case 2: pehla address pehle rule par baithta hai, aur doosra `*.mandi.example` par `/open` ke saath."
+            },
+            {
+              "explanation": "Case 1: sahi page agent ko ek anjaan page par bhejta hai, jo fetch nahi hota. Case 2: `%2e%2e` doosre letters mein `..` hi hai aur `/list` se bahar le jaata hai. Case 3: `/list-2019` alag page hai, `/list` ke neeche nahi. Case 4: doosra host, jiska naam unhi letters par khatam hota hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Agent sirf kuch web pages khol sakta hai. Address kaise jaanchoge?",
+        "back": "Use hisson mein baanto: scheme, user part, port, exact host, decoded path slash par. Har fetch se pehle jaancho, aur har redirect ke baad dobara."
+      }
+    }
+  }
+}

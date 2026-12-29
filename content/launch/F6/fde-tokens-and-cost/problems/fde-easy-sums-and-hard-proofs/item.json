@@ -1,0 +1,398 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-easy-sums-and-hard-proofs",
+  "version": 1,
+  "title": "Cheap or Strong Model by Expected Cost",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "llm",
+      "evals"
+    ],
+    "patterns": [
+      "model-cascade",
+      "expected-cost"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, tuition company, prices and tests; the common practice of asking a cheap model first and a strong one when its answer fails a check.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f6",
+      "module": "Tokens and money",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `cheap_cost`, `strong_cost`, `trial`, and `questions`. A question there also holds what the program around your function needs to play the models: `cheap` and `strong`, their answers, and `right`, the answer that passes the check. Your function does not get to see these three.",
+  "output_format": "For every case one line of JSON: `results`, the list that you returned; `cheap_calls` and `strong_calls`, the number of calls; `spent`, what they cost.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of questions ≤ 1000`\n- `1 ≤ cheap_cost < strong_cost ≤ 10^6`\n- `1 ≤ trial ≤ 20`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "cheap_cost",
+      "type": "int",
+      "min": 1,
+      "max": 1000000,
+      "note": "paise a call"
+    },
+    {
+      "name": "strong_cost",
+      "type": "int",
+      "min": 1,
+      "max": 1000000,
+      "note": "paise a call"
+    },
+    {
+      "name": "trial",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without questions, return an empty list and make no call.",
+    "ties": "When both ways are expected to cost the same, go straight to the strong model. Compare exactly, without rounding.",
+    "no_answer": "When the strong model's answer fails the check, `by` is `teacher` and `answer` is `None`, printed as `null`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-record-for-all-topics.py"
+      },
+      "expect": "WA",
+      "why": "Keeps one record for all topics, so good arithmetic hides that every proof is paid for twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-more-right-than-wrong.py"
+      },
+      "expect": "WA",
+      "why": "Goes on with the cheap model when at least half of its answers pass, and never looks at the two prices."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-strong-is-always-right.py"
+      },
+      "expect": "WA",
+      "why": "Hands out the strong model's answer without the check, so a pupil gets a wrong proof and no teacher sees it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stays-cheap-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Uses `<=`, so on equal expected cost the pupil waits for two calls that save nothing."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"cheap_cost\": 10, \"strong_cost\": 100, \"trial\": 2, \"questions\": [{\"id\": \"Q1\", \"topic\": \"proof\", \"cheap\": \"so AB = CD\", \"strong\": \"SAS\", \"right\": \"SAS\"}, {\"id\": \"Q2\", \"topic\": \"proof\", \"cheap\": null, \"strong\": \"RHS\", \"right\": \"RHS\"}, {\"id\": \"Q3\", \"topic\": \"proof\", \"cheap\": \"ASA\", \"strong\": \"ASA\", \"right\": \"ASA\"}]}\n",
+          "expected": "{\"cheap_calls\": 2, \"results\": [{\"answer\": \"SAS\", \"by\": \"strong\", \"id\": \"Q1\"}, {\"answer\": \"RHS\", \"by\": \"strong\", \"id\": \"Q2\"}, {\"answer\": \"ASA\", \"by\": \"strong\", \"id\": \"Q3\"}], \"spent\": 320, \"strong_calls\": 3}\n",
+          "explanation": "The first two proofs are the trial, and the cheap model fails both. With 0 of 2 passed, starting cheap is expected to cost 10 + 100, so Q3 goes straight to the strong model. 2 × 10 + 3 × 100 = 320."
+        },
+        {
+          "input": "1\n{\"cheap_cost\": 40, \"strong_cost\": 100, \"trial\": 1, \"questions\": [{\"id\": \"Q1\", \"topic\": \"sums\", \"cheap\": \"12\", \"strong\": \"12\", \"right\": \"12\"}, {\"id\": \"Q2\", \"topic\": \"sums\", \"cheap\": \"7\", \"strong\": \"8\", \"right\": \"9\"}, {\"id\": \"Q3\", \"topic\": \"sums\", \"cheap\": \"5\", \"strong\": \"5\", \"right\": \"6\"}, {\"id\": \"Q4\", \"topic\": \"sums\", \"cheap\": \"3\", \"strong\": \"3\", \"right\": \"3\"}]}\n",
+          "expected": "{\"cheap_calls\": 3, \"results\": [{\"answer\": \"12\", \"by\": \"cheap\", \"id\": \"Q1\"}, {\"answer\": null, \"by\": \"teacher\", \"id\": \"Q2\"}, {\"answer\": null, \"by\": \"teacher\", \"id\": \"Q3\"}, {\"answer\": \"3\", \"by\": \"strong\", \"id\": \"Q4\"}], \"spent\": 420, \"strong_calls\": 3}\n",
+          "explanation": "After Q2 one of two passed: 40 + 50 is below 100, so Q3 begins cheap. After it one of three passed: 40 + 66.7 is more than 100, so Q4 goes straight to the strong model. Both models miss Q2 and Q3, so a teacher takes them."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"cheap_cost\": 1, \"strong_cost\": 2, \"trial\": 1, \"questions\": []}\n",
+          "note": "no questions"
+        },
+        {
+          "input": "1\n{\"cheap_cost\": 1, \"strong_cost\": 2, \"trial\": 1, \"questions\": [{\"id\": \"Q1\", \"topic\": \"sums\", \"cheap\": \"4\", \"strong\": \"4\", \"right\": \"4\"}]}\n",
+          "note": "one question, right at once"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"cheap_cost\": 1, \"strong_cost\": 2, \"trial\": 2, \"questions\": [{\"id\": \"Q1\", \"topic\": \"a\", \"cheap\": \"1\", \"strong\": \"1\", \"right\": \"1\"}, {\"id\": \"Q2\", \"topic\": \"a\", \"cheap\": \"0\", \"strong\": \"1\", \"right\": \"1\"}, {\"id\": \"Q3\", \"topic\": \"a\", \"cheap\": \"1\", \"strong\": \"1\", \"right\": \"1\"}]}\n",
+          "note": "equal expected cost: go straight to the strong model"
+        },
+        {
+          "input": "1\n{\"cheap_cost\": 1, \"strong_cost\": 100, \"trial\": 3, \"questions\": [{\"id\": \"Q1\", \"topic\": \"a\", \"cheap\": null, \"strong\": \"1\", \"right\": \"1\"}, {\"id\": \"Q2\", \"topic\": \"a\", \"cheap\": null, \"strong\": \"1\", \"right\": \"1\"}, {\"id\": \"Q3\", \"topic\": \"a\", \"cheap\": null, \"strong\": \"1\", \"right\": \"1\"}, {\"id\": \"Q4\", \"topic\": \"a\", \"cheap\": \"1\", \"strong\": \"1\", \"right\": \"1\"}]}\n",
+          "note": "one try short of the trial, however bad the record is"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"cheap_cost\": 10, \"strong_cost\": 100, \"trial\": 1, \"questions\": [{\"id\": \"Q1\", \"topic\": \"sums\", \"cheap\": \"1\", \"strong\": \"1\", \"right\": \"1\"}, {\"id\": \"Q2\", \"topic\": \"proof\", \"cheap\": \"x\", \"strong\": \"y\", \"right\": \"y\"}, {\"id\": \"Q3\", \"topic\": \"proof\", \"cheap\": \"y\", \"strong\": \"y\", \"right\": \"y\"}, {\"id\": \"Q4\", \"topic\": \"sums\", \"cheap\": \"2\", \"strong\": \"2\", \"right\": \"2\"}]}\n",
+          "note": "two topics, each with its own record"
+        },
+        {
+          "input": "1\n{\"cheap_cost\": 1, \"strong_cost\": 100, \"trial\": 1, \"questions\": [{\"id\": \"Q1\", \"topic\": \"a\", \"cheap\": \"1\", \"strong\": \"1\", \"right\": \"1\"}, {\"id\": \"Q2\", \"topic\": \"a\", \"cheap\": \"0\", \"strong\": \"1\", \"right\": \"1\"}, {\"id\": \"Q3\", \"topic\": \"a\", \"cheap\": \"0\", \"strong\": \"1\", \"right\": \"1\"}, {\"id\": \"Q4\", \"topic\": \"a\", \"cheap\": \"0\", \"strong\": \"1\", \"right\": \"1\"}, {\"id\": \"Q5\", \"topic\": \"a\", \"cheap\": \"1\", \"strong\": \"1\", \"right\": \"1\"}]}\n",
+          "note": "a very cheap model is worth it even when it is seldom right"
+        },
+        {
+          "input": "1\n{\"cheap_cost\": 90, \"strong_cost\": 100, \"trial\": 3, \"questions\": [{\"id\": \"Q1\", \"topic\": \"a\", \"cheap\": \"1\", \"strong\": \"1\", \"right\": \"1\"}, {\"id\": \"Q2\", \"topic\": \"a\", \"cheap\": \"1\", \"strong\": \"1\", \"right\": \"1\"}, {\"id\": \"Q3\", \"topic\": \"a\", \"cheap\": \"0\", \"strong\": \"1\", \"right\": \"1\"}, {\"id\": \"Q4\", \"topic\": \"a\", \"cheap\": \"1\", \"strong\": \"1\", \"right\": \"1\"}]}\n",
+          "note": "a model that is hardly cheaper is not worth it although it is mostly right"
+        },
+        {
+          "input": "1\n{\"cheap_cost\": 1, \"strong_cost\": 2, \"trial\": 1, \"questions\": [{\"id\": \"Q1\", \"topic\": \"a\", \"cheap\": null, \"strong\": null, \"right\": \"1\"}, {\"id\": \"Q2\", \"topic\": \"a\", \"cheap\": \"\", \"strong\": \"\", \"right\": \"1\"}]}\n",
+          "note": "neither model gives an answer"
+        },
+        {
+          "input": "1\n{\"cheap_cost\": 1, \"strong_cost\": 3, \"trial\": 1, \"questions\": [{\"id\": \"Q1\", \"topic\": \"a\", \"cheap\": \"0\", \"strong\": \"1\", \"right\": \"1\"}, {\"id\": \"Q2\", \"topic\": \"a\", \"cheap\": \"1\", \"strong\": \"1\", \"right\": \"1\"}, {\"id\": \"Q3\", \"topic\": \"a\", \"cheap\": \"1\", \"strong\": \"1\", \"right\": \"1\"}, {\"id\": \"Q4\", \"topic\": \"a\", \"cheap\": \"1\", \"strong\": \"1\", \"right\": \"1\"}]}\n",
+          "note": "direct strong answers do not count in the cheap model's record"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          12,
+          "tie"
+        ],
+        [
+          4,
+          40,
+          10,
+          "tie"
+        ],
+        [
+          5,
+          40,
+          15,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          15,
+          "tie"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          4,
+          1000,
+          "mix"
+        ],
+        [
+          12,
+          4,
+          1000,
+          "tie"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          14,
+          "tie"
+        ],
+        [
+          22,
+          200,
+          16,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Ten questions begin with the cheap model, six pass. What do these ten cost in all, with their second calls? And what would ten straight calls to the strong one cost?",
+    "Beginning with the cheap model always costs `cheap_cost`, and with the share that fails also `strong_cost`.",
+    "With `ok` passed out of `n`, multiply both sides by `n`, and no fraction is left to compare."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q²) per case",
+      "space": "O(q)",
+      "summary": "Keep no record: before each question read again through everything done so far in its topic, and compare the two expected costs as fractions."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per question",
+      "space": "O(k)",
+      "summary": "Two counters for each topic, tries and passes of the cheap model, decide the first call; the check decides whether a second one is needed."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When is it worth asking a cheap model before a strong one?",
+    "back": "When cheap price + share of failures × strong price is below the strong price, so when the cheap model's share of passed answers is larger than cheap price / strong price. Measure the share for each kind of question."
+  },
+  "related": [
+    "fde-what-one-doubt-cost",
+    "fde-forty-centres-forty-pots",
+    "ml-guards-in-the-cheapest-order"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Expected Kharche se Sasta ya Strong Model Chuno",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `cheap_cost`, `strong_cost`, `trial`, aur `questions`. Wahan question mein wo bhi hai jisse aas paas ka program models ban paata hai: `cheap` aur `strong`, unke jawab, aur `right`, jo jawab check mein paas hota hai. Ye teen tumhare function ko nahi dikhte.",
+      "output_format": "Har case ke liye JSON ki ek line: `results`, jo list tumne return ki; `cheap_calls` aur `strong_calls`, calls ki ginti; `spent`, unka kharcha.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of questions ≤ 1000`\n- `1 ≤ cheap_cost < strong_cost ≤ 10^6`\n- `1 ≤ trial ≤ 20`",
+      "statement_rules": {
+        "output_when_empty": "Questions na hon to khaali list return karo aur koi call mat karo.",
+        "ties": "Dono raaston ka expected kharcha barabar ho to seedha strong model par jao. Bina rounding ke exact comparison karo.",
+        "no_answer": "Strong model ka jawab check mein fail ho to `by` `teacher` hai aur `answer` `None`, jo `null` print hota hai."
+      },
+      "hints": [
+        "Das questions saste model se shuru hote hain, chhe paas hote hain. Doosri calls ke saath ye das kul kitne ke pade? Aur strong par das seedhi calls kitne ki hoti?",
+        "Saste se shuru karne par `cheap_cost` hamesha lagta hai, aur jitna hissa fail hota hai utne par `strong_cost` bhi.",
+        "`n` mein se `ok` paas hon to dono taraf `n` se guna karo, phir compare karne ko koi fraction nahi bachta."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Koi record mat rakho: har question se pehle us topic mein ab tak jo hua sab dobara padho, aur dono expected kharche fractions mein milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har topic ke do counters, saste model ki tries aur paas, pehli call tay karte hain; check tay karta hai ki doosri chahiye ya nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle do proofs trial hain, aur sasta model dono mein fail hota hai. 2 mein se 0 paas, isliye saste se shuru karna 10 + 100 ka padne ki ummeed hai, aur Q3 seedha strong model par jaata hai. 2 × 10 + 3 × 100 = 320."
+            },
+            {
+              "explanation": "Q2 ke baad do mein se ek paas: 40 + 50 100 se kam hai, isliye Q3 saste se shuru hota hai. Uske baad teen mein se ek paas: 40 + 66.7 100 se zyada hai, isliye Q4 seedha strong par jaata hai. Q2 aur Q3 dono models se nahi hue, isliye teacher unhe leta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Strong model se pehle saste se poochna kab fayde ka hai?",
+        "back": "Jab sasta price + fail hone ka hissa × strong price, strong price se kam ho, yaani jab saste model ke paas hue jawabon ka hissa sasta price / strong price se bada ho. Ye hissa har tarah ke sawaal ke liye alag naapo."
+      }
+    }
+  }
+}

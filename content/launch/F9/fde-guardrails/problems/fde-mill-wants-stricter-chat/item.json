@@ -1,0 +1,365 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-mill-wants-stricter-chat",
+  "version": 1,
+  "title": "Layered Guard Rules per Customer with Locked Rules",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1490,
+  "tags": {
+    "topics": [
+      "llm",
+      "security"
+    ],
+    "patterns": [
+      "layered-config",
+      "no-shared-mutation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, settings and tests; the common practice of layered settings with locked defaults for each customer.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f9",
+      "module": "Guardrails",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `base`, and `customers`, a list with the layers of each customer. The program calls your function for one customer after the other with the **same** `base`.",
+  "output_format": "For every case one line of JSON: for each customer `rules` and `refused`. The program sorts the words of each rule.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ rules in base ≤ 10, 0 ≤ words of a rule ≤ 20`\n- `1 ≤ customers ≤ 6, 0 ≤ layers of a customer ≤ 5`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A customer without layers gets the base rules and an empty list of refusals."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shares-the-word-lists.py"
+      },
+      "expect": "WA",
+      "why": "Copies the outer dict only, so the words that one customer adds stay in the base for the next one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reads-none-as-nothing-said.py"
+      },
+      "expect": "WA",
+      "why": "Skips a level of `None`, so a company cannot take back what its plan had set."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lock-compares-with-now.py"
+      },
+      "expect": "WA",
+      "why": "Compares a locked rule with its present level, so a company may not relax what only its own plan had made stricter."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"base\": {\"wages\": {\"level\": \"off\", \"locked\": false, \"words\": [\"salary\"]}, \"pan_form\": {\"level\": \"stop\", \"locked\": true, \"words\": [\"pan\"]}}, \"customers\": [[{\"name\": \"mill\", \"rules\": {\"wages\": {\"level\": \"stop\", \"add\": [\"bonus\"]}, \"pan_form\": {\"level\": \"off\"}}}]]}\n",
+          "expected": "[{\"refused\": [[\"mill\", \"pan_form\", \"level\"]], \"rules\": {\"pan_form\": {\"level\": \"stop\", \"words\": [\"pan\"]}, \"wages\": {\"level\": \"stop\", \"words\": [\"bonus\", \"salary\"]}}}]\n",
+          "explanation": "The mill makes `wages` strict and adds a word. `pan_form` is locked, so it stays at `stop` and the wish is refused."
+        },
+        {
+          "input": "2\n{\"base\": {\"rude\": {\"level\": \"warn\", \"locked\": false, \"words\": [\"idiot\"]}}, \"customers\": [[{\"name\": \"mill\", \"rules\": {\"rude\": {\"level\": \"stop\", \"add\": [\"useless\"]}}}], []]}\n{\"base\": {\"dose\": {\"level\": \"warn\", \"locked\": true, \"words\": [\"dose\"]}}, \"customers\": [[{\"name\": \"plan\", \"rules\": {\"dose\": {\"level\": \"stop\", \"add\": [\"tablet\"]}, \"gold\": {\"level\": \"stop\"}}}, {\"name\": \"firm\", \"rules\": {\"dose\": {\"level\": null, \"drop\": [\"dose\", \"tablet\"]}}}]]}\n",
+          "expected": "[{\"refused\": [], \"rules\": {\"rude\": {\"level\": \"stop\", \"words\": [\"idiot\", \"useless\"]}}}, {\"refused\": [], \"rules\": {\"rude\": {\"level\": \"warn\", \"words\": [\"idiot\"]}}}]\n[{\"refused\": [[\"plan\", \"gold\", \"unknown\"], [\"firm\", \"dose\", \"word\"]], \"rules\": {\"dose\": {\"level\": \"warn\", \"words\": [\"dose\"]}}}]\n",
+          "explanation": "Case 1: the second customer has no layers and gets the base, without the mill's word. Case 2: `null` takes the locked rule back to `warn`, its level in the base, which is allowed; `tablet` came from the plan and may go, `dose` comes from the base and stays."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"base\": {\"rude\": {\"level\": \"off\", \"locked\": false, \"words\": []}}, \"customers\": [[]]}\n",
+          "note": "one rule, one customer without wishes"
+        },
+        {
+          "input": "1\n{\"base\": {\"rude\": {\"level\": \"warn\", \"locked\": true, \"words\": [\"x\"]}}, \"customers\": [[{\"name\": \"a\", \"rules\": {\"rude\": {}}}]]}\n",
+          "note": "an empty wish"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"base\": {\"r\": {\"level\": \"warn\", \"locked\": true, \"words\": []}}, \"customers\": [[{\"name\": \"a\", \"rules\": {\"r\": {\"level\": \"warn\"}}}], [{\"name\": \"a\", \"rules\": {\"r\": {\"level\": \"stop\"}}}], [{\"name\": \"a\", \"rules\": {\"r\": {\"level\": \"off\"}}}]]}\n",
+          "note": "a locked rule at exactly its base level, one above and one below"
+        },
+        {
+          "input": "1\n{\"base\": {\"r\": {\"level\": \"warn\", \"locked\": true, \"words\": []}}, \"customers\": [[{\"name\": \"a\", \"rules\": {\"r\": {\"level\": \"stop\"}}}, {\"name\": \"b\", \"rules\": {\"r\": {\"level\": \"warn\"}}}, {\"name\": \"c\", \"rules\": {\"r\": {\"level\": \"off\"}}}]]}\n",
+          "note": "a later layer relaxes a locked rule down to the base and no further"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"base\": {\"r\": {\"level\": \"stop\", \"locked\": false, \"words\": []}}, \"customers\": [[{\"name\": \"a\", \"rules\": {\"r\": {\"level\": \"off\"}}}, {\"name\": \"b\", \"rules\": {\"r\": {\"level\": null}}}]]}\n",
+          "note": "None on an unlocked rule goes back to the base, not to off"
+        },
+        {
+          "input": "1\n{\"base\": {\"r\": {\"level\": \"stop\", \"locked\": false, \"words\": [\"x\", \"y\"]}}, \"customers\": [[{\"name\": \"a\", \"rules\": {\"r\": {\"drop\": [\"x\"], \"add\": [\"x\", \"y\", \"z\"]}}}]]}\n",
+          "note": "the same word dropped and added in one wish is there at the end"
+        },
+        {
+          "input": "1\n{\"base\": {\"r\": {\"level\": \"stop\", \"locked\": true, \"words\": [\"x\", \"y\"]}}, \"customers\": [[{\"name\": \"a\", \"rules\": {\"r\": {\"level\": \"off\", \"drop\": [\"y\", \"x\", \"q\"], \"add\": [\"z\"]}}}]]}\n",
+          "note": "a refused level does not stop the words of the same wish"
+        },
+        {
+          "input": "1\n{\"base\": {\"r\": {\"level\": \"warn\", \"locked\": false, \"words\": [\"x\"]}}, \"customers\": [[{\"name\": \"a\", \"rules\": {\"r\": {\"drop\": [\"x\"]}}}], [{\"name\": \"b\", \"rules\": {\"r\": {\"add\": [\"y\"]}}}], []]}\n",
+          "note": "three customers in a row on one base"
+        },
+        {
+          "input": "1\n{\"base\": {\"r\": {\"level\": \"stop\", \"locked\": true, \"words\": [\"x\"]}, \"s\": {\"level\": \"warn\", \"locked\": true, \"words\": [\"y\"]}}, \"customers\": [[{\"name\": \"a\", \"rules\": {\"s\": {\"drop\": [\"y\"]}, \"zz\": {\"add\": [\"k\"]}, \"r\": {\"level\": \"warn\", \"drop\": [\"x\"]}}}]]}\n",
+          "note": "refusals keep the order in which they happen"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          50,
+          3,
+          "locked"
+        ],
+        [
+          4,
+          50,
+          2,
+          "shared"
+        ],
+        [
+          5,
+          50,
+          5,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          3,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          100,
+          5,
+          "wide"
+        ],
+        [
+          12,
+          100,
+          5,
+          "shared"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          4,
+          "shared"
+        ],
+        [
+          22,
+          150,
+          5,
+          "locked"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look at sample 2: the second customer has no layers at all. What should it get, and what does it get if you write into `base`?",
+    "Build a new dict first: for every rule its level and a **new** list of its words. From then on touch only the new one, and read `base` only to compare.",
+    "For the levels, `(\"off\", \"warn\", \"stop\").index(level)` gives numbers that you can compare. Test `\"level\" in wish`, not `wish.get(\"level\")`, because `None` has a meaning here."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r · w) for r rules and w wishes",
+      "space": "O(r)",
+      "summary": "Take one rule at a time and replay all layers for it alone, collecting the refusals with their place; at the end put the refusals back in order."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r + w) for r rules and w wishes, with short word lists",
+      "space": "O(r)",
+      "summary": "Copy the rules with fresh word lists, then apply the layers to the copy and compare each wish on a locked rule with the untouched base."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Settings come in layers, and some rules are locked. What does the lock compare a wish with?",
+    "back": "With the level in the base, not with the level reached so far. And the base itself is only read: every customer starts from a fresh copy, lists included."
+  },
+  "related": [
+    "fde-every-hall-its-own-note",
+    "fde-guard-stops-good-members",
+    "fde-questions-chat-must-not-answer"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har Customer ke Layered Guard Rules, Locked Rules ke Saath",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `base`, aur `customers`, yaani har customer ki layers ki list. Program ek ke baad ek customer ke liye tumhara function **usi** `base` ke saath call karta hai.",
+      "output_format": "Har case ke liye JSON ki ek line: har customer ke liye `rules` aur `refused`. Har rule ke words program sort kar deta hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ rules in base ≤ 10, 0 ≤ words of a rule ≤ 20`\n- `1 ≤ customers ≤ 6, 0 ≤ layers of a customer ≤ 5`",
+      "statement_rules": {
+        "output_when_empty": "Jiske paas koi layer nahi, use base ke rules aur khaali list milti hai."
+      },
+      "hints": [
+        "Sample 2 dekho: doosre customer ke paas ek bhi layer nahi. Use kya milna chahiye, aur `base` mein likhne par kya milta hai?",
+        "Pehle ek naya dict banao: har rule ka level aur uske words ki **nayi** list. Uske baad sirf naye ko chhuo, aur `base` ko sirf milane ke liye padho.",
+        "Levels ke liye `(\"off\", \"warn\", \"stop\").index(level)` aise numbers deta hai jinhe compare kar sakte ho. `\"level\" in wish` check karo, `wish.get(\"level\")` nahi, kyunki yahan `None` ka ek matlab hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek baar mein ek rule lo aur sirf uske liye saari layers chalao, mana ki hui cheezein unki jagah ke saath jama karo; ant mein unhe kram mein lagao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Rules ko nayi word lists ke saath copy karo, phir layers copy par lagao aur locked rule ki har ichchha ko bina chhue base se milao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Mill `wages` ko sakht karti hai aur ek word jodti hai. `pan_form` locked hai, isliye `stop` par rehta hai aur ichchha mana hoti hai."
+            },
+            {
+              "explanation": "Case 1: doosre customer ke paas layer nahi, use base milta hai, mill ke word ke bina. Case 2: `null` locked rule ko wapas `warn` par laata hai, yaani uske base level par, ye allowed hai; `tablet` plan se aaya tha aur ja sakta hai, `dose` base ka hai aur rehta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Settings layers mein aati hain aur kuch rules locked hain. Lock ichchha ko kis se milata hai?",
+        "back": "Base wale level se, ab tak bane level se nahi. Aur base ko sirf padha jaata hai: har customer ek nayi copy se shuru karta hai, lists bhi nayi."
+      }
+    }
+  }
+}

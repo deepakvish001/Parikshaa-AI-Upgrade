@@ -1,0 +1,937 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-power-cut-at-the-lab",
+  "version": 1,
+  "title": "Resume Print Jobs After a Restart, Exactly Once",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "apis"
+    ],
+    "patterns": [
+      "resume-after-restart",
+      "exactly-once-by-asking",
+      "save-before-answer"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of a job kept on the disk, and of a named step that the other side can be asked about, is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f5",
+      "module": "Long jobs and their status",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "What does the server need on the disk so that it can go on after a restart? At which moments does that change?",
+    "Between a print coming out and your note of it the power can go. Who still knows then that the print exists, and how must you have named it so that you can ask?",
+    "Name a print by its job and its place in the order. Before each print ask whether that name has come out. And let the work begin by itself at the start, with jobs that were `working` too."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "machine.js",
+        "content": {
+          "$file": "start/machine.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "store.js",
+        "content": {
+          "$file": "start/store.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "from-the-beginning",
+      "why": "Starts an interrupted job again from its first photo, so everything before the power cut comes out twice.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/from-the-beginning/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "trusts-its-own-notes",
+      "why": "Goes on from its own note and never asks the machine: the print that came out just before the power went comes out again.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/trusts-its-own-notes/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "named-by-the-photo",
+      "why": "Uses the photo's name for the print, so the second copy of a photo is taken for the first.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/named-by-the-photo/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sleeps-until-an-order",
+      "why": "Loads the jobs but does not begin to work, so they lie there until somebody sends a new order.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/sleeps-until-an-order/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "before-the-cut",
+      "hidden": false,
+      "title": {
+        "en": "Two jobs on a quiet evening",
+        "hg": "Shaant shaam me do job"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "R1.jpg",
+              "R2.jpg"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/jobs/1"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "S1.jpg"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "state": "waiting",
+            "printed": 0,
+            "total": 1
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "working",
+            "printed": 1,
+            "total": 2
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 2
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "done",
+            "printed": 2,
+            "total": 2
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "state": "done",
+            "printed": 1,
+            "total": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/machine/log"
+        },
+        {
+          "expect": "json",
+          "is": [
+            "R1.jpg",
+            "R2.jpg",
+            "S1.jpg"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/jobs/3"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        }
+      ]
+    },
+    {
+      "id": "goes-on",
+      "hidden": false,
+      "title": {
+        "en": "The power goes in the middle of a job",
+        "hg": "Job ke beech me bijli gayi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "R1.jpg",
+              "R2.jpg",
+              "R3.jpg"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "S1.jpg"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 1
+          }
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The studio got a 202 for this job. It must still be there.",
+            "hg": "Is job ke liye studio ko 202 mila tha. Wo ab bhi hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "working",
+            "printed": 1,
+            "total": 3
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "state": "waiting",
+            "printed": 0,
+            "total": 1
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 9
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "done",
+            "printed": 3,
+            "total": 3
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "state": "done",
+            "printed": 1,
+            "total": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/machine/log"
+        },
+        {
+          "expect": "json",
+          "is": [
+            "R1.jpg",
+            "R2.jpg",
+            "R3.jpg",
+            "S1.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nobody-heard",
+      "hidden": false,
+      "title": {
+        "en": "A print came out, and then the power went at once",
+        "hg": "Print nikla, aur usi pal bijli gayi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "R1.jpg",
+              "R2.jpg",
+              "R3.jpg"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 2,
+            "cut": true
+          }
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 9
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "done",
+            "printed": 3,
+            "total": 3
+          }
+        },
+        {
+          "do": "request",
+          "path": "/machine/log"
+        },
+        {
+          "expect": "json",
+          "is": [
+            "R1.jpg",
+            "R2.jpg",
+            "R3.jpg"
+          ],
+          "say": {
+            "en": "R2.jpg was out already when the power went. The machine knows it.",
+            "hg": "Bijli jaate waqt R2.jpg nikal chuki thi. Machine ko ye pata hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-copies",
+      "hidden": true,
+      "title": {
+        "en": "Two copies of one photo, and the power goes between them",
+        "hg": "Ek photo ki do copies, aur beech me bijli gayi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "cup.jpg",
+              "cup.jpg",
+              "team.jpg",
+              "cup.jpg"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "cup.jpg"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 1,
+            "cut": true
+          }
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "working",
+            "printed": 1,
+            "total": 4
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "working",
+            "printed": 2,
+            "total": 4
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 9
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "done",
+            "printed": 4,
+            "total": 4
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "state": "done",
+            "printed": 1,
+            "total": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/machine/log"
+        },
+        {
+          "expect": "json",
+          "is": [
+            "cup.jpg",
+            "cup.jpg",
+            "team.jpg",
+            "cup.jpg",
+            "cup.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "two-cuts",
+      "hidden": true,
+      "title": {
+        "en": "The power goes twice, once after the very last print",
+        "hg": "Bijli do baar gayi, ek baar bilkul aakhri print ke baad"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "a.jpg",
+              "b.jpg"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "c.jpg",
+              "d.jpg"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 2,
+            "cut": true
+          }
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "done",
+            "printed": 2,
+            "total": 2
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "state": "working",
+            "printed": 0,
+            "total": 2
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 1
+          }
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "path": "/jobs/2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "state": "working",
+            "printed": 1,
+            "total": 2
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 5
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "state": "done",
+            "printed": 2,
+            "total": 2
+          }
+        },
+        {
+          "do": "request",
+          "path": "/machine/log"
+        },
+        {
+          "expect": "json",
+          "is": [
+            "a.jpg",
+            "b.jpg",
+            "c.jpg",
+            "d.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the-morning-after",
+      "hidden": true,
+      "title": {
+        "en": "New orders on the morning after",
+        "hg": "Agli subah naye orders"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "a.jpg"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 1
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "b.jpg"
+            ]
+          }
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "c.jpg"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/jobs/3"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 3,
+            "state": "waiting",
+            "printed": 0,
+            "total": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "done",
+            "printed": 1,
+            "total": 1
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 5
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "state": "done",
+            "printed": 1,
+            "total": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/3"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 3,
+            "state": "done",
+            "printed": 1,
+            "total": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/machine/log"
+        },
+        {
+          "expect": "json",
+          "is": [
+            "a.jpg",
+            "b.jpg",
+            "c.jpg"
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-three-passport-photos-jammed",
+    "fde-two-crates-of-yearbooks",
+    "fde-night-load-stopped"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Restart ke Baad Print Jobs Aage Badhao, Bina Dohraye",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Restart ke baad aage badhne ke liye server ko disk par kya chahiye? Wo kin palon par badalta hai?",
+        "Print nikalne aur aapke likhne ke beech bijli jaa sakti hai. Tab bhi kaun jaanta hai ki print hai, aur poochhne ke liye uska naam aapne kaisa rakha hona chahiye?",
+        "Print ka naam uske job aur order me uski jagah se banao. Har print se pehle poochho ki is naam ka nikla kya. Aur start hote hi kaam apne aap shuru ho, un jobs ke saath bhi jo `working` the."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

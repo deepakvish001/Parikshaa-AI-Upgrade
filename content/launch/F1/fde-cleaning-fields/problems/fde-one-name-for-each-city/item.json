@@ -1,0 +1,381 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-one-name-for-each-city",
+  "version": 1,
+  "title": "Match City Spellings to One Official Name",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "data-cleaning"
+    ],
+    "patterns": [
+      "alias-table",
+      "ambiguous-match"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, reference list, rules and tests; the common practice of mapping spellings to one official name with a table of aliases.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Cleaning the fields",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `book`, and `rows`, each with `city` and `state` as text.",
+  "output_format": "For every case one line of JSON: `places`, the dict you returned for each row, in order.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of states ≤ 36`\n- `1 ≤ number of cities ≤ 60`\n- `0 ≤ number of rows ≤ 100`\n- `0 ≤ letters in a cell or a spelling ≤ 40, English letters, digits and signs`\n- `one state never has two cities with the same spelling, and no spelling belongs to two states`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "cities",
+      "type": "int",
+      "min": 1,
+      "max": 60,
+      "note": "cities in the book"
+    },
+    {
+      "name": "rows",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A case with no rows gives an empty list.",
+    "no_answer": "Return None for a city when no city or more than one city fits.",
+    "case": "Capital and small letters are the same."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-the-first-city.py"
+      },
+      "expect": "WA",
+      "why": "Takes the first city that fits, so an Aurangabad with no state goes to whichever state stands first in the book."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-state.py"
+      },
+      "expect": "WA",
+      "why": "Does not look at the state cell when only one city has the spelling, so a clear contradiction passes as clean."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-part-of-a-name.py"
+      },
+      "expect": "WA",
+      "why": "Looks for the typed text inside the spellings, so a short word such as pur fits a longer city name."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"book\": {\"states\": {\"Karnataka\": [\"KA\"], \"Maharashtra\": [\"MH\", \"Maharastra\"], \"Bihar\": []}, \"cities\": [{\"name\": \"Bengaluru\", \"state\": \"Karnataka\", \"also\": [\"Bangalore\", \"B'lore\", \"BLR\"]}, {\"name\": \"Aurangabad\", \"state\": \"Maharashtra\", \"also\": []}, {\"name\": \"Aurangabad\", \"state\": \"Bihar\", \"also\": []}]}, \"rows\": [{\"city\": \"b lore.\", \"state\": \"K.A.\"}, {\"city\": \"BANGALORE\", \"state\": \"\"}, {\"city\": \"aurangabad\", \"state\": \"bihar\"}, {\"city\": \"Mysuru\", \"state\": \"ka\"}]}\n",
+          "expected": "{\"places\": [{\"city\": \"Bengaluru\", \"state\": \"Karnataka\"}, {\"city\": \"Bengaluru\", \"state\": \"Karnataka\"}, {\"city\": \"Aurangabad\", \"state\": \"Bihar\"}, {\"city\": null, \"state\": \"Karnataka\"}]}\n",
+          "explanation": "`b lore.` and `B'lore` have the same letters. `BANGALORE` has no state, but only one city has that spelling. `Mysuru` is not in this book."
+        },
+        {
+          "input": "1\n{\"book\": {\"states\": {\"Jammu and Kashmir\": [\"JK\"], \"Maharashtra\": [\"MH\"], \"Bihar\": [], \"Goa\": []}, \"cities\": [{\"name\": \"Srinagar\", \"state\": \"Jammu and Kashmir\", \"also\": []}, {\"name\": \"Aurangabad\", \"state\": \"Maharashtra\", \"also\": []}, {\"name\": \"Aurangabad\", \"state\": \"Bihar\", \"also\": []}, {\"name\": \"Panaji\", \"state\": \"Goa\", \"also\": [\"Panjim\"]}]}, \"rows\": [{\"city\": \"Srinagar\", \"state\": \"Jammu & Kashmir\"}, {\"city\": \"Aurangabad\", \"state\": \"\"}, {\"city\": \"Panjim\", \"state\": \"MH\"}, {\"city\": \"Aurangabad\", \"state\": \"Hyderabad\"}, {\"city\": \"Pan\", \"state\": \"Goa\"}]}\n",
+          "expected": "{\"places\": [{\"city\": \"Srinagar\", \"state\": \"Jammu and Kashmir\"}, {\"city\": null, \"state\": null}, {\"city\": null, \"state\": \"Maharashtra\"}, {\"city\": null, \"state\": null}, {\"city\": null, \"state\": \"Goa\"}]}\n",
+          "explanation": "Without a known state there are two cities named Aurangabad, so neither is taken. `Panjim` is in Goa and the row says `MH`: that is for a person to settle."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"book\": {\"states\": {\"Goa\": []}, \"cities\": [{\"name\": \"Panaji\", \"state\": \"Goa\", \"also\": []}]}, \"rows\": []}\n",
+          "note": "no rows"
+        },
+        {
+          "input": "1\n{\"book\": {\"states\": {\"Goa\": []}, \"cities\": [{\"name\": \"Panaji\", \"state\": \"Goa\", \"also\": []}]}, \"rows\": [{\"city\": \"\", \"state\": \"\"}]}\n",
+          "note": "both cells empty"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"book\": {\"states\": {\"Bihar\": [], \"Maharashtra\": [], \"Goa\": []}, \"cities\": [{\"name\": \"Aurangabad\", \"state\": \"Bihar\", \"also\": []}, {\"name\": \"Aurangabad\", \"state\": \"Maharashtra\", \"also\": []}]}, \"rows\": [{\"city\": \"Aurangabad\", \"state\": \"Maharashtra\"}, {\"city\": \"Aurangabad\", \"state\": \"?\"}, {\"city\": \"Aurangabad\", \"state\": \"Goa\"}]}\n",
+          "note": "one, two and no fitting cities"
+        },
+        {
+          "input": "1\n{\"book\": {\"states\": {\"Goa\": []}, \"cities\": [{\"name\": \"Panaji\", \"state\": \"Goa\", \"also\": []}]}, \"rows\": [{\"city\": \"--\", \"state\": \"Goa\"}, {\"city\": \"Panaji\", \"state\": \"...\"}, {\"city\": \"''\", \"state\": \"-\"}]}\n",
+          "note": "cells made only of signs"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"book\": {\"states\": {\"Goa\": [], \"Delhi\": [\"New Delhi\"]}, \"cities\": [{\"name\": \"Panaji\", \"state\": \"Goa\", \"also\": [\"Goa\"]}, {\"name\": \"New Delhi\", \"state\": \"Delhi\", \"also\": [\"Delhi\", \"N. Delhi\"]}]}, \"rows\": [{\"city\": \"goa\", \"state\": \"goa\"}, {\"city\": \"DELHI\", \"state\": \"new delhi\"}, {\"city\": \"n delhi\", \"state\": \"\"}]}\n",
+          "note": "a state that is also a spelling of a city"
+        },
+        {
+          "input": "1\n{\"book\": {\"states\": {\"Jammu and Kashmir\": [\"J&K\"], \"Andaman and Nicobar Islands\": [\"A & N\"]}, \"cities\": [{\"name\": \"Srinagar\", \"state\": \"Jammu and Kashmir\", \"also\": []}, {\"name\": \"Port Blair\", \"state\": \"Andaman and Nicobar Islands\", \"also\": []}]}, \"rows\": [{\"city\": \"srinagar\", \"state\": \"j and k\"}, {\"city\": \"PORT-BLAIR\", \"state\": \"a&n\"}, {\"city\": \"Port Blair\", \"state\": \"Andaman & Nicobar Islands\"}]}\n",
+          "note": "the sign & and the word and"
+        },
+        {
+          "input": "1\n{\"book\": {\"states\": {\"Uttar Pradesh\": [\"UP\"], \"Maharashtra\": []}, \"cities\": [{\"name\": \"Prayagraj\", \"state\": \"Uttar Pradesh\", \"also\": [\"Allahabad\", \"A'bad\"]}, {\"name\": \"Aurangabad\", \"state\": \"Maharashtra\", \"also\": [\"A'bad\"]}]}, \"rows\": [{\"city\": \"A'BAD\", \"state\": \"u.p.\"}, {\"city\": \"a bad\", \"state\": \"\"}, {\"city\": \"Allahabad\", \"state\": \"none\"}]}\n",
+          "note": "one spelling that two cities share, one of them under another name"
+        },
+        {
+          "input": "1\n{\"book\": {\"states\": {\"Assam\": [], \"Goa\": []}, \"cities\": [{\"name\": \"Goalpara\", \"state\": \"Assam\", \"also\": []}, {\"name\": \"Panaji\", \"state\": \"Goa\", \"also\": [\"Panjim\"]}]}, \"rows\": [{\"city\": \"Goal\", \"state\": \"\"}, {\"city\": \"Panaji City\", \"state\": \"Goa\"}, {\"city\": \"para\", \"state\": \"Assam\"}]}\n",
+          "note": "only a part of a name, and more than a name"
+        },
+        {
+          "input": "1\n{\"book\": {\"states\": {\"Karnataka\": [], \"Tamil Nadu\": [\"TN\"]}, \"cities\": [{\"name\": \"Bengaluru\", \"state\": \"Karnataka\", \"also\": [\"BLR\"]}]}, \"rows\": [{\"city\": \"BLR\", \"state\": \"TN\"}, {\"city\": \"BLR\", \"state\": \"Tamilnadu\"}, {\"city\": \"BLR\", \"state\": \"Tamil\"}]}\n",
+          "note": "the state cell says another state: nothing is guessed"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          20,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          20,
+          10,
+          "twins"
+        ],
+        [
+          4,
+          20,
+          10,
+          "parts"
+        ],
+        [
+          5,
+          30,
+          12,
+          "mix"
+        ],
+        [
+          6,
+          30,
+          12,
+          "twins"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          50,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          50,
+          60,
+          "twins"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          50,
+          40,
+          "twins"
+        ],
+        [
+          22,
+          50,
+          40,
+          "parts"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write what comes out for `Aurangabad` with the state `Bihar`, with an empty state, and with the state `Goa`.",
+    "Make one small function that turns any spelling into its letters and digits, and use it on the cells and on the book alike.",
+    "Collect all fitting cities in a list first. Decide only after that, by the length of the list."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r · b) per case, r rows and b spellings in the book",
+      "space": "O(1)",
+      "summary": "For every row walk through the whole book, first the states and then the cities, and compare spelling with spelling."
+    },
+    {
+      "name": "optimal",
+      "time": "O(b) per row, b spellings in the book",
+      "space": "O(b)",
+      "summary": "Compare plain forms, find the state first, collect every city that fits, and answer only when there is exactly one."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A city spelling fits two cities of your list and the state cell is empty. What does your import do?",
+    "back": "It names no city and puts the row on a list for a person. A guess would be invisible in every report after it; an empty field can be asked about."
+  },
+  "related": [
+    "fde-patients-with-and-without-mr",
+    "fde-address-in-one-line",
+    "pd-library-overdue-fines-two-names"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "City ki Alag Spellings ko Ek Official Naam do",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `book`, aur `rows`, har row mein `city` aur `state` text ki tarah.",
+      "output_format": "Har case ke liye JSON ki ek line: `places`, yaani har row ke liye tumhara return kiya hua dict, kram se.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of states ≤ 36`\n- `1 ≤ number of cities ≤ 60`\n- `0 ≤ number of rows ≤ 100`\n- `0 ≤ letters in a cell or a spelling ≤ 40, English letters, digits and signs`\n- `one state never has two cities with the same spelling, and no spelling belongs to two states`",
+      "statement_rules": {
+        "output_when_empty": "Bina rows wale case ka jawab khaali list hai.",
+        "no_answer": "Koi city na bache ya ek se zyada bachein, to city ke liye None return karo.",
+        "case": "Bade aur chhote letters ek jaise hain."
+      },
+      "hints": [
+        "Likho ki `Aurangabad` ke liye kya niklega jab state `Bihar` ho, jab state khaali ho, aur jab state `Goa` ho.",
+        "Ek chhota function banao jo kisi bhi spelling ko uske letters aur digits mein badle, aur use cells aur book dono par chalao.",
+        "Pehle saari fit hone wali cities ek list mein jama karo. Faisla uske baad karo, list ki lambai dekh kar."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har row ke liye poori book par chalo, pehle states aur phir cities, aur spelling ko spelling se milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saade roop milao, pehle state dhoondo, har fit hone wali city jama karo, aur jawab tabhi do jab theek ek ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`b lore.` aur `B'lore` ke letters ek hain. `BANGALORE` ka state nahi hai, par ye spelling ek hi city ki hai. `Mysuru` is book mein nahi hai."
+            },
+            {
+              "explanation": "State pata na ho to Aurangabad naam ki do cities hain, isliye koi nahi li jaati. `Panjim` Goa mein hai aur row `MH` kehti hai: ye koi insaan tay karega."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "City ki spelling tumhari list ki do cities par fit hoti hai aur state ka cell khaali hai. Tumhara import kya karega?",
+        "back": "Wo koi city nahi likhega aur row ko insaan wali list mein daalega. Andaaza aage ki har report mein chhupa rahega; khaali field ke baare mein poocha ja sakta hai."
+      }
+    }
+  }
+}

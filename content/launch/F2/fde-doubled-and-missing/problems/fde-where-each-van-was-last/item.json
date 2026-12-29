@@ -1,0 +1,213 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-where-each-van-was-last",
+  "version": 1,
+  "title": "Latest Sighting of Each Milk Van",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "joins"
+    ],
+    "patterns": [
+      "latest-row-per-key",
+      "tie-break"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own customer story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "Doubled and missing",
+      "position": 6
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Return the latest sighting of each milk van that is in use, one row for each van.\n\nBhaskar sends out the vans. His screen showed one of them twice, and another not at all.\n\n**Table** `van_mst`, the vans\n\n| Column | Type | Meaning |\n|---|---|---|\n| `van_no` | TEXT, primary key | |\n| `live_fl` | TEXT, not null | `Y` in use, `N` sold or scrapped |\n\n**Table** `van_sight`, every time a van was seen\n\n| Column | Type | Meaning |\n|---|---|---|\n| `row_id` | INTEGER, primary key | In the order the rows **reached** you. GPS rows often come late, so a larger `row_id` can be an older sighting |\n| `van_no` | TEXT, not null | |\n| `seen_at` | TEXT | `'YYYY-MM-DD HH:MM:SS'`; NULL if the device had lost its clock. Ignore those rows |\n| `src_cd` | TEXT, not null | `B` a booth camera, `G` the van's GPS |\n| `place_tx` | TEXT | Place; can be NULL |\n\n**Which sighting is the latest?**\n\n1. The one with the largest `seen_at`.\n2. If several have that time, a booth (`B`) before GPS (`G`).\n3. If there are still several, the largest `row_id`.\n\n**Return** exactly one row for every van with `live_fl` = `Y`: `van_no`, `seen_at`, `src_cd` and `place_tx` of its latest sighting. Show `place_tx` as it is, even if NULL. A van with no usable sighting has NULL in the last 3 columns. Sort by `van_no`.",
+  "schema_sql": "CREATE TABLE van_mst (\n  van_no TEXT PRIMARY KEY,\n  live_fl TEXT NOT NULL\n);\nCREATE TABLE van_sight (\n  row_id INTEGER PRIMARY KEY,\n  van_no TEXT NOT NULL,\n  seen_at TEXT,\n  src_cd TEXT NOT NULL,\n  place_tx TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO van_mst VALUES ('V03','Y'),('V09','Y'),('V77','N');\nINSERT INTO van_sight VALUES (1,'V03','2026-03-10 05:10:00','B','Plaza 1'),(2,'V09','2026-03-10 05:30:00','G','Kilometre 42'),(3,'V77','2026-03-10 05:40:00','B','Plaza 2'),(4,'V03','2026-03-10 06:05:00','B','Plaza 2');",
+      "expected": "V03\t2026-03-10 06:05:00\tB\tPlaza 2\nV09\t2026-03-10 05:30:00\tG\tKilometre 42\n",
+      "explanation": "V03 was seen twice, last at 06:05. V77 is not in use any more, so it has no line."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO van_mst VALUES ('V14','Y'),('V20','Y'),('V31','Y');\nINSERT INTO van_sight VALUES (1,'V14','2026-03-10 07:15:00','B','Plaza 3'),(2,'V14','2026-03-10 07:15:00','G','Kilometre 88'),(3,'V20','2026-03-10 08:00:00','B','Plaza 1'),(4,'V20','2026-03-10 06:20:00','G','Kilometre 12'),(5,'V20',NULL,'G','Kilometre 15');",
+      "expected": "V14\t2026-03-10 07:15:00\tB\tPlaza 3\nV20\t2026-03-10 08:00:00\tB\tPlaza 1\nV31\tNULL\tNULL\tNULL\n",
+      "explanation": "V14 has 2 sightings at 07:15:00, and the booth wins. For V20 row 4 came late but is older, and row 5 has no time. V31 was never seen and still has its line."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "clock-lost",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO van_mst VALUES ('V01','Y'),('V02','Y');\nINSERT INTO van_sight VALUES (1,'V01',NULL,'B','Plaza 1'),(2,'V01',NULL,'G','Kilometre 3'),(3,'V02',NULL,'B','Plaza 1'),(4,'V02','2026-03-09 10:00:00','G',NULL);"
+    },
+    {
+      "id": "booth-against-gps",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO van_mst VALUES ('V01','Y'),('V02','Y');\nINSERT INTO van_sight VALUES (1,'V01','2026-03-10 07:00:00','B','Plaza 1'),(2,'V01','2026-03-10 07:00:00','G','Kilometre 5'),(3,'V01','2026-03-10 07:00:00','G','Kilometre 6'),(4,'V02','2026-03-10 07:00:00','G','Kilometre 1'),(5,'V02','2026-03-10 07:00:00','G','Kilometre 2');"
+    },
+    {
+      "id": "two-booth-rows",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO van_mst VALUES ('V01','Y');\nINSERT INTO van_sight VALUES (8,'V01','2026-03-10 07:00:00','B','Plaza 9'),(5,'V01','2026-03-10 07:00:00','B','Plaza 1'),(9,'V01','2026-03-10 07:00:00','G','Kilometre 1');"
+    },
+    {
+      "id": "same-row-twice",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO van_mst VALUES ('V01','Y'),('V02','Y');\nINSERT INTO van_sight VALUES (1,'V01','2026-03-10 07:00:00','G','Kilometre 5'),(2,'V01','2026-03-10 07:00:00','G','Kilometre 5'),(3,'V02','2026-03-10 07:00:00','B','Plaza 1');"
+    },
+    {
+      "id": "never-seen",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO van_mst VALUES ('V05','Y'),('V06','N'),('V07','Y');"
+    },
+    {
+      "id": "late-gps",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO van_mst VALUES ('V01','Y');\nINSERT INTO van_sight VALUES (1,'V01','2026-03-10 07:00:00','B','Plaza 1'),(2,'V01','2026-03-10 09:00:00','B',NULL),(3,'V01','2026-03-10 08:00:00','G','Kilometre 30'),(4,'V01','2026-03-09 23:59:59','G','Kilometre 2');"
+    },
+    {
+      "id": "seen-but-not-ours",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO van_mst VALUES ('V01','Y'),('V02','N');\nINSERT INTO van_sight VALUES (1,'V99','2026-03-10 07:00:00','B','Plaza 1'),(2,'V02','2026-03-10 07:00:00','B','Plaza 1'),(3,'V01','2025-12-31 23:59:59','G','Kilometre 9'),(4,'V01','2026-01-01 00:00:00','G','Kilometre 10');"
+    },
+    {
+      "id": "many-rows-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "2 60 700"
+      }
+    },
+    {
+      "id": "many-rows-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "37 250 3000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-fetch-one-row.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-largest-row-id.sql"
+      },
+      "why": "Takes the row that came last, not the sighting that happened last; a late GPS row wins."
+    },
+    {
+      "src": {
+        "$file": "wrong-join-on-max-time.sql"
+      },
+      "why": "Joining back on MAX(seen_at) gives every row of a tie, so a van stands on the screen twice."
+    },
+    {
+      "src": {
+        "$file": "wrong-tie-by-row-id.sql"
+      },
+      "why": "One row for each van, but a tie goes to the row that came later, not to the booth."
+    },
+    {
+      "src": {
+        "$file": "wrong-never-seen-lost.sql"
+      },
+      "why": "r.rn = 1 stands in WHERE, where it throws away the vans that the LEFT JOIN had kept."
+    }
+  ],
+  "starter": "-- van_no, seen_at, src_cd, place_tx\nSELECT m.van_no, MAX(s.seen_at) AS seen_at, NULL AS src_cd, NULL AS place_tx\nFROM van_mst m\nJOIN van_sight s ON s.van_no = m.van_no\nGROUP BY m.van_no\nORDER BY m.van_no;",
+  "hints": [
+    "Bhaskar's 2 complaints are 2 different faults: a tie made one van appear twice, and a van without sightings disappeared.",
+    "Write his whole rule as one `ORDER BY`: the time, then the booth before GPS, then `row_id`. With `ROW_NUMBER` only 1 row can be first.",
+    "Rank `van_sight` alone, then `LEFT JOIN` it to `van_mst` with `rn = 1` inside the `ON`, not in the `WHERE`."
+  ],
+  "approaches": [
+    {
+      "name": "Rank, then LEFT JOIN",
+      "summary": "Number the sightings of each van by the full rule, then attach number 1 to every live van."
+    },
+    {
+      "name": "Fetch one row for each van",
+      "summary": "For each van a small subquery sorts its sightings by the rule and takes the first row_id. Quick with an index on van and time."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 220
+  },
+  "related": [
+    "sql-courier-van-latest-fills",
+    "sql-weather-logbook-last-known-reading",
+    "fde-plaza-file-not-in-the-report"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har Milk Van ki Sabse Nayi Sighting",
+      "stem": "Jo milk vans chal rahi hain, unme se har ek ki sabse nayi sighting return karo, har van ki ek row.\n\nBhaskar ye vans bhejte hain. Unki screen par ek van do baar thi, aur ek thi hi nahi.\n\n**Table** `van_mst`, vans\n\n| Column | Type | Matlab |\n|---|---|---|\n| `van_no` | TEXT, primary key | |\n| `live_fl` | TEXT, not null | `Y` chal rahi hai, `N` bik gayi ya kabaad |\n\n**Table** `van_sight`, van jab bhi dikhi\n\n| Column | Type | Matlab |\n|---|---|---|\n| `row_id` | INTEGER, primary key | Jis order me rows tum tak **pahunchi**. GPS ki rows aksar der se aati hain, isliye bada `row_id` purani sighting ka ho sakta hai |\n| `van_no` | TEXT, not null | |\n| `seen_at` | TEXT | `'YYYY-MM-DD HH:MM:SS'`; device ki ghadi kho gayi thi to NULL. Un rows ko ignore karo |\n| `src_cd` | TEXT, not null | `B` booth ka camera, `G` van ka GPS |\n| `place_tx` | TEXT | Jagah; NULL ho sakti hai |\n\n**Sabse nayi sighting kaunsi hai?**\n\n1. Jiska `seen_at` sabse bada hai.\n2. Kai rows ka wahi time ho to booth (`B`) GPS (`G`) se pehle.\n3. Phir bhi kai bachein to sabse bada `row_id`.\n\n`live_fl` = `Y` wali har van ke liye theek ek row **return karo**: uski sabse nayi sighting ka `van_no`, `seen_at`, `src_cd` aur `place_tx`. `place_tx` jaisa hai waisa dikhao, NULL ho tab bhi. Jis van ki koi kaam ki sighting nahi, uske aakhri 3 columns me NULL. `van_no` se sort karo.",
+      "hints": [
+        "Bhaskar ki 2 shikayatein 2 alag galtiyan hain: tie se ek van do baar aayi, aur bina sighting wali van gayab ho gayi.",
+        "Unka poora rule ek `ORDER BY` me likho: time, phir GPS se pehle booth, phir `row_id`. `ROW_NUMBER` me pehli row 1 hi ho sakti hai.",
+        "`van_sight` ko akele rank karo, phir use `van_mst` se `LEFT JOIN` karo, aur `rn = 1` ko `ON` me rakho, `WHERE` me nahi."
+      ],
+      "approaches": [
+        {
+          "name": "Rank, then LEFT JOIN",
+          "summary": "Har van ki sightings ko poore rule se number do, phir har chalu van ke saath number 1 jodo."
+        },
+        {
+          "name": "Fetch one row for each van",
+          "summary": "Har van ke liye chhoti subquery uski sightings ko rule se sort karke pehla row_id leti hai. Van aur time par index ho to tez hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

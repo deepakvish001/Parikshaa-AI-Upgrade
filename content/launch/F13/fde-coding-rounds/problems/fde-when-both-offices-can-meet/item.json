@@ -1,0 +1,397 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-when-both-offices-can-meet",
+  "version": 1,
+  "title": "Find Windows When Two Offices Are Both Free",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "dates",
+      "scheduling"
+    ],
+    "patterns": [
+      "interval-merge",
+      "utc-first"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, offices, calendars and tests; the common practice of merging busy times on one clock and intersecting the free ones.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f13",
+      "module": "Coding rounds",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `offices`, `first`, `last` and `need`.",
+  "output_format": "For every case one line of JSON: the list of windows.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `first ≤ last`, at most 14 dates\n- at most 80 busy entries in an office, each with `from` before `to`\n- `1 ≤ need ≤ 480`, offsets from `-11:30` to `+13:00`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "need",
+      "type": "int",
+      "min": 1,
+      "max": 480,
+      "note": "minutes"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When there is no common window, return an empty list `[]`.",
+    "ties": "A window of exactly `need` minutes is long enough. An entry that ends at 10:00 leaves the office free from 10:00."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-short-entry-inside-a-long-one.py"
+      },
+      "expect": "WA",
+      "why": "Goes on from the end of the last entry, so a short call inside a long workshop makes the office look free again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-half-hour-behind-goes-ahead.py"
+      },
+      "expect": "WA",
+      "why": "Gives the minus sign to the hours only, so -03:30 becomes two and a half hours behind."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-leave-only-on-its-first-day.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at entries that begin on the same date, so somebody on leave since yesterday counts as free."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-exactly-is-too-short.py"
+      },
+      "expect": "WA",
+      "why": "Asks for more than the needed minutes, and the one window that fits exactly is lost."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"offices\": [{\"offset\": \"+05:30\", \"opens\": \"10:00\", \"closes\": \"18:00\", \"off\": [\"Sat\", \"Sun\"], \"holidays\": [], \"busy\": [{\"from\": \"2026-03-12 12:00\", \"to\": \"2026-03-12 13:30\", \"state\": \"fixed\"}, {\"from\": \"2026-03-12 15:00\", \"to\": \"2026-03-12 16:00\", \"state\": \"cancelled\"}]}, {\"offset\": \"+04:00\", \"opens\": \"08:00\", \"closes\": \"16:00\", \"off\": [\"Fri\", \"Sat\"], \"holidays\": [], \"busy\": [{\"from\": \"2026-03-12 09:00\", \"to\": \"2026-03-12 10:00\", \"state\": \"maybe\"}]}], \"first\": \"2026-03-12\", \"last\": \"2026-03-15\", \"need\": 45}\n",
+          "expected": "[[\"2026-03-12 08:00\", \"2026-03-12 12:00\"]]\n",
+          "explanation": "Only on Thursday, 12 March, do both work. In UTC Pune is open from 04:30 to 12:30 and Muscat from 04:00 to 12:00. Pune is busy from 06:30 to 08:00, Muscat from 05:00 to 06:00. Two pieces of 30 minutes are too short, and 08:00 to 12:00 is left."
+        },
+        {
+          "input": "1\n{\"offices\": [{\"offset\": \"+05:30\", \"opens\": \"10:00\", \"closes\": \"18:30\", \"off\": [\"Sun\"], \"holidays\": [], \"busy\": [{\"from\": \"2026-01-12 17:15\", \"to\": \"2026-01-12 17:30\", \"state\": \"fixed\"}, {\"from\": \"2026-01-12 17:00\", \"to\": \"2026-01-12 18:10\", \"state\": \"fixed\"}]}, {\"offset\": \"-03:30\", \"opens\": \"09:00\", \"closes\": \"17:00\", \"off\": [\"Sun\"], \"holidays\": [], \"busy\": [{\"from\": \"2026-01-12 16:00\", \"to\": \"2026-01-13 09:10\", \"state\": \"fixed\"}]}], \"first\": \"2026-01-12\", \"last\": \"2026-01-14\", \"need\": 30}\n",
+          "expected": "[[\"2026-01-14 12:30\", \"2026-01-14 13:00\"]]\n",
+          "explanation": "Both are open only from 12:30 to 13:00 UTC. On Monday Pune is busy until 12:40; the short entry inside the long one changes nothing. On Tuesday the second office is away until 12:40. On Wednesday the window has exactly 30 minutes."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"offices\": [{\"offset\": \"+05:30\", \"opens\": \"09:00\", \"closes\": \"17:00\", \"off\": [], \"holidays\": [], \"busy\": []}, {\"offset\": \"+05:30\", \"opens\": \"10:00\", \"closes\": \"18:00\", \"off\": [], \"holidays\": [], \"busy\": []}], \"first\": \"2026-03-12\", \"last\": \"2026-03-12\", \"need\": 60}\n",
+          "note": "the same clock, nothing busy, one day"
+        },
+        {
+          "input": "1\n{\"offices\": [{\"offset\": \"+05:30\", \"opens\": \"09:00\", \"closes\": \"17:00\", \"off\": [\"Thu\"], \"holidays\": [], \"busy\": []}, {\"offset\": \"+05:30\", \"opens\": \"10:00\", \"closes\": \"18:00\", \"off\": [], \"holidays\": [], \"busy\": []}], \"first\": \"2026-03-12\", \"last\": \"2026-03-12\", \"need\": 1}\n",
+          "note": "one of them never works in this week"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"offices\": [{\"offset\": \"+00:00\", \"opens\": \"09:00\", \"closes\": \"10:00\", \"off\": [], \"holidays\": [], \"busy\": []}, {\"offset\": \"+00:00\", \"opens\": \"09:15\", \"closes\": \"12:00\", \"off\": [], \"holidays\": [], \"busy\": []}], \"first\": \"2026-03-12\", \"last\": \"2026-03-12\", \"need\": 45}\n{\"offices\": [{\"offset\": \"+00:00\", \"opens\": \"09:00\", \"closes\": \"10:00\", \"off\": [], \"holidays\": [], \"busy\": []}, {\"offset\": \"+00:00\", \"opens\": \"09:15\", \"closes\": \"12:00\", \"off\": [], \"holidays\": [], \"busy\": []}], \"first\": \"2026-03-12\", \"last\": \"2026-03-12\", \"need\": 46}\n",
+          "note": "exactly long enough, and one minute short"
+        },
+        {
+          "input": "1\n{\"offices\": [{\"offset\": \"+05:30\", \"opens\": \"09:30\", \"closes\": \"13:30\", \"off\": [], \"holidays\": [], \"busy\": []}, {\"offset\": \"+00:00\", \"opens\": \"08:00\", \"closes\": \"16:00\", \"off\": [], \"holidays\": [], \"busy\": []}], \"first\": \"2026-03-12\", \"last\": \"2026-03-13\", \"need\": 1}\n",
+          "note": "one closes at the minute when the other opens"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"offices\": [{\"offset\": \"+12:45\", \"opens\": \"08:00\", \"closes\": \"12:00\", \"off\": [\"Sat\"], \"holidays\": [], \"busy\": []}, {\"offset\": \"-05:00\", \"opens\": \"13:00\", \"closes\": \"18:00\", \"off\": [\"Fri\"], \"holidays\": [], \"busy\": []}], \"first\": \"2026-03-12\", \"last\": \"2026-03-14\", \"need\": 30}\n",
+          "note": "the common window lies on another UTC date than the local one"
+        },
+        {
+          "input": "1\n{\"offices\": [{\"offset\": \"+00:00\", \"opens\": \"09:00\", \"closes\": \"12:00\", \"off\": [], \"holidays\": [], \"busy\": [{\"from\": \"2026-03-12 10:30\", \"to\": \"2026-03-12 11:00\", \"state\": \"fixed\"}, {\"from\": \"2026-03-12 10:00\", \"to\": \"2026-03-12 10:30\", \"state\": \"maybe\"}]}, {\"offset\": \"+00:00\", \"opens\": \"09:00\", \"closes\": \"12:00\", \"off\": [], \"holidays\": [], \"busy\": []}], \"first\": \"2026-03-12\", \"last\": \"2026-03-12\", \"need\": 1}\n",
+          "note": "two entries that touch leave no window between them"
+        },
+        {
+          "input": "1\n{\"offices\": [{\"offset\": \"+04:00\", \"opens\": \"09:00\", \"closes\": \"17:00\", \"off\": [], \"holidays\": [], \"busy\": [{\"from\": \"2026-03-10 09:00\", \"to\": \"2026-03-12 10:00\", \"state\": \"fixed\"}, {\"from\": \"2026-03-12 07:00\", \"to\": \"2026-03-12 08:00\", \"state\": \"fixed\"}, {\"from\": \"2026-03-12 16:30\", \"to\": \"2026-03-12 19:00\", \"state\": \"fixed\"}]}, {\"offset\": \"+04:00\", \"opens\": \"09:00\", \"closes\": \"17:00\", \"off\": [], \"holidays\": [], \"busy\": []}], \"first\": \"2026-03-12\", \"last\": \"2026-03-13\", \"need\": 30}\n",
+          "note": "busy before opening and after closing, and from before the first date"
+        },
+        {
+          "input": "1\n{\"offices\": [{\"offset\": \"+05:30\", \"opens\": \"09:00\", \"closes\": \"17:00\", \"off\": [], \"holidays\": [\"2026-03-13\"], \"busy\": []}, {\"offset\": \"+04:00\", \"opens\": \"09:00\", \"closes\": \"17:00\", \"off\": [], \"holidays\": [], \"busy\": [{\"from\": \"2026-03-12 09:00\", \"to\": \"2026-03-12 17:00\", \"state\": \"cancelled\"}]}], \"first\": \"2026-03-12\", \"last\": \"2026-03-13\", \"need\": 30}\n",
+          "note": "a holiday in one office, and a cancelled entry over the whole day"
+        },
+        {
+          "input": "1\n{\"offices\": [{\"offset\": \"-00:30\", \"opens\": \"09:00\", \"closes\": \"17:00\", \"off\": [], \"holidays\": [], \"busy\": []}, {\"offset\": \"+00:00\", \"opens\": \"09:00\", \"closes\": \"17:00\", \"off\": [], \"holidays\": [], \"busy\": []}], \"first\": \"2026-02-28\", \"last\": \"2026-03-01\", \"need\": 30}\n",
+          "note": "half an hour behind UTC"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          3,
+          "near"
+        ],
+        [
+          2,
+          30,
+          4,
+          "mix"
+        ],
+        [
+          3,
+          30,
+          4,
+          "long"
+        ],
+        [
+          4,
+          30,
+          6,
+          "near"
+        ],
+        [
+          5,
+          30,
+          6,
+          "long"
+        ],
+        [
+          6,
+          30,
+          8,
+          "near"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          80,
+          "near"
+        ],
+        [
+          12,
+          20,
+          80,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          8,
+          "long"
+        ],
+        [
+          22,
+          60,
+          6,
+          "near"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Solve it for one office first: the list of its free stretches. Which clock is the easiest for that work, and when do you leave it?",
+    "Sort the busy entries. Walk through them with one time in your hand: free from here on. An entry inside a longer one must not move that time back.",
+    "With two sorted lists of free stretches, compare the first of each: the common part begins at the later start and ends at the earlier end. Then drop the one that ends first."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(d · 1440 · b) for d dates and b busy entries",
+      "space": "O(d · 1440)",
+      "summary": "Mark each single minute in which an office is free on the UTC line, keep the minutes that both have, and read the unbroken runs."
+    },
+    {
+      "name": "optimal",
+      "time": "O(b log b + d · b) for d dates and b busy entries",
+      "space": "O(d + b)",
+      "summary": "Work out each office's free stretches in its local time, move them to UTC, and walk through the two sorted lists together."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "One day on a line of UTC hours: Pune's open hours and those of a second office, with a busy time cut out of each, and the common windows below. Choose the second office's clock and see the common time move, shrink or vanish.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"clock","kind":"choice","label":{"en":"clock of office 2","hi-Latn":"office 2 ki ghadi"},"values":["+08:00","+04:00","+00:00","-03:30"],"start":1}],"marks":[{"type":"rects","boxes":[[9.5,2.7,18,3.3]],"tone":"mute","labels":["Pune"]},{"type":"rects","boxes":[[4,2.7,12.5,3.3]],"tone":"main","labels":["Pune"]},{"type":"rects","boxes":[[4,2.7,7.5,3.3],[9,2.7,12.5,3.3]],"tone":"main"},{"type":"rects","boxes":[[7.5,2.7,9,3.3]],"tone":"bad","labels":["busy"]},{"type":"rects","boxes":[[9,1.7,17,2.3]],"tone":"mute","labels":["office 2"]},{"type":"rects","boxes":[[1,1.7,9,2.3]],"tone":"second","labels":["office 2"]},{"type":"rects","boxes":[[1,1.7,3,2.3],[4,1.7,9,2.3]],"tone":"second"},{"type":"rects","boxes":[[3,1.7,4,2.3]],"tone":"bad","labels":["busy"]},{"type":"rects","boxes":[[4,2.7,7.5,3.3],[1,1.7,3,2.3]],"tone":"third"},{"type":"rects","boxes":[[4,2.7,7.5,3.3],[4,1.7,9,2.3]],"tone":"third"},{"type":"rects","boxes":[[4,0.6,7.5,1.2]],"tone":"good"},{"type":"rects","boxes":[[9,2.7,12.5,3.3],[4,1.7,9,2.3]],"tone":"third"},{"type":"rects","boxes":[[5,1.7,13,2.3]],"tone":"second","labels":["office 2"]},{"type":"rects","boxes":[[5,1.7,7,2.3],[8,1.7,13,2.3]],"tone":"second"},{"type":"rects","boxes":[[7,1.7,8,2.3]],"tone":"bad","labels":["busy"]},{"type":"rects","boxes":[[4,2.7,7.5,3.3],[5,1.7,7,2.3]],"tone":"third"},{"type":"rects","boxes":[[5,0.6,7,1.2]],"tone":"good"},{"type":"rects","boxes":[[4,2.7,7.5,3.3],[8,1.7,13,2.3]],"tone":"third"},{"type":"rects","boxes":[[9,2.7,12.5,3.3],[8,1.7,13,2.3]],"tone":"third"},{"type":"rects","boxes":[[9,0.6,12.5,1.2]],"tone":"good"},{"type":"rects","boxes":[[9,1.7,17,2.3]],"tone":"second","labels":["office 2"]},{"type":"rects","boxes":[[9,1.7,11,2.3],[12,1.7,17,2.3]],"tone":"second"},{"type":"rects","boxes":[[11,1.7,12,2.3]],"tone":"bad","labels":["busy"]},{"type":"rects","boxes":[[4,2.7,7.5,3.3],[9,1.7,11,2.3]],"tone":"third"},{"type":"rects","boxes":[[9,2.7,12.5,3.3],[9,1.7,11,2.3]],"tone":"third"},{"type":"rects","boxes":[[9,0.6,11,1.2]],"tone":"good"},{"type":"rects","boxes":[[9,2.7,12.5,3.3],[12,1.7,17,2.3]],"tone":"third"},{"type":"rects","boxes":[[12,0.6,12.5,1.2]],"tone":"good"},{"type":"rects","boxes":[[12.5,1.7,20.5,2.3]],"tone":"second","labels":["office 2"]},{"type":"rects","boxes":[[12.5,1.7,14.5,2.3],[15.5,1.7,20.5,2.3]],"tone":"second"},{"type":"rects","boxes":[[14.5,1.7,15.5,2.3]],"tone":"bad","labels":["busy"]},{"type":"rects","boxes":[[4,2.7,7.5,3.3],[12.5,1.7,14.5,2.3]],"tone":"third"},{"type":"rects","boxes":[[9,2.7,12.5,3.3],[12.5,1.7,14.5,2.3]],"tone":"third"}],"scenes":[{"frames":[{"caption":{"en":"Pune is open from 09:30 to 18:00 on its own clock.","hi-Latn":"Pune apni ghadi par 09:30 se 18:00 tak khula hai."},"panels":[{"type":"plot","x":[-6,24],"y":[0,4],"marks":[0],"xLabel":{"en":"hour in UTC","hi-Latn":"UTC mein ghanta"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"clock of office 2","hi-Latn":"office 2 ki ghadi"},"value":"+08:00"},{"label":{"en":"common windows","hi-Latn":"common windows"},"value":"0","tone":"good"}]},{"caption":{"en":"In UTC that is 04:00 to 12:30.","hi-Latn":"UTC mein ye 04:00 se 12:30 hai."},"panels":[{"type":"plot","x":[-6,24],"y":[0,4],"marks":[1],"xLabel":{"en":"hour in UTC","hi-Latn":"UTC mein ghanta"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"clock of office 2","hi-Latn":"office 2 ki ghadi"},"value":"+08:00"},{"label":{"en":"common windows","hi-Latn":"common windows"},"value":"0","tone":"good"}]},{"caption":{"en":"It is busy from 07:30 to 09:00 UTC. Two free stretches are left.","hi-Latn":"Wo 07:30 se 09:00 UTC tak busy hai. Do free hisse bachte hain."},"panels":[{"type":"plot","x":[-6,24],"y":[0,4],"marks":[2,3],"xLabel":{"en":"hour in UTC","hi-Latn":"UTC mein ghanta"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"clock of office 2","hi-Latn":"office 2 ki ghadi"},"value":"+08:00"},{"label":{"en":"common windows","hi-Latn":"common windows"},"value":"0","tone":"good"}]},{"caption":{"en":"Office 2 is open from 09:00 to 17:00 on its own clock.","hi-Latn":"Office 2 apni ghadi par 09:00 se 17:00 tak khula hai."},"panels":[{"type":"plot","x":[-6,24],"y":[0,4],"marks":[2,3,4],"xLabel":{"en":"hour in UTC","hi-Latn":"UTC mein ghanta"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"clock of office 2","hi-Latn":"office 2 ki ghadi"},"value":"+08:00"},{"label":{"en":"common windows","hi-Latn":"common windows"},"value":"0","tone":"good"}]},{"caption":{"en":"In UTC that is 01:00 to 09:00.","hi-Latn":"UTC mein ye 01:00 se 09:00 hai."},"panels":[{"type":"plot","x":[-6,24],"y":[0,4],"marks":[2,3,5],"xLabel":{"en":"hour in UTC","hi-Latn":"UTC mein ghanta"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"clock of office 2","hi-Latn":"office 2 ki ghadi"},"value":"+08:00"},{"label":{"en":"common windows","hi-Latn":"common windows"},"value":"0","tone":"good"}]},{"caption":{"en":"It is busy from 03:00 to 04:00 UTC. Two free stretches are left.","hi-Latn":"Wo 03:00 se 04:00 UTC tak busy hai. Do free hisse bachte hain."},"panels":[{"type":"plot","x":[-6,24],"y":[0,4],"marks":[2,3,6,7],"xLabel":{"en":"hour in UTC","hi-Latn":"UTC mein ghanta"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"clock of office 2","hi-Latn":"office 2 ki ghadi"},"value":"+08:00"},{"label":{"en":"common windows","hi-Latn":"common windows"},"value":"0","tone":"good"}]},{"caption":{"en":"One stretch ends before the other begins. Nothing in common.","hi-Latn":"Ek hissa doosre ke shuru hone se pehle khatam. Kuch common nahi."},"panels":[{"type":"plot","x":[-6,24],"y":[0,4],"marks":[2,3,6,7,8],"xLabel":{"en":"hour in UTC","hi-Latn":"UTC mein ghanta"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"clock of office 2","hi-Latn":"office 2 ki ghadi"},"value":"+08:00"},{"label":{"en":"common windows","hi-Latn":"common windows"},"value":"0","tone":"good"}]},{"caption":{"en":"The later start is 04:00, the earlier end 07:30: a common window of 210 minutes.","hi-Latn":"Baad wala start 04:00, pehle wala end 07:30: 210 minute ki common window."},"panels":[{"type":"plot","x":[-6,24],"y":[0,4],"marks":[2,3,6,7,10,9],"xLabel":{"en":"hour in UTC","hi-Latn":"UTC mein ghanta"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"clock of office 2","hi-Latn":"office 2 ki ghadi"},"value":"+08:00"},{"label":{"en":"common windows","hi-Latn":"common windows"},"value":"1","tone":"good"}]},{"caption":{"en":"One stretch ends before the other begins. Nothing in common.","hi-Latn":"Ek hissa doosre ke shuru hone se pehle khatam. Kuch common nahi."},"panels":[{"type":"plot","x":[-6,24],"y":[0,4],"marks":[2,3,6,7,10,11],"xLabel":{"en":"hour in UTC","hi-Latn":"UTC mein ghanta"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"clock of office 2","hi-Latn":"office 2 ki ghadi"},"value":"+08:00"},{"label":{"en":"common windows","hi-Latn":"common windows"},"value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"Pune is open from 09:30 to 18:00 on its own clock.","hi-Latn":"Pune apni ghadi par 09:30 se 18:00 tak khula hai."},"panels":[{"type":"plot","x":[-6,24],"y":[0,4],"marks":[0],"xLabel":{"en":"hour in UTC","hi-Latn":"UTC mein ghanta"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"clock of office 2","hi-Latn":"office 2 ki ghadi"},"value":"+04:00"},{"label":{"en":"common windows","hi-Latn":"common windows"},"value":"0","tone":"good"}]},{"caption":{"en":"In UTC that is 04:00 to 12:30.","hi-Latn":"UTC mein ye 04:00 se 12:30 hai."},"panels":[{"type":"plot","x":[-6,24],"y":[0,4],"marks":[1],"xLabel":{"en":"hour in UTC","hi-Latn":"UTC mein ghanta"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"clock of office 2","hi-Latn":"office 2 ki ghadi"},"value":"+04:00"},{"label":{"en":"common windows","hi-Latn":"common windows"},"value":"0","tone":"good"}]},{"caption":{"en":"It is busy from 07:30 to 09:00 UTC. Two free stretches are left.","hi-Latn":"Wo 07:30 se 09:00 UTC tak busy hai. Do free hisse bachte hain."},"panels":[{"type":"plot","x":[-6,24],"y":[0,4],"marks":[2,3],"xLabel":{"en":"hour in UTC","hi-Latn":"UTC mein ghanta"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"clock of office 2","hi-Latn":"office 2 ki ghadi"},"value":"+04:00"},{"label":{"en":"common windows","hi-Latn":"common windows"},"value":"0","tone":"good"}]},{"caption":{"en":"Office 2 is open from 09:00 to 17:00 on its own clock.","hi-Latn":"Office 2 apni ghadi par 09:00 se 17:00 tak khula hai."},"panels":[{"type":"plot","x":[-6,24],"y":[0,4],"marks":[2,3,4],"xLabel":{"en":"hour in UTC","hi-Latn":"UTC mein ghanta"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"clock of office 2","hi-Latn":"office 2 ki ghadi"},"value":"+04:00"},{"label":{"en":"common windows","hi-Latn":"common windows"},"value":"0","tone":"good"}]},{"caption":{"en":"In UTC that is 05:00 to 13:00.","hi-Latn":"UTC mein ye 05:00 se 13:00 hai."},"panels":[{"type":"plot","x":[-6,24],"y":[0,4],"marks":[2,3,12],"xLabel":{"en":"hour in UTC","hi-Latn":"UTC mein ghanta"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"clock of office 2","hi-Latn":"office 2 ki ghadi"},"value":"+04:00"},{"label":{"en":"common windows","hi-Latn":"common windows"},"value":"0","tone":"good"}]},{"caption":{"en":"It is busy from 07:00 to 08:00 UTC. Two free stretches are left.","hi-Latn":"Wo 07:00 se 08:00 UTC tak busy hai. Do free hisse bachte hain."},"panels":[{"type":"plot","x":[-6,24],"y":[0,4],"marks":[2,3,13,14],"xLabel":{"en":"hour in UTC","hi-Latn":"UTC mein ghanta"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"clock of office 2","hi-Latn":"office 2 ki ghadi"},"value":"+04:00"},{"label":{"en":"common windows","hi-Latn":"common windows"},"value":"0","tone":"good"}]},{"caption":{"en":"The later start is 05:00, the earlier end 07:00: a common window of 120 minutes.","hi-Latn":"Baad wala start 05:00, pehle wala end 07:00: 120 minute ki common window."},"panels":[{"type":"plot","x":[-6,24],"y":[0,4],"marks":[2,3,13,14,16,15],"xLabel":{"en":"hour in UTC","hi-Latn":"UTC mein ghanta"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"clock of office 2","hi-Latn":"office 2 ki ghadi"},"value":"+04:00"},{"label":{"en":"common windows","hi-Latn":"common windows"},"value":"1","tone":"good"}]},{"caption":{"en":"One stretch ends before the other begins. Nothing in common.","hi-Latn":"Ek hissa doosre ke shuru hone se pehle khatam. Kuch common nahi."},"panels":[{"type":"plot","x":[-6,24],"y":[0,4],"marks":[2,3,13,14,16,17],"xLabel":{"en":"hour in UTC","hi-Latn":"UTC mein ghanta"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"clock of office 2","hi-Latn":"office 2 ki ghadi"},"value":"+04:00"},{"label":{"en":"common windows","hi-Latn":"common windows"},"value":"1","tone":"good"}]},{"caption":{"en":"The later start is 09:00, the earlier end 12:30: a common window of 210 minutes.","hi-Latn":"Baad wala start 09:00, pehle wala end 12:30: 210 minute ki common window."},"panels":[{"type":"plot","x":[-6,24],"y":[0,4],"marks":[2,3,13,14,16,19,18],"xLabel":{"en":"hour in UTC","hi-Latn":"UTC mein ghanta"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"clock of office 2","hi-Latn":"office 2 ki ghadi"},"value":"+04:00"},{"label":{"en":"common windows","hi-Latn":"common windows"},"value":"2","tone":"good"}]}]},{"frames":[{"caption":{"en":"Pune is open from 09:30 to 18:00 on its own clock.","hi-Latn":"Pune apni ghadi par 09:30 se 18:00 tak khula hai."},"panels":[{"type":"plot","x":[-6,24],"y":[0,4],"marks":[0],"xLabel":{"en":"hour in UTC","hi-Latn":"UTC mein ghanta"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"clock of office 2","hi-Latn":"office 2 ki ghadi"},"value":"+00:00"},{"label":{"en":"common windows","hi-Latn":"common windows"},"value":"0","tone":"good"}]},{"caption":{"en":"In UTC that is 04:00 to 12:30.","hi-Latn":"UTC mein ye 04:00 se 12:30 hai."},"panels":[{"type":"plot","x":[-6,24],"y":[0,4],"marks":[1],"xLabel":{"en":"hour in UTC","hi-Latn":"UTC mein ghanta"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"clock of office 2","hi-Latn":"office 2 ki ghadi"},"value":"+00:00"},{"label":{"en":"common windows","hi-Latn":"common windows"},"value":"0","tone":"good"}]},{"caption":{"en":"It is busy from 07:30 to 09:00 UTC. Two free stretches are left.","hi-Latn":"Wo 07:30 se 09:00 UTC tak busy hai. Do free hisse bachte hain."},"panels":[{"type":"plot","x":[-6,24],"y":[0,4],"marks":[2,3],"xLabel":{"en":"hour in UTC","hi-Latn":"UTC mein ghanta"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"clock of office 2","hi-Latn":"office 2 ki ghadi"},"value":"+00:00"},{"label":{"en":"common windows","hi-Latn":"common windows"},"value":"0","tone":"good"}]},{"caption":{"en":"Office 2 is open from 09:00 to 17:00 on its own clock.","hi-Latn":"Office 2 apni ghadi par 09:00 se 17:00 tak khula hai."},"panels":[{"type":"plot","x":[-6,24],"y":[0,4],"marks":[2,3,4],"xLabel":{"en":"hour in UTC","hi-Latn":"UTC mein ghanta"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"clock of office 2","hi-Latn":"office 2 ki ghadi"},"value":"+00:00"},{"label":{"en":"common windows","hi-Latn":"common windows"},"value":"0","tone":"good"}]},{"caption":{"en":"In UTC that is 09:00 to 17:00.","hi-Latn":"UTC mein ye 09:00 se 17:00 hai."},"panels":[{"type":"plot","x":[-6,24],"y":[0,4],"marks":[2,3,20],"xLabel":{"en":"hour in UTC","hi-Latn":"UTC mein ghanta"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"clock of office 2","hi-Latn":"office 2 ki ghadi"},"value":"+00:00"},{"label":{"en":"common windows","hi-Latn":"common windows"},"value":"0","tone":"good"}]},{"caption":{"en":"It is busy from 11:00 to 12:00 UTC. Two free stretches are left.","hi-Latn":"Wo 11:00 se 12:00 UTC tak busy hai. Do free hisse bachte hain."},"panels":[{"type":"plot","x":[-6,24],"y":[0,4],"marks":[2,3,21,22],"xLabel":{"en":"hour in UTC","hi-Latn":"UTC mein ghanta"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"clock of office 2","hi-Latn":"office 2 ki ghadi"},"value":"+00:00"},{"label":{"en":"common windows","hi-Latn":"common windows"},"value":"0","tone":"good"}]},{"caption":{"en":"One stretch ends before the other begins. Nothing in common.","hi-Latn":"Ek hissa doosre ke shuru hone se pehle khatam. Kuch common nahi."},"panels":[{"type":"plot","x":[-6,24],"y":[0,4],"marks":[2,3,21,22,23],"xLabel":{"en":"hour in UTC","hi-Latn":"UTC mein ghanta"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"clock of office 2","hi-Latn":"office 2 ki ghadi"},"value":"+00:00"},{"label":{"en":"common windows","hi-Latn":"common windows"},"value":"0","tone":"good"}]},{"caption":{"en":"The later start is 09:00, the earlier end 11:00: a common window of 120 minutes.","hi-Latn":"Baad wala start 09:00, pehle wala end 11:00: 120 minute ki common window."},"panels":[{"type":"plot","x":[-6,24],"y":[0,4],"marks":[2,3,21,22,25,24],"xLabel":{"en":"hour in UTC","hi-Latn":"UTC mein ghanta"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"clock of office 2","hi-Latn":"office 2 ki ghadi"},"value":"+00:00"},{"label":{"en":"common windows","hi-Latn":"common windows"},"value":"1","tone":"good"}]},{"caption":{"en":"The later start is 12:00, the earlier end 12:30: a common window of 30 minutes.","hi-Latn":"Baad wala start 12:00, pehle wala end 12:30: 30 minute ki common window."},"panels":[{"type":"plot","x":[-6,24],"y":[0,4],"marks":[2,3,21,22,25,27,26],"xLabel":{"en":"hour in UTC","hi-Latn":"UTC mein ghanta"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"clock of office 2","hi-Latn":"office 2 ki ghadi"},"value":"+00:00"},{"label":{"en":"common windows","hi-Latn":"common windows"},"value":"2","tone":"good"}]}]},{"frames":[{"caption":{"en":"Pune is open from 09:30 to 18:00 on its own clock.","hi-Latn":"Pune apni ghadi par 09:30 se 18:00 tak khula hai."},"panels":[{"type":"plot","x":[-6,24],"y":[0,4],"marks":[0],"xLabel":{"en":"hour in UTC","hi-Latn":"UTC mein ghanta"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"clock of office 2","hi-Latn":"office 2 ki ghadi"},"value":"-03:30"},{"label":{"en":"common windows","hi-Latn":"common windows"},"value":"0","tone":"good"}]},{"caption":{"en":"In UTC that is 04:00 to 12:30.","hi-Latn":"UTC mein ye 04:00 se 12:30 hai."},"panels":[{"type":"plot","x":[-6,24],"y":[0,4],"marks":[1],"xLabel":{"en":"hour in UTC","hi-Latn":"UTC mein ghanta"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"clock of office 2","hi-Latn":"office 2 ki ghadi"},"value":"-03:30"},{"label":{"en":"common windows","hi-Latn":"common windows"},"value":"0","tone":"good"}]},{"caption":{"en":"It is busy from 07:30 to 09:00 UTC. Two free stretches are left.","hi-Latn":"Wo 07:30 se 09:00 UTC tak busy hai. Do free hisse bachte hain."},"panels":[{"type":"plot","x":[-6,24],"y":[0,4],"marks":[2,3],"xLabel":{"en":"hour in UTC","hi-Latn":"UTC mein ghanta"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"clock of office 2","hi-Latn":"office 2 ki ghadi"},"value":"-03:30"},{"label":{"en":"common windows","hi-Latn":"common windows"},"value":"0","tone":"good"}]},{"caption":{"en":"Office 2 is open from 09:00 to 17:00 on its own clock.","hi-Latn":"Office 2 apni ghadi par 09:00 se 17:00 tak khula hai."},"panels":[{"type":"plot","x":[-6,24],"y":[0,4],"marks":[2,3,4],"xLabel":{"en":"hour in UTC","hi-Latn":"UTC mein ghanta"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"clock of office 2","hi-Latn":"office 2 ki ghadi"},"value":"-03:30"},{"label":{"en":"common windows","hi-Latn":"common windows"},"value":"0","tone":"good"}]},{"caption":{"en":"In UTC that is 12:30 to 20:30.","hi-Latn":"UTC mein ye 12:30 se 20:30 hai."},"panels":[{"type":"plot","x":[-6,24],"y":[0,4],"marks":[2,3,28],"xLabel":{"en":"hour in UTC","hi-Latn":"UTC mein ghanta"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"clock of office 2","hi-Latn":"office 2 ki ghadi"},"value":"-03:30"},{"label":{"en":"common windows","hi-Latn":"common windows"},"value":"0","tone":"good"}]},{"caption":{"en":"It is busy from 14:30 to 15:30 UTC. Two free stretches are left.","hi-Latn":"Wo 14:30 se 15:30 UTC tak busy hai. Do free hisse bachte hain."},"panels":[{"type":"plot","x":[-6,24],"y":[0,4],"marks":[2,3,29,30],"xLabel":{"en":"hour in UTC","hi-Latn":"UTC mein ghanta"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"clock of office 2","hi-Latn":"office 2 ki ghadi"},"value":"-03:30"},{"label":{"en":"common windows","hi-Latn":"common windows"},"value":"0","tone":"good"}]},{"caption":{"en":"One stretch ends before the other begins. Nothing in common.","hi-Latn":"Ek hissa doosre ke shuru hone se pehle khatam. Kuch common nahi."},"panels":[{"type":"plot","x":[-6,24],"y":[0,4],"marks":[2,3,29,30,31],"xLabel":{"en":"hour in UTC","hi-Latn":"UTC mein ghanta"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"clock of office 2","hi-Latn":"office 2 ki ghadi"},"value":"-03:30"},{"label":{"en":"common windows","hi-Latn":"common windows"},"value":"0","tone":"good"}]},{"caption":{"en":"One stretch ends before the other begins. Nothing in common.","hi-Latn":"Ek hissa doosre ke shuru hone se pehle khatam. Kuch common nahi."},"panels":[{"type":"plot","x":[-6,24],"y":[0,4],"marks":[2,3,29,30,32],"xLabel":{"en":"hour in UTC","hi-Latn":"UTC mein ghanta"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"clock of office 2","hi-Latn":"office 2 ki ghadi"},"value":"-03:30"},{"label":{"en":"common windows","hi-Latn":"common windows"},"value":"0","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Two calendars, two clocks. In which order do you work?",
+    "back": "Dates, days off and opening hours in each office's own time; then move the free stretches to UTC; then compare. Sorted busy times need a \"latest end so far\", because one can lie inside another."
+  },
+  "related": [
+    "fde-who-holds-the-chain-pulley",
+    "fde-delivery-sheets-from-three-yards"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wo Windows Dhoondho Jab Dono Offices Free Hon",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `offices`, `first`, `last` aur `need`.",
+      "output_format": "Har case ke liye JSON ki ek line: windows ki list.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `first ≤ last`, zyada se zyada 14 dates\n- ek office mein zyada se zyada 80 busy entries, har ek mein `from` `to` se pehle\n- `1 ≤ need ≤ 480`, offset `-11:30` se `+13:00` tak",
+      "statement_rules": {
+        "output_when_empty": "Koi common window na ho to khaali list `[]` return karo.",
+        "ties": "Theek `need` minute ki window kaafi hai. Jo entry 10:00 par khatam hoti hai, uske baad office 10:00 se free hai."
+      },
+      "hints": [
+        "Pehle ek office ke liye karo: uske free hisson ki list. Us kaam ke liye kaunsi ghadi sabse aasaan hai, aur use kab chhodoge?",
+        "Busy entries sort karo. Haath mein ek time lekar unpar chalo: yahan se free. Lambi entry ke andar wali entry us time ko peeche na le jaaye.",
+        "Free hisson ki do sorted lists hon to dono ka pehla hissa milao: common hissa baad wale start se shuru aur pehle wale end par khatam hota hai. Phir jo pehle khatam ho use chhod do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "UTC ki line par har wo minute mark karo jisme office free hai, wo minutes rakho jo dono mein hain, aur bina toote hisse padho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har office ke free hisse uske local time mein nikalo, unhe UTC mein le jao, aur dono sorted lists par saath saath chalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sirf Thursday, 12 March ko dono kaam karte hain. UTC mein Pune 04:30 se 12:30 tak khula hai aur Muscat 04:00 se 12:00 tak. Pune 06:30 se 08:00 tak busy hai, Muscat 05:00 se 06:00 tak. 30 minute ke do tukde chhote hain, aur 08:00 se 12:00 bachta hai."
+            },
+            {
+              "explanation": "Dono sirf 12:30 se 13:00 UTC tak khule hain. Monday ko Pune 12:40 tak busy hai; lambi entry ke andar ki chhoti entry kuch nahi badalti. Tuesday ko doosra office 12:40 tak bahar hai. Wednesday ko window theek 30 minute ki hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "UTC ghanton ki line par ek din: Pune ke khule ghante aur doosre office ke, dono mein se ek busy time kata hua, aur neeche common windows. Doosre office ki ghadi chuno aur dekho common time kaise khisakta, ghat-ta ya gayab hota hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Do calendars, do ghadiyan. Kis order mein kaam karoge?",
+        "back": "Dates, chhuttiyan aur khulne ke ghante har office ke apne time mein; phir free hisse UTC mein le jao; phir compare karo. Sorted busy times mein \"ab tak ka sabse baad ka end\" chahiye, kyunki ek doosre ke andar ho sakta hai."
+      }
+    }
+  }
+}

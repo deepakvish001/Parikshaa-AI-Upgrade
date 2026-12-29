@@ -1,0 +1,373 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-payroll-texts-every-change",
+  "version": 1,
+  "title": "Send Only the Changed Fields to Payroll",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1220,
+  "tags": {
+    "topics": [
+      "apis",
+      "sync"
+    ],
+    "patterns": [
+      "patch-diff",
+      "null-versus-missing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, agency, numbers and tests; the common practice of sending a patch with only the fields that differ.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Changed, new and gone",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `saved` and `tonight`.",
+  "output_format": "For every case one line of JSON: the list you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ workers in saved, records in tonight ≤ 60`\n- `the codes in tonight are all different`\n- `fields: name, phone, upi (text or null), rate (whole paise from 0, or null), nights (true, false or null), skills (list of text, or null)`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "rate",
+      "type": "int",
+      "min": 0,
+      "max": 1000000,
+      "note": "paise an hour"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When nothing changed, the answer is an empty list."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-skips-empty-values.py"
+      },
+      "expect": "WA",
+      "why": "Treats 0, false, an empty text and null as \"nothing sent\", so an account that was emptied stays in payroll for ever."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empties-what-was-not-sent.py"
+      },
+      "expect": "WA",
+      "why": "Walks through payroll's fields too, so a column that is missing tonight wipes that field for every worker."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-skills-in-another-order.py"
+      },
+      "expect": "WA",
+      "why": "Compares the lists of skills as they stand, so workers get an SMS because the export sorted them in another way."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"saved\": {\"W1\": {\"name\": \"Asha Kale\", \"phone\": \"7000010001\", \"rate\": 6500}, \"W2\": {\"name\": \"Ravi More\", \"phone\": \"7000010002\", \"rate\": 7000}}, \"tonight\": [{\"code\": \"W1\", \"name\": \"Asha Kale\", \"phone\": \"7000019999\", \"rate\": 6500}, {\"code\": \"W2\", \"name\": \"Ravi More\", \"phone\": \"7000010002\", \"rate\": 7000}, {\"code\": \"W3\", \"name\": \"Jose Lobo\", \"rate\": 7250}]}\n",
+          "expected": "[{\"code\": \"W1\", \"set\": {\"phone\": \"7000019999\"}}, {\"code\": \"W3\", \"set\": {\"name\": \"Jose Lobo\", \"rate\": 7250}}]\n",
+          "explanation": "Only the phone of `W1` is new. Nothing about `W2` changed, so he sleeps. `W3` is not in payroll, so all his fields go."
+        },
+        {
+          "input": "1\n{\"saved\": {\"W1\": {\"name\": \"Asha Kale\", \"upi\": \"asha@bank\", \"rate\": 6500, \"skills\": [\"packing\", \"loading\"]}}, \"tonight\": [{\"code\": \"W1\", \"upi\": null, \"rate\": 0, \"skills\": [\"loading\", \"packing\"]}]}\n",
+          "expected": "[{\"code\": \"W1\", \"set\": {\"rate\": 0, \"upi\": null}}]\n",
+          "explanation": "`name` was not sent, so it stays. `upi` was emptied and `rate` is now 0: both are changes. The skills are the same two."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"saved\": {}, \"tonight\": []}\n",
+          "note": "nobody on either side"
+        },
+        {
+          "input": "1\n{\"saved\": {\"W1\": {\"name\": \"Asha\"}}, \"tonight\": [{\"code\": \"W1\"}]}\n",
+          "note": "a record with nothing but the code"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"saved\": {\"W1\": {\"name\": \"Asha\"}}, \"tonight\": [{\"code\": \"W1\", \"upi\": null, \"skills\": null}]}\n",
+          "note": "null against a field that payroll never had is no change"
+        },
+        {
+          "input": "1\n{\"saved\": {\"W1\": {\"phone\": null, \"upi\": \"\"}}, \"tonight\": [{\"code\": \"W1\", \"phone\": \"\", \"upi\": null}]}\n",
+          "note": "an empty text is not the same as null"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"saved\": {\"W1\": {\"nights\": null}}, \"tonight\": [{\"code\": \"W1\", \"nights\": false}]}\n{\"saved\": {\"W1\": {\"nights\": true}}, \"tonight\": [{\"code\": \"W1\", \"nights\": false}]}\n",
+          "note": "false and null are different"
+        },
+        {
+          "input": "2\n{\"saved\": {\"W1\": {\"skills\": null}}, \"tonight\": [{\"code\": \"W1\", \"skills\": []}]}\n{\"saved\": {\"W1\": {\"skills\": [\"packing\"]}}, \"tonight\": [{\"code\": \"W1\", \"skills\": null}]}\n",
+          "note": "an empty list of skills against null, both ways"
+        },
+        {
+          "input": "1\n{\"saved\": {\"W1\": {\"skills\": [\"packing\", \"loading\"]}}, \"tonight\": [{\"code\": \"W1\", \"skills\": [\"packing\", \"driving\", \"loading\"]}]}\n",
+          "note": "a skill was added in the middle: tonight's own order is sent"
+        },
+        {
+          "input": "1\n{\"saved\": {}, \"tonight\": [{\"code\": \"W9\", \"upi\": null}, {\"code\": \"W8\", \"name\": \"Ravi\", \"upi\": null}]}\n",
+          "note": "a new worker with only nulls has nothing to send"
+        },
+        {
+          "input": "1\n{\"saved\": {\"W1\": {\"name\": \"Asha\"}, \"W2\": {\"name\": \"रवि\"}}, \"tonight\": [{\"code\": \"W2\", \"name\": \"रवि\"}]}\n",
+          "note": "a worker in payroll who is not in tonight's list is not touched"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          5,
+          "missing"
+        ],
+        [
+          4,
+          40,
+          5,
+          "empty"
+        ],
+        [
+          5,
+          40,
+          5,
+          "order"
+        ],
+        [
+          6,
+          60,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          60,
+          "missing"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          20,
+          "empty"
+        ],
+        [
+          22,
+          100,
+          20,
+          "order"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "In Python, what do `record.get(\"upi\")` and `\"upi\" in record` tell you, and when do they differ?",
+    "Go through the fields of tonight's record, not through a fixed list. A field that was not sent then never comes up.",
+    "`0`, `False` and an empty text are values. Compare with `!=`, and sort both lists of `skills` before you compare them."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(w · r) per case",
+      "space": "O(w)",
+      "summary": "Write out both sides as single lines of worker, field and value, and keep tonight's lines that payroll does not have."
+    },
+    {
+      "name": "optimal",
+      "time": "O(f) for f fields sent",
+      "space": "O(f)",
+      "summary": "Look up payroll's record once, walk through the fields that tonight's record really has, and keep those with a different value."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In an update, what is the difference between a field that is missing and a field that is null?",
+    "back": "Missing means \"we say nothing about it\": leave it alone. Null means \"it is empty now\": write that. A patch must carry the second and never the first."
+  },
+  "related": [
+    "fde-morning-sheet-of-workers",
+    "fde-phone-number-fixed-by-hand",
+    "web-student-card-edits",
+    "py-two-ward-rounds-compared"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Payroll ko Sirf Badle Hue Fields Bhejna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `saved` aur `tonight`.",
+      "output_format": "Har case ke liye JSON ki ek line: wo list jo tumne return ki.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ workers in saved, records in tonight ≤ 60`\n- `the codes in tonight are all different`\n- `fields: name, phone, upi (text or null), rate (whole paise from 0, or null), nights (true, false or null), skills (list of text, or null)`",
+      "statement_rules": {
+        "output_when_empty": "Kuch na badla ho to jawab khaali list hai."
+      },
+      "hints": [
+        "Python mein `record.get(\"upi\")` aur `\"upi\" in record` kya batate hain, aur kab alag hote hain?",
+        "Aaj ke record ke fields par chalo, kisi fixed list par nahi. Jo field bheja hi nahi gaya wo tab aata hi nahi.",
+        "`0`, `False` aur khaali text bhi values hain. `!=` se milao, aur `skills` ki dono lists ko milane se pehle sort karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dono taraf ko worker, field aur value ki alag alag lines mein likho, aur aaj ki wo lines rakho jo payroll ke paas nahi hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Payroll ka record ek baar dekho, aaj ke record mein jo fields sach mein hain un par chalo, aur alag value wale rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`W1` ka sirf phone naya hai. `W2` ka kuch nahi badla, isliye wo sota rahe. `W3` payroll mein nahi hai, isliye uske saare fields jaate hain."
+            },
+            {
+              "explanation": "`name` bheja hi nahi gaya, isliye rehne do. `upi` khaali kiya gaya aur `rate` ab 0 hai: dono badlav hain. Skills wahi do hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Update mein field ka na hona aur field ka null hona, dono mein kya farq hai?",
+        "back": "Na hona matlab \"iske baare mein hum kuch nahi keh rahe\": use mat chhedo. Null matlab \"ye ab khaali hai\": wahi likho. Patch mein doosri baat jaati hai, pehli kabhi nahi."
+      }
+    }
+  }
+}

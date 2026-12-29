@@ -1,0 +1,237 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-seven-day-figure-only-grows",
+  "version": 1,
+  "title": "Fix: Seven-Day Late Returns Count Never Falls",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "dates"
+    ],
+    "patterns": [
+      "sliding-window"
+    ],
+    "extra": [
+      "window-frame",
+      "range-between",
+      "moving-sum",
+      "repair-a-query"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code",
+    "originality": "Written for Parikshaa: our own library network story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "Queries gone wrong",
+      "position": 9
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Repair the query that counts the late returns of each library branch \"in the last 7 days\".\n\nEach morning Thomas, the director, sends 1 spare clerk to the branch with the highest figure. But the figure goes up and never comes down, even after a quiet week, so the clerk always goes to the same branch.\n\n**Table** `RTN_LOG`, one row for each book that came back\n\n| Column | Type | Meaning |\n|---|---|---|\n| `RTN_NO` | INTEGER, primary key | |\n| `BR_CD` | TEXT, not null | Branch |\n| `RTN_ON` | TEXT, not null | Day, `YYYY-MM-DD` |\n| `DAYS_LATE` | INTEGER, not null | Late if it is more than 0; it is 0 on the due day and less than 0 before it |\n\n**Table** `RPT_PRD`, 1 row: `FROM_ON` and `TO_ON` (TEXT, not null), the first and the last day of the report. Both belong to it.\n\n- A branch has no rows for days on which it was closed, sometimes for 2 weeks.\n- \"The last 7 days\" are the day itself and the **6 days of the calendar** before it. A closed day counts as a day with 0 late returns.\n- Days before `FROM_ON` count too, if they are among the 7.\n\n**Return** 1 row for each branch and each day of the period on which it took back at least 1 book, late or not:\n\n- `br_cd`, `day_on`,\n- `late_today`: late returns on that day,\n- `late_7`: late returns in the last 7 days,\n- `peak_7`: the greatest number of late returns on a single day of these 7.\n\n**Sort by `br_cd`, then `day_on`.**",
+  "schema_sql": "CREATE TABLE RTN_LOG (\n  RTN_NO INTEGER PRIMARY KEY,\n  BR_CD TEXT NOT NULL,\n  RTN_ON TEXT NOT NULL,\n  DAYS_LATE INTEGER NOT NULL\n);\nCREATE TABLE RPT_PRD (\n  FROM_ON TEXT NOT NULL,\n  TO_ON TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO RPT_PRD VALUES ('2026-11-01', '2026-11-30');\nINSERT INTO RTN_LOG VALUES (1, 'CIVIL', '2026-11-02', 5), (2, 'CIVIL', '2026-11-02', 5), (3, 'CIVIL', '2026-11-02', 5), (4, 'CIVIL', '2026-11-02', 0), (5, 'CIVIL', '2026-11-03', 2), (6, 'CIVIL', '2026-11-04', 1), (7, 'CIVIL', '2026-11-04', 9), (8, 'CIVIL', '2026-11-05', 3), (9, 'CIVIL', '2026-11-06', 1), (10, 'CIVIL', '2026-11-07', 12), (11, 'CIVIL', '2026-11-08', 4), (12, 'CIVIL', '2026-11-09', 2), (13, 'CIVIL', '2026-11-09', -3), (14, 'RIVER', '2026-11-20', 6), (15, 'RIVER', '2026-11-21', 8), (16, 'RIVER', '2026-11-21', 1);",
+      "explanation": "On 8 November the 7 days are 2 to 8 November: 3 + 1 + 2 + 1 + 1 + 1 + 1 = 10, and the busiest day had 3. On 9 November the day with 3 falls out: 8 and 2. The old query says 11 and 3. Books with 0 or -3 days are not late.",
+      "expected": "CIVIL\t2026-11-02\t3\t3\t3\nCIVIL\t2026-11-03\t1\t4\t3\nCIVIL\t2026-11-04\t2\t6\t3\nCIVIL\t2026-11-05\t1\t7\t3\nCIVIL\t2026-11-06\t1\t8\t3\nCIVIL\t2026-11-07\t1\t9\t3\nCIVIL\t2026-11-08\t1\t10\t3\nCIVIL\t2026-11-09\t1\t8\t2\nRIVER\t2026-11-20\t1\t1\t1\nRIVER\t2026-11-21\t2\t3\t2\n"
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "sundays-closed",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO RPT_PRD VALUES ('2026-11-01', '2026-11-30');\nINSERT INTO RTN_LOG VALUES (1, 'HILL', '2026-11-02', 1), (2, 'HILL', '2026-11-03', 1), (3, 'HILL', '2026-11-04', 1), (4, 'HILL', '2026-11-05', 1), (5, 'HILL', '2026-11-06', 1), (6, 'HILL', '2026-11-07', 1), (7, 'HILL', '2026-11-09', 1), (8, 'HILL', '2026-11-10', 1), (9, 'HILL', '2026-11-11', 1), (10, 'HILL', '2026-11-12', 1), (11, 'HILL', '2026-11-13', 1), (12, 'HILL', '2026-11-14', 1), (13, 'HILL', '2026-11-16', 1), (14, 'HILL', '2026-11-17', 1), (15, 'HILL', '2026-11-02', 3), (16, 'HILL', '2026-11-02', 3), (17, 'HILL', '2026-11-02', 3), (18, 'HILL', '2026-11-02', 3);"
+    },
+    {
+      "id": "closed-for-two-weeks",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO RPT_PRD VALUES ('2026-11-01', '2026-11-30');\nINSERT INTO RTN_LOG VALUES (1, 'HILL', '2026-11-02', 3), (2, 'HILL', '2026-11-02', 3), (3, 'HILL', '2026-11-02', 3), (4, 'HILL', '2026-11-02', 3), (5, 'HILL', '2026-11-02', 3), (6, 'HILL', '2026-11-08', 3), (7, 'HILL', '2026-11-09', 2), (8, 'HILL', '2026-11-28', 1);"
+    },
+    {
+      "id": "days-before-the-period",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO RPT_PRD VALUES ('2026-11-01', '2026-11-07');\nINSERT INTO RTN_LOG VALUES (1, 'HILL', '2026-10-25', 3), (2, 'HILL', '2026-10-25', 3), (3, 'HILL', '2026-10-25', 3), (4, 'HILL', '2026-10-25', 3), (5, 'HILL', '2026-10-25', 3), (6, 'HILL', '2026-10-25', 3), (7, 'HILL', '2026-10-26', 3), (8, 'HILL', '2026-10-26', 3), (9, 'HILL', '2026-10-26', 3), (10, 'HILL', '2026-10-26', 3), (11, 'HILL', '2026-10-31', 3), (12, 'HILL', '2026-10-31', 3), (13, 'HILL', '2026-11-01', 2), (14, 'HILL', '2026-11-02', 2), (15, 'HILL', '2026-11-08', 2), (16, 'PARK', '2026-10-30', 2), (17, 'PARK', '2026-11-12', 2);"
+    },
+    {
+      "id": "all-on-time",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO RPT_PRD VALUES ('2026-11-01', '2026-11-30');\nINSERT INTO RTN_LOG VALUES (1, 'HILL', '2026-11-02', 0), (2, 'HILL', '2026-11-03', -6), (3, 'HILL', '2026-11-04', 2), (4, 'HILL', '2026-11-05', 0), (5, 'PARK', '2026-11-05', 0);"
+    },
+    {
+      "id": "two-branches-same-days",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO RPT_PRD VALUES ('2026-11-01', '2026-11-30');\nINSERT INTO RTN_LOG VALUES (1, 'HILL', '2026-11-02', 1), (2, 'PARK', '2026-11-02', 1), (3, 'PARK', '2026-11-02', 4), (4, 'HILL', '2026-11-03', 1), (5, 'PARK', '2026-11-04', 1);"
+    },
+    {
+      "id": "leap-day",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO RPT_PRD VALUES ('2028-03-01', '2028-03-31');\nINSERT INTO RTN_LOG VALUES (1, 'HILL', '2028-02-23', 1), (2, 'HILL', '2028-02-23', 1), (3, 'HILL', '2028-02-23', 1), (4, 'HILL', '2028-02-24', 1), (5, 'HILL', '2028-02-24', 1), (6, 'HILL', '2028-02-29', 1), (7, 'HILL', '2028-03-01', 1), (8, 'HILL', '2028-03-06', 1), (9, 'HILL', '2028-03-07', 1);"
+    },
+    {
+      "id": "across-the-new-year",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO RPT_PRD VALUES ('2027-01-01', '2027-01-31');\nINSERT INTO RTN_LOG VALUES (1, 'HILL', '2026-12-26', 1), (2, 'HILL', '2026-12-26', 1), (3, 'HILL', '2026-12-26', 1), (4, 'HILL', '2026-12-27', 1), (5, 'HILL', '2026-12-27', 1), (6, 'HILL', '2027-01-01', 1), (7, 'HILL', '2027-01-02', 0);"
+    },
+    {
+      "id": "equal-peaks",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO RPT_PRD VALUES ('2026-11-01', '2026-11-30');\nINSERT INTO RTN_LOG VALUES (1, 'HILL', '2026-11-02', 1), (2, 'HILL', '2026-11-02', 1), (3, 'HILL', '2026-11-05', 1), (4, 'HILL', '2026-11-05', 1), (5, 'HILL', '2026-11-09', 1), (6, 'HILL', '2026-11-12', 0);"
+    },
+    {
+      "id": "same-book-late-again",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO RPT_PRD VALUES ('2026-11-09', '2026-11-09');\nINSERT INTO RTN_LOG VALUES (1, 'HILL', '2026-11-09', 7), (2, 'HILL', '2026-11-09', 7), (3, 'HILL', '2026-11-09', 7), (4, 'HILL', '2026-11-03', 7), (5, 'HILL', '2026-11-03', 7), (6, 'HILL', '2026-11-02', 7), (7, 'HILL', '2026-11-02', 7), (8, 'HILL', '2026-11-02', 7), (9, 'HILL', '2026-11-02', 7), (10, 'HILL', '2026-11-02', 7);"
+    },
+    {
+      "id": "nothing-in-the-period",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO RPT_PRD VALUES ('2026-11-01', '2026-11-30');\nINSERT INTO RTN_LOG VALUES (1, 'HILL', '2026-10-31', 1), (2, 'HILL', '2026-12-01', 1);"
+    },
+    {
+      "id": "one-month",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "6 8 2500 2026-10-01 2026-10-31"
+      }
+    },
+    {
+      "id": "half-a-year",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "29 14 12000 2026-05-15 2026-09-30"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-join-the-seven-days.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-seven-rows.sql"
+      },
+      "why": "Takes 7 rows, not 7 days. A branch that is closed on some days has no rows for them, so the sum reaches back 9 or 10 days."
+    },
+    {
+      "src": {
+        "$file": "wrong-period-cut-first.sql"
+      },
+      "why": "Cuts the period out before the window looks back. The first 6 days of every report miss the days before it."
+    },
+    {
+      "src": {
+        "$file": "wrong-only-days-with-late-books.sql"
+      },
+      "why": "Filters the late books in WHERE. A day on which every book was on time has no row any more."
+    },
+    {
+      "src": {
+        "$file": "wrong-all-branches-in-one.sql"
+      },
+      "why": "Rewrites the window as small queries and forgets the branch in them, so each branch gets the figure of the whole network."
+    }
+  ],
+  "starter": "-- Late returns of each branch: the day, the last 7 days, the busiest of the last 7 days.\nWITH per_day AS (\n  SELECT br_cd, rtn_on AS day_on,\n         SUM(CASE WHEN days_late > 0 THEN 1 ELSE 0 END) AS late_today\n  FROM RTN_LOG\n  GROUP BY br_cd, rtn_on\n),\nrolled AS (\n  SELECT br_cd, day_on, late_today,\n         SUM(late_today) OVER w AS late_7,\n         MAX(late_today) OVER w AS peak_7\n  FROM per_day\n  WINDOW w AS (PARTITION BY br_cd ORDER BY day_on)\n)\nSELECT r.br_cd, r.day_on, r.late_today, r.late_7, r.peak_7\nFROM rolled r\nJOIN RPT_PRD p ON r.day_on BETWEEN p.from_on AND p.to_on\nORDER BY r.br_cd, r.day_on;",
+  "hints": [
+    "Work out `late_7` for CIVIL on 9 November by hand. Which day does the query still count that you do not?",
+    "A window with `ORDER BY` and nothing more runs from the **first** row of the branch to the current one. Which words tell it where to begin?",
+    "`ROWS BETWEEN 6 PRECEDING` counts rows, and closed days have none. `RANGE BETWEEN 6 PRECEDING AND CURRENT ROW` counts by value, if you order by a number: `julianday(day_on)`. And cut the period out only after the window."
+  ],
+  "approaches": [
+    {
+      "name": "A frame of days",
+      "summary": "Order the window by a day number and let `RANGE` reach 6 days back; closed days need no rows."
+    },
+    {
+      "name": "Join each day to its 7 days",
+      "summary": "Join the daily counts to themselves on the branch and the 7 days, then group. It works where `RANGE` with numbers does not exist."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 280
+  },
+  "revision_card": {
+    "front": "What does SUM(x) OVER (PARTITION BY b ORDER BY day) add up, and how do you get the last 7 days?",
+    "back": "Everything from the first day on. Name the frame: ORDER BY a day number, RANGE BETWEEN 6 PRECEDING AND CURRENT ROW."
+  },
+  "related": [
+    "fde-gas-passbook-gap-days",
+    "sql-station-seven-day-rain",
+    "fde-report-one-line-short"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: Saat Din ke Late Returns Kabhi Kam Nahi Hote",
+      "stem": "Us query ko theek karo jo har library branch ke \"pichhle 7 din\" ke late returns ginti hai.\n\nDirector Thomas har subah 1 extra clerk ko sabse bade figure wali branch mein bhejte hain. Par figure upar jaata hai aur kabhi neeche nahi aata, shaant hafte ke baad bhi, isliye clerk hamesha usi branch mein jaata hai.\n\n**Table** `RTN_LOG`, wapas aayi har book ki ek row\n\n| Column | Type | Matlab |\n|---|---|---|\n| `RTN_NO` | INTEGER, primary key | |\n| `BR_CD` | TEXT, not null | Branch |\n| `RTN_ON` | TEXT, not null | Din, `YYYY-MM-DD` |\n| `DAYS_LATE` | INTEGER, not null | 0 se zyada ho to late; due din par 0 hai aur usse pehle 0 se kam |\n\n**Table** `RPT_PRD`, 1 row: `FROM_ON` aur `TO_ON` (TEXT, not null), report ka pehla aur aakhri din. Dono usme aate hain.\n\n- Jis din branch band thi us din ki koi row nahi hoti, kabhi 2 hafte tak.\n- \"Pichhle 7 din\" yaani woh din khud aur usse pehle ke **calendar ke 6 din**. Band din 0 late returns wala din gina jaata hai.\n- `FROM_ON` se pehle ke din bhi gine jaate hain, agar woh un 7 mein hain.\n\nHar branch aur period ke har us din ki 1 row **return karo** jab usne kam se kam 1 book wapas li, late ho ya nahi:\n\n- `br_cd`, `day_on`,\n- `late_today`: us din ke late returns,\n- `late_7`: pichhle 7 din ke late returns,\n- `peak_7`: in 7 mein kisi ek din ke sabse zyada late returns.\n\n**`br_cd` se sort karo, phir `day_on` se.**",
+      "hints": [
+        "CIVIL ke liye 9 November ka `late_7` haath se nikalo. Query ab bhi kaunsa din gin rahi hai jo tum nahi ginte?",
+        "Jis window mein sirf `ORDER BY` hai aur kuch nahi, woh branch ki **pehli** row se current row tak chalti hai. Kaunse shabd use batate hain ki kahan se shuru kare?",
+        "`ROWS BETWEEN 6 PRECEDING` rows ginta hai, aur band dinon ki row hoti hi nahi. `RANGE BETWEEN 6 PRECEDING AND CURRENT ROW` value se ginta hai, agar number se order karo: `julianday(day_on)`. Aur period ko window ke baad hi kaato."
+      ],
+      "approaches": [
+        {
+          "name": "A frame of days",
+          "summary": "Window ko din ke number se order karo aur `RANGE` ko 6 din peeche tak jaane do; band dinon ko rows nahi chahiye."
+        },
+        {
+          "name": "Join each day to its 7 days",
+          "summary": "Din ki ginti ko branch aur 7 din par khud se jodo, phir group karo. Jahan numbers wala `RANGE` nahi hota wahan bhi chalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "SUM(x) OVER (PARTITION BY b ORDER BY day) kya jodta hai, aur pichhle 7 din kaise milte hain?",
+        "back": "Pehle din se lekar sab kuch. Frame likho: din ke number se ORDER BY, RANGE BETWEEN 6 PRECEDING AND CURRENT ROW."
+      },
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

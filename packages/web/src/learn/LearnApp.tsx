@@ -94,6 +94,7 @@ const LAZY: Readonly<Record<string, () => ReactNode>> = {
   practice: () => <Problems />,
   ml: () => <Problems page="ml" />,
   web: () => <Problems page="web" />,
+  fde: () => <Problems page="fde" />,
   sql: () => <Problems page="sql" />,
   potd: () => <Potd />,
   roadmap: () => <Hub hub={null} />,

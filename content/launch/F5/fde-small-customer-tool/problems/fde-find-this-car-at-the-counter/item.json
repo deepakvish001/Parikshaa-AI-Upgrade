@@ -1,0 +1,513 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-find-this-car-at-the-counter",
+  "version": 1,
+  "title": "Search Job Cards by Car Number, Phone or Name",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "apis",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "search",
+      "normalise-both-sides"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, pages, data, files, checks and editorial; the common idea of a search that ignores spaces and capital letters is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f5",
+      "module": "A small tool for their team",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Write down four ways in which people write one car number. What must go before two of them are equal?",
+    "Bring the card and the typed text to one form with the same small function. Names need another form than numbers: in a name a `-` means something.",
+    "Look at what is left of a single `-` after your function, and ask yourself which cards hold that. Then: choose all, sort all, count, and only then cut to 20."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "cards.js",
+        "content": {
+          "$file": "start/cards.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "cards.json",
+        "content": {
+          "$file": "start/cards.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "page.js",
+        "content": {
+          "$file": "start/page.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "public/style.css",
+        "content": {
+          "$file": "start/public/style.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "only-the-question",
+      "why": "Takes the spaces and hyphens out of what was typed, but not out of the card.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/only-the-question/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "hyphen-finds-all",
+      "why": "Asks whether anything was typed before the hyphens go, so a single `-` shows every customer.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/hyphen-finds-all/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cuts-before-it-counts",
+      "why": "Stops at 20 cards first and then sorts and counts those, so newer cards are missing.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/cuts-before-it-counts/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "typed-text-as-html",
+      "why": "Puts what was typed into the sentence without esc, so a tag in the address becomes a part of the page.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/typed-text-as-html/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "at-the-counter",
+      "hidden": false,
+      "title": {
+        "en": "MH 15 AB 1203, typed in small letters, finds both cards",
+        "hg": "Small letters me likha mh 15 ab 1203 dono cards laata hai"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/cards"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Car number, phone or name"
+          },
+          "text": "mh 15 ab 1203",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Search"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "[role=\"status\"]"
+          },
+          "is": "Found: 2."
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "tbody td"
+          },
+          "are": [
+            "MH 15 AB 1203",
+            "Meera Nair",
+            "+91 98220 41177",
+            "General service",
+            "2026-12-26",
+            "MH15AB1203",
+            "Meera Nair",
+            "9822041177",
+            "Brake pads",
+            "2026-03-14"
+          ]
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Car number, phone or name"
+          },
+          "is": "mh 15 ab 1203"
+        }
+      ]
+    },
+    {
+      "id": "last-four-digits",
+      "hidden": false,
+      "title": {
+        "en": "1203: a car or a phone that ends so",
+        "hg": "1203: gaadi ya phone, dono me"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/cards?q=1203"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "[role=\"status\"]"
+          },
+          "is": "Found: 4."
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "tbody tr td:first-child"
+          },
+          "are": [
+            "MH 15 AB 1203",
+            "mh-15-cd-1203",
+            "MH 12 QX 0420",
+            "MH15AB1203"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nothing-typed",
+      "hidden": false,
+      "title": {
+        "en": "Nothing typed: a sentence and no list",
+        "hg": "Kuch nahi likha: ek sentence, list nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/cards"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "Type a car number, a phone or a name."
+        },
+        {
+          "expect": "body",
+          "lacks": "<tbody"
+        },
+        {
+          "do": "request",
+          "path": "/cards?q=%20%20"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "Type a car number, a phone or a name."
+        },
+        {
+          "expect": "body",
+          "lacks": "Meera Nair"
+        }
+      ]
+    },
+    {
+      "id": "not-found",
+      "hidden": false,
+      "title": {
+        "en": "Not found: the page says when the last sync was",
+        "hg": "Nahi mila: page batata hai pichla sync kab tha"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/cards"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Car number, phone or name"
+          },
+          "text": "KA 01",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Search"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "[role=\"status\"]"
+          },
+          "is": "No card for \"KA 01\". The last sync was at 28 Dec, 11:40 pm."
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "table"
+          },
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "more-than-twenty",
+      "hidden": true,
+      "title": {
+        "en": "More than 20: the newest 20, and how many there are",
+        "hg": "20 se zyada: sabse naye 20, aur kul kitne"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/cards?q=mh-20"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "[role=\"status\"]"
+          },
+          "is": "Found: 37. The newest 20 are below."
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "tbody tr td:first-child"
+          },
+          "are": [
+            "MH20HP 9712",
+            "MH20 FR 6246",
+            "MH20 DK 3710",
+            "MH-20-FN 3006",
+            "MH20GM 5814",
+            "MH-20-BK 9524",
+            "MH-20-AK 8472",
+            "MH 20 AP 4441",
+            "MH-20-EP 5432",
+            "MH 20 AN 8361",
+            "MH-20-CK 6764",
+            "MH 20 EM 2033",
+            "MH-20-FK 3806",
+            "MH20 HR 4818",
+            "MH20BN 5621",
+            "MH 20 HN 6501",
+            "MH 20 DL 7786",
+            "MH 20 FR 3827",
+            "MH-20-HP 8528",
+            "MH20DL 2679"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hyphens-and-names",
+      "hidden": true,
+      "title": {
+        "en": "Only hyphens; a name with a hyphen; a tag in the address",
+        "hg": "Sirf hyphen; naam me hyphen; address me tag"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/cards?q=-%20-"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "Type a car number, a phone or a name."
+        },
+        {
+          "expect": "body",
+          "lacks": "Meera Nair"
+        },
+        {
+          "do": "request",
+          "path": "/cards?q=anne-MARIE"
+        },
+        {
+          "expect": "body",
+          "has": "Found: 1."
+        },
+        {
+          "expect": "body",
+          "has": "GJ 05 KL 7781"
+        },
+        {
+          "do": "request",
+          "path": "/cards?q=%3Cb%3Ex"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "lacks": "<b>x",
+          "say": {
+            "en": "What was typed must not become a tag of the page.",
+            "hg": "Jo likha gaya wo page ka tag nahi banna chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "other-cards",
+      "hidden": true,
+      "title": {
+        "en": "Another night's cards",
+        "hg": "Kisi aur raat ke cards"
+      },
+      "files": {
+        "cards.json": "{\"syncedAt\":\"3 Jan, 1:15 am\",\"cards\":[{\"car\":\"KA-01 MH 9\",\"name\":\"Sara <b>Khan</b>\",\"phone\":\"080-4120 5566\",\"work\":\"Battery\",\"at\":\"2027-01-02T10:00\"},{\"car\":\"KA 01 MH 90\",\"name\":\"R. Venkatesh\",\"phone\":\"+91 90080 12345\",\"work\":\"Tyres & balancing\",\"at\":\"2027-01-02T09:00\"}]}"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/cards?q=ka01mh9"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "[role=\"status\"]"
+          },
+          "is": "Found: 2."
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "tbody td"
+          },
+          "are": [
+            "KA-01 MH 9",
+            "Sara <b>Khan</b>",
+            "080-4120 5566",
+            "Battery",
+            "2027-01-02",
+            "KA 01 MH 90",
+            "R. Venkatesh",
+            "+91 90080 12345",
+            "Tyres & balancing",
+            "2027-01-02"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/cards?q=41205566"
+        },
+        {
+          "expect": "body",
+          "has": "Found: 1."
+        },
+        {
+          "do": "request",
+          "path": "/cards?q=nair"
+        },
+        {
+          "expect": "body",
+          "has": "3 Jan, 1:15 am"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-cars-ready-on-the-lobby-screen",
+    "fde-support-asks-did-it-arrive",
+    "fde-fleet-number-on-buses"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Car Number, Phone ya Name se Job Card Dhoondho",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Likho ki log ek car number ko kin chaar tarah se likhte hain. Do ko barabar hone ke liye unme se kya hatna chahiye?",
+        "Card aur likhe hue text ko ek hi chhote function se ek roop me lao. Naam ka roop number se alag hai: naam me `-` ka matlab hota hai.",
+        "Dekho ki akele `-` me se tumhare function ke baad kya bachta hai, aur socho ki wo kin cards me hai. Phir: sab chuno, sab sort karo, gino, aur tab 20 par kaato."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

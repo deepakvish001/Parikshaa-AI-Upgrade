@@ -4,11 +4,11 @@ import { LEARN_SCREEN_IDS } from "./learn-config.js";
 
 describe("the families of problems", () => {
   it("are told by how a slug starts, and by nothing in its middle", () => {
-    expect(["ml-one-neuron", "web-card", "html-ml-page", "mlops", "learn-web-basics", "two-sum", ""].map(familyOf)).toEqual(["ml", "web", "dsa", "dsa", "dsa", "dsa", "dsa"]);
+    expect(["ml-one-neuron", "web-card", "fde-the-first-file", "html-ml-page", "mlops", "learn-web-basics", "two-sum", ""].map(familyOf)).toEqual(["ml", "web", "fde", "dsa", "dsa", "dsa", "dsa", "dsa"]);
   });
 
   it("say the same in SQL", () => {
-    expect(familySql("p.slug")).toBe("(CASE WHEN p.slug LIKE 'ml-%' THEN 'ml' WHEN p.slug LIKE 'web-%' THEN 'web' ELSE 'dsa' END)");
+    expect(familySql("p.slug")).toBe("(CASE WHEN p.slug LIKE 'ml-%' THEN 'ml' WHEN p.slug LIKE 'web-%' THEN 'web' WHEN p.slug LIKE 'fde-%' THEN 'fde' ELSE 'dsa' END)");
   });
 
   it("each have a screen of Learn's", () => {

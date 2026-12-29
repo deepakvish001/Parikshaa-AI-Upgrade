@@ -119,10 +119,14 @@ describe("someone who asked for people instead of AI", () => {
     await ok(owner, "POST", `/attempts/${asha.attemptId}/grade`);
     // An answer nobody has read yet is not a wrong one.
     expect(await result(asha.id)).toMatchObject({ score: null, detail: { graded: false, qualified: null, toMark: 1 } });
+    const { jobId } = await ok(owner, "GET", `/hire/applications/${asha.id}`);
+    const inList = async () => (await ok(owner, "GET", `/hire/jobs/${jobId}/applications`)).rows[0].current;
+    expect(await inList()).toEqual({ status: "done", score: null, toMark: 1 });
     const marking = await ok(owner, "GET", "/exams/go/marking");
     expect(marking.items).toEqual([expect.objectContaining({ attemptId: asha.attemptId, questionId: "q1", reviewed: false })]);
     await ok(owner, "POST", "/exams/go/marking", { attemptId: asha.attemptId, questionId: "q1", score: 8 });
     expect(await result(asha.id)).toMatchObject({ score: 90, detail: { graded: true, toMark: 0 } });
+    expect(await inList()).toEqual({ status: "done", score: 90 });
   });
 
   it("may be given nothing for an answer, read and marked so", async () => {

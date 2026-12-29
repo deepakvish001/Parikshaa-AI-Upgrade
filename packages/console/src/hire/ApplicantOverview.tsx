@@ -5,6 +5,7 @@ import type { Application, Round, RoundResult } from "./hire-api.ts";
 import { Bar, Box, BtnTo, count, day, Loading, None, Note, plural, Tag, Trouble, useHire } from "./hire-kit.tsx";
 import type { ApplicantTab } from "./hire-nav.ts";
 import { CHECK_STATE, CHECKS, integrityTag, ROUND_STATUS, SKILL_LEVEL } from "./hire-words.ts";
+import { toMark } from "./mark-tests.tsx";
 import { HAS_MARKS, weightOf } from "./job-draft.ts";
 
 /** At a glance: the marks of each round, what stands behind them, whether they are who they say, and what they told us. */
@@ -42,6 +43,7 @@ function under(a: Application, r: Round, result: RoundResult | undefined): strin
     const part = typeof answered === "number" && typeof questions === "number" && answered < questions ? `, ${answered} of ${plural(questions, "question")} reached` : "";
     return `${rating} of 5${result.detail["ratedBy"] === "ai" ? ", by AI. Counts once a person agrees" : ""}${part}`;
   }
+  if (toMark(result) > 0) return `${plural(toMark(result), "answer")} to mark by hand`;
   if (result.detail["qualified"] === true) return "Over the pass mark";
   if (result.detail["qualified"] === false) return "Under the pass mark";
   return result.completedAt === null ? ROUND_STATUS[result.status] : `${ROUND_STATUS[result.status]}, ${day(result.completedAt)}`;

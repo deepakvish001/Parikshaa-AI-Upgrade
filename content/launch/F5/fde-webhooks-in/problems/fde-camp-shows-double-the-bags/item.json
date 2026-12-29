@@ -1,0 +1,618 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-camp-shows-double-the-bags",
+  "version": 1,
+  "title": "Count Each Webhook Event Once by Its ID",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "apis"
+    ],
+    "patterns": [
+      "idempotency",
+      "webhook-retries"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of remembering the ids of webhooks is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f5",
+      "module": "Receiving a webhook",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "What stays the same when the lab sends an event again, and what changes?",
+    "Remember the event in the same book as the totals, and write both in one go.",
+    "When does an id count as used? Only when its bags were really added, so look at the event before you remember it."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "book.js",
+        "content": {
+          "$file": "start/book.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "forgets-at-restart",
+      "why": "Keeps the known ids in a `Set` in memory, so a repeat after a restart counts again.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/forgets-at-restart/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "same-box-again",
+      "why": "Takes a second box with the same camp and the same number of bags for a repeat.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/same-box-again/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "id-used-too-early",
+      "why": "Remembers the id before it looks at the event, so the mended event is taken for a repeat.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/id-used-too-early/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "refuses-the-repeat",
+      "why": "Answers a repeat with `409`, so the lab counts a failure and sends it a third time.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/refuses-the-repeat/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "boxes-add-up",
+      "hidden": false,
+      "title": {
+        "en": "Boxes of the camps add up",
+        "hg": "Camps ke box judte hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "id": "ev-7001",
+            "try": 1,
+            "camp": "sangli",
+            "bags": 12
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "camp": "sangli",
+            "total": 12
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "id": "ev-7002",
+            "try": 1,
+            "camp": "karad",
+            "bags": 9
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "camp": "karad",
+            "total": 9
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "id": "ev-7003",
+            "try": 1,
+            "camp": "sangli",
+            "bags": 28
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "camp": "sangli",
+            "total": 40
+          }
+        },
+        {
+          "do": "request",
+          "path": "/camps"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "sangli": 40,
+            "karad": 9
+          }
+        }
+      ]
+    },
+    {
+      "id": "sent-again",
+      "hidden": false,
+      "title": {
+        "en": "The same event again",
+        "hg": "Wahi event dobara"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "id": "ev-7001",
+            "try": 1,
+            "camp": "sangli",
+            "bags": 12
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "id": "ev-7004",
+            "try": 1,
+            "camp": "sangli",
+            "bags": 5
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "id": "ev-7001",
+            "try": 2,
+            "camp": "sangli",
+            "bags": 12
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "A repeat was delivered like any other event. Another status makes the lab send it once more.",
+            "hg": "Dohraaya event bhi baakiyon ki tarah pahunch gaya. Koi aur status ho to lab use phir bhejega."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "camp": "sangli",
+            "total": 17
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "id": "ev-7001",
+            "try": 3,
+            "camp": "sangli",
+            "bags": 12
+          }
+        },
+        {
+          "do": "request",
+          "path": "/camps"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "sangli": 17
+          }
+        }
+      ]
+    },
+    {
+      "id": "equal-boxes",
+      "hidden": false,
+      "title": {
+        "en": "Two boxes of the same size",
+        "hg": "Barabar size ke do box"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "id": "ev-7001",
+            "try": 1,
+            "camp": "sangli",
+            "bags": 12
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "id": "ev-7002",
+            "try": 1,
+            "camp": "sangli",
+            "bags": 12
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "camp": "sangli",
+            "total": 24
+          }
+        }
+      ]
+    },
+    {
+      "id": "after-a-restart",
+      "hidden": true,
+      "title": {
+        "en": "The repeat comes after a restart",
+        "hg": "Repeat restart ke baad aata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "id": "ev-810",
+            "try": 1,
+            "camp": "miraj",
+            "bags": 30
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "id": "ev-811",
+            "try": 1,
+            "camp": "miraj",
+            "bags": 4
+          }
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "id": "ev-810",
+            "try": 2,
+            "camp": "miraj",
+            "bags": 30
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "camp": "miraj",
+            "total": 34
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "id": "ev-812",
+            "try": 1,
+            "camp": "miraj",
+            "bags": 1
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "camp": "miraj",
+            "total": 35
+          }
+        },
+        {
+          "do": "request",
+          "path": "/camps"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "miraj": 35
+          }
+        }
+      ]
+    },
+    {
+      "id": "mended-event",
+      "hidden": true,
+      "title": {
+        "en": "A bad event, then the mended one with the same id",
+        "hg": "Kharaab event, phir usi id se theek kiya hua"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "id": "ev-905",
+            "try": 1,
+            "camp": "karad",
+            "bags": "14"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "id": "ev-905",
+            "try": 1,
+            "camp": "karad",
+            "bags": 0
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/camps"
+        },
+        {
+          "expect": "json",
+          "is": {}
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "id": "ev-905",
+            "try": 2,
+            "camp": "karad",
+            "bags": 14
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "camp": "karad",
+            "total": 14
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "id": "ev-905",
+            "try": 3,
+            "camp": "karad",
+            "bags": 14
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "camp": "karad",
+            "total": 14
+          }
+        }
+      ]
+    },
+    {
+      "id": "bad-events",
+      "hidden": true,
+      "title": {
+        "en": "No id, no camp, half a bag",
+        "hg": "Id nahi, camp nahi, aadha bag"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "camp": "karad",
+            "bags": 3
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "id": "ev-1",
+            "bags": 3
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "id": "ev-2",
+            "try": 1,
+            "camp": "",
+            "bags": 3
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "id": "ev-3",
+            "try": 1,
+            "camp": "karad",
+            "bags": 2.5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lab/events",
+          "json": {
+            "id": "",
+            "camp": "karad",
+            "bags": 3
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/camps"
+        },
+        {
+          "expect": "json",
+          "is": {}
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-what-the-lab-really-sent",
+    "fde-bag-news-in-the-wrong-order",
+    "web-pass-paid-message"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har Webhook Event ko ID se Ek Hi Baar Ginna",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Lab event dobara bheje to kya wahi rehta hai aur kya badalta hai?",
+        "Event ko usi book me yaad rakho jisme totals hain, aur dono ek saath likho.",
+        "Id kab use hua maana jaaye? Tabhi jab uske bags sach me jude hon. Isliye yaad rakhne se pehle event ko dekho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

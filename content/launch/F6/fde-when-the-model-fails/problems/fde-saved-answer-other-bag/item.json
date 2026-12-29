@@ -1,0 +1,390 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-saved-answer-other-bag",
+  "version": 1,
+  "title": "Cache Model Answers with a Stale Fallback",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "llm",
+      "security"
+    ],
+    "patterns": [
+      "cache-key",
+      "stale-if-error"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own airline chat, messages, cache and tests; the common practice of a cache key made of all that shapes the answer, and of an old answer when the source is down.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f6",
+      "module": "When the model fails",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `fresh`, `stale`, and `msgs`, the messages in order of time. In a message, `down` (which your function never gets) says that the model fails at that moment. The store is empty at the start of a case. The model's answers are `answer 1`, `answer 2` and so on, numbered by call.",
+  "output_format": "For every case one line of JSON: `calls`, how often the model was called, and `replies`, what you returned for each message.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of messages ≤ 40`\n- `0 ≤ fresh ≤ stale ≤ 100000`\n- `0 ≤ at ≤ 1000000, never smaller than before`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "fresh",
+      "type": "int",
+      "min": 0,
+      "max": 100000,
+      "note": "seconds"
+    },
+    {
+      "name": "stale",
+      "type": "int",
+      "min": 0,
+      "max": 100000,
+      "note": "seconds"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one message.",
+    "no_answer": "Without a model and without a saved answer that is young enough, return nobody and None."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-key-without-facts.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the facts out of the key, so two passengers with the same words get each other's bag."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-passenger-in-the-key.py"
+      },
+      "expect": "WA",
+      "why": "Puts the passenger into the key to be safe, so a general question is paid for again by every passenger."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-key-order-matters.py"
+      },
+      "expect": "WA",
+      "why": "Turns the facts into text as they come, so the same facts in another order miss the saved answer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reading-makes-it-young.py"
+      },
+      "expect": "WA",
+      "why": "Sets the time anew at each reading, so a popular answer never grows old, however wrong it has become."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"fresh\": 300, \"stale\": 3600, \"msgs\": [{\"id\": 1, \"at\": 0, \"passenger\": \"Asha\", \"question\": \"Where is my bag?\", \"facts\": {\"tag\": \"XK4471\", \"city\": \"Leh\"}, \"lang\": \"en\", \"prompt\": \"v7\", \"model\": \"large\"}, {\"id\": 2, \"at\": 200, \"passenger\": \"Asha\", \"question\": \"where is\\nmy BAG? \", \"facts\": {\"tag\": \"XK4471\", \"city\": \"Leh\"}, \"lang\": \"en\", \"prompt\": \"v7\", \"model\": \"large\"}, {\"id\": 3, \"at\": 900, \"passenger\": \"Asha\", \"question\": \"Where is my bag?\", \"facts\": {\"tag\": \"XK4471\", \"city\": \"Leh\"}, \"lang\": \"en\", \"prompt\": \"v7\", \"model\": \"large\", \"down\": true}]}\n",
+          "expected": "{\"calls\": 2, \"replies\": [{\"from\": \"model\", \"text\": \"answer 1\"}, {\"from\": \"saved\", \"text\": \"answer 1\"}, {\"from\": \"old\", \"text\": \"answer 1\"}]}\n",
+          "explanation": "At 200 the answer is young enough and no call is made. At 900 it is not fresh any more, the model is asked and fails, and 900 seconds is within `stale`."
+        },
+        {
+          "input": "1\n{\"fresh\": 300, \"stale\": 3600, \"msgs\": [{\"id\": 1, \"at\": 0, \"passenger\": \"Asha\", \"question\": \"Where is my bag?\", \"facts\": {\"tag\": \"XK4471\", \"city\": \"Leh\"}, \"lang\": \"en\", \"prompt\": \"v7\", \"model\": \"large\"}, {\"id\": 2, \"at\": 10, \"passenger\": \"Joseph\", \"question\": \"Where is my bag?\", \"facts\": {\"tag\": \"XK0090\", \"city\": \"Goa\"}, \"lang\": \"en\", \"prompt\": \"v7\", \"model\": \"large\", \"down\": true}, {\"id\": 3, \"at\": 20, \"passenger\": \"Joseph\", \"question\": \"What do you pay for a late bag?\", \"facts\": {}, \"lang\": \"en\", \"prompt\": \"v7\", \"model\": \"large\"}, {\"id\": 4, \"at\": 30, \"passenger\": \"Asha\", \"question\": \"What do you pay for a late bag?\", \"facts\": {}, \"lang\": \"en\", \"prompt\": \"v7\", \"model\": \"large\"}]}\n",
+          "expected": "{\"calls\": 3, \"replies\": [{\"from\": \"model\", \"text\": \"answer 1\"}, {\"from\": \"nobody\", \"text\": null}, {\"from\": \"model\", \"text\": \"answer 3\"}, {\"from\": \"saved\", \"text\": \"answer 3\"}]}\n",
+          "explanation": "Joseph's facts are not Asha's, so her answer must not reach him, even when the model is down. The question about money has no facts, so the two may share its answer."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"fresh\": 0, \"stale\": 0, \"msgs\": [{\"id\": 1, \"at\": 0, \"passenger\": \"Asha\", \"question\": \"Where?\", \"facts\": {}, \"lang\": \"en\", \"prompt\": \"v7\", \"model\": \"large\", \"down\": true}]}\n",
+          "note": "one message, the model is down"
+        },
+        {
+          "input": "1\n{\"fresh\": 0, \"stale\": 0, \"msgs\": [{\"id\": 1, \"at\": 5, \"passenger\": \"Asha\", \"question\": \"Where?\", \"facts\": {}, \"lang\": \"en\", \"prompt\": \"v7\", \"model\": \"large\"}, {\"id\": 2, \"at\": 5, \"passenger\": \"Asha\", \"question\": \"Where?\", \"facts\": {}, \"lang\": \"en\", \"prompt\": \"v7\", \"model\": \"large\"}, {\"id\": 3, \"at\": 6, \"passenger\": \"Asha\", \"question\": \"Where?\", \"facts\": {}, \"lang\": \"en\", \"prompt\": \"v7\", \"model\": \"large\"}]}\n",
+          "note": "the same second, fresh is 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"fresh\": 60, \"stale\": 60, \"msgs\": [{\"id\": 1, \"at\": 0, \"passenger\": \"Asha\", \"question\": \"Where?\", \"facts\": {}, \"lang\": \"en\", \"prompt\": \"v7\", \"model\": \"large\"}, {\"id\": 2, \"at\": 60, \"passenger\": \"Asha\", \"question\": \"Where?\", \"facts\": {}, \"lang\": \"en\", \"prompt\": \"v7\", \"model\": \"large\"}]}\n{\"fresh\": 60, \"stale\": 60, \"msgs\": [{\"id\": 1, \"at\": 0, \"passenger\": \"Asha\", \"question\": \"Where?\", \"facts\": {}, \"lang\": \"en\", \"prompt\": \"v7\", \"model\": \"large\"}, {\"id\": 2, \"at\": 61, \"passenger\": \"Asha\", \"question\": \"Where?\", \"facts\": {}, \"lang\": \"en\", \"prompt\": \"v7\", \"model\": \"large\"}]}\n",
+          "note": "exactly fresh, then one second more"
+        },
+        {
+          "input": "1\n{\"fresh\": 10, \"stale\": 100, \"msgs\": [{\"id\": 1, \"at\": 0, \"passenger\": \"Asha\", \"question\": \"Where?\", \"facts\": {}, \"lang\": \"en\", \"prompt\": \"v7\", \"model\": \"large\"}, {\"id\": 2, \"at\": 100, \"passenger\": \"Asha\", \"question\": \"Where?\", \"facts\": {}, \"lang\": \"en\", \"prompt\": \"v7\", \"model\": \"large\", \"down\": true}, {\"id\": 3, \"at\": 101, \"passenger\": \"Asha\", \"question\": \"Where?\", \"facts\": {}, \"lang\": \"en\", \"prompt\": \"v7\", \"model\": \"large\", \"down\": true}]}\n",
+          "note": "exactly stale, then one second more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"fresh\": 600, \"stale\": 600, \"msgs\": [{\"id\": 1, \"at\": 0, \"passenger\": \"Asha\", \"question\": \"Where?\", \"facts\": {}, \"lang\": \"en\", \"prompt\": \"v7\", \"model\": \"large\"}, {\"id\": 2, \"at\": 1, \"passenger\": \"Asha\", \"question\": \"Where?\", \"facts\": {}, \"lang\": \"hi\", \"prompt\": \"v7\", \"model\": \"large\"}, {\"id\": 3, \"at\": 2, \"passenger\": \"Asha\", \"question\": \"Where?\", \"facts\": {}, \"lang\": \"en\", \"prompt\": \"v8\", \"model\": \"large\"}, {\"id\": 4, \"at\": 3, \"passenger\": \"Asha\", \"question\": \"Where?\", \"facts\": {}, \"lang\": \"en\", \"prompt\": \"v7\", \"model\": \"small\"}, {\"id\": 5, \"at\": 4, \"passenger\": \"Asha\", \"question\": \"Where?\", \"facts\": {}, \"lang\": \"en\", \"prompt\": \"v7\", \"model\": \"large\"}]}\n",
+          "note": "language, prompt version and model each make another answer"
+        },
+        {
+          "input": "1\n{\"fresh\": 600, \"stale\": 600, \"msgs\": [{\"id\": 1, \"at\": 0, \"passenger\": \"Asha\", \"question\": \"Where?\", \"facts\": {\"tag\": \"XK1\", \"city\": \"Leh\", \"last\": {\"at\": 5, \"by\": \"van\"}}, \"lang\": \"en\", \"prompt\": \"v7\", \"model\": \"large\"}, {\"id\": 2, \"at\": 1, \"passenger\": \"Ravi\", \"question\": \"Where?\", \"facts\": {\"last\": {\"by\": \"van\", \"at\": 5}, \"city\": \"Leh\", \"tag\": \"XK1\"}, \"lang\": \"en\", \"prompt\": \"v7\", \"model\": \"large\"}]}\n",
+          "note": "the same facts in another order"
+        },
+        {
+          "input": "1\n{\"fresh\": 600, \"stale\": 600, \"msgs\": [{\"id\": 1, \"at\": 0, \"passenger\": \"Asha\", \"question\": \"Where?\", \"facts\": {\"tag\": \"XK1\", \"city\": \"Leh\"}, \"lang\": \"en\", \"prompt\": \"v7\", \"model\": \"large\"}, {\"id\": 2, \"at\": 1, \"passenger\": \"Asha\", \"question\": \"Where?\", \"facts\": {\"tag\": \"XK1\", \"city\": \"Pune\"}, \"lang\": \"en\", \"prompt\": \"v7\", \"model\": \"large\"}, {\"id\": 3, \"at\": 2, \"passenger\": \"Asha\", \"question\": \"Where?\", \"facts\": {\"tag\": \"XK1\", \"city\": \"Leh\"}, \"lang\": \"en\", \"prompt\": \"v7\", \"model\": \"large\", \"down\": true}]}\n",
+          "note": "the bag has moved: a new answer is needed"
+        },
+        {
+          "input": "1\n{\"fresh\": 600, \"stale\": 600, \"msgs\": [{\"id\": 1, \"at\": 0, \"passenger\": \"Asha\", \"question\": \"Where?\", \"facts\": {\"days\": 2}, \"lang\": \"en\", \"prompt\": \"v7\", \"model\": \"large\"}, {\"id\": 2, \"at\": 1, \"passenger\": \"Asha\", \"question\": \"Where?\", \"facts\": {\"days\": \"2\"}, \"lang\": \"en\", \"prompt\": \"v7\", \"model\": \"large\"}]}\n",
+          "note": "the number 2 is not the text \"2\""
+        },
+        {
+          "input": "1\n{\"fresh\": 50, \"stale\": 90, \"msgs\": [{\"id\": 1, \"at\": 0, \"passenger\": \"Asha\", \"question\": \"Where?\", \"facts\": {}, \"lang\": \"en\", \"prompt\": \"v7\", \"model\": \"large\"}, {\"id\": 2, \"at\": 40, \"passenger\": \"Ravi\", \"question\": \"\\tWHERE? \", \"facts\": {}, \"lang\": \"en\", \"prompt\": \"v7\", \"model\": \"large\"}, {\"id\": 3, \"at\": 80, \"passenger\": \"Asha\", \"question\": \"Where?\", \"facts\": {}, \"lang\": \"en\", \"prompt\": \"v7\", \"model\": \"large\", \"down\": true}, {\"id\": 4, \"at\": 85, \"passenger\": \"Asha\", \"question\": \"Where?\", \"facts\": {}, \"lang\": \"en\", \"prompt\": \"v7\", \"model\": \"large\", \"down\": true}, {\"id\": 5, \"at\": 91, \"passenger\": \"Asha\", \"question\": \"Where?\", \"facts\": {}, \"lang\": \"en\", \"prompt\": \"v7\", \"model\": \"large\", \"down\": true}]}\n",
+          "note": "read again and again, it still grows old; a failure does not wipe it out"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          30,
+          8,
+          "facts"
+        ],
+        [
+          4,
+          30,
+          8,
+          "times"
+        ],
+        [
+          5,
+          30,
+          8,
+          "down"
+        ],
+        [
+          6,
+          40,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          40,
+          "facts"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          20,
+          "facts"
+        ],
+        [
+          22,
+          100,
+          20,
+          "times"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take each part of `msg` in turn and ask: if only this changed, could the model's text change?",
+    "A text made from a dict must not depend on the order of its keys. Which argument of `json.dumps` sees to that?",
+    "Make the key with `json.dumps` of a list of the five parts, with `sort_keys=True`. Read the store once, keep what you found, and use it again when the model fails."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m²) per case",
+      "space": "O(m)",
+      "summary": "Keep every written answer in a list and compare the five parts one by one with each of them, from the newest back."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m) per case",
+      "space": "O(m)",
+      "summary": "One text key from the five parts that reach the model, with tidy question and sorted facts, and the saved text next to the time it was written."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What belongs into the key of a saved model answer?",
+    "back": "Everything that reaches the model: the tidied question, the language, the prompt version, the model and the facts. Nothing that does not: no message number, no time, no name."
+  },
+  "related": [
+    "fde-what-the-passenger-is-told",
+    "fde-many-chats-one-flight",
+    "py-records-room-two-doors-cache"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Model ke Jawab Cache Karo, Fail ho to Purana Do",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `fresh`, `stale`, aur `msgs`, yaani messages time ke kram se. Message mein `down` (jo tumhare function ko kabhi nahi milta) batata hai ki us waqt model fail hota hai. Case ki shuruaat mein store khaali hota hai. Model ke jawab `answer 1`, `answer 2` waise hi aage hain, call ke number se.",
+      "output_format": "Har case ke liye JSON ki ek line: `calls`, model kitni baar call hua, aur `replies`, jo tumne har message par return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of messages ≤ 40`\n- `0 ≤ fresh ≤ stale ≤ 100000`\n- `0 ≤ at ≤ 1000000, never smaller than before`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek message hamesha hota hai.",
+        "no_answer": "Model na ho aur kaafi naya saved jawab bhi na ho, to nobody aur None return karo."
+      },
+      "hints": [
+        "`msg` ka ek ek hissa lo aur poochho: agar sirf ye badle, to kya model ka text badal sakta hai?",
+        "Dict se bana text uski keys ke kram par nahi tikna chahiye. `json.dumps` ka kaunsa argument ye sambhalta hai?",
+        "Paanch hisson ki list par `json.dumps` se key banao, `sort_keys=True` ke saath. Store ek baar padho, jo mila use rakho, aur model fail hone par wahi kaam mein lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har likha hua jawab list mein rakho aur paanchon hisse ek ek karke sabse milao, naye se purane ki taraf."
+        },
+        {
+          "name": "optimal",
+          "summary": "Model tak jaane wale paanch hisson se ek text key, saaf question aur sorted facts ke saath, aur saved text ke saath uske likhe jaane ka time."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "200 par jawab kaafi naya hai aur koi call nahi hoti. 900 par wo fresh nahi raha, model se poochha jaata hai aur wo fail hota hai, aur 900 second `stale` ke andar hai."
+            },
+            {
+              "explanation": "Joseph ke facts Asha wale nahi hain, isliye uska jawab Joseph tak nahi jaana chahiye, chahe model band ho. Paise wale sawaal mein facts nahi hain, isliye dono uska jawab baant sakte hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Model ke saved jawab ki key mein kya kya hona chahiye?",
+        "back": "Jo kuch model tak jaata hai: saaf kiya question, language, prompt ka version, model aur facts. Jo nahi jaata wo nahi: message number, time, naam."
+      }
+    }
+  }
+}

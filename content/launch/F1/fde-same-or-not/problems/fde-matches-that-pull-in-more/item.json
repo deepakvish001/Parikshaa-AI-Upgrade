@@ -1,0 +1,416 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-matches-that-pull-in-more",
+  "version": 1,
+  "title": "Merge Matches by Score and Refuse Conflicts",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1880,
+  "tags": {
+    "topics": [
+      "data-cleaning"
+    ],
+    "patterns": [
+      "connected-groups",
+      "constrained-merge",
+      "strongest-first"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the classic idea of connected groups with facts that forbid a join.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Same record or not",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `cards`, `matches` and `apart`.",
+  "output_format": "For every case one line of JSON: `groups`, each group sorted and the groups sorted, and `refused` in your order.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of cards ≤ 1000`, and at most `8000` in all cases together\n- `0 ≤ number of matches ≤ 3000`, and at most `24000` in all cases together\n- `0 ≤ number of apart pairs ≤ 500`\n- `1 ≤ score ≤ 100`\n- the two ids of a match or of an apart pair are different cards of the case",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "cards",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "matches",
+      "type": "int",
+      "min": 0,
+      "max": 3000
+    },
+    {
+      "name": "apart",
+      "type": "int",
+      "min": 0,
+      "max": 500
+    },
+    {
+      "name": "score",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without matches every card is a group of its own and refused is empty.",
+    "ties": "Equal scores are taken in the order of matches."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-at-two-cards-only.py"
+      },
+      "expect": "WA",
+      "why": "Compares the years of the two matched cards and not of their groups, so a card without a year glues two people."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-them-as-they-come.py"
+      },
+      "expect": "WA",
+      "why": "Uses the matches in the order of the file, so a weak match comes first and blocks a strong one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-apart-only-when-matched.py"
+      },
+      "expect": "WA",
+      "why": "Respects an apart pair only when the match names exactly these two cards, not when a chain brings them together."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-new-year.py"
+      },
+      "expect": "WA",
+      "why": "Does not note the year that a group learns from the smaller one, so a later join with another year goes through."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"cards\": [{\"id\": 1, \"born\": 1950}, {\"id\": 2, \"born\": 1950}, {\"id\": 3, \"born\": null}, {\"id\": 4, \"born\": 2012}, {\"id\": 5, \"born\": null}], \"matches\": [[1, 2, 95], [2, 3, 80], [1, 4, 60], [3, 1, 50]], \"apart\": [[4, 5]]}\n",
+          "expected": "{\"groups\": [[1, 2, 3], [4], [5]], \"refused\": [[1, 4]]}\n",
+          "explanation": "1 and 2 are joined, and 3 comes to them. Card 4 is born in 2012 and the group in 1950, so this match is refused. 3 and 1 are together already."
+        },
+        {
+          "input": "2\n{\"cards\": [{\"id\": 1, \"born\": 1950}, {\"id\": 2, \"born\": null}, {\"id\": 3, \"born\": null}, {\"id\": 4, \"born\": 2012}], \"matches\": [[2, 3, 55], [1, 2, 90], [4, 3, 85]], \"apart\": []}\n{\"cards\": [{\"id\": 7, \"born\": null}, {\"id\": 8, \"born\": null}, {\"id\": 9, \"born\": null}], \"matches\": [[7, 8, 70], [8, 9, 70]], \"apart\": [[9, 7]]}\n",
+          "expected": "{\"groups\": [[1, 2], [3, 4]], \"refused\": [[2, 3]]}\n{\"groups\": [[7, 8], [9]], \"refused\": [[8, 9]]}\n",
+          "explanation": "Case 1: the two strong matches come first. Then 2 and 3 have no year of their own, but their groups say 1950 and 2012. Case 2: joining 9 would bring it together with 7, and the front desk knows better."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"cards\": [{\"id\": 1, \"born\": null}], \"matches\": [], \"apart\": []}\n",
+          "note": "one card"
+        },
+        {
+          "input": "1\n{\"cards\": [{\"id\": 1, \"born\": null}, {\"id\": 2, \"born\": 1974}], \"matches\": [[2, 1, 1]], \"apart\": []}\n",
+          "note": "two cards and one match"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"cards\": [{\"id\": 1, \"born\": 1974}, {\"id\": 2, \"born\": 1975}, {\"id\": 3, \"born\": 1974}], \"matches\": [[1, 2, 100], [1, 3, 1]], \"apart\": []}\n",
+          "note": "years one apart are different years"
+        },
+        {
+          "input": "1\n{\"cards\": [{\"id\": 1, \"born\": 1950}, {\"id\": 2, \"born\": null}, {\"id\": 3, \"born\": 2012}], \"matches\": [[3, 2, 70], [1, 2, 70]], \"apart\": []}\n",
+          "note": "equal scores in the order of the list"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"cards\": [{\"id\": 1, \"born\": null}, {\"id\": 2, \"born\": null}, {\"id\": 3, \"born\": 1950}, {\"id\": 4, \"born\": 2012}], \"matches\": [[1, 2, 90], [2, 3, 80], [1, 4, 70]], \"apart\": []}\n",
+          "note": "a group learns its year from the smaller group"
+        },
+        {
+          "input": "1\n{\"cards\": [{\"id\": 1, \"born\": 1950}, {\"id\": 2, \"born\": 2012}], \"matches\": [[1, 2, 90], [2, 1, 80]], \"apart\": []}\n",
+          "note": "the same pair is matched twice and refused twice"
+        },
+        {
+          "input": "1\n{\"cards\": [{\"id\": 1, \"born\": null}, {\"id\": 2, \"born\": null}, {\"id\": 3, \"born\": null}, {\"id\": 4, \"born\": null}, {\"id\": 5, \"born\": null}], \"matches\": [[1, 2, 90], [3, 4, 90], [4, 5, 90], [2, 5, 50]], \"apart\": [[3, 1]]}\n",
+          "note": "an apart pair deep inside two groups"
+        },
+        {
+          "input": "1\n{\"cards\": [{\"id\": 1, \"born\": 1950}, {\"id\": 2, \"born\": 2012}, {\"id\": 3, \"born\": null}, {\"id\": 4, \"born\": null}], \"matches\": [[1, 2, 99], [2, 3, 60], [1, 4, 60], [3, 4, 10]], \"apart\": []}\n",
+          "note": "a refused match does not stop the next ones"
+        },
+        {
+          "input": "1\n{\"cards\": [{\"id\": 1, \"born\": null}, {\"id\": 2, \"born\": null}], \"matches\": [[1, 2, 100]], \"apart\": [[2, 1]]}\n",
+          "note": "a match and an apart pair name the same two cards"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          7,
+          "unknown"
+        ],
+        [
+          3,
+          60,
+          7,
+          "apart"
+        ],
+        [
+          4,
+          60,
+          7,
+          "equal"
+        ],
+        [
+          5,
+          60,
+          8,
+          "chain"
+        ],
+        [
+          6,
+          80,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          6,
+          1000,
+          "unknown"
+        ],
+        [
+          12,
+          6,
+          1000,
+          "chain"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          10,
+          "chain"
+        ],
+        [
+          22,
+          150,
+          10,
+          "unknown"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A match names two cards, but it joins two groups. What do you need to know about a whole group to decide quickly?",
+    "Keep for each group its cards and its known year. For a card, keep in which group it is.",
+    "For `apart`, keep for each card the cards it must never meet. Check them for the cards of the smaller group and move the smaller group into the larger one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m · (n + m)) per case",
+      "space": "O(n + m)",
+      "summary": "Keep only the list of accepted matches. For every new match walk from both cards along the accepted ones, and check the two sets found."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m log m + (n + a) log n), plus the checks of refused matches",
+      "space": "O(n + m + a)",
+      "summary": "Keep whole groups with their year, test a join on the two groups, and always move the smaller group into the larger one."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Seven cards as boxes with their birth years. Matches are tried from the highest score down; most join two groups, and two of them are refused because the joined group would hold two different years.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Seven cards, seven groups. A box shows the card and its birth year; ? means that nobody wrote it.","hi-Latn":"Saat cards, saat groups. Box mein card aur uska janm ka saal hai; ? matlab kisi ne nahi likha."},"panels":[{"type":"net","nodes":[{"id":"1","x":0,"y":0.6,"text":"1: 1950","tone":"mute"},{"id":"2","x":0.28,"y":1,"text":"2: ?","tone":"mute"},{"id":"3","x":0.42,"y":0.28,"text":"3: ?","tone":"mute"},{"id":"4","x":0,"y":0,"text":"4: 1950","tone":"mute"},{"id":"5","x":1,"y":0.62,"text":"5: 2012","tone":"mute"},{"id":"6","x":0.64,"y":1,"text":"6: ?","tone":"mute"},{"id":"7","x":1,"y":0,"text":"7: 2012","tone":"mute"}],"edges":[],"arrows":false}],"readouts":[{"label":{"en":"groups","hi-Latn":"groups"},"value":"7","tone":"main"},{"label":{"en":"refused","hi-Latn":"refuse"},"value":"0","tone":"bad"}]},{"caption":{"en":"Score 95, cards 1 and 2: the group is now 1, 2. Its year: 1950.","hi-Latn":"Score 95, cards 1 aur 2: group ab 1, 2 hai. Uska saal: 1950."},"panels":[{"type":"net","nodes":[{"id":"1","x":0,"y":0.6,"text":"1: 1950","tone":"good"},{"id":"2","x":0.28,"y":1,"text":"2: ?","tone":"good"},{"id":"3","x":0.42,"y":0.28,"text":"3: ?","tone":"mute"},{"id":"4","x":0,"y":0,"text":"4: 1950","tone":"mute"},{"id":"5","x":1,"y":0.62,"text":"5: 2012","tone":"mute"},{"id":"6","x":0.64,"y":1,"text":"6: ?","tone":"mute"},{"id":"7","x":1,"y":0,"text":"7: 2012","tone":"mute"}],"edges":[{"from":"2","to":"1","text":"95","tone":"main"}],"arrows":false}],"readouts":[{"label":{"en":"groups","hi-Latn":"groups"},"value":"6","tone":"main"},{"label":{"en":"refused","hi-Latn":"refuse"},"value":"0","tone":"bad"}]},{"caption":{"en":"Score 92, cards 5 and 6: the group is now 5, 6. Its year: 2012.","hi-Latn":"Score 92, cards 5 aur 6: group ab 5, 6 hai. Uska saal: 2012."},"panels":[{"type":"net","nodes":[{"id":"1","x":0,"y":0.6,"text":"1: 1950","tone":"main"},{"id":"2","x":0.28,"y":1,"text":"2: ?","tone":"main"},{"id":"3","x":0.42,"y":0.28,"text":"3: ?","tone":"mute"},{"id":"4","x":0,"y":0,"text":"4: 1950","tone":"mute"},{"id":"5","x":1,"y":0.62,"text":"5: 2012","tone":"good"},{"id":"6","x":0.64,"y":1,"text":"6: ?","tone":"good"},{"id":"7","x":1,"y":0,"text":"7: 2012","tone":"mute"}],"edges":[{"from":"2","to":"1","text":"95","tone":"main"},{"from":"6","to":"5","text":"92","tone":"main"}],"arrows":false}],"readouts":[{"label":{"en":"groups","hi-Latn":"groups"},"value":"5","tone":"main"},{"label":{"en":"refused","hi-Latn":"refuse"},"value":"0","tone":"bad"}]},{"caption":{"en":"Score 85, cards 2 and 3: the group is now 1, 2, 3. Its year: 1950.","hi-Latn":"Score 85, cards 2 aur 3: group ab 1, 2, 3 hai. Uska saal: 1950."},"panels":[{"type":"net","nodes":[{"id":"1","x":0,"y":0.6,"text":"1: 1950","tone":"good"},{"id":"2","x":0.28,"y":1,"text":"2: ?","tone":"good"},{"id":"3","x":0.42,"y":0.28,"text":"3: ?","tone":"good"},{"id":"4","x":0,"y":0,"text":"4: 1950","tone":"mute"},{"id":"5","x":1,"y":0.62,"text":"5: 2012","tone":"main"},{"id":"6","x":0.64,"y":1,"text":"6: ?","tone":"main"},{"id":"7","x":1,"y":0,"text":"7: 2012","tone":"mute"}],"edges":[{"from":"2","to":"1","text":"95","tone":"main"},{"from":"6","to":"5","text":"92","tone":"main"},{"from":"3","to":"2","text":"85","tone":"main"}],"arrows":false}],"readouts":[{"label":{"en":"groups","hi-Latn":"groups"},"value":"4","tone":"main"},{"label":{"en":"refused","hi-Latn":"refuse"},"value":"0","tone":"bad"}]},{"caption":{"en":"Score 80, cards 6 and 7: the group is now 5, 6, 7. Its year: 2012.","hi-Latn":"Score 80, cards 6 aur 7: group ab 5, 6, 7 hai. Uska saal: 2012."},"panels":[{"type":"net","nodes":[{"id":"1","x":0,"y":0.6,"text":"1: 1950","tone":"main"},{"id":"2","x":0.28,"y":1,"text":"2: ?","tone":"main"},{"id":"3","x":0.42,"y":0.28,"text":"3: ?","tone":"main"},{"id":"4","x":0,"y":0,"text":"4: 1950","tone":"mute"},{"id":"5","x":1,"y":0.62,"text":"5: 2012","tone":"good"},{"id":"6","x":0.64,"y":1,"text":"6: ?","tone":"good"},{"id":"7","x":1,"y":0,"text":"7: 2012","tone":"good"}],"edges":[{"from":"2","to":"1","text":"95","tone":"main"},{"from":"6","to":"5","text":"92","tone":"main"},{"from":"3","to":"2","text":"85","tone":"main"},{"from":"6","to":"7","text":"80","tone":"main"}],"arrows":false}],"readouts":[{"label":{"en":"groups","hi-Latn":"groups"},"value":"3","tone":"main"},{"label":{"en":"refused","hi-Latn":"refuse"},"value":"0","tone":"bad"}]},{"caption":{"en":"Score 65, cards 2 and 6: together 1, 2, 3, 5, 6, 7, with the years 1950 and 2012. Refused.","hi-Latn":"Score 65, cards 2 aur 6: saath mein 1, 2, 3, 5, 6, 7, saal 1950 aur 2012. Refuse."},"panels":[{"type":"net","nodes":[{"id":"1","x":0,"y":0.6,"text":"1: 1950","tone":"bad"},{"id":"2","x":0.28,"y":1,"text":"2: ?","tone":"bad"},{"id":"3","x":0.42,"y":0.28,"text":"3: ?","tone":"bad"},{"id":"4","x":0,"y":0,"text":"4: 1950","tone":"mute"},{"id":"5","x":1,"y":0.62,"text":"5: 2012","tone":"bad"},{"id":"6","x":0.64,"y":1,"text":"6: ?","tone":"bad"},{"id":"7","x":1,"y":0,"text":"7: 2012","tone":"bad"}],"edges":[{"from":"2","to":"1","text":"95","tone":"main"},{"from":"6","to":"5","text":"92","tone":"main"},{"from":"3","to":"2","text":"85","tone":"main"},{"from":"6","to":"7","text":"80","tone":"main"},{"from":"2","to":"6","text":"65 no","tone":"bad"}],"arrows":false}],"readouts":[{"label":{"en":"groups","hi-Latn":"groups"},"value":"3","tone":"main"},{"label":{"en":"refused","hi-Latn":"refuse"},"value":"1","tone":"bad"}]},{"caption":{"en":"Score 60, cards 3 and 4: the group is now 1, 2, 3, 4. Its year: 1950.","hi-Latn":"Score 60, cards 3 aur 4: group ab 1, 2, 3, 4 hai. Uska saal: 1950."},"panels":[{"type":"net","nodes":[{"id":"1","x":0,"y":0.6,"text":"1: 1950","tone":"good"},{"id":"2","x":0.28,"y":1,"text":"2: ?","tone":"good"},{"id":"3","x":0.42,"y":0.28,"text":"3: ?","tone":"good"},{"id":"4","x":0,"y":0,"text":"4: 1950","tone":"good"},{"id":"5","x":1,"y":0.62,"text":"5: 2012","tone":"main"},{"id":"6","x":0.64,"y":1,"text":"6: ?","tone":"main"},{"id":"7","x":1,"y":0,"text":"7: 2012","tone":"main"}],"edges":[{"from":"2","to":"1","text":"95","tone":"main"},{"from":"6","to":"5","text":"92","tone":"main"},{"from":"3","to":"2","text":"85","tone":"main"},{"from":"6","to":"7","text":"80","tone":"main"},{"from":"3","to":"4","text":"60","tone":"main"},{"from":"2","to":"6","text":"65 no","tone":"bad"}],"arrows":false}],"readouts":[{"label":{"en":"groups","hi-Latn":"groups"},"value":"2","tone":"main"},{"label":{"en":"refused","hi-Latn":"refuse"},"value":"1","tone":"bad"}]},{"caption":{"en":"Score 50, cards 3 and 7: together 1, 2, 3, 4, 5, 6, 7, with the years 1950 and 2012. Refused.","hi-Latn":"Score 50, cards 3 aur 7: saath mein 1, 2, 3, 4, 5, 6, 7, saal 1950 aur 2012. Refuse."},"panels":[{"type":"net","nodes":[{"id":"1","x":0,"y":0.6,"text":"1: 1950","tone":"bad"},{"id":"2","x":0.28,"y":1,"text":"2: ?","tone":"bad"},{"id":"3","x":0.42,"y":0.28,"text":"3: ?","tone":"bad"},{"id":"4","x":0,"y":0,"text":"4: 1950","tone":"bad"},{"id":"5","x":1,"y":0.62,"text":"5: 2012","tone":"bad"},{"id":"6","x":0.64,"y":1,"text":"6: ?","tone":"bad"},{"id":"7","x":1,"y":0,"text":"7: 2012","tone":"bad"}],"edges":[{"from":"2","to":"1","text":"95","tone":"main"},{"from":"6","to":"5","text":"92","tone":"main"},{"from":"3","to":"2","text":"85","tone":"main"},{"from":"6","to":"7","text":"80","tone":"main"},{"from":"3","to":"4","text":"60","tone":"main"},{"from":"2","to":"6","text":"65 no","tone":"bad"},{"from":"7","to":"3","text":"50 no","tone":"bad"}],"arrows":false}],"readouts":[{"label":{"en":"groups","hi-Latn":"groups"},"value":"2","tone":"main"},{"label":{"en":"refused","hi-Latn":"refuse"},"value":"2","tone":"bad"}]},{"caption":{"en":"Two people are left. Card 2 and card 6 have no year, and yet their groups know that they are not one.","hi-Latn":"Do log bache. Card 2 aur card 6 mein saal nahi hai, phir bhi unke groups jaante hain ki wo ek nahi hain."},"panels":[{"type":"net","nodes":[{"id":"1","x":0,"y":0.6,"text":"1: 1950","tone":"main"},{"id":"2","x":0.28,"y":1,"text":"2: ?","tone":"main"},{"id":"3","x":0.42,"y":0.28,"text":"3: ?","tone":"main"},{"id":"4","x":0,"y":0,"text":"4: 1950","tone":"main"},{"id":"5","x":1,"y":0.62,"text":"5: 2012","tone":"main"},{"id":"6","x":0.64,"y":1,"text":"6: ?","tone":"main"},{"id":"7","x":1,"y":0,"text":"7: 2012","tone":"main"}],"edges":[{"from":"2","to":"1","text":"95","tone":"main"},{"from":"6","to":"5","text":"92","tone":"main"},{"from":"3","to":"2","text":"85","tone":"main"},{"from":"6","to":"7","text":"80","tone":"main"},{"from":"3","to":"4","text":"60","tone":"main"},{"from":"2","to":"6","text":"65 no","tone":"bad"},{"from":"7","to":"3","text":"50 no","tone":"bad"}],"arrows":false}],"readouts":[{"label":{"en":"groups","hi-Latn":"groups"},"value":"2","tone":"main"},{"label":{"en":"refused","hi-Latn":"refuse"},"value":"2","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why can a list of good matches still build one giant wrong patient?",
+    "back": "Matches chain: each joins two whole groups, not two cards. So test the group that would result, take the strong matches first, and refuse a join against a known fact."
+  },
+  "related": [
+    "fde-one-phone-five-patients",
+    "fde-matching-takes-all-night",
+    "fde-new-file-new-numbers",
+    "fde-two-patients-on-one-card"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Score se Matches Jodo, Conflict Refuse Karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `cards`, `matches` aur `apart`.",
+      "output_format": "Har case ke liye JSON ki ek line: `groups`, har group sort kiya hua aur groups bhi, aur `refused` tumhare kram se.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of cards ≤ 1000`, aur saare cases milakar zyada se zyada `8000`\n- `0 ≤ number of matches ≤ 3000`, aur saare cases milakar zyada se zyada `24000`\n- `0 ≤ number of apart pairs ≤ 500`\n- `1 ≤ score ≤ 100`\n- match ya apart jodi ki dono ids case ke do alag cards hain",
+      "statement_rules": {
+        "output_when_empty": "Matches na hon to har card apna group hai aur refused khaali hai.",
+        "ties": "Barabar score matches ke kram se liye jaate hain."
+      },
+      "hints": [
+        "Match do cards ka naam leta hai, par jodta do groups ko hai. Jaldi faisla karne ke liye poore group ke baare mein kya pata hona chahiye?",
+        "Har group ke cards aur uska pata saal rakho. Har card ke liye rakho ki wo kis group mein hai.",
+        "`apart` ke liye har card ke saath wo cards rakho jinse use kabhi nahi milna. Chhote group ke cards ke liye unhe jaancho, aur chhote group ko bade mein daalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sirf maane hue matches rakho. Har naye match ke liye dono cards se maane hue matches par chalo, aur mile hue do sets jaancho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Poore groups unke saal ke saath rakho, jodna do groups par jaancho, aur hamesha chhote group ko bade mein daalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "1 aur 2 judte hain, aur 3 unke paas aata hai. Card 4 ka saal 2012 hai aur group ka 1950, isliye ye match refuse hota hai. 3 aur 1 pehle se saath hain."
+            },
+            {
+              "explanation": "Case 1: do mazboot matches pehle aate hain. Phir 2 aur 3 ka apna saal nahi hai, par unke groups 1950 aur 2012 kehte hain. Case 2: 9 ko jodne se wo 7 ke saath aa jaata, aur front desk ko pakka pata hai ki wo alag hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Saat cards boxes ki tarah, unke janm ke saal ke saath. Matches bade score se chhote ki taraf aazmaaye jaate hain; zyada tar do groups jodte hain, aur do refuse hote hain kyunki jude group mein do alag saal aa jaate."
+        }
+      ],
+      "revision_card": {
+        "front": "Achhe matches ki list se bhi ek bahut bada galat patient kaise ban jaata hai?",
+        "back": "Matches ki chain banti hai: har match do poore groups jodta hai, do cards nahi. Isliye us group ko jaancho jo banega, mazboot matches pehle lo, aur pakke fact ke khilaaf judne ko refuse karo."
+      }
+    }
+  }
+}

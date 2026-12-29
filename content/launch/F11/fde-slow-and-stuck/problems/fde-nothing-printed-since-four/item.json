@@ -1,0 +1,399 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-nothing-printed-since-four",
+  "version": 1,
+  "title": "Fix: Print Queue Stuck on the Same Batch",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1860,
+  "tags": {
+    "topics": [
+      "queues",
+      "performance"
+    ],
+    "patterns": [
+      "poison-message",
+      "bisection"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, card printer, numbers and tests; the common practice of setting a bad record aside, found by halving the batch that was refused.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "Slow and stuck",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one queue as JSON: `size`; `queue`, a list of `[no, order]`; `bad`, the numbers of the records that the press cannot print; and `busy`, which calls find it busy (1 is the first call of all). The given program reads it for you; `bad` and `busy` are not told to your function.",
+  "output_format": "For every case one line of JSON: `printed`, the numbers in the order in which they were printed; `aside` and `held`, sorted. Or `stopped` with the reason.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `size` is one of `2, 4, 8, 16, 32, 64`\n- `0 ≤ number of records ≤ 1000`\n- never more than `3` busy calls one after the other",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 2,
+      "max": 64,
+      "note": "a power of two"
+    },
+    {
+      "name": "records",
+      "type": "int",
+      "min": 0,
+      "max": 1000,
+      "note": "how many records wait"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "For an empty queue no call is made and all lists are empty.",
+    "ties": "Of several bad records of one order only the first is set aside; the later ones are held."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-by-one-after-a-refusal.py"
+      },
+      "expect": "WA",
+      "why": "Sends a refused batch again record by record, which finds the bad one but takes 64 calls instead of 12."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sends-what-comes-after.py"
+      },
+      "expect": "WA",
+      "why": "Sets the bad record aside and prints the later records of its order, so addresses are printed for a card without words."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-only-between-batches.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out stopped orders when it cuts a new batch, but not inside the refused one, where the next record of the order often stands."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-busy-means-bad.py"
+      },
+      "expect": "WA",
+      "why": "Takes a busy press for a refusal, so good records are set aside whenever the press has no time."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-the-order-from-its-start.py"
+      },
+      "expect": "WA",
+      "why": "Holds an order's earlier records of the same batch too, although they stand before the bad one and can be printed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"size\": 4, \"queue\": [[1000, \"W-1\"], [1001, \"W-2\"], [1002, \"W-3\"], [1003, \"W-4\"]], \"bad\": [1002], \"busy\": []}\n",
+          "expected": "{\"aside\": [1002], \"held\": [], \"printed\": [1000, 1001, 1003]}\n",
+          "explanation": "One batch and one bad record: 1 + 2 * 2 = 5 calls are allowed. The batch is refused, 1000 and 1001 are printed, 1002 with 1003 is refused, 1002 alone is refused, and 1003 is printed."
+        },
+        {
+          "input": "1\n{\"size\": 4, \"queue\": [[1000, \"W-1\"], [1001, \"W-1\"], [1002, \"W-2\"], [1003, \"W-1\"], [1004, \"W-2\"], [1005, \"W-1\"]], \"bad\": [1001, 1003], \"busy\": [1, 4]}\n",
+          "expected": "{\"aside\": [1001], \"held\": [1003, 1005], \"printed\": [1000, 1002, 1004]}\n",
+          "explanation": "The first and the fourth call find the press busy and are made again. 1000 stands before the bad record of W-1 and is printed. 1003 is bad too, but nobody finds out: it is held together with 1005. W-2 goes on."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"size\": 8, \"queue\": [], \"bad\": [], \"busy\": [1]}\n",
+          "note": "an empty queue"
+        },
+        {
+          "input": "1\n{\"size\": 2, \"queue\": [[1, \"W-1\"]], \"bad\": [1], \"busy\": []}\n",
+          "note": "one record, and it is bad"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"size\": 4, \"queue\": [[1, \"A\"], [2, \"B\"], [3, \"C\"], [4, \"D\"]], \"bad\": [], \"busy\": []}\n",
+          "note": "exactly one full batch, all good, only one call allowed"
+        },
+        {
+          "input": "2\n{\"size\": 4, \"queue\": [[1, \"A\"], [2, \"B\"], [3, \"C\"], [4, \"D\"], [5, \"D\"], [6, \"E\"]], \"bad\": [4], \"busy\": []}\n{\"size\": 4, \"queue\": [[1, \"A\"], [2, \"B\"], [3, \"C\"], [4, \"D\"], [5, \"D\"], [6, \"E\"]], \"bad\": [5], \"busy\": []}\n",
+          "note": "the bad record is the last of one batch, and the first of the next"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"size\": 4, \"queue\": [[1, \"A\"], [2, \"B\"], [3, \"C\"], [4, \"D\"], [5, \"E\"]], \"bad\": [1, 2, 3, 4, 5], \"busy\": []}\n",
+          "note": "every record is bad, each of another order"
+        },
+        {
+          "input": "1\n{\"size\": 4, \"queue\": [[1, \"A\"], [2, \"A\"], [3, \"A\"], [4, \"A\"], [5, \"A\"], [6, \"A\"], [7, \"A\"]], \"bad\": [1], \"busy\": []}\n",
+          "note": "one order fills two batches and its first record is bad"
+        },
+        {
+          "input": "1\n{\"size\": 2, \"queue\": [[1, \"A\"], [2, \"A\"], [3, \"B\"], [4, \"A\"]], \"bad\": [2], \"busy\": []}\n",
+          "note": "the bad record is the second of its order in the same pair"
+        },
+        {
+          "input": "1\n{\"size\": 4, \"queue\": [[1, \"A\"], [2, \"B\"], [3, \"C\"], [4, \"D\"]], \"bad\": [3], \"busy\": [2, 3, 4, 7]}\n",
+          "note": "busy three times in a row in the middle of the search"
+        },
+        {
+          "input": "1\n{\"size\": 64, \"queue\": [[1, \"A\"], [2, \"B\"], [3, \"C\"], [4, \"D\"], [5, \"E\"], [6, \"F\"], [7, \"G\"], [8, \"H\"], [9, \"I\"], [10, \"J\"], [11, \"K\"], [12, \"L\"], [13, \"M\"], [14, \"N\"], [15, \"O\"], [16, \"P\"], [17, \"Q\"], [18, \"R\"], [19, \"S\"], [20, \"T\"], [21, \"U\"], [22, \"V\"], [23, \"W\"], [24, \"X\"]], \"bad\": [17], \"busy\": []}\n",
+          "note": "one bad record among 24, in a batch that could hold 64"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          14,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          14,
+          "family"
+        ],
+        [
+          4,
+          40,
+          14,
+          "busy"
+        ],
+        [
+          5,
+          60,
+          30,
+          "edges"
+        ],
+        [
+          6,
+          60,
+          40,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          12,
+          1000,
+          "mix"
+        ],
+        [
+          12,
+          12,
+          1000,
+          "family"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          12,
+          1000,
+          "wide"
+        ],
+        [
+          22,
+          100,
+          60,
+          "busy"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A batch of 64 was refused. What do you learn if you send its first 32 records, and what do you still have to ask?",
+    "The same step works for any refused group: with one record you have found it, with more you go on with its two halves, the left one first.",
+    "When you come to a right half, look again at who may be sent: the left half may just have stopped one of its orders. If nobody is left, there is no call to make."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) per case",
+      "space": "O(n)",
+      "summary": "Without the press: the case says which records are bad, so walk through the queue once and stop each order at its first bad record."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + b log size) per case, for b records set aside; as many calls as the limit allows, or fewer",
+      "space": "O(n)",
+      "summary": "Send full batches; halve a refused group, left half first, until the bad record stands alone, and before each call leave out the records of stopped orders."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A batch is refused because of one record, and nobody says which. How do you find it, and what else must not go out?",
+    "back": "Halve the refused group, left half first, until one record stands alone: about 2 * log2(size) calls and not size. Set it aside, hold the later records of the same thing, and let all others go on. Busy is not bad."
+  },
+  "related": [
+    "fde-one-bad-minute-all-afternoon",
+    "fde-small-orders-behind-one-planner",
+    "web-milk-round-import"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: Print Queue Ek hi Batch par Atki Hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek queue JSON mein hai: `size`; `queue`, `[no, order]` ki list; `bad`, un records ke numbers jo press nahi chhaap sakti; aur `busy`, kaunsi calls par press busy milti hai (1 sabse pehli call hai). Diya gaya program ise khud padhta hai; `bad` aur `busy` tumhare function ko nahi bataye jaate.",
+      "output_format": "Har case ke liye JSON ki ek line: `printed`, numbers us kram mein jisme wo chhape; `aside` aur `held`, sort kiye hue. Ya wajah ke saath `stopped`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `size` hamesha `2, 4, 8, 16, 32, 64` mein se ek hai\n- `0 ≤ number of records ≤ 1000`\n- ek ke baad ek `3` se zyada busy calls kabhi nahi",
+      "statement_rules": {
+        "output_when_empty": "Khaali queue ke liye koi call nahi hoti aur saari lists khaali hain.",
+        "ties": "Ek order ke kai kharaab records mein se sirf pehla alag rakha jaata hai; baad wale roke jaate hain."
+      },
+      "hints": [
+        "64 ka batch mana ho gaya. Uske pehle 32 records bhejne se kya pata chalta hai, aur kya poochhna baaki rehta hai?",
+        "Yahi kadam har mana hue group par chalta hai: ek record ho to mil gaya, zyada hon to uske do aadhe lo, pehle baaya.",
+        "Daaye aadhe par aao to phir dekho ki kise bhej sakte ho: baaye aadhe ne abhi abhi uska koi order roka ho sakta hai. Koi na bache to call karni hi nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Press ke bina: case batata hai ki kaunse records kharaab hain, to queue par ek baar chalo aur har order ko uske pehle kharaab record par rok do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Poore batches bhejo; mana hue group ko aadha karo, pehle baaya, jab tak kharaab record akela na reh jaaye, aur har call se pehle ruke orders ke records nikaal do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek batch aur ek kharaab record: 1 + 2 * 2 = 5 calls allowed hain. Batch mana hota hai, 1000 aur 1001 chhapte hain, 1002 ke saath 1003 mana hota hai, akela 1002 mana hota hai, aur 1003 chhapta hai."
+            },
+            {
+              "explanation": "Pehli aur chauthi call par press busy hai aur wo phir ki jaati hain. 1000 W-1 ke kharaab record se pehle hai aur chhapta hai. 1003 bhi kharaab hai, par kisi ko pata nahi chalta: wo 1005 ke saath roka jaata hai. W-2 chalta rehta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek record ki wajah se poora batch mana hota hai, aur koi nahi batata kaunsa. Kaise dhoondoge, aur aur kya nahi jaana chahiye?",
+        "back": "Mana hue group ko aadha karo, pehle baaya, jab tak ek record akela na reh jaaye: kareeb 2 * log2(size) calls, size nahi. Use alag rakho, usi cheez ke baad wale records roko, aur baaki sabko chalne do. Busy matlab bad nahi."
+      }
+    }
+  }
+}

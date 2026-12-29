@@ -1,0 +1,391 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-first-bill-arrives-empty",
+  "version": 1,
+  "title": "Fix: First Bill Arrives Empty and Account Gets Locked",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "apis",
+      "security"
+    ],
+    "patterns": [
+      "retry-once-on-401",
+      "body-read-twice",
+      "find-the-bug"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of one new sign-in and one repeat after a 401.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Signing in to an API",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one morning as JSON. `bills`: each has its `text`, the `status` it gets with a good token, and `drop`, which is true when the service drops our token just before this bill. `renewals`: what your sign-ins give in order: `\"ok\"` a good token, `\"dead\"` a token that the service does not accept, `\"none\"` no token. After the last one it is repeated.",
+  "output_format": "For every case one line of JSON: `statuses`, what you returned for each bill; `ledger`, the texts that were accepted; `posts` and `renewals`, how many there were.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of bills ≤ 60`\n- `1 ≤ number of renewals ≤ 20`\n- `1 ≤ length of a bill ≤ 200`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "bills",
+      "type": "int",
+      "min": 1,
+      "max": 60,
+      "note": "number of bills"
+    },
+    {
+      "name": "renewals",
+      "type": "int",
+      "min": 1,
+      "max": 20,
+      "note": "number of answers"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no bill was accepted, ledger is [].",
+    "no_answer": "When there is no new token, the status is 401 and nothing is posted again."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-reader-again.py"
+      },
+      "expect": "WA",
+      "why": "Posts the reader that was read to its end already, so the ledger gets an empty bill."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-until-it-works.py"
+      },
+      "expect": "FAIL",
+      "why": "Signs in again and again as long as the answer is 401; with a client who must first allow us it never ends."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-treats-403-alike.py"
+      },
+      "expect": "WA",
+      "why": "Signs in again after a 403 too, although the service knows us and has said no."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-posts-without-a-token.py"
+      },
+      "expect": "WA",
+      "why": "Does not look at what the new sign-in gave and posts the bill again with the old token."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"bills\": [{\"text\": \"Lotus Tea: Rs 480\", \"status\": 201, \"drop\": false}, {\"text\": \"Meera Stores: Rs 90\", \"status\": 422, \"drop\": false}], \"renewals\": [\"ok\"]}\n",
+          "expected": "{\"ledger\": [\"Lotus Tea: Rs 480\"], \"posts\": 2, \"renewals\": 0, \"statuses\": [201, 422]}\n",
+          "explanation": "The token is good. The second bill has a mistake inside (`422`), and posting it again would not mend it."
+        },
+        {
+          "input": "2\n{\"bills\": [{\"text\": \"Jain & Sons: Rs 700\", \"status\": 201, \"drop\": true}, {\"text\": \"Anand Dairy: Rs 55\", \"status\": 403, \"drop\": false}], \"renewals\": [\"ok\"]}\n{\"bills\": [{\"text\": \"Lotus Tea: Rs 12\", \"status\": 201, \"drop\": true}], \"renewals\": [\"none\"]}\n",
+          "expected": "{\"ledger\": [\"Jain & Sons: Rs 700\"], \"posts\": 3, \"renewals\": 1, \"statuses\": [201, 403]}\n{\"ledger\": [], \"posts\": 1, \"renewals\": 1, \"statuses\": [401]}\n",
+          "explanation": "Case 1: the first post gets `401`; after a new sign-in the whole bill is accepted. The `403` of the second bill is final. Case 2: there is no new token, so the bill is not posted again."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"bills\": [{\"text\": \"a\", \"status\": 201, \"drop\": false}], \"renewals\": [\"none\"]}\n",
+          "note": "one bill, all is well"
+        },
+        {
+          "input": "1\n{\"bills\": [{\"text\": \"a\", \"status\": 201, \"drop\": true}], \"renewals\": [\"ok\"]}\n",
+          "note": "one bill, dropped token"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"bills\": [{\"text\": \"a\", \"status\": 201, \"drop\": true}], \"renewals\": [\"dead\"]}\n",
+          "note": "the new token is not accepted either: two posts, no more"
+        },
+        {
+          "input": "1\n{\"bills\": [{\"text\": \"a\", \"status\": 201, \"drop\": true}, {\"text\": \"b\", \"status\": 201, \"drop\": true}, {\"text\": \"c\", \"status\": 201, \"drop\": true}], \"renewals\": [\"ok\"]}\n",
+          "note": "each bill may cause one new sign-in of its own"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"bills\": [{\"text\": \"a\", \"status\": 403, \"drop\": false}, {\"text\": \"b\", \"status\": 201, \"drop\": false}], \"renewals\": [\"ok\"]}\n",
+          "note": "403 with a good token"
+        },
+        {
+          "input": "1\n{\"bills\": [{\"text\": \"a\", \"status\": 403, \"drop\": true}], \"renewals\": [\"ok\"]}\n",
+          "note": "401 first, then 403 with the new token"
+        },
+        {
+          "input": "1\n{\"bills\": [{\"text\": \"a\", \"status\": 201, \"drop\": true}, {\"text\": \"b\", \"status\": 201, \"drop\": false}, {\"text\": \"c\", \"status\": 500, \"drop\": false}], \"renewals\": [\"none\"]}\n",
+          "note": "the permission is gone for the whole morning"
+        },
+        {
+          "input": "1\n{\"bills\": [{\"text\": \"a\", \"status\": 201, \"drop\": true}, {\"text\": \"b\", \"status\": 201, \"drop\": false}, {\"text\": \"c\", \"status\": 201, \"drop\": false}], \"renewals\": [\"dead\", \"ok\"]}\n",
+          "note": "a dead token first, a good one at the next bill"
+        },
+        {
+          "input": "1\n{\"bills\": [{\"text\": \"Nāgpur Tyres\\nRs 700\\nपैसे मिले\", \"status\": 201, \"drop\": true}], \"renewals\": [\"ok\"]}\n",
+          "note": "a bill of several lines, with letters from another script"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          5,
+          "dropped"
+        ],
+        [
+          4,
+          40,
+          5,
+          "gone"
+        ],
+        [
+          5,
+          40,
+          5,
+          "refused"
+        ],
+        [
+          6,
+          60,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          40,
+          "dropped"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          10,
+          "gone"
+        ],
+        [
+          22,
+          200,
+          10,
+          "refused"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Follow one bill through the old code, with a dropped token. What is left in `paper` when the second post begins?",
+    "Count the posts one bill may cause: one, or two. Is a `while` the right word for that?",
+    "After a first `401`, look at what `renew()` returned. Only with a real token open the bill anew and post it, then return that answer."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(b) per case",
+      "space": "O(b)",
+      "summary": "Write the morning's diary without any posting: for each bill decide from the list whether the token is good, and count the posts by hand."
+    },
+    {
+      "name": "optimal",
+      "time": "O(b) per case",
+      "space": "O(1)",
+      "summary": "Post; on a 401 renew once, and with a real token open the bill anew and post it one last time."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A call gets 401. What do you do, and how often?",
+    "back": "Sign in again once and repeat the whole request once, with its body opened anew. A second 401 is final. A 403 is never repeated."
+  },
+  "related": [
+    "fde-night-copy-stops-midway",
+    "fde-twenty-programs-at-nine",
+    "web-clinic-back-after-login"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: Pehla Bill Khaali aur Account Lock",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek subah JSON mein hai. `bills`: har ek mein `text`, achhe token ke saath milne wala `status`, aur `drop`, jo true hai jab service theek is bill se pehle hamara token band kar deti hai. `renewals`: tumhare sign in kram se kya dete hain: `\"ok\"` achha token, `\"dead\"` aisa token jo service nahi maanti, `\"none\"` koi token nahi. Aakhri ke baad wahi dohraaya jaata hai.",
+      "output_format": "Har case ke liye JSON ki ek line: `statuses`, har bill ke liye tumne kya return kiya; `ledger`, jo texts maan liye gaye; `posts` aur `renewals`, dono ki ginti.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of bills ≤ 60`\n- `1 ≤ number of renewals ≤ 20`\n- `1 ≤ length of a bill ≤ 200`",
+      "statement_rules": {
+        "output_when_empty": "Koi bill na maana gaya ho, to ledger [] hai.",
+        "no_answer": "Naya token na mile, to status 401 hai aur kuch dobara post nahi hota."
+      },
+      "hints": [
+        "Ek bill ko purane code mein chalao, jab token band ho chuka ho. Doosra post shuru hote waqt `paper` mein kya bacha hai?",
+        "Gino ki ek bill se kitne post ho sakte hain: ek, ya do. Kya uske liye `while` sahi word hai?",
+        "Pehle `401` ke baad dekho `renew()` ne kya lautaya. Asli token ho tabhi bill ko naye sire se kholo aur post karo, phir wahi jawab return karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bina post kiye subah ki diary likho: har bill ke liye list se tay karo ki token achha hai ya nahi, aur post haath se gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Post karo; 401 par ek baar renew karo, aur asli token mile to bill naye sire se kholkar aakhri baar post karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Token achha hai. Doosre bill ke andar galti hai (`422`), aur use dobara post karne se wo theek nahi hoga."
+            },
+            {
+              "explanation": "Case 1: pehle post par `401` aata hai; naye sign in ke baad poora bill maan liya jaata hai. Doosre bill ka `403` aakhri hai. Case 2: naya token nahi mila, isliye bill dobara post nahi hota."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Call ko 401 mila. Kya karte ho, aur kitni baar?",
+        "back": "Ek baar phir sign in, aur poori request ek baar aur, body ko naye sire se kholkar. Doosra 401 aakhri hai. 403 kabhi nahi dohrate."
+      }
+    }
+  }
+}

@@ -1,0 +1,376 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-camp-sheet-pasted-twice",
+  "version": 1,
+  "title": "Count Exact and Cleaned Duplicate Rows",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "data-cleaning"
+    ],
+    "patterns": [
+      "exact-duplicates",
+      "normalised-key",
+      "seen-set"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of counting exact copies apart from copies that only cleaning shows.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Same record or not",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `rows`, the rows of one sheet in order.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of rows ≤ 200`\n- a text has at most 60 characters\n- a phone that is a number has at most 12 digits",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "rows",
+      "type": "int",
+      "min": 0,
+      "max": 200,
+      "note": "rows of one sheet"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty sheet gives 0, 0 and an empty list.",
+    "ties": "A row that is both an exact copy and a cleaned copy counts as pasted only.",
+    "case": "Capital and small letters are different when you look for exact copies, and the same after cleaning."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-country-code.py"
+      },
+      "expect": "WA",
+      "why": "Compares all digits of the phone, so +91 or a leading 0 makes the same number look like another one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-joins-rows-without-a-phone.py"
+      },
+      "expect": "WA",
+      "why": "Lets two rows with no phone count as the same patient because their empty phones are equal."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-remembers-only-kept-rows.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the rows it threw out, so the second paste of a differently typed row is counted as cleaned."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"rows\": [{\"name\": \"Asha Rao\", \"phone\": \"9820012345\", \"camp\": \"Satara\"}, {\"name\": \"asha rao \", \"phone\": \"98200 12345\", \"camp\": \"SATARA\"}, {\"name\": \"Asha Rao\", \"phone\": \"9820012345\", \"camp\": \"Satara\"}, {\"name\": \"Imran Shaikh\", \"phone\": \"9820012345\", \"camp\": \"Satara\"}]}\n",
+          "expected": "{\"cleaned\": 1, \"kept\": [1, 4], \"pasted\": 1}\n",
+          "explanation": "Row 2 is row 1 after cleaning. Row 3 is row 1 exactly as written. Row 4 has the same phone but another name, so it is kept."
+        },
+        {
+          "input": "2\n{\"rows\": [{\"name\": \"Ramu Jadhav\", \"phone\": 9876543210, \"camp\": \"Karad\"}, {\"name\": \"Ramu Jadhav\", \"phone\": \"+91 98765-43210\", \"camp\": \"Karad\"}, {\"name\": \"Ramu\\tJadhav\", \"phone\": \"09876543210\", \"camp\": \"karad\"}]}\n{\"rows\": [{\"name\": \"Sita Bai\", \"phone\": null, \"camp\": \"Karad\"}, {\"name\": \"sita bai\", \"phone\": \"\", \"camp\": \"Karad\"}, {\"name\": \"Sita Bai\", \"phone\": null, \"camp\": \"Karad\"}]}\n",
+          "expected": "{\"cleaned\": 2, \"kept\": [1], \"pasted\": 0}\n{\"cleaned\": 0, \"kept\": [1, 2], \"pasted\": 1}\n",
+          "explanation": "Case 1: the last ten digits are the same in all three rows. Case 2: without a phone row 2 may be another Sita Bai, so it is kept; row 3 is written exactly like row 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rows\": []}\n",
+          "note": "an empty sheet"
+        },
+        {
+          "input": "1\n{\"rows\": [{\"name\": null, \"phone\": null, \"camp\": \"\"}]}\n",
+          "note": "one row with nothing in it"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rows\": [{\"name\": \"Lata Rao\", \"phone\": \"9000000001\", \"camp\": \"Wai\"}, {\"name\": \"LATA RAO\", \"phone\": \"9000000001\", \"camp\": \"Wai\"}]}\n",
+          "note": "ten digits are a phone"
+        },
+        {
+          "input": "1\n{\"rows\": [{\"name\": \"Lata Rao\", \"phone\": \"900000001\", \"camp\": \"Wai\"}, {\"name\": \"LATA RAO\", \"phone\": \"900000001\", \"camp\": \"Wai\"}]}\n",
+          "note": "nine digits are not"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rows\": [{\"name\": \"Lata Rao\", \"phone\": 9000000001, \"camp\": \"Wai\"}, {\"name\": \"Lata Rao\", \"phone\": \"9000000001\", \"camp\": \"Wai\"}, {\"name\": \"Lata Rao\", \"phone\": 9000000001, \"camp\": \"Wai\"}]}\n",
+          "note": "the number and the text are written differently"
+        },
+        {
+          "input": "1\n{\"rows\": [{\"name\": \"Asha Rao\", \"phone\": \"9820012345\", \"camp\": \"Satara\"}, {\"name\": \"ASHA RAO\", \"phone\": \"9820012345\", \"camp\": \"Satara\"}, {\"name\": \"ASHA RAO\", \"phone\": \"9820012345\", \"camp\": \"Satara\"}]}\n",
+          "note": "a differently typed row is pasted again"
+        },
+        {
+          "input": "1\n{\"rows\": [{\"name\": \"Asha Rao\", \"phone\": \"9820012345\", \"camp\": \"Satara\"}, {\"name\": \"Asha Rao\", \"phone\": \"9820012345\", \"camp\": \"Karad\"}]}\n",
+          "note": "the same patient at two camps is two rows"
+        },
+        {
+          "input": "1\n{\"rows\": [{\"name\": null, \"phone\": \"9820012345\", \"camp\": \"Satara\"}, {\"name\": \"\", \"phone\": \"9820012345\", \"camp\": \"Satara\"}, {\"name\": \"\", \"phone\": \"9820012345\", \"camp\": \"Satara\"}]}\n",
+          "note": "no name but a phone, typed in two ways"
+        },
+        {
+          "input": "1\n{\"rows\": [{\"name\": \"ZO\\u00cb D'Souza\", \"phone\": \"98200 12345\", \"camp\": \"Satara\"}, {\"name\": \"zo\\u00eb\\td'souza\", \"phone\": \"+919820012345\", \"camp\": \" satara\"}]}\n",
+          "note": "letters outside English, and a tab inside the name"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          8,
+          "nophone"
+        ],
+        [
+          4,
+          40,
+          8,
+          "country"
+        ],
+        [
+          5,
+          40,
+          8,
+          "pasted"
+        ],
+        [
+          6,
+          60,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          12,
+          200,
+          "mix"
+        ],
+        [
+          12,
+          12,
+          200,
+          "pasted"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          20,
+          "country"
+        ],
+        [
+          22,
+          100,
+          20,
+          "nophone"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "You need to remember two things about the rows you have passed: how they were written, and how they look after cleaning.",
+    "Two sets are enough. Ask the first set, then the second, and put the row into both whatever the answer was.",
+    "Give a row without a phone or a name no cleaned form at all, so that it can neither match nor be matched there."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²) per case",
+      "space": "O(n)",
+      "summary": "Compare every row with each earlier row, first as written and then after cleaning both of them again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per case",
+      "space": "O(n)",
+      "summary": "One walk with two sets: the rows as written and the rows after cleaning."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why count exact copies and cleaned copies apart?",
+    "back": "An exact copy is a pasting mistake and can go. A copy that only cleaning shows is a judgement: it needs enough facts, and an empty phone equal to an empty phone is not a fact."
+  },
+  "related": [
+    "fde-two-cards-for-sunita",
+    "fde-one-phone-five-patients",
+    "fde-camp-list-meets-shop-list"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Exact aur Cleaned Duplicate Rows ki Ginti",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `rows`, yaani ek sheet ki rows kram se.",
+      "output_format": "Har case ke liye JSON ki ek line: wo dict jo tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of rows ≤ 200`\n- text mein zyada se zyada 60 characters hain\n- jo phone number type mein hai usme zyada se zyada 12 digits hain",
+      "statement_rules": {
+        "output_when_empty": "Khaali sheet par 0, 0 aur khaali list milti hai.",
+        "ties": "Jo row exact copy bhi hai aur cleaned copy bhi, wo sirf pasted mein ginti hai.",
+        "case": "Exact copy dhoondhte waqt bade aur chhote letters alag hain, cleaning ke baad ek jaise."
+      },
+      "hints": [
+        "Jo rows nikal gayi unki do baatein yaad rakhni hain: kaise likhi thi, aur cleaning ke baad kaisi dikhti hain.",
+        "Do sets kaafi hain. Pehle set se poochho, phir doosre se, aur jawab jo bhi ho, row ko dono mein daalo.",
+        "Jis row mein phone ya name nahi hai use cleaned roop do hi mat, taaki wahan na wo kisi se mile aur na koi us se."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har row ko pehle ki har row se milao, pehle jaisa likha hai waise, phir dono ko dobara clean karke."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek hi chakkar aur do sets: rows jaisi likhi hain, aur rows cleaning ke baad."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Row 2 cleaning ke baad row 1 hai. Row 3 theek row 1 jaisi likhi hai. Row 4 mein phone wahi hai par name alag, isliye rakhi jaati hai."
+            },
+            {
+              "explanation": "Case 1: teeno rows mein aakhri das digits wahi hain. Case 2: phone ke bina row 2 koi doosri Sita Bai ho sakti hai, isliye rakhi jaati hai; row 3 theek row 1 jaisi likhi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Exact copies aur cleaned copies alag kyun ginte hain?",
+        "back": "Exact copy paste ki galti hai aur hat sakti hai. Jo copy sirf cleaning se dikhe wo ek faisla hai: uske liye kaafi facts chahiye, aur khaali phone ka khaali phone ke barabar hona fact nahi hai."
+      }
+    }
+  }
+}

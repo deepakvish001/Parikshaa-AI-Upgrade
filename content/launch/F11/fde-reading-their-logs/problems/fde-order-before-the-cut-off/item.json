@@ -1,0 +1,415 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-order-before-the-cut-off",
+  "version": 1,
+  "title": "Bound Clock Offsets from Message Times",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1580,
+  "tags": {
+    "topics": [
+      "logs"
+    ],
+    "patterns": [
+      "clock-offset-bounds",
+      "interval-reasoning"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common idea that messages in both directions bound the difference of two clocks.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "Reading their logs",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `messages`, `asked` and `cutoff`.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of messages in a case ≤ 5000`\n- `0 ≤ number of asked times in a case ≤ 1000`\n- `0 ≤ sent, got, at, cutoff ≤ 86400000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "sent",
+      "type": "int",
+      "min": 0,
+      "max": 86400000,
+      "note": "ms since midnight on the sender's clock"
+    },
+    {
+      "name": "got",
+      "type": "int",
+      "min": 0,
+      "max": 86400000,
+      "note": "ms since midnight on the receiver's clock"
+    },
+    {
+      "name": "at",
+      "type": "int",
+      "min": 0,
+      "max": 86400000
+    },
+    {
+      "name": "cutoff",
+      "type": "int",
+      "min": 0,
+      "max": 86400000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without messages offsets is an empty dict; a time asked on the gateway's own clock can still be judged.",
+    "no_answer": "\"cannot say\" when both sides of the cut-off are possible."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-middle-is-the-truth.py"
+      },
+      "expect": "WA",
+      "why": "Takes the middle of the limits for the true offset, so it gives a firm verdict where the logs allow both."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-needs-both-sides.py"
+      },
+      "expect": "WA",
+      "why": "Gives up as soon as one side is unknown, although one limit is often enough to be sure."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-message-counts.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the limits of the last message in each direction instead of the tightest ones, so a slow message widens what was already known."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ignores-the-jump.py"
+      },
+      "expect": "WA",
+      "why": "Does not look whether the limits contradict each other and judges with a clock that was changed in between."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"messages\": [{\"from\": \"gateway\", \"to\": \"link\", \"sent\": 1000, \"got\": 990}, {\"from\": \"link\", \"to\": \"gateway\", \"sent\": 1010, \"got\": 1026}], \"asked\": [{\"machine\": \"link\", \"at\": 1983}, {\"machine\": \"link\", \"at\": 1995}], \"cutoff\": 2000}\n",
+          "expected": "{\"offsets\": {\"link\": [-16, -10]}, \"verdicts\": [\"before\", \"not before\"]}\n",
+          "explanation": "The link's clock is 10 to 16 ms behind. Its 1983 was at 1999 on the gateway's clock at the latest, its 1995 at 2005 at the earliest."
+        },
+        {
+          "input": "3\n{\"messages\": [{\"from\": \"gateway\", \"to\": \"link\", \"sent\": 1000, \"got\": 990}, {\"from\": \"link\", \"to\": \"gateway\", \"sent\": 1010, \"got\": 1026}], \"asked\": [{\"machine\": \"link\", \"at\": 1985}], \"cutoff\": 2000}\n{\"messages\": [{\"from\": \"gateway\", \"to\": \"risk\", \"sent\": 500, \"got\": 540}, {\"from\": \"gateway\", \"to\": \"risk\", \"sent\": 600, \"got\": 605}, {\"from\": \"gateway\", \"to\": \"risk\", \"sent\": 700, \"got\": 760}], \"asked\": [{\"machine\": \"risk\", \"at\": 1004}, {\"machine\": \"risk\", \"at\": 1005}, {\"machine\": \"gateway\", \"at\": 999}, {\"machine\": \"mail\", \"at\": 1}], \"cutoff\": 1000}\n{\"messages\": [{\"from\": \"link\", \"to\": \"gateway\", \"sent\": 100, \"got\": 80}, {\"from\": \"gateway\", \"to\": \"link\", \"sent\": 300, \"got\": 310}], \"asked\": [{\"machine\": \"link\", \"at\": 5}], \"cutoff\": 1000}\n",
+          "expected": "{\"offsets\": {\"link\": [-16, -10]}, \"verdicts\": [\"cannot say\"]}\n{\"offsets\": {\"risk\": [null, 5]}, \"verdicts\": [\"cannot say\", \"not before\", \"before\", \"cannot say\"]}\n{\"offsets\": {\"link\": [20, 10]}, \"verdicts\": [\"clock changed\"]}\n",
+          "explanation": "Case 1: 1985 on the link was 1995 to 2001 on the gateway, so both are possible. Case 2: the quickest message says that risk is at most 5 ahead. So its 1005 was at 1000 or later, and that is certain with one limit only. Nothing is known about `mail`. Case 3: at least 20 and at most 10 ahead cannot both be true."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"messages\": [], \"asked\": [], \"cutoff\": 0}\n",
+          "note": "nothing known, nothing asked"
+        },
+        {
+          "input": "1\n{\"messages\": [], \"asked\": [{\"machine\": \"gateway\", \"at\": 99}, {\"machine\": \"gateway\", \"at\": 100}], \"cutoff\": 100}\n",
+          "note": "the gateway's own clock, one before and at the cut-off"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"messages\": [{\"from\": \"gateway\", \"to\": \"link\", \"sent\": 100, \"got\": 107}, {\"from\": \"link\", \"to\": \"gateway\", \"sent\": 207, \"got\": 200}], \"asked\": [{\"machine\": \"link\", \"at\": 1006}, {\"machine\": \"link\", \"at\": 1007}, {\"machine\": \"link\", \"at\": 1008}], \"cutoff\": 1000}\n",
+          "note": "both limits equal: the offset is known exactly"
+        },
+        {
+          "input": "1\n{\"messages\": [{\"from\": \"gateway\", \"to\": \"link\", \"sent\": 100, \"got\": 107}, {\"from\": \"link\", \"to\": \"gateway\", \"sent\": 208, \"got\": 200}], \"asked\": [{\"machine\": \"link\", \"at\": 1}, {\"machine\": \"link\", \"at\": 86400000}], \"cutoff\": 1000}\n",
+          "note": "limits that cross by one"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"messages\": [{\"from\": \"app\", \"to\": \"gateway\", \"sent\": 500, \"got\": 520}, {\"from\": \"app\", \"to\": \"gateway\", \"sent\": 600, \"got\": 603}], \"asked\": [{\"machine\": \"app\", \"at\": 996}, {\"machine\": \"app\", \"at\": 997}, {\"machine\": \"app\", \"at\": 5000}], \"cutoff\": 1000}\n",
+          "note": "only answers from the machine: a lowest offset alone"
+        },
+        {
+          "input": "1\n{\"messages\": [{\"from\": \"gateway\", \"to\": \"link\", \"sent\": 100, \"got\": 101}, {\"from\": \"link\", \"to\": \"gateway\", \"sent\": 200, \"got\": 200}, {\"from\": \"gateway\", \"to\": \"link\", \"sent\": 300, \"got\": 900}, {\"from\": \"link\", \"to\": \"gateway\", \"sent\": 1000, \"got\": 1700}], \"asked\": [{\"machine\": \"link\", \"at\": 999}, {\"machine\": \"link\", \"at\": 1000}, {\"machine\": \"link\", \"at\": 1001}], \"cutoff\": 1000}\n",
+          "note": "a slow message after a quick one does not widen the limits"
+        },
+        {
+          "input": "1\n{\"messages\": [{\"from\": \"gateway\", \"to\": \"link\", \"sent\": 5000, \"got\": 1000}, {\"from\": \"link\", \"to\": \"gateway\", \"sent\": 1100, \"got\": 5110}, {\"from\": \"gateway\", \"to\": \"app\", \"sent\": 5000, \"got\": 9000}, {\"from\": \"app\", \"to\": \"gateway\", \"sent\": 9100, \"got\": 5110}], \"asked\": [{\"machine\": \"app\", \"at\": 9900}, {\"machine\": \"link\", \"at\": 1900}, {\"machine\": \"app\", \"at\": 10000}, {\"machine\": \"link\", \"at\": 2000}], \"cutoff\": 6000}\n",
+          "note": "two machines with clocks on both sides of the gateway's"
+        },
+        {
+          "input": "1\n{\"messages\": [{\"from\": \"gateway\", \"to\": \"link\", \"sent\": 100, \"got\": 90}, {\"from\": \"link\", \"to\": \"gateway\", \"sent\": 300, \"got\": 290}, {\"from\": \"gateway\", \"to\": \"risk\", \"sent\": 100, \"got\": 110}, {\"from\": \"risk\", \"to\": \"gateway\", \"sent\": 300, \"got\": 290}], \"asked\": [{\"machine\": \"link\", \"at\": 1}, {\"machine\": \"risk\", \"at\": 1}], \"cutoff\": 1000}\n",
+          "note": "a machine whose clock was changed next to a healthy one"
+        },
+        {
+          "input": "1\n{\"messages\": [{\"from\": \"gateway\", \"to\": \"link\", \"sent\": 100, \"got\": 100}, {\"from\": \"link\", \"to\": \"gateway\", \"sent\": 300, \"got\": 300}], \"asked\": [{\"machine\": \"link\", \"at\": 999}, {\"machine\": \"link\", \"at\": 1000}], \"cutoff\": 1000}\n",
+          "note": "offsets of 0 are not \"unknown\""
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          80,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          80,
+          14,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          14,
+          "one"
+        ],
+        [
+          4,
+          60,
+          14,
+          "jump"
+        ],
+        [
+          5,
+          60,
+          30,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          40,
+          "jump"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2,
+          5000,
+          "mix"
+        ],
+        [
+          12,
+          2,
+          5000,
+          "jump"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          12,
+          "one"
+        ],
+        [
+          22,
+          150,
+          20,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A message leaves the gateway at 1000 and arrives on the link at 990 by the link's clock. How far behind is the link at least?",
+    "From the gateway: `got - sent` is the offset plus the time on the way, so the offset is at most that. To the gateway it is the other way round: the offset is at least `sent - got`.",
+    "The gateway's time of a moment is `at - offset`. The latest it can be uses the lowest offset, the earliest uses the highest. Compare each with `cutoff`, and think what a missing side means."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m · (n + q)) per case, m the number of machines",
+      "space": "O(n)",
+      "summary": "For each machine collect both kinds of limits in lists, sort them, and test the two extreme offsets with the moment asked."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q) per case",
+      "space": "O(m)",
+      "summary": "One pass keeps the greatest lower and the smallest upper limit of each machine; each question is then settled by the latest and the earliest moment it can mean."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A line of possible clock offsets for one machine. Each message cuts a piece away, from the right or from the left, until only a small box of possible offsets is left. A second choice shows a clock that was changed between two messages, where nothing is left.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"clock","kind":"choice","label":{"en":"The clock is","hi-Latn":"Ghadi"},"values":[{"en":"steady","hi-Latn":"ek jaisi chali"},{"en":"changed midway","hi-Latn":"beech mein badli"}],"start":0}],"marks":[{"type":"segments","pairs":[[-20,1,45,1]],"tone":"mute"},{"type":"rects","boxes":[[-20,0.8,45,1.2]],"tone":"main"},{"type":"rects","boxes":[[-20,0.8,30,1.2]],"tone":"main"},{"type":"segments","pairs":[[30,0.55,30,1.45]],"tone":"third"},{"type":"words","at":[30,0.42],"text":{"en":"highest","hi-Latn":"highest"},"tone":"third"},{"type":"rects","boxes":[[15,0.8,30,1.2]],"tone":"good"},{"type":"segments","pairs":[[15,0.55,15,1.45]],"tone":"second"},{"type":"words","at":[15,1.62],"text":{"en":"lowest","hi-Latn":"lowest"},"tone":"second"},{"type":"segments","pairs":[[12,0.55,12,1.45]],"tone":"third"},{"type":"words","at":[12,0.42],"text":{"en":"highest","hi-Latn":"highest"},"tone":"third"},{"type":"segments","pairs":[[7,0.55,7,1.45]],"tone":"third"},{"type":"words","at":[7,0.42],"text":{"en":"highest","hi-Latn":"highest"},"tone":"third"},{"type":"rects","boxes":[[15,0.8,22,1.2]],"tone":"good"},{"type":"segments","pairs":[[22,0.55,22,1.45]],"tone":"third"},{"type":"words","at":[22,0.42],"text":{"en":"highest","hi-Latn":"highest"},"tone":"third"},{"type":"rects","boxes":[[17,0.8,22,1.2]],"tone":"good"},{"type":"segments","pairs":[[17,0.55,17,1.45]],"tone":"second"},{"type":"words","at":[17,1.62],"text":{"en":"lowest","hi-Latn":"lowest"},"tone":"second"},{"type":"rects","boxes":[[17,0.8,20,1.2]],"tone":"good"},{"type":"segments","pairs":[[20,0.55,20,1.45]],"tone":"third"},{"type":"words","at":[20,0.42],"text":{"en":"highest","hi-Latn":"highest"},"tone":"third"}],"scenes":[{"frames":[{"caption":{"en":"No message yet. The machine's clock can be ahead or behind by anything.","hi-Latn":"Abhi koi message nahi. Machine ki ghadi kitni bhi aage ya peeche ho sakti hai."},"panels":[{"type":"plot","x":[-20,45],"y":[0.2,1.8],"marks":[0,1],"xLabel":{"en":"offset of the machine in ms","hi-Latn":"machine ka offset, ms mein"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"lowest","hi-Latn":"lowest"},"value":"?","tone":"second"},{"label":{"en":"highest","hi-Latn":"highest"},"value":"?","tone":"third"}]},{"caption":{"en":"Gateway to machine: sent 200, got 230. The offset is at most 30.","hi-Latn":"Gateway se machine: sent 200, got 230. Offset zyada se zyada 30 hai."},"panels":[{"type":"plot","x":[-20,45],"y":[0.2,1.8],"marks":[0,2,3,4],"xLabel":{"en":"offset of the machine in ms","hi-Latn":"machine ka offset, ms mein"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"lowest","hi-Latn":"lowest"},"value":"?","tone":"second"},{"label":{"en":"highest","hi-Latn":"highest"},"value":"30","tone":"third"}]},{"caption":{"en":"Machine to gateway: sent 260, got 245. The offset is at least 15.","hi-Latn":"Machine se gateway: sent 260, got 245. Offset kam se kam 15 hai."},"panels":[{"type":"plot","x":[-20,45],"y":[0.2,1.8],"marks":[0,5,6,7,3,4],"xLabel":{"en":"offset of the machine in ms","hi-Latn":"machine ka offset, ms mein"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"lowest","hi-Latn":"lowest"},"value":"15","tone":"second"},{"label":{"en":"highest","hi-Latn":"highest"},"value":"30","tone":"third"}]},{"caption":{"en":"Gateway to machine: sent 300, got 322. The offset is at most 22.","hi-Latn":"Gateway se machine: sent 300, got 322. Offset zyada se zyada 22 hai."},"panels":[{"type":"plot","x":[-20,45],"y":[0.2,1.8],"marks":[0,12,6,7,13,14],"xLabel":{"en":"offset of the machine in ms","hi-Latn":"machine ka offset, ms mein"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"lowest","hi-Latn":"lowest"},"value":"15","tone":"second"},{"label":{"en":"highest","hi-Latn":"highest"},"value":"22","tone":"third"}]},{"caption":{"en":"Machine to gateway: sent 350, got 333. The offset is at least 17.","hi-Latn":"Machine se gateway: sent 350, got 333. Offset kam se kam 17 hai."},"panels":[{"type":"plot","x":[-20,45],"y":[0.2,1.8],"marks":[0,15,16,17,13,14],"xLabel":{"en":"offset of the machine in ms","hi-Latn":"machine ka offset, ms mein"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"lowest","hi-Latn":"lowest"},"value":"17","tone":"second"},{"label":{"en":"highest","hi-Latn":"highest"},"value":"22","tone":"third"}]},{"caption":{"en":"Gateway to machine: sent 400, got 420. The offset is at most 20. What is left: 17 to 20.","hi-Latn":"Gateway se machine: sent 400, got 420. Offset zyada se zyada 20 hai. Itna bacha: 17 se 20."},"panels":[{"type":"plot","x":[-20,45],"y":[0.2,1.8],"marks":[0,18,16,17,19,20],"xLabel":{"en":"offset of the machine in ms","hi-Latn":"machine ka offset, ms mein"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"lowest","hi-Latn":"lowest"},"value":"17","tone":"second"},{"label":{"en":"highest","hi-Latn":"highest"},"value":"20","tone":"third"}]}]},{"frames":[{"caption":{"en":"No message yet. The machine's clock can be ahead or behind by anything.","hi-Latn":"Abhi koi message nahi. Machine ki ghadi kitni bhi aage ya peeche ho sakti hai."},"panels":[{"type":"plot","x":[-20,45],"y":[0.2,1.8],"marks":[0,1],"xLabel":{"en":"offset of the machine in ms","hi-Latn":"machine ka offset, ms mein"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"lowest","hi-Latn":"lowest"},"value":"?","tone":"second"},{"label":{"en":"highest","hi-Latn":"highest"},"value":"?","tone":"third"}]},{"caption":{"en":"Gateway to machine: sent 200, got 230. The offset is at most 30.","hi-Latn":"Gateway se machine: sent 200, got 230. Offset zyada se zyada 30 hai."},"panels":[{"type":"plot","x":[-20,45],"y":[0.2,1.8],"marks":[0,2,3,4],"xLabel":{"en":"offset of the machine in ms","hi-Latn":"machine ka offset, ms mein"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"lowest","hi-Latn":"lowest"},"value":"?","tone":"second"},{"label":{"en":"highest","hi-Latn":"highest"},"value":"30","tone":"third"}]},{"caption":{"en":"Machine to gateway: sent 260, got 245. The offset is at least 15.","hi-Latn":"Machine se gateway: sent 260, got 245. Offset kam se kam 15 hai."},"panels":[{"type":"plot","x":[-20,45],"y":[0.2,1.8],"marks":[0,5,6,7,3,4],"xLabel":{"en":"offset of the machine in ms","hi-Latn":"machine ka offset, ms mein"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"lowest","hi-Latn":"lowest"},"value":"15","tone":"second"},{"label":{"en":"highest","hi-Latn":"highest"},"value":"30","tone":"third"}]},{"caption":{"en":"Gateway to machine: sent 300, got 312. The offset is at most 12. Nothing is left: the clock was changed.","hi-Latn":"Gateway se machine: sent 300, got 312. Offset zyada se zyada 12 hai. Kuch nahi bacha: ghadi badli gayi."},"panels":[{"type":"plot","x":[-20,45],"y":[0.2,1.8],"marks":[0,6,7,8,9],"xLabel":{"en":"offset of the machine in ms","hi-Latn":"machine ka offset, ms mein"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"lowest","hi-Latn":"lowest"},"value":"15","tone":"second"},{"label":{"en":"highest","hi-Latn":"highest"},"value":"12","tone":"third"}]},{"caption":{"en":"Machine to gateway: sent 350, got 348. The offset is at least 2. Nothing is left: the clock was changed.","hi-Latn":"Machine se gateway: sent 350, got 348. Offset kam se kam 2 hai. Kuch nahi bacha: ghadi badli gayi."},"panels":[{"type":"plot","x":[-20,45],"y":[0.2,1.8],"marks":[0,6,7,8,9],"xLabel":{"en":"offset of the machine in ms","hi-Latn":"machine ka offset, ms mein"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"lowest","hi-Latn":"lowest"},"value":"15","tone":"second"},{"label":{"en":"highest","hi-Latn":"highest"},"value":"12","tone":"third"}]},{"caption":{"en":"Gateway to machine: sent 400, got 407. The offset is at most 7. Nothing is left: the clock was changed.","hi-Latn":"Gateway se machine: sent 400, got 407. Offset zyada se zyada 7 hai. Kuch nahi bacha: ghadi badli gayi."},"panels":[{"type":"plot","x":[-20,45],"y":[0.2,1.8],"marks":[0,6,7,10,11],"xLabel":{"en":"offset of the machine in ms","hi-Latn":"machine ka offset, ms mein"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"lowest","hi-Latn":"lowest"},"value":"15","tone":"second"},{"label":{"en":"highest","hi-Latn":"highest"},"value":"7","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Two machines have different clocks. What do messages in both directions tell you?",
+    "back": "Limits. Nothing arrives before it was sent, so messages one way give a highest offset and those the other way a lowest one. The tightest of each count. Judge a time only if every offset in between agrees."
+  },
+  "related": [
+    "fde-three-logs-one-minute",
+    "fde-everyone-blames-the-login",
+    "web-todays-match-not-found"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Message ke Times se Clock Offset ki Limits",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `messages`, `asked` aur `cutoff`.",
+      "output_format": "Har case ke liye JSON ki ek line: wo dict jo tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of messages in a case ≤ 5000`\n- `0 ≤ number of asked times in a case ≤ 1000`\n- `0 ≤ sent, got, at, cutoff ≤ 86400000`",
+      "statement_rules": {
+        "output_when_empty": "Messages na hon to offsets khaali dict hai; gateway ki apni ghadi par poochha gaya time phir bhi tay ho sakta hai.",
+        "no_answer": "\"cannot say\" jab cut-off ke dono taraf mumkin ho."
+      },
+      "hints": [
+        "Message gateway se 1000 par nikalta hai aur link par uski ghadi ke 990 par pahunchta hai. Link kam se kam kitna peeche hai?",
+        "Gateway se: `got - sent` offset plus raaste ka time hai, isliye offset zyada se zyada itna hai. Gateway ki taraf ulta: offset kam se kam `sent - got` hai.",
+        "Us pal ka gateway time `at - offset` hai. Sabse der wala time lowest offset se banta hai, sabse pehle wala highest se. Dono ko `cutoff` se milao, aur socho ki gayab side ka kya matlab hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har machine ke liye dono tarah ki limits lists mein jama karo, sort karo, aur poochhe gaye pal ko dono sire wale offsets se jaancho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek pass har machine ki sabse badi lower aur sabse chhoti upper limit rakhta hai; phir har sawaal sabse der wale aur sabse pehle wale mumkin pal se tay hota hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Link ki ghadi 10 se 16 ms peeche hai. Uska 1983 gateway ki ghadi par zyada se zyada 1999 par tha, uska 1995 jaldi se jaldi 2005 par."
+            },
+            {
+              "explanation": "Case 1: link ka 1985 gateway par 1995 se 2001 tha, isliye dono mumkin hain. Case 2: sabse tez message kehta hai ki risk zyada se zyada 5 aage hai. Isliye uska 1005 1000 par ya baad mein tha, aur ye ek hi limit se pakka hai. `mail` ke baare mein kuch pata nahi. Case 3: kam se kam 20 aur zyada se zyada 10 aage, dono sach nahi ho sakte."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek machine ke mumkin ghadi offsets ki line. Har message ek tukda kaat deta hai, daayein se ya baayein se, jab tak mumkin offsets ka ek chhota box bachta hai. Doosra option aisi ghadi dikhata hai jo do messages ke beech badli gayi, jahan kuch nahi bachta."
+        }
+      ],
+      "revision_card": {
+        "front": "Do machines ki ghadiyan alag hain. Dono taraf ke messages kya batate hain?",
+        "back": "Limits. Kuch bhi bheje jaane se pehle nahi pahunchta, isliye ek taraf ke messages sabse bada offset dete hain aur doosri taraf ke sabse chhota. Dono mein se sabse tang wali limit ginti hai. Time par faisla tabhi do jab beech ka har offset haan kahe."
+      }
+    }
+  }
+}

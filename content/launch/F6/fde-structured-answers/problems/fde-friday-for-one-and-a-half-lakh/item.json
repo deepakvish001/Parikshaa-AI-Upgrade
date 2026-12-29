@@ -1,0 +1,385 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-friday-for-one-and-a-half-lakh",
+  "version": 1,
+  "title": "Parse Dates and Money in Customer Words",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1620,
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "llm"
+    ],
+    "patterns": [
+      "date-parsing",
+      "money-parsing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, list of forms and tests; the common practice of letting a model copy the words and letting code work out the value.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f6",
+      "module": "Answers a program can use",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `when`, `budget` and `sent_on`. A `\\u0020` in a text is a space.",
+  "output_format": "For every case one line of JSON: the dict you returned, with `date` and `paise`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ length of when, length of budget ≤ 40`\n- `2024-01-01 ≤ sent_on ≤ 2035-12-31`\n- `2000 ≤ a year in when ≤ 2099`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "budget",
+      "type": "string",
+      "min": 0,
+      "max": 40,
+      "note": "length of the customer's words"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "None or an empty text gives None, printed as null.",
+    "no_answer": "Words that have none of the forms, and dates that do not exist, give None.",
+    "case": "Small and capital letters are the same."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-money-through-float.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies a float and cuts it off, so 1.15 lakh becomes one paisa less than it is."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-this-year.py"
+      },
+      "expect": "WA",
+      "why": "Takes the year of the message, so \"3 March\" written in December is a day that has passed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-finds-a-number-inside.py"
+      },
+      "expect": "WA",
+      "why": "Searches for an amount anywhere, so a range such as 40-50k becomes 40 rupees."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-turns-the-day-around.py"
+      },
+      "expect": "WA",
+      "why": "Swaps day and month when the month is above 12, which is a guess: the customer may have mistyped."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"when\": \"Friday\", \"budget\": \"1.5 lakh\", \"sent_on\": \"2026-12-29\"}\n{\"when\": \"3rd March 2027\", \"budget\": \"Rs. 45,000/-\", \"sent_on\": \"2026-12-29\"}\n",
+          "expected": "{\"date\": \"2027-01-01\", \"paise\": 15000000}\n{\"date\": \"2027-03-03\", \"paise\": 4500000}\n",
+          "explanation": "29 December 2026 is a Tuesday, so the first Friday after it is 1 January 2027. 1.5 lakh is 150,000 rupees. In case 2 the comma, `Rs.` and `/-` change nothing about the number."
+        },
+        {
+          "input": "4\n{\"when\": \"3/4\", \"budget\": \"40-50k\", \"sent_on\": \"2026-12-29\"}\n{\"when\": \"next friday\", \"budget\": \"1.15 Lakh\", \"sent_on\": \"2026-12-29\"}\n{\"when\": \"29 Feb\", \"budget\": null, \"sent_on\": \"2026-12-29\"}\n{\"when\": \"tue\", \"budget\": \"₹ 4.5 k\", \"sent_on\": \"2026-12-29\"}\n",
+          "expected": "{\"date\": \"2027-04-03\", \"paise\": null}\n{\"date\": null, \"paise\": 11500000}\n{\"date\": \"2028-02-29\", \"paise\": null}\n{\"date\": \"2027-01-05\", \"paise\": 450000}\n",
+          "explanation": "`3/4` is 3 April, and in 2026 it has passed. Two amounts are not one amount. \"Next friday\" means different days to different people. The next 29 February is in 2028. A Tuesday written on a Tuesday is a week later."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"when\": null, \"budget\": null, \"sent_on\": \"2027-01-01\"}\n",
+          "note": "nothing was said"
+        },
+        {
+          "input": "1\n{\"when\": \"\", \"budget\": \"\", \"sent_on\": \"2027-01-01\"}\n",
+          "note": "empty words"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n{\"when\": \"1 Jan\", \"budget\": \"0\", \"sent_on\": \"2027-01-01\"}\n{\"when\": \"31 Dec\", \"budget\": \"0.01\", \"sent_on\": \"2027-01-01\"}\n{\"when\": \"2/1\", \"budget\": \"0.1\", \"sent_on\": \"2027-01-01\"}\n",
+          "note": "the day of the message itself, the day before and the day after"
+        },
+        {
+          "input": "3\n{\"when\": \"tomorrow\", \"budget\": \"1.2 crore\", \"sent_on\": \"2027-12-31\"}\n{\"when\": \"today\", \"budget\": \"1.23 crore\", \"sent_on\": \"2027-12-31\"}\n{\"when\": \"TOMORROW\", \"budget\": \"1.234 crore\", \"sent_on\": \"2028-02-28\"}\n",
+          "note": "one and two digits after the point are fine, three are not"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n{\"when\": \"31 June\", \"budget\": \"5k\", \"sent_on\": \"2027-01-01\"}\n{\"when\": \"29 Feb 2027\", \"budget\": \"5 K\", \"sent_on\": \"2027-01-01\"}\n{\"when\": \"0/5\", \"budget\": \"5thousand\", \"sent_on\": \"2027-01-01\"}\n{\"when\": \"2027-02-30\", \"budget\": \"05k\", \"sent_on\": \"2027-01-01\"}\n",
+          "note": "dates that do not exist"
+        },
+        {
+          "input": "2\n{\"when\": \"03/13\", \"budget\": \"INR 1,20,000\", \"sent_on\": \"2027-01-01\"}\n{\"when\": \"03-13-2027\", \"budget\": \"₹1,20,000.5\", \"sent_on\": \"2027-01-01\"}\n",
+          "note": "the month cannot be 13, and nobody turns it around"
+        },
+        {
+          "input": "2\n{\"when\": \"Mar 3rd, 2026\", \"budget\": \"4.35\", \"sent_on\": \"2026-12-29\"}\n{\"when\": \"3-3-2026\", \"budget\": \"0.29 k\", \"sent_on\": \"2026-12-29\"}\n",
+          "note": "a year that is given stands, also in the past"
+        },
+        {
+          "input": "4\n{\"when\": \"mon\", \"budget\": \"1.15 lakh\", \"sent_on\": \"2027-01-03\"}\n{\"when\": \"sun\", \"budget\": \"2.3 crore\", \"sent_on\": \"2027-01-03\"}\n{\"when\": \"SAT\", \"budget\": \"8.29\", \"sent_on\": \"2027-01-03\"}\n{\"when\": \"May 3\", \"budget\": \"Rs 1.1 lac /-\", \"sent_on\": \"2027-05-03\"}\n",
+          "note": "amounts that a float gets wrong"
+        },
+        {
+          "input": "4\n{\"when\": \"on 3 March\", \"budget\": \"2 lakh only\", \"sent_on\": \"2027-01-01\"}\n{\"when\": \"3 March evening\", \"budget\": \"under 2 lakh\", \"sent_on\": \"2027-01-01\"}\n{\"when\": \"3 Mar 27\", \"budget\": \"2 lakhs\", \"sent_on\": \"2027-01-01\"}\n{\"when\": \"friday morning\", \"budget\": \"2 lakh lakh\", \"sent_on\": \"2027-01-01\"}\n",
+          "note": "words around a good form spoil it"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "days"
+        ],
+        [
+          3,
+          40,
+          6,
+          "leap"
+        ],
+        [
+          4,
+          40,
+          6,
+          "odd"
+        ],
+        [
+          5,
+          60,
+          8,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          7,
+          "leap"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          9,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          9,
+          "days"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          7,
+          "leap"
+        ],
+        [
+          22,
+          200,
+          7,
+          "odd"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does Python give for `int(float(\"1.15\") * 100000 * 100)`? Look at the last digits.",
+    "Ask whether the **whole** text has a form (`re.fullmatch`), not whether a form is somewhere inside it. This keeps `40-50k` out.",
+    "Without a year, try the year of `sent_on` and then the next ones. The date must exist and must not lie before `sent_on`. For 29 February that can take several years."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(d) per case, d days walked in the calendar",
+      "space": "O(s), the spellings of all days of a year",
+      "summary": "Write down every spelling of every day of the year in a table, look the words up, and walk through the calendar day by day until that day comes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per case",
+      "space": "O(1)",
+      "summary": "Match the whole text against a few forms, work out money with whole numbers only, and try years upward until the date exists and is not in the past."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why should a model copy \"3 March\" and \"1.5 lakh\" instead of working them out?",
+    "back": "Copying can be checked against the message, and code gives the same result each time: day first, the next such date, whole paise without floats, and None for words that have more than one meaning."
+  },
+  "related": [
+    "fde-nobody-said-the-date",
+    "py-bank-note-rupee-amounts",
+    "py-hospital-stay-slip"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Customer ke Words se Date aur Paisa Nikaalo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `when`, `budget` aur `sent_on`. Text mein `\\u0020` space hai.",
+      "output_format": "Har case ke liye JSON ki ek line: jo dict tumne return kiya, `date` aur `paise` ke saath.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ length of when, length of budget ≤ 40`\n- `2024-01-01 ≤ sent_on ≤ 2035-12-31`\n- `2000 ≤ a year in when ≤ 2099`",
+      "statement_rules": {
+        "output_when_empty": "None ya khaali text ka jawab None hai, jo null print hota hai.",
+        "no_answer": "Jo words kisi form mein nahi hain, aur jo dates hoti hi nahi, unka jawab None hai.",
+        "case": "Chhote aur bade akshar ek jaise hain."
+      },
+      "hints": [
+        "Python `int(float(\"1.15\") * 100000 * 100)` ka kya deta hai? Aakhri digits dekho.",
+        "Poocho ki **poora** text kisi form mein hai (`re.fullmatch`), ye nahi ki form uske andar kahin hai. Isse `40-50k` bahar rehta hai.",
+        "Saal na ho to `sent_on` ka saal try karo, phir agle. Date honi chahiye aur `sent_on` se pehle nahi. 29 February ke liye kai saal lag sakte hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saal ke har din ko likhne ke saare tareeke ek table mein likho, words usme dhoondho, aur calendar mein ek ek din chalo jab tak wo din na aaye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Poore text ko kuch forms se milao, paisa sirf poore numbers se nikalo, aur saal badhate jao jab tak date ho aur beeti hui na ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "29 December 2026 Tuesday hai, isliye uske baad ka pehla Friday 1 January 2027 hai. 1.5 lakh yaani 150,000 rupees. Case 2 mein comma, `Rs.` aur `/-` number mein kuch nahi badalte."
+            },
+            {
+              "explanation": "`3/4` 3 April hai, aur 2026 mein wo beet chuka hai. Do rakam ek rakam nahi hain. \"Next friday\" ka matlab alag logon ke liye alag din hai. Agla 29 February 2028 mein hai. Tuesday ko likha Tuesday ek hafte baad ka hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Model \"3 March\" aur \"1.5 lakh\" ko khud nikalne ke bajay copy kyun kare?",
+        "back": "Copy ko message se milaya ja sakta hai, aur code har baar wahi nateeja deta hai: din pehle, agli aisi date, bina float ke poore paise, aur jin words ke do matlab hon unka None."
+      }
+    }
+  }
+}

@@ -1,0 +1,373 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-answer-points-to-rule-nine",
+  "version": 1,
+  "title": "Check and Renumber Citation Marks in an Answer",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "llm",
+      "retrieval"
+    ],
+    "patterns": [
+      "citation-check",
+      "single-pass-replace"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, answers and tests; the common practice of checking an answer's source marks against the sources that were sent.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f7",
+      "module": "Answers with sources",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `answer` and `count`. Inside a text, `\\n` is a line break and `\\u0020` is a space.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ length of answer ≤ 2000`\n- `0 ≤ count ≤ 30`\n- `a number in a mark is from 0 to 9999 and has no zero in front`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "min": 0,
+      "max": 30
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty answer stays empty, with two empty lists.",
+    "case": "With `count` 0 no number is real, and every mark is taken out."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-number-after-the-other.py"
+      },
+      "expect": "WA",
+      "why": "Replaces number by number in the whole text, so a number that was just written is changed again by the next replacement."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-numbers-by-size.py"
+      },
+      "expect": "WA",
+      "why": "Gives the new numbers by the size of the old ones instead of by first appearance, so the first mark a reader sees may be [2]."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-number-zero.py"
+      },
+      "expect": "WA",
+      "why": "Checks only the upper end, so a mark [0] counts as a real source, and sources[0 - 1] would quietly be the last one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"answer\": \"The fee is Rs 750 [2]. Pay it at the counter [4]. The form is free [2, 9].\", \"count\": 4}\n",
+          "expected": "{\"answer\": \"The fee is Rs 750 [1]. Pay it at the counter [2]. The form is free [1].\", \"sources\": [2, 4], \"unreal\": [9]}\n",
+          "explanation": "Source 2 comes first and becomes 1; source 4 becomes 2. There is no source 9, so the last mark keeps only one number."
+        },
+        {
+          "input": "2\n{\"answer\": \"Gates close at 9 pm [3,1]. A note helps [1][3]. Ask the warden [7].\", \"count\": 3}\n{\"answer\": \"See [rule 4] on heaters [0].\", \"count\": 2}\n",
+          "expected": "{\"answer\": \"Gates close at 9 pm [1, 2]. A note helps [2][1]. Ask the warden.\", \"sources\": [3, 1], \"unreal\": [7]}\n{\"answer\": \"See [rule 4] on heaters.\", \"sources\": [], \"unreal\": [0]}\n",
+          "explanation": "Case 1: 3 becomes 1 and 1 becomes 2, both at the same time. The mark `[7]` goes away with the space before it. Case 2: `[rule 4]` is ordinary text, and numbers start at 1, so `[0]` is not real."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"answer\": \"\", \"count\": 3}\n",
+          "note": "nothing written"
+        },
+        {
+          "input": "2\n{\"answer\": \"[1]\", \"count\": 1}\n{\"answer\": \"[1]\", \"count\": 0}\n",
+          "note": "only a mark"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"answer\": \"A [4]. B [5].\", \"count\": 4}\n{\"answer\": \"A [30]. B [31]. C [1].\", \"count\": 30}\n",
+          "note": "the last source is real, the next one is not"
+        },
+        {
+          "input": "1\n{\"answer\": \"All of them [5, 4, 5, 3, 6, 4, 0].\", \"count\": 5}\n",
+          "note": "many numbers in one mark, some twice"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"answer\": \"One [2] two [1] three [2, 1] four [1, 2].\", \"count\": 2}\n",
+          "note": "two sources change places"
+        },
+        {
+          "input": "1\n{\"answer\": \"Paper [II] and [] and [1, x] and [,] and [2.5] and [1 2] and [3]\", \"count\": 3}\n",
+          "note": "ordinary brackets stay"
+        },
+        {
+          "input": "1\n{\"answer\": \"Late fee \\u0020 [ 9 ]. Hall ticket \\u0020 [ 3 , 2 ].\", \"count\": 3}\n",
+          "note": "spaces inside the marks and several before them"
+        },
+        {
+          "input": "1\n{\"answer\": \"A [2] [8] [1].\\n[9] B\", \"count\": 2}\n",
+          "note": "a mark that goes away between two that stay, and one on a new line"
+        },
+        {
+          "input": "1\n{\"answer\": \"See [ [2] and [3\", \"count\": 3}\n",
+          "note": "a bracket that never closes, and a mark inside another bracket"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          4,
+          "swap"
+        ],
+        [
+          4,
+          60,
+          5,
+          "swap"
+        ],
+        [
+          5,
+          60,
+          4,
+          "unreal"
+        ],
+        [
+          6,
+          100,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          150,
+          40,
+          "big"
+        ],
+        [
+          12,
+          200,
+          40,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          20,
+          "swap"
+        ],
+        [
+          22,
+          150,
+          20,
+          "unreal"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Old 2 becomes 1 and old 1 becomes 2 in the same answer. What goes wrong if you replace one number after the other?",
+    "Go through the marks once from left to right. A dict from old to new number is all you need to remember.",
+    "`re.sub` accepts a function: it gets each mark and returns the new text for it. Let the pattern also take the spaces before the mark, and give them back when the mark stays."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · m) per case",
+      "space": "O(n)",
+      "summary": "Cut the answer by hand at every bracket, decide for each piece whether it is a mark, and join the pieces again at the end."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per case",
+      "space": "O(n)",
+      "summary": "One pass with a pattern for a mark and a function that writes each mark anew from a dict of old to new numbers."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why must all the numbers in an answer's marks be changed in one pass?",
+    "back": "Old and new numbers use the same digits. Changing 2 to 1 and then 1 to 2 changes the first mark twice."
+  },
+  "related": [
+    "fde-rule-book-goes-to-model",
+    "fde-link-opens-the-cover",
+    "fde-every-hall-its-own-note"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jawab ke Citation Marks Check karke Naye Numbers Do",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `answer` aur `count`. Text ke andar `\\n` line break hai aur `\\u0020` space hai.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhara return kiya hua dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ length of answer ≤ 2000`\n- `0 ≤ count ≤ 30`\n- `a number in a mark is from 0 to 9999 and has no zero in front`",
+      "statement_rules": {
+        "output_when_empty": "Khaali jawab khaali rehta hai, dono lists khaali.",
+        "case": "`count` 0 ho to koi number asli nahi, aur har mark hat jaata hai."
+      },
+      "hints": [
+        "Ek hi jawab mein purana 2 ab 1 hai aur purana 1 ab 2. Ek ke baad ek number badalne par kya galat hota hai?",
+        "Marks ko baayein se daayein ek baar dekho. Yaad rakhne ko bas ek dict chahiye: purane se naya number.",
+        "`re.sub` ko function de sakte ho: use har mark milta hai aur wo naya text lautata hai. Pattern mark ke pehle ke spaces bhi le, aur mark bache to unhe wapas do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Jawab ko har bracket par haath se kaato, har tukde ke liye dekho ki wo mark hai ya nahi, aur ant mein tukde wapas jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Mark ke pattern ke saath ek hi pass, aur ek function jo purane se naye number wale dict se har mark dobara likhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Source 2 pehle aata hai aur 1 ban jaata hai; source 4 ab 2 hai. Source 9 hai hi nahi, isliye aakhri mark mein ek hi number bachta hai."
+            },
+            {
+              "explanation": "Case 1: 3 ab 1 hai aur 1 ab 2, dono ek saath. Mark `[7]` apne pehle ke space ke saath hat jaata hai. Case 2: `[rule 4]` aam text hai, aur numbers 1 se shuru hote hain, isliye `[0]` asli nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Jawab ke marks ke saare numbers ek hi pass mein kyun badalne chahiye?",
+        "back": "Purane aur naye numbers ek jaise dikhte hain. Pehle 2 ko 1 aur phir 1 ko 2 karoge to pehla mark do baar badal jaata hai."
+      }
+    }
+  }
+}

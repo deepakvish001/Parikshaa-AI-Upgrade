@@ -1,0 +1,390 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-feed-order-for-the-sheet",
+  "version": 1,
+  "title": "Flatten Nested JSON Orders into Rows and Columns",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "apis"
+    ],
+    "patterns": [
+      "flatten-json",
+      "one-row-per-item",
+      "union-of-columns"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, orders, numbers and tests; the common practice of turning nested JSON into rows and columns.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Files as they come",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `orders` and `each`.",
+  "output_format": "For every case one line of JSON: `columns` and `rows`, as you returned them. `None` is printed as `null`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ orders ≤ 30`, `0 ≤ items in an order ≤ 10`\n- `at most 6 objects inside each other`\n- Names hold small letters, digits and underlines, never a dot.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "orders",
+      "type": "int",
+      "min": 0,
+      "max": 30
+    },
+    {
+      "name": "items",
+      "type": "int",
+      "min": 0,
+      "max": 10,
+      "note": "in one order"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without orders, `columns` and `rows` are both empty.",
+    "no_answer": "A row that has no value for a column holds `None` there."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-columns-of-the-first-row.py"
+      },
+      "expect": "WA",
+      "why": "Takes the columns from the first row, so a field that only a later order has is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-orders-without-items-vanish.py"
+      },
+      "expect": "WA",
+      "why": "Loops over the items only, so an order whose list is empty or missing is not on the sheet at all."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-level-deep.py"
+      },
+      "expect": "WA",
+      "why": "Opens one object and stops, so an object inside it ends up as a cell."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-becomes-blank.py"
+      },
+      "expect": "WA",
+      "why": "Writes a cell only if the value counts as true, so 0 bags and paid false become blank."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"each\": \"items\", \"orders\": [{\"id\": 71, \"buyer\": {\"centre\": \"Rampur\"}, \"tags\": [\"urgent\", \"cash\"], \"items\": [{\"sku\": \"CF\", \"bags\": 4}, {\"sku\": \"MM\", \"bags\": 1}]}]}\n",
+          "expected": "{\"columns\": [\"buyer.centre\", \"id\", \"items.bags\", \"items.sku\", \"tags\"], \"rows\": [[\"Rampur\", 71, 4, \"CF\", \"urgent; cash\"], [\"Rampur\", 71, 1, \"MM\", \"urgent; cash\"]]}\n",
+          "explanation": "One order with two items makes two rows. The centre, the id and the tags stand on both."
+        },
+        {
+          "input": "1\n{\"each\": \"items\", \"orders\": [{\"id\": 72, \"items\": []}, {\"id\": 73, \"paid\": false, \"buyer\": {\"contact\": {\"name\": \"Asha\"}}, \"items\": [{\"sku\": \"DF\", \"bags\": 0}]}]}\n",
+          "expected": "{\"columns\": [\"buyer.contact.name\", \"id\", \"items.bags\", \"items.sku\", \"paid\"], \"rows\": [[null, 72, null, null, null], [\"Asha\", 73, 0, \"DF\", false]]}\n",
+          "explanation": "Order 72 has no items and still has its row, with `null` in the columns that only order 73 has. The `0` and the `false` of order 73 stay."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"each\": \"items\", \"orders\": []}\n",
+          "note": "no orders"
+        },
+        {
+          "input": "1\n{\"each\": \"items\", \"orders\": [{\"id\": 1}]}\n",
+          "note": "one order with nothing but an id"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"each\": \"items\", \"orders\": [{}, {\"items\": [{}]}]}\n",
+          "note": "an order that is empty, and an item that is empty"
+        },
+        {
+          "input": "1\n{\"each\": \"lines\", \"orders\": [{\"id\": 1, \"lines\": null}, {\"id\": 2, \"lines\": [{\"sku\": \"CF\"}]}]}\n",
+          "note": "the list is null"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"each\": \"items\", \"orders\": [{\"id\": 1, \"buyer\": null}, {\"id\": 2, \"buyer\": {\"centre\": \"Rampur\"}}, {\"id\": 3, \"buyer\": {}}]}\n",
+          "note": "the same field is once an object, once null, once an empty object"
+        },
+        {
+          "input": "1\n{\"each\": \"items\", \"orders\": [{\"id\": 1, \"kit\": {\"items\": [\"bucket\", \"rope\"]}, \"items\": [{\"sku\": \"CF\", \"kit\": {\"items\": []}}]}]}\n",
+          "note": "a list with the name of each, but deeper: it is a list of words"
+        },
+        {
+          "input": "1\n{\"each\": \"items\", \"orders\": [{\"a\": {\"b\": {\"c\": {\"d\": 1}}}, \"items\": [{\"a\": {\"b\": {\"c\": 0}}}]}]}\n",
+          "note": "four objects inside each other, in the order and in an item"
+        },
+        {
+          "input": "1\n{\"each\": \"items\", \"orders\": [{\"id\": 1, \"items\": [{\"sku\": \"CF\"}, {\"sku\": \"MM\", \"tax\": {\"rate\": 5}}]}]}\n",
+          "note": "the second item has a field that the first one has not"
+        },
+        {
+          "input": "1\n{\"each\": \"items\", \"orders\": [{\"id\": 0, \"note\": \"\", \"tags\": [], \"paid\": false, \"items\": [{\"sku\": \"\"}]}]}\n",
+          "note": "empty words, an empty list and false"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          3,
+          "empty"
+        ],
+        [
+          4,
+          40,
+          3,
+          "deep"
+        ],
+        [
+          5,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          4,
+          "empty"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          90,
+          15,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          12,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          9,
+          "empty"
+        ],
+        [
+          22,
+          40,
+          8,
+          "deep"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First make only one dict for each row, from column name to value. Leave the common list of columns for later.",
+    "A small function that calls itself for an object, with the name so far, gives all the dotted names. Use it for the order without its items, and again for each item.",
+    "An empty or missing list can be treated as a list with one empty object. Take the columns only when all rows are there."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r · c · d)",
+      "space": "O(r · c)",
+      "summary": "List every path of an order as steps, find all columns from these paths first, and then walk from the top of the order again for every single cell."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r · c)",
+      "space": "O(r · c)",
+      "summary": "Flatten each order without its items once, copy that dict for every item and add the item's own fields, and collect the columns from all rows at the end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Nested orders become a sheet with one row per item. Which two losses do you guard against?",
+    "back": "Orders without items (give them one row), and columns that only later rows have (collect the names from all rows before you write the first one)."
+  },
+  "related": [
+    "fde-every-centre-names-columns",
+    "fde-feed-rates-from-nine-mills",
+    "py-railway-yard-desk-json"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Nested JSON Orders ko Rows aur Columns mein Badlo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `orders` aur `each`.",
+      "output_format": "Har case ke liye JSON ki ek line: `columns` aur `rows`, jaise tumne return kiye. `None` `null` ban kar print hota hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ orders ≤ 30`, `0 ≤ items in an order ≤ 10`\n- `at most 6 objects inside each other`\n- Naamon mein chhote letters, digits aur underline hote hain, dot kabhi nahi.",
+      "statement_rules": {
+        "output_when_empty": "Orders na hon to `columns` aur `rows` dono khaali hain.",
+        "no_answer": "Jis row mein kisi column ki value nahi hai, wahan `None` hota hai."
+      },
+      "hints": [
+        "Pehle har row ka sirf ek dict banao, column naam se value tak. Columns ki common list baad ke liye chhodo.",
+        "Object ke liye khud ko bulane wala ek chhota function, ab tak ke naam ke saath, saare dot wale naam de deta hai. Use bina items ke order par chalao, aur phir har item par.",
+        "Khaali ya gayab list ko ek khaali object wali list maan sakte ho. Columns tabhi lo jab saari rows ban chuki hon."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Order ke har raaste ko steps ki tarah likho, pehle unse saare columns nikaalo, aur phir har ek cell ke liye order ke upar se dobara chalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har order ko bina items ke ek baar flat karo, har item ke liye us dict ki copy mein item ke fields jodo, aur ant mein saari rows se columns nikaalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do items wala ek order do rows banata hai. Centre, id aur tags dono par hain."
+            },
+            {
+              "explanation": "Order 72 mein items nahi hain, phir bhi uski row hai, aur jo columns sirf order 73 mein hain wahan `null` hai. Order 73 ke `0` aur `false` bane rehte hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Nested orders se ek row per item wali sheet banti hai. Kin do nuksaanon se bachna hai?",
+        "back": "Bina items wale orders (unhe ek row do), aur wo columns jo sirf baad ki rows mein hain (pehli row likhne se pehle saari rows se naam jodo)."
+      }
+    }
+  }
+}

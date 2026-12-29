@@ -1,0 +1,367 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-delivery-sheets-from-three-yards",
+  "version": 1,
+  "title": "Detect Day-First or Month-First Dates in a Column",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "dates"
+    ],
+    "patterns": [
+      "whole-column-inference",
+      "elimination"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, sheets, numbers and tests; the common trouble of dates written day first in one place and month first in another.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Dates and time zones",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `sent_on` as `YYYY-MM-DD` and `cells`. Every cell that is not empty has two numbers and a year of four digits, with `/` between them.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ len(cells) ≤ 200`\n- in a cell `a/b/year`: `1 ≤ a, b ≤ 31` and `2015 ≤ year ≤ 2035`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A sheet without one date can be read both ways, so its order is \"same\".",
+    "no_answer": "When both orders fit but differ, the yard must be asked, and no date is returned."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-numbers-above-twelve.py"
+      },
+      "expect": "WA",
+      "why": "Uses only the numbers above 12 and forgets that a delivery cannot lie after the day the sheet was sent."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-at-the-first-cells.py"
+      },
+      "expect": "WA",
+      "why": "Judges the order by the first five cells and calls the sheet unclear, or trusts it, although a later cell decides."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-each-cell-for-itself.py"
+      },
+      "expect": "WA",
+      "why": "Lets each cell choose its own order, day first and the other way when that fails, so one sheet mixes both."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"sent_on\": \"2026-07-10\", \"cells\": [\"03/04/2026\", null, \"17/4/2026\", \"5/6/2026\"]}\n",
+          "expected": "{\"dates\": [\"2026-04-03\", null, \"2026-04-17\", \"2026-06-05\"], \"order\": \"day first\"}\n",
+          "explanation": "There is no month 17, so the sheet is not month first. Read day first, every date exists and lies before 10 July. This settles the first cell too: 3 April."
+        },
+        {
+          "input": "3\n{\"sent_on\": \"2026-07-10\", \"cells\": [\"3/4/2026\", \"5/8/2026\"]}\n{\"sent_on\": \"2026-07-10\", \"cells\": [\"3/4/2026\", \"6/6/2026\"]}\n{\"sent_on\": \"2026-07-10\", \"cells\": [\"17/4/2026\", \"4/17/2026\"]}\n",
+          "expected": "{\"dates\": [\"2026-03-04\", \"2026-05-08\"], \"order\": \"month first\"}\n{\"dates\": [], \"order\": \"ask the yard\"}\n{\"dates\": [], \"order\": \"broken\"}\n",
+          "explanation": "In case 1 day first would give 5 August, after the sheet was sent, so it is month first. In case 2 the first cell can be 3 April or 4 March, and nothing decides. In case 3 each order fails at one cell."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"sent_on\": \"2026-01-01\", \"cells\": []}\n",
+          "note": "an empty sheet"
+        },
+        {
+          "input": "1\n{\"sent_on\": \"2026-05-05\", \"cells\": [\"5/5/2026\"]}\n",
+          "note": "one cell that reads the same both ways"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"sent_on\": \"2026-08-05\", \"cells\": [\"5/8/2026\"]}\n{\"sent_on\": \"2026-08-04\", \"cells\": [\"5/8/2026\"]}\n",
+          "note": "a date on the sending day itself is allowed, one day later is not"
+        },
+        {
+          "input": "2\n{\"sent_on\": \"2026-12-31\", \"cells\": [\"12/11/2026\", \"11/12/2026\"]}\n{\"sent_on\": \"2026-12-31\", \"cells\": [\"12/11/2026\", \"11/13/2026\"]}\n",
+          "note": "the numbers 12 and 13"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"sent_on\": \"2026-01-01\", \"cells\": [null, null]}\n",
+          "note": "only empty cells"
+        },
+        {
+          "input": "1\n{\"sent_on\": \"2026-07-10\", \"cells\": [\"1/2/2026\", \"2/3/2026\", \"3/4/2026\", \"4/5/2026\", \"5/6/2026\", \"6/6/2026\", \"7/1/2026\", \"2/28/2026\"]}\n",
+          "note": "only the last of eight cells decides"
+        },
+        {
+          "input": "1\n{\"sent_on\": \"2027-07-10\", \"cells\": [\"29/2/2027\", \"1/1/2027\"]}\n",
+          "note": "29 February in a year that has none"
+        },
+        {
+          "input": "1\n{\"sent_on\": \"2026-09-01\", \"cells\": [\"1/10/2026\", \"2/30/2026\"]}\n",
+          "note": "30 February breaks one order, a late date breaks the other"
+        },
+        {
+          "input": "1\n{\"sent_on\": \"2026-07-10\", \"cells\": [\"1/1/2026\", \"02/02/2026\", null, \"7/7/2026\"]}\n",
+          "note": "every cell alike in both orders"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "small"
+        ],
+        [
+          3,
+          40,
+          8,
+          "late"
+        ],
+        [
+          4,
+          40,
+          8,
+          "fresh"
+        ],
+        [
+          5,
+          60,
+          4,
+          "small"
+        ],
+        [
+          6,
+          60,
+          12,
+          "late"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          200,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          200,
+          "late"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          30,
+          "late"
+        ],
+        [
+          22,
+          150,
+          30,
+          "small"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A sheet was sent on 10 July 2026 and has the cell `5/8/2026`. Does it say something about the order?",
+    "Do not decide cell by cell. Read the whole sheet once with each order, as if you believed it.",
+    "Write a helper that reads all cells in one order and gives the list, or `None` as soon as a date does not exist or lies too late. Then compare its two results."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · d) per case, for the d days of the calendar",
+      "space": "O(n + d)",
+      "summary": "Write out every day up to the sending day in both styles, and look each cell up in the two lists."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per case",
+      "space": "O(n)",
+      "summary": "Read the whole column with each order, drop an order at its first impossible date, and let the surviving readings decide."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A column has 03/04/2026 in it. How do you decide between 3 April and 4 March?",
+    "back": "Not from this cell. Read the whole column in both orders, and drop an order that gives a date that does not exist or cannot be true. If both survive and differ, ask the customer."
+  },
+  "related": [
+    "fde-old-machine-register",
+    "fde-handover-dates-as-numbers",
+    "fde-promised-crane-day"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Column mein Day-First ya Month-First Dates Pehchano",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `sent_on` (`YYYY-MM-DD`) aur `cells`. Jo cell khaali nahi, usme do number aur chaar digit ka saal hai, beech mein `/`.",
+      "output_format": "Har case ke liye JSON ki ek line: jo dict tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ len(cells) ≤ 200`\n- cell `a/b/year` mein `1 ≤ a, b ≤ 31` aur `2015 ≤ year ≤ 2035`",
+      "statement_rules": {
+        "output_when_empty": "Jis sheet mein ek bhi date nahi, wo dono tarah padhi ja sakti hai, isliye order \"same\" hai.",
+        "no_answer": "Dono kram theek baithein par dates alag hon to yard se poochna hai, aur koi date return nahi hoti."
+      },
+      "hints": [
+        "Ek sheet 10 July 2026 ko bheji gayi aur usme cell `5/8/2026` hai. Kya isse kram ke baare mein kuch pata chalta hai?",
+        "Cell cell karke faisla mat karo. Poori sheet ek baar har kram se padho, jaise tum us par yakeen karte ho.",
+        "Ek helper likho jo saare cells ek kram mein padhe aur list de, ya jaise hi koi date calendar mein na ho ya bahut baad ki ho, `None` de. Phir uske dono nateeje milao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bhejne ke din tak ka har din dono style mein likh lo, aur har cell ko dono lists mein dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Poora column har kram se padho, pehli namumkin date par us kram ko hata do, aur jo padhaai bachi wahi faisla kare."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "17 number ka mahina nahi hota, isliye sheet month first nahi hai. Day first padhne par har date calendar mein hai aur 10 July se pehle ki hai. Isse pehla cell bhi tay ho jaata hai: 3 April."
+            },
+            {
+              "explanation": "Case 1 mein day first se 5 August aata, sheet bhejne ke baad, isliye month first. Case 2 mein pehla cell 3 April bhi ho sakta hai aur 4 March bhi, aur kuch tay nahi karta. Case 3 mein har kram ek cell par fail hota hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Column mein 03/04/2026 hai. 3 April aur 4 March mein se kaise chunoge?",
+        "back": "Is cell se nahi. Poora column dono kram se padho, aur jo kram aisi date de jo calendar mein nahi ya sach nahi ho sakti, use hatao. Dono bachein aur alag hon to customer se poocho."
+      }
+    }
+  }
+}

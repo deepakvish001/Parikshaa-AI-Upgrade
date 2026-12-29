@@ -1,0 +1,384 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-notes-on-the-wrong-part",
+  "version": 1,
+  "title": "Stable Content-Based IDs for Manual Parts",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "retrieval"
+    ],
+    "patterns": [
+      "content-hash",
+      "stable-id"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, manual, numbers and tests; the common practice of making an ID from the content and its place in the headings.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f7",
+      "module": "Preparing the documents",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `old` and `new`, the parts of the two editions.",
+  "output_format": "For every case one line of JSON: `ids`, which is `\"ok\"` if promises 1 and 2 are kept and otherwise says what is wrong; and `notes`, for each part of the new edition the place (from 1) of the old part with the same ID, or `null`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ parts ≤ 100` in an edition\n- `0 ≤ headings ≤ 5` in a path\n- `0 ≤ characters ≤ 300` in a text",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "parts",
+      "type": "int",
+      "min": 0,
+      "max": 100,
+      "note": "of one edition"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An edition without parts gives an empty list of IDs.",
+    "case": "Small and capital letters differ. A changed letter is changed content."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-from-the-top.py"
+      },
+      "expect": "WA",
+      "why": "Numbers the parts from top to bottom, so one page in front moves every note to another part."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-copies-share-an-id.py"
+      },
+      "expect": "WA",
+      "why": "Makes the ID from the content alone, so a warning that stands twice in the same section gives two parts one ID."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-headings-run-together.py"
+      },
+      "expect": "WA",
+      "why": "Joins model, headings and text with spaces, so a sentence that became a heading still seems to be the same part."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-line-breaks-count.py"
+      },
+      "expect": "WA",
+      "why": "Hashes the text as it came, so the same sentence with another line break gets a new ID and loses its notes."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"old\": [{\"model\": \"TR-20\", \"path\": [\"Seal\"], \"page\": 4, \"text\": \"Pull the ring.\"}, {\"model\": \"TR-20\", \"path\": [\"Oil\"], \"page\": 5, \"text\": \"Fill to the red line.\"}], \"new\": [{\"model\": \"TR-20\", \"path\": [\"Seal\"], \"page\": 4, \"text\": \"Pull the ring.\"}, {\"model\": \"TR-20\", \"path\": [\"Oil\"], \"page\": 6, \"text\": \"Fill to the red line.\"}, {\"model\": \"TR-20\", \"path\": [\"Test\"], \"page\": 7, \"text\": \"Listen for noise.\"}]}\n",
+          "expected": "{\"ids\": \"ok\", \"notes\": [1, 2, null]}\n",
+          "explanation": "Both old parts are in the new edition. The second moved from page 5 to page 6, but the page is not content. The third part is new."
+        },
+        {
+          "input": "1\n{\"old\": [{\"model\": \"TR-20\", \"path\": [\"Seal\"], \"page\": 1, \"text\": \"Switch off.\"}, {\"model\": \"TR-20\", \"path\": [\"Seal\"], \"page\": 2, \"text\": \"Switch off.\"}, {\"model\": \"TR-20\", \"path\": [\"Seal\", \"Kit 4\"], \"page\": 2, \"text\": \"Oil the ring.\"}], \"new\": [{\"model\": \"TR-20\", \"path\": [], \"page\": 1, \"text\": \"Read this first.\"}, {\"model\": \"TR-20\", \"path\": [\"Seal\"], \"page\": 2, \"text\": \"Switch\\n off.\"}, {\"model\": \"TR-20\", \"path\": [\"Seal\"], \"page\": 3, \"text\": \"Kit 4 Oil the ring.\"}, {\"model\": \"TR-20\", \"path\": [\"Seal\"], \"page\": 3, \"text\": \"Switch off.\"}, {\"model\": \"TR-20\", \"path\": [\"Seal\"], \"page\": 3, \"text\": \"Switch off.\"}]}\n",
+          "expected": "{\"ids\": \"ok\", \"notes\": [null, 1, null, 2, null]}\n",
+          "explanation": "\"Switch off.\" is there twice in the old edition and three times in the new one. The first two copies keep their IDs, the third is new. A line break is only white space. \"Kit 4\" was a heading and is now a part of the text, so this is other content."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"old\": [], \"new\": []}\n",
+          "note": "two empty editions"
+        },
+        {
+          "input": "1\n{\"old\": [], \"new\": [{\"model\": \"TR-20\", \"path\": [], \"page\": 1, \"text\": \"Read this first.\"}]}\n",
+          "note": "the first edition of all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"old\": [{\"model\": \"TR-20\", \"path\": [\"Seal\"], \"page\": 1, \"text\": \"\"}], \"new\": [{\"model\": \"TR-20\", \"path\": [\"Seal\"], \"page\": 1, \"text\": \" \\n \"}, {\"model\": \"TR-20\", \"path\": [\"Seal\"], \"page\": 1, \"text\": \"\"}]}\n",
+          "note": "a part whose text is empty or only white space"
+        },
+        {
+          "input": "1\n{\"old\": [{\"model\": \"TR-20\", \"path\": [\"Seal\"], \"page\": 1, \"text\": \"Tighten the four screws crosswise and wait for a minute. Tighten the four screws crosswise and wait for a minute. Tighten to 12 Nm\"}], \"new\": [{\"model\": \"TR-20\", \"path\": [\"Seal\"], \"page\": 1, \"text\": \"Tighten the four screws crosswise and wait for a minute. Tighten the four screws crosswise and wait for a minute. Tighten to 12 Nn\"}, {\"model\": \"TR-20\", \"path\": [\"Seal\"], \"page\": 1, \"text\": \"Tighten the four screws crosswise and wait for a minute. Tighten the four screws crosswise and wait for a minute. Tighten to 12 Nm\"}]}\n",
+          "note": "a long text that differs only in its last letter"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"old\": [{\"model\": \"TR-20\", \"path\": [\"Seal\"], \"page\": 1, \"text\": \"a\"}, {\"model\": \"TR-20\", \"path\": [\"Seal\"], \"page\": 1, \"text\": \"b\"}], \"new\": [{\"model\": \"TR-20\", \"path\": [], \"page\": 1, \"text\": \"new\"}, {\"model\": \"TR-20\", \"path\": [\"Seal\"], \"page\": 2, \"text\": \"a\"}, {\"model\": \"TR-20\", \"path\": [\"Seal\"], \"page\": 2, \"text\": \"b\"}]}\n",
+          "note": "a page in front of everything"
+        },
+        {
+          "input": "1\n{\"old\": [{\"model\": \"TR-20\", \"path\": [\"Seal\"], \"page\": 1, \"text\": \"a\"}, {\"model\": \"TR-20\", \"path\": [\"Oil\"], \"page\": 2, \"text\": \"a\"}], \"new\": [{\"model\": \"TR-20\", \"path\": [\"Oil\"], \"page\": 1, \"text\": \"a\"}, {\"model\": \"TR-20\", \"path\": [\"Seal\"], \"page\": 2, \"text\": \"a\"}]}\n",
+          "note": "two sections change places"
+        },
+        {
+          "input": "1\n{\"old\": [{\"model\": \"TR-20\", \"path\": [\"Oil\"], \"page\": 1, \"text\": \"Fill it.\"}], \"new\": [{\"model\": \"TR-40\", \"path\": [\"Oil\"], \"page\": 1, \"text\": \"Fill it.\"}, {\"model\": \"TR-20\", \"path\": [\"Oil\"], \"page\": 9, \"text\": \"Fill it.\"}]}\n",
+          "note": "the same sentence for two models"
+        },
+        {
+          "input": "1\n{\"old\": [{\"model\": \"TR-20\", \"path\": [\"Oil\"], \"page\": 1, \"text\": \"Stop.\"}, {\"model\": \"TR-20\", \"path\": [\"Oil\"], \"page\": 2, \"text\": \"Stop.\"}, {\"model\": \"TR-20\", \"path\": [\"Oil\"], \"page\": 3, \"text\": \"Stop.\"}], \"new\": [{\"model\": \"TR-20\", \"path\": [\"Oil\"], \"page\": 1, \"text\": \"Stop.\"}, {\"model\": \"TR-20\", \"path\": [\"Oil\"], \"page\": 2, \"text\": \"Stop.\"}]}\n",
+          "note": "one copy fewer than before"
+        },
+        {
+          "input": "1\n{\"old\": [{\"model\": \"TR-20\", \"path\": [\"तेल\", \"Ω\"], \"page\": 1, \"text\": \"80 °C\"}, {\"model\": \"TR-20\", \"path\": [\"Seal\", \"Kit\"], \"page\": 1, \"text\": \"x\"}], \"new\": [{\"model\": \"TR-20\", \"path\": [\"Kit\", \"Seal\"], \"page\": 1, \"text\": \"x\"}, {\"model\": \"TR-20\", \"path\": [\"तेल\", \"Ω\"], \"page\": 1, \"text\": \"80 °C\"}]}\n",
+          "note": "the headings in another order, and letters outside English"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          10,
+          "copies"
+        ],
+        [
+          4,
+          40,
+          6,
+          "glue"
+        ],
+        [
+          5,
+          40,
+          10,
+          "spaces"
+        ],
+        [
+          6,
+          60,
+          10,
+          "calm"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          95,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          95,
+          "copies"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "copies"
+        ],
+        [
+          22,
+          200,
+          8,
+          "glue"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What of a part stays the same when a page is put in front of it? Only this may go into the ID.",
+    "A content can be 300 letters long and an ID only 40. `hashlib.sha256(data).hexdigest()` makes 64 hex letters from any bytes, always the same ones, and the first 30 are enough.",
+    "Count, inside one edition, how often you have met a content so far, and let this number go into the ID. Take care that a path `[\"Seal\", \"Kit\"]` and a path `[\"Seal Kit\"]` do not become the same text."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(a * b) for editions of a and b parts",
+      "space": "O(a + b)",
+      "summary": "Without any ID: for the k-th copy of a content in the new edition look through the old one for its k-th copy."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) for n letters",
+      "space": "O(p) for p parts",
+      "summary": "Hash the model, the path and the tidied text together with the number of the copy, written so that their borders stay visible."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What goes into the ID of a part of a document, and what does not?",
+    "back": "Its content and its headings, with their borders kept, and the number of the copy among equal ones. Not its place, its page or the date."
+  },
+  "related": [
+    "fde-seal-number-nobody-finds",
+    "fde-embedding-bill-every-night",
+    "fde-new-file-new-numbers",
+    "fde-which-pump-is-it-about"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Manual ke Parts ke liye Content se Bani Pakki IDs",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `old` aur `new`, yaani dono editions ke parts.",
+      "output_format": "Har case ke liye JSON ki ek line: `ids`, jo `\"ok\"` hai agar vaade 1 aur 2 nibhe, warna batata hai ki kya galat hai; aur `notes`, naye edition ke har part ke liye us purane part ki jagah (1 se gin kar) jiski ID wahi hai, ya `null`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ parts ≤ 100`, ek edition mein\n- `0 ≤ headings ≤ 5`, ek path mein\n- `0 ≤ characters ≤ 300`, ek text mein",
+      "statement_rules": {
+        "output_when_empty": "Bina parts wale edition ka jawab IDs ki khaali list hai.",
+        "case": "Chhote aur bade letters alag hain. Badla hua letter matlab badla hua content."
+      },
+      "hints": [
+        "Part ke aage ek page jud jaaye to part ka kya kya wahi rehta hai? Sirf wahi ID mein ja sakta hai.",
+        "Content 300 letters ka ho sakta hai aur ID sirf 40 ki. `hashlib.sha256(data).hexdigest()` kisi bhi bytes se 64 hex letters banata hai, hamesha wahi, aur pehle 30 kaafi hain.",
+        "Ek edition ke andar gino ki koi content ab tak kitni baar mila, aur ye number ID mein daalo. Dhyaan rakho ki path `[\"Seal\", \"Kit\"]` aur path `[\"Seal Kit\"]` ek hi text na ban jaayein."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bina kisi ID ke: naye edition mein content ki k-vi copy ke liye purane mein uski k-vi copy dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Model, path aur saaf kiye text ka hash lo, copy ke number ke saath, aise likh kar ki unki seemaayein dikhti rahein."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono purane parts naye edition mein hain. Doosra page 5 se page 6 par gaya, par page content nahi hai. Teesra part naya hai."
+            },
+            {
+              "explanation": "\"Switch off.\" purane edition mein do baar hai aur naye mein teen baar. Pehli do copies ki IDs wahi rehti hain, teesri nayi hai. Line break sirf white space hai. \"Kit 4\" heading thi aur ab text ka hissa hai, isliye ye alag content hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Document ke part ki ID mein kya jaata hai, aur kya nahi?",
+        "back": "Uska content aur uski headings, seemaaon ke saath, aur barabar parts mein uski copy ka number. Uski jagah, page ya date nahi."
+      }
+    }
+  }
+}

@@ -1,0 +1,383 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-forty-thousand-red-lines",
+  "version": 1,
+  "title": "Group Error Lines by Pattern",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1130,
+  "tags": {
+    "topics": [
+      "logs",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "regex-normalise",
+      "group-and-count",
+      "stable-sort"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, rules and tests; the common practice of grouping log messages after masking their numbers.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "Reading their logs",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `lines` and `top`.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of lines in a case ≤ 4000`\n- `1 ≤ top ≤ 20`\n- `1 ≤ length of a text ≤ 200`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "top",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without lines, groups is an empty list, and kinds and rest are 0.",
+    "ties": "Of two equally big groups the one whose first line stands earlier in the list comes first."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-codes-are-numbers-too.py"
+      },
+      "expect": "WA",
+      "why": "Masks every number, also the one in an error code, so E42 and E43 with two different causes become one group."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-whole-words-only.py"
+      },
+      "expect": "WA",
+      "why": "Masks only numbers that stand alone as a word, so \"3021ms\" and \"2987ms\" make a group for every waiting time."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-names-stay.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the names in quotes as they are, so each client gets a group of his own."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ties-by-text.py"
+      },
+      "expect": "WA",
+      "why": "Sorts equally big groups by their text, so the one that began the trouble can fall out of the short list."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"lines\": [{\"at\": \"09:15:02\", \"text\": \"queue full: 512\"}, {\"at\": \"09:15:02\", \"text\": \"order 5521 refused: price 1,820.50 too high\"}, {\"at\": \"09:15:03\", \"text\": \"order 77 refused: price 96 too high\"}, {\"at\": \"09:15:04\", \"text\": \"queue full: 9\"}, {\"at\": \"09:15:09\", \"text\": \"order 78 refused: price 96.5 too high\"}], \"top\": 1}\n",
+          "expected": "{\"groups\": [{\"count\": 3, \"example\": \"order 5521 refused: price 1,820.50 too high\", \"first\": \"09:15:02\", \"pattern\": \"order # refused: price # too high\"}], \"kinds\": 2, \"rest\": 2}\n",
+          "explanation": "Three lines are the same refusal with other numbers. The two lines about the queue form the second group, which is not shown because `top` is 1."
+        },
+        {
+          "input": "1\n{\"lines\": [{\"at\": \"09:20:00\", \"text\": \"E42: no answer after 3021ms\"}, {\"at\": \"09:20:01\", \"text\": \"E43: no answer after 9ms\"}, {\"at\": \"09:20:02\", \"text\": \"login of \\\"K. Iyer 2\\\" failed.\"}, {\"at\": \"09:20:05\", \"text\": \"login of \\\"Zoya\\\" failed.\"}, {\"at\": \"09:20:06\", \"text\": \"E42: no answer after 2,987ms\"}], \"top\": 5}\n",
+          "expected": "{\"groups\": [{\"count\": 2, \"example\": \"E42: no answer after 3021ms\", \"first\": \"09:20:00\", \"pattern\": \"E42: no answer after #ms\"}, {\"count\": 2, \"example\": \"login of \\\"K. Iyer 2\\\" failed.\", \"first\": \"09:20:02\", \"pattern\": \"login of \\\"*\\\" failed.\"}, {\"count\": 1, \"example\": \"E43: no answer after 9ms\", \"first\": \"09:20:01\", \"pattern\": \"E43: no answer after #ms\"}], \"kinds\": 3, \"rest\": 0}\n",
+          "explanation": "The code stays, the waiting time does not. The groups of `E42` and of the login both have two lines; `E42` appeared first."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"lines\": [], \"top\": 3}\n",
+          "note": "no lines at all"
+        },
+        {
+          "input": "1\n{\"lines\": [{\"at\": \"09:15:00\", \"text\": \"7\"}], \"top\": 1}\n",
+          "note": "the text is only a number"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"lines\": [{\"at\": \"09:15:00\", \"text\": \"a 1\"}, {\"at\": \"09:15:00\", \"text\": \"b 1\"}], \"top\": 2}\n",
+          "note": "exactly top groups: nothing is left over"
+        },
+        {
+          "input": "1\n{\"lines\": [{\"at\": \"09:15:00\", \"text\": \"z 1\"}, {\"at\": \"09:15:00\", \"text\": \"b 1\"}, {\"at\": \"09:15:00\", \"text\": \"a 1\"}], \"top\": 2}\n",
+          "note": "one group more than top, all equally big"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"lines\": [{\"at\": \"09:15:00\", \"text\": \"sent 5.\"}, {\"at\": \"09:15:01\", \"text\": \"sent 5.5.\"}, {\"at\": \"09:15:02\", \"text\": \"sent 1, then 2,\"}, {\"at\": \"09:15:03\", \"text\": \"sent 1,000, then 2,\"}, {\"at\": \"09:15:04\", \"text\": \"sent 5\"}], \"top\": 9}\n",
+          "note": "dots and commas that end a sentence stay"
+        },
+        {
+          "input": "1\n{\"lines\": [{\"at\": \"09:15:00\", \"text\": \"gw v2.10 down\"}, {\"at\": \"09:15:01\", \"text\": \"gw v2.11 down\"}, {\"at\": \"09:15:02\", \"text\": \"gw 2.10 down\"}, {\"at\": \"09:15:03\", \"text\": \"gw 3 down\"}], \"top\": 9}\n",
+          "note": "a letter before the number: all of the number stays"
+        },
+        {
+          "input": "1\n{\"lines\": [{\"at\": \"09:15:00\", \"text\": \"client AM-204 locked\"}, {\"at\": \"09:15:01\", \"text\": \"client AM-9 locked\"}, {\"at\": \"09:15:02\", \"text\": \"client BK-9 locked\"}], \"top\": 9}\n",
+          "note": "a dash is not a letter"
+        },
+        {
+          "input": "1\n{\"lines\": [{\"at\": \"09:15:00\", \"text\": \"\\\"\\\" and \\\"A1 2\\\" differ\"}, {\"at\": \"09:15:01\", \"text\": \"\\\"x\\\" and \\\"\\\" differ\"}, {\"at\": \"09:15:02\", \"text\": \"k\\\"77\\\"5\"}, {\"at\": \"09:15:03\", \"text\": \"k\\\"\\\"66\"}], \"top\": 9}\n",
+          "note": "quotes: empty, with digits, two in one line, and touching letters"
+        },
+        {
+          "input": "1\n{\"lines\": [{\"at\": \"09:15:00\", \"text\": \"at 09:15:02 -12.5%/3\"}, {\"at\": \"09:15:01\", \"text\": \"at 9:5:2 -7%/33\"}, {\"at\": \"09:15:02\", \"text\": \"at 9..5 1,,2\"}, {\"at\": \"09:15:03\", \"text\": \"at 10..6 7,,8\"}], \"top\": 1}\n",
+          "note": "numbers next to times, slashes and signs"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          15,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          12,
+          "codes"
+        ],
+        [
+          4,
+          40,
+          12,
+          "names"
+        ],
+        [
+          5,
+          40,
+          30,
+          "mix"
+        ],
+        [
+          6,
+          40,
+          40,
+          "codes"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2,
+          4000,
+          "full"
+        ],
+        [
+          12,
+          3,
+          2500,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          30,
+          "codes"
+        ],
+        [
+          22,
+          60,
+          30,
+          "names"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the patterns of the two lines in the statement by hand. Which characters decided what stays?",
+    "Do the quotes first, because a name in quotes can hold digits. Then look for a whole number at once, not digit by digit.",
+    "`re.sub` accepts a function: it gets each whole number, looks at the character before it, and gives back `#` or the number itself."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · g) per case, g the number of groups",
+      "space": "O(g)",
+      "summary": "Read each text character by character to build its pattern, and look it up in a plain list of the groups so far."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total length + g log g) per case",
+      "space": "O(g)",
+      "summary": "Two substitutions make the pattern, a dict in order of first appearance counts it, and a stable sort by size keeps that order for ties."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Before you group log lines by their text, what do you replace, and what must stay?",
+    "back": "Replace what changes from case to case: amounts, IDs, times, quoted names. Keep what names the error: codes like E42. Do whole numbers at once, not single digits."
+  },
+  "related": [
+    "fde-errors-tripled-after-release",
+    "fde-whom-the-broker-must-call",
+    "py-school-notice-hide-phones"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Error Lines ko Pattern se Group Karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `lines` aur `top`.",
+      "output_format": "Har case ke liye JSON ki ek line: wo dict jo tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of lines in a case ≤ 4000`\n- `1 ≤ top ≤ 20`\n- `1 ≤ length of a text ≤ 200`",
+      "statement_rules": {
+        "output_when_empty": "Lines na hon to groups khaali list hai, aur kinds aur rest 0 hain.",
+        "ties": "Do barabar groups mein wo pehle aata hai jiski pehli line list mein pehle hai."
+      },
+      "hints": [
+        "Statement ki dono lines ke pattern haath se likho. Kaunse characters ne tay kiya ki kya rahega?",
+        "Pehle quotes karo, kyunki quotes wale naam mein digits ho sakte hain. Phir ek baar mein poora number dhoondo, digit-digit nahi.",
+        "`re.sub` ek function bhi leta hai: use har poora number milta hai, wo usse pehle ka character dekhta hai, aur `#` ya wahi number wapas deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har text ko character-character padhkar pattern banao, aur use ab tak ke groups ki seedhi list mein dhoondo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do substitutions pattern banate hain, pehli baar dikhne ke kram wala dict ginta hai, aur size par stable sort barabar groups ka kram bachata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teen lines wahi refusal hain, bas numbers alag hain. Queue wali do lines doosra group hain, jo nahi dikhta kyunki `top` 1 hai."
+            },
+            {
+              "explanation": "Code rehta hai, wait ka time nahi. `E42` aur login, dono groups mein do lines hain; `E42` pehle dikha."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Log lines ko text se group karne se pehle kya badalte ho, aur kya rehna chahiye?",
+        "back": "Jo har baar badalta hai use badlo: amounts, IDs, times, quotes wale naam. Jo error ka naam hai use rakho: E42 jaise codes. Poora number ek saath badlo, ek-ek digit nahi."
+      }
+    }
+  }
+}

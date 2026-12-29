@@ -1,0 +1,433 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-early-bread-in-yesterday",
+  "version": 1,
+  "title": "Fix: Early Morning Bills Counted in Yesterday's Report",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "reports",
+      "time"
+    ],
+    "patterns": [
+      "time-zone-day-boundary",
+      "half-open-window"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, bakery chain, numbers and tests; the common slip of cutting days in UTC when the customer's day is on the wall clock.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "The number is wrong",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one report as JSON: `first`, `last`, `branches`, a list of `{\"name\", \"clock\", \"day_starts\"}`, and `bills`, a list of `{\"branch\", \"at\", \"paise\"}` in any order. The given program reads it, plays the store and calls your function once for each branch.",
+  "output_format": "For every case one line of JSON: a dict from the name of each branch to the list that you returned for it.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of branches ≤ 4`\n- `-720 ≤ clock ≤ 840`\n- `0 ≤ day_starts ≤ 360`\n- `1 ≤ days from first to last ≤ 31`\n- `0 ≤ number of bills ≤ 60, 1 ≤ paise ≤ 10000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "branches",
+      "type": "int",
+      "min": 1,
+      "max": 4,
+      "note": "how many branches"
+    },
+    {
+      "name": "clock",
+      "type": "int",
+      "min": -720,
+      "max": 840,
+      "note": "minutes ahead of UTC"
+    },
+    {
+      "name": "day_starts",
+      "type": "int",
+      "min": 0,
+      "max": 360,
+      "note": "minutes after midnight on the wall clock"
+    },
+    {
+      "name": "bills",
+      "type": "int",
+      "min": 0,
+      "max": 60,
+      "note": "how many bills"
+    },
+    {
+      "name": "paise",
+      "type": "int",
+      "min": 1,
+      "max": 10000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A day without a bill is still in the list, with bills 0, paise 0 and opened None.",
+    "ties": "Several bills at the same second all count; they give the same opened."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-found.py"
+      },
+      "expect": "WA",
+      "why": "The program as it was found: it asks for and sorts the bills by UTC days, so the wall clock of the branch is only in the opened column."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-right-date-wrong-question.py"
+      },
+      "expect": "WA",
+      "why": "Gives each bill its right date, but still asks the store for UTC days, so the early bills of the first day never arrive."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-goes-the-other-way.py"
+      },
+      "expect": "WA",
+      "why": "Adds the clock when it asks the store, although going from the wall to UTC means taking it away."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-clock-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Writes the clock of the branch that complained into the code, so every branch in another country is still wrong."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-late-bills-in-the-next-day.py"
+      },
+      "expect": "WA",
+      "why": "Uses the wall clock but forgets where the working day begins, so bills after midnight go to the next date."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"first\": \"2026-03-16\", \"last\": \"2026-03-16\", \"branches\": [{\"name\": \"Kothrud\", \"clock\": 330, \"day_starts\": 240}], \"bills\": [{\"branch\": \"Kothrud\", \"at\": \"2026-03-16T12:15:00Z\", \"paise\": 12000}, {\"branch\": \"Kothrud\", \"at\": \"2026-03-16T10:00:00Z\", \"paise\": 45000}]}\n",
+          "expected": "{\"Kothrud\": [{\"bills\": 2, \"day\": \"2026-03-16\", \"opened\": \"15:30\", \"paise\": 57000}]}\n",
+          "explanation": "On this Monday the shop opened only after lunch. Its first bill is at 10:00 UTC, which is 15:30 on the wall, and both bills are in the middle of the day."
+        },
+        {
+          "input": "2\n{\"first\": \"2026-03-15\", \"last\": \"2026-03-16\", \"branches\": [{\"name\": \"Kothrud\", \"clock\": 330, \"day_starts\": 240}], \"bills\": [{\"branch\": \"Kothrud\", \"at\": \"2026-03-14T23:30:00Z\", \"paise\": 20000}, {\"branch\": \"Kothrud\", \"at\": \"2026-03-15T23:35:00Z\", \"paise\": 30000}, {\"branch\": \"Kothrud\", \"at\": \"2026-03-16T08:00:00Z\", \"paise\": 50000}]}\n{\"first\": \"2026-03-15\", \"last\": \"2026-03-16\", \"branches\": [{\"name\": \"Dubai Creek\", \"clock\": 240, \"day_starts\": 240}], \"bills\": [{\"branch\": \"Dubai Creek\", \"at\": \"2026-03-15T21:30:00Z\", \"paise\": 700}, {\"branch\": \"Dubai Creek\", \"at\": \"2026-03-16T00:00:00Z\", \"paise\": 900}]}\n",
+          "expected": "{\"Kothrud\": [{\"bills\": 1, \"day\": \"2026-03-15\", \"opened\": \"05:00\", \"paise\": 20000}, {\"bills\": 2, \"day\": \"2026-03-16\", \"opened\": \"05:05\", \"paise\": 80000}]}\n{\"Dubai Creek\": [{\"bills\": 1, \"day\": \"2026-03-15\", \"opened\": \"01:30\", \"paise\": 700}, {\"bills\": 1, \"day\": \"2026-03-16\", \"opened\": \"04:00\", \"paise\": 900}]}\n",
+          "explanation": "Case 1: the first two bills are at 05:00 on Sunday and 05:05 on Monday on the wall. Case 2: 01:30 at night still belongs to Sunday's working day, and 04:00 exactly begins Monday's."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"first\": \"2026-03-16\", \"last\": \"2026-03-16\", \"branches\": [{\"name\": \"Kothrud\", \"clock\": 330, \"day_starts\": 0}], \"bills\": []}\n",
+          "note": "one day, no bills"
+        },
+        {
+          "input": "1\n{\"first\": \"2026-03-16\", \"last\": \"2026-03-16\", \"branches\": [{\"name\": \"Kothrud\", \"clock\": 330, \"day_starts\": 0}], \"bills\": [{\"branch\": \"Kothrud\", \"at\": \"2026-03-15T18:30:00Z\", \"paise\": 100}]}\n",
+          "note": "one bill at midnight on the wall, and the day begins at midnight"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"first\": \"2026-03-16\", \"last\": \"2026-03-16\", \"branches\": [{\"name\": \"Kothrud\", \"clock\": 330, \"day_starts\": 240}], \"bills\": [{\"branch\": \"Kothrud\", \"at\": \"2026-03-15T22:29:59Z\", \"paise\": 1}, {\"branch\": \"Kothrud\", \"at\": \"2026-03-15T22:30:00Z\", \"paise\": 10}, {\"branch\": \"Kothrud\", \"at\": \"2026-03-16T22:29:59Z\", \"paise\": 100}, {\"branch\": \"Kothrud\", \"at\": \"2026-03-16T22:30:00Z\", \"paise\": 1000}]}\n",
+          "note": "the first and the last second of the day, and the seconds beside them"
+        },
+        {
+          "input": "1\n{\"first\": \"2026-03-16\", \"last\": \"2026-03-17\", \"branches\": [{\"name\": \"Kiritimati\", \"clock\": 840, \"day_starts\": 360}, {\"name\": \"Far West\", \"clock\": -720, \"day_starts\": 0}], \"bills\": [{\"branch\": \"Kiritimati\", \"at\": \"2026-03-15T16:00:00Z\", \"paise\": 5}, {\"branch\": \"Kiritimati\", \"at\": \"2026-03-16T15:59:59Z\", \"paise\": 7}, {\"branch\": \"Far West\", \"at\": \"2026-03-16T12:00:00Z\", \"paise\": 11}, {\"branch\": \"Far West\", \"at\": \"2026-03-18T11:59:59Z\", \"paise\": 13}]}\n",
+          "note": "the clocks farthest ahead and farthest behind"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"first\": \"2026-03-16\", \"last\": \"2026-03-17\", \"branches\": [{\"name\": \"Caf\\u00e9 Lisboa\", \"clock\": 0, \"day_starts\": 0}], \"bills\": [{\"branch\": \"Caf\\u00e9 Lisboa\", \"at\": \"2026-03-16T00:00:00Z\", \"paise\": 40}, {\"branch\": \"Caf\\u00e9 Lisboa\", \"at\": \"2026-03-17T23:59:59Z\", \"paise\": 50}]}\n",
+          "note": "a branch whose clock is UTC and whose day begins at midnight"
+        },
+        {
+          "input": "1\n{\"first\": \"2026-03-16\", \"last\": \"2026-03-16\", \"branches\": [{\"name\": \"Jackson Heights\", \"clock\": -300, \"day_starts\": 240}], \"bills\": [{\"branch\": \"Jackson Heights\", \"at\": \"2026-03-17T01:00:00Z\", \"paise\": 800}, {\"branch\": \"Jackson Heights\", \"at\": \"2026-03-16T08:59:59Z\", \"paise\": 900}]}\n",
+          "note": "behind UTC: the evening's bills carry the next date in UTC"
+        },
+        {
+          "input": "1\n{\"first\": \"2025-12-31\", \"last\": \"2026-01-01\", \"branches\": [{\"name\": \"Kothrud\", \"clock\": 330, \"day_starts\": 120}], \"bills\": [{\"branch\": \"Kothrud\", \"at\": \"2025-12-31T19:45:00Z\", \"paise\": 60000}, {\"branch\": \"Kothrud\", \"at\": \"2025-12-31T20:30:00Z\", \"paise\": 70000}]}\n",
+          "note": "the last night of the year"
+        },
+        {
+          "input": "1\n{\"first\": \"2026-02-27\", \"last\": \"2026-03-01\", \"branches\": [{\"name\": \"Thamel\", \"clock\": 345, \"day_starts\": 300}], \"bills\": [{\"branch\": \"Thamel\", \"at\": \"2026-02-26T23:15:00Z\", \"paise\": 3000}, {\"branch\": \"Thamel\", \"at\": \"2026-02-28T23:15:00Z\", \"paise\": 4000}]}\n",
+          "note": "the end of February and a day without bills in the middle"
+        },
+        {
+          "input": "1\n{\"first\": \"2026-03-15\", \"last\": \"2026-03-16\", \"branches\": [{\"name\": \"Kothrud\", \"clock\": 330, \"day_starts\": 240}, {\"name\": \"Dubai Creek\", \"clock\": 240, \"day_starts\": 240}], \"bills\": [{\"branch\": \"Kothrud\", \"at\": \"2026-03-15T23:00:00Z\", \"paise\": 1500}, {\"branch\": \"Dubai Creek\", \"at\": \"2026-03-15T23:00:00Z\", \"paise\": 2500}]}\n",
+          "note": "one moment, two branches, two dates"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          8,
+          "edges"
+        ],
+        [
+          4,
+          40,
+          8,
+          "home"
+        ],
+        [
+          5,
+          60,
+          12,
+          "mix"
+        ],
+        [
+          6,
+          40,
+          20,
+          "month"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          150,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          80,
+          60,
+          "month"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "edges"
+        ],
+        [
+          22,
+          200,
+          12,
+          "home"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take the bill at `2026-03-15T23:35:00Z` in sample 2. What does the clock on the shop's wall show, and which date is on the calendar beside it?",
+    "The program thinks about days twice: once to ask the store, once to put a bill under a date. On whose clock does it think each time?",
+    "From UTC to the wall you add `clock`, from the wall to UTC you take it away. The working day's beginning is a wall time, and the store wants UTC."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(d · b) per branch, for d days and b bills",
+      "space": "O(d)",
+      "summary": "Count every time in minutes and seconds since a fixed day, and for each date look through all bills for those between the beginnings of two working days."
+    },
+    {
+      "name": "optimal",
+      "time": "O(d + b) per branch",
+      "space": "O(d)",
+      "summary": "Think of days on the wall clock only: take the clock away when asking the store, and add it before a bill gets its date."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Five bills on a line of UTC hours, with the working days of a branch drawn as boxes. When you choose another wall clock, the boxes move, and some bills fall into another day.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"clock","kind":"choice","label":{"en":"Branch","hi-Latn":"Branch"},"values":[{"en":"Lisbon","hi-Latn":"Lisbon"},{"en":"Dubai","hi-Latn":"Dubai"},{"en":"Kolkata","hi-Latn":"Kolkata"},{"en":"Tokyo","hi-Latn":"Tokyo"},{"en":"New York","hi-Latn":"New York"}],"start":2}],"marks":[{"type":"rects","boxes":[[-12,0.15,4,0.85]],"tone":"good"},{"type":"rects","boxes":[[4,0.15,28,0.85]],"tone":"mute"},{"type":"rects","boxes":[[28,0.15,36,0.85]],"tone":"mute"},{"type":"dots","points":[[-8,0.5]],"tone":"main","big":true},{"type":"dots","points":[[-8,0.5]],"tone":"second"},{"type":"dots","points":[[-1,0.5]],"tone":"main","big":true},{"type":"dots","points":[[-8,0.5],[-1,0.5]],"tone":"second"},{"type":"dots","points":[[1,0.5]],"tone":"main","big":true},{"type":"rects","boxes":[[-12,0.15,4,0.85]],"tone":"mute"},{"type":"rects","boxes":[[4,0.15,28,0.85]],"tone":"good"},{"type":"dots","points":[[-8,0.5],[-1,0.5],[1,0.5]],"tone":"second"},{"type":"dots","points":[[9,0.5]],"tone":"main","big":true},{"type":"dots","points":[[-8,0.5],[-1,0.5],[1,0.5],[9,0.5]],"tone":"second"},{"type":"dots","points":[[23,0.5]],"tone":"main","big":true},{"type":"rects","boxes":[[-12,0.15,0,0.85]],"tone":"good"},{"type":"rects","boxes":[[0,0.15,24,0.85]],"tone":"mute"},{"type":"rects","boxes":[[24,0.15,36,0.85]],"tone":"mute"},{"type":"rects","boxes":[[-12,0.15,0,0.85]],"tone":"mute"},{"type":"rects","boxes":[[0,0.15,24,0.85]],"tone":"good"},{"type":"rects","boxes":[[-12,0.15,-1.5,0.85]],"tone":"good"},{"type":"rects","boxes":[[-1.5,0.15,22.5,0.85]],"tone":"mute"},{"type":"rects","boxes":[[22.5,0.15,36,0.85]],"tone":"mute"},{"type":"rects","boxes":[[-12,0.15,-1.5,0.85]],"tone":"mute"},{"type":"rects","boxes":[[-1.5,0.15,22.5,0.85]],"tone":"good"},{"type":"rects","boxes":[[22.5,0.15,36,0.85]],"tone":"good"},{"type":"rects","boxes":[[-12,0.15,-5,0.85]],"tone":"good"},{"type":"rects","boxes":[[-5,0.15,19,0.85]],"tone":"mute"},{"type":"rects","boxes":[[19,0.15,36,0.85]],"tone":"mute"},{"type":"rects","boxes":[[-12,0.15,-5,0.85]],"tone":"mute"},{"type":"rects","boxes":[[-5,0.15,19,0.85]],"tone":"good"},{"type":"rects","boxes":[[19,0.15,36,0.85]],"tone":"good"},{"type":"rects","boxes":[[-12,0.15,9,0.85]],"tone":"good"},{"type":"rects","boxes":[[9,0.15,33,0.85]],"tone":"mute"},{"type":"rects","boxes":[[-12,0.15,9,0.85]],"tone":"mute"},{"type":"rects","boxes":[[9,0.15,33,0.85]],"tone":"good"},{"type":"words","at":[-4.0,0.73],"text":{"en":"Sunday","hi-Latn":"Sunday"},"tone":"good"},{"type":"words","at":[16.0,0.73],"text":{"en":"Monday","hi-Latn":"Monday"},"tone":"mute"},{"type":"words","at":[32.0,0.73],"text":{"en":"Tuesday","hi-Latn":"Tuesday"},"tone":"mute"},{"type":"words","at":[-4.0,0.73],"text":{"en":"Sunday","hi-Latn":"Sunday"},"tone":"mute"},{"type":"words","at":[16.0,0.73],"text":{"en":"Monday","hi-Latn":"Monday"},"tone":"good"},{"type":"words","at":[-6.0,0.73],"text":{"en":"Sunday","hi-Latn":"Sunday"},"tone":"good"},{"type":"words","at":[14,0.73],"text":{"en":"Monday","hi-Latn":"Monday"},"tone":"mute"},{"type":"words","at":[30.0,0.73],"text":{"en":"Tuesday","hi-Latn":"Tuesday"},"tone":"mute"},{"type":"words","at":[-6.0,0.73],"text":{"en":"Sunday","hi-Latn":"Sunday"},"tone":"mute"},{"type":"words","at":[14,0.73],"text":{"en":"Monday","hi-Latn":"Monday"},"tone":"good"},{"type":"words","at":[26,0.73],"text":{"en":"Tuesday","hi-Latn":"Tuesday"},"tone":"mute"},{"type":"words","at":[26,0.73],"text":{"en":"Tuesday","hi-Latn":"Tuesday"},"tone":"good"},{"type":"words","at":[-8.5,0.73],"text":{"en":"Sunday","hi-Latn":"Sunday"},"tone":"good"},{"type":"words","at":[6,0.73],"text":{"en":"Monday","hi-Latn":"Monday"},"tone":"mute"},{"type":"words","at":[-8.5,0.73],"text":{"en":"Sunday","hi-Latn":"Sunday"},"tone":"mute"},{"type":"words","at":[6,0.73],"text":{"en":"Monday","hi-Latn":"Monday"},"tone":"good"},{"type":"words","at":[24,0.73],"text":{"en":"Monday","hi-Latn":"Monday"},"tone":"mute"},{"type":"words","at":[24,0.73],"text":{"en":"Monday","hi-Latn":"Monday"},"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"The bill of Sunday 16:00 UTC. The wall clock shows Sunday 16:00 and the day begins at 04:00, so it counts for Sunday.","hi-Latn":"Sunday 16:00 UTC wala bill. Deewar ghadi Sunday 16:00 dikhati hai aur din 04:00 par shuru hota hai, isliye ye Sunday mein gina jaata hai."},"panels":[{"type":"plot","x":[-12,36],"y":[0,1],"marks":[0,1,2,3,35,36,37],"xLabel":{"en":"Hours in UTC, 0 is Monday 00:00","hi-Latn":"UTC ke ghante, 0 yaani Monday 00:00"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Ahead of UTC","hi-Latn":"UTC se aage"},"value":"0 h 00"},{"label":{"en":"UTC","hi-Latn":"UTC"},"value":"16:00"},{"label":{"en":"Wall clock","hi-Latn":"Deewar ghadi"},"value":"16:00","tone":"main"},{"label":{"en":"Working day","hi-Latn":"Kaam ka din"},"value":"Sunday","tone":"good"}]},{"caption":{"en":"The bill of Sunday 23:00 UTC. The wall clock shows Sunday 23:00 and the day begins at 04:00, so it counts for Sunday.","hi-Latn":"Sunday 23:00 UTC wala bill. Deewar ghadi Sunday 23:00 dikhati hai aur din 04:00 par shuru hota hai, isliye ye Sunday mein gina jaata hai."},"panels":[{"type":"plot","x":[-12,36],"y":[0,1],"marks":[0,1,2,4,5,35,36,37],"xLabel":{"en":"Hours in UTC, 0 is Monday 00:00","hi-Latn":"UTC ke ghante, 0 yaani Monday 00:00"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Ahead of UTC","hi-Latn":"UTC se aage"},"value":"0 h 00"},{"label":{"en":"UTC","hi-Latn":"UTC"},"value":"23:00"},{"label":{"en":"Wall clock","hi-Latn":"Deewar ghadi"},"value":"23:00","tone":"main"},{"label":{"en":"Working day","hi-Latn":"Kaam ka din"},"value":"Sunday","tone":"good"}]},{"caption":{"en":"The bill of Monday 01:00 UTC. The wall clock shows Monday 01:00 and the day begins at 04:00, so it counts for Sunday.","hi-Latn":"Monday 01:00 UTC wala bill. Deewar ghadi Monday 01:00 dikhati hai aur din 04:00 par shuru hota hai, isliye ye Sunday mein gina jaata hai."},"panels":[{"type":"plot","x":[-12,36],"y":[0,1],"marks":[0,1,2,6,7,35,36,37],"xLabel":{"en":"Hours in UTC, 0 is Monday 00:00","hi-Latn":"UTC ke ghante, 0 yaani Monday 00:00"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Ahead of UTC","hi-Latn":"UTC se aage"},"value":"0 h 00"},{"label":{"en":"UTC","hi-Latn":"UTC"},"value":"01:00"},{"label":{"en":"Wall clock","hi-Latn":"Deewar ghadi"},"value":"01:00","tone":"main"},{"label":{"en":"Working day","hi-Latn":"Kaam ka din"},"value":"Sunday","tone":"good"}]},{"caption":{"en":"The bill of Monday 09:00 UTC. The wall clock shows Monday 09:00 and the day begins at 04:00, so it counts for Monday.","hi-Latn":"Monday 09:00 UTC wala bill. Deewar ghadi Monday 09:00 dikhati hai aur din 04:00 par shuru hota hai, isliye ye Monday mein gina jaata hai."},"panels":[{"type":"plot","x":[-12,36],"y":[0,1],"marks":[8,9,2,10,11,38,39,37],"xLabel":{"en":"Hours in UTC, 0 is Monday 00:00","hi-Latn":"UTC ke ghante, 0 yaani Monday 00:00"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Ahead of UTC","hi-Latn":"UTC se aage"},"value":"0 h 00"},{"label":{"en":"UTC","hi-Latn":"UTC"},"value":"09:00"},{"label":{"en":"Wall clock","hi-Latn":"Deewar ghadi"},"value":"09:00","tone":"main"},{"label":{"en":"Working day","hi-Latn":"Kaam ka din"},"value":"Monday","tone":"good"}]},{"caption":{"en":"The bill of Monday 23:00 UTC. The wall clock shows Monday 23:00 and the day begins at 04:00, so it counts for Monday.","hi-Latn":"Monday 23:00 UTC wala bill. Deewar ghadi Monday 23:00 dikhati hai aur din 04:00 par shuru hota hai, isliye ye Monday mein gina jaata hai."},"panels":[{"type":"plot","x":[-12,36],"y":[0,1],"marks":[8,9,2,12,13,38,39,37],"xLabel":{"en":"Hours in UTC, 0 is Monday 00:00","hi-Latn":"UTC ke ghante, 0 yaani Monday 00:00"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Ahead of UTC","hi-Latn":"UTC se aage"},"value":"0 h 00"},{"label":{"en":"UTC","hi-Latn":"UTC"},"value":"23:00"},{"label":{"en":"Wall clock","hi-Latn":"Deewar ghadi"},"value":"23:00","tone":"main"},{"label":{"en":"Working day","hi-Latn":"Kaam ka din"},"value":"Monday","tone":"good"}]}]},{"frames":[{"caption":{"en":"The bill of Sunday 16:00 UTC. The wall clock shows Sunday 20:00 and the day begins at 04:00, so it counts for Sunday.","hi-Latn":"Sunday 16:00 UTC wala bill. Deewar ghadi Sunday 20:00 dikhati hai aur din 04:00 par shuru hota hai, isliye ye Sunday mein gina jaata hai."},"panels":[{"type":"plot","x":[-12,36],"y":[0,1],"marks":[14,15,16,3,40,41,42],"xLabel":{"en":"Hours in UTC, 0 is Monday 00:00","hi-Latn":"UTC ke ghante, 0 yaani Monday 00:00"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Ahead of UTC","hi-Latn":"UTC se aage"},"value":"4 h 00"},{"label":{"en":"UTC","hi-Latn":"UTC"},"value":"16:00"},{"label":{"en":"Wall clock","hi-Latn":"Deewar ghadi"},"value":"20:00","tone":"main"},{"label":{"en":"Working day","hi-Latn":"Kaam ka din"},"value":"Sunday","tone":"good"}]},{"caption":{"en":"The bill of Sunday 23:00 UTC. The wall clock shows Monday 03:00 and the day begins at 04:00, so it counts for Sunday.","hi-Latn":"Sunday 23:00 UTC wala bill. Deewar ghadi Monday 03:00 dikhati hai aur din 04:00 par shuru hota hai, isliye ye Sunday mein gina jaata hai."},"panels":[{"type":"plot","x":[-12,36],"y":[0,1],"marks":[14,15,16,4,5,40,41,42],"xLabel":{"en":"Hours in UTC, 0 is Monday 00:00","hi-Latn":"UTC ke ghante, 0 yaani Monday 00:00"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Ahead of UTC","hi-Latn":"UTC se aage"},"value":"4 h 00"},{"label":{"en":"UTC","hi-Latn":"UTC"},"value":"23:00"},{"label":{"en":"Wall clock","hi-Latn":"Deewar ghadi"},"value":"03:00","tone":"main"},{"label":{"en":"Working day","hi-Latn":"Kaam ka din"},"value":"Sunday","tone":"good"}]},{"caption":{"en":"The bill of Monday 01:00 UTC. The wall clock shows Monday 05:00 and the day begins at 04:00, so it counts for Monday.","hi-Latn":"Monday 01:00 UTC wala bill. Deewar ghadi Monday 05:00 dikhati hai aur din 04:00 par shuru hota hai, isliye ye Monday mein gina jaata hai."},"panels":[{"type":"plot","x":[-12,36],"y":[0,1],"marks":[17,18,16,6,7,43,44,42],"xLabel":{"en":"Hours in UTC, 0 is Monday 00:00","hi-Latn":"UTC ke ghante, 0 yaani Monday 00:00"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Ahead of UTC","hi-Latn":"UTC se aage"},"value":"4 h 00"},{"label":{"en":"UTC","hi-Latn":"UTC"},"value":"01:00"},{"label":{"en":"Wall clock","hi-Latn":"Deewar ghadi"},"value":"05:00","tone":"main"},{"label":{"en":"Working day","hi-Latn":"Kaam ka din"},"value":"Monday","tone":"good"}]},{"caption":{"en":"The bill of Monday 09:00 UTC. The wall clock shows Monday 13:00 and the day begins at 04:00, so it counts for Monday.","hi-Latn":"Monday 09:00 UTC wala bill. Deewar ghadi Monday 13:00 dikhati hai aur din 04:00 par shuru hota hai, isliye ye Monday mein gina jaata hai."},"panels":[{"type":"plot","x":[-12,36],"y":[0,1],"marks":[17,18,16,10,11,43,44,42],"xLabel":{"en":"Hours in UTC, 0 is Monday 00:00","hi-Latn":"UTC ke ghante, 0 yaani Monday 00:00"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Ahead of UTC","hi-Latn":"UTC se aage"},"value":"4 h 00"},{"label":{"en":"UTC","hi-Latn":"UTC"},"value":"09:00"},{"label":{"en":"Wall clock","hi-Latn":"Deewar ghadi"},"value":"13:00","tone":"main"},{"label":{"en":"Working day","hi-Latn":"Kaam ka din"},"value":"Monday","tone":"good"}]},{"caption":{"en":"The bill of Monday 23:00 UTC. The wall clock shows Tuesday 03:00 and the day begins at 04:00, so it counts for Monday.","hi-Latn":"Monday 23:00 UTC wala bill. Deewar ghadi Tuesday 03:00 dikhati hai aur din 04:00 par shuru hota hai, isliye ye Monday mein gina jaata hai."},"panels":[{"type":"plot","x":[-12,36],"y":[0,1],"marks":[17,18,16,12,13,43,44,42],"xLabel":{"en":"Hours in UTC, 0 is Monday 00:00","hi-Latn":"UTC ke ghante, 0 yaani Monday 00:00"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Ahead of UTC","hi-Latn":"UTC se aage"},"value":"4 h 00"},{"label":{"en":"UTC","hi-Latn":"UTC"},"value":"23:00"},{"label":{"en":"Wall clock","hi-Latn":"Deewar ghadi"},"value":"03:00","tone":"main"},{"label":{"en":"Working day","hi-Latn":"Kaam ka din"},"value":"Monday","tone":"good"}]}]},{"frames":[{"caption":{"en":"The bill of Sunday 16:00 UTC. The wall clock shows Sunday 21:30 and the day begins at 04:00, so it counts for Sunday.","hi-Latn":"Sunday 16:00 UTC wala bill. Deewar ghadi Sunday 21:30 dikhati hai aur din 04:00 par shuru hota hai, isliye ye Sunday mein gina jaata hai."},"panels":[{"type":"plot","x":[-12,36],"y":[0,1],"marks":[19,20,21,3,40,41,45],"xLabel":{"en":"Hours in UTC, 0 is Monday 00:00","hi-Latn":"UTC ke ghante, 0 yaani Monday 00:00"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Ahead of UTC","hi-Latn":"UTC se aage"},"value":"5 h 30"},{"label":{"en":"UTC","hi-Latn":"UTC"},"value":"16:00"},{"label":{"en":"Wall clock","hi-Latn":"Deewar ghadi"},"value":"21:30","tone":"main"},{"label":{"en":"Working day","hi-Latn":"Kaam ka din"},"value":"Sunday","tone":"good"}]},{"caption":{"en":"The bill of Sunday 23:00 UTC. The wall clock shows Monday 04:30 and the day begins at 04:00, so it counts for Monday.","hi-Latn":"Sunday 23:00 UTC wala bill. Deewar ghadi Monday 04:30 dikhati hai aur din 04:00 par shuru hota hai, isliye ye Monday mein gina jaata hai."},"panels":[{"type":"plot","x":[-12,36],"y":[0,1],"marks":[22,23,21,4,5,43,44,45],"xLabel":{"en":"Hours in UTC, 0 is Monday 00:00","hi-Latn":"UTC ke ghante, 0 yaani Monday 00:00"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Ahead of UTC","hi-Latn":"UTC se aage"},"value":"5 h 30"},{"label":{"en":"UTC","hi-Latn":"UTC"},"value":"23:00"},{"label":{"en":"Wall clock","hi-Latn":"Deewar ghadi"},"value":"04:30","tone":"main"},{"label":{"en":"Working day","hi-Latn":"Kaam ka din"},"value":"Monday","tone":"good"}]},{"caption":{"en":"The bill of Monday 01:00 UTC. The wall clock shows Monday 06:30 and the day begins at 04:00, so it counts for Monday.","hi-Latn":"Monday 01:00 UTC wala bill. Deewar ghadi Monday 06:30 dikhati hai aur din 04:00 par shuru hota hai, isliye ye Monday mein gina jaata hai."},"panels":[{"type":"plot","x":[-12,36],"y":[0,1],"marks":[22,23,21,6,7,43,44,45],"xLabel":{"en":"Hours in UTC, 0 is Monday 00:00","hi-Latn":"UTC ke ghante, 0 yaani Monday 00:00"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Ahead of UTC","hi-Latn":"UTC se aage"},"value":"5 h 30"},{"label":{"en":"UTC","hi-Latn":"UTC"},"value":"01:00"},{"label":{"en":"Wall clock","hi-Latn":"Deewar ghadi"},"value":"06:30","tone":"main"},{"label":{"en":"Working day","hi-Latn":"Kaam ka din"},"value":"Monday","tone":"good"}]},{"caption":{"en":"The bill of Monday 09:00 UTC. The wall clock shows Monday 14:30 and the day begins at 04:00, so it counts for Monday.","hi-Latn":"Monday 09:00 UTC wala bill. Deewar ghadi Monday 14:30 dikhati hai aur din 04:00 par shuru hota hai, isliye ye Monday mein gina jaata hai."},"panels":[{"type":"plot","x":[-12,36],"y":[0,1],"marks":[22,23,21,10,11,43,44,45],"xLabel":{"en":"Hours in UTC, 0 is Monday 00:00","hi-Latn":"UTC ke ghante, 0 yaani Monday 00:00"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Ahead of UTC","hi-Latn":"UTC se aage"},"value":"5 h 30"},{"label":{"en":"UTC","hi-Latn":"UTC"},"value":"09:00"},{"label":{"en":"Wall clock","hi-Latn":"Deewar ghadi"},"value":"14:30","tone":"main"},{"label":{"en":"Working day","hi-Latn":"Kaam ka din"},"value":"Monday","tone":"good"}]},{"caption":{"en":"The bill of Monday 23:00 UTC. The wall clock shows Tuesday 04:30 and the day begins at 04:00, so it counts for Tuesday.","hi-Latn":"Monday 23:00 UTC wala bill. Deewar ghadi Tuesday 04:30 dikhati hai aur din 04:00 par shuru hota hai, isliye ye Tuesday mein gina jaata hai."},"panels":[{"type":"plot","x":[-12,36],"y":[0,1],"marks":[22,20,24,12,13,43,41,46],"xLabel":{"en":"Hours in UTC, 0 is Monday 00:00","hi-Latn":"UTC ke ghante, 0 yaani Monday 00:00"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Ahead of UTC","hi-Latn":"UTC se aage"},"value":"5 h 30"},{"label":{"en":"UTC","hi-Latn":"UTC"},"value":"23:00"},{"label":{"en":"Wall clock","hi-Latn":"Deewar ghadi"},"value":"04:30","tone":"main"},{"label":{"en":"Working day","hi-Latn":"Kaam ka din"},"value":"Tuesday","tone":"good"}]}]},{"frames":[{"caption":{"en":"The bill of Sunday 16:00 UTC. The wall clock shows Monday 01:00 and the day begins at 04:00, so it counts for Sunday.","hi-Latn":"Sunday 16:00 UTC wala bill. Deewar ghadi Monday 01:00 dikhati hai aur din 04:00 par shuru hota hai, isliye ye Sunday mein gina jaata hai."},"panels":[{"type":"plot","x":[-12,36],"y":[0,1],"marks":[25,26,27,3,47,48,45],"xLabel":{"en":"Hours in UTC, 0 is Monday 00:00","hi-Latn":"UTC ke ghante, 0 yaani Monday 00:00"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Ahead of UTC","hi-Latn":"UTC se aage"},"value":"9 h 00"},{"label":{"en":"UTC","hi-Latn":"UTC"},"value":"16:00"},{"label":{"en":"Wall clock","hi-Latn":"Deewar ghadi"},"value":"01:00","tone":"main"},{"label":{"en":"Working day","hi-Latn":"Kaam ka din"},"value":"Sunday","tone":"good"}]},{"caption":{"en":"The bill of Sunday 23:00 UTC. The wall clock shows Monday 08:00 and the day begins at 04:00, so it counts for Monday.","hi-Latn":"Sunday 23:00 UTC wala bill. Deewar ghadi Monday 08:00 dikhati hai aur din 04:00 par shuru hota hai, isliye ye Monday mein gina jaata hai."},"panels":[{"type":"plot","x":[-12,36],"y":[0,1],"marks":[28,29,27,4,5,49,50,45],"xLabel":{"en":"Hours in UTC, 0 is Monday 00:00","hi-Latn":"UTC ke ghante, 0 yaani Monday 00:00"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Ahead of UTC","hi-Latn":"UTC se aage"},"value":"9 h 00"},{"label":{"en":"UTC","hi-Latn":"UTC"},"value":"23:00"},{"label":{"en":"Wall clock","hi-Latn":"Deewar ghadi"},"value":"08:00","tone":"main"},{"label":{"en":"Working day","hi-Latn":"Kaam ka din"},"value":"Monday","tone":"good"}]},{"caption":{"en":"The bill of Monday 01:00 UTC. The wall clock shows Monday 10:00 and the day begins at 04:00, so it counts for Monday.","hi-Latn":"Monday 01:00 UTC wala bill. Deewar ghadi Monday 10:00 dikhati hai aur din 04:00 par shuru hota hai, isliye ye Monday mein gina jaata hai."},"panels":[{"type":"plot","x":[-12,36],"y":[0,1],"marks":[28,29,27,6,7,49,50,45],"xLabel":{"en":"Hours in UTC, 0 is Monday 00:00","hi-Latn":"UTC ke ghante, 0 yaani Monday 00:00"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Ahead of UTC","hi-Latn":"UTC se aage"},"value":"9 h 00"},{"label":{"en":"UTC","hi-Latn":"UTC"},"value":"01:00"},{"label":{"en":"Wall clock","hi-Latn":"Deewar ghadi"},"value":"10:00","tone":"main"},{"label":{"en":"Working day","hi-Latn":"Kaam ka din"},"value":"Monday","tone":"good"}]},{"caption":{"en":"The bill of Monday 09:00 UTC. The wall clock shows Monday 18:00 and the day begins at 04:00, so it counts for Monday.","hi-Latn":"Monday 09:00 UTC wala bill. Deewar ghadi Monday 18:00 dikhati hai aur din 04:00 par shuru hota hai, isliye ye Monday mein gina jaata hai."},"panels":[{"type":"plot","x":[-12,36],"y":[0,1],"marks":[28,29,27,10,11,49,50,45],"xLabel":{"en":"Hours in UTC, 0 is Monday 00:00","hi-Latn":"UTC ke ghante, 0 yaani Monday 00:00"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Ahead of UTC","hi-Latn":"UTC se aage"},"value":"9 h 00"},{"label":{"en":"UTC","hi-Latn":"UTC"},"value":"09:00"},{"label":{"en":"Wall clock","hi-Latn":"Deewar ghadi"},"value":"18:00","tone":"main"},{"label":{"en":"Working day","hi-Latn":"Kaam ka din"},"value":"Monday","tone":"good"}]},{"caption":{"en":"The bill of Monday 23:00 UTC. The wall clock shows Tuesday 08:00 and the day begins at 04:00, so it counts for Tuesday.","hi-Latn":"Monday 23:00 UTC wala bill. Deewar ghadi Tuesday 08:00 dikhati hai aur din 04:00 par shuru hota hai, isliye ye Tuesday mein gina jaata hai."},"panels":[{"type":"plot","x":[-12,36],"y":[0,1],"marks":[28,26,30,12,13,49,48,46],"xLabel":{"en":"Hours in UTC, 0 is Monday 00:00","hi-Latn":"UTC ke ghante, 0 yaani Monday 00:00"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Ahead of UTC","hi-Latn":"UTC se aage"},"value":"9 h 00"},{"label":{"en":"UTC","hi-Latn":"UTC"},"value":"23:00"},{"label":{"en":"Wall clock","hi-Latn":"Deewar ghadi"},"value":"08:00","tone":"main"},{"label":{"en":"Working day","hi-Latn":"Kaam ka din"},"value":"Tuesday","tone":"good"}]}]},{"frames":[{"caption":{"en":"The bill of Sunday 16:00 UTC. The wall clock shows Sunday 11:00 and the day begins at 04:00, so it counts for Sunday.","hi-Latn":"Sunday 16:00 UTC wala bill. Deewar ghadi Sunday 11:00 dikhati hai aur din 04:00 par shuru hota hai, isliye ye Sunday mein gina jaata hai."},"panels":[{"type":"plot","x":[-12,36],"y":[0,1],"marks":[31,32,3,35,51],"xLabel":{"en":"Hours in UTC, 0 is Monday 00:00","hi-Latn":"UTC ke ghante, 0 yaani Monday 00:00"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Ahead of UTC","hi-Latn":"UTC se aage"},"value":"-5 h 00"},{"label":{"en":"UTC","hi-Latn":"UTC"},"value":"16:00"},{"label":{"en":"Wall clock","hi-Latn":"Deewar ghadi"},"value":"11:00","tone":"main"},{"label":{"en":"Working day","hi-Latn":"Kaam ka din"},"value":"Sunday","tone":"good"}]},{"caption":{"en":"The bill of Sunday 23:00 UTC. The wall clock shows Sunday 18:00 and the day begins at 04:00, so it counts for Sunday.","hi-Latn":"Sunday 23:00 UTC wala bill. Deewar ghadi Sunday 18:00 dikhati hai aur din 04:00 par shuru hota hai, isliye ye Sunday mein gina jaata hai."},"panels":[{"type":"plot","x":[-12,36],"y":[0,1],"marks":[31,32,4,5,35,51],"xLabel":{"en":"Hours in UTC, 0 is Monday 00:00","hi-Latn":"UTC ke ghante, 0 yaani Monday 00:00"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Ahead of UTC","hi-Latn":"UTC se aage"},"value":"-5 h 00"},{"label":{"en":"UTC","hi-Latn":"UTC"},"value":"23:00"},{"label":{"en":"Wall clock","hi-Latn":"Deewar ghadi"},"value":"18:00","tone":"main"},{"label":{"en":"Working day","hi-Latn":"Kaam ka din"},"value":"Sunday","tone":"good"}]},{"caption":{"en":"The bill of Monday 01:00 UTC. The wall clock shows Sunday 20:00 and the day begins at 04:00, so it counts for Sunday.","hi-Latn":"Monday 01:00 UTC wala bill. Deewar ghadi Sunday 20:00 dikhati hai aur din 04:00 par shuru hota hai, isliye ye Sunday mein gina jaata hai."},"panels":[{"type":"plot","x":[-12,36],"y":[0,1],"marks":[31,32,6,7,35,51],"xLabel":{"en":"Hours in UTC, 0 is Monday 00:00","hi-Latn":"UTC ke ghante, 0 yaani Monday 00:00"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Ahead of UTC","hi-Latn":"UTC se aage"},"value":"-5 h 00"},{"label":{"en":"UTC","hi-Latn":"UTC"},"value":"01:00"},{"label":{"en":"Wall clock","hi-Latn":"Deewar ghadi"},"value":"20:00","tone":"main"},{"label":{"en":"Working day","hi-Latn":"Kaam ka din"},"value":"Sunday","tone":"good"}]},{"caption":{"en":"The bill of Monday 09:00 UTC. The wall clock shows Monday 04:00 and the day begins at 04:00, so it counts for Monday.","hi-Latn":"Monday 09:00 UTC wala bill. Deewar ghadi Monday 04:00 dikhati hai aur din 04:00 par shuru hota hai, isliye ye Monday mein gina jaata hai."},"panels":[{"type":"plot","x":[-12,36],"y":[0,1],"marks":[33,34,10,11,38,52],"xLabel":{"en":"Hours in UTC, 0 is Monday 00:00","hi-Latn":"UTC ke ghante, 0 yaani Monday 00:00"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Ahead of UTC","hi-Latn":"UTC se aage"},"value":"-5 h 00"},{"label":{"en":"UTC","hi-Latn":"UTC"},"value":"09:00"},{"label":{"en":"Wall clock","hi-Latn":"Deewar ghadi"},"value":"04:00","tone":"main"},{"label":{"en":"Working day","hi-Latn":"Kaam ka din"},"value":"Monday","tone":"good"}]},{"caption":{"en":"The bill of Monday 23:00 UTC. The wall clock shows Monday 18:00 and the day begins at 04:00, so it counts for Monday.","hi-Latn":"Monday 23:00 UTC wala bill. Deewar ghadi Monday 18:00 dikhati hai aur din 04:00 par shuru hota hai, isliye ye Monday mein gina jaata hai."},"panels":[{"type":"plot","x":[-12,36],"y":[0,1],"marks":[33,34,12,13,38,52],"xLabel":{"en":"Hours in UTC, 0 is Monday 00:00","hi-Latn":"UTC ke ghante, 0 yaani Monday 00:00"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Ahead of UTC","hi-Latn":"UTC se aage"},"value":"-5 h 00"},{"label":{"en":"UTC","hi-Latn":"UTC"},"value":"23:00"},{"label":{"en":"Wall clock","hi-Latn":"Deewar ghadi"},"value":"18:00","tone":"main"},{"label":{"en":"Working day","hi-Latn":"Kaam ka din"},"value":"Monday","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A report counts days. Which clock decides where a day begins?",
+    "back": "The clock on the customer's wall, and the hour at which their day begins. Turn both ends of the day into UTC for the query, and turn each time back before it gets a date."
+  },
+  "related": [
+    "fde-bills-short-by-nothing",
+    "fde-average-bill-head-office-doubts",
+    "sql-cloud-kitchen-report-every-date"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: Subah ke Bills Kal ki Report mein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek report JSON mein hai: `first`, `last`, `branches`, `{\"name\", \"clock\", \"day_starts\"}` ki list, aur `bills`, `{\"branch\", \"at\", \"paise\"}` ki list, kisi bhi kram mein. Diya gaya program ise padhta hai, store ban jaata hai, aur har branch ke liye tumhara function ek baar call karta hai.",
+      "output_format": "Har case ke liye JSON ki ek line: har branch ke naam se us list tak ka dict jo tumne uske liye return ki.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of branches ≤ 4`\n- `-720 ≤ clock ≤ 840`\n- `0 ≤ day_starts ≤ 360`\n- `1 ≤ days from first to last ≤ 31`\n- `0 ≤ number of bills ≤ 60, 1 ≤ paise ≤ 10000000`",
+      "statement_rules": {
+        "output_when_empty": "Bina bill wala din bhi list mein hota hai, bills 0, paise 0 aur opened None ke saath.",
+        "ties": "Ek hi second ke kai bills sab gine jaate hain; unka opened ek hi hota hai."
+      },
+      "hints": [
+        "Sample 2 mein `2026-03-15T23:35:00Z` wala bill lo. Dukaan ki deewar ghadi kya dikhati hai, aur uske paas ke calendar par kaunsi date hai?",
+        "Program din ke baare mein do baar sochta hai: ek baar store se poochne ke liye, ek baar bill ko date ke neeche rakhne ke liye. Har baar kiski ghadi se sochta hai?",
+        "UTC se deewar par jaane ke liye `clock` jodte ho, deewar se UTC par jaane ke liye ghatate ho. Kaam ke din ki shuruaat deewar ka time hai, aur store ko UTC chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har time ko ek tay din se minutes aur seconds mein gino, aur har date ke liye saare bills mein se wo dhoondo jo do kaam ke dinon ki shuruaat ke beech hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Din sirf deewar ghadi par socho: store se poochte waqt clock ghatao, aur bill ko date dene se pehle clock jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Is Monday ko dukaan dopahar ke baad hi khuli. Pehla bill 10:00 UTC par hai, yaani deewar par 15:30, aur dono bills din ke beech mein hain."
+            },
+            {
+              "explanation": "Case 1: pehle do bills deewar ghadi par Sunday 05:00 aur Monday 05:05 ke hain. Case 2: raat 01:30 ab bhi Sunday ke kaam ke din mein hai, aur theek 04:00 par Monday ka shuru hota hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "UTC ghanton ki line par paanch bills, aur branch ke kaam ke din dabbon ki tarah. Doosri deewar ghadi chuno to dabbe khisakte hain, aur kuch bills doosre din mein chale jaate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Report din ginti hai. Din kahan shuru hota hai, ye kaunsi ghadi tay karti hai?",
+        "back": "Customer ki deewar ghadi, aur wo ghanta jab unka din shuru hota hai. Query ke liye din ke dono siron ko UTC mein badlo, aur har time ko date dene se pehle wapas badlo."
+      }
+    }
+  }
+}

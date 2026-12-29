@@ -80,6 +80,18 @@ describe("the applicants' page", () => {
     expect(names()).toHaveLength(4);
   });
 
+  it("marks who has written, in the table and on the board, and shows them alone", async () => {
+    openHiring("?hire=job-be", { ...BASE, [`GET ${at}`]: pipelineOf([row("a", "Ana Bose"), row("b", "Bala Nair", { unread: true })]) });
+    const mark = await screen.findByRole("link", { name: "Message to read: Bala Nair" });
+    expect(mark).toHaveAttribute("href", "?hire=job-be&application=b&tab=messages");
+    expect(screen.getAllByRole("link", { name: /^Message to read/ })).toHaveLength(1);
+    await user.selectOptions(screen.getByLabelText("Show"), "With a message to read");
+    expect(names()).toEqual(["Bala Nair"]);
+    await user.click(screen.getByRole("button", { name: "Board" }));
+    expect(screen.getByRole("link", { name: "Message to read: Bala Nair" })).toBeInTheDocument();
+    expect(await violations()).toEqual([]);
+  });
+
   it("is a board too, a column a round, chosen from by keyboard", async () => {
     openHiring("?hire=job-be", BASE);
     await user.click(await screen.findByRole("button", { name: "Board" }));
@@ -217,6 +229,14 @@ describe("the applicants' page", () => {
       expect(left).toHaveTextContent("2 tests marked.");
       expect(left).toHaveTextContent("Bala Nair: Follow-up questions are still open");
       expect(calls.filter((c) => c.key.endsWith("/grade")).map((c) => c.path)).toEqual(["/attempts/att-a/grade", "/attempts/att-b/grade", "/attempts/att-c/grade"]);
+    });
+
+    it("shows in the list whose answers wait to be marked by hand", async () => {
+      const waits = { ...state, toMark: 2 };
+      openHiring("?hire=job-be", { ...BASE, [`GET ${at}`]: pipelineOf([row("a", "Ana Bose", { roundId: "r2", current: waits, rounds: { r2: waits } })]) }, me);
+      const line = await screen.findByRole("row", { name: /Ana Bose/ });
+      expect(line).toHaveTextContent("2 to mark");
+      expect(line).toHaveTextContent("Waiting for you");
     });
 
     it("stops when the AI's limit is reached, and says who was not tried", async () => {

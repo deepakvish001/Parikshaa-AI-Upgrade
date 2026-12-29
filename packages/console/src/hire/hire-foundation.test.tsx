@@ -28,7 +28,7 @@ describe("the client", () => {
   it("has a call for every /hire route of the server, and no other", async () => {
     const made: string[] = [];
     const note = (method: string, path: string) => {
-      made.push(`${method} ${path.split("?")[0]!.replaceAll("%7BphotoId%7D", "{photoId}").replaceAll("%7BattemptId%7D", "{attemptId}").replaceAll("JOB", "{jobId}").replaceAll("APP", "{applicationId}")}`);
+      made.push(`${method} ${path.split("?")[0]!.replaceAll("%7BphotoId%7D", "{photoId}").replaceAll("%7BattemptId%7D", "{attemptId}").replaceAll("%7BuserId%7D", "{userId}").replaceAll("JOB", "{jobId}").replaceAll("APP", "{applicationId}")}`);
       return Promise.resolve({} as never);
     };
     const api = new HireApi({ request: (path, init = {}) => note(init.method ?? "GET", path), download: (path) => note("GET", path) });
@@ -40,6 +40,7 @@ describe("the client", () => {
       if (name === "jobStep") for (const step of ["publish", "pause", "close", "duplicate"]) await call("JOB", step);
       else if (name === "finalCheckPhoto") await call("APP", "{photoId}");
       else if (name === "test" || name === "testPhoto") await call("APP", "{attemptId}", "{photoId}");
+      else if (name === "takeOffPanel") await call("JOB", "APP", "{userId}");
       else if (both.has(name)) await call("JOB", "APP", {}, "why");
       else await call(jobFirst.has(name) ? "JOB" : "APP", ["a", "b"], 3);
     }

@@ -1,0 +1,728 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-school-asks-how-far",
+  "version": 1,
+  "title": "Job Progress in Percent with a Result Link",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "apis"
+    ],
+    "patterns": [
+      "progress-record",
+      "result-when-done"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of a job's progress and its separate result is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f5",
+      "module": "Long jobs and their status",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Who knows first that a print has come out: the answer to `GET`, or the loop in `run`?",
+    "Let the loop keep each finished print with its tray in the job. Which two of the numbers follow from that list and the order?",
+    "Round down for the percent. For the result, look at the state first, and answer 409 as long as it is not done."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "machine.js",
+        "content": {
+          "$file": "start/machine.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "rounds-up",
+      "why": "Rounds the percent to the nearest number, so it shows more than has come out.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/rounds-up/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "counts-going-in",
+      "why": "Counts a photo when it goes into the machine.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/counts-going-in/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "half-a-list",
+      "why": "Hands out the list before it is complete, with a 200 as if it were.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/half-a-list/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-print-a-name",
+      "why": "Keeps the trays by photo name, so a photo ordered twice has one print.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/one-print-a-name/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "two-of-three",
+      "hidden": false,
+      "title": {
+        "en": "Two of three prints are out",
+        "hg": "Teen me se do prints nikle"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "IMG_1.jpg",
+              "IMG_2.jpg",
+              "IMG_3.jpg"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 2
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "working",
+            "printed": 2,
+            "total": 3,
+            "percent": 66
+          },
+          "say": {
+            "en": "Two of three are out: 66 percent, rounded down, and no result yet.",
+            "hg": "Teen me se do nikle: neeche round karke 66 percent, aur result abhi nahi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-list",
+      "hidden": false,
+      "title": {
+        "en": "All prints are out, and the list says where they lie",
+        "hg": "Saare prints nikle, aur list batati hai kahan hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "IMG_1.jpg",
+              "IMG_2.jpg",
+              "IMG_3.jpg"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 3
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "done",
+            "printed": 3,
+            "total": 3,
+            "percent": 100,
+            "result": "/jobs/1/result"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1/result"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "prints": [
+              {
+                "photo": "IMG_1.jpg",
+                "tray": "A1"
+              },
+              {
+                "photo": "IMG_2.jpg",
+                "tray": "A2"
+              },
+              {
+                "photo": "IMG_3.jpg",
+                "tray": "A3"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "too-early",
+      "hidden": false,
+      "title": {
+        "en": "The result is asked for too early",
+        "hg": "Result jaldi maang liya"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "IMG_1.jpg",
+              "IMG_2.jpg"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "working",
+            "printed": 0,
+            "total": 2,
+            "percent": 0
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1/result"
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not ready"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "working",
+            "printed": 1,
+            "total": 2,
+            "percent": 50
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1/result"
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1/result"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/jobs/7"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/jobs/7/result"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such job"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-is-missing",
+      "hidden": true,
+      "title": {
+        "en": "Every print but the last",
+        "hg": "Aakhri ko chhodkar har print"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "a.jpg",
+              "b.jpg",
+              "c.jpg",
+              "d.jpg",
+              "e.jpg",
+              "f.jpg",
+              "g.jpg"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 3
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "working",
+            "printed": 3,
+            "total": 7,
+            "percent": 42
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 3
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "working",
+            "printed": 6,
+            "total": 7,
+            "percent": 85
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "done",
+            "printed": 7,
+            "total": 7,
+            "percent": 100,
+            "result": "/jobs/1/result"
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-copies",
+      "hidden": true,
+      "title": {
+        "en": "One photo stands twice in the order",
+        "hg": "Order me ek photo do baar hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "principal.jpg",
+              "class-9.jpg",
+              "principal.jpg"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 3
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "done",
+            "printed": 3,
+            "total": 3,
+            "percent": 100,
+            "result": "/jobs/1/result"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1/result"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "prints": [
+              {
+                "photo": "principal.jpg",
+                "tray": "A1"
+              },
+              {
+                "photo": "class-9.jpg",
+                "tray": "A2"
+              },
+              {
+                "photo": "principal.jpg",
+                "tray": "A3"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-schools",
+      "hidden": true,
+      "title": {
+        "en": "Two schools at the same machine",
+        "hg": "Ek machine par do school"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "w1.jpg",
+              "w2.jpg"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "k1.jpg",
+              "k2.jpg",
+              "k3.jpg"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 4
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "done",
+            "printed": 2,
+            "total": 2,
+            "percent": 100,
+            "result": "/jobs/1/result"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "state": "working",
+            "printed": 2,
+            "total": 3,
+            "percent": 66
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/2/result"
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1/result"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "prints": [
+              {
+                "photo": "w1.jpg",
+                "tray": "A1"
+              },
+              {
+                "photo": "w2.jpg",
+                "tray": "A3"
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/2/result"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "prints": [
+              {
+                "photo": "k1.jpg",
+                "tray": "A2"
+              },
+              {
+                "photo": "k2.jpg",
+                "tray": "A4"
+              },
+              {
+                "photo": "k3.jpg",
+                "tray": "A5"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-big-album-times-out",
+    "fde-status-page-for-the-help-desk"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Job ki Progress Percent me, Result Link ke Saath",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Print nikal aaya, ye sabse pehle kise pata chalta hai: `GET` ke jawab ko, ya `run` ke loop ko?",
+        "Loop har nikle hue print ko uski tray ke saath job me rakhe. Us list aur order se kaunse do number nikal aate hain?",
+        "Percent ko neeche ki taraf round karo. Result ke liye sabse pehle state dekho, aur jab tak wo done na ho, jawab me 409 do."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,1010 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-sixty-passes-from-one-payment",
+  "version": 1,
+  "title": "Accept Each Webhook Nonce Only Once",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "security",
+      "apis"
+    ],
+    "patterns": [
+      "nonce-once",
+      "one-at-a-time",
+      "expiring-memory"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of a nonce remembered for the length of the time window is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f5",
+      "module": "A webhook you can trust",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Two copies come in the same moment. What does the second one read while the first is still writing? Let each message wait until the one before it is through.",
+    "Whose nonces may go into the list at all? Think of a stranger who sends other people's nonces with a wrong signature.",
+    "Write the end beside each nonce. A message with a time of 11:04 comes at 11:00: until when would `isSigned` still say yes to a copy?"
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "env": {
+      "PAY_SECRET": "kept-in-the-drawer"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "signed.js",
+        "content": {
+          "$file": "start/signed.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "nonces.js",
+        "content": {
+          "$file": "start/nonces.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "passes.js",
+        "content": {
+          "$file": "start/passes.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "clock.js",
+        "content": {
+          "$file": "start/clock.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "looks-then-writes",
+      "why": "Reads the list, then writes it, without waiting for the message before; copies in the same moment all pass.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/looks-then-writes/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "five-minutes-from-now",
+      "why": "Forgets the nonce five minutes after it came, though a message from a clock ahead of ours is good for longer.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/five-minutes-from-now/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "writes-before-it-checks",
+      "why": "Writes the nonce down before the signature is checked, so a stranger can use up the real ones.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/writes-before-it-checks/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "keeps-them-for-ever",
+      "why": "Never takes a nonce out of the list.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/keeps-them-for-ever/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "a-copy",
+      "hidden": false,
+      "title": {
+        "en": "A message, its copy, and a second purchase",
+        "hg": "Ek message, uski copy, aur doosri khareed"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "2026-12-27T11:00:00+05:30.oak-1.{\"flat\":\"B-12\",\"amount\":200}"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"flat\":\"B-12\",\"amount\":200}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-time": "2026-12-27T11:00:00+05:30",
+            "x-pay-nonce": "oak-1",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "pass": 1
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"flat\":\"B-12\",\"amount\":200}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-time": "2026-12-27T11:00:00+05:30",
+            "x-pay-nonce": "oak-1",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "say": {
+            "en": "The same nonce came a second time. No second pass.",
+            "hg": "Wahi nonce doosri baar aaya. Doosra pass nahi."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Already used"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "2026-12-27T11:00:00+05:30.oak-2.{\"flat\":\"B-12\",\"amount\":200}"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"flat\":\"B-12\",\"amount\":200}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-time": "2026-12-27T11:00:00+05:30",
+            "x-pay-nonce": "oak-2",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "pass": 2
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/passes"
+        },
+        {
+          "expect": "json",
+          "is": [
+            "B-12",
+            "B-12"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sixty-at-once",
+      "hidden": false,
+      "title": {
+        "en": "Copies in the same moment",
+        "hg": "Ek hi pal me copies"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "2026-12-27T11:00:00+05:30.oak-5.{\"flat\":\"C-4\",\"amount\":200}"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/collector/events",
+              "body": "{\"flat\":\"C-4\",\"amount\":200}",
+              "headers": {
+                "content-type": "application/json",
+                "x-pay-time": "2026-12-27T11:00:00+05:30",
+                "x-pay-nonce": "oak-5",
+                "x-pay-signature": "{{sig}}"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/collector/events",
+              "body": "{\"flat\":\"C-4\",\"amount\":200}",
+              "headers": {
+                "content-type": "application/json",
+                "x-pay-time": "2026-12-27T11:00:00+05:30",
+                "x-pay-nonce": "oak-5",
+                "x-pay-signature": "{{sig}}"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/collector/events",
+              "body": "{\"flat\":\"C-4\",\"amount\":200}",
+              "headers": {
+                "content-type": "application/json",
+                "x-pay-time": "2026-12-27T11:00:00+05:30",
+                "x-pay-nonce": "oak-5",
+                "x-pay-signature": "{{sig}}"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/collector/events",
+              "body": "{\"flat\":\"C-4\",\"amount\":200}",
+              "headers": {
+                "content-type": "application/json",
+                "x-pay-time": "2026-12-27T11:00:00+05:30",
+                "x-pay-nonce": "oak-5",
+                "x-pay-signature": "{{sig}}"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/collector/events",
+              "body": "{\"flat\":\"C-4\",\"amount\":200}",
+              "headers": {
+                "content-type": "application/json",
+                "x-pay-time": "2026-12-27T11:00:00+05:30",
+                "x-pay-nonce": "oak-5",
+                "x-pay-signature": "{{sig}}"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/collector/events",
+              "body": "{\"flat\":\"C-4\",\"amount\":200}",
+              "headers": {
+                "content-type": "application/json",
+                "x-pay-time": "2026-12-27T11:00:00+05:30",
+                "x-pay-nonce": "oak-5",
+                "x-pay-signature": "{{sig}}"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/collector/events",
+              "body": "{\"flat\":\"C-4\",\"amount\":200}",
+              "headers": {
+                "content-type": "application/json",
+                "x-pay-time": "2026-12-27T11:00:00+05:30",
+                "x-pay-nonce": "oak-5",
+                "x-pay-signature": "{{sig}}"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/collector/events",
+              "body": "{\"flat\":\"C-4\",\"amount\":200}",
+              "headers": {
+                "content-type": "application/json",
+                "x-pay-time": "2026-12-27T11:00:00+05:30",
+                "x-pay-nonce": "oak-5",
+                "x-pay-signature": "{{sig}}"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "times": 1
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "times": 7
+        },
+        {
+          "do": "request",
+          "path": "/office/passes"
+        },
+        {
+          "expect": "json",
+          "is": [
+            "C-4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "after-a-restart",
+      "hidden": false,
+      "title": {
+        "en": "A copy after a restart",
+        "hg": "Restart ke baad copy"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "2026-12-27T11:00:00+05:30.oak-7.{\"flat\":\"A-1\",\"amount\":200}"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"flat\":\"A-1\",\"amount\":200}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-time": "2026-12-27T11:00:00+05:30",
+            "x-pay-nonce": "oak-7",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "pass": 1
+          }
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"flat\":\"A-1\",\"amount\":200}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-time": "2026-12-27T11:00:00+05:30",
+            "x-pay-nonce": "oak-7",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Already used"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/passes"
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "2026-12-27T11:00:00+05:30.oak-8.{\"flat\":\"A-1\",\"amount\":200}"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"flat\":\"A-1\",\"amount\":200}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-time": "2026-12-27T11:00:00+05:30",
+            "x-pay-nonce": "oak-8",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "pass": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-strangers-nonce",
+      "hidden": true,
+      "title": {
+        "en": "A stranger sends the nonce first",
+        "hg": "Ajnabi pehle nonce bhej deta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"flat\":\"D-9\",\"amount\":200}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-time": "2026-12-27T11:00:00+05:30",
+            "x-pay-nonce": "oak-9",
+            "x-pay-signature": "let-me-in"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not accepted"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/nonces"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "kept": 0
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "2026-12-27T11:00:00+05:30.oak-9.{\"flat\":\"D-9\",\"amount\":200}"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"flat\":\"D-9\",\"amount\":200}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-time": "2026-12-27T11:00:00+05:30",
+            "x-pay-nonce": "oak-9",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "pass": 1
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"flat\":\"D-9\",\"amount\":200}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-time": "2026-12-27T11:00:00+05:30",
+            "x-pay-nonce": "oak-9",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Already used"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"flat\":\"D-9\",\"amount\":200}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-time": "2026-12-27T11:00:00+05:30",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "path": "/office/passes"
+        },
+        {
+          "expect": "json",
+          "is": [
+            "D-9"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "clock-ahead",
+      "hidden": true,
+      "title": {
+        "en": "A message whose clock is ahead of ours",
+        "hg": "Message jiski ghadi humse aage hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "2026-12-27T05:34:00.000Z.oak-20.{\"flat\":\"E-1\",\"amount\":200}"
+          },
+          "save": {
+            "early": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"flat\":\"E-1\",\"amount\":200}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-time": "2026-12-27T05:34:00.000Z",
+            "x-pay-nonce": "oak-20",
+            "x-pay-signature": "{{early}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "pass": 1
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "minutes": 6
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "2026-12-27T05:36:00.000Z.oak-21.{\"flat\":\"E-2\",\"amount\":200}"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"flat\":\"E-2\",\"amount\":200}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-time": "2026-12-27T05:36:00.000Z",
+            "x-pay-nonce": "oak-21",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "pass": 2
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"flat\":\"E-1\",\"amount\":200}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-time": "2026-12-27T05:34:00.000Z",
+            "x-pay-nonce": "oak-20",
+            "x-pay-signature": "{{early}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "say": {
+            "en": "This message says 11:04 and is good until 11:09. It is 11:06 now, so its nonce must still be known.",
+            "hg": "Is message me 11:04 likha hai, to ye 11:09 tak chalta hai. Abhi 11:06 hai, isliye iska nonce ab bhi yaad hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Already used"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "minutes": 3
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"flat\":\"E-1\",\"amount\":200}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-time": "2026-12-27T05:34:00.000Z",
+            "x-pay-nonce": "oak-20",
+            "x-pay-signature": "{{early}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Already used"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/passes"
+        },
+        {
+          "expect": "json",
+          "is": [
+            "E-1",
+            "E-2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the-list-stays-short",
+      "hidden": true,
+      "title": {
+        "en": "Nonces that are over leave the list",
+        "hg": "Jinka samay khatam, wo nonce list se jaate hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "2026-12-27T11:00:00+05:30.oak-30.{\"flat\":\"F-1\",\"amount\":200}"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"flat\":\"F-1\",\"amount\":200}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-time": "2026-12-27T11:00:00+05:30",
+            "x-pay-nonce": "oak-30",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "pass": 1
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "2026-12-27T11:00:00+05:30.oak-31.{\"flat\":\"F-2\",\"amount\":200}"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"flat\":\"F-2\",\"amount\":200}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-time": "2026-12-27T11:00:00+05:30",
+            "x-pay-nonce": "oak-31",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "pass": 2
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/nonces"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "kept": 2
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "minutes": 11
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"flat\":\"F-1\",\"amount\":200}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-time": "2026-12-27T11:00:00+05:30",
+            "x-pay-nonce": "oak-30",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "2026-12-27T05:41:00.000Z.oak-32.{\"flat\":\"F-3\",\"amount\":200}"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"flat\":\"F-3\",\"amount\":200}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-time": "2026-12-27T05:41:00.000Z",
+            "x-pay-nonce": "oak-32",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "pass": 3
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/nonces"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "kept": 1
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "minutes": 4
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "2026-12-27T05:45:00.000Z.oak-33.{\"flat\":\"F-4\",\"amount\":200}"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"flat\":\"F-4\",\"amount\":200}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-time": "2026-12-27T05:45:00.000Z",
+            "x-pay-nonce": "oak-33",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "pass": 4
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/nonces"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "kept": 2
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-one-payment-counted-each-month",
+    "fde-camp-shows-double-the-bags",
+    "web-lost-and-found-desk"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har Webhook Nonce ko Ek Hi Baar Maanna",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Do copies ek hi pal me aati hain. Pehli likh rahi ho tab doosri kya padhti hai? Har message ko pichla poora hone tak rukne do.",
+        "List me kiske nonce jaane hi chahiye? Us ajnabi ko socho jo doosron ke nonce galat signature ke saath bhejta hai.",
+        "Har nonce ke saath uska ant bhi likho. 11:04 ke samay wala message 11:00 baje aata hai: `isSigned` uski copy ko kab tak haan kahega?"
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
