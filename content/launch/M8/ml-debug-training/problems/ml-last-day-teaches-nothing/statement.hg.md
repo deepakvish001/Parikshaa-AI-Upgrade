@@ -1,20 +1,22 @@
-Ek lab andaza lagati hai ki train late pahunchegi ya nahi. Har shaam model us din ki trains se seekhta hai, din mein ek step. Ek junior engineer ne loop likha hai, aur tum uska review kar rahe ho.
+Har din ek step wale logistic regression training loop mein **bug dhoondho**.
 
-Row $x$ ka score $z = x \cdot w$ hai, jahan $w$ mein har feature ka ek weight hai, aur late hone ka chance $p = \frac{1}{1 + \exp(-z)}$ hai. Label $y$ late ke liye 1 hai aur time par ke liye 0. `learn_by_day(days, w, lr)` ko ye **karna chahiye**. `days` jodon `(X, y)` ki list hai, kram mein har din ka ek; alag dinon mein trains ki ginti alag ho sakti hai. Har din ke liye, jisme $m$ trains hain:
+Row $x$ ka score $z = x \cdot w$ hai aur "yes" ka chance $p = \frac{1}{1 + \exp(-z)}$; label $y$ 1 ya 0.
 
-- Pichhle din ke chhode hue weights se scores nikalo (pehle din ke liye, diya hua `w`).
-- Inhi weights par din ka loss likho, uski trains par mean (natural log):
+**`learn_by_day(days, w, lr)` ko** aise kaam karna chahiye. `days` `(X, y)` pairs ki list hai, har din ka ek, order mein; dinon mein rows ki ginti alag ho sakti hai. $m$ rows wale har din ke liye:
+
+- Pichhle din ke chhode weights se scores nikaalo (pehle din: diya hua `w`).
+- In weights par din ka loss note karo (natural log):
 
 $$L = -\frac{1}{m} \sum_{i=1}^{m} \left( y_i \log p_i + (1 - y_i) \log(1 - p_i) \right)$$
 
-- Din ka step din ki apni rows aur scores se lo, jahan $lr$ learning rate hai:
+- Din ki apni rows aur scores se din ka step lo:
 
 $$w \leftarrow w - lr \cdot \frac{1}{m} \sum_{i=1}^{m} (p_i - y_i) \, x_i$$
 
-Aakhri weights aur losses ki list return karo, har din ka ek loss. Inputs ko mat badalna.
+Final weights aur losses ki list return karo, har din ka ek. Inputs ko mat badalna.
 
-Program mein `mean_loss(z, y)` aur `gradient(X, z, y)` se $L$ aur $\frac{1}{m}$ wala sum milta hai. Dono sahi hain.
+`mean_loss(z, y)` aur `gradient(X, z, y)` $L$ aur $\frac{1}{m}$ wala sum dete hain. Dono sahi hain.
 
-**Logon ko kya dikhta hai.** Sirf ek din ke baad weights bilkul waise hi wapas aate hain jaise gaye the. Kai dinon par losses girte hain aur plot theek lagta hai, par doosre din se losses mein farq hai, aur aakhri din ke galat labels se aakhri weights par koi asar nahi padta.
+**Log kya dekhte hain.** Sirf ek din ke baad weights bilkul waise hi wapas aate hain jaise gaye the. Kai dinon mein losses girte hain, lekin doosre din se galat hain, aur aakhri din ke galat labels se final weights par koi farak nahi padta.
 
-Program chalta hai. **Galti dhoondo aur `learn_by_day` ko theek karo.**
+**Dhoondho kya galat hai aur `learn_by_day` theek karo.**
