@@ -19,6 +19,8 @@ type Show = (typeof SHOW)[number][0];
 /** Hiring, on a prepaid plan, with nothing left to send a test with. */
 export const outOfTests = (c: HireCompany) => c.suspended === null && c.openJobs > 0 && c.plan?.testsLeft === 0;
 const planWords = (c: HireCompany) => (c.plan === null ? "Not billed" : c.plan.mode === "prepaid" ? "Prepaid" : "Invoiced");
+/** A careers page as it is read out: without the https. */
+const shown = (address: string) => careersUrl(address).replace(/^https?:\/\//, "");
 const toCheck = (c: HireCompany) => c.verified === null && c.suspended === null;
 
 function StateTag({ company: c }: { company: HireCompany }) {
@@ -229,29 +231,34 @@ function Company({ client, company: c, onBack }: { client: ConsoleClient; compan
             })}
       >
         <p className="oh-line">
-          <a href={careersUrl(at)} target="_blank" rel="noreferrer">
-            {careersUrl(at).replace(/^https?:\/\//, "")}
-            <span className="visually-hidden"> (opens in a new tab)</span>
-          </a>
+          {c.suspended !== null ? (
+            // Paused, no page of theirs opens, by an address or by the Company ID: nothing to press.
+            shown(at)
+          ) : (
+            <a href={careersUrl(at)} target="_blank" rel="noreferrer">
+              {shown(at)}
+              <span className="visually-hidden"> (opens in a new tab)</span>
+            </a>
+          )}
         </p>
-        {c.place.address === null ? <p className="oh-line oh-mut">{c.verified === null ? "It opens by their Company ID. They can have an address of their own once they are checked: a name nobody has checked could be someone else's." : "They have not picked an address of their own, so it opens by their Company ID."}</p> : null}
+        {c.place.address === null ? <p className="oh-line oh-mut">{c.suspended !== null ? "It opens nothing while they are paused." : c.verified === null ? "It opens by their Company ID. They can have an address of their own once they are checked: a name nobody has checked could be someone else's." : "They have not picked an address of their own, so it opens by their Company ID."}</p> : null}
         {c.place.address !== null && !sound ? (
-          <p className="oh-line">
+          <p className="oh-line oh-free">
             <span>
               Their address is <b>{c.place.address}</b>. It opens nothing while they are {c.verified === null ? "not checked" : "paused"}.
             </span>{" "}
-            <button type="button" className="quiet" onClick={() => setLeaving(c.place.address)}>
+            <button type="button" className="secondary" onClick={() => setLeaving(c.place.address)}>
               Free {c.place.address}
             </button>
           </p>
         ) : null}
         {c.place.older.map((old) => (
-          <p key={old} className="oh-line">
+          <p key={old} className="oh-line oh-free">
             <span>
               {sound ? "This opens the same page: " : "Also theirs: "}
               <b>{old}</b>
             </span>{" "}
-            <button type="button" className="quiet" onClick={() => setLeaving(old)}>
+            <button type="button" className="secondary" onClick={() => setLeaving(old)}>
               Free {old}
             </button>
           </p>
@@ -275,7 +282,7 @@ function Company({ client, company: c, onBack }: { client: ConsoleClient; compan
       {asking === "address" ? (
         <Ask title={`Change the careers address of ${c.name}`} start={field} why="Why, for the audit log" go="Change it" pending={move.isPending} danger={false} whole={address.trim() !== "" && address.trim().toLowerCase() !== c.place.address} error={move.error} onGo={(reason) => move.mutate(reason)} onClose={close}>
           <label className="oh-f">
-            <span>New name, after {careersUrl("").replace(/^https?:\/\//, "")}</span>
+            <span>New name, after {shown("")}</span>
             <input ref={field} value={address} onChange={(e) => setAddress(e.target.value)} maxLength={100} autoComplete="off" autoCapitalize="none" spellCheck={false} />
           </label>
           <p>{c.place.address === null ? "Their Company ID keeps opening the same page." : `"${c.place.address}" keeps opening the same company, and nobody else can have it.`}</p>
@@ -284,7 +291,7 @@ function Company({ client, company: c, onBack }: { client: ConsoleClient; compan
       {leaving !== null ? (
         <Ask title={`Free the address ${leaving}?`} why="Why, for the audit log" go="Free it" pending={free.isPending} error={free.error} onGo={(reason) => free.mutate({ from: leaving, reason })} onClose={close}>
           <p>
-            {careersUrl(leaving).replace(/^https?:\/\//, "")} stops working at once, wherever {c.name} has written it. {at === leaving || !sound ? "" : `Their page stays at ${at}. `}Any company we have checked can pick it then, and it does not come back by itself.
+            {shown(leaving)} stops working at once, wherever {c.name} has written it. {at === leaving || !sound ? "" : `Their page stays at ${at}. `}Any company we have checked can pick it then, and it does not come back by itself.
           </p>
         </Ask>
       ) : null}
