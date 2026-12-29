@@ -1,4 +1,4 @@
-**For every step of type 3, find how many boards a driver sees from part `l` to `r`.** A road has `n` parts, part `i` with speed limit `s_i`.
+**For every step of type `3`, find how many boards a driver sees from part `l` to `r`.** A road has `n` parts, part `i` with speed limit `s_i`.
 
 It has `k` sections of `g` parts each, so `n = k · g`; at first one section has the same limit everywhere, and the surrounding code builds the list.
 

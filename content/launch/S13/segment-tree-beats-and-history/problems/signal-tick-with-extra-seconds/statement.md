@@ -1,4 +1,4 @@
-**For every order of type 3, find the largest whole number dividing `c_i + d` for every signal `i` from `l` to `r`.** `n` signals each have a cycle of `c_i` seconds.
+**For every order of type `3`, find the largest whole number dividing `c_i + d` for every signal `i` from `l` to `r`.** `n` signals stand in a row; signal `i` has a cycle of `c_i` seconds.
 
 The first cycles repeat with length `k`: only `c_1` to `c_k` are given, and `c_i = c_{i-k}` for `i > k`; the surrounding code builds the list.
 
