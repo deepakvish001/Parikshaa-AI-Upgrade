@@ -1,0 +1,61 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-minutes-left-before-six",
+  "version": 1,
+  "title": "Minutes to spare before the app opens",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "sd-hld",
+  "topic": "hld-batch-and-schedules",
+  "tags": {
+    "topics": [
+      "system-design",
+      "batch-jobs",
+      "estimation"
+    ],
+    "patterns": [
+      "makespan",
+      "retries"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h5",
+      "module": "Batches and schedules",
+      "position": 5
+    }
+  ],
+  "kind": "numeric",
+  "stem": "A billing night starts at 00:00. How many minutes before 06:00 is all its work finished?\n\n- 8 workers; each does one part at a time, and no part can be split. Handing out takes no time.\n- First come 160 usual parts, 12 minutes each. 20 of them fail, each at the end of its 12 minutes.\n- When all 160 are over, the 20 are done again, 12 minutes each. None fails now.\n- 1 slow part of 50 minutes is last in line: the first worker who is free when none of the 20 is waiting starts it. It does not fail.",
+  "answer": 46,
+  "tolerance": 0,
+  "unit": "minutes",
+  "explanation": "Follow the workers.\n\n1. **First tries.** 160 ÷ 8 = 20 rounds of 12 minutes. All end at minute 240.\n2. **Repeats.** 20 parts for 8 workers: 8 start at 240, 8 at 252, and the last 4 at 264.\n3. **The slow part.** At 264 no repeat is waiting, and 4 workers are free. One of them starts the slow part. It ends at 264 + 50 = 314.\n4. The last repeats end at 276, long before that. So the night ends at 314.\n\n06:00 is minute 360, so 360 − 314 = **46** minutes are left.\n\nBetween 276 and 314 seven workers have nothing to do, and more workers could not help the slow part. Started at 00:00, it would have been hidden behind the others. That is why the longest part is best started first.\n\n**If you got another number**\n\n- 34: let the slow part wait until all 20 repeats had ended, although 4 workers were free 12 minutes earlier\n- 40: took 20 ÷ 8 = 2.5 rounds, as if a part could be split, and then added the slow part\n- 70: forgot that the 20 failed parts are done again\n- 84: stopped the clock when the repeats ended, while the slow part was still running",
+  "time_target_sec": 240,
+  "solver": "import json\nWORKERS = 8\nbusy = [0] * WORKERS\nfirst, again, slow = 160, 0, 1\ntried = 0\nminute = 0\nwhile True:\n    if first == 0 and tried == 160 and max(busy) == 0:\n        again, tried = 20, 0\n    for w in range(WORKERS):\n        if busy[w]:\n            continue\n        if first:\n            first -= 1\n            tried += 1\n            busy[w] = 12\n        elif tried == 0 and again:\n            again -= 1\n            busy[w] = 12\n        elif tried == 0 and slow:\n            slow = 0\n            busy[w] = 50\n    if not any(busy):\n        break\n    minute += 1\n    busy = [max(0, b - 1) for b in busy]\nprint(json.dumps({\"answer\": 6 * 60 - minute}))\n",
+  "revision_card": {
+    "front": "Why does one slow part decide when a batch ends?",
+    "back": "It cannot be shared, so the end is its start time plus its length. Start the longest part first."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "App khulne se pehle bache minutes",
+      "stem": "Billing ki ek raat 00:00 par shuru hoti hai. Uska saara kaam 06:00 se kitne minutes pehle khatam hota hai?\n\n- 8 workers hain; har ek ek samay par ek part karta hai, aur koi part toda nahi ja sakta. Part dene me koi samay nahi lagta.\n- Pehle 160 aam parts aate hain, har ek 12 minutes ka. Unme se 20 fail hote hain, har ek apne 12 minutes ke ant me.\n- Jab saare 160 ho chuke hon, tab wo 20 phir se kiye jaate hain, har ek 12 minutes ka. Ab koi fail nahi hota.\n- 50 minutes ka 1 dheema part line me sabse aakhir me hai: jab un 20 me se koi intezaar me na ho, tab jo worker sabse pehle khaali ho wo ise shuru karta hai. Ye fail nahi hota.",
+      "unit": "minutes",
+      "explanation": "Workers ke saath saath chalo.\n\n1. **Pehli koshish.** 160 ÷ 8 = 20 rounds, har ek 12 minutes ka. Sab minute 240 par khatam.\n2. **Repeats.** 8 workers ke liye 20 parts: 8 shuru hote hain 240 par, 8 shuru 252 par, aur aakhri 4 shuru 264 par.\n3. **Dheema part.** 264 par koi repeat intezaar me nahi, aur 4 workers khaali hain. Unme se ek dheema part shuru karta hai. Wo 264 + 50 = 314 par khatam hota hai.\n4. Aakhri repeats 276 par khatam hote hain, usse kaafi pehle. Yaani raat 314 par khatam hoti hai.\n\n06:00 matlab minute 360, isliye 360 − 314 = **46** minutes bachte hain.\n\n276 se 314 tak saat workers ke paas koi kaam nahi, aur zyada workers bhi dheeme part ki madad nahi kar sakte. Agar wo 00:00 par shuru hota, to baaki kaam ke peeche chhup jaata. Isiliye sabse lamba part sabse pehle shuru karna accha hai.\n\n**Agar tumhara number alag aaya**\n\n- 34: dheeme part ko saare 20 repeats khatam hone tak rukwaya, jabki 4 workers 12 minutes pehle khaali the\n- 40: 20 ÷ 8 = 2.5 rounds liye, jaise part toda ja sakta ho, aur phir dheema part joda\n- 70: bhool gaye ki fail hue 20 parts phir se hote hain\n- 84: repeats khatam hote hi ghadi rok di, jabki dheema part abhi chal raha tha",
+      "revision_card": {
+        "front": "Ek dheema part batch ka ant kyun tay karta hai?",
+        "back": "Wo baanta nahi ja sakta, isliye ant = uska start + uski lambai. Sabse lamba part pehle shuru karo."
+      }
+    }
+  }
+}

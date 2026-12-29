@@ -1,0 +1,107 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-points-message-always-fails",
+  "version": 1,
+  "title": "The message that fails every time",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-delivery-promises",
+  "tags": {
+    "topics": [
+      "system-design",
+      "queues",
+      "operations"
+    ],
+    "patterns": [
+      "dead-letter-queue",
+      "poison-message"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h5",
+      "module": "Delivery promises",
+      "position": 4
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-sweet-shop-points",
+    "title": "Points on every bill",
+    "text": "A chain of 140 sweet shops keeps a points balance for every customer card.\n\n- Each bill puts 1 message on a queue: `bill_id` (never used for another bill), `customer_id` (1 for each card), `shop_id` and `change`, such as `+40` or `-200`.\n- 12 workers read the queue, and the next message goes to any free worker. The worker commits the change to the balance in the points database, then acknowledges the message. It keeps nothing on its own disk.\n- The queue deletes a message when it is acknowledged. If no acknowledgement comes within 30 seconds, it gives the message out again. It gives out a message at most 5 times; what happens after the 5th failure is not decided yet.\n- At the evening peak 300 messages arrive each second. One worker finishes 40 messages a second.\n- A family shares one card, so 2 shops may bill the same card in the same minute.\n- The chain promises that every bill counts exactly once in the balance. A delay of a few minutes is fine. Nothing compares bills with balances later, and most customers never check their points."
+  },
+  "stem": "After an update, one shop's billing program sends `change` as the word `forty` in some messages. The worker cannot read it, stops with an error and does not acknowledge. All 5 tries end the same way. The points team runs the workers and can correct a message. What should happen after the 5th failure?",
+  "options": [
+    "Move it to a side queue for 7 days, and let the points team open that queue when a customer complains",
+    "Move it to a side queue with its error, and alert the points team to correct it and send it again",
+    "Put it back at the end of the main queue with a new count of 5 tries, until a worker can finish it",
+    "Delete it from the queue, and write its `bill_id` and the error to the worker's log for a later check"
+  ],
+  "correct": 1,
+  "explanation": "Two kinds of failure need two answers. A short one (the database is busy) goes away, so trying again helps. This one is inside the message: `forty` will be `forty` on every try. After 5 failures, more tries only take the workers' time.\n\nThe chain promises that every bill counts, so the message must be **kept**. It also needs a person, so someone must be **told**. A side queue (often called a dead-letter queue) with an alert does both. The points team corrects the message, sends it again, and asks the shop to mend its program.\n\nThe other ways miss one of the two:\n\n- A silent side queue keeps the message, but customers do not check, so nobody looks before it is cleared.\n- Going back to the main queue never ends.\n- Deleting with a log line loses the message, and no later check exists.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "most customers never check their points, so nobody complains and the bill is gone after 7 days"
+    },
+    {
+      "option": 2,
+      "mistake": "the word stays the same, so every try fails the same way, and such messages go round for ever and take the workers' time"
+    },
+    {
+      "option": 3,
+      "mistake": "nothing compares bills with balances later, so the check never comes; and the log does not hold the whole message"
+    }
+  ],
+  "time_target_sec": 120,
+  "revision_card": {
+    "front": "What does a message that always fails need?",
+    "back": "A few tries, then a side queue that keeps it, and an alert to the team that can correct it."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Har baar fail hone wala message",
+      "stem": "Ek update ke baad ek dukaan ka billing program kuch messages me `change` ko shabd `forty` likh kar bhejta hai. Worker use padh nahi paata, error dekar ruk jaata hai aur acknowledge nahi karta. Saari 5 koshishein aise hi khatam hoti hain. Points team workers chalati hai aur message ko theek kar sakti hai. 5th failure ke baad kya hona chahiye?",
+      "passage": {
+        "id": "hld-sweet-shop-points",
+        "title": "Har bill par points",
+        "text": "140 mithai ki dukaanon ki ek chain har customer card ka points balance rakhti hai.\n\n- Har bill queue me 1 message daalta hai: `bill_id` (doosre bill ko kabhi nahi milta), `customer_id` (har card ka 1), `shop_id` aur `change`, jaise `+40` ya `-200`.\n- 12 workers queue padhte hain, aur agla message kisi bhi khaali worker ko jaata hai. Worker points database me balance ka badlav commit karta hai, phir message ko acknowledge karta hai. Wo apni disk par kuch nahi rakhta.\n- Acknowledge hote hi queue message delete kar deti hai. 30 seconds me acknowledgement na aaye to wo message phir se deti hai. Ek message zyada se zyada 5 baar diya jaata hai; 5th failure ke baad kya hoga, ye abhi tay nahi hai.\n- Shaam ke peak par har second 300 messages aate hain. Ek worker ek second me 40 messages poore karta hai.\n- Parivaar ka ek hi card hai, isliye 2 dukaanein ek hi minute me us par bill bana sakti hain.\n- Chain ka vaada hai ki har bill balance me theek ek baar gina jaaye. Kuch minute ki deri chalegi. Baad me bills aur balance ka milaan koi nahi karta, aur zyadatar customers points kabhi nahi dekhte."
+      },
+      "options": [
+        "Use 7 din ke liye side queue me daalo, aur customer shikayat kare tab points team wo queue khole",
+        "Use error ke saath side queue me daalo, aur points team ko alert karo ki theek karke dobara bheje",
+        "Use 5 koshishon ki nayi ginti ke saath main queue ke aakhir me daalo, jab tak koi worker use poora na kar le",
+        "Use queue se delete karo, aur uska `bill_id` aur error baad ki jaanch ke liye worker ke log me likho"
+      ],
+      "explanation": "Do tarah ke failure ke do jawab hain. Chhota wala (database busy hai) khud chala jaata hai, isliye dobara koshish kaam aati hai. Ye wala message ke andar hai: `forty` har koshish me `forty` hi rahega. 5 failures ke baad aur koshishein sirf workers ka samay leti hain.\n\nChain ka vaada hai ki har bill gina jaaye, isliye message ko **rakhna** hai. Use ek insaan bhi chahiye, isliye kisi ko **batana** hai. Alert wali side queue (ise aksar dead-letter queue kehte hain) dono karti hai. Points team message theek karti hai, dobara bhejti hai, aur dukaan se apna program sudhaarne ko kehti hai.\n\nBaaki tareeke dono me se ek chhod dete hain:\n\n- Chup side queue message rakhti hai, par customers dekhte nahi, isliye saaf hone se pehle koi nahi dekhta.\n- Main queue me wapas daalna kabhi khatam nahi hota.\n- Log me likh kar delete karne se message kho jaata hai, aur baad ki koi jaanch hai hi nahi.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "zyadatar customers points dekhte hi nahi, isliye koi shikayat nahi karta aur 7 din baad bill gayab"
+        },
+        {
+          "option": 2,
+          "mistake": "shabd wahi rehta hai, isliye har koshish waise hi fail hoti hai, aur aise messages hamesha ghoomte hue workers ka samay khaate hain"
+        },
+        {
+          "option": 3,
+          "mistake": "baad me bills aur balance ka milaan koi nahi karta, isliye wo jaanch kabhi hoti nahi; aur log me poora message bhi nahi hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Hamesha fail hone wale message ko kya chahiye?",
+        "back": "Thodi koshishein, phir use rakhne wali side queue, aur us team ko alert jo use theek kar sake."
+      }
+    }
+  }
+}

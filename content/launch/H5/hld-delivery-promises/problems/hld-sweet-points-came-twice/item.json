@@ -1,0 +1,107 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-sweet-points-came-twice",
+  "version": 1,
+  "title": "One bill, points added twice",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sd-hld",
+  "topic": "hld-delivery-promises",
+  "tags": {
+    "topics": [
+      "system-design",
+      "queues",
+      "reliability"
+    ],
+    "patterns": [
+      "at-least-once",
+      "redelivery"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h5",
+      "module": "Delivery promises",
+      "position": 1
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-sweet-shop-points",
+    "title": "Points on every bill",
+    "text": "A chain of 140 sweet shops keeps a points balance for every customer card.\n\n- Each bill puts 1 message on a queue: `bill_id` (never used for another bill), `customer_id` (1 for each card), `shop_id` and `change`, such as `+40` or `-200`.\n- 12 workers read the queue, and the next message goes to any free worker. The worker commits the change to the balance in the points database, then acknowledges the message. It keeps nothing on its own disk.\n- The queue deletes a message when it is acknowledged. If no acknowledgement comes within 30 seconds, it gives the message out again. It gives out a message at most 5 times; what happens after the 5th failure is not decided yet.\n- At the evening peak 300 messages arrive each second. One worker finishes 40 messages a second.\n- A family shares one card, so 2 shops may bill the same card in the same minute.\n- The chain promises that every bill counts exactly once in the balance. A delay of a few minutes is fine. Nothing compares bills with balances later, and most customers never check their points."
+  },
+  "stem": "Meena's bill should add `+40`, but her balance went up by 80. The shop sent only 1 message. The database shows 2 changes for this `bill_id`, 30 seconds apart, by 2 different workers. The queue worked just as the brief says. Which delivery promise of the queue allows this?",
+  "options": [
+    "At least once: a message is not given up after 1 try, so it may arrive again",
+    "At most once: a message is given out 1 time only, so it may sometimes be lost",
+    "Exactly once: a message is given out 1 time only, and it is never lost",
+    "In order: messages are finished in the order in which the shops sent them"
+  ],
+  "correct": 0,
+  "explanation": "Follow the message:\n\n1. The first worker commits `+40`.\n2. Its acknowledgement never reaches the queue, for example because the worker loses power just then.\n3. For the queue, silence means \"maybe not done\". After 30 seconds it gives the message to another free worker.\n4. That worker adds `+40` again: 80 in all.\n\nThis is **at least once**. The queue cannot tell \"the work failed\" from \"the work was done but the acknowledgement was lost\", so it repeats to be safe.\n\nAt most once would lose points at times but never double them. Exactly once is what the chain promises its customers, and this queue alone does not give it. Order says nothing about repeats.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "under this promise the second worker would never have received the message"
+    },
+    {
+      "option": 2,
+      "mistake": "the queue gave the same message to 2 workers, so it does not promise this; the chain does, to its customers"
+    },
+    {
+      "option": 3,
+      "mistake": "order says which message comes first, not how many times one message comes; and any free worker takes the next one here"
+    }
+  ],
+  "time_target_sec": 90,
+  "revision_card": {
+    "front": "Why does an at-least-once queue repeat work that was already done?",
+    "back": "A lost acknowledgement looks the same as failed work, so the queue gives the message again."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek bill, points do baar",
+      "stem": "Meena ke bill se `+40` judna tha, par balance 80 badh gaya. Dukaan ne sirf 1 message bheja tha. Database me is `bill_id` ke 2 badlav dikhte hain, 30 seconds ke antar par, 2 alag workers ke. Queue ne theek waisa hi kaam kiya jaisa brief me likha hai. Queue ka kaunsa delivery promise aisa hone deta hai?",
+      "passage": {
+        "id": "hld-sweet-shop-points",
+        "title": "Har bill par points",
+        "text": "140 mithai ki dukaanon ki ek chain har customer card ka points balance rakhti hai.\n\n- Har bill queue me 1 message daalta hai: `bill_id` (doosre bill ko kabhi nahi milta), `customer_id` (har card ka 1), `shop_id` aur `change`, jaise `+40` ya `-200`.\n- 12 workers queue padhte hain, aur agla message kisi bhi khaali worker ko jaata hai. Worker points database me balance ka badlav commit karta hai, phir message ko acknowledge karta hai. Wo apni disk par kuch nahi rakhta.\n- Acknowledge hote hi queue message delete kar deti hai. 30 seconds me acknowledgement na aaye to wo message phir se deti hai. Ek message zyada se zyada 5 baar diya jaata hai; 5th failure ke baad kya hoga, ye abhi tay nahi hai.\n- Shaam ke peak par har second 300 messages aate hain. Ek worker ek second me 40 messages poore karta hai.\n- Parivaar ka ek hi card hai, isliye 2 dukaanein ek hi minute me us par bill bana sakti hain.\n- Chain ka vaada hai ki har bill balance me theek ek baar gina jaaye. Kuch minute ki deri chalegi. Baad me bills aur balance ka milaan koi nahi karta, aur zyadatar customers points kabhi nahi dekhte."
+      },
+      "options": [
+        "At least once: 1 koshish ke baad message chhoda nahi jaata, isliye wo dobara aa sakta hai",
+        "At most once: message sirf 1 baar diya jaata hai, isliye wo kabhi kabhi kho sakta hai",
+        "Exactly once: message sirf 1 baar diya jaata hai, aur wo kabhi khota nahi",
+        "In order: messages usi kram me poore hote hain jisme dukaanon ne bheje the"
+      ],
+      "explanation": "Message ke peeche chalo:\n\n1. Pehla worker `+40` commit karta hai.\n2. Uska acknowledgement queue tak nahi pahunchta, jaise theek usi waqt worker ki bijli chali gayi.\n3. Queue ke liye chuppi ka matlab hai \"shayad kaam nahi hua\". 30 seconds baad wo message kisi doosre khaali worker ko deti hai.\n4. Wo worker phir `+40` jodta hai: kul 80.\n\nYahi **at least once** hai. Queue nahi jaan sakti ki \"kaam fail hua\" ya \"kaam ho gaya par acknowledgement kho gaya\", isliye wo surakshit rehne ke liye dohraati hai.\n\nAt most once me points kabhi kho sakte hain, par double nahi hote. Exactly once chain ka apne customers se vaada hai, aur akeli ye queue wo nahi deti. Order dohraav ke baare me kuch nahi kehta.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "is promise me doosre worker ko message milta hi nahi"
+        },
+        {
+          "option": 2,
+          "mistake": "queue ne wahi message 2 workers ko diya, yaani uska ye promise nahi hai; ye vaada chain ka hai, apne customers se"
+        },
+        {
+          "option": 3,
+          "mistake": "order batata hai kaun sa message pehle aayega, ye nahi ki ek message kitni baar aayega; aur yahan agla message koi bhi khaali worker leta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "At-least-once queue ho chuka kaam kyun dohraati hai?",
+        "back": "Khoya hua acknowledgement aur fail hua kaam ek jaise dikhte hain, isliye queue message phir deti hai."
+      }
+    }
+  }
+}

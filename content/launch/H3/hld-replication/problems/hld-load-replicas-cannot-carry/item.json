@@ -1,0 +1,107 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-load-replicas-cannot-carry",
+  "version": 1,
+  "title": "The load that more replicas cannot carry",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-replication",
+  "tags": {
+    "topics": [
+      "system-design",
+      "replication",
+      "scaling"
+    ],
+    "patterns": [
+      "read-scaling",
+      "write-bottleneck"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h3",
+      "module": "Copies of the data",
+      "position": 5
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-hostel-fee-portal",
+    "title": "The hostel fee portal",
+    "text": "A state runs one fee portal for all its college hostels. The database is a primary `P` and 2 replicas, `R1` and `R2`. Each machine holds all the data.\n\n- Every write goes to `P`. It stores the write on its own disk, shows \"Paid\", and only then sends the write to the replicas.\n- Every read goes to `R1` or `R2`, picked at random. A replica is usually 2 s behind `P`, and never more than 8 s.\n- Browsers keep no copy of a page.\n- A student's own payment must show at once. Everything else may be up to 60 s old.\n\n```text\nload per second          now    limit\nwrites on P              120      800\nreads on P                 0      200\nwrites on each replica   120      800\nreads on each replica    450      600\n```\n\nNearly all reads are of the dues page. About 30 of the 900 reads a second come from students who paid in the last 10 s.\n\nPromises to the hostels: when any 1 machine dies with its disk, no payment that showed \"Paid\" is lost; and while any 1 replica is down, students can still pay. Only 1 machine fails at a time. If `P` dies, the replica that has more of the writes takes its place."
+  },
+  "stem": "Find the plan that needs another answer. The state offers money for 2 more replicas, the same as `R1` and `R2`; they may stand in any city, and the portal may choose which reads go to which replica. Each plan below would come alone, on top of today's load. For which one do the 2 new replicas **not** help?",
+  "options": [
+    "Parents may look at dues too: 900 more reads a second",
+    "Room meters send in readings: 900 more writes a second",
+    "Wardens run a long report that fills one replica for an hour",
+    "Far-off hostels find dues pages slow because of the distance"
+  ],
+  "correct": 1,
+  "explanation": "Replicas share out **reads**. They do not share out writes: every write goes to `P`, and then every replica must store it too.\n\nWith the meters, `P` gets 120 + 900 = 1,020 writes a second. Its limit is 800. With 4 replicas `P` still gets all 1,020, and each replica has to take the same 1,020, which is above its own limit of 800. The new machines are too full on their first day.\n\nThe other 3 plans are reads: more of them, heavier ones, or ones from far away. Copies help with each.\n\nFor the meters the writes themselves must become fewer or be divided: collect many readings into one write, or split the data over several primaries, so that each takes a part.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "1,800 reads over 4 replicas is 450 each, under the limit of 600"
+    },
+    {
+      "option": 2,
+      "mistake": "a replica can be kept for the report alone, and the other 3 carry 900 reads at 300 each"
+    },
+    {
+      "option": 3,
+      "mistake": "a replica in a city near them shortens the trip, and dues up to 60 s old are allowed"
+    }
+  ],
+  "time_target_sec": 120,
+  "revision_card": {
+    "front": "Which load do more replicas not help?",
+    "back": "Writes: the primary takes them all, and every replica must store them too."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Wo load jo aur replicas nahi utha sakte",
+      "stem": "Wo plan dhoondho jise koi aur ilaaj chahiye. Rajya 2 aur replicas ke paise de raha hai, bilkul `R1` aur `R2` jaise; wo kisi bhi sheher me rakhe ja sakte hain, aur portal chun sakta hai ki kaunse reads kis replica par jaayein. Neeche ka har plan akela aayega, aaj ke load ke upar. Kiske liye 2 naye replicas madad **nahi** karte?",
+      "passage": {
+        "id": "hld-hostel-fee-portal",
+        "title": "Hostel fee portal",
+        "text": "Ek rajya apne saare college hostels ke liye ek fee portal chalata hai. Database me ek primary `P` aur 2 replicas hain, `R1` aur `R2`. Har machine par poora data hai.\n\n- Har write `P` par jaata hai. Wo write ko apni disk par store karta hai, \"Paid\" dikhata hai, aur uske baad hi write replicas ko bhejta hai.\n- Har read `R1` ya `R2` par jaata hai, random chuna hua. Replica aam taur par `P` se 2 s peeche hota hai, aur 8 s se zyada kabhi nahi.\n- Browser kisi page ki copy nahi rakhta.\n- Student ka apna payment turant dikhna chahiye. Baaki sab 60 s tak purana chalega.\n\n```text\nload per second          now    limit\nwrites on P              120      800\nreads on P                 0      200\nwrites on each replica   120      800\nreads on each replica    450      600\n```\n\nLagbhag saare reads dues page ke hain. Har second ke 900 reads me se lagbhag 30 un students ke hain jinhone pichhle 10 s me pay kiya.\n\nHostels se vaade: koi bhi 1 machine apni disk ke saath mar jaaye, to \"Paid\" dikha chuka koi payment nahi khota; aur koi bhi 1 replica band ho, tab bhi students pay kar sakte hain. Ek baar me sirf 1 machine kharab hoti hai. `P` mar jaaye to jis replica ke paas zyada writes hain wo uski jagah leta hai."
+      },
+      "options": [
+        "Parents bhi dues dekh sakenge: har second 900 aur reads",
+        "Kamron ke meters readings bhejenge: har second 900 aur writes",
+        "Wardens ek lambi report chalayenge jo ek replica ko ek ghante tak bhar deti hai",
+        "Door ke hostels ko doori ki wajah se dues pages dheeme lagte hain"
+      ],
+      "explanation": "Replicas **reads** baant lete hain. Writes nahi baantte: har write `P` par jaata hai, aur phir har replica ko bhi use store karna padta hai.\n\nMeters ke saath `P` par har second 120 + 900 = 1,020 writes aate hain. Uski limit 800 hai. 4 replicas ho jaayein tab bhi `P` par poore 1,020 aate hain, aur har replica ko wahi 1,020 lene padte hain, jo uski apni 800 ki limit se upar hai. Nayi machines pehle hi din se zaroorat se zyada bhari hain.\n\nBaaki 3 plans reads ke hain: zyada reads, bhaari reads, ya door se aane wale reads. Copies har ek me madad karti hain.\n\nMeters ke liye writes ko hi kam karna ya baantna hoga: kai readings ko ek write me jodo, ya data ko kai primaries me baanto, taaki har ek par ek hissa aaye.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "1,800 reads 4 replicas par 450 each hote hain, 600 ki limit se neeche"
+        },
+        {
+          "option": 2,
+          "mistake": "ek replica sirf report ke liye rakha ja sakta hai, aur baaki 3 par 900 reads 300 each hote hain"
+        },
+        {
+          "option": 3,
+          "mistake": "unke paas ke sheher ka replica raasta chhota karta hai, aur 60 s tak purane dues chalte hain"
+        }
+      ],
+      "revision_card": {
+        "front": "Aur replicas kis load me madad nahi karte?",
+        "back": "Writes me: primary saare leta hai, aur har replica ko bhi unhe store karna padta hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-parcel-scan-shard-key",
+  "version": 1,
+  "title": "One shard for the tracking page",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sd-hld",
+  "topic": "hld-sharding",
+  "tags": {
+    "topics": [
+      "system-design",
+      "sharding",
+      "data-modelling"
+    ],
+    "patterns": [
+      "shard-key"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h3",
+      "module": "Sharding",
+      "position": 1
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-parcel-scans",
+    "title": "Six billion parcel scans",
+    "text": "A parcel company stores a row each time a parcel is scanned. It has 6 billion rows from the last 24 months, and one database server cannot hold them. They will be split over **8 shards**.\n\n| Column | What it holds |\n|---|---|\n| `scan_id` | random, new for every row |\n| `parcel_id` | 12 random letters, given at booking |\n| `seller_id` | who sent the parcel |\n| `hub_id` | where it was scanned |\n| `scan_time` | the time of the scan |\n\n- A row is stored within 1 second of its scan and never changes. Scans arrive day and night.\n- A parcel gets about 15 scans, at 5 or 6 different hubs.\n- The biggest seller sends 20% of all parcels. The biggest hub makes 8% of all scans.\n- **Tracking page**, 9 of every 10 reads: all scans of one parcel. The request carries only `parcel_id`.\n- **Seller page**: a seller's parcels that are on the way and have had no scan for 48 hours. The request carries only `seller_id`. It may be up to 60 seconds behind."
+  },
+  "stem": "The shard of a row will be `hash(key) % 8`, where `key` is one column. The tracking page must get its whole answer from 1 shard, and the rows should be spread about evenly. Which column should be the key?",
+  "options": [
+    "`scan_id`",
+    "`hub_id`",
+    "`seller_id`",
+    "`parcel_id`"
+  ],
+  "correct": 3,
+  "explanation": "A shard key has to pass two tests here.\n\n1. **Can the main request find its shard?** The tracking page carries only `parcel_id`. With that as the key, the server works out `hash(parcel_id) % 8` and goes straight to 1 shard. All scans of the parcel have the same `parcel_id`, so all of them are there.\n2. **Is the load even?** There are hundreds of millions of parcels with about 15 rows each. No single parcel is big, so the shards fill evenly.\n\n`scan_id` passes only the second test: perfectly even, but every tracking page asks all 8 shards. `seller_id` keeps a parcel together, yet the request cannot name the seller, and the 20% seller makes one shard heavy.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "spreads the rows best of all, but the 15 scans of a parcel land on many shards, so the page must ask all 8"
+    },
+    {
+      "option": 1,
+      "mistake": "a parcel is scanned at 5 or 6 hubs, so its scans lie on several shards, and the request does not say which hubs"
+    },
+    {
+      "option": 2,
+      "mistake": "a parcel's scans do stay together, but the request has no `seller_id` to find the shard with, and one seller brings 20% of the parcels to one shard"
+    }
+  ],
+  "time_target_sec": 90,
+  "revision_card": {
+    "front": "What must a shard key be, first of all?",
+    "back": "Something the main request always carries, with many values and none of them huge."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Tracking page ke liye ek shard",
+      "stem": "Row ka shard `hash(key) % 8` hoga, jahan `key` koi ek column hai. Tracking page ko poora jawab 1 shard se milna chahiye, aur rows lagbhag barabar bantni chahiye. Key kaunsa column ho?",
+      "passage": {
+        "id": "hld-parcel-scans",
+        "title": "Parcel ke 6 billion scans",
+        "text": "Ek parcel company har baar parcel scan hone par ek row store karti hai. Pichhle 24 mahino ki 6 billion rows hain, aur ek database server me wo nahi samaati. Unhe **8 shards** me baanta jaayega.\n\n| Column | Isme kya hai |\n|---|---|\n| `scan_id` | random, har row ke liye naya |\n| `parcel_id` | 12 random letters, booking par milte hain |\n| `seller_id` | parcel kisne bheja |\n| `hub_id` | scan kahan hua |\n| `scan_time` | scan ka time |\n\n- Row apne scan ke 1 second ke andar store ho jaati hai aur kabhi nahi badalti. Scans din raat aate hain.\n- Ek parcel ke lagbhag 15 scans hote hain, 5 ya 6 alag hubs par.\n- Sabse bada seller saare parcels ka 20% bhejta hai. Sabse bada hub saare scans ka 8% karta hai.\n- **Tracking page**, har 10 me se 9 reads: ek parcel ke saare scans. Request me sirf `parcel_id` aata hai.\n- **Seller page**: seller ke wo parcels jo raaste me hain aur jinka 48 ghante se koi scan nahi hua. Request me sirf `seller_id` aata hai. Ye 60 seconds tak peeche chal sakta hai."
+      },
+      "options": [
+        "`scan_id`",
+        "`hub_id`",
+        "`seller_id`",
+        "`parcel_id`"
+      ],
+      "explanation": "Yahan shard key ko do jaanch paas karni hain.\n\n1. **Kya mukhya request apna shard dhoondh sakti hai?** Tracking page me sirf `parcel_id` aata hai. Wahi key ho to server `hash(parcel_id) % 8` nikaalta hai aur seedha 1 shard par jaata hai. Parcel ke saare scans ka `parcel_id` same hai, isliye sab wahin hain.\n2. **Kya load barabar hai?** Karodon parcels hain, har ek ki lagbhag 15 rows. Koi akela parcel bada nahi, isliye shards barabar bharte hain.\n\n`scan_id` sirf doosri jaanch paas karta hai: bantwara ekdam barabar, par har tracking page saare 8 shards se poochta hai. `seller_id` parcel ko saath rakhta hai, par request seller ka naam nahi bata sakti, aur 20% wala seller ek shard ko bhaari kar deta hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "rows sabse achhi bantti hain, par ek parcel ke 15 scans kai shards par girte hain, isliye page ko saare 8 se poochna padta hai"
+        },
+        {
+          "option": 1,
+          "mistake": "parcel 5 ya 6 hubs par scan hota hai, isliye uske scans kai shards par hain, aur request nahi batati ki kaunse hubs"
+        },
+        {
+          "option": 2,
+          "mistake": "parcel ke scans saath to rehte hain, par request me `seller_id` hai hi nahi jisse shard mile, aur ek seller 20% parcels ek hi shard par le aata hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Shard key me sabse pehle kya hona chahiye?",
+        "back": "Wo cheez jo mukhya request me hamesha aati ho, jiski bahut saari values hon aur koi bahut badi na ho."
+      }
+    }
+  }
+}

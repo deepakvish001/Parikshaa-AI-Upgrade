@@ -1,0 +1,106 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-pharmacy-cold-box-readings",
+  "version": 1,
+  "title": "Many sensors, one kind of read",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sd-hld",
+  "topic": "hld-choosing-a-store",
+  "tags": {
+    "topics": [
+      "system-design",
+      "databases",
+      "storage"
+    ],
+    "patterns": [
+      "access-pattern"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h3",
+      "module": "Choosing a store",
+      "position": 3
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-pharmacy-chain",
+    "title": "The pharmacy chain's data",
+    "text": "A chain has 1,600 medicine shops and a team of 4 engineers. Today all its data sits in a relational database on a single server.\n\n- **Bills and stock:** 800,000 bills a day. The counter trusts the stock count, so a strip that is already billed must never still be on offer.\n- **Scans:** 60,000 prescription photos a day, 2 MB each. A photo never changes. Any shop may have to open it, at any hour, for 5 years.\n- **Search:** staff type medicine names as they hear them. A new medicine may take up to 5 minutes to be found, but it must not stay missing.\n- **The database today:** 300 GB. It can take 4,000 more small writes a second, and it has a JSON column type. A full backup runs every night at 200 GB an hour and must end within 2 hours.\n- **Running a store:** every further store or server costs the team 1 hour of work each day, for backups, restore drills, upgrades and alarms."
+  },
+  "stem": "Vaccine boxes now carry 20,000 temperature sensors. Each sends a reading about once a second, at uneven moments. Readings are never changed and are kept for 90 days. The only read is \"all readings of one sensor between two times, in order\". Which store and layout fits?",
+  "options": [
+    "A key-value store on several servers: sensor plus exact time is the key, and a read must name it exactly",
+    "A document store on several servers: a document for each sensor, with its readings in a list",
+    "The relational database of today: a table of readings, with an index on sensor and time",
+    "A wide-column store on several servers: rows grouped by sensor and day, sorted by time"
+  ],
+  "correct": 3,
+  "explanation": "Start from the pattern, not from the name of the store.\n\n- **Writes:** 20,000 sensors × 1 a second = 20,000 a second. The database on its single server has room for 4,000. So the load must be spread over several servers.\n- **Read:** one sensor, a stretch of time, in order. So the readings of one sensor must lie side by side, sorted by time.\n\nA wide-column store does both. The group (sensor and day) says which server holds the rows, and inside it they are sorted by time. One day is about 86,400 readings, so a group stays small. A read opens one or a few groups and takes a slice.\n\nThe table with an index answers the read well, but cannot take the writes. The key-value store takes the writes, but cannot give a stretch. The single document gives everything at once, and keeps growing.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "a lookup needs the whole key, and with uneven moments nobody knows the exact times to ask for"
+    },
+    {
+      "option": 1,
+      "mistake": "90 days are about 7.8 million readings in one document, which grows with every single write"
+    },
+    {
+      "option": 2,
+      "mistake": "20,000 writes a second arrive and this server can take only 4,000 more"
+    }
+  ],
+  "time_target_sec": 90,
+  "revision_card": {
+    "front": "Very many writes, read as \"one thing, a stretch of time\": which store?",
+    "back": "Wide-column: grouped by thing and day, sorted by time."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Bahut saare sensors, ek hi tarah ka read",
+      "stem": "Vaccine ke boxes me ab 20,000 temperature sensors lage hain. Har sensor lagbhag har second ek reading bhejta hai, par theek barabar samay par nahi. Reading kabhi badalti nahi aur 90 din rakhi jaati hai. Read sirf ek hai: \"ek sensor ki do samay ke beech ki saari readings, kram se\". Kaunsa store aur layout sahi hai?",
+      "passage": {
+        "id": "hld-pharmacy-chain",
+        "title": "Pharmacy chain ka data",
+        "text": "Ek chain ki 1,600 dawa ki dukaanein hain aur 4 engineers ki team hai. Aaj uska saara data ek relational database me hai, jo akele ek server par chalta hai.\n\n- **Bill aur stock:** din ke 800,000 bill. Counter stock ki ginti par bharosa karta hai, isliye jis strip ka bill ban chuka hai wo bikne ke liye dikhni nahi chahiye.\n- **Scans:** din ki 60,000 prescription photos, har ek 2 MB. Photo kabhi badalti nahi. 5 saal tak koi bhi dukaan, kisi bhi waqt, use khol sakti hai.\n- **Search:** staff dawa ka naam waisa type karta hai jaisa sunta hai. Nayi dawa search me aane me 5 minute tak le sakti hai, par hamesha ke liye gayab nahi reh sakti.\n- **Aaj ka database:** 300 GB. Wo har second 4,000 aur chhote writes le sakta hai, aur usme JSON column type hai. Har raat poora backup 200 GB prati ghanta ki speed se chalta hai aur 2 ghante ke andar khatam hona chahiye.\n- **Store chalana:** har naya store ya server team ka har din 1 ghanta leta hai: backup, restore ki practice, upgrade aur alarm."
+      },
+      "options": [
+        "Kai servers par key-value store: key me sensor aur exact time, aur read ko theek wahi key deni hoti hai",
+        "Kai servers par document store: har sensor ka ek document, usme readings ki list",
+        "Aaj ka relational database: readings ki ek table, sensor aur time par index",
+        "Kai servers par wide-column store: rows sensor aur din se group, samay se sorted"
+      ],
+      "explanation": "Shuruaat pattern se karo, store ke naam se nahi.\n\n- **Writes:** 20,000 sensors × har second 1 = har second 20,000. Akele server wale database me 4,000 ki jagah hai. Isliye load kai servers par baantna hoga.\n- **Read:** ek sensor, samay ka ek tukda, kram se. Isliye ek sensor ki readings paas-paas honi chahiye, samay se sorted.\n\nWide-column store dono karta hai. Group (sensor aur din) batata hai ki rows kis server par hain, aur uske andar wo samay se sorted hain. Ek din me lagbhag 86,400 readings hoti hain, isliye group chhota rehta hai. Read ek ya kuch groups kholta hai aur ek tukda le leta hai.\n\nIndex wali table read ka jawab achha deti hai, par itne writes nahi le sakti. Key-value store writes le leta hai, par samay ka tukda nahi de sakta. Akela document sab kuch ek saath deta hai, aur badhta hi jaata hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "lookup ko poori key chahiye, aur samay barabar na hone se kisi ko pata nahi ki kaunse exact time maange"
+        },
+        {
+          "option": 1,
+          "mistake": "90 din me ek document me lagbhag 7.8 million readings, aur wo har write par badhta hai"
+        },
+        {
+          "option": 2,
+          "mistake": "har second 20,000 writes aate hain aur ye server sirf 4,000 aur le sakta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Bahut saare writes, aur read \"ek cheez, samay ka ek tukda\": kaunsa store?",
+        "back": "Wide-column: cheez aur din se group, samay se sorted."
+      }
+    }
+  }
+}

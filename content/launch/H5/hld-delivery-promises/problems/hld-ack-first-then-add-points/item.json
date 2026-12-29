@@ -1,0 +1,107 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-ack-first-then-add-points",
+  "version": 1,
+  "title": "Acknowledge first, add the points later",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sd-hld",
+  "topic": "hld-delivery-promises",
+  "tags": {
+    "topics": [
+      "system-design",
+      "queues",
+      "reliability"
+    ],
+    "patterns": [
+      "acknowledgement",
+      "at-most-once"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h5",
+      "module": "Delivery promises",
+      "position": 2
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-sweet-shop-points",
+    "title": "Points on every bill",
+    "text": "A chain of 140 sweet shops keeps a points balance for every customer card.\n\n- Each bill puts 1 message on a queue: `bill_id` (never used for another bill), `customer_id` (1 for each card), `shop_id` and `change`, such as `+40` or `-200`.\n- 12 workers read the queue, and the next message goes to any free worker. The worker commits the change to the balance in the points database, then acknowledges the message. It keeps nothing on its own disk.\n- The queue deletes a message when it is acknowledged. If no acknowledgement comes within 30 seconds, it gives the message out again. It gives out a message at most 5 times; what happens after the 5th failure is not decided yet.\n- At the evening peak 300 messages arrive each second. One worker finishes 40 messages a second.\n- A family shares one card, so 2 shops may bill the same card in the same minute.\n- The chain promises that every bill counts exactly once in the balance. A delay of a few minutes is fine. Nothing compares bills with balances later, and most customers never check their points."
+  },
+  "stem": "To stop double points, a teammate changes the worker: it now acknowledges a message **first**, and then changes the balance. One evening a worker acknowledges a `+90` bill and loses power before it touches the balance. What happens to this bill's points?",
+  "options": [
+    "They are added once, because another worker gets the message after 30 seconds",
+    "They are never added, because the queue has already deleted the message",
+    "They are added twice, because the queue gives the message to 2 workers",
+    "They are added late, because the same worker goes on when its power is back"
+  ],
+  "correct": 1,
+  "explanation": "The acknowledgement tells the queue: \"you can forget this message\". The queue deletes it. When the worker stops before the balance is changed, no copy of the work is left: not in the queue, not on the worker's disk, not in the database. The 90 points are **lost**, and nothing compares bills with balances, so nobody notices.\n\nSo the order of the two steps chooses the kind of mistake:\n\n- **Acknowledge, then work:** a crash in between loses the message.\n- **Work, then acknowledge:** a crash in between repeats it.\n\nThe chain promises that every bill counts. A repeat can be recognised by its `bill_id` and stopped; a lost message leaves nothing to recognise. The teammate should put the acknowledgement back after the work, and handle repeats in the worker.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "the queue repeats only messages that were not acknowledged; this one was"
+    },
+    {
+      "option": 2,
+      "mistake": "an acknowledged message is deleted, so no second worker sees it"
+    },
+    {
+      "option": 3,
+      "mistake": "the worker keeps nothing on its own disk, so after the restart it does not know this bill"
+    }
+  ],
+  "time_target_sec": 90,
+  "revision_card": {
+    "front": "What does a crash between the two steps do?",
+    "back": "Acknowledge first: the message is lost. Work first: the message is repeated."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Pehle acknowledge, points baad me",
+      "stem": "Double points rokne ke liye ek teammate worker ko badalta hai: ab wo message ko **pehle** acknowledge karta hai, phir balance badalta hai. Ek shaam ek worker `+90` wale bill ko acknowledge karta hai, aur balance ko chhoone se pehle uski bijli chali jaati hai. Is bill ke points ka kya hota hai?",
+      "passage": {
+        "id": "hld-sweet-shop-points",
+        "title": "Har bill par points",
+        "text": "140 mithai ki dukaanon ki ek chain har customer card ka points balance rakhti hai.\n\n- Har bill queue me 1 message daalta hai: `bill_id` (doosre bill ko kabhi nahi milta), `customer_id` (har card ka 1), `shop_id` aur `change`, jaise `+40` ya `-200`.\n- 12 workers queue padhte hain, aur agla message kisi bhi khaali worker ko jaata hai. Worker points database me balance ka badlav commit karta hai, phir message ko acknowledge karta hai. Wo apni disk par kuch nahi rakhta.\n- Acknowledge hote hi queue message delete kar deti hai. 30 seconds me acknowledgement na aaye to wo message phir se deti hai. Ek message zyada se zyada 5 baar diya jaata hai; 5th failure ke baad kya hoga, ye abhi tay nahi hai.\n- Shaam ke peak par har second 300 messages aate hain. Ek worker ek second me 40 messages poore karta hai.\n- Parivaar ka ek hi card hai, isliye 2 dukaanein ek hi minute me us par bill bana sakti hain.\n- Chain ka vaada hai ki har bill balance me theek ek baar gina jaaye. Kuch minute ki deri chalegi. Baad me bills aur balance ka milaan koi nahi karta, aur zyadatar customers points kabhi nahi dekhte."
+      },
+      "options": [
+        "Wo ek baar judte hain, kyunki 30 seconds baad message doosre worker ko milta hai",
+        "Wo kabhi nahi judte, kyunki queue message pehle hi delete kar chuki hai",
+        "Wo do baar judte hain, kyunki queue message 2 workers ko deti hai",
+        "Wo der se judte hain, kyunki bijli aane par wahi worker kaam aage badhata hai"
+      ],
+      "explanation": "Acknowledgement queue se kehta hai: \"ab is message ko bhool sakti ho\". Queue use delete kar deti hai. Balance badalne se pehle worker ruk jaaye, to kaam ki koi copy nahi bachti: na queue me, na worker ki disk par, na database me. 90 points **kho gaye**, aur bills aur balance ka milaan koi nahi karta, isliye kisi ko pata bhi nahi chalta.\n\nYaani dono steps ka kram tay karta hai ki galti kaisi hogi:\n\n- **Pehle acknowledge, phir kaam:** beech me crash ho to message kho jaata hai.\n- **Pehle kaam, phir acknowledge:** beech me crash ho to message dohraata hai.\n\nChain ka vaada hai ki har bill gina jaaye. Dohraav ko `bill_id` se pehchaan kar roka ja sakta hai; khoye hue message ka kuch bachta hi nahi jise pehchana jaaye. Teammate ko acknowledgement wapas kaam ke baad rakhna chahiye, aur dohraav ko worker me sambhalna chahiye.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "queue sirf wahi message dohraati hai jo acknowledge nahi hua; ye ho chuka tha"
+        },
+        {
+          "option": 2,
+          "mistake": "acknowledge hua message delete ho jaata hai, isliye doosra worker use dekhta hi nahi"
+        },
+        {
+          "option": 3,
+          "mistake": "worker apni disk par kuch nahi rakhta, isliye restart ke baad use is bill ka pata nahi"
+        }
+      ],
+      "revision_card": {
+        "front": "Do steps ke beech crash se kya hota hai?",
+        "back": "Pehle acknowledge: message kho jaata hai. Pehle kaam: message dohraata hai."
+      }
+    }
+  }
+}

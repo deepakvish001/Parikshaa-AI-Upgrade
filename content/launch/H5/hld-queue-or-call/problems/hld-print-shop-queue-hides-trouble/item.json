@@ -1,0 +1,108 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-print-shop-queue-hides-trouble",
+  "version": 1,
+  "title": "Fast pages and a day of waiting",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-queue-or-call",
+  "tags": {
+    "topics": [
+      "system-design",
+      "queues",
+      "monitoring"
+    ],
+    "patterns": [
+      "backlog",
+      "monitoring"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h5",
+      "module": "Now or later",
+      "position": 5
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-photo-print-shop",
+    "title": "The photo print shop",
+    "text": "An online shop prints photo books. When a customer presses **Order**, the web server does 4 steps, in this order, inside the same request. The page waits for all of them.\n\n```text\nstep    time    what it does\npay     2 s     charges the card; the bank may refuse it\nPDF     25 s    makes the print file from the saved design\nprint   20 s    a press in the shop prints the PDF\nmail    3 s     an outside mail service sends the receipt\n```\n\n- If any step fails, the server stops there and the page says \"Order failed\". Steps already done are not undone.\n- Every press of the button is a new order and a new charge.\n\nWhat the owner wants:\n\n- The page must answer within 10 s.\n- If the bank refuses the card, the customer must learn it on that same page, to try another card.\n- The book must be printed the same day. The receipt may come some hours late.\n\nThe team plans to put some steps in a queue. A **worker** is a program that takes a job from the queue, finishes it, and only then takes the next."
+  },
+  "stem": "PDF jobs now wait in a queue read by 1 worker. For 4 days, day and night, 200 orders an hour have come, and the whole month will be like this. Pages answer in 3 s, no request or job fails, and no job is dropped. The 2 presses can print 360 books an hour. Yet PDFs now come about a day late. Which pair of changes ends the delay **and** would have warned the team on the first day?",
+  "options": [
+    "Run a second PDF worker; raise an alarm on the age of the oldest waiting job",
+    "Run a second PDF worker; raise an alarm on the share of requests and jobs that fail",
+    "Run a second web server; raise an alarm on the age of the oldest waiting job",
+    "Let the queue hold twice as many jobs; raise an alarm on when it is nearly full"
+  ],
+  "correct": 0,
+  "explanation": "**Find the slow place.** A PDF takes 25 s, so 1 worker finishes 3600 / 25 = 144 an hour. But 200 arrive. The queue grows by 56 jobs every hour, and there is no quiet time in which it could shrink.\n\n**Mend it.** 2 workers finish 288 an hour. That is above 200, so the line gets shorter by 88 an hour and then stays short.\n\n**See it early.** Page speed and failures looked perfect because the queue took in every job. The sign that did move is how long the oldest job has waited: it grew from the first hours.\n\nA queue evens out a **rush that ends**. When arrivals stay above the workers' speed, it only hides the shortage. A web server adds nothing to PDF speed, and a bigger queue just holds a longer line.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "the worker helps, but nothing has failed in 4 days, so this alarm would have stayed silent"
+    },
+    {
+      "option": 2,
+      "mistake": "pages already answer in 3 s; the PDF worker still finishes only 144 jobs an hour"
+    },
+    {
+      "option": 3,
+      "mistake": "no job is dropped for want of room, and more room does not make a single PDF sooner"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json\nper_worker, arrive = 3600 // 25, 200\nrows = [\n    (\"Run a second PDF worker; raise an alarm on the age of the oldest waiting job\", 2, True),\n    (\"Run a second PDF worker; raise an alarm on the share of requests and jobs that fail\", 2, False),\n    (\"Run a second web server; raise an alarm on the age of the oldest waiting job\", 1, True),\n    (\"Let the queue hold twice as many jobs; raise an alarm on when it is nearly full\", 1, False),\n]\ngood = [t for t, w, seen in rows if w * per_worker > arrive and seen]\nassert len(good) == 1\nprint(json.dumps({\"answer\": good[0]}))\n",
+  "revision_card": {
+    "front": "Which number shows a queue that is falling behind?",
+    "back": "The age of the oldest waiting job. Fast answers and zero errors do not show it."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Page tez, par ek din ka intezaar",
+      "stem": "PDF jobs ab ek queue me rukte hain jise 1 worker padhta hai. 4 din se, din-raat, har ghante 200 orders aa rahe hain, aur poora mahina aisa hi rahega. Pages 3 s me jawab dete hain, koi request ya job fail nahi hota, aur koi job girta nahi. 2 presses har ghante 360 books chhaap sakti hain. Phir bhi PDFs ab lagbhag ek din late aate hain. Badlaavon ki kaunsi jodi deri khatam karti hai **aur** team ko pehle hi din bata deti?",
+      "passage": {
+        "id": "hld-photo-print-shop",
+        "title": "Photo print ki dukaan",
+        "text": "Ek online dukaan photo books chhaapti hai. Customer **Order** dabata hai to web server usi request ke andar 4 steps karta hai, isi kram me. Page un sabka intezaar karta hai.\n\n```text\nstep    time    what it does\npay     2 s     charges the card; the bank may refuse it\nPDF     25 s    makes the print file from the saved design\nprint   20 s    a press in the shop prints the PDF\nmail    3 s     an outside mail service sends the receipt\n```\n\n- Koi bhi step fail ho to server wahin ruk jaata hai aur page \"Order failed\" kehta hai. Jo steps ho chuke, wo wapas nahi hote.\n- Button har baar dabane par naya order banta hai aur naye paise kat-te hain.\n\nMaalik kya chahta hai:\n\n- Page ko 10 s ke andar jawab dena hai.\n- Bank card mana kare to customer ko usi page par pata chalna chahiye, taaki wo doosra card try kare.\n- Book usi din chhapni chahiye. Receipt kuch ghante late aa sakti hai.\n\nTeam kuch steps ko queue me daalna chahti hai. **Worker** ek program hai jo queue se ek job leta hai, use poora karta hai, aur tabhi agla leta hai."
+      },
+      "options": [
+        "Doosra PDF worker chalao; sabse purane ruke hue job ki umar par alarm lagao",
+        "Doosra PDF worker chalao; fail hone wale requests aur jobs ke hisse par alarm lagao",
+        "Doosra web server chalao; sabse purane ruke hue job ki umar par alarm lagao",
+        "Queue me dugne jobs ki jagah banao; uske lagbhag bharne par alarm lagao"
+      ],
+      "explanation": "**Dheemi jagah dhoondho.** Ek PDF me 25 s lagte hain, isliye 1 worker ghante me 3600 / 25 = 144 poore karta hai. Par aate 200 hain. Queue har ghante 56 jobs badhti hai, aur koi khaali waqt nahi jisme wo ghat sake.\n\n**Theek karo.** 2 workers ghante me 288 poore karte hain. Ye 200 se zyada hai, isliye line har ghante 88 chhoti hoti hai aur phir chhoti hi rehti hai.\n\n**Jaldi dekho.** Page ki speed aur failures ekdum theek dikhe, kyunki queue har job leti gayi. Jo nishaan sach me hila wo ye hai ki sabse purana job kab se ruka hai: wo pehle ghanton se badh raha tha.\n\nQueue us **bheed ko sambhaalti hai jo khatam hoti hai**. Jab aana workers ki speed se zyada hi rahe, to wo kami ko sirf chhupati hai. Web server PDF ki speed me kuch nahi jodta, aur badi queue bas aur lambi line rakhti hai.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "worker se fayda hai, par 4 din me kuch fail nahi hua, isliye ye alarm chup hi rehta"
+        },
+        {
+          "option": 2,
+          "mistake": "pages pehle hi 3 s me jawab dete hain; PDF worker ab bhi ghante me sirf 144 jobs poore karta hai"
+        },
+        {
+          "option": 3,
+          "mistake": "jagah ki kami se koi job nahi gira, aur zyada jagah se ek bhi PDF jaldi nahi banta"
+        }
+      ],
+      "revision_card": {
+        "front": "Kaunsa number dikhata hai ki queue peeche reh rahi hai?",
+        "back": "Sabse purane ruke hue job ki umar. Tez jawab aur zero errors ise nahi dikhate."
+      }
+    }
+  }
+}

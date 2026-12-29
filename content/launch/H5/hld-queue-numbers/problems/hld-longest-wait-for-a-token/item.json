@@ -1,0 +1,61 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-longest-wait-for-a-token",
+  "version": 1,
+  "title": "The unluckiest darshan token",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-queue-numbers",
+  "tags": {
+    "topics": [
+      "system-design",
+      "queues",
+      "latency"
+    ],
+    "patterns": [
+      "queue",
+      "latency"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h5",
+      "module": "Queue numbers",
+      "position": 4
+    }
+  ],
+  "kind": "numeric",
+  "stem": "A temple's darshan tokens go out through a first in, first out queue, empty at 06:00. Requests arrive evenly within each period:\n\n| From | Requests a second |\n|---|---|\n| 06:00 | 80 |\n| 06:20 | 50 |\n| 06:40 onwards | 20 |\n\nAll day, 10 workers run. Each takes one request at a time and needs 250 ms for it. Of all requests, one waits the longest. How many minutes pass from its arrival until a worker takes it?",
+  "answer": 25,
+  "tolerance": 0.5,
+  "unit": "minutes",
+  "explanation": "**Speed:** a worker finishes 4 a second, so 10 workers finish 40 a second.\n\n**When is the queue longest?** It grows as long as more than 40 a second arrive.\n\n- 06:00 to 06:20: grows by 80 − 40 = 40 a second, for 1,200 s: 48,000.\n- 06:20 to 06:40: still grows, by 50 − 40 = 10 a second: 12,000 more.\n- After 06:40 only 20 a second arrive, so it shrinks.\n\nThe longest queue is 60,000, at 06:40. The request that arrives then waits the longest.\n\n**Its wait:** 60,000 requests stand in front, and 40 leave each second: 60,000 ÷ 40 = 1,500 s = **25** minutes.\n\nThe queue is empty only 50 minutes after 06:40, but no single request waits that long.\n\n**If you got another number**\n\n- 20: took the queue at 06:20, when arrivals slow down; 50 a second is still more than 40, so it goes on growing\n- 50: divided by 40 − 20; that is when the queue becomes empty, but later requests stand behind and do not slow this one\n- 65: divided all 156,000 requests by 40 and forgot those finished before 06:40",
+  "time_target_sec": 150,
+  "solver": "import heapq, json\n# Every request by itself: when it came, when a worker took it. Times in ms * 10.\nfree = [0] * 10\nworst = 0\nfor begin, end, rate in [(0, 1200, 80), (1200, 2400, 50), (2400, 4200, 20)]:\n    step = 10000 // rate\n    for came in range(begin * 10000, end * 10000, step):\n        taken = max(came, heapq.heappop(free))\n        heapq.heappush(free, taken + 2500)\n        worst = max(worst, taken - came)\nprint(json.dumps({\"answer\": round(worst / 600000, 3)}))\n",
+  "revision_card": {
+    "front": "In a first in, first out queue, how long does a new message wait?",
+    "back": "Messages in front ÷ messages finished a second. Later arrivals do not matter."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse zyada ruka darshan token",
+      "stem": "Ek mandir ke darshan token first in, first out queue se nikalte hain, jo 06:00 baje khaali hai. Har period ke andar requests barabar raftaar se aati hain:\n\n| Kab se | Har second requests |\n|---|---|\n| 06:00 | 80 |\n| 06:20 | 50 |\n| 06:40 se aage | 20 |\n\nDin bhar 10 workers chalte hain. Har worker ek baar me ek request leta hai aur us par 250 ms lagata hai. Saari requests me se ek sabse zyada rukti hai. Uske aane se lekar worker ke use lene tak kitne minute lagte hain?",
+      "unit": "minutes",
+      "explanation": "**Raftaar:** ek worker har second 4 requests niptata hai, isliye 10 workers har second 40.\n\n**Queue sabse lambi kab hai?** Jab tak har second 40 se zyada aati hain, wo badhti hai.\n\n- 06:00 se 06:20: har second 80 − 40 = 40 badhti hai, 1,200 s tak: 48,000.\n- 06:20 se 06:40: ab bhi badhti hai, har second 50 − 40 = 10: 12,000 aur.\n- 06:40 ke baad har second sirf 20 aati hain, isliye ghatti hai.\n\nSabse lambi queue 60,000 ki hai, 06:40 par. Us waqt aane wali request sabse zyada rukti hai.\n\n**Uska intezaar:** aage 60,000 requests khadi hain, aur har second 40 nikalti hain: 60,000 ÷ 40 = 1,500 s = **25** minute.\n\nQueue 06:40 ke 50 minute baad khaali hoti hai, par koi ek request itna nahi rukti.\n\n**Agar tumhara number alag aaya**\n\n- 20: 06:20 wali queue li, jab requests dheemi hoti hain; har second 50 bhi 40 se zyada hai, isliye queue badhti rehti hai\n- 50: 40 − 20 se bhaag diya; wo queue khaali hone ka samay hai, par baad ki requests peeche khadi hoti hain aur ise dheema nahi karti\n- 65: saari 156,000 requests ko 40 se bhaag diya aur 06:40 se pehle nipti requests bhool gaye",
+      "revision_card": {
+        "front": "First in, first out queue me naya message kitna rukta hai?",
+        "back": "Aage khade messages ÷ har second niptne wale messages. Baad me aane wale matter nahi karte."
+      }
+    }
+  }
+}

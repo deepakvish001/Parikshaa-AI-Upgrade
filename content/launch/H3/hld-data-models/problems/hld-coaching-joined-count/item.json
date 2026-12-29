@@ -1,0 +1,107 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-coaching-joined-count",
+  "version": 1,
+  "title": "How many have joined this course",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-data-models",
+  "tags": {
+    "topics": [
+      "system-design",
+      "data-modelling",
+      "read-and-write-rates"
+    ],
+    "patterns": [
+      "denormalisation",
+      "stored-count"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h3",
+      "module": "Models from the questions asked",
+      "position": 2
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-coaching-course-site",
+    "title": "The course site of a coaching institute",
+    "text": "A coaching institute has 40,000 learners.\n\n- Each learner is registered at one branch. Each course has one teacher. Each lesson belongs to one course.\n- A learner can join up to 6 courses. The biggest course has 9,000 learners and 60 lessons.\n- A lesson has a title, its minutes, and notes of up to 40 KB.\n- The course page, open to everyone, shows every lesson's title and minutes and how many learners have joined. Notes open one lesson at a time.\n- A learner who joins must see the new count at once. It must never differ from the list of joined learners.\n- Learners can pause a course. A clerk enters each pause and restart up to 10 days late, with the day it really began.\n- Bills are made on the 1st of each month. Up to a year later, the accounts office asks: on which days was the course really paused, and what did our records say when the bill was made?\n\nAt the peak, in one second:\n\n- course pages opened: 1,500 (biggest course: 1,000)\n- joins: 3\n- lessons marked done: 200\n\nLesson titles change 10 times a day."
+  },
+  "stem": "Each joining is one row in a table `joins`. The database can read at most 2,000,000 rows a second for this site, and counting some rows reads every one of them. How should the course page get its number of joined learners?",
+  "options": [
+    "From a fresh count of the course's rows in `joins`, made at each opening of the page",
+    "From a number in the course row, set by a job that counts all the joins every night",
+    "From a number in the course row, raised in the same transaction as the new join",
+    "From a number in the course row, raised in a second transaction after the join is saved"
+  ],
+  "correct": 2,
+  "explanation": "Compare the two rates.\n\n**Counting each time.** The biggest course is opened 1,000 times a second and has 9,000 joins. That is 1,000 × 9,000 = 9,000,000 rows a second, more than four times the limit of 2,000,000.\n\n**Keeping the number.** Each opening reads one course row. The price is one more update for each join, and there are only 3 joins a second. Even if all 3 are for the same course, one row can take that.\n\nThen the promise decides *how* to keep it. The count must be new at once, so a nightly job is too late. It must never differ from the list, so the new row and the raised number must be saved together or not at all: one transaction. With two transactions, a crash between them leaves a join that is never counted.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "the biggest course alone needs 1,000 × 9,000 = 9,000,000 rows a second, and the limit is 2,000,000"
+    },
+    {
+      "option": 1,
+      "mistake": "a learner who joins must see the new count at once, not the next day"
+    },
+    {
+      "option": 3,
+      "mistake": "if the site stops between the two transactions, the number differs from the list, which must never happen"
+    }
+  ],
+  "time_target_sec": 120,
+  "revision_card": {
+    "front": "When is a stored count worth it?",
+    "back": "When it is read far more often than it changes. Change it in the same transaction as the row it counts."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Is course me kitne log jude",
+      "stem": "Har joining table `joins` ki ek row hai. Database is site ke liye ek second me zyada se zyada 2,000,000 rows padh sakta hai, aur kuch rows ko ginne me unme se har ek padhni padti hai. Course page ko joined learners ki ginti kaise milni chahiye?",
+      "passage": {
+        "id": "hld-coaching-course-site",
+        "title": "Ek coaching institute ki course site",
+        "text": "Ek coaching institute ke 40,000 learners hain.\n\n- Har learner ek branch me registered hai. Har course ka ek teacher hai. Har lesson ek course ka hai.\n- Ek learner zyada se zyada 6 courses join kar sakta hai. Sabse bade course me 9,000 learners aur 60 lessons hain.\n- Lesson ka ek title hota hai, uske minutes, aur zyada se zyada 40 KB ke notes.\n- Course page sabke liye khula hai. Wo har lesson ka title aur minutes dikhata hai, aur ye ki kitne learners ne join kiya hai. Notes ek baar me ek lesson ke khulte hain.\n- Join karne wale learner ko naya count turant dikhna chahiye. Count joined learners ki list se kabhi alag nahi hona chahiye.\n- Learner course ko pause kar sakta hai. Clerk har pause aur restart zyada se zyada 10 din der se likhta hai, us din ke saath jab wo sach me shuru hua.\n- Bill har mahine ki 1 tareekh ko bante hain. Ek saal baad tak accounts office poochta hai: course sach me kin dinon pause tha, aur bill bante waqt hamare records kya keh rahe the?\n\nPeak par, ek second me:\n\n- course page khule: 1,500 (sabse bada course: 1,000)\n- joins: 3\n- lessons done mark hue: 200\n\nLessons ke title din me 10 baar badalte hain."
+      },
+      "options": [
+        "`joins` me course ki rows ki taaza ginti se, jo page ke har baar khulne par hoti hai",
+        "Course row ke ek number se, jise ek job har raat saare joins ginkar likhta hai",
+        "Course row ke ek number se, jo naye join wali transaction me hi badhta hai",
+        "Course row ke ek number se, jo join save hone ke baad doosri transaction me badhta hai"
+      ],
+      "explanation": "Dono rates ko saath rakh kar dekho.\n\n**Har baar ginna.** Sabse bada course ek second me 1,000 baar khulta hai aur usme 9,000 joins hain. Yaani 1,000 × 9,000 = 9,000,000 rows ek second me, jo 2,000,000 ki limit ke chaar guna se bhi zyada hai.\n\n**Number rakhna.** Har baar khulne par ek course row padhi jaati hai. Keemat hai har join par ek aur update, aur joins ek second me sirf 3 hain. Sab 3 ek hi course ke hon, tab bhi ek row itna jhel leti hai.\n\nPhir vaada tay karta hai ki number *kaise* rakhein. Count turant naya chahiye, isliye raat wala job der se aata hai. Wo list se kabhi alag nahi hona chahiye, isliye nayi row aur badha hua number saath save hon ya bilkul nahi: ek transaction. Do transactions ho, to beech me crash hone par ek join kabhi gina hi nahi jaata.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "sirf sabse bade course ko 1,000 × 9,000 = 9,000,000 rows ek second me chahiye, aur limit 2,000,000 hai"
+        },
+        {
+          "option": 1,
+          "mistake": "join karne wale learner ko naya count turant dikhna chahiye, agle din nahi"
+        },
+        {
+          "option": 3,
+          "mistake": "do transactions ke beech site ruk gayi to number list se alag ho jaata hai, jo kabhi nahi hona chahiye"
+        }
+      ],
+      "revision_card": {
+        "front": "Count ko store karna kab sahi hai?",
+        "back": "Jab wo badalne se kahin zyada baar padha jaaye. Use usi transaction me badlo jisme gini jaane wali row likhi jaati hai."
+      }
+    }
+  }
+}

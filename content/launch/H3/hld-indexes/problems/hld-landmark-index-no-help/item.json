@@ -1,0 +1,106 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-landmark-index-no-help",
+  "version": 1,
+  "title": "The landmark index that did not help",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sd-hld",
+  "topic": "hld-indexes",
+  "tags": {
+    "topics": [
+      "system-design",
+      "indexes",
+      "databases"
+    ],
+    "patterns": [
+      "index-prefix"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h3",
+      "module": "Indexes",
+      "position": 2
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-city-complaints",
+    "title": "The city's complaints table",
+    "text": "One table holds a city's complaints: **80,000,000 rows**, 200 wards. In every ward 1 complaint in 50 is open, and at least 2,000 are open.\n\n```text\nQ1  SELECT * FROM complaints WHERE ward_id = ? AND status = 'open'\n    ORDER BY created_at DESC LIMIT 20\nQ2  SELECT * FROM complaints WHERE phone = ?\nQ3  SELECT * FROM complaints WHERE landmark LIKE '%mandir%'\nQ4  SELECT category, COUNT(*) FROM complaints\n    WHERE created_at >= ? AND created_at < ? GROUP BY category\n```\n\n- An index is a list sorted by its first column, then by the second among equal firsts, and so on. The database jumps to one place in it and reads on from there, up or down.\n- `Q1` runs 50,000 times a day, for officers who are waiting.\n- `Q2` has an index on `phone` (30,000,000 different numbers) and takes 5 ms.\n- `Q4` runs once a month at night. It takes 40 minutes without an index; 2 hours are allowed.\n- An insert writes the row and one entry in **every** index, each of them one disk write. The disk can do 4,000 a second.\n- In heavy rain, 700 new complaints come in a second."
+  },
+  "stem": "For `Q3` the team adds an index on `landmark`, sorted alphabetically. `Q3` is as slow as before, and all 80,000,000 landmarks are still checked. Why can it not jump to the right place, as `Q2` does?",
+  "options": [
+    "The list is sorted by how a landmark begins, and `Q3` does not say how it begins",
+    "The column has too many different values, and an index needs values that repeat",
+    "The index holds only `landmark`, and `Q3` asks for every column of the row",
+    "The table has too many rows, and a jump in so long a list is no longer quick"
+  ],
+  "correct": 0,
+  "explanation": "A sorted list helps only when you know how the wanted value **begins**. It is like a dictionary: words that start with \"man\" are on one page, but words with \"man\" somewhere inside are on every page.\n\n`'%mandir%'` starts with `%`, which stands for any text. \"Purana mandir\" is under P and \"Shiv mandir gali\" is under S. There is no one place to jump to, so every landmark is checked.\n\n`Q2` gives the whole phone number, so it has one place. It also shows that many different values, `SELECT *` and a long table are not the trouble.\n\n`LIKE 'mandir%'` could use this index. For words in the middle, a text index is needed: it keeps a list of rows for each word.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "`phone` has 30,000,000 different values and its index answers in 5 ms"
+    },
+    {
+      "option": 2,
+      "mistake": "`Q2` also asks for every column with an index on `phone` alone, and it is fast"
+    },
+    {
+      "option": 3,
+      "mistake": "`Q2` jumps in a list of the same table, with as many rows, in 5 ms"
+    }
+  ],
+  "time_target_sec": 75,
+  "revision_card": {
+    "front": "Why can `LIKE '%word%'` not jump in a sorted index?",
+    "back": "The list is sorted by the beginning of the value, and the beginning is not known."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Landmark ka index jo kaam na aaya",
+      "stem": "`Q3` ke liye team `landmark` par index banati hai, jo alphabet ke kram me sorted hai. `Q3` pehle jitni hi dheemi hai, aur saare 80,000,000 landmarks ab bhi check hote hain. Wo `Q2` ki tarah sahi jagah par seedha kyun nahi pahunch paati?",
+      "passage": {
+        "id": "hld-city-complaints",
+        "title": "Shehar ki complaints table",
+        "text": "Ek table me shehar ki saari complaints hain: **80,000,000 rows**, 200 wards. Har ward me 50 me se 1 complaint open hai, aur kam se kam 2,000 open hain.\n\n```text\nQ1  SELECT * FROM complaints WHERE ward_id = ? AND status = 'open'\n    ORDER BY created_at DESC LIMIT 20\nQ2  SELECT * FROM complaints WHERE phone = ?\nQ3  SELECT * FROM complaints WHERE landmark LIKE '%mandir%'\nQ4  SELECT category, COUNT(*) FROM complaints\n    WHERE created_at >= ? AND created_at < ? GROUP BY category\n```\n\n- Index ek list hai jo pehle column se sorted hoti hai, phir pehla barabar ho to doosre se, aur aise hi aage. Database usme ek jagah seedha pahunchta hai aur wahan se upar ya neeche padhta jaata hai.\n- `Q1` din me 50,000 baar chalti hai, un officers ke liye jo intezaar kar rahe hain.\n- `Q2` ke liye `phone` par index hai (30,000,000 alag numbers) aur wo 5 ms leti hai.\n- `Q4` mahine me ek baar raat ko chalti hai. Bina index ke 40 minute leti hai; 2 ghante ki chhoot hai.\n- Insert row likhta hai aur **har** index me ek entry; har ek, ek disk write hai. Disk ek second me 4,000 kar sakti hai.\n- Tez baarish me ek second me 700 nayi complaints aati hain."
+      },
+      "options": [
+        "List is hisaab se sorted hai ki landmark kaise shuru hota hai, aur `Q3` ye batati hi nahi",
+        "Column me bahut zyada alag values hain, aur index ko dohraayi gayi values chahiye",
+        "Index me sirf `landmark` hai, aur `Q3` row ka har column maangti hai",
+        "Table me bahut zyada rows hain, aur itni lambi list me seedha pahunchna ab tez nahi"
+      ],
+      "explanation": "Sorted list tabhi kaam aati hai jab pata ho ki value **shuru** kaise hoti hai. Dictionary ki tarah: \"man\" se shuru hone wale shabd ek jagah hain, par jinke andar kahin \"man\" hai wo har page par hain.\n\n`'%mandir%'` `%` se shuru hota hai, jiska matlab hai koi bhi text. \"Purana mandir\" P me hai aur \"Shiv mandir gali\" S me. Seedha pahunchne ki koi ek jagah nahi, isliye har landmark check hota hai.\n\n`Q2` poora phone number deti hai, isliye uski ek jagah hai. Usse ye bhi dikhta hai ki bahut alag values, `SELECT *` ya lambi table dikkat nahi hain.\n\n`LIKE 'mandir%'` is index ko use kar sakta tha. Beech ke shabdon ke liye text index chahiye: wo har shabd ke liye rows ki list rakhta hai.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "`phone` me 30,000,000 alag values hain aur uska index 5 ms me jawab deta hai"
+        },
+        {
+          "option": 2,
+          "mistake": "`Q2` bhi sirf `phone` wale index se har column maangti hai, aur wo tez hai"
+        },
+        {
+          "option": 3,
+          "mistake": "`Q2` isi table ki, utni hi rows wali list me 5 ms me pahunch jaati hai"
+        }
+      ],
+      "revision_card": {
+        "front": "`LIKE '%word%'` sorted index me seedha kyun nahi pahunchta?",
+        "back": "List value ki shuruaat se sorted hai, aur shuruaat pata hi nahi."
+      }
+    }
+  }
+}

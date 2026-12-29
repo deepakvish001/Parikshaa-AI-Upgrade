@@ -1,0 +1,107 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-one-run-two-schedulers",
+  "version": 1,
+  "title": "Two schedulers and one billing run",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-batch-and-schedules",
+  "tags": {
+    "topics": [
+      "system-design",
+      "scheduling",
+      "coordination"
+    ],
+    "patterns": [
+      "scheduler",
+      "unique-key"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h5",
+      "module": "Batches and schedules",
+      "position": 3
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-night-of-the-bills",
+    "title": "The night of the bills",
+    "text": "A power company makes a bill for each of its 9 million meters, for every single day.\n\n- Meters send a reading every 15 minutes, all day. The day's rate is fixed only at 23:45.\n- Billing starts at 00:00. At 06:00 the customers' app opens and must show the right bill for every meter.\n- There are 10 workers. One worker needs 20 ms for one meter. No bill depends on another meter's bill.\n- Each part of the work costs its worker 1 second more, to fetch it and to mark it done, whatever the size of the part.\n- A worker writes each bill into the bill table as soon as it is ready. If it stops inside a part, those bills stay, but its place is lost: that part can only be started from its first meter.\n- For a meter and a day, the app adds up all the rows it finds.\n- Two schedulers, A and B, both start the job at 00:00, so that one may be dead. Both reach the database. Nobody is on duty at night.\n- One night the network between A and B was cut, and the job ran twice."
+  },
+  "stem": "The job must start once each night, never twice. It must also start when either A or B is dead at 00:00, and when the network between A and B is cut. Which rule does this?",
+  "options": [
+    "Each looks for the date in the database; if it is not there, it starts the job and then writes it",
+    "Each inserts the date as a unique key in the database; the one that succeeds starts the job",
+    "A always starts the job; B sends A a message at 00:00 and starts it only if no answer comes",
+    "A always starts the job; B is kept switched off, ready to be turned on when A is found dead"
+  ],
+  "correct": 1,
+  "explanation": "A and B cannot settle this between themselves: when the network is cut, silence looks the same as death. They need a judge that both can reach. That is the database.\n\nWith a **unique key**, looking and writing are one step. Two inserts of the same date arrive, the database takes one and refuses the other. If only one scheduler is alive, its insert is the only one and it starts the job.\n\nLooking first and writing later leaves a gap between the two steps. Both clocks fire at 00:00, so both can stand in that gap.\n\nOne more case for real life: the winner may die just after its insert, before it starts anything. So such a row often also holds a time limit, and the other scheduler may take the run over when the limit passes without a sign of life.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "both look at 00:00, both find nothing, and both start before either has written"
+    },
+    {
+      "option": 2,
+      "mistake": "with the network cut, A is alive but its answer never reaches B, so both start"
+    },
+    {
+      "option": 3,
+      "mistake": "on a night when A is dead nobody is on duty to turn B on, so no job starts"
+    }
+  ],
+  "time_target_sec": 120,
+  "revision_card": {
+    "front": "Two schedulers fire at the same time: how does only one start the job?",
+    "back": "Both insert the run's date as a unique key in one shared database; only one insert succeeds."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Do schedulers aur billing ka ek run",
+      "stem": "Job har raat ek baar shuru hona chahiye, do baar kabhi nahi. Use tab bhi shuru hona hai jab 00:00 par A ya B me se koi ek mara ho, aur tab bhi jab A aur B ke beech ka network kata ho. Kaunsa niyam ye karta hai?",
+      "passage": {
+        "id": "hld-night-of-the-bills",
+        "title": "Bills ki raat",
+        "text": "Ek bijli company apne 9 million meters me se har ek ka bill banati hai, har ek din ka.\n\n- Meters din bhar har 15 minute me reading bhejte hain. Us din ka rate 23:45 par hi tay hota hai.\n- Billing 00:00 par shuru hoti hai. 06:00 par customers ka app khulta hai aur use har meter ka sahi bill dikhana hai.\n- 10 workers hain. Ek worker ko ek meter ke liye 20 ms chahiye. Koi bill kisi doosre meter ke bill par nirbhar nahi.\n- Kaam ka har part apne worker ke 1 second aur leta hai, use laane aur done likhne me, part kitna bhi bada ho.\n- Worker har bill bante hi bill table me likh deta hai. Agar wo part ke beech me ruk jaaye, to wo bills rehte hain, par uski jagah kho jaati hai: wo part sirf apne pehle meter se shuru ho sakta hai.\n- Ek meter aur ek din ke liye app ko jitni rows milti hain, wo sabko jod deta hai.\n- Do schedulers, A aur B, dono 00:00 par job shuru karte hain, taaki ek mara ho to bhi chale. Dono database tak pahunchte hain. Raat ko duty par koi nahi hota.\n- Ek raat A aur B ke beech ka network kat gaya, aur job do baar chala."
+      },
+      "options": [
+        "Dono database me date dhoondhte hain; na mile to job shuru karte hain aur phir date likhte hain",
+        "Dono database me date ko unique key banakar insert karte hain; jiska insert ho jaaye wo job shuru karta hai",
+        "Job hamesha A shuru karta hai; B 00:00 par A ko message bhejta hai aur jawab na aaye tabhi shuru karta hai",
+        "Job hamesha A shuru karta hai; B band rakha jaata hai, taaki A mara mile to use chalu kiya ja sake"
+      ],
+      "explanation": "A aur B ye aapas me tay nahi kar sakte: network kata ho to khaamoshi aur maut ek jaisi dikhti hai. Unhe aisa judge chahiye jis tak dono pahunch sakein. Wo database hai.\n\n**Unique key** ke saath dekhna aur likhna ek hi kadam hai. Ek hi date ke do inserts aate hain, database ek ko leta hai aur doosre ko mana karta hai. Agar ek hi scheduler zinda hai, to insert bhi ek hi hai aur wahi job shuru karta hai.\n\nPehle dekhna aur baad me likhna, to dono ke beech ek khaali jagah reh jaati hai. Dono ki ghadi 00:00 par bajti hai, isliye dono us jagah me ho sakte hain.\n\nAsli duniya ki ek aur baat: jeetne wala insert ke turant baad, kuch shuru karne se pehle mar sakta hai. Isliye aisi row me aksar ek time limit bhi hoti hai, aur limit bina kisi zinda nishaan ke nikal jaaye to doosra scheduler run le leta hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "dono 00:00 par dekhte hain, dono ko kuch nahi milta, aur kisi ke likhne se pehle dono shuru kar dete hain"
+        },
+        {
+          "option": 2,
+          "mistake": "network kata ho to A zinda hai par uska jawab B tak nahi pahunchta, isliye dono shuru karte hain"
+        },
+        {
+          "option": 3,
+          "mistake": "jis raat A mara ho, B ko chalu karne wala duty par koi nahi, isliye job shuru hi nahi hota"
+        }
+      ],
+      "revision_card": {
+        "front": "Do schedulers ek saath bajte hain: job ek hi kaise shuru kare?",
+        "back": "Dono ek saajhe database me run ki date unique key banakar insert karein; ek hi insert hota hai."
+      }
+    }
+  }
+}

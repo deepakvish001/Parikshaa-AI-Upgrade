@@ -1,0 +1,107 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-todays-scans-one-shard",
+  "version": 1,
+  "title": "Seven shards rest while one works",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-sharding",
+  "tags": {
+    "topics": [
+      "system-design",
+      "sharding",
+      "scaling"
+    ],
+    "patterns": [
+      "hot-shard",
+      "range-sharding"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h3",
+      "module": "Sharding",
+      "position": 2
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-parcel-scans",
+    "title": "Six billion parcel scans",
+    "text": "A parcel company stores a row each time a parcel is scanned. It has 6 billion rows from the last 24 months, and one database server cannot hold them. They will be split over **8 shards**.\n\n| Column | What it holds |\n|---|---|\n| `scan_id` | random, new for every row |\n| `parcel_id` | 12 random letters, given at booking |\n| `seller_id` | who sent the parcel |\n| `hub_id` | where it was scanned |\n| `scan_time` | the time of the scan |\n\n- A row is stored within 1 second of its scan and never changes. Scans arrive day and night.\n- A parcel gets about 15 scans, at 5 or 6 different hubs.\n- The biggest seller sends 20% of all parcels. The biggest hub makes 8% of all scans.\n- **Tracking page**, 9 of every 10 reads: all scans of one parcel. The request carries only `parcel_id`.\n- **Seller page**: a seller's parcels that are on the way and have had no scan for 48 hours. The request carries only `seller_id`. It may be up to 60 seconds behind."
+  },
+  "stem": "Four engineers each bring a plan for splitting the scans. A hash sends even two neighbouring values to unrelated shards. A range plan gives each shard one unbroken stretch of values. Which plan sends **all** of today's new scans to a single shard?",
+  "options": [
+    "Ranges of `parcel_id`, split by its first letters",
+    "Hash of `scan_time`, taken to the millisecond",
+    "Hash of `hub_id`, so a hub stays on one shard",
+    "Ranges of `scan_time`, 3 months a shard"
+  ],
+  "correct": 3,
+  "explanation": "Every new row is stored within 1 second of its scan, so its `scan_time` is always \"now\". In a plan with ranges of time, \"now\" lies in one range, the newest. That shard takes every write of the day, while the other 7 hold old months and take none.\n\nThe trap is that this plan looks balanced: 24 months over 8 shards is 3 months each, so the disks fill about equally. Even **rows** do not mean even **writes**.\n\nTwo things must come together for this fault: a key that only grows, and ranges. Take one away and it is gone. Random `parcel_id` values spread even in ranges, and a hash scatters even a growing time. The price of hashing the time is that a query for one week must then ask every shard.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "ranges are not the trouble by themselves; the ids are random letters, so today's parcels fall in every range"
+    },
+    {
+      "option": 1,
+      "mistake": "time does grow, but the hash scatters neighbouring moments over all 8 shards"
+    },
+    {
+      "option": 2,
+      "mistake": "uneven, but the biggest hub makes only 8% of the scans, and the other hubs use the other shards too"
+    }
+  ],
+  "time_target_sec": 100,
+  "revision_card": {
+    "front": "When do all new writes hit one shard?",
+    "back": "When the key only grows (time, a counter) and the shards hold ranges of it."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Saat shards khaali, ek par saara kaam",
+      "stem": "Chaar engineers scans baantne ka ek ek plan laate hain. Hash do paas paas ki values ko bhi alag alag shards par bhej deta hai. Range plan har shard ko values ka ek lagataar hissa deta hai. Kaunsa plan aaj ke **saare** naye scans ek hi shard par bhejta hai?",
+      "passage": {
+        "id": "hld-parcel-scans",
+        "title": "Parcel ke 6 billion scans",
+        "text": "Ek parcel company har baar parcel scan hone par ek row store karti hai. Pichhle 24 mahino ki 6 billion rows hain, aur ek database server me wo nahi samaati. Unhe **8 shards** me baanta jaayega.\n\n| Column | Isme kya hai |\n|---|---|\n| `scan_id` | random, har row ke liye naya |\n| `parcel_id` | 12 random letters, booking par milte hain |\n| `seller_id` | parcel kisne bheja |\n| `hub_id` | scan kahan hua |\n| `scan_time` | scan ka time |\n\n- Row apne scan ke 1 second ke andar store ho jaati hai aur kabhi nahi badalti. Scans din raat aate hain.\n- Ek parcel ke lagbhag 15 scans hote hain, 5 ya 6 alag hubs par.\n- Sabse bada seller saare parcels ka 20% bhejta hai. Sabse bada hub saare scans ka 8% karta hai.\n- **Tracking page**, har 10 me se 9 reads: ek parcel ke saare scans. Request me sirf `parcel_id` aata hai.\n- **Seller page**: seller ke wo parcels jo raaste me hain aur jinka 48 ghante se koi scan nahi hua. Request me sirf `seller_id` aata hai. Ye 60 seconds tak peeche chal sakta hai."
+      },
+      "options": [
+        "`parcel_id` ki ranges, uske pehle letters se baanti hui",
+        "`scan_time` ka hash, millisecond tak liya hua",
+        "`hub_id` ka hash, taaki ek hub ek hi shard par rahe",
+        "`scan_time` ki ranges, har shard par 3 mahine"
+      ],
+      "explanation": "Har nayi row apne scan ke 1 second ke andar store hoti hai, isliye uska `scan_time` hamesha \"abhi\" hota hai. Time ki ranges wale plan me \"abhi\" ek hi range me aata hai, sabse nayi me. Wahi shard din ke saare writes leta hai, aur baaki 7 purane mahine liye baithe rehte hain, unhe koi write nahi milta.\n\nDhokha ye hai ki plan barabar dikhta hai: 24 mahine 8 shards par, yaani har ek par 3 mahine, to disks lagbhag barabar bharti hain. Barabar **rows** ka matlab barabar **writes** nahi hai.\n\nYe galti do cheezon ke milne se hoti hai: sirf badhne wali key, aur ranges. Ek hata do to galti gayi. Random `parcel_id` ranges me bhi fail jaata hai, aur hash badhte time ko bhi bikher deta hai. Time ka hash lene ki keemat ye hai ki ek hafte ki query ko phir har shard se poochna padta hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "range apne aap me dikkat nahi hai; ids random letters hain, isliye aaj ke parcels har range me girte hain"
+        },
+        {
+          "option": 1,
+          "mistake": "time badhta to hai, par hash paas paas ke palon ko saare 8 shards par bikher deta hai"
+        },
+        {
+          "option": 2,
+          "mistake": "barabar nahi hai, par sabse bada hub sirf 8% scans karta hai, aur baaki hubs doosre shards bhi istemaal karte hain"
+        }
+      ],
+      "revision_card": {
+        "front": "Saare naye writes ek shard par kab jaate hain?",
+        "back": "Jab key sirf badhti ho (time, counter) aur shards uski ranges rakhte hon."
+      }
+    }
+  }
+}

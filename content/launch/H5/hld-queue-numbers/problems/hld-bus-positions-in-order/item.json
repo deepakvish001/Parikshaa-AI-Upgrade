@@ -1,0 +1,61 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-bus-positions-in-order",
+  "version": 1,
+  "title": "Partitions for the city buses",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-queue-numbers",
+  "tags": {
+    "topics": [
+      "system-design",
+      "queues",
+      "partitioning"
+    ],
+    "patterns": [
+      "partitions",
+      "ordering"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h5",
+      "module": "Queue numbers",
+      "position": 5
+    }
+  ],
+  "kind": "numeric",
+  "stem": "Each of a city's 4,600 buses sends its position once every 2 seconds. The positions of one bus must be handled in order, so all of them go to the same partition. Each partition has 1 consumer of its own, which handles one message at a time, first in, first out, in 8 ms. The buses are spread evenly over the partitions. Plan for 40% more buses, sending just as often, with each consumer busy at most 80% of the time. How many partitions are needed, at least?",
+  "answer": 33,
+  "tolerance": 0,
+  "unit": "partitions",
+  "explanation": "**Messages:** 4,600 × 1.4 = 6,440 buses. One message every 2 s from each gives 3,220 a second.\n\n**One consumer:** 1,000 ÷ 8 = 125 messages a second at full speed. Busy at most 80% of the time: 100 a second.\n\n**Partitions:** 3,220 ÷ 100 = 32.2, so **33**.\n\nCheck with whole buses: 6,440 buses on 33 partitions is at most 196 buses on one, or 98 messages a second. On 32, some partition gets 202 buses, or 101 a second, which is over the limit.\n\nWhy not just add consumers? A second consumer on the same partition could finish a later position first and break the order. So here the number of partitions sets the top speed, and it is chosen for the future load.\n\n**If you got another number**\n\n- 32: rounded 32.2 down; then some consumers are busy more than 80% of the time\n- 26: used the full 125 messages a second and left out the 80% limit\n- 23: planned for the 4,600 buses of today, not for 40% more\n- 6,440: gave every bus its own partition; order needs one partition for a bus, but many buses can share it",
+  "time_target_sec": 150,
+  "solver": "import json\n# Deal the buses out one by one and look at the fullest partition over 2 seconds.\nbuses = 4600 + 4600 * 40 // 100\npartitions = 1\nwhile True:\n    load = [0] * partitions\n    for bus in range(buses):\n        load[bus % partitions] += 8\n    if max(load) * 100 <= 2000 * 80:\n        break\n    partitions += 1\nprint(json.dumps({\"answer\": partitions}))\n",
+  "revision_card": {
+    "front": "Order must hold for each key. What sets the number of partitions?",
+    "back": "Peak messages a second ÷ what one consumer may handle a second, rounded up."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "City buses ke liye partitions",
+      "stem": "Ek shehar ki 4,600 buses me se har bus har 2 second me ek baar apni position bhejti hai. Ek bus ki positions kram se handle honi chahiye, isliye wo sab ek hi partition me jaati hain. Har partition ka apna 1 consumer hai, jo ek baar me ek message handle karta hai, first in, first out, 8 ms me. Buses partitions par barabar bati hain. Plan 40% zyada buses ke liye karo, jo itni hi baar bhejengi, aur har consumer zyada se zyada 80% samay busy rahe. Kam se kam kitne partitions chahiye?",
+      "unit": "partitions",
+      "explanation": "**Messages:** 4,600 × 1.4 = 6,440 buses. Har ek se 2 s me ek message, yaani har second 3,220.\n\n**Ek consumer:** poori raftaar par 1,000 ÷ 8 = 125 messages har second. Zyada se zyada 80% samay busy: har second 100.\n\n**Partitions:** 3,220 ÷ 100 = 32.2, isliye **33**.\n\nPoori buses se jaancho: 33 partitions par 6,440 buses, yaani ek par zyada se zyada 196 buses, matlab har second 98 messages. 32 par kisi partition ko 202 buses milti hain, yaani har second 101, jo seema se upar hai.\n\nSirf consumers kyun nahi badha dete? Usi partition par doosra consumer baad wali position pehle nipta sakta hai aur kram toot jaata hai. Isliye yahan sabse zyada raftaar partitions ki ginti se tay hoti hai, aur wo aage ke load ke hisaab se chuni jaati hai.\n\n**Agar tumhara number alag aaya**\n\n- 32: 32.2 ko neeche round kiya; phir kuch consumers 80% se zyada samay busy rahenge\n- 26: poore 125 messages har second liye aur 80% ki seema chhod di\n- 23: aaj ki 4,600 buses ke liye plan kiya, 40% zyada ke liye nahi\n- 6,440: har bus ko apna partition diya; kram ke liye ek bus ka ek partition chahiye, par kai buses use share kar sakti hain",
+      "revision_card": {
+        "front": "Har key ka kram bachana hai. Partitions ki ginti kis se tay hoti hai?",
+        "back": "Peak ke messages har second ÷ ek consumer ek second me jitne le sakta hai, upar round karke."
+      }
+    }
+  }
+}

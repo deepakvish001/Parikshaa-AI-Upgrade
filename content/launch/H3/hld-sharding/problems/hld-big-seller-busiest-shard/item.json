@@ -1,0 +1,61 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-big-seller-busiest-shard",
+  "version": 1,
+  "title": "The shard with the big seller",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-sharding",
+  "tags": {
+    "topics": [
+      "system-design",
+      "sharding",
+      "estimation"
+    ],
+    "patterns": [
+      "hot-shard",
+      "skew"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h3",
+      "module": "Sharding",
+      "position": 3
+    }
+  ],
+  "kind": "numeric",
+  "stem": "For its reports, a parcel company keeps a copy of 6 billion scans on 8 shards, placed by a hash of `seller_id`. All rows of a seller sit on 1 shard. One big seller owns 20% of the rows. The rows of all other sellers are spread evenly over all 8 shards, the big seller's shard too. At the peak, every 1 million rows bring 2 reads per second. How many reads per second does the busiest shard get at the peak?",
+  "answer": 3600,
+  "tolerance": 72,
+  "unit": "reads per second",
+  "explanation": "First the rows, then the reads.\n\n1. Big seller: 20% of 6 billion = 1.2 billion rows, all on 1 shard.\n2. Everyone else: 6 − 1.2 = 4.8 billion rows. Over 8 shards that is 0.6 billion each.\n3. Busiest shard: 1.2 + 0.6 = 1.8 billion rows, which is 1,800 million.\n4. Reads: 1,800 × 2 = **3,600 reads per second**.\n\nAn ordinary shard has 600 million rows and gets 1,200 reads per second. So the busiest one works 3 times as hard, and it decides how strong a server you must buy. More shards help little: even with 100 shards the big seller alone brings 2,400 reads per second to one of them. Such a seller has to be split over several shards, for example with a small number added to its key.\n\n**If you got another number**\n\n- 1,500: shared all rows equally over 8 shards, as if there were no big seller\n- 2,400: counted only the big seller's rows and forgot the small sellers on the same shard\n- 3,900: added the big seller to a full equal share, so its rows were counted twice",
+  "time_target_sec": 150,
+  "solver": "import json\nshards = [0] * 8\nshards[5] += 6000 // 5\nfor i in range(8):\n    shards[i] += (6000 - 6000 // 5) // 8\nassert sum(shards) == 6000\nprint(json.dumps({\"answer\": max(2 * millions for millions in shards)}))\n",
+  "revision_card": {
+    "front": "How big is the busiest shard when one customer is huge?",
+    "back": "The big customer's rows plus an equal share of everyone else's rows."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Bade seller wala shard",
+      "stem": "Reports ke liye ek parcel company 6 billion scans ki ek copy 8 shards par rakhti hai, `seller_id` ke hash se. Ek seller ki saari rows 1 shard par hoti hain. Ek bade seller ke paas 20% rows hain. Baaki saare sellers ki rows saare 8 shards par barabar banti hain, bade seller wale shard par bhi. Peak par har 1 million rows se 2 reads per second aate hain. Peak par sabse busy shard ko kitne reads per second milte hain?",
+      "unit": "reads per second",
+      "explanation": "Pehle rows, phir reads.\n\n1. Bada seller: 6 billion ka 20% = 1.2 billion rows, sab 1 shard par.\n2. Baaki sab: 6 − 1.2 = 4.8 billion rows. 8 shards par har ek ko 0.6 billion.\n3. Sabse busy shard: 1.2 + 0.6 = 1.8 billion rows, yaani 1,800 million.\n4. Reads: 1,800 × 2 = **3,600 reads per second**.\n\nAam shard par 600 million rows hain aur use 1,200 reads per second milte hain. Yaani sabse busy shard 3 guna kaam karta hai, aur wahi tay karta hai ki server kitna taakatwar lena hoga. Shards badhane se kam fayda hai: 100 shards hon tab bhi bada seller akela 2,400 reads per second ek shard par laata hai. Aise seller ko kai shards me baantna padta hai, jaise uski key me ek chhota number jod kar.\n\n**Agar tumhara number alag aaya**\n\n- 1,500: saari rows 8 shards me barabar baant di, jaise bada seller ho hi nahi\n- 2,400: sirf bade seller ki rows gini, usi shard ke chhote sellers bhool gaye\n- 3,900: bade seller ko poore barabar hisse me jod diya, isliye uski rows do baar gin gayi",
+      "revision_card": {
+        "front": "Ek customer bahut bada ho to sabse busy shard kitna bada hai?",
+        "back": "Bade customer ki rows, plus baaki sab ki rows ka barabar hissa."
+      }
+    }
+  }
+}

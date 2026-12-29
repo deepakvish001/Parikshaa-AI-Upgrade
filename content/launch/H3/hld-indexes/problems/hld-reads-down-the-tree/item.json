@@ -1,0 +1,60 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-reads-down-the-tree",
+  "version": 1,
+  "title": "Disk reads down the index tree",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-indexes",
+  "tags": {
+    "topics": [
+      "system-design",
+      "indexes",
+      "estimation"
+    ],
+    "patterns": [
+      "b-plus-tree"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h3",
+      "module": "Indexes",
+      "position": 4
+    }
+  ],
+  "kind": "numeric",
+  "stem": "A B+ tree indexes the unique `complaint_no` of 80,000,000 rows. A page has room for 4,000 bytes of entries, and every page except the root is exactly half full. Leaf pages hold one 50-byte entry for each row; pages above hold one 40-byte entry for each child page, up to a single root.\n\nOnly the root and the level just below it are in memory. Every other page costs one disk read, and so does the table row. How many disk reads fetch one row by `complaint_no`?",
+  "answer": 4,
+  "tolerance": 0,
+  "unit": "reads",
+  "explanation": "**Entries in a page.** Half of 4,000 is 2,000 bytes. A leaf holds 2,000 / 50 = 40 entries, a page above holds 2,000 / 40 = 50.\n\n**Pages in each level, from the bottom:**\n\n- leaves: 80,000,000 / 40 = 2,000,000\n- above them: 2,000,000 / 50 = 40,000\n- then 40,000 / 50 = 800\n- then 800 / 50 = 16\n- then 1 root, with 16 entries\n\nThat is 5 levels. The top 2 are in memory, so 3 pages come from disk. The table row is one more: 3 + 1 = **4** reads.\n\nWith full pages there would be 80 and 100 entries, and the tree would have only 4 levels. Half-empty pages cost a level here. Still, each level multiplies the reach by 50, so even a huge table is only a few reads deep.\n\n**If you got another number**\n\n- 3: took the pages as full, which gives a tree of 4 levels, or left out the table row\n- 5: found the 5 levels and stopped, or took only the root as being in memory\n- 6: counted all 5 levels and the row, as if nothing were in memory",
+  "time_target_sec": 150,
+  "solver": "import json\nrows, room = 80_000_000, 4_000\ndef tree(room):\n    pages, levels = -(-rows // (room // 50)), 1\n    while pages > 1:\n        pages, levels = -(-pages // (room // 40)), levels + 1\n    return levels\nlevels = tree(room // 2)\nassert (levels, tree(room)) == (5, 4)\nprint(json.dumps({\"answer\": levels - 2 + 1}))\n",
+  "revision_card": {
+    "front": "How to count disk reads for one lookup in a B+ tree?",
+    "back": "Levels of the tree, minus the levels in memory, plus one for the table row."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Index tree me neeche tak disk reads",
+      "stem": "Ek B+ tree 80,000,000 rows ke unique `complaint_no` ka index hai. Ek page me 4,000 bytes entries ki jagah hai, aur root ko chhod kar har page theek aadha bhara hai. Leaf pages me har row ki ek 50-byte entry hai; upar ke pages me har child page ki ek 40-byte entry hai, aur sabse upar ek hi root hai.\n\nMemory me sirf root aur uske theek neeche wala level hai. Baaki har page ek disk read leta hai, aur aakhir me table ki row bhi ek. `complaint_no` se ek row laane me kitne disk reads lagte hain?",
+      "unit": "reads",
+      "explanation": "**Ek page me entries.** 4,000 ka aadha 2,000 bytes. Leaf me 2,000 / 50 = 40 entries, upar ke page me 2,000 / 40 = 50.\n\n**Har level ke pages, neeche se:**\n\n- leaves: 80,000,000 / 40 = 2,000,000\n- unke upar: 2,000,000 / 50 = 40,000\n- phir 40,000 / 50 = 800\n- phir 800 / 50 = 16\n- phir 1 root, 16 entries ke saath\n\nYe 5 levels hue. Upar ke 2 memory me hain, isliye 3 pages disk se aate hain. Table ki row ek aur: 3 + 1 = **4** reads.\n\nPages poore bhare hote to 80 aur 100 entries hoti, aur tree sirf 4 levels ka hota. Yahan aadhe khaali pages ek level badha dete hain. Phir bhi har level pahunch ko 50 guna karta hai, isliye bahut badi table bhi kuch hi reads gehri hoti hai.\n\n**Agar tumhara number alag aaya**\n\n- 3: pages ko poora bhara maana, jisse tree 4 levels ka banta hai, ya table ki row chhod di\n- 5: 5 levels nikaal kar ruk gaye, ya sirf root ko memory me maana\n- 6: saare 5 levels aur row gin li, jaise memory me kuch ho hi nahi",
+      "revision_card": {
+        "front": "B+ tree me ek lookup ke disk reads kaise gine?",
+        "back": "Tree ke levels, minus memory wale levels, plus table ki row ka ek."
+      }
+    }
+  }
+}
