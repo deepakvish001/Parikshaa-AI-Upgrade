@@ -1,6 +1,8 @@
-The school office types the marks of three subjects with **exactly three digits** each, so `75` is typed as `075` and `8` as `008`. After the three marks comes the student's name, which may have several words.
+**Write the part of the script after `read -r n`** that prints each student's total and average.
 
-**Write the part of the script after `read -r n`.** For each of the `n` students print one line:
+Each student line has three marks with **exactly three digits** each (`75` is typed as `075`, `8` as `008`), then the name, which may have several words.
+
+For each of the `n` students print one line:
 
 `NAME: total T, average Q.R`
 

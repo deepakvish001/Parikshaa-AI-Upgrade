@@ -1,6 +1,8 @@
-School office teen subjects ke marks **theek teen digits** mein type karta hai, yaani `75` likha jaata hai `075` aur `8` likha jaata hai `008`. Teen marks ke baad student ka naam aata hai, jisme kai words ho sakte hain.
+**Script mein `read -r n` ke baad wala hissa likho** jo har student ka total aur average print kare.
 
-**Script mein `read -r n` ke baad wala hissa likho.** `n` students mein se har ek ke liye ek line print karo:
+Har student ki line mein teen marks **theek teen digits** ke hain (`75` likha jaata hai `075`, `8` likha jaata hai `008`), phir naam, jisme kai words ho sakte hain.
+
+`n` students mein se har ek ke liye ek line print karo:
 
 `NAME: total T, average Q.R`
 

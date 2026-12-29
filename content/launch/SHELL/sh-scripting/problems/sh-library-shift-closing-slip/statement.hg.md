@@ -1,8 +1,8 @@
-Library ki desk shifts mein chalti hai. Har shift ka apna shelf aur actions ki list hai. Shift pehli badi problem par ruk jaani chahiye, aur **chahe wo kaise bhi khatam ho**, closing slip zaroor chhodni hai.
+**Function `run_shift` likho** jo actions ki list chalaye, pehli badi problem par ruke, aur **chahe wo kaise bhi khatam ho**, closing slip print kare.
 
 Function `apply` diya hua hai: `apply take CODE` ya `apply give CODE` shelf badalta hai. Lene ke liye copy na ho to status `3` se fail hota hai, aur code anjaan ho to status `4` se.
 
-**Function `run_shift` likho.** Array `ops` ke actions order mein karo:
+Array `ops` ke actions order mein karo:
 
 - `take CODE` aur `give CODE`: `apply` call karo. Fail ho to shift usi status ke saath turant khatam.
 - `try CODE`: `apply take CODE` try karo. Fail ho to use missed gino aur aage badho.
