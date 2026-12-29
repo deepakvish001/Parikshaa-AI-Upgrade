@@ -1,17 +1,17 @@
-Society ke gate par guard gaadi ke number likhta hai, aur log unhe har tarah se bolte hain: `mh 12 ab 1234`, `MH-12-AB-1234`. **`script.js` likho** taaki field me hamesha ek hi saaf roop rahe, aur ek line bataye ki wo poora hai ya nahi.
+**`script.js` likho** taaki vehicle number field hamesha ek saaf form me rahe, aur line bataye poora hai ya nahi.
 
-Page par text field `#plate` (Vehicle number) hai aur line `#status`.
+Page par `#plate` aur line `#status`.
 
-**Field, har key ke saath**
+**Field, har key par**
 
-- Chhote letters capital ban jaate hain.
-- Sirf A se Z tak ke letters aur digits rehte hain. Space, dash aur baaki sab turant hat jaata hai.
-- Guard **beech me** kuch sudhaar sakta hai. Cursor naye character ke theek peeche rehta hai, ant me nahi koodta. Wahan space type kare to wo hat jaata hai, aur cursor apni jagah par rehta hai.
+- Small letters capital.
+- Sirf A se Z aur digits. Space, dash aur baaki turant hatein.
+- **Beech** me sudhaar ho sake. Cursor naye character ke theek peeche, ant me nahi. Wahan space type ho to hat jaaye, cursor wahin.
 
-**Line `#status`**
+**`#status`**
 
-- `Type the vehicle number` jab field khaali ho.
-- `Complete` jab usme theek ye ho: 2 letters, 2 digits, 1 ya 2 letters, 4 digits. Tab `#status` par class `complete` bhi hoti hai, jo use hara karti hai.
-- `Not a complete number` baaki har haalat me, zyada likha ho tab bhi. Tab class nahi rehti.
+- Khaali: `Type the vehicle number`.
+- Theek 2 letters, 2 digits, 1 ya 2 letters, 4 digits: `Complete` aur class `complete` (hara).
+- Baaki sab (zyada ho tab bhi): `Not a complete number`, class nahi.
 
-**Example.** Wo `mh 12 b 1234` type karta hai. Field me `MH12B1234` hai, aur `#status` kehta hai `Complete`. Wo cursor `B` ke peeche rakh kar `c` type karta hai: `MH12BC1234`, aur cursor `C` ke peeche hai.
+**Example.** `mh 12 b 1234` type: `MH12B1234`, `Complete`. `B` ke peeche cursor, `c` type: `MH12BC1234`, cursor `C` ke peeche. (`mh 12 ab 1234` aur `MH-12-AB-1234` bhi saaf hote hain.)

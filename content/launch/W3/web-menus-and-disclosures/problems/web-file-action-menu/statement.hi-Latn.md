@@ -1,25 +1,25 @@
-Ek study group apni files share karta hai, aur har file ke paas actions ke liye teen dots wala button hai. Menus apne roles ke saath HTML me hain, par kuch khulta nahi. **`script.js` likho.** HTML aur CSS pakke hain.
+**`script.js` likho** taaki har file ka teen dot button apna menu khole. HTML, CSS pakke.
 
-Har `.file` me ek button `.actions` hai aur uska apna `.menu` hai jis par `role="menu"` hai; andar ke items buttons hain jin par `role="menuitem"` hai. Menu ka `hidden` aur button ka `aria-expanded` (`"true"` ya `"false"`) hamesha ek hi baat kehte hain. Ek waqt par zyada se zyada ek menu khula hota hai.
+Har `.file` me button `.actions` aur apna `.menu` `role="menu"`; items buttons `role="menuitem"`. Menu ka `hidden` aur button ka `aria-expanded` (`"true"`/`"false"`) hamesha ek baat. Ek waqt max ek menu.
 
 **Button par**
 
-| Key ya mouse | |
+| Key / mouse | |
 |---|---|
-| click, `Enter`, `Space`, `ArrowDown` | menu khulta hai, focus **pehle** item par |
-| `ArrowUp` | menu khulta hai, focus **aakhri** item par |
-| menu khula ho tab click | use band karta hai |
+| click, `Enter`, `Space`, `ArrowDown` | khule, focus **pehle** item par |
+| `ArrowUp` | khule, focus **aakhri** par |
+| khula ho tab click | band |
 
 **Khule menu me**
 
 | Key | |
 |---|---|
-| `ArrowDown`, `ArrowUp` | agla ya pichhla item, kinaaron par ghoom kar |
-| `Home`, `End` | pehla ya aakhri item |
-| koi letter, chhota ya capital | usse shuru hone wala **agla** item, ghoom kar; aisa koi na ho to kuch nahi badalta |
+| `ArrowDown`, `ArrowUp` | agla/pichhla, gol |
+| `Home`, `End` | pehla/aakhri |
+| letter, chhota ya capital | usse shuru hone wala **agla** item, gol; na ho to kuch nahi |
 | `Escape` | band, focus button par |
-| `Tab` | band, aur focus page me hamesha ki tarah aage jaata hai |
+| `Tab` | band, focus page me aage |
 
-Click, `Enter` ya `Space` se item **chunna**: `#said` action aur file dikhata hai, jaise `Rename: Lab readings`, menu band hota hai, aur focus button par hota hai. Bahar click karne se bhi menu band hota hai.
+**Chunna** (click, `Enter`, `Space`): `#said` action aur file, jaise `Rename: Lab readings`, menu band, focus button par. Bahar click bhi band karta hai.
 
-**Example.** Pehle menu me focus `Open` par hai. `d` `Download` par jaata hai, phir `d` `Duplicate` par, phir `Delete` par, aur phir se `Download` par.
+**Example.** Pehle menu me focus `Open`. `d`: `Download`, phir `Duplicate`, phir `Delete`, phir `Download`.
