@@ -1,0 +1,396 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-stopped-for-a-phone-number",
+  "version": 1,
+  "title": "Stopped for a phone number",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "validation"
+    ],
+    "patterns": [
+      "severity-levels",
+      "safe-default"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, codes, numbers and tests; the common practice of errors that stop a row and warnings that only speak.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Telling them what is wrong",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of sheets. Each of the next `t` lines is one sheet as JSON with `levels` and `rows`.",
+  "output_format": "For every sheet one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ rows ≤ 100`\n- `0 ≤ codes in found, codes in agreed ≤ 12`\n- `1 ≤ row ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "rows",
+      "type": "int",
+      "min": 0,
+      "max": 100,
+      "note": "rows of one sheet"
+    },
+    {
+      "name": "found",
+      "type": "int",
+      "min": 0,
+      "max": 12,
+      "note": "codes of one row"
+    },
+    {
+      "name": "row",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no rows all three lists are empty.",
+    "ties": "Rows stay in the order given, codes of one level in the order of `found`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-code-says-nothing.py"
+      },
+      "expect": "WA",
+      "why": "A code that nobody has given a level is passed over in silence, so a brand new kind of fault is loaded."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-school-agrees-errors-away.py"
+      },
+      "expect": "WA",
+      "why": "Drops every agreed code before looking at its level, so a school can load a child with a real error."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-told-as-found.py"
+      },
+      "expect": "WA",
+      "why": "Tells the codes in the order of the checks, so the warning that does not matter stands above the error that does."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stopped-row-hides-warnings.py"
+      },
+      "expect": "WA",
+      "why": "A stopped row tells only its errors, so the school hears about the rest at the next upload."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"levels\": {\"no_phone\": \"warning\", \"no_name\": \"error\", \"bus_far\": \"warning\"}, \"rows\": [{\"row\": 5, \"found\": [\"no_phone\"], \"agreed\": []}, {\"row\": 6, \"found\": [\"no_name\"], \"agreed\": []}, {\"row\": 9, \"found\": [\"bus_far\", \"no_phone\"], \"agreed\": [\"no_phone\"]}]}\n",
+          "expected": "{\"loaded\": [5, 9], \"messages\": [[5, \"warning\", \"no_phone\"], [6, \"error\", \"no_name\"], [9, \"warning\", \"bus_far\"]], \"stopped\": [6]}\n",
+          "explanation": "Row 5 is loaded, and the school hears about the phone. Row 6 has no name and is stopped. In row 9 the school has agreed that there is no phone, so only the bus is told."
+        },
+        {
+          "input": "1\n{\"levels\": {\"no_phone\": \"warning\", \"no_name\": \"error\", \"photo\": \"off\"}, \"rows\": [{\"row\": 2, \"found\": [\"no_phone\", \"no_name\"], \"agreed\": [\"no_name\"]}, {\"row\": 3, \"found\": [\"photo\"], \"agreed\": []}, {\"row\": 4, \"found\": [\"dob_future\"], \"agreed\": []}]}\n",
+          "expected": "{\"loaded\": [3], \"messages\": [[2, \"error\", \"no_name\"], [2, \"warning\", \"no_phone\"], [4, \"error\", \"dob_future\"]], \"stopped\": [2, 4]}\n",
+          "explanation": "Row 2: an error cannot be agreed away, and it is told before the warning. Row 3 has only a code that is off. In row 4 nobody has given `dob_future` a level, so it stops the row."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"levels\": {}, \"rows\": []}\n",
+          "note": "no rows"
+        },
+        {
+          "input": "1\n{\"levels\": {\"no_name\": \"error\"}, \"rows\": [{\"row\": 2, \"found\": [], \"agreed\": []}]}\n",
+          "note": "one clean row"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"levels\": {}, \"rows\": [{\"row\": 2, \"found\": [\"a\", \"b\"], \"agreed\": [\"a\"]}, {\"row\": 3, \"found\": [], \"agreed\": [\"a\"]}]}\n",
+          "note": "no levels at all: everything found is an error"
+        },
+        {
+          "input": "1\n{\"levels\": {\"a\": \"off\", \"b\": \"off\"}, \"rows\": [{\"row\": 2, \"found\": [\"a\", \"b\"], \"agreed\": []}]}\n",
+          "note": "every code is off"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"levels\": {\"a\": \"warning\", \"b\": \"warning\"}, \"rows\": [{\"row\": 2, \"found\": [\"b\", \"a\"], \"agreed\": [\"a\", \"b\"]}]}\n",
+          "note": "all warnings of a row are agreed"
+        },
+        {
+          "input": "1\n{\"levels\": {\"a\": \"error\"}, \"rows\": [{\"row\": 2, \"found\": [\"a\"], \"agreed\": [\"a\"]}]}\n",
+          "note": "the school agrees to an error"
+        },
+        {
+          "input": "1\n{\"levels\": {\"w1\": \"warning\", \"w2\": \"warning\", \"e1\": \"error\", \"e2\": \"error\"}, \"rows\": [{\"row\": 7, \"found\": [\"w2\", \"e2\", \"w1\", \"e1\"], \"agreed\": []}]}\n",
+          "note": "warnings and errors take turns"
+        },
+        {
+          "input": "1\n{\"levels\": {\"w1\": \"warning\"}, \"rows\": [{\"row\": 7, \"found\": [\"w1\", \"new\"], \"agreed\": [\"w1\", \"new\"]}, {\"row\": 8, \"found\": [\"w1\"], \"agreed\": [\"new\"]}]}\n",
+          "note": "a new code beside an agreed warning"
+        },
+        {
+          "input": "1\n{\"levels\": {\"a\": \"error\", \"b\": \"warning\"}, \"rows\": [{\"row\": 90, \"found\": [\"b\"], \"agreed\": []}, {\"row\": 12, \"found\": [\"a\"], \"agreed\": []}, {\"row\": 40, \"found\": [\"a\", \"b\"], \"agreed\": []}, {\"row\": 11, \"found\": [], \"agreed\": []}]}\n",
+          "note": "rows that do not come in the order of their numbers"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          6,
+          "new"
+        ],
+        [
+          3,
+          30,
+          6,
+          "agree"
+        ],
+        [
+          4,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          5,
+          40,
+          8,
+          "new"
+        ],
+        [
+          6,
+          60,
+          8,
+          "agree"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          100,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          100,
+          "agree"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          20,
+          "new"
+        ],
+        [
+          22,
+          200,
+          20,
+          "agree"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one row, make two small lists: its errors and the warnings that are still to be told.",
+    "What does your lookup give for a code that is not in `levels`? Choose that answer yourself.",
+    "`agreed` is looked at only for a code whose level is `warning`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k) per row for k codes, twice",
+      "space": "O(k)",
+      "summary": "Write every code of the whole sheet with its level into one long list, strike out what is not told, and then read the list once for errors and once for warnings."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k) per row for k codes",
+      "space": "O(k)",
+      "summary": "For each row split its codes into errors and warnings with a lookup whose default is error, then tell the errors and after them the warnings."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What is the difference between an error and a warning in an import, and what is a code that nobody has given a level?",
+    "back": "An error stops the row and cannot be agreed away. A warning is told, and the row goes in. A code without a level is an error until somebody decides."
+  },
+  "related": [
+    "fde-sheet-returned-five-times",
+    "fde-half-a-file-went-in",
+    "java-bad-entries-skip-not-stop"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Phone number ke liye rok diya",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, sheets ki ginti. Agli `t` lines mein har ek sheet JSON mein hai: `levels` aur `rows`.",
+      "output_format": "Har sheet ke liye JSON ki ek line: tumhara return kiya hua dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ rows ≤ 100`\n- `0 ≤ codes in found, codes in agreed ≤ 12`\n- `1 ≤ row ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Koi row na ho to teeno lists khaali hain.",
+        "ties": "Rows diye gaye kram mein rehti hain, ek level ke codes `found` ke kram mein."
+      },
+      "hints": [
+        "Ek row ke liye do chhoti lists banao: uske errors aur wo warnings jo abhi batani hain.",
+        "Jo code `levels` mein nahi hai, uske liye tumhara lookup kya deta hai? Wo jawab khud chuno.",
+        "`agreed` sirf us code ke liye dekho jiska level `warning` ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poori sheet ke har code ko uske level ke saath ek lambi list mein likho, jo nahi batana use kaato, phir list ko ek baar errors aur ek baar warnings ke liye padho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har row ke codes ko errors aur warnings mein baanto, aise lookup se jiska default error ho, phir pehle errors aur unke baad warnings batao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Row 5 load hoti hai, aur school ko phone ka bataya jaata hai. Row 6 mein naam nahi, isliye ruki. Row 9 mein school maan chuka hai ki phone nahi hai, isliye sirf bus ka bataya jaata hai."
+            },
+            {
+              "explanation": "Row 2: error maan lene se nahi hatta, aur warning se pehle bataya jaata hai. Row 3 mein sirf ek code hai jo off hai. Row 4 mein `dob_future` ka level kisi ne tay nahi kiya, isliye wo row ko rokta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Import mein error aur warning ka fark kya hai, aur jis code ka level kisi ne tay nahi kiya wo kya hai?",
+        "back": "Error row ko rokta hai aur maan lene se nahi hatta. Warning batayi jaati hai aur row andar jaati hai. Bina level ka code error hai, jab tak koi faisla na kare."
+      }
+    }
+  }
+}

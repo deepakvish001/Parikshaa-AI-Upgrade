@@ -1,0 +1,409 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-one-page-for-the-officer",
+  "version": 1,
+  "title": "One page for the officer",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1440,
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "reporting"
+    ],
+    "patterns": [
+      "group-by",
+      "distinct-count"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, schools, numbers and tests; the common practice of grouping findings by cause with the worst first.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Telling them what is wrong",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of reports. Each of the next `t` lines is one report as JSON with `findings` and `top`.",
+  "output_format": "For every report one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ findings ≤ 2000, over all reports ≤ 9000`\n- `1 ≤ top ≤ 10`\n- `1 ≤ row ≤ 5000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "findings",
+      "type": "int",
+      "min": 0,
+      "max": 2000,
+      "note": "findings of one report"
+    },
+    {
+      "name": "top",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "row",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no findings, `causes` is empty and all the counts are 0.",
+    "ties": "Children, then `only`, then `column`, then `problem`, as told above."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-the-findings.py"
+      },
+      "expect": "WA",
+      "why": "Counts findings and not children, so the sheets that were checked twice look twice as bad."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-row-seven-is-one-child.py"
+      },
+      "expect": "WA",
+      "why": "Knows a child by its row number alone, so row 7 of thirty schools is one child."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-up-the-tail.py"
+      },
+      "expect": "WA",
+      "why": "Adds the numbers of the small causes, so a child with three small faults is counted three times."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-problem-without-its-column.py"
+      },
+      "expect": "WA",
+      "why": "Groups by the problem alone, so an empty phone and an empty name become one big cause called empty."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"findings\": [{\"school\": \"GPS Tola\", \"row\": 7, \"column\": \"phone\", \"problem\": \"empty\"}, {\"school\": \"GPS Tola\", \"row\": 7, \"column\": \"age\", \"problem\": \"not a number\"}, {\"school\": \"GPS Tola\", \"row\": 9, \"column\": \"phone\", \"problem\": \"empty\"}, {\"school\": \"KV 2\", \"row\": 12, \"column\": \"class\", \"problem\": \"not in the list\"}], \"top\": 2}\n",
+          "expected": "{\"causes\": [{\"children\": 2, \"column\": \"phone\", \"first\": [\"GPS Tola\", 7], \"only\": 1, \"problem\": \"empty\"}, {\"children\": 1, \"column\": \"class\", \"first\": [\"KV 2\", 12], \"only\": 1, \"problem\": \"not in the list\"}], \"children\": 3, \"others\": {\"causes\": 1, \"children\": 1}}\n",
+          "explanation": "Two children have an empty phone, and for row 9 that is the only fault. `class` and `age` hold up one child each, but mending `class` makes its row clean, so it stands before `age`, which goes to the others."
+        },
+        {
+          "input": "1\n{\"findings\": [{\"school\": \"GPS Tola\", \"row\": 7, \"column\": \"phone\", \"problem\": \"empty\"}, {\"school\": \"KV 2\", \"row\": 7, \"column\": \"phone\", \"problem\": \"empty\"}, {\"school\": \"KV 2\", \"row\": 7, \"column\": \"phone\", \"problem\": \"empty\"}, {\"school\": \"KV 2\", \"row\": 7, \"column\": \"name\", \"problem\": \"empty\"}, {\"school\": \"KV 2\", \"row\": 7, \"column\": \"age\", \"problem\": \"empty\"}], \"top\": 1}\n",
+          "expected": "{\"causes\": [{\"children\": 2, \"column\": \"phone\", \"first\": [\"GPS Tola\", 7], \"only\": 1, \"problem\": \"empty\"}], \"children\": 2, \"others\": {\"causes\": 2, \"children\": 1}}\n",
+          "explanation": "Row 7 of two schools is two children. The repeated finding does not count. The two other causes belong to the same child, so `others` has 2 causes and 1 child."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"findings\": [], \"top\": 3}\n",
+          "note": "no findings at all"
+        },
+        {
+          "input": "1\n{\"findings\": [{\"school\": \"KV 2\", \"row\": 1, \"column\": \"name\", \"problem\": \"empty\"}], \"top\": 1}\n",
+          "note": "one finding"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"findings\": [{\"school\": \"KV 2\", \"row\": 2, \"column\": \"name\", \"problem\": \"empty\"}, {\"school\": \"KV 2\", \"row\": 3, \"column\": \"age\", \"problem\": \"empty\"}], \"top\": 2}\n",
+          "note": "exactly as many causes as the page holds"
+        },
+        {
+          "input": "1\n{\"findings\": [{\"school\": \"KV 2\", \"row\": 2, \"column\": \"name\", \"problem\": \"empty\"}, {\"school\": \"KV 2\", \"row\": 3, \"column\": \"age\", \"problem\": \"empty\"}], \"top\": 1}\n",
+          "note": "one cause more than the page holds"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"findings\": [{\"school\": \"KV 2\", \"row\": 2, \"column\": \"name\", \"problem\": \"empty\"}, {\"school\": \"KV 2\", \"row\": 2, \"column\": \"name\", \"problem\": \"empty\"}, {\"school\": \"KV 2\", \"row\": 2, \"column\": \"name\", \"problem\": \"empty\"}, {\"school\": \"KV 2\", \"row\": 2, \"column\": \"name\", \"problem\": \"empty\"}, {\"school\": \"KV 2\", \"row\": 2, \"column\": \"name\", \"problem\": \"empty\"}], \"top\": 1}\n",
+          "note": "one finding, told five times"
+        },
+        {
+          "input": "1\n{\"findings\": [{\"school\": \"A\", \"row\": 2, \"column\": \"age\", \"problem\": \"empty\"}, {\"school\": \"A\", \"row\": 2, \"column\": \"name\", \"problem\": \"empty\"}, {\"school\": \"A\", \"row\": 3, \"column\": \"phone\", \"problem\": \"empty\"}], \"top\": 3}\n",
+          "note": "equal children, and only decides"
+        },
+        {
+          "input": "1\n{\"findings\": [{\"school\": \"A\", \"row\": 2, \"column\": \"phone\", \"problem\": \"twice\"}, {\"school\": \"A\", \"row\": 3, \"column\": \"phone\", \"problem\": \"empty\"}, {\"school\": \"A\", \"row\": 4, \"column\": \"age\", \"problem\": \"twice\"}], \"top\": 2}\n",
+          "note": "equal in all numbers: column, then problem"
+        },
+        {
+          "input": "1\n{\"findings\": [{\"school\": \"A\", \"row\": 2, \"column\": \"phone\", \"problem\": \"empty\"}, {\"school\": \"A\", \"row\": 3, \"column\": \"name\", \"problem\": \"empty\"}, {\"school\": \"A\", \"row\": 4, \"column\": \"name\", \"problem\": \"empty\"}], \"top\": 1}\n",
+          "note": "one problem in two columns"
+        },
+        {
+          "input": "1\n{\"findings\": [{\"school\": \"B\", \"row\": 40, \"column\": \"age\", \"problem\": \"empty\"}, {\"school\": \"A\", \"row\": 2, \"column\": \"age\", \"problem\": \"empty\"}, {\"school\": \"A\", \"row\": 40, \"column\": \"age\", \"problem\": \"empty\"}], \"top\": 10}\n",
+          "note": "the first finding of a cause has not the smallest row"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          12,
+          "twice"
+        ],
+        [
+          3,
+          40,
+          8,
+          "ties"
+        ],
+        [
+          4,
+          40,
+          20,
+          "mix"
+        ],
+        [
+          5,
+          40,
+          20,
+          "twice"
+        ],
+        [
+          6,
+          60,
+          12,
+          "ties"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          4,
+          2000,
+          "many"
+        ],
+        [
+          12,
+          4,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          60,
+          "twice"
+        ],
+        [
+          22,
+          100,
+          60,
+          "ties"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What do you have to count: findings, rows or children? Write down the key of one child.",
+    "Keep two dicts of sets: cause → children, and child → causes. The second one answers `only`.",
+    "For `others` do not add the counts of the small causes. Join their sets and count once."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(c · f) for f findings and c causes",
+      "space": "O(f)",
+      "summary": "Take the repeated findings out, then for each cause go through all findings again to collect its children and to see who else has them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(f) for f findings, and sorting the causes",
+      "space": "O(f)",
+      "summary": "One pass fills two dicts of sets, children by cause and causes by child; sizes of these sets give every number, and a joined set gives the tail."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Findings from three schools arrive one after another. Each goes to the bar of its cause, a repeated one changes nothing, and the bars change places so that the worst cause is always on top.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[],"marks":[],"scenes":[{"frames":[{"caption":{"en":"School A, row 7 joins no age, which now holds up 1.","hi-Latn":"School A, row 7 no age mein judi, jismein ab 1 bachche hain."},"panels":[{"type":"cells","rows":[["A","7","no age"]],"tones":[["main","main","main"]],"colNames":["school","row","cause"],"title":{"en":"Findings","hi-Latn":"Findings"}},{"type":"bars","names":["no age"],"values":[1],"range":[0,5],"shown":["1"],"tones":["main"],"title":{"en":"Children held up by each cause","hi-Latn":"Har cause se ruke bachche"}}],"readouts":[{"label":{"en":"Findings read","hi-Latn":"Findings padhi"},"value":"1"},{"label":{"en":"Children","hi-Latn":"Bachche"},"value":"1","tone":"main"},{"label":{"en":"Children with one cause","hi-Latn":"Ek hi cause wale bachche"},"value":"1","tone":"good"}]},{"caption":{"en":"School B, row 7 joins no phone, which now holds up 1.","hi-Latn":"School B, row 7 no phone mein judi, jismein ab 1 bachche hain."},"panels":[{"type":"cells","rows":[["A","7","no age"],["B","7","no phone"]],"tones":[[null,null,null],["main","main","main"]],"colNames":["school","row","cause"],"title":{"en":"Findings","hi-Latn":"Findings"}},{"type":"bars","names":["no age","no phone"],"values":[1,1],"range":[0,5],"shown":["1","1"],"tones":["mute","main"],"title":{"en":"Children held up by each cause","hi-Latn":"Har cause se ruke bachche"}}],"readouts":[{"label":{"en":"Findings read","hi-Latn":"Findings padhi"},"value":"2"},{"label":{"en":"Children","hi-Latn":"Bachche"},"value":"2","tone":"main"},{"label":{"en":"Children with one cause","hi-Latn":"Ek hi cause wale bachche"},"value":"2","tone":"good"}]},{"caption":{"en":"School A, row 7 joins no phone, which now holds up 2.","hi-Latn":"School A, row 7 no phone mein judi, jismein ab 2 bachche hain."},"panels":[{"type":"cells","rows":[["A","7","no age"],["B","7","no phone"],["A","7","no phone"]],"tones":[[null,null,null],[null,null,null],["main","main","main"]],"colNames":["school","row","cause"],"title":{"en":"Findings","hi-Latn":"Findings"}},{"type":"bars","names":["no phone","no age"],"values":[2,1],"range":[0,5],"shown":["2","1"],"tones":["main","mute"],"title":{"en":"Children held up by each cause","hi-Latn":"Har cause se ruke bachche"}}],"readouts":[{"label":{"en":"Findings read","hi-Latn":"Findings padhi"},"value":"3"},{"label":{"en":"Children","hi-Latn":"Bachche"},"value":"2","tone":"main"},{"label":{"en":"Children with one cause","hi-Latn":"Ek hi cause wale bachche"},"value":"1","tone":"good"}]},{"caption":{"en":"School A, row 9 joins no phone, which now holds up 3.","hi-Latn":"School A, row 9 no phone mein judi, jismein ab 3 bachche hain."},"panels":[{"type":"cells","rows":[["A","7","no age"],["B","7","no phone"],["A","7","no phone"],["A","9","no phone"]],"tones":[[null,null,null],[null,null,null],[null,null,null],["main","main","main"]],"colNames":["school","row","cause"],"title":{"en":"Findings","hi-Latn":"Findings"}},{"type":"bars","names":["no phone","no age"],"values":[3,1],"range":[0,5],"shown":["3","1"],"tones":["main","mute"],"title":{"en":"Children held up by each cause","hi-Latn":"Har cause se ruke bachche"}}],"readouts":[{"label":{"en":"Findings read","hi-Latn":"Findings padhi"},"value":"4"},{"label":{"en":"Children","hi-Latn":"Bachche"},"value":"3","tone":"main"},{"label":{"en":"Children with one cause","hi-Latn":"Ek hi cause wale bachche"},"value":"2","tone":"good"}]},{"caption":{"en":"School A, row 9 with no phone is there already. Nothing is counted.","hi-Latn":"School A, row 9, no phone pehle se hai. Kuch nahi gina jaata."},"panels":[{"type":"cells","rows":[["A","7","no age"],["B","7","no phone"],["A","7","no phone"],["A","9","no phone"],["A","9","no phone"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],["bad","bad","bad"]],"colNames":["school","row","cause"],"title":{"en":"Findings","hi-Latn":"Findings"}},{"type":"bars","names":["no phone","no age"],"values":[3,1],"range":[0,5],"shown":["3","1"],"tones":["mute","mute"],"title":{"en":"Children held up by each cause","hi-Latn":"Har cause se ruke bachche"}}],"readouts":[{"label":{"en":"Findings read","hi-Latn":"Findings padhi"},"value":"5"},{"label":{"en":"Children","hi-Latn":"Bachche"},"value":"3","tone":"main"},{"label":{"en":"Children with one cause","hi-Latn":"Ek hi cause wale bachche"},"value":"2","tone":"good"}]},{"caption":{"en":"School C, row 4 joins no age, which now holds up 2.","hi-Latn":"School C, row 4 no age mein judi, jismein ab 2 bachche hain."},"panels":[{"type":"cells","rows":[["A","7","no age"],["B","7","no phone"],["A","7","no phone"],["A","9","no phone"],["A","9","no phone"],["C","4","no age"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","main","main"]],"colNames":["school","row","cause"],"title":{"en":"Findings","hi-Latn":"Findings"}},{"type":"bars","names":["no phone","no age"],"values":[3,2],"range":[0,5],"shown":["3","2"],"tones":["mute","main"],"title":{"en":"Children held up by each cause","hi-Latn":"Har cause se ruke bachche"}}],"readouts":[{"label":{"en":"Findings read","hi-Latn":"Findings padhi"},"value":"6"},{"label":{"en":"Children","hi-Latn":"Bachche"},"value":"4","tone":"main"},{"label":{"en":"Children with one cause","hi-Latn":"Ek hi cause wale bachche"},"value":"3","tone":"good"}]},{"caption":{"en":"School C, row 7 joins twice, which now holds up 1.","hi-Latn":"School C, row 7 twice mein judi, jismein ab 1 bachche hain."},"panels":[{"type":"cells","rows":[["B","7","no phone"],["A","7","no phone"],["A","9","no phone"],["A","9","no phone"],["C","4","no age"],["C","7","twice"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","main","main"]],"colNames":["school","row","cause"],"title":{"en":"Findings","hi-Latn":"Findings"}},{"type":"bars","names":["no phone","no age","twice"],"values":[3,2,1],"range":[0,5],"shown":["3","2","1"],"tones":["mute","mute","main"],"title":{"en":"Children held up by each cause","hi-Latn":"Har cause se ruke bachche"}}],"readouts":[{"label":{"en":"Findings read","hi-Latn":"Findings padhi"},"value":"7"},{"label":{"en":"Children","hi-Latn":"Bachche"},"value":"5","tone":"main"},{"label":{"en":"Children with one cause","hi-Latn":"Ek hi cause wale bachche"},"value":"4","tone":"good"}]},{"caption":{"en":"School B, row 7 with no phone is there already. Nothing is counted.","hi-Latn":"School B, row 7, no phone pehle se hai. Kuch nahi gina jaata."},"panels":[{"type":"cells","rows":[["A","7","no phone"],["A","9","no phone"],["A","9","no phone"],["C","4","no age"],["C","7","twice"],["B","7","no phone"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["bad","bad","bad"]],"colNames":["school","row","cause"],"title":{"en":"Findings","hi-Latn":"Findings"}},{"type":"bars","names":["no phone","no age","twice"],"values":[3,2,1],"range":[0,5],"shown":["3","2","1"],"tones":["mute","mute","mute"],"title":{"en":"Children held up by each cause","hi-Latn":"Har cause se ruke bachche"}}],"readouts":[{"label":{"en":"Findings read","hi-Latn":"Findings padhi"},"value":"8"},{"label":{"en":"Children","hi-Latn":"Bachche"},"value":"5","tone":"main"},{"label":{"en":"Children with one cause","hi-Latn":"Ek hi cause wale bachche"},"value":"4","tone":"good"}]},{"caption":{"en":"School C, row 9 joins no age, which now holds up 3.","hi-Latn":"School C, row 9 no age mein judi, jismein ab 3 bachche hain."},"panels":[{"type":"cells","rows":[["A","9","no phone"],["A","9","no phone"],["C","4","no age"],["C","7","twice"],["B","7","no phone"],["C","9","no age"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","main","main"]],"colNames":["school","row","cause"],"title":{"en":"Findings","hi-Latn":"Findings"}},{"type":"bars","names":["no age","no phone","twice"],"values":[3,3,1],"range":[0,5],"shown":["3","3","1"],"tones":["main","mute","mute"],"title":{"en":"Children held up by each cause","hi-Latn":"Har cause se ruke bachche"}}],"readouts":[{"label":{"en":"Findings read","hi-Latn":"Findings padhi"},"value":"9"},{"label":{"en":"Children","hi-Latn":"Bachche"},"value":"6","tone":"main"},{"label":{"en":"Children with one cause","hi-Latn":"Ek hi cause wale bachche"},"value":"5","tone":"good"}]},{"caption":{"en":"School C, row 9 joins twice, which now holds up 2.","hi-Latn":"School C, row 9 twice mein judi, jismein ab 2 bachche hain."},"panels":[{"type":"cells","rows":[["A","9","no phone"],["C","4","no age"],["C","7","twice"],["B","7","no phone"],["C","9","no age"],["C","9","twice"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","main","main"]],"colNames":["school","row","cause"],"title":{"en":"Findings","hi-Latn":"Findings"}},{"type":"bars","names":["no age","no phone","twice"],"values":[3,3,2],"range":[0,5],"shown":["3","3","2"],"tones":["mute","mute","main"],"title":{"en":"Children held up by each cause","hi-Latn":"Har cause se ruke bachche"}}],"readouts":[{"label":{"en":"Findings read","hi-Latn":"Findings padhi"},"value":"10"},{"label":{"en":"Children","hi-Latn":"Bachche"},"value":"6","tone":"main"},{"label":{"en":"Children with one cause","hi-Latn":"Ek hi cause wale bachche"},"value":"4","tone":"good"}]},{"caption":{"en":"School B, row 8 joins no age, which now holds up 4.","hi-Latn":"School B, row 8 no age mein judi, jismein ab 4 bachche hain."},"panels":[{"type":"cells","rows":[["C","4","no age"],["C","7","twice"],["B","7","no phone"],["C","9","no age"],["C","9","twice"],["B","8","no age"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","main","main"]],"colNames":["school","row","cause"],"title":{"en":"Findings","hi-Latn":"Findings"}},{"type":"bars","names":["no age","no phone","twice"],"values":[4,3,2],"range":[0,5],"shown":["4","3","2"],"tones":["main","mute","mute"],"title":{"en":"Children held up by each cause","hi-Latn":"Har cause se ruke bachche"}}],"readouts":[{"label":{"en":"Findings read","hi-Latn":"Findings padhi"},"value":"11"},{"label":{"en":"Children","hi-Latn":"Bachche"},"value":"7","tone":"main"},{"label":{"en":"Children with one cause","hi-Latn":"Ek hi cause wale bachche"},"value":"5","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A report by cause: what do you count, and which second number helps the customer most?",
+    "back": "Count rows (here children), each once for a cause, never the messages. Beside it say how many rows would be clean if only this cause were mended."
+  },
+  "related": [
+    "fde-register-number-first-look",
+    "fde-same-sheet-a-week-later",
+    "pd-bad-admission-rows-report"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Officer ke liye ek page",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, reports ki ginti. Agli `t` lines mein har ek report JSON mein hai: `findings` aur `top`.",
+      "output_format": "Har report ke liye JSON ki ek line: tumhara return kiya hua dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ findings ≤ 2000, over all reports ≤ 9000`\n- `1 ≤ top ≤ 10`\n- `1 ≤ row ≤ 5000`",
+      "statement_rules": {
+        "output_when_empty": "Koi finding na ho to `causes` khaali hai aur saari ginti 0 hai.",
+        "ties": "Pehle children, phir `only`, phir `column`, phir `problem`, jaisa upar likha hai."
+      },
+      "hints": [
+        "Kya ginna hai: findings, rows ya bachche? Ek bachche ki key likho.",
+        "Sets ke do dict rakho: cause → bachche, aur bachcha → causes. Doosra `only` ka jawab deta hai.",
+        "`others` ke liye chhote causes ki ginti mat jodo. Unke sets milao aur ek baar gino."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dohraayi hui findings hatao, phir har cause ke liye saari findings par dobara chalo, uske bachche lo aur dekho unmein aur kya hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek chakkar sets ke do dict bharta hai, cause ke bachche aur bachche ke causes; in sets ke size se har number milta hai, aur mila hua set baaki causes ka."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do bachchon ka phone khaali hai, aur row 9 ki wahi akeli galti hai. `class` aur `age` ek ek bachche ko rokte hain, par `class` theek karte hi uski row saaf ho jaati hai, isliye wo `age` se pehle hai, jo others mein jaata hai."
+            },
+            {
+              "explanation": "Do schools ki row 7 matlab do bachche. Dohraayi hui finding nahi gini jaati. Baaki do causes ek hi bachche ke hain, isliye `others` mein 2 causes aur 1 bachcha hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen schools ki findings ek ke baad ek aati hain. Har finding apne cause ke bar mein jaati hai, dohraayi hui se kuch nahi badalta, aur bars jagah badalte hain taaki sabse bura cause hamesha upar rahe."
+        }
+      ],
+      "revision_card": {
+        "front": "Cause ke hisaab se report: kya ginte ho, aur kaunsa doosra number customer ki sabse zyada madad karta hai?",
+        "back": "Rows gino (yahan bachche), ek cause mein ek baar, messages kabhi nahi. Saath mein batao ki sirf ye cause theek ho to kitni rows saaf ho jaayengi."
+      }
+    }
+  }
+}

@@ -1,0 +1,418 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-clerk-cannot-find-the-row",
+  "version": 1,
+  "title": "The clerk cannot find the row",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1180,
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "spreadsheets"
+    ],
+    "patterns": [
+      "index-mapping",
+      "bijective-base-26"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, sheets, numbers and tests; the common way in which spreadsheets name their rows and columns.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Telling them what is wrong",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON with `rows`, `first_row`, `first_col` and `faults`. The headings of a header that are not empty are all different, and every fault names a record and a heading that are there.",
+  "output_format": "For every case one line of JSON: the list you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ lines ≤ 60, 0 ≤ cells in a line ≤ 80`\n- `1 ≤ first_row ≤ 5000, 1 ≤ first_col ≤ 60`\n- `0 ≤ faults ≤ 40`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "lines",
+      "type": "int",
+      "min": 1,
+      "max": 60,
+      "note": "lines of the sheet's part"
+    },
+    {
+      "name": "cells",
+      "type": "int",
+      "min": 0,
+      "max": 80,
+      "note": "cells in one line"
+    },
+    {
+      "name": "first_row",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "first_col",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "faults",
+      "type": "int",
+      "min": 0,
+      "max": 40
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no faults, return an empty list.",
+    "no_answer": "Every fault can be found; there is always a header."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-header-stands-at-first-row.py"
+      },
+      "expect": "WA",
+      "why": "Takes first_row for the header's own row number, so empty lines above the header move every answer up."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-letters-with-a-zero.py"
+      },
+      "expect": "WA",
+      "why": "Turns the column number into letters like an ordinary base 26 number, which has no Z."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-spaces-are-a-record.py"
+      },
+      "expect": "WA",
+      "why": "Calls a line empty only when its cells are None or a text of no length, so a line of spaces counts as a child."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-closes-up-the-header.py"
+      },
+      "expect": "WA",
+      "why": "Drops the empty headings before counting columns, so all columns right of a gap get the wrong letter."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"rows\": [[\"name\", \"class\", \"age\"], [\"Asha\", \"6\", \"11\"], [], [\"Imran\", \"6\", \"41\"], [\"Lobsang\", \"7\", \"12\"]], \"first_row\": 4, \"first_col\": 1, \"faults\": [[1, \"age\"], [2, null]]}\n{\"rows\": [[\"Adm. No\", \"name\"], [\"118\", \"\"]], \"first_row\": 1, \"first_col\": 2, \"faults\": [[0, \"name\"]]}\n",
+          "expected": "[\"C7\", \"8:8\"]\n[\"C2\"]\n",
+          "explanation": "Case 1: the header is row 4 and Asha row 5. Row 6 is empty, so record 1, Imran, is row 7, and `age` is the third column. Case 2: the sheet's first used column is `B`, so `name` is `C`."
+        },
+        {
+          "input": "1\n{\"rows\": [[null, \" \"], [\"name\", null, \"phone\"], [\" \", null], [\"Meera\", null, \"90\"]], \"first_row\": 10, \"first_col\": 25, \"faults\": [[0, \"phone\"], [0, \"name\"]]}\n",
+          "expected": "[\"AA13\", \"Y13\"]\n",
+          "explanation": "Row 10 has only a space, so the header is row 11, and row 12 is empty too. Columns 25, 26 and 27 are `Y`, `Z` and `AA`; the column with no heading still takes its place."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rows\": [[\"name\"]], \"first_row\": 1, \"first_col\": 1, \"faults\": []}\n",
+          "note": "a header alone, and no faults"
+        },
+        {
+          "input": "1\n{\"rows\": [[\"name\"], [\"7\"]], \"first_row\": 1, \"first_col\": 1, \"faults\": [[0, \"name\"]]}\n",
+          "note": "one record, one fault"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rows\": [[\"a\", \"b\", \"c\"], [\"1\", \"2\", \"3\"]], \"first_row\": 1, \"first_col\": 25, \"faults\": [[0, \"a\"], [0, \"b\"], [0, \"c\"]]}\n",
+          "note": "column Z and the one after it"
+        },
+        {
+          "input": "1\n{\"rows\": [[\"a\", \"b\", \"c\"], [\"1\", \"2\", \"3\"]], \"first_row\": 5000, \"first_col\": 51, \"faults\": [[0, \"a\"], [0, \"b\"], [0, \"c\"], [0, null]]}\n",
+          "note": "AZ and BA, and a row with four digits"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rows\": [[\"name\", \"age\"], [null, null], [\"Asha\", \"x\"], [\"Imran\", \"y\"]], \"first_row\": 1, \"first_col\": 1, \"faults\": [[0, \"age\"], [1, \"age\"]]}\n",
+          "note": "an empty line right under the header"
+        },
+        {
+          "input": "1\n{\"rows\": [[], [null], [\"name\", \"age\"], [\"Asha\", \"x\"]], \"first_row\": 3, \"first_col\": 1, \"faults\": [[0, \"age\"]]}\n",
+          "note": "empty lines above the header"
+        },
+        {
+          "input": "1\n{\"rows\": [[\"name\", \"age\"], [\"Asha\", \"9\"], [\"  \", \" \"], [\"Imran\", \"y\"]], \"first_row\": 2, \"first_col\": 1, \"faults\": [[1, \"age\"], [1, null]]}\n",
+          "note": "a line of spaces is empty"
+        },
+        {
+          "input": "1\n{\"rows\": [[\"name\", \"\", null, \"age\"], [\"Asha\", null, null, \"x\"]], \"first_row\": 1, \"first_col\": 1, \"faults\": [[0, \"age\"]]}\n",
+          "note": "headings with a gap between them"
+        },
+        {
+          "input": "1\n{\"rows\": [[\"name\", \"class\", \"age\"], [\"Asha\"], [\"Imran\", \"6\", \"x\"], []], \"first_row\": 1, \"first_col\": 1, \"faults\": [[0, \"age\"], [1, \"age\"], [0, \"age\"]]}\n",
+          "note": "the record is shorter than the header, and one fault comes twice"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          6,
+          5,
+          "plain"
+        ],
+        [
+          2,
+          40,
+          6,
+          5,
+          "gaps"
+        ],
+        [
+          3,
+          40,
+          8,
+          8,
+          "gaps"
+        ],
+        [
+          4,
+          40,
+          5,
+          40,
+          "wide"
+        ],
+        [
+          5,
+          40,
+          10,
+          6,
+          "gaps"
+        ],
+        [
+          6,
+          40,
+          6,
+          60,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          40,
+          10,
+          "gaps"
+        ],
+        [
+          12,
+          60,
+          50,
+          80,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          6,
+          "gaps"
+        ],
+        [
+          22,
+          200,
+          3,
+          70,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do not throw the empty lines away. For each line that stays, keep the row number it has in the sheet.",
+    "`enumerate(rows, first_row)` gives every line its own number before you skip anything.",
+    "For the letters: 26 is `Z` and 27 is `AA`. There is no letter for zero, so take 1 off before each division by 26."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(f · s) per case for f faults and s cells",
+      "space": "O(s)",
+      "summary": "For each fault walk down the sheet from its top line, counting only lines with content, and write out all column letters in order until the heading's place."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s + f) per case for s cells and f faults",
+      "space": "O(s)",
+      "summary": "One walk gives each line its sheet row before empty lines are dropped; a dict from heading to column number answers each fault at once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Your program drops empty lines. How do you still tell the customer the right row?",
+    "back": "Give every line its row number in the sheet before anything is dropped, and carry that number with the record to the end."
+  },
+  "related": [
+    "fde-sheet-returned-five-times",
+    "fde-register-number-first-look",
+    "pd-bad-admission-rows-report"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Clerk ko row nahi milti",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `rows`, `first_row`, `first_col` aur `faults`. Header ke jo headings khaali nahi hain, wo sab alag hain, aur har fault ka record aur heading sheet mein maujood hai.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhari return ki hui list.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ lines ≤ 60, 0 ≤ cells in a line ≤ 80`\n- `1 ≤ first_row ≤ 5000, 1 ≤ first_col ≤ 60`\n- `0 ≤ faults ≤ 40`",
+      "statement_rules": {
+        "output_when_empty": "Koi fault na ho to khaali list return karo.",
+        "no_answer": "Har fault sheet mein milta hai; header hamesha hota hai."
+      },
+      "hints": [
+        "Khaali lines ko phenko mat. Jo line bachti hai, uske saath sheet wala row number rakho.",
+        "`enumerate(rows, first_row)` kuch bhi chhodne se pehle har line ko uska number de deta hai.",
+        "Letters ke liye: 26 matlab `Z` aur 27 matlab `AA`. Zero ka koi letter nahi hai, isliye 26 se har division se pehle 1 ghatao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har fault ke liye sheet ki sabse upar ki line se neeche chalo, sirf bhari lines gino, aur column letters ko kram se likhte jao jab tak heading ki jagah na aaye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek hi chakkar mein har line ko sheet ka row number mil jaata hai, khaali lines hatne se pehle; heading se column number ka dict har fault ka jawab turant deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: header row 4 hai aur Asha row 5. Row 6 khaali hai, isliye record 1, yaani Imran, row 7 hai, aur `age` teesra column hai. Case 2: sheet ka pehla bhara column `B` hai, isliye `name` `C` hua."
+            },
+            {
+              "explanation": "Row 10 mein sirf ek space hai, isliye header row 11 hai, aur row 12 bhi khaali hai. Column 25, 26 aur 27 matlab `Y`, `Z` aur `AA`; bina heading wala column bhi apni jagah leta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Tumhara program khaali lines hata deta hai. Phir bhi customer ko sahi row kaise bataoge?",
+        "back": "Kuch bhi hatane se pehle har line ko sheet ka row number do, aur wo number record ke saath ant tak le jao."
+      }
+    }
+  }
+}

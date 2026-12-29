@@ -1,0 +1,405 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-half-a-file-went-in",
+  "version": 1,
+  "title": "Half a file went in",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "validation"
+    ],
+    "patterns": [
+      "threshold-gate",
+      "ordered-rules"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, limits, numbers and tests; the common practice of accepting, holding or rejecting a file by its share of bad rows.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Telling them what is wrong",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of files. Each of the next `t` lines is one file as JSON with `rows`, `findings` and `limits`.",
+  "output_format": "For every file one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ rows ≤ 100000`\n- `0 ≤ findings ≤ 1000, over all files ≤ 12000`\n- `0 ≤ few ≤ 100, 0 ≤ hold ≤ reject ≤ 100, 0 ≤ same ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "rows",
+      "type": "int",
+      "min": 0,
+      "max": 100000,
+      "note": "rows of one file"
+    },
+    {
+      "name": "findings",
+      "type": "int",
+      "min": 0,
+      "max": 1000,
+      "note": "findings of one file"
+    },
+    {
+      "name": "few",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "percent",
+      "type": "int",
+      "min": 0,
+      "max": 100,
+      "note": "reject, same and hold"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A file with no rows is rejected with the reason `no rows`, `bad` 0 and `load` 0.",
+    "ties": "In rule 3 the problem on more rows wins, then the first in the order of the texts.",
+    "floating": "More than means more: a share that is exactly the limit is still fine."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-whole-percent-first.py"
+      },
+      "expect": "WA",
+      "why": "Works out the share as a whole percent first, so 10.9 percent is cut to 10 and slips under a limit of 10."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-only-for-errors.py"
+      },
+      "expect": "WA",
+      "why": "Looks for the repeated problem among errors only, so a shifted column that gives nothing but warnings goes in."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-small-file-is-free.py"
+      },
+      "expect": "WA",
+      "why": "Lets every file with a few bad rows through before rule 3, though the same warning stands on all of its rows."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lines-of-the-report.py"
+      },
+      "expect": "WA",
+      "why": "Counts the findings of a problem and not its rows, so a problem reported twice looks twice as common."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"rows\": 40, \"findings\": [{\"row\": 5, \"level\": \"error\", \"problem\": \"class: empty\"}, {\"row\": 5, \"level\": \"error\", \"problem\": \"age: empty\"}, {\"row\": 9, \"level\": \"warning\", \"problem\": \"phone: empty\"}], \"limits\": {\"few\": 2, \"reject\": 30, \"same\": 50, \"hold\": 5}}\n{\"rows\": 8, \"findings\": [{\"row\": 2, \"level\": \"error\", \"problem\": \"class: empty\"}, {\"row\": 3, \"level\": \"error\", \"problem\": \"class: empty\"}, {\"row\": 4, \"level\": \"error\", \"problem\": \"age: empty\"}], \"limits\": {\"few\": 2, \"reject\": 30, \"same\": 50, \"hold\": 5}}\n",
+          "expected": "{\"bad\": 1, \"load\": 39, \"reason\": \"ok\", \"verdict\": \"accept\"}\n{\"bad\": 3, \"load\": 0, \"reason\": \"bad rows\", \"verdict\": \"reject\"}\n",
+          "explanation": "In the first file only row 5 is bad, though it has two errors, and 39 rows go in. In the second file 3 of 8 rows are bad; that is more than `few` and more than 30 percent."
+        },
+        {
+          "input": "1\n{\"rows\": 5, \"findings\": [{\"row\": 2, \"level\": \"warning\", \"problem\": \"name: has digits\"}, {\"row\": 3, \"level\": \"warning\", \"problem\": \"name: has digits\"}, {\"row\": 4, \"level\": \"warning\", \"problem\": \"name: has digits\"}, {\"row\": 6, \"level\": \"error\", \"problem\": \"age: empty\"}], \"limits\": {\"few\": 1, \"reject\": 50, \"same\": 40, \"hold\": 20}}\n",
+          "expected": "{\"bad\": 1, \"load\": 0, \"reason\": \"same: name: has digits\", \"verdict\": \"hold\"}\n",
+          "explanation": "Only one row is bad. But the same warning stands on 3 of 5 rows, which is 60 percent and more than `few`, so somebody must look at the file first."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rows\": 0, \"findings\": [], \"limits\": {\"few\": 0, \"reject\": 0, \"same\": 0, \"hold\": 0}}\n",
+          "note": "a file with no rows"
+        },
+        {
+          "input": "1\n{\"rows\": 1, \"findings\": [], \"limits\": {\"few\": 0, \"reject\": 0, \"same\": 0, \"hold\": 0}}\n",
+          "note": "one good row"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"rows\": 20, \"findings\": [{\"row\": 2, \"level\": \"error\", \"problem\": \"a\"}], \"limits\": {\"few\": 0, \"reject\": 50, \"same\": 60, \"hold\": 5}}\n{\"rows\": 20, \"findings\": [{\"row\": 2, \"level\": \"error\", \"problem\": \"a\"}, {\"row\": 3, \"level\": \"error\", \"problem\": \"b\"}], \"limits\": {\"few\": 0, \"reject\": 50, \"same\": 60, \"hold\": 5}}\n",
+          "note": "exactly at the hold limit, and one row more"
+        },
+        {
+          "input": "2\n{\"rows\": 4, \"findings\": [{\"row\": 2, \"level\": \"error\", \"problem\": \"a\"}, {\"row\": 3, \"level\": \"error\", \"problem\": \"b\"}], \"limits\": {\"few\": 2, \"reject\": 10, \"same\": 90, \"hold\": 10}}\n{\"rows\": 4, \"findings\": [{\"row\": 2, \"level\": \"error\", \"problem\": \"a\"}, {\"row\": 3, \"level\": \"error\", \"problem\": \"b\"}, {\"row\": 4, \"level\": \"error\", \"problem\": \"c\"}], \"limits\": {\"few\": 2, \"reject\": 10, \"same\": 90, \"hold\": 10}}\n",
+          "note": "exactly few bad rows, and one more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rows\": 19, \"findings\": [{\"row\": 2, \"level\": \"error\", \"problem\": \"a\"}], \"limits\": {\"few\": 0, \"reject\": 50, \"same\": 60, \"hold\": 5}}\n",
+          "note": "a little more than the limit: 1 of 19 is over 5 percent"
+        },
+        {
+          "input": "1\n{\"rows\": 4, \"findings\": [{\"row\": 2, \"level\": \"warning\", \"problem\": \"phone: empty\"}, {\"row\": 3, \"level\": \"warning\", \"problem\": \"phone: empty\"}, {\"row\": 2, \"level\": \"warning\", \"problem\": \"phone\"}, {\"row\": 5, \"level\": \"warning\", \"problem\": \"phone\"}], \"limits\": {\"few\": 0, \"reject\": 50, \"same\": 40, \"hold\": 10}}\n",
+          "note": "two problems on equally many rows"
+        },
+        {
+          "input": "1\n{\"rows\": 4, \"findings\": [{\"row\": 2, \"level\": \"error\", \"problem\": \"a\"}, {\"row\": 3, \"level\": \"error\", \"problem\": \"a\"}, {\"row\": 4, \"level\": \"error\", \"problem\": \"a\"}], \"limits\": {\"few\": 0, \"reject\": 50, \"same\": 50, \"hold\": 10}}\n",
+          "note": "rejecting comes before the same problem"
+        },
+        {
+          "input": "1\n{\"rows\": 10, \"findings\": [{\"row\": 2, \"level\": \"error\", \"problem\": \"a\"}, {\"row\": 2, \"level\": \"error\", \"problem\": \"a\"}, {\"row\": 2, \"level\": \"error\", \"problem\": \"a\"}, {\"row\": 2, \"level\": \"error\", \"problem\": \"a\"}], \"limits\": {\"few\": 1, \"reject\": 20, \"same\": 20, \"hold\": 20}}\n",
+          "note": "the same finding many times on one row"
+        },
+        {
+          "input": "1\n{\"rows\": 6, \"findings\": [{\"row\": 2, \"level\": \"error\", \"problem\": \"a\"}, {\"row\": 3, \"level\": \"warning\", \"problem\": \"a\"}, {\"row\": 4, \"level\": \"warning\", \"problem\": \"a\"}, {\"row\": 4, \"level\": \"error\", \"problem\": \"b\"}], \"limits\": {\"few\": 1, \"reject\": 50, \"same\": 49, \"hold\": 10}}\n",
+          "note": "one problem, on some rows an error and on others a warning"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          12,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          20,
+          "edge"
+        ],
+        [
+          3,
+          60,
+          12,
+          "twice"
+        ],
+        [
+          4,
+          60,
+          40,
+          "edge"
+        ],
+        [
+          5,
+          60,
+          30,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          30,
+          "twice"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          1000,
+          "mix"
+        ],
+        [
+          12,
+          12,
+          100000,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          60,
+          "edge"
+        ],
+        [
+          22,
+          100,
+          40,
+          "twice"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Findings are not rows. What do you put into a set to count bad rows?",
+    "For rule 3 keep for each problem the set of its rows, whatever the level is.",
+    "\"More than p percent of the rows\" is `100 * bad > p * rows`. With whole numbers nothing is rounded."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(f · p) for f findings and p problems",
+      "space": "O(f)",
+      "summary": "Answer each rule on its own with exact fractions: count the bad rows, then for each problem go through all findings again, and take the first rule that says yes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(f) for f findings",
+      "space": "O(f)",
+      "summary": "One pass collects the set of bad rows and a set of rows for each problem; then the five rules are asked in order with whole numbers."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When must a whole file wait, though most of its rows look fine?",
+    "back": "When too many rows are bad, or when one and the same finding stands on most rows, even a warning. That is a sign of a wrong file, not of wrong rows."
+  },
+  "related": [
+    "fde-stopped-for-a-phone-number",
+    "fde-block-sheet-last-line",
+    "fde-rows-kept-aside-come-back"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Aadhi file andar chali gayi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, files ki ginti. Agli `t` lines mein har ek file JSON mein hai: `rows`, `findings` aur `limits`.",
+      "output_format": "Har file ke liye JSON ki ek line: tumhara return kiya hua dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ rows ≤ 100000`\n- `0 ≤ findings ≤ 1000, over all files ≤ 12000`\n- `0 ≤ few ≤ 100, 0 ≤ hold ≤ reject ≤ 100, 0 ≤ same ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Jis file mein koi row nahi, wo reason `no rows` ke saath reject hoti hai, `bad` 0 aur `load` 0.",
+        "ties": "Niyam 3 mein zyada rows wali problem jeetti hai, phir text ke kram mein pehli.",
+        "floating": "Zyada matlab zyada: jo hissa theek limit par ho, wo abhi chalega."
+      },
+      "hints": [
+        "Findings rows nahi hain. Bad rows ginne ke liye set mein kya daaloge?",
+        "Niyam 3 ke liye har problem ki rows ka set rakho, level kuch bhi ho.",
+        "\"Rows ke p percent se zyada\" matlab `100 * bad > p * rows`. Whole numbers mein kuch round nahi hota."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har niyam ka jawab alag se exact fractions mein nikalo: bad rows gino, phir har problem ke liye saari findings dobara dekho, aur pehla niyam lo jo haan kahe."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek chakkar bad rows ka set aur har problem ki rows ka set banata hai; phir paanchon niyam kram se whole numbers mein pooche jaate hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli file mein sirf row 5 bad hai, chahe usmein do errors hon, aur 39 rows andar jaati hain. Doosri file mein 8 mein se 3 rows bad hain; ye `few` se zyada hai aur 30 percent se bhi."
+            },
+            {
+              "explanation": "Sirf ek row bad hai. Par wahi warning 5 mein se 3 rows par hai, yaani 60 percent, aur `few` se zyada, isliye pehle koi file ko dekhe."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Poori file ko kab rukna chahiye, jabki zyadatar rows theek dikhti hain?",
+        "back": "Jab bahut zyada rows bad hon, ya ek hi baat zyadatar rows par mile, chahe warning hi ho. Ye galat file ka nishaan hai, galat rows ka nahi."
+      }
+    }
+  }
+}
