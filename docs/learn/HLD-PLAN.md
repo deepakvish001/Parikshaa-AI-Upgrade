@@ -2,7 +2,7 @@
 
 Owner (29 Dec 2026): "Parikshaa Learn me HLD (system design) ka poora course banao, LLD Problems jaisa hi: apna page `/hld`, sidebar me LLD Problems ke theek neeche. Poora end to end, parallel, jaldi." Tracker row 200. Haan pehle se mili hai; **merge aur staging owner ki alag haan se**. LLD ([PR #231](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/231)) alag rehta hai: HLD usi branch ke upar bana hai, aur uska PR sirf HLD ke badlaav dikhata hai.
 
-**11 stage, 104 chapter, 380 sawaal, sab apne: Basic 110, Medium 170, Advanced 100.** 148 choice, 92 number, 140 Python (un me 45 simulator). Page staff ke kholne tak band.
+**11 stage, 104 chapter, 380 sawaal, sab apne: Basic 110, Medium 170, Advanced 100.** 148 choice, 92 number, 140 Python (un me 45 simulator). Page staff ke kholne tak band. **Status (29 Dec 2026): sab bana, draft [#PRNUM](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/PRNUM).**
 
 ## 1. Raasta
 
@@ -51,6 +51,10 @@ AI se pass ya fail kabhi nahi (tracker ka faisla, 19 Oct 2026).
 2. Chhe lanes, alag machines, branch `claude/hld-l1` se `l6`: L1 H0+H1, L2 H2+H4, L3 H3+H5, L4 H6+H7, L5 H8+H10, L6 H9. Lane sirf apne stage ke folder me likhti hai.
 3. Har sawaal naya agent sirf statement dekh kar hal karta hai.
 4. Coordinator jodta hai: ek draft PR, poori jaanch, tasveerein.
+
+**Kya nikla:** solvers 380 me se 1 me ruke (ek brief me niyam chhoota tha); unhone aur Hinglish readers ne kuch aur jagah khule niyam pakde, sab theek hue. Simulator 45: do alag agents ne unhe sirf statement se (ek ne English, ek ne Hinglish) dobara likha, nateeja wahi.
+
+**Kamzor lagta hai:** kuch Python statements lambe hain (Hinglish me 400 se 460 shabd tak); H0 ke 3-4 aasaan choice brief ke bina bhi andaaze se ho sakte hain; do simulator (metro ka scaling rule, kitaab badalna) saare design aazma kar bhi hal ho jaate hain; simulator me har design `Fraction` ke saath aazmane par 3 second kam pad sakte hain (zyaadatar statement ya hint me likha hai).
 
 **Poora kab:** 380 sawaal aakhri content par validator se PASS, sab blind hal hue, ginti aur level plan se mile, `content-launch-dupes` 0, `npm run check`, `build:clients`, `budget` paas, CI hara.
 
