@@ -1,7 +1,9 @@
-Ek yatri `n` gaon aur `m` **one-way** raaston wale pahadi ilake me chalta hai. Raasta `u v` sirf `u` se `v` chala ja sakta hai. Walk kisi bhi gaon se shuru ho sakta hai, kisi bhi gaon par khatam ho sakta hai, aur gaon aur raaston se baar baar guzar sakta hai.
+Ek walk zyada se zyada kitne gaon dekh sakti hai, aur kitne gaon har aisi walk par hain, ye nikaalo.
 
-Walk ka **score** us par aaye alag alag gaon ki ginti hai. Walk **best** hai agar kisi walk ka score usse bada nahi.
+`n` gaon aur `m` **one-way** raaste hain; raasta `u v` sirf `u` se `v` chala ja sakta hai. Walk kisi bhi gaon se shuru aur khatam ho sakti hai, aur gaon aur raaste dohra sakti hai.
 
-Best walk kai ho sakte hain. **Best score batao, aur un gaon ki ginti jo har best walk par aate hain.**
+Walk ka **score** uspar alag gaon ki ginti hai. Walk **best** hai agar kisi walk ka score usse bada na ho. Kai best walks ho sakti hain.
 
-Function `bestWalk(n, edges)` likho (Python aur C me: `best_walk`) jo ye do numbers lautaye.
+**Best score, aur har best walk par aane wale gaon ki ginti lautao.**
+
+Function `bestWalk(n, edges)` likho (Python aur C me: `best_walk`).

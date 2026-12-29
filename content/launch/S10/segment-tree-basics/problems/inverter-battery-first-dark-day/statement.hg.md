@@ -1,8 +1,12 @@
-Ek family apne inverter battery ke `n` din plan karti hai. Din `i` par charge `d[i]` units badalta hai: solar se mila minus ghar ka use, to ye negative bhi ho sakta hai. Battery bahut badi hai aur uski koi upper limit nahi.
+Updates ke saath, `l` se wo pehla din nikaalo jab `c` units se shuru battery din ke ant me 0 se neeche ho.
 
-Tumhe `q` events kram se milte hain:
+`n` din hain. Din `i` par charge `d[i]` units badalta hai, jo negative ho sakta hai. Battery ki koi upper limit nahi.
 
-- `1 i x`: plan badalta hai, ab `d[i] = x`.
-- `2 l c`: din `l` ki subah battery me `c` units hain. Din `l, l+1, ...` aate hain. **Wo pehla din print karo jiske end me charge 0 se neeche ho.** Agar din `n` tak aisa na ho, to `-1` print karo.
+`q` events hain, kram se:
 
-Charge theek `0` ho to sab theek hai. Sawaal se kuch nahi badalta. Function `darkDays(change, events)` likho (Python aur C me: `dark_days`) jo type 2 events ke answers lautaye.
+- `1 i x`: ab `d[i] = x`.
+- `2 l c`: din `l` ki subah battery me `c` units hain, aur din `l, l+1, ...` aate hain. **Wo pehla din print karo jiske ant me charge 0 se neeche ho**, ya `-1` agar din `n` tak kabhi na ho.
+
+Theek `0` charge theek hai. Sawaal kuch nahi badalta.
+
+Function `darkDays(change, events)` likho (Python aur C me: `dark_days`) jo type 2 events ke jawab lautaye.

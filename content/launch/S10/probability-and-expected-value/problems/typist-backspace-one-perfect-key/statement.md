@@ -1,10 +1,12 @@
-Meena types a line of `n` letters. When the sheet has the first `i − 1` letters, she types letter `i`. One attempt takes one minute and is correct with probability `a[i]` percent.
+For every position `j`, find the expected minutes to type a line of `n` letters if only position `j` never fails.
 
-- If it is correct, the sheet now has `i` letters.
-- If it is wrong, she throws that attempt away and also erases the last correct letter, so the sheet has `i − 2` letters. An empty sheet stays empty.
+When the sheet has the first `i − 1` letters, letter `i` is typed. One attempt takes one minute and is correct with probability `a[i]` percent.
 
-Before starting, her teacher may practise **one** position `j` with her. Then `a[j]` becomes `100`.
+- If correct, the sheet now has `i` letters.
+- If wrong, that attempt is thrown away and the last correct letter is also erased, so the sheet has `i − 2` letters. An empty sheet stays empty.
 
-**For every `j` from `1` to `n`, find the expected number of minutes to finish the line if only position `j` is practised**, modulo `998244353`. A fraction `P/Q` is printed as `P · Q⁻¹ mod 998244353`.
+Practising position `j` makes `a[j]` equal to `100`. Only one position is practised.
+
+**For every `j` from `1` to `n`, return the expected number of minutes to finish,** modulo `998244353`. A fraction `P/Q` is printed as `P · Q⁻¹ mod 998244353`.
 
 Write the function `timesWithPractice(n, a)` (in Python and C: `times_with_practice`) that returns the `n` values.
