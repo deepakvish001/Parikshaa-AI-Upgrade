@@ -9,6 +9,7 @@ import {
   type FindJobs,
   type FoundJob,
   type HireApplicationStore,
+  type HirePlaceStore,
   type HirePrivacyStore,
   type HireStore,
   type IdentityStore,
@@ -73,9 +74,19 @@ export interface ApplyNotice {
   readonly contacts: { readonly company: HireContact | null; readonly parikshaa: HireContact };
 }
 
+/** A company as anyone may see it. */
+export interface PublicCompany {
+  readonly name: string;
+  readonly publicId: string;
+  readonly verified: boolean;
+  /** Where it is and about how many it is, in its own words: empty and null until it says, and until it is verified (S18). */
+  readonly city: string;
+  readonly people: number | null;
+}
+
 /** A job as its public page shows it. */
 export interface PublicJob {
-  readonly company: { readonly name: string; readonly publicId: string; readonly verified: boolean };
+  readonly company: PublicCompany;
   readonly code: string;
   readonly title: string;
   readonly department: string;
@@ -104,7 +115,7 @@ export interface PublicJob {
 }
 
 export interface CareersPage {
-  readonly company: { readonly name: string; readonly publicId: string; readonly verified: boolean };
+  readonly company: PublicCompany;
   readonly noindex: boolean;
   readonly jobs: readonly {
     readonly code: string;
@@ -114,6 +125,8 @@ export interface CareersPage {
     readonly employment: Job["employment"];
     readonly expMin: number;
     readonly expMax: number | null;
+    /** Only where the company shows it, as on the job's own page. */
+    readonly ctc: PublicJob["ctc"];
     readonly publishedAt: string | null;
   }[];
 }
@@ -173,6 +186,7 @@ export interface HireApplicationsOptions {
   readonly accounts: CandidateStore;
   readonly identity: IdentityStore;
   readonly privacy: PrivacyStore;
+  readonly place: Pick<HirePlaceStore, "place" | "companyAt">;
   /** The company's own period for applications (F4). */
   readonly retention: Pick<HirePrivacyStore, "keepDays">;
   readonly keys: DataKeys;
@@ -272,6 +286,11 @@ export class HireApplications {
     return org;
   }
 
+  async #publicCompany(org: Organisation): Promise<PublicCompany> {
+    const said = org.verified === null ? null : await this.#o.place.place(org.id);
+    return { name: org.name, publicId: org.publicId, verified: org.verified !== null, city: said?.city ?? "", people: said?.people ?? null };
+  }
+
   async #publishedJob(publicId: string, code: string): Promise<{ readonly org: Organisation; readonly job: Job }> {
     const org = await this.#company(publicId);
     const upper = code.trim().toUpperCase();
@@ -331,7 +350,7 @@ export class HireApplications {
     const { org, job } = await this.#publishedJob(publicId, code);
     const [notAccepting, notice] = await Promise.all([this.#notAccepting(org, job), this.notice(org)]);
     return {
-      company: { name: org.name, publicId: org.publicId, verified: org.verified !== null },
+      company: await this.#publicCompany(org),
       code: job.publicCode!,
       title: job.title,
       department: job.department,
@@ -376,11 +395,12 @@ export class HireApplications {
     return { jobs: found.slice(0, FOUND_PER_PAGE), more: found.length > FOUND_PER_PAGE };
   }
 
-  async careers(publicId: string): Promise<CareersPage> {
-    const org = await this.#company(publicId);
+  /** `at`: the company's ID, or an address it picked, now or before. */
+  async careers(at: string): Promise<CareersPage> {
+    const org = await this.#company((await this.#o.place.companyAt(at.toLowerCase())) ?? at);
     const jobs = await this.#o.jobs.openJobList(org.id);
     return {
-      company: { name: org.name, publicId: org.publicId, verified: org.verified !== null },
+      company: await this.#publicCompany(org),
       noindex: org.verified === null,
       jobs: jobs
         .filter((j) => j.applyBy === null || this.#now() <= applyByEnds(j.applyBy))
@@ -392,6 +412,7 @@ export class HireApplications {
           employment: j.employment,
           expMin: j.expMin,
           expMax: j.expMax,
+          ctc: j.showCtc ? { minLpa: j.ctcMinLpa, maxLpa: j.ctcMaxLpa } : null,
           publishedAt: j.publishedAt,
         })),
     };

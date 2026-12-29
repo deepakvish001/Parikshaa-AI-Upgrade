@@ -2,7 +2,10 @@
 // @vitest-environment node
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { ACTIONS } from "./actions.ts";
+import { ACTIONS as REST } from "./actions.ts";
+import { HIRE_ACTIONS } from "./hire-actions.ts";
+
+const ACTIONS = { ...REST, ...HIRE_ACTIONS };
 
 /**
  * The audit log and Home say what happened in words. Every action the API
@@ -27,6 +30,13 @@ describe("the audit log's words", () => {
     const notActions = new Set(["greenhouse.io"]);
     const missing = [...recorded].filter((a) => !(a in ACTIONS) && !notActions.has(a));
     expect(missing).toEqual([]);
+  });
+});
+
+describe("Hire's words", () => {
+  it("are in its own file, and in that alone", () => {
+    expect(Object.keys(REST).filter((a) => a.startsWith("hire."))).toEqual([]);
+    expect(Object.keys(HIRE_ACTIONS).filter((a) => !a.startsWith("hire."))).toEqual([]);
   });
 });
 

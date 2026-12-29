@@ -58,7 +58,7 @@ describe("a job's page", () => {
   });
 
   it("marks an unverified company, warns, and asks search engines to pass by", async () => {
-    fakeApi({ [JOB]: () => ({ body: job({ company: { name: "Saaras", publicId: COMPANY, verified: false }, noindex: true }) }) });
+    fakeApi({ [JOB]: () => ({ body: job({ company: { name: "Saaras", publicId: COMPANY, verified: false, city: "", people: null }, noindex: true }) }) });
     renderHire(PAGE);
     expect(await screen.findByText("Not verified yet")).toBeInTheDocument();
     expect(screen.getByText(/has not checked Saaras yet/)).toBeInTheDocument();
@@ -148,6 +148,21 @@ describe("a company's open jobs", () => {
     expect(links[1]).toHaveTextContent("Bengaluru, on site. Internship. No experience needed.");
     expect(document.title).toBe("Jobs at Tarang Systems · Parikshaa Jobs");
     expect(await violations(container)).toEqual([]);
+  });
+
+  it("shows pay where the company does, and where it is and its size once it says", async () => {
+    const company = { name: "Tarang Systems", publicId: COMPANY, verified: true, city: "Bengaluru", people: 1200 };
+    fakeApi({ [CAREERS]: () => ({ body: careers({ company }) }), [JOB]: () => ({ body: job({ company: { ...company, people: null } }) }) });
+    const page = renderHire(`/careers/${COMPANY}`);
+    expect(await screen.findByText("Bengaluru, 1,200 people")).toBeInTheDocument();
+    const [first, second] = within(screen.getByRole("region", { name: "Open jobs" })).getAllByRole("link");
+    expect(first).toHaveTextContent("14 to 20 lakh a year");
+    expect(first).toHaveTextContent("Posted 12 days ago.");
+    expect(second).not.toHaveTextContent("lakh");
+    page.unmount();
+    renderHire(PAGE);
+    await screen.findByRole("heading", { level: 1, name: "Backend engineer" });
+    expect(screen.getByText("Bengaluru", { selector: "p" })).toBeInTheDocument();
   });
 
   it("says when none is open, and when there is no such company", async () => {

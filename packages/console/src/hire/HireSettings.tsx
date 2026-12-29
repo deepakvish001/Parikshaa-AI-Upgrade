@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { CompanyPlace } from "./company-place.tsx";
 import { useQuery } from "@tanstack/react-query";
 import { Ask, Box, Btn, Field, Foot, Head, Note, plural, Read, Switch, useAct, useHire, wordsOf } from "./hire-kit.tsx";
 
@@ -11,6 +12,7 @@ export default function HireSettings() {
   return (
     <div className="hr-page hr-narrow">
       <Head title="Settings" />
+      <CompanyPlace />
       <Read query={mail} what="Loading your settings">
         {(on) => (
           <Box title="For you">

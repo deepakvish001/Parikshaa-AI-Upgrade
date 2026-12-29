@@ -6,6 +6,7 @@ import {
   DataKeys,
   HireApplicationStore,
   HirePipelineStore,
+  HirePlaceStore,
   HirePrivacyStore,
   HireStore,
   IdentityStore,
@@ -76,7 +77,7 @@ const FIELDS: JobFields = {
 };
 
 const make = (over: Partial<ConstructorParameters<typeof HireApplications>[0]> = {}) =>
-  new HireApplications({ jobs, applications, accounts, identity, privacy: new PrivacyStore(sql), retention: new HirePrivacyStore(sql), keys: KEYS, grievance: GRIEVANCE, now: () => clock, ...over });
+  new HireApplications({ place: new HirePlaceStore(sql), jobs, applications, accounts, identity, privacy: new PrivacyStore(sql), retention: new HirePrivacyStore(sql), keys: KEYS, grievance: GRIEVANCE, now: () => clock, ...over });
 
 async function asOwner(statement: string, params: unknown[] = []) {
   await db.exec(`RESET ROLE`);

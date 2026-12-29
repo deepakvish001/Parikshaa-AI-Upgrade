@@ -9,6 +9,7 @@ import { HireMessages } from "../hire-messages.js";
 import { HirePipeline } from "../hire-pipeline.js";
 import { HireInvitations } from "../hire-invites.js";
 import { HirePrivacy } from "../hire-privacy.js";
+import { HirePlace } from "../hire-place.js";
 import { HireScreening } from "../hire-screen.js";
 import { testPrivacy } from "../hire-proctoring.js";
 import { HireTests } from "../hire-tests.js";
@@ -37,7 +38,7 @@ import {
   CandidateStore,
   HireApplicationStore,
   HirePipelineStore,
-  HirePrivacyStore,
+  HirePrivacyStore, HirePlaceStore,
   HireScreeningStore,
   HireTestStore,
   HireInterviewStore, LiveVideoStore, HireRoomStore, SafeBrowserStore, HireOfferStore, HireIntegrityStore, HireLearnStore, HireQuestionStore, HireReportStore, HireOperatorStore,
@@ -709,7 +710,9 @@ export async function wire(
     ...(options.now === undefined ? {} : { now: options.now }),
   });
   const hireChecks: HireChecks = new HireChecks({ store: hireIntegrityStore, outbox: new OutboxStore(sql), identity, proxy: () => proxy, results, heard: hireIntegrity.heard, ...(options.now === undefined ? {} : { now: options.now }) });
+  const hirePlaceStore = new HirePlaceStore(sql);
   const hireOperator = new HireOperator({
+    places: hirePlaceStore,
     store: new HireOperatorStore(sql, new DataKeys(DATA_KEY).records("hire")),
     operator,
     identity,
@@ -803,7 +806,7 @@ export async function wire(
   });
   learnLanes.notices.useSenders({ mailer: options.mailer ?? null, push: options.push === undefined ? null : (learner, message) => prepEngage.notify(learner, message) });
   prepEngage.useNotices(learnLanes.notices);
-  const hireApplications = new HireApplications({ settled: (orgId, id) => hireIntegrity.heard(orgId, id), 
+  const hireApplications = new HireApplications({ place: hirePlaceStore, settled: (orgId, id) => hireIntegrity.heard(orgId, id), 
     jobs: hireStore,
     applications: hireApplicationStore,
     accounts: candidateStore,
@@ -883,6 +886,7 @@ export async function wire(
     liveVideo,
     hireRooms,
     jobTest: (orgId, attemptId) => invitationStore.ofJob(staffScope(orgId), attemptId),
+    hirePlace: new HirePlace({ store: hirePlaceStore, identity, recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail), ...(options.now === undefined ? {} : { now: options.now }) }),
     hireOffers: { offers: hireOffers, mornings: hireStaffMail },
     hireIntegrity,
     hireQuestions,

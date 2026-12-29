@@ -331,6 +331,7 @@ describe("settings", () => {
   it("turns one's morning mail off, and shortens how long applications are kept", async () => {
     let on = true;
     const { calls, container } = openHiring("?hire=settings", {
+      "GET /hire/settings/place": { city: "", people: null, address: null, mayChoose: false },
       "GET /hire/settings": { keepDays: 180, ownKeepDays: null },
       "GET /hire/morning-mail": () => ({ on }),
       "PUT /hire/morning-mail": () => ({ on: (on = false) }),

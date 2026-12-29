@@ -28,6 +28,8 @@ import type { HireRooms } from "./hire-rooms.js";
 import { registerHireRoomRoutes } from "./hire-rooms-routes.js";
 import { registerHireOfferRoutes } from "./hire-offer-routes.js";
 import type { HireOffers } from "./hire-offers.js";
+import type { HirePlace } from "./hire-place.js";
+import { registerHirePlaceRoutes } from "./hire-place-routes.js";
 import { registerHireQuestionRoutes } from "./hire-question-routes.js";
 import type { HireQuestions } from "./hire-questions.js";
 import { registerHireIntegrityRoutes } from "./hire-integrity-routes.js";
@@ -381,6 +383,8 @@ export interface ServerOptions {
   readonly hireInsight?: HireInsight;
   /** Hire for Parikshaa's operators, and "Report this job" (H7). Needs `operator` and `candidates`. */
   readonly hireOperator?: HireOperator;
+  /** Where a company is, and its careers page's address. */
+  readonly hirePlace?: HirePlace;
   /** Offers and joining, and the hiring team's mails (H4c). Need `hireApplications` and `candidates`. */
   readonly hireOffers?: { readonly offers: HireOffers; readonly mornings: HireStaffMail };
   /**
@@ -1805,6 +1809,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
     if (options.onboarding !== undefined) registerOnboardingRoutes(routes, { onboarding: options.onboarding, staff, ...(options.signupLimit === undefined ? {} : { limit: options.signupLimit }) });
     if (options.candidates !== undefined) registerCandidateRoutes(routes, { candidates: options.candidates, bearer, throttle });
     if (options.hire !== undefined) registerHireRoutes(routes, { hire: options.hire, staff });
+    if (options.hirePlace !== undefined) registerHirePlaceRoutes(routes, { place: options.hirePlace, staff });
     if (options.hirePipeline !== undefined) registerHirePipelineRoutes(routes, { pipeline: options.hirePipeline, staff });
     if (options.hireInsight !== undefined) registerHireInsightRoutes(routes, { insight: options.hireInsight, staff });
     if (options.hireIntegrity !== undefined) registerHireIntegrityRoutes(routes, { integrity: options.hireIntegrity, staff });

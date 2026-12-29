@@ -1,0 +1,129 @@
+import type { PGlite } from "@electric-sql/pglite";
+import type { FastifyInstance } from "fastify";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { pgliteExecutor, type SqlExecutor } from "@parikshaa/store";
+import { fakeModel } from "./fake-model.js";
+import { readAddress } from "./hire-place.js";
+import { addOrganisation, addStaff, bearer, freshDatabase, signIn, wire, type Wiring } from "./testing/harness.js";
+
+/** Where a company is, its size, pay on its careers page, and that page's short address, over HTTP. */
+
+const OPS_IP = "203.0.113.7";
+let db: PGlite;
+let sql: SqlExecutor;
+let wiring: Wiring;
+let app: FastifyInstance;
+const staff: Record<string, string> = {};
+const company: Record<string, string> = {};
+
+const call = (token: string | null, method: "GET" | "POST" | "PUT", url: string, payload?: object) =>
+  app.inject({ method, url, remoteAddress: OPS_IP, ...(token === null ? {} : { headers: bearer(token) }), ...(payload === undefined ? {} : { payload }) });
+const asOwner = async (statement: string, params: unknown[] = []) => {
+  await db.exec("RESET ROLE");
+  await sql.query(statement, params);
+  await db.exec("SET ROLE parikshaa_app");
+};
+const verify = (id: string) => asOwner(`UPDATE organisations SET verified_at = now(), verified_by = 'test' WHERE id = $1`, [id]);
+const careers = async (at: string) => call(null, "GET", `/hire/public/careers/${at}`);
+const place = (who: string, body: object) => call(staff[who]!, "PUT", "/hire/settings/place", body);
+const choose = (who: string, address: string) => call(staff[who]!, "POST", "/hire/settings/address", { address });
+
+beforeEach(async () => {
+  db = await freshDatabase();
+  sql = pgliteExecutor(db);
+  wiring = await wire(sql, { client: fakeModel().client, mailer: { send: async () => undefined }, operators: ["ops@parikshaa.test"] });
+  app = wiring.app;
+  for (const [id, name] of [["acme", "Acme Fintech"], ["beta", "Beta Health"], ["parikshaa", "Parikshaa"]] as const) {
+    const org = await addOrganisation(wiring.identity, id, name);
+    const user = await addStaff(wiring.identity, org, id === "parikshaa" ? "ops@parikshaa.test" : `owner@${id}.test`, "owner");
+    if (id === "acme") await addStaff(wiring.identity, org, "viewer@acme.test", "viewer");
+    company[id] = (await wiring.identity.getOrganisation(org))!.publicId;
+    if (id === "parikshaa") company["ops-user"] = user;
+  }
+  await db.exec("SET ROLE parikshaa_app");
+  staff["acme"] = await signIn(app, "owner@acme.test");
+  staff["viewer"] = await signIn(app, "viewer@acme.test");
+  staff["beta"] = await signIn(app, "owner@beta.test");
+  staff["ops"] = await signIn(app, "ops@parikshaa.test");
+  await wiring.identity.setPendingTotp(company["ops-user"]!, "sealed");
+  await wiring.identity.enableTotp(company["ops-user"]!, 0, []);
+});
+afterEach(async () => {
+  await app.close();
+  await db.close();
+});
+
+describe("where a company is", () => {
+  it("is on its careers page and its jobs once it is verified, in plain words", async () => {
+    const made = (await call(staff["acme"]!, "POST", "/hire/jobs", { title: "Backend engineer", description: "Go.", rounds: [{ kind: "offer", title: "Offer", config: {} }] })).json();
+    const { publicCode } = (await call(staff["acme"]!, "POST", `/hire/jobs/${made.id}/publish`)).json();
+    expect((await place("acme", { city: "  Navi   Mumbai ", people: 120 })).json()).toEqual({ city: "Navi Mumbai", people: 120, address: null, mayChoose: false });
+    const page = async () => (await careers(company["acme"]!)).json().company;
+    expect(await page()).toEqual({ name: "Acme Fintech", publicId: company["acme"], verified: false, city: "", people: null });
+    await verify("acme");
+    expect(await page()).toMatchObject({ city: "Navi Mumbai", people: 120 });
+    expect((await call(null, "GET", `/hire/public/jobs/${company["acme"]}/${publicCode}`)).json().company).toMatchObject({ city: "Navi Mumbai", people: 120 });
+    for (const city of ["www.evil.com", "Pune https://x.in", "<b>Pune</b>", "evil.in", "a@b"]) expect((await place("acme", { city, people: null })).statusCode, city).toBe(422);
+    expect((await place("acme", { city: "Pune", people: 0 })).statusCode).toBe(400);
+    for (const city of ["पुणे", "St. Thomas Mount, Chennai", ""]) expect((await place("acme", { city, people: null })).json().city, city).toBe(city);
+    expect((await call(staff["beta"]!, "GET", "/hire/settings/place")).json()).toMatchObject({ city: "", people: null });
+    expect((await place("viewer", { city: "Pune", people: null })).statusCode).toBe(403);
+    expect((await call(staff["viewer"]!, "GET", "/hire/settings/place")).statusCode).toBe(200);
+  });
+
+  it("shows pay on the careers page only where the job does", async () => {
+    for (const [title, showCtc] of [["Shown", true], ["Hidden", false]] as const) {
+      const made = (await call(staff["acme"]!, "POST", "/hire/jobs", { title, description: "Go.", ctcMinLpa: 11, ctcMaxLpa: 17, showCtc, rounds: [{ kind: "offer", title: "Offer", config: {} }] })).json();
+      await call(staff["acme"]!, "POST", `/hire/jobs/${made.id}/publish`);
+    }
+    const jobs = (await careers(company["acme"]!)).json().jobs as { title: string; ctc: unknown }[];
+    expect(Object.fromEntries(jobs.map((j) => [j.title, j.ctc]))).toEqual({ Shown: { minLpa: 11, maxLpa: 17 }, Hidden: null });
+  });
+});
+
+describe("the short careers address", () => {
+  it("is picked once, by a verified company, and opens its page", async () => {
+    expect((await choose("acme", "acme")).json().problems).toEqual(["not_verified"]);
+    await verify("acme");
+    await verify("beta");
+    expect((await choose("viewer", "acme")).statusCode).toBe(403);
+    expect((await choose("acme", " Acme ")).json()).toMatchObject({ address: "acme", mayChoose: false });
+    expect((await careers("acme")).json().company.name).toBe("Acme Fintech");
+    expect((await careers("ACME")).json().company.name).toBe("Acme Fintech");
+    expect((await careers(company["acme"]!)).statusCode).toBe(200);
+    expect((await choose("acme", "acme-two")).json().problems).toEqual(["has_one"]);
+    expect((await choose("beta", "acme")).json().problems).toEqual(["taken"]);
+    expect((await careers("nobody-here")).statusCode).toBe(404);
+    await asOwner(`UPDATE organisations SET suspended_at = now(), suspended_reason = 'x' WHERE id = 'acme'`);
+    expect((await careers("acme")).statusCode).toBe(404);
+  });
+
+  it("refuses what is no address, and what is kept for Parikshaa", () => {
+    expect(readAddress("Tarang-Systems2")).toEqual({ address: "tarang-systems2" });
+    for (const bad of ["ab", "a".repeat(41), "2go", "-acme", "acme-", "ac--me", "ac_me", "ac me", "tarang.in", "aćme", "admin", "jobs", "parikshaa-hire", "pkc-7k2m9q"]) expect(readAddress(bad), bad).toHaveProperty("problem");
+  });
+
+  it("is changed by Parikshaa alone; the old one still opens the page and is never another company's", async () => {
+    await verify("acme");
+    await verify("beta");
+    await choose("acme", "acme");
+    await choose("beta", "beta");
+    const change = (token: string, address: string, reason = "They changed their name") => call(token, "POST", `/operator/hire/companies/${company["acme"]}/address`, { address, reason });
+    expect((await change(staff["acme"]!, "acme-pay")).statusCode).toBe(404);
+    expect((await change(staff["ops"]!, "beta")).statusCode).toBe(422);
+    expect((await change(staff["ops"]!, "acme-pay", "no")).statusCode).toBe(422);
+    const mine = async () => (await call(staff["acme"]!, "GET", "/hire/settings/place")).json().address;
+    expect(await mine()).toBe("acme");
+    expect((await change(staff["ops"]!, "acme-pay")).json()).toEqual({ address: "acme-pay" });
+    expect(await mine()).toBe("acme-pay");
+    for (const at of ["acme", "acme-pay"]) expect((await careers(at)).json().company.publicId, at).toBe(company["acme"]);
+    // Back to the first, which was always theirs.
+    expect((await change(staff["ops"]!, "acme")).json()).toEqual({ address: "acme" });
+    expect(await mine()).toBe("acme");
+
+    // The company goes; its address is still nobody else's, and the app cannot hand it over.
+    await expect(sql.transaction((tx) => tx.query(`UPDATE hire_addresses SET org_id = 'beta' WHERE address = 'acme'`), { "parikshaa.org_id": "acme", "parikshaa.actor": "staff" })).rejects.toThrow(/permission denied/);
+    const beta = await call(staff["ops"]!, "POST", `/operator/hire/companies/${company["beta"]}/address`, { address: "acme-pay", reason: "They asked for this one" });
+    expect(beta.statusCode).toBe(422);
+  });
+});
