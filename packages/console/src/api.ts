@@ -313,6 +313,8 @@ export interface BankFilter {
   readonly topic?: string;
   readonly difficulty?: Difficulty;
   readonly q?: string;
+  readonly kind?: Question["kind"];
+  readonly whose?: "yours" | "library";
 }
 
 export type Channel = "email" | "sms" | "whatsapp";
@@ -672,6 +674,7 @@ export interface JobDraft {
   }[];
   readonly durationMinutes: number;
   readonly cutoffPercent: number;
+  readonly restAfter: number | null;
   readonly notes: readonly string[];
 }
 
@@ -1390,9 +1393,9 @@ export class ConsoleClient {
 
   // --- the question bank -------------------------------------------------------
 
-  listBank(filter: BankFilter = {}): Promise<{ questions: readonly BankEntry[]; topics: readonly string[] }> {
+  listBank(filter: BankFilter = {}, page?: { readonly limit: number; readonly offset: number }): Promise<{ questions: readonly BankEntry[]; total: number; topics: readonly string[] }> {
     const query = new URLSearchParams(
-      Object.entries(filter).filter((entry): entry is [string, string] => entry[1] !== undefined && entry[1] !== ""),
+      Object.entries({ ...filter, ...(page === undefined ? {} : { limit: String(page.limit), offset: String(page.offset) }) }).filter((entry): entry is [string, string] => entry[1] !== undefined && entry[1] !== ""),
     ).toString();
     return this.#request(`/bank${query === "" ? "" : `?${query}`}`);
   }
@@ -2302,7 +2305,7 @@ export class ConsoleClient {
   }
 
   /** A draft from a role, or from a job description read by the model. Nothing is saved. */
-  jobDraft(request: { readonly roleId?: string; readonly description?: string; readonly seniority?: Seniority; readonly read?: { readonly title: string; readonly skills: readonly string[]; readonly keywords: readonly string[] } }): Promise<JobDraft> {
+  jobDraft(request: { readonly roleId?: string; readonly description?: string; readonly seniority?: Seniority; readonly read?: { readonly title: string; readonly skills: readonly string[]; readonly keywords: readonly string[] }; readonly restAfter?: number | null }): Promise<JobDraft> {
     return this.#request("/job-tests/draft", { method: "POST", body: JSON.stringify(request) });
   }
 
@@ -2310,6 +2313,7 @@ export class ConsoleClient {
     readonly title: string;
     readonly durationMinutes: number;
     readonly cutoffPercent: number | null;
+    readonly restAfter?: number | null;
     readonly sections: readonly { readonly title: string; readonly questionIds: readonly string[]; readonly pick: number }[];
   }): Promise<{ readonly examId: string; readonly questions: number }> {
     return this.#request("/job-tests", { method: "POST", body: JSON.stringify(request) });
@@ -2434,6 +2438,11 @@ export class ConsoleClient {
 
   async listExams(): Promise<readonly ExamSummary[]> {
     return (await this.#request<{ exams: ExamSummary[] }>("/exams")).exams;
+  }
+
+  /** For an exam that rests its questions: how many of each section's enough people have seen. */
+  restingIn(id: string): Promise<{ readonly after: number | null; readonly sections: readonly { readonly id: string; readonly pick: number; readonly pool: number; readonly resting: number }[] }> {
+    return this.#request(`/exams/${encodeURIComponent(id)}/resting`);
   }
 
   loadExam(id: string): Promise<Exam> {

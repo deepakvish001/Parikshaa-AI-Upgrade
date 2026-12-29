@@ -246,6 +246,7 @@ export const examSchema = z.object({
       })
       .optional()
       .describe("The mark to qualify. Absent: results carry marks only."),
+    restAfter: z.number().int().optional().describe("Rest a bank question once this many people have been given it, in any exam: sections pass over it while they have enough others. Absent: never."),
   }),
   questions: z.array(questionSchema).readonly().describe("Given to every candidate."),
   sections: z
@@ -300,10 +301,15 @@ export const bankQuery = z.object({
   difficulty: difficulty.optional(),
   tag: z.string().optional(),
   q: z.string().optional().describe("Matched against the question's text."),
+  kind: z.enum(["mcq", "short", "numeric", "code"]).optional(),
+  whose: z.enum(["yours", "library"]).optional().describe("Those taken from the Parikshaa Library, or the others."),
+  limit: z.coerce.number().int().min(1).max(1000).default(1000),
+  offset: z.coerce.number().int().min(0).default(0),
 });
 
 export const bankListResponse = z.object({
   questions: z.array(bankEntry).readonly(),
+  total: z.number().int().describe("How many match, on every page."),
   topics: z.array(z.string()).readonly(),
 });
 

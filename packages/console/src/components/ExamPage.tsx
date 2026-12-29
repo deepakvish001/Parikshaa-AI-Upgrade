@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { useQuery } from "@tanstack/react-query";
 import {
   Archive,
   ArchiveRestore,
@@ -17,7 +18,7 @@ import {
 } from "lucide-react";
 import type { Exam } from "@parikshaa/core/browser";
 import { Drawer } from "@parikshaa/brand/ui";
-import type { ExamSummary, Results } from "../api.ts";
+import type { ConsoleClient, ExamSummary, Results } from "../api.ts";
 import { KIND_NAME } from "./Bank.tsx";
 import { paperMarks } from "./ExamEditor.tsx";
 import { QuestionView } from "./Preview.tsx";
@@ -283,7 +284,16 @@ const marksOf = (n: number) => `${n} mark${n === 1 ? "" : "s"}`;
  * candidate's questions, then each section with its draw and its marks. A
  * preview opens beside the list, as the candidate will see the question.
  */
-export function QuestionsTab({ exam, frozen, onEdit }: { exam: Exam; frozen: boolean; onEdit?: () => void }) {
+export function QuestionsTab({ exam, frozen, loadResting, onEdit }: { exam: Exam; frozen: boolean; loadResting?: () => ReturnType<ConsoleClient["restingIn"]>; onEdit?: () => void }) {
+  const rests = exam.policy.restAfter !== undefined && (exam.sections ?? []).length > 0;
+  const resting = useQuery({ queryKey: ["resting", exam.id], queryFn: () => loadResting!(), enabled: rests && loadResting !== undefined });
+  const restNote = (id: string) => {
+    const s = resting.data?.sections.find((x) => x.id === id);
+    if (s === undefined || s.resting === 0) return "";
+    const left = s.pool - s.resting;
+    const now = ` ${s.resting} of them ${s.resting === 1 ? "rests" : "rest"} now: ${exam.policy.restAfter} people or more have seen ${s.resting === 1 ? "it" : "them"}.`;
+    return left >= s.pick ? now : `${now} Only ${left} ${left === 1 ? "is" : "are"} left to draw from, so the least seen of the rest fill in. Copy the exam with more questions.`;
+  };
   const [open, setOpen] = useState<{ question: Exam["questions"][number]; label: string } | null>(null);
   const fixedMarks = exam.questions.reduce((sum, q) => sum + q.maxScore, 0);
   const row = (question: Exam["questions"][number], label: string) => (
@@ -358,7 +368,7 @@ export function QuestionsTab({ exam, frozen, onEdit }: { exam: Exam; frozen: boo
               </button>
             ) : null}
           </div>
-          <p className="notice small qgroup-note">Each candidate draws {section.pick} of these at random.</p>
+          <p className="notice small qgroup-note">Each candidate draws {section.pick} of these at random.{restNote(section.id)}</p>
           <ol className="qlist read">{section.pool.map((q, i) => row(q, `${section.id}.${i + 1}`))}</ol>
         </section>
       ))}

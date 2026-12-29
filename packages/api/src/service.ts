@@ -926,6 +926,7 @@ export class ExamService {
     this.#refuseIfContest(exam);
 
     const id = this.#newId() as AttemptId;
+    const questionIds = resolvePaper(exam, id, await this.#rested(scope, exam));
     await this.#meter?.consume(actor.orgId, id);
     try {
       await this.#store.createAttempt(scope, id, examId, candidateId);
@@ -934,20 +935,40 @@ export class ExamService {
         attemptId: id,
         examId,
         candidateId,
-        questionIds: resolvePaper(exam, id),
+        questionIds,
       });
     } catch (error) {
       await this.#meter?.refund(actor.orgId, id);
       throw error;
     }
-    await this.#countSeen(scope, exam, id);
+    await this.#countSeen(scope, examId, questionIds);
     await this.#audit(actor, "attempt.started", id, { examId });
     return id;
   }
 
+  /** The questions of its sections that enough people have seen, where the exam rests them. */
+  async #rested(scope: Scope, exam: Exam): Promise<ReadonlyMap<string, number>> {
+    const after = exam.policy.restAfter;
+    const pools = (exam.sections ?? []).flatMap((s) => s.pool.map((q) => q.id));
+    return after === undefined || pools.length === 0 ? new Map() : this.#store.seenBy(scope, pools, after);
+  }
+
+  /** How an exam that rests its questions stands: for each section, how many rest now, and so how many are left to draw from. */
+  async resting(actor: Actor, examId: ExamId): Promise<{ readonly after: number | null; readonly sections: readonly { readonly id: string; readonly pick: number; readonly pool: number; readonly resting: number }[] }> {
+    const scope = this.#require(actor, "exam:read");
+    const exam = await this.#store.loadExam(scope, examId);
+    if (exam === null) throw new AttemptError("not_found", `No such exam: ${examId}`);
+    contestReadRule(actor, exam);
+    const rested = await this.#rested(scope, exam);
+    return {
+      after: exam.policy.restAfter ?? null,
+      sections: (exam.sections ?? []).map((s) => ({ id: s.id, pick: s.pick, pool: s.pool.length, resting: s.pool.filter((q) => rested.has(q.id)).length })),
+    };
+  }
+
   /** One more person was given these bank questions (H6). A count for authors: a start never fails for it. */
-  async #countSeen(scope: Scope, exam: Exam, attemptId: AttemptId): Promise<void> {
-    await this.#store.countSeen(scope, exam.id, resolvePaper(exam, attemptId)).catch(() => undefined);
+  async #countSeen(scope: Scope, examId: ExamId, questionIds: readonly QuestionId[]): Promise<void> {
+    await this.#store.countSeen(scope, examId, questionIds).catch(() => undefined);
   }
 
   /**
@@ -981,6 +1002,7 @@ export class ExamService {
     // Metered first, and idempotently: a start that is finished by a later
     // redemption spends the credit the first one spent, and no more.
     await this.#meter?.consume(orgId, attemptId);
+    const questionIds = resolvePaper(exam, attemptId, await this.#rested(scope, exam));
     // Idempotent, so that a redemption can finish a start an earlier one began
     // and did not complete: the invitation already names this attempt.
     await this.#store.ensureAttempt(scope, attemptId, examId, candidateId);
@@ -995,7 +1017,7 @@ export class ExamService {
           attemptId,
           examId,
           candidateId,
-          questionIds: resolvePaper(exam, attemptId),
+          questionIds,
           ...(closesAt === null ? {} : { closesAt }),
         },
         { guard: (events) => (events.length === 0 ? null : "already started") },
@@ -1016,7 +1038,7 @@ export class ExamService {
         });
     }
     if (!started) return;
-    await this.#countSeen(scope, exam, attemptId);
+    await this.#countSeen(scope, examId, questionIds);
     for (const e of extra == null ? [] : Array.isArray(extra) ? (extra as readonly ExtraAtStart[]) : [extra as ExtraAtStart]) {
       await this.#store.append(scope, attemptId, { type: "time_extended", attemptId, extraMs: e.extraMs, reason: e.reason, decidedBy: e.decidedBy });
     }
