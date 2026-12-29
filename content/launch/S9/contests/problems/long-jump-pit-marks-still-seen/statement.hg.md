@@ -1,4 +1,4 @@
-Long jump runway ka sand pit cells ki ek lambi row hai, number `1` se. Coach rake karna bhool jaata hai, aur `n` athletes ek ke baad ek jump karte hain.
+Sand pit cells ki ek lambi row hai, number `1` se, aur `n` athletes usme ek ke baad ek jump karte hain.
 
 Jump `i` ek nishaan chhodta hai jo theek `w` cells dhakta hai: `x[i], x[i] + 1, ..., x[i] + w - 1`. Har nishaan ki length `w` hi hai. Naya nishaan apne cells me pehle jo tha use mita deta hai.
 

@@ -1,7 +1,7 @@
-`n` kho-kho players ek line me places `1` se `n` par khade hain. Coach har second ek baar seeti bajata hai.
+`n` players ek line me places `1` se `n` par khade hain. Har second padosi apni jagah badalte hain:
 
-- Seconds `1, 3, 5, ...` par places `1` aur `2` wale players apni jagah badalte hain, `3` aur `4` wale bhi, aur aise hi aage.
-- Seconds `2, 4, 6, ...` par places `2` aur `3` wale players apni jagah badalte hain, `4` aur `5` wale bhi, aur aise hi aage.
+- Seconds `1, 3, 5, ...` par places `1` aur `2` wale players jagah badalte hain, `3` aur `4` wale bhi, aur aise hi aage.
+- Seconds `2, 4, 6, ...` par places `2` aur `3` wale players jagah badalte hain, `4` aur `5` wale bhi, aur aise hi aage.
 
 **Jis player ka kisi second me koi partner nahi hota, wo us second khada rehta hai.**
 
