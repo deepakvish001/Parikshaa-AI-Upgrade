@@ -1,6 +1,7 @@
 import type { Built } from "@parikshaa/studio-kit";
 import type { WebDeed, WebFiles, WebHost, WebLeaving, WebProbeAnswer, WebProbeOp } from "@parikshaa/core/web";
 import { buildPage } from "./build.ts";
+import { previewOrigin } from "./preview-origin.ts";
 import type { Arrival, FromFrame, ToFrame } from "./shim.ts";
 
 /**
@@ -12,8 +13,7 @@ import type { Arrival, FromFrame, ToFrame } from "./shim.ts";
  * server's `STUDIO_PREVIEW_ORIGIN` must name the same, or this site's policy refuses the frame).
  */
 export const PREVIEW_PAGE = "/studio-preview.html";
-const elsewhere = (import.meta.env as Record<string, string | undefined>)["VITE_STUDIO_PREVIEW_ORIGIN"];
-export const previewAddress = (origin: string | undefined = elsewhere): string => `${origin === undefined || origin === "" ? "" : new URL(origin).origin}${PREVIEW_PAGE}`;
+export const previewAddress = (origin?: string): string => `${previewOrigin(origin)}${PREVIEW_PAGE}`;
 
 /** No answer for this long: the page is stuck (or has gone elsewhere), and the frame is taken away. */
 export const STUCK_MS = 3000;

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Notebook</title>
+<!-- Where a Labs notebook's Python runs (docs/learn/DATA-LABS.md §2): a frame with sandbox="allow-scripts", an origin of its own
+     that is nobody's, and in it a worker. The page sends everything Python needs; the policy lets nothing here reach a
+     network. The server sends the policy as a header too, with `sandbox` and `frame-ancestors`
+     (packages/api/src/page-headers.ts); this copy holds wherever the file is hosted. -->
+<meta http-equiv="content-security-policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src blob:; connect-src 'none'; style-src 'none'; img-src 'none'; form-action 'none'; frame-src 'none'; base-uri 'none'">
+<script>
+(function () {
+  "use strict";
+  var page = window.parent;
+  // Opened on its own there is nobody to work for.
+  if (page === window) return;
+  var kit = null;
+  var worker = null;
+  var tell = function (message) {
+    page.postMessage(message, "*");
+  };
+  function begin() {
+    if (worker !== null) worker.terminate();
+    var own = (worker = new Worker(URL.createObjectURL(new Blob([kit.worker], { type: "text/javascript" }))));
+    own.onmessage = function (event) {
+      if (worker === own) tell(event.data);
+    };
+    own.onerror = function (event) {
+      if (worker === own) tell({ kind: "down", why: String(event.message || "The notebook's Python stopped") });
+    };
+    // Copies: Stop starts again from the ones kept here.
+    own.postMessage({ kind: "start", files: kit.files, packages: kit.packages, kernel: kit.kernel, data: kit.data });
+  }
+  window.addEventListener("message", function (event) {
+    var ask = event.data;
+    if (event.source !== page || typeof ask !== "object" || ask === null) return;
+    if (ask.kind === "start" && kit === null) {
+      kit = { worker: ask.worker, kernel: ask.kernel, files: ask.files, packages: ask.packages, data: ask.data };
+      begin();
+    } else if (kit === null) return;
+    else if (ask.kind === "stop") begin();
+    else if (ask.kind === "add") {
+      kit.files = kit.files.concat(ask.files);
+      kit.packages = kit.packages.concat(ask.packages);
+      worker.postMessage({ kind: "add", files: ask.files, packages: ask.packages });
+    } else if (ask.kind === "run") worker.postMessage({ kind: "run", n: ask.n, source: ask.source });
+  });
+  tell({ kind: "ready" });
+})();
+</script>
+</head>
+<body></body>
+</html>

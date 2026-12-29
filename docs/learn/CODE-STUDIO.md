@@ -330,7 +330,7 @@ images (versions pinned). [ADMIN-PANEL.md](ADMIN-PANEL.md) me "Labs" module.
 
 1. **Studio core** (E0): editor, files, tabs, terminal (E0 shell), tests panel, checkpoints, autosave.
 2. **Web preview** (esbuild-wasm, npm mirror, sandboxed iframe) + `dom`/`a11y`/`visual` graders.
-3. **Python/DS notebook** (Pyodide) + `dataframe`/`notebook` graders.
+3. **Python/DS notebook** (Pyodide) + `dataframe`/`notebook` graders. Taaza plan: [DATA-LABS.md](DATA-LABS.md) DL1–DL3.
 4. **SQL** in Studio (sql.js + PGlite) + `sql` grader v2.
 5. **Guided lab engine** (package, steps, checks, hints, explain, solution patch) + author mode.
 6. **HTTP grader** (Node/Java/Go servers) + FerretDB.
