@@ -1,0 +1,205 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-driver-phones-for-sms",
+  "version": 1,
+  "title": "Can we send an SMS to every driver?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "aggregation"
+    ],
+    "patterns": [
+      "conditional-aggregation"
+    ],
+    "extra": [
+      "null-handling",
+      "default-values",
+      "data-profiling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own bus depot story, tables, datasets, queries and editorial; the common practice of profiling an unknown table.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "An unknown schema",
+      "position": 1
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A city bus depot runs on a database that is 20 years old. The man who made it has left, and there is no document. The manager wants duty times sent to the drivers by SMS. \"Every driver's phone is in the system,\" he says. Before you promise anything, you look.\n\n**Table** `DRV_MST` (the drivers)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `DRV_NO` | INTEGER, primary key | Driver number |\n| `NM` | TEXT, not null | Name |\n| `PHN` | TEXT | Phone |\n\nA clerk tells you how `PHN` came to be filled:\n\n- Some rows have NULL: they were loaded from paper before the form had a phone box.\n- Some have empty text, or only spaces: the clerk skipped the box.\n- Some have `0000000000` (10 zeros): a later form put it there by itself when nobody typed a phone.\n\n**Task:** return one row with these 5 counts, in this order:\n\n1. `drivers`: all rows\n2. `no_value`: `PHN` is NULL\n3. `empty_text`: `PHN` is empty or only spaces\n4. `form_default`: `PHN` is exactly 10 zeros, once spaces at both ends are removed\n5. `typed_in`: every other row. Text such as `000` or `ask wife` counts here too: a person typed it, and it will be checked later.\n\nIf the table has no rows, return one row of 5 zeros. SQL does not care about capitals in table and column names: `drv_mst` works too.",
+  "schema_sql": "CREATE TABLE DRV_MST (\n  DRV_NO INTEGER PRIMARY KEY,\n  NM TEXT NOT NULL,\n  PHN TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO DRV_MST VALUES (1, 'Mohan Rao', '9000012345'), (2, 'Salma Khan', NULL), (3, 'Joseph Dias', ''), (4, 'Kavita More', '0000000000'), (5, 'Harpreet Gill', '0000000000'), (6, 'Imran Shaikh', '9000054321'), (7, 'Lata Nair', '9000077777');",
+      "explanation": "7 drivers. Salma's phone is NULL, Joseph's is empty text, and Kavita and Harpreet have the 10 zeros of the form. Only 3 phones were typed by a person: 1 + 1 + 2 + 3 = 7.",
+      "expected": "7\t1\t1\t2\t3\n"
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "all-from-paper",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO DRV_MST VALUES (1, 'Mohan Rao', NULL), (2, 'Salma Khan', NULL), (3, 'Joseph Dias', NULL);"
+    },
+    {
+      "id": "only-spaces",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO DRV_MST VALUES (1, 'Mohan Rao', ' '), (2, 'Salma Khan', '          '), (3, 'Joseph Dias', ''), (4, 'Kavita More', '9000012345');"
+    },
+    {
+      "id": "spaces-round-the-default",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO DRV_MST VALUES (1, 'Mohan Rao', '0000000000 '), (2, 'Salma Khan', '  0000000000'), (3, 'Joseph Dias', ' 9000012345 '), (4, 'Kavita More', '0000000000');"
+    },
+    {
+      "id": "odd-text",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO DRV_MST VALUES (1, 'Mohan Rao', '000'), (2, 'Salma Khan', 'ask wife'), (3, 'Joseph Dias', '0'), (4, 'Kavita More', '00000000000'), (5, 'Harpreet Gill', '0000000000'), (6, 'Imran Shaikh', '000000000');"
+    },
+    {
+      "id": "one-driver",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO DRV_MST VALUES (41, 'Biju Thomas', '9000012345');"
+    },
+    {
+      "id": "family-phone",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO DRV_MST VALUES (1, 'Mohan Rao', '9000012345'), (2, 'Ramesh Rao', '9000012345'), (3, 'Suresh Rao', '9000012345'), (4, 'Lata Nair', NULL), (5, 'Lata Nair', '');"
+    },
+    {
+      "id": "depot",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "3 400"
+      }
+    },
+    {
+      "id": "all-depots",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "11 5000"
+      }
+    }
+  ],
+  "order_matters": false,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-one-count-each.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-sum-on-no-rows.sql"
+      },
+      "why": "SUM over no rows is NULL, so an empty table gives NULLs in place of zeros."
+    },
+    {
+      "src": {
+        "$file": "wrong-spaces-look-typed.sql"
+      },
+      "why": "Compares without TRIM, so a value of only spaces is counted as a phone that somebody typed."
+    },
+    {
+      "src": {
+        "$file": "wrong-any-zero-is-default.sql"
+      },
+      "why": "Turns the text into a number, so 000 and plain words also look like the default."
+    }
+  ],
+  "starter": "-- One row: drivers, no_value, empty_text, form_default, typed_in.\nSELECT COUNT(*) AS drivers,\n       COUNT(phn) AS typed_in\nFROM DRV_MST;",
+  "hints": [
+    "The 4 kinds of rows never overlap, and together they are all the rows. How do you ask for NULL? It is not with `=`.",
+    "`TRIM(phn)` removes spaces at both ends, so `TRIM(phn) = ''` finds empty text and text of spaces together.",
+    "`COUNT(CASE WHEN condition THEN 1 END)` counts only the rows that meet the condition, and gives 0 when there are none. Write it once for each kind."
+  ],
+  "approaches": [
+    {
+      "name": "One pass with CASE",
+      "summary": "Read the table once and count each kind with `COUNT(CASE WHEN ... THEN 1 END)`."
+    },
+    {
+      "name": "One small count each",
+      "summary": "Write a separate `COUNT(*)` with its own `WHERE` for every kind and put them side by side."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "A column looks full. How do you find out how much of it is really known?",
+    "back": "Count NULL, empty text (after TRIM) and the default value of the old form apart. What is left is what people typed."
+  },
+  "related": [
+    "fde-staff-list-for-roster",
+    "sql-hostel-average-with-missing",
+    "sql-school-exam-attendance-count"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kya hum har driver ko SMS bhej sakte hain?",
+      "stem": "Shehar ka ek bus depot 20 saal purane database par chalta hai. Jisne use banaya tha woh ja chuka hai, aur koi document nahi hai. Manager drivers ko duty ka time SMS se bhejna chahta hai. Woh kehta hai, \"Har driver ka phone system mein hai.\" Koi vaada karne se pehle tum khud dekhte ho.\n\n**Table** `DRV_MST` (drivers)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `DRV_NO` | INTEGER, primary key | Driver number |\n| `NM` | TEXT, not null | Naam |\n| `PHN` | TEXT | Phone |\n\nEk clerk batata hai ki `PHN` kaise bhara gaya:\n\n- Kuch rows mein NULL hai: woh kaagaz se tab daali gayi thi jab form mein phone ka box nahi tha.\n- Kuch mein khaali text hai, ya sirf spaces: clerk ne box khaali chhod diya.\n- Kuch mein `0000000000` hai (10 zero): baad wala form phone na likhne par ise khud daal deta tha.\n\n**Task:** ek row lautao jisme ye 5 counts isi order mein hon:\n\n1. `drivers`: saari rows\n2. `no_value`: `PHN` NULL hai\n3. `empty_text`: `PHN` khaali hai ya usme sirf spaces hain\n4. `form_default`: dono sire ke spaces hatane par `PHN` theek 10 zero hai\n5. `typed_in`: baaki har row. `000` ya `ask wife` jaisa text bhi yahin gino: use kisi insaan ne likha hai, uski jaanch baad mein hogi.\n\nTable mein koi row na ho to 5 zero wali ek row lautao. Table aur column ke naam mein SQL bade-chhote akshar ka farak nahi karta: `drv_mst` bhi chalega.",
+      "hints": [
+        "Rows ki 4 kismein kabhi overlap nahi karti, aur milkar saari rows ban jaati hain. NULL ko kaise poochte hain? `=` se nahi.",
+        "`TRIM(phn)` dono sire ke spaces hata deta hai, isliye `TRIM(phn) = ''` khaali text aur sirf spaces wala text, dono dhoondh leta hai.",
+        "`COUNT(CASE WHEN condition THEN 1 END)` sirf un rows ko ginta hai jo condition poori karti hain, aur koi na ho to 0 deta hai. Har kism ke liye ise ek baar likho."
+      ],
+      "approaches": [
+        {
+          "name": "One pass with CASE",
+          "summary": "Table ek baar padho aur har kism ko `COUNT(CASE WHEN ... THEN 1 END)` se gino."
+        },
+        {
+          "name": "One small count each",
+          "summary": "Har kism ke liye apne `WHERE` ke saath alag `COUNT(*)` likho aur unhe saath-saath rakho."
+        }
+      ],
+      "revision_card": {
+        "front": "Column bhara hua dikhta hai. Kaise pata karoge ki usme sach mein kitna maloom hai?",
+        "back": "NULL, khaali text (TRIM ke baad) aur purane form ki default value ko alag-alag gino. Jo bacha, wahi logon ne likha hai."
+      },
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

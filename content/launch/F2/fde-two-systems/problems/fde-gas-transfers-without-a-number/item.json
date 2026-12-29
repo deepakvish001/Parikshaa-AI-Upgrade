@@ -1,0 +1,238 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-gas-transfers-without-a-number",
+  "version": 1,
+  "title": "Bank transfers without a reference",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "joins",
+      "window-functions",
+      "reconciliation"
+    ],
+    "patterns": [
+      "two-pass-matching",
+      "mutual-unique-match"
+    ],
+    "extra": [
+      "null",
+      "dates",
+      "range-join"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code",
+    "originality": "Written for Parikshaa: our own gas agency story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "Two systems, one truth",
+      "position": 8
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A cooking gas agency wants its receipts matched to the bank's lines automatically. Where both sides have the payment reference this is easy. But in many rows the clerk or the bank left it out. \"Then take the amount and the date,\" says the owner, \"but never guess. My clerk once put a payment on the wrong customer, and we lost him.\"\n\n**Table** `receipt` (billing software)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `rcpt_no` | INTEGER, primary key | |\n| `rcpt_dt` | TEXT, not null | ISO date |\n| `pay_ref` | TEXT | reference; **NULL or `''`** if it was not entered |\n| `paise` | INTEGER, not null | |\n\n**Table** `bank_credit` (bank)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `line_no` | INTEGER, primary key | |\n| `val_dt` | TEXT, not null | ISO date |\n| `pay_ref` | TEXT | reference; **NULL or `''`** if the bank did not pass it on |\n| `paise` | INTEGER, not null | |\n\nA reference that is not empty stands at most once in each table.\n\n**Rules**\n\n1. **First pass.** A receipt and a line with the same reference (not empty) belong together, whatever their amounts and dates are.\n2. **Second pass**, only with receipts and lines that the first pass left over. A line is a **candidate** for a receipt if `paise` is equal and `val_dt` is on the day of `rcpt_dt` or 1, 2 or 3 days after it. A left-over row may have a reference that the other side does not know; it takes part all the same.\n3. They are matched only if there is no doubt: the receipt has exactly 1 candidate, **and** that line is a candidate for exactly 1 left-over receipt.\n\n**Task:** return `rcpt_no`, `line_no`, `how` for every receipt. `how` is\n\n- `'reference'`: matched in the first pass,\n- `'amount and date'`: matched in the second pass,\n- `'check by hand'`: it has at least 1 candidate, but there is doubt,\n- `'not at the bank'`: it has no candidate.\n\n`line_no` is NULL for the last 2. Sort by `rcpt_no`.",
+  "schema_sql": "CREATE TABLE receipt (\n  rcpt_no INTEGER PRIMARY KEY,\n  rcpt_dt TEXT NOT NULL,\n  pay_ref TEXT,\n  paise INTEGER NOT NULL\n);\nCREATE TABLE bank_credit (\n  line_no INTEGER PRIMARY KEY,\n  val_dt TEXT NOT NULL,\n  pay_ref TEXT,\n  paise INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO receipt VALUES (101, '2026-11-02', 'P7001', 90300), (102, '2026-11-02', NULL, 185000), (103, '2026-11-03', NULL, 45000), (104, '2026-11-03', 'P7004', 90300), (105, '2026-11-04', NULL, 60200);\nINSERT INTO bank_credit VALUES (1, '2026-11-03', 'P7001', 90000), (2, '2026-11-05', NULL, 185000), (3, '2026-11-03', NULL, 45000), (4, '2026-11-04', NULL, 45000), (5, '2026-11-04', '', 90300);",
+      "explanation": "101 has the same reference as line 1; the amounts differ, but they belong together. 102 and 104 have exactly 1 candidate each (the bank lost the reference of 104). For 103 there are 2 lines of 45000, so a person must decide. Nobody at the bank paid 60200."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO receipt VALUES (201, '2026-11-10', NULL, 90300), (202, '2026-11-11', NULL, 90300), (203, '2026-11-12', NULL, 185000);\nINSERT INTO bank_credit VALUES (11, '2026-11-12', 'P8100', 90300), (12, '2026-11-15', NULL, 185000);",
+      "explanation": "Line 11 fits receipt 201 and receipt 202. Each of them has only 1 candidate, but the line has 2, so there is doubt. 203 and line 12 are 3 days apart and have nobody else."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "blank-on-both-sides",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO receipt VALUES (1, '2026-11-02', '', 90300), (2, '2026-11-02', '', 185000), (3, '2026-11-02', NULL, 45000), (4, '2026-11-02', '', 70000);\nINSERT INTO bank_credit VALUES (1, '2026-11-02', '', 185000), (2, '2026-11-02', '', 90300), (3, '2026-11-02', NULL, 45100);"
+    },
+    {
+      "id": "line-already-taken",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO receipt VALUES (1, '2026-11-02', 'P1', 90300), (2, '2026-11-02', NULL, 90300), (3, '2026-11-05', NULL, 185000), (4, '2026-11-05', 'P4', 185000);\nINSERT INTO bank_credit VALUES (1, '2026-11-02', 'P1', 90300), (2, '2026-11-06', NULL, 185000), (3, '2026-11-07', 'P4', 185000);"
+    },
+    {
+      "id": "receipt-already-served",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO receipt VALUES (1, '2026-11-02', 'P1', 90300), (2, '2026-11-03', NULL, 90300);\nINSERT INTO bank_credit VALUES (1, '2026-11-02', 'P1', 80300), (2, '2026-11-04', NULL, 90300);"
+    },
+    {
+      "id": "three-days-and-four",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO receipt VALUES (1, '2026-11-28', NULL, 90300), (2, '2026-11-27', NULL, 185000), (3, '2028-02-27', NULL, 45000), (4, '2028-02-26', NULL, 46000);\nINSERT INTO bank_credit VALUES (1, '2026-12-01', NULL, 90300), (2, '2026-12-01', NULL, 185000), (3, '2028-03-01', NULL, 45000), (4, '2028-03-01', NULL, 46000);"
+    },
+    {
+      "id": "money-before-receipt",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO receipt VALUES (1, '2026-11-05', NULL, 90300), (2, '2026-11-05', NULL, 185000), (3, '2026-11-05', NULL, 45000);\nINSERT INTO bank_credit VALUES (1, '2026-11-04', NULL, 90300), (2, '2026-11-05', NULL, 185000), (3, '2026-11-02', NULL, 45000), (4, '2026-11-06', NULL, 45000);"
+    },
+    {
+      "id": "same-price-same-day",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO receipt VALUES (1, '2026-11-02', NULL, 90300), (2, '2026-11-02', NULL, 90300), (3, '2026-11-10', NULL, 90300);\nINSERT INTO bank_credit VALUES (1, '2026-11-02', NULL, 90300), (2, '2026-11-02', NULL, 90300), (3, '2026-11-10', NULL, 90300);"
+    },
+    {
+      "id": "chain-of-doubt",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO receipt VALUES (1, '2026-11-02', NULL, 90300), (2, '2026-11-05', NULL, 90300), (3, '2026-11-08', NULL, 90300);\nINSERT INTO bank_credit VALUES (1, '2026-11-05', NULL, 90300), (2, '2026-11-08', NULL, 90300), (3, '2026-11-11', NULL, 90300);"
+    },
+    {
+      "id": "bank-is-silent",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO receipt VALUES (2, '2026-11-02', 'P2', 90300), (1, '2026-11-02', NULL, 90300), (3, '2026-11-02', '', 90300);"
+    },
+    {
+      "id": "unknown-references",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO receipt VALUES (1, '2026-11-02', 'P1', 90300), (2, '2026-11-02', 'P2', 185000), (3, '2026-11-02', 'P30', 45000);\nINSERT INTO bank_credit VALUES (1, '2026-11-03', 'X1', 90300), (2, '2026-11-03', 'P2', 1850), (3, '2026-11-03', 'X2', 185000), (4, '2026-11-03', 'P3', 45000);"
+    },
+    {
+      "id": "big-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "15 250 60"
+      }
+    },
+    {
+      "id": "big-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "47 1500 400"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-group-both-ways.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-blank-equals-blank.sql"
+      },
+      "why": "An empty text equals another empty text, so receipts without a reference are matched to any bank line without one."
+    },
+    {
+      "src": {
+        "$file": "wrong-offers-taken-lines.sql"
+      },
+      "why": "Leaves out the matched receipts but not the matched lines, so a line that is already used is offered to a second receipt."
+    },
+    {
+      "src": {
+        "$file": "wrong-counts-one-side.sql"
+      },
+      "why": "Checks only that the receipt has 1 candidate, so 2 receipts can take the same line."
+    },
+    {
+      "src": {
+        "$file": "wrong-near-in-both-directions.sql"
+      },
+      "why": "Also accepts money that came up to 3 days before the receipt was written."
+    }
+  ],
+  "starter": "-- rcpt_no, line_no, how; every receipt once, sorted by rcpt_no.\n-- This is only the first pass, and not yet a careful one.\nSELECT r.rcpt_no, b.line_no, 'reference' AS how\nFROM receipt AS r\nJOIN bank_credit AS b ON b.pay_ref = r.pay_ref\nORDER BY r.rcpt_no;",
+  "hints": [
+    "Work in 2 passes and keep the result of the first in a CTE. The second pass may use neither the receipts nor the lines that are in it. And remember that `'' = ''` is true.",
+    "For the second pass list all candidate pairs. Then count twice: how many lines has this receipt, and how many receipts has this line?",
+    "`COUNT(*) OVER (PARTITION BY rcpt_no)` and `COUNT(*) OVER (PARTITION BY line_no)` stand beside each pair. Both 1 means a match; a receipt with pairs but no such pair is `'check by hand'`."
+  ],
+  "approaches": [
+    {
+      "name": "Pairs with 2 window counts",
+      "summary": "Match by reference, list the candidate pairs of what is left, and count them from both sides beside each pair."
+    },
+    {
+      "name": "One query for each answer",
+      "summary": "Take the open rows of both sides, find the singles on each side with GROUP BY, and stack the 4 answers."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 270
+  },
+  "revision_card": {
+    "front": "When is a match by amount and date safe?",
+    "back": "When it is the only one from both sides: the receipt has 1 candidate line and the line has 1 candidate receipt. All else goes to a person."
+  },
+  "related": [
+    "fde-gas-upi-lists-of-one-day",
+    "fde-gas-autopay-file-finds-few",
+    "fde-gas-reason-for-each-row"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bina reference wale bank transfers",
+      "stem": "Ek cooking gas agency chahti hai ki uski receipts bank ki lines se apne aap match hon. Jahan dono sides par payment reference hai wahan yeh aasaan hai. Par kai rows mein clerk ne ya bank ne use chhod diya. \"Tab amount aur date dekho,\" owner kehti hai, \"par andaaza kabhi mat lagao. Mere clerk ne ek baar payment galat customer par daal diya tha, aur humne woh customer kho diya.\"\n\n**Table** `receipt` (billing software)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `rcpt_no` | INTEGER, primary key | |\n| `rcpt_dt` | TEXT, not null | ISO date |\n| `pay_ref` | TEXT | reference; enter nahi hua to **NULL ya `''`** |\n| `paise` | INTEGER, not null | |\n\n**Table** `bank_credit` (bank)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `line_no` | INTEGER, primary key | |\n| `val_dt` | TEXT, not null | ISO date |\n| `pay_ref` | TEXT | reference; bank ne aage nahi bheja to **NULL ya `''`** |\n| `paise` | INTEGER, not null | |\n\nJo reference khaali nahi hai woh har table mein zyada se zyada ek baar aata hai.\n\n**Niyam**\n\n1. **Pehla pass.** Same reference (khaali nahi) wali receipt aur line ek doosre ki hain, chahe unke amount aur dates kuch bhi hon.\n2. **Doosra pass**, sirf un receipts aur lines ke saath jo pehle pass ke baad bachi hain. Line receipt ki **candidate** hai agar `paise` barabar ho aur `val_dt` `rcpt_dt` wale din ho ya uske 1, 2 ya 3 din baad. Bachi hui row ke paas aisa reference bhi ho sakta hai jise doosri side nahi jaanti; woh phir bhi shaamil hoti hai.\n3. Match tabhi hota hai jab koi shak na ho: receipt ki exactly 1 candidate ho, **aur** woh line exactly 1 bachi hui receipt ki candidate ho.\n\n**Task:** har receipt ke liye `rcpt_no`, `line_no`, `how` return karo. `how` yeh hai\n\n- `'reference'`: pehle pass mein match hui,\n- `'amount and date'`: doosre pass mein match hui,\n- `'check by hand'`: kam se kam 1 candidate hai, par shak hai,\n- `'not at the bank'`: koi candidate nahi hai.\n\nAakhri 2 ke liye `line_no` NULL hai. Sort `rcpt_no` se karo.",
+      "hints": [
+        "2 passes mein kaam karo aur pehle ka result ek CTE mein rakho. Doosra pass na uski receipts use kar sakta hai na uski lines. Aur yaad rakho ki `'' = ''` true hota hai.",
+        "Doosre pass ke liye saare candidate pairs ki list banao. Phir do baar gino: is receipt ki kitni lines hain, aur is line ki kitni receipts hain?",
+        "`COUNT(*) OVER (PARTITION BY rcpt_no)` aur `COUNT(*) OVER (PARTITION BY line_no)` har pair ke saath rakho. Dono 1 matlab match; jis receipt ke pairs hain par aisa pair nahi woh `'check by hand'` hai."
+      ],
+      "approaches": [
+        {
+          "name": "Pairs with 2 window counts",
+          "summary": "Reference se match karo, bachi hui rows ke candidate pairs ki list banao, aur har pair ke saath dono sides se ginti rakho."
+        },
+        {
+          "name": "One query for each answer",
+          "summary": "Dono sides ki khuli rows lo, GROUP BY se har side ke akele wale dhoondho, aur 4 jawab ek ke neeche ek rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Amount aur date se match kab safe hai?",
+        "back": "Jab woh dono sides se akela ho: receipt ki 1 candidate line ho aur line ki 1 candidate receipt. Baaki sab ek insaan ke paas jaata hai."
+      }
+    }
+  }
+}

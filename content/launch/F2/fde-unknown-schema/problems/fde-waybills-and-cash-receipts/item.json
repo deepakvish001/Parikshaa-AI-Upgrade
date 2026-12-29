@@ -1,0 +1,226 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-waybills-and-cash-receipts",
+  "version": 1,
+  "title": "One waybill, one receipt?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "joins",
+      "aggregation"
+    ],
+    "patterns": [
+      "left-join",
+      "histogram"
+    ],
+    "extra": [
+      "one-to-many",
+      "cardinality",
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own bus depot story, tables, datasets, queries and editorial; the common practice of profiling an unknown table.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "An unknown schema",
+      "position": 6
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A waybill is the sheet that a bus conductor carries through a shift. At the end, the cash goes to the counter of the depot, and the cashier types a receipt. You plan to put waybill and receipt side by side in a new report. \"One waybill, one receipt,\" says the cashier. The 20-year-old database has no rule for it, and one waybill with 2 receipts would appear twice in your report. So first let the data speak.\n\n**Table** `WAYBL` (waybills)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `WBNO` | INTEGER, primary key | Waybill number |\n| `WDT` | TEXT, not null | Day of the shift, `YYYY-MM-DD` |\n| `CND_NO` | INTEGER, not null | Conductor |\n\n**Table** `CASH_RCT` (receipts of the counter)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `RCNO` | INTEGER, primary key | Receipt number |\n| `WBNO` | INTEGER | Waybill the cash belongs to; may be NULL, or a number that is in no waybill |\n| `AMT` | INTEGER | Rupees; NULL if the cashier forgot to type it. It is still a receipt. |\n\n**Task:** for each number of receipts that some waybill really has, return `receipts` and `waybills`: \"this many waybills have this many receipts\".\n\n- Waybills with no receipt count too, in the row where `receipts` is 0.\n- A number that no waybill has gets no row.\n- Receipts that belong to no waybill in `WAYBL` are left out here.\n\nSort by `receipts`. If the cashier is right, the result is a single row that starts with 1.",
+  "schema_sql": "CREATE TABLE WAYBL (\n  WBNO INTEGER PRIMARY KEY,\n  WDT TEXT NOT NULL,\n  CND_NO INTEGER NOT NULL\n);\nCREATE TABLE CASH_RCT (\n  RCNO INTEGER PRIMARY KEY,\n  WBNO INTEGER,\n  AMT INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO WAYBL VALUES (401, '2026-11-02', 12), (402, '2026-11-02', 15), (403, '2026-11-03', 12), (404, '2026-11-03', 18);\nINSERT INTO CASH_RCT VALUES (1, 401, 4200), (2, 402, 3850), (3, 403, 2000), (4, 403, 1750), (5, 404, 5100);",
+      "explanation": "Waybills 401, 402 and 404 have 1 receipt each: that is the row `1, 3`. Waybill 403 has 2, as the conductor paid in 2 parts: the row `2, 1`. So the cashier's rule does not always hold.",
+      "expected": "1\t3\n2\t1\n"
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO WAYBL VALUES (501, '2026-11-05', 12), (502, '2026-11-05', 15), (503, '2026-11-05', 18);\nINSERT INTO CASH_RCT VALUES (1, 502, 3900), (2, NULL, 800), (3, 999, 1200);",
+      "explanation": "Only waybill 502 has a receipt. Waybills 501 and 503 have none, so the first row is 0 with 2 waybills. Receipt 2 names no waybill and receipt 3 names 999, which is not in `WAYBL`, so both are left out.",
+      "expected": "0\t2\n1\t1\n"
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "cashier-is-right",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO WAYBL VALUES (1, '2026-11-05', 12), (2, '2026-11-05', 15);\nINSERT INTO CASH_RCT VALUES (8, 2, 3900), (9, 1, 800);"
+    },
+    {
+      "id": "amount-forgotten",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO WAYBL VALUES (1, '2026-11-05', 12), (2, '2026-11-05', 15), (3, '2026-11-06', 15);\nINSERT INTO CASH_RCT VALUES (1, 1, NULL), (2, 2, NULL), (3, 2, 500), (4, 3, 0);"
+    },
+    {
+      "id": "no-receipts-at-all",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO WAYBL VALUES (1, '2026-11-05', 12), (2, '2026-11-05', 15), (3, '2026-11-06', 15);"
+    },
+    {
+      "id": "only-receipts",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO CASH_RCT VALUES (1, 1, 700), (2, NULL, 500), (3, 3, 0);"
+    },
+    {
+      "id": "typed-twice",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO WAYBL VALUES (1, '2026-11-05', 12), (2, '2026-11-05', 15), (3, '2026-11-06', 15);\nINSERT INTO CASH_RCT VALUES (1, 1, 700), (2, 1, 700), (3, 1, 700), (4, 2, 500);"
+    },
+    {
+      "id": "two-and-five",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO WAYBL VALUES (1, '2026-11-05', 12), (2, '2026-11-05', 15), (3, '2026-11-06', 15), (4, '2026-11-06', 16);\nINSERT INTO CASH_RCT VALUES (1, 1, 1), (2, 1, 2), (3, 2, 3), (4, 2, 4), (5, 3, 5), (6, 3, 6), (7, 3, 7), (8, 3, 8), (9, 3, 9);"
+    },
+    {
+      "id": "one-month",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "6 1500"
+      }
+    },
+    {
+      "id": "one-year",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "29 2800"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-count-inside.sql"
+    },
+    {
+      "$file": "alt-count-first.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-only-with-receipt.sql"
+      },
+      "why": "The inner join drops the waybills with no receipt, so the row with 0 is missing."
+    },
+    {
+      "src": {
+        "$file": "wrong-none-counts-as-one.sql"
+      },
+      "why": "COUNT(*) also counts the empty row that LEFT JOIN makes, so a waybill with no receipt seems to have 1."
+    },
+    {
+      "src": {
+        "$file": "wrong-counts-amounts.sql"
+      },
+      "why": "Counts the amounts, so a receipt whose amount was not typed is not counted."
+    }
+  ],
+  "starter": "-- receipts, waybills: how many waybills have 0, 1, 2 ... receipts?\nSELECT wbno, COUNT(*) AS receipts\nFROM CASH_RCT\nGROUP BY wbno;",
+  "hints": [
+    "Do it in 2 steps. First, how many receipts does each waybill have? Then, how many waybills have each answer?",
+    "Start from `WAYBL`, not from `CASH_RCT`: a waybill with no receipt can only be seen from there. `LEFT JOIN` keeps it.",
+    "For a waybill with no receipt, `LEFT JOIN` still makes 1 row, full of NULL. Count a column of `CASH_RCT` that is never NULL in a real receipt: `COUNT(r.rcno)`. Then group once more by that number."
+  ],
+  "approaches": [
+    {
+      "name": "Count, then count the counts",
+      "summary": "Count the receipts of each waybill with `LEFT JOIN`, then group the waybills by that number."
+    },
+    {
+      "name": "Count inside the row",
+      "summary": "Work out the number of receipts of each waybill with a small query in the `SELECT`, then group."
+    },
+    {
+      "name": "Count the receipts first",
+      "summary": "Group `CASH_RCT` by waybill, join that to the waybills, and turn a missing count into 0."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 270
+  },
+  "revision_card": {
+    "front": "How do you find out whether 2 tables are one to one or one to many?",
+    "back": "LEFT JOIN from the parent, COUNT the child key for each parent, then count the parents for each number: 0, 1, 2 and more."
+  },
+  "related": [
+    "fde-fleet-number-on-buses",
+    "fde-trips-without-a-bus",
+    "sql-school-section-strength",
+    "sql-bedside-pending-tests"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek waybill, ek receipt?",
+      "stem": "Waybill woh sheet hai jo bus conductor poori shift mein apne saath rakhta hai. Aakhir mein cash depot ke counter par jaata hai, aur cashier ek receipt type karta hai. Tum naye report mein waybill aur receipt ko saath-saath rakhne wale ho. Cashier kehta hai, \"Ek waybill, ek receipt.\" 20 saal purane database mein iska koi niyam nahi hai, aur 2 receipts wala ek waybill tumhare report mein do baar aa jaayega. Isliye pehle data ko bolne do.\n\n**Table** `WAYBL` (waybills)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `WBNO` | INTEGER, primary key | Waybill number |\n| `WDT` | TEXT, not null | Shift ka din, `YYYY-MM-DD` |\n| `CND_NO` | INTEGER, not null | Conductor |\n\n**Table** `CASH_RCT` (counter ki receipts)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `RCNO` | INTEGER, primary key | Receipt number |\n| `WBNO` | INTEGER | Cash kis waybill ka hai; NULL ho sakta hai, ya aisa number jo kisi waybill mein nahi |\n| `AMT` | INTEGER | Rupees; cashier type karna bhool gaya to NULL. Woh phir bhi receipt hai. |\n\n**Task:** receipts ki har woh ginti jo kisi waybill ki sach mein hai, uske liye `receipts` aur `waybills` lautao: \"itne waybills ki itni receipts hain\".\n\n- Bina receipt wale waybills bhi gino, us row mein jahan `receipts` 0 hai.\n- Jo ginti kisi waybill ki nahi hai uski koi row nahi.\n- Jo receipts `WAYBL` ke kisi waybill ki nahi hain, unhe yahan chhod do.\n\n`receipts` se sort karo. Cashier sahi hai to result mein 1 se shuru hone wali ek hi row hogi.",
+      "hints": [
+        "Ise 2 steps mein karo. Pehle, har waybill ki kitni receipts hain? Phir, har jawab wale kitne waybills hain?",
+        "`WAYBL` se shuru karo, `CASH_RCT` se nahi: bina receipt wala waybill sirf wahin se dikhta hai. `LEFT JOIN` use bachaye rakhta hai.",
+        "Bina receipt wale waybill ke liye bhi `LEFT JOIN` 1 row banata hai, NULL se bhari. `CASH_RCT` ka woh column gino jo asli receipt mein kabhi NULL nahi hota: `COUNT(r.rcno)`. Phir us ginti se ek baar aur group karo."
+      ],
+      "approaches": [
+        {
+          "name": "Count, then count the counts",
+          "summary": "`LEFT JOIN` se har waybill ki receipts gino, phir waybills ko us ginti se group karo."
+        },
+        {
+          "name": "Count inside the row",
+          "summary": "Har waybill ki receipts ki ginti `SELECT` ke andar ek chhoti query se nikaalo, phir group karo."
+        },
+        {
+          "name": "Count the receipts first",
+          "summary": "`CASH_RCT` ko waybill se group karo, use waybills se join karo, aur missing ginti ko 0 bana do."
+        }
+      ],
+      "revision_card": {
+        "front": "Kaise pata karoge ki 2 tables one to one hain ya one to many?",
+        "back": "Parent se LEFT JOIN karo, har parent ke liye child ki key ka COUNT lo, phir har ginti ke parents gino: 0, 1, 2 aur zyada."
+      },
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

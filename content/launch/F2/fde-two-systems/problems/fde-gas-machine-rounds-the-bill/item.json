@@ -1,0 +1,211 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-gas-machine-rounds-the-bill",
+  "version": 1,
+  "title": "Off by a few paise, or really wrong?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "expressions",
+      "joins",
+      "reconciliation"
+    ],
+    "patterns": [
+      "tolerance-compare"
+    ],
+    "extra": [
+      "rounding",
+      "money",
+      "case"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code",
+    "originality": "Written for Parikshaa: our own gas agency story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "Two systems, one truth",
+      "position": 2
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The accountant of a cooking gas agency compares the bills with the slips of the card machines. 9 out of 10 rows come out as \"different\", so nobody reads the list any more. You learn why: the agency has 3 card machines. One charges the exact bill, one rounds it to 10 paise, one rounds it to a whole rupee. Real mistakes hide among the rounded ones.\n\n**Table** `cash_memo` (billing software)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `memo_no` | TEXT, primary key | number of the bill |\n| `net_paise` | INTEGER, not null | the bill in paise |\n\n**Table** `card_slip` (card machines)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `slip_no` | INTEGER, primary key | |\n| `memo_no` | TEXT, not null, unique | the bill it was paid for |\n| `paid_rs` | REAL | what the card was charged, in **rupees**, never with more than 2 decimals (`1024.6` is 1024 rupees 60 paise); NULL if the slip was cancelled |\n\n**Task:** for every bill that has a slip that was not cancelled, return `memo_no`, `bill_paise`, `card_paise`, `diff_paise`, `verdict`.\n\n- `card_paise` is the slip's amount in paise, as a whole number (102460 for `1024.6`).\n- `diff_paise` is `card_paise` minus `bill_paise`.\n- `verdict` is `'same'` if the difference is 0, `'rounding'` if it is at most 50 paise in either direction, and `'real'` otherwise.\n\nBills without a slip, and slips for a `memo_no` that is not in `cash_memo`, are left out. Sort by `memo_no`.",
+  "schema_sql": "CREATE TABLE cash_memo (\n  memo_no TEXT PRIMARY KEY,\n  net_paise INTEGER NOT NULL\n);\nCREATE TABLE card_slip (\n  slip_no INTEGER PRIMARY KEY,\n  memo_no TEXT NOT NULL UNIQUE,\n  paid_rs REAL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO cash_memo VALUES ('CM-501', 90350), ('CM-502', 90342), ('CM-503', 110045), ('CM-504', 90350), ('CM-505', 185000);\nINSERT INTO card_slip VALUES (1, 'CM-501', 903.5), (2, 'CM-502', 903.4), (3, 'CM-503', 1100), (4, 'CM-504', 930.5);",
+      "explanation": "CM-501 was charged exactly. The next 2 machines rounded: 2 paise and 45 paise less. For CM-504 someone typed 930.50 for 903.50, which is 2700 paise too much. CM-505 has no slip."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "cancelled-slips",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO cash_memo VALUES ('CM-1', 90350), ('CM-2', 90350), ('CM-3', 45020);\nINSERT INTO card_slip VALUES (1, 'CM-1', NULL), (2, 'CM-2', 903.5), (3, 'CM-3', NULL);"
+    },
+    {
+      "id": "fifty-and-fifty-one",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO cash_memo VALUES ('CM-1', 90350), ('CM-2', 90350), ('CM-3', 90351), ('CM-4', 90349), ('CM-5', 90301);\nINSERT INTO card_slip VALUES (1, 'CM-1', 904), (2, 'CM-2', 903), (3, 'CM-3', 903), (4, 'CM-4', 904), (5, 'CM-5', 903);"
+    },
+    {
+      "id": "awkward-decimals",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO cash_memo VALUES ('CM-1', 102460), ('CM-2', 102410), ('CM-3', 201), ('CM-4', 102486), ('CM-5', 115);\nINSERT INTO card_slip VALUES (1, 'CM-1', 1024.6), (2, 'CM-2', 1024.1), (3, 'CM-3', 2.01), (4, 'CM-4', 1025), (5, 'CM-5', 1.15);"
+    },
+    {
+      "id": "charged-too-little",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO cash_memo VALUES ('CM-1', 90350), ('CM-2', 185000), ('CM-3', 110040);\nINSERT INTO card_slip VALUES (1, 'CM-1', 90.35), (2, 'CM-2', 1580), (3, 'CM-3', 1100.4);"
+    },
+    {
+      "id": "no-partner",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO cash_memo VALUES ('CM-1', 90350), ('CM-2', 90350);\nINSERT INTO card_slip VALUES (1, 'CM-9', 903.5), (2, 'CM-12', 903.5), (3, 'CM-20', 904);"
+    },
+    {
+      "id": "same-bill-amounts",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO cash_memo VALUES ('CM-10', 90350), ('CM-9', 90350), ('CM-11', 90350), ('CM-8', 90350);\nINSERT INTO card_slip VALUES (4, 'CM-8', 903.5), (3, 'CM-9', 904), (2, 'CM-10', 903.5), (1, 'CM-11', 913.5);"
+    },
+    {
+      "id": "zero-bill",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO cash_memo VALUES ('CM-1', 0), ('CM-2', 0), ('CM-3', 30);\nINSERT INTO card_slip VALUES (1, 'CM-1', 0), (2, 'CM-2', 1), (3, 'CM-3', 0);"
+    },
+    {
+      "id": "big-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "5 500"
+      }
+    },
+    {
+      "id": "big-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "17 3000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-text-to-paise.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-cast-cuts-a-paisa.sql"
+      },
+      "why": "CAST cuts, it does not round: 1024.6 * 100 is a hair under 102460 in floating point, so it becomes 102459."
+    },
+    {
+      "src": {
+        "$file": "wrong-one-direction.sql"
+      },
+      "why": "Without ABS every charge that is too low counts as rounding, even one that is 800 rupees short."
+    },
+    {
+      "src": {
+        "$file": "wrong-strict-limit.sql"
+      },
+      "why": "A bill that ends in 50 paise is rounded by exactly 50, and < 50 calls it a real mistake."
+    }
+  ],
+  "starter": "-- memo_no, bill_paise, card_paise, diff_paise, verdict; sorted by memo_no.\nSELECT m.memo_no, m.net_paise AS bill_paise, s.paid_rs AS card_paise, 0 AS diff_paise, 'same' AS verdict\nFROM cash_memo AS m\nJOIN card_slip AS s ON s.memo_no = m.memo_no\nORDER BY m.memo_no;",
+  "hints": [
+    "The 2 systems use different units. Bring both amounts to paise before you compare anything.",
+    "`1024.6 * 100` is not exactly 102460 inside the computer. `CAST(... AS INTEGER)` cuts off what is behind the point; `ROUND` goes to the nearest whole number.",
+    "`CAST(ROUND(paid_rs * 100) AS INTEGER)` gives the paise. Then a `CASE`: equal, `ABS(...) <= 50`, everything else."
+  ],
+  "approaches": [
+    {
+      "name": "Round to whole paise",
+      "summary": "Turn rupees into whole paise with ROUND, then compare integers with a limit."
+    },
+    {
+      "name": "Write it out as text",
+      "summary": "Print the amount with 2 decimals, take out the point and read the digits as paise."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "Rupees come as 1024.6, your bills are in paise. How do you compare?",
+    "back": "CAST(ROUND(rupees * 100) AS INTEGER), then ABS(difference) against a limit agreed with the customer. A bare CAST loses a paisa."
+  },
+  "related": [
+    "fde-gas-upi-lists-of-one-day",
+    "fde-gas-reason-for-each-row"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kuch paise ka farak, ya sach mein galat?",
+      "stem": "Ek cooking gas agency ka accountant bills ko card machines ki slips se milata hai. 10 mein se 9 rows \"different\" aati hain, isliye ab list koi padhta hi nahi. Aapko wajah pata chalti hai: agency ke paas 3 card machines hain. Ek exact bill charge karti hai, ek 10 paise tak round karti hai, ek poore rupee tak round karti hai. Asli galtiyan in rounded rows ke beech chhupi hain.\n\n**Table** `cash_memo` (billing software)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `memo_no` | TEXT, primary key | bill ka number |\n| `net_paise` | INTEGER, not null | bill, paise mein |\n\n**Table** `card_slip` (card machines)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `slip_no` | INTEGER, primary key | |\n| `memo_no` | TEXT, not null, unique | kis bill ka payment hai |\n| `paid_rs` | REAL | card par kitna charge hua, **rupees** mein, kabhi 2 se zyada decimals nahi (`1024.6` matlab 1024 rupees 60 paise); slip cancel hui to NULL |\n\n**Task:** har us bill ke liye jiski slip hai aur cancel nahi hui, `memo_no`, `bill_paise`, `card_paise`, `diff_paise`, `verdict` return karo.\n\n- `card_paise` slip ka amount hai paise mein, whole number (`1024.6` ke liye 102460).\n- `diff_paise` matlab `card_paise` minus `bill_paise`.\n- `verdict` hai `'same'` agar farak 0 hai, `'rounding'` agar farak kisi bhi taraf 50 paise tak hai, aur warna `'real'`.\n\nJin bills ki slip nahi hai, aur jin slips ka `memo_no` `cash_memo` mein nahi hai, unhe chhod do. Sort `memo_no` se karo.",
+      "hints": [
+        "2 systems ki units alag hain. Kuch bhi compare karne se pehle dono amounts ko paise mein lao.",
+        "Computer ke andar `1024.6 * 100` exactly 102460 nahi hota. `CAST(... AS INTEGER)` point ke baad ka hissa kaat deta hai; `ROUND` sabse paas wale whole number par jaata hai.",
+        "`CAST(ROUND(paid_rs * 100) AS INTEGER)` paise deta hai. Phir ek `CASE`: barabar, `ABS(...) <= 50`, baaki sab."
+      ],
+      "approaches": [
+        {
+          "name": "Round to whole paise",
+          "summary": "ROUND se rupees ko whole paise mein badlo, phir integers ko ek limit ke saath compare karo."
+        },
+        {
+          "name": "Write it out as text",
+          "summary": "Amount ko 2 decimals ke saath text mein likho, point hatao aur digits ko paise maan kar padho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Rupees 1024.6 ki tarah aate hain, aapke bills paise mein hain. Compare kaise karoge?",
+        "back": "CAST(ROUND(rupees * 100) AS INTEGER), phir ABS(farak) ko us limit se compare karo jo customer ke saath tay hui hai. Sirf CAST ek paisa kha jaata hai."
+      }
+    }
+  }
+}

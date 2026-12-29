@@ -1,0 +1,238 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-gas-reason-for-each-row",
+  "version": 1,
+  "title": "A reason for every row of November",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "aggregation",
+      "conditional-logic",
+      "reconciliation"
+    ],
+    "patterns": [
+      "full-outer-by-union",
+      "rule-priority"
+    ],
+    "extra": [
+      "report",
+      "null",
+      "fan-out"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code",
+    "originality": "Written for Parikshaa: our own gas agency story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "Two systems, one truth",
+      "position": 9
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "On the last day of your visit the owner of a cooking gas agency asks for one thing: \"Every month billing and bank are apart by some amount. Give me a list for November that explains the **whole** difference, with a reason for each row, so that my clerk knows what to do with it.\"\n\n**Table** `receipt` (billing software)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `rcpt_no` | INTEGER, primary key | |\n| `rcpt_dt` | TEXT, not null | ISO date |\n| `pay_ref` | TEXT | payment reference; NULL if the clerk did not have it |\n| `paise` | INTEGER, not null | more than 0 |\n\n**Table** `bank_line` (bank)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `line_no` | INTEGER, primary key | |\n| `kind` | TEXT, not null | `'CR'` (money in, `paise` more than 0) or `'CHG'` (a charge of the bank, `paise` less than 0) |\n| `pay_ref` | TEXT | payment reference; may be NULL on a `'CR'`, always NULL on a `'CHG'` |\n| `paise` | INTEGER, not null | |\n\n**Table** `stmt_till`: 1 row with `last_day` (TEXT, ISO date), the last day of the bank's statement.\n\n**One row for each item.** All rows of both tables with the same `pay_ref` are 1 item, and `item` is that reference. A row with NULL in `pay_ref` is an item by itself: `item` is `'receipt 12'` for the receipt with `rcpt_no` 12, and `'bank line 7'` for the bank line with `line_no` 7. A reference may stand several times on either side.\n\n**Columns:** `item`, `billing_paise` and `bank_paise` (the sums of the item on each side, 0 if it has no row there), `gap_paise` (`bank_paise` minus `billing_paise`), `reason`. The reason is the **first** line of this list that is true:\n\n1. `'agrees'`: the gap is 0.\n2. `'bank charge'`: a `'CHG'` line.\n3. `'not entered in billing'`: no receipt.\n4. `'still on its way'`: no bank line, and the newest receipt of the item is dated on `last_day` or the day before.\n5. `'never reached the bank'`: no bank line.\n6. `'entered twice'`: 2 or more receipts, exactly 1 bank line, and **each** receipt has the amount of the bank line.\n7. `'paid twice'`: exactly 1 receipt, 2 or more bank lines, and **each** bank line has the amount of the receipt.\n8. `'rounding'`: the gap is at most 100 paise in either direction.\n9. `'amount differs'`: everything else.\n\nSort by `item`.",
+  "schema_sql": "CREATE TABLE receipt (\n  rcpt_no INTEGER PRIMARY KEY,\n  rcpt_dt TEXT NOT NULL,\n  pay_ref TEXT,\n  paise INTEGER NOT NULL\n);\nCREATE TABLE bank_line (\n  line_no INTEGER PRIMARY KEY,\n  kind TEXT NOT NULL,\n  pay_ref TEXT,\n  paise INTEGER NOT NULL\n);\nCREATE TABLE stmt_till (\n  last_day TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO stmt_till VALUES ('2026-11-30');\nINSERT INTO receipt VALUES (1, '2026-11-03', 'P9001', 90300), (2, '2026-11-09', 'P9002', 110045), (3, '2026-11-12', 'P9003', 93000), (4, '2026-11-14', 'P9004', 185000), (5, '2026-11-30', 'P9005', 90300), (6, '2026-11-20', NULL, 45000);\nINSERT INTO bank_line VALUES (1, 'CR', 'P9001', 90300), (2, 'CR', 'P9002', 110000), (3, 'CR', 'P9003', 90300), (4, 'CR', 'P9008', 60000), (5, 'CHG', NULL, -11800);",
+      "explanation": "Billing has 613645, the bank 338800. The gaps of the 8 rows add up to exactly that difference, -274845. P9005 was written on the last day of the statement, so it will come in December; P9004 is 16 days old and needs a question."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO stmt_till VALUES ('2026-11-30');\nINSERT INTO receipt VALUES (1, '2026-11-05', 'P9101', 90300), (2, '2026-11-05', 'P9101', 90300), (3, '2026-11-06', 'P9102', 185000), (4, '2026-11-07', 'P9103', 50000), (5, '2026-11-07', 'P9103', 40300);\nINSERT INTO bank_line VALUES (1, 'CR', 'P9101', 90300), (2, 'CR', 'P9102', 185000), (3, 'CR', 'P9102', 185000), (4, 'CR', 'P9103', 90300);",
+      "explanation": "P9101 stands twice in billing and once at the bank. P9102 is the other way round: that customer gets money back. P9103 was split into 2 receipts, but the sums agree."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "many-without-reference",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO stmt_till VALUES ('2026-11-30');\nINSERT INTO receipt VALUES (1, '2026-11-05', NULL, 90300), (2, '2026-11-06', NULL, 90300), (3, '2026-11-29', NULL, 90300);\nINSERT INTO bank_line VALUES (1, 'CR', NULL, 90300), (2, 'CHG', NULL, -11800), (3, 'CHG', NULL, -500), (4, 'CR', NULL, 45000);"
+    },
+    {
+      "id": "end-of-the-statement",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO stmt_till VALUES ('2028-03-01');\nINSERT INTO receipt VALUES (1, '2028-03-01', 'P1', 90300), (2, '2028-02-29', 'P2', 90300), (3, '2028-02-28', 'P3', 90300), (4, '2028-02-20', 'P4', 45000), (5, '2028-02-29', 'P4', 45000), (6, '2028-03-01', 'P5', 90300);\nINSERT INTO bank_line VALUES (1, 'CR', 'P5', 90000);"
+    },
+    {
+      "id": "parts-that-do-not-add-up",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO stmt_till VALUES ('2026-11-30');\nINSERT INTO receipt VALUES (1, '2026-11-05', 'P1', 50000), (2, '2026-11-05', 'P1', 60000), (3, '2026-11-06', 'P2', 185000), (4, '2026-11-07', 'P3', 45000), (5, '2026-11-07', 'P3', 45000);\nINSERT INTO bank_line VALUES (1, 'CR', 'P1', 90300), (2, 'CR', 'P2', 100000), (3, 'CR', 'P2', 80000), (4, 'CR', 'P3', 45050);"
+    },
+    {
+      "id": "three-times",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO stmt_till VALUES ('2026-11-30');\nINSERT INTO receipt VALUES (1, '2026-11-05', 'P1', 90300), (2, '2026-11-05', 'P1', 90300), (3, '2026-11-05', 'P1', 90300), (4, '2026-11-06', 'P2', 90300), (5, '2026-11-07', 'P3', 90300), (6, '2026-11-07', 'P3', 90300);\nINSERT INTO bank_line VALUES (1, 'CR', 'P1', 90300), (2, 'CR', 'P2', 90300), (3, 'CR', 'P2', 90300), (4, 'CR', 'P2', 90300), (5, 'CR', 'P3', 90300), (6, 'CR', 'P3', 90300), (7, 'CR', 'P3', 90300);"
+    },
+    {
+      "id": "one-rupee",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO stmt_till VALUES ('2026-11-30');\nINSERT INTO receipt VALUES (1, '2026-11-05', 'P1', 90300), (2, '2026-11-05', 'P2', 90300), (3, '2026-11-05', 'P3', 90300), (4, '2026-11-05', 'P4', 90300), (5, '2026-11-05', 'P5', 100), (6, '2026-11-05', 'P5', 100);\nINSERT INTO bank_line VALUES (1, 'CR', 'P1', 90400), (2, 'CR', 'P2', 90200), (3, 'CR', 'P3', 90401), (4, 'CR', 'P4', 90199), (5, 'CR', 'P5', 100);"
+    },
+    {
+      "id": "same-sums-other-rows",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO stmt_till VALUES ('2026-11-30');\nINSERT INTO receipt VALUES (1, '2026-11-30', 'P1', 90300), (2, '2026-11-30', 'P2', 45000), (3, '2026-11-30', 'P2', 45300);\nINSERT INTO bank_line VALUES (1, 'CR', 'P2', 90300), (2, 'CR', 'P3', 90300), (3, 'CR', 'P1', 45300), (4, 'CR', 'P1', 45000);"
+    },
+    {
+      "id": "bank-sent-nothing",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO stmt_till VALUES ('2026-11-01');\nINSERT INTO receipt VALUES (10, '2026-10-31', 'P1', 90300), (9, '2026-10-30', 'P2', 90300), (2, '2026-11-01', NULL, 45000);"
+    },
+    {
+      "id": "billing-sent-nothing",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO stmt_till VALUES ('2026-11-30');\nINSERT INTO bank_line VALUES (10, 'CHG', NULL, -100), (2, 'CR', 'P2', 90300), (3, 'CR', 'P2', 90300), (4, 'CR', NULL, 50);"
+    },
+    {
+      "id": "small-refs-beside-nulls",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO stmt_till VALUES ('2026-11-30');\nINSERT INTO receipt VALUES (1, '2026-11-28', '12', 90300), (12, '2026-11-28', NULL, 90300), (2, '2026-11-29', '7', 90300);\nINSERT INTO bank_line VALUES (7, 'CR', NULL, 90300), (12, 'CR', '7', 90300), (1, 'CR', '21', 90300);"
+    },
+    {
+      "id": "big-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "21 250"
+      }
+    },
+    {
+      "id": "big-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "53 3000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-sum-each-side-then-join.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-nulls-in-one-heap.sql"
+      },
+      "why": "Puts all rows without a reference into 1 item, as GROUP BY pay_ref does with NULL, so charges and credits are added together."
+    },
+    {
+      "src": {
+        "$file": "wrong-last-day-only.sql"
+      },
+      "why": "Uses > for the day before the last one, so receipts of that day are reported as lost."
+    },
+    {
+      "src": {
+        "$file": "wrong-counts-without-amounts.sql"
+      },
+      "why": "Calls every item with several rows a double entry, also a payment in parts that do not add up."
+    },
+    {
+      "src": {
+        "$file": "wrong-rounding-too-early.sql"
+      },
+      "why": "Tests the rounding rule before the double entry, so a small amount entered twice is waved through as rounding."
+    }
+  ],
+  "starter": "-- item, billing_paise, bank_paise, gap_paise, reason; one row for each item, sorted by item.\nSELECT r.pay_ref AS item, r.paise AS billing_paise, b.paise AS bank_paise,\n       b.paise - r.paise AS gap_paise, 'amount differs' AS reason\nFROM receipt AS r\nJOIN bank_line AS b ON b.pay_ref = r.pay_ref\nORDER BY item;",
+  "hints": [
+    "Bring each item down to 1 row before you think about reasons. A join of the raw tables repeats rows when a reference stands twice on a side.",
+    "Stack both tables with `UNION ALL` and a name for the item: `COALESCE(pay_ref, 'receipt ' || rcpt_no)`. Group by it and collect the count and the sum of each side, the lowest and highest amount, and the newest receipt.",
+    "Now write the reasons as 1 `CASE`, in the order of the list: the first true line wins. If the lowest and the highest amount of an item are equal, all its rows have the same amount."
+  ],
+  "approaches": [
+    {
+      "name": "Stack, group, 1 CASE",
+      "summary": "Collect facts for each item in one grouped row, then let the rules run over it in their order."
+    },
+    {
+      "name": "Sum each side, then join",
+      "summary": "Group both tables by item first, left join billing to bank, and add the bank's own items."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 270
+  },
+  "revision_card": {
+    "front": "What makes a reconciliation report complete?",
+    "back": "1 row for each item, 1 reason for each row by a fixed order of rules, and the gaps add up to the whole difference of the totals."
+  },
+  "related": [
+    "fde-gas-upi-lists-of-one-day",
+    "fde-gas-days-that-tally",
+    "fde-gas-transfers-without-a-number"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "November ki har row ke liye ek wajah",
+      "stem": "Aapki visit ke aakhri din cooking gas agency ki owner ek hi cheez maangti hai: \"Har mahine billing aur bank mein kuch na kuch farak rehta hai. Mujhe November ki aisi list do jo **poora** farak samjha de, har row ki wajah ke saath, taaki mere clerk ko pata ho ki uska kya karna hai.\"\n\n**Table** `receipt` (billing software)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `rcpt_no` | INTEGER, primary key | |\n| `rcpt_dt` | TEXT, not null | ISO date |\n| `pay_ref` | TEXT | payment reference; clerk ke paas nahi tha to NULL |\n| `paise` | INTEGER, not null | 0 se zyada |\n\n**Table** `bank_line` (bank)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `line_no` | INTEGER, primary key | |\n| `kind` | TEXT, not null | `'CR'` (paisa aaya, `paise` 0 se zyada) ya `'CHG'` (bank ka charge, `paise` 0 se kam) |\n| `pay_ref` | TEXT | payment reference; `'CR'` par NULL ho sakta hai, `'CHG'` par hamesha NULL |\n| `paise` | INTEGER, not null | |\n\n**Table** `stmt_till`: 1 row, jisme `last_day` (TEXT, ISO date) hai, yaani bank statement ka aakhri din.\n\n**Har item ki ek row.** Dono tables ki same `pay_ref` wali saari rows 1 item hain, aur `item` wahi reference hai. Jis row ka `pay_ref` NULL hai woh akele ek item hai: `rcpt_no` 12 wali receipt ke liye `item` `'receipt 12'` hai, aur `line_no` 7 wali bank line ke liye `'bank line 7'`. Ek reference kisi bhi side par kai baar aa sakta hai.\n\n**Columns:** `item`, `billing_paise` aur `bank_paise` (har side par item ka sum, wahan row nahi to 0), `gap_paise` (`bank_paise` minus `billing_paise`), `reason`. Reason is list ki **pehli** line hai jo sach ho:\n\n1. `'agrees'`: gap 0 hai.\n2. `'bank charge'`: `'CHG'` line hai.\n3. `'not entered in billing'`: koi receipt nahi.\n4. `'still on its way'`: koi bank line nahi, aur item ki sabse nayi receipt `last_day` ki ya usse ek din pehle ki hai.\n5. `'never reached the bank'`: koi bank line nahi.\n6. `'entered twice'`: 2 ya zyada receipts, exactly 1 bank line, aur **har** receipt ka amount bank line jitna hai.\n7. `'paid twice'`: exactly 1 receipt, 2 ya zyada bank lines, aur **har** bank line ka amount receipt jitna hai.\n8. `'rounding'`: gap kisi bhi taraf zyada se zyada 100 paise hai.\n9. `'amount differs'`: baaki sab.\n\nSort `item` se karo.",
+      "hints": [
+        "Reasons sochne se pehle har item ko 1 row par lao. Jab reference kisi side par do baar ho to raw tables ka join rows ko dohraata hai.",
+        "Dono tables ko `UNION ALL` se jodo aur item ko naam do: `COALESCE(pay_ref, 'receipt ' || rcpt_no)`. Uspar group karo aur har side ki ginti aur sum, sabse chhota aur sabse bada amount, aur sabse nayi receipt nikalo.",
+        "Ab reasons ko 1 `CASE` mein likho, list ke hi order mein: pehli sach line jeetti hai. Agar item ka sabse chhota aur sabse bada amount barabar hai to uski saari rows ka amount same hai."
+      ],
+      "approaches": [
+        {
+          "name": "Stack, group, 1 CASE",
+          "summary": "Har item ke facts ek grouped row mein jama karo, phir rules ko unke order mein uspar chalao."
+        },
+        {
+          "name": "Sum each side, then join",
+          "summary": "Pehle dono tables ko item par group karo, billing ko bank se left join karo, aur bank ke apne items jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Reconciliation report kab poori hoti hai?",
+        "back": "Har item ki 1 row, rules ke fixed order se har row ki 1 wajah, aur saare gaps ka jod totals ke poore farak ke barabar."
+      }
+    }
+  }
+}

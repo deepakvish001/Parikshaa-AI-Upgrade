@@ -1,0 +1,214 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-attendance-register-codes",
+  "version": 1,
+  "title": "What do these attendance letters mean?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "dates"
+    ],
+    "patterns": [
+      "group-by"
+    ],
+    "extra": [
+      "code-values",
+      "substr",
+      "min-max",
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own bus depot story, tables, datasets, queries and editorial; the common practice of profiling an unknown table.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "An unknown schema",
+      "position": 5
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The payroll team of the bus depot wants the attendance from the old database. The clerk says, \"`P` is present, `A` is absent.\" You open the table and see `P`, `A`, `W`, `X`, `7` and more. To ask good questions, you need to know which codes are really there, how often, and in which years: a code last seen in 2009 needs no meeting.\n\n**Table** `ATT_REG` (attendance, one row for one person and day)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `ARNO` | INTEGER, primary key | Row number |\n| `STF_NO` | INTEGER, not null | Staff number |\n| `ADT` | TEXT | Day, written `DD-MM-YYYY`, such as `05-03-2009` for 5 March 2009; NULL if missing |\n| `STS` | TEXT | Attendance code; NULL if nobody marked it |\n\n**Task:** for each different `sts` in the table, return:\n\n- `sts`: the code exactly as it is stored, so `P` and `p` are 2 codes. NULL gets its own row too, because the payroll team must hear of it;\n- `uses`: how many rows have it, also counting rows with no `ADT`;\n- `first_seen` and `last_seen`: its earliest and its latest day, written `YYYY-MM-DD`. If none of its rows has an `ADT`, both are NULL.\n\nSort by `uses`, greatest first, then by `sts` (SQLite puts NULL before all text, and that is the order we want).",
+  "schema_sql": "CREATE TABLE ATT_REG (\n  ARNO INTEGER PRIMARY KEY,\n  STF_NO INTEGER NOT NULL,\n  ADT TEXT,\n  STS TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO ATT_REG VALUES (1, 501, '03-11-2026', 'P'), (2, 502, '03-11-2026', 'A'), (3, 501, '04-11-2026', 'P'), (4, 502, '04-11-2026', 'W'), (5, 501, '05-11-2026', 'P'), (6, 502, '06-11-2026', 'A');",
+      "explanation": "`P` is on 3 rows, from 3 to 5 November 2026. `A` is on 2 rows, 3 and 6 November. `W` is on 1 row, so its first and last day are the same. The days come out as year, month, day.",
+      "expected": "P\t3\t2026-11-03\t2026-11-05\nA\t2\t2026-11-03\t2026-11-06\nW\t1\t2026-11-04\t2026-11-04\n"
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO ATT_REG VALUES (1, 77, '28-02-2009', 'X'), (2, 77, '15-08-2007', 'X'), (3, 78, '01-12-2008', 'X'), (4, 78, '02-01-2026', NULL), (5, 79, '30-12-2025', NULL), (6, 79, '09-09-2026', 'p');",
+      "explanation": "`X` was used 3 times, first on 15 August 2007 and last on 28 February 2009: an old code. 2 rows have no code, from 30 December 2025 to 2 January 2026. As text, `02-01-2026` is smaller than `30-12-2025`, but it is the later day.",
+      "expected": "X\t3\t2007-08-15\t2009-02-28\nNULL\t2\t2025-12-30\t2026-01-02\np\t1\t2026-09-09\t2026-09-09\n"
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "code-with-no-date",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO ATT_REG VALUES (1, 5, NULL, 'Z'), (2, 6, NULL, 'Z'), (3, 7, NULL, 'P'), (4, 8, '10-10-2010', 'P'), (5, 9, NULL, NULL);"
+    },
+    {
+      "id": "capital-and-small",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO ATT_REG VALUES (1, 5, '01-01-2020', 'P'), (2, 6, '02-01-2020', 'p'), (3, 7, '03-01-2020', 'P'), (4, 8, '04-01-2020', 'P '), (5, 9, '05-01-2020', '');"
+    },
+    {
+      "id": "equal-uses",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO ATT_REG VALUES (1, 5, '01-01-2020', 'W'), (2, 6, '02-01-2020', 'A'), (3, 7, '03-01-2020', NULL), (4, 8, '04-01-2020', '7'), (5, 9, '05-01-2020', 'HL'), (6, 9, '06-01-2020', 'A'), (7, 9, '06-01-2020', 'W');"
+    },
+    {
+      "id": "new-year-and-leap",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO ATT_REG VALUES (1, 5, '31-12-2023', 'P'), (2, 5, '01-01-2024', 'P'), (3, 5, '29-02-2024', 'P'), (4, 5, '01-03-2024', 'L'), (5, 5, '29-02-2024', 'L');"
+    },
+    {
+      "id": "same-row-again",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO ATT_REG VALUES (1, 5, '12-06-2015', 'A'), (2, 5, '12-06-2015', 'A'), (3, 5, '12-06-2015', 'A');"
+    },
+    {
+      "id": "one-row",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO ATT_REG VALUES (1, 5, '12-06-2015', NULL);"
+    },
+    {
+      "id": "five-years",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "2 3000 2022 5"
+      }
+    },
+    {
+      "id": "twenty-years",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "13 14000 2006 20"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-printf-day-number.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-smallest-text-not-day.sql"
+      },
+      "why": "Takes MIN and MAX of the DD-MM-YYYY text, which compares the day of the month before the year."
+    },
+    {
+      "src": {
+        "$file": "wrong-undated-rows-dropped.sql"
+      },
+      "why": "Throws away rows with no date, so some codes have too few uses or are missing."
+    },
+    {
+      "src": {
+        "$file": "wrong-unmarked-counts-zero.sql"
+      },
+      "why": "COUNT(sts) skips NULL, so the rows that nobody marked are shown as 0."
+    }
+  ],
+  "starter": "-- sts, uses, first_seen, last_seen. ADT is DD-MM-YYYY text.\nSELECT sts, COUNT(*) AS uses\nFROM ATT_REG\nGROUP BY sts\nORDER BY uses DESC, sts;",
+  "hints": [
+    "Group the rows by `sts`. SQL gives the NULL codes a group of their own without being asked.",
+    "`MIN` of a text compares it letter by letter from the left. In `28-02-2009` and `15-08-2007`, what is compared first?",
+    "Build the day in the other order: `SUBSTR(adt, 7, 4) || '-' || SUBSTR(adt, 4, 2) || '-' || SUBSTR(adt, 1, 2)`. Take `MIN` and `MAX` of that, and count rows with `COUNT(*)`."
+  ],
+  "approaches": [
+    {
+      "name": "Turn the date, then group",
+      "summary": "Write each day as `YYYY-MM-DD` first; then the smallest text is also the earliest day."
+    },
+    {
+      "name": "Days as whole numbers",
+      "summary": "Make a number such as 20090228 from each day, take `MIN` and `MAX`, and write it back as a date."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 270
+  },
+  "revision_card": {
+    "front": "First look at a code column you do not know: what do you ask?",
+    "back": "Each value with its count, first and last day, NULL included. Turn DD-MM-YYYY into YYYY-MM-DD before MIN and MAX."
+  },
+  "related": [
+    "fde-staff-list-for-roster",
+    "fde-diesel-issues-by-day",
+    "sql-library-books-per-shelf"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "In attendance letters ka matlab kya hai?",
+      "stem": "Bus depot ki payroll team ko purane database se attendance chahiye. Clerk kehta hai, \"`P` matlab present, `A` matlab absent.\" Tum table kholte ho to `P`, `A`, `W`, `X`, `7` aur bhi codes dikhte hain. Achhe sawaal poochne ke liye pehle jaanna hai ki kaun se codes sach mein hain, kitni baar, aur kin saalon mein: jo code aakhri baar 2009 mein dikha uske liye meeting nahi chahiye.\n\n**Table** `ATT_REG` (attendance, ek insaan ke ek din ki ek row)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `ARNO` | INTEGER, primary key | Row number |\n| `STF_NO` | INTEGER, not null | Staff number |\n| `ADT` | TEXT | Din, `DD-MM-YYYY` mein likha, jaise 5 March 2009 ke liye `05-03-2009`; missing ho to NULL |\n| `STS` | TEXT | Attendance code; kisi ne nahi lagaya to NULL |\n\n**Task:** table ke har alag `sts` ke liye lautao:\n\n- `sts`: code bilkul waisa jaisa stored hai, isliye `P` aur `p` 2 codes hain. NULL ki bhi apni row hogi, kyunki payroll team ko uska pata chalna chahiye;\n- `uses`: kitni rows mein woh hai, bina `ADT` wali rows bhi gino;\n- `first_seen` aur `last_seen`: uska sabse pehla aur sabse baad ka din, `YYYY-MM-DD` mein likha. Uski kisi bhi row mein `ADT` na ho to dono NULL hain.\n\n`uses` se sort karo, sabse zyada pehle, phir `sts` se (SQLite NULL ko har text se pehle rakhta hai, aur humein yahi order chahiye).",
+      "hints": [
+        "Rows ko `sts` se group karo. SQL NULL codes ko bina kahe unka apna group de deta hai.",
+        "Text ka `MIN` use left se ek-ek akshar karke compare karta hai. `28-02-2009` aur `15-08-2007` mein sabse pehle kya compare hoga?",
+        "Din ko ulte order mein banao: `SUBSTR(adt, 7, 4) || '-' || SUBSTR(adt, 4, 2) || '-' || SUBSTR(adt, 1, 2)`. Uska `MIN` aur `MAX` lo, aur rows ko `COUNT(*)` se gino."
+      ],
+      "approaches": [
+        {
+          "name": "Turn the date, then group",
+          "summary": "Pehle har din ko `YYYY-MM-DD` mein likho; tab sabse chhota text hi sabse pehla din hota hai."
+        },
+        {
+          "name": "Days as whole numbers",
+          "summary": "Har din se 20090228 jaisa number banao, `MIN` aur `MAX` lo, aur use wapas date mein likho."
+        }
+      ],
+      "revision_card": {
+        "front": "Anjaan code column ko pehli baar dekh rahe ho: kya poochoge?",
+        "back": "Har value, uski ginti, pehla aur aakhri din, NULL ke saath. MIN aur MAX se pehle DD-MM-YYYY ko YYYY-MM-DD banao."
+      },
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

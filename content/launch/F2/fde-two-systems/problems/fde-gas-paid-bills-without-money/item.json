@@ -1,0 +1,218 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-gas-paid-bills-without-money",
+  "version": 1,
+  "title": "Marked paid, but the money went back",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "joins",
+      "aggregation",
+      "reconciliation"
+    ],
+    "patterns": [
+      "self-join",
+      "signed-ledger"
+    ],
+    "extra": [
+      "refunds",
+      "reversals",
+      "left-join"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code",
+    "originality": "Written for Parikshaa: our own gas agency story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "Two systems, one truth",
+      "position": 6
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The billing software of a cooking gas agency marks a bill as paid at the moment the money arrives, and never looks at it again. But cheques bounce, and refunds are paid. The owner asks you: \"For which bills does my software believe one thing and my bank another?\"\n\n**Table** `gas_bill` (billing software)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `bill_no` | TEXT, primary key | |\n| `state` | TEXT, not null | `'PAID'`, `'OPEN'` or `'CANCELLED'` |\n| `bill_paise` | INTEGER, not null | more than 0 |\n\n**Table** `bank_stmt` (bank)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `line_no` | INTEGER, primary key | |\n| `kind` | TEXT, not null | `'CR'`, `'RF'` or `'RV'`, see below |\n| `for_bill` | TEXT | the bill, only on `'CR'` lines; NULL on all others, and on a `'CR'` line whose payer wrote no bill |\n| `back_to` | INTEGER | the `line_no` this line is about; NULL on `'CR'` lines |\n| `paise` | INTEGER, not null | always more than 0, whatever the direction |\n\n- `'CR'`: money came in.\n- `'RF'`: the agency sent back a part or all of the `'CR'` line in `back_to`. 1 credit can have several refunds.\n- `'RV'`: the bank took back the line in `back_to` completely, as if that line had never happened. This may be a `'CR'` (the cheque bounced) or an `'RF'` (the customer's account is closed, so the refund came back). A line is taken back at most once, and an `'RV'` is never taken back.\n\nFor each bill, `kept_paise` is the money that is really still with the agency: its credits, minus its refunds, without all lines that were taken back. `should_paise` is `bill_paise` for a `'PAID'` bill and 0 for the other 2 states.\n\n**Task:** return `bill_no`, `state`, `should_paise`, `kept_paise` for every bill where the 2 amounts are different. A bill with no line at the bank has kept 0. Credits without a bill, or for a bill that is not in `gas_bill`, are left out. Sort by `bill_no`.",
+  "schema_sql": "CREATE TABLE gas_bill (\n  bill_no TEXT PRIMARY KEY,\n  state TEXT NOT NULL,\n  bill_paise INTEGER NOT NULL\n);\nCREATE TABLE bank_stmt (\n  line_no INTEGER PRIMARY KEY,\n  kind TEXT NOT NULL,\n  for_bill TEXT,\n  back_to INTEGER,\n  paise INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO gas_bill VALUES ('B-401', 'PAID', 90300), ('B-402', 'PAID', 185000), ('B-403', 'CANCELLED', 90300), ('B-404', 'CANCELLED', 90300), ('B-405', 'OPEN', 90300);\nINSERT INTO bank_stmt VALUES (1, 'CR', 'B-401', NULL, 90300), (2, 'CR', 'B-402', NULL, 185000), (3, 'CR', 'B-403', NULL, 90300), (4, 'CR', 'B-404', NULL, 90300), (5, 'RV', NULL, 2, 185000), (6, 'RF', NULL, 3, 90300), (7, 'RF', NULL, 4, 50000);",
+      "explanation": "B-401 is right. The cheque for B-402 bounced in line 5, so nothing was kept. B-403 was cancelled and refunded in full. For the cancelled B-404 only 50000 of 90300 went back: 40300 still belong to the customer. B-405 is open and has no money."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "refund-came-back",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO gas_bill VALUES ('B-1', 'CANCELLED', 90300), ('B-2', 'PAID', 90300), ('B-3', 'CANCELLED', 90300);\nINSERT INTO bank_stmt VALUES (1, 'CR', 'B-1', NULL, 90300), (2, 'RF', NULL, 1, 90300), (3, 'RV', NULL, 2, 90300), (4, 'CR', 'B-2', NULL, 90300), (5, 'RF', NULL, 4, 10000), (6, 'RV', NULL, 5, 10000), (7, 'CR', 'B-3', NULL, 90300), (8, 'RF', NULL, 7, 90300), (9, 'RV', NULL, 8, 90300), (10, 'RF', NULL, 7, 90300);"
+    },
+    {
+      "id": "several-refunds",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO gas_bill VALUES ('B-1', 'CANCELLED', 185000), ('B-2', 'CANCELLED', 90000), ('B-3', 'PAID', 90300);\nINSERT INTO bank_stmt VALUES (1, 'CR', 'B-1', NULL, 185000), (2, 'RF', NULL, 1, 100000), (3, 'RF', NULL, 1, 85000), (4, 'CR', 'B-2', NULL, 90000), (5, 'RF', NULL, 4, 30000), (6, 'RF', NULL, 4, 30000), (7, 'CR', 'B-3', NULL, 90300);"
+    },
+    {
+      "id": "no-line-at-the-bank",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO gas_bill VALUES ('B-3', 'PAID', 90300), ('B-1', 'PAID', 45000), ('B-2', 'OPEN', 90300), ('B-4', 'CANCELLED', 90300);"
+    },
+    {
+      "id": "payer-wrote-nothing",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO gas_bill VALUES ('B-1', 'PAID', 90300), ('B-2', 'OPEN', 90300);\nINSERT INTO bank_stmt VALUES (1, 'CR', NULL, NULL, 90300), (2, 'RF', NULL, 1, 90300), (3, 'CR', 'B-77', NULL, 90300), (4, 'CR', 'B-2', NULL, 90300), (5, 'CR', NULL, NULL, 90300);"
+    },
+    {
+      "id": "second-cheque-holds",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO gas_bill VALUES ('B-1', 'PAID', 90300), ('B-2', 'PAID', 90300), ('B-3', 'OPEN', 90300);\nINSERT INTO bank_stmt VALUES (1, 'CR', 'B-1', NULL, 90300), (2, 'RV', NULL, 1, 90300), (3, 'CR', 'B-1', NULL, 90300), (4, 'CR', 'B-2', NULL, 90300), (5, 'CR', 'B-2', NULL, 90300), (6, 'CR', 'B-3', NULL, 90300), (7, 'RV', NULL, 6, 90300);"
+    },
+    {
+      "id": "open-but-paid",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO gas_bill VALUES ('B-1', 'OPEN', 90300), ('B-2', 'OPEN', 185000), ('B-3', 'PAID', 185000);\nINSERT INTO bank_stmt VALUES (1, 'CR', 'B-1', NULL, 90300), (2, 'CR', 'B-2', NULL, 90000), (3, 'CR', 'B-3', NULL, 100000), (4, 'CR', 'B-3', NULL, 85000);"
+    },
+    {
+      "id": "refund-on-a-paid-bill",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO gas_bill VALUES ('B-1', 'PAID', 90300), ('B-2', 'PAID', 90300);\nINSERT INTO bank_stmt VALUES (1, 'CR', 'B-1', NULL, 100300), (2, 'RF', NULL, 1, 10000), (3, 'CR', 'B-2', NULL, 90300), (4, 'RF', NULL, 3, 90300);"
+    },
+    {
+      "id": "refund-then-bounce",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO gas_bill VALUES ('B-1', 'CANCELLED', 90300), ('B-2', 'CANCELLED', 90300);\nINSERT INTO bank_stmt VALUES (1, 'CR', 'B-1', NULL, 90300), (2, 'RF', NULL, 1, 90300), (3, 'RV', NULL, 1, 90300), (4, 'CR', 'B-2', NULL, 90300), (5, 'RV', NULL, 4, 90300);"
+    },
+    {
+      "id": "big-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "19 200"
+      }
+    },
+    {
+      "id": "big-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "43 1500"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-walk-back-with-signs.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-reversal-is-always-minus.sql"
+      },
+      "why": "Takes every reversal as money going out, but the reversal of a refund brings the money back to the agency."
+    },
+    {
+      "src": {
+        "$file": "wrong-refund-join-repeats-credit.sql"
+      },
+      "why": "Joins refunds to their credit, so a credit with 2 refunds appears twice and is added twice."
+    },
+    {
+      "src": {
+        "$file": "wrong-needs-a-bank-line.sql"
+      },
+      "why": "An inner join to the bank misses the worst case: a bill marked paid for which no money ever came."
+    }
+  ],
+  "starter": "-- bill_no, state, should_paise, kept_paise; only bills where the 2 amounts differ, sorted by bill_no.\nSELECT b.bill_no, b.state, b.bill_paise AS should_paise, SUM(s.paise) AS kept_paise\nFROM gas_bill AS b\nJOIN bank_stmt AS s ON s.for_bill = b.bill_no\nGROUP BY b.bill_no\nORDER BY b.bill_no;",
+  "hints": [
+    "First decide which lines still count. A line that some `'RV'` points to is as good as never written, and the `'RV'` itself has then done its work.",
+    "What remains are credits (plus) and refunds (minus). A refund has no bill of its own: look up the line in `back_to` in `bank_stmt` once more to find the bill.",
+    "Do not join refunds to credits and add both columns: a credit with 2 refunds would count twice. Give each line its sign, `SUM` once per bill, and `LEFT JOIN` from `gas_bill`."
+  ],
+  "approaches": [
+    {
+      "name": "Drop what was taken back",
+      "summary": "Remove the lines that a reversal points to, then add credits and subtract refunds for each bill."
+    },
+    {
+      "name": "A sign for every line",
+      "summary": "Walk back over at most 2 lines to the bill; a reversal gets the opposite sign of the line it takes back."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "How do you treat a reversal in a ledger?",
+    "back": "It undoes the line it points to, so its sign is the opposite of that line's sign: minus for a bounced credit, plus for a refund that came back."
+  },
+  "related": [
+    "fde-gas-hotel-pays-three-bills",
+    "fde-gas-reason-for-each-row"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Paid likha hai, par paisa wapas chala gaya",
+      "stem": "Ek cooking gas agency ka billing software paisa aate hi bill ko paid mark kar deta hai, aur phir kabhi nahi dekhta. Par cheques bounce hote hain, aur refunds diye jaate hain. Owner aapse poochhti hai: \"Kin bills ke baare mein mera software kuch aur maanta hai aur mera bank kuch aur?\"\n\n**Table** `gas_bill` (billing software)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `bill_no` | TEXT, primary key | |\n| `state` | TEXT, not null | `'PAID'`, `'OPEN'` ya `'CANCELLED'` |\n| `bill_paise` | INTEGER, not null | 0 se zyada |\n\n**Table** `bank_stmt` (bank)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `line_no` | INTEGER, primary key | |\n| `kind` | TEXT, not null | `'CR'`, `'RF'` ya `'RV'`, neeche dekho |\n| `for_bill` | TEXT | bill, sirf `'CR'` lines par; baaki sab par NULL, aur us `'CR'` line par bhi jiske payer ne bill nahi likha |\n| `back_to` | INTEGER | yeh line jis `line_no` ke baare mein hai; `'CR'` lines par NULL |\n| `paise` | INTEGER, not null | hamesha 0 se zyada, direction jo bhi ho |\n\n- `'CR'`: paisa aaya.\n- `'RF'`: agency ne `back_to` wali `'CR'` line ka kuch hissa ya poora wapas bheja. 1 credit ke kai refunds ho sakte hain.\n- `'RV'`: bank ne `back_to` wali line poori tarah wapas le li, jaise woh line kabhi hui hi nahi. Yeh `'CR'` ho sakti hai (cheque bounce hua) ya `'RF'` (customer ka account band hai, isliye refund laut aaya). Ek line zyada se zyada ek baar wapas li jaati hai, aur `'RV'` kabhi wapas nahi li jaati.\n\nHar bill ke liye `kept_paise` woh paisa hai jo sach mein abhi agency ke paas hai: uske credits, minus uske refunds, un sab lines ke bina jo wapas li gayi. `should_paise` `'PAID'` bill ke liye `bill_paise` hai aur baaki 2 states ke liye 0.\n\n**Task:** har us bill ke liye jahan yeh 2 amounts alag hain, `bill_no`, `state`, `should_paise`, `kept_paise` return karo. Jis bill ki bank mein koi line nahi, uska kept 0 hai. Bina bill wale credits, ya aise bill ke credits jo `gas_bill` mein nahi hai, chhod do. Sort `bill_no` se karo.",
+      "hints": [
+        "Pehle tay karo ki kaun si lines abhi bhi ginti hain. Jis line ki taraf koi `'RV'` ishaara karta hai woh maano likhi hi nahi gayi, aur `'RV'` ka kaam bhi wahin khatam.",
+        "Ab credits (plus) aur refunds (minus) bachte hain. Refund ke paas apna bill nahi hota: bill paane ke liye `back_to` wali line ko `bank_stmt` mein ek baar phir dhoondho.",
+        "Refunds ko credits se join karke dono columns mat jodo: 2 refunds wala credit do baar gina jayega. Har line ko uska sign do, har bill par ek baar `SUM` karo, aur `gas_bill` se `LEFT JOIN` lagao."
+      ],
+      "approaches": [
+        {
+          "name": "Drop what was taken back",
+          "summary": "Woh lines hatao jinki taraf reversal ishaara karta hai, phir har bill ke credits jodo aur refunds ghatao."
+        },
+        {
+          "name": "A sign for every line",
+          "summary": "Zyada se zyada 2 lines peeche chal kar bill tak jao; reversal ko us line ka ulta sign milta hai jise woh wapas leta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Ledger mein reversal ko kaise lete hain?",
+        "back": "Woh us line ko mitata hai jiski taraf ishaara karta hai, isliye uska sign us line ka ulta hai: bounce hue credit ke liye minus, laute hue refund ke liye plus."
+      }
+    }
+  }
+}
