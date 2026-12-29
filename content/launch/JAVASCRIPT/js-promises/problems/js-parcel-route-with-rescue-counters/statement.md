@@ -1,6 +1,4 @@
-At a post office a parcel passes a list of counters, one after another. The parcel is either **fine** (it carries a number, its value) or **in trouble** (it carries a number, the trouble code). It starts as a promise `start`: fulfilled means fine, rejected means trouble.
-
-**Write `runRoute(start, steps)`.** `steps` is an array of three sorts of counter:
+**Write `runRoute(start, steps)`.** A parcel is either **fine** (it carries a number, its value) or **in trouble** (it carries a number, the trouble code). It starts as a promise `start`: fulfilled means fine, rejected means trouble. `steps` is an array of three sorts of counter:
 
 - `{ kind: "work", ok }` serves only a fine parcel: it calls `ok(value)`.
 - `{ kind: "rescue", fail }` serves only a parcel in trouble: it calls `fail(code)`.

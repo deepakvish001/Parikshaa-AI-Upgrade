@@ -1,10 +1,10 @@
-Cricket academy apni bowling machine ek baar mein ek practice ke liye deti hai. Har practice mein teen functions hain, aur har ek turant ya promise ke saath jawab de sakta hai:
+**`useMachine(take, job, give)` likho,** jo shared bowling machine wali ek practice ka promise return kare. Teeno functions turant ya promise ke saath jawab de sakte hain:
 
 - `take()` machine ke number ka promise return karta hai. Wo reject kar sakta hai.
 - `job(number)` batting practice hai. Wo value ya promise return karta hai, ya throw karta hai.
 - `give(number)` machine wapas rakhta hai. Wo value ya promise return karta hai, ya throw karta hai.
 
-**`useMachine(take, job, give)` likho,** jo ek practice ka promise return kare.
+Rules:
 
 - Machine lo, phir uske number ke saath job chalao.
 - Agar machine le li gayi, to usi number ke saath `give` ko theek ek baar call karo, **job khatam hone ke baad**, chahe job kaise bhi khatam hui ho.

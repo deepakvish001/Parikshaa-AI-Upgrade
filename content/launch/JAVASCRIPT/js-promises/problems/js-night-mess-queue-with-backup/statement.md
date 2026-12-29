@@ -1,6 +1,4 @@
-At night the mess serves a queue of students. Each student is served at the counter; the tiffin room is the backup.
-
-**Write the function `serveQueue(rolls, counter, tiffin)`.** `counter(roll)` and `tiffin(roll)` return promises. Each fulfils with a price, or rejects with an `Error` that has a `code`.
+**Write the function `serveQueue(rolls, counter, tiffin)`.** `counter(roll)` and `tiffin(roll)` return promises; the tiffin room is the backup. Each fulfils with a price, or rejects with an `Error` that has a `code`.
 
 - Serve the students **one at a time**, in the order of `rolls`. Make no call while another is still pending.
 - Ask the counter first. If it rejects with code `"empty"`, ask the tiffin room for the same student.
