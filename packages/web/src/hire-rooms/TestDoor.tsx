@@ -1,16 +1,20 @@
 import { use, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { ProctoringPolicy } from "@parikshaa/core/browser";
-import { ParikshaaClient, type Briefing, type Notice } from "../api.ts";
+import type { Briefing, Notice } from "../api.ts";
 import type { Camera } from "../camera.ts";
 import { ExamPage } from "../exam-page.ts";
 import type { MyApplication } from "../hire/client.ts";
-import { Button, ButtonLink, Tick } from "../hire/kit.tsx";
+import { Button, ButtonLink, Tag, Tick } from "../hire/kit.tsx";
 import { useMe } from "../hire/queries.ts";
 import type { RoomProps } from "../hire/rooms.ts";
 import { hrefs } from "../hire/routes.ts";
 import { moment, plural } from "../hire/words.ts";
+import { PreferencesProvider, uiLocaleOf, usePreferences } from "../i18n.tsx";
 import { currentShare } from "../screen.ts";
+import { testDevice } from "../strict/device.ts";
+import { LevelCheck } from "../strict/LevelCheck.tsx";
+import { LevelNotice } from "../strict/LevelNotice.tsx";
 import { roomError, useRooms, type RoomError, type RoomsClient, type TestOpening } from "./client.ts";
 import { CameraStep, needsCamera, needsMic, needsScreen, ScreenStep } from "./devices.tsx";
 import { Mark, type RoomIcon } from "./icons.tsx";
@@ -22,13 +26,15 @@ import { Stepper } from "./RoomSteps.tsx";
  * the whole screen, then the rules, one at a time. Nothing starts before the last button. The test itself is the exam
  * page as it stands, opened here with the token the API gives, so a screen shared at the door stays shared inside.
  *
- * The steps come from the test's own policy ({@link stepsOf}). A step more (the phone camera of strict proctoring,
- * lane L5) is a name there, its words in {@link STEP} and its body in `Steps`.
+ * The steps come from the test's own policy ({@link stepsOf}). Where the round names how strictly the test is watched, its
+ * notice and its check of the computer are lane L5's (../strict/), and what must stand around the questions (full screen,
+ * the phone) is asked for inside, once the test is open.
  */
 
-type StepKey = "notice" | "camera" | "screen" | "rules";
+type StepKey = "notice" | "computer" | "camera" | "screen" | "rules";
 const STEP: Readonly<Record<StepKey, { readonly icon: RoomIcon; readonly title: string; readonly sub: string }>> = {
   notice: { icon: "lock", title: "Your data", sub: "What is kept, why, and for how long" },
+  computer: { icon: "laptop", title: "Your computer", sub: "One screen, a real camera, and the mic" },
   camera: { icon: "camera", title: "Camera and mic", sub: "So we can see it is you" },
   screen: { icon: "monitor-up", title: "Whole screen", sub: "One screen, shared for the whole test" },
   rules: { icon: "list-checks", title: "Rules", sub: "Short, and the same for everyone" },
@@ -36,8 +42,9 @@ const STEP: Readonly<Record<StepKey, { readonly icon: RoomIcon; readonly title: 
 
 export const stepsOf = (brief: Briefing): readonly StepKey[] => [
   ...(brief.notice === null ? [] : (["notice"] as const)),
-  ...(needsCamera(brief.proctoring) || needsMic(brief.proctoring) ? (["camera"] as const) : []),
-  ...(needsScreen(brief.proctoring) ? (["screen"] as const) : []),
+  ...(brief.level !== undefined && brief.proctoring !== null
+    ? (["computer"] as const)
+    : [...(needsCamera(brief.proctoring) || needsMic(brief.proctoring) ? (["camera"] as const) : []), ...(needsScreen(brief.proctoring) ? (["screen"] as const) : [])]),
   "rules",
 ];
 
@@ -45,7 +52,7 @@ export const stepsOf = (brief: Briefing): readonly StepKey[] => [
 const isPhone = (): boolean => typeof matchMedia === "function" && matchMedia("(pointer: coarse) and (max-width: 820px)").matches;
 
 /** Why the test did not open, where the page can say more than the server's words. */
-type Shut = { readonly kind: "early"; readonly opensAt: string } | { readonly kind: "closed"; readonly closesAt: string } | { readonly kind: "waiting" } | { readonly kind: "outside" } | { readonly kind: "unavailable" };
+type Shut = { readonly kind: "early"; readonly opensAt: string } | { readonly kind: "closed"; readonly closesAt: string } | { readonly kind: "waiting" } | { readonly kind: "outside" } | { readonly kind: "elsewhere"; readonly lastSeenAt: string } | { readonly kind: "unavailable" };
 
 export default function TestDoor({ application, client: portal, refresh }: RoomProps) {
   const client = useRooms(portal);
@@ -56,15 +63,20 @@ export default function TestDoor({ application, client: portal, refresh }: RoomP
   const [failed, setFailed] = useState<RoomError | null>(null);
   const [busy, setBusy] = useState(false);
   const opening = useRef<TestOpening>({});
+  const level = it.state === "ready" ? it.data.level : undefined;
 
   /** Opens the test, or goes on with it. A refusal says what is missing: the page then asks for that. */
   const open = useCallback(
     async (more: TestOpening = {}) => {
       opening.current = { ...opening.current, ...more };
       setBusy(true);
+      const { takeover, ...agreed } = opening.current;
+      // Asked for once, by the button that says so; never again by a try that follows.
+      opening.current = agreed;
       setFailed(null);
       try {
-        const opened = await client.openTest(id, opening.current);
+        const asked: TestOpening = { ...agreed, ...(takeover === true ? { takeover } : {}), ...(level === undefined ? {} : { deviceId: (await testDevice()).id }) };
+        const opened = await client.openTest(id, asked);
         setShut(null);
         setToken(opened.token);
         // The application's page says that it is in progress.
@@ -77,6 +89,7 @@ export default function TestDoor({ application, client: portal, refresh }: RoomP
         else if (error.is("window_closed")) setShut({ kind: "closed", closesAt: said("closesAt") });
         else if (error.is("waiting_for_start")) setShut({ kind: "waiting" });
         else if (error.is("outside_network")) setShut({ kind: "outside" });
+        else if (error.is("device_in_use")) setShut({ kind: "elsewhere", lastSeenAt: said("lastSeenAt") });
         else if (error.is("out_of_credits")) setShut({ kind: "unavailable" });
         // The notice changed, or the camera is asked for after all: read what the test asks again, and start over.
         else if (error.is("consent_required") || error.is("camera_required")) {
@@ -86,7 +99,7 @@ export default function TestDoor({ application, client: portal, refresh }: RoomP
       }
       setBusy(false);
     },
-    [client, id, again, refresh],
+    [client, id, level, again, refresh],
   );
 
   // Held until everyone is let in: asked again every few seconds.
@@ -132,6 +145,18 @@ export default function TestDoor({ application, client: portal, refresh }: RoomP
         </Button>
       </Card>,
     );
+  if (shut?.kind === "elsewhere")
+    return one(
+      <Card icon="monitor-up" tone={3} title="This test is open on another device">
+        <p className="hj-sub">It was last used there on {moment(shut.lastSeenAt)}. You can bring it here: it stops there, and the clock keeps running. That it moved is noted with the time.</p>
+        <div className="hj-row hj-wrap">
+          <Button look="primary" busy={busy} onClick={() => void open({ takeover: true })}>
+            Bring the test here
+          </Button>
+          {mine}
+        </div>
+      </Card>,
+    );
   if (shut?.kind === "unavailable")
     return one(
       <Card icon="circle-alert" tone={3} title="The test cannot open right now">
@@ -172,7 +197,9 @@ export default function TestDoor({ application, client: portal, refresh }: RoomP
     );
   return (
     <Frame back={back} title="Get ready" sub={sub} right={<span className="hj-mut hr-wide">Nothing starts until the last step</span>} layout="steps">
-      <Steps key={brief.notice?.version ?? 0} brief={brief} application={application} busy={busy} onStart={(asked) => void open(asked)} />
+      <PreferencesProvider>
+        <Steps key={brief.notice?.hash ?? ""} brief={brief} application={application} busy={busy} onStart={(asked) => void open(asked)} />
+      </PreferencesProvider>
     </Frame>
   );
 }
@@ -187,6 +214,7 @@ function Steps({ brief, application, busy, onStart }: { readonly brief: Briefing
   const [camera, setCamera] = useState<Camera | null>(null);
   const [mic, setMic] = useState(false);
   const [shared, setShared] = useState(() => currentShare() !== null);
+  const [checked, setChecked] = useState(false);
   const [known, setKnown] = useState(false);
   const step = keys[at]!;
 
@@ -204,6 +232,8 @@ function Steps({ brief, application, busy, onStart }: { readonly brief: Briefing
 
   const ready: Readonly<Record<StepKey, boolean>> = {
     notice: agreed,
+    // The check hands over with the screen shared: a share that stops since is asked for again.
+    computer: checked && (!needsScreen(policy) || shared),
     camera: (!needsCamera(policy) || camera !== null) && (!needsMic(policy) || mic),
     screen: shared,
     rules: known,
@@ -212,7 +242,7 @@ function Steps({ brief, application, busy, onStart }: { readonly brief: Briefing
   const start = () => {
     started.current = true;
     camera?.stop();
-    onStart({ ...(brief.notice === null ? {} : { consent: { noticeVersion: brief.notice.version } }), ...(needsCamera(policy) ? { camera: true } : {}) });
+    onStart({ ...(brief.notice === null ? {} : { consent: { noticeVersion: brief.notice.version, ...(brief.notice.test === undefined ? {} : { noticeHash: brief.notice.hash }) } }), ...(needsCamera(policy) ? { camera: true } : {}) });
   };
   const steps = keys.map((key) => ({
     key,
@@ -244,6 +274,18 @@ function Steps({ brief, application, busy, onStart }: { readonly brief: Briefing
     >
       {step === "notice" ? (
         <NoticeStep notice={brief.notice!} agreed={agreed} onAgree={setAgreed} />
+      ) : step === "computer" ? (
+        <Computer
+          policy={policy!}
+          done={ready.computer}
+          onReady={() => {
+            const share = currentShare();
+            share?.onEnded(() => setShared(false));
+            setShared(share !== null);
+            setChecked(true);
+            setAt(at + 1);
+          }}
+        />
       ) : step === "camera" ? (
         <CameraStep wantsCamera={needsCamera(policy)} wantsMic={needsMic(policy)} camera={camera} onCamera={setCamera} mic={mic} onMic={setMic} />
       ) : step === "screen" ? (
@@ -257,7 +299,10 @@ function Steps({ brief, application, busy, onStart }: { readonly brief: Briefing
 
 function NoticeStep({ notice, agreed, onAgree }: { readonly notice: Notice; readonly agreed: boolean; readonly onAgree: (agreed: boolean) => void }) {
   const hi = notice.translations?.hi;
-  const [hindi, setHindi] = useState(false);
+  // The exam page reads the same choice: whoever read the notice in Hindi goes on in Hindi.
+  const { language, setLanguage } = usePreferences();
+  const hindi = uiLocaleOf(language) === "hi";
+  useEffect(() => () => void (document.documentElement.lang = "en"), []);
   const own = hindi && hi !== undefined ? hi : notice;
   const lang = hindi && hi !== undefined ? "hi" : undefined;
   const list = (title: string, items: readonly string[]) => (
@@ -275,7 +320,7 @@ function NoticeStep({ notice, agreed, onAgree }: { readonly notice: Notice; read
       <div className="hj-row hj-wrap">
         <h2>What is kept about you</h2>
         {hi === undefined ? null : (
-          <Button size="s" lang={hindi ? "en" : "hi"} onClick={() => setHindi(!hindi)}>
+          <Button size="s" lang={hindi ? "en" : "hi"} onClick={() => setLanguage(hindi ? "en" : "hi")}>
             {hindi ? "Read in English" : "हिन्दी में पढ़ें"}
           </Button>
         )}
@@ -304,6 +349,11 @@ function NoticeStep({ notice, agreed, onAgree }: { readonly notice: Notice; read
         </div>
       </dl>
       {list(lang === "hi" ? "क्या रखा जाता है" : "What is collected", own.collected)}
+      {notice.test === undefined ? null : (
+        <div lang={hindi ? "hi" : "en"} className="hj-prose">
+          <LevelNotice test={notice.test} />
+        </div>
+      )}
       {list(lang === "hi" ? "आपके अधिकार" : "Your rights", own.rights)}
       <Tick checked={agreed} onChecked={onAgree}>
         I have read this, and I agree.
@@ -321,10 +371,11 @@ function RulesStep({ brief, application, known, onKnown }: { readonly brief: Bri
   const ends = Math.min(...[policy?.tabSwitchAutoSubmitAfter, policy?.fullscreen?.autoSubmitAfter].filter((n): n is number => typeof n === "number"));
   const full = policy?.fullscreen?.enforce === true;
   const items: (readonly [RoomIcon, string])[] = [
-    ["timer", `${plural(minutesOf(brief.durationMs), "minute")}${extra > 0 ? `, and ${extra} more for you` : ""}, ${plural(brief.questionCount, "question")}. The clock does not stop`],
+    ["timer", `${plural(minutesOf(brief.durationMs), "minute")}${extra > 0 ? `, and ${extra} more for you` : ""}, ${plural(brief.questionCount, "question")}. The clock does not stop${(brief.setupMinutes ?? 0) > 0 ? `; ${plural(brief.setupMinutes!, "more minute")} for linking your phone` : ""}`],
     ["file-check-2", `${brief.negativeMarks === 0 ? "No marks are taken away for a wrong answer" : `A wrong answer can cost up to ${plural(brief.negativeMarks, "mark")}`}. ${brief.allowRevision ? "You can change an answer until you finish" : "An answer you save cannot be changed"}`],
   ];
   if (policy?.identity === true) items.push(["id-card", "Keep your photo ID in your hand: the first thing inside is a photo of you and one of the ID"]);
+  if (policy?.thirdEye != null) items.push(["smartphone", "Keep your phone and its charger near: inside, it becomes a second camera that sees your desk"]);
   if (policy?.browserEvents === true || full)
     items.push(["maximize-2", `Stay on the test's page${full ? ", in full screen" : ""}. If you leave by mistake, come back. ${Number.isFinite(ends) ? `At ${ends} times, the test is handed in` : "It is noted with the time, and nothing ends on its own"}`]);
   items.push(["user-round-check", "A person looks at everything noted before any decision"]);
@@ -334,8 +385,28 @@ function RulesStep({ brief, application, known, onKnown }: { readonly brief: Bri
       <Points items={items} />
       <Rule step={stepOf(application, "assessment")} says />
       <Tick checked={known} onChecked={onKnown}>
-        {recorded.length === 0 ? "I have read the rules." : `I have read the rules, and I know that this is recorded: ${recorded.join("; ")}.`}
+        {brief.level !== undefined ? "I have read the rules, and I know how this test is watched." : recorded.length === 0 ? "I have read the rules." : `I have read the rules, and I know that this is recorded: ${recorded.join("; ")}.`}
       </Tick>
+    </div>
+  );
+}
+
+/** Lane L5's check, which has its own way on: the screen it gets shared stays shared into the test. */
+function Computer({ policy, done, onReady }: { readonly policy: ProctoringPolicy; readonly done: boolean; readonly onReady: () => void }) {
+  const { language } = usePreferences();
+  if (done)
+    return (
+      <div className="hr-say">
+        <h2>Your computer is ready</h2>
+        <p className="hj-sub">Your screen stays shared until you finish. The camera is opened again when the test begins.</p>
+        <Tag tone="good" icon="check">
+          Checked
+        </Tag>
+      </div>
+    );
+  return (
+    <div lang={uiLocaleOf(language)} className="hr-check">
+      <LevelCheck policy={policy} onReady={onReady} />
     </div>
   );
 }
@@ -419,7 +490,6 @@ function OnComputer({ brief, onPhone, children }: { readonly brief: Briefing; re
  * place of its own on the page, with Hire's put away: it brings its own landmarks, and Hire's styles are not for it.
  */
 function Exam({ token, back, onExpired, onLeft }: { readonly token: string; readonly back: string; readonly onExpired: () => void; readonly onLeft: () => Promise<void> }) {
-  const [client] = useState(() => new ParikshaaClient(token));
   // Handed in or not, the application is no longer as it was read before.
   useEffect(() => () => void onLeft(), [onLeft]);
   const App = use(ExamPage);
@@ -436,7 +506,7 @@ function Exam({ token, back, onExpired, onLeft }: { readonly token: string; read
   if (App === null) return null;
   return createPortal(
     <App
-      client={client}
+      opened={token}
       onExpired={onExpired}
       onward={
         <div className="hire">

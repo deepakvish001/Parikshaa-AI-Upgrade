@@ -27,6 +27,8 @@ export interface AttemptClaims {
   readonly attemptId: AttemptId;
   readonly examId: ExamId;
   readonly candidateId: CandidateId;
+  /** A job's test at one of the stricter levels (core watchedAsContest): it runs on one device at a time, as a contest does. */
+  readonly strict?: boolean;
 }
 
 const ISSUER = "parikshaa";
@@ -48,6 +50,7 @@ export class AttemptTokens {
       attemptId: claims.attemptId,
       examId: claims.examId,
       candidateId: claims.candidateId,
+      ...(claims.strict === true ? { strict: true } : {}),
     })
       .setProtectedHeader({ alg: "HS256" })
       .setIssuer(ISSUER)
@@ -65,6 +68,6 @@ export class AttemptTokens {
     if (typeof o !== "string" || typeof a !== "string" || typeof e !== "string" || typeof c !== "string") {
       throw new Error("Malformed attempt token");
     }
-    return { orgId: orgId(o), attemptId: attemptId(a), examId: examId(e), candidateId: candidateId(c) };
+    return { orgId: orgId(o), attemptId: attemptId(a), examId: examId(e), candidateId: candidateId(c), ...(payload["strict"] === true ? { strict: true } : {}) };
   }
 }

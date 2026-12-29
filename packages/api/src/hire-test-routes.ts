@@ -202,8 +202,12 @@ export function registerHireTestRoutes(
         params: applicationParams,
         body: z
           .object({
-            consent: z.object({ noticeVersion: z.number().int().min(1) }).optional(),
+            consent: z
+              .object({ noticeVersion: z.number().int().min(1), noticeHash: z.string().regex(/^[0-9a-f]{64}$/).optional().describe("The notice as it was shown; needed where the round names how the test is watched.") })
+              .optional(),
             camera: z.boolean().optional(),
+            deviceId: z.string().regex(/^[A-Za-z0-9_-]{8,64}$/).optional().describe("This tab's own random id, needed for a test that runs on one device at a time; sent with every request of it as x-parikshaa-device."),
+            takeover: z.boolean().optional().describe("Bring a test that is open on another device here; both are recorded."),
           })
           .strict(),
         response: {
@@ -212,9 +216,14 @@ export function registerHireTestRoutes(
           402: S.errorResponse,
           403: z.union([z.object({ error: z.literal("not_open_yet"), opensAt: z.string(), closesAt: z.string() }), z.object({ error: z.enum(["outside_network", "waiting_for_start"]), message: z.string() })]),
           404: S.errorResponse,
-          409: hireRefusal,
+          409: z.union([
+            z.object({ error: z.literal("device_in_use"), message: z.string(), since: z.string(), lastSeenAt: z.string(), sameNetwork: z.boolean() }).describe("Open on another device: ask, then send takeover."),
+            hireRefusal,
+          ]),
+          422: hireRefusal,
+          503: hireRefusal,
           410: z.object({ error: z.literal("window_closed"), opensAt: z.string(), closesAt: z.string() }),
-          428: z.union([z.object({ error: z.literal("consent_required"), notice: noticeSchema }), z.object({ error: z.literal("camera_required"), proctoring: S.proctoringPolicy })]),
+          428: z.union([z.object({ error: z.literal("consent_required"), notice: noticeSchema }), z.object({ error: z.literal("camera_required"), proctoring: S.watchedPolicy })]),
         },
       },
     },

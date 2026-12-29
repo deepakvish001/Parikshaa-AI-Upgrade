@@ -46,6 +46,7 @@ const notice = z.object({
   contacts: z.object({ company: contact.nullable(), parikshaa: contact }),
 });
 
+const level = S.testLevel.nullable().describe("How strictly a test is watched: secure, strict (full screen, one device, pictures of the screen) or maximum (and a phone as a second camera). Null: as the test itself says, or not a test.");
 const aiRule = z.enum(["off", "limited", "allowed"]).nullable().describe("Whether AI may be used in the round; null where the company has not said.");
 
 const publicJob = z.object({
@@ -66,7 +67,7 @@ const publicJob = z.object({
   description: z.string(),
   noteToCandidates: z.string(),
   questions: z.array(screeningQuestion).readonly().describe("Asked on applying. A question with `knockout` ends the application when the answer misses it."),
-  steps: z.array(z.object({ kind: roundKind, title: z.string(), aiRule })).readonly(),
+  steps: z.array(z.object({ kind: roundKind, title: z.string(), aiRule, level })).readonly(),
   accepting: z.boolean(),
   notAccepting: z.enum(["paused", "closed", "past_apply_by", "full"]).nullable(),
   noindex: z.boolean().describe("Ask search engines not to list the page: the employer is not verified yet."),
@@ -125,9 +126,9 @@ const myApplication = z.object({
   appliedAt: z.string(),
   status: z.enum(["in_progress", "not_moving_forward", "withdrawn", "hired", "joined", "did_not_join"]),
   decidedAt: z.string().nullable(),
-  steps: z.array(z.object({ kind: roundKind, title: z.string(), state: stepState, current: z.boolean(), aiRule })).readonly(),
+  steps: z.array(z.object({ kind: roundKind, title: z.string(), state: stepState, current: z.boolean(), aiRule, level })).readonly(),
   test: z
-    .object({ opensAt: z.string(), closesAt: z.string(), minutes: z.number(), started: z.boolean() })
+    .object({ opensAt: z.string(), closesAt: z.string(), minutes: z.number(), started: z.boolean(), level: S.testLevel.optional().describe("How strictly it is watched, where the round says: strict and maximum need a laptop or computer, maximum a phone too.") })
     .nullable()
     .describe("The test waiting for me now. Opened with POST /candidate/applications/{id}/test, signed in: it has no link."),
   aiInterview: z

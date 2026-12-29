@@ -1,21 +1,24 @@
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { Markdown } from "@parikshaa/brand/markdown";
 import type { MyApplication } from "../hire/client.ts";
 import { Ask, Button, ButtonLink } from "../hire/kit.tsx";
 import type { RoomProps } from "../hire/rooms.ts";
 import { hrefs } from "../hire/routes.ts";
 import { moment } from "../hire/words.ts";
+import { lazy } from "../lazy-chunk.ts";
 import { roomError, useRooms, type LiveRoomView, type RoomsClient } from "./client.ts";
 import { Code, LanguageSelect } from "./RoomCode.tsx";
 import { useCodeSaving, type Saving } from "./code-saving.ts";
 import { Mark } from "./icons.tsx";
 import { EARLY_MS } from "./InterviewTime.tsx";
 import { about, Card, Clock, clockWords, cx, Frame, stepOf, Trouble, useLoaded, useNow, Waiting } from "./room-kit.tsx";
-import { VideoCall } from "./VideoCall.tsx";
+import { CallLink } from "./CallLink.tsx";
+
+const VideoCall = lazy(() => import("./VideoCall.tsx"), CallLink);
 
 /**
  * The interview with people, or the final check (docs/HIRE-V2.md §10 B25, M2, M5; mock `live-you`, `final-you`): the
- * problem, the candidate's code saved as they type, and the people on video ({@link VideoCall}). The notes and the
+ * problem, the candidate's code saved as they type, and the people on video (VideoCall.tsx). The notes and the
  * scorecard are the panel's: they are not sent here and are not shown.
  */
 
@@ -161,7 +164,9 @@ function Inside({ id, rooms, bar, room, now, leave }: { readonly id: string; rea
         </div>
       </section>
       <div className="hr-people">
-        <VideoCall applicationId={id} meetingUrl={room.meetingUrl} interviewer={room.interviewer} />
+        <Suspense fallback={<Waiting label="Opening the call…" />}>
+          <VideoCall applicationId={id} meetingUrl={room.meetingUrl} interviewer={room.interviewer} />
+        </Suspense>
       </div>
       {ending ? (
         <Ask
@@ -178,7 +183,7 @@ function Inside({ id, rooms, bar, room, now, leave }: { readonly id: string; rea
             </>
           }
         >
-          <p className="hj-sub">{saving === "saved" ? "Your code is saved. " : "Your code is being saved: wait a moment if you can. "}You can come back until the interviewer ends the interview. The video call is a tab of its own.</p>
+          <p className="hj-sub">{saving === "saved" ? "Your code is saved. " : "Your code is being saved: wait a moment if you can. "}If you are in the call on this page, you leave it too. You can come back until the interviewer ends the interview.</p>
         </Ask>
       ) : null}
     </Frame>

@@ -20,6 +20,7 @@ import {
 } from "@parikshaa/store";
 import { ContestDownloads, contestExportFiles, storeExportSource, type ExportWiring } from "./contest-downloads.js";
 import { EyeService } from "./contest-eye.js";
+import { StrictTests } from "./hire-proctoring.js";
 import type { Mailer, SmsSender } from "./delivery.js";
 import { IntegrityService } from "./integrity.js";
 import type { InvigilationService } from "./invigilation.js";
@@ -182,6 +183,8 @@ export interface ContestServices {
   readonly codeRounds?: CodeRounds;
   /** Hidden tests that differ between candidates, made before the lobby opens: the sweep starts it (contest-own-tests.ts). */
   readonly ownTests?: OwnTests;
+  /** A job's tests at the stricter levels (docs/HIRE-V2.md §10 M4): their beat and the server's own observations (hire-proctoring.ts). */
+  readonly strictTests?: StrictTests;
   // ---- contest CB (MCQs) ----
   /** MCQs in a contest: the wizard's list, the practice MCQs to copy, marks, and the candidate's sheet (contest-mcq.ts). */
   readonly mcq?: ContestMcqService;
@@ -345,6 +348,20 @@ export function contestServices(base: ContestBase): ContestServices {
   });
   // A paired phone gone quiet, or an attempt with none, is timed as third_eye_lost by the contest's sweep (§6.6).
   services.sweep.use(services.eye.sweepHook());
+  // A job's stricter tests lean on the lock, the phone and the sweep above, and are looked at in the sweep's own tick.
+  services.strictTests = new StrictTests({
+    live: base.stores.live,
+    ledger: base.ledger,
+    proctor: base.proctor,
+    proctoring: base.proctoring,
+    exams: base.exams,
+    lock,
+    eye: services.eye,
+    organisations: () => base.identity.organisationIds(),
+    ...(base.now === undefined ? {} : { now: base.now }),
+    warn: base.warn,
+  });
+  services.sweep.use(services.strictTests.sweepHook());
   // P3: the contest's own checks (docs/learn/PROOF-BUILD.md).
   const codeRounds = new CodeRounds({ stores: base.stores, exams: base.exams, keys: base.keys, ...(base.now === undefined ? {} : { now: base.now }), warn: base.warn });
   services.codeRounds = codeRounds;

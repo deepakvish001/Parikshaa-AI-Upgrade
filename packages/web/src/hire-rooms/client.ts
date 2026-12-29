@@ -78,8 +78,12 @@ export interface MyOffer {
 }
 
 export interface TestOpening {
-  readonly consent?: { readonly noticeVersion: number };
+  readonly consent?: { readonly noticeVersion: number; readonly noticeHash?: string };
   readonly camera?: boolean;
+  /** This tab's own id, for a test that runs on one device at a time (strict/device.ts). */
+  readonly deviceId?: string;
+  /** Bring here a test that is open on another device; both are recorded. */
+  readonly takeover?: boolean;
 }
 
 /** Why a call did not do what was asked, sorted by what a candidate can do about it. */
