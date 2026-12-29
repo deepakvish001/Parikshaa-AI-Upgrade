@@ -2,7 +2,7 @@ import { act, fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import AiRoom from "./AiRoom.tsx";
 import type { AiRoomView, RoomsClient } from "./client.ts";
-import { AI_ROOM, asked, at, axeProblems, broke, HOME, JUDGED, offline, openRoom, QUESTION, refused, setHidden, T0 } from "./testing.tsx";
+import { AI_ROOM, asked, at, axeProblems, broke, HOME, ID, JUDGED, offline, openRoom, QUESTION, refused, setHidden, T0 } from "./testing.tsx";
 
 /** The AI interview's room (docs/HIRE-V2.md §10 B25, B38). */
 
@@ -184,6 +184,38 @@ describe("the conversation", () => {
     expect(await screen.findByRole("heading", { name: "The interview is over" })).toBeVisible();
   });
 
+  it("finishes before the time is over, after saying what is left and what is not sent", async () => {
+    const room = after(asked(), "I would send it twice", "And in the same instant?");
+    const finishAi = vi.fn(async () => ({ ...room, status: "done" as const }));
+    const { client, refresh } = open({ ai: vi.fn(async () => room), finishAi });
+    await type("Not sent yet");
+    press("Finish");
+    const dialog = within(screen.getByRole("dialog", { name: "Finish the interview?" }));
+    expect(dialog.getByText("1 of 4 questions answered. The rest are marked as not reached, never as wrong. You cannot come back after this.")).toBeVisible();
+    expect(dialog.getByText(/What you have written and not sent will not be sent/)).toBeVisible();
+    expect(await axeProblems()).toEqual([]);
+    fireEvent.click(dialog.getByRole("button", { name: "Keep going" }));
+    expect(client.finishAi).not.toHaveBeenCalled();
+    expect(screen.getByRole("textbox", { name: "Your answer" })).toHaveValue("Not sent yet");
+    press("Finish");
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Finish" }));
+    expect(await screen.findByRole("heading", { name: "The interview is over" })).toBeVisible();
+    expect(client.finishAi).toHaveBeenCalledWith(ID);
+    expect(refresh).toHaveBeenCalled();
+    expect(screen.getByText("1 answer sent. 3 of 4 questions not reached: marked so, never as wrong.")).toBeVisible();
+    expect(document.body.textContent).not.toMatch(JUDGED);
+  });
+
+  it("says when finishing did not go through, and goes on", async () => {
+    open({ ai: vi.fn(async () => asked()), finishAi: vi.fn(async () => Promise.reject(offline())) });
+    await screen.findByText(QUESTION);
+    press("Finish");
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Finish" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(/Not sent: you are not connected/);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByRole("textbox", { name: "Your answer" })).toBeEnabled();
+  });
+
   it("asks before leaving", async () => {
     const { leave } = open({ ai: vi.fn(async () => asked()) });
     await answerBox();
@@ -200,7 +232,7 @@ describe("once it is over", () => {
     sessionStorage.setItem(`parikshaa.hire.draft.answer.${at("ai_interview").id}`, "{}");
     open({ ai: vi.fn(async () => ({ ...after(asked(), "My answer"), status: "done" })) });
     expect(await screen.findByRole("heading", { name: "The interview is over" })).toBeVisible();
-    expect(screen.getByText("1 answer sent.")).toBeVisible();
+    expect(screen.getByText("1 answer sent. 3 of 4 questions not reached: marked so, never as wrong.")).toBeVisible();
     await waitFor(() => expect(sessionStorage.length).toBe(0));
     expect(document.body.textContent).not.toMatch(JUDGED);
     expect(await axeProblems()).toEqual([]);

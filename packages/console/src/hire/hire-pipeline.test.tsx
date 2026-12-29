@@ -2,7 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { PipelineRow } from "./hire-api.ts";
-import { JOB, openHiring, pipelineOf, refusal, row, ROWS, violations, type Routes } from "./hire-fixtures.tsx";
+import { ALL, application, JOB, openHiring, pipelineOf, refusal, row, ROWS, violations, type Routes } from "./hire-fixtures.tsx";
 import { wholePipeline } from "./hire-counts.ts";
 import { chosenRows, type Filters } from "./HirePipeline.tsx";
 import { inBatches, moveFrom } from "./pipeline-actions.tsx";
@@ -185,6 +185,62 @@ describe("the applicants' page", () => {
     await user.click(screen.getByRole("button", { name: "Send the test" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("This needs 1 tests, and you have 0: 5 bought, 5 sent and not opened yet");
     expect(calls.find((c) => c.key.endsWith("/extend-test"))?.body).toEqual({ ids: ["c"], days: 5 });
+  });
+
+  describe("marking", () => {
+    const done = (id: string, name: string, detail: object): Routes => ({
+      [`GET /hire/applications/${id}`]: application({ id, name, results: [{ roundId: "r2", status: "done", score: null, detail: { graded: false, ...detail }, invitedAt: null, completedAt: null, attemptId: `att-${id}`, decidedBy: null, decidedAt: null }] }),
+    });
+    const state = { status: "done", score: null } as const;
+    const rows = [["a", "Ana Bose"], ["b", "Bala Nair"], ["c", "Chitra Das"], ["d", "Deepa Rao"]].map(([id, name]) => row(id!, name!, { roundId: "r2", current: state, rounds: { r2: state } }));
+    const four: Routes = { ...BASE, [`GET ${at}`]: pipelineOf(rows), ...done("a", "Ana Bose", { marking: "person" }), ...done("b", "Bala Nair", { marking: "person" }), ...done("c", "Chitra Das", { marking: "person" }), ...done("d", "Deepa Rao", {}) };
+    const me = { permissions: [...ALL, "attempt:grade"] };
+    const everyone = ["Ana Bose", "Bala Nair", "Chitra Das", "Deepa Rao"];
+
+    it("says what is read and whose first, marks one after another, and names who was not marked and why", async () => {
+      const { calls } = openHiring("?hire=job-be", {
+        ...four,
+        "POST /attempts/att-a/grade": { total: 4 },
+        "POST /attempts/att-b/grade": () => refusal(409, "invalid_state", "Follow-up questions are still open"),
+        "POST /attempts/att-c/grade": { total: 3 },
+      }, me);
+      await choose(...everyone);
+      await more("Mark the test (4)");
+      const box = await screen.findByRole("dialog", { name: "Mark the test of 4 candidates?" });
+      expect(within(await within(box).findByRole("list", { name: "Tests to be marked" })).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Ana Bose", "Bala Nair", "Chitra Das"]);
+      expect(box).toHaveTextContent("The AI reads the answers that have no key and no tests");
+      expect(box).toHaveTextContent("1 other test is marked without you");
+      expect(calls.some((c) => c.key.endsWith("/grade"))).toBe(false);
+      expect(await violations(box)).toEqual([]);
+      await user.click(within(box).getByRole("button", { name: "Mark 3 tests" }));
+      const left = await screen.findByRole("dialog", { name: "1 test not marked" });
+      expect(left).toHaveTextContent("2 tests marked.");
+      expect(left).toHaveTextContent("Bala Nair: Follow-up questions are still open");
+      expect(calls.filter((c) => c.key.endsWith("/grade")).map((c) => c.path)).toEqual(["/attempts/att-a/grade", "/attempts/att-b/grade", "/attempts/att-c/grade"]);
+    });
+
+    it("stops when the AI's limit is reached, and says who was not tried", async () => {
+      const { calls } = openHiring("?hire=job-be", { ...four, "POST /attempts/att-a/grade": () => refusal(402, "spend_cap_reached", "This month's AI limit is reached") }, me);
+      await choose(...everyone);
+      await more("Mark the test (4)");
+      await user.click(await screen.findByRole("button", { name: "Mark 3 tests" }));
+      const left = await screen.findByRole("dialog", { name: "3 tests not marked" });
+      expect(left).toHaveTextContent("Not tried after that: Bala Nair, Chitra Das.");
+      expect(calls.filter((c) => c.key.endsWith("/grade"))).toHaveLength(1);
+    });
+
+    it("asks nobody for one that is marked by itself, and is not offered to who may not mark", async () => {
+      const first = openHiring("?hire=job-be", four, me);
+      await choose("Deepa Rao");
+      await more("Mark the test");
+      expect(await screen.findByText(/marked by themselves, about 15 minutes/)).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /^Mark / })).toBeNull();
+      first.unmount();
+      openHiring("?hire=job-be", four);
+      await choose("Ana Bose");
+      await user.click(screen.getByRole("button", { name: "More for those chosen" }));
+      expect(screen.queryByRole("menuitem", { name: /Mark the test/ })).toBeNull();
+    });
   });
 
   it("sends the AI interview, and again only with a reason", async () => {

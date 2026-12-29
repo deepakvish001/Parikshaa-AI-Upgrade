@@ -1,7 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
+import { Download } from "lucide-react";
 import { Bars, Nums } from "./decide-kit.tsx";
 import type { JobReport, JobSummary, RejectReason } from "./hire-api.ts";
-import { Box, count, daysSince, Head, None, Pick, plural, Read, useHire } from "./hire-kit.tsx";
+import { Box, Btn, count, daysSince, Head, None, Pick, plural, Read, useHire } from "./hire-kit.tsx";
+import { reportCsv, saveBlob } from "./report-csv.ts";
 import type { HireRoute } from "./hire-nav.ts";
 import { DECLINE_REASON } from "./offer-words.ts";
 import { JOB_STATUS, REJECT_REASON, sourceName } from "./hire-words.ts";
@@ -28,6 +30,7 @@ export default function HireReports({ at }: { at: Extract<HireRoute, { page: "re
                     onPick={(id) => id !== "" && go({ page: "report", jobId: id })}
                   />
                 )}
+                {job === undefined ? null : <Export job={job} />}
               </Head>
               {jobId === undefined ? (
                 <section className="hr-box">
@@ -49,9 +52,22 @@ const busiest = (jobs: readonly JobSummary[]) => [...jobs].sort((a, b) => Number
 const standing = (j: JobSummary) => (j.status === "open" && j.publishedAt !== null ? (daysSince(j.publishedAt) === 0 ? "opened today" : `open ${plural(daysSince(j.publishedAt), "day")}`) : JOB_STATUS[j.status][0].toLowerCase());
 const days = (n: number | null) => (n === null ? "Not yet" : n < 1 ? "Under a day" : plural(Math.round(n), "day"));
 
-function Report({ jobId }: { jobId: string }) {
+function useReport(jobId: string) {
   const { api } = useHire();
-  const report = useQuery({ queryKey: ["hire", "report", jobId], queryFn: () => api.report(jobId) });
+  return useQuery({ queryKey: ["hire", "report", jobId], queryFn: () => api.report(jobId) });
+}
+function Export({ job }: { job: JobSummary }) {
+  const { data } = useReport(job.id);
+  if (data === undefined || data.applied === 0) return null;
+  return (
+    <Btn icon={Download} onClick={() => saveBlob(new Blob([reportCsv(job.title, data)], { type: "text/csv" }), `${job.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "job"}-report.csv`)}>
+      Export
+    </Btn>
+  );
+}
+
+function Report({ jobId }: { jobId: string }) {
+  const report = useReport(jobId);
   return (
     <Read query={report} what="Counting">
       {(r) => (r.applied === 0 ? <section className="hr-box"><None>Nobody has applied yet. The figures start with the first application.</None></section> : <Figures r={r} />)}
