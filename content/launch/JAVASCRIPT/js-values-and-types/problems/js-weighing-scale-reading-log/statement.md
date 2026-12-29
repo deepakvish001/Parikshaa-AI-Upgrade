@@ -1,6 +1,4 @@
-A grain shop has a digital weighing scale. It saves every reading in a log. A reading is a JavaScript number, but two of them are unusual: the scale saves `NaN` when it cannot read the weight, and `-0` when something is pulled up from an empty pan. `-0` is a different sign from `0`: the shopkeeper wants to see it.
-
-**Write `scaleReport(readings)`.** It returns an array of three numbers:
+**Write `scaleReport(readings)`.** It returns an array of three numbers about a weighing scale's readings:
 
 1. how many readings are `NaN`;
 2. how many readings are `-0` (a plain `0` does not count);
