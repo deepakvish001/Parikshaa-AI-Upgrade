@@ -1,15 +1,13 @@
-Nagpur ka ek kirana depot apne orders ek table mein rakhta hai: har order ki ek row, har item ka ek column, har cell mein boriyan. **Negative** number ka matlab hai ki boriyan wapas aayin. Zyadatar orders chhote hain, par shaadi ka halwai hazaar guna zyada maang sakta hai, aur tab saare aam orders ek jaise dikhte hain.
+Order quantities ko aise scale karo ki ek bada order baaki sab ko chapta na kare: signed log se dabao, phir sirf **purane** orders se robust scaling karo. Table mein har order ki ek row aur har item ka ek column hai; **negative** number matlab bore wapas aaye.
 
-Depot har column ko do steps mein theek karta hai. Pehle har number ko dabaya jaata hai, bade ko sabse zyada, aur uska sign wahi rehta hai. Yahan $\log$ natural log hai:
+Pehle har number ko dabao, bade ko sabse zyada, sign waisa hi rakho. $\log$ natural log hai:
 
 $$g(x) = \text{sign}(x) \cdot \log(1 + |x|)$$
 
-Phir **purane** orders ke dabe hue numbers se har column $j$ ka ek beech aur ek chaudai milti hai. $Q_p$ us column ke dabe hue purane numbers ka quantile hai:
+Phir har column $j$ ke dabe hue **purane** numbers ek middle aur ek width dete hain. $Q_p$ unka quantile hai:
 
 $$z = \frac{g(x) - Q_{0.5}}{Q_{0.75} - Q_{0.25}}$$
 
-$Q_p$ ke liye $n$ numbers ko sort karo aur position $p \cdot (n - 1)$ par jao, ginti 0 se. Agar wo do numbers ke beech pade, to unke beech ki seedhi line wali value lo. Agar chaudai $Q_{0.75} - Q_{0.25}$ 0 ho, to uski jagah 1 se divide karo.
+$Q_p$ ke liye $n$ numbers sort karo aur position $p \cdot (n - 1)$ par jao, 0 se ginkar. Do numbers ke beech ho to unke beech seedhi line wali value lo. Width $Q_{0.75} - Q_{0.25}$ 0 ho to 1 se bhaag do.
 
-**`calm_orders(old, new)` likho.** `old` shape `(n, d)` ka integer array hai aur `new` shape `(m, d)` ka. Shape `(m, d)` ka float array return karo jismein `new` ke har cell ka $z$ ho. Naye orders se koi beech ya chaudai nahi badalni chahiye. Inputs ko mat badalna.
-
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+**`calm_orders(old, new)` likho.** `old` shape `(n, d)` ka integer array hai aur `new` shape `(m, d)` ka. `new` ke har cell ke $z$ wala `(m, d)` shape ka **float array return karo**. Naye orders se koi middle ya width nahi badalni chahiye. Inputs mat badalna.
