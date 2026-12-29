@@ -180,6 +180,8 @@ export interface Briefing {
   readonly level?: TestLevel;
   readonly aiRule?: AiRule;
   readonly setupMinutes?: number;
+  /** It opens only in Safe Exam Browser; absent from an older server. */
+  readonly safeBrowser?: boolean;
 }
 
 /** The paper itself, as the instructions describe it: a briefing without who, when, or what opening asks. */

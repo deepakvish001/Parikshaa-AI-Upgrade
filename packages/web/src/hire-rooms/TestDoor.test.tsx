@@ -22,9 +22,10 @@ vi.mock("../screen.ts", async (real) => {
   const share = { stream: {} as MediaStream, onEnded: (l: () => void) => seams.screenEnded.push(l), stop: seams.shareStop };
   return { ...(await real<object>()), shareScreen: vi.fn(async () => ((seams.shared = true), share)), currentShare: () => (seams.shared ? share : null) };
 });
-const Exam = ({ onExpired, onward }: AppProps) => (
+const Exam = ({ opened, onExpired, onward }: AppProps) => (
   <div>
     The exam page
+    <p>token {opened}</p>
     <button type="button" onClick={onExpired}>
       Token over
     </button>
@@ -54,6 +55,8 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  localStorage.clear();
+  sessionStorage.clear();
 });
 
 describe("the steps", () => {
@@ -191,6 +194,73 @@ describe("going on with it", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Token over" }));
     await waitFor(() => expect(openTest).toHaveBeenCalledTimes(2));
     expect(await screen.findByText("The exam page")).toBeVisible();
+  });
+});
+
+/** A round that says how strictly the test is watched (lane L5). */
+const strict: Briefing = {
+  ...BRIEFING,
+  level: "maximum",
+  setupMinutes: 5,
+  proctoring: { identity: true, snapshotEverySeconds: 60, browserEvents: true, screenShare: true, audio: true, fullscreen: { enforce: true, autoSubmitAfter: 5 }, singleDevice: true, thirdEye: { everySeconds: 30 } },
+  notice: { ...BRIEFING.notice!, hash: "a".repeat(64), test: { lines: ["Pictures of your screen are taken"], automatic: ["The test is handed in at the fifth exit"], hi: { lines: ["आपकी स्क्रीन की तस्वीरें ली जाती हैं"], automatic: ["पाँचवीं बार पर टेस्ट जमा हो जाता है"] } } },
+};
+
+describe("a test whose round says how it is watched", () => {
+  beforeEach(() => {
+    Object.assign(navigator, { mediaDevices: { getDisplayMedia: vi.fn(), getUserMedia: vi.fn() } });
+    document.documentElement.requestFullscreen = vi.fn(async () => undefined);
+  });
+
+  it("says every line of it, checks the computer, and opens it by the notice's hash for this tab, with the token itself", async () => {
+    vi.mocked(openCamera).mockResolvedValue({ stream: { getVideoTracks: () => [] } as unknown as MediaStream, capture: () => "", onEnded: () => undefined, stop: seams.cameraStop });
+    const { client } = open({ briefing: vi.fn(async () => strict) });
+    expect(await screen.findByText("Pictures of your screen are taken")).toBeVisible();
+    expect(screen.getByText("The test is handed in at the fifth exit")).toBeVisible();
+    expect(await axeProblems()).toEqual([]);
+    press("हिन्दी में पढ़ें");
+    expect(await screen.findByText("पाँचवीं बार पर टेस्ट जमा हो जाता है")).toBeVisible();
+    press("Read in English");
+    fireEvent.click(screen.getByRole("checkbox"));
+    press("Next");
+    fireEvent.click(await screen.findByRole("button", { name: "Allow the camera" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Share my whole screen" }));
+    fireEvent.click(await screen.findByRole("button", { name: /microphone/i }));
+    await waitFor(() => expect(document.querySelector<HTMLButtonElement>(".step-actions button")).toBeEnabled());
+    fireEvent.click(document.querySelector<HTMLButtonElement>(".step-actions button")!);
+    expect(await screen.findByText(/5 more minutes for linking your phone/)).toBeVisible();
+    fireEvent.click(screen.getByRole("checkbox", { name: "I have read the rules, and I know how this test is watched." }));
+    press("Start the test");
+    expect(await screen.findByText("token eyJ1")).toBeVisible();
+    expect(client.openTest).toHaveBeenCalledWith(ID, { consent: { noticeVersion: 2, noticeHash: "a".repeat(64) }, camera: true, deviceId: expect.stringMatching(/^[A-Za-z0-9_-]{8,64}$/) });
+  });
+
+  it("asks before it brings the test here from another device, and asks for that once", async () => {
+    const openTest = vi.fn().mockRejectedValueOnce(no("device_in_use", { lastSeenAt: new Date(T0).toISOString() })).mockRejectedValueOnce(offline()).mockResolvedValue({ token: "eyJ1", attemptId: "a", resumed: true });
+    open({ briefing: vi.fn(async () => ({ ...strict, started: true })), openTest });
+    fireEvent.click(await screen.findByRole("button", { name: "Go on with the test" }));
+    expect(await screen.findByRole("heading", { name: "This test is open on another device" })).toBeVisible();
+    expect(await axeProblems()).toEqual([]);
+    press("Bring the test here");
+    fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
+    expect(await screen.findByText("The exam page")).toBeVisible();
+    expect(openTest.mock.calls.map((c) => (c[1] as { takeover?: boolean }).takeover)).toEqual([undefined, true, undefined]);
+  });
+});
+
+describe("a test that opens only in Safe Exam Browser", () => {
+  it.each([
+    ["as its briefing says", { briefing: vi.fn(async () => ({ ...plain, safeBrowser: true })) }],
+    ["as opening it says", { briefing: vi.fn(async () => ({ ...plain, started: true })), openTest: vi.fn(async () => Promise.reject(no("safe_browser_required"))) }],
+  ])("gives the way in, %s", async (_, over) => {
+    const { client } = open({ ...over, safeBrowser: vi.fn(async () => ({ open: "sebs://x/config?entry=1", file: "https://x/config?entry=1", expiresAt: new Date(T0).toISOString() })) });
+    const go = screen.queryByRole("button", { name: "Go on with the test" }) ?? (await Promise.race([screen.findByRole("button", { name: "Go on with the test" }).catch(() => null), screen.findByRole("heading", { name: /Safe Exam Browser/ }).then(() => null)]));
+    if (go !== null) fireEvent.click(go);
+    expect(await screen.findByRole("heading", { name: "This test opens in Safe Exam Browser" })).toBeVisible();
+    expect(client.safeBrowser).not.toHaveBeenCalled();
+    press("Get it ready");
+    expect(await screen.findByRole("link", { name: "Open Safe Exam Browser" })).toHaveAttribute("href", "sebs://x/config?entry=1");
+    expect(await axeProblems()).toEqual([]);
   });
 });
 

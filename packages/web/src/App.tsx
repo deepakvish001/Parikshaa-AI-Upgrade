@@ -2,7 +2,6 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type React
 import { lazy } from "./lazy-chunk.ts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { CandidateQuestion } from "@parikshaa/core/browser";
-import { DemoClient } from "./demo.ts";
 import { ApiError, ParikshaaClient, type Announcement, type CandidatePart, type CandidateState } from "./api.ts";
 import { inline } from "@parikshaa/brand/markdown";
 import { AnswerInput } from "./components/AnswerInput.tsx";
@@ -19,6 +18,15 @@ const AiInterviewPage = lazy(() => import("./components/AiInterview.tsx").then((
 const InterviewPage = lazy(() => import("./components/PublicPages.tsx").then((m) => ({ default: m.InterviewPage })));
 const OfferPage = lazy(() => import("./components/PublicPages.tsx").then((m) => ({ default: m.OfferPage })));
 const StatusPage = lazy(() => import("./components/PublicPages.tsx").then((m) => ({ default: m.StatusPage })));
+/** The practice test: the exam screen on a sample paper, answered in the browser alone. Few open it, so it is not in the first file. */
+const Practice = lazy(() =>
+  import("./demo.ts").then(({ DemoClient }) => ({
+    default: function Practice() {
+      const [client] = useState(() => new DemoClient().asClient());
+      return <Screens client={client} />;
+    },
+  })),
+);
 /** Only a job's stricter test, or a question that says what the AI rule is, loads these. */
 const StrictTest = lazy(() => import("./strict/StrictTest.tsx"));
 const AiRuleNote = lazy(() => import("./strict/AiRuleNote.tsx"));
@@ -144,9 +152,13 @@ function rememberToken(token: string | null): void {
 const isInviteCode = (value: string) => !value.startsWith("eyJ") && value.split(".").length === 3;
 
 
-/** `onExpired`, `onward`: for a page that opened the test itself (an applicant's, hire-rooms/TestDoor.tsx): the token ran out; where to go once it is over. */
+/**
+ * `opened`, `onExpired`, `onward`: for a page that opened the test itself (an applicant's, hire-rooms/TestDoor.tsx): the
+ * attempt's token, held in memory alone; what to do when it runs out; where to go once the test is over.
+ */
 export interface AppProps {
   readonly client?: ParikshaaClient;
+  readonly opened?: string;
   readonly onExpired?: () => void;
   readonly onward?: ReactNode;
 }
@@ -154,10 +166,9 @@ export interface AppProps {
 export function App(props: AppProps = {}) {
   useLook();
   usePageTheme(true);
-  const query = props.client === undefined ? new URLSearchParams(window.location.search) : null;
+  const query = props.client === undefined && props.opened === undefined ? new URLSearchParams(window.location.search) : null;
   const scorecard = query?.get("scorecard") ?? null;
-  // The practice test: the exam screen on a sample paper, answered in the browser alone.
-  const [demo] = useState(() => (query?.has("demo") === true ? new DemoClient().asClient() : null));
+  const [demo] = useState(() => query?.has("demo") === true);
   const shortlist = query?.get("shortlist") ?? null;
   const report = query?.get("report") ?? null;
   const apply = query?.get("apply") ?? null;
@@ -199,18 +210,22 @@ export function App(props: AppProps = {}) {
         <Suspense fallback={null}>
           <StatusPage code={status} />
         </Suspense>
+      ) : demo ? (
+        <Suspense fallback={null}>
+          <Practice />
+        </Suspense>
       ) : (
-        <Screens {...props} {...(demo === null ? {} : { client: demo })} />
+        <Screens {...props} />
       )}
     </PreferencesProvider>
   );
 }
 
-function Screens({ client: injected, onExpired: reopen, onward }: AppProps) {
+function Screens({ client: injected, opened: given, onExpired: reopen, onward }: AppProps) {
   const [invite, setInvite] = useState<string | null>(() =>
-    injected === undefined ? takeFromUrl("invite", INVITE_KEY) : null,
+    injected === undefined && given === undefined ? takeFromUrl("invite", INVITE_KEY) : null,
   );
-  const [token, setToken] = useState<string | null>(() => (injected === undefined ? takeFromUrl("token", TOKEN_KEY) : null));
+  const [token, setToken] = useState<string | null>(() => given ?? (injected === undefined ? takeFromUrl("token", TOKEN_KEY) : null));
 
   const client = useMemo(
     () => injected ?? (token === null ? null : new ParikshaaClient(token)),

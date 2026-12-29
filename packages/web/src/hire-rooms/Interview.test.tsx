@@ -1,10 +1,10 @@
-import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RoomsClient } from "./client.ts";
 import InterviewTime from "./InterviewTime.tsx";
 import LiveRoom from "./LiveRoom.tsx";
 import { at, axeProblems, broke, HOME, ID, INTERVIEW, JUDGED, LIVE, offline, openRoom, refused, T0 } from "./testing.tsx";
-import { callAddress } from "./VideoCall.tsx";
+import { callAddress, CallLink } from "./CallLink.tsx";
 
 /** The interview with people: its time, and its room (docs/HIRE-V2.md §10 P10, B25, B27). */
 
@@ -109,13 +109,24 @@ describe("the room", () => {
   const box = () => screen.findByRole("textbox", { name: "Shared code" });
   const wait = (ms: number) => act(async () => void (await vi.advanceTimersByTimeAsync(ms)));
 
-  it("has the problem, the code and the call's link, and nothing of the panel's", async () => {
+  it("has the problem, the code and the call, asked for with the session, and nothing of the panel's", async () => {
+    sessionStorage.setItem("parikshaa.candidate", "pc_x");
+    const asked = vi.fn(async () => new Response(JSON.stringify({ provider: null, opensAt: "", closesAt: "", open: true, people: [], phone: { linked: false, label: null }, outside: { url: LIVE.meetingUrl, since: null }, recording: { on: false, notice: null, answer: null } })));
+    vi.stubGlobal("fetch", asked);
     inside();
     expect(await screen.findByText("first")).toBeVisible();
+    expect(await screen.findByRole("link", { name: "Join the video call" })).toHaveAttribute("href", LIVE.meetingUrl);
+    expect(asked).toHaveBeenCalledWith(`/api/candidate/applications/${ID}/interview/video`, expect.objectContaining({ headers: { authorization: "Bearer pc_x" } }));
+    expect(document.body.textContent).not.toMatch(JUDGED);
+    expect(await axeProblems()).toEqual([]);
+    vi.unstubAllGlobals();
+  });
+
+  it("still has the way to the call when the part with the video does not come", async () => {
+    render(<CallLink applicationId={ID} meetingUrl={LIVE.meetingUrl} interviewer="Meghna Bose" />);
     const call = screen.getByRole("link", { name: "Join the call" });
     expect(call).toHaveAttribute("href", "https://meet.example.com/abc");
     expect(call).toHaveAttribute("rel", "noopener noreferrer");
-    expect(document.body.textContent).not.toMatch(JUDGED);
     expect(await axeProblems()).toEqual([]);
   });
 
