@@ -1,0 +1,392 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-permissions-for-night-jobs",
+  "version": 1,
+  "title": "What to ask the client for",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "apis",
+      "security"
+    ],
+    "patterns": [
+      "oauth-scopes",
+      "least-privilege"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of API scopes, where each call needs named permissions.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Signing in to an API",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `rules`, `granted` and `calls`. `granted` may be empty. The `needs` of a rule may be empty.",
+  "output_format": "For every case one line of JSON: `refused`, `unknown` and `ask`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of rules ≤ 40`\n- `1 ≤ number of calls ≤ 60`\n- `0 ≤ needs of one rule ≤ 4`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "rules",
+      "type": "int",
+      "min": 0,
+      "max": 40,
+      "note": "number of rules"
+    },
+    {
+      "name": "calls",
+      "type": "int",
+      "min": 1,
+      "max": 60,
+      "note": "number of calls"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A list with nothing in it is printed as [].",
+    "ties": "When two rules fit a call, the one that stands first in the list counts.",
+    "case": "Permissions, methods and paths are compared letter by letter."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-inside-the-text.py"
+      },
+      "expect": "WA",
+      "why": "Searches the word inside the whole text, so ledgers.read is found in ledgers.read.totals and the job is refused at night."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-for-read-and-write.py"
+      },
+      "expect": "WA",
+      "why": "Puts every missing word on the list, so the client is asked for reading although writing brings it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-that-write-reads.py"
+      },
+      "expect": "WA",
+      "why": "Does not count a write as a read, so calls that work today are listed as refused."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-rule-that-fits.py"
+      },
+      "expect": "WA",
+      "why": "Lets a later, wider rule replace the first one that fits."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"rules\": [{\"call\": \"GET /v1/clients/{client}/ledgers\", \"needs\": [\"ledgers.read\"]}, {\"call\": \"POST /v1/vouchers\", \"needs\": [\"vouchers.write\"]}], \"granted\": \"ledgers.read\", \"calls\": [\"GET /v1/clients/C104/ledgers?page=2\", \"POST /v1/vouchers\", \"GET /v1/bills\"]}\n",
+          "expected": "{\"ask\": [\"vouchers.write\"], \"refused\": [\"POST /v1/vouchers\"], \"unknown\": [\"GET /v1/bills\"]}\n",
+          "explanation": "The first call is allowed today. The second needs `vouchers.write`, which we do not have. No rule speaks of `GET /v1/bills`."
+        },
+        {
+          "input": "2\n{\"rules\": [{\"call\": \"GET /v1/clients/{client}/ledgers\", \"needs\": [\"ledgers.read\"]}, {\"call\": \"POST /v1/clients/{client}/vouchers\", \"needs\": [\"vouchers.write\", \"ledgers.read\"]}, {\"call\": \"GET /v1/vouchers/{id}\", \"needs\": [\"vouchers.read\"]}], \"granted\": \"ledgers.read.totals bills.write\", \"calls\": [\"GET /v1/clients/C104/ledgers?page=2\", \"GET /v1/vouchers/88\", \"POST /v1/clients/C104/vouchers\", \"GET /v1/bills\"]}\n{\"rules\": [{\"call\": \"GET /v1/clients/me\", \"needs\": []}, {\"call\": \"GET /v1/clients/{client}\", \"needs\": [\"tax.read\"]}], \"granted\": \"tax.write\", \"calls\": [\"GET /v1/clients/me\", \"GET /v1/clients/C7\"]}\n",
+          "expected": "{\"ask\": [\"ledgers.read\", \"vouchers.write\"], \"refused\": [\"GET /v1/clients/C104/ledgers?page=2\", \"GET /v1/vouchers/88\", \"POST /v1/clients/C104/vouchers\"], \"unknown\": [\"GET /v1/bills\"]}\n{\"ask\": [], \"refused\": [], \"unknown\": []}\n",
+          "explanation": "Case 1: `ledgers.read.totals` is not `ledgers.read`. The jobs need `vouchers.read` and `vouchers.write`; asking for `vouchers.write` covers both. Case 2: the first call fits the first rule, which needs nothing. The second needs `tax.read`, and `tax.write` brings it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rules\": [], \"granted\": \"\", \"calls\": [\"GET /v1/bills\"]}\n",
+          "note": "no rules at all"
+        },
+        {
+          "input": "1\n{\"rules\": [{\"call\": \"GET /v1/bills\", \"needs\": [\"bills.read\"]}], \"granted\": \"\", \"calls\": [\"GET /v1/bills\"]}\n",
+          "note": "one rule, one word, nothing granted"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rules\": [{\"call\": \"GET /v1/bills\", \"needs\": [\"bills.read\", \"tax.read\"]}], \"granted\": \"bills.read\", \"calls\": [\"GET /v1/bills\"]}\n",
+          "note": "one of two needed words is there"
+        },
+        {
+          "input": "1\n{\"rules\": [{\"call\": \"GET /v1/clients/{client}\", \"needs\": [\"tax.read\"]}], \"granted\": \"\", \"calls\": [\"GET /v1/clients\", \"GET /v1/clients/C7/ledgers\", \"GET /v1/clients/C7\"]}\n",
+          "note": "a path one part longer or shorter does not fit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"rules\": [{\"call\": \"GET /v1/bills\", \"needs\": [\"bills.read\"]}], \"granted\": \"bills.readers old.bills.read bills\", \"calls\": [\"GET /v1/bills\"]}\n{\"rules\": [{\"call\": \"GET /v1/bills\", \"needs\": [\"bills.read\"]}], \"granted\": \"old.bills.write bills.write.draft\", \"calls\": [\"GET /v1/bills\"]}\n",
+          "note": "words that only contain the needed one"
+        },
+        {
+          "input": "1\n{\"rules\": [{\"call\": \"POST /v1/bills\", \"needs\": [\"bills.write\"]}], \"granted\": \"bills.read\", \"calls\": [\"POST /v1/bills\", \"POST /v1/bills\"]}\n",
+          "note": "reading does not bring writing"
+        },
+        {
+          "input": "2\n{\"rules\": [{\"call\": \"GET /v1/clients/me\", \"needs\": []}, {\"call\": \"GET /v1/clients/{client}\", \"needs\": [\"tax.read\"]}], \"granted\": \"\", \"calls\": [\"GET /v1/clients/me\"]}\n{\"rules\": [{\"call\": \"GET /v1/clients/{client}\", \"needs\": [\"tax.read\"]}, {\"call\": \"GET /v1/clients/me\", \"needs\": []}], \"granted\": \"\", \"calls\": [\"GET /v1/clients/me\"]}\n",
+          "note": "two rules fit: the first counts, in both orders"
+        },
+        {
+          "input": "1\n{\"rules\": [{\"call\": \"GET /v1/bills\", \"needs\": [\"bills.read\"]}], \"granted\": \"bills.read\", \"calls\": [\"GET /v1/bills?next=/v1/tax\", \"POST /v1/bills?x=1\"]}\n",
+          "note": "slashes after the question mark are not parts of the path"
+        },
+        {
+          "input": "1\n{\"rules\": [{\"call\": \"GET /v1/bills\", \"needs\": [\"bills.read\"]}, {\"call\": \"POST /v1/bills\", \"needs\": [\"bills.write\"]}, {\"call\": \"GET /v1/tax\", \"needs\": [\"tax.read\"]}], \"granted\": \"ledgers.read tax.read\", \"calls\": [\"GET /v1/bills\", \"POST /v1/bills\", \"GET /v1/tax\"]}\n",
+          "note": "read from one call and write from another: ask once"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          5,
+          "write"
+        ],
+        [
+          4,
+          40,
+          5,
+          "odd"
+        ],
+        [
+          5,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          6,
+          "write"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          80,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          80,
+          60,
+          "write"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          12,
+          "odd"
+        ],
+        [
+          22,
+          100,
+          12,
+          "write"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "We have `ledgers.read.totals` and the call needs `ledgers.read`. Is it allowed? Search for whole words, not inside the text.",
+    "Do it in small steps: does this call fit this rule, which rule is the first, and which of its words are missing.",
+    "Collect every missing word in a set over all calls. At the end leave out each `x.read` when `x.write` is in the set as well."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(c · r · p) per case",
+      "space": "O(c)",
+      "summary": "Turn every rule into a pattern, find each call's rule with it, and add to what we have every read that a write brings."
+    },
+    {
+      "name": "optimal",
+      "time": "O(c · r · p) per case",
+      "space": "O(c)",
+      "summary": "For each call take the first rule that fits part by part, and collect the needed words that neither we nor a write of ours cover."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What do you prepare before you ask a client to allow your program?",
+    "back": "The list of calls it makes, the permissions each needs, and the smallest set that is missing. Compare whole words, and do not ask for read when write brings it."
+  },
+  "related": [
+    "fde-ledger-key-in-the-log",
+    "fde-night-copy-stops-midway",
+    "web-sign-in-with-town-id"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Client se kya maangna hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `rules`, `granted` aur `calls`. `granted` khaali ho sakta hai. Kisi rule ka `needs` khaali ho sakta hai.",
+      "output_format": "Har case ke liye JSON ki ek line: `refused`, `unknown` aur `ask`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of rules ≤ 40`\n- `1 ≤ number of calls ≤ 60`\n- `0 ≤ needs of one rule ≤ 4`",
+      "statement_rules": {
+        "output_when_empty": "Jis list mein kuch nahi, wo [] print hoti hai.",
+        "ties": "Do rules ek call se mile, to jo list mein pehle hai wahi ginta hai.",
+        "case": "Permissions, methods aur paths letter by letter milaye jaate hain."
+      },
+      "hints": [
+        "Hamare paas `ledgers.read.totals` hai aur call ko `ledgers.read` chahiye. Chalegi? Poore word dhoondho, text ke andar nahi.",
+        "Chhote steps mein karo: ye call is rule se milti hai ya nahi, pehla rule kaunsa hai, aur uske kaunse words nahi hain.",
+        "Saari calls ke missing words ek set mein jodo. Aakhir mein har `x.read` ko chhod do jab `x.write` bhi set mein ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har rule ko pattern bana do, usse har call ka rule dhoondho, aur jo hamare paas hai usmein har write ke saath aane wala read jod do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har call ke liye pehla rule lo jo hissa dar hissa milta ho, aur wo zaroori words jodo jo na hamare paas hain na hamare kisi write se milte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli call aaj hi chalegi. Doosri ko `vouchers.write` chahiye, jo hamare paas nahi hai. `GET /v1/bills` ke baare mein koi rule nahi hai."
+            },
+            {
+              "explanation": "Case 1: `ledgers.read.totals` aur `ledgers.read` alag hain. Jobs ko `vouchers.read` aur `vouchers.write` dono chahiye; `vouchers.write` maangne se dono mil jaate hain. Case 2: pehli call pehle rule se milti hai, jise kuch nahi chahiye. Doosri ko `tax.read` chahiye, aur wo `tax.write` ke saath aa jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Client se apne program ke liye permission maangne se pehle kya taiyaar karte ho?",
+        "back": "Program ki calls ki list, har call ko kaunsi permissions chahiye, aur jo nahi hain unka sabse chhota set. Poore words milao, aur write ke saath read alag se mat maango."
+      }
+    }
+  }
+}

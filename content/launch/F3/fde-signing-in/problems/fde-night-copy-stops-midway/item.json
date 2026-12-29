@@ -1,0 +1,388 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-night-copy-stops-midway",
+  "version": 1,
+  "title": "The night copy that stops midway",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "apis",
+      "security"
+    ],
+    "patterns": [
+      "token-expiry",
+      "refresh-early"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of keeping an access token and renewing it shortly before it ends.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Signing in to an API",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one night as JSON: `signins`, the answers to your sign-ins in order, each with `takes` (the seconds the call takes) and `expires_in`; and `work`, the seconds each ledger takes to copy. After the last sign-in answer the service repeats it.",
+  "output_format": "For every night one line of JSON: `tokens`, the token given for each ledger; `signins`, the time at which each sign-in began.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of ledgers ≤ 100`\n- `1 ≤ number of sign-in answers ≤ 20`\n- `0 ≤ takes ≤ 100, 1 ≤ expires_in ≤ 7200`\n- `0 ≤ work of one ledger ≤ 4000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "takes",
+      "type": "int",
+      "min": 0,
+      "max": 100,
+      "note": "seconds"
+    },
+    {
+      "name": "expires_in",
+      "type": "int",
+      "min": 1,
+      "max": 7200,
+      "note": "seconds"
+    },
+    {
+      "name": "work",
+      "type": "int",
+      "min": 0,
+      "max": 4000,
+      "note": "seconds"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one ledger, so there is at least one sign-in.",
+    "ties": "Life left equal to the margin means: sign in again."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-until-the-last-second.py"
+      },
+      "expect": "WA",
+      "why": "Uses the token up to its last second, so it can end while the call for the next ledger is on its way."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-after-the-answer.py"
+      },
+      "expect": "WA",
+      "why": "Counts the life from the moment the answer came, so after a slow sign-in the token is believed to live too long."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-sixty.py"
+      },
+      "expect": "WA",
+      "why": "Takes a margin of 60 seconds from a token that lives only 50, so it signs in again before every single ledger."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"signins\": [{\"takes\": 5, \"expires_in\": 600}], \"work\": [300, 400, 100, 20]}\n",
+          "expected": "{\"signins\": [0, 705], \"tokens\": [\"t1\", \"t1\", \"t2\", \"t2\"]}\n",
+          "explanation": "The sign-in takes until second 5. The third ledger begins at 705, long after the end of `t1` at 600, so `get()` signs in again."
+        },
+        {
+          "input": "2\n{\"signins\": [{\"takes\": 5, \"expires_in\": 600}], \"work\": [300, 235, 100, 20]}\n{\"signins\": [{\"takes\": 1, \"expires_in\": 40}], \"work\": [10, 8, 30, 5]}\n",
+          "expected": "{\"signins\": [0, 540], \"tokens\": [\"t1\", \"t1\", \"t2\", \"t2\"]}\n{\"signins\": [0, 49], \"tokens\": [\"t1\", \"t1\", \"t1\", \"t2\"]}\n",
+          "explanation": "Night 1: `t1` lives until 600, so it is renewed from 540 on, and the third ledger begins at exactly 540. Night 2: the margin is half of 40, that is 20. The third ledger begins at 19, one second before that, and the fourth at 49."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"signins\": [{\"takes\": 0, \"expires_in\": 3600}], \"work\": [0]}\n",
+          "note": "one ledger"
+        },
+        {
+          "input": "1\n{\"signins\": [{\"takes\": 0, \"expires_in\": 1}], \"work\": [0, 0, 1, 0]}\n",
+          "note": "a token that lives one second"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"signins\": [{\"takes\": 0, \"expires_in\": 600}], \"work\": [540, 5]}\n{\"signins\": [{\"takes\": 0, \"expires_in\": 600}], \"work\": [539, 5]}\n",
+          "note": "exactly 60 seconds left, and 61"
+        },
+        {
+          "input": "3\n{\"signins\": [{\"takes\": 0, \"expires_in\": 119}], \"work\": [59, 1, 1, 5]}\n{\"signins\": [{\"takes\": 0, \"expires_in\": 120}], \"work\": [59, 1, 1, 5]}\n{\"signins\": [{\"takes\": 0, \"expires_in\": 121}], \"work\": [59, 1, 1, 5]}\n",
+          "note": "a life of 119, 120 and 121: where the margin changes"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"signins\": [{\"takes\": 100, \"expires_in\": 300}], \"work\": [130, 10, 10, 10]}\n",
+          "note": "a slow sign-in uses up part of the life"
+        },
+        {
+          "input": "1\n{\"signins\": [{\"takes\": 2, \"expires_in\": 600}], \"work\": [4000, 10, 10]}\n",
+          "note": "one ledger that is longer than the token's life"
+        },
+        {
+          "input": "1\n{\"signins\": [{\"takes\": 1, \"expires_in\": 3600}, {\"takes\": 1, \"expires_in\": 90}], \"work\": [3600, 40, 10, 10, 30]}\n",
+          "note": "the second token has another life than the first"
+        },
+        {
+          "input": "1\n{\"signins\": [{\"takes\": 0, \"expires_in\": 50}], \"work\": [0, 0, 0, 0, 24, 0, 1, 0]}\n",
+          "note": "many ledgers in the same second share one token"
+        },
+        {
+          "input": "1\n{\"signins\": [{\"takes\": 100, \"expires_in\": 60}], \"work\": [0, 0, 5]}\n",
+          "note": "the sign-in is slower than the token's whole life"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          8,
+          "short"
+        ],
+        [
+          4,
+          40,
+          8,
+          "slow"
+        ],
+        [
+          5,
+          40,
+          12,
+          "short"
+        ],
+        [
+          6,
+          60,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          100,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          100,
+          "short"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          20,
+          "slow"
+        ],
+        [
+          22,
+          200,
+          20,
+          "short"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The sign-in begins at second 100, takes 5 seconds, and the token lives 600. From which second on do you want a new one?",
+    "One number is enough beside the token: the time from which it is too old to give out.",
+    "Ask the clock before the sign-in, not after it. Then the number is `before + expires_in - min(60, expires_in // 2)`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) per night",
+      "space": "O(n)",
+      "summary": "Play the night on paper: before each ledger work out how much life the last token has left and compare it with its margin."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per night",
+      "space": "O(1)",
+      "summary": "Keep the token and the one time from which it must be renewed; every get compares the clock with that time."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you keep an access token that ends after some time?",
+    "back": "Remember it with one time: the moment before the sign-in, plus its life, minus a small margin. From that time on, sign in again. For short lives the margin must be small too."
+  },
+  "related": [
+    "fde-permissions-for-night-jobs",
+    "fde-first-bill-arrives-empty",
+    "fde-twenty-programs-at-nine"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Raat ki copy jo beech mein ruk jaati hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek raat JSON mein hai: `signins`, tumhare sign in ke jawab kram se, har ek mein `takes` (call kitne second leti hai) aur `expires_in`; aur `work`, har ledger ki copy mein kitne second lagte hain. Aakhri jawab ke baad service usi ko dohraati hai.",
+      "output_format": "Har raat ke liye JSON ki ek line: `tokens`, har ledger ke liye diya gaya token; `signins`, har sign in kis time par shuru hua.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of ledgers ≤ 100`\n- `1 ≤ number of sign-in answers ≤ 20`\n- `0 ≤ takes ≤ 100, 1 ≤ expires_in ≤ 7200`\n- `0 ≤ work of one ledger ≤ 4000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek ledger hamesha hota hai, isliye kam se kam ek sign in bhi.",
+        "ties": "Bachi zindagi margin ke barabar hai, to phir se sign in karo."
+      },
+      "hints": [
+        "Sign in second 100 par shuru hota hai, 5 second leta hai, aur token 600 jeeta hai. Kis second se naya chahiye?",
+        "Token ke saath ek hi number kaafi hai: wo time jiske baad use dena theek nahi.",
+        "Ghadi sign in se pehle dekho, baad mein nahi. Phir wo number hai `before + expires_in - min(60, expires_in // 2)`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Raat ko kaagaz par chalao: har ledger se pehle nikalo ki pichhle token ki kitni zindagi bachi hai aur use margin se milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Token aur wo ek time rakho jiske baad use renew karna hai; har get ghadi ko usi time se milata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sign in second 5 tak chalta hai. Teesra ledger 705 par shuru hota hai, `t1` ke 600 par khatam hone ke bahut baad, isliye `get()` phir se sign in karta hai."
+            },
+            {
+              "explanation": "Raat 1: `t1` 600 tak jeeta hai, isliye 540 se renew hota hai, aur teesra ledger theek 540 par shuru hota hai. Raat 2: margin 40 ka aadha, yaani 20 hai. Teesra ledger 19 par shuru hota hai, usse ek second pehle, aur chautha 49 par."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Jo access token kuch time baad khatam hota hai, use kaise rakhte ho?",
+        "back": "Uske saath ek time yaad rakho: sign in se pehle ka pal, plus uski zindagi, minus chhota margin. Us time ke baad phir sign in karo. Zindagi chhoti ho to margin bhi chhota."
+      }
+    }
+  }
+}

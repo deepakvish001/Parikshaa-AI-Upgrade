@@ -1,0 +1,391 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-office-clock-runs-wrong",
+  "version": 1,
+  "title": "The office clock runs wrong",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "apis",
+      "security"
+    ],
+    "patterns": [
+      "clock-skew",
+      "best-sample",
+      "midpoint-of-a-round-trip"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of learning the server's time from the Date header of its answers.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Signing in to an API",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `now` and `replies`. Header names are always written `Date` and `Age`; other headers may be there.",
+  "output_format": "For every case one line: the whole number you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of replies ≤ 50`\n- `10^12 ≤ now, sent, back ≤ 4 · 10^12`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "now",
+      "type": "int64",
+      "min": 1000000000000,
+      "max": 4000000000000,
+      "note": "milliseconds"
+    },
+    {
+      "name": "replies",
+      "type": "int",
+      "min": 0,
+      "max": 50,
+      "note": "number of replies"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without a usable answer return the PC's own time in whole seconds.",
+    "ties": "Among equally short ways the newest answer counts."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-date-of-the-arrival.py"
+      },
+      "expect": "WA",
+      "why": "Takes the Date as the time when the answer came back, so after a slow call the clock is wrong by half the way."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-the-last-answer.py"
+      },
+      "expect": "WA",
+      "why": "Believes the newest answer even if it took twenty seconds and says little about the clock."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-believes-a-stored-answer.py"
+      },
+      "expect": "WA",
+      "why": "Uses an answer with an Age, whose Date is from the moment it was put into a store."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-best-of-all-time.py"
+      },
+      "expect": "WA",
+      "why": "Takes the shortest way of the whole list, also from before the PC's clock was set."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"now\": 1798514700500, \"replies\": [{\"sent\": 1798514580000, \"back\": 1798514580200, \"headers\": {\"Date\": \"Tue, 29 Dec 2026 03:30:00 GMT\"}}]}\n",
+          "expected": "1798515120\n",
+          "explanation": "The middle of the call was `1798514580100` on the PC, and the service wrote `03:30:00`, that is `1798515000000`: it is 419.9 seconds ahead. At `now` it has `1798515120400`."
+        },
+        {
+          "input": "2\n{\"now\": 1798514700000, \"replies\": [{\"sent\": 1798514600000, \"back\": 1798514600100, \"headers\": {\"Date\": \"Tue, 29 Dec 2026 03:30:20 GMT\"}}, {\"sent\": 1798514650000, \"back\": 1798514670000, \"headers\": {\"Date\": \"Tue, 29 Dec 2026 03:31:28 GMT\"}}, {\"sent\": 1798514690000, \"back\": 1798514690010, \"headers\": {\"Date\": \"Tue, 29 Dec 2026 02:21:50 GMT\", \"Age\": \"4200\"}}]}\n{\"now\": 1798514700999, \"replies\": [{\"sent\": 1798514600000, \"back\": 1798514600100, \"headers\": {\"Date\": \"0\"}}]}\n",
+          "expected": "1798515119\n1798514700\n",
+          "explanation": "Case 1: the third answer has an `Age`. The second was 20 seconds on its way, the first only 100 milliseconds, so the first counts: 419.95 seconds ahead. Case 2: `0` is not a date, so the PC is trusted."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"now\": 1798514700999, \"replies\": []}\n",
+          "note": "no answer yet"
+        },
+        {
+          "input": "1\n{\"now\": 1798514700000, \"replies\": [{\"sent\": 1798514700000, \"back\": 1798514700000, \"headers\": {\"Date\": \"Tue, 29 Dec 2026 03:25:00 GMT\"}}]}\n",
+          "note": "one answer that took no time"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"now\": 1798514700000, \"replies\": [{\"sent\": 1798514100000, \"back\": 1798514100002, \"headers\": {\"Date\": \"Tue, 29 Dec 2026 09:00:00 GMT\"}}, {\"sent\": 1798514200000, \"back\": 1798514200300, \"headers\": {\"Date\": \"Tue, 29 Dec 2026 03:20:00 GMT\"}}, {\"sent\": 1798514210000, \"back\": 1798514210100, \"headers\": {\"Date\": \"Tue, 29 Dec 2026 03:20:10 GMT\"}}, {\"sent\": 1798514220000, \"back\": 1798514220300, \"headers\": {\"Date\": \"Tue, 29 Dec 2026 03:20:20 GMT\"}}, {\"sent\": 1798514230000, \"back\": 1798514230300, \"headers\": {\"Date\": \"Tue, 29 Dec 2026 03:20:30 GMT\"}}, {\"sent\": 1798514240000, \"back\": 1798514240300, \"headers\": {\"Date\": \"Tue, 29 Dec 2026 03:20:40 GMT\"}}]}\n",
+          "note": "the sixth newest usable answer does not count, however short its way was"
+        },
+        {
+          "input": "1\n{\"now\": 1798514700000, \"replies\": [{\"sent\": 1798514100000, \"back\": 1798514100002, \"headers\": {\"Date\": \"Tue, 29 Dec 2026 03:18:20 GMT\"}}, {\"sent\": 1798514200000, \"back\": 1798514200300, \"headers\": {\"Date\": \"0\"}}, {\"sent\": 1798514210000, \"back\": 1798514210001, \"headers\": {}}, {\"sent\": 1798514220000, \"back\": 1798514220001, \"headers\": {\"Date\": \"Tue, 29 Dec 2026 01:20:20 GMT\", \"Age\": \"0\"}}, {\"sent\": 1798514230000, \"back\": 1798514229000, \"headers\": {\"Date\": \"Tue, 29 Dec 2026 05:20:30 GMT\"}}, {\"sent\": 1798514240000, \"back\": 1798514240300, \"headers\": {\"Date\": \"Tue, 29 Dec 2026 03:20:47 GMT\"}}]}\n",
+          "note": "the five are counted among the usable ones"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"now\": 1798514700000, \"replies\": [{\"sent\": 1798514200000, \"back\": 1798514200100, \"headers\": {\"Date\": \"Tue, 29 Dec 2026 03:20:00 GMT\"}}, {\"sent\": 1798514300000, \"back\": 1798514300100, \"headers\": {\"Date\": \"Tue, 29 Dec 2026 03:26:40 GMT\"}}]}\n",
+          "note": "two equally short ways: the newest counts"
+        },
+        {
+          "input": "1\n{\"now\": 1798614700000, \"replies\": [{\"sent\": 1798614600000, \"back\": 1798614600101, \"headers\": {\"Date\": \"Mon, 28 Dec 2026 03:20:00 GMT\"}}]}\n",
+          "note": "the PC is ahead of the service, by more than a day"
+        },
+        {
+          "input": "2\n{\"now\": 1798514700000, \"replies\": [{\"sent\": 1798514700000, \"back\": 1798514700001, \"headers\": {\"Date\": \"Tue, 29 Dec 2026 03:25:00 GMT\"}}]}\n{\"now\": 1798514700000, \"replies\": [{\"sent\": 1798514700000, \"back\": 1798514700002, \"headers\": {\"Date\": \"Tue, 29 Dec 2026 03:25:00 GMT\"}}]}\n",
+          "note": "an odd sum of sent and back, and a result just under a whole second"
+        },
+        {
+          "input": "1\n{\"now\": 1798514700000, \"replies\": [{\"sent\": 1798514600000, \"back\": 1798514600400, \"headers\": {\"Date\": \"Tue, 29 Dec 2026 03:23:20 GMT\"}}, {\"sent\": 1798514690000, \"back\": 1798514390000, \"headers\": {\"Date\": \"Tue, 29 Dec 2026 03:24:50 GMT\"}}]}\n",
+          "note": "somebody set the clock back during the call"
+        },
+        {
+          "input": "2\n{\"now\": 1835400000000, \"replies\": [{\"sent\": 1835400000000, \"back\": 1835400000100, \"headers\": {\"Date\": \"Tue, 29 Feb 2028 23:59:59 GMT\"}}]}\n{\"now\": 1798761000000, \"replies\": [{\"sent\": 1798761000000, \"back\": 1798761000100, \"headers\": {\"Date\": \"Fri, 01 Jan 2027 00:00:00 GMT\"}}]}\n",
+          "note": "the last day of February in a leap year, and the first second of a year"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          8,
+          "set"
+        ],
+        [
+          4,
+          40,
+          8,
+          "slow"
+        ],
+        [
+          5,
+          40,
+          8,
+          "stored"
+        ],
+        [
+          6,
+          60,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          50,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          50,
+          "set"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "slow"
+        ],
+        [
+          22,
+          200,
+          12,
+          "stored"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The call left at 1000 and came back at 5000, and the `Date` says second 90. What did the PC show when the service wrote 90?",
+    "Three steps: keep the usable answers, cut the list to its last five, choose one by the shortest way.",
+    "`email.utils.parsedate_to_datetime` reads a `Date` and raises `ValueError` for anything else. The result is `(now + date * 1000 - middle) // 1000`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r log r) per case",
+      "space": "O(r)",
+      "summary": "Go from the newest answer back, collect five usable ones by reading the date by hand, and sort them by the length of the way."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r) per case",
+      "space": "O(r)",
+      "summary": "Keep the usable answers, take the last five, choose the shortest way, and carry its clock difference over to now."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Your clock is wrong and you may not set it. How do you still sign with the right time?",
+    "back": "Compare the Date of the service's answers with your own clock at the middle of that call. Use a fresh answer with a short way, not a stored one, and add the difference."
+  },
+  "related": [
+    "fde-seal-on-every-voucher",
+    "fde-night-copy-stops-midway",
+    "fde-first-bill-arrives-empty"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Office ki ghadi galat chalti hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `now` aur `replies`. Headers ke naam hamesha `Date` aur `Age` hi likhe hote hain; doosre headers bhi ho sakte hain.",
+      "output_format": "Har case ke liye ek line: jo poora number tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of replies ≤ 50`\n- `10^12 ≤ now, sent, back ≤ 4 · 10^12`",
+      "statement_rules": {
+        "output_when_empty": "Koi kaam ka jawab na ho to PC ka apna time poore seconds mein lautao.",
+        "ties": "Barabar chhote raaston mein sabse naya jawab ginta hai."
+      },
+      "hints": [
+        "Call 1000 par gayi aur 5000 par wapas aayi, aur `Date` second 90 kehta hai. Jab service ne 90 likha, tab PC kya dikha raha tha?",
+        "Teen steps: kaam ke jawab rakho, list ke aakhri paanch lo, sabse chhote raaste wala chuno.",
+        "`email.utils.parsedate_to_datetime` `Date` padhta hai aur kisi aur cheez par `ValueError` deta hai. Result `(now + date * 1000 - middle) // 1000` hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sabse naye jawab se peeche chalo, date haath se padhkar paanch kaam ke jodo, aur unhe raaste ki lambai se sort karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Kaam ke jawab rakho, aakhri paanch lo, sabse chhota raasta chuno, aur uska ghadi ka farak abhi par lagao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Call ka beech PC par `1798514580100` tha, aur service ne `03:30:00` likha, yaani `1798515000000`: wo 419.9 second aage hai. `now` par uske paas `1798515120400` hai."
+            },
+            {
+              "explanation": "Case 1: teesre jawab mein `Age` hai. Doosra 20 second raaste mein tha, pehla sirf 100 milliseconds, isliye pehla ginta hai: 419.95 second aage. Case 2: `0` koi date nahi, isliye PC par bharosa karte hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Tumhari ghadi galat hai aur tum use badal nahi sakte. Phir bhi sahi time se sign kaise karoge?",
+        "back": "Service ke jawab ka Date apni ghadi se milao, us call ke beech ke pal par. Chhote raaste wala taaza jawab lo, store wala nahi, aur farak jod do."
+      }
+    }
+  }
+}

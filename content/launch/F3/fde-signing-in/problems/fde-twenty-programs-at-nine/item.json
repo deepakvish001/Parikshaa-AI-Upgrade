@@ -1,0 +1,411 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-twenty-programs-at-nine",
+  "version": 1,
+  "title": "Twenty programs at nine o'clock",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "apis",
+      "security"
+    ],
+    "patterns": [
+      "single-flight",
+      "async-shared-future"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of letting many callers share one running token renewal.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Signing in to an API",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON. We begin with the token `t0`, which is good. `drops`: the seconds at which the service drops the token that is good then. `signins`: your sign-ins in order, each with `takes` and `ok`; the last one is repeated. `programs`: each begins at second `at`, and each of its calls to the service `takes` some seconds. The service looks at the token when a call begins.",
+  "output_format": "For every case one line of JSON: `signins`, how many sign-ins you began; `programs`, for each program its last status and the second it ended. The status is `0` when it got `SignInFailed`.",
+  "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ number of programs ≤ 40`\n- `0 ≤ number of drops ≤ 10`\n- `0 ≤ at ≤ 1000, 1 ≤ takes ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "programs",
+      "type": "int",
+      "min": 1,
+      "max": 40,
+      "note": "number of programs"
+    },
+    {
+      "name": "at",
+      "type": "int",
+      "min": 0,
+      "max": 1000,
+      "note": "seconds"
+    },
+    {
+      "name": "takes",
+      "type": "int",
+      "min": 1,
+      "max": 100,
+      "note": "seconds"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no program refused there is no sign-in, and signins is 0.",
+    "ties": "At the same moment: drops, then the ends of sign-ins, then programs in the order of the list."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-each-for-itself.py"
+      },
+      "expect": "WA",
+      "why": "Every program that is refused signs in by itself, and each new sign-in ends the token of the one before."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-renews-whenever-refused.py"
+      },
+      "expect": "WA",
+      "why": "Signs in again for a program that comes back late with the old token, although a newer one is here already."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lock-and-try-again.py"
+      },
+      "expect": "WA",
+      "why": "With a lock the waiting programs come in one after the other, and after a failure each of them signs in again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-refused-token.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the refused token in the desk when the sign-in fails, and gives it to the next program."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"drops\": [4], \"signins\": [{\"takes\": 3, \"ok\": true}], \"programs\": [{\"at\": 0, \"takes\": 2}, {\"at\": 5, \"takes\": 2}]}\n",
+          "expected": "{\"programs\": [[200, 2], [200, 12]], \"signins\": 1}\n",
+          "explanation": "The first program is finished before the service drops `t0`. The second is refused at second 7, the sign-in ends at 10, and its second call ends at 12."
+        },
+        {
+          "input": "2\n{\"drops\": [0], \"signins\": [{\"takes\": 3, \"ok\": true}], \"programs\": [{\"at\": 0, \"takes\": 1}, {\"at\": 0, \"takes\": 1}, {\"at\": 0, \"takes\": 9}, {\"at\": 2, \"takes\": 1}]}\n{\"drops\": [0], \"signins\": [{\"takes\": 3, \"ok\": false}, {\"takes\": 1, \"ok\": true}], \"programs\": [{\"at\": 0, \"takes\": 1}, {\"at\": 0, \"takes\": 1}, {\"at\": 6, \"takes\": 1}]}\n",
+          "expected": "{\"programs\": [[200, 5], [200, 5], [200, 18], [200, 5]], \"signins\": 1}\n{\"programs\": [[0, 4], [0, 4], [200, 8]], \"signins\": 2}\n",
+          "explanation": "Case 1: two programs are refused at second 1 and share the sign-in that ends at 4; the fourth joins them. The third is refused only at 9 and gets the token that is here already. Case 2: the sign-in fails for both who waited. At 6 a new one begins."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"drops\": [], \"signins\": [{\"takes\": 1, \"ok\": true}], \"programs\": [{\"at\": 0, \"takes\": 1}]}\n",
+          "note": "one program and a good token"
+        },
+        {
+          "input": "1\n{\"drops\": [0], \"signins\": [{\"takes\": 1, \"ok\": true}], \"programs\": [{\"at\": 0, \"takes\": 1}]}\n",
+          "note": "one program and a dropped token"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"drops\": [0], \"signins\": [{\"takes\": 3, \"ok\": true}, {\"takes\": 50, \"ok\": true}], \"programs\": [{\"at\": 0, \"takes\": 1}, {\"at\": 4, \"takes\": 1}, {\"at\": 0, \"takes\": 4}]}\n",
+          "note": "a program asks in the very second in which the sign-in ends"
+        },
+        {
+          "input": "1\n{\"drops\": [0], \"signins\": [{\"takes\": 3, \"ok\": false}, {\"takes\": 2, \"ok\": true}], \"programs\": [{\"at\": 0, \"takes\": 1}, {\"at\": 4, \"takes\": 1}, {\"at\": 0, \"takes\": 4}]}\n",
+          "note": "a program asks in the very second in which the sign-in fails"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"drops\": [0], \"signins\": [{\"takes\": 1, \"ok\": false}, {\"takes\": 1, \"ok\": false}, {\"takes\": 1, \"ok\": true}], \"programs\": [{\"at\": 0, \"takes\": 1}, {\"at\": 5, \"takes\": 1}, {\"at\": 9, \"takes\": 1}]}\n",
+          "note": "the refused token does not come back after a failure"
+        },
+        {
+          "input": "1\n{\"drops\": [0, 4], \"signins\": [{\"takes\": 2, \"ok\": true}], \"programs\": [{\"at\": 0, \"takes\": 1}, {\"at\": 0, \"takes\": 6}, {\"at\": 5, \"takes\": 1}]}\n",
+          "note": "the new token is dropped as well before it is used again"
+        },
+        {
+          "input": "1\n{\"drops\": [0], \"signins\": [{\"takes\": 5, \"ok\": true}], \"programs\": [{\"at\": 0, \"takes\": 1}, {\"at\": 0, \"takes\": 1}, {\"at\": 0, \"takes\": 1}, {\"at\": 0, \"takes\": 1}, {\"at\": 0, \"takes\": 1}, {\"at\": 0, \"takes\": 1}, {\"at\": 0, \"takes\": 1}, {\"at\": 0, \"takes\": 1}, {\"at\": 0, \"takes\": 1}, {\"at\": 0, \"takes\": 1}, {\"at\": 0, \"takes\": 1}, {\"at\": 0, \"takes\": 1}, {\"at\": 0, \"takes\": 1}, {\"at\": 0, \"takes\": 1}, {\"at\": 0, \"takes\": 1}, {\"at\": 0, \"takes\": 1}, {\"at\": 0, \"takes\": 1}, {\"at\": 0, \"takes\": 1}, {\"at\": 0, \"takes\": 1}, {\"at\": 0, \"takes\": 1}]}\n",
+          "note": "all at once"
+        },
+        {
+          "input": "1\n{\"drops\": [0], \"signins\": [{\"takes\": 4, \"ok\": false}], \"programs\": [{\"at\": 0, \"takes\": 1}, {\"at\": 0, \"takes\": 2}, {\"at\": 0, \"takes\": 3}, {\"at\": 3, \"takes\": 1}, {\"at\": 4, \"takes\": 1}]}\n",
+          "note": "many wait for a sign-in that fails"
+        },
+        {
+          "input": "1\n{\"drops\": [0, 6], \"signins\": [{\"takes\": 1, \"ok\": true}], \"programs\": [{\"at\": 0, \"takes\": 1}, {\"at\": 7, \"takes\": 1}, {\"at\": 0, \"takes\": 30}]}\n",
+          "note": "a slow program is refused long after two renewals"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          30,
+          6,
+          "rush"
+        ],
+        [
+          4,
+          30,
+          6,
+          "fails"
+        ],
+        [
+          5,
+          30,
+          6,
+          "calm"
+        ],
+        [
+          6,
+          40,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          40,
+          "rush"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          15,
+          "fails"
+        ],
+        [
+          22,
+          60,
+          15,
+          "rush"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two programs come back with `401` for `t0`, one at second 2 and one at second 9. The sign-in ran from 2 to 5. What should the second one get?",
+    "The desk must remember two things: the token, and the sign-in that is running now, if there is one.",
+    "`asyncio.ensure_future(...)` starts a task, and many can `await` the same task. All get its result, or its error. Clear it when it ends."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O((p + d) log p) per case",
+      "space": "O(p)",
+      "summary": "Play the morning without asyncio: a list of coming events in time order, one flag for the running sign-in and one list of those who wait."
+    },
+    {
+      "name": "optimal",
+      "time": "O(p) per case, beside the driver's clock",
+      "space": "O(1)",
+      "summary": "Hold the token and the running sign-in as one task; whoever needs a new token awaits that task, and the task clears itself."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Five programs ask for a token between second 1 and 8. In one play each signs in for itself and loses its token to the next; in the other all wait for the first sign-in. The clock moves from second 0 to 15.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"mode","kind":"choice","label":{"en":"Who signs in","hi-Latn":"Sign in kaun karta hai"},"values":[{"en":"each for itself","hi-Latn":"har ek khud"},{"en":"one for all","hi-Latn":"ek sabke liye"}],"start":0}],"marks":[{"type":"segments","pairs":[[0,0.3,0,5.7]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[1,0.3,1,5.7]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[2,0.3,2,5.7]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[1,4.88,2,5.12]],"tone":"main"},{"type":"segments","pairs":[[3,0.3,3,5.7]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[1,4.88,3,5.12],[2,3.88,3,4.12]],"tone":"main"},{"type":"segments","pairs":[[4,0.3,4,5.7]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[1,4.88,4,5.12],[2,3.88,4,4.12],[3,2.88,4,3.12]],"tone":"main"},{"type":"segments","pairs":[[5,0.3,5,5.7]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[1,4.88,5,5.12],[2,3.88,5,4.12],[3,2.88,5,3.12],[4,1.88,5,2.12]],"tone":"main"},{"type":"segments","pairs":[[6,0.3,6,5.7]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[1,4.88,5,5.12],[2,3.88,6,4.12],[3,2.88,6,3.12],[4,1.88,6,2.12]],"tone":"main"},{"type":"rects","boxes":[[5,4.7,6,5.3]],"tone":"bad"},{"type":"dots","points":[[6,5]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[7,0.3,7,5.7]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[1,4.88,5,5.12],[2,3.88,6,4.12],[3,2.88,7,3.12],[4,1.88,7,2.12]],"tone":"main"},{"type":"rects","boxes":[[5,4.7,6,5.3],[6,3.7,7,4.3]],"tone":"bad"},{"type":"dots","points":[[6,5],[7,4]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[8,0.3,8,5.7]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[1,4.88,5,5.12],[2,3.88,6,4.12],[3,2.88,7,3.12],[4,1.88,8,2.12]],"tone":"main"},{"type":"rects","boxes":[[5,4.7,6,5.3],[6,3.7,7,4.3],[7,2.7,8,3.3]],"tone":"bad"},{"type":"dots","points":[[6,5],[7,4],[8,3]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[9,0.3,9,5.7]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[1,4.88,5,5.12],[2,3.88,6,4.12],[3,2.88,7,3.12],[4,1.88,8,2.12],[8,0.88,9,1.12]],"tone":"main"},{"type":"rects","boxes":[[8,1.7,9,2.3]],"tone":"good"},{"type":"segments","pairs":[[10,0.3,10,5.7]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[1,4.88,5,5.12],[2,3.88,6,4.12],[3,2.88,7,3.12],[4,1.88,8,2.12],[8,0.88,10,1.12]],"tone":"main"},{"type":"rects","boxes":[[8,1.7,10,2.3]],"tone":"good"},{"type":"segments","pairs":[[11,0.3,11,5.7]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[1,4.88,5,5.12],[2,3.88,6,4.12],[3,2.88,7,3.12],[4,1.88,8,2.12],[8,0.88,11,1.12]],"tone":"main"},{"type":"rects","boxes":[[8,1.7,11,2.3]],"tone":"good"},{"type":"segments","pairs":[[12,0.3,12,5.7]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[1,4.88,5,5.12],[2,3.88,6,4.12],[3,2.88,7,3.12],[4,1.88,8,2.12],[8,0.88,12,1.12]],"tone":"main"},{"type":"segments","pairs":[[13,0.3,13,5.7]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[8,1.7,11,2.3],[12,0.7,13,1.3]],"tone":"good"},{"type":"segments","pairs":[[14,0.3,14,5.7]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[8,1.7,11,2.3],[12,0.7,14,1.3]],"tone":"good"},{"type":"segments","pairs":[[15,0.3,15,5.7]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[8,1.7,11,2.3],[12,0.7,15,1.3]],"tone":"good"},{"type":"rects","boxes":[[2,3.88,3,4.12]],"tone":"mute"},{"type":"rects","boxes":[[1,4.88,3,5.12]],"tone":"main"},{"type":"rects","boxes":[[2,3.88,4,4.12],[3,2.88,4,3.12]],"tone":"mute"},{"type":"rects","boxes":[[1,4.88,4,5.12]],"tone":"main"},{"type":"rects","boxes":[[2,3.88,5,4.12],[3,2.88,5,3.12],[4,1.88,5,2.12]],"tone":"mute"},{"type":"rects","boxes":[[1,4.88,5,5.12]],"tone":"main"},{"type":"rects","boxes":[[5,4.7,6,5.3],[5,3.7,6,4.3],[5,2.7,6,3.3],[5,1.7,6,2.3]],"tone":"good"},{"type":"rects","boxes":[[5,4.7,7,5.3],[5,3.7,7,4.3],[5,2.7,7,3.3],[5,1.7,7,2.3]],"tone":"good"},{"type":"rects","boxes":[[5,4.7,8,5.3],[5,3.7,8,4.3],[5,2.7,8,3.3],[5,1.7,8,2.3]],"tone":"good"},{"type":"rects","boxes":[[5,4.7,8,5.3],[5,3.7,8,4.3],[5,2.7,8,3.3],[5,1.7,8,2.3],[8,0.7,9,1.3]],"tone":"good"},{"type":"rects","boxes":[[5,4.7,8,5.3],[5,3.7,8,4.3],[5,2.7,8,3.3],[5,1.7,8,2.3],[8,0.7,10,1.3]],"tone":"good"},{"type":"rects","boxes":[[5,4.7,8,5.3],[5,3.7,8,4.3],[5,2.7,8,3.3],[5,1.7,8,2.3],[8,0.7,11,1.3]],"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"Second 0: 0 of 5 ledgers are read.","hi-Latn":"Second 0: 5 mein se 0 ledger padhe gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.3,5.7],"marks":[0],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"program 5 to 1","hi-Latn":"program 5 se 1"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Sign-ins","hi-Latn":"Sign in"},"value":"0","tone":"main"},{"label":{"en":"Ledgers read","hi-Latn":"Padhe gaye ledger"},"value":"0","tone":"good"},{"label":{"en":"Thrown out","hi-Latn":"Bahar nikaale gaye"},"value":"0","tone":"bad"}]},{"caption":{"en":"Program 1 asks and starts a sign-in.","hi-Latn":"Program 1 maangta hai aur sign in shuru karta hai."},"panels":[{"type":"plot","x":[0,15],"y":[0.3,5.7],"marks":[1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"program 5 to 1","hi-Latn":"program 5 se 1"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Sign-ins","hi-Latn":"Sign in"},"value":"1","tone":"main"},{"label":{"en":"Ledgers read","hi-Latn":"Padhe gaye ledger"},"value":"0","tone":"good"},{"label":{"en":"Thrown out","hi-Latn":"Bahar nikaale gaye"},"value":"0","tone":"bad"}]},{"caption":{"en":"Program 2 asks and starts a sign-in.","hi-Latn":"Program 2 maangta hai aur sign in shuru karta hai."},"panels":[{"type":"plot","x":[0,15],"y":[0.3,5.7],"marks":[2,3],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"program 5 to 1","hi-Latn":"program 5 se 1"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Sign-ins","hi-Latn":"Sign in"},"value":"2","tone":"main"},{"label":{"en":"Ledgers read","hi-Latn":"Padhe gaye ledger"},"value":"0","tone":"good"},{"label":{"en":"Thrown out","hi-Latn":"Bahar nikaale gaye"},"value":"0","tone":"bad"}]},{"caption":{"en":"Program 3 asks and starts a sign-in.","hi-Latn":"Program 3 maangta hai aur sign in shuru karta hai."},"panels":[{"type":"plot","x":[0,15],"y":[0.3,5.7],"marks":[4,5],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"program 5 to 1","hi-Latn":"program 5 se 1"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Sign-ins","hi-Latn":"Sign in"},"value":"3","tone":"main"},{"label":{"en":"Ledgers read","hi-Latn":"Padhe gaye ledger"},"value":"0","tone":"good"},{"label":{"en":"Thrown out","hi-Latn":"Bahar nikaale gaye"},"value":"0","tone":"bad"}]},{"caption":{"en":"Program 4 asks and starts a sign-in.","hi-Latn":"Program 4 maangta hai aur sign in shuru karta hai."},"panels":[{"type":"plot","x":[0,15],"y":[0.3,5.7],"marks":[6,7],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"program 5 to 1","hi-Latn":"program 5 se 1"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Sign-ins","hi-Latn":"Sign in"},"value":"4","tone":"main"},{"label":{"en":"Ledgers read","hi-Latn":"Padhe gaye ledger"},"value":"0","tone":"good"},{"label":{"en":"Thrown out","hi-Latn":"Bahar nikaale gaye"},"value":"0","tone":"bad"}]},{"caption":{"en":"A sign-in ends and gives its program a token.","hi-Latn":"Ek sign in khatam hua aur apne program ko token diya."},"panels":[{"type":"plot","x":[0,15],"y":[0.3,5.7],"marks":[8,9],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"program 5 to 1","hi-Latn":"program 5 se 1"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Sign-ins","hi-Latn":"Sign in"},"value":"4","tone":"main"},{"label":{"en":"Ledgers read","hi-Latn":"Padhe gaye ledger"},"value":"0","tone":"good"},{"label":{"en":"Thrown out","hi-Latn":"Bahar nikaale gaye"},"value":"0","tone":"bad"}]},{"caption":{"en":"A new sign-in ends, and with it the token of the program before it.","hi-Latn":"Naya sign in khatam hua, aur saath hi usse pehle wale program ka token bhi."},"panels":[{"type":"plot","x":[0,15],"y":[0.3,5.7],"marks":[10,11,12,13],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"program 5 to 1","hi-Latn":"program 5 se 1"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Sign-ins","hi-Latn":"Sign in"},"value":"4","tone":"main"},{"label":{"en":"Ledgers read","hi-Latn":"Padhe gaye ledger"},"value":"0","tone":"good"},{"label":{"en":"Thrown out","hi-Latn":"Bahar nikaale gaye"},"value":"1","tone":"bad"}]},{"caption":{"en":"A new sign-in ends, and with it the token of the program before it.","hi-Latn":"Naya sign in khatam hua, aur saath hi usse pehle wale program ka token bhi."},"panels":[{"type":"plot","x":[0,15],"y":[0.3,5.7],"marks":[14,15,16,17],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"program 5 to 1","hi-Latn":"program 5 se 1"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Sign-ins","hi-Latn":"Sign in"},"value":"4","tone":"main"},{"label":{"en":"Ledgers read","hi-Latn":"Padhe gaye ledger"},"value":"0","tone":"good"},{"label":{"en":"Thrown out","hi-Latn":"Bahar nikaale gaye"},"value":"2","tone":"bad"}]},{"caption":{"en":"A new sign-in ends, and with it the token of the program before it.","hi-Latn":"Naya sign in khatam hua, aur saath hi usse pehle wale program ka token bhi."},"panels":[{"type":"plot","x":[0,15],"y":[0.3,5.7],"marks":[18,19,20,21],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"program 5 to 1","hi-Latn":"program 5 se 1"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Sign-ins","hi-Latn":"Sign in"},"value":"5","tone":"main"},{"label":{"en":"Ledgers read","hi-Latn":"Padhe gaye ledger"},"value":"0","tone":"good"},{"label":{"en":"Thrown out","hi-Latn":"Bahar nikaale gaye"},"value":"3","tone":"bad"}]},{"caption":{"en":"Second 9: 0 of 5 ledgers are read.","hi-Latn":"Second 9: 5 mein se 0 ledger padhe gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.3,5.7],"marks":[22,23,24,20,21],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"program 5 to 1","hi-Latn":"program 5 se 1"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Sign-ins","hi-Latn":"Sign in"},"value":"5","tone":"main"},{"label":{"en":"Ledgers read","hi-Latn":"Padhe gaye ledger"},"value":"0","tone":"good"},{"label":{"en":"Thrown out","hi-Latn":"Bahar nikaale gaye"},"value":"3","tone":"bad"}]},{"caption":{"en":"Second 10: 0 of 5 ledgers are read.","hi-Latn":"Second 10: 5 mein se 0 ledger padhe gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.3,5.7],"marks":[25,26,27,20,21],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"program 5 to 1","hi-Latn":"program 5 se 1"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Sign-ins","hi-Latn":"Sign in"},"value":"5","tone":"main"},{"label":{"en":"Ledgers read","hi-Latn":"Padhe gaye ledger"},"value":"0","tone":"good"},{"label":{"en":"Thrown out","hi-Latn":"Bahar nikaale gaye"},"value":"3","tone":"bad"}]},{"caption":{"en":"Second 11: 1 of 5 ledgers are read.","hi-Latn":"Second 11: 5 mein se 1 ledger padhe gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.3,5.7],"marks":[28,29,30,20,21],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"program 5 to 1","hi-Latn":"program 5 se 1"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Sign-ins","hi-Latn":"Sign in"},"value":"5","tone":"main"},{"label":{"en":"Ledgers read","hi-Latn":"Padhe gaye ledger"},"value":"1","tone":"good"},{"label":{"en":"Thrown out","hi-Latn":"Bahar nikaale gaye"},"value":"3","tone":"bad"}]},{"caption":{"en":"A sign-in ends and gives its program a token.","hi-Latn":"Ek sign in khatam hua aur apne program ko token diya."},"panels":[{"type":"plot","x":[0,15],"y":[0.3,5.7],"marks":[31,32,30,20,21],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"program 5 to 1","hi-Latn":"program 5 se 1"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Sign-ins","hi-Latn":"Sign in"},"value":"5","tone":"main"},{"label":{"en":"Ledgers read","hi-Latn":"Padhe gaye ledger"},"value":"1","tone":"good"},{"label":{"en":"Thrown out","hi-Latn":"Bahar nikaale gaye"},"value":"3","tone":"bad"}]},{"caption":{"en":"Second 13: 1 of 5 ledgers are read.","hi-Latn":"Second 13: 5 mein se 1 ledger padhe gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.3,5.7],"marks":[33,32,34,20,21],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"program 5 to 1","hi-Latn":"program 5 se 1"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Sign-ins","hi-Latn":"Sign in"},"value":"5","tone":"main"},{"label":{"en":"Ledgers read","hi-Latn":"Padhe gaye ledger"},"value":"1","tone":"good"},{"label":{"en":"Thrown out","hi-Latn":"Bahar nikaale gaye"},"value":"3","tone":"bad"}]},{"caption":{"en":"Second 14: 1 of 5 ledgers are read.","hi-Latn":"Second 14: 5 mein se 1 ledger padhe gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.3,5.7],"marks":[35,32,36,20,21],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"program 5 to 1","hi-Latn":"program 5 se 1"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Sign-ins","hi-Latn":"Sign in"},"value":"5","tone":"main"},{"label":{"en":"Ledgers read","hi-Latn":"Padhe gaye ledger"},"value":"1","tone":"good"},{"label":{"en":"Thrown out","hi-Latn":"Bahar nikaale gaye"},"value":"3","tone":"bad"}]},{"caption":{"en":"Second 15: 2 of 5 ledgers are read.","hi-Latn":"Second 15: 5 mein se 2 ledger padhe gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.3,5.7],"marks":[37,32,38,20,21],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"program 5 to 1","hi-Latn":"program 5 se 1"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Sign-ins","hi-Latn":"Sign in"},"value":"5","tone":"main"},{"label":{"en":"Ledgers read","hi-Latn":"Padhe gaye ledger"},"value":"2","tone":"good"},{"label":{"en":"Thrown out","hi-Latn":"Bahar nikaale gaye"},"value":"3","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Second 0: 0 of 5 ledgers are read.","hi-Latn":"Second 0: 5 mein se 0 ledger padhe gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.3,5.7],"marks":[0],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"program 5 to 1","hi-Latn":"program 5 se 1"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Sign-ins","hi-Latn":"Sign in"},"value":"0","tone":"main"},{"label":{"en":"Ledgers read","hi-Latn":"Padhe gaye ledger"},"value":"0","tone":"good"},{"label":{"en":"Thrown out","hi-Latn":"Bahar nikaale gaye"},"value":"0","tone":"bad"}]},{"caption":{"en":"Program 1 asks and starts a sign-in.","hi-Latn":"Program 1 maangta hai aur sign in shuru karta hai."},"panels":[{"type":"plot","x":[0,15],"y":[0.3,5.7],"marks":[1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"program 5 to 1","hi-Latn":"program 5 se 1"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Sign-ins","hi-Latn":"Sign in"},"value":"1","tone":"main"},{"label":{"en":"Ledgers read","hi-Latn":"Padhe gaye ledger"},"value":"0","tone":"good"},{"label":{"en":"Thrown out","hi-Latn":"Bahar nikaale gaye"},"value":"0","tone":"bad"}]},{"caption":{"en":"Program 2 asks. A sign-in is running, so it waits.","hi-Latn":"Program 2 maangta hai. Sign in chal raha hai, isliye wo rukta hai."},"panels":[{"type":"plot","x":[0,15],"y":[0.3,5.7],"marks":[2,3],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"program 5 to 1","hi-Latn":"program 5 se 1"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Sign-ins","hi-Latn":"Sign in"},"value":"1","tone":"main"},{"label":{"en":"Ledgers read","hi-Latn":"Padhe gaye ledger"},"value":"0","tone":"good"},{"label":{"en":"Thrown out","hi-Latn":"Bahar nikaale gaye"},"value":"0","tone":"bad"}]},{"caption":{"en":"Program 3 asks. A sign-in is running, so it waits.","hi-Latn":"Program 3 maangta hai. Sign in chal raha hai, isliye wo rukta hai."},"panels":[{"type":"plot","x":[0,15],"y":[0.3,5.7],"marks":[4,39,40],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"program 5 to 1","hi-Latn":"program 5 se 1"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Sign-ins","hi-Latn":"Sign in"},"value":"1","tone":"main"},{"label":{"en":"Ledgers read","hi-Latn":"Padhe gaye ledger"},"value":"0","tone":"good"},{"label":{"en":"Thrown out","hi-Latn":"Bahar nikaale gaye"},"value":"0","tone":"bad"}]},{"caption":{"en":"Program 4 asks. A sign-in is running, so it waits.","hi-Latn":"Program 4 maangta hai. Sign in chal raha hai, isliye wo rukta hai."},"panels":[{"type":"plot","x":[0,15],"y":[0.3,5.7],"marks":[6,41,42],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"program 5 to 1","hi-Latn":"program 5 se 1"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Sign-ins","hi-Latn":"Sign in"},"value":"1","tone":"main"},{"label":{"en":"Ledgers read","hi-Latn":"Padhe gaye ledger"},"value":"0","tone":"good"},{"label":{"en":"Thrown out","hi-Latn":"Bahar nikaale gaye"},"value":"0","tone":"bad"}]},{"caption":{"en":"The one sign-in ends. All four who waited get the same token.","hi-Latn":"Ek hi sign in khatam hua. Intezaar karne wale chaaron ko wahi token mila."},"panels":[{"type":"plot","x":[0,15],"y":[0.3,5.7],"marks":[8,43,44],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"program 5 to 1","hi-Latn":"program 5 se 1"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Sign-ins","hi-Latn":"Sign in"},"value":"1","tone":"main"},{"label":{"en":"Ledgers read","hi-Latn":"Padhe gaye ledger"},"value":"0","tone":"good"},{"label":{"en":"Thrown out","hi-Latn":"Bahar nikaale gaye"},"value":"0","tone":"bad"}]},{"caption":{"en":"Second 6: 0 of 5 ledgers are read.","hi-Latn":"Second 6: 5 mein se 0 ledger padhe gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.3,5.7],"marks":[10,43,44,45],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"program 5 to 1","hi-Latn":"program 5 se 1"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Sign-ins","hi-Latn":"Sign in"},"value":"1","tone":"main"},{"label":{"en":"Ledgers read","hi-Latn":"Padhe gaye ledger"},"value":"0","tone":"good"},{"label":{"en":"Thrown out","hi-Latn":"Bahar nikaale gaye"},"value":"0","tone":"bad"}]},{"caption":{"en":"Second 7: 0 of 5 ledgers are read.","hi-Latn":"Second 7: 5 mein se 0 ledger padhe gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.3,5.7],"marks":[14,43,44,46],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"program 5 to 1","hi-Latn":"program 5 se 1"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Sign-ins","hi-Latn":"Sign in"},"value":"1","tone":"main"},{"label":{"en":"Ledgers read","hi-Latn":"Padhe gaye ledger"},"value":"0","tone":"good"},{"label":{"en":"Thrown out","hi-Latn":"Bahar nikaale gaye"},"value":"0","tone":"bad"}]},{"caption":{"en":"Program 5 asks. The token is here, so it starts at once.","hi-Latn":"Program 5 maangta hai. Token yahin hai, isliye wo turant shuru karta hai."},"panels":[{"type":"plot","x":[0,15],"y":[0.3,5.7],"marks":[18,43,44,47],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"program 5 to 1","hi-Latn":"program 5 se 1"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Sign-ins","hi-Latn":"Sign in"},"value":"1","tone":"main"},{"label":{"en":"Ledgers read","hi-Latn":"Padhe gaye ledger"},"value":"4","tone":"good"},{"label":{"en":"Thrown out","hi-Latn":"Bahar nikaale gaye"},"value":"0","tone":"bad"}]},{"caption":{"en":"Second 9: 4 of 5 ledgers are read.","hi-Latn":"Second 9: 5 mein se 4 ledger padhe gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.3,5.7],"marks":[22,43,44,48],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"program 5 to 1","hi-Latn":"program 5 se 1"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Sign-ins","hi-Latn":"Sign in"},"value":"1","tone":"main"},{"label":{"en":"Ledgers read","hi-Latn":"Padhe gaye ledger"},"value":"4","tone":"good"},{"label":{"en":"Thrown out","hi-Latn":"Bahar nikaale gaye"},"value":"0","tone":"bad"}]},{"caption":{"en":"Second 10: 4 of 5 ledgers are read.","hi-Latn":"Second 10: 5 mein se 4 ledger padhe gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.3,5.7],"marks":[25,43,44,49],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"program 5 to 1","hi-Latn":"program 5 se 1"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Sign-ins","hi-Latn":"Sign in"},"value":"1","tone":"main"},{"label":{"en":"Ledgers read","hi-Latn":"Padhe gaye ledger"},"value":"4","tone":"good"},{"label":{"en":"Thrown out","hi-Latn":"Bahar nikaale gaye"},"value":"0","tone":"bad"}]},{"caption":{"en":"Second 11: 5 of 5 ledgers are read.","hi-Latn":"Second 11: 5 mein se 5 ledger padhe gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.3,5.7],"marks":[28,43,44,50],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"program 5 to 1","hi-Latn":"program 5 se 1"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Sign-ins","hi-Latn":"Sign in"},"value":"1","tone":"main"},{"label":{"en":"Ledgers read","hi-Latn":"Padhe gaye ledger"},"value":"5","tone":"good"},{"label":{"en":"Thrown out","hi-Latn":"Bahar nikaale gaye"},"value":"0","tone":"bad"}]},{"caption":{"en":"Second 12: 5 of 5 ledgers are read.","hi-Latn":"Second 12: 5 mein se 5 ledger padhe gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.3,5.7],"marks":[31,43,44,50],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"program 5 to 1","hi-Latn":"program 5 se 1"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Sign-ins","hi-Latn":"Sign in"},"value":"1","tone":"main"},{"label":{"en":"Ledgers read","hi-Latn":"Padhe gaye ledger"},"value":"5","tone":"good"},{"label":{"en":"Thrown out","hi-Latn":"Bahar nikaale gaye"},"value":"0","tone":"bad"}]},{"caption":{"en":"Second 13: 5 of 5 ledgers are read.","hi-Latn":"Second 13: 5 mein se 5 ledger padhe gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.3,5.7],"marks":[33,43,44,50],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"program 5 to 1","hi-Latn":"program 5 se 1"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Sign-ins","hi-Latn":"Sign in"},"value":"1","tone":"main"},{"label":{"en":"Ledgers read","hi-Latn":"Padhe gaye ledger"},"value":"5","tone":"good"},{"label":{"en":"Thrown out","hi-Latn":"Bahar nikaale gaye"},"value":"0","tone":"bad"}]},{"caption":{"en":"Second 14: 5 of 5 ledgers are read.","hi-Latn":"Second 14: 5 mein se 5 ledger padhe gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.3,5.7],"marks":[35,43,44,50],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"program 5 to 1","hi-Latn":"program 5 se 1"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Sign-ins","hi-Latn":"Sign in"},"value":"1","tone":"main"},{"label":{"en":"Ledgers read","hi-Latn":"Padhe gaye ledger"},"value":"5","tone":"good"},{"label":{"en":"Thrown out","hi-Latn":"Bahar nikaale gaye"},"value":"0","tone":"bad"}]},{"caption":{"en":"Second 15: 5 of 5 ledgers are read.","hi-Latn":"Second 15: 5 mein se 5 ledger padhe gaye."},"panels":[{"type":"plot","x":[0,15],"y":[0.3,5.7],"marks":[37,43,44,50],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"program 5 to 1","hi-Latn":"program 5 se 1"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"Sign-ins","hi-Latn":"Sign in"},"value":"1","tone":"main"},{"label":{"en":"Ledgers read","hi-Latn":"Padhe gaye ledger"},"value":"5","tone":"good"},{"label":{"en":"Thrown out","hi-Latn":"Bahar nikaale gaye"},"value":"0","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Many programs find in the same second that the token is dead. What does a good desk do?",
+    "back": "It starts one sign-in and lets all wait for that one, for its token or its error. Who comes late with the old token gets the new one that is here already."
+  },
+  "related": [
+    "fde-first-bill-arrives-empty",
+    "fde-wrong-shops-cash-book",
+    "fde-night-copy-stops-midway"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Nau baje bees program",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai. Shuru mein token `t0` hai, jo achha hai. `drops`: wo second jab service us waqt ke achhe token ko band karti hai. `signins`: tumhare sign in kram se, har ek mein `takes` aur `ok`; aakhri wala dohraaya jaata hai. `programs`: har ek second `at` par shuru hota hai, aur service ko uski har call `takes` second leti hai. Service token ko call shuru hote waqt dekhti hai.",
+      "output_format": "Har case ke liye JSON ki ek line: `signins`, tumne kitne sign in shuru kiye; `programs`, har program ka aakhri status aur wo second jab wo khatam hua. Status `0` hai jab use `SignInFailed` mila.",
+      "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ number of programs ≤ 40`\n- `0 ≤ number of drops ≤ 10`\n- `0 ≤ at ≤ 1000, 1 ≤ takes ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Kisi program ko mana na kiya jaaye to koi sign in nahi hota, aur signins 0 hai.",
+        "ties": "Ek hi pal mein: pehle drops, phir sign in ka khatam hona, phir program list ke kram mein."
+      },
+      "hints": [
+        "Do program `t0` par `401` lekar wapas aate hain, ek second 2 par aur ek second 9 par. Sign in 2 se 5 tak chala. Doosre ko kya milna chahiye?",
+        "Desk ko do cheezein yaad rakhni hain: token, aur wo sign in jo abhi chal raha hai, agar koi hai.",
+        "`asyncio.ensure_future(...)` task shuru karta hai, aur kai log ek hi task ko `await` kar sakte hain. Sabko uska result milta hai, ya uska error. Khatam hone par use hata do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Subah ko bina asyncio ke chalao: aane wale events time ke kram mein, chalte sign in ka ek flag aur intezaar karne walon ki ek list."
+        },
+        {
+          "name": "optimal",
+          "summary": "Token aur chalte sign in ko ek task ki tarah rakho; jise naya token chahiye wo usi task ko await karta hai, aur task khud ko hata deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla program `t0` band hone se pehle hi khatam ho jaata hai. Doosre ko second 7 par mana kiya jaata hai, sign in 10 par khatam hota hai, aur uski doosri call 12 par."
+            },
+            {
+              "explanation": "Case 1: do program second 1 par mana hote hain aur 4 par khatam hone wala sign in share karte hain; chautha bhi unke saath aa jaata hai. Teesra 9 par mana hota hai aur use wahi token milta hai jo pehle se hai. Case 2: intezaar karne wale dono ke liye sign in fail hota hai. 6 par naya shuru hota hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Paanch program second 1 se 8 ke beech token maangte hain. Ek khel mein har ek khud sign in karta hai aur uska token agle ki wajah se khatam hota hai; doosre mein sab pehle sign in ka intezaar karte hain. Ghadi second 0 se 15 tak chalti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Kai program ek hi second mein paate hain ki token mar chuka hai. Achha desk kya karta hai?",
+        "back": "Ek sign in shuru karta hai aur sabko usi ka intezaar karata hai, uske token ka ya uske error ka. Jo purane token ke saath der se aaye use wo naya token milta hai jo pehle se hai."
+      }
+    }
+  }
+}

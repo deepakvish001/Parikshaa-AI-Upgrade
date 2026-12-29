@@ -1,0 +1,428 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-wrong-shops-cash-book",
+  "version": 1,
+  "title": "The wrong shop's cash book",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "apis",
+      "security"
+    ],
+    "patterns": [
+      "tenant-isolation",
+      "token-cache-key",
+      "check-the-answer"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of keeping each customer's token apart and checking whose data came back.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Signing in to an API",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one day as JSON: `clients`; `life`, how many seconds a token lives; `needs`, the scope that each path needs (with another scope the service answers `403`; for a path that is not there, `404`); `opens`, for some client IDs the client who really gave the permission; `mixed`, for some paths the client whose rows the service gives by mistake; and `events` in order. An event has `at`, `do` and `client`, its place in `clients` from `0`. `fetch` and `leave` are calls to your class. The others happen at the service, to one client: `drop` ends all tokens given for it, `gone` does so too and takes the permission back, `lock` makes the service answer `401` to all its tokens from now on.",
+  "output_format": "For every case one line of JSON: `results`, what each `fetch` returned; `signins` and `calls`, how often you signed in and asked the service.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of clients ≤ 20`\n- `1 ≤ number of events ≤ 120`\n- `1 ≤ life ≤ 7200, 0 ≤ at ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "clients",
+      "type": "int",
+      "min": 1,
+      "max": 20,
+      "note": "number of clients"
+    },
+    {
+      "name": "events",
+      "type": "int",
+      "min": 1,
+      "max": 120,
+      "note": "number of events"
+    },
+    {
+      "name": "life",
+      "type": "int",
+      "min": 1,
+      "max": 7200,
+      "note": "seconds"
+    },
+    {
+      "name": "at",
+      "type": "int",
+      "min": 0,
+      "max": 100000,
+      "note": "seconds"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without a fetch, results is [].",
+    "no_answer": "No permission gives \"no permission\"; data or permission of somebody else gives \"wrong client\".",
+    "ties": "A kept token with exactly 60 seconds left is not used again.",
+    "case": "IDs and scopes are compared letter by letter; C1 and C10 are two clients."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-kept-under-the-name.py"
+      },
+      "expect": "WA",
+      "why": "Keeps tokens under the client's name, so the second Sharma Traders gets the token of the first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-token-for-all-scopes.py"
+      },
+      "expect": "WA",
+      "why": "Keeps one token for a client whatever the scope, so writing is tried with the token for reading and gets 403."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-the-sign-in.py"
+      },
+      "expect": "WA",
+      "why": "Does not look whose permission the sign-in brought, so it asks the service with another shop's token."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shows-what-came.py"
+      },
+      "expect": "WA",
+      "why": "Returns the rows without looking whose they are, which is just what Kavita saw."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-one-scope-only.py"
+      },
+      "expect": "WA",
+      "why": "When a client leaves, forgets only one of its tokens, so the other scope still opens the ledger."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-by-beginning.py"
+      },
+      "expect": "WA",
+      "why": "Forgets every client whose ID begins with the same letters, so C10 and C104 must sign in again when C1 leaves."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"clients\": [{\"id\": \"C104\", \"name\": \"Kavita Stationers\"}, {\"id\": \"C7\", \"name\": \"Lotus Cement\"}], \"life\": 600, \"needs\": {\"/cash-book\": \"read\"}, \"opens\": {}, \"mixed\": {}, \"events\": [{\"at\": 0, \"do\": \"fetch\", \"client\": 0, \"scope\": \"read\", \"path\": \"/cash-book\"}, {\"at\": 5, \"do\": \"fetch\", \"client\": 1, \"scope\": \"read\", \"path\": \"/cash-book\"}, {\"at\": 9, \"do\": \"fetch\", \"client\": 0, \"scope\": \"read\", \"path\": \"/cash-book\"}, {\"at\": 20, \"do\": \"drop\", \"client\": 0}, {\"at\": 21, \"do\": \"fetch\", \"client\": 0, \"scope\": \"read\", \"path\": \"/cash-book\"}]}\n",
+          "expected": "{\"calls\": 5, \"results\": [\"/cash-book of C104\", \"/cash-book of C7\", \"/cash-book of C104\", \"/cash-book of C104\"], \"signins\": 3}\n",
+          "explanation": "Each client has its own sign-in, and the third `fetch` uses the kept token. At 21 that token is refused; after one more sign-in and one more call the rows come."
+        },
+        {
+          "input": "1\n{\"clients\": [{\"id\": \"C1\", \"name\": \"Sharma Traders\"}, {\"id\": \"C10\", \"name\": \"Sharma Traders\"}, {\"id\": \"C2\", \"name\": \"Lotus Cement\"}], \"life\": 600, \"needs\": {\"/cash-book\": \"read\", \"/vouchers\": \"write\"}, \"opens\": {\"C2\": \"C1\"}, \"mixed\": {\"/vouchers\": \"C1\"}, \"events\": [{\"at\": 0, \"do\": \"fetch\", \"client\": 0, \"scope\": \"read\", \"path\": \"/cash-book\"}, {\"at\": 1, \"do\": \"fetch\", \"client\": 1, \"scope\": \"read\", \"path\": \"/cash-book\"}, {\"at\": 2, \"do\": \"fetch\", \"client\": 2, \"scope\": \"read\", \"path\": \"/cash-book\"}, {\"at\": 3, \"do\": \"fetch\", \"client\": 1, \"scope\": \"write\", \"path\": \"/vouchers\"}, {\"at\": 4, \"do\": \"leave\", \"client\": 0}, {\"at\": 5, \"do\": \"fetch\", \"client\": 1, \"scope\": \"read\", \"path\": \"/cash-book\"}]}\n",
+          "expected": "{\"calls\": 4, \"results\": [\"/cash-book of C1\", \"/cash-book of C10\", \"wrong client\", \"wrong client\", \"/cash-book of C10\"], \"signins\": 4}\n",
+          "explanation": "Two clients have one name and two tokens. The permission for `C2` came from `C1`, so the service is not even asked. The vouchers that came for `C10` belong to `C1`. When `C1` leaves, the token of `C10` stays."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"clients\": [{\"id\": \"C1\", \"name\": \"A\"}], \"life\": 600, \"needs\": {\"/bills\": \"read\"}, \"opens\": {}, \"mixed\": {}, \"events\": [{\"at\": 0, \"do\": \"fetch\", \"client\": 0, \"scope\": \"read\", \"path\": \"/bills\"}]}\n",
+          "note": "one fetch"
+        },
+        {
+          "input": "1\n{\"clients\": [{\"id\": \"C1\", \"name\": \"A\"}], \"life\": 600, \"needs\": {\"/bills\": \"read\"}, \"opens\": {}, \"mixed\": {}, \"events\": [{\"at\": 0, \"do\": \"leave\", \"client\": 0}]}\n",
+          "note": "nobody asks for anything"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"clients\": [{\"id\": \"C1\", \"name\": \"A\"}], \"life\": 600, \"needs\": {\"/bills\": \"read\"}, \"opens\": {}, \"mixed\": {}, \"events\": [{\"at\": 0, \"do\": \"fetch\", \"client\": 0, \"scope\": \"read\", \"path\": \"/bills\"}, {\"at\": 539, \"do\": \"fetch\", \"client\": 0, \"scope\": \"read\", \"path\": \"/bills\"}, {\"at\": 540, \"do\": \"fetch\", \"client\": 0, \"scope\": \"read\", \"path\": \"/bills\"}]}\n",
+          "note": "61 seconds left, then exactly 60"
+        },
+        {
+          "input": "1\n{\"clients\": [{\"id\": \"C1\", \"name\": \"A\"}], \"life\": 60, \"needs\": {\"/bills\": \"read\"}, \"opens\": {}, \"mixed\": {}, \"events\": [{\"at\": 0, \"do\": \"fetch\", \"client\": 0, \"scope\": \"read\", \"path\": \"/bills\"}, {\"at\": 0, \"do\": \"fetch\", \"client\": 0, \"scope\": \"read\", \"path\": \"/bills\"}]}\n",
+          "note": "tokens that live 60 seconds or less are used once and never again"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"clients\": [{\"id\": \"C1\", \"name\": \"A\"}], \"life\": 600, \"needs\": {\"/bills\": \"read\", \"/vouchers\": \"write\"}, \"opens\": {}, \"mixed\": {}, \"events\": [{\"at\": 0, \"do\": \"fetch\", \"client\": 0, \"scope\": \"read\", \"path\": \"/bills\"}, {\"at\": 1, \"do\": \"fetch\", \"client\": 0, \"scope\": \"write\", \"path\": \"/vouchers\"}, {\"at\": 2, \"do\": \"leave\", \"client\": 0}, {\"at\": 3, \"do\": \"fetch\", \"client\": 0, \"scope\": \"read\", \"path\": \"/bills\"}, {\"at\": 4, \"do\": \"fetch\", \"client\": 0, \"scope\": \"write\", \"path\": \"/vouchers\"}]}\n",
+          "note": "reading and writing need two tokens, and leaving forgets both"
+        },
+        {
+          "input": "1\n{\"clients\": [{\"id\": \"C1\", \"name\": \"A\"}, {\"id\": \"C2\", \"name\": \"B\"}], \"life\": 600, \"needs\": {\"/bills\": \"read\"}, \"opens\": {}, \"mixed\": {}, \"events\": [{\"at\": 0, \"do\": \"fetch\", \"client\": 0, \"scope\": \"read\", \"path\": \"/bills\"}, {\"at\": 1, \"do\": \"lock\", \"client\": 0}, {\"at\": 2, \"do\": \"fetch\", \"client\": 0, \"scope\": \"read\", \"path\": \"/bills\"}, {\"at\": 3, \"do\": \"fetch\", \"client\": 0, \"scope\": \"read\", \"path\": \"/bills\"}, {\"at\": 4, \"do\": \"fetch\", \"client\": 1, \"scope\": \"read\", \"path\": \"/bills\"}]}\n",
+          "note": "the service refuses every token of a locked client; two calls a fetch, no more"
+        },
+        {
+          "input": "1\n{\"clients\": [{\"id\": \"C1\", \"name\": \"A\"}], \"life\": 600, \"needs\": {\"/bills\": \"read\"}, \"opens\": {}, \"mixed\": {}, \"events\": [{\"at\": 0, \"do\": \"fetch\", \"client\": 0, \"scope\": \"read\", \"path\": \"/bills\"}, {\"at\": 1, \"do\": \"gone\", \"client\": 0}, {\"at\": 2, \"do\": \"fetch\", \"client\": 0, \"scope\": \"read\", \"path\": \"/bills\"}, {\"at\": 3, \"do\": \"fetch\", \"client\": 0, \"scope\": \"read\", \"path\": \"/bills\"}]}\n",
+          "note": "the permission is taken back while a token is kept"
+        },
+        {
+          "input": "1\n{\"clients\": [{\"id\": \"C1\", \"name\": \"A\"}], \"life\": 600, \"needs\": {\"/bills\": \"read\", \"/tax\": \"read\"}, \"opens\": {}, \"mixed\": {\"/tax\": \"C2\"}, \"events\": [{\"at\": 0, \"do\": \"fetch\", \"client\": 0, \"scope\": \"read\", \"path\": \"/tax\"}, {\"at\": 1, \"do\": \"fetch\", \"client\": 0, \"scope\": \"read\", \"path\": \"/bills\"}, {\"at\": 2, \"do\": \"fetch\", \"client\": 0, \"scope\": \"read\", \"path\": \"/tax\"}, {\"at\": 3, \"do\": \"fetch\", \"client\": 0, \"scope\": \"read\", \"path\": \"/bills\"}]}\n",
+          "note": "rows of another client: the token goes, and the next fetch signs in"
+        },
+        {
+          "input": "1\n{\"clients\": [{\"id\": \"C1\", \"name\": \"A\"}], \"life\": 600, \"needs\": {\"/bills\": \"read\", \"/tax\": \"tax\"}, \"opens\": {}, \"mixed\": {}, \"events\": [{\"at\": 0, \"do\": \"fetch\", \"client\": 0, \"scope\": \"read\", \"path\": \"/tax\"}, {\"at\": 1, \"do\": \"fetch\", \"client\": 0, \"scope\": \"read\", \"path\": \"/photos\"}, {\"at\": 2, \"do\": \"fetch\", \"client\": 0, \"scope\": \"read\", \"path\": \"/bills\"}]}\n",
+          "note": "403 and 404 keep the token"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          9,
+          "mix"
+        ],
+        [
+          3,
+          30,
+          9,
+          "strange"
+        ],
+        [
+          4,
+          30,
+          9,
+          "short"
+        ],
+        [
+          5,
+          30,
+          12,
+          "trouble"
+        ],
+        [
+          6,
+          40,
+          14,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          120,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          120,
+          "trouble"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          80,
+          30,
+          "strange"
+        ],
+        [
+          22,
+          80,
+          30,
+          "short"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What makes two requests allowed to share a token? Write down everything that must be the same.",
+    "Put \"a kept token or a new sign-in, or the word that explains why not\" into a function of its own. `fetch` needs it once or twice.",
+    "The key is the pair `(client[\"id\"], scope)`. Keep with it the token and the time `now + expires_in - 60`. Check `client` in the sign-in's answer before you keep, and in the service's answer before you return."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(e²) per case",
+      "space": "O(e)",
+      "summary": "Write every sign-in into one long diary and look through the whole diary for a line that may still be used."
+    },
+    {
+      "name": "optimal",
+      "time": "O(e) per case, and O(kept tokens) for a leave",
+      "space": "O(clients · scopes)",
+      "summary": "Keep tokens under the pair of client ID and scope, and compare the client in every answer before keeping or returning anything."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you make sure that one customer never sees another's data through a kept token?",
+    "back": "Keep tokens under customer ID and scope, never under a name. Check whose permission came before keeping it, and whose rows came before showing them. Forget everything of a customer who leaves."
+  },
+  "related": [
+    "fde-twenty-programs-at-nine",
+    "fde-first-bill-arrives-empty",
+    "fde-permissions-for-night-jobs",
+    "web-sign-in-with-town-id"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Doosri dukaan ki cash book",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek din JSON mein hai: `clients`; `life`, token kitne second jeeta hai; `needs`, har path ko kaunsa scope chahiye (doosre scope par service `403` deti hai; jo path wahan nahi hai us par `404`); `opens`, kuch client IDs ke liye wo client jisne asal mein permission di; `mixed`, kuch paths ke liye wo client jiski rows service galti se deti hai; aur `events` kram se. Event mein `at`, `do` aur `client` hai, yaani `clients` mein uski jagah `0` se. `fetch` aur `leave` tumhari class ki calls hain. Baaki service par ek client ke saath hote hain: `drop` uske liye diye gaye saare tokens khatam karta hai, `gone` bhi yahi karta hai aur permission wapas leta hai, `lock` ke baad service uske har token par `401` deti hai.",
+      "output_format": "Har case ke liye JSON ki ek line: `results`, har `fetch` ne kya lautaya; `signins` aur `calls`, tumne kitni baar sign in kiya aur service se poocha.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of clients ≤ 20`\n- `1 ≤ number of events ≤ 120`\n- `1 ≤ life ≤ 7200, 0 ≤ at ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Koi fetch na ho to results [] hai.",
+        "no_answer": "Permission na ho to \"no permission\"; data ya permission kisi aur ki ho to \"wrong client\".",
+        "ties": "Jis rakhe hue token ke theek 60 second bache hain, wo phir use nahi hota.",
+        "case": "IDs aur scopes letter by letter milaye jaate hain; C1 aur C10 do alag clients hain."
+      },
+      "hints": [
+        "Do requests ek token kab share kar sakti hain? Wo sab likho jo same hona chahiye.",
+        "\"Rakha hua token ya naya sign in, ya wo word jo batata hai ki kyun nahi\" ko alag function mein rakho. `fetch` ko wo ek ya do baar chahiye.",
+        "Key `(client[\"id\"], scope)` ka pair hai. Uske saath token aur time `now + expires_in - 60` rakho. Rakhne se pehle sign in ke jawab ka `client` dekho, aur lautane se pehle service ke jawab ka."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sign in ko ek lambi diary mein likho, aur har baar poori diary mein aisi line dhoondho jo ab bhi use ho sakti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Tokens client ID aur scope ke pair ke neeche rakho, aur kuch bhi rakhne ya lautane se pehle har jawab ka client milao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Har client ka apna sign in hai, aur teesra `fetch` rakha hua token use karta hai. 21 par wo token mana hota hai; ek aur sign in aur ek aur call ke baad rows aati hain."
+            },
+            {
+              "explanation": "Do clients ka naam ek hai aur tokens do. `C2` ki permission `C1` se aayi, isliye service se poocha hi nahi jaata. `C10` ke liye aaye vouchers `C1` ke hain. `C1` ke jaane par `C10` ka token rehta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kaise pakka karte ho ki rakhe hue token se ek customer ko doosre ka data kabhi na dikhe?",
+        "back": "Tokens customer ID aur scope ke neeche rakho, naam ke neeche kabhi nahi. Rakhne se pehle dekho permission kiski aayi, aur dikhane se pehle dekho rows kiski hain. Jo customer jaaye uska sab kuch bhool jao."
+      }
+    }
+  }
+}
