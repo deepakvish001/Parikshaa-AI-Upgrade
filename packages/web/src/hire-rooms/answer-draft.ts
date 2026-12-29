@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { Drawing } from "@parikshaa/brand/drawing";
 import { DRAFTS } from "../hire/context.tsx";
 import type { AnswerSignals } from "./client.ts";
 
@@ -14,6 +15,7 @@ export interface AnswerDraft {
   readonly text: string;
   readonly code: string;
   readonly language: string;
+  readonly drawing: Drawing | null;
   readonly pastes: number;
   readonly pastedChars: number;
   readonly awayMs: number;
@@ -28,7 +30,7 @@ const RELOAD_MS = 5_000;
 /** What the API takes at most. */
 const MOST = { pastes: 10_000, pastedChars: 1_000_000, awayMs: 86_400_000 } as const;
 
-const fresh = (at: number, language: string): AnswerDraft => ({ at, text: "", code: "", language, pastes: 0, pastedChars: 0, awayMs: 0, awaySince: null });
+const fresh = (at: number, language: string): AnswerDraft => ({ at, text: "", code: "", language, drawing: null, pastes: 0, pastedChars: 0, awayMs: 0, awaySince: null });
 
 function read(id: string): AnswerDraft | null {
   try {
@@ -91,7 +93,7 @@ export function useAnswerDraft(id: string, turns: number) {
     return () => document.removeEventListener("visibilitychange", seen);
   }, [change]);
 
-  const put = useCallback((part: Partial<Pick<AnswerDraft, "text" | "code" | "language">>) => change((was) => ({ ...was, ...part })), [change]);
+  const put = useCallback((part: Partial<Pick<AnswerDraft, "text" | "code" | "language" | "drawing">>) => change((was) => ({ ...was, ...part })), [change]);
   const pasted = useCallback((text: string) => {
     if (text !== "") change((was) => ({ ...was, pastes: was.pastes + 1, pastedChars: was.pastedChars + text.length }));
   }, [change]);

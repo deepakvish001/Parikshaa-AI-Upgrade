@@ -391,6 +391,9 @@ describe("a hiring manager's interviews", () => {
     ["DELETE", `/hire/interviews/${b.interviewId}/recording`],
     ["GET", `/hire/interviews/${b.interviewId}/log`],
     ["POST", `/hire/interviews/${b.interviewId}/run`, { input: "" }],
+    ["GET", `/hire/interviews/${b.interviewId}/problems`],
+    ["PUT", `/hire/interviews/${b.interviewId}/problems/2`, { problem: "Mine" }],
+    ["DELETE", `/hire/interviews/${b.interviewId}/problems/2`],
     ["POST", `/hire/interviews/${b.interviewId}/messages`, { text: "Hello" }],
     ["PUT", `/hire/interviews/${b.interviewId}/problems/2`, { problem: "Another", tests: [] }],
     ["DELETE", `/hire/interviews/${b.interviewId}/problems/2`],
@@ -434,10 +437,17 @@ describe("a hiring manager's interviews", () => {
     expect((await as("manager", "GET", "/interviews")).json().interviews.map((i: { id: string }) => i.id)).toEqual([b.interviewId]);
     // The rest of the organisation: books no interview outside a job, and no exam, attempt, photo or AI interview opens.
     expect((await as("manager", "POST", "/interviews", { title: "x", candidateName: "y", scheduledAt: new Date(AT).toISOString() })).statusCode).toBe(403);
-    for (const url of ["/exams", "/exams/any", "/exams/any/results", "/attempts/any/report", "/attempts/any/review", "/attempts/any/playback", "/attempts/any/proctoring", "/attempts/any/proctoring/photos/any", "/ai-interviews", "/ai-interviews/any"]) {
+    for (const url of ["/exams", "/exams/any", "/exams/any/results", "/attempts/any/report", "/attempts/any/review", "/attempts/any/playback", "/attempts/any/proctoring", "/attempts/any/proctoring/photos/any"]) {
       expect((await as("manager", "GET", url)).statusCode, url).toBe(403);
     }
     expect((await as("manager", "POST", "/hire/recordings/any/watch")).statusCode).toBe(404);
+    // AI interviews open for their own jobs' applicants alone (B47): one that is no job's is not there for them.
+    const chat = await as("owner", "POST", "/ai-interviews", { title: "Campus chat", job: "A backend engineer who knows Go and SQL well.", candidateName: "Bala Iyer" });
+    expect(chat.statusCode, chat.payload).toBe(201);
+    expect((await as("reviewer", "GET", "/ai-interviews")).json().interviews).toHaveLength(1);
+    expect((await as("manager", "GET", "/ai-interviews")).json().interviews).toEqual([]);
+    for (const [method, what] of [["GET", ""], ["POST", "/assess"]] as const) expect((await as("manager", method, `/ai-interviews/${chat.json().id}${what}`)).statusCode).toBe(404);
+    expect((await as("manager", "POST", "/ai-interviews", { title: "x", job: "A backend engineer who knows Go and SQL well.", candidateName: "y" })).statusCode).toBe(403);
   });
 
   it("for their own jobs are arranged, held, noted and scored by them", async () => {
@@ -456,6 +466,8 @@ describe("a hiring manager's interviews", () => {
     expect((await mine(own, "POST", "run", { ...HELLO, input: "" })).statusCode).toBe(200);
     expect((await as("manager", "GET", `/interviews/${own.interviewId}`)).json().code).toBe(HELLO.code);
     expect((await panel(own, "GET", "log", undefined, "manager")).json().entries).toHaveLength(1);
+    expect((await panel(own, "PUT", "problems/2", { problem: "One more" }, "manager")).json().problems).toHaveLength(2);
+    expect((await panel(own, "DELETE", "problems/2", undefined, "manager")).statusCode).toBe(200);
     expect((await panel(own, "POST", "messages", { text: "Well done" }, "manager")).statusCode).toBe(200);
     expect((await panel(own, "POST", "run", { input: "" }, "manager")).statusCode).toBe(200);
     expect((await panel(own, "PUT", "problems/2", { problem: "Now with two lists", tests: [] }, "manager")).json().problems).toHaveLength(2);

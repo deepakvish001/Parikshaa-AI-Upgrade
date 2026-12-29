@@ -7,7 +7,7 @@ import { useFocusAfter } from "./focus.ts";
 import { Ask, Box, Button, Field, Head, Lines, Loading, NotLoaded, Note, Refused } from "./kit.tsx";
 import { formOf, NUMBERS, profileOf, type FormFaults, type ProfileForm } from "./profile-form.ts";
 import { LearnOnProfile } from "./Learn.tsx";
-import { mineKey, useLearn, useMe, useProfile } from "./queries.ts";
+import { mineKey, useApplications, useLearn, useMe, useProfile } from "./queries.ts";
 import { Resume, save } from "./Resume.tsx";
 import { navigate, hrefs } from "./routes.ts";
 import { readSession } from "./session.ts";
@@ -54,7 +54,10 @@ function OnFile({ profile }: { readonly profile: Profile }) {
   const { client } = useHire();
   const queries = useQueryClient();
   const { resume } = profile;
+  const applications = useApplications();
   const [asked, setAsked] = useState(false);
+  // Each application takes the resume on file as it is sent, so this one is in all sent since it was added.
+  const used = resume === null ? 0 : (applications.data ?? []).filter((a) => Date.parse(a.appliedAt) >= Date.parse(resume.at)).length;
   const download = useMutation({ mutationFn: client.resumeFile, onSuccess: (file) => save(file, resume!.name) });
   const remove = useMutation({
     mutationFn: client.deleteResume,
@@ -65,7 +68,7 @@ function OnFile({ profile }: { readonly profile: Profile }) {
   });
   return (
     <>
-      <Resume resume={resume}>
+      <Resume resume={resume} used={used}>
         {resume === null ? null : (
           <>
             <Button size="s" icon="download" busy={download.isPending} onClick={() => download.mutate()}>

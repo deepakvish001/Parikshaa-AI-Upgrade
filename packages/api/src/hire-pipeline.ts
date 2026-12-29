@@ -97,13 +97,13 @@ export interface PipelineView extends Omit<Pipeline, "rows"> {
   };
 }
 
-/** What an application waits for the company to do: read it, send its test or look at it, and so on. `signs`: cheating signs nobody has looked at. */
-export const ASKS = ["read", "send_test", "test", "send_interview", "interview", "signs", "review", "offer"] as const;
+/** What an application waits for the company to do: read it, send its test or look at it, and so on. `signs`: cheating signs nobody has looked at. `message`: candidates who wrote, and nobody has opened it; told only to those who may. */
+export const ASKS = ["message", "read", "send_test", "test", "send_interview", "interview", "signs", "review", "offer"] as const;
 export type Ask = (typeof ASKS)[number];
 export interface Waiting {
   readonly ask: Ask;
   readonly n: number;
-  /** The round where most of them stand; null for `signs`, which may be in any. */
+  /** The round where most of them stand; null for `signs` and `message`, which may be in any. */
   readonly roundId: string | null;
 }
 export interface HireHome {
@@ -119,7 +119,7 @@ export interface InRounds {
 }
 
 /** What those who stand in this round with this result wait for; null when it is the candidate's turn. */
-export function askOf(kind: RoundKind, status: RoundResultStatus | null): Exclude<Ask, "signs"> | null {
+export function askOf(kind: RoundKind, status: RoundResultStatus | null): Exclude<Ask, "signs" | "message"> | null {
   if (kind === "screen") return "read";
   if (kind === "review") return "review";
   if (status === "invited" || (status === "in_progress" && kind !== "offer")) return null;
@@ -150,6 +150,8 @@ export interface ApplicationView {
   readonly results: readonly (Omit<ApplicationDetail["results"][number], "decidedBy"> & { readonly decidedBy: string | null })[];
   readonly screening: PipelineRow["screening"];
   readonly integrity: { readonly level: IntegrityLevel; readonly verdict: "genuine" | "not_genuine" | null };
+  /** The candidate has written, and nobody has opened it; false to those who may not. */
+  readonly unread: boolean;
   /** Who did what, by name. `text` (notes, messages, override reasons) only for those who may decide. */
   readonly timeline: readonly {
     readonly id: string;
@@ -208,6 +210,9 @@ function text(value: string, what: string): string {
   return t;
 }
 
+/** What the signs say, and that a message waits, is for who decides on the applicant; the level is for all who see the row. */
+const signsFor = <T extends PipelineRow>(actor: Actor, r: T): T => (can(actor, "hire:decide") ? r : { ...r, integrity: { ...r.integrity, signs: [] }, unread: false });
+
 export class HirePipeline {
   readonly #o: HirePipelineOptions;
   readonly #now: () => number;
@@ -250,6 +255,7 @@ export class HirePipeline {
     const manager = actor.kind === "user" && actor.role === "hiring_manager";
     const listed = this.#o.list(actor);
     const [jobs, standings] = await Promise.all([listed, manager ? listed.then((mine) => this.#o.pipeline.standings(actor.orgId, mine.map((j) => j.id))) : this.#o.pipeline.standings(actor.orgId)]);
+    const unread = can(actor, "hire:decide") ? await this.#o.pipeline.unread(actor.orgId, manager ? jobs.map((j) => j.id) : null) : new Map<string, number>();
     const found = jobs.flatMap((job) => {
       const asks = new Map<Ask, { n: number; most: number; roundId: string | null }>();
       const add = (ask: Ask, n: number, roundId: string | null) => {
@@ -258,6 +264,7 @@ export class HirePipeline {
         asks.set(ask, { n: so.n + n, ...(n > so.most ? { most: n, roundId } : { most: so.most, roundId: so.roundId }) });
       };
       let waiting = 0;
+      add("message", unread.get(job.id) ?? 0, null);
       for (const s of standings) {
         if (s.jobId !== job.id) continue;
         const ask = askOf(s.kind, s.status);
@@ -284,7 +291,7 @@ export class HirePipeline {
     return {
       total,
       jobs: found.map((j) => ({ id: j.id, title: j.title, location: j.location, rounds: j.rounds.filter((r) => kinds.includes(r.kind)).map((r) => ({ id: r.id, kind: r.kind, title: r.title, position: r.position, config: r.config })) })),
-      rows: rows.map((r) => ({ ...r, overall: overall(roundsOf.get(r.jobId) ?? [], (round) => r.rounds[round]?.score, r.screening?.score ?? null) })),
+      rows: rows.map((r) => ({ ...signsFor(actor, r), overall: overall(roundsOf.get(r.jobId) ?? [], (round) => r.rounds[round]?.score, r.screening?.score ?? null) })),
     };
   }
 
@@ -301,7 +308,7 @@ export class HirePipeline {
         rounds: job.rounds.map((r) => ({ id: r.id, kind: r.kind, title: r.title, position: r.position })),
       },
       ...read,
-      rows: read.rows.map((r) => ({ ...r, overall: overall(job.rounds, (round) => r.rounds[round]?.score, r.screening?.score ?? null) })),
+      rows: read.rows.map((r) => ({ ...signsFor(actor, r), overall: overall(job.rounds, (round) => r.rounds[round]?.score, r.screening?.score ?? null) })),
     };
   }
 
@@ -332,6 +339,7 @@ export class HirePipeline {
       results: a.results.map((r) => ({ ...r, decidedBy: who(r.decidedBy) })),
       screening: a.screening,
       integrity: a.integrity,
+      unread: a.unread && decides,
       timeline: a.events.map((e) => ({ id: e.id, at: e.at, kind: e.kind, roundId: e.roundId, by: who(e.by)!, text: decides ? e.text : null, candidateVisible: e.candidateVisible })),
       contact: decides && !a.erased
         ? {
@@ -456,6 +464,13 @@ export class HirePipeline {
     if (id === null) throw new HireRefused("not_found", "There is no such application");
     await this.#o.recordAudit(actor, "hire.note_added", applicationId, {});
     return this.application(actor, applicationId);
+  }
+
+  /** Someone who may decide has opened the candidate's messages, up to this one: it is not marked any more, for anyone. */
+  async read(actor: Actor, applicationId: string, messageId: string): Promise<void> {
+    this.#require(actor, "hire:decide");
+    await this.#ofApplication(actor, applicationId);
+    if (!(await this.#o.pipeline.read(actor.orgId, applicationId, messageId))) throw new HireRefused("not_found", "There is no such message");
   }
 
   /** A message to the candidate (P14): shown in their portal and mailed. */

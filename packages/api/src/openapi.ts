@@ -7,6 +7,7 @@ import { HireService } from "./hire.js";
 import { HirePipeline } from "./hire-pipeline.js";
 import { HireInvitations } from "./hire-invites.js";
 import { HirePrivacy } from "./hire-privacy.js";
+import { HirePlace } from "./hire-place.js";
 import { HireScreening } from "./hire-screen.js";
 import { HireTests } from "./hire-tests.js";
 import { HireLearn } from "./hire-learn.js";
@@ -14,6 +15,7 @@ import { HireInterviews } from "./hire-interviews.js";
 import { LiveVideoService } from "./live-video.js";
 import { HireRooms } from "./hire-rooms.js";
 import { HireOffers } from "./hire-offers.js";
+import { HireQuestions } from "./hire-questions.js";
 import { HireIntegrity } from "./hire-integrity.js";
 import { HireInsight } from "./hire-insight.js";
 import { HireOperator } from "./hire-operator.js";
@@ -21,7 +23,7 @@ import { HireStaffMail } from "./hire-staff-mail.js";
 import { HireApplications } from "./hire-apply.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { BillingStore, FeedbackStore, IdentityStore, LabStore, RecheckStore, MarkingStore, PlacementStore, SeatStore, ShortlistStore, InterviewStore, AiInterviewStore, LiveVideoStore, HireRoomStore, SafeBrowserStore,
-  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, ProctorStore, InvigilationStore, InvitationStore, LedgerStore, PracticeStore, PrepCampusStore, LearnSettingsStore, LearnAnnouncementStore, LearnCatalogStore, LearnSearchStore, LearnCountsStore, ClassStore, PrepCommunityStore, PrepEngageStore, PrepPlusStore, PrepStore, PrivacyStore, QuestionBank, QuestionMedia, ReportStore, LibraryStore, QuestionDraftStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, HirePrivacyStore, HireScreeningStore, HireTestStore, HireInterviewStore, HireOfferStore, HireIntegrityStore, HireLearnStore, HireReportStore, HireOperatorStore, OutboxStore, ContentStore, DataKeys, type SqlExecutor } from "@parikshaa/store";
+  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, ProctorStore, InvigilationStore, InvitationStore, LedgerStore, PracticeStore, PrepCampusStore, LearnSettingsStore, LearnAnnouncementStore, LearnCatalogStore, LearnSearchStore, LearnCountsStore, ClassStore, PrepCommunityStore, PrepEngageStore, PrepPlusStore, PrepStore, PrivacyStore, QuestionBank, QuestionMedia, ReportStore, LibraryStore, QuestionDraftStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, HirePrivacyStore, HirePlaceStore, HireScreeningStore, HireTestStore, HireInterviewStore, HireOfferStore, HireIntegrityStore, HireLearnStore, HireQuestionStore, HireReportStore, HireOperatorStore, OutboxStore, ContentStore, DataKeys, type SqlExecutor } from "@parikshaa/store";
 import { DEFAULT_LEARN_CONFIG } from "@parikshaa/core";
 import { LabService } from "./lab.js";
 import { SafeBrowserService } from "./safe-browser.js";
@@ -93,6 +95,7 @@ import { StaffSecurity } from "./staff-security.js";
  * registration, and the dependencies exist only to satisfy the constructor.
  */
 export async function specDocument(): Promise<Record<string, unknown>> {
+  const unused = () => Promise.reject(new Error("the spec generator reads nothing"));
   const unusable: SqlExecutor = {
     query: () => Promise.reject(new Error("the spec generator does not query")),
     exec: () => Promise.reject(new Error("the spec generator does not query")),
@@ -177,19 +180,25 @@ export async function specDocument(): Promise<Record<string, unknown>> {
       applications: { orgOf: () => Promise.reject(new Error("not here")), one: () => Promise.reject(new Error("not here")), shareLearn: null },
     }),
     hireTests: new HireTests({ store: new HireTestStore(unusable), jobs: new HireStore(unusable), invitations, invitationStore, results, billing: new BillingStore(unusable), identity, recordAudit: async () => undefined, eraseAttempt: async () => "erased", safeBrowser: async () => false, gradeByKey: async () => "needs_person", noticeFrom: async () => null, lock: () => null }),
+    hirePlace: new HirePlace({ store: new HirePlaceStore(unusable), identity, recordAudit: async () => undefined }),
     hireOperator: new HireOperator({
+      places: new HirePlaceStore(unusable),
       store: new HireOperatorStore(unusable), identity, jobs: new HireStore(unusable), accounts: new CandidateStore(unusable), exams: service, reporters: new DataKeys(Buffer.alloc(32)).blind("hire-report"),
       operator: new OperatorService({ identity, billing: new BillingStore(unusable), reports: new ReportStore(unusable), exams: service, operators: new Operators([]), now: () => 0 }),
       candidates: { signOutEverywhere: async () => 0, eraseFor: async () => undefined },
     }),
-    hireInsight: new HireInsight({ jobs: new HireStore(unusable), pipeline: new HirePipelineStore(unusable), screenings: new HireScreeningStore(unusable), integrity: new HireIntegrityStore(unusable), reports: new HireReportStore(unusable), results, proctor: new ProctorStore(unusable, new DataKeys(Buffer.alloc(32))), photo: async () => { throw new Error("not run"); } }),
+    hireInsight: new HireInsight({ jobs: new HireStore(unusable), pipeline: new HirePipelineStore(unusable), screenings: new HireScreeningStore(unusable), integrity: new HireIntegrityStore(unusable), reports: new HireReportStore(unusable), results, proctor: new ProctorStore(unusable, new DataKeys(Buffer.alloc(32))), evidence: { photo: unused, watched: unused, playback: unused, assists: unused } }),
     hireIntegrity: new HireIntegrity({ store: new HireIntegrityStore(unusable), jobs: new HireStore(unusable), pipeline: new HirePipelineStore(unusable), results, proctor: new ProctorStore(unusable, new DataKeys(Buffer.alloc(32))), identity, recordAudit: async () => undefined }),
+    hireQuestions: new HireQuestions({
+      store: new HireQuestionStore(unusable), integrity: { allowed: async () => undefined }, signs: new HireIntegrityStore(unusable), identity, recordAudit: async () => undefined,
+      applications: { one: async () => Promise.reject(new Error("unusable")), orgOf: async () => Promise.reject(new Error("unusable")) },
+    }),
     hireOffers: {
       offers: new HireOffers({
         store: new HireOfferStore(unusable), jobs: new HireStore(unusable), hire: new HireService({ store: new HireStore(unusable), identity, recordAudit: async () => undefined }),
         pipeline: new HirePipelineStore(unusable), candidates: { confirm: async () => false }, identity, recordAudit: async () => undefined,
       }),
-      mornings: new HireStaffMail({ store: new HireOfferStore(unusable), identity, mailer: null, consoleUrl: "https://example.invalid/console/" }),
+      mornings: new HireStaffMail({ store: new HireOfferStore(unusable), questions: new HireQuestionStore(unusable), identity, applications: new HireApplicationStore(unusable), mailer: null, consoleUrl: "https://example.invalid/console/" }),
     },
     liveVideo: new LiveVideoService({
       store: new LiveVideoStore(unusable), provider: null, managed: async () => new Set(), interviews: new InterviewStore(unusable), jobs: new HireStore(unusable), identity, blobs: null, keys: new DataKeys(Buffer.alloc(32)),
@@ -209,6 +218,7 @@ export async function specDocument(): Promise<Record<string, unknown>> {
     hire: new HireService({ store: new HireStore(unusable), identity, recordAudit: async () => undefined }),
     hirePipeline: new HirePipeline({ jobs: new HireStore(unusable), list: async () => [], pipeline: new HirePipelineStore(unusable), screenings: new HireScreeningStore(unusable), identity, recordAudit: async () => undefined }),
     hireApplications: new HireApplications({
+      place: new HirePlaceStore(unusable),
       jobs: new HireStore(unusable),
       applications: new HireApplicationStore(unusable),
       accounts: new CandidateStore(unusable),

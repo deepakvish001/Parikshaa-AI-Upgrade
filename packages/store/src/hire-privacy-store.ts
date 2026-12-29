@@ -57,6 +57,21 @@ export interface RetentionCutoffs {
 const DAY = 86_400_000;
 const iso = (d: string | Date) => new Date(d).toISOString();
 
+/** What a company says once for all its jobs (migration 0148). */
+export interface HireCompany {
+  /** One line for candidates, on its public pages. */
+  readonly line: string;
+  /** Where replies go for a job that names no address. */
+  readonly replyTo: string | null;
+  /** In the rejection mail of a job with no line of its own. */
+  readonly rejectionLine: string;
+  /** How long a recorded interview is kept where the job does not say; null: thirty days. */
+  readonly videoDays: number | null;
+  /** When its logo was last changed; null without one. */
+  readonly logoAt: string | null;
+}
+export type LogoMime = "image/png" | "image/jpeg" | "image/webp";
+
 export class HirePrivacyStore {
   readonly #sql: SqlExecutor;
   readonly #seal: RecordSeal;
@@ -82,6 +97,48 @@ export class HirePrivacyStore {
 
   async setKeepDays(orgId: OrgId, days: number | null): Promise<void> {
     await hireScoped(this.#sql, hireStaff(orgId), (tx) => tx.query(`UPDATE organisations SET hire_keep_days = $2 WHERE id = $1`, [orgId, days]));
+  }
+
+  // --- the company, to candidates ------------------------------------------------------
+
+  async company(orgId: OrgId): Promise<HireCompany> {
+    return hireScoped(this.#sql, hireStaff(orgId), async (tx) => {
+      const [r] = await tx.query<{ line: string; reply_to: string | null; rejection_line: string; video_days: number | null; logo_at: string | Date | null }>(
+        `SELECT line, reply_to, rejection_line, video_days, logo_at FROM hire_company WHERE org_id = $1`,
+        [orgId],
+      );
+      return r === undefined
+        ? { line: "", replyTo: null, rejectionLine: "", videoDays: null, logoAt: null }
+        : { line: r.line, replyTo: r.reply_to, rejectionLine: r.rejection_line, videoDays: r.video_days, logoAt: r.logo_at === null ? null : iso(r.logo_at) };
+    });
+  }
+
+  async saveCompany(orgId: OrgId, c: Omit<HireCompany, "logoAt">, now: Date): Promise<void> {
+    await hireScoped(this.#sql, hireStaff(orgId), (tx) =>
+      tx.query(
+        `INSERT INTO hire_company (org_id, line, reply_to, rejection_line, video_days, updated_at) VALUES ($1, $2, $3, $4, $5, $6)
+         ON CONFLICT (org_id) DO UPDATE SET line = $2, reply_to = $3, rejection_line = $4, video_days = $5, updated_at = $6`,
+        [orgId, c.line, c.replyTo, c.rejectionLine, c.videoDays, now],
+      ),
+    );
+  }
+
+  /** Null takes it away. */
+  async setLogo(orgId: OrgId, logo: { readonly mime: LogoMime; readonly bytes: Uint8Array } | null, now: Date): Promise<void> {
+    await hireScoped(this.#sql, hireStaff(orgId), (tx) =>
+      tx.query(
+        `INSERT INTO hire_company (org_id, logo, logo_mime, logo_at, updated_at) VALUES ($1, $2, $3, $4, $5)
+         ON CONFLICT (org_id) DO UPDATE SET logo = $2, logo_mime = $3, logo_at = $4, updated_at = $5`,
+        [orgId, logo?.bytes ?? null, logo?.mime ?? null, logo === null ? null : now, now],
+      ),
+    );
+  }
+
+  async logo(orgId: OrgId): Promise<{ readonly mime: LogoMime; readonly bytes: Uint8Array } | null> {
+    return hireScoped(this.#sql, hireStaff(orgId), async (tx) => {
+      const [r] = await tx.query<{ logo: Uint8Array | null; logo_mime: LogoMime | null }>(`SELECT logo, logo_mime FROM hire_company WHERE org_id = $1`, [orgId]);
+      return r?.logo == null || r.logo_mime === null ? null : { mime: r.logo_mime, bytes: r.logo };
+    });
   }
 
   // --- erasing (S3) ---------------------------------------------------------------
@@ -118,7 +175,7 @@ export class HirePrivacyStore {
                 email = $4, phone = NULL, profile = NULL, answers = NULL, referrer = NULL,
                 resume_text = NULL, resume_file = NULL, resume_key = NULL, resume_name = NULL, resume_type = NULL,
                 email_hash = 'erased:' || id, email_canonical_hash = 'erased:' || id, phone_hash = NULL, resume_hash = NULL,
-                claim_hash = NULL, ref = CASE WHEN $5 THEN ref ELSE 'erased:' || id END, candidate_id = NULL,
+                claim_hash = NULL, candidate_wrote_at = NULL, messages_read_at = NULL, ref = CASE WHEN $5 THEN ref ELSE 'erased:' || id END, candidate_id = NULL,
                 status = CASE WHEN $6 THEN 'withdrawn' ELSE status END,
                 status_reason = CASE WHEN $6 THEN 'erased' ELSE status_reason END,
                 decided_at = CASE WHEN $6 THEN $3 ELSE decided_at END,
@@ -142,6 +199,7 @@ export class HirePrivacyStore {
           WHERE org_id = $1 AND application_id = $2`,
         [orgId, applicationId],
       );
+      await tx.query(`DELETE FROM hire_questions WHERE org_id = $1 AND application_id = $2`, [orgId, applicationId]);
       await tx.query(`SELECT hire_erase_events($1, $2)`, [orgId, applicationId]);
       await tx.query(`SELECT candidate_unlink($1, $2)`, [orgId, applicationId]);
       await tx.query(`DELETE FROM candidate_learn_shares WHERE org_id = $1 AND application_id = $2`, [orgId, applicationId]);

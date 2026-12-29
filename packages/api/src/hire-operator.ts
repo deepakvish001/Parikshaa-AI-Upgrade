@@ -1,7 +1,8 @@
 import type { OrgId } from "@parikshaa/core";
-import type { BlindIndex, CandidateStore, HireFacts, HireOperatorStore, HireStore, HireWeek, IdentityStore, JobFacts, JobReportReason, JobReports, Organisation, Verification } from "@parikshaa/store";
+import type { BlindIndex, CandidateStore, HireFacts, HireOperatorStore, HirePlaceStore, HireStore, HireWeek, IdentityStore, JobFacts, JobReportReason, JobReports, Organisation, Verification } from "@parikshaa/store";
 import type { Candidates } from "./candidates.js";
 import { newPublicCode } from "./hire.js";
+import { readAddress } from "./hire-place.js";
 import { isHttpsLink } from "./linear-text.js";
 import { OperatorRefused, type OperatorService } from "./operator.js";
 import type { ExamService } from "./service.js";
@@ -55,6 +56,7 @@ export interface HireOperatorOptions {
   readonly store: HireOperatorStore;
   readonly operator: OperatorService;
   readonly identity: IdentityStore;
+  readonly places: Pick<HirePlaceStore, "move" | "free">;
   readonly jobs: HireStore;
   readonly accounts: CandidateStore;
   readonly candidates: Pick<Candidates, "signOutEverywhere" | "eraseFor">;
@@ -118,8 +120,8 @@ export class HireOperator {
     const all = [];
     for (const org of await this.#o.identity.listOrganisations()) {
       const seen = await this.#company(org);
-      // A college that hires is one too, once it has begun to.
-      if (org.kind === "company" || seen.jobs > 0) all.push(seen);
+      // A college that hires is one too, once it has begun to, or has a careers address.
+      if (org.kind === "company" || seen.jobs > 0 || seen.place.address !== null) all.push(seen);
     }
     return all.sort((a, b) => Number(a.verified !== null) - Number(b.verified !== null) || b.applications30d - a.applications30d || a.name.localeCompare(b.name));
   }
@@ -148,6 +150,36 @@ export class HireOperator {
     await this.#o.store.verify(org.id, actor.id, null, new Date(this.#now()));
     await this.#audit(actor, org, ["org.unverified", "operator.company_unverified"], org.publicId, { reason: why });
     return this.#company((await this.#o.identity.getOrganisation(org.id))!);
+  }
+
+  /** Give a company another careers address, which it asked for. The one before still opens its page. */
+  async readdress(actor: Actor, publicId: string, typed: string, reason: string): Promise<{ readonly address: string }> {
+    await this.#o.operator.check(actor);
+    const why = HireOperator.#why(reason);
+    const org = await this.#find(publicId);
+    // The rule the company itself is held to (hire-place.ts): a name that looks official is for one we have looked at.
+    if (org.verified === null) throw new OperatorRefused("invalid", "Say that the company is real first: only then may it have an address");
+    const read = readAddress(typed);
+    if ("problem" in read) throw new OperatorRefused("invalid", read.problem);
+    if (!(await this.#o.places.move(org.id, read.address, new Date(this.#now())))) throw new OperatorRefused("invalid", "Another company has this address, or a name too like it");
+    await this.#audit(actor, org, ["hire.address_changed", "operator.address_changed"], org.publicId, { address: read.address, reason: why });
+    return read;
+  }
+
+  /**
+   * Free an address of a company's, so that it can go to the one whose name it is: it opens nothing any more. Not the
+   * present one of a company in good standing, whose page is found by it: that company is given another first.
+   */
+  async freeAddress(actor: Actor, publicId: string, address: string, reason: string): Promise<{ readonly address: string }> {
+    await this.#o.operator.check(actor);
+    const why = HireOperator.#why(reason);
+    const org = await this.#find(publicId);
+    const freed = address.trim().toLowerCase();
+    const out = await this.#o.places.free(org.id, freed);
+    if (out === "not_theirs") throw new OperatorRefused("not_found", "This company has no such address");
+    if (out === "in_use") throw new OperatorRefused("invalid", "This is where their careers page is now. Change it first, then free the old one");
+    await this.#audit(actor, org, ["hire.address_freed", "operator.address_freed"], org.publicId, { address: freed, reason: why });
+    return { address: freed };
   }
 
   #job(org: Organisation, job: JobFacts): OperatorJob {

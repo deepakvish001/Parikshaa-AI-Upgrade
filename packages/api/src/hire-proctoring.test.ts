@@ -328,6 +328,14 @@ describe("a strict test while it runs", () => {
     expect(reasons.every((r) => r.severity === "warn")).toBe(true);
     expect(coverage).toMatchObject({ camera: "flagged", browser: "flagged" });
     expect(coverage).not.toHaveProperty("phone");
+    // On one line of time: the photos of each, and only what made a sign.
+    const { timeline } = (await call(owner, "GET", `/hire/applications/${who.id}/integrity/timeline`)).json();
+    expect(timeline).toMatchObject({ attemptId, startedAt: new Date(T0).toISOString(), more: 0 });
+    expect([timeline.photos.camera.length, timeline.photos.screen.length, timeline.photos.phone.length]).toEqual([3, 1, 0]);
+    const seenBy = Object.fromEntries(timeline.moments.map((m: { code: string; seenBy: string }) => [m.code, m.seenBy]));
+    expect(seenBy).toEqual({ frozen_camera: "camera", many_faces: "camera", paste_refused: "page" });
+    const photo = await call(owner, "GET", `/attempts/${attemptId}/proctoring/photos/${timeline.photos.screen[0].id}`);
+    expect(photo.rawPayload.toString("base64")).toBe(jpeg(3));
     expect((await asOwner(`SELECT kind, trigger FROM proctor_media WHERE attempt_id = $1 AND kind = 'screen'`, [attemptId]))).toEqual([{ kind: "screen", trigger: "event:blur" }]);
   });
 
@@ -398,6 +406,20 @@ describe("a strict test while it runs", () => {
     await settle();
     expect((await call(owner, "GET", `/hire/applications/${who.id}`)).json().results[0]).toMatchObject({ status: "done" });
     expect((await signs(who.id)).reasons.map((r) => r.code)).toEqual(expect.arrayContaining(["left_full_screen", "handed_in_by_rule"]));
+  });
+
+  it("shows on the exam's live view as it is watched, beside someone the exam alone watches", async () => {
+    const strict = await invited({ proctoring: "strict" });
+    const watched = await open(strict);
+    const plain = await invited({}, "ravi@example.com");
+    const unwatched = await open(plain);
+    await page(watched.token, "POST", "/attempts/me/identity", { selfie: jpeg(1), id: jpeg(2) });
+    clock += 5 * 60_000;
+    const live = (await call(owner, "GET", `/exams/java/live`)).json();
+    const row = (attemptId: string) => live.rows.find((r: { attemptId: string }) => r.attemptId === attemptId);
+    expect(row(watched.attemptId)).toMatchObject({ proctoring: { identity: "pending" }, flags: { cameraOff: true } });
+    expect(row(unwatched.attemptId)).toMatchObject({ proctoring: null, flags: { cameraOff: false } });
+    expect(live.counts).toMatchObject({ cameraOff: 1 });
   });
 
   it("goes with the application: its devices, its phone, its photos", async () => {

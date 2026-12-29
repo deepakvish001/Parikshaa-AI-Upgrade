@@ -25,10 +25,20 @@ export interface HireCompany {
   readonly openJobs: number;
   readonly heldJobs: number;
   readonly applications30d: number;
+  readonly tests30d: number;
+  /** In a test, and in an AI interview, right now. */
+  readonly inTests: number;
+  readonly inAiInterviews: number;
+  /** Null: not billed. `testsLeft`: of a prepaid plan. */
+  readonly plan: { readonly mode: "prepaid" | "invoiced"; readonly pricePaise: number; readonly testsLeft: number | null } | null;
+  /** The company's own limit on the AI in a month. */
+  readonly aiCapMicroUsd: number | null;
   readonly hired: number;
   /** This month, in millionths of a dollar. */
   readonly modelCostMicroUsd: number;
   readonly verification: Verification | null;
+  /** As the company says it. `address`: of its careers page, null until it has one of its own. */
+  readonly place: { readonly city: string; readonly people: number | null; readonly address: string | null; /** Those it had before, which open the same page. */ readonly older: readonly string[] };
 }
 
 export interface OperatorJob {
@@ -79,6 +89,8 @@ export const operatorHire = (client: ConsoleClient) => ({
   companies: async () => (await client.request<{ companies: HireCompany[] }>(at("companies"))).companies,
   verify: (publicId: string, seen: Verification) => client.request<HireCompany>(at("companies", publicId, "verify"), post(seen)),
   unverify: (publicId: string, reason: string) => client.request<HireCompany>(at("companies", publicId, "unverify"), post({ reason })),
+  readdress: (publicId: string, address: string, reason: string) => client.request<{ address: string }>(at("companies", publicId, "address"), post({ address, reason })),
+  freeAddress: (publicId: string, address: string, reason: string) => client.request<{ address: string }>(at("companies", publicId, "address", "free"), post({ address, reason })),
   held: async () => (await client.request<{ jobs: OperatorJob[] }>(at("held"))).jobs,
   decideHeld: (job: OperatorJob, open: boolean, reason: string) => client.request<OperatorJob>(at("held", job.company.publicId, job.id), post({ open, reason })),
   reports: async () => (await client.request<{ jobs: ReportedJob[] }>(at("reports"))).jobs,

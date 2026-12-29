@@ -95,14 +95,16 @@ export class InvigilationService {
     if (exam === null) throw new AttemptError("not_found", `No such exam: ${id}`);
     const now = this.#o.now();
 
-    const policy = exam.policy.proctoring ?? null;
+    const usual = exam.policy.proctoring ?? null;
+    // A job's round can watch its own candidates by a level of its own, whatever the exam says (docs/hire/lanes/L5.md D2).
+    const byRound = await this.#o.store.roundPolicies(scope, examId);
     const [chains, invited, summaries, drafts, announcements, proctored] = await Promise.all([
       this.#o.store.loadExamLedgers(scope, examId),
       this.#o.invitations.list(scope, examId),
       this.#o.store.listAttempts(scope, examId),
       this.#o.invigilation.lastDraftAt(scope, examId),
       this.#o.invigilation.announcements(scope, examId),
-      policy === null || this.#o.proctor === null
+      (usual === null && byRound.size === 0) || this.#o.proctor === null
         ? Promise.resolve(new Map<string, ProctorSummary>())
         : this.#o.proctor.summary(scope, examId),
     ]);
@@ -142,6 +144,7 @@ export class InvigilationService {
       const committed = entries.filter((e) => e.event.type === "answer_submitted").at(-1)?.timestamp ?? null;
       const activity = Math.max(projection.attempt.startedAt, committed ?? 0, drafts.get(attemptId!) ?? 0);
       const open = state === "in_progress";
+      const policy = byRound.get(attemptId!) ?? usual;
       const sent = proctored.get(attemptId!);
       const proctoring: LiveProctoring | null =
         policy === null

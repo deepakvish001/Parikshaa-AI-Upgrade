@@ -167,6 +167,8 @@ export interface ServiceOptions {
   readonly departments?: (actor: Actor) => Promise<{ readonly visible: (examId: string) => boolean; readonly of: (examId: string) => string | null }>;
   /** Whether a paper is with its reviewer or approved, and so locked against change (CL60). */
   readonly locked?: (orgId: OrgId, examId: string, next?: Exam) => Promise<string | null>;
+  /** Whether an attempt's candidate asked for people instead of AI (docs/HIRE-V2.md §10 S8): no model reads its answers. */
+  readonly peopleOnly?: (orgId: OrgId, attemptId: AttemptId) => Promise<boolean>;
   /**
    * A proctored contest's (docs/learn/CONTEST.md §5.4, §5.5; contest-wiring.ts examContestOptions). The judge's queue,
    * whose contest lane takes a contest's programs in turns by attempt. Absent with a runner: a queue of its own on it,
@@ -298,6 +300,7 @@ export class ExamService {
 
   readonly #meter: Meter | null;
   readonly #locked: ((orgId: OrgId, examId: string, next?: Exam) => Promise<string | null>) | null;
+  readonly #peopleOnly: (orgId: OrgId, attemptId: AttemptId) => Promise<boolean>;
   readonly #departments: ServiceOptions["departments"] | null;
   readonly #judge: JudgeQueue | null;
   #tests: TestSets | null;
@@ -315,6 +318,7 @@ export class ExamService {
     this.#contestExams = options.contestExams ?? null;
     this.#meter = options.meter ?? null;
     this.#locked = options.locked ?? null;
+    this.#peopleOnly = options.peopleOnly ?? (async () => false);
     this.#departments = options.departments ?? null;
     this.#runner = options.runner ?? null;
     this.#store = options.store;
@@ -649,6 +653,13 @@ export class ExamService {
     const context = await this.#context(this.#require(actor, "attempt:review"), id);
     contestReadRule(actor, context.definition);
     return context.projection;
+  }
+
+  /** What a candidate asked the AI assistant, for a page that has settled who may read this attempt itself. Never a contest's. */
+  async assistsFor(orgId: OrgId, id: AttemptId): Promise<AttemptProjection["assists"]> {
+    const context = await this.#context(staffScope(orgId), id);
+    if (context.definition.policy.mode === "contest") throw new AttemptError("not_found", "No such attempt");
+    return context.projection.assists;
   }
 
   /** Load, find the exam, and fold — or fail loudly if the chain does not make sense. */
@@ -1751,6 +1762,7 @@ export class ExamService {
     const targets = selectProbeTargets(projection, exam, this.scoresFor(projection, exam));
     const target = targets[0];
     if (target === undefined) return null;
+    if (await this.#peopleOnly(access.orgId, id)) return null;
     if (!(await this.#withinBudget(scope))) return null;
 
     const probe = await generateProbe(target, {
@@ -1883,6 +1895,7 @@ export class ExamService {
     if (viva.exchange === null) {
       throw new AttemptError("invalid_state", `Probe ${probeId} has no reply to assess`);
     }
+    if (await this.#peopleOnly(actor.orgId, id)) throw new AttemptError("invalid_state", "This candidate asked for people instead of AI: read the reply yourself");
     if (!(await this.#withinBudget(scope))) throw new SpendCapReached();
 
     const target = this.#targetFor(projection, exam, viva.probe.questionId);
@@ -2128,7 +2141,8 @@ export class ExamService {
       ({ question, response }) => !byTests(question) && scoreDeterministic(question, response.answer) === null,
     );
     if (needsModel && !model) return null;
-    if (needsModel && !(await this.#withinBudget(scope))) throw new SpendCapReached();
+    const people = needsModel && (await this.#peopleOnly(orgId, id));
+    if (needsModel && !people && !(await this.#withinBudget(scope))) throw new SpendCapReached();
 
     const scores: QuestionScore[] = [];
     const tested: ExamEvent[] = [];
@@ -2146,7 +2160,9 @@ export class ExamService {
       }
       scores.push(
         scoreDeterministic(question, response.answer) ??
-          (await gradeWithRubric({ question, response }, this.#engineFor(scope, id))),
+          (people
+            ? { questionId: question.id, score: 0, maxScore: question.maxScore, method: "person", reasoning: "Asked for people instead of AI: a person marks it." }
+            : await gradeWithRubric({ question, response }, this.#engineFor(scope, id))),
       );
     }
 
@@ -2163,6 +2179,19 @@ export class ExamService {
     const total = totalScore(scores);
     await this.#store.append(scope, id, { type: "attempt_graded", attemptId: id, total });
     return total;
+  }
+
+  /** For someone who asked for people instead of AI: the answers of their marked test that only a person's reading marks. Null: no such person, or not marked yet. */
+  async forPeople(orgId: OrgId, id: AttemptId): Promise<{ readonly examId: string; readonly questionIds: readonly string[] } | null> {
+    if (!(await this.#peopleOnly(orgId, id))) return null;
+    const { projection, exam } = await this.#context(staffScope(orgId), id);
+    if (projection.attempt.state !== "graded") return null;
+    const questions = new Map(exam.questions.map((q) => [q.id, q]));
+    const written = projection.attempt.responses.filter((r) => {
+      const q = questions.get(r.questionId);
+      return q !== undefined && r.answer.trim() !== "" && !(q.kind === "code" && hasTests(q)) && scoreDeterministic(q, r.answer) === null;
+    });
+    return { examId: exam.id, questionIds: written.map((r) => r.questionId) };
   }
 
   /**

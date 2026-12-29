@@ -85,11 +85,20 @@ saare factor lagao ki final bachcha achha hi ho." Learn (user platform), college
 
 ## 5. Abhi chal raha (adhoora kaam)
 
-**29 Dec 2026, sabse pehle ye padho:** Hire ka baaki sab kaam **saat lanes** me ek saath chal raha hai:
-[hire/lanes/README.md](hire/lanes/README.md) (kaun kya, kaunsi branch, kaunsa session), har lane ka haal
-`hire/lanes/L1.md` se `L7.md`. Saari lanes `claude/hire-base` par judti hain; wahin se PR banti hai. Backend (H2d–H7), company, super admin aur
-candidate ke screens, strict proctoring, apna video, Safe Exam Browser, AI ke sawaal, ek login ban gaye. Baaki har lane ki "Left"/"Baaki" me aur
-tracker rows 106, 108, 113–120, 192–194 me. Neeche ka text purana hai, sandarbh ke liye.
+**29 Dec 2026, sabse pehle ye padho:** Hire ka code poora ban gaya: company, candidate aur super admin, job post se joining tak. Saat lanes
+([hire/lanes/README.md](hire/lanes/README.md), har lane ka haal `hire/lanes/L1.md` se `L7.md`) `claude/hire-base` par judi hain. Wo teen PR me
+`main` par jaata hai:
+
+1. [#222](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/222): backend. Merge ho gaya, staging par hai.
+2. [#225](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/225): teeno taraf ke screens, strict test, video room. 29 Dec ko merge hui, staging par hai.
+   Officer aur LiveKit ki settings bhi lag gayi, job pages chalu.
+3. [#230](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/230), branch `claude/hire-base`: company settings, careers pata, company ko likhna, company ka
+   sawaal, AI interview ke marks insaan ki haan se, pahunch aur mitaane ke tests. Khuli hai; merge owner ki haan par, jab CI hari ho aur `main` par
+   koi Content import, Staging ya Deploy na chal raha ho.
+
+**Uske baad jo bacha hai wo code nahi, jaanch hai:** staging par ek poori bharti asli mail, asli AI aur asli LiveKit ke saath; asli phone; asli Safe Exam
+Browser; ~30 resume par AI ka naap; owner ka 144 sawaal padhna. Owner ke hisse [PREP-TRACKER.md](PREP-TRACKER.md) ke "Ruka hua kaam" me. Production
+sirf owner ke alag, saaf order par. **Neeche ka text purana hai, sandarbh ke liye.**
 
 **AGLA KADAM (isi kram me, sirf ye):**
 0. ✅ **(session 2, ho gaya)** **`main` merge karo** (`git merge origin/main`, merge commit; rebase/force nahi). 12 Oct ko `main` par G0–G9 aa gaye
@@ -356,15 +365,15 @@ migration → store + tests → service + tests → routes + wiring + openapi �
 |---|---|---|---|
 | H0 | Design, code map, critique, tracker rows 110–120 (pehle 100–110; main merge par badle), ye file, autosave | ✅ | `e387e4f` critique; §10 decisions; `4af00dd` autosave |
 | H1 | Candidate accounts (email code sign-in S5, sessions S19, profile, resume PDF/DOCX → text worker me S1), blind index S20, `withScope` guard S24, trustProxy S6, `/candidate/*` | ✅ | H1a + H1b ✅ session 2 (H1 ka baaki: delete par company ki copy H2d me, web pages H9 me). W3 ke baad: H2a–d, H4a–c, H5a/b, H8a/b, H9a/b (critique-fit.md "Splits") |
-| H2 | 🟡 H2a ✅ (jobs, rounds, publish, roles, 0071), H2b ✅ (apply, job/careers page, portal, withdraw, 0072), H2c ✅ (pipeline, move/reject/restore, notes, messages, mails, 0073). Baaki H2d. Jobs + rounds config + publish + job/careers page + apply (consent S8, limits S17, unverified S18) + import/claim P11 + pipeline core + timeline + mails P14 + roles recruiter/hiring_manager P3 + erasure S3 + retention S9 | ⬜ | |
-| H3 | AI screening (evidence quotes server par jaanche, score server ka, knockouts, fairness S15, injection S16, eval script P16) | ⬜ | |
-| H4 | Rounds: test (credits P4, reuse/retake P5, reminders P6), settle event-driven P15, AI interview, live interview (slots/reschedule P10), review, digest P13; offers S13, joined P17 | ⬜ | |
-| H5 | Integrity: reasons + `not_checked`/coverage P2, auto face check P7, AI interview signals P8, duplicates P9, high sirf S14 wale; overall score, compare, job report | ⬜ | |
-| H6 | AI se naye sawaal: sirf MCQ/numeric v1 me (P21), draft → insaan manzoor kare, exposure count, pool depth warning. G2 Library (`library.ts`) aur reference run (`checkReference`) dobara use karo | ⬜ | Build order me H9 ke baad |
-| H7 | Platform operator (admin): **G1 ko badhao**, naya login nahi (staff + `PARIKSHAA_OPERATORS` + 2FA, `operator.ts`, console `Operator.tsx` pehle se hain). Jodna: verify (P18), suspend ka Hire par asar S12, job reports S10, candidate erase. S11 ko W3 me G1 se milao | ⬜ | |
-| H8 | Console "Hiring" UI (jobs, editor, pipeline table, candidate drawer, compare, report, identity queue, HirePath) | ⬜ | |
-| H9 | Web: job page (device needs P12, SSR meta P19), careers, apply, candidate portal `/my` | ⬜ | |
-| H10 | e2e = acceptance demo (critique-product item 22), screenshots, SECURITY.md/SPEC.md, tracker | ⬜ | |
+| H2 | H2a ✅ (jobs, rounds, publish, roles, 0071), H2b ✅ (apply, job/careers page, portal, withdraw, 0072), H2c ✅ (pipeline, move/reject/restore, notes, messages, mails, 0073). H2d ✅ (29 Dec). Jobs + rounds config + publish + job/careers page + apply (consent S8, limits S17, unverified S18) + import/claim P11 + pipeline core + timeline + mails P14 + roles recruiter/hiring_manager P3 + erasure S3 + retention S9 | ✅ | |
+| H3 | AI screening (evidence quotes server par jaanche, score server ka, knockouts, fairness S15, injection S16, eval script P16) | ✅ (naap baaki) | |
+| H4 | Rounds: test (credits P4, reuse/retake P5, reminders P6), settle event-driven P15, AI interview, live interview (slots/reschedule P10), review, digest P13; offers S13, joined P17 | ✅ | |
+| H5 | Integrity: reasons + `not_checked`/coverage P2, auto face check P7, AI interview signals P8, duplicates P9, high sirf S14 wale; overall score, compare, job report | ✅ (naap baaki) | |
+| H6 | AI se naye sawaal: sirf MCQ/numeric v1 me (P21), draft → insaan manzoor kare, exposure count, pool depth warning. G2 Library (`library.ts`) aur reference run (`checkReference`) dobara use karo | ✅ (naap baaki) | Build order me H9 ke baad |
+| H7 | Platform operator (admin): **G1 ko badhao**, naya login nahi (staff + `PARIKSHAA_OPERATORS` + 2FA, `operator.ts`, console `Operator.tsx` pehle se hain). Jodna: verify (P18), suspend ka Hire par asar S12, job reports S10, candidate erase. S11 ko W3 me G1 se milao | ✅ | |
+| H8 | Console "Hiring" UI (jobs, editor, pipeline table, candidate drawer, compare, report, identity queue, HirePath) | ✅ | |
+| H9 | Web: job page (device needs P12, SSR meta P19), careers, apply, candidate portal `/my` | ✅ (asli phone baaki) | |
+| H10 | e2e = acceptance demo (critique-product item 22), screenshots, SECURITY.md/SPEC.md, tracker | 🟡 staging ka saboot baaki | |
 
 ## 7. Session beech me ruk jaaye: kuch na khoye
 
@@ -445,6 +454,7 @@ for r in $(snaps); do echo "== $r"; git show "$r":.claude/live/state.md; done   
 
 ## 10. Log (naya upar)
 
+- 29 Dec 2026 (session 6): saari lanes `claude/hire-base` par judi, SECURITY.md aur SPEC.md me candidate aur operator ke account; poori jaanch lanes me banti. PR #225 owner ke CodeQL jawab aur khaali `main` ke intezaar me.
 - 29 Dec 2026 (session 6): owner: "sabki haa hai, complete karo end to end, multiple session aur lanes me". Saat lanes khuli (L1–L7), sab `claude/hire-base` par judi. `/hire/home`, application ke har round me `attemptId`, interview ka sawaal room khulne tak server ke paas.
 - 29 Dec 2026 (session 6, `session_01MiRzQ99yWQ479zZLV4F8bQ`): owner ne mock final kiya, backend shuru. Branch `deepakvish001/dreamy-hawking-mp87m2`, PR [#222](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/222). H2d kadam 2–6, H3, H4, H5 aur H7 (backend) bane. Agla: H8a.
 - 29 Dec 2026: owner ne Hire dobara shuru kiya, pehle design. Mock v1 bana ([hire/mock-v1](hire/mock-v1/README.md), tracker 191), v7 roop me. Mock HIRE-V2 se yahan alag hai, owner ki haan par HIRE-V2 me jodna: rounds me **AI interview** aur **final check** alag, ek login Learn aur Jobs ka (aaj `candidate_accounts` alag hai), har round aur sawaal par AI ka niyam, live interview ka video apne andar (LiveKit) third eye ke saath, desktop secure app (pehle Safe Exam Browser). Code nahi badla; agla code H2d kadam 2.

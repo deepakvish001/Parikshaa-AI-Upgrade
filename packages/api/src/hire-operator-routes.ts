@@ -50,9 +50,17 @@ const company = z.object({
   openJobs: z.number().int(),
   heldJobs: z.number().int(),
   applications30d: z.number().int(),
+  tests30d: z.number().int().describe("Tests handed in."),
+  inTests: z.number().int().describe("Applicants in a test right now."),
+  inAiInterviews: z.number().int().describe("Applicants in an AI interview right now."),
+  plan: z.object({ mode: z.enum(["prepaid", "invoiced"]), pricePaise: z.number().int(), testsLeft: z.number().int().nullable().describe("Of a prepaid plan.") }).nullable().describe("Null: not billed."),
+  aiCapMicroUsd: z.number().nullable().describe("The most the company lets the AI cost it in a month, in millionths of a dollar. Its owner's own setting: shown, not changed, here."),
   hired: z.number().int(),
   modelCostMicroUsd: z.number().describe("What the AI cost for them this month, in millionths of a dollar."),
   verification: verification.nullable(),
+  place: z
+    .object({ city: z.string(), people: z.number().int().nullable(), address: z.string().nullable(), older: z.array(z.string()).readonly() })
+    .describe("What the company says of itself: its city, or empty, and about how many it is; and its careers page's own address, null until it has one, with those it had before, which open the same page."),
 });
 const job = z.object({
   id: z.string(),
@@ -157,6 +165,44 @@ export function registerHireOperatorRoutes(
     { schema: { tags: TAGS, summary: "Take back that a company is real", description: "The limits apply again; what is open stays open.", security: SECURED, params: companyParams, body: z.object({ reason: why }).strict(), response: { 200: company, ...refusals } } },
     async (request, reply) => {
       const out = await as(request, reply, (actor) => hire.unverify(actor, request.params.publicId, request.body.reason));
+      if (out !== undefined) return reply.send(out);
+    },
+  );
+
+  routes.post(
+    "/operator/hire/companies/:publicId/address",
+    {
+      schema: {
+        tags: TAGS,
+        summary: "Change a company's careers address",
+        description: "When it asks: it picks one itself only once. The address before still opens its page, and is given to no other company unless it is freed.",
+        security: SECURED,
+        params: companyParams,
+        body: z.object({ address: z.string().max(100), reason: why }).strict(),
+        response: { 200: z.object({ address: z.string() }), ...refusals },
+      },
+    },
+    async (request, reply) => {
+      const out = await as(request, reply, (actor) => hire.readdress(actor, request.params.publicId, request.body.address, request.body.reason));
+      if (out !== undefined) return reply.send(out);
+    },
+  );
+
+  routes.post(
+    "/operator/hire/companies/:publicId/address/free",
+    {
+      schema: {
+        tags: TAGS,
+        summary: "Free a careers address",
+        description: "For the company whose name it is: it opens nothing from now on, and may be picked again. 422 for the present address of a verified company that is not paused: change that one first. Audited on both sides.",
+        security: SECURED,
+        params: companyParams,
+        body: z.object({ address: z.string().max(100), reason: why }).strict(),
+        response: { 200: z.object({ address: z.string() }), ...refusals },
+      },
+    },
+    async (request, reply) => {
+      const out = await as(request, reply, (actor) => hire.freeAddress(actor, request.params.publicId, request.body.address, request.body.reason));
       if (out !== undefined) return reply.send(out);
     },
   );

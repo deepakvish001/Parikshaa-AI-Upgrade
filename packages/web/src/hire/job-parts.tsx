@@ -1,7 +1,7 @@
 import { HireError, type CareersJob, type Company, type PublicJob } from "./client.ts";
 import { Icon } from "./icons.tsx";
 import { Nothing, NotLoaded, Tag } from "./kit.tsx";
-import { EMPLOYMENT, WORK_MODE, experience, pay } from "./words.ts";
+import { EMPLOYMENT, WORK_MODE, experience, pay, plural } from "./words.ts";
 
 /** What a job's page and its form share. */
 
@@ -16,6 +16,12 @@ export function Verified({ company }: { readonly company: Pick<Company, "verifie
       Not verified yet
     </Tag>
   );
+}
+
+/** "Bengaluru, 120 people", as much of it as the company has said; or null. */
+export function placeOf({ city, people }: Pick<Company, "city" | "people">): string | null {
+  const said = [...(city === "" ? [] : [city]), ...(people === null ? [] : [plural(people, "person", "people")])];
+  return said.length === 0 ? null : said.join(", ");
 }
 
 /** Where, how, how long and how much, in one line. */

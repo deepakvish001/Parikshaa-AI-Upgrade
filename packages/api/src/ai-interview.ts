@@ -7,6 +7,7 @@ import { z } from "zod";
 import type { Mailer } from "./delivery.js";
 import { roleById } from "./roles.js";
 import { AttemptError, Forbidden, type ExamService } from "./service.js";
+import { managesNone, reached, type Managed } from "./interview-reach.js";
 import { can, type Actor } from "./staff-auth.js";
 
 /**
@@ -106,14 +107,15 @@ export interface RoomView {
   readonly status: AiInterview["status"];
   readonly startedAt: string | null;
   readonly endsAt: string | null;
-  readonly turns: readonly { readonly speaker: AiTurn["speaker"]; readonly kind: AiTurn["kind"]; readonly body: string; readonly code: string | null; readonly language: string | null; readonly at: string }[];
+  readonly turns: readonly { readonly speaker: AiTurn["speaker"]; readonly kind: AiTurn["kind"]; readonly body: string; readonly code: string | null; readonly language: string | null; readonly at: string; readonly drawing: Drawing | null }[];
 }
 
+export type StaffTurn = Omit<AiTurn, "drawing"> & { readonly drawing: Drawing | null };
 export interface StaffView extends AiInterview {
   readonly link: string;
   /** Of its `questions`, how many were answered. When it is over, the rest were not reached: that is all it says of them. */
   readonly answered: number;
-  readonly turns: readonly AiTurn[];
+  readonly turns: readonly StaffTurn[];
   /** Whether every turn's hash holds: false means the transcript was changed after it was written. */
   readonly transcriptIntact: boolean;
 }
@@ -122,6 +124,14 @@ export interface StaffView extends AiInterview {
 export type AiInterviewListener = (orgId: OrgId, interviewId: string, by: string) => Promise<void>;
 
 const asked = (turns: readonly AiTurn[]) => turns.filter((t) => t.kind === "question").length;
+/** Boxes with words, arrows between them by their places, and lines as `x, y, …` (brand/drawing.tsx draws it). */
+export interface Drawing {
+  readonly boxes: readonly { readonly x: number; readonly y: number; readonly text: string }[];
+  readonly arrows: readonly { readonly from: number; readonly to: number }[];
+  readonly lines: readonly (readonly number[])[];
+}
+export const MAX_DRAWING = 100_000;
+const drawn = (t: AiTurn): Drawing | null => (t.drawing === null ? null : (JSON.parse(t.drawing) as Drawing));
 /** The questions the candidate answered: those with an answer right after them. */
 const answered = (turns: readonly AiTurn[]) => turns.filter((t, n) => t.kind === "question" && turns[n + 1]?.kind === "answer").length;
 
@@ -135,6 +145,7 @@ export class AiInterviewService {
   readonly #mailer: Mailer | null;
   readonly #enqueue: ((orgId: OrgId, drafts: readonly OutboxDraft[]) => Promise<readonly string[]>) | null;
   readonly #listeners: readonly AiInterviewListener[];
+  readonly #managed: Managed;
 
   constructor(options: {
     readonly store: AiInterviewStore;
@@ -148,7 +159,10 @@ export class AiInterviewService {
     readonly enqueue?: (orgId: OrgId, drafts: readonly OutboxDraft[]) => Promise<readonly string[]>;
     /** Read when an interview changes, so one may be added after this is made. A failure is theirs to repair: the change stands. */
     readonly listeners?: readonly AiInterviewListener[];
+    /** The applications of the jobs a hiring manager manages (B47); without it they reach no interview. */
+    readonly managed?: Managed;
   }) {
+    this.#managed = options.managed ?? managesNone;
     this.#listeners = options.listeners ?? [];
     this.#mailer = options.mailer ?? null;
     this.#enqueue = options.enqueue ?? null;
@@ -240,28 +254,42 @@ export class AiInterviewService {
     return { ...interview, link: this.link(actor.orgId, interview.id, interview.hireApplication !== null), answered: 0, turns: [], transcriptIntact: true };
   }
 
-  /** The resume and the address go only to those who may set one up; a viewer reads the interview (F13). */
+  /** The resume and the address go only to those who may set one up; a viewer reads the interview (F13).
+   *  An applicant's go to those who decide on them, as on the applicant's own page. */
   static #seen(actor: Actor, i: AiInterview): AiInterview {
-    return can(actor, "exam:write") ? i : { ...i, resume: null, candidateEmail: null };
+    return can(actor, "exam:write") && (i.hireApplication === null || can(actor, "hire:decide")) ? i : { ...i, resume: null, candidateEmail: null };
   }
 
   async list(actor: Actor): Promise<readonly (AiInterview & { readonly link: string })[]> {
-    if (!can(actor, "attempt:review")) throw new Forbidden("attempt:review");
-    return (await this.#store.list(actor.orgId)).map((i) => ({ ...AiInterviewService.#seen(actor, i), link: this.link(actor.orgId, i.id, i.hireApplication !== null) }));
+    const all = can(actor, "attempt:review");
+    if (!all && !can(actor, "hire:interview")) throw new Forbidden("attempt:review");
+    return (await this.#store.list(actor.orgId, all ? null : [...(await this.#managed(actor.orgId, actor.id, null))])).map((i) => ({ ...AiInterviewService.#seen(actor, i), link: this.link(actor.orgId, i.id, i.hireApplication !== null) }));
+  }
+
+  /** An interview this person reaches; to anyone else there is none. */
+  async #reach(actor: Actor, id: string): Promise<AiInterview> {
+    const interview = await this.#store.get(actor.orgId, id);
+    const [found] = await reached(actor, interview === null ? [] : [interview], this.#managed);
+    if (found === undefined) throw new AttemptError("not_found", "No such interview");
+    return found;
+  }
+
+  /** The same, to say something of it or call it off: an applicant's is for who decides on them. */
+  async #judge(actor: Actor, id: string): Promise<AiInterview> {
+    const interview = await this.#reach(actor, id);
+    if (interview.hireApplication !== null && !can(actor, "hire:decide")) throw new Forbidden("hire:decide");
+    return interview;
   }
 
   async view(actor: Actor, id: string): Promise<StaffView> {
-    if (!can(actor, "attempt:review")) throw new Forbidden("attempt:review");
-    const interview = await this.#store.get(actor.orgId, id);
-    if (interview === null) throw new AttemptError("not_found", "No such interview");
+    const interview = await this.#reach(actor, id);
     const turns = await this.#store.turns(actor.orgId, id);
-    return { ...AiInterviewService.#seen(actor, interview), link: this.link(actor.orgId, id, interview.hireApplication !== null), answered: answered(turns), turns, transcriptIntact: chainHolds(turns) };
+    return { ...AiInterviewService.#seen(actor, interview), link: this.link(actor.orgId, id, interview.hireApplication !== null), answered: answered(turns), turns: turns.map((t) => ({ ...t, drawing: drawn(t) })), transcriptIntact: chainHolds(turns) };
   }
 
   async cancel(actor: Actor, id: string): Promise<StaffView> {
     if (!can(actor, "exam:write")) throw new Forbidden("exam:write");
-    const interview = await this.#store.get(actor.orgId, id);
-    if (interview === null) throw new AttemptError("not_found", "No such interview");
+    const interview = await this.#judge(actor, id);
     if (interview.status === "done" || interview.status === "cancelled") throw new AttemptError("invalid_state", "The interview has already ended");
     await this.#store.update(actor.orgId, id, { from: interview.status, status: "cancelled", endedAt: new Date(this.#now()).toISOString() });
     await this.#exams.recordAudit(actor, "ai_interview.cancelled", id);
@@ -310,9 +338,7 @@ export class AiInterviewService {
 
   /** A person's decision, after reading the transcript and the model's reading. */
   async decide(actor: Actor, id: string, card: AiScorecard): Promise<StaffView> {
-    if (!can(actor, "attempt:review")) throw new Forbidden("attempt:review");
-    const interview = await this.#store.get(actor.orgId, id);
-    if (interview === null) throw new AttemptError("not_found", "No such interview");
+    const interview = await this.#judge(actor, id);
     if (interview.status !== "done") throw new AttemptError("invalid_state", "Score the interview once it has finished");
     if (card.criteria.some((c) => !Number.isInteger(c.score) || c.score < 1 || c.score > 5)) throw new AttemptError("invalid_state", "Each score is a whole number from 1 to 5");
     await this.#store.update(actor.orgId, id, { scorecard: card, decidedBy: actor.name, decidedAt: new Date(this.#now()).toISOString() });
@@ -323,9 +349,7 @@ export class AiInterviewService {
 
   /** Read the transcript again, when the reading after the interview failed (the model was busy, the spend cap was reached). */
   async reassess(actor: Actor, id: string): Promise<StaffView> {
-    if (!can(actor, "attempt:review")) throw new Forbidden("attempt:review");
-    const interview = await this.#store.get(actor.orgId, id);
-    if (interview === null) throw new AttemptError("not_found", "No such interview");
+    const interview = await this.#judge(actor, id);
     if (interview.status !== "done") throw new AttemptError("invalid_state", "The interview has not finished");
     await this.#assess(actor.orgId, interview, await this.#store.turns(actor.orgId, id));
     await this.#changed(actor.orgId, id, actor.id);
@@ -365,14 +389,15 @@ export class AiInterviewService {
   /** The candidate's answer: written down, then the next thing the interviewer says. */
   async answer(
     code: string,
-    reply: { readonly text: string; readonly code?: string | null; readonly language?: string | null; readonly signals?: RoomSignals | undefined },
+    reply: { readonly text: string; readonly code?: string | null; readonly language?: string | null; readonly drawing?: Drawing | null | undefined; readonly signals?: RoomSignals | undefined },
     options: { readonly viaHire?: boolean } = {},
   ): Promise<RoomView> {
     const { orgId, interview } = await this.#byCode(code, options.viaHire);
     if (interview.status !== "in_progress") throw new AttemptError("invalid_state", interview.status === "invited" ? "The interview has not started" : "The interview has ended");
     const text = reply.text.trim();
-    if (text === "" && (reply.code ?? "").trim() === "") throw new AttemptError("invalid_state", "Write an answer first");
-    if (text.length > MAX_ANSWER || (reply.code ?? "").length > MAX_CODE) throw new AttemptError("invalid_state", "That answer is too long");
+    const drawing = reply.drawing == null || (reply.drawing.boxes.length === 0 && reply.drawing.lines.length === 0) ? null : JSON.stringify(reply.drawing);
+    if (text === "" && (reply.code ?? "").trim() === "" && drawing === null) throw new AttemptError("invalid_state", "Write an answer first");
+    if (text.length > MAX_ANSWER || (reply.code ?? "").length > MAX_CODE || (drawing?.length ?? 0) > MAX_DRAWING) throw new AttemptError("invalid_state", "That answer is too long");
     let turns = await this.#store.turns(orgId, interview.id);
     const late = await this.#closeIfLate(orgId, interview, turns);
     if (late.interview.status !== "in_progress") return this.#roomView(late.interview, late.turns);
@@ -387,6 +412,7 @@ export class AiInterviewService {
       code: (reply.code ?? "").trim() === "" ? null : reply.code!,
       language: (reply.code ?? "").trim() === "" ? null : (reply.language ?? "text"),
       at: new Date(this.#now()).toISOString(),
+      drawing,
     };
     turns = await this.#append(orgId, interview.id, turns, [answer]);
     if (reply.signals !== undefined) {
@@ -445,7 +471,7 @@ export class AiInterviewService {
       .map((t) =>
         t.speaker === "interviewer"
           ? `Interviewer: ${t.body}`
-          : `<answer>\n${within(t.body)}${t.code === null ? "" : `\n\`\`\`${within(t.language ?? "")}\n${within(t.code)}\n\`\`\``}\n</answer>`,
+          : `<answer>\n${within(t.body)}${t.code === null ? "" : `\n\`\`\`${within(t.language ?? "")}\n${within(t.code)}\n\`\`\``}\n</answer>${t.drawing === null ? "" : "\n(The candidate also made a drawing with this answer. You cannot see it; a person at the company does. Do not guess what is in it, and do not hold it against them that you cannot see it.)"}`,
       )
       .join("\n\n");
   }
@@ -582,7 +608,7 @@ export class AiInterviewService {
       status: interview.status,
       startedAt: interview.startedAt,
       endsAt: interview.startedAt === null ? null : new Date(Date.parse(interview.startedAt) + interview.minutes * 60_000).toISOString(),
-      turns: turns.map((t) => ({ speaker: t.speaker, kind: t.kind, body: t.body, code: t.code, language: t.language, at: t.at })),
+      turns: turns.map((t) => ({ speaker: t.speaker, kind: t.kind, body: t.body, code: t.code, language: t.language, at: t.at, drawing: drawn(t) })),
     };
   }
 }
