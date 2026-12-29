@@ -1,16 +1,16 @@
-Farhan wants to know how good it is to have the queen at a place $(x, y)$ of a carrom board. The board is `W` by `H` millimetres, so there are far too many places for a table, and nearby places are nearly equally good. He lays `K` grids over the board, all with tiles of `w` by `h`, each grid **shifted** a little. Each tile of each grid has its own weight, at first 0.
+Learn the value of queen positions on a carrom board with tile coding: `K` shifted grids laid over the board.
 
-**The tiles of a place.** All numbers are whole, and every division rounds down. For $k = 0, 1, \dots, K - 1$ grid $k$ has the shifts
+**Write `board_values(W, H, w, h, K, log, asked, alpha, gamma)`.** The board is `W` by `H`; all tiles are `w` by `h`. `log` is an integer array `(n, 5)`, `asked` `(m, 2)`. All tile weights start at 0.
+
+**Tiles** (every division rounds down). For $k = 0, 1, \dots, K - 1$, grid $k$ has shifts
 
 $$X_k = \lfloor k \, w / K \rfloor, \quad Y_k = \lfloor ((3k) \bmod K) \, h / K \rfloor$$
 
-and the place $(x, y)$ lies there in column $\lfloor (x + X_k) / w \rfloor$ and row $\lfloor (y + Y_k) / h \rfloor$. So each place has exactly `K` tiles, one in each grid. Its value $v(x, y)$ is the **sum** of their `K` weights.
+and $(x, y)$ lies in column $\lfloor (x + X_k) / w \rfloor$, row $\lfloor (y + Y_k) / h \rfloor$. So each place has exactly `K` tiles; its value $v(x, y)$ is the **sum** of their weights.
 
-**Learning.** A log row is `(x, y, r, x2, y2)`: the queen was at $(x, y)$, a stroke gave $r$ points, and now it is at $(x2, y2)$. If both of these are `-1`, the queen is in the pocket and nothing comes later. For each row, in order:
+**Learning.** A row `(x, y, r, x2, y2)`: queen at $(x, y)$, stroke gave $r$, now at $(x2, y2)$. If both are `-1`, it is pocketed. In order:
 
-1. The surprise is $d = r + \gamma \, v(x2, y2) - v(x, y)$, with the weights as they are now. After a pocket, $v(x2, y2)$ counts as 0.
-2. Each of the `K` tiles of $(x, y)$ gets $\frac{\alpha}{K} \, d$ added to its weight. All other weights stay, also those of the tiles which only $(x2, y2)$ has.
+1. $d = r + \gamma \, v(x2, y2) - v(x, y)$ with present weights; after a pocket $v(x2, y2)$ is 0.
+2. Each of the `K` tiles of $(x, y)$ gets $\frac{\alpha}{K} \, d$ added. No other weight changes.
 
-**The questions.** For each asked place Farhan wants its value after the whole log, and how many of its `K` tiles were ever a tile of some $(x, y)$ in the log. This number tells how much the value can be trusted. It counts a tile that has learnt even if its weight is 0.
-
-**Write `board_values(W, H, w, h, K, log, asked, alpha, gamma)`.** `log` is an integer array of shape `(n, 5)`, `asked` one of shape `(m, 2)`. Return the `m` values and the `m` counts.
+**Return two things, `m` each:** the value of each asked place after the whole log, and how many of its `K` tiles were ever a tile of some $(x, y)$ in the log (counted even if the weight is 0).
