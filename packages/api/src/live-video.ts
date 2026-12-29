@@ -21,6 +21,7 @@ import { HireRefused } from "./hire.js";
 import type { InterviewListener } from "./interviews.js";
 import type { LiveVideo } from "./live-video-provider.js";
 import { Forbidden } from "./service.js";
+import { reached, type Managed } from "./interview-reach.js";
 import { can, type Actor, type Permission } from "./staff-auth.js";
 
 /**
@@ -190,6 +191,8 @@ export interface LiveVideoOptions {
   /** Null: this server has no provider, and interviews keep their outside link. */
   readonly provider: LiveVideo | null;
   readonly interviews: Pick<InterviewStore, "get">;
+  /** The applications of the jobs a hiring manager manages (B47). */
+  readonly managed: Managed;
   /** The applicant's own interview, booked and still to be held; refuses in Hire's words. */
   readonly booked: (account: CandidateAccount, orgId: OrgId, applicationId: string) => Promise<Interview>;
   readonly jobs: Pick<HireStore, "job">;
@@ -269,9 +272,9 @@ export class LiveVideoService {
 
   /** The interview of an application, for someone on its panel. Anyone else: there is none. */
   async #panel(actor: Actor, interviewId: string): Promise<Interview> {
-    if (!can(actor, "attempt:review")) throw new Forbidden("attempt:review");
-    const interview = await this.#o.interviews.get(actor.orgId, interviewId);
-    if (interview === null || interview.hireApplication === null) throw new HireRefused("not_found", "There is no such interview");
+    const found = await this.#o.interviews.get(actor.orgId, interviewId);
+    const [interview] = await reached(actor, found === null ? [] : [found], this.#o.managed);
+    if (interview === undefined || interview.hireApplication === null) throw new HireRefused("not_found", "There is no such interview");
     if (actor.kind !== "user" || !interview.panel.includes(actor.id)) throw new HireRefused("conflict", "Only the interview's panel enters its room", ["not_on_panel"]);
     return interview;
   }

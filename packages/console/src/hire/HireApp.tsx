@@ -131,6 +131,7 @@ export function HireApp({ client, me, onDirty }: { client: ConsoleClient; me: Wh
       me,
       can: (permission) => me.permissions.includes(permission),
       waits: (permission) => (me.waitingOnEmail ?? []).includes(permission),
+      interviews: me.permissions.includes("attempt:review") || me.permissions.includes("hire:interview"),
       route,
       go,
       has,

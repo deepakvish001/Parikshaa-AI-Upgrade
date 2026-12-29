@@ -532,6 +532,10 @@ export class HireApi {
   finalCheck(id: string): Promise<FinalCheck> {
     return this.#get(`/applications/${at(id)}/final-check`);
   }
+  /** One of the photos `finalCheck` names. */
+  finalCheckPhoto(id: string, photoId: string): Promise<Blob> {
+    return this.#client.download(`/hire/applications/${at(id)}/final-check/photos/${at(photoId)}`);
+  }
 
   // --- integrity --------------------------------------------------------------
   integrity(id: string): Promise<Integrity> {

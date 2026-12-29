@@ -11,6 +11,7 @@ import { hireRefusal, hireRefusals, hireStatus } from "./hire-routes.js";
 import { roomCodeSchema } from "./interview-routes.js";
 import { InterviewGone } from "./interviews.js";
 import * as S from "./schemas.js";
+import { interviewRight } from "./interview-reach.js";
 import type { Actor, Permission } from "./staff-auth.js";
 
 /**
@@ -61,7 +62,7 @@ export function registerHireRoomRoutes(
     readonly applications: HireApplications;
     readonly candidates: Candidates;
     readonly bearer: (request: FastifyRequest) => string | null;
-    readonly staff: (request: FastifyRequest, reply: FastifyReply, permission: Permission | null) => Promise<Actor | null>;
+    readonly staff: (request: FastifyRequest, reply: FastifyReply, permission: Permission | ((actor: Actor) => Permission) | null) => Promise<Actor | null>;
   },
 ): void {
   const { rooms, applications, candidates, bearer, staff } = deps;
@@ -136,7 +137,7 @@ export function registerHireRoomRoutes(
     "/hire/interviews/:interviewId/log",
     { schema: { tags: HIRING, summary: "What was run and said in an applicant's interview", description: "For its panel, also once it is over. Oldest first, after the last one you have.", security: SECURED, params: interviewParams, querystring: since, response: { 200: log, ...staffRefusals } } },
     async (request, reply) => {
-      const actor = await staff(request, reply, "attempt:review");
+      const actor = await staff(request, reply, interviewRight);
       if (actor === null) return;
       const out = await answer(reply, () => rooms.panelLog(actor, request.params.interviewId, request.query.after));
       if (out !== REFUSED) return reply.send(out);
@@ -147,7 +148,7 @@ export function registerHireRoomRoutes(
     "/hire/interviews/:interviewId/run",
     { schema: { tags: HIRING, summary: "Run the candidate's code as it stands", description: "For the interview's panel, while its room is open; the candidate sees what it printed. The same limits as theirs.", security: SECURED, params: interviewParams, body: z.object({ input }).strict(), response: { 200: entry, ...staffRefusals } } },
     async (request, reply) => {
-      const actor = await staff(request, reply, "attempt:review");
+      const actor = await staff(request, reply, interviewRight);
       if (actor === null) return;
       const out = await answer(reply, () => rooms.panelRun(actor, request.params.interviewId, request.body.input));
       if (out !== REFUSED) return reply.send(out);
@@ -158,7 +159,7 @@ export function registerHireRoomRoutes(
     "/hire/interviews/:interviewId/messages",
     { schema: { tags: HIRING, summary: "Write to the candidate in their interview", description: "For its panel, while its room is open. Kept with the interview.", security: SECURED, params: interviewParams, body: message, response: { 200: entry, ...staffRefusals } } },
     async (request, reply) => {
-      const actor = await staff(request, reply, "attempt:review");
+      const actor = await staff(request, reply, interviewRight);
       if (actor === null) return;
       const out = await answer(reply, () => rooms.panelSay(actor, request.params.interviewId, request.body.text));
       if (out !== REFUSED) return reply.send(out);

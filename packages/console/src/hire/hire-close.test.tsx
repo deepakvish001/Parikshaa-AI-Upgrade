@@ -181,16 +181,17 @@ describe("holding it", () => {
   };
 
   it("in a final check, has the test's photos and their own code, and asks if it is the same person", async () => {
-    const photoUrl = vi.fn((_: string, id: string) => (id === "p2" ? Promise.reject(new Error("gone")) : Promise.resolve("blob:one")));
+    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:one");
     const { user, calls } = open("interviews", [standing("r5", "invited")], live("r5"), {
       "GET /interviews": [booked({ checkPerson: true, criteria: ["Explains their code"], panel: [{ userId: "u-nisha", name: "Nisha Rao", scored: false }] })],
       "GET /hire/applications/dev/final-check": check,
-      photoUrl,
+      "DOWNLOAD /hire/applications/dev/final-check/photos/p1": new Blob(["x"]),
+      "DOWNLOAD /hire/applications/dev/final-check/photos/p2": () => refusal(404, "not_found", "There is no such photo"),
       "POST /interviews/i1/scorecard": booked({ status: "done" }),
-    });
+      // A hiring manager's rights: this is all of it, with no attempt of the organisation's opened.
+    }, { permissions: ["hire:review", "hire:decide", "hire:interview"] });
     await user.click(await screen.findByRole("button", { name: "Open: Dev Sharma" }));
     expect(await screen.findByRole("img", { name: "Dev Sharma: online test, before it began" })).toHaveAttribute("src", "blob:one");
-    expect(photoUrl.mock.calls).toEqual([["att-1", "p1"], ["att-1", "p2"]]);
     expect(await screen.findByText("Could not be opened")).toBeInTheDocument();
     expect(screen.getByText("Photo ID").closest("li")).toHaveTextContent("Not taken");
     expect(screen.getByRole("group", { name: "Their code 1" })).toHaveTextContent("return -1;");
@@ -205,6 +206,19 @@ describe("holding it", () => {
     await user.click(within(card).getByRole("button", { name: "Not sure" }));
     await user.click(save);
     await waitFor(() => expect(calls.find((c) => c.key === "POST /interviews/i1/scorecard")!.body).toEqual({ criteria: [{ name: "Explains their code", score: 4 }], recommendation: "yes", summary: "", samePerson: "unsure" }));
+    expect(calls.some((c) => c.path.startsWith("/attempts"))).toBe(false);
+  });
+
+  it("shows a hiring manager what is theirs to arrange, and someone who takes no interviews nothing", async () => {
+    const waiting = [standing("r4", "pending")];
+    const first = open("interviews", waiting, at("r4"), { "GET /interviews": [] }, { permissions: ["hire:review", "hire:decide", "hire:interview"] });
+    await first.user.click(await screen.findByRole("button", { name: "Arrange: Dev Sharma" }));
+    expect(await screen.findByRole("button", { name: "Offer times" })).toBeInTheDocument();
+    first.unmount();
+    const second = open("interviews", waiting, at("r4"), {}, { permissions: ["hire:review", "hire:decide"] });
+    await second.user.click(await screen.findByRole("button", { name: /Dev Sharma/ }));
+    expect(await screen.findByText(/Arranging needs an account/)).toBeInTheDocument();
+    expect(second.calls.some((c) => c.path === "/interviews")).toBe(false);
   });
 
   it("shows each member's marks beside the panel's, and gives no card to someone not on it", async () => {

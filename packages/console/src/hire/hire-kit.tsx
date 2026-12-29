@@ -29,6 +29,8 @@ export interface Hire {
   readonly can: (permission: string) => boolean;
   /** The role gives it, but not until the person has opened the link sent to their address: say that, not that they may not. */
   readonly waits: (permission: string) => boolean;
+  /** Takes interviews: all of them, or a hiring manager those of the jobs they manage. The server says which are theirs. */
+  readonly interviews: boolean;
   readonly route: HireRoute;
   /** Go to a place; `replace` for a tab or a filter, which Back should not step through. */
   readonly go: (to: HireRoute, options?: { readonly replace?: boolean }) => void;

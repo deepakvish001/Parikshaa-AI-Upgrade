@@ -11,6 +11,7 @@ import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { InterviewGone, LANGUAGES, type InterviewService } from "./interviews.js";
 import * as S from "./schemas.js";
+import { interviewRight } from "./interview-reach.js";
 import type { Actor, LoginThrottle, Permission } from "./staff-auth.js";
 
 /** The interview room: scheduling and scoring by staff, and the candidate's side by link. */
@@ -20,7 +21,7 @@ type Routes = FastifyInstance<RawServerDefault, RawRequestDefaultExpression, Raw
 export interface InterviewRouteDeps {
   readonly interviews: InterviewService;
   readonly throttle: LoginThrottle;
-  readonly staff: (request: FastifyRequest, reply: FastifyReply, permission: Permission | null) => Promise<Actor | null>;
+  readonly staff: (request: FastifyRequest, reply: FastifyReply, permission: Permission | ((actor: Actor) => Permission) | null) => Promise<Actor | null>;
 }
 
 const TAGS = ["Interviews"];
@@ -126,9 +127,9 @@ export function registerInterviewRoutes(routes: Routes, deps: InterviewRouteDeps
 
   routes.get(
     "/interviews",
-    { schema: { tags: TAGS, summary: "Interviews, latest first", security: SECURED, response: { 200: z.object({ interviews: z.array(interview).readonly() }), ...refusals } } },
+    { schema: { tags: TAGS, summary: "Interviews, latest first", description: "Needs attempt:review. A hiring manager has those of applicants to the jobs they manage, and no other route here opens another for them.", security: SECURED, response: { 200: z.object({ interviews: z.array(interview).readonly() }), ...refusals } } },
     async (request, reply) => {
-      const actor = await staff(request, reply, "attempt:review");
+      const actor = await staff(request, reply, interviewRight);
       if (actor === null) return;
       return reply.send({ interviews: await interviews.list(actor) });
     },
@@ -138,7 +139,7 @@ export function registerInterviewRoutes(routes: Routes, deps: InterviewRouteDeps
     "/interviews/:id",
     { schema: { tags: TAGS, summary: "An interview, with the candidate's code as it stands", security: SECURED, params: idParams, response: { 200: interview, ...refusals } } },
     async (request, reply) => {
-      const actor = await staff(request, reply, "attempt:review");
+      const actor = await staff(request, reply, interviewRight);
       if (actor === null) return;
       return reply.send(await interviews.get(actor, request.params.id));
     },
@@ -157,7 +158,7 @@ export function registerInterviewRoutes(routes: Routes, deps: InterviewRouteDeps
       },
     },
     async (request, reply) => {
-      const actor = await staff(request, reply, "attempt:review");
+      const actor = await staff(request, reply, interviewRight);
       if (actor === null) return;
       const file = await interviews.calendarFile(actor, request.params.id);
       return reply.header("content-type", "text/calendar; charset=utf-8").header("content-disposition", 'attachment; filename="interview.ics"').send(file);
@@ -177,7 +178,7 @@ export function registerInterviewRoutes(routes: Routes, deps: InterviewRouteDeps
       },
     },
     async (request, reply) => {
-      const actor = await staff(request, reply, "attempt:review");
+      const actor = await staff(request, reply, interviewRight);
       if (actor === null) return;
       return reply.send(await interviews.edit(actor, request.params.id, request.body));
     },
@@ -189,7 +190,7 @@ export function registerInterviewRoutes(routes: Routes, deps: InterviewRouteDeps
       schema: { tags: TAGS, summary: "Score the interview", description: "Criteria on 1–5 and a recommendation. On a panel, each member scores for themselves and the interview closes once all have; otherwise the scorecard closes it. Audited.", security: SECURED, params: idParams, body: scorecard, response: { 200: interview, ...refusals } },
     },
     async (request, reply) => {
-      const actor = await staff(request, reply, "attempt:review");
+      const actor = await staff(request, reply, interviewRight);
       if (actor === null) return;
       return reply.send(await interviews.score(actor, request.params.id, request.body));
     },
@@ -209,7 +210,7 @@ export function registerInterviewRoutes(routes: Routes, deps: InterviewRouteDeps
       },
     },
     async (request, reply) => {
-      const actor = await staff(request, reply, "attempt:review");
+      const actor = await staff(request, reply, interviewRight);
       if (actor === null) return;
       return reply.send(await interviews.reschedule(actor, request.params.id, request.body));
     },
@@ -221,7 +222,7 @@ export function registerInterviewRoutes(routes: Routes, deps: InterviewRouteDeps
       schema: { tags: TAGS, summary: "The candidate did not come", description: "Once the interview's time has begun. It can no longer be scored. Audited.", security: SECURED, params: idParams, response: { 200: interview, ...refusals } },
     },
     async (request, reply) => {
-      const actor = await staff(request, reply, "attempt:review");
+      const actor = await staff(request, reply, interviewRight);
       if (actor === null) return;
       return reply.send(await interviews.noShow(actor, request.params.id));
     },

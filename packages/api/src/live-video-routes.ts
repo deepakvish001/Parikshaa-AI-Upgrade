@@ -9,6 +9,7 @@ import type { HireApplications } from "./hire-apply.js";
 import { hireRefusal, hireRefusals, hireStatus } from "./hire-routes.js";
 import type { LiveVideoService } from "./live-video.js";
 import * as S from "./schemas.js";
+import { interviewRight } from "./interview-reach.js";
 import { can, type Actor, type LoginThrottle, type Permission } from "./staff-auth.js";
 
 /**
@@ -120,7 +121,7 @@ export function registerLiveVideoRoutes(
   // --- the panel ---------------------------------------------------------------------------------
 
   const panel = async <T>(request: FastifyRequest, reply: FastifyReply, fn: (actor: Actor) => Promise<T>): Promise<T | typeof REFUSED> => {
-    const actor = await staff(request, reply, "attempt:review");
+    const actor = await staff(request, reply, interviewRight);
     return actor === null ? REFUSED : answer(reply, () => fn(actor));
   };
 

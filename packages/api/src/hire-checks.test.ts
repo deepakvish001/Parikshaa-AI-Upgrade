@@ -24,6 +24,7 @@ let model: ReturnType<typeof fakeModel>;
 let clock: number;
 let company: string;
 const staff: Record<string, string> = {};
+const ids: Record<string, string> = {};
 
 const call = (token: string | null, method: "GET" | "POST" | "PUT" | "DELETE", url: string, payload?: object) =>
   app.inject({ method, url, ...(token === null ? {} : { headers: bearer(token) }), ...(payload === undefined ? {} : { payload }) });
@@ -140,10 +141,12 @@ beforeEach(async () => {
   const beta = await addOrganisation(wiring.identity, "beta", "Beta");
   await addStaff(wiring.identity, acme, "owner@acme.test", "owner");
   await addStaff(wiring.identity, acme, "reviewer@acme.test", "reviewer");
+  ids["manager"] = await addStaff(wiring.identity, acme, "manager@acme.test", "hiring_manager");
+  await addStaff(wiring.identity, acme, "other@acme.test", "hiring_manager");
   await addStaff(wiring.identity, beta, "owner@beta.test", "owner");
   await db.exec("SET ROLE parikshaa_app");
   staff["owner"] = await signIn(app, "owner@acme.test");
-  staff["reviewer"] = await signIn(app, "reviewer@acme.test");
+  for (const who of ["reviewer", "manager", "other"]) staff[who] = await signIn(app, `${who}@acme.test`);
   staff["beta"] = await signIn(app, "owner@beta.test");
   company = (await wiring.identity.getOrganisation(acme))!.publicId;
   const exam = await call(staff["owner"]!, "POST", "/exams", {
@@ -332,4 +335,46 @@ describe("deciding between applicants", () => {
     expect(JSON.stringify(report)).not.toMatch(/Asha|example/);
     expect((await call(staff["beta"]!, "GET", `/hire/jobs/${j.id}/report`)).statusCode).toBe(404);
   });
+});
+
+describe("the final check's papers for a hiring manager (B47)", () => {
+  it("open for an applicant of their own job once they reach the final check: its photos, and no other", async () => {
+    const j = await job({
+      managers: [ids["manager"]!],
+      rounds: [
+        { kind: "assessment", title: "Online test", config: { examId: "java", daysToComplete: 2, aiRule: "off" } },
+        { kind: "final_check", title: "Final check", config: { minutes: 15 } },
+        { kind: "offer", title: "Offer", config: {} },
+      ],
+    });
+    const asha = await candidate("asha@example.com", "9876543210", "Go");
+    const a = await apply(asha, j.publicCode);
+    await act(j.id, "send-test", { ids: [a] });
+    const { attemptId } = await sit(asha, a, { selfie: 1 });
+    await grade(attemptId);
+    const get = (who: string, what = "") => call(staff[who]!, "GET", `/hire/applications/${a}/final-check${what}`);
+    expect((await get("manager")).json().problems).toEqual(["not_in_final_check"]);
+    const early = (await get("owner")).json().test.photos.selfie as string;
+    expect((await get("manager", `/photos/${early}`)).statusCode).toBe(409);
+
+    await act(j.id, "move", { ids: [a], to: "next" }, "manager");
+    const papers = await get("manager");
+    expect(papers.statusCode, papers.payload).toBe(200);
+    const { photos, code } = papers.json().test;
+    expect(code).toHaveLength(1);
+    for (const id of [photos.selfie, photos.id, ...photos.during]) expect((await get("manager", `/photos/${id}`)).statusCode).toBe(200);
+    const selfie = await get("manager", `/photos/${photos.selfie}`);
+    expect([selfie.headers["content-type"], selfie.rawPayload.toString("base64")]).toEqual(["image/jpeg", jpeg(1)]);
+
+    // Not by the attempt's own address, not a photo of someone else's test, and not a manager of another job.
+    expect((await call(staff["manager"]!, "GET", `/attempts/${attemptId}/proctoring/photos/${photos.selfie}`)).statusCode).toBe(403);
+    expect((await call(staff["manager"]!, "GET", `/attempts/${attemptId}/report`)).statusCode).toBe(403);
+    const ravi = await candidate("ravi@example.com", "9876543211", "Rust");
+    const b = await apply(ravi, j.publicCode);
+    await act(j.id, "send-test", { ids: [b] });
+    await sit(ravi, b, { selfie: 2 });
+    const his = (await call(staff["owner"]!, "GET", `/hire/applications/${b}/final-check`)).json().test.photos.selfie as string;
+    expect((await get("manager", `/photos/${his}`)).statusCode).toBe(404);
+    for (const what of ["", `/photos/${photos.selfie}`]) for (const who of ["other", "beta"]) expect((await get(who, what)).statusCode, `${who} ${what}`).toBe(404);
+  }, 30_000);
 });

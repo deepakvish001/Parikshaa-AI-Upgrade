@@ -131,7 +131,7 @@ export function registerHireInsightRoutes(
       schema: {
         tags: TAGS,
         summary: "What to have in front of one in the final check",
-        description: "The photos of who sat the test, to hold beside who has come, and the code to ask them about. Needs hire:decide and attempt:review.",
+        description: "The photos of who sat the test, to hold beside who has come, and the code to ask them about. Needs hire:decide, and attempt:review or, for a job one manages, hire:interview once the applicant has reached the final check (409 `not_in_final_check`).",
         security: SECURED,
         params: z.object({ applicationId: z.string().min(1).max(80) }),
         response: { 200: finalCheck, ...hireRefusals },
@@ -142,6 +142,29 @@ export function registerHireInsightRoutes(
       if (actor === null) return;
       try {
         return reply.send(await deps.insight.finalCheck(actor, request.params.applicationId));
+      } catch (error) {
+        return refused(reply, error);
+      }
+    },
+  );
+
+  routes.get(
+    "/hire/applications/:applicationId/final-check/photos/:photoId",
+    {
+      schema: {
+        tags: TAGS,
+        summary: "A photo the final check shows, as an image",
+        description: "One of those `final-check` names, for whoever may read it; no other photo of the test opens here.",
+        security: SECURED,
+        params: z.object({ applicationId: z.string().min(1).max(80), photoId: z.string().min(1).max(80) }),
+      },
+    },
+    async (request, reply) => {
+      const actor = await deps.staff(request, reply, "hire:decide");
+      if (actor === null) return;
+      try {
+        const { image, type } = await deps.insight.finalCheckPhoto(actor, request.params.applicationId, request.params.photoId);
+        return reply.header("cache-control", "private, max-age=300").type(type).send(image);
       } catch (error) {
         return refused(reply, error);
       }
