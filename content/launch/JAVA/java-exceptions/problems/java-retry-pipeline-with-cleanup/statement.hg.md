@@ -1,23 +1,19 @@
-Film ka ek scene `s` steps mein shoot hota hai, `1` se `s` numbered, ek ke baad ek. Step ki har koshish ek **take** hai. Ek step zyada se zyada `limit` baar try ho sakta hai.
+Scene shooter likho jo steps retry kare aur fail hone par poore hue steps undo kare. Steps `1` se `s` order mein; har try ek **take**, har step par zyada se zyada `limit`.
 
-Har step ki ek script hai, ek word. Uska `j`-wan letter batata hai take `j` mein kya hota hai. Word khatam hone ke baad har take `o` hai.
+Har step ka ek script word hai; uska `j`-va letter take `j` hai, word khatam hone ke baad har take `o`.
 
 | letter | take ka kaam | camera band karna |
 |---|---|---|
-| `o` | success | theek |
+| `o` | safal | theek |
 | `g` | `Glitch("glitch")` throw | theek |
-| `j` | success | `Jam("jam")` throw |
+| `j` | safal | `Jam("jam")` throw |
 | `b` | `Glitch("glitch")` throw | `Jam("jam")` throw |
 | `x` | `Broken("broken")` throw | theek |
 
-`Glitch` aur `Jam` temporary hain: take bachi ho to step dobara karo. `Broken` final hai: turant ruko. Take tabhi pass hoti hai jab kaam aur band karna dono success hon.
+`Glitch` aur `Jam` temporary hain: take bacha ho to dobara. `Broken` final: turant ruko. Take tabhi pass jab kaam aur band karna dono safal. Step haar maane to poore hue steps **latest pehle** undo karo, scene fail.
 
-Jab koi step haar maan le, to poore hue steps undo hote hain, **sabse naya pehle**, aur scene fail hota hai.
+- Checked `Glitch`, `Jam`, `Broken`, aur `SceneFailed(int step, int tries, Exception cause)`, public fields `step` aur `tries`.
+- `Take implements AutoCloseable`: step `i` ka take khulne par log mein `oi `, band hone par `ci ` (jaise `o2 `, `c2 `).
+- `static int shoot(String[] scripts, int limit, StringBuilder log) throws SceneFailed`: lage takes lautaao. Har take try-with-resources se kholo. Throw se pehle har poore step `i` ka `ui ` jodo. Cause aakhri take ki exception.
 
-**Ye likho:**
-
-- checked exceptions `Glitch`, `Jam`, `Broken`, aur `SceneFailed(int step, int tries, Exception cause)` jiske fields `step` aur `tries` hain;
-- class `Take implements AutoCloseable`. Step `i` ki take kholne par log mein `oi ` judta hai, band karne par `ci ` (jaise `o2 ` aur `c2 `);
-- `static int shoot(String[] scripts, int limit, StringBuilder log) throws SceneFailed`: lagi takes ki ginti return karta hai. Har take try-with-resources se kholo. Throw karne se pehle har poore hue step `i` ke liye `ui ` jodo.
-
-`SceneFailed` ke andar cause aakhri take ki exception hai. `main` likha hua hai.
+`main` likha hua hai.
