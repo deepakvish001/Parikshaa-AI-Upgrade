@@ -37,6 +37,7 @@ import type { AttemptSessionLock } from "./server.js";
 import type { ExamService, ServiceOptions } from "./service.js";
 import type { TestSets } from "./test-sets.js";
 import { ContestClocks, ContestService } from "./contest.js";
+import { CodeRounds } from "./contest-code-round.js";
 import { ContestChecksReview } from "./contest-checks.js";
 import { OwnTests } from "./contest-own-tests.js";
 import { ContestMcqService } from "./contest-mcq.js";
@@ -177,6 +178,8 @@ export interface ContestServices {
   readonly eye?: EyeService;
   /** The contest's own checks as staff read them: page codes, what each candidate was given, their answers (contest-checks.ts). */
   readonly checks?: ContestChecksReview;
+  /** The questions about a candidate's own accepted code; Learn's lanes give it the engine (learn-lanes.ts). */
+  readonly codeRounds?: CodeRounds;
   /** Hidden tests that differ between candidates, made before the lobby opens: the sweep starts it (contest-own-tests.ts). */
   readonly ownTests?: OwnTests;
   // ---- contest CB (MCQs) ----
@@ -212,7 +215,7 @@ export function contestServices(base: ContestBase): ContestServices {
     ...(base.newId === undefined ? {} : { newId: base.newId }),
     ...(base.boardChangedMs === undefined ? {} : { boardChangedMs: base.boardChangedMs }),
     warn: base.warn,
-    checksOn: async (orgId) => ({ on: base.learnSettings !== undefined && featureOn(await base.learnSettings(orgId), "contestChecks"), codeQuestions: false }),
+    checksOn: async (orgId) => ({ on: base.learnSettings !== undefined && featureOn(await base.learnSettings(orgId), "contestChecks"), codeQuestions: services.codeRounds?.ready === true }),
     // C1c: the notice says what this contest's policy records, what happens by itself, and how many people review.
     notice: async (orgId, policy, contest) =>
       base.privacy.contestNoticeFor(orgId, policy, { mediaKeepDays: contest.mediaKeepDays, minReviewers: await reviewersOf(orgId), ...(contest.checks === undefined ? {} : { checks: contest.checks }) }),
@@ -343,10 +346,13 @@ export function contestServices(base: ContestBase): ContestServices {
   // A paired phone gone quiet, or an attempt with none, is timed as third_eye_lost by the contest's sweep (§6.6).
   services.sweep.use(services.eye.sweepHook());
   // P3: the contest's own checks (docs/learn/PROOF-BUILD.md).
+  const codeRounds = new CodeRounds({ stores: base.stores, exams: base.exams, keys: base.keys, ...(base.now === undefined ? {} : { now: base.now }), warn: base.warn });
+  services.codeRounds = codeRounds;
   services.checks = new ContestChecksReview({
     stores: base.stores,
     audit: (actor, action, target, detail) => base.exams.recordAudit(actor, action, target, detail),
-    questions: async () => null,
+    questions: (orgId, round) => codeRounds.review(orgId, round),
+    ...(base.now === undefined ? {} : { now: base.now }),
   });
   services.ownTests = new OwnTests({
     store: base.stores.checks,

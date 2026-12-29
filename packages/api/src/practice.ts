@@ -154,6 +154,8 @@ export class PracticeError extends Error {
       | "reserved"
       /** A stage test's attempt that is over takes no more runs or submissions: 409. */
       | "test_over"
+      /** The learner's questions on their own code are open: Run waits for them. 409. */
+      | "questions_open"
       /** Something the learner's stage test keeps shut while it runs: 409 until it ends. */
       | "test_running",
     message: string,
@@ -1403,6 +1405,18 @@ export class PracticeService {
     return this.#judge.run(request, lane);
   }
 
+  /**
+   * Whether the learner has questions on their own code open now (learn-proof.ts): their programs' Runs wait until those
+   * are answered or their time is over. Null: no such questions.
+   */
+  questionsOpen: ((orgId: OrgId, learnerId: string) => Promise<boolean>) | null = null;
+
+  async #refuseWhileAsked(learner: Learner): Promise<void> {
+    if (this.questionsOpen !== null && (await this.questionsOpen(learner.orgId, learner.id))) {
+      throw new PracticeError("questions_open", "Answer the questions on your code first: Run opens again right after");
+    }
+  }
+
   async #run(question: CodeQuestion, answer: CodeAnswer, tests: readonly { id: string; input: string; expected: string }[], lane: JudgeLane, options: { readonly ownInput?: boolean; readonly stop?: StopRule } = {}): Promise<RunResult> {
     if (this.#judge === null || !this.#judging) throw new RunnerUnavailable("No code runner is configured");
     const prepared = runnable(question, answer);
@@ -1438,6 +1452,7 @@ export class PracticeService {
   async run(site: PracticeSite, learner: Learner, slug: string, answer: CodeAnswer, input?: string, contestSlug?: string) {
     const { problem, contest } = await this.#find(site, slug, contestSlug);
     await this.#refuseInLiveContest(site.orgId, problem.id);
+    await this.#refuseWhileAsked(learner);
     return this.runOn(learner, problem, answer, input, this.#lane(contest));
   }
 
@@ -1486,6 +1501,7 @@ export class PracticeService {
    */
   async runOwn(learner: Learner, code: OwnCode, offered: readonly string[]) {
     if (!offered.includes(code.language) || !isLanguage(code.language)) throw new PracticeError("language_not_offered", `This code runs in ${offered.join(" or ")}`);
+    await this.#refuseWhileAsked(learner);
     this.#limit(this.#runs, learner.id);
     if (this.#judge === null || !this.#judging) throw new RunnerUnavailable("No code runner is configured");
     const input = code.input ?? "";

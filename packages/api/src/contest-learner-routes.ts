@@ -53,6 +53,8 @@ export const CONTEST_LIMITS = {
   boardAddress: { perSecond: 10, burst: 30 },
   /** Their result, per learner: once a second. */
   result: { perSecond: 1, burst: 2 },
+  /** The questions on their own code, per learner: the page asks while they are made. */
+  codeRound: { perSecond: 1, burst: 8 },
   /** Where a guardian's consent stands, per learner: the lobby asks while it waits. */
   guardianView: { perSecond: 0.5, burst: 5 },
   /** Asking a guardian and sending the link again: one a minute, 3 at once (at most 5 sends a request). */
@@ -445,6 +447,60 @@ export function registerContestLearnerRoutes(routes: Routes, deps: ContestLearne
       const contests = service(reply);
       if (contests === null) return;
       return reply.send(await contests.result({ site: await siteOf(request), learner }, request.params.slug));
+    },
+  );
+
+  // --- two questions on their own accepted code (docs/learn/PROOF-BUILD.md, P3) --------------------------------------------
+
+  const rounds = (reply: FastifyReply) => {
+    const code = deps.contests.codeRounds;
+    if (code === undefined) void notBuilt(reply);
+    return code ?? null;
+  };
+  const ROUND = "/practice/:site/proctored-contests/:slug/code-questions";
+  const roundSchema = (summary: string, description: string) => ({ tags: PRACTICE, summary, description, security: LEARNER, params: C.learnerContestParams, response: { 200: C.codeRoundResponse, ...refusals } });
+
+  routes.get(ROUND, { schema: roundSchema("Where the questions on their own code stand", "And the questions, while they are open.") }, async (request, reply) => {
+    const learner = await learnerOf(request, reply);
+    if (learner === null || !allow(reply, "codeRound", learner.id)) return;
+    const code = rounds(reply);
+    if (code === null) return;
+    return reply.send(await code.view({ site: await siteOf(request), learner }, request.params.slug));
+  });
+
+  routes.post(
+    `${ROUND}/prepare`,
+    { schema: roundSchema("Have the questions made", "Behind the answer, once the learner has finished; ask again while it says `making`. Asked twice, they are made once.") },
+    async (request, reply) => {
+      const learner = await learnerOf(request, reply);
+      if (learner === null || !allow(reply, "codeRound", learner.id)) return;
+      const code = rounds(reply);
+      if (code === null) return;
+      return reply.send(await code.prepare({ site: await siteOf(request), learner }, request.params.slug));
+    },
+  );
+
+  routes.post(
+    `${ROUND}/open`,
+    { schema: roundSchema("Open the questions", "Once: their time runs from the first opening, whatever page or device asks again. 409 not_ready.") },
+    async (request, reply) => {
+      const learner = await learnerOf(request, reply);
+      if (learner === null || !allow(reply, "codeRound", learner.id)) return;
+      const code = rounds(reply);
+      if (code === null) return;
+      return reply.send(await code.open({ site: await siteOf(request), learner }, request.params.slug));
+    },
+  );
+
+  routes.post(
+    `${ROUND}/answer`,
+    { schema: { ...roundSchema("Answer them", "Once, all together. 409 time_over, answered_already."), body: C.codeRoundAnswerBody } },
+    async (request, reply) => {
+      const learner = await learnerOf(request, reply);
+      if (learner === null || !allow(reply, "codeRound", learner.id)) return;
+      const code = rounds(reply);
+      if (code === null) return;
+      return reply.send(await code.answer({ site: await siteOf(request), learner }, request.params.slug, request.body.answers));
     },
   );
 

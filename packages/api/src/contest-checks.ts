@@ -1,5 +1,6 @@
 import { contestChecksOf, MARK_CLOSE, markDistance, readMark, showMark, type ContestChecks, type OrgId } from "@parikshaa/core";
 import { staffScope, type CodeRoundRecord, type OwnTestsState, type SetMeasure } from "@parikshaa/store";
+import { over } from "./contest-code-round.js";
 import { ContestError } from "./contest-errors.js";
 import type { ContestStores } from "./contest-wiring.js";
 import { refusalOf, type Actor } from "./staff-auth.js";
@@ -18,7 +19,8 @@ export interface CheckedQuestion {
   readonly letter: string;
   readonly prompt: string;
   readonly code: string | null;
-  readonly options: readonly string[] | null;
+  /** What the program is given: one input, or a few. */
+  readonly inputs: readonly string[];
   /** What the program does. */
   readonly expected: string;
   /** What the candidate answered; null: nothing. */
@@ -29,22 +31,27 @@ export interface CheckedQuestion {
 export interface ContestChecksReviewOptions {
   readonly stores: ContestStores;
   readonly audit: (actor: Actor, action: string, target: string, detail: Readonly<Record<string, unknown>>) => Promise<unknown>;
-  /** A round's questions opened (contest-questions.ts); null when they were erased with the attempt. */
+  readonly now?: () => number;
+  /** A round's questions opened (contest-code-round.ts); null when they were erased with the attempt. */
   readonly questions: (orgId: OrgId, round: CodeRoundRecord) => Promise<readonly CheckedQuestion[] | null>;
 }
 
-type RoundState = "not_asked" | "making" | "open" | "answered" | "expired" | "none";
+type RoundState = "not_asked" | "making" | "ready" | "open" | "answered" | "expired" | "none";
 
-const roundView = (round: CodeRoundRecord | undefined | null) =>
+const roundView = (round: CodeRoundRecord | undefined | null, now: number) =>
   round == null
     ? { state: "not_asked" as RoundState, asked: 0, correct: null, startedAt: null, finishedAt: null }
-    : { state: round.state as RoundState, asked: round.asked, correct: round.correct, startedAt: round.startedAt, finishedAt: round.finishedAt };
+    : { state: (round.state === "open" && over(round, now) ? "expired" : round.state) as RoundState, asked: round.asked, correct: round.correct, startedAt: round.startedAt, finishedAt: round.finishedAt };
 
 export class ContestChecksReview {
   readonly #o: ContestChecksReviewOptions;
 
   constructor(options: ContestChecksReviewOptions) {
     this.#o = options;
+  }
+
+  #now(): number {
+    return this.#o.now?.() ?? Date.now();
   }
 
   async #open(actor: Actor, contestId: string) {
@@ -78,7 +85,7 @@ export class ContestChecksReview {
       }),
       candidates: entrants.map((e) => {
         const mark = papers.get(e.attemptId)?.mark ?? null;
-        return { attemptId: e.attemptId, displayName: e.displayName, learnerName: e.learnerName, mark: mark === null ? null : showMark(mark), questions: roundView(rounds.get(e.attemptId)) };
+        return { attemptId: e.attemptId, displayName: e.displayName, learnerName: e.learnerName, mark: mark === null ? null : showMark(mark), questions: roundView(rounds.get(e.attemptId), this.#now()) };
       }),
     };
   }
@@ -112,7 +119,8 @@ export class ContestChecksReview {
     const entrants = await this.#o.stores.contests.entrants(scope, contestId);
     if (!entrants.some((e) => e.attemptId === attemptId)) throw new ContestError(404, "not_found", "No such candidate in this contest");
     const [paper, round] = await Promise.all([this.#o.stores.checks.paper(scope, attemptId), this.#o.stores.checks.round(scope, attemptId)]);
-    const items = round === null || (round.state !== "answered" && round.state !== "expired") ? null : await this.#o.questions(actor.orgId, round);
+    const view = roundView(round, this.#now());
+    const items = round === null || (view.state !== "answered" && view.state !== "expired") ? null : await this.#o.questions(actor.orgId, round);
     return {
       attemptId,
       checks: contestChecksOf(contest.checks),
@@ -121,7 +129,7 @@ export class ContestChecksReview {
       // Counted from 1, as people do.
       examples: Object.entries(paper?.examples ?? {}).map(([letter, order]) => ({ letter, order: order.map((i) => i + 1) })),
       sets: Object.entries(paper?.sets ?? {}).map(([letter, set]) => ({ letter, set })),
-      questions: { ...roundView(round), items },
+      questions: { ...view, items },
     };
   }
 }

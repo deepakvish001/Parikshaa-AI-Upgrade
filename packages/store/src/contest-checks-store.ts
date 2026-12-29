@@ -42,7 +42,7 @@ export interface SetMeasure {
 
 export type KeptSet = { readonly tests: readonly CodeTest[] } | { readonly storedTests: StoredTests };
 
-export type CodeRoundState = "making" | "open" | "answered" | "expired" | "none";
+export type CodeRoundState = "making" | "ready" | "open" | "answered" | "expired" | "none";
 
 export interface CodeRoundRecord {
   readonly attemptId: string;
@@ -309,16 +309,32 @@ export class ContestChecksStore {
     return rows.length > 0;
   }
 
-  /** The questions are made: shown from now, until `dueAt`. */
-  async openRound(scope: Scope, attemptId: string, round: { readonly letters: readonly string[]; readonly asked: number; readonly sealed: string; readonly at: Date; readonly dueAt: Date }): Promise<CodeRoundRecord | null> {
+  /** The questions are made, and wait to be opened. False when the round is no longer being made. */
+  async readyRound(scope: Scope, attemptId: string, round: { readonly letters: readonly string[]; readonly asked: number; readonly sealed: string }): Promise<boolean> {
+    const rows = await this.#run(scope.orgId, (tx) =>
+      tx.query(`UPDATE contest_code_rounds SET state = 'ready', letters = $3, asked = $4, sealed = $5 WHERE org_id = $1 AND attempt_id = $2 AND state = 'making' RETURNING attempt_id`, [scope.orgId, attemptId, [...round.letters], round.asked, round.sealed]),
+    );
+    return rows.length > 0;
+  }
+
+  /** Show them, once: their time runs from now until `dueAt`. Null when they are not ready, or were opened before. */
+  async openRound(scope: Scope, attemptId: string, at: Date, dueAt: Date): Promise<CodeRoundRecord | null> {
     const [row] = await this.#run(scope.orgId, (tx) =>
-      tx.query(
-        `UPDATE contest_code_rounds SET state = 'open', letters = $3, asked = $4, sealed = $5, started_at = $6, due_at = $7
-          WHERE org_id = $1 AND attempt_id = $2 AND state = 'making' RETURNING *`,
-        [scope.orgId, attemptId, [...round.letters], round.asked, round.sealed, round.at, round.dueAt],
-      ),
+      tx.query(`UPDATE contest_code_rounds SET state = 'open', started_at = $3, due_at = $4 WHERE org_id = $1 AND attempt_id = $2 AND state = 'ready' RETURNING *`, [scope.orgId, attemptId, at, dueAt]),
     );
     return row === undefined ? null : roundOf(row);
+  }
+
+  /** Whether a learner has questions open now, in any contest of the organisation. */
+  async asking(orgId: string, learnerId: string, now: Date): Promise<boolean> {
+    const [row] = await this.#run(orgId, (tx) =>
+      tx.query(
+        `SELECT 1 FROM contest_code_rounds q JOIN contest_registrations r ON r.org_id = q.org_id AND r.contest_id = q.contest_id AND r.attempt_id = q.attempt_id
+          WHERE q.org_id = $1 AND q.state = 'open' AND q.due_at > $3 AND r.learner_id = $2 LIMIT 1`,
+        [orgId, learnerId, now],
+      ),
+    );
+    return row !== undefined;
   }
 
   /** No question could be made of their code; or, with `retry`, making it broke off: they may ask again. */

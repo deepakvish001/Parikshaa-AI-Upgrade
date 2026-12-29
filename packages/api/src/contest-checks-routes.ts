@@ -22,7 +22,7 @@ const code = z.string().nullable().describe("The code on the candidate's page (K
 
 const round = z
   .object({
-    state: z.enum(["not_asked", "making", "open", "answered", "expired", "none"]).describe("not_asked: they never opened them; expired: they did and sent nothing in time; none: no question could be made of their code. None of these says anything by itself."),
+    state: z.enum(["not_asked", "making", "ready", "open", "answered", "expired", "none"]).describe("not_asked, making, ready: they never opened them; expired: they did and sent nothing in time; none: no question could be made of their code. None of these says anything by itself."),
     asked: z.number().int(),
     correct: z.number().int().nullable().describe("How many were right; null until answered. For a reviewer to weigh: it changes no score."),
     startedAt: iso,
@@ -70,7 +70,7 @@ const candidate = z.object({
   sets: z.array(z.object({ letter, set: z.number().int() })).readonly().describe("The set of hidden tests that judged them; a problem left out: its own tests."),
   questions: round.extend({
     items: z
-      .array(z.object({ letter, prompt: z.string(), code: z.string().nullable(), options: z.array(z.string()).readonly().nullable(), expected: z.string(), answer: z.string().nullable(), right: z.boolean() }))
+      .array(z.object({ letter, prompt: z.string(), code: z.string().nullable(), inputs: z.array(z.string()).readonly(), expected: z.string(), answer: z.string().nullable(), right: z.boolean() }))
       .readonly()
       .nullable()
       .describe("Null until they are over, or once the candidate's data is erased."),

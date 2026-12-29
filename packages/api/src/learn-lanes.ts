@@ -27,6 +27,8 @@ import { LearnSpace } from "./learn-space.js";
 import { registerLearnSpaceRoutes } from "./learn-space-routes.js";
 import { LearnStageTests } from "./learn-stage-tests.js";
 import { registerLearnStageTestsRoutes } from "./learn-stage-tests-routes.js";
+import { LearnProof } from "./learn-proof.js";
+import { registerLearnProofRoutes } from "./learn-proof-routes.js";
 
 /**
  * TP2 to TP8's services and routes, wired once for the server, the tests' harness and the OpenAPI document
@@ -47,6 +49,8 @@ export interface LearnLanes {
   readonly notices: LearnNotices;
   readonly stageTests: LearnStageTests;
   readonly aiWork: LearnAiWork;
+  /** Verified solves and the Pramaan Score: `proof.proofOf(learner)`, and the questions on accepted code, `proof.questions`. */
+  readonly proof: LearnProof;
   /** The problems of the learner's timed set or stage test running now, or null when neither runs: the tutor is closed then. */
   readonly runningPaper: (site: PracticeSite, learner: Learner) => Promise<ReadonlySet<string> | null>;
   /** Every lane that keeps itself tidy, one after the other; one that fails does not stop the rest. */
@@ -70,7 +74,15 @@ export function createLearnLanes(base: LaneBase): LearnLanes {
   const stageTests = new LearnStageTests(base, badges.streak);
   const potd = new LearnPotd(base);
   const aiWork = new LearnAiWork(base);
-  const services: readonly LaneService[] = [badges, social, planner, space, account, help, contests, aptitude, ide, pages, notices, stageTests, potd, aiWork];
+  const proof = new LearnProof(base);
+  // A contest asks about code through the same engine (contest-code-round.ts), and holds practice's Runs as these do.
+  const rounds = base.contests?.codeRounds;
+  if (rounds !== undefined) {
+    rounds.useEngine(proof.questions);
+    const own = base.practice.questionsOpen;
+    base.practice.questionsOpen = async (orgId, learnerId) => (own !== null && (await own(orgId, learnerId))) || rounds.asking(orgId, learnerId);
+  }
+  const services: readonly LaneService[] = [badges, social, planner, space, account, help, contests, aptitude, ide, pages, notices, stageTests, potd, aiWork, proof];
   // What a learner finishes, told to each lane that listens. Never fails the step itself: the learner's answer is stored.
   base.prep.useSteps(async (step: LearnerStep) => {
     for (const service of services) {
@@ -98,6 +110,7 @@ export function createLearnLanes(base: LaneBase): LearnLanes {
     notices,
     stageTests,
     aiWork,
+    proof,
     // A stage test closes the tutor everywhere, as nobody can tell which problem a question is about.
     runningPaper: async (site, learner) => (await stageTests.runningPaper(site, learner)) ?? (await aptitude.runningPaper(site, learner)),
     sweep: async () => {
@@ -127,4 +140,5 @@ export function registerLearnLaneRoutes(routes: LaneRoutes, lanes: LearnLanes, d
   registerLearnNoticeRoutes(routes, all, lanes.notices);
   registerLearnStageTestsRoutes(routes, all, lanes.stageTests);
   registerLearnAiWorkRoutes(routes, all, lanes.aiWork);
+  registerLearnProofRoutes(routes, all, lanes.proof);
 }

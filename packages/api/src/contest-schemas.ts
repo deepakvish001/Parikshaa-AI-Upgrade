@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   CASE_STATES,
+  CODE_QUESTION_KINDS,
   CONTEST_STATES,
   DISPLAY_NAME_MAX,
   DISPLAY_NAME_MIN,
@@ -1099,6 +1100,48 @@ export const learnerResultResponse = z.object({
     })
     .nullable()
     .describe("The contest's MCQs (null when it has none): marked apart from the board's rank; the key and marks once the results are published."),
+  codeQuestions: z.boolean().optional().describe("This contest asks two questions on their own accepted code (GET .../code-questions)."),
+});
+
+// --- questions on their own accepted code (docs/learn/PROOF-BUILD.md, P3) --------------------------------------------------------
+
+export const codeRoundResponse = z
+  .object({
+    state: z
+      .enum(["off", "finish_first", "making", "ready", "open", "done", "none", "closed"])
+      .describe("off: this contest asks none, or their attempt does not count; finish_first: their contest is still running; making: ask again in a moment; ready: they may open them; open: the clock runs; done: answered, or their time ran out; none: no fair question could be made of their code; closed: too late to begin."),
+    now: iso,
+    closesAt: isoNullable.describe("Until when they may be opened: an hour after the contest's end, or after their own."),
+    questions: z.number().int(),
+    minutes: z.number().int().describe("How long they have once they open them."),
+    dueAt: isoNullable.describe("When their time is over, while open."),
+    asked: z
+      .array(
+        z.object({
+          letter,
+          title: z.string(),
+          language: z.string(),
+          source: z.string().describe("Their own accepted code."),
+          question: z.object({
+            kind: z.enum(CODE_QUESTION_KINDS),
+            inputs: z.array(z.string()).readonly().describe("What the code is given; for `change`, the choices."),
+            line: z.number().int().nullable(),
+            change: z.object({ from: z.string(), to: z.string() }).nullable(),
+            variable: z.string().nullable(),
+          }),
+          review: z
+            .object({ given: z.array(z.string()).readonly().nullable(), answer: z.array(z.string()).readonly(), right: z.boolean() })
+            .nullable()
+            .describe("What they answered and what the code does: only once the contest's results are published."),
+        }),
+      )
+      .readonly()
+      .describe("The questions while they are open, and again once the results are published; else empty."),
+  })
+  .describe("Two questions on their own accepted code. They change no score and no rank: a reviewer may read the answers.");
+
+export const codeRoundAnswerBody = z.object({
+  answers: z.array(z.array(z.string().max(2000)).max(8)).max(10).describe("One for each question, in order: one text for each input it is asked of; for `change`, the choice's place from 0, as text."),
 });
 
 // --- a learner's integrity cases (§5.2 #63-#66) -------------------------------------------------------------------------------

@@ -151,7 +151,7 @@ describe("a candidate's drawer", () => {
       letters: ["C", "A", "B"],
       examples: [{ letter: "A", order: [2, 1] }],
       sets: [{ letter: "A", set: 3 }],
-      questions: { state: "answered", asked: 2, correct: 1, startedAt: "2027-01-10T06:30:00Z", finishedAt: "2027-01-10T06:33:00Z", items: [{ letter: "A", prompt: "What does your program print for this input?", code: "3\n1 2 3", options: null, expected: "6", answer: "5", right: false }] },
+      questions: { state: "answered", asked: 2, correct: 1, startedAt: "2027-01-10T06:30:00Z", finishedAt: "2027-01-10T06:33:00Z", items: [{ letter: "A", prompt: "What does your program print for this input?", code: "print(sum(map(int, input().split())))", inputs: ["1 2 3"], expected: "6", answer: "5", right: false }] },
     };
     const api = fakeApi({ candidate: async () => candidate(), candidateChecks: async () => own });
     const view = renderWith(<CandidateDrawer api={api} client={fakeClient()} contest={contest({ checks: ALL })} attemptId="a-1" can={canFor("reviewer")} onClose={vi.fn()} />);
@@ -159,7 +159,7 @@ describe("a candidate's drawer", () => {
     expect(await screen.findByText("C, A, B")).toBeInTheDocument();
     expect(screen.getByText("A: 2, 1")).toBeInTheDocument();
     expect(screen.getByText(/A: set 3; the rest/)).toBeInTheDocument();
-    const item = within(screen.getByRole("list", { name: "Questions and answers" })).getByRole("listitem");
+    const item = within(screen.getByRole("list", { name: "Questions and answers" })).getAllByRole("listitem")[0];
     expect(item).toHaveTextContent("Their answer5 Not right");
     expect(item).toHaveTextContent("What the program does6");
     expect(await violations(view.container)).toEqual([]);

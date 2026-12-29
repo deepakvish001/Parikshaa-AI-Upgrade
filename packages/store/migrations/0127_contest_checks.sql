@@ -78,8 +78,9 @@ CREATE TABLE contest_code_rounds (
   org_id      text        NOT NULL,
   contest_id  text        NOT NULL,
   attempt_id  text        NOT NULL,
-  -- making: the questions are being worked out. open: shown, until due_at. answered, expired: over. none: no question could be made.
-  state       text        NOT NULL DEFAULT 'making' CHECK (state IN ('making', 'open', 'answered', 'expired', 'none')),
+  -- making: the questions are being worked out. ready: made, not yet shown. open: shown, until due_at. answered, expired:
+  -- over. none: no question could be made.
+  state       text        NOT NULL DEFAULT 'making' CHECK (state IN ('making', 'ready', 'open', 'answered', 'expired', 'none')),
   letters     text[]      NOT NULL DEFAULT '{}' CHECK (cardinality(letters) <= 10),
   asked       integer     NOT NULL DEFAULT 0 CHECK (asked BETWEEN 0 AND 10),
   -- How many were right, for the reviewer alone; null until answered.
@@ -96,6 +97,8 @@ CREATE TABLE contest_code_rounds (
   CHECK ((state = 'answered') = (correct IS NOT NULL))
 );
 CREATE INDEX contest_code_rounds_contest_idx ON contest_code_rounds (org_id, contest_id);
+-- Asked before a practice program runs: whether this learner has questions open now.
+CREATE INDEX contest_code_rounds_open_idx ON contest_code_rounds (org_id, attempt_id) WHERE state = 'open';
 
 -- A paper is never changed or removed by the app.
 GRANT SELECT, INSERT ON contest_papers TO parikshaa_app;

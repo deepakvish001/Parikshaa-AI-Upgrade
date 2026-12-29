@@ -13,7 +13,8 @@ import { failureText, ist, Pager, plural } from "./ContestKit.tsx";
 
 const ROUND_WORDS: Readonly<Record<CodeRound["state"], string>> = {
   not_asked: "Not opened",
-  making: "Being made",
+  making: "Not opened",
+  ready: "Not opened",
   open: "Answering now",
   answered: "Answered",
   expired: "Opened, not sent in time",
@@ -296,7 +297,19 @@ function CandidateGiven({ own }: { own: CandidateChecks }) {
                   <p>
                     <b>Problem {item.letter}.</b> {item.prompt}
                   </p>
-                  {item.code === null ? null : <pre className="code ct-code">{item.code}</pre>}
+                  <ol aria-label={`Inputs of question ${i + 1}`}>
+                    {item.inputs.map((input, k) => (
+                      <li key={k}>
+                        <pre className="code">{input}</pre>
+                      </li>
+                    ))}
+                  </ol>
+                  {item.code === null ? null : (
+                    <details>
+                      <summary>Their code</summary>
+                      <pre className="code ct-code">{item.code}</pre>
+                    </details>
+                  )}
                   <dl className="ct-facts">
                     <div>
                       <dt>Their answer</dt>

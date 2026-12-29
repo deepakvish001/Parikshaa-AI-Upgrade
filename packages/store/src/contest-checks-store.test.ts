@@ -129,8 +129,12 @@ describe("questions about one's own code", () => {
     // Making them broke off: they may ask again at once.
     await checks.dropRound(staff, "att-1", NOW, { retry: true });
     expect(await checks.beginRound(staff, "c-1", "att-1", NOW, stale)).toBe(true);
-    const open = await checks.openRound(staff, "att-1", { letters: ["A"], asked: 2, sealed: "sealed", at: NOW, dueAt: later(300_000) });
-    expect(open).toMatchObject({ state: "open", asked: 2, correct: null });
+    expect(await checks.openRound(staff, "att-1", NOW, later(300_000))).toBeNull();
+    expect(await checks.readyRound(staff, "att-1", { letters: ["A"], asked: 2, sealed: "sealed" })).toBe(true);
+    expect(await checks.readyRound(staff, "att-1", { letters: ["B"], asked: 1, sealed: "other" })).toBe(false);
+    expect(await checks.openRound(staff, "att-1", NOW, later(300_000))).toMatchObject({ state: "open", asked: 2, correct: null, letters: ["A"] });
+    // Opened again: the clock that began stays.
+    expect(await checks.openRound(staff, "att-1", later(200_000), later(900_000))).toBeNull();
     expect(await checks.beginRound(staff, "c-1", "att-1", later(600_000), later(500_000))).toBe(false);
     expect(await checks.closeRound(staff, "att-1", { state: "answered", correct: 1, sealed: "sealed-2", at: later(60_000) })).toMatchObject({ state: "answered", correct: 1 });
     expect(await checks.closeRound(staff, "att-1", { state: "answered", correct: 2, sealed: "x", at: later(60_000) })).toBeNull();

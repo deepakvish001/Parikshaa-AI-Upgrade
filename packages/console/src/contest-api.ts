@@ -124,7 +124,7 @@ export interface ContestChecksAllowed {
 
 /** The questions about a candidate's own code: how far they came, never a score. */
 export interface CodeRound {
-  readonly state: "not_asked" | "making" | "open" | "answered" | "expired" | "none";
+  readonly state: "not_asked" | "making" | "ready" | "open" | "answered" | "expired" | "none";
   readonly asked: number;
   readonly correct: number | null;
   readonly startedAt: string | null;
@@ -152,7 +152,7 @@ export interface CandidateChecks {
   readonly examples: readonly { readonly letter: string; readonly order: readonly number[] }[];
   readonly sets: readonly { readonly letter: string; readonly set: number }[];
   readonly questions: CodeRound & {
-    readonly items: readonly { readonly letter: string; readonly prompt: string; readonly code: string | null; readonly options: readonly string[] | null; readonly expected: string; readonly answer: string | null; readonly right: boolean }[] | null;
+    readonly items: readonly { readonly letter: string; readonly prompt: string; readonly code: string | null; readonly inputs: readonly string[]; readonly expected: string; readonly answer: string | null; readonly right: boolean }[] | null;
   };
 }
 

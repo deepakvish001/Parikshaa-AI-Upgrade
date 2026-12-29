@@ -2104,6 +2104,7 @@ export class ContestService {
       inReview: cases.open,
       integrity: cases.told.map((c) => ({ id: c.id, kind: c.kind as IntegrityKind, state: c.state as CaseState, appealDeadline: c.appealDeadline })),
       mcq,
+      ...(contest.checks?.codeQuestions === true ? { codeQuestions: true } : {}),
     };
   }
 
