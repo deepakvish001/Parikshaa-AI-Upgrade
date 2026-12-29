@@ -71,9 +71,17 @@ describe("Learn's settings (0097)", () => {
   it("puts the leaderboard's page after Contests in a setting saved before it, as Achievements is, and shows it with its feature", () => {
     const saved = [{ id: "aaj", state: "on", signIn: false }, { id: "contests", state: "on", signIn: false }, { id: "help", state: "on", signIn: false }];
     const read = (achievements: string, leaderboard: boolean) => normalizeLearnConfig({ screens: [...saved, { id: "achievements", state: achievements, signIn: true }], features: { leaderboard } });
-    expect(read("on", true).screens.slice(1, 3)).toEqual([saved[1], { id: "leaderboard", state: "on", signIn: true }]);
+    expect(read("on", true).screens.slice(1, 4)).toEqual([saved[1], { id: "battles", state: "off", signIn: false }, { id: "leaderboard", state: "on", signIn: true }]);
     expect([leaderboardShows(read("on", true)), leaderboardShows(read("on", false)), leaderboardShows(read("off", true))]).toEqual([true, false, false]);
     expect(normalizeLearnConfig({ screens: [{ id: "leaderboard", state: "off", signIn: false }, ...saved, { id: "achievements", state: "on", signIn: false }] }).screens[0]).toEqual({ id: "leaderboard", state: "off", signIn: false });
+  });
+
+  it("puts Battles after Contests, off, in a setting saved before it, and leaves it where staff put it", () => {
+    const [aaj, contests] = [{ id: "aaj", state: "on", signIn: false }, { id: "contests", state: "on", signIn: true }];
+    expect(normalizeLearnConfig({ screens: [contests, aaj] }).screens.slice(0, 3)).toEqual([contests, { id: "battles", state: "off", signIn: true }, aaj]);
+    const own = { id: "battles", state: "on", signIn: false };
+    expect(normalizeLearnConfig({ screens: [own, contests, aaj] }).screens.slice(0, 2)).toEqual([own, contests]);
+    expect(DEFAULT_LEARN_CONFIG.screens.find((s) => s.id === "battles")!.state).toBe("off");
   });
 
   it("keeps every feature but those of FEATURES_ON off until staff turn it on: one it does not name is as it starts, one Learn no longer has is dropped", () => {

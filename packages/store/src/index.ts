@@ -86,6 +86,7 @@ export * from "./learn-help-store.js";
 export * from "./learn-contests-store.js";
 export * from "./learn-stage-tests-store.js";
 export * from "./learn-projects-store.js";
+export * from "./learn-battles-store.js";
 export * from "./learn-aptitude-store.js";
 export * from "./learn-ide-store.js";
 export * from "./learn-ai-work-store.js";

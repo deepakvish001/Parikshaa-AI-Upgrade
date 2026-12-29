@@ -26,6 +26,7 @@ export const REVIEW_FEATURES = [
 
 /** What stays as it is, and why: learn-review.test.ts fails for a feature that is in neither list. */
 export const REVIEW_LEFT_OUT: Readonly<Partial<Record<LearnScreenId | LearnFeatureId, string>>> = {
+  battles: "it opens by its own switch (learn-battles-cli.ts): the judge does more work while it is on",
   pricing: "the owner opens it later",
   referral: "the owner opens it later",
   "hall-of-fame": "the owner opens it later",

@@ -34,6 +34,8 @@ export default defineConfig(({ command }) => ({
       "@parikshaa/core/topics": fileURLToPath(new URL("../core/src/topics.ts", import.meta.url)),
       // Work with AI's rules, for its own pages alone in the same way.
       "@parikshaa/core/ai-work": fileURLToPath(new URL("../core/src/ai-work.ts", import.meta.url)),
+      // The rules of a battle, for its own pages alone too.
+      "@parikshaa/core/battles": fileURLToPath(new URL("../core/src/learn-battles.ts", import.meta.url)),
       // The Pramaan Score's rules and the questions' shapes, for its own pages alone too.
       "@parikshaa/core/proof": fileURLToPath(new URL("../core/src/proof.ts", import.meta.url)),
       "@parikshaa/core/code-questions": fileURLToPath(new URL("../core/src/code-questions.ts", import.meta.url)),
