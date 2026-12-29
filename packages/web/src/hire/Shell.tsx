@@ -106,8 +106,9 @@ export function Shell({ route, main, children }: { readonly route: HireRoute; re
             <span className="hj-grow" />
             {theme}
             {signedIn ? (
-              <Link className="hj-av" to={hrefs.profile} aria-label={who === "" ? "Your profile" : `Your profile: ${who}`}>
-                {who === "" ? <Icon name="user-round" /> : lettersOf(who)}
+              <Link className="hj-av" to={hrefs.profile}>
+                {who === "" ? <Icon name="user-round" /> : <span aria-hidden="true">{lettersOf(who)}</span>}
+                <span className="hj-vh">{who === "" ? "Your profile" : `Your profile: ${who}`}</span>
               </Link>
             ) : here === undefined ? (
               <ButtonLink to={hrefs.applications} size="s">
