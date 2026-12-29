@@ -1,0 +1,376 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-hindi-helper-skips-the-advance",
+  "version": 1,
+  "title": "The Hindi helper skips the advance",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1310,
+  "tags": {
+    "topics": [
+      "llm",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "translation-check",
+      "set-compare"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, prompts and tests; the common practice of checking a translated prompt against the first language before it goes out.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f6",
+      "module": "Prompts as code",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `english` and `hindi`, the two lists of parts.",
+  "output_format": "For every case one line of JSON: the list of lines you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of parts in a list ≤ 60`\n- `1 ≤ version, of ≤ 1000`\n- `0 ≤ length of a text ≤ 500`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty list means that the Hindi prompt may go out.",
+    "ties": "The order is that of the English list, then that of the Hindi list."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-wants-the-same-order.py"
+      },
+      "expect": "WA",
+      "why": "Compares the places as lists, so a good Hindi sentence with another word order or a name said twice is reported."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-looks-for-lost-ones.py"
+      },
+      "expect": "WA",
+      "why": "Checks only that no English place is lost, so a place that only the Hindi text has goes out and is never filled."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-at-the-first-fault.py"
+      },
+      "expect": "WA",
+      "why": "Reports an old part and goes on to the next one, so the translator hears about the lost place only at the next release."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-counts-as-there.py"
+      },
+      "expect": "WA",
+      "why": "Takes a Hindi part with an empty text for a translation, although nobody has written it yet."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"english\": [{\"id\": \"greeting\", \"version\": 1, \"text\": \"Greet the guest.\"}, {\"id\": \"advance\", \"version\": 4, \"text\": \"Ask for {advance} rupees, then write [BOOK].\"}, {\"id\": \"parking\", \"version\": 3, \"text\": \"Only 40 cars.\"}, {\"id\": \"menu\", \"version\": 2, \"text\": \"Offer the menu.\"}], \"hindi\": [{\"id\": \"greeting\", \"of\": 1, \"text\": \"Guest ko namaste kaho.\"}, {\"id\": \"advance\", \"of\": 4, \"text\": \"Kaho ki hall book ho gaya, phir [BOOK] likho.\"}, {\"id\": \"parking\", \"of\": 2, \"text\": \"Parking free hai.\"}]}\n{\"english\": [{\"id\": \"date\", \"version\": 2, \"text\": \"The {hall} is free on {date}.\"}], \"hindi\": [{\"id\": \"date\", \"of\": 2, \"text\": \"{hall} khaali hai, {date} ko.\"}]}\n",
+          "expected": "[\"advance: places\", \"parking: old\", \"menu: missing\"]\n[]\n",
+          "explanation": "Case 1: the Hindi advance has lost `{advance}` but still has its sign. The Hindi parking comes from version 2. Nobody translated the menu. Case 2: nothing to mend."
+        },
+        {
+          "input": "1\n{\"english\": [{\"id\": \"refund\", \"version\": 2, \"text\": \"Say when the money comes.\"}, {\"id\": \"lift\", \"version\": 1, \"text\": \"Write [CALL] if {guest_name} needs a lift on {date}.\"}], \"hindi\": [{\"id\": \"tent\", \"of\": 1, \"text\": \"\"}, {\"id\": \"lift\", \"of\": 1, \"text\": \"{date} ko {guest_name} ko lift chahiye? {guest_name} ke liye [call] likho.\"}, {\"id\": \"refund\", \"of\": 1, \"text\": \"Batao {date} tak paisa aayega.\"}]}\n",
+          "expected": "[\"refund: old\", \"refund: places\", \"lift: signs\", \"tent: extra\"]\n",
+          "explanation": "The refund has two faults: it is old, and `{date}` stands only in Hindi, so nobody will fill it. `[call]` in small letters is not a sign. Another order and a name said twice are fine. `tent` is extra even with an empty text."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"english\": [], \"hindi\": []}\n",
+          "note": "two empty prompts"
+        },
+        {
+          "input": "1\n{\"english\": [{\"id\": \"menu\", \"version\": 1, \"text\": \"Offer the menu.\"}], \"hindi\": []}\n",
+          "note": "one part, no translation at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"english\": [{\"id\": \"a\", \"version\": 2, \"text\": \"{date} [BOOK]\"}], \"hindi\": [{\"id\": \"a\", \"of\": 1, \"text\": \"{hall} [CALL]\"}]}\n",
+          "note": "all three faults in one part"
+        },
+        {
+          "input": "1\n{\"english\": [{\"id\": \"a\", \"version\": 2, \"text\": \"{date}\"}], \"hindi\": [{\"id\": \"a\", \"of\": 1, \"text\": \" \\n\"}]}\n",
+          "note": "only white space in the Hindi part: missing and nothing else"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"english\": [{\"id\": \"a\", \"version\": 2, \"text\": \"Hello\"}], \"hindi\": [{\"id\": \"a\", \"of\": 3, \"text\": \"Namaste\"}]}\n",
+          "note": "the Hindi part says it comes from a later version"
+        },
+        {
+          "input": "1\n{\"english\": [{\"id\": \"a\", \"version\": 1, \"text\": \"\"}], \"hindi\": [{\"id\": \"a\", \"of\": 1, \"text\": \"Namaste {guest_name}\"}]}\n",
+          "note": "an empty English part and a full Hindi one"
+        },
+        {
+          "input": "1\n{\"english\": [{\"id\": \"a\", \"version\": 1, \"text\": \"Use {Date} and [book] and {}.\"}], \"hindi\": [{\"id\": \"a\", \"of\": 1, \"text\": \"[] aur {date 2} mat likho.\"}]}\n",
+          "note": "brackets that are neither a place nor a sign"
+        },
+        {
+          "input": "1\n{\"english\": [{\"id\": \"a\", \"version\": 1, \"text\": \"{hall} on {date} [BOOK] [CALL]\"}], \"hindi\": [{\"id\": \"a\", \"of\": 1, \"text\": \"[CALL] {date} को {hall}, हाँ {date} [BOOK]\"}]}\n",
+          "note": "same places, swapped, one of them twice, in another script"
+        },
+        {
+          "input": "1\n{\"english\": [{\"id\": \"m\", \"version\": 1, \"text\": \"Hi\"}], \"hindi\": [{\"id\": \"z\", \"of\": 1, \"text\": \"Z\"}, {\"id\": \"m\", \"of\": 1, \"text\": \"Hi\"}, {\"id\": \"b\", \"of\": 1, \"text\": \"B\"}]}\n",
+          "note": "extra parts keep the order of the Hindi list"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          4,
+          "good"
+        ],
+        [
+          3,
+          40,
+          4,
+          "odd"
+        ],
+        [
+          4,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          5,
+          60,
+          6,
+          "good"
+        ],
+        [
+          6,
+          60,
+          8,
+          "odd"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          60,
+          "odd"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          8,
+          "good"
+        ],
+        [
+          22,
+          200,
+          8,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Can a part be fresh and still lose a place? Can it be old and lose nothing? Then these are separate questions.",
+    "Put the Hindi parts into a dict by their id. For the places of one text, a set forgets order and repeats.",
+    "`set(re.findall(...))` on both texts, once with the pattern of a place and once with that of a sign, then compare the sets with `!=`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(p^2 + n) per case",
+      "space": "O(n)",
+      "summary": "For each English part look through the whole Hindi list, and read places and signs by cutting the text at its opening brackets."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per case",
+      "space": "O(n)",
+      "summary": "Look up each English part's twin in a dict, then ask the three questions one by one, with sets for places and signs."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A prompt exists in two languages. What do you check before a release?",
+    "back": "For each part: is it there, does it come from the newest version, and does it have the same places and signs as a set. Then look for parts that only the translation has."
+  },
+  "related": [
+    "fde-who-promised-free-parking",
+    "fde-wedding-letter-half-empty",
+    "py-two-ward-rounds-compared"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Hindi helper advance ki baat chhod deta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `english` aur `hindi`, parts ki do lists.",
+      "output_format": "Har case ke liye JSON ki ek line: jo lines ki list tumne return ki.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of parts in a list ≤ 60`\n- `1 ≤ version, of ≤ 1000`\n- `0 ≤ length of a text ≤ 500`",
+      "statement_rules": {
+        "output_when_empty": "Khaali list ka matlab hai ki Hindi prompt ja sakta hai.",
+        "ties": "Kram pehle English list ka hai, phir Hindi list ka."
+      },
+      "hints": [
+        "Kya koi part taaza hokar bhi ek jagah kho sakta hai? Kya purana hokar kuch na khoye? To ye alag alag sawaal hain.",
+        "Hindi parts ko id se ek dict mein rakho. Ek text ki jagahon ke liye set kram aur dohraav dono bhool jaata hai.",
+        "Dono texts par `set(re.findall(...))`, ek baar jagah ke pattern se aur ek baar sign ke pattern se, phir sets ko `!=` se milao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har English part ke liye poori Hindi list dekho, aur jagahein aur signs text ko opening bracket par kaat kar padho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har English part ka jodidaar dict mein dhoondho, phir teeno sawaal ek ek karke poocho, jagahon aur signs ke liye sets ke saath."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: Hindi ka advance `{advance}` kho chuka hai, par sign abhi hai. Hindi ki parking version 2 se hai. Menu kisi ne translate nahi kiya. Case 2: kuch theek nahi karna."
+            },
+            {
+              "explanation": "Refund mein do galtiyan hain: wo purana hai, aur `{date}` sirf Hindi mein hai, isliye use koi nahi bharega. Chhote letters wala `[call]` sign nahi hai. Doosra kram aur do baar aaya naam theek hai. `tent` khaali text ke saath bhi extra hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek prompt do bhashaon mein hai. Release se pehle kya check karte ho?",
+        "back": "Har part ke liye: kya wo hai, kya naye version se bana hai, aur kya set ke roop mein wahi jagahein aur signs hain. Phir wo parts dhoondho jo sirf translation mein hain."
+      }
+    }
+  }
+}

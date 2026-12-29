@@ -1,0 +1,385 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-id-card-number-in-chat",
+  "version": 1,
+  "title": "The ID card number in the chat",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "llm",
+      "security"
+    ],
+    "patterns": [
+      "placeholder-masking",
+      "allow-list"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, bookings, invented numbers and tests; the common practice of sending a model stand-ins for private numbers and putting them back in its answer.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f6",
+      "module": "Prompts as code",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one chat as JSON: `may_go` and `steps`. A step is `[\"prompt\", booking, message]` or `[\"answer\", reply]`. A `\\n` in a text is a new line.",
+  "output_format": "For every case one line of JSON: a list of what your methods returned, step by step.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of steps ≤ 40`\n- `0 ≤ length of a message or a reply ≤ 500`\n- `a value in a booking is a text, a whole number or null`\n\n`[` stands in no message and in no booking. In a reply it only begins a stand-in.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the booking gives no line, the text is the message alone.",
+    "no_answer": "None for a reply with a stand-in that was never given out."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-the-booking-goes-as-it-is.py"
+      },
+      "expect": "WA",
+      "why": "Hides the numbers in the guest's message only, so the phone in the booking's own field goes out."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-written-otherwise-is-new.py"
+      },
+      "expect": "WA",
+      "why": "Remembers a number as it was written, so one phone with and without its hyphen looks like two people to the model."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-anew-each-time.py"
+      },
+      "expect": "WA",
+      "why": "Starts the stand-ins afresh with every message, so [phone 1] means another person in the second message."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-for-the-id-first.py"
+      },
+      "expect": "WA",
+      "why": "Tries the shorter ID before the card, so the last four digits of a card stay readable."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sends-the-made-up-one.py"
+      },
+      "expect": "WA",
+      "why": "Leaves a stand-in that nobody gave out in the reply, and the guest reads \"[phone 3]\"."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"may_go\": [\"name\", \"guests\"], \"steps\": [[\"prompt\", {\"name\": \"Harpreet Gill\", \"guests\": 300, \"lowest_price\": 45000}, \"My phone is 98400 12345, my ID is 1234 5678 9012.\"], [\"answer\", \"Thank you. I note [id 1] and call [phone 1].\"]]}\n",
+          "expected": "[\"name: Harpreet Gill\\nguests: 300\\nMy phone is [phone 1], my ID is [id 1].\", \"Thank you. I note 1234 5678 9012 and call 98400 12345.\"]\n",
+          "explanation": "The lowest price is not in `may_go`. Phone and ID count on their own. In the answer the guest reads the real numbers again."
+        },
+        {
+          "input": "1\n{\"may_go\": [\"phone\", \"hall\"], \"steps\": [[\"prompt\", {\"phone\": 9840012345, \"hall\": null}, \"Pay from 1111 2222-33334444 and call +91-98400-12345 or 7012345678\"], [\"prompt\", {\"phone\": 9840012345}, \"Is 7012345678 free? Bill 98400123456.\"], [\"answer\", \"[phone 1], [phone 1], [card 1]\"], [\"answer\", \"I also call [phone 3].\"]]}\n",
+          "expected": "[\"phone: [phone 1]\\nPay from [card 1] and call [phone 1] or [phone 2]\", \"phone: [phone 1]\\nIs [phone 2] free? Bill 98400123456.\", \"9840012345, 9840012345, 1111 2222-33334444\", null]\n",
+          "explanation": "The phone of the booking and the one with `+91` are the same. In the second message it keeps its stand-in. The bill has 11 digits, so it is no phone. Nobody gave out `[phone 3]`, so the last reply must not go to the guest."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"may_go\": [], \"steps\": [[\"prompt\", {\"name\": \"Zoë\"}, \"\"]]}\n",
+          "note": "nothing may go and nothing is said"
+        },
+        {
+          "input": "1\n{\"may_go\": [], \"steps\": [[\"prompt\", {}, \"6000000000\"]]}\n",
+          "note": "only a phone"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"may_go\": [], \"steps\": [[\"prompt\", {}, \"984001234 9840012345 98400123456 5840012345\"]]}\n",
+          "note": "9, 10 and 11 digits, and a first digit of 5"
+        },
+        {
+          "input": "1\n{\"may_go\": [], \"steps\": [[\"prompt\", {}, \"12345678901 123456789012 1234567890123 1234567890123456 12345678901234567\"]]}\n",
+          "note": "11, 12, 13, 16 and 17 digits"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"may_go\": [], \"steps\": [[\"prompt\", {}, \"1234 5678 9012 3456 and 1234 5678 9012\"], [\"answer\", \"[card 1] [id 1]\"]]}\n",
+          "note": "a card written with spaces begins like an ID"
+        },
+        {
+          "input": "1\n{\"may_go\": [], \"steps\": [[\"prompt\", {}, \"98400\\n12345 and 98400 - 12345 and 98400-12345\"]]}\n",
+          "note": "a break of a line parts two groups, so this is no phone"
+        },
+        {
+          "input": "1\n{\"may_go\": [], \"steps\": [[\"prompt\", {}, \"919840012345, +919840012345, +91 98400 12345\"], [\"answer\", \"[phone 1] is not [id 1]\"]]}\n",
+          "note": "91 without a plus: twelve digits are an ID"
+        },
+        {
+          "input": "1\n{\"may_go\": [\"advance\", \"hall\", \"date\"], \"steps\": [[\"prompt\", {\"advance\": 0, \"hall\": null, \"gate_code\": 7731}, \"Is it paid?\"]]}\n",
+          "note": "a value of 0 goes along, None does not, and a field that is not there is left out"
+        },
+        {
+          "input": "1\n{\"may_go\": [], \"steps\": [[\"prompt\", {}, \"Hello\"], [\"answer\", \"[phone 1]\"], [\"prompt\", {}, \"I am on 7012345678\"], [\"answer\", \"[phone 1]\"], [\"answer\", \"No number here.\"]]}\n",
+          "note": "a stand-in is known only from the moment on when it was given out"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "near"
+        ],
+        [
+          3,
+          40,
+          5,
+          "mixed"
+        ],
+        [
+          4,
+          40,
+          6,
+          "guess"
+        ],
+        [
+          5,
+          60,
+          6,
+          "near"
+        ],
+        [
+          6,
+          60,
+          7,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          100,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          100,
+          40,
+          "mixed"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          6,
+          "mixed"
+        ],
+        [
+          22,
+          200,
+          6,
+          "near"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The booking has a field `phone` that may go, and its value is a whole number. Is it hidden in your text?",
+    "Build the whole text first and hide afterwards, in one place of the code. What do two ways of writing one number have in common?",
+    "One pattern with three named parts, card before id before phone, and `(?<![0-9])` and `(?![0-9])` around it. Key of a number: its kind and its digits, for a phone the last ten. Keep two dicts: key to stand-in, stand-in to first writing."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) per text, with a larger constant",
+      "space": "O(n)",
+      "summary": "Stand on every character and try to read a card, an ID or a phone by hand, group by group, then write the text anew."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per text",
+      "space": "O(m) for m private numbers",
+      "summary": "Build the text from the allowed fields, then let one pattern replace each private number by a stand-in that two dicts remember for the whole chat."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How does a model work with a phone number that it must not see?",
+    "back": "It gets a stand-in, the same one for the same number in the whole chat. Your code puts the real number back into the answer and refuses a stand-in that it never gave out."
+  },
+  "related": [
+    "fde-caterer-mail-gives-orders",
+    "fde-every-hall-its-own-note",
+    "py-school-notice-hide-phones"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chat mein ID card ka number",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek chat JSON mein hai: `may_go` aur `steps`. Ek step `[\"prompt\", booking, message]` ya `[\"answer\", reply]` hai. Text mein `\\n` nayi line hai.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhare methods ne kadam dar kadam jo lautaya, uski list.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of steps ≤ 40`\n- `0 ≤ length of a message or a reply ≤ 500`\n- `a value in a booking is a text, a whole number or null`\n\n`[` kisi message ya booking mein nahi hota. Reply mein wo sirf stand-in shuru karta hai.",
+      "statement_rules": {
+        "output_when_empty": "Booking se koi line na bane to text sirf message hai.",
+        "no_answer": "Jis reply mein kabhi na diya gaya stand-in ho, uske liye None."
+      },
+      "hints": [
+        "Booking mein `phone` field hai jo ja sakta hai, aur uski value poora number hai. Kya wo tumhare text mein chhupta hai?",
+        "Pehle poora text banao aur baad mein chhupao, code ki ek hi jagah par. Ek number ko do tarah se likho to dono mein kya common hai?",
+        "Teen named parts wala ek pattern, card phir id phir phone, aur uske dono taraf `(?<![0-9])` aur `(?![0-9])`. Number ki key: uska kind aur digits, phone ke liye aakhri das. Do dicts rakho: key se stand-in, stand-in se pehli likhawat."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har character par khade hokar card, ID ya phone haath se padhne ki koshish karo, group dar group, phir text naya likho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Allowed fields se text banao, phir ek pattern har private number ko stand-in se badalta hai, jise do dicts poori chat ke liye yaad rakhte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Lowest price `may_go` mein nahi hai. Phone aur ID ki ginti alag alag hai. Jawab mein guest ko phir asli numbers dikhte hain."
+            },
+            {
+              "explanation": "Booking ka phone aur `+91` wala ek hi hai. Doosre message mein uska stand-in wahi rehta hai. Bill mein 11 digits hain, isliye wo phone nahi hai. `[phone 3]` kisi ne diya hi nahi, isliye aakhri reply guest ko nahi jaani chahiye."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Model us phone number ke saath kaise kaam kare jo use dikhna nahi chahiye?",
+        "back": "Use ek stand-in milta hai, poori chat mein usi number ke liye wahi. Tumhara code jawab mein asli number wapas rakhta hai aur jo stand-in kabhi diya nahi use mana kar deta hai."
+      }
+    }
+  }
+}

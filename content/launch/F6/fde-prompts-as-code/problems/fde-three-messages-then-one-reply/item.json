@@ -1,0 +1,392 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-three-messages-then-one-reply",
+  "version": 1,
+  "title": "Three messages, then one reply",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1180,
+  "tags": {
+    "topics": [
+      "llm",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "conversation-roles",
+      "merge-neighbours"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, chat log and tests; the common rule that a chat model takes user and assistant turns by turns.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f6",
+      "module": "Prompts as code",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: a list of entries, as the log has them.",
+  "output_format": "For every case one line of JSON: the list you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of entries ≤ 200`\n- `0 ≤ at ≤ 10^9`\n- `0 ≤ length of a text ≤ 300`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty log gives an empty list.",
+    "ties": "Entries with the same time keep their order in the log.",
+    "no_answer": "When the last turn is not the guest's, return an empty list."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-believes-the-log-order.py"
+      },
+      "expect": "WA",
+      "why": "Takes the entries as they stand, but the network delivers some of them late."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-note-splits-the-turn.py"
+      },
+      "expect": "WA",
+      "why": "Compares each message with the entry just before it in the log, so a note between two messages of the guest leaves two user turns in a row."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-the-last-reply.py"
+      },
+      "expect": "WA",
+      "why": "Removes the assistant's last reply so that the list ends with a user, and the model answers a question that has its answer already."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sorts-by-text-too.py"
+      },
+      "expect": "WA",
+      "why": "Sorts whole entries as tuples, so two messages of the same second change places by their text."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n[{\"at\": 5, \"who\": \"guest\", \"text\": \"Hello\"}, {\"at\": 7, \"who\": \"guest\", \"text\": \"Is 12 May free?\"}, {\"at\": 9, \"who\": \"guest\", \"text\": \"300 people\"}]\n[{\"at\": 1, \"who\": \"helper\", \"text\": \"Welcome!\"}, {\"at\": 3, \"who\": \"guest\", \"text\": \"Any lift?\"}, {\"at\": 4, \"who\": \"helper\", \"text\": \"Yes, two.\"}, {\"at\": 8, \"who\": \"guest\", \"text\": \"Good\"}]\n",
+          "expected": "[{\"content\": \"Hello\\nIs 12 May free?\\n300 people\", \"role\": \"user\"}]\n[{\"content\": \"Any lift?\", \"role\": \"user\"}, {\"content\": \"Yes, two.\", \"role\": \"assistant\"}, {\"content\": \"Good\", \"role\": \"user\"}]\n",
+          "explanation": "Case 1: three messages in a row are one turn. Case 2: the welcome stands before any guest and is left out."
+        },
+        {
+          "input": "2\n[{\"at\": 3, \"who\": \"note\", \"text\": \"not under 45000\"}, {\"at\": 4, \"who\": \"guest\", \"text\": \"Please\"}, {\"at\": 2, \"who\": \"guest\", \"text\": \"Any discount?\"}, {\"at\": 6, \"who\": \"helper\", \"text\": \"I ask the office.\"}, {\"at\": 9, \"who\": \"staff\", \"text\": \"5 percent.\"}, {\"at\": 9, \"who\": \"guest\", \"text\": \"Done\"}]\n[{\"at\": 2, \"who\": \"guest\", \"text\": \"Any rooms?\"}, {\"at\": 5, \"who\": \"staff\", \"text\": \"Six.\"}, {\"at\": 7, \"who\": \"note\", \"text\": \"call back\"}]\n",
+          "expected": "[{\"content\": \"Any discount?\\nPlease\", \"role\": \"user\"}, {\"content\": \"I ask the office.\\n(staff) 5 percent.\", \"role\": \"assistant\"}, {\"content\": \"Done\", \"role\": \"user\"}]\n[]\n",
+          "explanation": "Case 1: the entry of second 2 came late. Without the note both messages of the guest are neighbours; helper and staff share one turn. Case 2: the last turn is the staff's, so nothing is to be answered."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[]\n",
+          "note": "an empty log"
+        },
+        {
+          "input": "1\n[{\"at\": 0, \"who\": \"guest\", \"text\": \"Hi\"}]\n",
+          "note": "one message"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[{\"at\": 1, \"who\": \"note\", \"text\": \"call\"}, {\"at\": 2, \"who\": \"guest\", \"text\": \" \"}]\n",
+          "note": "only notes and white space"
+        },
+        {
+          "input": "1\n[{\"at\": 1, \"who\": \"helper\", \"text\": \"Welcome!\"}, {\"at\": 2, \"who\": \"staff\", \"text\": \"Meena here\"}]\n",
+          "note": "only the office speaks"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[{\"at\": 7, \"who\": \"guest\", \"text\": \"z\"}, {\"at\": 7, \"who\": \"guest\", \"text\": \"a\"}, {\"at\": 7, \"who\": \"helper\", \"text\": \"m\"}, {\"at\": 7, \"who\": \"guest\", \"text\": \"b\"}]\n",
+          "note": "all entries in the same second keep their order"
+        },
+        {
+          "input": "1\n[{\"at\": 1, \"who\": \"guest\", \"text\": \"One\"}, {\"at\": 2, \"who\": \"helper\", \"text\": \"\"}, {\"at\": 3, \"who\": \"guest\", \"text\": \"Two\"}]\n",
+          "note": "an empty reply between two messages does not split the turn"
+        },
+        {
+          "input": "1\n[{\"at\": 1, \"who\": \"helper\", \"text\": \"Welcome!\"}, {\"at\": 2, \"who\": \"staff\", \"text\": \"Meena here\"}, {\"at\": 3, \"who\": \"guest\", \"text\": \"Hi\"}]\n",
+          "note": "helper and staff at the beginning are both left out"
+        },
+        {
+          "input": "1\n[{\"at\": 1, \"who\": \"guest\", \"text\": \"Hi\"}, {\"at\": 9, \"who\": \"note\", \"text\": \"I take this one\"}]\n",
+          "note": "a note is the last entry, after the guest"
+        },
+        {
+          "input": "1\n[{\"at\": 1, \"who\": \"guest\", \"text\": \"Price?\"}, {\"at\": 2, \"who\": \"staff\", \"text\": \"50000\"}, {\"at\": 3, \"who\": \"staff\", \"text\": \"with lights\"}, {\"at\": 4, \"who\": \"guest\", \"text\": \" OK \"}]\n",
+          "note": "two staff replies: each has its own mark"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "notes"
+        ],
+        [
+          3,
+          40,
+          6,
+          "office"
+        ],
+        [
+          4,
+          40,
+          6,
+          "late"
+        ],
+        [
+          5,
+          60,
+          8,
+          "same"
+        ],
+        [
+          6,
+          60,
+          9,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          190,
+          "late"
+        ],
+        [
+          12,
+          60,
+          190,
+          "notes"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          8,
+          "notes"
+        ],
+        [
+          22,
+          200,
+          8,
+          "same"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A note stands between two messages of the guest. Are these two neighbours after all?",
+    "The order of the steps matters: sort, leave out, and only then join neighbours.",
+    "Keep a list of turns. If the last turn has the same role, add `\\n` and the text to it, else start a new turn. `sorted` with `key` keeps equal times in their order."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2) per case",
+      "space": "O(n)",
+      "summary": "Pick the earliest entry again and again, write one letter for each role, and join the stretches of equal letters at the end."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n) per case",
+      "space": "O(n)",
+      "summary": "Sort by time, walk once, leave out what the model must not see, and add each text to the last turn or open a new one."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Seven entries of a chat stand on a time line. One after the other each entry joins the turn before it, opens a new turn, or is left out; below, the list for the model grows.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"notes","kind":"choice","label":{"en":"notes for the staff","hi-Latn":"staff ke notes"},"values":[{"en":"left out","hi-Latn":"chhode gaye"},{"en":"sent along","hi-Latn":"bheje gaye"}],"start":0}],"marks":[{"type":"dots","points":[[3,3],[5,3],[8,1],[11,3],[15,2],[19,3]],"tone":"mute"},{"type":"dots","points":[[1,2]],"tone":"good","big":true},{"type":"words","at":[-2.5,3],"text":{"en":"guest"},"tone":"mute"},{"type":"words","at":[-2.5,2],"text":{"en":"office"},"tone":"mute"},{"type":"words","at":[-2.5,1],"text":{"en":"note"},"tone":"mute"},{"type":"words","at":[1,1.55],"text":{"en":"Welcome!"},"tone":"mute"},{"type":"rects","boxes":[[2,3.6,4,4.4]],"tone":"main","labels":["user"]},{"type":"dots","points":[[1,2]],"tone":"second"},{"type":"dots","points":[[5,3],[8,1],[11,3],[15,2],[19,3]],"tone":"mute"},{"type":"dots","points":[[3,3]],"tone":"good","big":true},{"type":"words","at":[3,2.55],"text":{"en":"Hello"},"tone":"mute"},{"type":"rects","boxes":[[2,3.6,6,4.4]],"tone":"main","labels":["user"]},{"type":"dots","points":[[1,2],[3,3]],"tone":"second"},{"type":"dots","points":[[8,1],[11,3],[15,2],[19,3]],"tone":"mute"},{"type":"dots","points":[[5,3]],"tone":"good","big":true},{"type":"words","at":[5,2.55],"text":{"en":"12 May free?"},"tone":"mute"},{"type":"dots","points":[[1,2],[3,3],[5,3]],"tone":"second"},{"type":"dots","points":[[11,3],[15,2],[19,3]],"tone":"mute"},{"type":"dots","points":[[8,1]],"tone":"good","big":true},{"type":"words","at":[8,0.55],"text":{"en":"old client"},"tone":"mute"},{"type":"rects","boxes":[[2,3.6,12,4.4]],"tone":"main","labels":["user"]},{"type":"dots","points":[[1,2],[3,3],[5,3],[8,1]],"tone":"second"},{"type":"dots","points":[[15,2],[19,3]],"tone":"mute"},{"type":"dots","points":[[11,3]],"tone":"good","big":true},{"type":"words","at":[11,2.55],"text":{"en":"300 people"},"tone":"mute"},{"type":"rects","boxes":[[14,3.6,16,4.4]],"tone":"second","labels":["asst."]},{"type":"dots","points":[[1,2],[3,3],[5,3],[8,1],[11,3]],"tone":"second"},{"type":"dots","points":[[19,3]],"tone":"mute"},{"type":"dots","points":[[15,2]],"tone":"good","big":true},{"type":"words","at":[15,1.55],"text":{"en":"Yes, free"},"tone":"mute"},{"type":"rects","boxes":[[18,3.6,20,4.4]],"tone":"main","labels":["user"]},{"type":"dots","points":[[1,2],[3,3],[5,3],[8,1],[11,3],[15,2]],"tone":"second"},{"type":"dots","points":[[19,3]],"tone":"good","big":true},{"type":"words","at":[19,2.55],"text":{"en":"And parking?"},"tone":"mute"},{"type":"rects","boxes":[[7,3.6,9,4.4]],"tone":"bad","labels":["note"]},{"type":"rects","boxes":[[10,3.6,12,4.4]],"tone":"main","labels":["user"]}],"scenes":[{"frames":[{"caption":{"en":"Second 1: the helper speaks before any guest. The list may not begin like this.","hi-Latn":"Second 1: helper guest se pehle bolta hai. List aise shuru nahi ho sakti."},"panels":[{"type":"plot","x":[-4,22],"y":[0,5],"marks":[0,1,2,3,4,5],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"turns","hi-Latn":"turns"},"value":"0"}]},{"caption":{"en":"Second 3: the role changes to user, a new turn begins.","hi-Latn":"Second 3: role badal kar user hua, naya turn shuru."},"panels":[{"type":"plot","x":[-4,22],"y":[0,5],"marks":[6,7,8,9,2,3,4,10],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"turns","hi-Latn":"turns"},"value":"1"}]},{"caption":{"en":"Second 5: again user, so this text joins the turn before it.","hi-Latn":"Second 5: phir se user, isliye ye text pichhle turn se jud jaata hai."},"panels":[{"type":"plot","x":[-4,22],"y":[0,5],"marks":[11,12,13,14,2,3,4,15],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"turns","hi-Latn":"turns"},"value":"1"}]},{"caption":{"en":"Second 8: a note for the staff. It is left out, and the turn before it stays open.","hi-Latn":"Second 8: staff ke liye note. Ye chhoot jaata hai, aur pichhla turn khula rehta hai."},"panels":[{"type":"plot","x":[-4,22],"y":[0,5],"marks":[11,16,17,18,2,3,4,19],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"turns","hi-Latn":"turns"},"value":"1"}]},{"caption":{"en":"Second 11: again user, so this text joins the turn before it.","hi-Latn":"Second 11: phir se user, isliye ye text pichhle turn se jud jaata hai."},"panels":[{"type":"plot","x":[-4,22],"y":[0,5],"marks":[20,21,22,23,2,3,4,24],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"turns","hi-Latn":"turns"},"value":"1"}]},{"caption":{"en":"Second 15: the role changes to assistant, a new turn begins.","hi-Latn":"Second 15: role badal kar assistant hua, naya turn shuru."},"panels":[{"type":"plot","x":[-4,22],"y":[0,5],"marks":[20,25,26,27,28,2,3,4,29],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"turns","hi-Latn":"turns"},"value":"2"}]},{"caption":{"en":"Second 19: the role changes to user, a new turn begins.","hi-Latn":"Second 19: role badal kar user hua, naya turn shuru."},"panels":[{"type":"plot","x":[-4,22],"y":[0,5],"marks":[20,25,30,31,32,2,3,4,33],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"turns","hi-Latn":"turns"},"value":"3"}]},{"caption":{"en":"Seven entries have become 3 turns. User and assistant take turns, and the guest is last.","hi-Latn":"Saat entries se 3 turns bane. User aur assistant baari baari hain, aur aakhir mein guest hai."},"panels":[{"type":"cells","rows":[["user","3, 5, 11"],["assistant","15"],["user","19"]],"tones":[["main",null],["second",null],["main",null]],"colNames":["role","seconds"]}],"readouts":[{"label":{"en":"turns","hi-Latn":"turns"},"value":"3","tone":"good"}]}]},{"frames":[{"caption":{"en":"Second 1: the helper speaks before any guest. The list may not begin like this.","hi-Latn":"Second 1: helper guest se pehle bolta hai. List aise shuru nahi ho sakti."},"panels":[{"type":"plot","x":[-4,22],"y":[0,5],"marks":[0,1,2,3,4,5],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"turns","hi-Latn":"turns"},"value":"0"}]},{"caption":{"en":"Second 3: the role changes to user, a new turn begins.","hi-Latn":"Second 3: role badal kar user hua, naya turn shuru."},"panels":[{"type":"plot","x":[-4,22],"y":[0,5],"marks":[6,7,8,9,2,3,4,10],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"turns","hi-Latn":"turns"},"value":"1"}]},{"caption":{"en":"Second 5: again user, so this text joins the turn before it.","hi-Latn":"Second 5: phir se user, isliye ye text pichhle turn se jud jaata hai."},"panels":[{"type":"plot","x":[-4,22],"y":[0,5],"marks":[11,12,13,14,2,3,4,15],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"turns","hi-Latn":"turns"},"value":"1"}]},{"caption":{"en":"Second 8: the note goes to the model. It cuts the guest's turn in two and shows what is private.","hi-Latn":"Second 8: note model ko chala jaata hai. Guest ka turn do hisson mein katta hai aur private baat dikhti hai."},"panels":[{"type":"plot","x":[-4,22],"y":[0,5],"marks":[11,34,16,17,18,2,3,4,19],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"turns","hi-Latn":"turns"},"value":"2"}]},{"caption":{"en":"Second 11: the role changes to user, a new turn begins.","hi-Latn":"Second 11: role badal kar user hua, naya turn shuru."},"panels":[{"type":"plot","x":[-4,22],"y":[0,5],"marks":[11,34,35,21,22,23,2,3,4,24],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"turns","hi-Latn":"turns"},"value":"3"}]},{"caption":{"en":"Second 15: the role changes to assistant, a new turn begins.","hi-Latn":"Second 15: role badal kar assistant hua, naya turn shuru."},"panels":[{"type":"plot","x":[-4,22],"y":[0,5],"marks":[11,34,35,25,26,27,28,2,3,4,29],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"turns","hi-Latn":"turns"},"value":"4"}]},{"caption":{"en":"Second 19: the role changes to user, a new turn begins.","hi-Latn":"Second 19: role badal kar user hua, naya turn shuru."},"panels":[{"type":"plot","x":[-4,22],"y":[0,5],"marks":[11,34,35,25,30,31,32,2,3,4,33],"xLabel":{"en":"second","hi-Latn":"second"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"turns","hi-Latn":"turns"},"value":"5"}]},{"caption":{"en":"Seven entries have become 5 turns. The guest's first turn is broken by the note.","hi-Latn":"Saat entries se 5 turns bane. Guest ka pehla turn note se toot gaya."},"panels":[{"type":"cells","rows":[["user","3, 5"],["note","8"],["user","11"],["assistant","15"],["user","19"]],"tones":[["main",null],["bad",null],["main",null],["second",null],["main",null]],"colNames":["role","seconds"]}],"readouts":[{"label":{"en":"turns","hi-Latn":"turns"},"value":"5","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In which order do you turn a chat log into turns for a model?",
+    "back": "Sort by time, leave out what the model must not see, then join neighbours of the same role, then check both ends: it begins and ends with the user."
+  },
+  "related": [
+    "fde-long-chat-about-the-sangeet",
+    "fde-caterer-mail-gives-orders",
+    "py-same-berth-same-key"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Teen messages, phir ek jawab",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: entries ki list, jaisi log mein hain.",
+      "output_format": "Har case ke liye JSON ki ek line: jo list tumne return ki.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of entries ≤ 200`\n- `0 ≤ at ≤ 10^9`\n- `0 ≤ length of a text ≤ 300`",
+      "statement_rules": {
+        "output_when_empty": "Khaali log se khaali list milti hai.",
+        "ties": "Jin entries ka time barabar hai, wo log wale kram mein rehti hain.",
+        "no_answer": "Aakhri turn guest ka na ho to khaali list return karo."
+      },
+      "hints": [
+        "Guest ke do messages ke beech ek note hai. Kya ye dono phir bhi padosi hain?",
+        "Kadmon ka kram maayne rakhta hai: sort karo, chhodo, aur tabhi padosiyon ko jodo.",
+        "Turns ki ek list rakho. Aakhri turn ka role wahi ho to usme `\\n` aur text jodo, warna naya turn shuru karo. `sorted` `key` ke saath barabar time walon ka kram nahi badalta."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Baar baar sabse pehli entry uthao, har role ke liye ek letter likho, aur ant mein ek jaise letters ke tukde jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Time se sort karo, ek baar chalo, jo model ko nahi dikhna use chhodo, aur har text ko aakhri turn mein jodo ya naya turn kholo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: lagataar teen messages ek hi turn hain. Case 2: welcome kisi bhi guest se pehle hai, isliye chhoot jaata hai."
+            },
+            {
+              "explanation": "Case 1: second 2 ki entry der se aayi. Note hatne par guest ke dono messages padosi hain; helper aur staff ek hi turn mein hain. Case 2: aakhri turn staff ka hai, isliye jawab dene ko kuch nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chat ki saat entries ek time line par hain. Ek ek karke har entry pichhle turn se judti hai, naya turn kholti hai ya chhoot jaati hai; neeche model ki list badhti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Chat log ko model ke turns mein kis kram se badalte ho?",
+        "back": "Time se sort karo, jo model ko nahi dikhna use chhodo, phir ek role ke padosi jodo, phir dono sire dekho: list user se shuru aur user par khatam ho."
+      }
+    }
+  }
+}
