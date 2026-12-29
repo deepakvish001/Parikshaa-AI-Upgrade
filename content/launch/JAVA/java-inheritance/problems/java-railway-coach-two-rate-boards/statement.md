@@ -1,10 +1,9 @@
-A railway coach has a rate board. An AC coach keeps that old board **and hangs a second board with the same name** in front of it. Both boards can be rewritten separately.
+Write `Coach`, `AcCoach extends Coach` and `Train`. An AC coach keeps the old rate board **and hangs a second board with the same name** in front of it; each can be rewritten separately.
 
-**Write `Coach`, `AcCoach extends Coach` and `Train`.**
 - `Coach(long rate)` has a field `long rate`.
-- `AcCoach(long rate, long extra)` gives the inherited field the value `rate` and declares **its own field** `long rate` with the value `rate + extra`.
-- `long printed()` returns the `Coach` board. It is the same for both kinds.
-- `long charged()` returns the `Coach` board for a plain coach and the AC board for an AC coach.
-- `Train` keeps the coaches in the order of `add(Coach c)`. It has `Coach get(int i)` (numbered from 1), `void reprint(int i, long v)` that rewrites the `Coach` board, `void revise(int i, long v)` that rewrites the AC board (nothing happens for a plain coach), and `long total()`, the sum of `charged()` over all coaches.
+- `AcCoach(long rate, long extra)` gives the inherited field `rate` and declares **its own field** `long rate` with `rate + extra`.
+- `long printed()`: the `Coach` board, for both kinds.
+- `long charged()`: the `Coach` board for a plain coach, the AC board for an AC coach.
+- `Train` keeps coaches in order of `add(Coach c)`, with `Coach get(int i)` (from 1), `void reprint(int i, long v)` (rewrites the `Coach` board), `void revise(int i, long v)` (rewrites the AC board; nothing for a plain coach) and `long total()`, the sum of `charged()`.
 
-The program also reads the boards **directly**: through a `Coach` variable, and through an `AcCoach` variable for an AC coach.
+The program also reads the boards **directly**, through a `Coach` variable and, for an AC coach, an `AcCoach` variable.
