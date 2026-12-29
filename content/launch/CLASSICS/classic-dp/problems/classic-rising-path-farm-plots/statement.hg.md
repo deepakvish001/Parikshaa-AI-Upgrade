@@ -1,5 +1,5 @@
-Sukhdev ka khet `r` rows aur `c` columns ke plots ka grid hai. Har plot me fasal ki kuch height hai. Wo **kisi bhi plot** se shuru karta hai aur side se jude plot par jaata hai (upar, neeche, left ya right). **Har step strictly unchi fasal par hona chahiye.**
+**`r` rows aur `c` columns ke grid par ek walk me zyada se zyada kitne cells dekh sakte ho, agar har step strictly badi value par jaaye?**
 
-**Ek walk me wo zyada se zyada kitne plots dekh sakta hai?** Shuru wala plot bhi ginti me hai.
+Har cell khet ka plot hai jisme fasal ki height hai. **Kisi bhi cell** se shuru kar sakte ho aur side se jude cell par jaate ho (upar, neeche, left ya right). Shuru wala cell bhi ginti me hai.
 
 Function `longestClimb(grid)` likho (Python aur C me: `longest_climb`) jo wo ginti lautaye.
