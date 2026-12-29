@@ -1,4 +1,4 @@
-Ek walk village `1` se village `n` tak jaati hai. Usme pehle sirf **upar jaana ya barabar rehna** allowed hai, aur uske baad sirf **neeche jaana ya barabar rehna**. Jahan mod aata hai wo uska **summit** hai, jo village 1 ya village n bhi ho sakta hai.
+Kabir village `1` se village `n` tak jaata hai. Walk me pehle sirf **upar jaana ya barabar rehna** allowed hai, aur uske baad sirf **neeche jaana ya barabar rehna**. Jahan mod aata hai wo uska **summit** hai, jo village 1 ya village n bhi ho sakta hai.
 
 **Summit ki sabse badi mumkin height nikalo, aur us height tak pahunchne wali walk ki sabse chhoti kul length bhi.** Agar `T` ya usse kam length wali koi allowed walk nahi hai, to jawab `-1` hai.
 

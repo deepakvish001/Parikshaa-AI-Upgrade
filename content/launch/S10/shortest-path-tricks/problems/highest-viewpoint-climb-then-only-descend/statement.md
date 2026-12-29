@@ -1,4 +1,4 @@
-A walk goes from village `1` to village `n`. It must first only **go up or stay level**, and after that only **go down or stay level**. The turning point is its **summit**, which may be village 1 or village n.
+Kabir walks from village `1` to village `n`. The walk must first only **go up or stay level**, and after that only **go down or stay level**. The turning point is its **summit**, which may be village 1 or village n.
 
 **Find the greatest height the summit can have, and the shortest total length of a walk that reaches that height.** If no allowed walk of length at most `T` exists, the answer is `-1`.
 

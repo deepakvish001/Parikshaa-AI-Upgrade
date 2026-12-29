@@ -1,4 +1,4 @@
-**Wo sabse chhota time `T` nikalo ki ek jeep gaon `1` se `T` minute ke andar gaon n zaroor pahunch sake, gatekeeper kuch bhi kare.** Agar gatekeeper use kabhi pahunchne hi na de, ya time jitna chahe utna bada kar sake, to jawab `-1` hai.
+**Wo sabse chhota time `T` nikalo ki ek jeep gaon `1` se `T` minute ke andar gaon `n` zaroor pahunch sake, gatekeeper kuch bhi kare.** Agar gatekeeper use kabhi pahunchne hi na de, ya time jitna chahe utna bada kar sake, to jawab `-1` hai.
 
 - Har sadak do gaon jodti hai, dono taraf chalti hai aur `w` minute leti hai.
 - **Har sadak ke dono siron** par ek gate hai.
