@@ -1,17 +1,21 @@
-A carrom arm picks `d` numbers for every shot, such as the angle and the power. Number $j$ must stay between $-h_j$ and $h_j$. So the arm first draws a raw number $u_j$ from a normal distribution with the mean $\mu_j$ and the spread $\sigma_j$, each number on its own, and then plays
+A policy draws Gaussian numbers and squashes them with `tanh` into a range. Compute the log density of the played action and its gradients.
+
+**Write `shot_odds(raw, mean, rho, half, low, high)`.** `raw` (the numbers $u_j$), `mean`, `rho` are `(n, d)`, one row per shot; `half` holds the `d` bounds $h_j$.
+
+Each $u_j$ comes from a normal with mean $\mu_j$ and spread $\sigma_j$, independently, and the action is
 
 $$x_j = h_j \cdot \tanh(u_j)$$
 
-The network does not give $\sigma_j$ itself but a number $\rho_j$. It is first clipped to the range from `low` to `high`, and then
+$\rho_j$ is first clipped to `low`..`high`, then
 
 $$\sigma_j = \exp(\text{clip}(\rho_j))$$
 
-To learn from a shot we need $\log p(x)$, the natural log of the probability **density of the shot that was played**, $x = (x_1, \ldots, x_d)$, and not of the raw numbers. The arm keeps $u$ in its log, since $x$ is soon rounded to the very edge.
+We need $\log p(x)$, the natural log of the probability **density of the played action** $x = (x_1, \ldots, x_d)$, not of the raw numbers.
 
-**Write `shot_odds(raw, mean, rho, half, low, high)`.** `raw`, `mean` and `rho` have the shape `(n, d)`, one row a shot, and `half` holds the `d` numbers $h_j$. Return three arrays:
+**Return three arrays:**
 
-1. $\log p(x)$ of every shot, length `n`;
-2. its derivative with respect to every $\mu_j$, shape `(n, d)`;
-3. its derivative with respect to every $\rho_j$, shape `(n, d)`.
+1. $\log p(x)$ per shot, length `n`;
+2. its derivative by every $\mu_j$, `(n, d)`;
+3. its derivative by every $\rho_j$, `(n, d)`.
 
-The played shot $x$ stays as it is while $\mu$ and $\rho$ move. A $\rho_j$ strictly outside the range has the derivative 0; exactly at `low` or `high` it counts as inside. All numbers must be right and finite even when $u_j$ is in the hundreds. Do not change the inputs.
+The action $x$ stays fixed while $\mu$ and $\rho$ move. A $\rho_j$ strictly outside the range has derivative 0; exactly at `low` or `high` counts as inside. Everything must be right and finite even when $u_j$ is in the hundreds. Do not change the inputs.
