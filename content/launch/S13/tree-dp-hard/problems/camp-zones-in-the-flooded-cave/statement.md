@@ -1,7 +1,9 @@
-A cave has `n` caverns. The survey team enters at cavern `1`. For `i = 2, ..., n`, one passage joins cavern `i` to cavern `p_i`, so the caverns form a tree.
+For each of `q` forecasts, count the **camp zones** of a tree that contain no flooded cavern.
 
-A **camp zone** is a set of caverns that contains cavern `1` and is connected: from any cavern of the set you can walk to any other without leaving the set.
+- There are `n` caverns. For `i = 2, ..., n`, one passage joins cavern `i` to cavern `p_i`, so they form a tree.
+- A camp zone is a set of caverns that contains cavern `1` (where the survey team enters) and is connected: you can walk between any two of its caverns without leaving the set.
+- Each forecast names `k` different caverns that will be flooded. The forecasts do not affect each other.
 
-Rain is coming, and you get `q` forecasts. Each forecast names `k` different caverns that will be flooded. **For each forecast, count the camp zones that contain no flooded cavern.** The forecasts do not affect each other. The counts are huge, so give each one as its remainder when it is divided by `1009`.
+**Count the camp zones without any flooded cavern, for every forecast.** The counts are huge, so give each one modulo `1009` (the remainder after dividing by `1009`).
 
-Write the function `campZones(n, up, floods)` (in Python and C: `camp_zones`) that gives the `q` answers.
+Write `campZones(n, up, floods)` (in Python and C: `camp_zones`) that gives the `q` answers.
