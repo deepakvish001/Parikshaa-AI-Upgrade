@@ -4,4 +4,4 @@ Tareekon ka order dictionary ke words jaisa hai: chhota pehla number pehle; wo b
 
 Tumhe `t` sawaal milte hain. **Har ek ke liye `c` print karo, jo `m` hai ya saare tareekon ki ginti agar wo chhoti ho. Phir dictionary order me pehle `c` tareeke, ek line me ek.** Koi tareeka na ho to sirf `0`.
 
-`firstWays(n, k, S, m)` function likho (Python aur C me: `first_ways`) jo pehle tareeke lautaaye. `n = 60` aur `k = 30` par tokens ke `10^17` se zyada groups hain, isliye search ko har wo branch rokni hogi jo `S` tak pahunch hi nahi sakti, sirf wo nahi jo `S` se aage nikal gayi.
+`firstWays(n, k, S, m)` function likho (Python aur C me: `first_ways`) jo pehle tareeke lautaaye. `n = 60` aur `k = 30` par tokens ke `10^17` se zyada groups hain, isliye search ko har wo branch rokni hogi jo `S` tak pahunch hi nahi sakti, sirf wo nahi jo usse aage nikal gayi.

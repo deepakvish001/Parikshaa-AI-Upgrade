@@ -1,7 +1,7 @@
 Folders root `/` wala tree hain, aur tum `/` me shuru karte ho. `q` commands process karo:
 
 - `cd <path>`: jao. Path folder names, `.` aur `..` hain jo `/` se jude hain. Shuru me `/` ho to root se (`/` akela root), warna abhi wale folder se. Naam us folder me neeche jaata hai (wo hota hai); `.` wahin; `..` upar, aur root par wahin.
-- `cd -`: us folder me wapas jao jahan aakhri `cd` (koi bhi, `cd -` bhi) se theek pehle the. Bilkul shuru me wo folder `/` hai.
+- `cd -`: us folder me wapas jao jahan aakhri `cd` (koi bhi `cd`, `cd -` bhi) se theek pehle the. Bilkul shuru me wo folder `/` hai.
 - `pwd`: poora path print karo, jaise `/home/ravi`, ya `/`.
 
 **Har `pwd` par current folder print karo.**

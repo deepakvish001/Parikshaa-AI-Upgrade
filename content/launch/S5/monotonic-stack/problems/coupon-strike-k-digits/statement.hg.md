@@ -4,4 +4,4 @@ Aage ke zeros nahi gine jaate (`0200`, `200` hai). Saare digits kaat do, ya sirf
 
 **Har coupon ke liye wo sabse chhota number print karo, aage ke zeros ke bina.**
 
-`smallestAfterStrike(s, k)` function likho (Python aur C me: `smallest_after_strike`) jo use string me lautaaye. **Rakhe gaye digits ka stack** use karo: shuru se scan karke ek ek digit kaatna `2 · 10^5` digits par bahut slow hai.
+`smallestAfterStrike(s, k)` function likho (Python aur C me: `smallest_after_strike`) jo use string me lautaaye. **Rakhe gaye digits ka stack** use karo: shuru se scan karke ek ek digit kaatna, jab `s` me `2 · 10^5` digits hon, bahut slow hai.
