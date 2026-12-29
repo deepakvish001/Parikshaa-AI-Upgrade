@@ -23,6 +23,7 @@ export * from "./hire-store.js";
 export * from "./hire-application-store.js";
 export * from "./hire-pipeline-store.js";
 export * from "./hire-privacy-store.js";
+export * from "./hire-place-store.js";
 export * from "./hire-screening-store.js";
 export * from "./hire-test-store.js";
 export * from "./hire-interview-store.js";

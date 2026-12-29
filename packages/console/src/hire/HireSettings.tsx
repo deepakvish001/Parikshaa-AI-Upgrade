@@ -1,8 +1,10 @@
-import { useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { CompanySaid, HireSettings as Settings } from "./hire-api.ts";
 import { careersUrl } from "./hire-links.ts";
-import { Area, Ask, Box, Btn, day, Face, Field, Foot, Head, LinkBox, Note, plural, Read, Switch, useAct, useHire, wordsOf } from "./hire-kit.tsx";
+import { Area, Ask, Box, Btn, day, Face, Field, Foot, Head, LinkBox, Loading, Note, plural, Read, Switch, useAct, useHire, wordsOf } from "./hire-kit.tsx";
+
+const CompanyPlace = lazy(() => import("./company-place.tsx"));
 
 /** The company's page, mails and what is kept (the mock's c-settings, HIRE-V2 §10 S9), and one's own morning mail (P13). */
 export default function HireSettings() {
@@ -18,6 +20,9 @@ export default function HireSettings() {
           <div className="hr-half">
             <div className="hr-stack hr-stack-l">
               <Page key={`${s.company.line}/${s.company.logoAt}`} said={s.company} mayChange={can("hire:manage")} />
+              <Suspense fallback={<Loading what="Loading where the company is" />}>
+                <CompanyPlace />
+              </Suspense>
               <Mails key={`${s.company.replyTo}/${s.company.rejectionLine}`} said={s.company} mayChange={can("hire:manage")} />
             </div>
             <div className="hr-stack hr-stack-l">

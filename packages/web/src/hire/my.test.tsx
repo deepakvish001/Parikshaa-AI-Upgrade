@@ -267,3 +267,19 @@ describe("my profile", () => {
     expect(window.location.pathname).toBe("/my");
   });
 });
+
+describe("the resume on file", () => {
+  it("says how many applications it went out with, and not those sent before it was added", async () => {
+    signInHere();
+    // On file since 9 December.
+    const sent = (id: string, appliedAt: string) => application({ id, appliedAt });
+    let mine = [sent("app-00000001", "2026-12-23T06:00:00.000Z"), sent("app-00000002", "2026-12-10T06:00:00.000Z"), sent("app-00000003", "2026-12-08T06:00:00.000Z")];
+    fakeApi({ "GET /candidate/applications": () => ({ body: { applications: mine } }) });
+    const first = renderHire("/my/profile");
+    expect(await screen.findByText("Added 9 Dec. Used in 2 applications")).toBeInTheDocument();
+    first.unmount();
+    mine = [];
+    renderHire("/my/profile");
+    expect(await screen.findByText("Added 9 Dec")).toBeInTheDocument();
+  });
+});

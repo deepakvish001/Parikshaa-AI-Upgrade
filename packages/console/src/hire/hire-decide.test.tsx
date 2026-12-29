@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { compared, INTEGRITY, REPORT } from "./decide-fixtures.ts";
@@ -286,8 +286,77 @@ describe("integrity", () => {
   });
 });
 
+describe("where the company is", () => {
+  const settings = { "GET /hire/settings": { keepDays: 180, ownKeepDays: 180, company: { line: "", replyTo: null, rejectionLine: "", videoDays: null, logoAt: null } }, "GET /hire/morning-mail": { on: true } };
+  const place = (over: object = {}) => ({ city: "", people: null, address: null, mayChoose: true, ...over });
+
+  it("saves the city and the size, and keeps the words when they are refused", async () => {
+    let now = place();
+    let refuse = true;
+    const { calls } = openHiring("?hire=settings", {
+      ...settings,
+      "GET /hire/settings/place": () => now,
+      "PUT /hire/settings/place": ({ body }: { body: unknown }) => (refuse ? refusal(422, "invalid", "Write only the city, in 80 characters at most: no links") : (now = place(body as object))),
+    });
+    const user = userEvent.setup();
+    const box = within(await screen.findByRole("region", { name: "Where you are" }));
+    const save = box.getByRole("button", { name: "Save" });
+    expect(save).toBeDisabled();
+    await user.type(box.getByLabelText("Head office city"), "Pune");
+    await user.type(box.getByLabelText("People who work there"), "many");
+    expect(box.getByText("Write a whole number, such as 120")).toBeInTheDocument();
+    expect(save).toBeDisabled();
+    await user.clear(box.getByLabelText("People who work there"));
+    await user.type(box.getByLabelText("People who work there"), "120");
+    await user.click(save);
+    expect(await box.findByText(/no links/)).toBeInTheDocument();
+    expect(box.getByLabelText("Head office city")).toHaveValue("Pune");
+    refuse = false;
+    await user.click(save);
+    expect(await screen.findByText("Saved.")).toBeInTheDocument();
+    expect(calls.filter((c) => c.key === "PUT /hire/settings/place").at(-1)!.body).toEqual({ city: "Pune", people: 120 });
+  });
+
+  it("asks before an address is taken for good, says when it is another's, and then only shows it", async () => {
+    let now = place();
+    const { calls } = openHiring("?hire=settings", {
+      ...settings,
+      "GET /hire/settings/place": () => now,
+      "POST /hire/settings/address": ({ body }: { body: unknown }) => {
+        const { address } = body as { address: string };
+        return address === "tarang" ? refusal(409, "conflict", "Another company has this address. Choose another") : (now = place({ address, mayChoose: false }));
+      },
+    });
+    const user = userEvent.setup();
+    const field = await screen.findByLabelText("Address");
+    await user.type(field, " Tarang");
+    expect(screen.getByText(/\/careers\/tarang$/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Use this address" }));
+    const ask = () => screen.getByRole("dialog", { name: "Use this address for good?" });
+    expect(calls.filter((c) => c.key.startsWith("POST"))).toEqual([]);
+    await user.click(within(ask()).getByRole("button", { name: "Use it" }));
+    expect(await within(ask()).findByText("Another company has this address. Choose another")).toBeInTheDocument();
+    await user.click(within(ask()).getByRole("button", { name: "Cancel" }));
+    await user.type(field, "-systems{Enter}");
+    expect(within(ask()).queryByText(/Another company/)).toBeNull();
+    await user.click(within(ask()).getByRole("button", { name: "Use it" }));
+    expect(await screen.findByRole("button", { name: "Copy the short address" })).toBeInTheDocument();
+    expect(screen.queryByLabelText("Address")).toBeNull();
+    expect(calls.filter((c) => c.key.startsWith("POST")).map((c) => c.body)).toEqual([{ address: "tarang" }, { address: "tarang-systems" }]);
+  });
+
+  it("offers no address until the company is verified, nor to one who may not", async () => {
+    openHiring("?hire=settings", { ...settings, "GET /hire/settings/place": place({ mayChoose: false }) });
+    expect(await screen.findByText("You can pick one once Parikshaa has verified your company.")).toBeInTheDocument();
+    cleanup();
+    openHiring("?hire=settings", { ...settings, "GET /hire/settings/place": place() }, VIEWER);
+    expect(await screen.findByText("Someone who manages jobs can pick one.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
+  });
+});
+
 describe("settings", () => {
-  const routes = { "GET /hire/settings": { keepDays: 180, ownKeepDays: 180, company: { line: "", replyTo: null, rejectionLine: "", videoDays: null, logoAt: null } }, "GET /hire/morning-mail": { on: true }, "PUT /hire/settings": { keepDays: 365, ownKeepDays: 365, company: { line: "", replyTo: null, rejectionLine: "", videoDays: null, logoAt: null } } };
+  const routes = { "GET /hire/settings/place": { city: "", people: null, address: null, mayChoose: false }, "GET /hire/settings": { keepDays: 180, ownKeepDays: 180, company: { line: "", replyTo: null, rejectionLine: "", videoDays: null, logoAt: null } }, "GET /hire/morning-mail": { on: true }, "PUT /hire/settings": { keepDays: 365, ownKeepDays: 365, company: { line: "", replyTo: null, rejectionLine: "", videoDays: null, logoAt: null } } };
 
   it("asks before a time that erases; a longer one is just saved", async () => {
     const { calls } = openHiring("?hire=settings", routes);
