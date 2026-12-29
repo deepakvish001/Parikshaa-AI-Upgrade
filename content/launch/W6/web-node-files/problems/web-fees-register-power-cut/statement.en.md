@@ -1,4 +1,4 @@
-Meera Nair writes each fee of Sarayu hostel into a register, `office/fees.json`. One evening the power went, and half the register with it. **Change `addFee(fee)` in `register.js`** so that this cannot happen. With power nothing changes:
+**Change `addFee(fee)` in `register.js`** so that a power cut can never leave half a fees register, `office/fees.json`. With power nothing changes:
 
 ```
 node fees.js c03 1800

@@ -1,4 +1,4 @@
-Har shaam Raju Sarayu hostel ke mess ka menu ek text file me likhte hain, ek line me ek dish: naam, comma, space, daam. Darwaze wale board ko wahi menu doosri shakl me chahiye. **`board.js` poora karo**, taaki
+**`board.js` poora karo**, jo mess ke menu ki file (ek line me ek dish: naam, comma, space, daam) ko board ki shakl me badalta hai, taaki
 
 ```
 node board.js menu.txt board.txt

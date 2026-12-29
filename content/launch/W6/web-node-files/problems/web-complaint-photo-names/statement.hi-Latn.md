@@ -1,4 +1,4 @@
-Sarayu hostel ke students apni complaints ke saath photos bhejte hain. Wo `photos` ke andar folders me rakhi hain, jo `tools` folder ke paas hai. Tenzin type karte hain ki `photos` se dekho to photo kahan hai:
+**`tools/photo.js` poora karo.** Wo ek photo ka path leta hai, jaisa folder `photos` se dikhta hai, jo `tools` ke paas hai:
 
 ```
 node tools/photo.js fan/room-12.JPG

@@ -1,4 +1,4 @@
-Chaalis saal ki baarish me ek search sab kuch jaam kar deti hai, aur purane pages seal karne me saare haath lag jaate hain. **`rain.js` ke dono functions theek karo.** Starter ke jawab sahi hain, par us dauraan aur kuch chal nahi sakta.
+**`rain.js` ke dono functions theek karo.** Ye chaalis saal ki baarish me search aur uske pages seal karte hain; starter ke jawab sahi hain, par us dauraan aur kuch chal nahi sakta.
 
 **`wettestRun(archive, days, signal)`** lagataar `days` din dhoondhta hai jinme sabse zyada baarish hui, aur `{ from, total }` deta hai: us run ka pehla din (0 se ginti) aur uske millimetre.
 

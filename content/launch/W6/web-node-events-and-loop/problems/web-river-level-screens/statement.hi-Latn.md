@@ -1,4 +1,4 @@
-Dam ke control room me ek hi river feed ki screens, jo kabhi nahi rukti, din bhar khulti aur band hoti hain. **`screens.js` ke dono functions likho.**
+**`screens.js` ke dono functions likho**, jo kabhi na rukne wali ek river feed par screens kholte aur band karte hain.
 
 `feed` ek `EventEmitter` hai. Wo `"level"` ke saath metre bhejta hai, `"gate"` ke saath gate ki haalat, aur `"error"` ke saath ek `Error`.
 
