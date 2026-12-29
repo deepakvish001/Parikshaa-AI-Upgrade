@@ -4,7 +4,7 @@ import { BATTLE_AWAY_S, BATTLE_LINK_HOURS, BATTLE_WAIT_S } from "@parikshaa/core
 import type { BattleLobby } from "@parikshaa/core/browser";
 import { ApiError } from "../../api.ts";
 import { ScreenLink, useLearn } from "../context.tsx";
-import { SignedOut, useLearnConfig, useLearnData } from "../data.tsx";
+import { SignedOut, useSettings, useLearnData } from "../data.tsx";
 import { Lightbulb, Lock, Medal, Timer, Users } from "../icons.tsx";
 import { PageHead } from "../page-head.tsx";
 import { screenOn } from "../screen-on.ts";
@@ -56,7 +56,7 @@ function Typed() {
 const useStill = (): boolean => useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches)[0];
 
 function Play() {
-  const { config } = useLearnConfig();
+  const config = useSettings();
   const { signedIn } = useLearnData();
   const query = useLobby(true);
   const lobby = query.data;
@@ -129,7 +129,7 @@ function Mine({ mine }: { readonly mine: NonNullable<BattleLobby["mine"]> }) {
 
 function Waiting({ lobby }: { readonly lobby: BattleLobby }) {
   const { site, go } = useLearn();
-  const { config } = useLearnConfig();
+  const config = useSettings();
   const { client, token } = useLearnData();
   const queryClient = useQueryClient();
   const join = useMutation({
@@ -358,7 +358,7 @@ function Result({ id }: { readonly id: string }) {
 
 function Went({ battle }: { readonly battle: Battle }) {
   const { site } = useLearn();
-  const { config } = useLearnConfig();
+  const config = useSettings();
   const { client, token } = useLearnData();
   const queryClient = useQueryClient();
   const them = battle.them!;

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "../../api.ts";
 import { ScreenLink, useLearn } from "../context.tsx";
-import { useLearnConfig, useLearnData } from "../data.tsx";
+import { useSettings, useLearnData } from "../data.tsx";
 import { bellKey } from "../news.tsx";
 import { FriendsApi } from "./api-friends.ts";
 import "./bell.css";
@@ -16,7 +16,7 @@ const EVERY_MS = 15_000;
 
 export function Bell({ quiet }: { readonly quiet: boolean }) {
   const { site } = useLearn();
-  const { config } = useLearnConfig();
+  const config = useSettings();
   const { client, token } = useLearnData();
   const queryClient = useQueryClient();
   const query = useQuery({
@@ -43,7 +43,7 @@ export function Bell({ quiet }: { readonly quiet: boolean }) {
     };
   }, [from]);
   return (
-    <div className="lbb" role="status">
+    <div className="lbb" aria-live="polite">
       {shown === null ? null : (
         <section className="lbb-card" aria-label="A friend's challenge">
           <p>

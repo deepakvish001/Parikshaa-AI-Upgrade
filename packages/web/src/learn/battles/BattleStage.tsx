@@ -5,7 +5,7 @@ import { BATTLE_MINUTES, BATTLE_WORDS, LEVEL_MINUTES } from "@parikshaa/core/bat
 import type { BattleLevel, BattleLobby, BattlePace, FriendPerson } from "@parikshaa/core/browser";
 import { ApiError } from "../../api.ts";
 import { ScreenLink, useLearn } from "../context.tsx";
-import { Loading, SignedOut, useLearnConfig, useLearnData, useLearnQuery, useOnline } from "../data.tsx";
+import { Loading, SignedOut, useSettings, useLearnData, useLearnQuery, useOnline } from "../data.tsx";
 import { Flag, MessagesSquare } from "../icons.tsx";
 import { clockOf, useLeft, useSaid } from "../run-clock.tsx";
 import { CHUNKS, fromChunk } from "../screen-chunks.tsx";
@@ -93,7 +93,7 @@ function With({ lobby, person }: { readonly lobby: BattleLobby; readonly person:
 }
 
 function Choose({ lobby, computer, friend }: { readonly lobby: BattleLobby; readonly computer: boolean; readonly friend: FriendPerson | null }) {
-  const { config } = useLearnConfig();
+  const config = useSettings();
   const [step, setStep] = useState(0);
   const [topic, setTopic] = useState<string | null>(null);
   const [level, setLevel] = useState<BattleLevel>("easy");
@@ -275,7 +275,7 @@ const JOIN_MS = 3_000;
 
 function Join({ code }: { readonly code: string }) {
   const { site, go } = useLearn();
-  const { config } = useLearnConfig();
+  const config = useSettings();
   const { client, token, signedIn } = useLearnData();
   const queryClient = useQueryClient();
   const query = useLearnQuery(["battles", "invite", code], (c) => new BattlesApi(c).invite(code), { session: false });
@@ -421,7 +421,7 @@ function useCancel(battle: Battle) {
 const LATE_S = 15;
 
 function Finding({ battle }: { readonly battle: Battle }) {
-  const { config } = useLearnConfig();
+  const config = useSettings();
   const start = useStart();
   const cancel = useCancel(battle);
   useTick(true);
@@ -474,7 +474,7 @@ function Finding({ battle }: { readonly battle: Battle }) {
 
 function SendLink({ battle }: { readonly battle: Battle }) {
   const { href } = useLearn();
-  const { config } = useLearnConfig();
+  const config = useSettings();
   const cancel = useCancel(battle);
   const [copied, setCopied] = useState(false);
   const link = `${window.location.origin}${href(joinPath(battle.code ?? ""))}`;
@@ -539,7 +539,7 @@ const themSub = (battle: Battle): string => (battle.them?.computer === true ? `$
 const markOf = (side: Battle["them"]): ReactNode => (side === null ? "?" : side.computer ? <Bot aria-hidden="true" /> : initialsOf(side.name));
 
 function Countdown({ battle }: { readonly battle: Battle }) {
-  const { config } = useLearnConfig();
+  const config = useSettings();
   useTick(true, 100);
   // Fetched while they wait: the problem opens in it at zero.
   useEffect(() => void CHUNKS.workspace.load().catch(NOTHING), []);
