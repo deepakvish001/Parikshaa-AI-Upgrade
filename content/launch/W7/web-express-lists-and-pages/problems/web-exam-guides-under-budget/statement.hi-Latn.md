@@ -1,4 +1,4 @@
-Clerk exam se ek mahina pehle students thode paise aur ek sawaal lekar stall par aate hain: itne me kya milega? **`server.js` me `GET /guides` poora karo.** `guides.js`, jisme guides hain, aap badal nahi sakte, aur `order.js` bhi nahi, jiska `inOrder(list, sort)` aapke liye sorting karta hai. Server `process.env.PORT` par sunta hai, aur aap `express` import kar sakte hain.
+**`server.js` me `GET /guides` poora karo**, taaki students stall ke exam guides subject, price aur stock se filter kar sakein. `guides.js` (guides) aur `order.js` badal nahi sakte; `order.js` ka `inOrder(list, sort)` sorting kar deta hai. Server `process.env.PORT` par sunta hai, aur `express` import kar sakte ho.
 
 | Method | Address | Body | Status | Jawab |
 |---|---|---|---|---|

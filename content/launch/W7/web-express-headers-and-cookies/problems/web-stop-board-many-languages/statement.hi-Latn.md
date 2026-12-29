@@ -1,4 +1,4 @@
-Pune ke bus stops par screens lag rahi hain. Har screen hamare server se apne stop ka board maangti hai, aur batati hai ki uske padhne walon ko kaun si languages chahiye. Aaj har screen ko English hi milti hai. **`server.js` me `GET /stops/:code` poora karo.** Boards `stops.js` me hain, jise aap badal nahi sakte: `findBoard(code)` deta hai `{ hi, mr, en }`, ya `undefined` agar aisa stop nahi hai.
+**`server.js` me `GET /stops/:code` poora karo** taaki har bus stop screen ko uska board uske padhne walon ki bhasha me mile. Abhi har screen ko English milti hai. Boards `stops.js` me hain, use badal nahi sakte: `findBoard(code)` `{ hi, mr, en }` deta hai, ya stop na ho to `undefined`.
 
 **Kaun si screen**
 

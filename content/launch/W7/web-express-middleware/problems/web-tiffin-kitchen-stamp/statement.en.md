@@ -1,8 +1,6 @@
-Every steel lid of Annapurna Tiffins gets a printed label. The label printer in the kitchen now takes an answer only when it carries the kitchen's stamp: the header `X-Kitchen` with the value `Annapurna`.
+Rohan put a function at the top of `server.js` that writes changing requests to the log. Since then the lists still open, but whoever presses "Printed" waits and waits: the request **never gets an answer**.
 
-Rohan began the work. He put a function at the top of `server.js` that sees each request, and writes the ones that change something to the log. Since then the lists still open, but whoever presses "Printed" waits and waits: the request is in the log, and **it never gets an answer**.
-
-**In `server.js`, repair and finish Rohan's function**, so that every request gets its answer again and every answer carries the stamp.
+**In `server.js`, repair and finish Rohan's function**, so that every request gets its answer again, and every answer carries the kitchen's stamp: the header `X-Kitchen` with the value `Annapurna`.
 
 | Request | Status | Answer |
 |---|---|---|

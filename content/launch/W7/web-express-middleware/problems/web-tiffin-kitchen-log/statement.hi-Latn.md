@@ -1,6 +1,4 @@
-Lunch ke time kitchen ka tablet slow ho jaata hai, aur Annapurna Tiffins me kisi ko pata nahi ki kaun si request itna time leti hai. Log me har request ki ek line hai, `GET /pots`, par wo request ke aate hi likh di jaati hai. Aakhir me kya hua, aur kitni der me, ye wahan nahi hai.
-
-**`server.js` me log ko badlo.** Jab kisi request ka jawab poora ho jaaye, tab `console.log` purani line ki jagah ye ek line likhe:
+**`server.js` me log badlo** taaki wo bataye ki har request kaise khatam hui aur kitna time laga. Abhi line, jaise `GET /pots`, request aate hi likhi jaati hai. Request ka jawab khatam hone par `console.log` purani line ki jagah ek line likhe:
 
 ```
 GET /pots 200 40ms

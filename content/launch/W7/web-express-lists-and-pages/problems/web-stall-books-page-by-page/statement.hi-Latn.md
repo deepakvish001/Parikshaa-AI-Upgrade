@@ -1,4 +1,4 @@
-Purani kitabon ka ek stall apni list net par daal raha hai. Phone par poori list bahut lambi hai, isliye buyer ko wo tukdon me milti hai. **`server.js` me `GET /books` poora karo.** Kitabein `books.js` me hain, use aap badal nahi sakte. Server `process.env.PORT` par sunta hai, aur aap `express` import kar sakte hain.
+**`server.js` me `GET /books` poora karo** taaki buyer ko stall ki lambi book list pages me mile. Kitabein `books.js` me hain, use badal nahi sakte. Server `process.env.PORT` par sunta hai, aur `express` import kar sakte ho.
 
 | Method | Address | Body | Status | Jawab |
 |---|---|---|---|---|

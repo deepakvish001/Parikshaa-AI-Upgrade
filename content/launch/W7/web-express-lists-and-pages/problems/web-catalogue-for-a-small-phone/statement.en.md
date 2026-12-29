@@ -1,4 +1,4 @@
-The stall's app runs on phones with little data. It wants only the fields it shows, and the address of the next page. **Finish `GET /books` in `server.js`.** `findPage` in `books.js` (read-only) searches and cuts the page for you. The server listens on `process.env.PORT`, and you may import `express`.
+**Finish `GET /books` in `server.js`** so that it sends only the fields that were asked for, and the address of the next page. `findPage` in `books.js` (read-only) searches and cuts the page for you. The server listens on `process.env.PORT`, and you may import `express`.
 
 | Method | Address | Body | Status | Answer |
 |---|---|---|---|---|

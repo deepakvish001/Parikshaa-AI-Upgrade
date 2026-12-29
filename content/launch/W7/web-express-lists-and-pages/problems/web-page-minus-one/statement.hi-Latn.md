@@ -1,4 +1,4 @@
-Daam compare karne wali ek app hamare stall ki list padhti hai, aur ek baar usne page -1 maang liya. Hamare server ne page 1 ki do kitabein de di, jaise sab theek ho. **`server.js` me `GET /books` ko aisa banao ki jo baat matlab ki nahi, use mana kare.** `books.js` `countBooks()` aur `sliceBooks(from, count)` deta hai; use aap badal nahi sakte. Server `process.env.PORT` par sunta hai, aur aap `express` import kar sakte hain.
+**`server.js` me `GET /books` ko bekaar values mana karna sikhao.** Abhi page -1 maangne par page 1 wali kitabein aa jaati hain. `books.js` `countBooks()` aur `sliceBooks(from, count)` deta hai; use badal nahi sakte. Server `process.env.PORT` par sunta hai, aur `express` import kar sakte ho.
 
 | Method | Address | Body | Status | Jawab |
 |---|---|---|---|---|

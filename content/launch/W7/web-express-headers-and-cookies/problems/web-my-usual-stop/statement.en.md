@@ -1,4 +1,4 @@
-In Mumbai many people open the board of the same bus stop each morning. The page should remember it, without a login: each person's **own browser** keeps it in a cookie. **Finish the three routes in `server.js`.** The stops are in `stops.js`, which you cannot change.
+**Finish the three routes in `server.js`** so that each person's **own browser** remembers their bus stop in a cookie, without a login. The stops are in `stops.js`, which you cannot change.
 
 | Request | Answer |
 |---|---|

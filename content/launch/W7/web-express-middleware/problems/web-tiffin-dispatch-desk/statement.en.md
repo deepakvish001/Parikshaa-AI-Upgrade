@@ -1,6 +1,4 @@
-The dispatch desk of Annapurna Tiffins opens its server to everyone: customers leave notes for the riders, and the desk sends out rounds. But strangers read the notes, and send huge bodies that the server reads to the end.
-
-**In `server.js`, finish the desk.** The three routes work; the function for errors is there to be filled. `desk.js` cannot be changed; its `roleOf(key)` says whose key it is.
+**In `server.js`, finish the desk** of a tiffin server that is open to everyone: keys for staff routes, body limits, one error shape and a log. The three routes work; the function for errors is there to be filled. `desk.js` cannot be changed; its `roleOf(key)` says whose key it is.
 
 | Request | For whom | Body at most | Good answer |
 |---|---|---|---|
