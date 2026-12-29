@@ -1,0 +1,219 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-fines-less-than-cash-box",
+  "version": 1,
+  "title": "The cash box holds more than the report",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "dates",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "half-open-range"
+    ],
+    "extra": [
+      "between",
+      "timestamps",
+      "report",
+      "repair-a-query"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code",
+    "originality": "Written for Parikshaa: our own library network story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "Queries gone wrong",
+      "position": 1
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Farida keeps the accounts of a district library network. On 1 December she put the fine report for November next to the cash boxes of the branches. In most branches the box held **more** money than the report. \"Same in October,\" she says, \"and never the other way round.\" The query behind the report is in the editor.\n\n**Table** `FINE_RCPT`, one row for each fine paid at a counter\n\n| Column | Type | Meaning |\n|---|---|---|\n| `RCPT_NO` | INTEGER, primary key | Receipt number |\n| `BR_CD` | TEXT, not null | Branch |\n| `PAID_AT` | TEXT, not null | When it was paid, in one of 3 forms: `2026-11-18 16:40:09` (most counters), `2026-11-18T16:40:09` (the new counters write a `T`), or only `2026-11-18` (small branches write on paper, and the office types it in) |\n| `PAISE` | INTEGER, not null | The fine paid |\n| `CANC_FL` | TEXT, not null | `Y` if the receipt was cancelled, else `N` |\n\n**Table** `RPT_PRD`, 1 row: the period of the report\n\n| Column | Type | Meaning |\n|---|---|---|\n| `FROM_DT` | TEXT, not null | First day, `YYYY-MM-DD` |\n| `TO_DT` | TEXT, not null | Last day, `YYYY-MM-DD` |\n\nBoth days belong to the report, each of them the **whole** day. The office usually asks for a month, but it can be any period.\n\n**Task:** repair the query. For each branch with at least 1 receipt in the period that was not cancelled, return `br_cd`, `receipts` (how many) and `fine_paise` (their sum). Sort by `br_cd`.",
+  "schema_sql": "CREATE TABLE FINE_RCPT (\n  RCPT_NO INTEGER PRIMARY KEY,\n  BR_CD TEXT NOT NULL,\n  PAID_AT TEXT NOT NULL,\n  PAISE INTEGER NOT NULL,\n  CANC_FL TEXT NOT NULL\n);\nCREATE TABLE RPT_PRD (\n  FROM_DT TEXT NOT NULL,\n  TO_DT TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO RPT_PRD VALUES ('2026-11-01', '2026-11-30');\nINSERT INTO FINE_RCPT VALUES (1, 'CIVIL', '2026-10-31 18:05:00', 700, 'N'), (2, 'CIVIL', '2026-11-01 10:15:22', 1500, 'N'), (3, 'RIVER', '2026-11-14', 2000, 'N'), (4, 'CIVIL', '2026-11-18 16:40:09', 500, 'Y'), (5, 'RIVER', '2026-11-21T11:02:51', 1000, 'N'), (6, 'CIVIL', '2026-11-30 09:48:30', 2500, 'N'), (7, 'CIVIL', '2026-11-30 17:42:10', 3000, 'N');",
+      "explanation": "Receipts 2, 6 and 7 are Civil Lines' November: 1500 + 2500 + 3000 = 7000. Receipt 1 is of October, and receipt 4 was cancelled. RIVER took nothing on 30 November, and there the old query was right.",
+      "expected": "CIVIL\t3\t7000\nRIVER\t2\t3000\n"
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "last-day-at-a-new-counter",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO RPT_PRD VALUES ('2026-11-01', '2026-11-30');\nINSERT INTO FINE_RCPT VALUES (1, 'HILL', '2026-11-30T08:00:00', 1000, 'N'), (2, 'HILL', '2026-11-30T19:59:59', 2000, 'N'), (3, 'HILL', '2026-11-30', 400, 'N'), (4, 'PARK', '2026-11-30T12:00:00', 900, 'N'), (5, 'PARK', '2026-12-01T09:00:00', 5000, 'N'), (6, 'HILL', '2026-11-01T00:00:00', 50, 'N'), (7, 'HILL', '2026-10-31T23:59:59', 60000, 'N');"
+    },
+    {
+      "id": "next-day-without-a-time",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO RPT_PRD VALUES ('2026-11-01', '2026-11-30');\nINSERT INTO FINE_RCPT VALUES (1, 'HILL', '2026-12-01', 1000, 'N'), (2, 'HILL', '2026-11-29', 2000, 'N'), (3, 'PARK', '2026-12-01', 700, 'N'), (4, 'RIVER', '2026-11-01', 300, 'N'), (5, 'RIVER', '2026-10-31', 90000, 'N');"
+    },
+    {
+      "id": "half-a-month",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO RPT_PRD VALUES ('2026-11-16', '2026-12-15');\nINSERT INTO FINE_RCPT VALUES (1, 'HILL', '2026-11-15 18:00:00', 1000, 'N'), (2, 'HILL', '2026-11-16 09:00:00', 2000, 'N'), (3, 'HILL', '2026-12-15 17:30:00', 4000, 'N'), (4, 'HILL', '2026-12-16 09:30:00', 8000, 'N'), (5, 'PARK', '2026-12-02', 500, 'N');"
+    },
+    {
+      "id": "one-day-report",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO RPT_PRD VALUES ('2028-02-29', '2028-02-29');\nINSERT INTO FINE_RCPT VALUES (1, 'HILL', '2028-02-28 23:59:59', 1000, 'N'), (2, 'HILL', '2028-02-29 00:00:00', 2000, 'N'), (3, 'HILL', '2028-02-29T23:59:59', 4000, 'N'), (4, 'HILL', '2028-03-01 00:00:00', 8000, 'N'), (5, 'PARK', '2028-02-29', 500, 'N');"
+    },
+    {
+      "id": "end-of-the-year",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO RPT_PRD VALUES ('2026-12-01', '2026-12-31');\nINSERT INTO FINE_RCPT VALUES (1, 'HILL', '2026-12-31 23:59:59', 1000, 'N'), (2, 'HILL', '2027-01-01', 2000, 'N'), (3, 'HILL', '2027-01-01 00:00:00', 4000, 'N'), (4, 'PARK', '2025-12-15 11:00:00', 700, 'N'), (5, 'PARK', '2026-12-31T10:00:00', 600, 'N');"
+    },
+    {
+      "id": "same-receipt-amounts",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO RPT_PRD VALUES ('2026-11-01', '2026-11-30');\nINSERT INTO FINE_RCPT VALUES (1, 'HILL', '2026-11-30 11:00:00', 500, 'N'), (2, 'HILL', '2026-11-30 11:00:00', 500, 'N'), (3, 'HILL', '2026-11-30 11:00:00', 500, 'Y'), (4, 'HILL', '2026-11-30', 500, 'N');"
+    },
+    {
+      "id": "nothing-left-to-count",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO RPT_PRD VALUES ('2026-11-01', '2026-11-30');\nINSERT INTO FINE_RCPT VALUES (1, 'HILL', '2026-11-30 11:00:00', 500, 'Y'), (2, 'PARK', '2026-11-12 11:00:00', 800, 'Y'), (3, 'RIVER', '2026-12-03 10:00:00', 800, 'N'), (4, 'CIVIL', '2026-11-30 10:00:00', 0, 'N');"
+    },
+    {
+      "id": "same-money-in-three-boxes",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO RPT_PRD VALUES ('2026-11-01', '2026-11-30');\nINSERT INTO FINE_RCPT VALUES (1, 'RIVER', '2026-11-30 12:00:00', 1500, 'N'), (2, 'HILL', '2026-11-30 12:00:00', 1500, 'N'), (3, 'CIVIL', '2026-11-30', 1500, 'N'), (4, 'RIVER', '2026-11-02 12:00:00', 500, 'N'), (5, 'HILL', '2026-11-30T12:00:00', 500, 'N'), (6, 'CIVIL', '2026-11-30 18:59:59', 500, 'N');"
+    },
+    {
+      "id": "one-quarter",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "3 2500 2026-11-01 2026-11-30"
+      }
+    },
+    {
+      "id": "one-year",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "8 9000 2026-06-10 2026-09-09"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-compare-the-day-only.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-last-second-typed.sql"
+      },
+      "why": "Adds ' 23:59:59' to the last day. As text, a T sorts after a space, so the new counters still lose the whole last day."
+    },
+    {
+      "src": {
+        "$file": "wrong-one-day-more.sql"
+      },
+      "why": "BETWEEN includes both ends, so receipts of the next day that have no time, and those of midnight written that way, come into this report too."
+    },
+    {
+      "src": {
+        "$file": "wrong-month-of-the-first-day.sql"
+      },
+      "why": "Compares only the month. It is right for November, and wrong as soon as someone asks for a period that is not one whole month."
+    }
+  ],
+  "starter": "-- The query behind the fine report. The cash boxes always hold more than it says.\nSELECT f.br_cd, COUNT(*) AS receipts, SUM(f.paise) AS fine_paise\nFROM FINE_RCPT f\nJOIN RPT_PRD p ON f.paid_at BETWEEN p.from_dt AND p.to_dt\nWHERE f.canc_fl = 'N'\nGROUP BY f.br_cd\nORDER BY f.br_cd;",
+  "hints": [
+    "Run the report for a branch where you can count by hand, and list the receipts it leaves out. What do they have in common?",
+    "The dates are text, and text is compared letter by letter. Which is greater: `'2026-11-30'` or `'2026-11-30 17:42:10'`?",
+    "Do not look for the last second of the last day. Ask for everything from the first day on and **before the day after** the last: `paid_at < date(to_dt, '+1 day')`."
+  ],
+  "approaches": [
+    {
+      "name": "Before the next day",
+      "summary": "Take everything from the first day on and before the day after the last; this works for every form of the time."
+    },
+    {
+      "name": "Compare only the day",
+      "summary": "Cut the time off, then `BETWEEN` is right, since both ends are whole days."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "A report uses BETWEEN with 2 dates, and the column holds date and time. What is missing?",
+    "back": "The whole last day after midnight. Use: at or after the first day, and before the day after the last."
+  },
+  "related": [
+    "fde-seven-day-figure-only-grows",
+    "sql-library-books-between-years",
+    "sql-cinema-festival-day-report"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Cash box mein report se zyada paisa hai",
+      "stem": "Farida ek district library network ka hisaab rakhti hai. 1 December ko usne November ki fine report ko branches ke cash boxes ke saath rakh kar dekha. Zyadatar branches mein box mein report se **zyada** paisa tha. \"October mein bhi yahi tha,\" woh kehti hai, \"aur ulta kabhi nahi hota.\" Report ke peeche ki query editor mein hai.\n\n**Table** `FINE_RCPT`, counter par bhare gaye har fine ki ek row\n\n| Column | Type | Matlab |\n|---|---|---|\n| `RCPT_NO` | INTEGER, primary key | Receipt number |\n| `BR_CD` | TEXT, not null | Branch |\n| `PAID_AT` | TEXT, not null | Kab bhara gaya, 3 mein se kisi ek form mein: `2026-11-18 16:40:09` (zyadatar counters), `2026-11-18T16:40:09` (naye counters `T` likhte hain), ya sirf `2026-11-18` (chhoti branches kaagaz par likhti hain, aur office use type karta hai) |\n| `PAISE` | INTEGER, not null | Bhara gaya fine |\n| `CANC_FL` | TEXT, not null | Receipt cancel hui to `Y`, warna `N` |\n\n**Table** `RPT_PRD`, 1 row: report ka period\n\n| Column | Type | Matlab |\n|---|---|---|\n| `FROM_DT` | TEXT, not null | Pehla din, `YYYY-MM-DD` |\n| `TO_DT` | TEXT, not null | Aakhri din, `YYYY-MM-DD` |\n\nDono din report mein aate hain, aur dono **poore** din. Office aam taur par ek mahina maangta hai, par period koi bhi ho sakta hai.\n\n**Task:** query theek karo. Jis branch ki period mein kam se kam 1 aisi receipt hai jo cancel nahi hui, uske liye `br_cd`, `receipts` (kitni) aur `fine_paise` (unka jod) lautao. `br_cd` se sort karo.",
+      "hints": [
+        "Report ko aisi branch ke liye chalao jise tum haath se gin sako, aur woh receipts likho jo chhoot gayi. Un sab mein kya common hai?",
+        "Dates text hain, aur text akshar-dar-akshar compare hota hai. Kaun bada hai: `'2026-11-30'` ya `'2026-11-30 17:42:10'`?",
+        "Aakhri din ka aakhri second mat dhoondho. Pehle din se lekar aakhri din ke **agle din se pehle** tak sab kuch maango: `paid_at < date(to_dt, '+1 day')`."
+      ],
+      "approaches": [
+        {
+          "name": "Before the next day",
+          "summary": "Pehle din se lekar aakhri din ke agle din se pehle tak sab lo; time ki har form ke liye chalta hai."
+        },
+        {
+          "name": "Compare only the day",
+          "summary": "Time kaat do, phir `BETWEEN` sahi hai, kyunki dono sire poore din hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Report 2 dates ke saath BETWEEN leti hai, aur column mein date aur time dono hain. Kya chhoot jaata hai?",
+        "back": "Midnight ke baad ka poora aakhri din. Likho: pehle din se, aur aakhri din ke agle din se pehle tak."
+      },
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

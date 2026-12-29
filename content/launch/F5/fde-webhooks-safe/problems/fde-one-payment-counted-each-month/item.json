@@ -1,0 +1,842 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-one-payment-counted-each-month",
+  "version": 1,
+  "title": "One payment, counted each month",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "security",
+      "apis"
+    ],
+    "patterns": [
+      "replay-window",
+      "webhook-signature"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of a signed time stamp with a small window is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f5",
+      "module": "A webhook you can trust",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Work out the signature of the header's text, a dot and the raw body. Do not touch the text of the time before that.",
+    "How far is the time from now? Both directions count, so take the distance without its sign.",
+    "What does `Date.parse(\"soon\")` give, and what is the result when you ask whether that is greater than five minutes?"
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "env": {
+      "PAY_SECRET": "kept-in-the-drawer"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "clock.js",
+        "content": {
+          "$file": "start/clock.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "payments.js",
+        "content": {
+          "$file": "start/payments.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "collector.js",
+        "content": {
+          "$file": "start/collector.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "only-the-past",
+      "why": "Refuses old messages alone; a time of next year is good all year long.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/only-the-past/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-time-is-not-late",
+      "why": "Asks whether the age is over the limit, which is false for `NaN`.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/no-time-is-not-late/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "looks-at-paid-at",
+      "why": "Measures the age of the payment, so what comes late after a failure of our server is refused.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/looks-at-paid-at/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "whole-minutes",
+      "why": "Rounds the age down to whole minutes, so nearly six minutes still pass.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/whole-minutes/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "sent-now",
+      "hidden": false,
+      "title": {
+        "en": "A message sent a moment ago",
+        "hg": "Abhi-abhi bheja gaya message"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "2027-03-01T10:14:50+05:30.{\"id\":\"pay-120\",\"flat\":\"B-204\",\"amount\":1800,\"paidAt\":\"2027-03-01T10:14:41+05:30\"}"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-120\",\"flat\":\"B-204\",\"amount\":1800,\"paidAt\":\"2027-03-01T10:14:41+05:30\"}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-time": "2027-03-01T10:14:50+05:30",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "received": true
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/payments"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": "pay-120",
+              "flat": "B-204",
+              "amount": 1800
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the-saved-one",
+      "hidden": false,
+      "title": {
+        "en": "The saved message, and the same with a new time on it",
+        "hg": "Save kiya hua message, aur wahi naye samay ke saath"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "2026-12-01T09:00:00+05:30.{\"id\":\"pay-120\",\"flat\":\"B-204\",\"amount\":1800,\"paidAt\":\"2027-03-01T10:14:41+05:30\"}"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-120\",\"flat\":\"B-204\",\"amount\":1800,\"paidAt\":\"2027-03-01T10:14:41+05:30\"}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-time": "2026-12-01T09:00:00+05:30",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The message is three months old. Its signature is right, but it must not count again.",
+            "hg": "Message teen mahine purana hai. Signature sahi hai, par ise dobara nahi ginna hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Too far from now"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-120\",\"flat\":\"B-204\",\"amount\":1800,\"paidAt\":\"2027-03-01T10:14:41+05:30\"}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-time": "2027-03-01T10:14:50+05:30",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not signed by the collector"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/payments"
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "came-late",
+      "hidden": false,
+      "title": {
+        "en": "Paid in the night, delivered now",
+        "hg": "Raat ko bhara, abhi pahuncha"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "2027-03-01T10:15:00+05:30.{\"id\":\"pay-121\",\"flat\":\"A-9\",\"amount\":1800,\"paidAt\":\"2027-02-27T23:58:02+05:30\"}"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-121\",\"flat\":\"A-9\",\"amount\":1800,\"paidAt\":\"2027-02-27T23:58:02+05:30\"}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-time": "2027-03-01T10:15:00+05:30",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "received": true
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/payments"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": "pay-121",
+              "flat": "A-9",
+              "amount": 1800
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the-edges",
+      "hidden": true,
+      "title": {
+        "en": "Five minutes, and a second more, on both sides",
+        "hg": "Paanch minute, aur ek second zyada, dono taraf"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "2027-03-01T10:10:00+05:30.{\"id\":\"pay-130\",\"flat\":\"C-1\",\"amount\":1800,\"paidAt\":\"2027-03-01T10:14:41+05:30\"}"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-130\",\"flat\":\"C-1\",\"amount\":1800,\"paidAt\":\"2027-03-01T10:14:41+05:30\"}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-time": "2027-03-01T10:10:00+05:30",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "received": true
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "2027-03-01T10:09:59+05:30.{\"id\":\"pay-131\",\"flat\":\"C-2\",\"amount\":1800,\"paidAt\":\"2027-03-01T10:14:41+05:30\"}"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-131\",\"flat\":\"C-2\",\"amount\":1800,\"paidAt\":\"2027-03-01T10:14:41+05:30\"}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-time": "2027-03-01T10:09:59+05:30",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Too far from now"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "2027-03-01T10:20:00+05:30.{\"id\":\"pay-132\",\"flat\":\"C-3\",\"amount\":1800,\"paidAt\":\"2027-03-01T10:14:41+05:30\"}"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-132\",\"flat\":\"C-3\",\"amount\":1800,\"paidAt\":\"2027-03-01T10:14:41+05:30\"}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-time": "2027-03-01T10:20:00+05:30",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "received": true
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "2027-03-01T10:20:01+05:30.{\"id\":\"pay-133\",\"flat\":\"C-4\",\"amount\":1800,\"paidAt\":\"2027-03-01T10:14:41+05:30\"}"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-133\",\"flat\":\"C-4\",\"amount\":1800,\"paidAt\":\"2027-03-01T10:14:41+05:30\"}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-time": "2027-03-01T10:20:01+05:30",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Too far from now"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "2027-12-28T10:15:00+05:30.{\"id\":\"pay-134\",\"flat\":\"C-5\",\"amount\":1800,\"paidAt\":\"2027-03-01T10:14:41+05:30\"}"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-134\",\"flat\":\"C-5\",\"amount\":1800,\"paidAt\":\"2027-03-01T10:14:41+05:30\"}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-time": "2027-12-28T10:15:00+05:30",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Too far from now"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/payments"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            "pay-130",
+            "pay-132"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "no-time",
+      "hidden": true,
+      "title": {
+        "en": "A time that is none, and missing headers",
+        "hg": "Samay jo samay nahi, aur gayab headers"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "soon.{\"id\":\"pay-120\",\"flat\":\"B-204\",\"amount\":1800,\"paidAt\":\"2027-03-01T10:14:41+05:30\"}"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-120\",\"flat\":\"B-204\",\"amount\":1800,\"paidAt\":\"2027-03-01T10:14:41+05:30\"}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-time": "soon",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Too far from now"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": ".{\"id\":\"pay-120\",\"flat\":\"B-204\",\"amount\":1800,\"paidAt\":\"2027-03-01T10:14:41+05:30\"}"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-120\",\"flat\":\"B-204\",\"amount\":1800,\"paidAt\":\"2027-03-01T10:14:41+05:30\"}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not signed by the collector"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "2027-03-01T10:15:00+05:30.{\"id\":\"pay-120\",\"flat\":\"B-204\",\"amount\":1800,\"paidAt\":\"2027-03-01T10:14:41+05:30\"}"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-120\",\"flat\":\"B-204\",\"amount\":1800,\"paidAt\":\"2027-03-01T10:14:41+05:30\"}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-time": "2027-03-01T10:15:00+05:30"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not signed by the collector"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-120\",\"flat\":\"B-204\",\"amount\":1800,\"paidAt\":\"2027-03-01T10:14:41+05:30\"}"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-120\",\"flat\":\"B-204\",\"amount\":1800,\"paidAt\":\"2027-03-01T10:14:41+05:30\"}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-time": "2027-03-01T10:15:00+05:30",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not signed by the collector"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/payments"
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "another-day",
+      "hidden": true,
+      "title": {
+        "en": "Another day, and times written with Z",
+        "hg": "Doosra din, aur Z ke saath likha samay"
+      },
+      "files": {
+        "clock.js": "// Midnight between two years of accounts.\nexport const now = () => Date.parse(\"2027-04-01T00:00:00+05:30\");\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "2027-03-31T18:29:10Z.{\"id\":\"pay-140\",\"flat\":\"D-7\",\"amount\":950.50}"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-140\",\"flat\":\"D-7\",\"amount\":950.50}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-time": "2027-03-31T18:29:10Z",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "received": true
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "2027-03-01T10:15:00+05:30.{\"id\":\"pay-120\",\"flat\":\"B-204\",\"amount\":1800,\"paidAt\":\"2027-03-01T10:14:41+05:30\"}"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-120\",\"flat\":\"B-204\",\"amount\":1800,\"paidAt\":\"2027-03-01T10:14:41+05:30\"}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-time": "2027-03-01T10:15:00+05:30",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Too far from now"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "2027-03-31T23:59:00Z.{\"id\":\"pay-120\",\"flat\":\"B-204\",\"amount\":1800,\"paidAt\":\"2027-03-01T10:14:41+05:30\"}"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-120\",\"flat\":\"B-204\",\"amount\":1800,\"paidAt\":\"2027-03-01T10:14:41+05:30\"}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-time": "2027-03-31T23:59:00Z",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Too far from now"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "2027-04-01T00:02:00+05:30.{\"id\":\"pay-141\",\"flat\":\"D-8\",\"amount\":1800,\"paidAt\":\"2027-03-01T10:14:41+05:30\"}"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-141\",\"flat\":\"D-8\",\"amount\":1800,\"paidAt\":\"2027-03-01T10:14:41+05:30\"}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-time": "2027-04-01T00:02:00+05:30",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "received": true
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/payments"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": "pay-140",
+              "flat": "D-7",
+              "amount": 950.5
+            },
+            {
+              "id": "pay-141",
+              "flat": "D-8",
+              "amount": 1800
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-seven-flats-paid-yet-refused",
+    "fde-sixty-passes-from-one-payment",
+    "web-pass-paid-message"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek payment, har mahine gina gaya",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Header ka text, ek dot aur raw body: inka signature nikaalo. Usse pehle samay ke text ko mat chhedo.",
+        "Samay abhi se kitna door hai? Dono disha ginti hain, isliye doori bina sign ke lo.",
+        "`Date.parse(\"soon\")` kya deta hai, aur jab poochho ki wo paanch minute se zyada hai ya nahi, to jawab kya aata hai?"
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,589 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-log-for-the-collectors-support",
+  "version": 1,
+  "title": "A log for the collector's support",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "logs",
+      "security"
+    ],
+    "patterns": [
+      "allow-list-logging",
+      "masking"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common rule that a log holds no secret and no private data is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f5",
+      "module": "A webhook you can trust",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Do not take fields away from the message. Build the line from the few fields that may be seen.",
+    "The status is known when the answer has gone out. The response has an event for that moment.",
+    "Read the error messages of `ledger.js` and of a broken body once with care. What do they quote?"
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "env": {
+      "PAY_KEY": "kept-in-the-drawer"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "ledger.js",
+        "content": {
+          "$file": "start/ledger.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "prints-the-error",
+      "why": "Prints the error, and its text quotes the whole message.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/prints-the-error/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "last-four-letters",
+      "why": "Takes the last four letters of the phone as it was typed, spaces and dashes too.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/last-four-letters/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "line-at-the-start",
+      "why": "Writes the line before the answer, so every request seems to be a 200.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/line-at-the-start/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "log-after-the-key",
+      "why": "Counts only the requests with the right key; the 401s are missing.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/log-after-the-key/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-line",
+      "hidden": false,
+      "title": {
+        "en": "A payment is one line",
+        "hg": "Ek payment ki ek line"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events?key=kept-in-the-drawer",
+          "json": {
+            "id": "pay-81",
+            "type": "payment.paid",
+            "flat": "B-204",
+            "amount": 1800,
+            "payer": {
+              "name": "Asha Rane",
+              "phone": "+91 98220 14417",
+              "upi": "asha.rane@upi"
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "received": true
+          }
+        },
+        {
+          "expect": "log",
+          "has": "webhook 200 event=pay-81 type=payment.paid flat=B-204 phone=4417",
+          "times": 1
+        },
+        {
+          "expect": "log",
+          "has": "webhook ",
+          "times": 1
+        },
+        {
+          "expect": "log",
+          "lacks": "Asha",
+          "say": {
+            "en": "The payer's name must not be in the log.",
+            "hg": "Payer ka naam log me nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "log",
+          "lacks": "asha.rane"
+        },
+        {
+          "expect": "log",
+          "lacks": "98220"
+        },
+        {
+          "expect": "log",
+          "lacks": "kept-in-the-drawer"
+        }
+      ]
+    },
+    {
+      "id": "wrong-key",
+      "hidden": false,
+      "title": {
+        "en": "A wrong key",
+        "hg": "Galat key"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events?key=open-sesame",
+          "json": {
+            "id": "pay-82",
+            "type": "payment.paid",
+            "flat": "B-204",
+            "amount": 1800,
+            "payer": {
+              "name": "Asha Rane",
+              "phone": "+91 98220 14417",
+              "upi": "asha.rane@upi"
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Wrong key"
+          }
+        },
+        {
+          "expect": "log",
+          "has": "webhook 401 event=- type=- flat=- phone=-",
+          "times": 1
+        },
+        {
+          "expect": "log",
+          "has": "webhook ",
+          "times": 1
+        },
+        {
+          "expect": "log",
+          "lacks": "open-sesame"
+        },
+        {
+          "expect": "log",
+          "lacks": "Asha"
+        },
+        {
+          "expect": "log",
+          "lacks": "4417"
+        }
+      ]
+    },
+    {
+      "id": "unknown-flat",
+      "hidden": false,
+      "title": {
+        "en": "The ledger does not know the flat",
+        "hg": "Ledger flat ko nahi jaanta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events?key=kept-in-the-drawer",
+          "json": {
+            "id": "pay-83",
+            "type": "payment.paid",
+            "flat": "Z-900",
+            "amount": 1800,
+            "payer": {
+              "name": "Asha Rane",
+              "phone": "+91 98220 14417",
+              "upi": "asha.rane@upi"
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 500
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Try again later"
+          }
+        },
+        {
+          "expect": "log",
+          "has": "webhook 500 event=pay-83 type=payment.paid flat=Z-900 phone=4417",
+          "times": 1
+        },
+        {
+          "expect": "log",
+          "has": "webhook ",
+          "times": 1
+        },
+        {
+          "expect": "log",
+          "lacks": "asha.rane"
+        },
+        {
+          "expect": "log",
+          "lacks": "98220"
+        },
+        {
+          "expect": "log",
+          "lacks": "The ledger has"
+        }
+      ]
+    },
+    {
+      "id": "not-json",
+      "hidden": true,
+      "title": {
+        "en": "A body that is not JSON",
+        "hg": "Body jo JSON nahi hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events?key=kept-in-the-drawer",
+          "body": "Ravi Joshi, 90110 55662, ravi.j@upi",
+          "headers": {
+            "content-type": "application/json"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not JSON"
+          }
+        },
+        {
+          "expect": "log",
+          "has": "webhook 400 event=- type=- flat=- phone=-",
+          "times": 1
+        },
+        {
+          "expect": "log",
+          "has": "webhook ",
+          "times": 1
+        },
+        {
+          "expect": "log",
+          "lacks": "Ravi"
+        },
+        {
+          "expect": "log",
+          "lacks": "90110"
+        },
+        {
+          "expect": "log",
+          "lacks": "55662"
+        },
+        {
+          "expect": "log",
+          "lacks": "SyntaxError"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events?key=kept-in-the-drawer",
+          "json": {
+            "id": "pay-84",
+            "type": "payment.paid",
+            "flat": "A-101",
+            "amount": 1800,
+            "payer": {
+              "name": "Asha Rane",
+              "phone": "+91 98220 14417",
+              "upi": "asha.rane@upi"
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "log",
+          "has": "webhook ",
+          "times": 2
+        }
+      ]
+    },
+    {
+      "id": "odd-phones",
+      "hidden": true,
+      "title": {
+        "en": "Phones as people type them, and missing fields",
+        "hg": "Phone jaise log likhte hain, aur gayab fields"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events?key=kept-in-the-drawer",
+          "json": {
+            "id": "pay-85",
+            "type": "payment.paid",
+            "flat": "A-101",
+            "amount": 1800,
+            "payer": {
+              "name": "Ravi Joshi",
+              "phone": "90110-556 62",
+              "upi": "ravi.j@upi"
+            }
+          }
+        },
+        {
+          "expect": "log",
+          "has": "webhook 200 event=pay-85 type=payment.paid flat=A-101 phone=5662",
+          "times": 1
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events?key=kept-in-the-drawer",
+          "json": {
+            "id": "pay-86",
+            "type": "payment.paid",
+            "flat": "A-102",
+            "amount": 1800,
+            "payer": {
+              "name": "Ravi Joshi",
+              "phone": "(0231) 26 5 0 9 4 ",
+              "upi": "ravi.j@upi"
+            }
+          }
+        },
+        {
+          "expect": "log",
+          "has": "event=pay-86 type=payment.paid flat=A-102 phone=5094",
+          "times": 1
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events?key=kept-in-the-drawer",
+          "json": {
+            "id": "pay-87",
+            "type": "payment.paid",
+            "flat": "C-310",
+            "amount": 1800
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "log",
+          "has": "webhook 200 event=pay-87 type=payment.paid flat=C-310 phone=-",
+          "times": 1
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events?key=kept-in-the-drawer",
+          "json": {
+            "type": "ping",
+            "flat": "C-310"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "log",
+          "has": "webhook 200 event=- type=ping flat=C-310 phone=-",
+          "times": 1
+        },
+        {
+          "expect": "log",
+          "has": "webhook ",
+          "times": 4
+        },
+        {
+          "expect": "log",
+          "lacks": "Ravi"
+        },
+        {
+          "expect": "log",
+          "lacks": "ravi.j"
+        },
+        {
+          "expect": "log",
+          "lacks": "90110"
+        },
+        {
+          "expect": "log",
+          "lacks": "0231"
+        }
+      ]
+    },
+    {
+      "id": "another-key",
+      "hidden": true,
+      "title": {
+        "en": "Another key, and fields that are new",
+        "hg": "Doosri key, aur naye fields"
+      },
+      "env": {
+        "PAY_KEY": "blue-almirah"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events?key=blue-almirah",
+          "json": {
+            "id": "pay-88",
+            "type": "payment.paid",
+            "flat": "B-205",
+            "amount": 1800,
+            "payer": {
+              "name": "Asha Rane",
+              "phone": "+91 98220 14417",
+              "upi": "asha.rane@upi",
+              "email": "asha@lakeview.example"
+            },
+            "token": "under-the-mat"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "log",
+          "has": "webhook 200 event=pay-88 type=payment.paid flat=B-205 phone=4417",
+          "times": 1
+        },
+        {
+          "expect": "log",
+          "has": "webhook ",
+          "times": 1
+        },
+        {
+          "expect": "log",
+          "lacks": "blue-almirah"
+        },
+        {
+          "expect": "log",
+          "lacks": "lakeview.example"
+        },
+        {
+          "expect": "log",
+          "lacks": "under-the-mat"
+        },
+        {
+          "expect": "log",
+          "lacks": "amount"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-forty-megabytes-to-our-webhook",
+    "web-tiffin-kitchen-log",
+    "web-courier-desk-log"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Collector ke support ke liye log",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Message se fields hatao mat. Line un gine-chune fields se banao jo dikhaye ja sakte hain.",
+        "Status tab pata hota hai jab jawab nikal chuka ho. Response me us pal ka ek event hota hai.",
+        "`ledger.js` ka aur tooti body ka error message ek baar dhyaan se padho. Wo kya quote karte hain?"
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

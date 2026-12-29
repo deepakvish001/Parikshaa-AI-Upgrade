@@ -1,0 +1,1490 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-new-secret-on-saturday-night",
+  "version": 1,
+  "title": "A new secret on Saturday night",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "security",
+      "apis"
+    ],
+    "patterns": [
+      "secret-rotation",
+      "overlap-window"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of two valid secrets while one is changed is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f5",
+      "module": "A webhook you can trust",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Write one function first that says which secrets count at this moment. Let every route ask it.",
+    "What must be written down about the old secret so that a restart changes nothing? Its text, its end, and one number.",
+    "Go through the treasurer's second press on the button. Which secret would be the old one afterwards?"
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "secrets.js",
+        "content": {
+          "$file": "start/secrets.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "collector.js",
+        "content": {
+          "$file": "start/collector.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "clock.js",
+        "content": {
+          "$file": "start/clock.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "the-second-press",
+      "why": "Takes the same secret again, so it becomes its own old one and the real old one is lost.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/the-second-press/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "never-ends",
+      "why": "Hides the old secret after its day, but still takes messages signed with it.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/never-ends/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "counts-in-memory",
+      "why": "Raises the counter in memory alone; after a restart it is 0 again.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/counts-in-memory/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "old-ones-stay",
+      "why": "Keeps the first old secret when another change comes within the day.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/old-ones-stay/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "both-work",
+      "hidden": false,
+      "title": {
+        "en": "After the change both work, and the count shows it",
+        "hg": "Badlaav ke baad dono chalte hain, aur ginti dikhti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-201\",\"flat\":\"O-11\",\"amount\":2000}",
+            "secret": "kept-in-the-drawer"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-201\",\"flat\":\"O-11\",\"amount\":2000}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "received": true
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/secret"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "old": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-202\",\"flat\":\"O-11\",\"amount\":2000}",
+            "secret": "in-the-blue-almirah"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-202\",\"flat\":\"O-11\",\"amount\":2000}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not accepted"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/office/secret",
+          "json": {
+            "secret": "in-the-blue-almirah"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "oldWorksUntil": "2026-12-27T15:00:00.000Z"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-203\",\"flat\":\"O-11\",\"amount\":2000}",
+            "secret": "kept-in-the-drawer"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-203\",\"flat\":\"O-11\",\"amount\":2000}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The collector has not changed yet. The old secret must work for 24 hours more.",
+            "hg": "Collector ne abhi nahi badla. Purana secret 24 ghante aur chalna chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-204\",\"flat\":\"O-11\",\"amount\":2000}",
+            "secret": "in-the-blue-almirah"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-204\",\"flat\":\"O-11\",\"amount\":2000}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-205\",\"flat\":\"O-11\",\"amount\":2000}",
+            "secret": "kept-in-the-drawer"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-205\",\"flat\":\"O-11\",\"amount\":2000}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/office/secret"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "old": {
+              "worksUntil": "2026-12-27T15:00:00.000Z",
+              "events": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-day-later",
+      "hidden": false,
+      "title": {
+        "en": "The old one ends after 24 hours",
+        "hg": "Purana 24 ghante baad khatam"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/office/secret",
+          "json": {
+            "secret": "in-the-blue-almirah"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "oldWorksUntil": "2026-12-27T15:00:00.000Z"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "hours": 23
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-206\",\"flat\":\"O-11\",\"amount\":2000}",
+            "secret": "kept-in-the-drawer"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-206\",\"flat\":\"O-11\",\"amount\":2000}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "hours": 1
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-207\",\"flat\":\"O-11\",\"amount\":2000}",
+            "secret": "kept-in-the-drawer"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-207\",\"flat\":\"O-11\",\"amount\":2000}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "path": "/office/secret"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "old": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-208\",\"flat\":\"O-11\",\"amount\":2000}",
+            "secret": "in-the-blue-almirah"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-208\",\"flat\":\"O-11\",\"amount\":2000}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "not-taken",
+      "hidden": false,
+      "title": {
+        "en": "A short one, and the same one again",
+        "hg": "Chhota secret, aur wahi dobara"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/office/secret",
+          "json": {
+            "secret": "short-one"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Too short"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/office/secret",
+          "json": {
+            "secret": 20261226
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/office/secret",
+          "json": {}
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-209\",\"flat\":\"O-11\",\"amount\":2000}",
+            "secret": "kept-in-the-drawer"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-209\",\"flat\":\"O-11\",\"amount\":2000}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/office/secret"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "old": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/office/secret",
+          "json": {
+            "secret": "in-the-blue-almirah"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "oldWorksUntil": "2026-12-27T15:00:00.000Z"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "hours": 2
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/office/secret",
+          "json": {
+            "secret": "in-the-blue-almirah"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Already in use"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-210\",\"flat\":\"O-11\",\"amount\":2000}",
+            "secret": "kept-in-the-drawer"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-210\",\"flat\":\"O-11\",\"amount\":2000}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The second press must change nothing: the old secret still has 22 hours.",
+            "hg": "Doosri baar dabane se kuch nahi badalna chahiye: purane secret ke 22 ghante baaki hain."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/secret"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "old": {
+              "worksUntil": "2026-12-27T15:00:00.000Z",
+              "events": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "restart",
+      "hidden": true,
+      "title": {
+        "en": "A restart in the middle",
+        "hg": "Beech me restart"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/office/secret",
+          "json": {
+            "secret": "in-the-blue-almirah"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "oldWorksUntil": "2026-12-27T15:00:00.000Z"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-211\",\"flat\":\"O-11\",\"amount\":2000}",
+            "secret": "kept-in-the-drawer"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-211\",\"flat\":\"O-11\",\"amount\":2000}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-212\",\"flat\":\"O-11\",\"amount\":2000}",
+            "secret": "kept-in-the-drawer"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-212\",\"flat\":\"O-11\",\"amount\":2000}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "path": "/office/secret"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "old": {
+              "worksUntil": "2026-12-27T15:00:00.000Z",
+              "events": 2
+            }
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-213\",\"flat\":\"O-11\",\"amount\":2000}",
+            "secret": "kept-in-the-drawer"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-213\",\"flat\":\"O-11\",\"amount\":2000}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-214\",\"flat\":\"O-11\",\"amount\":2000}",
+            "secret": "in-the-blue-almirah"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-214\",\"flat\":\"O-11\",\"amount\":2000}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/office/secret"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "old": {
+              "worksUntil": "2026-12-27T15:00:00.000Z",
+              "events": 3
+            }
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "hours": 24
+          }
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-215\",\"flat\":\"O-11\",\"amount\":2000}",
+            "secret": "kept-in-the-drawer"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-215\",\"flat\":\"O-11\",\"amount\":2000}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-216\",\"flat\":\"O-11\",\"amount\":2000}",
+            "secret": "in-the-blue-almirah"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-216\",\"flat\":\"O-11\",\"amount\":2000}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/office/secret"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "old": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-changes",
+      "hidden": true,
+      "title": {
+        "en": "Two changes in one day",
+        "hg": "Ek din me do badlaav"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/office/secret",
+          "json": {
+            "secret": "in-the-blue-almirah"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "oldWorksUntil": "2026-12-27T15:00:00.000Z"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-217\",\"flat\":\"O-11\",\"amount\":2000}",
+            "secret": "kept-in-the-drawer"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-217\",\"flat\":\"O-11\",\"amount\":2000}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "hours": 5
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/office/secret",
+          "json": {
+            "secret": "behind-the-meter-box"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "oldWorksUntil": "2026-12-27T20:00:00.000Z"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-218\",\"flat\":\"O-11\",\"amount\":2000}",
+            "secret": "kept-in-the-drawer"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-218\",\"flat\":\"O-11\",\"amount\":2000}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "path": "/office/secret"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "old": {
+              "worksUntil": "2026-12-27T20:00:00.000Z",
+              "events": 0
+            }
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-219\",\"flat\":\"O-11\",\"amount\":2000}",
+            "secret": "in-the-blue-almirah"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-219\",\"flat\":\"O-11\",\"amount\":2000}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-220\",\"flat\":\"O-11\",\"amount\":2000}",
+            "secret": "behind-the-meter-box"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-220\",\"flat\":\"O-11\",\"amount\":2000}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "hours": 20
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-221\",\"flat\":\"O-11\",\"amount\":2000}",
+            "secret": "in-the-blue-almirah"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-221\",\"flat\":\"O-11\",\"amount\":2000}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/office/secret"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "old": {
+              "worksUntil": "2026-12-27T20:00:00.000Z",
+              "events": 2
+            }
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "hours": 4
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-222\",\"flat\":\"O-11\",\"amount\":2000}",
+            "secret": "in-the-blue-almirah"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-222\",\"flat\":\"O-11\",\"amount\":2000}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-223\",\"flat\":\"O-11\",\"amount\":2000}",
+            "secret": "behind-the-meter-box"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-223\",\"flat\":\"O-11\",\"amount\":2000}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "end-it-now",
+      "hidden": true,
+      "title": {
+        "en": "Ended by hand, and no secret in any answer",
+        "hg": "Haath se khatam, aur kisi jawab me secret nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/office/secret/old"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-224\",\"flat\":\"O-11\",\"amount\":2000}",
+            "secret": "kept-in-the-drawer"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-224\",\"flat\":\"O-11\",\"amount\":2000}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/office/secret",
+          "json": {
+            "secret": "in-the-blue-almirah"
+          }
+        },
+        {
+          "expect": "body",
+          "lacks": "kept-in-the-drawer"
+        },
+        {
+          "expect": "body",
+          "lacks": "in-the-blue-almirah"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-225\",\"flat\":\"O-11\",\"amount\":2000}",
+            "secret": "kept-in-the-drawer"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-225\",\"flat\":\"O-11\",\"amount\":2000}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/office/secret"
+        },
+        {
+          "expect": "body",
+          "lacks": "kept-in-the-drawer"
+        },
+        {
+          "expect": "body",
+          "lacks": "in-the-blue-almirah"
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/office/secret/old"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-226\",\"flat\":\"O-11\",\"amount\":2000}",
+            "secret": "kept-in-the-drawer"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-226\",\"flat\":\"O-11\",\"amount\":2000}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-227\",\"flat\":\"O-11\",\"amount\":2000}",
+            "secret": "in-the-blue-almirah"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-227\",\"flat\":\"O-11\",\"amount\":2000}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/office/secret"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "old": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/office/secret/old"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/office/secret",
+          "json": {
+            "secret": "kept-in-the-drawer"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "oldWorksUntil": "2026-12-27T15:00:00.000Z"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-228\",\"flat\":\"O-11\",\"amount\":2000}",
+            "secret": "kept-in-the-drawer"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-228\",\"flat\":\"O-11\",\"amount\":2000}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-229\",\"flat\":\"O-11\",\"amount\":2000}",
+            "secret": "in-the-blue-almirah"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-229\",\"flat\":\"O-11\",\"amount\":2000}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/office/secret"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "old": {
+              "worksUntil": "2026-12-27T15:00:00.000Z",
+              "events": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-payment-in-another-societys-name",
+    "fde-one-payment-counted-each-month",
+    "web-pass-paid-message"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shanivaar raat ko naya secret",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pehle ek function likho jo bataye ki is pal kaunse secret chalte hain. Har route usi se poochhe.",
+        "Old secret ke baare me kya-kya likhna hai taaki restart se kuch na badle? Uska text, uska ant, aur ek number.",
+        "Treasurer ka button doosri baar dabana ek-ek kadam karke socho. Uske baad old secret kaunsa hota?"
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

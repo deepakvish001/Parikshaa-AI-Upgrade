@@ -1,0 +1,774 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-auditor-tries-odd-signatures",
+  "version": 1,
+  "title": "The auditor tries odd signatures",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "security",
+      "apis"
+    ],
+    "patterns": [
+      "constant-time-compare",
+      "hash-then-compare"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of comparing secrets in constant time is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f5",
+      "module": "A webhook you can trust",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "`timingSafeEqual` needs two buffers of one size, but a stranger's text may have any size. What turns a text of any length into something that always has the same size?",
+    "`createHash(\"sha256\")` gives 32 bytes for each text. If the two hashes are equal, the texts are equal.",
+    "Then look at the two cases without a text: the header was not sent, or our own secret was never set."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "env": {
+      "PAY_SECRET": "kept-in-the-drawer",
+      "OFFICE_KEY": "in-the-blue-almirah"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "compare.js",
+        "content": {
+          "$file": "start/compare.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "collector.js",
+        "content": {
+          "$file": "start/collector.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "compare.js",
+      "content": {
+        "$file": "reference/compare.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "two-bare-buffers",
+      "why": "Gives the texts to `timingSafeEqual` as they are; it throws when the sizes differ, and the answer is `500`.",
+      "files": [
+        {
+          "path": "compare.js",
+          "content": {
+            "$file": "wrong/two-bare-buffers/compare.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "read-as-hex",
+      "why": "Reads the texts as hex, which drops everything from the first letter that is not hex.",
+      "files": [
+        {
+          "path": "compare.js",
+          "content": {
+            "$file": "wrong/read-as-hex/compare.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "leaves-at-the-length",
+      "why": "Ends early when the sizes differ, so the length of the office's key shows.",
+      "files": [
+        {
+          "path": "compare.js",
+          "content": {
+            "$file": "wrong/leaves-at-the-length/compare.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-is-the-same",
+      "why": "Forgets that our own secret may not be set, so an empty header opens the office.",
+      "files": [
+        {
+          "path": "compare.js",
+          "content": {
+            "$file": "wrong/empty-is-the-same/compare.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "the-right-ones",
+      "hidden": false,
+      "title": {
+        "en": "The right signature and the right key",
+        "hg": "Sahi signature aur sahi key"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-91\",\"flat\":\"T2-1803\",\"amount\":3100}"
+          },
+          "save": {
+            "sig": "$.signature",
+            "caps": "$.capitals"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-91\",\"flat\":\"T2-1803\",\"amount\":3100}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "received": true
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/payments",
+          "headers": {
+            "x-office-key": "in-the-blue-almirah"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": "pay-91",
+              "flat": "T2-1803",
+              "amount": 3100
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the-letter",
+      "hidden": false,
+      "title": {
+        "en": "The auditor's points 2 and 3",
+        "hg": "Auditor ki baat 2 aur 3"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-91\",\"flat\":\"T2-1803\",\"amount\":3100}"
+          },
+          "save": {
+            "sig": "$.signature",
+            "caps": "$.capitals"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-91\",\"flat\":\"T2-1803\",\"amount\":3100}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "abcde"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "A signature of five letters is simply wrong: 401. The server must not fail over it.",
+            "hg": "Paanch akshar ka signature bas galat hai: 401. Server us par fail nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not accepted"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-91\",\"flat\":\"T2-1803\",\"amount\":3100}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}zz"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The right signature with zz behind it is another text.",
+            "hg": "Sahi signature ke peeche zz ho to wo doosra text hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not accepted"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-91\",\"flat\":\"T2-1803\",\"amount\":3100}",
+          "headers": {
+            "content-type": "application/json"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not accepted"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/payments"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not accepted"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/payments",
+          "headers": {
+            "x-office-key": "in-the-blue-almirah"
+          }
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "how-it-compares",
+      "hidden": false,
+      "title": {
+        "en": "timingSafeEqual, and no look at the length",
+        "hg": "timingSafeEqual, aur lambai nahi dekhi jaati"
+      },
+      "steps": [
+        {
+          "expect": "source",
+          "file": "compare.js",
+          "has": "timingSafeEqual("
+        },
+        {
+          "expect": "source",
+          "file": "compare.js",
+          "lacks": ".length",
+          "say": {
+            "en": "compare.js must not look at .length: nothing may end early because the lengths differ.",
+            "hg": "compare.js ko .length nahi dekhna chahiye: lambai alag hone par kuch pehle khatam na ho."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-91\",\"flat\":\"T2-1803\",\"amount\":3100}"
+          },
+          "save": {
+            "sig": "$.signature",
+            "caps": "$.capitals"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-91\",\"flat\":\"T2-1803\",\"amount\":3100}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "nearly-right",
+      "hidden": true,
+      "title": {
+        "en": "Capitals, one letter more, one of two bytes",
+        "hg": "Capital, ek akshar zyada, do byte wala akshar"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-91\",\"flat\":\"T2-1803\",\"amount\":3100}"
+          },
+          "save": {
+            "sig": "$.signature",
+            "caps": "$.capitals"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-91\",\"flat\":\"T2-1803\",\"amount\":3100}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{caps}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not accepted"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-91\",\"flat\":\"T2-1803\",\"amount\":3100}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}0"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not accepted"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-91\",\"flat\":\"T2-1803\",\"amount\":3100}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not accepted"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-91\",\"flat\":\"T2-1803\",\"amount\":3100}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": ""
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not accepted"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-91\",\"flat\":\"T2-1803\",\"amount\":3100}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not accepted"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-91\",\"flat\":\"T2-1803\",\"amount\":3100}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "office-keys",
+      "hidden": true,
+      "title": {
+        "en": "Wrong keys of every length",
+        "hg": "Har lambai ki galat key"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/office/payments",
+          "headers": {
+            "x-office-key": "in-the-blue-almira"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not accepted"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/payments",
+          "headers": {
+            "x-office-key": "in-the-blue-almirahs"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not accepted"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/payments",
+          "headers": {
+            "x-office-key": "In-the-blue-almirah"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not accepted"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/payments",
+          "headers": {
+            "x-office-key": "in-the-pink-almirah"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not accepted"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/payments",
+          "headers": {
+            "x-office-key": "é"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not accepted"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/payments",
+          "headers": {
+            "x-office-key": "undefined"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not accepted"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/payments",
+          "headers": {
+            "x-office-key": "null"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not accepted"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/payments",
+          "headers": {
+            "x-office-key": ""
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not accepted"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/payments",
+          "headers": {
+            "x-office-key": "in-the-blue-almirah"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "key-not-set",
+      "hidden": true,
+      "title": {
+        "en": "The office's key was never set",
+        "hg": "Office key set hi nahi hui"
+      },
+      "env": {
+        "OFFICE_KEY": ""
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/office/payments",
+          "headers": {
+            "x-office-key": ""
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not accepted"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/payments"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not accepted"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/payments",
+          "headers": {
+            "x-office-key": "undefined"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not accepted"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-91\",\"flat\":\"T2-1803\",\"amount\":3100}"
+          },
+          "save": {
+            "sig": "$.signature",
+            "caps": "$.capitals"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-91\",\"flat\":\"T2-1803\",\"amount\":3100}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-seven-flats-paid-yet-refused",
+    "fde-payment-in-another-societys-name",
+    "web-watchman-night-login"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Auditor ajeeb signature aazmaati hai",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "`timingSafeEqual` ko ek size ke do buffer chahiye, par ajnabi ka text kisi bhi size ka ho sakta hai. Kisi bhi lambai ke text ko hamesha ek hi size ki cheez kaun banata hai?",
+        "`createHash(\"sha256\")` har text ke 32 bytes deta hai. Dono hash barabar hain to text bhi barabar hain.",
+        "Phir un do cases ko dekho jahan text hai hi nahi: header bheja nahi gaya, ya hamara apna secret set hi nahi hua."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

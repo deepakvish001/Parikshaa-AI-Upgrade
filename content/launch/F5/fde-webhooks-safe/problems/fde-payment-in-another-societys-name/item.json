@@ -1,0 +1,1018 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-payment-in-another-societys-name",
+  "version": 1,
+  "title": "A payment in another society's name",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "security",
+      "apis"
+    ],
+    "patterns": [
+      "secret-per-customer",
+      "tenant-from-the-signature"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common rule that each customer's secret opens that customer's data alone is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f5",
+      "module": "A webhook you can trust",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Which one secret should be tried for a message? Something in the message tells you, even before you can trust it.",
+    "A signature that fits says who sent the message. What does the event itself say, and do the two agree?",
+    "Try a society that is not in the list, and Hill View, whose secret is still empty. Can a stranger sign with an empty secret?"
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "books.js",
+        "content": {
+          "$file": "start/books.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "societies.json",
+        "content": {
+          "$file": "start/societies.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "collector.js",
+        "content": {
+          "$file": "start/collector.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "believes-the-event",
+      "why": "Tries the right secret, but books the payment where the event says.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/believes-the-event/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "an-empty-secret-works",
+      "why": "Refuses only a society that is missing, so a stranger can sign for Hill View with an empty secret.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/an-empty-secret-works/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "says-who-is-a-customer",
+      "why": "Answers an unknown society with `404`, so our customers can be found out.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/says-who-is-a-customer/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "never-reads-the-header",
+      "why": "Takes the secret by the event's own `society` and never compares it with the header.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/never-reads-the-header/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "each-its-own",
+      "hidden": false,
+      "title": {
+        "en": "Two societies, each with its own secret",
+        "hg": "Do societies, dono apne secret ke saath"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-7\",\"society\":\"palm-court\",\"flat\":\"A-101\",\"amount\":2400}",
+            "secret": "beside-the-tall-palm"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-7\",\"society\":\"palm-court\",\"flat\":\"A-101\",\"amount\":2400}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-society": "palm-court",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "received": true
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-7\",\"society\":\"nandanvan\",\"flat\":\"A-101\",\"amount\":1500}",
+            "secret": "beside-the-tulsi-pot"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-7\",\"society\":\"nandanvan\",\"flat\":\"A-101\",\"amount\":1500}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-society": "nandanvan",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "received": true
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/palm-court/payments"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": "pay-7",
+              "flat": "A-101",
+              "amount": 2400
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/office/nandanvan/payments"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": "pay-7",
+              "flat": "A-101",
+              "amount": 1500
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "last-week",
+      "hidden": false,
+      "title": {
+        "en": "Palm Court's secret, Nandanvan's name",
+        "hg": "Palm Court ka secret, Nandanvan ka naam"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-8\",\"society\":\"nandanvan\",\"flat\":\"B-3\",\"amount\":90000}",
+            "secret": "beside-the-tall-palm"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-8\",\"society\":\"nandanvan\",\"flat\":\"B-3\",\"amount\":90000}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-society": "palm-court",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "The message is signed by Palm Court and speaks of Nandanvan. That is not Palm Court's to say.",
+            "hg": "Message par Palm Court ka signature hai aur baat Nandanvan ki hai. Ye kehna Palm Court ka haq nahi."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Another society's event"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-8\",\"society\":\"nandanvan\",\"flat\":\"B-3\",\"amount\":90000}",
+            "secret": "beside-the-tall-palm"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-8\",\"society\":\"nandanvan\",\"flat\":\"B-3\",\"amount\":90000}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-society": "nandanvan",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not accepted"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/nandanvan/payments"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/office/palm-court/payments"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "not-accepted",
+      "hidden": false,
+      "title": {
+        "en": "An unknown society, a missing header",
+        "hg": "Anjaan society, gayab header"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-9\",\"society\":\"green-park\",\"flat\":\"C-1\",\"amount\":100}",
+            "secret": "beside-the-tall-palm"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-9\",\"society\":\"green-park\",\"flat\":\"C-1\",\"amount\":100}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-society": "green-park",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not accepted"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-9\",\"society\":\"palm-court\",\"flat\":\"C-1\",\"amount\":100}",
+            "secret": "beside-the-tall-palm"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-9\",\"society\":\"palm-court\",\"flat\":\"C-1\",\"amount\":100}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not accepted"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-9\",\"society\":\"palm-court\",\"flat\":\"C-1\",\"amount\":100}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-society": "palm-court"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not accepted"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/palm-court/payments"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/office/green-park/payments"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "not-set-up",
+      "hidden": true,
+      "title": {
+        "en": "Hill View's set-up is not finished",
+        "hg": "Hill View ka set-up poora nahi hua"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-10\",\"society\":\"hill-view\",\"flat\":\"H-1\",\"amount\":5000}",
+            "secret": ""
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-10\",\"society\":\"hill-view\",\"flat\":\"H-1\",\"amount\":5000}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-society": "hill-view",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "Hill View has no secret yet, so no message in its name can be real, however it is signed.",
+            "hg": "Hill View ka abhi koi secret nahi hai, isliye uske naam ka koi message asli nahi ho sakta, kaise bhi sign ho."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not accepted"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-10\",\"society\":\"hill-view\",\"flat\":\"H-1\",\"amount\":5000}",
+            "secret": "beside-the-tall-palm"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-10\",\"society\":\"hill-view\",\"flat\":\"H-1\",\"amount\":5000}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-society": "hill-view",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not accepted"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/hill-view/payments"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "odd-names",
+      "hidden": true,
+      "title": {
+        "en": "Names that every object knows, and names that disagree",
+        "hg": "Naam jo har object jaanta hai, aur naam jo milte nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-11\",\"society\":\"constructor\",\"flat\":\"A-1\",\"amount\":1}",
+            "secret": "beside-the-tall-palm"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-11\",\"society\":\"constructor\",\"flat\":\"A-1\",\"amount\":1}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-society": "constructor",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not accepted"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-11\",\"society\":\"__proto__\",\"flat\":\"A-1\",\"amount\":1}",
+            "secret": ""
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-11\",\"society\":\"__proto__\",\"flat\":\"A-1\",\"amount\":1}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-society": "__proto__",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not accepted"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-11\",\"society\":\"Palm-Court\",\"flat\":\"A-1\",\"amount\":1}",
+            "secret": "beside-the-tall-palm"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-11\",\"society\":\"Palm-Court\",\"flat\":\"A-1\",\"amount\":1}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-society": "Palm-Court",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not accepted"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-12\",\"flat\":\"A-1\",\"amount\":1}",
+            "secret": "beside-the-tall-palm"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-12\",\"flat\":\"A-1\",\"amount\":1}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-society": "palm-court",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Another society's event"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-13\",\"society\":\"palm-court\",\"flat\":\"A-1\",\"amount\":1}",
+            "secret": "beside-the-tulsi-pot"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-13\",\"society\":\"palm-court\",\"flat\":\"A-1\",\"amount\":1}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-society": "nandanvan",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Another society's event"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-14\",\"society\":\"nandanvan\",\"flat\":\"A-1\",\"amount\":1}",
+            "secret": "beside-the-tulsi-pot"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-14\",\"society\":\"nandanvan\",\"flat\":\"A-1\",\"amount\":1}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-society": "palm-court",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not accepted"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/palm-court/payments"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/office/nandanvan/payments"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/office/undefined/payments"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "other-societies",
+      "hidden": true,
+      "title": {
+        "en": "Other societies in the file",
+        "hg": "File me doosri societies"
+      },
+      "files": {
+        "societies.json": "{\n  \"lotus\": {\n    \"name\": \"Lotus\",\n    \"secret\": \"above-the-letter-box\"\n  },\n  \"sai-kripa\": {\n    \"name\": \"Sai Kripa\",\n    \"secret\": \"near-the-water-tank\"\n  }\n}\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-20\", \"society\":\"sai-kripa\", \"flat\":\"1-A\", \"amount\":750.00}",
+            "secret": "near-the-water-tank"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-20\", \"society\":\"sai-kripa\", \"flat\":\"1-A\", \"amount\":750.00}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-society": "sai-kripa",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "received": true
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-20\",\"society\":\"lotus\",\"flat\":\"1-A\",\"amount\":750}",
+            "secret": "near-the-water-tank"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-20\",\"society\":\"lotus\",\"flat\":\"1-A\",\"amount\":750}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-society": "lotus",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not accepted"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-20\",\"society\":\"palm-court\",\"flat\":\"1-A\",\"amount\":750}",
+            "secret": "beside-the-tall-palm"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-20\",\"society\":\"palm-court\",\"flat\":\"1-A\",\"amount\":750}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-society": "palm-court",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not accepted"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/sign",
+          "json": {
+            "text": "{\"id\":\"pay-20\",\"society\":\"lotus\",\"flat\":\"1-A\",\"amount\":800}",
+            "secret": "above-the-letter-box"
+          },
+          "save": {
+            "sig": "$.signature"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/collector/events",
+          "body": "{\"id\":\"pay-20\",\"society\":\"lotus\",\"flat\":\"1-A\",\"amount\":800}",
+          "headers": {
+            "content-type": "application/json",
+            "x-pay-society": "lotus",
+            "x-pay-signature": "{{sig}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "received": true
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office/sai-kripa/payments"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": "pay-20",
+              "flat": "1-A",
+              "amount": 750
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/office/lotus/payments"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": "pay-20",
+              "flat": "1-A",
+              "amount": 800
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-one-lab-many-blood-banks",
+    "fde-auditor-tries-odd-signatures",
+    "fde-new-secret-on-saturday-night"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Doosri society ke naam se payment",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Ek message ke liye kaunsa ek secret aazmaana chahiye? Message me hi kuch hai jo batata hai, bharosa hone se pehle bhi.",
+        "Signature mil gaya to pata chala kisne bheja. Event khud kya kehta hai, aur kya dono ek baat kehte hain?",
+        "Ek aisi society aazmao jo list me nahi hai, aur Hill View, jiska secret abhi khaali hai. Kya ajnabi khaali secret se sign kar sakta hai?"
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

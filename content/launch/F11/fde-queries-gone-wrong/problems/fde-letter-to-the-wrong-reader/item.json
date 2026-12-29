@@ -1,0 +1,213 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-letter-to-the-wrong-reader",
+  "version": 1,
+  "title": "Mrs. D'Souza should not have got this letter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "aggregation",
+      "dates"
+    ],
+    "patterns": [
+      "filter-then-group"
+    ],
+    "extra": [
+      "where",
+      "having",
+      "bare-column",
+      "repair-a-query"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code",
+    "originality": "Written for Parikshaa: our own library network story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "Queries gone wrong",
+      "position": 2
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Every month a library network writes to some readers: \"Your card is stopped. You have 3 or more books that are more than 30 days late.\" Today Mrs. D'Souza stands at the counter with that letter. She does have 1 old book at home. Her other 2 were due last week. \"Since when is that 3 books?\" she asks. The clerk has no answer, and sends you the query that picks the readers.\n\n**Table** `LOAN_BK`, one row each time a book was lent\n\n| Column | Type | Meaning |\n|---|---|---|\n| `LN_NO` | INTEGER, primary key | Number of the loan |\n| `MEM_NO` | TEXT, not null | Reader |\n| `ACC_NO` | TEXT, not null | Number of the copy |\n| `DUE_ON` | TEXT, not null | Day it is due back, `YYYY-MM-DD` |\n| `RET_ON` | TEXT | Day it came back; NULL while it is still out |\n\n**Table** `RUN_DAY`, 1 row: `RUN_ON` (TEXT, not null), the day for which the letters are made.\n\nA book is **old** if it is still out and `DUE_ON` lies **more than** 30 days before `RUN_ON`. A book that is exactly 30 days late is not old yet.\n\n**Task:** repair the query. For each reader with 3 or more old books return `mem_no`, `old_books` (how many old books, and only those) and `oldest_due` (the earliest `DUE_ON` among them). Sort by `old_books`, greatest first, then by `mem_no` as text.",
+  "schema_sql": "CREATE TABLE LOAN_BK (\n  LN_NO INTEGER PRIMARY KEY,\n  MEM_NO TEXT NOT NULL,\n  ACC_NO TEXT NOT NULL,\n  DUE_ON TEXT NOT NULL,\n  RET_ON TEXT\n);\nCREATE TABLE RUN_DAY (\n  RUN_ON TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO RUN_DAY VALUES ('2026-11-30');\nINSERT INTO LOAN_BK VALUES (1, 'M-207', '4410', '2026-08-12', NULL), (2, 'M-207', '1882', '2026-11-24', NULL), (3, 'M-207', '5093', '2026-11-24', NULL), (4, 'M-315', '0771', '2026-09-30', NULL), (5, 'M-315', '0772', '2026-10-05', NULL), (6, 'M-315', '6120', '2026-10-05', NULL), (7, 'M-402', '3305', '2026-07-01', NULL), (8, 'M-402', '3306', '2026-07-01', '2026-07-20'), (9, 'M-402', '3307', '2026-07-01', NULL);",
+      "explanation": "M-315 has 3 books, all more than 30 days late, so the letter is right. M-207 has 1 old book and 2 that are 6 days late: no letter. M-402 gave 1 of 3 books back, so 2 are left. The old query sends a letter to M-207 as well.",
+      "expected": "M-315\t3\t2026-09-30\n"
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "old-and-new-together",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO RUN_DAY VALUES ('2026-11-30');\nINSERT INTO LOAN_BK VALUES (1, 'M-1', '1', '2026-08-01', NULL), (2, 'M-1', '2', '2026-08-02', NULL), (3, 'M-1', '3', '2026-08-03', NULL), (4, 'M-1', '4', '2026-12-10', NULL), (5, 'M-2', '5', '2026-12-10', NULL), (6, 'M-2', '6', '2026-12-10', NULL), (7, 'M-2', '7', '2026-12-10', NULL), (8, 'M-3', '8', '2026-12-10', NULL), (9, 'M-3', '9', '2026-12-10', NULL), (10, 'M-3', '10', '2026-06-01', NULL), (11, 'M-3', '11', '2026-06-01', NULL);"
+    },
+    {
+      "id": "exactly-thirty",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO RUN_DAY VALUES ('2026-11-30');\nINSERT INTO LOAN_BK VALUES (1, 'M-1', '1', '2026-10-31', NULL), (2, 'M-1', '2', '2026-10-31', NULL), (3, 'M-1', '3', '2026-10-31', NULL), (4, 'M-2', '4', '2026-10-30', NULL), (5, 'M-2', '5', '2026-10-30', NULL), (6, 'M-2', '6', '2026-10-30', NULL), (7, 'M-3', '7', '2026-10-30', NULL), (8, 'M-3', '8', '2026-10-30', NULL), (9, 'M-3', '9', '2026-10-31', NULL);"
+    },
+    {
+      "id": "after-february",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO RUN_DAY VALUES ('2027-03-10');\nINSERT INTO LOAN_BK VALUES (1, 'M-1', '1', '2027-02-09', NULL), (2, 'M-1', '2', '2027-02-09', NULL), (3, 'M-1', '3', '2027-02-09', NULL), (4, 'M-2', '4', '2027-02-07', NULL), (5, 'M-2', '5', '2027-02-07', NULL), (6, 'M-2', '6', '2027-02-07', NULL);"
+    },
+    {
+      "id": "given-back-late",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO RUN_DAY VALUES ('2026-11-30');\nINSERT INTO LOAN_BK VALUES (1, 'M-1', '1', '2026-08-01', '2026-11-30'), (2, 'M-1', '2', '2026-08-01', NULL), (3, 'M-1', '3', '2026-08-01', NULL), (4, 'M-1', '4', '2026-08-01', '2026-10-01'), (5, 'M-2', '5', '2026-05-01', '2026-09-01'), (6, 'M-2', '6', '2026-07-01', NULL), (7, 'M-2', '7', '2026-08-01', NULL), (8, 'M-2', '8', '2026-09-01', NULL);"
+    },
+    {
+      "id": "same-day-same-count",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO RUN_DAY VALUES ('2026-11-30');\nINSERT INTO LOAN_BK VALUES (1, 'M-9', '1', '2026-08-01', NULL), (2, 'M-9', '2', '2026-08-01', NULL), (3, 'M-9', '3', '2026-08-01', NULL), (4, 'M-10', '4', '2026-09-01', NULL), (5, 'M-10', '5', '2026-09-01', NULL), (6, 'M-10', '6', '2026-09-01', NULL), (7, 'M-2', '7', '2026-09-01', NULL), (8, 'M-2', '8', '2026-09-02', NULL), (9, 'M-2', '9', '2026-09-03', NULL), (10, 'M-2', '10', '2026-09-04', NULL);"
+    },
+    {
+      "id": "same-book-twice",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO RUN_DAY VALUES ('2026-11-30');\nINSERT INTO LOAN_BK VALUES (1, 'M-1', '700', '2026-06-01', '2026-06-03'), (2, 'M-1', '700', '2026-08-01', NULL), (3, 'M-1', '701', '2026-08-01', NULL), (4, 'M-2', '702', '2026-08-01', NULL), (5, 'M-2', '703', '2026-08-01', NULL), (6, 'M-2', '704', '2026-08-01', NULL);"
+    },
+    {
+      "id": "nobody-to-write-to",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO RUN_DAY VALUES ('2026-11-30');\nINSERT INTO LOAN_BK VALUES (1, 'M-1', '1', '2026-01-05', NULL), (2, 'M-1', '2', '2026-11-28', NULL), (3, 'M-1', '3', '2026-12-04', NULL), (4, 'M-2', '4', '2026-03-05', NULL), (5, 'M-2', '5', '2026-03-05', NULL);"
+    },
+    {
+      "id": "small-branch",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "5 300 1500"
+      }
+    },
+    {
+      "id": "whole-network",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "21 1800 9000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-mark-each-loan.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-all-books-must-be-old.sql"
+      },
+      "why": "Asks that every book of the reader is old. Someone with 3 old books and 1 new one gets no letter."
+    },
+    {
+      "src": {
+        "$file": "wrong-day-thirty-counts.sql"
+      },
+      "why": "Counts a book that is exactly 30 days late, and the rule says more than 30."
+    },
+    {
+      "src": {
+        "$file": "wrong-one-month-back.sql"
+      },
+      "why": "Goes back 1 month in place of 30 days. A month has 28 to 31 days, so the limit moves with the calendar."
+    }
+  ],
+  "starter": "-- Who gets the letter \"your card is stopped\".\nSELECT l.mem_no, COUNT(*) AS old_books, MIN(l.due_on) AS oldest_due\nFROM LOAN_BK l\nCROSS JOIN RUN_DAY r\nWHERE l.ret_on IS NULL\nGROUP BY l.mem_no\nHAVING COUNT(*) >= 3\n   AND l.due_on < date(r.run_on, '-30 days')\nORDER BY old_books DESC, l.mem_no;",
+  "hints": [
+    "Take Mrs. D'Souza's 3 rows (M-207 in the sample) through the query by hand. At which line should 2 of them have gone, and did they?",
+    "`WHERE` looks at one row at a time, `HAVING` at a whole group. \"More than 30 days late\" is said of a book. \"3 or more\" is said of a reader.",
+    "In `HAVING`, `l.due_on` is one value taken from one row of the group, so 1 old book speaks for all. Move that condition up into `WHERE`."
+  ],
+  "approaches": [
+    {
+      "name": "Filter the books, then count",
+      "summary": "Keep only old books in `WHERE`, group by reader, and ask for 3 in `HAVING`."
+    },
+    {
+      "name": "Mark each book",
+      "summary": "Give each loan a 1 or a 0 and add the marks; handy when the letter needs several counts."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "Which condition goes into WHERE and which into HAVING?",
+    "back": "What is said of one row goes into WHERE, before the grouping. What is said of the group (a count, a sum) goes into HAVING."
+  },
+  "related": [
+    "fde-every-student-owes-a-fine",
+    "sql-library-where-and-having",
+    "sql-hostel-frequent-latecomers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mrs. D'Souza ko yeh chitthi nahi milni chahiye thi",
+      "stem": "Ek library network har mahine kuch readers ko likhta hai: \"Aapka card band hai. Aapke paas 3 ya zyada books hain jo 30 din se zyada late hain.\" Aaj Mrs. D'Souza wahi chitthi lekar counter par khadi hain. Ghar par unke paas 1 purani book sach mein hai. Baaki 2 pichhle hafte due thi. \"Yeh 3 books kab se ho gayi?\" woh poochti hain. Clerk ke paas jawab nahi hai, aur woh tumhe readers chunne wali query bhejta hai.\n\n**Table** `LOAN_BK`, har baar jab book di gayi uski ek row\n\n| Column | Type | Matlab |\n|---|---|---|\n| `LN_NO` | INTEGER, primary key | Loan ka number |\n| `MEM_NO` | TEXT, not null | Reader |\n| `ACC_NO` | TEXT, not null | Copy ka number |\n| `DUE_ON` | TEXT, not null | Kis din wapas aani hai, `YYYY-MM-DD` |\n| `RET_ON` | TEXT | Kis din wapas aayi; jab tak bahar hai NULL |\n\n**Table** `RUN_DAY`, 1 row: `RUN_ON` (TEXT, not null), woh din jiske liye chitthiyan banti hain.\n\nBook **purani** hai agar woh ab bhi bahar hai aur `DUE_ON`, `RUN_ON` se **30 din se zyada** pehle hai. Theek 30 din late book abhi purani nahi hai.\n\n**Task:** query theek karo. 3 ya zyada purani books wale har reader ke liye `mem_no`, `old_books` (kitni purani books, aur sirf wahi) aur `oldest_due` (unme sabse pehla `DUE_ON`) lautao. `old_books` se sort karo, sabse zyada pehle, phir `mem_no` se, text ki tarah.",
+      "hints": [
+        "Mrs. D'Souza ki 3 rows (sample mein M-207) ko haath se query mein se guzaro. Unme se 2 ko kis line par nikal jaana chahiye tha, aur kya woh nikli?",
+        "`WHERE` ek waqt mein ek row dekhta hai, `HAVING` poora group. \"30 din se zyada late\" book ke baare mein hai. \"3 ya zyada\" reader ke baare mein hai.",
+        "`HAVING` mein `l.due_on` group ki ek row se li gayi ek value hai, isliye 1 purani book sabke liye bol deti hai. Us condition ko upar `WHERE` mein le jao."
+      ],
+      "approaches": [
+        {
+          "name": "Filter the books, then count",
+          "summary": "`WHERE` mein sirf purani books rakho, reader se group karo, aur `HAVING` mein 3 maango."
+        },
+        {
+          "name": "Mark each book",
+          "summary": "Har loan ko 1 ya 0 do aur unhe jodo; jab chitthi mein kai counts chahiye tab kaam aata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Kaunsi condition WHERE mein jaati hai aur kaunsi HAVING mein?",
+        "back": "Jo ek row ke baare mein hai woh WHERE mein, grouping se pehle. Jo group ke baare mein hai (count, sum) woh HAVING mein."
+      },
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}
