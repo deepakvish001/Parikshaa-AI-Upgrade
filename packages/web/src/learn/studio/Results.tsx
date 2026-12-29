@@ -152,8 +152,8 @@ export function judgeErrors(output: string): readonly Pick<BuildError, "file" | 
   return out;
 }
 
-/** Submit's verdict: every check the judge ran, the hidden ones by number alone. */
-export function VerdictResults({ verdict, words, onEditorial, onOpen }: { readonly verdict: Verdict; readonly words: Words; readonly onOpen: OpenAt; readonly onEditorial: (() => void) | null }) {
+/** Submit's verdict (the tab "Verdict"): every check the judge ran, the hidden ones by number alone. */
+export function VerdictResults({ verdict, changed, words, onEditorial, onOpen }: { readonly verdict: Verdict; /** The code is not what was submitted any more. */ readonly changed: boolean; readonly words: Words; readonly onOpen: OpenAt; readonly onEditorial: (() => void) | null }) {
   const { t } = useLearn();
   const ok = verdict.status === "passed";
   const unbuilt = verdict.status === "compile_error" ? judgeErrors(verdict.compileOutput ?? "") : [];
@@ -174,7 +174,7 @@ export function VerdictResults({ verdict, words, onEditorial, onOpen }: { readon
         </p>
         {verdict.reward === undefined || verdict.reward.coins <= 0 ? null : <span className="ln-badge lw-coins">{fill(t(SW.coins), { n: verdict.reward.coins })}</span>}
       </div>
-      <p className="lw-small">{unbuilt.length > 0 ? t(SW.noBuildJudge) : fill(t(SW.judged), { n: verdict.passed, m: verdict.total })}</p>
+      <p className="lw-small">{unbuilt.length > 0 ? t(SW.noBuildJudge) : fill(t(SW.judged), { n: verdict.passed, m: verdict.total })}{changed ? <span className="ln-faint"> {t(SW.changed)}</span> : null}</p>
       {unbuilt.length > 0 ? <ProblemList errors={unbuilt} onOpen={onOpen} /> : verdict.compileOutput === null || verdict.compileOutput === "" ? null : <p className="lw-small">{verdict.compileOutput}</p>}
       <ol className="sto-checks">
         {rows.map(({ c, check, hidden }) => {

@@ -78,16 +78,25 @@ beforeEach(() => {
 });
 
 const files = () => within(screen.getByRole("navigation", { name: "Files" }));
+const tab = (name: string | RegExp) => screen.getByRole("tab", { name });
+/** A pane's tabs, by name; the one in front with a star. */
+const row = (pane: string) => within(screen.getByRole("tablist", { name: `${pane}: open tabs` })).getAllByRole("tab").map((t) => `${t.textContent}${t.getAttribute("aria-selected") === "true" ? "*" : ""}`);
 const open = async () => {
   const view = renderLearn();
-  await screen.findByRole("navigation", { name: "Files" }, { timeout: 15_000 });
   await screen.findByRole("textbox", { name: "index.html, your code" }, { timeout: 15_000 });
   return view;
 };
 
 describe("Code Studio", () => {
   it("opens a web problem's files beside its statement and a sandboxed preview, with nothing axe objects to", async () => {
+    const user = userEvent.setup();
     const { container } = await open();
+    expect(row("Problem")).toEqual(["Description*", "Solution", "Submissions1", "Saved code"]);
+    expect(row("Code")).toEqual(["Files", "<>index.html*", "#style.css", "JSapp.js", "#base.css"]);
+    expect(row("Preview")).toEqual(["Browser*", "Run tests", "Console"]);
+    expect(screen.getByRole("button", { name: "Written in HTML, CSS and JavaScript" })).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+    await user.click(tab("Files"));
     expect(screen.getByText(/counts plates by hand/)).toBeInTheDocument();
     // Its checks are the Tests panel's, not worked examples of input and output.
     expect(screen.queryByText("Example 1")).not.toBeInTheDocument();
@@ -102,16 +111,21 @@ describe("Code Studio", () => {
   it("adds, renames and deletes a file, and keeps them on the device", async () => {
     const user = userEvent.setup();
     await open();
+    await user.click(tab("Files"));
     await user.click(files().getByRole("button", { name: "New file" }));
     await user.type(files().getByRole("textbox", { name: "File name" }), "Not OK{Enter}");
     expect(files().getByRole("alert")).toHaveTextContent("Small letters");
     await user.clear(files().getByRole("textbox"));
     await user.type(files().getByRole("textbox"), "extra.css{Enter}");
-    expect(screen.getByRole("tab", { name: "extra.css" })).toHaveAttribute("aria-selected", "true");
+    expect(tab("extra.css")).toHaveAttribute("aria-selected", "true");
+    expect(tab("extra.css")).toHaveFocus();
+    await user.click(tab("Files"));
     await user.click(files().getByRole("button", { name: "Rename extra.css" }));
     await user.clear(files().getByRole("textbox"));
     await user.type(files().getByRole("textbox"), "more.css{Enter}");
-    expect(screen.getByRole("tab", { name: "more.css" })).toHaveAttribute("aria-selected", "true");
+    // Its tab goes by the new name, and the list stays.
+    expect(row("Code").slice(-1)).toEqual(["#more.css"]);
+    await waitFor(() => expect(files().getByRole("button", { name: "more.css" })).toHaveFocus());
     expect(Object.keys(JSON.parse(JSON.parse(localStorage.getItem("parikshaa.practice.demo.web.mess-plate-counter")!).source).files)).toContain("more.css");
     await user.click(files().getByRole("button", { name: "Delete more.css" }));
     expect(screen.queryByRole("tab", { name: "more.css" })).not.toBeInTheDocument();
@@ -207,5 +221,109 @@ describe("Code Studio", () => {
     await user.click(screen.getByRole("button", { name: "Submit" }));
     expect(await screen.findByText(/The judge could not build this/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /A second line\..*app\.tsx:1:7/s })).toBeInTheDocument();
+  }, 60_000);
+
+  it("opens, closes and moves tabs, and finds the layout again", async () => {
+    const user = userEvent.setup();
+    const { container, unmount } = await open();
+    await user.click(screen.getByRole("button", { name: "Open a new tab: Problem" }));
+    const picks = within(screen.getByRole("region", { name: "Tabs" }));
+    expect(picks.getAllByRole("button").map((b) => b.textContent)).toEqual(["Description", "Solution", "Submissions", "My note", "Saved code", "Checklist", "Files", "Browser", "Run tests", "Verdict", "Console", "Editor shortcuts"]);
+    expect(within(screen.getByRole("region", { name: "Files" })).getAllByRole("button")).toHaveLength(4);
+    expect(await violations(container)).toEqual([]);
+    // One that is open elsewhere comes here.
+    await user.click(picks.getByRole("button", { name: "Run tests" }));
+    expect(row("Problem").slice(-2)).toEqual(["Saved code", "Run tests*"]);
+    expect(row("Preview")).toEqual(["Browser*", "Console"]);
+    expect(tab("Run tests")).toHaveFocus();
+    // Run shows its results where the learner has put them.
+    await user.click(tab("Description"));
+    await user.click(screen.getByRole("button", { name: "Run" }));
+    expect(await screen.findByText("1 of 2 checks pass here")).toBeVisible();
+    expect(row("Problem").slice(-1)).toEqual(["Run tests*"]);
+
+    // By the keyboard: along the row, and closed.
+    tab("Run tests").focus();
+    await user.keyboard("{ArrowLeft}");
+    expect(tab("Saved code")).toHaveFocus();
+    await user.keyboard("{Delete}");
+    expect(screen.queryByRole("tab", { name: "Saved code" })).not.toBeInTheDocument();
+    expect(tab("Run tests")).toHaveFocus();
+    await user.click(screen.getByRole("button", { name: "Preview: tab options" }));
+    await user.click(screen.getByRole("menuitem", { name: "Move this tab to Code" }));
+    expect(row("Code").slice(-1)).toEqual(["Browser*"]);
+    expect(row("Preview")).toEqual(["Console*"]);
+    // A pane with nothing open offers everything.
+    await user.click(screen.getByRole("button", { name: "Preview: tab options" }));
+    await user.click(screen.getByRole("menuitem", { name: "Close this tab" }));
+    expect(screen.getByRole("button", { name: "Verdict" })).toBeInTheDocument();
+
+    unmount();
+    renderLearn();
+    await screen.findByRole("tab", { name: "Browser" }, { timeout: 15_000 });
+    expect(row("Code").slice(-1)).toEqual(["Browser*"]);
+    await user.click(screen.getByRole("button", { name: "Code: tab options" }));
+    await user.click(screen.getByRole("menuitem", { name: "Back to the usual layout" }));
+    expect(row("Preview")).toEqual(["Browser*", "Run tests", "Console"]);
+  }, 60_000);
+
+  it("keeps versions by name, and what a reset or another version replaces", async () => {
+    const user = userEvent.setup();
+    localStorage.setItem("parikshaa.practice.demo.web.mess-plate-counter", JSON.stringify({ source: JSON.stringify({ files: SOLVED }), at: Date.now(), ahead: false }));
+    await open();
+    await user.click(tab("Saved code"));
+    await user.type(await screen.findByRole("textbox", { name: "Name of this version" }), "Works{Enter}");
+    expect(await screen.findByRole("button", { name: "Open Works in the editor" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Back to the starter files" }));
+    const now = () => JSON.parse(JSON.parse(localStorage.getItem("parikshaa.practice.demo.web.mess-plate-counter")!).source).files as Record<string, string>;
+    expect(now()["index.html"]).toContain("Add the button here");
+    await user.click(screen.getByRole("button", { name: "Open Works in the editor" }));
+    expect(now()).toEqual(SOLVED);
+    // The starter was nothing to keep, and what the reset replaced was kept already.
+    expect(screen.getAllByRole("button", { name: /in the editor$/ })).toHaveLength(1);
+  }, 60_000);
+
+  it("ticks a requirement Run passes, and remembers what is ticked by hand", async () => {
+    const user = userEvent.setup();
+    await open();
+    await user.click(screen.getByRole("button", { name: "Open a new tab: Problem" }));
+    await user.click(screen.getByRole("button", { name: "Checklist" }));
+    expect(await screen.findByText("0 of 8 done")).toBeInTheDocument();
+    await user.click(screen.getByRole("checkbox", { name: "The console shows no errors." }));
+    await user.click(screen.getByRole("button", { name: "Run" }));
+    expect(await screen.findByText("2 of 8 done")).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "The dishes stand in one row on a laptop" })).toBeChecked();
+    expect(JSON.parse(localStorage.getItem("parikshaa.practice.demo.web.mess-plate-counter.checklist")!)).toEqual(["console"]);
+  }, 60_000);
+
+  it("shows the solution as files once the editorial is open, and puts them in the editor", async () => {
+    const user = userEvent.setup();
+    const block = (lang: string, path: string) => `\`\`\`${lang}\n${SOLVED[path]!.trimEnd()}\n\`\`\``;
+    const editorial = `## The idea\n\nCount every press.\n\n## The whole solution\n\n${block("html", "index.html")}\n\n${block("css", "style.css")}\n\n${block("javascript", "app.js")}\n`;
+    api.routes[`GET ${PATH}`] = () => ({ body: { ...WEB_PROBLEM, editorialLocked: false, editorial } });
+    const { container } = await open();
+    await user.click(tab("Solution"));
+    const box = within(await screen.findByRole("region", { name: "Solution files" }, { timeout: 15_000 }));
+    expect(box.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["<>index.html, changed from the starter", "#base.css", "#style.css, changed from the starter", "JSapp.js, changed from the starter"]);
+    await user.click(box.getByRole("button", { name: /app\.js/ }));
+    expect(await box.findByRole("textbox", { name: "app.js, the solution's code" })).toHaveTextContent("addEventListener");
+    await user.click(box.getByRole("button", { name: "Code and page" }));
+    await waitFor(() => expect(container.querySelector(`iframe[title="Preview of the solution"]`)).toHaveAttribute("sandbox", "allow-scripts"));
+    expect(await violations(container)).toEqual([]);
+    await user.click(box.getByRole("button", { name: "Open in the editor" }));
+    await waitFor(() => expect(localStorage.getItem("parikshaa.practice.demo.web.mess-plate-counter")).toContain("Add a plate</button>"));
+  }, 60_000);
+
+  it("lists the other stages of Web Problems where the stack is named", async () => {
+    const user = userEvent.setup();
+    const chapter = { title: "First components", stage: "React", lang: "en", id: "W5", track: "web-w5" };
+    api.routes["GET /practice/demo/problems"] = () => ({ body: { problems: [{ slug: "web-a", title: "A", difficulty: "easy", tags: [], patterns: [], languages: ["web"], status: "solved", solvedBy: 1, acceptance: null, module: 0 }], course: { modules: [chapter, { ...chapter, stage: "Next.js", id: "W9" }] } } });
+    await open();
+    await user.click(screen.getByRole("button", { name: /^Written in/ }));
+    expect(await screen.findByRole("link", { name: "React 1 of 1 solved" })).toHaveAttribute("href", expect.stringContaining("/web?stage=w5"));
+    // A stage with no problem yet is no way out.
+    expect(screen.queryByRole("link", { name: /Next\.js/ })).not.toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(screen.getByRole("button", { name: /^Written in/ })).toHaveFocus();
   }, 60_000);
 });

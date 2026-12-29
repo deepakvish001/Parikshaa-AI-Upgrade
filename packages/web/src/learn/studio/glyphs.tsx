@@ -18,3 +18,13 @@ export const Passed = icon("circle-check", <><circle cx="12" cy="12" r="10" /><p
 export const Failed = icon("circle-x", <><circle cx="12" cy="12" r="10" /><path d="m15 9-6 6" /><path d="m9 9 6 6" /></>);
 export const Waiting = icon("circle", <circle cx="12" cy="12" r="10" />);
 export const Page = icon("panel-top", <><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /></>);
+export const Terminal = icon("square-terminal", <><path d="m7 11 2-2-2-2" /><path d="M11 13h4" /><rect width="18" height="18" x="3" y="3" rx="2" /></>);
+export const Keyboard = icon("keyboard", <><path d="M10 8h.01" /><path d="M12 12h.01" /><path d="M14 8h.01" /><path d="M16 12h.01" /><path d="M18 8h.01" /><path d="M6 8h.01" /><path d="M7 16h10" /><path d="M8 12h.01" /><rect width="20" height="16" x="2" y="4" rx="2" /></>);
+export const Flask = icon("flask-conical", <><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2" /><path d="M6.453 15h11.094" /><path d="M8.5 2h7" /></>);
+export const Folder = icon("folder", <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />);
+export const Verdict = icon("square-check-big", <><path d="M21 10.656V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12.344" /><path d="m9 11 3 3L22 4" /></>);
+export const Back = icon("arrow-left", <><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></>);
+export const Forward = icon("arrow-right", <><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></>);
+export const Down = icon("chevron-down", <path d="m6 9 6 6 6-6" />);
+export const Columns = icon("columns-2", <><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M12 3v18" /></>);
+export const Wire = icon("arrow-left-right", <><path d="M8 3 4 7l4 4" /><path d="M4 7h16" /><path d="m16 21 4-4-4-4" /><path d="M20 17H4" /></>);
