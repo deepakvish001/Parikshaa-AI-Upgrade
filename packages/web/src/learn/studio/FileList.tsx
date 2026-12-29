@@ -71,14 +71,14 @@ export function FileList({
   };
   return (
     <nav className="sto-files" aria-label={t(SW.files)}>
-      <div className="sto-files-h">
-        <span>{t(SW.files)}</span>
-        {setup.allowNew ? (
-          <button type="button" className="ln-icon-btn ln-sm" aria-label={t(SW.newFile)} title={t(SW.newFile)} onClick={() => setNaming("")}>
+      {setup.allowNew ? (
+        <div className="sto-files-h">
+          <button type="button" className="ln-btn ln-btn-sm" onClick={() => setNaming("")}>
             <Plus />
+            {t(SW.newFile)}
           </button>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
       <ul ref={list} data-content>
         {/* First, beside its button: at the end of a long list its words and buttons would be out of sight. */}
         {naming === "" ? (
