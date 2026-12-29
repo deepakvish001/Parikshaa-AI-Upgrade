@@ -1,6 +1,6 @@
-A jewellery fair has `n` stalls and `m` lanes. Each lane joins two different stalls and is covered with either a **gold** carpet (`G`) or a **silver** carpet (`S`). Two stalls may be joined by several lanes. A lane can be walked in either direction.
+`n` stalls are joined by `m` lanes, each with a **gold** (`G`) or **silver** (`S`) carpet. Each lane joins two different stalls and can be walked either way; two stalls may have several lanes.
 
-On the last evening the goldsmiths walk in a procession. It may start at any stall. It must:
+A procession may start at any stall. It must:
 
 - walk along **every lane exactly once**,
 - end at the stall where it started,
