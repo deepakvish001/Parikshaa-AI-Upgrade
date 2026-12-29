@@ -1,0 +1,107 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-night-count-alert",
+  "version": 1,
+  "title": "The alarm that rings for stock counting",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-seeing-it",
+  "tags": {
+    "topics": [
+      "system-design",
+      "monitoring",
+      "alerting"
+    ],
+    "patterns": [
+      "alerts",
+      "user-symptoms"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h7",
+      "module": "Seeing it: metrics, logs, alerts",
+      "position": 3
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-food-court-dashboard",
+    "title": "Lunch at the food court",
+    "text": "People order at 14 stalls from their phones. For each order, a worker of `order-api` does these steps, one after another:\n\n1. asks `stock` whether the dish is left; `stock` reads this from `db`\n2. asks `pay` to take the money\n3. writes the order to `db`, which also puts it on the kitchen screen\n\n`order-api` has 40 workers. A worker keeps its order until the last step ends. An order that finds no free worker within 5 s fails.\n\nThe court promises: an order is **good** when the phone shows it confirmed within 4 s.\n\nAn answer time is an average. The caller measures it, and it includes everything the called part waits for.\n\n```text\n                          13:00 13:01 13:02 13:03 13:04\norders sent, a minute       600   600   600   600   600\nphone wait, slowest 5%, s   1.4   1.4   4.6    12    12\norders failed, %              0     0     0    37    42\norder-api busy workers       10    10    39    40    40\nstock answer time, ms       100   100  3000  6000  6000\npay answer time, ms         900   900   900   900   900\npay calls, a minute         600   600   570   350   350\ndb answer time, ms           20    20    20    20    20\ndb queries, a minute       1200  1200  1170   700   700\nhighest server CPU, %        38    38    36    30    30\n```\n\n\"Slowest 5%\" means that 5% of the confirmed orders waited at least this long."
+  },
+  "stem": "One alert wakes the engineer: any server above 80% CPU for 1 minute.\n\n- It rang on 30 nights last month. Each time it was the stock count, which holds 97% CPU for 25 minutes while the court is closed and no orders come.\n- It stayed silent during the lunch in the table.\n- On a normal day about 1 order in 1,000 is not good, and nobody needs to act.\n\nWhich change stops the useless calls and also catches such a lunch?",
+  "options": [
+    "Ring when a server stays above 95% CPU for 10 minutes",
+    "Ring for 80% CPU as now, but only while the court is open",
+    "Ring as soon as any single order of the day is not good",
+    "Ring when over 5% of the last 5 minutes' orders were not good"
+  ],
+  "correct": 3,
+  "explanation": "Test each change against both cases.\n\n1. **The stock count.** CPU is 97% for 25 minutes, but there are no orders. An alert on orders has nothing to ring for. A limit of 95% for 10 minutes is still passed.\n2. **The lunch.** CPU never went above 38%, because the workers were waiting. So no CPU limit, high or low, day or night, would catch it. But 37% of orders failed at 13:03, far over 5%.\n3. **A normal day.** 1 in 1,000 is 0.1%, well under 5%. An alert on every single order would ring on it.\n\nOnly the share of orders that are not good passes all three. High CPU is a possible cause, not a harm by itself: it belongs on the dashboard, where an engineer looks after the alarm. What wakes a person should be harm to customers that needs action now.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "the count holds 97% for 25 minutes, so it still rings, and at lunch CPU was at most 38%"
+    },
+    {
+      "option": 1,
+      "mistake": "the nights become quiet, but at lunch CPU was at most 38%, so it stays silent again"
+    },
+    {
+      "option": 2,
+      "mistake": "it catches the lunch, but 1 order in 1,000 is not good on a normal day, so it rings for nothing every day"
+    }
+  ],
+  "time_target_sec": 120,
+  "revision_card": {
+    "front": "What should wake an engineer?",
+    "back": "Harm that users feel and that needs action now; causes such as high CPU stay on the dashboard."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Stock ginne par bajne wala alarm",
+      "stem": "Ek alert engineer ko jagata hai: koi bhi server 1 minute tak 80% CPU se upar.\n\n- Pichhle mahine ye 30 raaton ko baja. Har baar wajah stock ki ginti thi, jo 25 minute tak 97% CPU leti hai, jab court band hota hai aur koi order nahi aata.\n- Table wale lunch me ye chup raha.\n- Aam din me lagbhag 1,000 me se 1 order good nahi hota, aur kisi ko kuch karna nahi padta.\n\nKaunsa badlaav bekaar calls band karega aur aisa lunch bhi pakdega?",
+      "passage": {
+        "id": "hld-food-court-dashboard",
+        "title": "Food court ka lunch",
+        "text": "Log 14 stalls par apne phone se order karte hain. Har order ke liye `order-api` ka ek worker ye steps ek ke baad ek karta hai:\n\n1. `stock` se poochta hai ki dish bachi hai ya nahi; `stock` ye `db` se padhta hai\n2. `pay` se paise lene ko kehta hai\n3. order ko `db` me likhta hai, jisse wo kitchen screen par bhi aa jaata hai\n\n`order-api` ke paas 40 workers hain. Worker aakhri step khatam hone tak apna order pakde rehta hai. Jis order ko 5 s ke andar khaali worker na mile, wo fail hota hai.\n\nCourt ka vaada: order **good** tab hai jab phone 4 s ke andar use confirmed dikha de.\n\nAnswer time ek average hai. Use poochne wala naapta hai, aur usme wo sab shaamil hai jiska bulaya gaya part khud intezaar karta hai.\n\n```text\n                          13:00 13:01 13:02 13:03 13:04\norders sent, a minute       600   600   600   600   600\nphone wait, slowest 5%, s   1.4   1.4   4.6    12    12\norders failed, %              0     0     0    37    42\norder-api busy workers       10    10    39    40    40\nstock answer time, ms       100   100  3000  6000  6000\npay answer time, ms         900   900   900   900   900\npay calls, a minute         600   600   570   350   350\ndb answer time, ms           20    20    20    20    20\ndb queries, a minute       1200  1200  1170   700   700\nhighest server CPU, %        38    38    36    30    30\n```\n\n\"Slowest 5%\" ka matlab: confirmed orders me se 5% ne kam se kam itna intezaar kiya."
+      },
+      "options": [
+        "Tab baje jab koi server 10 minute tak 95% CPU se upar rahe",
+        "Abhi ki tarah 80% CPU par baje, par sirf jab court khula ho",
+        "Tab baje jab din ka koi ek bhi order good na ho",
+        "Tab baje jab pichhle 5 minute ke 5% se zyada orders good na rahe hon"
+      ],
+      "explanation": "Har badlaav ko dono case par parkho.\n\n1. **Stock ki ginti.** CPU 25 minute tak 97% hai, par order ek bhi nahi. Orders wale alert ke paas bajne ki wajah hi nahi. 10 minute tak 95% ki limit phir bhi paar hoti hai.\n2. **Lunch.** CPU 38% se upar gaya hi nahi, kyunki workers intezaar kar rahe the. Isliye CPU ki koi limit, oonchi ya neechi, din ya raat, ise nahi pakadti. Par 13:03 par 37% orders fail hue, 5% se bahut zyada.\n3. **Aam din.** 1,000 me se 1 matlab 0.1%, 5% se kaafi kam. Har ek order par bajne wala alert is par bhi bajega.\n\nSirf good na rahe orders ka hissa teeno me paas hota hai. Zyada CPU ek mumkin wajah hai, apne aap me nuksaan nahi: uski jagah dashboard par hai, jahan engineer alarm ke baad dekhta hai. Insaan ko jagane wali cheez customers ka aisa nuksaan ho jis par abhi kuch karna zaroori hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "ginti 25 minute tak 97% par rehti hai, isliye ye phir bhi bajega, aur lunch me CPU zyada se zyada 38% tha"
+        },
+        {
+          "option": 1,
+          "mistake": "raatein shaant ho jaati hain, par lunch me CPU zyada se zyada 38% tha, isliye ye phir chup rahega"
+        },
+        {
+          "option": 2,
+          "mistake": "lunch pakda jaata hai, par aam din me bhi 1,000 me se 1 order good nahi hota, isliye ye roz bekaar bajega"
+        }
+      ],
+      "revision_card": {
+        "front": "Engineer ko kya jagaye?",
+        "back": "Users ka aisa nuksaan jis par abhi kuch karna ho; zyada CPU jaisi wajah dashboard par rahe."
+      }
+    }
+  }
+}

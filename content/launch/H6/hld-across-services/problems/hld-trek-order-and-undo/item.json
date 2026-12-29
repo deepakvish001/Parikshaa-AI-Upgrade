@@ -1,0 +1,107 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-trek-order-and-undo",
+  "version": 1,
+  "title": "Undo plan for a trek booking",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sd-hld",
+  "topic": "hld-across-services",
+  "tags": {
+    "topics": [
+      "system-design",
+      "microservices",
+      "failure-handling"
+    ],
+    "patterns": [
+      "saga",
+      "compensation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h6",
+      "module": "One action, many services",
+      "position": 2
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-weekend-trek",
+    "title": "A weekend trek",
+    "text": "A club sells 20 seats on each weekend trek. A booking service makes each booking by calling three other services, each with its own database. Payment and insurance belong to other companies. These are all the calls there are:\n\n- **Seat:** `take` keeps a seat until `release` gives it back.\n- **Payment:** `charge` takes the money. `refund` returns all of it, on any day.\n- **Insurance:** `issue` makes a policy, valid till the trek ends.\n- `take`, `charge` and `issue` can each be refused: trek full, card declined, health form rejected.\n- Any service can be down for a few minutes. Repeating a call with the same booking number has no second effect.\n- `issue` mostly answers in 3 seconds, but sometimes takes 10 minutes.\n- Nobody treks without a policy. The club pays the insurer for every policy made.\n- When a booking cannot be completed, the person gets all the money back without asking.\n- The booking service saves a completed booking in its own database, then sends an event to a queue. The mail service reads the queue and sends the joining letter. The queue has never lost an event that it accepted."
+  },
+  "stem": "The team may now choose the order of `take`, `charge` and `issue`. When a call is refused, the booking service undoes the calls before it, latest first. After any refusal, no seat may stay kept, no money may stay taken, and the club may not owe for a policy. Which plan, in the order written, manages this?",
+  "options": [
+    "`take` (undo: `release`), `issue` (undo: none), `charge` (undo: `refund`)",
+    "`issue` (undo: `refund`), `charge` (undo: `refund`), `take` (undo: `release`)",
+    "`take` (undo: `release`), `charge` (undo: `refund`), `issue` (undo: none)",
+    "`take` (undo: none), `charge` (undo: `refund`), `issue` (undo: none)"
+  ],
+  "correct": 2,
+  "explanation": "Match each call with one that reverses it:\n\n- `take` is reversed by `release`. It does not end by itself.\n- `charge` is reversed by `refund`, on any day.\n- `issue` has nothing. The policy stays valid, and the club pays for it.\n\nA step with no undo must come **last**, when nothing after it can be refused. Then a refusal at `take` leaves nothing to undo, a refusal at `charge` needs `release`, and a refusal at `issue` needs `refund` and then `release`. In that last case no policy was made.\n\nWith `issue` in the middle or at the start, a declined card or a full trek comes too late: the policy exists already. `refund` does not help, because it belongs to payment and only moves the person's money.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "a declined card comes after the policy is made, and the club has to pay for it"
+    },
+    {
+      "option": 1,
+      "mistake": "`refund` returns the person's money; the policy stays valid and the club still pays the insurer"
+    },
+    {
+      "option": 3,
+      "mistake": "a taken seat is kept until `release`, so a declined card leaves it blocked for nobody"
+    }
+  ],
+  "time_target_sec": 90,
+  "revision_card": {
+    "front": "Where does a step that cannot be undone go in a saga?",
+    "back": "Last, after every step that may still be refused."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Trek booking ka undo plan",
+      "stem": "Ab team `take`, `charge` aur `issue` ka order chun sakti hai. Koi call mana ho, to booking service usse pehle wali calls ko undo karti hai, sabse nayi pehle. Kisi bhi inkaar ke baad na koi seat ruki rahe, na paise kate rahein, na club par policy ka kharcha aaye. Likhe hue order me kaunsa plan ye kar paata hai?",
+      "passage": {
+        "id": "hld-weekend-trek",
+        "title": "Weekend ka trek",
+        "text": "Ek club har weekend trek par 20 seats bechta hai. Booking service har booking teen doosri services ko call karke banati hai, aur har ek ka apna database hai. Payment aur insurance doosri companies ki hain. Kul itni hi calls hain:\n\n- **Seat:** `take` ek seat rakhti hai, jab tak `release` use wapas na de.\n- **Payment:** `charge` paise leti hai. `refund` poore paise lautati hai, kisi bhi din.\n- **Insurance:** `issue` policy banati hai, jo trek khatam hone tak chalti hai.\n- `take`, `charge` aur `issue`, teeno mana ho sakti hain: trek full, card decline, health form reject.\n- Koi bhi service kuch minute band ho sakti hai. Wahi booking number lekar call dohrane se doosra asar nahi hota.\n- `issue` aksar 3 seconds me jawab deti hai, par kabhi 10 minutes lagte hain.\n- Bina policy ke koi trek par nahi jaata. Har bani hui policy ke paise club insurer ko deta hai.\n- Booking poori na ho sake, to insaan ko bina maange saare paise wapas milte hain.\n- Booking service poori hui booking apne database me save karti hai, phir queue me ek event bhejti hai. Mail service queue padh kar joining letter bhejti hai. Queue ne jo event le liya, wo aaj tak kabhi nahi khoya."
+      },
+      "options": [
+        "`take` (undo: `release`), `issue` (undo: none), `charge` (undo: `refund`)",
+        "`issue` (undo: `refund`), `charge` (undo: `refund`), `take` (undo: `release`)",
+        "`take` (undo: `release`), `charge` (undo: `refund`), `issue` (undo: none)",
+        "`take` (undo: none), `charge` (undo: `refund`), `issue` (undo: none)"
+      ],
+      "explanation": "Har call ke saath use ulatne wali call jodo:\n\n- `take` ko `release` ulatta hai. Wo apne aap khatam nahi hota.\n- `charge` ko `refund` ulatta hai, kisi bhi din.\n- `issue` ke liye kuch nahi hai. Policy chalti rehti hai aur club uske paise deta hai.\n\nJis step ka undo nahi, use **aakhir** me rakho, jab uske baad kuch mana ho hi na sake. Tab `take` par inkaar ho to undo karne ko kuch nahi, `charge` par ho to `release` chahiye, aur `issue` par ho to `refund` aur phir `release`. Is aakhri haal me policy bani hi nahi.\n\n`issue` beech me ya shuru me ho, to card decline ya full trek bahut der se pata chalta hai: policy ban chuki hai. `refund` kaam nahi aata, kyunki wo payment ka hai aur sirf insaan ke paise lautata hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "card decline policy banne ke baad hota hai, aur uske paise club ko dene padte hain"
+        },
+        {
+          "option": 1,
+          "mistake": "`refund` insaan ke paise lautata hai; policy chalti rehti hai aur club insurer ko paise deta hi hai"
+        },
+        {
+          "option": 3,
+          "mistake": "li hui seat `release` tak ruki rehti hai, isliye card decline hone par wo kisi ke kaam nahi aati"
+        }
+      ],
+      "revision_card": {
+        "front": "Jo step undo nahi ho sakta, wo saga me kahan aata hai?",
+        "back": "Aakhir me, un sab steps ke baad jo mana ho sakte hain."
+      }
+    }
+  }
+}

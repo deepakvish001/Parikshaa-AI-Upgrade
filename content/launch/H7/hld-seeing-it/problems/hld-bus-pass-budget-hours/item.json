@@ -1,0 +1,61 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-bus-pass-budget-hours",
+  "version": 1,
+  "title": "Hours until the error budget is gone",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-seeing-it",
+  "tags": {
+    "topics": [
+      "system-design",
+      "monitoring",
+      "reliability"
+    ],
+    "patterns": [
+      "error-budget",
+      "burn-rate"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h7",
+      "module": "Seeing it: metrics, logs, alerts",
+      "position": 5
+    }
+  ],
+  "kind": "numeric",
+  "stem": "A bus pass site promises that 99.5% of requests succeed over a fixed window of 28 days. The other 0.5% is its **error budget**. **Burn rate** is the share of requests failing now, divided by the share allowed to fail; at burn rate 1, a full budget lasts exactly 28 days.\n\nRequests come evenly all the time. With 20 days of the window left, 75% of the budget is left, and from now on 3% of requests fail. In how many hours is the budget gone?",
+  "answer": 84,
+  "tolerance": 1.68,
+  "unit": "hours",
+  "explanation": "1. **Burn rate:** 3% fail and 0.5% may fail, so 3 ÷ 0.5 = 6. The budget goes 6 times as fast as planned.\n2. **A full budget:** 28 days are 28 × 24 = 672 hours. At burn rate 6 it lasts 672 ÷ 6 = 112 hours.\n3. **What is left:** 75% of the budget lasts 0.75 × 112 = **84 hours**, which is 3.5 days.\n\nThat is well inside the 20 days left, so the promise breaks unless someone acts. The 20 days serve only for this check. They do not enter the sum, because the size of the budget comes from the whole window of 28 days.\n\nBurn rate is a good base for alerts: it says how soon the promise breaks, not only that something fails.\n\n**If you got another number**\n\n- 112: took the budget as full, but only 75% of it is left\n- 28: used the 25% already spent instead of the 75% that is left\n- 60: started from the 20 days left; burn rate 1 empties a full budget in the whole window of 28 days\n- 504: left out the burn rate, as if only 0.5% were failing",
+  "time_target_sec": 180,
+  "solver": "import json\nfrom fractions import Fraction\nper_hour = 1000\ntotal = per_hour * 24 * 28\nallowed = Fraction(5, 1000) * total\nleft = allowed * Fraction(75, 100)\nhours = 0\nwhile left > 0 and hours < 20 * 24:\n    left -= Fraction(3, 100) * per_hour\n    hours += 1\nassert left == 0\nprint(json.dumps({\"answer\": hours}))\n",
+  "revision_card": {
+    "front": "How long does an error budget last?",
+    "back": "Window ÷ burn rate × the share of the budget still left."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Error budget khatam hone me kitne ghante",
+      "stem": "Bus pass ki ek site ka vaada hai ki 28 din ki ek tay window me 99.5% requests safal hongi. Baaki 0.5% uska **error budget** hai. **Burn rate** matlab abhi fail ho rahi requests ka hissa, bhaag jitne hisse ko fail hone ki chhoot hai; burn rate 1 par poora budget theek 28 din chalta hai.\n\nRequests har waqt ek jaisi aati hain. Window ke 20 din baaki hain, budget ka 75% bacha hai, aur ab se 3% requests fail hoti hain. Budget kitne ghanton me khatam hoga?",
+      "unit": "ghante",
+      "explanation": "1. **Burn rate:** 3% fail ho rahi hain aur 0.5% ki chhoot hai, to 3 ÷ 0.5 = 6. Budget plan se 6 guna tez ja raha hai.\n2. **Poora budget:** 28 din matlab 28 × 24 = 672 ghante. Burn rate 6 par wo 672 ÷ 6 = 112 ghante chalega.\n3. **Jo bacha hai:** budget ka 75% chalega 0.75 × 112 = **84 ghante**, yaani 3.5 din.\n\nYe bache hue 20 din se bahut pehle hai, isliye koi kuch na kare to vaada tootega. 20 din sirf is jaanch ke kaam aate hain. Wo hisaab me nahi aate, kyunki budget ka size 28 din ki poori window se banta hai.\n\nAlerts ke liye burn rate achha aadhaar hai: wo batata hai ki vaada kitni jaldi tootega, sirf ye nahi ki kuch fail ho raha hai.\n\n**Agar tumhara number alag aaya**\n\n- 112: budget ko poora maan liya, jabki uska 75% hi bacha hai\n- 28: bache hue 75% ki jagah kharch ho chuka 25% le liya\n- 60: bache hue 20 din se shuru kiya; burn rate 1 poore budget ko 28 din ki poori window me khatam karta hai\n- 504: burn rate chhod diya, jaise sirf 0.5% fail ho rahi hon",
+      "revision_card": {
+        "front": "Error budget kitni der chalega?",
+        "back": "Window ÷ burn rate × budget ka bacha hua hissa."
+      }
+    }
+  }
+}

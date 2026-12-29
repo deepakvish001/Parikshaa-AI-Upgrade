@@ -1,0 +1,61 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-scholarship-tries-in-three-layers",
+  "version": 1,
+  "title": "Three layers that all keep trying",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-timeouts-and-retries",
+  "tags": {
+    "topics": [
+      "system-design",
+      "retries",
+      "overload"
+    ],
+    "patterns": [
+      "retry",
+      "retry-storm"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h7",
+      "module": "Timeouts and retries",
+      "position": 4
+    }
+  ],
+  "kind": "numeric",
+  "stem": "A scholarship form passes through a chain: the **phone app** calls the **form server**, which calls the **checking service**, which calls the **marks service**.\n\nThe first three each try three times: 3 attempts in all, the first one included. A layer makes its next attempt only after the last one has failed, and reports failure upwards after its 3rd. The marks service is down, so every attempt fails.\n\nA student taps \"Submit\" once. How many calls reach the marks service?",
+  "answer": 27,
+  "tolerance": 0,
+  "unit": "calls",
+  "explanation": "Follow the attempts down the chain.\n\n- The phone app makes 3 calls to the form server.\n- For each of them the form server makes 3 calls to the checking service: 3 × 3 = 9.\n- For each of those the checking service makes 3 calls to the marks service: 9 × 3 = **27**.\n\nAttempts in layers multiply; they do not add. One tap has become 27 calls, and they fall on a service that is already in trouble. With a thousand students that is 27,000 calls, which can keep the service from standing up again.\n\nThe usual cure is to let only one layer try again, and to have the others pass the failure up at once. Then the same tap costs 3 calls.\n\n**If you got another number**\n\n- 9: added the attempts of the layers, 3 + 3 + 3, but every attempt above starts a new set of 3 below\n- 64: read it as 3 more tries after the first, so 4 attempts in each layer\n- 3: counted only the attempts of the layer next to the marks service",
+  "time_target_sec": 120,
+  "solver": "import json\nreached = 0\ndef call(layer):\n    global reached\n    if layer == 3:\n        reached += 1\n        return False\n    for attempt in range(3):\n        if call(layer + 1):\n            return True\n    return False\ncall(0)\nprint(json.dumps({\"answer\": reached}))\n",
+  "revision_card": {
+    "front": "What happens when several layers each try again?",
+    "back": "Attempts multiply: with a attempts in each of k layers, up to a^k calls reach the last service."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Teen layers, teeno baar baar koshish karti hain",
+      "stem": "Scholarship ka form ek chain se guzarta hai: **phone app** **form server** ko call karti hai, wo **checking service** ko, aur wo **marks service** ko.\n\nPehle teeno me se har ek teen baar koshish karta hai: kul 3 attempts, pehla bhi isi me gina hai. Koi layer agla attempt tabhi karti hai jab pichhla fail ho chuka ho, aur 3rd ke baad upar failure batati hai. Marks service band hai, isliye har attempt fail hota hai.\n\nEk student ek baar \"Submit\" dabata hai. Marks service tak kitni calls pahunchti hain?",
+      "unit": "calls",
+      "explanation": "Attempts ko chain me neeche tak dekho.\n\n- Phone app form server ko 3 calls karti hai.\n- Unme se har ek ke liye form server checking service ko 3 calls karta hai: 3 × 3 = 9.\n- Unme se har ek ke liye checking service marks service ko 3 calls karti hai: 9 × 3 = **27**.\n\nLayers ke attempts guna hote hain, judte nahi. Ek tap 27 calls ban gaya, aur wo us service par girti hain jo pehle hi mushkil me hai. Hazaar students hon to 27,000 calls, jo service ko dobara khada hone se rok sakti hain.\n\nAam ilaaj ye hai ki sirf ek layer dobara koshish kare, aur baaki failure ko turant upar bhej dein. Tab usi tap me 3 calls lagti hain.\n\n**Agar tumhara number alag aaya**\n\n- 9: layers ke attempts jod diye, 3 + 3 + 3, par upar ka har attempt neeche 3 ka naya set shuru karta hai\n- 64: ise pehle ke baad 3 aur koshishein samjha, yaani har layer me 4 attempts\n- 3: sirf marks service se judi layer ke attempts gine",
+      "revision_card": {
+        "front": "Kai layers me har ek dobara koshish kare to kya hota hai?",
+        "back": "Attempts guna hote hain: k layers me a-a attempts hon to aakhri service tak a^k calls tak pahunchti hain."
+      }
+    }
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-ticket-bank-call-time-limit",
+  "version": 1,
+  "title": "How long to wait for the bank",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sd-hld",
+  "topic": "hld-timeouts-and-retries",
+  "tags": {
+    "topics": [
+      "system-design",
+      "timeouts",
+      "latency"
+    ],
+    "patterns": [
+      "timeout",
+      "percentiles"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h7",
+      "module": "Timeouts and retries",
+      "position": 2
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-kabaddi-ticket-bank",
+    "title": "The kabaddi ticket app and its bank",
+    "text": "An app sells tickets for a kabaddi league. A bank handles the money.\n\n- The app has **200 workers** in all. A worker takes a request, stays with it until it is finished, and then takes the next. If no worker is free, the request stands in a line.\n- These workers serve both payments and the match list. Only payments call the bank.\n- 20 new payments arrive every second.\n- A worker that is waiting for an answer uses almost no processor time.\n- The bank accepts at most **60 calls in any second** and refuses the others at once.\n\nOn a normal day the bank's good answers take this long:\n\n- 50% come within 0.4 s\n- 90% come within 0.9 s\n- 99% come within 2.1 s\n- all come within 9 s\n\nThe app makes three kinds of call. Each carries the order number.\n\n- `status` reads how a payment stands.\n- `pay` takes money from the buyer. The bank writes down the order number first, and answers a number it already has from its notes.\n- `refund` gives money to the buyer. The bank only prints the order number on the receipt.\n\nToday the bank is slow: every answer takes **40 seconds**."
+  },
+  "stem": "The team now sets one timeout for `pay`, planned for **normal days**. A payment makes a single `pay` call and no second try.\n\n- The buyer must see a result, good or bad, within 5 seconds of the tap. Everything apart from the bank call takes 1 second of that.\n- At most 1% of the bank's good answers may be cut off.\n\nWhich timeout meets both needs?",
+  "options": [
+    "`0.9 s`",
+    "`4.5 s`",
+    "`2.5 s`",
+    "`9 s`"
+  ],
+  "correct": 2,
+  "explanation": "Each need gives one end of a range.\n\n1. **From below:** at most 1% may be cut, so at least 99% of the good answers must be in. The table says that takes 2.1 seconds.\n2. **From above:** the buyer has 5 seconds and the rest of the work takes 1, so the bank call may take 5 − 1 = 4 seconds at most.\n\nThe timeout must lie from 2.1 to 4 seconds, and only 2.5 does.\n\nThe slowest answer ever seen (9 seconds) is a poor guide: it makes everybody's worst wait long to save a few calls. The usual time is a poor guide too, because it cuts calls that were about to succeed.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "only 90% of the good answers are in by then, so 10% are cut"
+    },
+    {
+      "option": 1,
+      "mistake": "cuts few good answers, but with the other 1 second the buyer may wait 5.5 seconds"
+    },
+    {
+      "option": 3,
+      "mistake": "cuts no good answer, but the buyer may wait 10 seconds"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\nwithin = [(50, 0.4), (90, 0.9), (99, 2.1), (100, 9)]\ngood = []\nfor t in (0.9, 2.5, 4.5, 9):\n    share = max([p for p, s in within if s <= t], default=0)\n    if 100 - share <= 1 and t + 1 <= 5:\n        good.append(t)\nassert len(good) == 1\nprint(json.dumps({\"answer\": \"`%s s`\" % good[0]}))\n",
+  "revision_card": {
+    "front": "Which two facts set a timeout?",
+    "back": "A high percentile of good answers from below, and the time the user has left from above."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Bank ka intezaar kitni der karein",
+      "stem": "Team ab `pay` ke liye ek timeout rakhti hai, **aam dino** ke hisaab se. Ek payment me `pay` ki ek hi call hoti hai, doosri koshish nahi.\n\n- Tap ke 5 seconds ke andar kharidaar ko nateeja dikhna chahiye, achha ho ya bura. Bank ki call ke alawa baaki sab isme se 1 second leta hai.\n- Bank ke sahi jawabon me se zyada se zyada 1% kat sakte hain.\n\nKaunsa timeout dono zarooratein poori karta hai?",
+      "passage": {
+        "id": "hld-kabaddi-ticket-bank",
+        "title": "Kabaddi ticket app aur uska bank",
+        "text": "Ek app kabaddi league ke tickets bechti hai. Paise ka kaam ek bank karta hai.\n\n- App ke paas kul **200 workers** hain. Worker ek request leta hai, poori hone tak usi ke saath rehta hai, phir agli leta hai. Koi worker khaali na ho to request line me lagti hai.\n- Yahi workers payments aur match list dono sambhalte hain. Bank ko call sirf payments karte hain.\n- Har second 20 naye payments aate hain.\n- Jawab ka intezaar karta worker processor ka samay lagbhag nahi leta.\n- Bank kisi bhi ek second me zyada se zyada **60 calls** leta hai aur baaki ko turant mana kar deta hai.\n\nAam din par bank ke sahi jawab itna samay lete hain:\n\n- 50% jawab 0.4 s ke andar\n- 90% jawab 0.9 s ke andar\n- 99% jawab 2.1 s ke andar\n- saare jawab 9 s ke andar\n\nApp teen tarah ki call karti hai. Har call me order number hota hai.\n\n- `status` padhta hai ki payment ka kya haal hai.\n- `pay` kharidaar se paise leta hai. Bank pehle order number likh leta hai, aur jo number uske paas pehle se hai uska jawab apne notes se deta hai.\n- `refund` kharidaar ko paise deta hai. Bank order number sirf raseed par chhaapta hai.\n\nAaj bank dheema hai: har jawab **40 seconds** leta hai."
+      },
+      "options": [
+        "`0.9 s`",
+        "`4.5 s`",
+        "`2.5 s`",
+        "`9 s`"
+      ],
+      "explanation": "Har zaroorat range ka ek sira deti hai.\n\n1. **Neeche se:** zyada se zyada 1% kat sakte hain, yaani kam se kam 99% sahi jawab aa jaane chahiye. Table ke hisaab se isme 2.1 seconds lagte hain.\n2. **Upar se:** kharidaar ke paas 5 seconds hain aur baaki kaam 1 leta hai, isliye bank ki call zyada se zyada 5 − 1 = 4 seconds le sakti hai.\n\nTimeout 2.1 se 4 seconds ke beech hona chahiye, aur aisa sirf 2.5 hai.\n\nSabse dheema jawab (9 seconds) dekh kar timeout rakhna theek nahi: thodi si calls bachane ke liye sabka sabse bura intezaar lamba ho jaata hai. Aam samay dekh kar rakhna bhi theek nahi, kyunki wo un calls ko kaat deta hai jo bas poori hone wali thin.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "tab tak sirf 90% sahi jawab aate hain, yaani 10% kat jaate hain"
+        },
+        {
+          "option": 1,
+          "mistake": "sahi jawab kam kat-te hain, par baaki 1 second jod kar kharidaar 5.5 seconds ruk sakta hai"
+        },
+        {
+          "option": 3,
+          "mistake": "koi sahi jawab nahi kat-ta, par kharidaar 10 seconds ruk sakta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Timeout kin do baaton se tay hota hai?",
+        "back": "Neeche se sahi jawabon ka ooncha percentile, upar se user ke paas bacha hua samay."
+      }
+    }
+  }
+}

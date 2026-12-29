@@ -1,0 +1,107 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-lunch-first-failure",
+  "version": 1,
+  "title": "Many rows moved, which part broke first",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-seeing-it",
+  "tags": {
+    "topics": [
+      "system-design",
+      "monitoring",
+      "debugging"
+    ],
+    "patterns": [
+      "root-cause",
+      "dependencies"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h7",
+      "module": "Seeing it: metrics, logs, alerts",
+      "position": 4
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-food-court-dashboard",
+    "title": "Lunch at the food court",
+    "text": "People order at 14 stalls from their phones. For each order, a worker of `order-api` does these steps, one after another:\n\n1. asks `stock` whether the dish is left; `stock` reads this from `db`\n2. asks `pay` to take the money\n3. writes the order to `db`, which also puts it on the kitchen screen\n\n`order-api` has 40 workers. A worker keeps its order until the last step ends. An order that finds no free worker within 5 s fails.\n\nThe court promises: an order is **good** when the phone shows it confirmed within 4 s.\n\nAn answer time is an average. The caller measures it, and it includes everything the called part waits for.\n\n```text\n                          13:00 13:01 13:02 13:03 13:04\norders sent, a minute       600   600   600   600   600\nphone wait, slowest 5%, s   1.4   1.4   4.6    12    12\norders failed, %              0     0     0    37    42\norder-api busy workers       10    10    39    40    40\nstock answer time, ms       100   100  3000  6000  6000\npay answer time, ms         900   900   900   900   900\npay calls, a minute         600   600   570   350   350\ndb answer time, ms           20    20    20    20    20\ndb queries, a minute       1200  1200  1170   700   700\nhighest server CPU, %        38    38    36    30    30\n```\n\n\"Slowest 5%\" means that 5% of the confirmed orders waited at least this long."
+  },
+  "stem": "6 rows of the table change in the same minute, 13:02, so the clock alone does not say where the trouble began. Use who waits for whom. Which part failed first, and which fact from the table supports it?",
+  "options": [
+    "`order-api`: its busy workers rose from 10 to 39 in one minute",
+    "`db`: its queries fell from 1200 to 700 and `stock` needs it",
+    "`stock`: its answers slowed while `db` kept answering in 20 ms",
+    "`pay`: its calls fell from 600 to 350 and it takes 900 ms"
+  ],
+  "correct": 2,
+  "explanation": "Follow the waiting from the phone downwards, and stop at the last part that is slow while everything it waits for is healthy.\n\n1. Phones wait for `order-api`. Its workers are full, but why? A worker is held for `stock` + `pay` + `db`: about 100 + 900 + 20 = 1,020 ms before, and 3,000 + 900 + 20 = 3,920 ms at 13:02. With 10 orders a second that is about 10 busy workers before and 39 after. The slower `stock` explains all of it.\n2. `stock` waits only for `db`, and `db` still answers in 20 ms. So the added time is made inside `stock`.\n\nThe falling rows are effects. When workers are stuck, fewer orders reach `pay` and `db`, so they get fewer calls, although each call is as quick as before. Adding workers would only let more orders wait for `stock`.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "each worker holds its order while it waits for `stock`, so slower answers alone fill the workers"
+    },
+    {
+      "option": 1,
+      "mistake": "it still answers in 20 ms; it gets fewer queries because fewer orders reach it"
+    },
+    {
+      "option": 3,
+      "mistake": "900 ms is its normal time, the same in every minute; calls fell because orders were stuck a step earlier"
+    }
+  ],
+  "time_target_sec": 150,
+  "revision_card": {
+    "front": "Many graphs moved together: where did it start?",
+    "back": "At the slow part whose own dependencies are all still healthy."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Kai rows hili, pehle kaunsa part bigda",
+      "stem": "6 rows ek hi minute, 13:02, par badalti hain, isliye sirf ghadi se pata nahi chalta ki gadbad kahan shuru hui. Dekho ki kaun kiska intezaar karta hai. Pehle kaunsa part bigda, aur table ki kaunsi baat ye dikhati hai?",
+      "passage": {
+        "id": "hld-food-court-dashboard",
+        "title": "Food court ka lunch",
+        "text": "Log 14 stalls par apne phone se order karte hain. Har order ke liye `order-api` ka ek worker ye steps ek ke baad ek karta hai:\n\n1. `stock` se poochta hai ki dish bachi hai ya nahi; `stock` ye `db` se padhta hai\n2. `pay` se paise lene ko kehta hai\n3. order ko `db` me likhta hai, jisse wo kitchen screen par bhi aa jaata hai\n\n`order-api` ke paas 40 workers hain. Worker aakhri step khatam hone tak apna order pakde rehta hai. Jis order ko 5 s ke andar khaali worker na mile, wo fail hota hai.\n\nCourt ka vaada: order **good** tab hai jab phone 4 s ke andar use confirmed dikha de.\n\nAnswer time ek average hai. Use poochne wala naapta hai, aur usme wo sab shaamil hai jiska bulaya gaya part khud intezaar karta hai.\n\n```text\n                          13:00 13:01 13:02 13:03 13:04\norders sent, a minute       600   600   600   600   600\nphone wait, slowest 5%, s   1.4   1.4   4.6    12    12\norders failed, %              0     0     0    37    42\norder-api busy workers       10    10    39    40    40\nstock answer time, ms       100   100  3000  6000  6000\npay answer time, ms         900   900   900   900   900\npay calls, a minute         600   600   570   350   350\ndb answer time, ms           20    20    20    20    20\ndb queries, a minute       1200  1200  1170   700   700\nhighest server CPU, %        38    38    36    30    30\n```\n\n\"Slowest 5%\" ka matlab: confirmed orders me se 5% ne kam se kam itna intezaar kiya."
+      },
+      "options": [
+        "`order-api`: iske busy workers ek minute me 10 se 39 ho gaye",
+        "`db`: iski queries 1200 se 700 ho gayi, aur `stock` ko iski zaroorat hai",
+        "`stock`: iske jawab slow hue, jabki `db` 20 ms me hi jawab deta raha",
+        "`pay`: iski calls 600 se 350 ho gayi, aur ye 900 ms leta hai"
+      ],
+      "explanation": "Phone se neeche ki taraf intezaar ka peechha karo, aur us aakhri part par ruko jo slow hai jabki wo jiska intezaar karta hai wo sab theek hai.\n\n1. Phones `order-api` ka intezaar karte hain. Uske workers bhare hain, par kyun? Worker `stock` + `pay` + `db` tak ruka rehta hai: pehle lagbhag 100 + 900 + 20 = 1,020 ms, aur 13:02 par 3,000 + 900 + 20 = 3,920 ms. Har second 10 orders ho to pehle lagbhag 10 busy workers, baad me 39. Slow `stock` se hi sab samajh aa jaata hai.\n2. `stock` sirf `db` ka intezaar karta hai, aur `db` ab bhi 20 ms me jawab deta hai. Yaani badha hua time `stock` ke andar hi banta hai.\n\nGirti hui rows asar hain. Workers atke hon to `pay` aur `db` tak kam orders pahunchte hain, isliye unhe kam calls milti hain, jabki har call pehle jitni hi tez hai. Workers badhane se bas aur zyada orders `stock` ka intezaar karenge.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "har worker `stock` ka intezaar karte hue order pakde rehta hai, isliye sirf slow jawab hi workers ko bhar dete hain"
+        },
+        {
+          "option": 1,
+          "mistake": "wo ab bhi 20 ms me jawab deta hai; queries isliye kam hain ki kam orders us tak pahunchte hain"
+        },
+        {
+          "option": 3,
+          "mistake": "900 ms iska aam time hai, har minute wahi; calls isliye giri ki orders ek step pehle atke the"
+        }
+      ],
+      "revision_card": {
+        "front": "Kai graphs ek saath hile: shuruaat kahan hui?",
+        "back": "Us slow part par, jo khud jinka intezaar karta hai wo sab theek hain."
+      }
+    }
+  }
+}

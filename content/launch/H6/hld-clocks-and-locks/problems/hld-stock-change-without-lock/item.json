@@ -1,0 +1,108 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-stock-change-without-lock",
+  "version": 1,
+  "title": "Taking packets off a shelf without a lock",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "sd-hld",
+  "topic": "hld-clocks-and-locks",
+  "tags": {
+    "topics": [
+      "system-design",
+      "locks",
+      "concurrency"
+    ],
+    "patterns": [
+      "conditional-update",
+      "optimistic-concurrency"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h6",
+      "module": "Clocks, locks and leases",
+      "position": 5
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-papad-warehouse",
+    "title": "The papad warehouse",
+    "text": "A papad maker's warehouse runs on three servers, `A`, `B` and `C`.\n\n- **Clocks:** each server stamps events with its own clock. A clock is at most **3 seconds** ahead of or behind the true time.\n- **Stock store:** one machine keeps a `count` and a `version` per shelf. It handles requests one at a time; each stored write adds 1 to `version`. A **plain write** is stored without any check. A **conditional write** names a version, and is refused if the shelf is at another.\n- **Lock service:** a server holds the shelf's lock while it counts the shelf. Each grant has a number, 1 higher than that shelf's last grant. Today a lock has no expiry.\n- **Shelf notes:** each server keeps its own copy and sends notes to the others later. A note carries a vector clock `[a, b, c]`. To write a note, a server adds 1 to its own place. To take in a note, it keeps the larger number in each place and adds nothing. Clock X is **before** Y if no place of X is larger and at least one is smaller. If neither is before the other, they are **at the same time**."
+  },
+  "stem": "Choose the steps that stay right with **no lock at all**. When packets leave a shelf, a server subtracts them from `count`. Several servers may do this for the same shelf at once, and every departure must be subtracted exactly 1 time.\n\nThe shelf always has enough packets. No server dies and every answer of the store arrives, but a server may pause between any two steps. Which steps are safe?",
+  "options": [
+    "Read `count` and `version` together, subtract, write if `version` is the same; if refused, send that result with the new `version`",
+    "Read `count` and `version` together, subtract, write if `version` is the same; if refused, start again from the read",
+    "Read `count`, subtract, then read `version`, and write if `version` is the same; if refused, start again from the read",
+    "Read `count` and `version` together, subtract, read `version` again, and do a plain write if it is the same; if not, start again"
+  ],
+  "correct": 1,
+  "explanation": "Take a shelf with 50 packets at version 8. `A` takes off 4 and `B` takes off 6. The right end is 40.\n\nBoth read 50 at version 8. `B` writes 44, and the version becomes 9. `A` offers 46 for version 8 and is refused. It reads again, gets 44 at version 9, and writes **40**.\n\nThe write is safe because the count and version belong together, and the store checks and writes in **one step**. The other ways break one of these:\n\n- Sending 46 again with version 9 loses the 6 packets of `B`.\n- Reading the version later can pair the old 50 with version 9.\n- A second look before a plain write leaves a gap after the look.\n\nSo no lock is needed for safety here. A lock can still save effort when the work is long, such as a 4 minute count that would have to be repeated.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "the result was worked out from the old count, so it wipes out the change that caused the refusal"
+    },
+    {
+      "option": 2,
+      "mistake": "a change between the two reads goes unseen: the version is new but the count is old"
+    },
+    {
+      "option": 3,
+      "mistake": "another server can write between the second read and the plain write, which checks nothing"
+    }
+  ],
+  "time_target_sec": 210,
+  "solver": "import json\ntexts = {\n    \"again\": \"Read `count` and `version` together, subtract, write if `version` is the same; if refused, start again from the read\",\n    \"resend\": \"Read `count` and `version` together, subtract, write if `version` is the same; if refused, send that result with the new `version`\",\n    \"late\": \"Read `count`, subtract, then read `version`, and write if `version` is the same; if refused, start again from the read\",\n    \"look\": \"Read `count` and `version` together, subtract, read `version` again, and do a plain write if it is the same; if not, start again\",\n}\ndef step(way, take, me, store):\n    \"\"\"one request to the store; me = (place, count read, version read)\"\"\"\n    at, c, v = me\n    count, version = store\n    if at == \"read\":\n        return ((\"version\", count, None) if way == \"late\" else (\"look\" if way == \"look\" else \"write\", count, version)), store\n    if at == \"version\":\n        return (\"write\", c, version), store\n    if at == \"look\":\n        return ((\"write\", c, v) if version == v else (\"read\", None, None)), store\n    if way == \"look\" or version == v:\n        return (\"done\", None, None), (c - take, version + 1)\n    return ((\"write\", c, version) if way == \"resend\" else (\"read\", None, None)), store\ndef ends(way):\n    start = ((\"read\", None, None), (\"read\", None, None), (50, 8))\n    seen, todo, out = {start}, [start], set()\n    while todo:\n        a, b, store = todo.pop()\n        if a[0] == b[0] == \"done\":\n            out.add(store[0])\n        nexts = []\n        if a[0] != \"done\":\n            m, s = step(way, 4, a, store)\n            nexts.append((m, b, s))\n        if b[0] != \"done\":\n            m, s = step(way, 6, b, store)\n            nexts.append((a, m, s))\n        for n in nexts:\n            if n not in seen:\n                seen.add(n)\n                todo.append(n)\n    return out\nsafe = [w for w in texts if ends(w) == {40}]\nassert len(safe) == 1\nprint(json.dumps({\"answer\": texts[safe[0]]}))\n",
+  "revision_card": {
+    "front": "How does a conditional update replace a lock?",
+    "back": "The store writes only if the version you read is still there; if not, read again and work it out again."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Bina lock ke shelf se packets ghatana",
+      "stem": "Wo steps chuno jo **bina kisi lock ke** bhi sahi rahein. Shelf se packets nikalne par server unhe `count` me se ghatata hai. Kai servers ek hi shelf ke liye ye ek saath kar sakte hain, aur har nikaasi theek 1 baar ghatni chahiye.\n\nShelf par packets hamesha kaafi hain. Koi server band nahi hota aur store ka har jawab pahunchta hai, par server kisi bhi step ke beech ruk sakta hai. Kaunse steps surakshit hain?",
+      "passage": {
+        "id": "hld-papad-warehouse",
+        "title": "Papad ka godown",
+        "text": "Ek papad banane wale ka godown teen servers par chalta hai: `A`, `B` aur `C`.\n\n- **Clocks:** har server events par apni clock ka time likhta hai. Clock asli time se zyada se zyada **3 seconds** aage ya peeche hoti hai.\n- **Stock store:** ek machine har shelf ka `count` aur `version` rakhti hai. Wo ek baar me ek hi request leti hai; store hua har write `version` me 1 jodta hai. **Plain write** bina kisi jaanch ke store hota hai. **Conditional write** ek version batata hai, aur shelf kisi aur version par ho to mana hota hai.\n- **Lock service:** shelf ginte waqt server uska lock pakde rakhta hai. Har grant ka ek number hai, us shelf ke pichhle grant se 1 zyada. Aaj lock ki koi expiry nahi hai.\n- **Shelf notes:** har server apni copy rakhta hai aur notes baaki ko baad me bhejta hai. Note ke saath vector clock `[a, b, c]` hoti hai. Note likhne ke liye server apni jagah me 1 jodta hai. Note lene par wo har jagah bada number rakhta hai aur kuch nahi jodta. Clock X, Y se **pehle** hai agar X ki koi jagah badi na ho aur kam se kam ek chhoti ho. Agar dono me se koi pehle nahi, to notes **ek hi samay** ke hain."
+      },
+      "options": [
+        "`count` aur `version` saath padho, ghatao, `version` wahi ho to likho; mana ho to wahi result naye `version` ke saath bhejo",
+        "`count` aur `version` saath padho, ghatao, `version` wahi ho to likho; mana ho to read se phir shuru karo",
+        "`count` padho, ghatao, phir `version` padho, aur `version` wahi ho to likho; mana ho to read se phir shuru karo",
+        "`count` aur `version` saath padho, ghatao, `version` dobara padho, aur wahi ho to plain write karo; nahi to phir shuru karo"
+      ],
+      "explanation": "Shelf par 50 packets, version 8. `A` ko 4 ghatane hain aur `B` ko 6. Sahi ant 40 hai.\n\nDono version 8 par 50 padhte hain. `B` 44 likhta hai, aur version 9 ho jaata hai. `A` version 8 ke liye 46 bhejta hai aur mana hota hai. Wo phir padhkar version 9 par 44 paata hai, aur **40** likhta hai.\n\nWrite surakshit hai kyunki count aur version ek saath ke hain, aur store jaanch aur write **ek hi step** me karta hai. Baaki tareeke inme se kuch todte hain:\n\n- 46 ko version 9 ke saath phir bhejne se `B` ke 6 packets ka hisaab kho jaata hai.\n- Version baad me padhne se purana 50 version 9 ke saath jud sakta hai.\n- Plain write se pehle dobara dekhne par, dekhne ke baad gap bachta hai.\n\nYaani yahan suraksha ke liye lock nahi chahiye. Lock lambe kaam me mehnat bacha sakta hai, jaise 4 minute ki ginti dobara na karni pade.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "result purane count se nikla tha, isliye wo usi badlaav ko mita deta hai jiski wajah se mana hua"
+        },
+        {
+          "option": 2,
+          "mistake": "dono reads ke beech ka badlaav dikhta nahi: version naya hai par count purana"
+        },
+        {
+          "option": 3,
+          "mistake": "doosre read aur plain write ke beech doosra server likh sakta hai, aur plain write kuch nahi jaanchta"
+        }
+      ],
+      "revision_card": {
+        "front": "Conditional update lock ki jagah kaise leta hai?",
+        "back": "Store tabhi likhta hai jab tumhara padha version wahi ho; nahi to phir padho aur phir se hisaab karo."
+      }
+    }
+  }
+}

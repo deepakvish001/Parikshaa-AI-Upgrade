@@ -1,0 +1,107 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-trek-two-phase-or-saga",
+  "version": 1,
+  "title": "Two-phase commit or a saga",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-across-services",
+  "tags": {
+    "topics": [
+      "system-design",
+      "microservices",
+      "consistency"
+    ],
+    "patterns": [
+      "two-phase-commit",
+      "saga"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h6",
+      "module": "One action, many services",
+      "position": 4
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-weekend-trek",
+    "title": "A weekend trek",
+    "text": "A club sells 20 seats on each weekend trek. A booking service makes each booking by calling three other services, each with its own database. Payment and insurance belong to other companies. These are all the calls there are:\n\n- **Seat:** `take` keeps a seat until `release` gives it back.\n- **Payment:** `charge` takes the money. `refund` returns all of it, on any day.\n- **Insurance:** `issue` makes a policy, valid till the trek ends.\n- `take`, `charge` and `issue` can each be refused: trek full, card declined, health form rejected.\n- Any service can be down for a few minutes. Repeating a call with the same booking number has no second effect.\n- `issue` mostly answers in 3 seconds, but sometimes takes 10 minutes.\n- Nobody treks without a policy. The club pays the insurer for every policy made.\n- When a booking cannot be completed, the person gets all the money back without asking.\n- The booking service saves a completed booking in its own database, then sends an event to a queue. The mail service reads the queue and sends the joining letter. The queue has never lost an event that it accepted."
+  },
+  "stem": "A teammate suggests two-phase commit: each service first votes yes and holds its change ready, and all of them commit only when the booking service says so. The other choice is a saga. Which one fits this booking, and for what reason?",
+  "options": [
+    "Saga, because it hides a half-made booking from other people until it is complete",
+    "Two-phase commit, because a policy cannot be taken back once it is made",
+    "Two-phase commit, because two people could otherwise be given the last seat",
+    "Saga, because payment and insurance have no call that votes and then waits"
+  ],
+  "correct": 3,
+  "explanation": "Two-phase commit needs something from **every** service: a call that says \"I can do it, and I will hold it until you decide\". Look at the list of calls. `charge` takes the money and `issue` makes the policy, both at once. The two services belong to other companies, so the club cannot add such a call.\n\nA saga asks for less: steps that finish by themselves, and undo steps for those that may need them. The calls here give just that, with `issue` placed last because it has no undo.\n\nThe price of a saga is that half-made bookings can be seen. A seat may look sold for some minutes and then come back. The club accepts this.\n\nEven with voting calls, two-phase commit would hold seats and money locked while the slowest service decides, here up to 10 minutes.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "a saga's steps show at once: a taken seat is gone for others before the money is in"
+    },
+    {
+      "option": 1,
+      "mistake": "a fair wish, but `issue` makes the policy at once, and the other company offers no way to hold it ready"
+    },
+    {
+      "option": 2,
+      "mistake": "`take` alone settles this inside the seat service, which refuses it when the trek is full"
+    }
+  ],
+  "time_target_sec": 120,
+  "revision_card": {
+    "front": "What must every service offer for two-phase commit?",
+    "back": "A call that votes yes and holds the change until told to commit or drop it."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Two-phase commit ya saga",
+      "stem": "Ek teammate two-phase commit ki salaah deta hai: har service pehle haan ka vote de aur apna badlaav taiyaar rakhe, aur sab tabhi commit karein jab booking service kahe. Doosra raasta saga hai. Is booking ke liye kaunsa sahi hai, aur kis wajah se?",
+      "passage": {
+        "id": "hld-weekend-trek",
+        "title": "Weekend ka trek",
+        "text": "Ek club har weekend trek par 20 seats bechta hai. Booking service har booking teen doosri services ko call karke banati hai, aur har ek ka apna database hai. Payment aur insurance doosri companies ki hain. Kul itni hi calls hain:\n\n- **Seat:** `take` ek seat rakhti hai, jab tak `release` use wapas na de.\n- **Payment:** `charge` paise leti hai. `refund` poore paise lautati hai, kisi bhi din.\n- **Insurance:** `issue` policy banati hai, jo trek khatam hone tak chalti hai.\n- `take`, `charge` aur `issue`, teeno mana ho sakti hain: trek full, card decline, health form reject.\n- Koi bhi service kuch minute band ho sakti hai. Wahi booking number lekar call dohrane se doosra asar nahi hota.\n- `issue` aksar 3 seconds me jawab deti hai, par kabhi 10 minutes lagte hain.\n- Bina policy ke koi trek par nahi jaata. Har bani hui policy ke paise club insurer ko deta hai.\n- Booking poori na ho sake, to insaan ko bina maange saare paise wapas milte hain.\n- Booking service poori hui booking apne database me save karti hai, phir queue me ek event bhejti hai. Mail service queue padh kar joining letter bhejti hai. Queue ne jo event le liya, wo aaj tak kabhi nahi khoya."
+      },
+      "options": [
+        "Saga, kyunki wo adhoori booking ko poora hone tak baaki logon se chhupa kar rakhta hai",
+        "Two-phase commit, kyunki bani hui policy wapas nahi li ja sakti",
+        "Two-phase commit, kyunki warna aakhri seat do logon ko mil sakti hai",
+        "Saga, kyunki payment aur insurance ke paas vote dekar rukne wali koi call nahi hai"
+      ],
+      "explanation": "Two-phase commit ko **har** service se ek cheez chahiye: aisi call jo kahe \"main kar sakti hoon, aur tumhare faisle tak rok kar rakhungi\". Calls ki list dekho. `charge` paise le leti hai aur `issue` policy bana deti hai, dono turant. Ye services doosri companies ki hain, isliye club aisi call jod nahi sakta.\n\nSaga kam maangta hai: steps jo apne aap poore hon, aur jinhe zaroorat ho unke undo steps. Yahan ki calls yahi deti hain, aur `issue` aakhir me aati hai kyunki uska undo nahi hai.\n\nSaga ki keemat ye hai ki adhoori bookings dikh sakti hain. Seat kuch minute biki hui dikhe aur phir laut aaye. Club ise maan leta hai.\n\nVote wali calls hoti bhi, to two-phase commit seats aur paise tab tak lock rakhta jab tak sabse dheemi service faisla kare, yahan 10 minutes tak.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "saga ke steps turant dikhte hain: li hui seat paise aane se pehle hi doosron ke liye chali jaati hai"
+        },
+        {
+          "option": 1,
+          "mistake": "chaah sahi hai, par `issue` policy turant bana deti hai, aur doosri company use taiyaar rakhne ka koi raasta nahi deti"
+        },
+        {
+          "option": 2,
+          "mistake": "ye `take` akele seat service ke andar tay kar deti hai, jo trek full hone par mana karti hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Two-phase commit ke liye har service me kya hona chahiye?",
+        "back": "Aisi call jo haan ka vote de aur commit ya cancel sunne tak badlaav rok kar rakhe."
+      }
+    }
+  }
+}

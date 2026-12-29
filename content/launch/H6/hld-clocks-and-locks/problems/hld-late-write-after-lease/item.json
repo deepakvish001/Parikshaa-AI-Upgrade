@@ -1,0 +1,108 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-late-write-after-lease",
+  "version": 1,
+  "title": "The sleeper that wakes up and writes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-clocks-and-locks",
+  "tags": {
+    "topics": [
+      "system-design",
+      "locks",
+      "failure"
+    ],
+    "patterns": [
+      "fencing-token",
+      "lease"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h6",
+      "module": "Clocks, locks and leases",
+      "position": 3
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-papad-warehouse",
+    "title": "The papad warehouse",
+    "text": "A papad maker's warehouse runs on three servers, `A`, `B` and `C`.\n\n- **Clocks:** each server stamps events with its own clock. A clock is at most **3 seconds** ahead of or behind the true time.\n- **Stock store:** one machine keeps a `count` and a `version` per shelf. It handles requests one at a time; each stored write adds 1 to `version`. A **plain write** is stored without any check. A **conditional write** names a version, and is refused if the shelf is at another.\n- **Lock service:** a server holds the shelf's lock while it counts the shelf. Each grant has a number, 1 higher than that shelf's last grant. Today a lock has no expiry.\n- **Shelf notes:** each server keeps its own copy and sends notes to the others later. A note carries a vector clock `[a, b, c]`. To write a note, a server adds 1 to its own place. To take in a note, it keeps the larger number in each place and adds nothing. Clock X is **before** Y if no place of X is larger and at least one is smaller. If neither is before the other, they are **at the same time**."
+  },
+  "stem": "Choose the change that never lets an old count replace a newer one. Locks now have a lease: when it ends, the lock service may grant the lock to another server. `A` got grant 41 and fell asleep before its plain write. The lease ended, `B` got grant 42 and wrote its count. Then `A` woke and wrote an old count over it.\n\nA server can fall asleep between any two of its steps, for any length of time, and does not notice it.",
+  "options": [
+    "Each write carries its server's time; the store refuses one earlier than it has already stored",
+    "Each write carries its grant number; the store refuses one lower than it has already stored",
+    "Each server looks at its clock just before it writes, and gives up if its lease has ended",
+    "Each lease is made 10 times longer than the longest sleep that the team has seen so far"
+  ],
+  "correct": 1,
+  "explanation": "The sleeper cannot protect the data, because it does not know that it slept. The check must sit **where the write lands**.\n\nThe lock service gives numbers that only grow. `B` wrote with 42, so the store remembers 42 for this shelf. When `A` arrives with 41, the store refuses it. It does not matter how long `A` slept or what its clock says. Such a number is called a **fencing token**.\n\nA look at the clock leaves a gap: `A` can fall asleep right after it. A server's time is worse, because `A` writes a fresh time on an old count. A longer lease makes the accident rarer, not impossible, and a dead holder then blocks the shelf for longer.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "A stamps its write after it wakes, so the old count carries a newer time; clocks also differ by seconds"
+    },
+    {
+      "option": 2,
+      "mistake": "it can fall asleep after the look and before the write; its clock can also be 3 seconds behind"
+    },
+    {
+      "option": 3,
+      "mistake": "a sleep can have any length, so a longer one than ever seen still brings the late write"
+    }
+  ],
+  "time_target_sec": 120,
+  "solver": "import json\nnames = {\n    \"grant\": \"Each write carries its grant number; the store refuses one lower than it has already stored\",\n    \"time\": \"Each write carries its server's time; the store refuses one earlier than it has already stored\",\n    \"look\": \"Each server looks at its clock just before it writes, and gives up if its lease has ended\",\n    \"long\": \"Each lease is made 10 times longer than the longest sleep that the team has seen so far\",\n}\ndef late_write_lands(rule, sleep_at, sleep, skew):\n    lease = 600 if rule == \"long\" else 60\n    now = 10\n    stamp = None\n    for step in (\"look\", \"stamp\", \"write\"):\n        if step == sleep_at:\n            now += sleep\n        if step == \"look\" and rule == \"look\" and now + skew >= lease:\n            return False\n        if step == \"stamp\":\n            stamp = now + skew\n    b_wrote = lease + 5\n    if now <= b_wrote:\n        return False\n    if rule == \"grant\":\n        return 41 >= 42\n    if rule == \"time\":\n        return stamp >= b_wrote\n    return True\nsafe = [r for r in names if not any(\n    late_write_lands(r, at, sleep, skew)\n    for at in (\"look\", \"stamp\", \"write\") for sleep in (0, 40, 100, 5000) for skew in (-3, 0, 3))]\nassert len(safe) == 1\nprint(json.dumps({\"answer\": names[safe[0]]}))\n",
+  "revision_card": {
+    "front": "A holder sleeps past its lease and then writes. What stops it?",
+    "back": "A fencing token: the store refuses a grant number lower than one it has already stored."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Neend se utha server aur uska write",
+      "stem": "Wo badlaav chuno jisse purana count kabhi naye count ki jagah na le sake. Ab lock par lease hai: lease khatm hone par lock service wahi lock doosre server ko de sakti hai. `A` ko grant 41 mila aur wo apne plain write se pehle so gaya. Lease khatm hui, `B` ko grant 42 mila aur usne apna count likha. Phir `A` utha aur uske upar purana count likh diya.\n\nServer apne kisi bhi step ke beech so sakta hai, kitni bhi der ke liye, aur use iska pata nahi chalta.",
+      "passage": {
+        "id": "hld-papad-warehouse",
+        "title": "Papad ka godown",
+        "text": "Ek papad banane wale ka godown teen servers par chalta hai: `A`, `B` aur `C`.\n\n- **Clocks:** har server events par apni clock ka time likhta hai. Clock asli time se zyada se zyada **3 seconds** aage ya peeche hoti hai.\n- **Stock store:** ek machine har shelf ka `count` aur `version` rakhti hai. Wo ek baar me ek hi request leti hai; store hua har write `version` me 1 jodta hai. **Plain write** bina kisi jaanch ke store hota hai. **Conditional write** ek version batata hai, aur shelf kisi aur version par ho to mana hota hai.\n- **Lock service:** shelf ginte waqt server uska lock pakde rakhta hai. Har grant ka ek number hai, us shelf ke pichhle grant se 1 zyada. Aaj lock ki koi expiry nahi hai.\n- **Shelf notes:** har server apni copy rakhta hai aur notes baaki ko baad me bhejta hai. Note ke saath vector clock `[a, b, c]` hoti hai. Note likhne ke liye server apni jagah me 1 jodta hai. Note lene par wo har jagah bada number rakhta hai aur kuch nahi jodta. Clock X, Y se **pehle** hai agar X ki koi jagah badi na ho aur kam se kam ek chhoti ho. Agar dono me se koi pehle nahi, to notes **ek hi samay** ke hain."
+      },
+      "options": [
+        "Har write apne server ka time laata hai; store ab tak store hue time se pehle ka time mana karta hai",
+        "Har write apna grant number laata hai; store ab tak store hue number se chhota number mana karta hai",
+        "Har server write se theek pehle apni clock dekhta hai, aur lease khatm ho chuki ho to ruk jaata hai",
+        "Har lease team ki ab tak dekhi sabse lambi neend se 10 guna lambi rakhi jaati hai"
+      ],
+      "explanation": "Soya hua server data ko nahi bacha sakta, kyunki use pata hi nahi ki wo soya tha. Jaanch **wahan honi chahiye jahan write pahunchta hai**.\n\nLock service ke number sirf badhte hain. `B` ne 42 ke saath likha, isliye store is shelf ke liye 42 yaad rakhta hai. `A` 41 lekar aata hai to store mana kar deta hai. `A` kitna soya ya uski clock kya kehti hai, isse fark nahi padta. Aise number ko **fencing token** kehte hain.\n\nClock dekhne me ek gap bachta hai: `A` theek uske baad so sakta hai. Server ka time aur bura hai, kyunki `A` purane count par taaza time likhta hai. Lambi lease se haadsa kam hota hai, khatm nahi, aur band holder shelf ko aur der tak rokta hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "A uthne ke baad time likhta hai, isliye purane count par naya time hota hai; clocks me seconds ka fark bhi hai"
+        },
+        {
+          "option": 2,
+          "mistake": "wo dekhne ke baad aur write se pehle so sakta hai; uski clock 3 seconds peeche bhi ho sakti hai"
+        },
+        {
+          "option": 3,
+          "mistake": "neend kitni bhi lambi ho sakti hai, isliye ab tak se lambi neend par wahi der wala write phir aayega"
+        }
+      ],
+      "revision_card": {
+        "front": "Holder lease ke baad tak soya aur phir likha. Use kaun rokta hai?",
+        "back": "Fencing token: store pehle store hue grant number se chhota number mana karta hai."
+      }
+    }
+  }
+}

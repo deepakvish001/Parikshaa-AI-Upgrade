@@ -1,0 +1,108 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-lock-of-a-dead-server",
+  "version": 1,
+  "title": "The shelf locked by a dead server",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-clocks-and-locks",
+  "tags": {
+    "topics": [
+      "system-design",
+      "locks",
+      "failure"
+    ],
+    "patterns": [
+      "lock-expiry",
+      "lease"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h6",
+      "module": "Clocks, locks and leases",
+      "position": 2
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-papad-warehouse",
+    "title": "The papad warehouse",
+    "text": "A papad maker's warehouse runs on three servers, `A`, `B` and `C`.\n\n- **Clocks:** each server stamps events with its own clock. A clock is at most **3 seconds** ahead of or behind the true time.\n- **Stock store:** one machine keeps a `count` and a `version` per shelf. It handles requests one at a time; each stored write adds 1 to `version`. A **plain write** is stored without any check. A **conditional write** names a version, and is refused if the shelf is at another.\n- **Lock service:** a server holds the shelf's lock while it counts the shelf. Each grant has a number, 1 higher than that shelf's last grant. Today a lock has no expiry.\n- **Shelf notes:** each server keeps its own copy and sends notes to the others later. A note carries a vector clock `[a, b, c]`. To write a note, a server adds 1 to its own place. To take in a note, it keeps the larger number in each place and adds nothing. Clock X is **before** Y if no place of X is larger and at least one is smaller. If neither is before the other, they are **at the same time**."
+  },
+  "stem": "Choose the change to the locks. Server `A` lost power for good while it held shelf 7's lock, and the shelf has been stuck since. The team wants two things:\n\n- after such a power cut, the shelf is free again within 5 minutes, with no person's help;\n- a healthy server never loses its lock in the middle of a count.\n\nA count takes up to 4 minutes. A healthy server never pauses, and its messages reach the lock service within 5 seconds. The lock service's timer is exact.",
+  "options": [
+    "A lock ends 2 minutes after it is granted; a longer count must take the lock afresh",
+    "A lock ends 10 minutes after it is granted; no count can ever run that long",
+    "A lock never ends by itself; a server that goes down releases it as its last step",
+    "A lock ends 60 seconds after its last renewal; holders renew every 20 seconds"
+  ],
+  "correct": 3,
+  "explanation": "Test each change against both needs.\n\n- **Dead holder:** renewals stop with the server. The lock ends about 60 seconds after the last one arrived, far inside 5 minutes.\n- **Healthy holder:** renewals leave every 20 seconds and take at most 5, so the service never waits more than 25 seconds for one. The lock lasts all 4 minutes.\n\nA single fixed time must be longer than the longest count and shorter than the wait after a crash. Here 2 minutes is too short, and 10 minutes is too long. Release as a last step works in a planned shutdown only, never in a power cut.\n\nRenewal separates \"how long is the work\" from \"how fast do we notice a death\". That is why it suits work of uneven length.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "a healthy count can take 4 minutes, so it loses the lock halfway"
+    },
+    {
+      "option": 1,
+      "mistake": "healthy counts are safe, but a server that dies early in its count keeps the shelf closed for more than 5 minutes"
+    },
+    {
+      "option": 2,
+      "mistake": "a power cut leaves no time for a last step, and this is how the shelf got stuck"
+    }
+  ],
+  "time_target_sec": 120,
+  "solver": "import json\nCOUNT, LIMIT, DELAY = 240, 300, 5\noptions = {\n    \"A lock ends 60 seconds after its last renewal; holders renew every 20 seconds\": (60, 20),\n    \"A lock ends 2 minutes after it is granted; a longer count must take the lock afresh\": (120, None),\n    \"A lock ends 10 minutes after it is granted; no count can ever run that long\": (600, None),\n    \"A lock never ends by itself; a server that goes down releases it as its last step\": (10 ** 9, None),\n}\ndef end_of_lock(ttl, every, alive_for):\n    \"\"\"the grant is at 0; the holder works for alive_for seconds; every message takes the longest delay\"\"\"\n    end = ttl\n    if every:\n        for sent in range(every, alive_for + 1, every):\n            if sent + DELAY < end:\n                end = sent + DELAY + ttl\n    return end\ngood = []\nfor text, (ttl, every) in options.items():\n    healthy = end_of_lock(ttl, every, COUNT) > COUNT\n    freed = all(end_of_lock(ttl, every, dies) - dies <= LIMIT for dies in range(COUNT + 1))\n    if healthy and freed:\n        good.append(text)\nassert len(good) == 1\nprint(json.dumps({\"answer\": good[0]}))\n",
+  "revision_card": {
+    "front": "How can a lock free itself soon after a crash and still last through long work?",
+    "back": "Give it a short expiry and let the living holder renew it."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Band server ke lock me phansi shelf",
+      "stem": "Locks me kaunsa badlaav karna hai, chuno. Server `A` ke paas shelf 7 ka lock tha, tabhi uski bijli hamesha ke liye chali gayi, aur shelf tab se atki hai. Team ko ye chahiye:\n\n- aisi bijli jaane ke baad shelf 5 minutes ke andar khud khaali ho, kisi insaan ki madad ke bina;\n- theek chal raha server ginti ke beech me apna lock kabhi na khoye.\n\nEk ginti me 4 minutes tak lagte hain. Theek chal raha server kabhi rukta nahi, aur uske messages 5 seconds ke andar lock service tak pahunchte hain. Lock service ka timer bilkul sahi hai.",
+      "passage": {
+        "id": "hld-papad-warehouse",
+        "title": "Papad ka godown",
+        "text": "Ek papad banane wale ka godown teen servers par chalta hai: `A`, `B` aur `C`.\n\n- **Clocks:** har server events par apni clock ka time likhta hai. Clock asli time se zyada se zyada **3 seconds** aage ya peeche hoti hai.\n- **Stock store:** ek machine har shelf ka `count` aur `version` rakhti hai. Wo ek baar me ek hi request leti hai; store hua har write `version` me 1 jodta hai. **Plain write** bina kisi jaanch ke store hota hai. **Conditional write** ek version batata hai, aur shelf kisi aur version par ho to mana hota hai.\n- **Lock service:** shelf ginte waqt server uska lock pakde rakhta hai. Har grant ka ek number hai, us shelf ke pichhle grant se 1 zyada. Aaj lock ki koi expiry nahi hai.\n- **Shelf notes:** har server apni copy rakhta hai aur notes baaki ko baad me bhejta hai. Note ke saath vector clock `[a, b, c]` hoti hai. Note likhne ke liye server apni jagah me 1 jodta hai. Note lene par wo har jagah bada number rakhta hai aur kuch nahi jodta. Clock X, Y se **pehle** hai agar X ki koi jagah badi na ho aur kam se kam ek chhoti ho. Agar dono me se koi pehle nahi, to notes **ek hi samay** ke hain."
+      },
+      "options": [
+        "Lock milne ke 2 minutes baad khatm hota hai; isse lambi ginti ko lock naye sire se lena padta hai",
+        "Lock milne ke 10 minutes baad khatm hota hai; koi ginti itni lambi chal hi nahi sakti",
+        "Lock khud kabhi khatm nahi hota; band hone wala server aakhri step me use chhod deta hai",
+        "Lock aakhri renewal ke 60 seconds baad khatm hota hai; holder har 20 seconds me renew karta hai"
+      ],
+      "explanation": "Har badlaav ko dono zarooraton par jaancho.\n\n- **Band holder:** server ke saath renewals bhi ruk jaate hain. Aakhri renewal pahunchne ke lagbhag 60 seconds baad lock khatm, yaani 5 minutes se bahut pehle.\n- **Theek holder:** renewal har 20 seconds me nikalta hai aur zyada se zyada 5 leta hai, isliye service ko 25 seconds se zyada intezaar nahi karna padta. Lock poore 4 minutes tikta hai.\n\nEk hi fixed time sabse lambi ginti se bada aur crash ke baad ke intezaar se chhota hona chahiye. Yahan 2 minutes kam hai, aur 10 minutes zyada. Aakhri step me chhodna sirf soch samajh kar band karne par chalta hai, bijli jaane par nahi.\n\nRenewal \"kaam kitna lamba hai\" ko \"band hone ka pata kitni jaldi chale\" se alag kar deta hai. Isliye ye wahan kaam aata hai jahan kaam kabhi chhota aur kabhi lamba hota hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "theek chal rahi ginti 4 minutes le sakti hai, isliye lock beech me chala jaata hai"
+        },
+        {
+          "option": 1,
+          "mistake": "theek ginti surakshit hai, par shuru me hi band hua server shelf ko 5 minutes se zyada band rakhta hai"
+        },
+        {
+          "option": 2,
+          "mistake": "bijli jaane par aakhri step chalta hi nahi, aur shelf aise hi atki thi"
+        }
+      ],
+      "revision_card": {
+        "front": "Lock crash ke baad jaldi khule aur lambe kaam me bhi tike, kaise?",
+        "back": "Chhoti expiry rakho, aur zinda holder use renew karta rahe."
+      }
+    }
+  }
+}

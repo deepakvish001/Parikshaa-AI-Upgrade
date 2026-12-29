@@ -1,0 +1,108 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-ticket-calls-safe-to-repeat",
+  "version": 1,
+  "title": "Which bank calls may go twice",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-timeouts-and-retries",
+  "tags": {
+    "topics": [
+      "system-design",
+      "retries",
+      "idempotency"
+    ],
+    "patterns": [
+      "retry",
+      "idempotency"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h7",
+      "module": "Timeouts and retries",
+      "position": 3
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-kabaddi-ticket-bank",
+    "title": "The kabaddi ticket app and its bank",
+    "text": "An app sells tickets for a kabaddi league. A bank handles the money.\n\n- The app has **200 workers** in all. A worker takes a request, stays with it until it is finished, and then takes the next. If no worker is free, the request stands in a line.\n- These workers serve both payments and the match list. Only payments call the bank.\n- 20 new payments arrive every second.\n- A worker that is waiting for an answer uses almost no processor time.\n- The bank accepts at most **60 calls in any second** and refuses the others at once.\n\nOn a normal day the bank's good answers take this long:\n\n- 50% come within 0.4 s\n- 90% come within 0.9 s\n- 99% come within 2.1 s\n- all come within 9 s\n\nThe app makes three kinds of call. Each carries the order number.\n\n- `status` reads how a payment stands.\n- `pay` takes money from the buyer. The bank writes down the order number first, and answers a number it already has from its notes.\n- `refund` gives money to the buyer. The bank only prints the order number on the receipt.\n\nToday the bank is slow: every answer takes **40 seconds**."
+  },
+  "stem": "A call timed out, and the app cannot tell whether the bank did the work. The app may send the same call again, with the same order number, but money must never move twice for one order. Which is the **full** list of calls that it may send again?",
+  "options": [
+    "`status`",
+    "`status`, `refund`",
+    "`status`, `pay`",
+    "`status`, `pay`, `refund`"
+  ],
+  "correct": 2,
+  "explanation": "After a timeout there are two cases: the call never arrived, or it was done and only the answer was lost. A second call must be harmless in both.\n\n- `status` only reads, so any number of calls changes nothing.\n- `pay` moves money, but the bank writes down the order number first. A second `pay` meets that number and gets its answer from the notes.\n- `refund` carries the number too, but the bank only prints it. If the first one was done, the second gives the money again.\n\nSo the full list is `status` and `pay`. What counts is not whether a call writes, nor whether it carries a number, but whether the **receiver** knows a repeat. For `refund`, the bank must first learn to check the number.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "safe but not full: the bank answers a second `pay` from its notes, so no money moves again"
+    },
+    {
+      "option": 1,
+      "mistake": "the bank only prints the order number of a `refund`, so a second one gives the money again"
+    },
+    {
+      "option": 3,
+      "mistake": "carrying an order number is not enough; for `refund` the bank never looks it up"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\ndef moved_after_two(call):\n    notes, moved = set(), 0\n    for _ in range(2):\n        if call == \"pay\" and \"order\" not in notes:\n            notes.add(\"order\")\n            moved += 1\n        elif call == \"refund\":\n            moved += 1\n    return moved\nsafe = [c for c in (\"status\", \"pay\", \"refund\") if moved_after_two(c) <= 1]\nprint(json.dumps({\"answer\": \", \".join(\"`%s`\" % c for c in safe)}))\n",
+  "revision_card": {
+    "front": "When may a call be sent again after a timeout?",
+    "back": "When it changes nothing, or when the receiver recognises the repeat and does not do the work again."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Bank ki kaunsi calls dobara ja sakti hain",
+      "stem": "Ek call ka timeout ho gaya, aur app ko pata nahi ki bank ne kaam kiya ya nahi. App wahi call usi order number ke saath dobara bhej sakti hai, par ek order ke liye paisa do baar kabhi nahi hilna chahiye. Jo calls wo dobara bhej sakti hai, unki **poori** list kaunsi hai?",
+      "passage": {
+        "id": "hld-kabaddi-ticket-bank",
+        "title": "Kabaddi ticket app aur uska bank",
+        "text": "Ek app kabaddi league ke tickets bechti hai. Paise ka kaam ek bank karta hai.\n\n- App ke paas kul **200 workers** hain. Worker ek request leta hai, poori hone tak usi ke saath rehta hai, phir agli leta hai. Koi worker khaali na ho to request line me lagti hai.\n- Yahi workers payments aur match list dono sambhalte hain. Bank ko call sirf payments karte hain.\n- Har second 20 naye payments aate hain.\n- Jawab ka intezaar karta worker processor ka samay lagbhag nahi leta.\n- Bank kisi bhi ek second me zyada se zyada **60 calls** leta hai aur baaki ko turant mana kar deta hai.\n\nAam din par bank ke sahi jawab itna samay lete hain:\n\n- 50% jawab 0.4 s ke andar\n- 90% jawab 0.9 s ke andar\n- 99% jawab 2.1 s ke andar\n- saare jawab 9 s ke andar\n\nApp teen tarah ki call karti hai. Har call me order number hota hai.\n\n- `status` padhta hai ki payment ka kya haal hai.\n- `pay` kharidaar se paise leta hai. Bank pehle order number likh leta hai, aur jo number uske paas pehle se hai uska jawab apne notes se deta hai.\n- `refund` kharidaar ko paise deta hai. Bank order number sirf raseed par chhaapta hai.\n\nAaj bank dheema hai: har jawab **40 seconds** leta hai."
+      },
+      "options": [
+        "`status`",
+        "`status`, `refund`",
+        "`status`, `pay`",
+        "`status`, `pay`, `refund`"
+      ],
+      "explanation": "Timeout ke baad do haalat ho sakti hain: call pahunchi hi nahi, ya kaam ho gaya aur sirf jawab kho gaya. Doosri call dono me nuksaan na kare.\n\n- `status` sirf padhta hai, isliye kitni bhi calls se kuch nahi badalta.\n- `pay` paisa hilata hai, par bank pehle order number likh leta hai. Doosre `pay` ka number wahan mil jaata hai aur jawab notes se aata hai.\n- `refund` me bhi number hota hai, par bank use sirf chhaapta hai. Pehla ho chuka ho to doosra paise phir de deta hai.\n\nIsliye poori list `status` aur `pay` hai. Sawaal ye nahi ki call kuch likhti hai ya number saath le jaati hai, balki ye ki **lene wala** dobara aayi call ko pehchanta hai ya nahi. `refund` ke liye pehle bank ko number jaanchna seekhna hoga.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "surakshit hai par poori nahi: doosre `pay` ka jawab bank apne notes se deta hai, paisa dobara nahi hilta"
+        },
+        {
+          "option": 1,
+          "mistake": "`refund` ka order number bank sirf chhaapta hai, isliye doosri call paise phir de deti hai"
+        },
+        {
+          "option": 3,
+          "mistake": "order number saath hona kaafi nahi; `refund` me bank use kabhi dhoondhta hi nahi"
+        }
+      ],
+      "revision_card": {
+        "front": "Timeout ke baad call dobara kab bhej sakte hain?",
+        "back": "Jab wo kuch badalti na ho, ya lene wala dobara aayi call pehchan kar kaam phir se na kare."
+      }
+    }
+  }
+}

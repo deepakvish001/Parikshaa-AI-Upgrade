@@ -1,0 +1,61 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-temple-pass-service-chain",
+  "version": 1,
+  "title": "A temple pass needs three services",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sd-hld",
+  "topic": "hld-availability-numbers",
+  "tags": {
+    "topics": [
+      "system-design",
+      "availability",
+      "estimation"
+    ],
+    "patterns": [
+      "availability",
+      "chain"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h7",
+      "module": "Availability numbers",
+      "position": 2
+    }
+  ],
+  "kind": "numeric",
+  "stem": "A temple gives visit passes online. A booking works only if the login (up 98% of the time), the slot list (95%) and the payment (96%) are all up at that moment. An SMS service (90%) sends a reminder the next day; no booking waits for it. All failures are independent. What percentage of the time can a pass be booked? Round to 2 decimals.",
+  "answer": 89.38,
+  "tolerance": 0.05,
+  "unit": "%",
+  "explanation": "A booking needs the login **and** the slot list **and** the payment. When failures are independent, \"and\" means multiply:\n\n- 0.98 × 0.95 = 0.931\n- 0.931 × 0.96 = 0.89376, which is **89.38%**\n\nThe result is lower than the weakest service, 95%. Every service that a request must wait for takes away a little more.\n\nThe SMS service stays out. If it is down, the pass is still booked and only the reminder suffers. That is a design lesson too: moving a step out of the request keeps its failures away from the user. If each booking had to wait for the SMS, only 80.44% would be left.\n\n**If you got another number**\n\n- 95: took the weakest service alone; the other services also fail, mostly at other times\n- 89: added the down shares 2 + 5 + 4, which counts the moments when two services are down together twice\n- 80.44: put the SMS service into the chain too, though no booking waits for it\n- 96.33: took the average, as if a good service could make up for a bad one",
+  "time_target_sec": 90,
+  "solver": "import json\nfrom itertools import product\n# Out of 100 x 100 x 100 equally likely moments, count those with every needed service up.\ngood = sum(1 for a, b, c in product(range(100), repeat=3) if a < 98 and b < 95 and c < 96)\nprint(json.dumps({\"answer\": round(good / 10000, 2)}))\n",
+  "revision_card": {
+    "front": "What is the availability of services that a request needs one after another?",
+    "back": "The product of their availabilities, always lower than the weakest one (if failures are independent)."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Mandir ke pass ko teen services chahiye",
+      "stem": "Ek mandir darshan ke pass online deta hai. Booking tabhi hoti hai jab login (98% time chalu), slot list (95%) aur payment (96%) us pal saare chalu hon. Ek SMS service (90%) agle din reminder bhejti hai; koi booking uska intezaar nahi karti. Saare failures independent hain. Kitne percent time pass book ho sakta hai? 2 decimals tak round karo.",
+      "unit": "%",
+      "explanation": "Booking ko login **aur** slot list **aur** payment chahiye. Failures independent hon to \"aur\" ka matlab guna:\n\n- 0.98 × 0.95 = 0.931\n- 0.931 × 0.96 = 0.89376, yaani **89.38%**\n\nYe sabse kamzor service ke 95% se bhi kam hai. Request ko jis bhi service ka intezaar karna pade, wo thoda aur kaat leti hai.\n\nSMS service bahar rehti hai. Wo band ho tab bhi pass book hota hai, bas reminder par asar padta hai. Isme design ki seekh bhi hai: koi step request se bahar nikaal do, to uske failures user tak nahi pahunchte. Har booking ko SMS ka intezaar karna padta, to sirf 80.44% bachta.\n\n**Agar tumhara number alag aaya**\n\n- 95: sirf sabse kamzor service li; baaki services bhi fail hoti hain, aur zyada tar alag waqt par\n- 89: band rehne ke hisse 2 + 5 + 4 jod diye; jin palon me do services saath band hain wo do baar gin gaye\n- 80.44: SMS service ko bhi chain me daal diya, jabki koi booking uska intezaar nahi karti\n- 96.33: average le liya, jaise achchhi service kharab wali ki kami poori kar degi",
+      "revision_card": {
+        "front": "Request ko ek ke baad ek kai services chahiye, to availability kitni?",
+        "back": "Sabki availability ka guna, jo sabse kamzor se bhi kam hota hai (failures independent hon to)."
+      }
+    }
+  }
+}

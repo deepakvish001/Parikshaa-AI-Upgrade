@@ -1,0 +1,108 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-certain-order-of-events",
+  "version": 1,
+  "title": "Which order the log really proves",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sd-hld",
+  "topic": "hld-clocks-and-locks",
+  "tags": {
+    "topics": [
+      "system-design",
+      "clocks",
+      "ordering"
+    ],
+    "patterns": [
+      "clock-skew",
+      "happens-before"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h6",
+      "module": "Clocks, locks and leases",
+      "position": 1
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-papad-warehouse",
+    "title": "The papad warehouse",
+    "text": "A papad maker's warehouse runs on three servers, `A`, `B` and `C`.\n\n- **Clocks:** each server stamps events with its own clock. A clock is at most **3 seconds** ahead of or behind the true time.\n- **Stock store:** one machine keeps a `count` and a `version` per shelf. It handles requests one at a time; each stored write adds 1 to `version`. A **plain write** is stored without any check. A **conditional write** names a version, and is refused if the shelf is at another.\n- **Lock service:** a server holds the shelf's lock while it counts the shelf. Each grant has a number, 1 higher than that shelf's last grant. Today a lock has no expiry.\n- **Shelf notes:** each server keeps its own copy and sends notes to the others later. A note carries a vector clock `[a, b, c]`. To write a note, a server adds 1 to its own place. To take in a note, it keeps the larger number in each place and adds nothing. Clock X is **before** Y if no place of X is larger and at least one is smaller. If neither is before the other, they are **at the same time**."
+  },
+  "stem": "Find the order that this log proves. Each stamp comes from the clock of the server named beside it.\n\n```text\nE1  A  10:15:02  sends B a message: shelf 7 is counted\nE2  B  10:15:00  receives that message\nE3  C  10:15:05  marks shelf 7 as empty\n```\n\nWhich statement is certain?",
+  "options": [
+    "`E1` happened before `E2`",
+    "`E2` happened before `E1`",
+    "`E2` happened before `E3`",
+    "No order here is certain"
+  ],
+  "correct": 0,
+  "explanation": "One clock may be 3 seconds ahead while another is 3 seconds behind. So stamps from different servers prove an order only when they are **more than 6 seconds** apart. No pair here is.\n\n- `E2` and `E3` are 5 seconds apart. If B is 3 seconds behind, `E2` truly happened at 10:15:03. If C is 3 seconds ahead, `E3` truly happened at 10:15:02, which is earlier.\n- `E1` and `E2` are joined by a message. It cannot arrive before it is sent, so `E1` came first, although its stamp is later.\n\nThe odd stamps only show that the clocks of A and B disagree. Cause and effect gives an order that no clock error can break.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "trusts the stamps, but the clocks of A and B can differ by up to 6 seconds, and E2 is the arrival of what E1 sent"
+    },
+    {
+      "option": 2,
+      "mistake": "the stamps are 5 seconds apart, and two clocks can differ by up to 6"
+    },
+    {
+      "option": 3,
+      "mistake": "true of the stamps alone, but the message ties E1 to E2"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\nfrom itertools import product\nstamp = {\"E1\": 2, \"E2\": 0, \"E3\": 5}\nhalf = [x / 2 for x in range(-6, 7)]\nworlds = []\nfor a, b, c in product(half, repeat=3):\n    t = {\"E1\": stamp[\"E1\"] - a, \"E2\": stamp[\"E2\"] - b, \"E3\": stamp[\"E3\"] - c}\n    if t[\"E1\"] < t[\"E2\"]:\n        worlds.append(t)\nclaims = [(\"E1\", \"E2\"), (\"E2\", \"E1\"), (\"E2\", \"E3\")]\nsure = [p for p in claims if all(t[p[0]] < t[p[1]] for t in worlds)]\nassert worlds and len(sure) == 1\nprint(json.dumps({\"answer\": \"`%s` happened before `%s`\" % sure[0]}))\n",
+  "revision_card": {
+    "front": "When do stamps from two servers prove an order?",
+    "back": "Only when they differ by more than both clock errors together. A message proves it without any clock."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Log kaunsa kram pakka batata hai",
+      "stem": "Wo kram dhoondho jo ye log saabit karta hai. Har time usi server ki clock ka hai jo uske saath likha hai.\n\n```text\nE1  A  10:15:02  sends B a message: shelf 7 is counted\nE2  B  10:15:00  receives that message\nE3  C  10:15:05  marks shelf 7 as empty\n```\n\nKaunsi baat pakki hai?",
+      "passage": {
+        "id": "hld-papad-warehouse",
+        "title": "Papad ka godown",
+        "text": "Ek papad banane wale ka godown teen servers par chalta hai: `A`, `B` aur `C`.\n\n- **Clocks:** har server events par apni clock ka time likhta hai. Clock asli time se zyada se zyada **3 seconds** aage ya peeche hoti hai.\n- **Stock store:** ek machine har shelf ka `count` aur `version` rakhti hai. Wo ek baar me ek hi request leti hai; store hua har write `version` me 1 jodta hai. **Plain write** bina kisi jaanch ke store hota hai. **Conditional write** ek version batata hai, aur shelf kisi aur version par ho to mana hota hai.\n- **Lock service:** shelf ginte waqt server uska lock pakde rakhta hai. Har grant ka ek number hai, us shelf ke pichhle grant se 1 zyada. Aaj lock ki koi expiry nahi hai.\n- **Shelf notes:** har server apni copy rakhta hai aur notes baaki ko baad me bhejta hai. Note ke saath vector clock `[a, b, c]` hoti hai. Note likhne ke liye server apni jagah me 1 jodta hai. Note lene par wo har jagah bada number rakhta hai aur kuch nahi jodta. Clock X, Y se **pehle** hai agar X ki koi jagah badi na ho aur kam se kam ek chhoti ho. Agar dono me se koi pehle nahi, to notes **ek hi samay** ke hain."
+      },
+      "options": [
+        "`E1`, `E2` se pehle hua",
+        "`E2`, `E1` se pehle hua",
+        "`E2`, `E3` se pehle hua",
+        "Yahan koi kram pakka nahi hai"
+      ],
+      "explanation": "Ek clock 3 seconds aage aur doosri 3 seconds peeche ho sakti hai. Isliye alag servers ke stamps kram tabhi saabit karte hain jab unme **6 seconds se zyada** ka fark ho. Yahan kisi jodi me itna nahi hai.\n\n- `E2` aur `E3` me 5 seconds ka fark hai. B 3 seconds peeche ho to `E2` asal me 10:15:03 par hua. C 3 seconds aage ho to `E3` asal me 10:15:02 par hua, yaani pehle.\n- `E1` aur `E2` ek message se jude hain. Message bheje jaane se pehle pahunch nahi sakta, isliye `E1` pehle hua, chahe uska stamp baad ka hai.\n\nUlte stamps sirf ye dikhate hain ki A aur B ki clocks alag chal rahi hain. Kaaran aur asar se mila kram clock ki koi galti nahi tod sakti.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "stamps par bharosa kiya, par A aur B ki clocks me 6 seconds tak ka fark ho sakta hai, aur E2 usi message ka pahunchna hai jo E1 ne bheja"
+        },
+        {
+          "option": 2,
+          "mistake": "stamps me 5 seconds ka fark hai, aur dono clocks me 6 tak ka fark ho sakta hai"
+        },
+        {
+          "option": 3,
+          "mistake": "sirf stamps dekho to sahi, par message E1 ko E2 se jodta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Alag servers ke stamps kram kab saabit karte hain?",
+        "back": "Jab fark dono clocks ki galti ke jod se zyada ho. Message bina clock ke hi kram saabit karta hai."
+      }
+    }
+  }
+}

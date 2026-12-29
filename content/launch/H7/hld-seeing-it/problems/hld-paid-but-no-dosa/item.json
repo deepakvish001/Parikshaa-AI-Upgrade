@@ -1,0 +1,108 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-paid-but-no-dosa",
+  "version": 1,
+  "title": "Paid, but the kitchen never saw it",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sd-hld",
+  "topic": "hld-seeing-it",
+  "tags": {
+    "topics": [
+      "system-design",
+      "monitoring",
+      "debugging"
+    ],
+    "patterns": [
+      "logs",
+      "traces",
+      "metrics"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h7",
+      "module": "Seeing it: metrics, logs, alerts",
+      "position": 2
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-food-court-dashboard",
+    "title": "Lunch at the food court",
+    "text": "People order at 14 stalls from their phones. For each order, a worker of `order-api` does these steps, one after another:\n\n1. asks `stock` whether the dish is left; `stock` reads this from `db`\n2. asks `pay` to take the money\n3. writes the order to `db`, which also puts it on the kitchen screen\n\n`order-api` has 40 workers. A worker keeps its order until the last step ends. An order that finds no free worker within 5 s fails.\n\nThe court promises: an order is **good** when the phone shows it confirmed within 4 s.\n\nAn answer time is an average. The caller measures it, and it includes everything the called part waits for.\n\n```text\n                          13:00 13:01 13:02 13:03 13:04\norders sent, a minute       600   600   600   600   600\nphone wait, slowest 5%, s   1.4   1.4   4.6    12    12\norders failed, %              0     0     0    37    42\norder-api busy workers       10    10    39    40    40\nstock answer time, ms       100   100  3000  6000  6000\npay answer time, ms         900   900   900   900   900\npay calls, a minute         600   600   570   350   350\ndb answer time, ms           20    20    20    20    20\ndb queries, a minute       1200  1200  1170   700   700\nhighest server CPU, %        38    38    36    30    30\n```\n\n\"Slowest 5%\" means that 5% of the confirmed orders waited at least this long."
+  },
+  "stem": "The team keeps three records, each for 7 days:\n\n- **metrics**: the rows of the table, one number a minute\n- **logs**: one line for every step that a part starts, ends or fails, with the order number\n- **traces**: a timed picture of all steps, for 1 order in every 100, picked at random\n\nA customer paid for order 4182 about 20 minutes ago, but the kitchen never saw it. Where should the engineer look first to learn at which step this order stopped?",
+  "options": [
+    "In the logs, searching all parts for the number 4182",
+    "In the traces, opening the picture of order 4182",
+    "In the metrics, reading `db` answer time for that minute",
+    "In the metrics, comparing `pay` calls with orders sent"
+  ],
+  "correct": 0,
+  "explanation": "The question is about **one known order**, so the record must have that order in it for sure.\n\n- Logs have a line for every step of every order, with its number. A search for 4182 shows `pay` ending and then what happened at the write to `db`: a failure, or a start with no end.\n- A trace would be the nicest view, all steps in one picture. But only 1 order in 100 has one. The chance that 4182 is among them is 1%.\n- Metrics add up all orders of a minute. They answer \"how many\" and \"how slow\", never \"which one\".\n\nA usual path in a big failure is metric first (something is wrong), then trace (which step is slow), then log (what exactly happened). Here the customer has already told us which order is wrong, so we start at the log.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "only 1 order in 100 has a trace, so most likely there is no picture of this one"
+    },
+    {
+      "option": 2,
+      "mistake": "one number a minute covers hundreds of orders and names none of them"
+    },
+    {
+      "option": 3,
+      "mistake": "it could show how many orders are missing, but not where order 4182 stopped"
+    }
+  ],
+  "time_target_sec": 90,
+  "revision_card": {
+    "front": "Metric, trace or log for one known order?",
+    "back": "The log, when every order is logged with its number and traces are only a sample."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Paise kate, kitchen ko pata nahi",
+      "stem": "Team teen record rakhti hai, har ek 7 din tak:\n\n- **metrics**: table ki rows, har minute ka ek number\n- **logs**: koi part jo bhi step shuru kare, khatam kare ya jisme fail ho, uski ek line, order number ke saath\n- **traces**: saare steps ki time ke saath tasveer, har 100 me se 1 order ki, jo random chuna jaata hai\n\nEk customer ne lagbhag 20 minute pehle order 4182 ke paise diye, par kitchen ne use kabhi dekha hi nahi. Ye order kis step par ruka, ye jaanne ke liye engineer sabse pehle kahan dekhe?",
+      "passage": {
+        "id": "hld-food-court-dashboard",
+        "title": "Food court ka lunch",
+        "text": "Log 14 stalls par apne phone se order karte hain. Har order ke liye `order-api` ka ek worker ye steps ek ke baad ek karta hai:\n\n1. `stock` se poochta hai ki dish bachi hai ya nahi; `stock` ye `db` se padhta hai\n2. `pay` se paise lene ko kehta hai\n3. order ko `db` me likhta hai, jisse wo kitchen screen par bhi aa jaata hai\n\n`order-api` ke paas 40 workers hain. Worker aakhri step khatam hone tak apna order pakde rehta hai. Jis order ko 5 s ke andar khaali worker na mile, wo fail hota hai.\n\nCourt ka vaada: order **good** tab hai jab phone 4 s ke andar use confirmed dikha de.\n\nAnswer time ek average hai. Use poochne wala naapta hai, aur usme wo sab shaamil hai jiska bulaya gaya part khud intezaar karta hai.\n\n```text\n                          13:00 13:01 13:02 13:03 13:04\norders sent, a minute       600   600   600   600   600\nphone wait, slowest 5%, s   1.4   1.4   4.6    12    12\norders failed, %              0     0     0    37    42\norder-api busy workers       10    10    39    40    40\nstock answer time, ms       100   100  3000  6000  6000\npay answer time, ms         900   900   900   900   900\npay calls, a minute         600   600   570   350   350\ndb answer time, ms           20    20    20    20    20\ndb queries, a minute       1200  1200  1170   700   700\nhighest server CPU, %        38    38    36    30    30\n```\n\n\"Slowest 5%\" ka matlab: confirmed orders me se 5% ne kam se kam itna intezaar kiya."
+      },
+      "options": [
+        "Logs me, saare parts me number 4182 khoj kar",
+        "Traces me, order 4182 ki tasveer khol kar",
+        "Metrics me, us minute ka `db` answer time padh kar",
+        "Metrics me, `pay` calls ko bheje gaye orders se mila kar"
+      ],
+      "explanation": "Sawaal **ek jaane hue order** ka hai, isliye record me wo order pakka hona chahiye.\n\n- Logs me har order ke har step ki line hai, uske number ke saath. 4182 khojne par `pay` khatam hota dikhega, aur phir `db` me likhte waqt kya hua: fail hua, ya shuru hua aur khatam nahi hua.\n- Trace sabse achha dikhta, saare steps ek tasveer me. Par wo 100 me se 1 order ka hi hota hai. 4182 ke usme hone ka chance 1% hai.\n- Metrics ek minute ke saare orders ko jod dete hain. Wo \"kitne\" aur \"kitna slow\" batate hain, \"kaunsa\" kabhi nahi.\n\nBadi gadbad me aksar raasta ye hota hai: pehle metric (kuch galat hai), phir trace (kaunsa step slow hai), phir log (theek kya hua). Yahan customer ne khud bata diya ki kaunsa order galat hai, isliye hum log se shuru karte hain.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "100 me se 1 order ka hi trace hota hai, isliye zyada chance hai ki iski tasveer hai hi nahi"
+        },
+        {
+          "option": 2,
+          "mistake": "ek minute ka ek number saikdon orders ka hota hai aur kisi ek ka naam nahi batata"
+        },
+        {
+          "option": 3,
+          "mistake": "isse ye dikh sakta hai ki kitne orders gayab hain, par ye nahi ki order 4182 kahan ruka"
+        }
+      ],
+      "revision_card": {
+        "front": "Ek jaane hue order ke liye metric, trace ya log?",
+        "back": "Log, jab har order apne number ke saath log hota ho aur traces sirf kuch orders ke hon."
+      }
+    }
+  }
+}
