@@ -1,6 +1,4 @@
-The science club has a rain gauge on the school roof. Riya reads it twice a day. In the morning it shows `a` millimetres of rain and in the evening `b` millimetres of **new** rain.
-
-The label of the day depends on the total rain of the day:
+A rain gauge shows `a` millimetres of rain in the morning and `b` millimetres of **new** rain in the evening. Label the day by its total rain:
 
 - total `0`: `DRY`
 - total from `1` to `10`: `LIGHT`

@@ -1,5 +1,5 @@
-Ravi buys `n` bottles of lemon soda for a picnic. The shop has an offer: **give back `k` empty bottles and get `1` full bottle free**.
+Someone buys `n` bottles of soda, and a shop gives `1` full bottle free for every `k` empty bottles returned.
 
-Ravi drinks every bottle he has, and he keeps using the offer while he has at least `k` empty bottles. The free bottles become empty too, after he drinks them. He cannot borrow bottles.
+Every bottle is drunk, and the offer is used while there are at least `k` empty bottles. Free bottles become empty too, after they are drunk. Bottles cannot be borrowed.
 
-**Print the total number of bottles Ravi drinks.**
+**Print the total number of bottles drunk.**

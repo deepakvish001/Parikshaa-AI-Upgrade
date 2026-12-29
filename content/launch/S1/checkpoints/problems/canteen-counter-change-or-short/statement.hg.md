@@ -1,7 +1,7 @@
-Bhola uncle school canteen chalate hain. `t` students me se har ek ka bill `b` aur student ke diye paise `m` unhe pata hain.
+`t` students me se har ek ke bill `b` ko diye gaye paise `m` se compare karo.
 
-**Har student ke liye ek line print karo:**
+**Har student ke liye input ke order me ek line print karo:**
 
-- `CHANGE x` agar student ne bill se zyada diye, jahan `x` lautane wale paise hain;
-- `SHORT x` agar student ne bill se kam diye, jahan `x` abhi aur chahiye paise hain;
-- `EXACT` agar dono rakam barabar hain.
+- `CHANGE x` agar student ne bill se zyada diye, jahan `x` wapas dene wale paise hain;
+- `SHORT x` agar bill se kam diye, jahan `x` abhi chahiye paise hain;
+- `EXACT` agar dono amount barabar hain.
