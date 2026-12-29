@@ -20,7 +20,7 @@ const packs = [...READ_PACKS, ...WAITING_PACKS];
 const plain = (text: string) => text.replace(/^`+|`+$/g, "").trim();
 
 /** The section of the roles each pack is for, by its title. */
-const FOR: Record<string, string> = { "hire-aptitude": "Quantitative aptitude", "hire-python": "Python", "hire-linux": "Linux and scripting", "hire-web": "HTML, CSS and JavaScript" };
+const FOR: Record<string, string> = { "hire-aptitude": "Quantitative aptitude", "hire-python": "Python", "hire-linux": "Linux and scripting", "hire-web": "HTML, CSS and JavaScript", "hire-reasoning": "Logical reasoning", "hire-testing": "Software testing", "hire-verbal": "Verbal ability" };
 
 describe("the packs that wait for the owner", () => {
   it("are in nothing the server files", () => {
@@ -79,6 +79,13 @@ describe.each(packs.map((p) => [p.title, p] as const))("%s", (_, pack) => {
     expect(sections.length).toBeGreaterThan(0);
     for (const s of sections) expect(drafts.filter((d) => fits(d, s)).length).toBeGreaterThanOrEqual(s.count);
     for (const level of ["easy", "medium", "hard"] as const) expect(drafts.filter((d) => d.difficulty === level).length, level).toBeGreaterThanOrEqual(4);
+  });
+
+  it("is not drawn for a subject it has nothing to do with", () => {
+    // "Regression testing" once put two of these into a machine learning test, whose keywords have "regression".
+    const known: Record<string, readonly string[]> = { "hire-aptitude": ["Statistics and data"], "hire-reasoning": ["Statistics and data"], "hire-web": ["Accessible, responsive UI"], "hire-testing": ["Performance testing"] };
+    const others = new Set(ROLES.flatMap((r) => r.sections).filter((s) => s.title !== FOR[pack.name] && drafts.some((d) => fits(d, s))).map((s) => s.title));
+    expect([...others].sort()).toEqual([...(known[pack.name] ?? [])].sort());
   });
 
   it("is on the page a person reads as it is here", async () => {

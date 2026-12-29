@@ -4,6 +4,9 @@ import { APTITUDE_PACK } from "./content/library/aptitude.js";
 import { LINUX_PACK } from "./content/library/linux.js";
 import { PYTHON_PACK } from "./content/library/python.js";
 import { WEB_PACK } from "./content/library/web.js";
+import { REASONING_PACK } from "./content/library/reasoning.js";
+import { TESTING_PACK } from "./content/library/testing.js";
+import { VERBAL_PACK } from "./content/library/verbal.js";
 import type { Amount, Choice, QuestionPack } from "./content/library/pack.js";
 
 /**
@@ -16,7 +19,7 @@ import type { Amount, Choice, QuestionPack } from "./content/library/pack.js";
  * `docs/hire/questions/` has each as a page to read (scripts/library-pages.mjs).
  */
 export const READ_PACKS: readonly QuestionPack[] = [];
-export const WAITING_PACKS: readonly QuestionPack[] = [APTITUDE_PACK, PYTHON_PACK, LINUX_PACK, WEB_PACK];
+export const WAITING_PACKS: readonly QuestionPack[] = [APTITUDE_PACK, PYTHON_PACK, LINUX_PACK, WEB_PACK, REASONING_PACK, TESTING_PACK, VERBAL_PACK];
 
 const isChoice = (q: Choice | Amount): q is Choice => "options" in q;
 
