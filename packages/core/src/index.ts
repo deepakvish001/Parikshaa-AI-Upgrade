@@ -76,3 +76,6 @@ export * from "./server-checks.js";
 export * from "./page-steps.js";
 export * from "./next-project.js";
 export * from "./next-checks.js";
+// ---- Verified and the Pramaan Score ----
+export * from "./proof.js";
+export * from "./code-questions.js";
