@@ -1,0 +1,374 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-notifier-any-sender",
+  "version": 1,
+  "title": "Order Notifier with Any Message Sender",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "oop",
+      "solid",
+      "dependency-injection"
+    ],
+    "patterns": [
+      "dependency-inversion",
+      "test-double"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own shop, messages, retry rule and tests; the common idea of depending on an interface so that a test can hand in a recording fake.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d1",
+      "module": "Dependency",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `follow order person`, `change order status`, `retry`, `waiting`: call your notifier\n- `off person`, `on person`: from now on the fake refuses this person, or delivers again (everybody is on at the start)\n- `log`: print the calls that the fake has written down since the last `log`, and forget them",
+  "output_format": "One line for every `follow` (`yes` or `no`), `change`, `retry` and `waiting` (the number) and `log`. A call is printed as `person: text`, the calls of one `log` are joined by `, `, and an empty log is `-`. The log shows every call, delivered or refused.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `order, person, status: 1 to 12 of a-z, 0-9, _ and -`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without followers change sends nothing and gives 0. An empty log is printed as -. At least one line is printed.",
+    "ties": "Messages go out in the order of following, waiting messages in the order in which they first failed."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-at-the-first-failure.py"
+      },
+      "expect": "WA",
+      "why": "Stops sending when one message fails, so one person who is off keeps the news from all the others."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-retries-with-the-newest-status.py"
+      },
+      "expect": "WA",
+      "why": "Works the text out again when it retries, so an old message is sent with a status it was not about."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-believes-every-send.py"
+      },
+      "expect": "WA",
+      "why": "Does not look at what send returned, so refused messages count as delivered and never wait."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nfollow o7 asha\nfollow o7 bina\nfollow o7 asha\nchange o7 packed\nchange o7 packed\nlog\nwaiting\n",
+          "expected": "yes\nyes\nno\n2\n0\nasha: o7 is packed, bina: o7 is packed\n0\n",
+          "explanation": "Both followers get one message, in the order in which they began to follow. The second change brings the same status, so nothing is sent."
+        },
+        {
+          "input": "11\nfollow o1 asha\nfollow o1 bina\noff asha\nchange o1 packed\nchange o1 sent\nwaiting\non asha\nlog\nretry\nlog\nwaiting\n",
+          "expected": "yes\nyes\n1\n1\n2\nasha: o1 is packed, bina: o1 is packed, asha: o1 is sent, bina: o1 is sent\n2\nasha: o1 is packed, asha: o1 is sent\n0\n",
+          "explanation": "asha is off, so two messages for her wait and bina still gets hers. The retry sends both with their own texts, the older one first."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nchange o1 packed\nretry\nwaiting\nlog\n",
+          "note": "nobody follows, and nothing waits"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nchange o1 packed\nfollow o1 dev\nchange o1 packed\nlog\nchange o1 sent\nlog\nwaiting\n",
+          "note": "one follower who comes after the status"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "14\nfollow o1 asha\nfollow o1 bina\nfollow o1 chetan\noff asha\noff bina\noff chetan\nchange o1 late\non bina\nretry\nlog\nchange o1 home\non asha\non chetan\nretry\n",
+          "note": "some fail again and keep their places"
+        },
+        {
+          "input": "8\nfollow o2 asha\nfollow o2 bina\nfollow o2 dev\noff asha\nchange o2 sent\nlog\nwaiting\nretry\n",
+          "note": "the first person is off, the others still hear"
+        },
+        {
+          "input": "9\nfollow o1 asha\nfollow o2 asha\noff asha\nchange o2 packed\nchange o1 packed\non asha\nretry\nlog\nwaiting\n",
+          "note": "one person, two orders"
+        },
+        {
+          "input": "7\nfollow o1 bina\nchange o1 late\nchange o1 sent\nchange o1 late\nchange o1 late\nlog\nwaiting\n",
+          "note": "back to an older status is a change"
+        },
+        {
+          "input": "9\nfollow o1 asha\noff asha\nchange o1 packed\nretry\nretry\nlog\non asha\nretry\nretry\n",
+          "note": "a retry while the person is still off"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "off"
+        ],
+        [
+          3,
+          60,
+          "mix"
+        ],
+        [
+          4,
+          100,
+          "same"
+        ],
+        [
+          5,
+          200,
+          "off"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "off"
+        ],
+        [
+          22,
+          800,
+          "large"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The notifier need not know what a sender is made of. It needs one call and its answer, `true` or `false`.",
+    "What is a waiting message? A person and a finished text. If you store only the order, a later status changes the text.",
+    "In `retry()` build a new list of those that fail again, and put it in the place of the old one after the loop."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(f) for a change",
+      "space": "O(f + w)",
+      "summary": "Create an SMS client inside the notifier and call it directly. Every test sends real messages, and a second channel means changing the class."
+    },
+    {
+      "name": "optimal",
+      "time": "O(f) for a change",
+      "space": "O(f + w)",
+      "summary": "The notifier holds only the interface. It decides who hears what and when, and keeps person and text of each message that failed."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A notifier should be tested without sending real messages. What must it depend on?",
+    "back": "On a small interface with `send`, not on the class of a service. Then a test hands in a fake that writes down each call."
+  },
+  "related": [
+    "lld-lucky-draw-given-random",
+    "lld-kitchen-counter-no-circle",
+    "lld-parking-ticket-given-clock"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Order notifier jo kisi bhi sender se chale",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `follow order person`, `change order status`, `retry`, `waiting`: tumhare notifier ko call karo\n- `off person`, `on person`: ab se fake is person ko mana karega, ya phir se pahunchayega (shuru mein sab on hain)\n- `log`: pichhle `log` ke baad fake ne jo calls likhi hain unhe print karo, aur bhool jaao",
+      "output_format": "Har `follow` (`yes` ya `no`), `change`, `retry` aur `waiting` (number) aur `log` ke liye ek line. Ek call `person: text` ki tarah print hoti hai, ek `log` ki calls `, ` se judi hoti hain, aur khaali log `-` hai. Log mein har call dikhti hai, pahunchi ho ya mana hui ho.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `order, person, status: 1 to 12 of a-z, 0-9, _ and -`",
+      "statement_rules": {
+        "output_when_empty": "Followers na ho to change kuch nahi bhejta aur 0 deta hai. Khaali log - print hota hai. Kam se kam ek line print hoti hai.",
+        "ties": "Messages follow karne ke kram mein jaate hain, waiting messages us kram mein jisme wo pehli baar fail hue."
+      },
+      "hints": [
+        "Notifier ko ye jaanne ki zaroorat nahi ki sender kaise bana hai. Use ek call aur uska jawab chahiye, `true` ya `false`.",
+        "Waiting message kya hai? Ek person aur ek taiyaar text. Sirf order rakhoge to baad ka status text badal dega.",
+        "`retry()` mein jo phir fail hue unki nayi list banao, aur loop ke baad use purani list ki jagah rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Notifier ke andar hi SMS client banao aur use seedha call karo. Har test asli messages bhejta hai, aur doosre channel ke liye class badalni padti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Notifier ke paas sirf interface hai. Wo tay karta hai kaun kya kab sunega, aur har fail hue message ka person aur text rakhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono followers ko ek-ek message jaata hai, us kram mein jisme unhone follow kiya. Doosra change wahi status laata hai, isliye kuch nahi bheja jaata."
+            },
+            {
+              "explanation": "asha off hai, isliye uske do messages wait karte hain aur bina ko apne mil jaate hain. Retry dono ko unke apne text ke saath bhejta hai, purana pehle."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Notifier ko asli messages bheje bina test karna hai. Wo kis par depend kare?",
+        "back": "`send` wale ek chhote interface par, kisi service ki class par nahi. Tab test ek fake deta hai jo har call likh leta hai."
+      }
+    }
+  }
+}
