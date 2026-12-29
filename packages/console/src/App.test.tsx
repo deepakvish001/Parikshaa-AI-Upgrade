@@ -1147,6 +1147,22 @@ describe("administration", () => {
     expect(within(nav).queryByRole("button", { name: "Content" })).toBeNull();
   });
 
+  it("puts Hiring first for a company, after the exams for a college, and hides it from who may not see it", async () => {
+    const order = async (me: Partial<WhoAmI>) => {
+      const { unmount } = renderApp(<App client={stubClient({ me: vi.fn(async () => ({ ...who("owner", ["exam:read", "exam:read_key", "hire:review"]), ...me })) })} />);
+      const nav = await screen.findByRole("navigation", { name: "Account" });
+      await within(nav).findByRole("button", { name: "Question bank" });
+      const names = within(nav).getAllByRole("button").map((b) => b.textContent);
+      unmount();
+      return [names.indexOf("Exams"), names.indexOf("Hiring"), names.filter((n) => n === "Hiring").length];
+    };
+    const [exams, hiring, once] = await order({ organisation: { id: "t", name: "Tarang", kind: "company" } });
+    expect([hiring! < exams!, once]).toEqual([true, 1]);
+    const college = await order({});
+    expect(college[1]! > college[0]!).toBe(true);
+    expect((await order({ permissions: ["exam:read", "exam:read_key"] }))[2]).toBe(0);
+  });
+
   /** An owner on the problem of the day, whose publishing waits on something `me` names. */
   async function ownerOnPotd(me: Partial<WhoAmI>) {
     const client = stubClient({
