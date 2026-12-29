@@ -1,7 +1,8 @@
-Reptile house ke ek recorder ne poori raat ko chhote English letters ki ek string `s` me likha, har second ka ek letter.
+Har diye gaye `k` ke liye string `s` ke wo alag patterns gino jo rhythm `k` rakhte hain.
 
-**Pattern** ek non-empty string hai jo `s` me contiguous hisse ke roop me **kam se kam do baar** aati hai (dono jagahein overlap ho sakti hain). Pattern **rhythm `k` rakhta hai** agar uski **kisi bhi do** appearances ke starting positions ke beech ki doori `k` se divide hoti hai.
+- `s` lowercase letters ki string hai.
+- **Pattern** ek non-empty string hai jo `s` me contiguous hisse ke roop me **kam se kam do baar** aati hai (jagahein overlap ho sakti hain).
+- Wo **rhythm `k` rakhta hai** agar uski **kisi bhi do** appearances ke starting positions ki doori `k` se divide hoti hai.
+- Patterns alag hain agar strings alag hain; kitni baar aata hai isse ginti nahi badalti.
 
-**Har diye gaye `k` ke liye wo alag-alag patterns gino jo rhythm `k` rakhte hain.** Do patterns alag hain agar unki strings alag hain; pattern kitni baar aata hai isse ginti nahi badalti.
-
-Function `rhythmCounts(s, ks)` likho (Python aur C me: `rhythm_counts`) jo har `k` ke liye ek count lautaye.
+Function `rhythmCounts(s, ks)` likho (Python aur C me: `rhythm_counts`). **Har `k` ka ek count return karo.**

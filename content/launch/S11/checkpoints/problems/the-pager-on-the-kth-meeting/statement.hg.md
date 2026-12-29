@@ -1,7 +1,9 @@
-`n` suspects ek jheel ke gol track par cycle chalaate rehte hain, track ki lambai `L` metre hai. Track ki positions `0` se `L - 1` tak cycle ki disha me numbered hain. Second `0` par suspect `i` position `x_i` par hai, aur wo usi disha me hamesha `v_i` metre per second ki ek jaisi speed se chalta hai.
+Wo sabse chhota poora second `T` batao jab tak pager kam se kam `k` baar beep kar chuka ho.
 
-Har suspect ke paas ek chhupa hua tracker hai. Detective Iqbal ka pager **har baar tab beep karta hai jab do suspects** second `0` ke baad kisi pal ek hi point par hon, aur unki speed alag ho. Har aisi jodi ke liye ek beep: agar teen suspects ek saath ek point par hon aur teeno speeds alag hon, to teen beeps. Barabar speed wale suspects kabhi beep nahi karwate, aur second `0` par jo hota hai wo nahi ginta.
+- `n` suspects `L` metre ke gol track par cycle chalate hain; positions `0` se `L - 1`, chalne ki disha me.
+- Second `0` par suspect `i` `x_i` par hai aur hamesha `v_i` metre per second se chalta hai.
+- Second `0` ke baad **har baar jab do suspects ek hi point par hon** aur speeds alag hon, pager beep karta hai: har jodi ke liye ek, to teen alag speed wale ek point par teen beeps.
+- Barabar speed kabhi beep nahi karti, aur second `0` ka kuch nahi ginta.
+- Second `T` par hone wali beeps bhi ginti hain.
 
-**Wo sabse chhota poora second `T` batao jab tak pager kam se kam `k` baar beep kar chuka ho** (second `T` par hone wali beeps bhi gini jaati hain). Agar wo kabhi `k` baar beep nahi karta, to `-1` print karo.
-
-Function `kthBeep(n, L, k, x, v)` likho (Python aur C me: `kth_beep`).
+Function `kthBeep(n, L, k, x, v)` likho (Python aur C me: `kth_beep`). **`T` return karo, ya `-1` agar wo kabhi `k` baar beep na kare.**
