@@ -1,7 +1,8 @@
-`n` villages hain aur `m` two-way pahaadi sadkein. Har village se har doosre village tak pahunch sakte hain. Do villages ke beech ek se zyada sadak ho sakti hai. Inme se `k` villages me **rescue post** hai.
+Ek aur rescue post ke liye aisa village chuno ki sabse kam villages exposed bachein.
 
-Koi village **exposed** hai agar koi ek akeli sadak aisi hai jiske band hone par us village se kisi bhi rescue post tak koi raasta nahi bachta. Jis village me post hai wo kabhi exposed nahi hota.
+- `n` villages aur `m` two-way sadkein hain, sab connected. Do villages ke beech ek se zyada sadak ho sakti hai. `k` villages me **rescue post** pehle se hai.
+- Village **exposed** hai agar koi ek sadak band hone par usse kisi post tak raasta na bache. Post wala village kabhi exposed nahi.
 
-District **ek aur rescue post** apni pasand ke village me kholega. **Village aisa chuno ki exposed villages ki ginti jitni ho sake utni kam ho jaaye.** Agar kai villages barabar ache hain, to sabse chhote number wala lo.
+**Aisa village chuno ki exposed villages sabse kam hon.** Barabari me sabse chhota number.
 
-Function `onePost(n, posts, roads)` likho (Python aur C me: `one_post`) jo do numbers lautaye: chuna hua village, aur naya post khulne ke baad bhi exposed rehne wale villages ki ginti.
+Function `onePost(n, posts, roads)` likho (Python aur C me: `one_post`) jo do numbers lautaye: chuna village, aur naya post khulne ke baad exposed villages ki ginti.

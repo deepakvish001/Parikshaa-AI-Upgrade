@@ -1,7 +1,9 @@
-Ek air show me `n` aircraft aur `n` parking stands hain, dono ke number `1` se `n`. Har din har aircraft ko ek stand milta hai, aur do aircraft ek stand par nahi hote.
+Aaj ke wo parking plans gino jisme koi aircraft pichhle do din wala stand na le.
 
-Kal aircraft `i` stand `y_i` par khada tha. Usse ek din pehle wo stand `z_i` par tha. Tel ke daag jama na hon, isliye **aaj koi aircraft un do dino me use kiya hua stand nahi le sakta**. Kisi aircraft ke dono stands ek hi bhi ho sakte hain.
+- `n` aircraft aur `n` stands, `1` se `n`. Har aircraft ko ek stand, do ek par nahi.
+- Kal aircraft `i` `y_i` par tha, usse pehle din `z_i` par. Dono ek hi stand ho sakte hain.
+- **Aaj aircraft `i` dono me se koi nahi le sakta.**
 
-**Aaj ke liye kitne parking plans allowed hain**, modulo `998244353` batao. Do plans alag hain agar kam se kam ek aircraft ko alag stand mile.
+**Allowed plans ki ginti modulo `998244353` batao.** Kam se kam ek aircraft ka stand alag ho to plan alag.
 
 Function `todayPlans(y, z)` likho (Python aur C me: `today_plans`).

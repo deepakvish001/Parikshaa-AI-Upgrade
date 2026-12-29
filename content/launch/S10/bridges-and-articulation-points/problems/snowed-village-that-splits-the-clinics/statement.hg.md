@@ -1,7 +1,10 @@
-`n` gaon hain jo `m` two-way pahadi sadkon se jude hain. Map kai tukdon me ho sakta hai. Kuch gaon me clinic hai: string `clinic` me position `i` par `C` hai agar gaon `i` me clinic hai, aur `.` agar nahi.
+Wo har village batao jiske band hone par do doosre clinic villages alag ho jaayein.
 
-Jab koi gaon **barf me band** ho jaata hai, to na koi usme ja sakta hai na usse hokar guzar sakta hai. Gaon **risky** hai agar uske band hone par koi do **doosre** clinic gaon, jo pehle ek doosre tak pahunch sakte the, ab nahi pahunch sakte.
+- `n` gaon aur `m` two-way sadkein hain. Map kai tukdon me ho sakta hai.
+- String `clinic` me position `i` par `C` matlab gaon `i` me clinic, warna `.`.
+- **Barf me band** gaon me na koi ja sakta hai na guzar sakta hai.
+- Gaon **risky** hai agar uske band hone par do **doosre** clinic gaon, jo pehle pahunch sakte the, ab nahi pahunch sakte. Usme khud clinic ho bhi sakta hai, nahi bhi.
 
-**Saare risky gaon badhte order me batao.** Risky gaon me khud clinic ho bhi sakta hai aur nahi bhi.
+**Saare risky gaon badhte order me batao.**
 
 Function `splittingVillages(n, clinic, roads)` likho (Python aur C me: `splitting_villages`). String ki position `1` uska pehla character hai.
