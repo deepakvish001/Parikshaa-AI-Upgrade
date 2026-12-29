@@ -733,9 +733,11 @@ export const ledgerResponse = z
           event: z.unknown(),
           prevHash: z.string(),
           hash,
+          withheld: z.literal(true).optional().describe("In a job's test: some or all of this entry is the company's to read, so its hash cannot be checked from here."),
         }),
       )
       .nullable(),
+    note: z.string().optional().describe("In a job's test: what is not here, and whose it is."),
   })
   .describe(
     "The candidate's own record. While the attempt is open this is the head hash alone — pin it now, verify the chain once the attempt closes.",
