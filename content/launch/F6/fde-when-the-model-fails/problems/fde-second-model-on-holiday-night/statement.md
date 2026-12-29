@@ -1,23 +1,25 @@
-On the night before a long weekend the airline's model provider broke down at 9 in the evening, and 600 bag chats got no reply. The airline now pays a second provider as well. In the first trial the second one refused half of the chats: it wants another form, and it takes shorter texts.
+Ask the main model provider, and when it is out of order, ask a second one that wants another message format and shorter texts.
 
-**Write `ask_with_backup(main, second, system, turns, room)`.** Return `{"text": ..., "by": ..., "why": ..., "alert": ...}`.
+An airline's main provider broke down the night before a long weekend, and its bag chats got no reply. In a first trial the second provider refused half of the chats.
 
-`system` is the airline's instruction. `turns` is the chat, oldest first: dicts with `"who"` (`"passenger"` or `"helper"`) and `"text"`. The last turn is always the passenger's.
+**Write `ask_with_backup(main, second, system, turns, room)`.** `system` is the airline's instruction. `turns` is the chat, oldest first: dicts with `"who"` (`"passenger"` or `"helper"`) and `"text"`. The last turn is always the passenger's.
 
 **First** call `main.ask(system, turns)`. A provider answers `{"text": ...}` or `{"error": kind}`.
 
 - A text: return it with `"by": "main"`.
-- `"bad_request"` (our own mistake) or `"refused"` (the model will not answer this): **do not** call the second one. We do not shop around for a model that says yes.
+- `"bad_request"` or `"refused"`: **do not** call the second one.
 - `"busy"`, `"down"`, `"timeout"`, `"key"` or `"quota"`: call the second one.
 
-**Then** `second.ask(messages)`. `messages` is a list of `{"role": ..., "content": ...}`, made like this:
+**Then** call `second.ask(messages)`, a list of `{"role": ..., "content": ...}`:
 
-1. The role is `"user"` for the passenger and `"model"` for the helper. Two or more turns in a row of the same side become one message, their texts joined by one line break.
-2. All contents and `system` together may have at most `room` words (`len(text.split())`). While they have more, drop the oldest message. The list must also begin with a `"user"` message, so drop a `"model"` message that has come to the front.
-3. There is no place for a system text. Put `system` and one empty line (`"\n\n"`) in front of the content of the first message that is left.
+1. The passenger's role is `"user"`, the helper's is `"model"`. Turns in a row of the same side become one message, their texts joined by one line break.
+2. All contents and `system` together may have at most `room` words (`len(text.split())`). While they have more, drop the oldest message. Also drop a `"model"` message that stands first.
+3. Put `system` and one empty line (`"\n\n"`) in front of the first message that is left.
 
-If even `system` and the last message alone have more than `room` words, do not call the second one: the reason is `"too_long"`.
+If `system` and the last message alone have more than `room` words, do not call the second one: the reason is `"too_long"`.
 
-A text from the second: return it with `"by": "second"`. When nobody gave a text, `"text"` and `"by"` are `None`, and `"why"` is the **last** reason: the second one's error, `"too_long"`, or the main one's error if the second was not to be asked. With a text, `"why"` is `None`.
+**Return `{"text": ..., "by": ..., "why": ..., "alert": ...}`.**
 
-`"alert"` is `True` when either provider said `"key"` or `"quota"`, even if there is a text. These two do not pass by themselves: somebody must act.
+- A text from the second has `"by": "second"`. Without any text, `"text"` and `"by"` are `None`.
+- `"why"` is `None` with a text. Otherwise it is the **last** reason: the second one's error, `"too_long"`, or the main one's error if the second was not to be asked.
+- `"alert"` is `True` when either provider said `"key"` or `"quota"`, even if there is a text.

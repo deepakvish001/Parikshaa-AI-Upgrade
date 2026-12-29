@@ -1,8 +1,8 @@
-On Monday the testing lab began to send new kinds of events, such as `fridge.serviced`. Our server answered each one with `400`. After a few failures in a row the lab's system switched our address off, and since then the news of cleared bags does not come either.
+Handle the lab events we know, and accept and count the types we do not know. **Finish `POST /lab/events` and `GET /lab/unhandled` in `server.js`.**
 
-**Finish `POST /lab/events` and `GET /lab/unhandled` in `server.js`.** `bags.js` is ready and has `clearBag(bag)` and `rejectBag(bag)`.
+We answered new kinds of events, such as `fridge.serviced`, with `400`. After a few failures the testing lab switched our address off, and now no news of cleared bags comes either.
 
-An event looks like `{"type": "bag.cleared", "bag": "PN-201"}`.
+An event looks like `{"type": "bag.cleared", "bag": "PN-201"}`. `bags.js` has `clearBag(bag)` and `rejectBag(bag)`.
 
 | `type` | Do | Status | Answer |
 |---|---|---|---|
@@ -11,13 +11,13 @@ An event looks like `{"type": "bag.cleared", "bag": "PN-201"}`.
 | any other text | count it, touch no bag | `200` | `{"handled": false}` |
 | missing, empty or not a text | nothing | `400` | `{"error": "No type"}` |
 
-- A new type may begin with `bag.` too, as in `bag.recounted`. It is still "any other text".
-- An event of a new type may have other fields and no `bag` at all.
+- A new type may also begin with `bag.`, as in `bag.recounted`. It is still "any other text".
+- An event of a new type may have other fields and no `bag`.
 
-**`GET /lab/unhandled`** tells our team what the lab sends that nobody handles: each such type with how many came since the server began.
+**`GET /lab/unhandled`** returns each type that nobody handles, with how many came since the server began. With none: `{}`.
 
 ```json
 {"fridge.serviced": 2, "bag.recounted": 1}
 ```
 
-With none so far, the answer is `{}`. The server listens on `process.env.PORT`.
+The server listens on `process.env.PORT`.

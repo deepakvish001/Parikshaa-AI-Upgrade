@@ -1,6 +1,8 @@
-Hamari gate book ek hi housing society, Tulip Heights, ke liye likhi gayi thi. Somvaar se ek hi install teen societies chalata hai, aur sabke visits ek hi table me hain. Kal Tulip ke secretary ne "Pawar" search kiya aur padh liya ki Lotus Park me kaun aaya tha.
+**`visits.js` ke chaaron routes theek karo** taaki har housing society aise kaam kare jaise wo akeli ho.
 
-**`visits.js` ke chaaron routes theek karo, taaki har society aise kaam kare jaise wo akeli ho.** `req.person.society` us guard ki society hai jo pooch raha hai.
+Hamari gate book ek hi society, Tulip Heights, ke liye likhi gayi thi. Ab ek install teen societies chalata hai, aur sabke visits ek hi table me hain. Kal Tulip ke secretary ne "Pawar" search kiya aur padh liya ki Lotus Park me kaun aaya tha.
+
+`req.person.society` us guard ki society hai jo pooch raha hai.
 
 | Request | Jawab |
 |---|---|
@@ -17,6 +19,6 @@ Hamari gate book ek hi housing society, Tulip Heights, ke liye likhi gayi thi. S
 ```
 
 - `slip` kaagaz ki parchi ka number hai: 1, 2, 3… **har society me alag**. Koi visit kabhi delete nahi hota.
-- `society` hamesha guard ki apni hoti hai. Request body me ya address me koi doosri likhe to uska koi asar nahi.
+- `society` hamesha guard ki apni hoti hai. Body ya address me koi doosri ho to use chhod do.
 
-Data (`visits.json`), table (`register.js`) aur sign-in diye hue hain, unhe badal nahi sakte.
+Data (`visits.json`), table (`register.js`) aur sign-in badal nahi sakte.

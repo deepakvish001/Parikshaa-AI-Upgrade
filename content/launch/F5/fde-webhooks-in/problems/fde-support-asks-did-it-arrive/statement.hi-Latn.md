@@ -1,16 +1,16 @@
-"Lab kehta hai ki unhone bag PN-61 ke baare me bataya tha. Aaya kya?" Blood banks ka support desk ye din me das baar poochhta hai, aur har baar ek developer log padhta hai. Support ko ek list do.
+Lab ka har aaya event log karo, aur support ko log page-page karke dhoondhne do. **`events.js` me dono routes likho.**
 
-**`events.js` me dono routes likho.** Asli kaam `handle.js` karta hai.
+Support din me das baar poochhta hai ki lab se kisi bag ki khabar aayi ya nahi, aur har baar ek developer log padhta hai.
 
-**`POST /lab/events`** `{"id": "ev-7", "type": "bag.cleared", "bag": "PN-61", "donor": {"name": "Asha", "phone": "98200 00000"}}`: pehle event ko likh lo, phir `await handle(event)`.
+**`POST /lab/events`** `{"id": "ev-7", "type": "bag.cleared", "bag": "PN-61", "donor": {"name": "Asha", "phone": "98200 00000"}}`: pehle event likh lo, phir `handle.js` ka `await handle(event)`.
 
 | `handle` | Status | Jawab | Row ka `state` |
 |---|---|---|---|
 | abhi kaam par hai | | | `working` |
-| `"done"` ya `"ignored"` par resolve hota hai | `200` | `{"received": true}` | wahi word |
-| error ke saath reject hota hai | `500` | `{"error": "Try again later"}` | `failed` |
+| `"done"` ya `"ignored"` par resolve | `200` | `{"received": true}` | wahi word |
+| error ke saath reject | `500` | `{"error": "Try again later"}` | `failed` |
 
-Fail hua event lab phir bhejta hai; uski nayi row banti hai. Failure ki wajah support ke liye hai, lab ke liye kabhi nahi.
+Fail hua event lab phir bhejta hai; uski nayi row banti hai. Failure ki wajah lab ko kabhi mat batao.
 
 **`GET /support/events`**: sabse naya pehle.
 
@@ -18,10 +18,11 @@ Fail hua event lab phir bhejta hai; uski nayi row banti hai. Failure ki wajah su
 {"events": [{"n": 7, "id": "ev-7", "type": "bag.cleared", "bag": "PN-61", "state": "failed", "error": "No fridge"}], "older": 7}
 ```
 
-- `n` saare events ko aane ke kram me ginta hai: 1, 2, 3… Row me yahi chhe fields hain, donor ka kuch nahi. Event me bag na ho to `bag` `null` hai; `error` us error ka `message` hai, warna `null`.
-- `?bag=PN-61` aur `?state=failed` rows chunte hain; dono saath bhi de sakte hain.
-- `?limit=` 1 se 50 tak, na diya ho to 20. `?before=7` sirf wo rows deta hai jinka `n` 7 se kam hai.
-- `older` is page ka aakhri `n` hai agar uske baad aur chuni hui rows hain, warna `null`. Agle page ke liye support ise `before` me daalta hai.
-- `state` in chaar me se nahi, ya `limit` ya `before` aisa poora number nahi (`before` 1 se): `400` aur `{"error": "..."}`, words aapke apne.
+- `n` saare events ko aane ke kram me ginta hai: 1, 2, 3…
+- Row me yahi chhe fields hain, donor ka kuch nahi. Bag na ho to `bag` `null`; `error` us error ka `message` hai, warna `null`.
+- `?bag=PN-61` aur `?state=failed` rows chunte hain, akele ya saath.
+- `?limit=` 1 se 50 tak, default 20. `?before=7` sirf 7 se kam `n` wali rows deta hai.
+- `older` is page ka aakhri `n` hai agar aur chuni hui rows bachi hain, warna `null`. Yahi agle page ka `before` hai.
+- `state` in chaar me se nahi, ya `limit` ya `before` aisa poora number nahi (`before` 1 se): `400` aur `{"error": "..."}`, apne words me.
 
 Memory kaafi hai. Server `process.env.PORT` par sunta hai.

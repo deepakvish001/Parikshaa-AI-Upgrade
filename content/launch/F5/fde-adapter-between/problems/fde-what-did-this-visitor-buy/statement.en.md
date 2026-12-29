@@ -1,4 +1,6 @@
-Mr Solanki stands at the complaints desk in Dewas and says that he paid twice. The clerk types his mobile number and needs **one list from two systems**: tickets are in our booking, food is in the food court's billing. On Sunday billing was down, the page said that he had bought nothing at all, and he became loud. **Write `GET /visitors/:mobile/bought` in `server.js`.**
+Return everything a visitor bought as one list from two systems, and say so when a system failed. **Write `GET /visitors/:mobile/bought` in `server.js`.**
+
+Tickets are in our booking, food is in the food court's billing. Mr Solanki complained that he had paid twice; billing was down, and our page said he had bought nothing.
 
 ```json
 {"mobile": "9826041107",
@@ -7,7 +9,7 @@ Mr Solanki stands at the complaints desk in Dewas and says that he paid twice. T
  "total": 84000, "missing": []}
 ```
 
-`systems.js` shows both addresses with their rows; `what` is the row's `show` or `tray`. For each system there are three cases:
+`systems.js` shows both addresses with their rows; `what` is the row's `show` or `tray`. Each system is one of these:
 
 - **known**: `200` and a list, even an empty one;
 - **never seen**: `404`, this number is not in that system;
@@ -20,7 +22,7 @@ Mr Solanki stands at the complaints desk in Dewas and says that he paid twice. T
 | none known, at least one failed | `502` | `{"error": "We cannot say just now", "missing": […]}` |
 
 - `missing` names the systems that **failed**: `"tickets"`, `"food"`, in this order. Never seen is not missing.
-- With something missing, `total` is `null`: half a sum looks like a whole one.
+- With something missing, `total` is `null`.
 - `bought` goes from the earliest to the latest **moment**. Booking writes Indian time, billing UTC. Leave `at` as it came.
 
 The server listens on `process.env.PORT`; you may use `express`.

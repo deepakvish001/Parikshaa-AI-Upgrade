@@ -1,6 +1,8 @@
-Ek agency wahi log kai societies me bhejti hai. Din me Farida Tulip Heights par guard hai, raat me Lotus Park par supervisor. Hamari gate book maanti hai ki ek insaan ki ek hi society hoti hai, aur uski list ki pehli wali le leti hai. Kal raat Lotus Park par usne jo likha, wo Tulip ke register me hai.
+**`gates.js` theek karo** taaki ek insaan kai societies me kaam kar sake, har ek me apne role aur register ke saath.
 
-**`gates.js` theek karo.** Ab se address batata hai ki kaunsi society, `/s/lotus/…`, aur uski list batati hai ki wo wahan kaam karti hai ya nahi, aur kis role me.
+Din me Farida Tulip Heights par guard hai, raat me Lotus Park par supervisor. Hamari gate book uski list ki pehli society le leti hai, isliye Lotus Park par likha hua Tulip ke register me chala gaya.
+
+Ab society address me hai, `/s/lotus/…`. Insaan ki list batati hai ki wo wahan kaam karta hai ya nahi, aur kis role me.
 
 | Request | Kaun | Jawab |
 |---|---|---|
@@ -10,9 +12,9 @@ Ek agency wahi log kai societies me bhejti hai. Din me Farida Tulip Heights par 
 | `DELETE /s/:society/visits/:id` | **wahan** ka supervisor | `204` |
 | `GET /inside` | koi bhi, sign in ke baad | `[{"society": "lotus", "inside": 2}, …]`: insaan ki har society me abhi kitne andar hain, naam se sort |
 
-- Jis society me insaan kaam nahi karta, uska jawab waisa hi hai jaise wo society hai hi nahi: `404` aur `{"error": "No such society"}`.
+- Society jahan insaan kaam nahi karta, ya jo hai hi nahi: `404` aur `{"error": "No such society"}`.
 - Guard delete kare to `403`, ek `error` ke saath.
-- Jo id **is** society ke register me nahi hai: `404` aur `{"error": "No such visit"}`, chahe wo visit kisi doosri society me ho jahan wo delete kar sakti hai.
-- Uske phone aur gate ke tablet par dono societies khuli hain, aur dono ek hi pal me request bhejte hain. Koi request doosri par nirbhar na ho.
+- Jo id **is** society ke register me nahi hai: `404` aur `{"error": "No such visit"}`, chahe wo use kisi doosri society me delete kar sakti ho.
+- Dono societies ki requests ek hi pal me aa sakti hain. Koi doosri par nirbhar na ho.
 
 `people.js` ka `placesOf(id)` insaan ki list deta hai; isme thoda time lagta hai.

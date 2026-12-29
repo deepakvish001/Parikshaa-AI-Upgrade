@@ -1,6 +1,8 @@
-Guards ek incident book me likhte hain: ruki hui lift, toota taala, jhagda. Ek hi install kai societies ki book rakhta hai. Tulip Heights ke ek guard ne address ke aakhir me 3 ki jagah 4 likha, aur Lotus Park ke flat D-303 ke jhagde ke baare me padh liya.
+**`incidents.js` ke routes theek karo** taaki guard sirf apni society ke incidents aur reports tak pahunche.
 
-**`incidents.js` ke routes theek karo.** Wo apna kaam karte hain, par kisi ke liye bhi. `req.person.society` us insaan ki society hai jo pooch raha hai.
+Ek hi install kai societies ki book rakhta hai. Tulip Heights ke ek guard ne address ke aakhir me 3 ki jagah 4 likha, aur Lotus Park ke flat D-303 ke jhagde ke baare me padh liya.
+
+`req.person.society` poochne wale ki society hai. Routes chalte hain, par kisi ke liye bhi:
 
 | Request | Jawab |
 |---|---|
@@ -16,4 +18,4 @@ Guards ek incident book me likhte hain: ruki hui lift, toota taala, jhagda. Ek h
 - report: `404` aur `{"error": "No such report"}`;
 - nayi report jisme aisa ek bhi incident ho: `404` aur `{"error": "No such incident"}`, aur report nahi banti.
 
-Kisi jawab se ye pata nahi chalna chahiye ki padosi ke yahan wo number use me hai. `book.js` saari societies ke incidents aur reports rakhta hai, aur unhe sirf id se dhoondhta hai; use badal nahi sakte.
+Kisi jawab se pata na chale ki wo number doosri society ka hai. `book.js` saari societies ke incidents aur reports rakhta hai, aur unhe sirf id se dhoondhta hai; use badal nahi sakte.

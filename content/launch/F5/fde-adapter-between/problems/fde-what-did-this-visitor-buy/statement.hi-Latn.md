@@ -1,4 +1,6 @@
-Mr Solanki Dewas ke complaints desk par khade hain aur kehte hain ki unhone do baar paise diye. Clerk unka mobile number likhta hai aur use **do systems se ek list** chahiye: tickets hamari booking me hain, khaana food court ke billing me. Sunday ko billing down tha, page ne bataya ki unhone kuch kharida hi nahi, aur wo zor se bolne lage. **`server.js` me `GET /visitors/:mobile/bought` likho.**
+Visitor ne jo kuch kharida wo do systems se ek list me lautao, aur koi system fail ho to bata do. **`server.js` me `GET /visitors/:mobile/bought` likho.**
+
+Tickets hamari booking me hain, khaana food court ke billing me. Mr Solanki ne shikayat ki ki unhone do baar paise diye; billing down tha, aur page ne kaha unhone kuch kharida hi nahi.
 
 ```json
 {"mobile": "9826041107",
@@ -7,7 +9,7 @@ Mr Solanki Dewas ke complaints desk par khade hain aur kehte hain ki unhone do b
  "total": 84000, "missing": []}
 ```
 
-`systems.js` me dono addresses aur unki rows dikhti hain; `what` row ka `show` ya `tray` hai. Har system ke teen case hain:
+`systems.js` me dono addresses aur unki rows dikhti hain; `what` row ka `show` ya `tray` hai. Har system inme se ek hai:
 
 - **known**: `200` aur ek list, khaali ho tab bhi;
 - **never seen**: `404`, ye number us system me nahi hai;
@@ -20,7 +22,7 @@ Mr Solanki Dewas ke complaints desk par khade hain aur kehte hain ki unhone do b
 | koi known nahi, kam se kam ek failed | `502` | `{"error": "We cannot say just now", "missing": […]}` |
 
 - `missing` un systems ke naam deta hai jo **failed** hue: `"tickets"`, `"food"`, isi kram me. Never seen missing nahi hai.
-- Kuch missing ho to `total` `null` hai: aadha total poore jaisa dikhta hai.
+- Kuch missing ho to `total` `null` hai.
 - `bought` sabse pehle **pal** se sabse baad wale tak jaata hai. Booking Indian time likhta hai, billing UTC. `at` jaisa aaya waisa hi rakho.
 
-Server `process.env.PORT` par sunta hai; aap `express` use kar sakte ho.
+Server `process.env.PORT` par sunta hai; tum `express` use kar sakte ho.

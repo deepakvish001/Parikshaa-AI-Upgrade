@@ -1,8 +1,10 @@
-Nashik ke front office par ek aadmi khada hai aur kehta hai "MH 15 AB 1203". Leena ise network ke purane program me likhti hai, kuch nahi milta, aur wo us gaadi ki doosri file khol deti hai jo saalon se yahin aati hai: ek workshop `MH15AB1203` likhta hai, doosra `mh-15-cd-1203`.
+**`server.js` me search page `GET /cards?q=…` likho**, jo car number, phone ya name se job cards dhoondhe.
 
-Har raat sab workshops ke job cards hamare tool me sync hote hain. `cards.js` unhe deta hai. **`server.js` me search page `GET /cards?q=…` likho.**
+Workshops car number kai tarah likhti hain, jaise `MH15AB1203` ya `mh-15-cd-1203`. "MH 15 AB 1203" par purana program kuch nahi dhoondh paata, aur front office ki Leena jaani hui gaadi ki doosri file khol deti hai.
 
-- Form upar rehta hai: field `Car number, phone or name`, jisme likha hua bana rehta hai, aur button `Search`.
+`cards.js` sab workshops ke job cards deta hai, jo har raat sync hote hain.
+
+- Form hamesha upar: field `Car number, phone or name`, jisme likha hua bana rehta hai, aur button `Search`.
 - **Card milta hai** agar uske car number, phone ya name ka koi bhi hissa mele. Capital aur small letters barabar hain. Car number aur phone me space aur `-` nahi gine jaate, na card par, na likhe hue me.
 - Form ke neeche `role="status"` wala element inme se ek baat kehta hai:
 
@@ -15,4 +17,4 @@ Har raat sab workshops ke job cards hamare tool me sync hote hain. `cards.js` un
 
 - Table ke `tbody` me har card ki ek row, sabse naya `at` pehle, zyada se zyada 20. Cells: car number, name, phone, work, aur din, jaise `2026-12-26`. Text waise hi jaise card par hai.
 
-`page.js` page ka frame `page(title, body)` deta hai, aur `esc(text)`, jo text ko page ke liye safe banata hai. Server `process.env.PORT` par sunta hai; `express` use kar sakte ho.
+`page.js` `page(title, body)` (frame) aur `esc(text)` deta hai, jo text ko page ke liye safe banata hai. Server `process.env.PORT` par sunta hai; `express` use kar sakte ho.

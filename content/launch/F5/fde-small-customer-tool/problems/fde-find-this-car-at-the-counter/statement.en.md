@@ -1,9 +1,11 @@
-A man stands at the front office in Nashik and says "MH 15 AB 1203". Leena types it into the network's old program, finds nothing, and opens a second file for a car that has come here for years: one workshop writes `MH15AB1203`, another `mh-15-cd-1203`.
+**Write the search page `GET /cards?q=…` in `server.js`**, which finds job cards by car number, phone or name.
 
-Every night the job cards of all workshops are synced to our tool. `cards.js` gives them. **Write the search page `GET /cards?q=…` in `server.js`.**
+Workshops write car numbers in many ways, such as `MH15AB1203` or `mh-15-cd-1203`. For "MH 15 AB 1203" the old program finds nothing, and Leena at the front office opens a second file for a known car.
 
-- The form stays on top: a field `Car number, phone or name` that keeps what was typed, and the button `Search`.
-- **A card is found** if any part of its car number, phone or name fits. Capital and small letters are alike. In car numbers and phones, spaces and `-` do not count, neither on the card nor in what was typed.
+`cards.js` gives the job cards of all workshops, synced every night.
+
+- On top always a form: a field `Car number, phone or name` that keeps what was typed, and a button `Search`.
+- **A card is found** if any part of its car number, phone or name fits. Upper and lower case are alike. In car numbers and phones, spaces and `-` do not count, on the card or as typed.
 - Under the form, an element with `role="status"` says one of these:
 
 | | |
@@ -13,6 +15,6 @@ Every night the job cards of all workshops are synced to our tool. `cards.js` gi
 | Up to 20 cards | `Found: 3.` |
 | More | `Found: 37. The newest 20 are below.` |
 
-- The table has one row in its `tbody` for each card, the newest `at` first, at most 20. The cells: car number, name, phone, work, and the day such as `2026-12-26`. Texts stand as they are on the card.
+- The table has one `tbody` row for each card, newest `at` first, at most 20. Cells: car number, name, phone, work, and the day such as `2026-12-26`. Show texts as they are on the card.
 
-`page.js` gives the frame `page(title, body)` and `esc(text)`, which makes a text safe for a page. The server listens on `process.env.PORT`; you may use `express`.
+`page.js` gives `page(title, body)`, the frame, and `esc(text)`, which makes a text safe for a page. The server listens on `process.env.PORT`; you may use `express`.

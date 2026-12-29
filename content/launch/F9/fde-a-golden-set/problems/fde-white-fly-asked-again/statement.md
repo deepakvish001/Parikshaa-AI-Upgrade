@@ -1,10 +1,17 @@
-A crop advice line wants to test its new AI helper on 200 real questions from farmers. Meera, who runs the line, sends an export. In the week of the white fly the same question came forty times, so forty of the 200 marks would hang on one answer.
+Keep each different question once, and count how many times it was asked.
 
-**Write `keep_one(questions)`.** Each question is a dict with `id`, `district` and `text`. Return the questions that stay, one for each different question.
+A crop advice line tests its AI helper on real questions from farmers. In the week of the white fly the same question came forty times, so forty marks would hang on one answer.
+
+**Write `keep_one(questions)`.** Each question is a dict with `id`, `district` and `text`.
 
 Two questions are the same when **both** of these hold:
 
-- their `district` is equal, because the advice depends on the district;
-- their texts have the same words in the same order. To get the words, make the text small letters, turn each of the marks `. , ? ! : ; - /` into a **space**, and split at spaces.
+- their `district` is equal;
+- their texts have the same words in the same order.
 
-For each different question return a dict with `id`, the `id` of the one that came first, and `asked`, how many times it came in all. Keep the order in which the questions first came. A question that has no words at all (a farmer who sent only `???`) is left out.
+To get the words, make the text small letters, turn each of the marks `. , ? ! : ; - /` into a **space**, and split at spaces. A question that has no words at all (such as `???`) is left out.
+
+**Return** a list with one dict for each different question, in the order in which they first came:
+
+- `id`: the `id` of the one that came first;
+- `asked`: how many times it came in all.

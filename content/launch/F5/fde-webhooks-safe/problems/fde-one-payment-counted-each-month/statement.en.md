@@ -1,11 +1,11 @@
-In Sunrise Enclave the tenant of B-204 paid his maintenance once, in December. Our books show it as paid in January and February too. Somebody had saved the collector's message of December and sends it to us again each month. It is a real message with a right signature. (Our list of seen ids is emptied at the end of each month, so that did not help.)
+Take a payment message only if its signature is right and it was sent within 5 minutes of now. **Finish `POST /collector/events` in `server.js`**; it still checks without the time.
 
-The collector now also says **when** it sends, and signs that too:
+The tenant of B-204 paid once, in December, but our books show January and February as paid too. Somebody saved the payments collector's signed message and sends it again each month.
 
-- `X-Pay-Time`: the time of sending, such as `2027-03-01T10:15:00+05:30`
+The collector now signs the time of sending too:
+
+- `X-Pay-Time`: such as `2027-03-01T10:15:00+05:30`
 - `X-Pay-Signature`: the HMAC SHA-256, in small hex letters, of `<X-Pay-Time>.<body>`: the header as it came, a dot, the body as it came. The secret is `process.env.PAY_SECRET`.
-
-**Finish `POST /collector/events` in `server.js`.** It still checks the old way, without the time.
 
 | | Status | Answer |
 |---|---|---|
@@ -17,6 +17,6 @@ The collector now also says **when** it sends, and signs that too:
 
 - Exactly 5 minutes is still good, one second more is not.
 - `now()` from `clock.js` gives the time now, in milliseconds.
-- If our server was down, the collector tries again for three days. Each try has a new time and a new signature; `paidAt` in the event stays as it was. Such a late payment is **good**.
+- If our server was down, the collector tries again for three days. Each try has a new time and signature; `paidAt` in the event stays. Such a late payment is **good**.
 
 For trying out, `POST /collector/sign` with `{"text": "…"}` gives the signature of a text. The server listens on `process.env.PORT`.

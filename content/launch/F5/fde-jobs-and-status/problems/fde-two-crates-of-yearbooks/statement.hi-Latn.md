@@ -1,10 +1,12 @@
-Photographers apne phone ke app se Kiran Colour Lab ko yearbooks ke order bhejte hain. Network toot jaaye to app ko hamara jawab kabhi nahi milta, isliye wo order dobara bhejta hai. Pichhle hafte Amravati ke ek school ko unhi 300 yearbooks ke do crate mile, aur photographer ko do bill. **`server.js` me `POST /yearbooks` poora karo**, taaki ek order ek hi job rahe, chahe wo kitni baar aaye.
+**`server.js` me `POST /yearbooks` poora karo** taaki ek order ek hi job rahe, chahe wo kitni baar aaye.
+
+Photographers phone app se Kiran Colour Lab ko yearbooks ke order bhejte hain. Network toot jaaye to app ko hamara jawab nahi milta aur wo order dobara bhejta hai. Pichhle hafte ek school ko unhi 300 yearbooks ke do crate mile, aur photographer ko do bill.
 
 ```json
 {"studio": "Tarang", "orderNo": "112", "copies": 300, "pages": 48}
 ```
 
-`orderNo` photographer ka apna number hai. Do studios ke paas order 112 ho sakta hai. Ye fields hamesha hote hain.
+`orderNo` photographer ka apna number hai, isliye do studios ke paas order 112 ho sakta hai. Ye fields hamesha hote hain.
 
 | Order | Jawab |
 |---|---|
@@ -17,6 +19,6 @@ Photographers apne phone ke app se Kiran Colour Lab ko yearbooks ke order bhejte
 - Fail hue job ke baad naya bana, to ab naya hi maana jaata hai.
 - Jawab kabhi chhapne ka intezaar nahi karta.
 
-`GET /jobs/:id` taiyaar hai. `jobs.js` lab ki book hai, aur dheemi: `allJobs()` saare jobs ka promise deta hai, purane pehle, `addJob(order)` naye job ka; dono 30 ms lete hain. `startPrinting(job)` use machine par rakhta hai aur khatam hone par uska `state` badalta hai.
+`GET /jobs/:id` taiyaar hai. `jobs.js` lab ki book hai, aur dheemi (har call 30 ms): `allJobs()` saare jobs ka promise deta hai, purane pehle; `addJob(order)` naye job ka. `startPrinting(job)` use machine par rakhta hai aur khatam hone par uska `state` badalta hai.
 
 Aazmaane ke liye `POST /machine/end` ko `{"id": 1, "state": "done"}` (ya `"failed"`) do, to print khatam hota hai. Server `process.env.PORT` par sunta hai.

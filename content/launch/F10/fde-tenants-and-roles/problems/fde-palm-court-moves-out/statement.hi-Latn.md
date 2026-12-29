@@ -1,10 +1,12 @@
-Palm Court ne contract khatam kar diya. Uska vakeel likhta hai: "Hamara saara data delete karo, aur hume saboot bhejo." Visits delete karna ek line hai. Par photos bhi hain, aise guards bhi jo kahin aur bhi kaam karte hain, aur invoices bhi jo kanoon hume rakhne ko kehta hai.
+**`leaving.js` me `DELETE /societies/:code` aur `GET /societies/:code/proof` likho**, taaki jaane wali society ka data delete ho, aur saboot mile.
 
-**`leaving.js` me `DELETE /societies/:code` aur `GET /societies/:code/proof` likho.** Call ki body `{"confirm": "palm"}` hai. Is kram me:
+Palm Court ne contract khatam kar diya, aur uska vakeel saboot maangta hai. Visits ke alawa photos hain, kahin aur bhi kaam karne wale guards, aur invoices jo kanoon hume rakhne ko kehta hai.
+
+Body `{"confirm": "palm"}` hai. Is kram me:
 
 1. Society band hoti hai: uska `state` ab `open` nahi, aur `/s/palm/visits` `404` deta hai.
 2. Gino ki kya-kya hai: ye `found` hai, aur ye dobara kabhi nahi gina jaata.
-3. Uske visits aur photos (`palm/…`) delete karo. Har insaan ke `places` se `palm` nikaalo; jiski phir koi jagah na bache, wo delete hota hai. Invoices rehte hain, `contact` `null` karke.
+3. Uske visits aur photos (`palm/…`) delete karo. Har insaan ke `places` se `palm` nikaalo; jiski koi jagah na bache, use delete karo. Invoices rehte hain, `contact` `null` karke.
 4. Stores me **phir se dekho**: ye `left` hai. Teeno 0 hon tabhi saboot banta hai.
 
 ```json
@@ -12,7 +14,7 @@ Palm Court ne contract khatam kar diya. Uska vakeel likhta hai: "Hamara saara da
  "kept": {"invoices": 2}, "doneOn": "2026-12-29", "backupsGoneOn": "2027-01-28"}
 ```
 
-`people` unhe ginta hai jinki jagahon me ye society hai. Backups `doneOn` (yaani `today()`) ke 30 din baad mit jaate hain.
+`people` unhe ginta hai jinki jagahon me ye society hai. `doneOn` `today()` hai; backups uske 30 din baad mit jaate hain.
 
 | Case | Jawab |
 |---|---|
@@ -22,4 +24,5 @@ Palm Court ne contract khatam kar diya. Uska vakeel likhta hai: "Hamara saara da
 | Aisi society nahi hai | `404` |
 | `GET …/proof`, saboot abhi nahi bana | `404` |
 
-`removePhoto` us photo ke liye bhi bina error ke jawab deta hai jo **hold par** hai aur rehti hai. Har error me `error` hota hai. Restart se kuch nahi badalta. Kisi aur society ka kuch nahi jaana chahiye.
+- Jo photo **hold par** hai aur rehti hai, uspar bhi `removePhoto` error nahi deta.
+- Har error me `error` hota hai. Restart se kuch nahi badalta. Kisi aur society ka kuch na jaaye.

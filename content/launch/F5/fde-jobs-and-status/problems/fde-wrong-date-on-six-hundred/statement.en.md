@@ -1,6 +1,8 @@
-At nine in the evening a wedding photographer rings Kiran Colour Lab: the 600 prints on the machine have the wrong date on them. "Stop it!" Nobody can. The machine runs till morning, and there is a quarrel about who pays. The lab wants a stop button, and a bill for exactly the prints that came out.
+**Finish `server.js`**: write `POST /jobs/:id/cancel`, and change `work()` so that it obeys.
 
-The queue is ready: one machine, one job after another, photo by photo. **Finish `server.js`**: write `POST /jobs/:id/cancel`, and change `work()` so that it obeys.
+A wedding photographer rang Kiran Colour Lab: the 600 prints on the machine had the wrong date. Nobody could stop them. The lab wants a stop button, and a bill for exactly the prints that came out.
+
+The queue is ready: one machine, one job after another, photo by photo.
 
 | The job is | What happens | Answer |
 |---|---|---|
@@ -15,7 +17,7 @@ The queue is ready: one machine, one job after another, photo by photo. **Finish
 - If that print was the last one of the whole order, nothing is left to cancel: the job is `done`.
 - Then the machine takes the next waiting job.
 
-The job is always shown as `GET /jobs/:id` shows it:
+The job always looks as in `GET /jobs/:id`:
 
 ```json
 {"id": 1, "state": "cancelled", "printed": 214, "total": 600}

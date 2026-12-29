@@ -1,6 +1,8 @@
-Our gate book was written for one housing society, Tulip Heights. Since Monday one install serves three, and all their visits stand in one table. Yesterday Tulip's secretary searched for "Pawar" and read who had come to Lotus Park.
+**Repair the four routes in `visits.js`** so that each housing society works as if it were alone.
 
-**Repair the four routes in `visits.js`, so that each society works as if it were alone.** `req.person.society` is the society of the guard who asks.
+Our gate book was written for one society, Tulip Heights. Now one install serves three, and all their visits stand in one table. Yesterday Tulip's secretary searched for "Pawar" and read who had come to Lotus Park.
+
+`req.person.society` is the society of the guard who asks.
 
 | Request | Answer |
 |---|---|
@@ -17,6 +19,6 @@ Our gate book was written for one housing society, Tulip Heights. Since Monday o
 ```
 
 - `slip` is the number on the paper slip: 1, 2, 3… **in each society**. No visit is ever deleted.
-- `society` is always the guard's own. If the request names another one, in the body or in the address, it does not count.
+- `society` is always the guard's own. Ignore another one in the body or in the address.
 
-The data (`visits.json`), the table (`register.js`) and the sign-in are given and cannot be changed.
+The data (`visits.json`), the table (`register.js`) and the sign-in cannot be changed.

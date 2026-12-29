@@ -1,12 +1,14 @@
-Mr. D'Souza keeps the accounts of the service network. He clicks `Download Indore`, opens the file in his spreadsheet program and calls: a Hindi name is a row of odd signs, some lines have a column too many, and one customer is called `2`. In the register that customer is `=1+1`: somebody typed it for fun, and next time it may be a formula that sends his sheet elsewhere.
+**Mend `GET /cards.csv` in `server.js`**, the download of job cards, so that a spreadsheet program shows every cell as it is in our register.
 
-**Mend `GET /cards.csv` in `server.js`.** The columns and the order of the cards stay as they are.
+The accountant of a service network opens the file of `Download Indore`. A Hindi name is a row of odd signs, some lines have a column too many, and the customer `=1+1` is shown as `2`. Next time such a text may be a formula that sends his sheet elsewhere.
 
-- `?city=Indore` gives the cards of that city alone; without `city`, all. A city without cards gives the line of headings alone.
+The columns and the order of the cards stay as they are.
+
+- `?city=Indore` gives the cards of that city alone; without `city`, all. A city without cards gives only the line of headings.
 - Headers: `Content-Type: text/csv; charset=utf-8` and `Content-Disposition: attachment; filename="cards.csv"`.
 - The file begins with the sign `\uFEFF`, by which spreadsheet programs know UTF-8. Each line, the last too, ends in `\r\n`.
-- **Amount** is in rupees with two decimals: `345000` paise is `3450.00`, a refund is `-450.50`. It is our own number and stays a number.
-- **Every other column is text.** If a text begins with `=`, `+`, `-`, `@` or a tab, a `'` goes in front of it.
+- **Amount** is in rupees with two decimals: `345000` paise is `3450.00`, a refund is `-450.50`. It stays a number.
+- **Every other column is text.** If a text begins with `=`, `+`, `-`, `@` or a tab, put a `'` in front of it.
 - A cell that holds a comma, a `"` or a line break stands in double quotes, with each `"` inside written twice. Other cells have no quotes.
 
 For JC-2204 the line is:

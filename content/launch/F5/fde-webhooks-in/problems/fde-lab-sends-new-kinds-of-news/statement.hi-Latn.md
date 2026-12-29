@@ -1,8 +1,8 @@
-Somvaar se testing lab naye tarah ke events bhej raha hai, jaise `fridge.serviced`. Hamare server ne har ek ka jawab `400` diya. Lagataar kuch failure ke baad lab ke system ne hamara address band kar diya, aur tab se clear hue bags ki khabar bhi nahi aati.
+Lab ke jaane-pehchaane events sambhaalo, aur anjaan types ko bhi lo aur gino. **`server.js` me `POST /lab/events` aur `GET /lab/unhandled` poora karo.**
 
-**`server.js` me `POST /lab/events` aur `GET /lab/unhandled` poora karo.** `bags.js` taiyaar hai, usme `clearBag(bag)` aur `rejectBag(bag)` hain.
+Naye tarah ke events, jaise `fridge.serviced`, ka jawab humne `400` diya. Kuch failure ke baad testing lab ne hamara address band kar diya, aur ab clear hue bags ki khabar bhi nahi aati.
 
-Event aisa dikhta hai: `{"type": "bag.cleared", "bag": "PN-201"}`.
+Event aisa dikhta hai: `{"type": "bag.cleared", "bag": "PN-201"}`. `bags.js` me `clearBag(bag)` aur `rejectBag(bag)` hain.
 
 | `type` | Kya karna hai | Status | Jawab |
 |---|---|---|---|
@@ -12,12 +12,12 @@ Event aisa dikhta hai: `{"type": "bag.cleared", "bag": "PN-201"}`.
 | gayab, khaali ya text nahi | kuch nahi | `400` | `{"error": "No type"}` |
 
 - Naya type bhi `bag.` se shuru ho sakta hai, jaise `bag.recounted`. Wo phir bhi "koi aur text" hai.
-- Naye type ke event me doosre fields ho sakte hain, aur ho sakta hai `bag` ho hi nahi.
+- Naye type ke event me doosre fields ho sakte hain, aur `bag` na bhi ho.
 
-**`GET /lab/unhandled`** hamari team ko batata hai ki lab aisa kya bhejta hai jise koi nahi sambhaalta: har aisa type, aur server shuru hone ke baad kitne aaye.
+**`GET /lab/unhandled`** har wo type deta hai jise koi nahi sambhaalta, aur server shuru hone ke baad wo kitne aaye. Koi nahi: `{}`.
 
 ```json
 {"fridge.serviced": 2, "bag.recounted": 1}
 ```
 
-Abhi tak koi na aaya ho to jawab `{}` hai. Server `process.env.PORT` par sunta hai.
+Server `process.env.PORT` par sunta hai.

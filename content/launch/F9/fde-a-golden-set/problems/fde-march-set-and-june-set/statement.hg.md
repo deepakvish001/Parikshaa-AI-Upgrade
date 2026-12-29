@@ -1,16 +1,20 @@
-March mein crop advice line ke helper ne 50 mein se 41 test sawaal sahi kiye, June mein 52 mein se sirf 37. Funder poochhta hai: "Kya wo kharaab ho gaya?" Par beech mein set hi badal gaya tha: naye sawaal aaye, jawab sudhre, kuch hata diye gaye.
+Do test runs ko fair tareeke se compare karo, jabki beech mein test set badal gaya tha.
 
-**`compare(log, old, new)` likho.** `log` badlaavon ki list hai, usi kram mein jismein wo kiye gaye. Har ek mein `v`, yaani set ka wo version jiska wo hissa hai, `op` aur `id` hain:
+Crop advice line ke helper ka score June mein March se kam raha. Par beech mein sawaal jode, sudhaare aur hataye gaye.
+
+**`compare(log, old, new)` likho.** `log` badlaavon ki list hai, sabse purana pehle. Har ek mein `v` (set ka uska version), `op` aur `id` hain:
 
 - `"add"`: sawaal apne `text` aur `answer` ke saath set mein aata hai.
-- `"fix"`: entry mein naya `text`, naya `answer` ya dono hain. Jiska naam nahi hai wo pehle jaisa rehta hai.
+- `"fix"`: sawaal ko naya `text`, naya `answer` ya dono milte hain. Jo nahi badla wo pehle jaisa rehta hai.
 - `"retire"`: sawaal set se nikal jaata hai. Baad mein use phir add kiya ja sakta hai.
 
 List mein aage badhte hue `v` kabhi chhota nahi hota. **Set ka version `x`** wo hai jo `x` ya usse kam `v` wali saari entries ke baad banta hai.
 
-`old` aur `new` do test runs hain, har ek dict mein `v`, yaani usne kaunsa version liya, aur `passed`, yaani jin ids ka jawab achha tha.
+`old` aur `new` do runs hain, dicts jinmein `v` (kaunsa version liya) aur `passed` (jin ids ka jawab achha tha) hain.
 
-Sawaal **fair** hai jab wo dono versions mein ho aur uska `text` **aur** `answer` dono mein ek hi ho. Ye lautao:
+Sawaal **fair** hai jab wo dono versions mein ho aur uska `text` **aur** `answer` dono mein ek hi ho.
+
+Ek dict **return karo** jismein ho:
 
 - `old`: purane run ke poore version par `[passed, questions]`;
 - `new`: naye run ke liye wahi;

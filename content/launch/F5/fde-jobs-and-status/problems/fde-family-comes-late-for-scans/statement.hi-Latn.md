@@ -1,6 +1,8 @@
-Kiran Colour Lab purane negatives scan karti hai, aur parivaar tasveerein hamare server se leta hai. Pichhle mahine disk bhar gayi thi, to kisi ne purani files haath se mita di. Der se aaye parivaaron ko "No such scan" dikha aur unhone ghabrakar phone kiya: "Kya aapne mere mummy-papa ki shaadi kho di?"
+**`server.js` me teen routes likho** jo poore hue scans ek tay samay tak dete hain, aur saaf batate hain ki wo samay kab khatam hua.
 
-Ab se scan `process.env.KEEP_DAYS` din rakha jaata hai, 24 ghante ka ek din, us pal se ginkar jab wo **poora hua** (usse pehle order kai din ruk sakta hai). Us samay ke khatam hote hi wo gaya, second tak. **`server.js` me teen routes likho.**
+Kiran Colour Lab purane negatives scan karti hai, aur parivaar tasveerein hamare server se lete hain. Kisi ne purani files haath se mita di. Der se aaye parivaaron ko "No such scan" dikha, aur unhe laga ki unki tasveerein kho gayi.
+
+Scan `process.env.KEEP_DAYS` din rakha jaata hai, ek din 24 ghante ka, us pal se ginkar jab wo **poora hua**, order hone se nahi. Phir uska samay khatam, second tak.
 
 **`GET /scans/:id`**
 
@@ -18,10 +20,10 @@ Ab se scan `process.env.KEEP_DAYS` din rakha jaata hai, 24 ghante ka ek din, us 
 | abhi ban raha hai | `409` | `{"error": "Not ready"}` |
 | samay khatam | `410` | `{"error": "Kept until 2027-02-17T05:30:00.000Z"}` |
 
-Samay khatam hote hi `410` hai, safaai hui ho ya nahi.
+Samay khatam hote hi `410` hai, safaai chali ho ya nahi.
 
-**`POST /night/clean`** har raat ek baar chalta hai. Wo un files ko hatata hai jinka samay khatam hai, aur jawab me unki id deta hai jo abhi hataayi, chhoti pehle: `{"removed": [1, 4]}`.
+**`POST /night/clean`**, har raat ek baar, un files ko hatata hai jinka samay khatam hai. Jawab me abhi hataayi gayi ids hain, chhoti pehle: `{"removed": [1, 4]}`.
 
-Jo id kabhi thi hi nahi uspar pehle do `404` aur `{"error": "No such scan"}` dete hain. Jisne order kiya tha use ye jawab kabhi na mile.
+Jo id kabhi thi hi nahi, uspar pehle do routes `404` aur `{"error": "No such scan"}` dete hain. Jo scan order hua tha use ye jawab kabhi nahi milta.
 
-Orders aur files `scans.js` me hain, samay `clock.js` deta hai: `now()`, milliseconds me. Server `process.env.PORT` par sunta hai.
+Orders aur files `scans.js` me hain. `clock.js` ka `now()` samay milliseconds me deta hai. Server `process.env.PORT` par sunta hai.

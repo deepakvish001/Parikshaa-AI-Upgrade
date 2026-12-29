@@ -1,12 +1,14 @@
-Guard ke ek tap se flat ko "A visitor is at the gate" message jaata hai. Install ki saari societies message company tak ek hi line share karti hain. Shanivaar ko Lotus Park me 400 mehmaanon ki shaadi thi, aur aath baje tak Tulip Heights se koi message nahi nikal raha tha: sabke liye **ek hi** ginti hai.
+**`messages.js` me `POST /messages` theek karo** taaki har society ki apni message limit ho.
 
-**`messages.js` me `POST /messages` theek karo, taaki har society ki apni limit ho.**
+Guard ke ek tap se flat ko "A visitor is at the gate" jaata hai. Shanivaar ko Lotus Park me badi shaadi thi, aur aath baje tak Tulip Heights se koi message nahi nikla: saari societies ki **ek hi** ginti hai.
 
 ```json
 {"flats": ["A-101", "B-204"], "text": "A visitor is at the gate"}
 ```
 
-`plans.json` batata hai ki society ek minute me kitne messages bhej sakti hai; jo society usme nahi hai, uske liye `default` wala number hai. Ek flat ko ek message, ek gina jaata hai. Minute ghadi ka minute hai, 09:14:00 se 09:14:59; agle minute ke saath ginti 0 se shuru hoti hai. Time `clock.js` ka `now()` deta hai.
+- `plans.json` batata hai ki society ek minute me kitne messages bhej sakti hai. Jo society usme nahi hai, uske liye `default` wala number hai.
+- Ek flat ko ek message, ek gina jaata hai.
+- Minute ghadi ka minute hai, 09:14:00 se 09:14:59; agle minute ke saath ginti 0 se shuru hoti hai. Time `clock.js` ka `now()` deta hai.
 
 | Case | Jawab |
 |---|---|
@@ -17,7 +19,7 @@ Guard ke ek tap se flat ko "A visitor is at the gate" message jaata hai. Install
 | `line.js` ka `sendAll` fail hota hai | `502` aur `error` |
 
 - Sab ya kuch nahi: mana ki gayi request koi message nahi bhejti **aur kuch kharch bhi nahi karti**. Line fail ho tab bhi yahi hai.
-- `sendAll` me thoda time lagta hai. Kai guards **ek saath** tap kar sakte hain, limit tab bhi rehni chahiye.
+- `sendAll` me thoda time lagta hai. Kai guards **ek saath** tap karein tab bhi limit rehni chahiye.
 - Ek society ke saare guards ek hi limit share karte hain.
 
 Ginti memory me reh sakti hai.

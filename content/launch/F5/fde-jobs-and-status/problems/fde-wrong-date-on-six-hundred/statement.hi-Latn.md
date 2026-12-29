@@ -1,6 +1,8 @@
-Raat ke nau baje ek wedding photographer Kiran Colour Lab ko phone karta hai: machine par jo 600 prints hain unpar galat tareekh hai. "Roko!" Koi rok nahi sakta. Machine subah tak chalti hai, aur jhagda hota hai ki paise kaun dega. Lab ko ek stop button chahiye, aur bill sirf un prints ka jo sach me nikle.
+**`server.js` poora karo**: `POST /jobs/:id/cancel` likho, aur `work()` ko aisa badlo ki wo maane.
 
-Queue taiyaar hai: ek machine, ek ke baad ek job, photo ke baad photo. **`server.js` poora karo**: `POST /jobs/:id/cancel` likho, aur `work()` ko aisa badlo ki wo maane.
+Ek wedding photographer ne Kiran Colour Lab ko phone kiya: machine par lage 600 prints par galat tareekh thi. Koi unhe rok nahi paaya. Lab ko ek stop button chahiye, aur bill sirf un prints ka jo sach me nikle.
+
+Queue taiyaar hai: ek machine, ek ke baad ek job, photo ke baad photo.
 
 | Job hai | Kya hota hai | Jawab |
 |---|---|---|
@@ -15,7 +17,7 @@ Queue taiyaar hai: ek machine, ek ke baad ek job, photo ke baad photo. **`server
 - Agar wahi print poore order ka aakhri tha, to cancel karne ko kuch bacha nahi: job `done` hai.
 - Phir machine agla waiting job leti hai.
 
-Job hamesha waisa dikhta hai jaisa `GET /jobs/:id` dikhata hai:
+Job hamesha `GET /jobs/:id` jaisa dikhta hai:
 
 ```json
 {"id": 1, "state": "cancelled", "printed": 214, "total": 600}

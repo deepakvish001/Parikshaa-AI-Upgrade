@@ -1,4 +1,6 @@
-There was a power cut at Kiran Colour Lab in the night. The server came back by itself, but it remembered nothing: 3 orders for a school's sports day were lost, and their addresses answered `404`. The technician sent one of them again by hand, and 140 prints came out twice. **Change `server.js`** so that jobs outlive a restart and **every print comes out exactly once**.
+**Change `server.js`** so that print jobs outlive a restart and **every print comes out exactly once**.
+
+After a power cut at Kiran Colour Lab the server came back and remembered nothing. The orders of a school were lost. One was sent again by hand, and its prints came out twice.
 
 `POST /jobs` with `{"photos": ["R1.jpg", "R2.jpg"]}` and `GET /jobs/:id` answer as before (`404` for an unknown job):
 
@@ -8,15 +10,16 @@ There was a power cut at Kiran Colour Lab in the night. The server came back by 
 
 There is one machine: one job after another, oldest first, photo by photo. After a restart:
 
-- Finished jobs are still there, with their numbers.
-- A job that was `working` goes on where it was, then the `waiting` ones follow, by themselves. Nobody has to send a new order first.
-- New jobs get new ids.
-- `printed` counts what has really come out.
+1. Finished jobs are still there, with their numbers.
+2. A job that was `working` goes on where it was. Then the `waiting` ones follow. This starts by itself, without a new order.
+3. New jobs get new ids.
+4. `printed` counts what has really come out.
 
 You have:
 
-- `store.js`: `save(jobs)` writes a list to the disk at once, `load()` gives it back (`[]` at the very first start).
-- `machine.js`: `print(ref, photo)` gives a promise that is kept when the print is out. `ref` is **your own** name for this one print, a text. The machine writes it into its own log, which outlives a power cut; `cameOut(ref)` says whether a print with that name has come out. The same `ref` sent twice is printed twice.
+- `store.js`: `save(jobs)` writes a list to the disk at once; `load()` gives it back (`[]` at the very first start).
+- `machine.js`: `print(ref, photo)` gives a promise that is kept when the print is out. `ref` is **your own** name for this one print, a text. The same `ref` sent twice is printed twice.
+- `cameOut(ref)` says whether a print with that name has come out. It reads the machine's own log, which outlives a power cut.
 
 The power can go after a print has come out and before our server hears of it. An order may hold the same photo twice: those are two prints.
 

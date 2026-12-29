@@ -1,23 +1,26 @@
-Flight K712 is cancelled at 18:05, its bags already unloaded. Within a minute 140 passengers ask the chat where their bags are. Saved answers do not help: the first answer takes 20 seconds, and until then nothing is saved. So 140 equal calls went to the model, and the provider answered most of them with "busy". The airline wants **one call for equal questions that are waiting at the same time**.
+Make one model call serve all equal questions that are waiting at the same time.
 
-**Write the class `Together`.** The program makes one object, `Together(app, tries, old)`, and tells it what happens, in order of time. Your methods act through `app`:
+A flight is cancelled at 18:05, and within a minute 140 passengers ask the airline's chat about their bags. The first answer takes 20 seconds, so nothing is saved yet, and 140 equal calls overload the provider.
+
+**Write the class `Together`.** The program makes one object, `Together(app, tries, old)`, and calls its methods in order of time. They act through `app`:
 
 - `app.now()`: the time in seconds.
 - `app.start(key)`: starts a model call and returns its number: 1, 2, 3, …
 - `app.cancel(call)`: stops a running call.
 - `app.send(who, text)`: sends a passenger the answer, or `None` for "sorry, no answer".
 
-Two questions with the same `key` are equal (another part of the app makes the key).
+Questions with the same `key` are equal.
 
 **`ask(who, key)`**: a passenger asks.
 
-- If this passenger already waits for this key, do nothing: people tap twice.
-- Otherwise look at the running call for this key that was **started last**. If it began at most `old` seconds ago, the passenger waits for it too. If there is none, or it is older, start a new call: news may have come in since then. The older call goes on for those who wait for it.
+- If they already wait for this key, do nothing.
+- Otherwise take the running call for this key that was **started last**. If it started at most `old` seconds ago, they wait for it too.
+- If there is none, or it is older, start a new call. The older call goes on for those who wait for it.
 
-**`answer(call, text)`**: the call has brought a text. Send it to all who wait for this call, in the order in which they asked. The call is over.
+**`answer(call, text)`**: send the text to all who wait for this call, in the order in which they asked. The call is over.
 
-**`fail(call)`**: the call has failed. If fewer than `tries` calls have been made for this group, start **one** new call with the same key; the whole group waits for that one, in the same order, and it counts as started now. Otherwise send `None` to each of them, in order.
+**`fail(call)`**: if fewer than `tries` calls were made for this group, start **one** new call with the same key. The whole group waits for it in the same order, and it counts as started now. Otherwise send `None` to each, in order.
 
-**`leave(who)`**: the passenger closes the chat and no longer waits for anything. A call for which nobody waits any more is cancelled; if there are several, the lowest number first. The others lose nothing, whoever has left.
+**`leave(who)`**: the passenger no longer waits for anything. Cancel each call for which nobody waits any more, the lowest number first.
 
-News of a call that is over or cancelled can still arrive, for the network is slow. Ignore it.
+Ignore news of a call that is over or cancelled.

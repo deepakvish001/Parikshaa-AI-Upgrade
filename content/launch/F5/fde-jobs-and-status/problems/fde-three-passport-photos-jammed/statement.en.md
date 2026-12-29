@@ -1,4 +1,6 @@
-A visa agent sends Kiran Colour Lab 240 passport photos every evening. Yesterday the paper jammed at three of them. The whole job stopped, and the only button was "print all again": 237 good prints went into the bin. **Change `run(job)` and write `POST /jobs/:id/retry` in `server.js`**, so that one bad print stops nobody and only what failed is printed again.
+**Change `run(job)` and write `POST /jobs/:id/retry` in `server.js`**, so that one bad print stops no other, and only what failed is printed again.
+
+A visa agent sends Kiran Colour Lab 240 passport photos every evening. Yesterday three jammed. The whole job stopped, and the only button was "print all again", so all the good prints were wasted.
 
 `print(photo)` from `machine.js` gives a promise. It fails with an error that has a `message` and `passing`:
 
@@ -11,7 +13,7 @@ Photos are printed one after another, in the order sent. When all have been trie
 {"id": 1, "state": "partly", "printed": 238, "total": 240, "failed": [{"photo": "P7.jpg", "error": "Paper jam", "tries": 1}, {"photo": "P90.jpg", "error": "File is damaged", "tries": 1}]}
 ```
 
-`failed` holds the photos whose last try failed, in the order sent. A photo leaves it when it has come out, and a try counts when it is over.
+`failed` holds the photos whose last try failed, in the order sent. A photo leaves it when it has come out. A try counts when it is over.
 
 **`POST /jobs/:id/retry`** prints again, within the same job, the photos of `failed` whose fault was passing and which had fewer than 3 tries in all.
 

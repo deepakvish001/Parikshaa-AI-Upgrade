@@ -1,6 +1,8 @@
-Mrs Pathak runs a chain of cinemas in Madhya Pradesh. Each evening she wants the food sales beside her own ticket sales. The food court's company has its own numbers for its outlets and has never heard of our codes. Its manager sent a list of which outlet is where: `id-map.json`. **Write the two routes in `server.js`.**
+Add up the food court's sales for each cinema, with a map from its outlet numbers to our cinema codes. **Write the two routes in `server.js`.**
 
-`GET {BILLING_URL}/day` answers with every outlet that sold something today:
+Mrs Pathak, who runs the cinemas, wants these sales every evening. The food court does not know our codes, so its manager sent `id-map.json`: which outlet is where.
+
+`GET {BILLING_URL}/day` lists every outlet that sold something today:
 
 ```json
 {"outlets": [{"outlet": "0417", "bills": 61, "paise": 1284000}, {"outlet": "0502", "bills": 3, "paise": 42000}]}
@@ -14,15 +16,15 @@ Mrs Pathak runs a chain of cinemas in Madhya Pradesh. Each evening she wants the
 | is in `cinemas.json`, but not in the map | `409` | `{"error": "UJN-1 is not joined to an outlet yet"}` |
 | is nowhere | `404` | `{"error": "No such cinema"}` |
 
-- A cinema may have several outlets: add them up. `outlets` are in the order of the map.
-- An outlet of the map that sold nothing today counts as 0.
+- Add up all outlets of a cinema. `outlets` are in the order of the map.
+- An outlet that sold nothing today counts as 0.
 
-**`GET /food`** answers `200` with three lists:
+**`GET /food`**: `200` and three lists.
 
 - `cinemas`: `{"cinema", "bills", "paise"}` for each joined cinema, in the order of `cinemas.json`.
-- `notJoined`: the codes of our cinemas that are not in the map.
-- `unknownOutlets`: billing's rows, as they came, whose outlet is not in the map. This is money that nobody would see otherwise.
+- `notJoined`: the codes of our other cinemas.
+- `unknownOutlets`: billing's rows, as they came, whose outlet is not in the map.
 
-**An outlet's number is text.** `"0417"` and `"417"` are two different outlets.
+**An outlet's number is text:** `"0417"` and `"417"` are two outlets.
 
 Billing works well today. The server listens on `process.env.PORT`; you may use `express`.

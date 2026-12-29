@@ -1,12 +1,14 @@
-A workshop writes `OIL-CHG` on the job card; billing knows only `SV-1001 Engine oil and filter`. The workshops invent a new code every few weeks, and each time Sunil from the front office writes you a mail and waits a day. Give him a page.
+**Write two routes in `server.js`**: a form that maps each workshop code to an item of billing, and the saving of that form.
 
-`mapping.js` holds the workshop codes, the items of billing and the mapping. **Write both routes in `server.js`.**
+A workshop writes `OIL-CHG` on the job card; billing knows only `SV-1001 Engine oil and filter`. For each new code Sunil from the front office must mail you and wait a day.
+
+`mapping.js` holds the workshop codes, the billing items and the mapping.
 
 **`GET /mapping`**: a form with one select for each workshop code, and a button `Save`.
 
-- The `label` and the `name` of a select are the code. Codes without an item come first; otherwise the order is that of `codes`.
-- The options: `— choose —` with an empty value, then the items with their `id` as value and a text such as `SV-1001 Engine oil and filter`. The saved item is chosen.
-- An item with `active: false` was withdrawn by billing. It is offered only where it stands already, with ` (withdrawn)` after its name.
+- `label` and `name` of a select are the code. Codes without an item come first, else the order of `codes`.
+- Options: `— choose —` with an empty value, then the items: `id` as value, text such as `SV-1001 Engine oil and filter`. The saved item is chosen.
+- An item with `active: false` is withdrawn. Offer it only where it is saved already, with ` (withdrawn)` after its name.
 - A hidden field `version` holds the version of the mapping.
 
 **`POST /mapping`** saves all changes or none.
@@ -14,9 +16,11 @@ A workshop writes `OIL-CHG` on the job card; billing knows only `SV-1001 Engine 
 | | |
 |---|---|
 | Good | `version` grows by 1; `303` to `/mapping?saved=1`, where `role="status"` says `Saved.` |
-| `version` is not the present one | Somebody else has saved. `409`, and the page with the mapping as it is now |
-| A **changed** code has no item or none that billing offers | `422`, and the page with everything as Sunil chose it. For each such code: `OIL-CHG needs a billing item.` |
+| `version` is not the present one: somebody else has saved | `409`, and the page with the mapping as it is now |
+| A **changed** code has no item, or none that billing offers | `422`, and the page with everything as Sunil chose it. For each such code: `OIL-CHG needs a billing item.` |
 
-Both refusals stand in an element with `role="alert"`; the words of the first are yours. A code that was not changed is no mistake, whether it has no item yet or a withdrawn one. A code that was not sent stays as it is; a field that is no code is ignored.
+- Both refusals stand in a `role="alert"` element; the words for `409` are yours.
+- An unchanged code is no mistake, even with no item or a withdrawn one.
+- A code not sent stays as it is. A field that is no code is ignored.
 
 `page.js` gives `page(title, body)` and `esc(text)`. The server listens on `process.env.PORT`; you may use `express`.
