@@ -235,6 +235,30 @@ describe("hiring companies", () => {
     expect(box().getByRole("button", { name: "Free tarang" })).toBeInTheDocument();
   });
 
+  it("links to a careers page only where one opens: paused, no address does; unchecked, the Company ID does", async () => {
+    const lone = { ...kohra, publicId: "PKC-LONE22", name: "Lone Peak", place: { ...kohra.place, address: null } };
+    const had = { ...saaras, publicId: "PKC-HADIT2", name: "Had It", place: { ...saaras.place, address: "had-it", older: ["hadit"] } };
+    const { user } = await open("Hiring companies", { "GET /operator/hire/companies": { companies: [kohra, lone, had] } });
+    const see = async (name: string) => {
+      await user.click(await screen.findByRole("button", { name }));
+      return within(screen.getByRole("region", { name: "Careers page" }));
+    };
+    const back = () => user.click(screen.getByRole("button", { name: "Hiring companies" }));
+
+    const paused = await see("Kohra Cloud");
+    expect(paused.queryByRole("link")).toBeNull();
+    expect(paused.getByText(/\/careers\/tarang$/)).toBeInTheDocument();
+    await back();
+    const bare = await see("Lone Peak");
+    expect(bare.queryByRole("link")).toBeNull();
+    expect(bare.getByText("It opens nothing while they are paused.")).toBeInTheDocument();
+    await back();
+    const unchecked = await see("Had It");
+    expect(unchecked.getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual([expect.stringMatching(/\/careers\/PKC-HADIT2$/)]);
+    expect(unchecked.getByText(/It opens nothing while they are not checked\./)).toHaveTextContent("Their address is had-it.");
+    expect(unchecked.getByRole("button", { name: "Free hadit" })).toBeInTheDocument();
+  });
+
   it("pauses one, and opens a paused one again", async () => {
     const { user, posts } = await open("Hiring companies", { "suspend PKC-TARANG": {}, "resume PKC-KOHRA2": {} });
     await user.click(await screen.findByRole("button", { name: "Tarang Systems" }));
