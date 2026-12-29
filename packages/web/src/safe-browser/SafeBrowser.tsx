@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState, type ComponentType } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState, type ComponentType } from "react";
+import { lazy } from "../lazy-chunk.ts";
 import { ApiError, ParikshaaClient, type Briefing, type CandidateState } from "../api.ts";
 import type { Door, InviteGate as Gate } from "../components/InviteGate.tsx";
 import { GateShell } from "../components/Chrome.tsx";
@@ -16,6 +17,8 @@ import "./guide.css";
  * there is nothing more to do.
  */
 
+/** Only for a company's test at a level. */
+const Watched = lazy(() => import("./Watched.tsx"));
 const KEPT = "parikshaa.seb";
 
 async function post<T>(path: string, body: object, proof: Readonly<Record<string, string>>): Promise<T> {
@@ -40,12 +43,20 @@ class SebClient extends ParikshaaClient {
 }
 
 type Problem = "not_seb" | "gone" | "offline";
+/** What the page says when the test does not open: one of ours, or the server's own words (a company's test that ended, or waits). */
+type Shut = Problem | { readonly title: string; readonly note: string };
 const PROBLEM: Readonly<Record<Problem, { readonly title: string; readonly note: string }>> = {
   not_seb: { title: "Open this in Safe Exam Browser", note: "This page works only there, with the settings made for you. Open the test again from where you started. If you are in Safe Exam Browser now, install its latest version and try once more." },
   gone: { title: "This way in was used or is too old", note: "Close Safe Exam Browser and open the test again from where you started. Your saved answers are there." },
   offline: { title: "Parikshaa could not be reached", note: "Check your connection, then try again." },
 };
-const problemOf = (error: unknown): Problem => (!(error instanceof ApiError) ? "offline" : error.code === "safe_browser_required" ? "not_seb" : error.status === 404 ? "gone" : "offline");
+const problemOf = (error: unknown): Shut => {
+  if (!(error instanceof ApiError)) return "offline";
+  if (error.code === "safe_browser_required") return "not_seb";
+  if (error.code === "entry_gone") return "gone";
+  const words = error.detail["message"];
+  return error.detail["problems"] !== undefined && typeof words === "string" ? { title: "Your test did not open", note: words } : "offline";
+};
 
 function kept(entry: string): string | null {
   try {
@@ -88,7 +99,9 @@ function Entry({ App, InviteGate, entry }: SafeBrowserParts & { readonly entry: 
   /** Undefined until asked; null: it has begun, and is opened at once. */
   const [brief, setBrief] = useState<Briefing | null | undefined>(undefined);
   const [token, setToken] = useState(() => kept(entry));
-  const [problem, setProblem] = useState<Problem | null>(null);
+  const [problem, setProblem] = useState<Shut | null>(null);
+  /** The notice, by its hash, whose lines on how the test is watched they have read and agreed to. */
+  const [told, setTold] = useState<string | null>(null);
   const [over, setOver] = useState(false);
 
   const opened = useCallback(
@@ -121,18 +134,24 @@ function Entry({ App, InviteGate, entry }: SafeBrowserParts & { readonly entry: 
         ? null
         : {
             brief: async () => (await post<{ briefing: Briefing }>("briefing", { entry }, proof)).briefing,
-            open: (consent, camera) =>
-              post<{ token: string }>("open", { entry, ...(consent === undefined ? {} : { consent }), ...(camera === undefined ? {} : { camera }) }, proof).catch((error: unknown) => {
-                const why = problemOf(error);
-                if (why !== "offline") setProblem(why);
+            open: (consent, camera) => {
+              // At a level, agreeing is to the words that were shown, by their hash (hire-proctoring.ts testNoticeOf).
+              const agreed = consent === undefined ? undefined : { ...consent, ...(brief.notice?.test === undefined ? {} : { noticeHash: brief.notice.hash }) };
+              return post<{ token: string }>("open", { entry, ...(agreed === undefined ? {} : { consent: agreed }), ...(camera === undefined ? {} : { camera }) }, proof).catch((error: unknown) => {
+                const said = error instanceof ApiError ? error.code : "";
+                // The notice is another by now: read it, and be told, again.
+                if (said === "consent_required" && brief.notice?.test !== undefined) setBrief(undefined), setTold(null), void begin();
+                // The rest, but for ours and Hire's, the steps answer themselves (InviteGate).
+                else if (problemOf(error) !== "offline") setProblem(problemOf(error));
                 throw error;
-              }),
+              });
+            },
           },
-    [proof, brief, entry],
+    [proof, brief, entry, begin],
   );
   const client = useMemo(() => (token === null || proof === null ? null : new SebClient(token, proof, () => setOver(true))), [token, proof]);
 
-  if (problem !== null) return <Said {...PROBLEM[problem]} {...(problem === "offline" ? { onAgain: () => void begin() } : {})} />;
+  if (problem !== null) return <Said {...(typeof problem === "string" ? PROBLEM[problem] : problem)} {...(problem === "offline" ? { onAgain: () => void begin() } : {})} />;
   if (client !== null) {
     return (
       <>
@@ -147,6 +166,8 @@ function Entry({ App, InviteGate, entry }: SafeBrowserParts & { readonly entry: 
       </>
     );
   }
+  const watched = brief?.started === false ? brief.notice?.test : undefined;
+  if (watched !== undefined && told !== brief!.notice!.hash) return <Suspense><Watched test={watched} onAgree={() => setTold(brief!.notice!.hash)} /></Suspense>;
   if (door !== null) return <InviteGate code={entry} door={door} onOpened={opened} onForget={() => setProblem("gone")} />;
   return <Said title="Opening your test…" note="Checking Safe Exam Browser. This takes a few seconds." />;
 }

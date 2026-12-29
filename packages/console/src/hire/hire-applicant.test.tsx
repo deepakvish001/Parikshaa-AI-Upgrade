@@ -29,7 +29,7 @@ const CHECKED: Integrity = {
   reviewedAt: null,
   note: null,
 };
-const routes = (a: Application = application(), more: Routes = {}): Routes => ({ "GET /hire/applications/dev": a, "GET /hire/jobs/job-be": JOB, "GET /hire/applications/dev/integrity": CHECKED, "GET /hire/applications/dev/learn-record": { shared: false }, ...more });
+const routes = (a: Application = application(), more: Routes = {}): Routes => ({ "GET /hire/applications/dev": a, "GET /hire/jobs/job-be": JOB, "GET /hire/applications/dev/integrity": CHECKED, ...more });
 const open = (tab = "", a?: Application, more?: Routes, me = {}) => openHiring(`?hire=job-be&application=dev${tab === "" ? "" : `&tab=${tab}`}`, routes(a, more), me);
 
 describe("the resume's text and its quotes", () => {
@@ -69,23 +69,7 @@ describe("the overview", () => {
     const { calls } = open("", application({ contact: null, reading: null }), {}, { permissions: ["hire:review"] });
     expect(await screen.findByText(/Your role sees names, rounds and marks/)).toBeInTheDocument();
     expect(calls.map((c) => c.key)).not.toContain("GET /hire/applications/dev/integrity");
-    expect(calls.map((c) => c.key)).not.toContain("GET /hire/applications/dev/learn-record");
     expect(screen.queryByRole("button", { name: "Not moving on" })).not.toBeInTheDocument();
-  });
-  it("shows the Learn record while it is shared, and does not say when it is not", async () => {
-    const record = { solved: { total: 112, easy: 70, medium: 36, hard: 6 }, contests: { rating: 1540, title: "Specialist", taken: 4 }, proof: null, projects: [{ title: "Mess menu", what: "340 students read it", url: "https://example.com/mess" }] };
-    const { container, unmount } = open("", undefined, { "GET /hire/applications/dev/learn-record": { shared: true, record } });
-    const box = within(await screen.findByRole("region", { name: "Learn record" }));
-    expect(box.getByText("112: 70 easy, 36 medium, 6 hard")).toBeInTheDocument();
-    expect(box.getByText("1540, Specialist. 4 contests")).toBeInTheDocument();
-    expect(box.queryByText("Pramaan Score")).not.toBeInTheDocument();
-    expect(box.getByRole("link", { name: /Mess menu/ })).toHaveAttribute("rel", "noopener noreferrer nofollow ugc");
-    expect(await violations(container)).toEqual([]);
-    unmount();
-    const { calls } = open();
-    await screen.findByText("Pasted 900 characters into the code at once");
-    await waitFor(() => expect(calls.map((c) => c.key)).toContain("GET /hire/applications/dev/learn-record"));
-    expect(document.body).not.toHaveTextContent(/Learn record/);
   });
   it("says when it is not there, in the server's words", async () => {
     open("", undefined, { "GET /hire/applications/dev": () => refusal(404, "not_found", "There is no such application") });
@@ -106,7 +90,7 @@ describe("what is done next", () => {
     expect(screen.queryByRole("button", { name: /^Move to AI/ })).not.toBeInTheDocument();
   });
   it("says it is the candidate's turn", async () => {
-    open("", application({ roundId: "r2", results: [{ roundId: "r2", status: "invited", score: null, detail: {}, invitedAt: null, completedAt: null, decidedBy: null, decidedAt: null }] }));
+    open("", application({ roundId: "r2", results: [{ roundId: "r2", status: "invited", score: null, detail: {}, invitedAt: null, completedAt: null, attemptId: null, decidedBy: null, decidedAt: null }] }));
     expect(await screen.findByText("Waiting for Dev: online test")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "More for Dev Sharma" }));
     expect(screen.getAllByRole("menuitem").map((m) => m.textContent)).toEqual(["Remind of the test", "Give more days for the test", "Have the AI read the resume", "Move to a round…"]);

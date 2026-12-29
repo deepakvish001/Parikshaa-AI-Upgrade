@@ -51,6 +51,8 @@ const OFFER_REMINDER = 48 * HOUR;
 const OFFER_AHEAD = HOUR;
 const TAKE_AHEAD = 30 * MINUTE;
 const MAX_AHEAD = 90 * DAY;
+/** The interview's room opens this long before it: a minute more than the page says, so that no clock is too early. */
+const ROOM_OPENS_MS = 16 * MINUTE;
 export const MAX_ASK = 300;
 const MAX_JOB = 12_000;
 const MAX_RESUME = 20_000;
@@ -464,6 +466,11 @@ export class HireInterviews {
     return this.#o.ai.answer(await this.#aiCode(account, orgId, applicationId, false), reply, { viaHire: true });
   }
 
+  /** They end it before its time. Asked again, or late, it answers with the interview as it ended. */
+  async finishAi(account: CandidateAccount, orgId: OrgId, applicationId: string): Promise<AiRoomView> {
+    return this.#o.ai.finish(await this.#aiCode(account, orgId, applicationId, true), { viaHire: true });
+  }
+
   /** Their round with people, still to be held, and the interview booked for it. */
   async #myLive(account: CandidateAccount, orgId: OrgId, applicationId: string): Promise<{ readonly a: Interviewee; readonly detail: LiveDetail; readonly interview: Interview | null }> {
     const a = await this.#mine(account, orgId, applicationId);
@@ -530,8 +537,11 @@ export class HireInterviews {
     return this.#o.live.hireCode(orgId, (await this.booked(account, orgId, applicationId)).id);
   }
 
+  /** The interview's room. Its question is held back until the room opens. */
   async room(account: CandidateAccount, orgId: OrgId, applicationId: string): Promise<RoomView> {
-    return this.#o.live.room(await this.#liveCode(account, orgId, applicationId), { viaHire: true });
+    const room = await this.#o.live.room(await this.#liveCode(account, orgId, applicationId), { viaHire: true });
+    const early = room.status === "scheduled" && Date.parse(room.scheduledAt) - this.#now() > ROOM_OPENS_MS;
+    return early ? { ...room, problem: "" } : room;
   }
 
   async writeCode(account: CandidateAccount, orgId: OrgId, applicationId: string, source: string, language: string): Promise<{ readonly savedAt: string }> {
@@ -544,7 +554,7 @@ export class HireInterviews {
   readonly onAi: AiInterviewListener = async (orgId, id, by) => {
     const found = await this.#o.ai.outcome(orgId, id);
     if (found === null || found.interview.hireApplication === null) return;
-    const { interview: i, answers } = found;
+    const { interview: i, answers, answered } = found;
     const now = new Date(this.#now());
     if (i.status === "invited") return;
     if (i.status === "in_progress") {
@@ -565,7 +575,7 @@ export class HireInterviews {
       {
         status: answers === 0 ? "abandoned" : "done",
         score: rating === null || answers === 0 ? null : round2(rating * 20),
-        detail: { rating: rating === null ? null : round2(rating), ratedBy: i.scorecard !== null ? "person" : i.assessment !== null ? "ai" : null, recommendation: i.scorecard?.recommendation ?? null, endedAt: i.endedAt },
+        detail: { rating: rating === null ? null : round2(rating), ratedBy: i.scorecard !== null ? "person" : i.assessment !== null ? "ai" : null, recommendation: i.scorecard?.recommendation ?? null, endedAt: i.endedAt, endedBy: i.endedBy, answered, questions: i.questions },
         event: "ai_interview_done",
         by: "candidate",
       },

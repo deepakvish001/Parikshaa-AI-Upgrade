@@ -278,6 +278,17 @@ describe("App", () => {
     expect(screen.queryByRole("button", { name: "Save answer" })).not.toBeInTheDocument();
   });
 
+  it("says after a job's test what happens at that company, and never a mark", async () => {
+    const { client, setState } = stubClient({ result: vi.fn(async () => ({ released: true, total: 1, maximum: 2 })) });
+    setState({ state: "graded", answers: [{ questionId: "q-mcq", answer: "1", submittedAt: 1 }] });
+    renderApp(<App client={client} next={["Your answers are with the team at Tarang Systems."]} onward={<a href="/my/a1">Track your application</a>} />);
+    const done = await screen.findByRole("region", { name: "Submitted" });
+    expect(within(done).getByRole("listitem")).toHaveTextContent("Your answers are with the team at Tarang Systems.");
+    expect(screen.getByRole("link", { name: "Track your application" })).toHaveAttribute("href", "/my/a1");
+    expect(document.body.textContent).not.toMatch(/institution|organisation|graded/i);
+    expect(client.result).not.toHaveBeenCalled();
+  });
+
   it("tells a candidate why their attempt was set aside, not only that it was", async () => {
     const { client } = stubClient();
     client.state = vi.fn(async () => ({

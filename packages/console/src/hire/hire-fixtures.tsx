@@ -1,3 +1,4 @@
+import { Fragment, type ExoticComponent, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, type RenderResult } from "@testing-library/react";
 import { ToastProvider } from "@parikshaa/brand/ui";
@@ -148,7 +149,7 @@ export const application = (patch: Partial<Application> = {}): Application => ({
   sourceTag: "linkedin",
   aiOptOut: false,
   deviceReady: true,
-  results: [{ roundId: "r1", status: "pending", score: null, detail: {}, invitedAt: null, completedAt: null, decidedBy: null, decidedAt: null }],
+  results: [{ roundId: "r1", status: "pending", score: null, detail: {}, invitedAt: null, completedAt: null, attemptId: null, decidedBy: null, decidedAt: null }],
   screening: { status: "done", score: 78, recommendation: "advance" },
   integrity: { level: "not_checked", verdict: null },
   timeline: [{ id: "e1", at: "2026-12-26T05:00:00.000Z", kind: "applied", roundId: "r1", by: "candidate", text: null, candidateVisible: true }],
@@ -197,7 +198,7 @@ export const refusal = (status: number, code: string, message: string, problems:
   new ConsoleError(status, code, problems.map((p) => ({ path: "", message: p })), message);
 
 /** Hiring at `address` (`?hire=…`), against `routes`; `calls` is all that was asked, in order. */
-export function openHiring(address: string, routes: Routes, me: Partial<WhoAmI> = {}): RenderResult & { readonly calls: Call[] } {
+export function openHiring(address: string, routes: Routes, me: Partial<WhoAmI> = {}, Wrap: ExoticComponent<{ children?: ReactNode }> = Fragment): RenderResult & { readonly calls: Call[] } {
   window.history.replaceState(null, "", `/console/${address}`);
   const calls: Call[] = [];
   const answer = async (path: string, init: RequestInit = {}) => {
@@ -215,19 +216,32 @@ export function openHiring(address: string, routes: Routes, me: Partial<WhoAmI> 
     download: (path: string) => answer(path, { method: "DOWNLOAD" }),
     listStaff: () => answer("/staff"),
     listExams: () => answer("/exams"),
+    me: () => Promise.resolve({ ...ME, ...me }),
     interviews: () => answer("/interviews"),
+    interview: (id: string) => answer(`/interviews/${id}`),
+    interviewCall: (id: string) => ({ view: () => answer(`/hire/interviews/${id}/video`) }),
+    report: (id: string) => answer(`/attempts/${id}/report`),
+    proctoring: (id: string) => answer(`/attempts/${id}/proctoring`),
+    playback: (id: string) => answer(`/attempts/${id}/playback`),
+    aiInterviews: () => answer("/ai-interviews"),
+    aiInterview: (id: string) => answer(`/ai-interviews/${id}`),
+    decideAiInterview: (id: string, card: unknown) => answer(`/ai-interviews/${id}/scorecard`, { method: "POST", body: JSON.stringify(card) }),
+    reassessAiInterview: (id: string) => answer(`/ai-interviews/${id}/assess`, { method: "POST" }),
     scoreInterview: (id: string, card: unknown) => answer(`/interviews/${id}/scorecard`, { method: "POST", body: JSON.stringify(card) }),
     photoUrl: (attemptId: string, id: string) => (routes["photoUrl"] as (attemptId: string, id: string) => Promise<string>)(attemptId, id),
     billing: () => answer("/billing"),
+    jobRoles: () => answer("/job-tests/roles"),
     jobDraft: (body: unknown) => answer("/job-tests/draft", { method: "POST", body: JSON.stringify(body) }),
     createJobTest: (body: unknown) => answer("/job-tests", { method: "POST", body: JSON.stringify(body) }),
   } as unknown as ConsoleClient;
   const view = render(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <ToastProvider>
-        <HireApp client={client} me={{ ...ME, ...me }} />
-      </ToastProvider>
-    </QueryClientProvider>,
+    <Wrap>
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <ToastProvider>
+          <HireApp client={client} me={{ ...ME, ...me }} />
+        </ToastProvider>
+      </QueryClientProvider>
+    </Wrap>,
   );
   return { ...view, calls };
 }

@@ -83,7 +83,6 @@ describe("the client and docs/openapi.json", () => {
       ],
       [answerOf("GET", "/candidate/learn"), learn()],
       [answerOf("GET", "/candidate/learn"), learn({ site: null, state: "none", record: null, ifDeleted: null })],
-      [answerOf("GET", "/practice/{site}/me/jobs"), { joined: true, jobs: false, ifDeleted: null }],
       [answerOf("GET", "/candidate/export"), { account: account(), profile: profile(), sessions: [{ createdAt: "x", expiresAt: "x", kept: true }], applications: [{ orgId: "o", applicationId: "a", createdAt: "x" }] }],
     ];
     expect(pairs.flatMap(([schema, value]) => faults(schema, value))).toEqual([]);
@@ -118,20 +117,20 @@ describe("the client and docs/openapi.json", () => {
       c.deleteAccount("123456"),
       c.applications(),
       c.application("APP"),
-      c.apply({ company: "CO", code: "JOB", answers: { a: "yes", b: 2 }, noticeHash: "h", adult: true, aiOptOut: false, deviceReady: null, source: "link", sourceTag: null, referrer: null, shareLearn: true }),
+      c.apply({ company: "CO", code: "JOB", answers: { a: "yes", b: 2 }, noticeHash: "h", adult: true, aiOptOut: false, shareLearn: true, deviceReady: null, source: "link", sourceTag: null, referrer: null }),
       c.withdraw("APP"),
       c.invitations(),
-      c.learnJoined("SITE"),
-      c.fromLearn(),
-      c.openLearn(),
+      c.joinedLearn(),
+      c.fromLearn(false),
       c.learn(),
+      c.openLearn(),
       c.shareLearn("APP", true),
       c.stopSharingLearn(),
     ]);
     expect(api.calls).toHaveLength(27);
     const wrong = api.calls.flatMap(({ route, body }) => {
       const [method, url] = route.split(" ") as [string, string];
-      const path = url.replace("/CO", "/{company}").replace("/JOB", "/{code}").replace("/APP", "/{applicationId}").replace("/SITE", "/{site}");
+      const path = url.replace("/CO", "/{company}").replace("/JOB", "/{code}").replace("/APP", "/{applicationId}");
       const asked = operation(method, path).requestBody?.content["application/json"]?.schema;
       if (asked === undefined) return body === undefined ? [] : [`${route}: sends a body the server does not read`];
       return faults(asked, body).map((f) => `${route} ${f}`);

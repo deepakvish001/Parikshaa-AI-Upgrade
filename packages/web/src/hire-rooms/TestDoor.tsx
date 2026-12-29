@@ -33,7 +33,7 @@ import { Stepper } from "./RoomSteps.tsx";
 
 /** Neither is for most who come. */
 const OnComputer = lazy(() => import("./OnComputer.tsx"));
-const InSafeBrowser = lazy(() => import("./InSafeBrowser.tsx"));
+const SafeBrowserGuide = lazy(() => import("../safe-browser/Guide.tsx"));
 
 type StepKey = "notice" | "computer" | "camera" | "screen" | "rules";
 const STEP: Readonly<Record<StepKey, { readonly icon: RoomIcon; readonly title: string; readonly sub: string }>> = {
@@ -117,7 +117,7 @@ export default function TestDoor({ application, client: portal, refresh }: RoomP
   const [phone] = useState(isPhone);
   const [onPhone, setOnPhone] = useState(false);
 
-  if (token !== null) return <Exam key={token} token={token} back={hrefs.application(id)} onExpired={() => void open()} onLeft={refresh} />;
+  if (token !== null) return <Exam key={token} token={token} company={application.company.name} back={hrefs.application(id)} onExpired={() => void open()} onLeft={refresh} />;
 
   const back = hrefs.application(id);
   const sub = about(application);
@@ -192,7 +192,7 @@ export default function TestDoor({ application, client: portal, refresh }: RoomP
   if (phone && !onPhone)
     return one(
       <Suspense fallback={<Waiting label="Opening your test…" />}>
-        <OnComputer brief={brief} {...(needsScreen(brief.proctoring) ? {} : { onPhone: () => setOnPhone(true) })}>
+        <OnComputer brief={brief} mail={() => client.mailLink(id)} {...(needsScreen(brief.proctoring) ? {} : { onPhone: () => setOnPhone(true) })}>
           {mine}
         </OnComputer>
       </Suspense>,
@@ -200,9 +200,12 @@ export default function TestDoor({ application, client: portal, refresh }: RoomP
 
   if (brief.safeBrowser === true || shut?.kind === "safe") return one(
       <Suspense fallback={<Waiting label="Opening your test…" />}>
-        <InSafeBrowser client={client} id={id}>
-          {mine}
-        </InSafeBrowser>
+        <PreferencesProvider>
+          <div className="hj-box hr-card hr-check hr-guide">
+            <SafeBrowserGuide clock={brief.started ? "running" : "waiting"} enter={() => client.safeBrowser(id)} />
+            {mine}
+          </div>
+        </PreferencesProvider>
       </Suspense>,
     );
 
@@ -471,7 +474,7 @@ function Early({ opensAt, client, onOpen }: { readonly opensAt: string; readonly
  * The exam page as it stands, with this attempt's token, and the way back to the application once it is over. It has a
  * place of its own on the page, with Hire's put away: it brings its own landmarks, and Hire's styles are not for it.
  */
-function Exam({ token, back, onExpired, onLeft }: { readonly token: string; readonly back: string; readonly onExpired: () => void; readonly onLeft: () => Promise<void> }) {
+function Exam({ token, company, back, onExpired, onLeft }: { readonly token: string; readonly company: string; readonly back: string; readonly onExpired: () => void; readonly onLeft: () => Promise<void> }) {
   // Handed in or not, the application is no longer as it was read before.
   useEffect(() => () => void onLeft(), [onLeft]);
   const App = use(ExamPage);
@@ -490,6 +493,11 @@ function Exam({ token, back, onExpired, onLeft }: { readonly token: string; read
     <App
       opened={token}
       onExpired={onExpired}
+      next={[
+        `Your answers are with the team at ${company}. A person there decides what comes next.`,
+        "They write to you by email. Your application page shows where you are.",
+        "Keep your receipt: it shows what you handed in.",
+      ]}
       onward={
         <div className="hire">
           <ButtonLink to={back} look="primary">

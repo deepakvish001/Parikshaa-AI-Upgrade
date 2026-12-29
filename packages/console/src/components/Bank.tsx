@@ -20,6 +20,9 @@ const DraftEditor = lazy(() => import("./QuestionDrafts.tsx").then((m) => ({ def
 /** Seen by more people than this, a question is likely to be known soon. */
 const REST_AFTER = 55;
 
+/** Questions on a page of the bank. */
+const PAGE = 100;
+
 const DIFFICULTIES: readonly Difficulty[] = ["easy", "medium", "hard"];
 const DIFFICULTY_WORDS: Record<Difficulty, string> = { easy: "Easy", medium: "Medium", hard: "Hard" };
 
@@ -128,7 +131,7 @@ function Filters({
 export function BankPanel({ client, canWrite }: { client: ConsoleClient; canWrite: boolean }) {
   const queryClient = useQueryClient();
   const toast = useToast();
-  const [filter, setFilter] = useState<BankFilter>({});
+  const [filter, setWords] = useState<BankFilter>({});
   const [kind, setKind] = useState<Question["kind"] | "">("");
   const [whose, setWhose] = useState<Whose>("");
   const [editing, setEditing] = useState<BankEntry | "new" | null>(null);
@@ -139,7 +142,21 @@ export function BankPanel({ client, canWrite }: { client: ConsoleClient; canWrit
   const [importing, setImporting] = useState<"csv" | "docx">("csv");
   const importCard = useRef<HTMLElement>(null);
 
-  const bank = useQuery({ queryKey: ["bank", filter], queryFn: () => client.listBank(filter) });
+  const [from, setFrom] = useState(0);
+  // Another filter starts at its first page, and what was chosen on the last one is let go.
+  const turn = (to: number) => {
+    setFrom(to);
+    setChosen(new Set());
+  };
+  const setFilter = (next: BankFilter) => {
+    setWords(next);
+    turn(0);
+  };
+  const asked: BankFilter = { ...filter, ...(kind === "" ? {} : { kind }), ...(whose === "" ? {} : { whose }) };
+  const bank = useQuery({ queryKey: ["bank", asked, from], queryFn: () => client.listBank(asked, { limit: PAGE, offset: from }), placeholderData: (before) => before });
+  const total = bank.data?.total ?? 0;
+  // The last page's questions were all archived: back to the one before.
+  if (bank.data !== undefined && !bank.isPlaceholderData && from > 0 && from >= total) turn(Math.max(0, from - PAGE));
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["bank"] });
 
   const archive = useMutation({
@@ -176,7 +193,7 @@ export function BankPanel({ client, canWrite }: { client: ConsoleClient; canWrit
     );
   }
 
-  const shown = (bank.data?.questions ?? []).filter((e) => (kind === "" || e.question.kind === kind) && (whose === "" || (e.source === "library") === (whose === "library")));
+  const shown = bank.data?.questions ?? [];
   const picked = shown.filter((e) => chosen.has(e.id));
   const toggle = (id: string) => {
     const next = new Set(chosen);
@@ -219,7 +236,7 @@ export function BankPanel({ client, canWrite }: { client: ConsoleClient; canWrit
 
       <section className="card" aria-label="Question bank">
         <div className="bar filter-bar">
-          <Filters filter={filter} topics={bank.data?.topics ?? []} onChange={setFilter} kind={kind} onKind={setKind} whose={whose} onWhose={setWhose} />
+          <Filters filter={filter} topics={bank.data?.topics ?? []} onChange={setFilter} kind={kind} onKind={(next) => (setKind(next), turn(0))} whose={whose} onWhose={(next) => (setWhose(next), turn(0))} />
         </div>
 
         {canWrite && picked.length > 0 ? (
@@ -250,7 +267,7 @@ export function BankPanel({ client, canWrite }: { client: ConsoleClient; canWrit
           ) : (
             <Banner tone="danger" title="Could not load the bank." />
           )
-        ) : bank.data.questions.length === 0 && Object.values(filter).every((v) => v === undefined || v === "") ? (
+        ) : shown.length === 0 && Object.values(asked).every((v) => v === undefined || v === "") ? (
           <EmptyState icon={Library} action={canWrite ? { label: "New question", onClick: () => setEditing("new"), icon: Plus } : undefined}>
             Questions you file here, by topic and difficulty, can be drawn into any exam. Write one, or import a spreadsheet or a Word paper below.
           </EmptyState>
@@ -330,6 +347,19 @@ export function BankPanel({ client, canWrite }: { client: ConsoleClient; canWrit
               </tbody>
             </table>
           </div>
+        )}
+        {total <= PAGE ? null : (
+          <nav className="row" aria-label="Pages of the bank">
+            <button type="button" className="quiet" disabled={from === 0} onClick={() => turn(from - PAGE)}>
+              Previous
+            </button>
+            <span className="notice" role="status">
+              {from + 1} to {Math.min(from + PAGE, total)} of {total}
+            </span>
+            <button type="button" className="quiet" disabled={from + PAGE >= total} onClick={() => turn(from + PAGE)}>
+              Next
+            </button>
+          </nav>
         )}
       </section>
 

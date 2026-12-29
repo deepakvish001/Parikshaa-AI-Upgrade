@@ -73,13 +73,11 @@ export default defineConfig(({ command }) => ({
                 /lucide-react[\\/].*[\\/]icons[\\/](brain|bug|calendar-check|calendar-range|cpu|database|folder-code|gift|graduation-cap|hammer|house|library|life-buoy|newspaper|route|square-terminal|user-cog|zap)\.m?js$/.test(id),
               includeDependenciesRecursively: false,
             },
-            // The Learn record in Hire's pages (`learn-record-*.js`): the rooms and the job page do without it.
-            { name: "learn-record", test: (id: string) => /packages[\\/]web[\\/]src[\\/]hire[\\/]learn-record\.tsx$/.test(id), includeDependenciesRecursively: false },
             // What Hire's pages and rooms share (src/hire/: the kit, client, words and forms), in one chunk of its own
             // (`hire-*.js`) for the same reason: a new page or room then moves none of it. Nothing here imports a page.
             {
               name: "hire",
-              test: (id: string) => /packages[\\/]web[\\/]src[\\/]hire[\\/](?!Hire|Shell|SignIn|learn-record)[\w-]+\.tsx?$/.test(id),
+              test: (id: string) => /packages[\\/]web[\\/]src[\\/]hire[\\/](?!Hire|Shell|SignIn)[\w-]+\.tsx?$/.test(id),
               includeDependenciesRecursively: false,
             },
           ],

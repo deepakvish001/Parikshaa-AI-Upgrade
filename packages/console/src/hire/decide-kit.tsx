@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { Recommendation } from "../api.ts";
 import { Bar, count, None, To, useHire } from "./hire-kit.tsx";
 import "./decide.css";
 
@@ -60,3 +61,21 @@ export const NotYours = ({ children }: { children: ReactNode }) => (
     <None>{children}</None>
   </section>
 );
+
+export const RECOMMENDED: Readonly<Record<Recommendation, string>> = { strong_yes: "Strong yes", yes: "Yes", no: "No", strong_no: "Strong no" };
+/** One of a few, as buttons under their question. `says`: what each is called aloud, where its own word is only a number. */
+export function Choose<T extends string | number>({ label, hint, options, value, onPick, says }: { label: string; hint?: string; options: readonly (readonly [T, string])[]; value: T | undefined; onPick: (value: T) => void; says?: (value: T) => string }) {
+  return (
+    <fieldset className="hd-choose">
+      <legend>{label}</legend>
+      <div className="hr-pills">
+        {options.map(([v, text]) => (
+          <button key={v} type="button" className="hr-pill" aria-pressed={value === v} aria-label={says === undefined ? undefined : `${label}: ${says(v)}`} onClick={() => onPick(v)}>
+            {text}
+          </button>
+        ))}
+      </div>
+      {hint === undefined ? null : <p className="hr-hint">{hint}</p>}
+    </fieldset>
+  );
+}

@@ -3,9 +3,10 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState, type FormEvent } from "react";
 import type { Profile } from "./client.ts";
 import { useHire } from "./context.tsx";
+import { useFocusAfter } from "./focus.ts";
 import { Ask, Box, Button, Field, Head, Lines, Loading, NotLoaded, Note, Refused } from "./kit.tsx";
 import { formOf, NUMBERS, profileOf, type FormFaults, type ProfileForm } from "./profile-form.ts";
-import { LearnBox } from "./learn-record.tsx";
+import { LearnOnProfile } from "./Learn.tsx";
 import { mineKey, useLearn, useMe, useProfile } from "./queries.ts";
 import { Resume, save } from "./Resume.tsx";
 import { navigate, hrefs } from "./routes.ts";
@@ -159,12 +160,23 @@ function About({ profile }: { readonly profile: Profile }) {
   );
 }
 
+function LearnBox() {
+  const learn = useLearn();
+  return learn.data === undefined || learn.data.site === null ? null : (
+    <Box title="Your Learn record">
+      <LearnOnProfile />
+    </Box>
+  );
+}
+
 /** Where they are signed in, asked for when they want to know (the server names no device: it keeps none). */
 function Devices() {
   const { client, forget } = useHire();
   const list = useMutation({ mutationFn: client.export });
   const everywhere = useMutation({ mutationFn: client.signOutEverywhere, onSuccess: forget });
   const sessions = list.data?.sessions;
+  const shown = useRef<HTMLUListElement>(null);
+  useFocusAfter(sessions !== undefined, shown);
   return (
     <Box
       title="Where you are signed in"
@@ -182,7 +194,7 @@ function Devices() {
           </Button>
         </div>
       ) : (
-        <ul className="hj-asked" aria-label="Sign-ins" tabIndex={-1}>
+        <ul ref={shown} className="hj-asked" aria-label="Sign-ins" tabIndex={-1}>
           {sessions.map((s, i) => (
             <li key={i}>
               Signed in {ago(s.createdAt)}
@@ -229,7 +241,7 @@ function Data() {
 function Leave({ onClose }: { readonly onClose: () => void }) {
   const { client, forget } = useHire();
   const toast = useToast();
-  const learn = useLearn();
+  const learn = useLearn().data?.ifDeleted ?? null;
   const [code, setCode] = useState("");
   const [short, setShort] = useState(false);
   const send = useMutation({ mutationFn: client.stepUp });
@@ -270,7 +282,14 @@ function Leave({ onClose }: { readonly onClose: () => void }) {
       }
     >
       <p className="hj-sub">This withdraws every open application and erases your profile and resume. A company that has hired you keeps your name and the offer. It cannot be undone.</p>
-      {learn.data?.ifDeleted ? <p className="hj-sub">{learn.data.ifDeleted.en}</p> : learn.isError ? <p className="hj-sub">If you use Learn too, your account there stays.</p> : null}
+      {learn === null ? null : (
+        <>
+          <p className="hj-sub">{learn.en}</p>
+          <p className="hj-sub" lang="hi">
+            {learn.hi}
+          </p>
+        </>
+      )}
       {send.isSuccess ? (
         <form
           className="hj-form"

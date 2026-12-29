@@ -244,6 +244,16 @@ export function registerHireInterviewRoutes(
     },
   );
 
+  routes.post(
+    "/candidate/applications/:applicationId/ai-interview/finish",
+    { schema: { tags: APPLICANT, summary: "Finish my AI interview now", description: "Before its questions or its time are done. It cannot be opened again. The questions not reached are told to the company as not reached, never as wrong.", security: SIGNED_IN, params: applicationParams, response: { 200: aiRoomSchema, ...applicantRefusals } } },
+    async (request, reply) => {
+      const { applicationId } = request.params;
+      const out = await own(request, reply, applicationId, (account, orgId) => interviews.finishAi(account, orgId, applicationId));
+      if (out !== REFUSED) return reply.send(out);
+    },
+  );
+
   routes.get(
     "/candidate/applications/:applicationId/interview",
     { schema: { tags: APPLICANT, summary: "My interview: the times to choose from, or when it is", security: SIGNED_IN, params: applicationParams, response: { 200: myInterview, ...applicantRefusals } } },

@@ -74,6 +74,7 @@ describe("applying", () => {
       noticeHash: "notice-1",
       adult: true,
       aiOptOut: true,
+      shareLearn: false,
       deviceReady: false,
       source: "referral",
       sourceTag: "linkedin",
@@ -90,6 +91,8 @@ describe("applying", () => {
     await u.type(screen.getByLabelText("Email"), "dev@example.com{Enter}");
     await u.type(await screen.findByLabelText("Six-digit code"), "123456{Enter}");
     expect(await screen.findByRole("heading", { level: 2, name: "Your details" })).toBeInTheDocument();
+    // The sign-in, and the focus in it, are gone: the page has it, not the top of the window.
+    await waitFor(() => expect(screen.getByRole("main")).toHaveFocus());
   });
 
   it("will not go on without a name, a resume or an answer, says which, and takes the focus there", async () => {

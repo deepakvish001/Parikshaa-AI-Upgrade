@@ -87,7 +87,7 @@ describe("one application", () => {
     expect(await within(dialog).findByRole("alert")).toHaveTextContent("This application is not going any more");
     gone = false;
     await u.click(within(dialog).getByRole("button", { name: "Withdraw" }));
-    expect(await screen.findByRole("heading", { level: 1, name: "Withdrawn" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Withdrawn" })).toHaveFocus();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
@@ -133,6 +133,7 @@ describe("my profile", () => {
     await u.click(await screen.findByRole("button", { name: "Remove" }));
     await u.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Remove" }));
     expect(await screen.findByText("No resume yet")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add your resume" })).toHaveFocus();
   });
 
   it("shows the sign-ins, downloads the data, and signs out everywhere", async () => {
@@ -145,6 +146,7 @@ describe("my profile", () => {
     renderHire("/my/profile");
     await u.click(await screen.findByRole("button", { name: "Show every sign-in" }));
     expect(await screen.findByRole("list", { name: "Sign-ins" })).toHaveTextContent("Signed in todayKept on that device");
+    expect(screen.getByRole("list", { name: "Sign-ins" })).toHaveFocus();
     await u.click(screen.getByRole("button", { name: "Download my data" }));
     await waitFor(() => expect(saved).toHaveLength(1));
     await u.click(screen.getByRole("button", { name: "Sign out everywhere" }));

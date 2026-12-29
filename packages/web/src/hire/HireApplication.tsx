@@ -1,14 +1,15 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useMedia } from "@parikshaa/brand/kit";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { MyApplication } from "./client.ts";
 import { useHire } from "./context.tsx";
+import { useFocusAfter } from "./focus.ts";
 import { Icon } from "./icons.tsx";
 import { JobText } from "./JobText.tsx";
 import { Ask, Box, Button, ButtonLink, Lines, Link, Loading, Mono, Nothing, NotLoaded, Note, Refused } from "./kit.tsx";
 import { HireError } from "./client.ts";
-import { LearnShare } from "./learn-record.tsx";
-import { mineKey, useApplication, useMe } from "./queries.ts";
+import { ShareWith } from "./Learn.tsx";
+import { learnKey, mineKey, useApplication, useMe } from "./queries.ts";
 import { hrefs } from "./routes.ts";
 import { useTitle } from "./title.ts";
 import { aiTag, ago, day, plural, standingOf, STEP, type Standing } from "./words.ts";
@@ -41,6 +42,8 @@ export default function HireApplication({ id }: { readonly id: string }) {
 
 function Application({ a }: { readonly a: MyApplication }) {
   const s = standingOf(a);
+  const title = useRef<HTMLHeadingElement>(null);
+  useFocusAfter(a.status, title);
   return (
     <div className="hj-pg">
       <div className={`hj-tint hj-now-card hj-t${s.tint}`}>
@@ -50,7 +53,9 @@ function Application({ a }: { readonly a: MyApplication }) {
             <p className="hj-sub">
               {a.job.title} at {a.company.name}
             </p>
-            <h1>{s.title}</h1>
+            <h1 ref={title} tabIndex={-1}>
+              {s.title}
+            </h1>
             <p className="hj-sub">{s.says}</p>
           </div>
           {s.next === null ? null : (
@@ -100,7 +105,7 @@ function Application({ a }: { readonly a: MyApplication }) {
                 ["trash-2", a.status === "withdrawn" ? "Erased within 30 days of withdrawing" : "Erased after the days its notice gave, or within 30 days if you withdraw"],
               ]}
             />
-            <LearnShare a={a} />
+            {a.status === "withdrawn" ? null : <ShareWith id={a.id} company={a.company.name} />}
             {a.job.code === null || a.job.closed || a.company.paused ? null : (
               <Link to={hrefs.job(a.company.publicId, a.job.code)} className="hj-link">
                 Read the job again
@@ -195,6 +200,8 @@ function Withdraw({ a }: { readonly a: MyApplication }) {
       setOpen(false);
       queries.setQueryData([...mineKey, "applications", a.id], now);
       void queries.invalidateQueries({ queryKey: [...mineKey, "applications"] });
+      // Sharing ends with it.
+      void queries.invalidateQueries({ queryKey: learnKey });
     },
   });
   return (

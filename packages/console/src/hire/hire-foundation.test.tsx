@@ -24,8 +24,6 @@ describe("the client", () => {
 
   /** Lane L6's own screens call these (live video and recordings), not this client. */
   const ELSEWHERE = /^\/hire\/(interviews\/|recordings\/|applications\/\{applicationId\}\/recordings$)/;
-  /** On lane L6's branch; not in this one's docs/openapi.json until the lanes are joined. Then take them out. */
-  const JOINING = ["GET /hire/jobs/{jobId}/interview-recording", "PUT /hire/jobs/{jobId}/interview-recording"];
 
   it("has a call for every /hire route of the server, and no other", async () => {
     const made: string[] = [];
@@ -45,7 +43,7 @@ describe("the client", () => {
     }
     const served = Object.entries(spec.paths).flatMap(([path, methods]) => (/^\/hire\/(?!public)/.test(path) && !ELSEWHERE.test(path) ? Object.keys(methods).map((m) => `${m.toUpperCase()} ${path}`) : []));
     expect(served.length).toBeGreaterThan(40);
-    expect([...new Set(made)].sort()).toEqual([...new Set([...served, ...JOINING])].sort());
+    expect([...new Set(made)].sort()).toEqual([...served].sort());
   });
 
   it("keeps the server's sentence and its lines when it refuses, though Hire's lines are plain words", async () => {

@@ -212,6 +212,28 @@ describe("a job's AI interview", () => {
     expect((await act(j.id, "send-ai-interview", { ids: [id] })).json().refused).toEqual([{ id, reason: "not_in_ai_round" }]);
   });
 
+  it("can be finished by the candidate before its questions are: the rest are not reached, and count for nothing", async () => {
+    const j = await job([AI]);
+    const token = await candidate("asha@example.com");
+    const id = await apply(token, j.publicCode);
+    await act(j.id, "send-ai-interview", { ids: [id] });
+    expect((await theirs(token, id, "ai-interview/finish", {})).statusCode).toBe(409);
+    await theirs(token, id, "ai-interview/start");
+    await theirs(token, id, "ai-interview/answer", { text: "I would use a set" });
+    const finished = await theirs(token, id, "ai-interview/finish", {});
+    expect(finished.statusCode, finished.payload).toBe(200);
+    expect(finished.json()).toMatchObject({ status: "done", asked: 1 });
+    expect(finished.json().turns.at(-1).kind).toBe("closing");
+    // The candidate is told nothing of how it was read, nor that they ended it as a sign of anything.
+    expect(finished.payload).not.toMatch(/endedBy|answered|score/);
+    // The reader is told what was left, and to hold none of it against them.
+    expect(model.script.interviewPrompts.at(-1)).toMatch(/the candidate finished it, as they may\. 1 of its 2 questions was not answered\. Judge only the answers given/);
+    // Pressed twice, from another tab: the same end.
+    expect((await theirs(token, id, "ai-interview/finish", {})).json()).toEqual(finished.json());
+    const listed = (await call(staff["owner"]!, "GET", "/ai-interviews")).json().interviews[0];
+    expect((await call(staff["owner"]!, "GET", `/ai-interviews/${listed.id}`)).json()).toMatchObject({ endedBy: "candidate", questions: 2, answered: 1 });
+  });
+
   it("ends when nobody begins it or comes back to it, and can be given more time or sent afresh", async () => {
     const j = await job([AI]);
     const asha = await candidate("asha@example.com");
@@ -259,6 +281,10 @@ describe("a job's interview with people", () => {
     // The way in is the portal alone: neither the call's link nor the room's.
     expect(mail.text + ics(mail)).not.toMatch(/meet\.jit\.si|interview=/);
 
+    // The question waits for the room to open.
+    clock = Date.parse(at(0)) - 20 * 60_000;
+    expect((await theirs(asha, id, "interview/room")).json()).toMatchObject({ problem: "", code: "" });
+    clock += 5 * 60_000;
     expect((await theirs(asha, id, "interview/room")).json()).toMatchObject({ problem: "Design a ledger", code: "" });
     expect((await call(asha, "PUT", `/candidate/applications/${id}/interview/room/code`, { code: "select 1", language: "sql" })).statusCode).toBe(200);
     expect((await theirs(ravi, id, "interview/room")).statusCode).toBe(404);

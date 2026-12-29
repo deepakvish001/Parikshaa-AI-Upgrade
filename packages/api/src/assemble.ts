@@ -5,7 +5,7 @@ import type { CodeRunner } from "@parikshaa/runner";
 import type { JudgeOptions } from "./judge-queue.js";
 import { attemptId, examId, orgId, type OrgId } from "@parikshaa/core";
 import { BillingStore, DataKeys, IdentityStore, ProctorStore, InvigilationStore, InvitationStore, LedgerStore, OutboxStore, PracticeStore, PrepCampusStore, ClassStore, PrepCommunityStore, PrepEngageStore, PrepPlusStore, PrepStore, LearnSettingsStore, LearnAnnouncementStore, LearnCatalogStore, LearnSearchStore, LearnCountsStore, PrivacyStore, QuestionBank, QuestionMedia, ReportStore, FeedbackStore, LabStore, RecheckStore, MarkingStore, PlacementStore, SeatStore, ShortlistStore, InterviewStore, AiInterviewStore,
-  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, staffScope, LibraryStore, QuestionDraftStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, HirePrivacyStore, HireScreeningStore, HireTestStore, HireInterviewStore, LiveVideoStore, SafeBrowserStore, HireOfferStore, HireIntegrityStore, HireLearnStore, HireReportStore, HireOperatorStore, ContentStore, ContentMediaStore, type BlobStore, type SqlExecutor } from "@parikshaa/store";
+  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, staffScope, LibraryStore, QuestionDraftStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, HirePrivacyStore, HireScreeningStore, HireTestStore, HireInterviewStore, LiveVideoStore, HireRoomStore, SafeBrowserStore, HireOfferStore, HireIntegrityStore, HireLearnStore, HireReportStore, HireOperatorStore, ContentStore, ContentMediaStore, type BlobStore, type SqlExecutor } from "@parikshaa/store";
 import { MediaEncoder } from "./content-media-encode.js";
 import { ContentUploads } from "./content-uploads.js";
 import { TestSets } from "./test-sets.js";
@@ -91,6 +91,7 @@ import { HireTests } from "./hire-tests.js";
 import { HireLearn } from "./hire-learn.js";
 import { HireInterviews } from "./hire-interviews.js";
 import { LiveVideoService } from "./live-video.js";
+import { HireRooms } from "./hire-rooms.js";
 import type { LiveVideo } from "./live-video-provider.js";
 import { HireOffers } from "./hire-offers.js";
 import { HireIntegrity } from "./hire-integrity.js";
@@ -251,7 +252,7 @@ export function assemble(o: AssembleOptions): {
     store,
     identity,
     client: o.client,
-    locked: (org, exam) => examReviews?.locked(org, exam) ?? Promise.resolve(null),
+    locked: async (org, exam, next) => (await examReviews?.locked(org, exam)) ?? (next === undefined ? null : safeBrowser.refuses(org, next)),
     ...(o.runner === undefined ? {} : { runner: o.runner }),
     meter: { consume: (org, attempt) => billing!.consume(org, attempt), refund: (org, attempt) => billing!.refund(org, attempt) },
     ...examContestOptions(contestStoreSet, o.judge),
@@ -396,6 +397,7 @@ export function assemble(o: AssembleOptions): {
       await hireTests.eraseLeft(orgId);
       await hireInterviews.eraseLeft(orgId);
       await liveVideo.eraseLeft(orgId);
+      await hireRooms.eraseLeft(orgId);
       await safeBrowser.sweep(orgId);
     },
     warn: (line) => app.log.warn(line),
@@ -489,6 +491,8 @@ export function assemble(o: AssembleOptions): {
       return org === null ? null : testPrivacy(org, { privacy: new PrivacyStore(o.sql), retention: hirePrivacyStore, grievance: o.hireGrievance ?? null });
     },
     lock: () => contests.lock ?? null,
+    gradeByKey: (orgId, attemptId) => service.gradeByKey(orgId, attemptId),
+    safeBrowser: (orgId, examId) => safeBrowser.required(orgId, examId),
     settled: async (orgId, id) => {
       await hireIntegrity.heard(orgId, id);
       await hireChecks.ask(orgId, id);
@@ -526,6 +530,16 @@ export function assemble(o: AssembleOptions): {
     publicUrl: o.publicUrl,
     recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail),
     warn: (line) => app.log.warn(line),
+  });
+  const hireRooms = new HireRooms({
+    store: new HireRoomStore(o.sql, keys.records("hire")),
+    runner: o.runner ?? null,
+    interviews: interviewStore,
+    booked: (account, orgId, applicationId) => hireInterviews.booked(account, orgId, applicationId),
+    writeCode: (account, orgId, applicationId, code, language) => hireInterviews.writeCode(account, orgId, applicationId, code, language),
+    identity,
+    mailLink: (account, message) => candidates.mailLink(account, message),
+    publicUrl: o.publicUrl,
   });
   interviewListeners.push(hireInterviews.onLive, liveVideo.onInterview);
   aiInterviewListeners.push(hireInterviews.onAi);
@@ -697,6 +711,7 @@ export function assemble(o: AssembleOptions): {
     hireTests,
     hireInterviews,
     liveVideo,
+    hireRooms,
     hireOffers: { offers: hireOffers, mornings: hireStaffMail },
     hireIntegrity,
     hireInsight,

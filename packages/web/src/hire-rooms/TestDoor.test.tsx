@@ -22,13 +22,14 @@ vi.mock("../screen.ts", async (real) => {
   const share = { stream: {} as MediaStream, onEnded: (l: () => void) => seams.screenEnded.push(l), stop: seams.shareStop };
   return { ...(await real<object>()), shareScreen: vi.fn(async () => ((seams.shared = true), share)), currentShare: () => (seams.shared ? share : null) };
 });
-const Exam = ({ opened, onExpired, onward }: AppProps) => (
+const Exam = ({ opened, onExpired, onward, next }: AppProps) => (
   <div>
     The exam page
     <p>token {opened}</p>
     <button type="button" onClick={onExpired}>
       Token over
     </button>
+    <p>{next?.join(" ")}</p>
     {onward}
   </div>
 );
@@ -55,6 +56,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   localStorage.clear();
   sessionStorage.clear();
 });
@@ -102,6 +104,7 @@ describe("the steps", () => {
     expect(seams.shareStop).not.toHaveBeenCalled();
     expect(refresh).toHaveBeenCalled();
     expect(screen.getByRole("link", { name: "Track your application" })).toHaveAttribute("href", HOME);
+    expect(screen.getByText(/Your answers are with the team at Tarang Systems. A person there decides what comes next/)).toBeVisible();
   });
 
   it("asks for the screen again when sharing stops before the start", async () => {
@@ -249,18 +252,24 @@ describe("a test whose round says how it is watched", () => {
 });
 
 describe("a test that opens only in Safe Exam Browser", () => {
-  it.each([
-    ["as its briefing says", { briefing: vi.fn(async () => ({ ...plain, safeBrowser: true })) }],
-    ["as opening it says", { briefing: vi.fn(async () => ({ ...plain, started: true })), openTest: vi.fn(async () => Promise.reject(no("safe_browser_required"))) }],
-  ])("gives the way in, %s", async (_, over) => {
-    const { client } = open({ ...over, safeBrowser: vi.fn(async () => ({ open: "sebs://x/config?entry=1", file: "https://x/config?entry=1", expiresAt: new Date(T0).toISOString() })) });
-    const go = screen.queryByRole("button", { name: "Go on with the test" }) ?? (await Promise.race([screen.findByRole("button", { name: "Go on with the test" }).catch(() => null), screen.findByRole("heading", { name: /Safe Exam Browser/ }).then(() => null)]));
-    if (go !== null) fireEvent.click(go);
+  beforeEach(() => void vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140"));
+  const safeBrowser = () => vi.fn(async () => Promise.reject(offline()));
+
+  it("shows the guide in place of the checks, and asks for the way in only when told to", async () => {
+    const { client } = open({ briefing: vi.fn(async () => ({ ...plain, safeBrowser: true })), safeBrowser: safeBrowser() });
     expect(await screen.findByRole("heading", { name: "This test opens in Safe Exam Browser" })).toBeVisible();
+    expect(screen.getByText("Your time has not started.")).toBeVisible();
     expect(client.safeBrowser).not.toHaveBeenCalled();
-    press("Get it ready");
-    expect(await screen.findByRole("link", { name: "Open Safe Exam Browser" })).toHaveAttribute("href", "sebs://x/config?entry=1");
     expect(await axeProblems()).toEqual([]);
+    press("Open the test");
+    expect(await screen.findByRole("alert")).toHaveTextContent("That did not work");
+    expect(client.safeBrowser).toHaveBeenCalledWith(ID);
+  });
+
+  it("shows it too when opening the test says so", async () => {
+    open({ briefing: vi.fn(async () => ({ ...plain, started: true })), openTest: vi.fn(async () => Promise.reject(no("safe_browser_required"))), safeBrowser: safeBrowser() });
+    fireEvent.click(await screen.findByRole("button", { name: "Go on with the test" }));
+    expect(await screen.findByText("Your time is running.")).toBeVisible();
   });
 });
 
@@ -282,6 +291,21 @@ describe("on a phone", () => {
     expect(await screen.findByRole("heading", { name: "Open this on a computer" })).toBeVisible();
     expect(screen.getByText("dev@example.com")).toBeVisible();
     expect(screen.queryByRole("button", { name: "Take it on this phone" })).toBeNull();
+    expect(await axeProblems()).toEqual([]);
+  });
+
+  it("mails them the link, says where it went, and why not when it does not go", async () => {
+    media(true);
+    const mailLink = vi.fn().mockRejectedValueOnce(new RoomError("server", "too_many", "You have had this mailed a few times today: look in your inbox, or copy the address")).mockResolvedValue({ sentTo: "dev@example.com" });
+    const { client } = open({ mailLink });
+    fireEvent.click(await screen.findByRole("button", { name: "Email me the link" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("look in your inbox, or copy the address.");
+    fireEvent.click(await screen.findByRole("button", { name: "Email me the link" }));
+    expect(await screen.findByText("Sent to dev@example.com. Open that email on the computer.")).toBeVisible();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(client.mailLink).toHaveBeenCalledWith(ID);
+    expect(screen.getByRole("button", { name: "Email it again" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Copy the address" })).toBeVisible();
     expect(await axeProblems()).toEqual([]);
   });
 

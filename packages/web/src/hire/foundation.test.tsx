@@ -175,7 +175,10 @@ describe("the frame", () => {
     const open = screen.getByRole("button", { name: "Open the menu" });
     await user.click(open);
     expect(screen.getByRole("button", { name: "Close the menu" })).toHaveFocus();
+    // The page behind is out of reach while it is open.
+    expect(screen.getByRole("main").closest("[inert]")).not.toBeNull();
     await user.keyboard("{Escape}");
+    expect(screen.getByRole("main").closest("[inert]")).toBeNull();
     expect(open).toHaveFocus();
     expect(open).toHaveAttribute("aria-expanded", "false");
 

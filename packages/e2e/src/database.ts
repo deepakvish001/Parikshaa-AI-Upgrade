@@ -1,5 +1,5 @@
 import { orgId } from "@parikshaa/core";
-import { BillingStore, connect, IdentityStore, migrate, PrepStore, staffScope } from "@parikshaa/store";
+import { BillingStore, connect, IdentityStore, migrate, PracticeStore, PrepStore, staffScope } from "@parikshaa/store";
 
 /**
  * The harnesses' database: a real Postgres, migrated as the schema owner and
@@ -22,6 +22,14 @@ export const SECRET = "e2e-secret-".repeat(4);
 /** A second organisation, with a privacy notice: its candidates are asked for consent, the first's are not. */
 export const PRIVATE_ORG = "e2e-private";
 export const PRIVATE_OWNER_EMAIL = "owner@private.e2e.test";
+
+/** Parikshaa's own operators (PARIKSHAA_OPERATORS), in an organisation of Parikshaa's: a test takes the next one ({@link seedOperator}). */
+const PARIKSHAA_ORG = "e2e-parikshaa";
+export const OPERATORS: readonly string[] = Array.from({ length: 60 }, (_, i) => `operator-${i + 1}@parikshaa.e2e.test`);
+
+/** Parikshaa's own Learn site, one with Jobs (HIRE_LEARN_SITE), with one code problem to solve ({@link JOBS_PROBLEM}). */
+export const LEARN_AND_JOBS = "learn-and-jobs";
+export const JOBS_PROBLEM = "echo-a-number";
 
 /** The key-encryption key for attempts' data keys: fixed, so a kept database (E2E_RESET=0) still opens. */
 export const DATA_KEY = Buffer.alloc(32, 5).toString("base64");
@@ -58,7 +66,61 @@ export async function resetDatabase(hashPassword: (password: string) => Promise<
       role: "owner",
       passwordHash: await hashPassword(OWNER_PASSWORD),
     });
+    await identity.createOrganisation(orgId(PARIKSHAA_ORG), "Parikshaa");
+    await new PracticeStore(executor).saveSite({ orgId: orgId(PARIKSHAA_ORG), slug: LEARN_AND_JOBS, title: "Parikshaa Learn", welcome: "", open: true });
+    await sql.query(
+      `INSERT INTO practice_problems (org_id, id, slug, title, question, difficulty, position, published) VALUES ($1, 'p-jobs', $2, 'Echo a number', $3, 'easy', 1, true)`,
+      [PARIKSHAA_ORG, JOBS_PROBLEM, JSON.stringify({ id: "p-jobs", kind: "code", stem: "Read a number and print it.", maxScore: 1, rubric: [], language: "python", languages: ["python"], tests: [{ id: "t", input: "1\n", expected: "1\n", hidden: false, weight: 1 }], limits: { timeMs: 3000 } })],
+    );
+  } finally {
+    await sql.end();
+  }
+}
 
+/**
+ * An operator of a test's own: their pages need a second factor, whose codes work once each, so two tests (or the same
+ * one in three browsers) cannot share one.
+ */
+export async function seedOperator(hashPassword: (password: string) => Promise<string>): Promise<{ email: string; password: string }> {
+  const sql = connect(ownerUrl, { max: 1 });
+  try {
+    const identity = new IdentityStore(sql);
+    const passwordHash = await hashPassword(OWNER_PASSWORD);
+    for (const email of OPERATORS) {
+      if ((await sql.query(`SELECT 1 FROM staff_users WHERE email = $1`, [email])).length > 0) continue;
+      try {
+        await identity.createUser({ orgId: orgId(PARIKSHAA_ORG), email, name: "Omkar Joshi", role: "owner", passwordHash });
+        return { email, password: OWNER_PASSWORD };
+      } catch {
+        // Another test took it in the same moment: the next.
+      }
+    }
+    throw new Error("Every operator is taken: start the e2e server anew");
+  } finally {
+    await sql.end();
+  }
+}
+
+/** A company as Parikshaa's operator leaves it once checked, for a test that is not about the checking. */
+export async function verifyCompany(publicId: string): Promise<void> {
+  const sql = connect(ownerUrl, { max: 1 });
+  try {
+    const rows = await sql.query(`UPDATE organisations SET verified_at = now(), verified_by = 'e2e' WHERE public_id = $1 RETURNING id`, [publicId]);
+    if (rows.length === 0) throw new Error(`No company ${publicId}`);
+  } finally {
+    await sql.end();
+  }
+}
+
+/** The day a candidate waits before a rejection is shown and mailed (HIRE-V2 §10 P14, B12), gone by: a test cannot wait it. */
+export async function dayAfterRejection(applicationId: string): Promise<void> {
+  const sql = connect(ownerUrl, { max: 1 });
+  try {
+    await sql.transaction(async (tx) => {
+      const rows = await tx.query<{ decided_at: string | Date }>(`UPDATE hire_applications SET decided_at = decided_at - interval '25 hours' WHERE id = $1 AND status = 'rejected' RETURNING decided_at`, [applicationId]);
+      if (rows[0] === undefined) throw new Error(`${applicationId} is not rejected`);
+      await tx.query(`UPDATE outbox SET send_after = now(), subject = subject || jsonb_build_object('decidedAt', $2::text) WHERE purpose = 'mail_rejected' AND subject ->> 'applicationId' = $1`, [applicationId, new Date(rows[0].decided_at).toISOString()]);
+    });
   } finally {
     await sql.end();
   }
@@ -153,6 +215,18 @@ export async function verifyLearner(org: string, email: string): Promise<void> {
     await sql.end();
   }
 }
+
+/** The sessions of a learner made as signing in with Google makes them: the address shown to be theirs, not a password alone. */
+export async function proveAddress(email: string): Promise<void> {
+  const sql = connect(ownerUrl, { max: 1 });
+  try {
+    await sql.query(`UPDATE learner_sessions SET address_proved = true WHERE learner_id IN (SELECT id FROM learners WHERE org_id = $1 AND email = $2)`, [PARIKSHAA_ORG, email]);
+  } finally {
+    await sql.end();
+  }
+}
+/** A learner of Parikshaa's Learn site opens the link that confirms their address. */
+export const confirmLearner = (email: string): Promise<void> => verifyLearner(PARIKSHAA_ORG, email);
 
 /** Where problems stand in their module, as publishing their content says it (prep_items.place): from it Learn knows the chapter of a problem whose lesson is not written yet. */
 export async function placeProblems(org: string, places: Readonly<Record<string, number>>): Promise<void> {

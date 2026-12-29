@@ -286,3 +286,103 @@ describe("a company's test", () => {
     expect(await asOwner(`SELECT id FROM safe_browser_entries`)).toEqual([]);
   });
 });
+
+describe("a company's test at a level, in Safe Exam Browser", () => {
+  /** A job that sends "java" at a level, and someone with it (or refused it). */
+  async function levelled(level: string) {
+    await asOwner(`UPDATE organisations SET verified_at = now(), verified_by = 'test' WHERE id = 'acme'`);
+    const company = (await asOwner(`SELECT public_id FROM organisations WHERE id = 'acme'`))[0]!["public_id"] as string;
+    const made = await call(owner, "POST", "/hire/jobs", { title: "Backend engineer", rounds: [{ kind: "assessment", title: "Online test", config: { examId: "java", daysToComplete: 2, proctoring: level } }, { kind: "offer", title: "Offer", config: {} }] });
+    const job = (await call(owner, "POST", `/hire/jobs/${made.json().id}/publish`)).json();
+    const email = "asha@example.com";
+    await call(null, "POST", "/candidate/code", { email });
+    const digits = /^(\d{6}) is/.exec(sent.filter((m) => m.to === email).at(-1)!.subject)![1]!;
+    const token = (await call(null, "POST", "/candidate/verify", { email, code: digits, keep: true })).json().token as string;
+    await call(token, "PUT", "/candidate/profile", { name: "Asha Rao", phone: "9800000001", details: {} });
+    const docx = zipSync({
+      "[Content_Types].xml": strToU8('<Types><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'),
+      "word/document.xml": strToU8("<w:document><w:body><w:p><w:r><w:t>Java</w:t></w:r></w:p></w:body></w:document>"),
+    });
+    await call(token, "PUT", "/candidate/resume", { name: "cv.docx", file: Buffer.from(docx).toString("base64") });
+    const page = (await call(null, "GET", `/hire/public/jobs/${company}/${job.publicCode}`)).json();
+    const id = (await call(token, "POST", "/candidate/applications", { company, code: job.publicCode, noticeHash: page.notice.hash, adult: true })).json().id as string;
+    return { job, token, id, send: () => call(owner, "POST", `/hire/jobs/${job.id}/applications/send-test`, { ids: [id] }) };
+  }
+
+  it("opens at Secure without the screen being shared, by the notice that says so", async () => {
+    await require("java");
+    const who = await levelled("secure");
+    expect((await who.send()).json().done).toEqual([who.id]);
+    const seb = await load((await call(who.token, "POST", `/candidate/applications/${who.id}/test/safe-browser`)).json());
+    const { briefing } = (await call(null, "POST", "/safe-browser/briefing", { entry: seb.entry }, seb.page())).json();
+    expect(briefing).toMatchObject({ level: "secure", proctoring: { identity: true, audio: true, snapshotEverySeconds: 60 } });
+    expect(briefing.proctoring.screenShare ?? false).toBe(false);
+    expect(briefing.notice.test.lines.join(" ")).toMatch(/your photo ID/);
+    expect(briefing.notice.test.lines.join(" ")).not.toMatch(/whole screen|shared for/i);
+
+    const open = (consent?: object, camera?: boolean) => call(null, "POST", "/safe-browser/open", { entry: seb.entry, ...(consent === undefined ? {} : { consent }), ...(camera === undefined ? {} : { camera }) }, seb.page());
+    // A version is not enough at a level: the words are agreed to by their hash.
+    expect((await open({ noticeVersion: briefing.notice.version }, true)).json().error).toBe("consent_required");
+    const consent = { noticeVersion: briefing.notice.version, noticeHash: briefing.notice.hash };
+    expect((await open(consent)).json().error).toBe("camera_required");
+    const opened = await open(consent, true);
+    expect(opened.statusCode, opened.payload).toBe(200);
+    const state = (await call(opened.json().token, "GET", "/attempts/me", undefined, seb.page())).json();
+    expect(state.exam).toMatchObject({ level: "secure", proctoring: { identity: true } });
+    expect(state.exam.proctoring.screenShare ?? false).toBe(false);
+  });
+
+  it("still has the screen shared at Secure in any other browser", async () => {
+    const who = await levelled("secure");
+    await who.send();
+    const briefing = (await call(who.token, "GET", `/candidate/applications/${who.id}/test`)).json();
+    expect(briefing).toMatchObject({ safeBrowser: false, proctoring: { screenShare: true } });
+  });
+
+  for (const level of ["strict", "maximum"]) {
+    it(`is not sent at ${level}, nor turned on beside it, and says what to do`, async () => {
+      await require("java");
+      const who = await levelled(level);
+      const refused = await who.send();
+      expect([refused.statusCode, refused.json().problems]).toEqual([409, ["level_and_safe_browser"]]);
+      expect(refused.json().message).toMatch(/"Online test" cannot be sent.*does not let the screen be shared.*Secure, or let the test open in any browser/s);
+      expect(await asOwner(`SELECT id FROM invitations WHERE source ->> 'hire' IS NOT NULL`)).toEqual([]);
+
+      expect((await require("java", false)).statusCode).toBe(200);
+      expect((await who.send()).json().done).toEqual([who.id]);
+      const on = await require("java");
+      expect([on.statusCode, on.json().message]).toEqual([409, expect.stringMatching(/"Backend engineer" watches this test at Strict or Maximum/)]);
+      expect((await call(owner, "GET", "/exams/java/safe-browser")).json().problem).toContain("Backend engineer");
+
+      // The round is changed: the test already sent still waits at its level.
+      const rounds = (await call(owner, "GET", `/hire/jobs/${who.job.id}`)).json().rounds as { id: string }[];
+      const saved = await call(owner, "PUT", `/hire/jobs/${who.job.id}`, { title: "Backend engineer", rounds: [{ id: rounds[0]!.id, kind: "assessment", title: "Online test", config: { examId: "java", daysToComplete: 2, proctoring: "secure" } }, { id: rounds[1]!.id, kind: "offer", title: "Offer", config: {} }] });
+      expect(saved.statusCode, saved.payload).toBe(200);
+      expect((await require("java")).statusCode).toBe(409);
+      clock += 2 * 24 * HOUR + MINUTE;
+      expect((await require("java")).statusCode).toBe(200);
+    });
+  }
+
+  it("answers a refusal of Hire's inside it as Hire does, with what is wrong", async () => {
+    await require("java");
+    const who = await levelled("secure");
+    await who.send();
+    const seb = await load((await call(who.token, "POST", `/candidate/applications/${who.id}/test/safe-browser`)).json());
+    await call(who.token, "POST", `/candidate/applications/${who.id}/withdraw`, {});
+    for (const what of ["briefing", "open"]) {
+      const r = await call(null, "POST", `/safe-browser/${what}`, { entry: seb.entry }, seb.page());
+      expect([r.statusCode, r.json().error, r.json().problems], what).toEqual([409, "conflict", ["no_test"]]);
+    }
+  });
+
+  it("does not let the exam ask for the screen while it opens only there", async () => {
+    await require("java");
+    const exam = (await call(owner, "GET", "/exams/java")).json();
+    const save = (proctoring: object) => call(owner, "POST", "/exams", { ...exam, policy: { ...exam.policy, proctoring } });
+    const watched = { identity: true, snapshotEverySeconds: 60, browserEvents: true };
+    const refused = await save({ ...watched, screenShare: true });
+    expect([refused.statusCode, refused.json().message]).toEqual([409, expect.stringMatching(/leave whole-screen sharing off/)]);
+    expect((await save(watched)).statusCode).toBe(201);
+  });
+});

@@ -66,6 +66,23 @@ export class SafeBrowserStore {
     );
   }
 
+  /** A job whose round watches this exam's test by the candidate's screen, or that has sent one so and still waits; its title. */
+  async jobWatching(orgId: OrgId, examId: string, now: Date): Promise<string | null> {
+    return withScope(this.#sql, staffScope(orgId), async (tx) => {
+      const rows = await tx.query<{ title: string }>(
+        `SELECT j.title FROM hire_jobs j WHERE j.org_id = $1 AND (
+             (j.status <> 'closed' AND EXISTS (SELECT 1 FROM hire_rounds r WHERE r.org_id = j.org_id AND r.job_id = j.id AND r.kind = 'assessment'
+                AND r.config ->> 'examId' = $2 AND r.config ->> 'proctoring' IN ('strict', 'maximum')))
+             OR EXISTS (SELECT 1 FROM invitations i JOIN hire_applications a ON a.org_id = i.org_id AND a.id = i.source ->> 'hire'
+                WHERE i.org_id = j.org_id AND a.job_id = j.id AND i.exam_id = $2 AND i.source ->> 'level' IN ('strict', 'maximum')
+                  AND i.revoked_at IS NULL AND i.attempt_id IS NULL AND i.closes_at > $3))
+          ORDER BY j.created_at, j.id LIMIT 1`,
+        [orgId, examId, now],
+      );
+      return rows[0]?.title ?? null;
+    });
+  }
+
   async add(orgId: OrgId, e: Omit<SafeBrowserEntry, "opened">, now: Date): Promise<void> {
     await withScope(this.#sql, staffScope(orgId), async (tx) => {
       // Never opened, and a day past its time: of no use to anyone.
@@ -85,15 +102,17 @@ export class SafeBrowserStore {
     });
   }
 
-  /** It has opened this attempt. False: it had opened one already. */
+  /** It has opened this attempt, and whatever opened it before no longer does. False: it had opened one already. */
   async open(orgId: OrgId, id: string, attemptId: string, now: Date): Promise<boolean> {
     return withScope(this.#sql, staffScope(orgId), async (tx) => {
       const rows = await tx.query(`UPDATE safe_browser_entries SET opened_at = $4, attempt_id = $3 WHERE org_id = $1 AND id = $2 AND opened_at IS NULL RETURNING id`, [orgId, id, attemptId, now]);
-      return rows.length > 0;
+      if (rows.length === 0) return false;
+      await tx.query(`DELETE FROM safe_browser_entries WHERE org_id = $1 AND attempt_id = $3 AND id <> $2 AND opened_at IS NOT NULL`, [orgId, id, attemptId]);
+      return true;
     });
   }
 
-  /** The opening an attempt is being sat in: the latest, so opening it again elsewhere ends the one before. */
+  /** The opening an attempt is being sat in: one, since opening it again ends the one before ({@link open}). */
   async sitting(orgId: OrgId, attemptId: string): Promise<SafeBrowserEntry | null> {
     return withScope(this.#sql, staffScope(orgId), async (tx) => {
       const rows = await tx.query<Row>(`SELECT ${COLUMNS} FROM safe_browser_entries WHERE org_id = $1 AND attempt_id = $2 AND opened_at IS NOT NULL ORDER BY opened_at DESC, id LIMIT 1`, [orgId, attemptId]);

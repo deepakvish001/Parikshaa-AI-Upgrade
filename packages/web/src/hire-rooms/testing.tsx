@@ -2,6 +2,7 @@ import axe from "axe-core";
 import type { ComponentType } from "react";
 import { act, render, type RenderResult } from "@testing-library/react";
 import { vi, type Mock } from "vitest";
+import type { RoomEntry, RoomLog } from "@parikshaa/brand/room-log";
 import type { Briefing } from "../api.ts";
 import type { HireClient, MyApplication } from "../hire/client.ts";
 import type { RoomProps } from "../hire/rooms.ts";
@@ -51,6 +52,10 @@ export const LIVE: LiveRoomView = {
   code: "",
   status: "scheduled",
 };
+const entry = { at: new Date(T0).toISOString(), mine: false, name: "Meghna Bose", run: null, text: null };
+export const MESSAGE: RoomEntry = { ...entry, seq: 1, text: "Take two minutes to read, then talk us through it." };
+export const RUN: RoomEntry = { ...entry, seq: 2, mine: true, name: "Dev Sharma", run: { language: "javascript", input: "", outcome: "ran", output: "3\n", errors: "", timeMs: 41 } };
+export const LOG: RoomLog = { runs: true, entries: [MESSAGE, RUN] };
 export const OFFER: MyOffer = {
   id: "offer-1",
   company: "Tarang Systems",
@@ -102,7 +107,7 @@ const unasked = (name: string) => vi.fn(async () => Promise.reject(new Error(`${
 export type FakeClient = { readonly [K in keyof RoomsClient]: Mock } & RoomsClient;
 /** A client that answers only what a test gives it. */
 export function fakeClient(over: Partial<Record<keyof RoomsClient, unknown>> = {}): FakeClient {
-  const names = ["ai", "startAi", "answerAi", "interview", "choose", "askAnotherTime", "room", "saveCode", "briefing", "openTest", "safeBrowser", "offer", "letter", "stepUp", "answerOffer", "joining"] as const;
+  const names = ["ai", "startAi", "answerAi", "finishAi", "interview", "choose", "askAnotherTime", "room", "saveCode", "log", "run", "say", "mailLink", "briefing", "openTest", "safeBrowser", "offer", "letter", "stepUp", "answerOffer", "joining"] as const;
   return {
     now: vi.fn(() => Date.now()),
     ...Object.fromEntries(names.map((n) => [n, unasked(n)])),

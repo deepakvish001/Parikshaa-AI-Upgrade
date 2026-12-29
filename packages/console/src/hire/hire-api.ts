@@ -157,9 +157,24 @@ export interface RoundResult extends RoundState {
   readonly detail: Readonly<Record<string, unknown>>;
   readonly invitedAt: string | null;
   readonly completedAt: string | null;
+  readonly attemptId: string | null;
   readonly decidedBy: string | null;
   readonly decidedAt: string | null;
 }
+/** Everyone in a kind of round: the rows, and the jobs they are of with their rounds of that kind. */
+export interface InRounds {
+  readonly total: number;
+  readonly jobs: readonly { readonly id: string; readonly title: string; readonly location: string; readonly rounds: readonly Round[] }[];
+  readonly rows: readonly (PipelineRow & { readonly jobId: string })[];
+}
+/** What an applicant's Learn account shows, while they share it with this application. Read as it stands; not kept. */
+export interface LearnRecord {
+  readonly solved: { readonly total: number; readonly easy: number; readonly medium: number; readonly hard: number };
+  readonly contests: { readonly rating: number; readonly title: string; readonly taken: number } | null;
+  readonly proof: { readonly score: number; readonly verified: number } | null;
+  readonly projects: readonly { readonly title: string; readonly what: string; readonly url: string | null }[];
+}
+export type SharedLearn = { readonly shared: false } | { readonly shared: true; readonly record: LearnRecord };
 export interface TimelineEntry {
   readonly id: string;
   readonly at: string;
@@ -266,6 +281,7 @@ export interface Compared {
   readonly ref: string;
   readonly status: ApplicationStatus;
   readonly roundId: string | null;
+  readonly experienceYears: number | null;
   readonly overall: number | null;
   readonly rounds: readonly {
     readonly id: string;
@@ -284,12 +300,17 @@ export interface JobReport {
   readonly applied: number;
   readonly byStatus: Readonly<Partial<Record<ApplicationStatus, number>>>;
   readonly rounds: readonly { readonly id: string; readonly title: string; readonly kind: RoundKind; readonly reached: number; readonly passed: number; readonly waiting: number; readonly rejected: number; readonly medianDays: number | null }[];
-  readonly sources: readonly { readonly source: Source; readonly tag: string | null; readonly applied: number; readonly offered: number; readonly hired: number }[];
+  readonly sources: readonly { readonly source: Source; readonly tag: string | null; readonly applied: number; readonly offered: number; readonly hired: number; readonly far: number }[];
+  /** The round "far" is counted from; null without one. */
+  readonly farRound: string | null;
   readonly offers: { readonly made: number; readonly waiting: number; readonly accepted: number; readonly declined: number; readonly expired: number; readonly declineReasons: Readonly<Record<string, number>> };
   readonly hired: number;
   readonly joined: number;
   readonly didNotJoin: number;
   readonly medianDaysToHire: number | null;
+  readonly medianDaysToLive: number | null;
+  readonly signs: { readonly cases: number; readonly decided: number };
+  readonly skills: readonly { readonly roundId: string; readonly title: string; readonly people: number; readonly percent: number; readonly need: number | null }[];
   readonly rejectReasons: Readonly<Partial<Record<RejectReason, number>>>;
 }
 export interface FinalCheck {
@@ -313,15 +334,6 @@ export interface IntegrityReason {
   readonly confirmedAt?: string;
   readonly note?: string;
 }
-/** The applicant's Learn record, while they share it. Read as it stands, never kept (docs/hire/lanes/L5.md D12). */
-export interface LearnRecord {
-  readonly solved: { readonly total: number; readonly easy: number; readonly medium: number; readonly hard: number };
-  readonly contests: { readonly rating: number; readonly title: string; readonly taken: number } | null;
-  readonly proof: { readonly score: number; readonly verified: number } | null;
-  readonly projects: readonly { readonly title: string; readonly what: string; readonly url: string | null }[];
-}
-export type SharedLearn = { readonly shared: false } | { readonly shared: true; readonly record: LearnRecord };
-
 export interface Integrity {
   readonly computedAt: string;
   readonly level: IntegrityLevel;
@@ -415,6 +427,11 @@ export class HireApi {
     return (await this.#get<{ jobs: readonly HomeJob[] }>("/home")).jobs;
   }
 
+  /** Everyone standing in a round of these kinds, over every job. */
+  inRounds(...kinds: readonly RoundKind[]): Promise<InRounds> {
+    return this.#get(`/applications?${kinds.map((k) => `kind=${k}`).join("&")}`);
+  }
+
   // --- jobs -------------------------------------------------------------------
   async jobs(): Promise<readonly JobSummary[]> {
     return (await this.#get<{ jobs: readonly JobSummary[] }>("/jobs")).jobs;
@@ -503,6 +520,9 @@ export class HireApi {
   application(id: string): Promise<Application> {
     return this.#get(`/applications/${at(id)}`);
   }
+  learnRecord(id: string): Promise<SharedLearn> {
+    return this.#get(`/applications/${at(id)}/learn-record`);
+  }
   resume(id: string): Promise<Blob> {
     return this.#client.download(`/hire/applications/${at(id)}/resume`);
   }
@@ -522,9 +542,6 @@ export class HireApi {
   // --- integrity --------------------------------------------------------------
   integrity(id: string): Promise<Integrity> {
     return this.#get(`/applications/${at(id)}/integrity`);
-  }
-  learnRecord(id: string): Promise<SharedLearn> {
-    return this.#get(`/applications/${at(id)}/learn-record`);
   }
   refreshIntegrity(id: string): Promise<Integrity> {
     return this.#send("POST", `/applications/${at(id)}/integrity/refresh`);

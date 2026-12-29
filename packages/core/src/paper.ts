@@ -1,4 +1,4 @@
-import type { AttemptId, Exam, Question, QuestionId } from "./domain.js";
+import type { AttemptId, Exam, ExamSection, Question, QuestionId } from "./domain.js";
 
 /**
  * Each candidate's paper.
@@ -19,11 +19,19 @@ export function allQuestions(exam: Exam): readonly Question[] {
   return [...exam.questions, ...(exam.sections ?? []).flatMap((s) => s.pool)];
 }
 
-/** The question ids on this attempt's paper, in the order they are presented. */
-export function resolvePaper(exam: Exam, attempt: AttemptId): readonly QuestionId[] {
+/**
+ * The question ids on this attempt's paper, in the order they are presented.
+ *
+ * `rested` holds the questions that enough people have seen (`restAfter`),
+ * and how many. A section draws from its others; one with too few others
+ * makes up its number with the rested ones fewest have seen, so a paper is
+ * never short. Which questions were resting changes with time, so for such an
+ * exam it is the ledger's first entry that says what the paper was.
+ */
+export function resolvePaper(exam: Exam, attempt: AttemptId, rested: ReadonlyMap<string, number> = new Map()): readonly QuestionId[] {
   const drawn = (exam.sections ?? []).flatMap((section) => {
     const random = mulberry32(seed(`${attempt}\u0000${section.id}`));
-    const pool = section.pool.map((q) => q.id);
+    const pool = drawnFrom(section, rested);
     // A partial Fisher-Yates shuffle: the first `pick` slots end up a uniform
     // random selection, in random order.
     const take = Math.min(section.pick, pool.length);
@@ -47,6 +55,21 @@ export function resolvePaper(exam: Exam, attempt: AttemptId): readonly QuestionI
     slots.forEach((slot, k) => (fixed[slot] = ids[k]!));
   }
   return [...fixed, ...drawn];
+}
+
+/** The questions of a section one candidate may draw from while `rested` ones rest: enough of them to fill its number, always. */
+function drawnFrom(section: ExamSection, rested: ReadonlyMap<string, number>): QuestionId[] {
+  const ids = section.pool.map((q) => q.id);
+  const awake = ids.filter((id) => !rested.has(id));
+  const missing = Math.min(section.pick, ids.length) - awake.length;
+  if (missing <= 0) return awake;
+  const woken = new Set(
+    ids
+      .filter((id) => rested.has(id))
+      .sort((a, b) => rested.get(a)! - rested.get(b)!)
+      .slice(0, missing),
+  );
+  return ids.filter((id) => !rested.has(id) || woken.has(id));
 }
 
 /**

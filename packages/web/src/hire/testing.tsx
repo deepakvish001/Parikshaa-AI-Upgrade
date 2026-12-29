@@ -33,6 +33,9 @@ export function fakeApi(routes: Record<string, Handler> = {}): FakeApi {
       "GET /candidate/me": () => ({ body: account() }),
       "GET /candidate/profile": () => ({ body: profile() }),
       "GET /candidate/applications": () => ({ body: { applications: [] } }),
+      // A server that joins nothing, unless a test says otherwise.
+      "GET /hire/public/learn": () => ({ body: { site: null } }),
+      "GET /candidate/learn": () => ({ body: learn({ site: null, state: "none", record: null, ifDeleted: null }) }),
       "GET /candidate/invitations": () => ({ body: { invitations: [] } }),
       [`GET /hire/public/jobs/${COMPANY}/${CODE}`]: () => ({ body: job() }),
       ...routes,
@@ -97,7 +100,7 @@ export const profile = (over: Partial<Profile> = {}): Profile => ({
   ...over,
 });
 export const notice = (over: Partial<PublicJob["notice"]> = {}): PublicJob["notice"] => ({
-  version: "hire-2",
+  version: "hire-3",
   en: ["Tarang Systems is hiring for this job and decides who moves forward.", "An AI model may read your resume and answers. A person makes every decision.", "Tarang Systems keeps your application for 180 days after a decision on it; then it is erased."],
   hi: ["Tarang Systems is naukri ke liye bharti kar raha hai aur wahi tay karta hai ki kaun aage badhega.", "Ek AI model aapka resume aur jawab padh sakta hai. Har faisla ek insaan karta hai.", "Tarang Systems faisle ke baad aapki application 180 din rakhta hai, phir use mita diya jaata hai."],
   hash: "notice-1",
@@ -177,10 +180,10 @@ export const learn = (over: Partial<MyLearn> = {}): MyLearn => ({
   site: { slug: "learn", title: "Parikshaa Learn" },
   state: "same",
   record: {
-    solved: { total: 112, easy: 70, medium: 36, hard: 6 },
-    contests: { rating: 1540, title: "Specialist", taken: 4 },
-    proof: { score: 610, verified: 22 },
-    projects: [{ title: "Mess menu", what: "340 students read it each week", url: null }],
+    solved: { total: 42, easy: 20, medium: 15, hard: 7 },
+    contests: { rating: 1510, title: "Specialist", taken: 6 },
+    proof: { score: 640, verified: 3 },
+    projects: [{ title: "Mess menu", what: "340 students opened it each week.", url: "https://github.com/dev-sample/mess" }],
   },
   sharedWith: [],
   ifDeleted: { en: "Your Learn account stays.", hi: "आपका Learn खाता बना रहता है।" },

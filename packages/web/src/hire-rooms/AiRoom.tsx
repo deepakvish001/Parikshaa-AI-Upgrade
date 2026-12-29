@@ -40,6 +40,9 @@ export default function AiRoom({ application, client, refresh, leave }: RoomProp
   return <After {...inside} />;
 }
 
+/** The questions with an answer, as the server counts them. */
+const answered = (room: AiRoomView): number => room.turns.filter((t, i) => t.kind === "question" && room.turns[i + 1]?.kind === "answer").length;
+
 interface Inside {
   readonly application: MyApplication;
   readonly rooms: RoomsClient;
@@ -72,6 +75,7 @@ function Before({ application, rooms, room, frame, onRoom }: Inside & { readonly
             ["clock", `${plural(room.questions, "question")}, each with one follow-up, in at most ${plural(room.minutes, "minute")}. The clock starts when you press Start and does not stop.`],
             ["sparkles", "The interviewer is an AI, and you write to each other. It knows the job and your resume, but not your name or contact details."],
             ["user-round-check", `A person at ${application.company.name} reads all of it and decides. The AI decides nothing.`],
+            ["circle-check", "You can finish before the time is over. Questions you do not reach are marked as not reached, never as wrong."],
             ["rotate-ccw", "If the page closes or your internet drops, open it again and go on where you were. The clock keeps running."],
           ]}
         />
@@ -112,6 +116,7 @@ function Talk({ application, rooms: client, room, frame, onRoom, leave }: Inside
   const [asking, setAsking] = useState(false);
   const [error, setError] = useState<RoomError | null>(null);
   const [leaving, setLeaving] = useState(false);
+  const [finishing, setFinishing] = useState<"asked" | "sent" | null>(null);
   const box = useRef<HTMLTextAreaElement>(null);
   const talk = useRef<HTMLDivElement>(null);
   const step = useMemo(() => stepOf(application, "ai_interview"), [application]);
@@ -182,6 +187,20 @@ function Talk({ application, rooms: client, room, frame, onRoom, leave }: Inside
     box.current?.focus({ preventScroll: true });
   };
 
+  const finish = async () => {
+    setFinishing("sent");
+    setError(null);
+    try {
+      return onRoom(await client.finishAi(id));
+    } catch (caught) {
+      const failed = roomError(caught);
+      setError(failed);
+      // It may have ended all the same, or something came in between: see where it stands.
+      if (failed.kind !== "signed_out") await client.ai(id).then(onRoom, () => undefined);
+    }
+    setFinishing(null);
+  };
+
   // Near the end, what is written goes by itself; at the end, the server closes the interview and this page hears of it.
   const over = left !== null && left <= 0;
   const lastCall = left !== null && left <= LAST_CALL_MS && !over;
@@ -217,11 +236,16 @@ function Talk({ application, rooms: client, room, frame, onRoom, leave }: Inside
       onLeave={() => setLeaving(true)}
       middle={left === null ? null : <Clock left={left} />}
       right={
-        <span className="hr-told">
-          <Mark name="clipboard-paste" />
-          <Mark name="eye" />
-          <span>Pastes and time away are counted</span>
-        </span>
+        <>
+          <span className="hr-told">
+            <Mark name="clipboard-paste" />
+            <Mark name="eye" />
+            <span>Pastes and time away are counted</span>
+          </span>
+          <Button look="go" busy={busy} onClick={() => setFinishing("asked")}>
+            Finish
+          </Button>
+        </>
       }
       layout="talk"
     >
@@ -316,6 +340,27 @@ function Talk({ application, rooms: client, room, frame, onRoom, leave }: Inside
           )}
         </form>
       </section>
+      {finishing !== null ? (
+        <Ask
+          title="Finish the interview?"
+          onClose={() => setFinishing((was) => (was === "sent" ? was : null))}
+          foot={
+            <>
+              <Button busy={finishing === "sent"} onClick={() => setFinishing(null)}>
+                Keep going
+              </Button>
+              <Button look="go" busy={finishing === "sent"} onClick={() => void finish()}>
+                {finishing === "sent" ? "Finishing…" : "Finish"}
+              </Button>
+            </>
+          }
+        >
+          <p className="hj-sub">
+            {answered(room)} of {plural(room.questions, "question")} answered. {answered(room) < room.questions ? "The rest are marked as not reached, never as wrong. " : ""}You cannot come back after this.
+          </p>
+          {empty ? null : <p className="hj-sub">What you have written and not sent will not be sent. To send it, keep going and press Send first.</p>}
+        </Ask>
+      ) : null}
       {leaving ? (
         <Ask
           title="Leave the interview?"
@@ -367,6 +412,7 @@ function After({ application, room, frame }: Inside) {
   useEffect(() => forgetDraft(application.id), [application.id]);
   const off = room.status === "cancelled";
   const answers = room.turns.filter((t) => t.speaker === "candidate").length;
+  const missed = room.questions - answered(room);
   return (
     <Frame {...frame}>
       <Card icon={off ? "circle-x" : "circle-check"} tone={off ? 3 : 8} title={off ? "This interview was called off" : "The interview is over"}>
@@ -375,7 +421,10 @@ function After({ application, room, frame }: Inside) {
         </p>
         {off ? null : (
           <>
-            <p className="hj-mut">{answers === 0 ? "No answer was sent." : `${plural(answers, "answer")} sent.`}</p>
+            <p className="hj-mut">
+              {answers === 0 ? "No answer was sent." : `${plural(answers, "answer")} sent.`}
+              {answers > 0 && missed > 0 ? ` ${missed} of ${plural(room.questions, "question")} not reached: marked so, never as wrong.` : ""}
+            </p>
             {room.turns.length === 0 ? null : (
               <details>
                 <summary>Read the conversation</summary>

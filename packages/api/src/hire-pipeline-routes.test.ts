@@ -118,6 +118,12 @@ describe("the pipeline", () => {
     expect(home.statusCode, home.payload).toBe(200);
     expect(home.json()).toMatchObject({ jobs: [{ id: jobId, title: "Backend engineer", waiting: 1, asks: [{ ask: "read", n: 1 }] }] });
     expect(home.payload).not.toContain("Asha");
+    // And who they are, by the kind of round, over every job.
+    const inRound = (kind: string, who = "viewer") => call(staff[who]!, "GET", `/hire/applications?kind=${kind}`);
+    expect((await inRound("screen&kind=offer")).json()).toMatchObject({ total: 1, jobs: [{ id: jobId, rounds: [{ kind: "screen" }, { kind: "offer" }] }], rows: [{ jobId, name: "Asha Rao", current: { status: "pending" } }] });
+    expect((await inRound("offer")).json()).toEqual({ total: 0, jobs: [], rows: [] });
+    expect((await inRound("screen", "beta")).json().total).toBe(0);
+    expect((await inRound("nothing")).statusCode).toBe(400);
     expect((await call(staff["beta"]!, "GET", "/hire/home")).json()).toEqual({ jobs: [] });
     expect((await call(null, "GET", "/hire/home")).statusCode).toBe(401);
   });

@@ -4,6 +4,7 @@ import { MINE, useHire } from "./context.tsx";
 /** What Hire's pages read, each once and shared. The candidate's own is under `MINE`, which signing out empties. */
 
 export const mineKey = [MINE] as const;
+export const learnKey = [MINE, "learn"] as const;
 const FRESH = 30_000;
 
 export function useJob(company: string, code: string) {
@@ -31,10 +32,10 @@ export function useInvitations() {
   const { client, signedIn } = useHire();
   return useQuery({ queryKey: [...mineKey, "invitations"], queryFn: client.invitations, enabled: signedIn, staleTime: FRESH });
 }
-/** Their Learn account and who sees its record. Not to be had, or not joined here: the pages leave it out. */
+/** The Learn record and who sees it; `site: null`, or no answer: the page says nothing of Learn. */
 export function useLearn() {
   const { client, signedIn } = useHire();
-  return useQuery({ queryKey: [...mineKey, "learn"], queryFn: client.learn, enabled: signedIn, staleTime: FRESH });
+  return useQuery({ queryKey: learnKey, queryFn: client.learn, enabled: signedIn, staleTime: FRESH });
 }
 export function useProfile() {
   const { client, signedIn } = useHire();
