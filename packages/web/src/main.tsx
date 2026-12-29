@@ -30,14 +30,20 @@ if (practiceSite !== null) {
 // Learn v2's shell in its place, only where the flag `learn_v2` is on (learn/flag.ts).
 const learnV2 = practiceSite !== null && learnV2On(window.location.search, import.meta.env.VITE_LEARN_V2, deviceStore());
 
-// A proctored contest's phone camera (docs/learn/CONTEST.md §3.2 E1): /eye/<code>, opened on a phone from the
-// laptop's QR, or /eye to type the code. A page of its own, loaded only there.
-const EyeApp = lazy(() => import("./contest/EyeApp.tsx"));
-const eyePage = /^\/eye(?:\/|$)/.test(window.location.pathname);
-
-// A live interview's second camera (row 106): the page a phone opens from the QR on the candidate's computer.
-const InterviewPhone = lazy(() => import("./live-video/InterviewPhone.tsx"));
-const interviewPhone = /^\/interview-phone\/?$/.test(window.location.pathname);
+// Pages of their own, each loaded only there:
+const path = window.location.pathname;
+const Apart =
+  // a proctored contest's phone camera (docs/learn/CONTEST.md §3.2 E1), /eye/<code>, opened on a phone from the
+  // laptop's QR, or /eye to type the code;
+  /^\/eye(?:\/|$)/.test(path)
+    ? lazy(() => import("./contest/EyeApp.tsx"))
+    : // a live interview's second camera (row 106), which a phone opens from the QR on the candidate's computer;
+      /^\/interview-phone\/?$/.test(path)
+      ? lazy(() => import("./live-video/InterviewPhone.tsx"))
+      : // and Hire's pages for candidates (docs/HIRE-V2.md §2): /jobs/<company>.<code>, /careers/<company> and /my.
+        /^\/(?:jobs|careers|my)(?:\/|$)/.test(path)
+        ? lazy(() => import("./hire/HireApp.tsx"))
+        : null;
 
 const root = document.getElementById("root");
 if (root === null) throw new Error("No #root element");
@@ -47,13 +53,9 @@ const draw = () =>
     <StrictMode>
       <Broken>
         <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-          {eyePage ? (
+          {Apart !== null ? (
             <Suspense fallback={<p role="status">Loading…</p>}>
-              <EyeApp />
-            </Suspense>
-          ) : interviewPhone ? (
-            <Suspense fallback={<p role="status">Loading…</p>}>
-              <InterviewPhone />
+              <Apart />
             </Suspense>
           ) : practiceSite === null ? (
             <App />
