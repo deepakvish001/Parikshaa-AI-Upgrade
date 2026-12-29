@@ -21,7 +21,13 @@ export default function HireApplications() {
   const invited = invitations.data ?? [];
   return (
     <div className="hj-pg">
-      <Head title="My applications" sub={all.length === 0 ? undefined : `${all.length} so far. ${waiting === 0 ? "Nothing for you to do now." : `${waiting} waiting for you.`}`} />
+      <Head title="My applications" sub={all.length === 0 ? undefined : `${all.length} so far. ${waiting === 0 ? "Nothing for you to do now." : `${waiting} waiting for you.`}`}>
+        {all.length === 0 ? null : (
+          <ButtonLink to={hrefs.find} icon="search">
+            Find a job
+          </ButtonLink>
+        )}
+      </Head>
       {invitations.isError ? <Refused error={invitations.error}>Your invitations did not load. Everything else is here.</Refused> : null}
       {invited.length === 0 ? null : (
         <Box title="Invitations" sub="Open for 14 days from the invitation" bare>
@@ -34,7 +40,10 @@ export default function HireApplications() {
       )}
       {all.length === 0 ? (
         <Nothing title="You have not applied anywhere yet.">
-          <p>Open a company's job link and apply there. The application then shows here.</p>
+          <p>What you apply for, here or from a company's own link, then shows here.</p>
+          <ButtonLink to={hrefs.find} look="primary">
+            Find a job
+          </ButtonLink>
         </Nothing>
       ) : (
         <section className="hj-box" aria-label="Applications">

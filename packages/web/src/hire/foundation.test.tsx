@@ -16,6 +16,7 @@ describe("addresses", () => {
   it("knows its own pages, and nothing else", () => {
     expect(hireRouteOf("/jobs/PKC-7K2M9Q.be7k2m")).toEqual({ page: "job", company: "PKC-7K2M9Q", code: "BE7K2M" });
     expect(hireRouteOf("/jobs/PKC-7K2M9Q.BE7K2M/apply/")).toEqual({ page: "apply", company: "PKC-7K2M9Q", code: "BE7K2M" });
+    expect(hireRouteOf("/jobs/")).toEqual({ page: "find" });
     expect(hireRouteOf("/careers/PKC-7K2M9Q")).toEqual({ page: "careers", company: "PKC-7K2M9Q" });
     expect(hireRouteOf("/my/")).toEqual({ page: "applications" });
     expect(hireRouteOf("/my/profile")).toEqual({ page: "profile" });
@@ -23,7 +24,7 @@ describe("addresses", () => {
     expect(hireRouteOf(`/my/${APP_ID}`)).toEqual({ page: "application", applicationId: APP_ID });
     expect(hireRouteOf(`/my/${APP_ID}/ai-interview`)).toEqual({ page: "room", applicationId: APP_ID, room: "ai-interview", rest: "" });
     expect(hireRouteOf(`/my/${APP_ID}/test/check/2`)).toMatchObject({ room: "test", rest: "check/2" });
-    for (const lost of ["/jobs", "/jobs/PKC-7K2M9Q", "/jobs/a.b", "/careers", `/my/${APP_ID}/elsewhere`, "/my/x"]) expect(hireRouteOf(lost)).toEqual({ page: "lost" });
+    for (const lost of ["/jobs/PKC-7K2M9Q", "/jobs/a.b", "/careers", `/my/${APP_ID}/elsewhere`, "/my/x"]) expect(hireRouteOf(lost)).toEqual({ page: "lost" });
   });
 
   it("reads where someone came from, and drops a tag the server would refuse", () => {
