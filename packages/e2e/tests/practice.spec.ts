@@ -201,28 +201,29 @@ for (const scheme of ["light", "dark"] as const) {
   });
 }
 
+/** The site's pages sit in the sidebar's Learn groups (console learn-nav.ts); a group with one page has no tab strip. */
+const ADMIN_PAGES = [
+  ["Site settings", []],
+  ["Content", ["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day", "Plan templates", "Aptitude and quizzes", "Landing and blog"]],
+  ["Commerce", ["Plus", "Coin store", "Rewards", "Referral"]],
+  ["Community", ["Companies", "Experiences", "Badges and streaks", "Leaderboard", "Moderation", "Lists and profiles", "Hall of fame"]],
+  ["Practice contests", ["Contests", "Rating and practice"]],
+  ["Learners", ["Learners", "Reports", "Help pages"]],
+] as const;
+
 for (const scheme of ["light", "dark"] as const) {
   test.describe(`The console's practice admin, in the ${scheme} theme`, () => {
     test.use({ colorScheme: scheme });
 
-    test("every tab passes WCAG 2.1 AA", async ({ page, request }) => {
-      await seedPractice(request);
-      await page.goto("/console/");
-      await page.getByLabel("Email").fill(OWNER.email);
-      await page.getByLabel("Password", { exact: true }).fill(OWNER.password);
-      await page.getByRole("button", { name: "Sign in", exact: true }).click();
-      // The site's pages sit in the sidebar's Learn groups (console learn-nav.ts); a group with one
-      // page has no tab strip.
-      const nav = page.getByRole("navigation", { name: "Account" });
-      for (const [group, tabs] of [
-        ["Site settings", []],
-        ["Content", ["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day", "Plan templates", "Aptitude and quizzes", "Landing and blog"]],
-        ["Commerce", ["Plus", "Coin store", "Rewards", "Referral"]],
-        ["Community", ["Companies", "Experiences", "Badges and streaks", "Leaderboard", "Moderation", "Lists and profiles", "Hall of fame"]],
-        ["Practice contests", ["Contests", "Rating and practice"]],
-        ["Learners", ["Learners", "Reports", "Help pages"]],
-      ] as const) {
-        await nav.getByRole("button", { name: group, exact: true }).click();
+    // A test for each group: all 25 pages in one came close to a test's minute in WebKit, and passed it on a slow machine.
+    for (const [group, tabs] of ADMIN_PAGES) {
+      test(`every page of ${group} passes WCAG 2.1 AA`, async ({ page, request }) => {
+        await seedPractice(request);
+        await page.goto("/console/");
+        await page.getByLabel("Email").fill(OWNER.email);
+        await page.getByLabel("Password", { exact: true }).fill(OWNER.password);
+        await page.getByRole("button", { name: "Sign in", exact: true }).click();
+        await page.getByRole("navigation", { name: "Account" }).getByRole("button", { name: group, exact: true }).click();
         await page.waitForLoadState("networkidle");
         if (tabs.length === 0) expect(await violations(page), group).toEqual([]);
         for (const tab of tabs) {
@@ -230,7 +231,7 @@ for (const scheme of ["light", "dark"] as const) {
           await page.waitForLoadState("networkidle");
           expect(await violations(page), `${group}: ${tab}`).toEqual([]);
         }
-      }
-    });
+      });
+    }
   });
 }
