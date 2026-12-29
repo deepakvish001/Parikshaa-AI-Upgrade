@@ -162,7 +162,20 @@ export class PracticeError extends Error {
       /** The learner's questions on their own code are open: Run waits for them. 409. */
       | "questions_open"
       /** Something the learner's stage test keeps shut while it runs: 409 until it ends. */
-      | "test_running",
+      | "test_running"
+      /** Battles (learn-battles.ts): a contest runs; I am in another one; it was taken or called off; the friend is not there; nothing left to play on; Submit waits. */
+      | "battles_closed"
+      | "battle_running"
+      | "battle_gone"
+      | "friend_away"
+      | "no_battle_problem"
+      | "submit_closed"
+      /** Friends in Battles (learn-friends.ts): they are not my friend; one of us may not write yet, or was stopped; I am in a battle; too many already. */
+      | "not_friends"
+      | "chat_closed"
+      | "chat_agree"
+      | "in_battle"
+      | "too_many_friends",
     message: string,
   ) {
     super(message);
@@ -821,6 +834,9 @@ export class PracticeService {
   /** The learner's run under way that has this problem in it, set by learn-contests.ts. Null: no such runs. */
   problemRun: ((site: PracticeSite, learner: Learner, problemId: string) => Promise<ProblemRun | null>) | null = null;
 
+  /** Whether the problem is the one of the learner's battle under way, set by learn-battles.ts: its page gives no help then. Null: no battles. */
+  heldProblem: ((orgId: OrgId, learnerId: string, problemId: string) => Promise<boolean>) | null = null;
+
   async #refuseInLiveContest(orgId: OrgId, problemId: string): Promise<void> {
     if (this.liveContestProblems === null) return;
     if ((await this.liveContestProblems(orgId)).has(problemId)) {
@@ -1050,8 +1066,13 @@ export class PracticeService {
    */
   async #opened(site: PracticeSite, slug: string, learner: Learner | null, contestSlug: string | undefined, want: TextLanguage | undefined, withSeo: boolean): Promise<OpenedProblem> {
     const { problem: found, contest } = await this.#find(site, slug, contestSlug, { withTranslations: want !== undefined, withSeo, withExtras: true });
-    const [mine, inContest, hintsOn] = await Promise.all([this.#mine(site, learner, found), this.contestLocked(site.orgId, found.id), this.#hintsOn(site)]);
-    const closed = this.#running(contest) || inContest;
+    const [mine, inContest, hintsOn, held] = await Promise.all([
+      this.#mine(site, learner, found),
+      this.contestLocked(site.orgId, found.id),
+      this.#hintsOn(site),
+      learner === null ? false : (this.heldProblem?.(site.orgId, learner.id, found.id) ?? false),
+    ]);
+    const closed = this.#running(contest) || inContest || held;
     // The lock reads whether there is an editorial, the same in every language.
     return this.#read(found, contest, mine, { closed, editorialOpen: this.#editorialOpen(found, closed, mine), hintsOn, want });
   }
