@@ -1,6 +1,6 @@
-A sweet stall has `n` festival orders. Order `i` asks for `qty[i]` laddoos and comes from lane number `lane[i]`. A box holds exactly `k` laddoos.
+Count the pairs of orders from different lanes whose laddoos add up to a multiple of `k`. There are `n` orders. Order `i` asks for `qty[i]` laddoos and comes from lane `lane[i]`. A box holds exactly `k` laddoos.
 
-The stall can send two orders out on one trip if **the two orders come from different lanes** and their laddoos together fill whole boxes, with none left over: `qty[i] + qty[j]` is a multiple of `k`.
+Two orders can go on one trip if **they come from different lanes** and `qty[i] + qty[j]` is a multiple of `k`.
 
 **Count the pairs of orders that can go on one trip.** This is only a count of possible pairs, so one order may be part of many of them. The pair `(i, j)` is the same as `(j, i)`.
 

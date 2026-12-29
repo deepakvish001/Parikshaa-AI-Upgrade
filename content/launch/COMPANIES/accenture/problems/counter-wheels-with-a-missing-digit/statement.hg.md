@@ -1,4 +1,4 @@
-Ek mandir office number wale token deta hai. Uski machine base `b` me ginti hai (digits `0` se `b - 1`), par ek digit `d` kharab hai aur kabhi print nahi hota. To token wo saare **positive** numbers hain jinke base `b` roop me digit `d` nahi hai, badhte kram me. Kisi token ke aage zero nahi lagta.
+Base `b` me wo `k`-va positive number dhoondo jisme digit `d` na ho. Digits `0` se `b - 1` hain. Token wo saare **positive** numbers hain jinke base `b` roop me digit `d` nahi hai, badhte kram me. Kisi token ke aage zero nahi lagta.
 
 **`k`-va token batao, base `b` me likha hua.**
 
