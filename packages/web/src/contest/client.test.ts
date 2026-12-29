@@ -112,6 +112,11 @@ async function callEverything(c: ContestClient): Promise<void> {
     () => c.saveDraft("q_abcdefghijklmnopqrstuv", "{}"),
     () => c.savedCode(),
     () => c.timeline("q_abcdefghijklmnopqrstuv", [{ t: 1, at: 0, del: 0, ins: "a" }]),
+    // the questions on their own code
+    () => c.codeRound("weekly-1"),
+    () => c.prepareCodeRound("weekly-1"),
+    () => c.openCodeRound("weekly-1"),
+    () => c.answerCodeRound("weekly-1", [["7"], ["yes"]]),
   ];
   for (const call of calls) await call();
 }
@@ -134,7 +139,7 @@ describe("the contest client", () => {
   it("calls only routes the contract has, by their method, with the credential each asks for", async () => {
     answer();
     await callEverything(client());
-    expect(seen.length).toBe(46);
+    expect(seen.length).toBe(50);
     for (const request of seen) {
       const path = template(request.url);
       const operation = spec.paths[path]?.[request.method.toLowerCase()];

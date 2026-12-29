@@ -726,7 +726,11 @@ export class ContestClient {
     return this.#json(this.#contest(slug, "/result"), { as: "learner" });
   }
 
-  /** Where the questions on their own code stand; has them made where they are not. */
+  /** Where the questions on their own code stand. */
+  codeRound(slug: string): Promise<CodeRoundView> {
+    return this.#json(this.#contest(slug, "/code-questions"), { as: "learner" });
+  }
+  /** The same, and has them made where they are not. */
   prepareCodeRound(slug: string): Promise<CodeRoundView> {
     return this.#json(this.#contest(slug, "/code-questions/prepare"), { as: "learner", method: "POST" });
   }
