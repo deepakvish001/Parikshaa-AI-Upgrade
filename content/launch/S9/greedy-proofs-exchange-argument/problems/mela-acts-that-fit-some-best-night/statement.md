@@ -1,4 +1,4 @@
-A mela has one stage for the Lohri night. `n` troupes have offered an act. Act `i` can only happen from minute `s` to minute `e`. Two acts can both be in the programme if one ends at or before the minute the other starts.
+There is one stage and `n` acts. Act `i` can only happen from minute `s` to minute `e`. Two acts can both be in the programme if one ends at or before the minute the other starts.
 
 A **best programme** is a set of acts that can all be in together and has as many acts as possible. There can be many best programmes.
 
