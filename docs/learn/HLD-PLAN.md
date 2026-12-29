@@ -2,7 +2,7 @@
 
 Owner (29 Dec 2026): "Parikshaa Learn me HLD (system design) ka poora course banao, LLD Problems jaisa hi: apna page `/hld`, sidebar me LLD Problems ke theek neeche. Poora end to end, parallel, jaldi." Tracker row 200. Haan pehle se mili hai; **merge aur staging owner ki alag haan se**. LLD ([PR #231](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/231)) alag rakha: HLD usi branch ke upar bana, aur 29 Dec ko #231 ke merge ke baad `main` par aaya.
 
-**11 stage, 104 chapter, 380 sawaal, sab apne: Basic 110, Medium 170, Advanced 100.** 148 choice, 92 number, 140 Python (un me 45 simulator). Page staff ke kholne tak band. **Status (29 Dec 2026): sab bana, draft [#PRNUM](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/PRNUM).**
+**11 stage, 104 chapter, 380 sawaal, sab apne: Basic 110, Medium 170, Advanced 100.** 148 choice, 92 number, 140 Python (un me 45 simulator). Page staff ke kholne tak band. **Status (29 Dec 2026): sab bana, draft [#237](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/237).**
 
 ## 1. Raasta
 
