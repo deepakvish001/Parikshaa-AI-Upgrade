@@ -8,7 +8,7 @@ Har token list `#queue` ka ek `li` hai, aisa:
 
 - `addToken(number, name)` naya token queue ke **end** me lagata hai.
 - `addUrgent(number, name)` **sabse aage** lagata hai. Uske `li` par `token` ke saath class `urgent` bhi.
-- `callNext()` pehla token nikaalta hai. Board `#now` kehta hai, jaise `Token 4, please come in`. Khaali queue par kuch nahi badle, error bhi nahi.
+- `callNext()` pehla token nikaalta hai. Board `#now` kehta hai, jaise `Token 4, please come in`. Khaali queue par `callNext()` se kuch nahi badle, error bhi nahi.
 
 `#empty` (`Nobody is waiting`) `hidden` attribute se chhupa hai. Queue khaali ho to dikhao, koi aaye to chhupao.
 

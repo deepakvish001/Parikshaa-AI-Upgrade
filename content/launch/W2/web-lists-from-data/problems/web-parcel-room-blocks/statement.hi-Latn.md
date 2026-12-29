@@ -12,6 +12,6 @@ Har weight me theek ek decimal.
 
 - Ginti aur weight sirf **dikh rahe** parcels ke.
 - Bina match wala block page par nahi.
-- Kuch match na ho to `#message` `No parcel for "zoya"`: typed text, bahar ke spaces bina, hamesha saada text, `<i>Asha</i>` bhi. Warna khaali.
+- Kuch match na ho to `#message` `No parcel for "zoya"`: typed text, bahar ke spaces bina, hamesha saada text, `<i>Asha</i>` bhi. Warna `#message` khaali.
 
 **Example.** `meera`: do blocks, `Ganga, 1 parcel` `0.2 kg`, aur `Kaveri, 1 parcel` `0.1 kg`.

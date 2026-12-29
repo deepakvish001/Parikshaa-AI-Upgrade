@@ -1,4 +1,4 @@
-**`index.html` me saari 8 pictures ka sahi `alt` likho.** Wo teen tarah ki hain:
+**`index.html` me saari 8 pictures ka sahi alt text likho.** Wo teen tarah ki hain:
 
 - **Sirf sajawat.** Class `border` wali do pictures, aur class `icon` wali teen (paas ke shabd pehle se wahi kehte hain). Screen reader inhe chhod de: `alt=""`.
 - **Jaankari sirf yahin hai.** Class `poster` wali picture. Uske `alt` me us par likha sab ho: `Nandpur Mela`, `14 to 16 January`, `School ground` aur `Entry free`.

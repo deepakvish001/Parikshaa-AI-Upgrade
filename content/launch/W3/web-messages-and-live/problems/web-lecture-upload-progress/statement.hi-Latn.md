@@ -11,7 +11,7 @@
 
 | `state` | Kya bole |
 |---|---|
-| `"sending"` | `25% sent`, `50% sent`, `75% sent` jab wo mark aaye ya paar ho; warna kuch nahi |
+| `"sending"` | `#said` `25% sent`, `50% sent`, `75% sent` jab wo mark aaye ya paar ho; warna kuch nahi |
 | `"done"` | `#said` `Physics lecture 4 is uploaded` |
 | `"failed"` | `#said` khaali, `#trouble` `Maths lecture 9 stopped at 55%` |
 

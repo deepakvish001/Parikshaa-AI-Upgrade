@@ -8,8 +8,8 @@
 |---|---|---|
 | Tick nahi | `#fff` | `#b3311c` |
 | Tick | `#b3311c` | `#b3311c` |
-| `disabled`, tick nahi | `#efe9e3` | `#83746a` |
-| `disabled` aur tick | `#83746a` | `#83746a` |
+| Band (`disabled`), tick nahi | `#efe9e3` | `#83746a` |
+| Band aur tick | `#83746a` | `#83746a` |
 
 - Browser ki drawing band (`appearance`). Har box `24px` x `24px`, `2px` solid border, `6px` kone.
 - Har tick wala box `tick.svg` ka safed tick background image me, beech me dikhaye. Baaki par koi image nahi.

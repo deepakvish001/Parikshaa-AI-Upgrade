@@ -10,8 +10,8 @@ Page par `#plate` aur line `#status`.
 
 **`#status`**
 
-- Khaali: `Type the vehicle number`.
-- Theek 2 letters, 2 digits, 1 ya 2 letters, 4 digits: `Complete` aur class `complete` (hara).
+- Khaali: `#status` `Type the vehicle number`.
+- Theek 2 letters, 2 digits, 1 ya 2 letters, 4 digits: `Complete`, aur `#status` par class `complete` (hara).
 - Baaki sab (zyada ho tab bhi): `Not a complete number`, class nahi.
 
 **Example.** `mh 12 b 1234` type: `MH12B1234`, `Complete`. `B` ke peeche cursor, `c` type: `MH12BC1234`, cursor `C` ke peeche. (`mh 12 ab 1234` aur `MH-12-AB-1234` bhi saaf hote hain.)
