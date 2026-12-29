@@ -1,4 +1,4 @@
-A ticket counter hands out tokens numbered `1` to `n` in a shift. The clerk then types `m` numbers into the display to call people. The same number may be typed again, and a typing slip may give a number that is not a token at all (`0`, or larger than `n`).
+Tokens are numbered `1` to `n`, and `m` numbers are called. The same number may be called again, and a slip may give a number that is not a token at all (`0`, or larger than `n`).
 
 **For each shift, print how many tokens were never called, and the smallest such token.** If every token was called, print `0 -1`.
 
